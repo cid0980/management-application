@@ -72,7 +72,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
     final all = repo.products;
     final counts = productTabCounts(all, query: _query);
     final rows = productRows(all, tab: _tab, query: _query);
-    final value = productStockValue(all);
+    // The line above the list describes what is listed (report 2 #21).
+    final value = productStockValue(rows);
 
     return Scaffold(
       body: Column(

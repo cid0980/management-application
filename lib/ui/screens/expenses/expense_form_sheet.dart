@@ -1,3 +1,4 @@
+import '../../../domain/common/dates.dart';
 import '../../widgets/discard_guard.dart';
 
 import 'package:flutter/material.dart';
@@ -312,7 +313,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             subtitle: Text(
               _block == ExpenseBlock.futureDay
                   ? l10n.expenseFutureDay
-                  : MaterialLocalizations.of(context).formatMediumDate(_day),
+                  : formatDay(_day),
               style: _block == ExpenseBlock.futureDay
                   ? TextStyle(color: theme.colorScheme.error)
                   : null,

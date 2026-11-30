@@ -96,7 +96,25 @@ List<RepairEvent> historyEvents(
       },
     if (after.finalPrice != null && after.finalPrice != before.finalPrice)
       e('price', '${after.finalPrice}'),
+    // Parts taken from stock for the job, and taken off again (report 2
+    // #22): "Probe Cable × 1".
+    for (final p in _partsOnlyIn(after.partsUsed, before.partsUsed))
+      e('part', '${p.name} × ${p.quantity}'),
+    for (final p in _partsOnlyIn(before.partsUsed, after.partsUsed))
+      e('partRemoved', '${p.name} × ${p.quantity}'),
   ];
+}
+
+/// The parts in [a] that [b] does not have, one for one (two identical
+/// batteries are two parts).
+List<PartUse> _partsOnlyIn(List<PartUse> a, List<PartUse> b) {
+  String key(PartUse p) => '${p.productId}|${p.name}|${p.quantity}|${p.at}';
+  final left = [for (final p in b) key(p)];
+  final out = <PartUse>[];
+  for (final p in a) {
+    if (!left.remove(key(p))) out.add(p);
+  }
+  return out;
 }
 
 /// [after] carrying [before]'s history plus what changed, at most

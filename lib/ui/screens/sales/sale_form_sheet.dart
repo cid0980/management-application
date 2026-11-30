@@ -1,3 +1,4 @@
+import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
 
 import 'dart:async';
@@ -232,7 +233,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     for (final c in [_phone, _name, _paid, _wallet, ..._split.values]) {
       c.addListener(_recompute);
     }
-    if (widget.existing == null) {
+    // A new bill, or a draft saved without a name (INV-20261201-001, report
+    // 2 #24): whoever is signed in took it, until somebody picks otherwise.
+    if (widget.existing == null || widget.existing!.soldBy.trim().isEmpty) {
       try {
         final me = context.read<AuthState>().user;
         _soldBy = me?.label ?? '';
@@ -244,8 +247,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final e = widget.existing;
     if (e != null) {
       _phone.text = e.customerPhone;
-      _soldBy = e.soldBy;
-      _soldByUid = e.soldByUid;
+      if (e.soldBy.trim().isNotEmpty) {
+        _soldBy = e.soldBy;
+        _soldByUid = e.soldByUid;
+      }
       _name.text = e.customerName;
       // A completed bill shows exactly what was paid, 0 included; only a
       // draft's untouched box stays empty (= paid in full).
@@ -413,6 +418,31 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     return sale;
   }
 
+  /// How far below its cost [item] is priced, for people allowed to see
+  /// cost; null otherwise.
+  num? _belowCost(SaleItem item) {
+    if (!canSeeMargins(context)) return null;
+    final id = item.recordId ?? '';
+    if (id.isEmpty) return null;
+    num? cost;
+    try {
+      cost = switch (item.source) {
+        LineSource.secondHand =>
+          context.read<SecondHandRepository>().byId(id)?.costing.totalCost,
+        LineSource.product => () {
+          final p = context.read<ProductRepository>().byId(id);
+          return p == null ? null : p.costPrice * item.effectiveQuantity;
+        }(),
+        _ => null,
+      };
+    } on ProviderNotFoundException {
+      return null;
+    }
+    if (cost == null || cost <= 0) return null;
+    final short = cost - item.total;
+    return short > 0 ? roundMoney(short) : null;
+  }
+
   Sale _withId(Sale sale) => sale.id != 'new'
       ? sale
       : Sale.fromMap('s-${DateTime.now().millisecondsSinceEpoch}', {
@@ -566,7 +596,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         ),
         // Straight to the bill, to print it or send it while the customer
         // is still at the counter.
-        action: router == null
+        // Not when the form was opened from that bill's own page (finishing
+        // a draft): "Open" would go where they already are (report 2 #29).
+        action: router == null || widget.existing != null
             ? null
             : SnackBarAction(
                 key: const Key('saved-open'),
@@ -679,6 +711,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             for (var i = 0; i < _items.length; i++)
               _LineTile(
                 item: _items[i],
+                belowCost: _belowCost(_items[i]),
                 // Bargained at the counter: the price or a discount on this
                 // line, in a sheet (report #8).
                 onEdit: () async {
@@ -1518,9 +1551,14 @@ class _LineTile extends StatelessWidget {
     required this.item,
     required this.onRemove,
     required this.onEdit,
+    this.belowCost,
   });
 
   final SaleItem item;
+
+  /// How far under its cost this line sells; null when it does not, or the
+  /// person may not see cost.
+  final num? belowCost;
   final VoidCallback onRemove;
   final VoidCallback onEdit;
 
@@ -1531,14 +1569,30 @@ class _LineTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       onTap: onEdit,
       title: Text(item.description),
-      subtitle: Text(
-        [
-          '${rupees(item.unitPrice)} × ${item.effectiveQuantity}',
-          // Capped at the line, as the total is.
-          if (item.discount > 0)
-            '− ${rupees(item.discountExceedsLine ? item.gross : item.discount)}',
-          if (item.imei != null && item.imei!.isNotEmpty) 'IMEI ${item.imei}',
-        ].join(' · '),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            [
+              '${rupees(item.unitPrice)} × ${item.effectiveQuantity}',
+              // Capped at the line, as the total is.
+              if (item.discount > 0)
+                '− ${rupees(item.discountExceedsLine ? item.gross : item.discount)}',
+              if (item.imei != null && item.imei!.isNotEmpty)
+                'IMEI ${item.imei}',
+            ].join(' · '),
+          ),
+          // Priced under what it cost the shop (report 2 #25).
+          if (belowCost != null)
+            Text(
+              context.l10n.belowCost(rupees(belowCost)),
+              key: const Key('line-below-cost'),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+        ],
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

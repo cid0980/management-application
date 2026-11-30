@@ -499,7 +499,12 @@ class _ProductFormState extends State<ProductForm>
       maxLength: maxDigitsFor(key),
       decoration: InputDecoration(
         // The same icon as on the record page.
-        prefixIcon: fieldIcon(key) == null ? null : Icon(fieldIcon(key)),
+        // A product's name is a thing, not a person (report 2 #29).
+        prefixIcon: key == 'name'
+            ? const Icon(Icons.inventory_2_outlined)
+            : fieldIcon(key) == null
+            ? null
+            : Icon(fieldIcon(key)),
         label: FieldLabel(label, required: required),
         border: const OutlineInputBorder(),
         isDense: true,

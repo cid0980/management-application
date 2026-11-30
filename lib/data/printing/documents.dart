@@ -943,7 +943,12 @@ Future<Uint8List> buildShopReportPdf({
         _section('How it was paid'),
         if (split.isEmpty) pw.Text('No completed bills.', style: _small),
         for (final m in split.methods)
-          _totalRow('${m.method} (${m.bills} bills)', rupees(m.collected)),
+          _totalRow(
+            m.refunds > 0
+                ? '${m.method} (${m.bills} in, ${m.refunds} back)'
+                : '${m.method} (${m.bills} in)',
+            rupees(m.collected),
+          ),
         if (split.wallet > 0)
           _totalRow('Customer wallet used', rupees(split.wallet)),
         if (split.owed > 0)

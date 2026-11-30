@@ -577,7 +577,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportExpenses.
   ///
   /// In en, this message translates to:
-  /// **'Expenses'**
+  /// **'Expenses, as a spreadsheet (CSV)'**
   String get exportExpenses;
 
   /// No description provided for @homeSpentToday.
@@ -10871,6 +10871,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Returned by a customer'**
   String get reasonReturnedByCustomer;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String rowDue(String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Back {date}'**
+  String rowHandedBack(String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 refund} other{{count} refunds}}'**
+  String reportRefundsCount(int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Part used: {part}'**
+  String historyPart(String part);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Part taken off: {part}'**
+  String historyPartRemoved(String part);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Take a part off'**
+  String get removePart;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Which part comes off?'**
+  String get removePartTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{part} goes back on the shelf and off this job.'**
+  String removePartBody(String part);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{part} put back on the shelf'**
+  String partRemovedSaved(String part);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} below cost'**
+  String belowCost(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Save invite'**
+  String get saveInvite;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of this phone?'**
+  String get logoutQuestion;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'You will need your email and password to come back in.'**
+  String get logoutBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get stayLoggedIn;
 }
 
 class _AppLocalizationsDelegate

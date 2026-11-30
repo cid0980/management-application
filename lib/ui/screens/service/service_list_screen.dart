@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import '../../../domain/common/dates.dart';
 
-import '../../widgets/date_text.dart';
+import 'package:flutter/material.dart';
 
 import '../../../l10n/value_labels.dart';
 
@@ -315,9 +315,17 @@ class _OrderRow extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                  if (due != null)
+                  // One date style everywhere, with what the date is: the
+                  // day it went back for a closed job, the promised day
+                  // otherwise (report 2 #19).
+                  if (order.closed && order.completedAt != null)
                     Text(
-                      monthDay(context, due),
+                      l10n.rowHandedBack(formatDay(order.completedAt!)),
+                      style: theme.textTheme.bodySmall,
+                    )
+                  else if (due != null)
+                    Text(
+                      l10n.rowDue(formatDay(due)),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: lifecycle == OrderLifecycle.overdue
                             ? c.stop

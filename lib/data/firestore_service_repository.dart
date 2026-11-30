@@ -312,6 +312,18 @@ class FirestoreServiceStore extends ChangeNotifier
   }
 
   @override
+  Future<ServiceOrder> removePart(String id, int index) {
+    return _transact(id, (order) {
+      if (index < 0 || index >= order.partsUsed.length) return {};
+      final left = [...order.partsUsed]..removeAt(index);
+      return {
+        'partsUsed': [for (final p in left) p.toMap()],
+        'updatedAt': DateTime.now().toIso8601String(),
+      };
+    });
+  }
+
+  @override
   Future<ServiceOrder> addPart(String id, PartUse part) {
     return _transact(
       id,

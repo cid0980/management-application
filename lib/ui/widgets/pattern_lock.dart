@@ -292,8 +292,8 @@ class _PatternSheetState extends State<_PatternSheet> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l10n.patternDraw),
-          const SizedBox(height: 12),
+          // The pad says "Draw the pattern with a finger" under itself; once
+          // is enough (report 2 #29).
           Center(
             child: PatternLock(
               value: _value,

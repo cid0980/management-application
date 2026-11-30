@@ -143,7 +143,21 @@ class MoreScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.logout, color: AppTheme.primary),
             title: Text(context.l10n.navLogout),
-            onTap: () => context.read<AuthState>().signOut(),
+            key: const Key('more-logout'),
+            // Asked first: it sits right above "Delete my account" (report 2).
+            onTap: () async {
+              final auth = context.read<AuthState>();
+              final sure = await confirmSheet(
+                context,
+                title: context.l10n.logoutQuestion,
+                body: context.l10n.logoutBody,
+                yes: context.l10n.navLogout,
+                no: context.l10n.stayLoggedIn,
+                yesKey: const Key('logout-confirm'),
+                destructive: false,
+              );
+              if (sure) await auth.signOut();
+            },
           ),
           // A Google Play requirement for any app with sign-up. Last, and
           // red, so it is findable without being tapped by accident.

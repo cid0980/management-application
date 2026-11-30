@@ -197,7 +197,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get expenseNoteHint => 'எ.கா. சப்ளையரிடம் A54 டிஸ்ப்ளே';
 
   @override
-  String get expenseCash => 'பணம்';
+  String get expenseCash => 'ரொக்கம்';
 
   @override
   String get expenseKindParts => 'உதிரி பாகங்கள்';
@@ -241,7 +241,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String expenseCashPart(String amount) {
-    return '$amount பணமாக';
+    return '$amount ரொக்கமாக';
   }
 
   @override
@@ -261,7 +261,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get reportAfterExpenses => 'செலவுகளுக்குப் பின்';
 
   @override
-  String get exportExpenses => 'செலவுகள்';
+  String get exportExpenses => 'செலவுகள், விரிதாளாக (CSV)';
 
   @override
   String homeSpentToday(String amount) {
@@ -6348,4 +6348,69 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get reasonReturnedByCustomer => 'வாடிக்கையாளர் திருப்பியது';
+
+  @override
+  String rowDue(String date) {
+    return 'தர வேண்டியது $date';
+  }
+
+  @override
+  String rowHandedBack(String date) {
+    return 'கொடுத்தது $date';
+  }
+
+  @override
+  String reportRefundsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count திருப்பங்கள்',
+      one: '1 திருப்பம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyPart(String part) {
+    return 'பயன்படுத்திய பாகம்: $part';
+  }
+
+  @override
+  String historyPartRemoved(String part) {
+    return 'நீக்கிய பாகம்: $part';
+  }
+
+  @override
+  String get removePart => 'பாகத்தை நீக்கு';
+
+  @override
+  String get removePartTitle => 'எந்தப் பாகம் நீக்க வேண்டும்?';
+
+  @override
+  String removePartBody(String part) {
+    return '$part மீண்டும் ஸ்டாக்கில் சேரும், இந்த வேலையிலிருந்து நீங்கும்.';
+  }
+
+  @override
+  String partRemovedSaved(String part) {
+    return '$part மீண்டும் ஸ்டாக்கில் சேர்க்கப்பட்டது';
+  }
+
+  @override
+  String belowCost(String amount) {
+    return 'அடக்க விலையை விட $amount குறைவு';
+  }
+
+  @override
+  String get saveInvite => 'அழைப்பைச் சேமி';
+
+  @override
+  String get logoutQuestion => 'இந்த போனிலிருந்து வெளியேறவா?';
+
+  @override
+  String get logoutBody =>
+      'மீண்டும் உள்ளே வர மின்னஞ்சலும் கடவுச்சொல்லும் வேண்டும்.';
+
+  @override
+  String get stayLoggedIn => 'இருக்கட்டும்';
 }

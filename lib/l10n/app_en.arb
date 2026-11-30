@@ -228,7 +228,7 @@
   "reportCashLeft": "Cash left in the drawer",
   "reportCashLeftHint": "Cash taken on bills minus expenses paid in cash.",
   "reportAfterExpenses": "After expenses",
-  "exportExpenses": "Expenses",
+  "exportExpenses": "Expenses, as a spreadsheet (CSV)",
   "homeSpentToday": "{amount} spent today",
   "@homeSpentToday": {
     "placeholders": {
@@ -7423,6 +7423,102 @@
   },
   "reasonReturnedByCustomer": "Returned by a customer",
   "@reasonReturnedByCustomer": {
+    "description": "UI text"
+  },
+  "rowDue": "Due {date}",
+  "@rowDue": {
+    "description": "UI text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rowHandedBack": "Back {date}",
+  "@rowHandedBack": {
+    "description": "UI text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportRefundsCount": "{count, plural, =1{1 refund} other{{count} refunds}}",
+  "@reportRefundsCount": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPart": "Part used: {part}",
+  "@historyPart": {
+    "description": "UI text",
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "historyPartRemoved": "Part taken off: {part}",
+  "@historyPartRemoved": {
+    "description": "UI text",
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "removePart": "Take a part off",
+  "@removePart": {
+    "description": "UI text"
+  },
+  "removePartTitle": "Which part comes off?",
+  "@removePartTitle": {
+    "description": "UI text"
+  },
+  "removePartBody": "{part} goes back on the shelf and off this job.",
+  "@removePartBody": {
+    "description": "UI text",
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "partRemovedSaved": "{part} put back on the shelf",
+  "@partRemovedSaved": {
+    "description": "UI text",
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "belowCost": "{amount} below cost",
+  "@belowCost": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saveInvite": "Save invite",
+  "@saveInvite": {
+    "description": "UI text"
+  },
+  "logoutQuestion": "Log out of this phone?",
+  "@logoutQuestion": {
+    "description": "UI text"
+  },
+  "logoutBody": "You will need your email and password to come back in.",
+  "@logoutBody": {
+    "description": "UI text"
+  },
+  "stayLoggedIn": "Stay",
+  "@stayLoggedIn": {
     "description": "UI text"
   }
 }

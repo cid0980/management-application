@@ -142,4 +142,22 @@ void main() {
     expect(cash(sold), 500);
     expect(cash(back), -500);
   });
+
+  test('a refund is counted as a refund, not as a payment (report 2 #20)', () {
+    final day = DateTime(2026, 12, 1, 11);
+    final bill = Sale(
+      id: 'c',
+      status: SaleStatus.cancelled,
+      paymentMethod: 'Cash',
+      items: const [SaleItem(description: 'x', unitPrice: 10)],
+      amountPaid: 10,
+      paidBy: const {'Cash': 10},
+      completedAt: day,
+      refund: Collection(amount: 10, method: 'Cash', at: day),
+    );
+    final cash = paymentSplit([bill], DateRange.day(day)).methods.single;
+    expect(cash.collected, 0);
+    expect(cash.bills, 1);
+    expect(cash.refunds, 1);
+  });
 }

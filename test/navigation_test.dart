@@ -493,6 +493,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Logout'));
     await tester.pumpAndSettle();
+    // Asked first (report 2): "Stay" keeps them in, the second Logout leaves.
+    expect(find.text('Log out of this phone?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('logout-confirm')));
+    await tester.pumpAndSettle();
     expect(locationOf(router), '/login');
   });
 

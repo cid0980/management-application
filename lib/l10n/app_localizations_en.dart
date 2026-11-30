@@ -271,7 +271,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportAfterExpenses => 'After expenses';
 
   @override
-  String get exportExpenses => 'Expenses';
+  String get exportExpenses => 'Expenses, as a spreadsheet (CSV)';
 
   @override
   String homeSpentToday(String amount) {
@@ -6436,4 +6436,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reasonReturnedByCustomer => 'Returned by a customer';
+
+  @override
+  String rowDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String rowHandedBack(String date) {
+    return 'Back $date';
+  }
+
+  @override
+  String reportRefundsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count refunds',
+      one: '1 refund',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyPart(String part) {
+    return 'Part used: $part';
+  }
+
+  @override
+  String historyPartRemoved(String part) {
+    return 'Part taken off: $part';
+  }
+
+  @override
+  String get removePart => 'Take a part off';
+
+  @override
+  String get removePartTitle => 'Which part comes off?';
+
+  @override
+  String removePartBody(String part) {
+    return '$part goes back on the shelf and off this job.';
+  }
+
+  @override
+  String partRemovedSaved(String part) {
+    return '$part put back on the shelf';
+  }
+
+  @override
+  String belowCost(String amount) {
+    return '$amount below cost';
+  }
+
+  @override
+  String get saveInvite => 'Save invite';
+
+  @override
+  String get logoutQuestion => 'Log out of this phone?';
+
+  @override
+  String get logoutBody =>
+      'You will need your email and password to come back in.';
+
+  @override
+  String get stayLoggedIn => 'Stay';
 }

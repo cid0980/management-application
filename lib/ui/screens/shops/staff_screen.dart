@@ -178,6 +178,7 @@ class StaffScreen extends StatelessWidget {
   }) async {
     final controller = TextEditingController();
     var role = ShopRole.staff;
+    String? emailError;
 
     final send = await showInputSheet<bool>(
       context: context,
@@ -195,7 +196,13 @@ class StaffScreen extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: context.l10n.email,
                   helperText: context.l10n.claimFirstSignIn,
+                  helperMaxLines: 3,
+                  errorText: emailError,
+                  errorMaxLines: 3,
                 ),
+                onChanged: (_) {
+                  if (emailError != null) setState(() => emailError = null);
+                },
               ),
               const SizedBox(height: 16),
               SegmentedButton<ShopRole>(
@@ -213,9 +220,30 @@ class StaffScreen extends StatelessWidget {
               onPressed: () => Navigator.pop(context, false),
               child: Text(context.l10n.cancel),
             ),
+            // Checked here, so a wrong email keeps the sheet open with the
+            // reason under the box; and the button says what it does —
+            // nothing is sent (report 2 #27).
             FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(context.l10n.send),
+              key: const Key('invite-save'),
+              onPressed: () {
+                final block = inviteBlockFor(
+                  actor: me,
+                  email: controller.text,
+                  existing: members,
+                );
+                if (block == MembershipRefusal.notAnEmail ||
+                    block == MembershipRefusal.alreadyMember) {
+                  setState(
+                    () => emailError = ruleText(
+                      context,
+                      kMembershipMessages[block]!,
+                    ),
+                  );
+                  return;
+                }
+                Navigator.pop(context, true);
+              },
+              child: Text(context.l10n.saveInvite),
             ),
           ],
         ),

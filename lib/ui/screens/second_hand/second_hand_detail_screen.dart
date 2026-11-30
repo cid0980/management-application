@@ -1,3 +1,4 @@
+import '../../../domain/common/dates.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
@@ -225,8 +226,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             if (device.supplier.isNotEmpty)
               context.l10n.fieldSupplier: device.supplier,
             if (device.purchasedAt != null)
-              context.l10n.purchaseDate: MaterialLocalizations.of(context)
-                  .formatMediumDate(device.purchasedAt!),
+              context.l10n.purchaseDate: formatDay(device.purchasedAt!),
             context.l10n.idProof: device.sellerIdProof.isEmpty
                 ? context.l10n.notRecorded
                 : device.sellerIdProof,
@@ -966,10 +966,7 @@ class _DeclarationCard extends StatelessWidget {
                   agreed != null,
                   agreed == null
                       ? l10n.notAgreed
-                      : l10n.agreedOn(
-                          MaterialLocalizations.of(context)
-                              .formatMediumDate(agreed),
-                        ),
+                      : l10n.agreedOn(formatDay(agreed)),
                 ),
                 tick(
                   device.sellerIdVerified,

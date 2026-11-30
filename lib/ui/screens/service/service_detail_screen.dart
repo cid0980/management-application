@@ -568,6 +568,13 @@ class _Actions extends StatelessWidget {
             icon: const Icon(Icons.memory),
             label: Text(context.l10n.usePartFromStock),
           ),
+          if (order.partsUsed.isNotEmpty)
+            OutlinedButton.icon(
+              key: const Key('remove-part'),
+              onPressed: () => _removePart(context),
+              icon: const Icon(Icons.remove_circle_outline),
+              label: Text(context.l10n.removePart),
+            ),
         ],
         if (order.isShopStock)
           OutlinedButton.icon(
@@ -614,6 +621,13 @@ class _Actions extends StatelessWidget {
             icon: const Icon(Icons.memory),
             label: Text(context.l10n.usePartFromStock),
           ),
+          if (order.partsUsed.isNotEmpty)
+            OutlinedButton.icon(
+              key: const Key('remove-part'),
+              onPressed: () => _removePart(context),
+              icon: const Icon(Icons.remove_circle_outline),
+              label: Text(context.l10n.removePart),
+            ),
         ],
         OutlinedButton.icon(
           onPressed: () {
@@ -747,6 +761,55 @@ class _Actions extends StatelessWidget {
     }
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.partUsedSaved(picked.title))),
+    );
+  }
+
+  /// A part fitted by mistake comes off the job and goes back on the shelf
+  /// (report 2, "for you to check").
+  Future<void> _removePart(BuildContext context) async {
+    final l10n = context.l10n;
+    final repo = context.read<ServiceRepository>();
+    final products = _maybeProducts(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final index = await showInputSheet<int>(
+      context: context,
+      builder: (sheet) => PickSheet(
+        title: Text(l10n.removePartTitle),
+        children: [
+          for (final (i, p) in order.partsUsed.indexed)
+            ListTile(
+              key: Key('remove-part-$i'),
+              leading: const Icon(Icons.memory),
+              title: Text('${p.name} × ${p.quantity}'),
+              onTap: () => Navigator.of(sheet).pop(i),
+            ),
+        ],
+      ),
+    );
+    if (index == null || !context.mounted) return;
+    final part = order.partsUsed[index];
+    final sure = await confirmSheet(
+      context,
+      title: l10n.removePart,
+      body: l10n.removePartBody(part.name),
+      yes: l10n.removePart,
+      no: l10n.keep,
+      yesKey: const Key('remove-part-confirm'),
+    );
+    if (!sure || !context.mounted) return;
+    if (!await guardRun(context, () => repo.removePart(order.id, index))) {
+      return;
+    }
+    if (products != null && part.productId.isNotEmpty) {
+      await products.returnStock(
+        part.productId,
+        quantity: part.quantity,
+        reason: 'Taken off ${order.orderNumber}',
+        reference: order.id,
+      );
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.partRemovedSaved(part.name))),
     );
   }
 
@@ -1530,6 +1593,8 @@ class _HistoryCard extends StatelessWidget {
             ? l10n.historyHandedBackPaid(rupees(num.parse(e.detail)))
             : l10n.historyHandedBack,
       'returned' => l10n.historyReturned,
+      'part' => l10n.historyPart(e.detail),
+      'partRemoved' => l10n.historyPartRemoved(e.detail),
       _ => e.kind,
     };
     final events = order.history.reversed.toList();

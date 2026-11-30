@@ -88,6 +88,9 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// what went into the phone and what it cost, on the job.
   Future<ServiceOrder> addPart(String id, PartUse part);
 
+  /// Takes the part at [index] off the job (the caller puts the stock back).
+  Future<ServiceOrder> removePart(String id, int index);
+
   /// Hand the phone back. The only way to 'Completed'.
   ///
   /// Returns the check rather than throwing when it is blocked: a half-ticked
@@ -337,6 +340,19 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     if (order == null) throw NoSuchOrder(id);
     return _replace(
       order.copyWith(finalPrice: price, updatedAt: DateTime.now()),
+    );
+  }
+
+  @override
+  Future<ServiceOrder> removePart(String id, int index) async {
+    final order = byId(id);
+    if (order == null) throw NoSuchOrder(id);
+    if (index < 0 || index >= order.partsUsed.length) return order;
+    return _replace(
+      order.copyWith(
+        partsUsed: [...order.partsUsed]..removeAt(index),
+        updatedAt: DateTime.now(),
+      ),
     );
   }
 

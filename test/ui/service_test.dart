@@ -1078,4 +1078,33 @@ void main() {
       expect(store.orders.every((o) => o.visitId == 'a'), isTrue);
     });
   });
+
+  testWidgets('the X on an unchanged Edit just closes; a change asks first '
+      '(report 2 #8)', (tester) async {
+    await pumpService(
+      tester,
+      const ServiceDetailScreen(id: 'a'),
+      seed: [_o('a')],
+    );
+    await tester.tap(find.text('Edit').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ServiceIntakeForm), findsOneWidget);
+    await tester.tap(find.byKey(const Key('form-close')));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard your changes?'), findsNothing);
+    expect(find.byType(ServiceIntakeForm), findsNothing);
+
+    await tester.tap(find.text('Edit').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('service-complaintNotes')),
+      'Also the speaker',
+    );
+    await tester.tap(find.byKey(const Key('form-close')));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard your changes?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('discard-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ServiceIntakeForm), findsNothing);
+  });
 }

@@ -42,7 +42,6 @@ class ExpenseListScreen extends StatelessWidget {
       final d = DateTime(e.spentAt.year, e.spentAt.month, e.spentAt.day);
       (days[d] ??= []).add(e);
     }
-    final loc = MaterialLocalizations.of(context);
 
     return Scaffold(
       body: repo.loading && all.isEmpty
@@ -91,7 +90,7 @@ class ExpenseListScreen extends StatelessWidget {
                             child: Text(
                               isSameDay(entry.key, now)
                                   ? l10n.today
-                                  : loc.formatMediumDate(entry.key),
+                                  : formatDay(entry.key),
                               style: theme.textTheme.titleSmall,
                             ),
                           ),

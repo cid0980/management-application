@@ -526,7 +526,10 @@ class HowPaidCard extends StatelessWidget {
                   _LegendRow(
                     swatch: methodColour(m.method),
                     name: m.method,
-                    detail: l10n.reportBillsCount(m.bills),
+                    detail: [
+                      if (m.bills > 0) l10n.reportBillsCount(m.bills),
+                      if (m.refunds > 0) l10n.reportRefundsCount(m.refunds),
+                    ].join(', '),
                     amount: rupees(m.collected),
                   ),
                 if (split.wallet > 0)

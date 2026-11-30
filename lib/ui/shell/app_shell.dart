@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -129,6 +131,18 @@ class AppShell extends StatelessWidget {
               ),
         body: Column(
           children: [
+            // Home has no app bar, so the space under the clock and battery
+            // is a solid strip here, and nothing below it can scroll into
+            // it (report 2 #18; SafeArea alone did not hold on the phone).
+            if (location == '/dashboard')
+              Container(
+                key: const Key('status-bar-strip'),
+                color: Forest.canvas,
+                height: math.max(
+                  MediaQuery.viewPaddingOf(context).top,
+                  MediaQuery.paddingOf(context).top,
+                ),
+              ),
             const OfflineBanner(),
             const _TourOffer(),
             // Long-press the app icon: New repair, Buy phone, New bill, Scan.
@@ -137,7 +151,16 @@ class AppShell extends StatelessWidget {
             const ReminderScheduler(),
             // The phone's home-screen widget, kept in step with Home.
             const ShopWidgetSync(),
-            Expanded(child: child),
+            Expanded(
+              child: location == '/dashboard'
+                  ? MediaQuery(
+                      data: MediaQuery.of(context)
+                          .removePadding(removeTop: true)
+                          .removeViewPadding(removeTop: true),
+                      child: child,
+                    )
+                  : child,
+            ),
           ],
         ),
         bottomNavigationBar: _BottomBar(location: location),

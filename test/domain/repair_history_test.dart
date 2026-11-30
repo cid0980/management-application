@@ -94,4 +94,32 @@ void main() {
     expect(back.history.single.kind, 'received');
     expect(back.history.single.at, DateTime(2026, 11, 25, 10));
   });
+
+  test('a part from stock, and taking it off again, are in the history '
+      '(report 2 #22)', () async {
+    final store = InMemoryServiceStore(seed: const []);
+    addTearDown(store.dispose);
+    HistoryActor.set('owner', 'Asen');
+    await store.save(fresh());
+    await store.addPart(
+      'j1',
+      PartUse(
+        productId: 'p1',
+        name: 'Probe Cable',
+        quantity: 1,
+        unitCost: 50,
+        at: DateTime(2026, 11, 30, 9),
+      ),
+    );
+    var h = store.byId('j1')!.history;
+    expect(h.last.kind, 'part');
+    expect(h.last.detail, 'Probe Cable × 1');
+    expect(h.last.byName, 'Asen');
+
+    await store.removePart('j1', 0);
+    h = store.byId('j1')!.history;
+    expect(store.byId('j1')!.partsUsed, isEmpty);
+    expect(h.last.kind, 'partRemoved');
+    expect(h.last.detail, 'Probe Cable × 1');
+  });
 }

@@ -1,3 +1,4 @@
+import '../../../domain/common/dates.dart';
 import '../../widgets/discard_guard.dart';
 import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
@@ -1919,10 +1920,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
-                      context.l10n.idFromEarlier(
-                        MaterialLocalizations.of(context)
-                            .formatMediumDate(_idFromEarlier!),
-                      ),
+                      context.l10n.idFromEarlier(formatDay(_idFromEarlier!)),
                       key: const Key('idcard-from-earlier'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -2803,10 +2801,7 @@ class _DateTile extends StatelessWidget {
           prefixIcon: const Icon(Icons.event_outlined),
           suffixIcon: HelpButton(title: label, body: help),
         ),
-        child: Text(
-          MaterialLocalizations.of(context).formatMediumDate(value),
-          style: theme.textTheme.bodyLarge,
-        ),
+        child: Text(formatDay(value), style: theme.textTheme.bodyLarge),
       ),
     );
   }

@@ -102,11 +102,21 @@ List<ItemSales> topSellers(
 /// - **wallet** is store credit used on bills, which is no new money at all.
 /// - **owed** is what customers still owe on these bills.
 class MethodTotal {
-  const MethodTotal(this.method, this.collected, this.bills);
+  const MethodTotal(
+    this.method,
+    this.collected,
+    this.bills, [
+    this.refunds = 0,
+  ]);
 
   final String method;
   final num collected;
+
+  /// Money that came in: a refund is not a payment (report 2 #20).
   final int bills;
+
+  /// Money that went back out by this method.
+  final int refunds;
 }
 
 class PaymentSplit {
@@ -129,15 +139,21 @@ PaymentSplit paymentSplit(
   DateRange range, {
   Iterable<ServiceOrder> orders = const [],
 }) {
-  final totals = <String, (num, int)>{};
+  final totals = <String, (num, int, int)>{};
   num wallet = 0;
   num owed = 0;
   void add(String method, num amount, {bool bill = false}) {
     if (amount == 0) return;
-    final (sum, bills) = totals[method] ?? (0, 0);
+    final (sum, bills, refunds) = totals[method] ?? (0, 0, 0);
     // Negative amounts are money handed back (a refund, change on an
-    // advance) and come off the method they went out by.
-    totals[method] = (roundMoney(sum + amount), bills + (bill ? 1 : 0));
+    // advance) and come off the method they went out by. They are counted
+    // as refunds, not payments (report 2 #20).
+    final out = amount < 0;
+    totals[method] = (
+      roundMoney(sum + amount),
+      bills + (bill && !out ? 1 : 0),
+      refunds + (bill && out ? 1 : 0),
+    );
   }
 
   for (final sale in sales) {
@@ -210,7 +226,8 @@ PaymentSplit paymentSplit(
     }
   }
   final methods = [
-    for (final e in totals.entries) MethodTotal(e.key, e.value.$1, e.value.$2),
+    for (final e in totals.entries)
+      MethodTotal(e.key, e.value.$1, e.value.$2, e.value.$3),
   ]..sort((a, b) => b.collected.compareTo(a.collected));
   return PaymentSplit(methods: methods, wallet: wallet, owed: owed);
 }

@@ -259,7 +259,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportAfterExpenses => 'खर्च के बाद';
 
   @override
-  String get exportExpenses => 'खर्च';
+  String get exportExpenses => 'खर्च, स्प्रेडशीट में (CSV)';
 
   @override
   String homeSpentToday(String amount) {
@@ -6235,4 +6235,68 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reasonReturnedByCustomer => 'ग्राहक ने लौटाया';
+
+  @override
+  String rowDue(String date) {
+    return 'देना है $date';
+  }
+
+  @override
+  String rowHandedBack(String date) {
+    return 'लौटाया $date';
+  }
+
+  @override
+  String reportRefundsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count वापसी',
+      one: '1 वापसी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyPart(String part) {
+    return 'लगाया पुर्ज़ा: $part';
+  }
+
+  @override
+  String historyPartRemoved(String part) {
+    return 'हटाया पुर्ज़ा: $part';
+  }
+
+  @override
+  String get removePart => 'पुर्ज़ा हटाएँ';
+
+  @override
+  String get removePartTitle => 'कौन सा पुर्ज़ा हटाना है?';
+
+  @override
+  String removePartBody(String part) {
+    return '$part वापस स्टॉक में जाएगा और इस काम से हटेगा।';
+  }
+
+  @override
+  String partRemovedSaved(String part) {
+    return '$part वापस स्टॉक में रखा गया';
+  }
+
+  @override
+  String belowCost(String amount) {
+    return 'लागत से $amount कम';
+  }
+
+  @override
+  String get saveInvite => 'न्योता सेव करें';
+
+  @override
+  String get logoutQuestion => 'इस फ़ोन से लॉग आउट करें?';
+
+  @override
+  String get logoutBody => 'वापस आने के लिए ईमेल और पासवर्ड चाहिए होगा।';
+
+  @override
+  String get stayLoggedIn => 'रहने दें';
 }
