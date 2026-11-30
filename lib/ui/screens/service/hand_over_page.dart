@@ -12,6 +12,7 @@ import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
 import '../../widgets/form_jump.dart';
+import '../../widgets/discard_guard.dart';
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
@@ -57,7 +58,13 @@ class HandOverPage extends StatefulWidget {
   State<HandOverPage> createState() => _HandOverPageState();
 }
 
-class _HandOverPageState extends State<HandOverPage> {
+class _HandOverPageState extends State<HandOverPage>
+    with DiscardGuard<HandOverPage> {
+  // The ticks save as they are tapped; the price and how it was paid do not,
+  // so Back asks before losing them (like report 2 #8).
+  @override
+  String formState() => '${_price.text}|$_method|$_changeMethod';
+
   late final TextEditingController _price;
   String _method = 'Cash';
 
@@ -176,7 +183,7 @@ class _HandOverPageState extends State<HandOverPage> {
           key: const Key('form-close'),
           icon: const Icon(Icons.arrow_back),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).pop(false),
+          onPressed: closeForm,
         ),
         title: Text(l10n.handThePhoneBack),
       ),
