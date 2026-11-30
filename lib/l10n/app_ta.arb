@@ -1626,5 +1626,6 @@
   "givenBackLabel": "திருப்பித் தந்தது",
   "wholeNumbersOnly": "முழு எண்கள் மட்டும்",
   "changeGivenBack": "திருப்பிக் கொடுத்த மீதி",
-  "financePays": "{company} செலுத்துவது"
+  "financePays": "{company} செலுத்துவது",
+  "refundSameWays": "வந்த வழியே திருப்பி"
 }

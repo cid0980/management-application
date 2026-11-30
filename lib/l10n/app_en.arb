@@ -6657,5 +6657,9 @@
         "type": "String"
       }
     }
+  },
+  "refundSameWays": "Back the way it came",
+  "@refundSameWays": {
+    "description": "Cancel a split bill: each part back by its own method"
   }
 }

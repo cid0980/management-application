@@ -44,8 +44,9 @@ void main() {
   });
 
   test('a financed bill is the financier\'s, not owed by the customer', () {
-    final s = paymentSplit([_bill('a', 'Bajaj Finance', 20000, paid: 0)],
-        today);
+    final s = paymentSplit([
+      _bill('a', 'Bajaj Finance', 20000, paid: 0),
+    ], today);
     expect(s.methods.single.collected, 20000);
     expect(s.owed, 0);
   });
@@ -65,34 +66,39 @@ void main() {
     expect(s.isEmpty, isTrue);
   });
 
-  test('a balance collected later counts on its own day, by its own method',
-      () {
-    final lastWeek = DateTime(2026, 11, 15, 11);
-    final bill = Sale(
-      id: 'b',
-      status: SaleStatus.completed,
-      paymentMethod: 'Cash',
-      // 400 at the counter last week, 600 by UPI today.
-      amountPaid: 1000,
-      completedAt: lastWeek,
-      items: const [SaleItem(description: 'x', unitPrice: 1000)],
-      collections: [
-        Collection(amount: 600, method: 'UPI', at: DateTime(2026, 11, 22, 10)),
-      ],
-    );
-    final todaySplit = paymentSplit([bill], today);
-    expect(todaySplit.methods.single.method, 'UPI');
-    expect(todaySplit.methods.single.collected, 600);
-    // A payment of its own, counted as one.
-    expect(todaySplit.methods.single.bills, 1);
+  test(
+    'a balance collected later counts on its own day, by its own method',
+    () {
+      final lastWeek = DateTime(2026, 11, 15, 11);
+      final bill = Sale(
+        id: 'b',
+        status: SaleStatus.completed,
+        paymentMethod: 'Cash',
+        // 400 at the counter last week, 600 by UPI today.
+        amountPaid: 1000,
+        completedAt: lastWeek,
+        items: const [SaleItem(description: 'x', unitPrice: 1000)],
+        collections: [
+          Collection(
+            amount: 600,
+            method: 'UPI',
+            at: DateTime(2026, 11, 22, 10),
+          ),
+        ],
+      );
+      final todaySplit = paymentSplit([bill], today);
+      expect(todaySplit.methods.single.method, 'UPI');
+      expect(todaySplit.methods.single.collected, 600);
+      // A payment of its own, counted as one.
+      expect(todaySplit.methods.single.bills, 1);
 
-    final thatDay = paymentSplit(
-      [bill],
-      DateRange(DateTime(2026, 11, 15), DateTime(2026, 11, 15)),
-    );
-    expect(thatDay.methods.single.method, 'Cash');
-    expect(thatDay.methods.single.collected, 400);
-  });
+      final thatDay = paymentSplit([
+        bill,
+      ], DateRange(DateTime(2026, 11, 15), DateTime(2026, 11, 15)));
+      expect(thatDay.methods.single.method, 'Cash');
+      expect(thatDay.methods.single.collected, 400);
+    },
+  );
 
   test('repairs count too: the advance on intake day, the rest at pickup', () {
     final repair = ServiceOrder(
@@ -116,5 +122,24 @@ void main() {
     );
     expect(onIntakeDay.methods.single.method, 'UPI');
     expect(onIntakeDay.methods.single.collected, 500);
+  });
+
+  test('a split bill cancelled "back the way it came": each part off its '
+      'own method (#44)', () {
+    final at = DateTime(2026, 11, 22, 11);
+    final bill = Sale(
+      id: 's',
+      status: SaleStatus.cancelled,
+      paymentMethod: 'Split',
+      amountPaid: 1070,
+      paidBy: const {'Cash': 300, 'UPI': 770},
+      completedAt: at,
+      refund: Collection(amount: 1070, method: 'Split', at: at),
+      items: [SaleItem(description: 'x', unitPrice: 1070)],
+    );
+    final s = paymentSplit([bill], today);
+    final by = {for (final m in s.methods) m.method: m.collected};
+    expect(by['Cash'] ?? 0, 0);
+    expect(by['UPI'] ?? 0, 0);
   });
 }

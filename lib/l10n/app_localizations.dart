@@ -9887,6 +9887,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{company} pays'**
   String financePays(String company);
+
+  /// Cancel a split bill: each part back by its own method
+  ///
+  /// In en, this message translates to:
+  /// **'Back the way it came'**
+  String get refundSameWays;
 }
 
 class _AppLocalizationsDelegate

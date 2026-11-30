@@ -260,7 +260,7 @@ class _Actions extends StatelessWidget {
         // What was paid at the counter has to go back somehow: asked.
         toRefund: sale.completed ? sale.counterPaid : 0,
         // Back the way it came in, until somebody picks otherwise (#26).
-        paidBy: sale.paymentMethod,
+        paidBy: (sale.paidBy?.length ?? 0) > 1 ? 'Split' : sale.paymentMethod,
         hasCustomer: sale.customerId != null,
         movesStock: sale.stockLines.isNotEmpty,
       ),
@@ -417,7 +417,8 @@ class _CancelDialogState extends State<_CancelDialog> {
   late final _amount = TextEditingController(
     text: widget.toRefund > 0 ? formatIndianNumber(widget.toRefund) : '',
   );
-  late String _method = const ['Cash', 'UPI', 'Card'].contains(widget.paidBy)
+  late String _method =
+      const ['Cash', 'UPI', 'Card', 'Split'].contains(widget.paidBy)
       ? widget.paidBy
       : 'Cash';
   String? _error;
@@ -504,9 +505,19 @@ class _CancelDialogState extends State<_CancelDialog> {
           const SizedBox(height: 6),
           ChoiceRow<String>(
             key: const Key('cancel-refund'),
-            values: ['Cash', 'UPI', 'Card', if (widget.hasCustomer) 'Wallet'],
+            values: [
+              if (widget.paidBy == 'Split') 'Split',
+              'Cash',
+              'UPI',
+              'Card',
+              if (widget.hasCustomer) 'Wallet',
+            ],
             selected: _method,
-            labelOf: (m) => m == 'Wallet' ? context.l10n.refundToWallet : m,
+            labelOf: (m) => switch (m) {
+              'Wallet' => context.l10n.refundToWallet,
+              'Split' => context.l10n.refundSameWays,
+              _ => m,
+            },
             keyOf: (m) => Key('refund-$m'),
             onPicked: (m) => setState(() => _method = m),
           ),

@@ -5698,4 +5698,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String financePays(String company) {
     return '$company देगा';
   }
+
+  @override
+  String get refundSameWays => 'जैसे आया वैसे वापस';
 }

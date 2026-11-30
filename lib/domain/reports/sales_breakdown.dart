@@ -154,8 +154,21 @@ PaymentSplit paymentSplit(
           add(e.key, e.value, bill: true);
         }
       }
-      // Left on the wallet: no money went out.
-      if (refund.method != 'Wallet' && range.contains(refund.at)) {
+      // Left on the wallet: no money went out. "Split": each part back the
+      // way it came, in proportion (#44).
+      final parts = sale.paidBy ?? const <String, num>{};
+      final partsTotal = parts.values.fold<num>(0, (a, b) => a + b);
+      if (refund.method == 'Split' && partsTotal > 0) {
+        if (range.contains(refund.at)) {
+          for (final e in parts.entries) {
+            add(
+              e.key,
+              -roundMoney(e.value * refund.amount / partsTotal),
+              bill: true,
+            );
+          }
+        }
+      } else if (refund.method != 'Wallet' && range.contains(refund.at)) {
         add(refund.method, -refund.amount, bill: true);
       }
       continue;

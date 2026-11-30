@@ -1626,5 +1626,6 @@
   "givenBackLabel": "वापस दिया",
   "wholeNumbersOnly": "केवल पूरी संख्या",
   "changeGivenBack": "वापस दिया छुट्टा",
-  "financePays": "{company} देगा"
+  "financePays": "{company} देगा",
+  "refundSameWays": "जैसे आया वैसे वापस"
 }
