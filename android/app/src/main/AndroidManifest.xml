@@ -26,10 +26,21 @@
          app still installs on a device without a camera. -->
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
 
+    <!-- Staff attendance: the location is read once, at the moment of a
+         punch, while the app is open. No background location (it needs
+         extra Play Store approval and the shop does not need it). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- The location package's tracking service: this app reads one fix
+             at a punch and never tracks, so it is taken out. -->
+        <service
+            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+            tools:node="remove" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
