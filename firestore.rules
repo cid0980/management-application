@@ -51,6 +51,14 @@ service cloud.firestore {
         : 500;
     }
 
+    // Staff attendance and salary (docs/ATTENDANCE_DESIGN.md) is switched on
+    // per shop by the app's owner in limits/{shopId}; a shop cannot.
+    function attendanceOn(shopId) {
+      return exists(/databases/$(database)/documents/limits/$(shopId))
+        && get(/databases/$(database)/documents/limits/$(shopId))
+             .data.get('attendance', false) == true;
+    }
+
     function isAdminOf(shopId) {
       return isMember(shopId) && get(memberPath(shopId)).data.role == 'admin';
     }
@@ -164,10 +172,82 @@ service cloud.firestore {
       // could write `members/{theirUid}` with role 'admin', add strangers to
       // the shop, or remove other people. A collection that needs tighter
       // rules must be listed here as well as given its own match.
+      //
+      // Attendance and pay are NOT readable by every member: Firestore ORs
+      // matches, so without the read exclusion below every staff member
+      // could read everyone's punches and pay here, whatever the tighter
+      // blocks further down say.
       match /{collection}/{document=**} {
-        allow read: if isMember(shopId);
+        allow read: if isMember(shopId)
+          && !(collection in ['punches', 'punchRequests', 'payRates',
+                              'salaryAdvances', 'salaryMonths']);
         allow write: if isMember(shopId)
-          && !(collection in ['members', 'invites', 'expenses', 'usage']);
+          && !(collection in ['members', 'invites', 'expenses', 'usage',
+                              'attendanceRules', 'punches', 'punchRequests',
+                              'payRates', 'salaryAdvances', 'salaryMonths']);
+      }
+
+      // ATTENDANCE (phase 1). The rules: every member reads them (the punch
+      // needs the shop's spot), only the owner sets them.
+      match /attendanceRules/{doc} {
+        allow read: if isMember(shopId);
+        allow write: if isAdminOf(shopId) && attendanceOn(shopId);
+      }
+
+      // A punch: staff write only their own, only now (server time), only
+      // as a plain punch, and never change or remove it. The owner marks one
+      // by hand and voids a wrong one (an update); nobody deletes.
+      match /punches/{id} {
+        allow read: if isAdminOf(shopId)
+          || (isMember(shopId) && resource.data.uid == request.auth.uid);
+        allow create: if attendanceOn(shopId) && isMember(shopId)
+          && request.resource.data.kind in ['in', 'out']
+          && (isAdminOf(shopId)
+              || (request.resource.data.uid == request.auth.uid
+                  && request.resource.data.by == request.auth.uid
+                  && request.resource.data.source == 'self'
+                  && request.resource.data.at == request.time
+                  && request.resource.data.get('void', false) == false
+                  && request.resource.data.keys().hasOnly([
+                       'uid', 'kind', 'at', 'source', 'by', 'lat', 'lng',
+                       'accuracyM', 'distanceM', 'outsideShop', 'note',
+                       'void'])));
+        allow update: if isAdminOf(shopId) && attendanceOn(shopId);
+        allow delete: if false;
+      }
+
+      // What the owner approves: an offline or forgotten punch, a refused
+      // location. Staff ask for themselves only; the owner decides.
+      match /punchRequests/{id} {
+        allow read: if isAdminOf(shopId)
+          || (isMember(shopId) && resource.data.uid == request.auth.uid);
+        allow create: if attendanceOn(shopId) && isMember(shopId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.kind in ['in', 'out']
+          && request.resource.data.keys().hasOnly([
+               'uid', 'kind', 'claimedAt', 'reason', 'note', 'createdAt',
+               'status', 'name']);
+        allow update: if isAdminOf(shopId) && attendanceOn(shopId);
+        allow delete: if false;
+      }
+
+      // PAY (phase 2): the owner writes; staff read only their own.
+      match /payRates/{uid} {
+        allow read: if isAdminOf(shopId)
+          || (isMember(shopId) && uid == request.auth.uid);
+        allow write: if isAdminOf(shopId) && attendanceOn(shopId);
+      }
+      match /salaryAdvances/{id} {
+        allow read: if isAdminOf(shopId)
+          || (isMember(shopId) && resource.data.uid == request.auth.uid);
+        allow write: if isAdminOf(shopId) && attendanceOn(shopId);
+      }
+      match /salaryMonths/{id} {
+        allow read: if isAdminOf(shopId)
+          || (isMember(shopId) && resource.data.uid == request.auth.uid);
+        allow write: if isAdminOf(shopId) && attendanceOn(shopId);
       }
 
       // PHOTOS USED THIS MONTH (shop_photos.dart, storage.rules).
