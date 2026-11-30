@@ -373,7 +373,7 @@
   "promisedToCustomer": "வாடிக்கையாளருக்குச் சொன்ன நாள்",
   "nobodyOnThatNumber": "அந்த எண்ணில் யாரும் இல்லை — ஆர்டரில் இங்கு எழுதிய எண்ணும் பெயரும் இருக்கும்.",
   "serviceOrdersCouldNotLoad": "சர்வீஸ் ஆர்டர்களை ஏற்ற முடியவில்லை",
-  "searchServiceOrders": "ஆர்டர் எண், வாடிக்கையாளர், மொபைல் அல்லது IMEI",
+  "searchServiceOrders": "பழுதுகளைத் தேடு",
   "noComplaintRecorded": "புகார் எதுவும் பதிவாகவில்லை",
   "notSetTitle": "அமைக்கவில்லை",
   "stockSummary": "{count} இருப்பு · செலவு ₹{cost} · கேட்கும் ₹{asking}",
@@ -1295,7 +1295,7 @@
   "shareReport": "அறிக்கையைப் பகிர்",
   "checksTicked": "{total}-இல் {done} சரிபார்க்கப்பட்டது",
   "beforeItGoesBack": "திருப்பிக் கொடுக்கும் முன் சரிபார்க்கவும்",
-  "searchEverythingHint": "பெயர், எண், IMEI, வேலை அல்லது பில் தேடு",
+  "searchEverythingHint": "எதையும் தேடு",
   "recentlyOpened": "சமீபத்தில் திறந்தவை",
   "searchPages": "பக்கங்கள்",
   "searchEverythingTitle": "எதையும் தேடுங்கள்",
@@ -1764,5 +1764,6 @@
   "patternDrawButton": "பேட்டர்னை வரை",
   "patternRedraw": "மீண்டும் வரை",
   "patternFourDots": "பேட்டர்ன் குறைந்தது 4 புள்ளிகளை இணைக்கும்",
-  "done": "முடிந்தது"
+  "done": "முடிந்தது",
+  "imeiOffPhoneHint": "பெட்டியில் அல்ல, போனில் (*#06#)"
 }

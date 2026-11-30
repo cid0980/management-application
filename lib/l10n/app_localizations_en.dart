@@ -1342,7 +1342,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serviceOrdersCouldNotLoad => 'Service orders could not be loaded';
 
   @override
-  String get searchServiceOrders => 'Order number, customer, device or IMEI';
+  String get searchServiceOrders => 'Search repairs';
 
   @override
   String get noComplaintRecorded => 'No complaint recorded';
@@ -4655,7 +4655,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get beforeItGoesBack => 'Check before it goes back';
 
   @override
-  String get searchEverythingHint => 'Search name, number, IMEI, job or bill';
+  String get searchEverythingHint => 'Search anything';
 
   @override
   String get recentlyOpened => 'Recently opened';
@@ -6353,4 +6353,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get done => 'Done';
+
+  @override
+  String get imeiOffPhoneHint => 'Off the phone (*#06#), not the box';
 }

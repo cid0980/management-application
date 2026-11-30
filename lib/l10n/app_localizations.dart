@@ -2341,7 +2341,7 @@ abstract class AppLocalizations {
   /// Search box in the service list
   ///
   /// In en, this message translates to:
-  /// **'Order number, customer, device or IMEI'**
+  /// **'Search repairs'**
   String get searchServiceOrders;
 
   /// Subtitle on an order with no complaint
@@ -7899,7 +7899,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchEverythingHint.
   ///
   /// In en, this message translates to:
-  /// **'Search name, number, IMEI, job or bill'**
+  /// **'Search anything'**
   String get searchEverythingHint;
 
   /// Search page, before typing: records opened lately on this phone.
@@ -10715,6 +10715,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get done;
+
+  /// Repair form IMEI help
+  ///
+  /// In en, this message translates to:
+  /// **'Off the phone (*#06#), not the box'**
+  String get imeiOffPhoneHint;
 }
 
 class _AppLocalizationsDelegate

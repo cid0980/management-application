@@ -1287,8 +1287,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get serviceOrdersCouldNotLoad => 'சர்வீஸ் ஆர்டர்களை ஏற்ற முடியவில்லை';
 
   @override
-  String get searchServiceOrders =>
-      'ஆர்டர் எண், வாடிக்கையாளர், மொபைல் அல்லது IMEI';
+  String get searchServiceOrders => 'பழுதுகளைத் தேடு';
 
   @override
   String get noComplaintRecorded => 'புகார் எதுவும் பதிவாகவில்லை';
@@ -4537,7 +4536,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get beforeItGoesBack => 'திருப்பிக் கொடுக்கும் முன் சரிபார்க்கவும்';
 
   @override
-  String get searchEverythingHint => 'பெயர், எண், IMEI, வேலை அல்லது பில் தேடு';
+  String get searchEverythingHint => 'எதையும் தேடு';
 
   @override
   String get recentlyOpened => 'சமீபத்தில் திறந்தவை';
@@ -6212,4 +6211,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get done => 'முடிந்தது';
+
+  @override
+  String get imeiOffPhoneHint => 'பெட்டியில் அல்ல, போனில் (*#06#)';
 }

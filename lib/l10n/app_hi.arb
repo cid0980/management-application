@@ -373,7 +373,7 @@
   "promisedToCustomer": "ग्राहक से वादा",
   "nobodyOnThatNumber": "उस नंबर पर कोई नहीं — ऑर्डर में यहाँ लिखा नंबर और नाम रहेगा।",
   "serviceOrdersCouldNotLoad": "सर्विस ऑर्डर लोड नहीं हो सके",
-  "searchServiceOrders": "ऑर्डर नंबर, ग्राहक, डिवाइस या IMEI",
+  "searchServiceOrders": "रिपेयर खोजें",
   "noComplaintRecorded": "कोई शिकायत दर्ज नहीं",
   "notSetTitle": "सेट नहीं",
   "stockSummary": "{count} मौजूद · लागत ₹{cost} · माँग ₹{asking}",
@@ -1295,7 +1295,7 @@
   "shareReport": "रिपोर्ट भेजें",
   "checksTicked": "{total} में से {done} पर टिक",
   "beforeItGoesBack": "लौटाने से पहले जाँचें",
-  "searchEverythingHint": "नाम, नंबर, IMEI, जॉब या बिल खोजें",
+  "searchEverythingHint": "कुछ भी खोजें",
   "recentlyOpened": "हाल में खोले गए",
   "searchPages": "पेज",
   "searchEverythingTitle": "कुछ भी खोजें",
@@ -1764,5 +1764,6 @@
   "patternDrawButton": "पैटर्न बनाएँ",
   "patternRedraw": "फिर बनाएँ",
   "patternFourDots": "पैटर्न में कम से कम 4 बिंदु जुड़ते हैं",
-  "done": "हो गया"
+  "done": "हो गया",
+  "imeiOffPhoneHint": "डिब्बे से नहीं, फ़ोन से (*#06#)"
 }

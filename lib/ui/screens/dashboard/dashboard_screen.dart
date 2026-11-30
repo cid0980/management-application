@@ -152,112 +152,118 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: ColoredBox(
         color: Forest.canvas,
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            _TopBar(
-              shopName: auth.shopName ?? l10n.appTitle,
-              initials: auth.user?.initials ?? '?',
-              now: now,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  KeyedSubtree(
-                    key: const Key('home-today'),
-                    child: _TillCard(
-                      takings: board.takings,
-                      bills: board.bills,
-                      repairs: repairTakingsOn(orders.orders, now),
-                      split: split,
-                      spent: _spentToday(context, now),
-                      hidden: _hideMoney,
-                      onToggleHidden: () =>
-                          setState(() => _hideMoney = !_hideMoney),
-                      // The owner's way into today's full figures.
-                      onOpen: auth.isAdmin
-                          ? () => openPage(context, '/reports?period=today')
-                          : null,
-                    ),
-                  ),
-                  // Punch in / out, when the shop has attendance on (draws
-                  // nothing otherwise).
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: PunchCard(),
-                  ),
-                  const SizedBox(height: 12),
-                  const KeyedSubtree(
-                    key: Key('home-actions'),
-                    child: _BentoDeck(),
-                  ),
-                  const SizedBox(height: 22),
-                  _SectionBar(
-                    title: l10n.homeNeedsAction,
-                    action: _AllPill(
-                      key: const Key('home-all-repairs'),
-                      label: l10n.homeAllCount(
-                        (board.tile(BoardTile.pendingOrders).value ?? 0)
-                            .toInt(),
+        // Below the clock and battery: scrolled content used to slide under
+        // them (#15).
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              _TopBar(
+                shopName: auth.shopName ?? l10n.appTitle,
+                initials: auth.user?.initials ?? '?',
+                now: now,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    KeyedSubtree(
+                      key: const Key('home-today'),
+                      child: _TillCard(
+                        takings: board.takings,
+                        bills: board.bills,
+                        repairs: repairTakingsOn(orders.orders, now),
+                        split: split,
+                        spent: _spentToday(context, now),
+                        hidden: _hideMoney,
+                        onToggleHidden: () =>
+                            setState(() => _hideMoney = !_hideMoney),
+                        // The owner's way into today's full figures.
+                        onOpen: auth.isAdmin
+                            ? () => openPage(context, '/reports?period=today')
+                            : null,
                       ),
-                      onTap: () => context.go('/service'),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  if (orders.error != null)
-                    _Unreadable(message: orders.error!)
-                  else ...[
-                    _FilterRail(
-                      key: const Key('home-queue'),
-                      counts: {
-                        for (final k in BenchKind.values) k: queues[k]!.length,
-                      },
-                      selected: kind,
-                      onPick: (k) => setState(() => _picked = k),
+                    // Punch in / out, when the shop has attendance on (draws
+                    // nothing otherwise).
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: PunchCard(),
                     ),
                     const SizedBox(height: 12),
-                    if (jobs.isEmpty)
-                      const _EmptyStub()
-                    else
-                      for (final (i, job) in jobs.take(_cards).indexed) ...[
-                        if (i > 0) const SizedBox(height: 10),
-                        _JobStub(order: job, kind: kind, now: now),
-                      ],
-                    if (jobs.length > _cards)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: OutlinedButton(
-                          onPressed: () => context.go(_queueRoute(kind)),
-                          child: Text(l10n.homeAllCount(jobs.length)),
+                    const KeyedSubtree(
+                      key: Key('home-actions'),
+                      child: _BentoDeck(),
+                    ),
+                    const SizedBox(height: 22),
+                    _SectionBar(
+                      title: l10n.homeNeedsAction,
+                      action: _AllPill(
+                        key: const Key('home-all-repairs'),
+                        label: l10n.homeAllCount(
+                          (board.tile(BoardTile.pendingOrders).value ?? 0)
+                              .toInt(),
                         ),
+                        onTap: () => context.go('/service'),
                       ),
-                  ],
-                  const SizedBox(height: 22),
-                  _SectionBar(title: l10n.homeAlsoToday),
-                  const SizedBox(height: 10),
-                  _BoardGrid(
-                    children: [
-                      if (dues != null)
-                        _DuesCard(
-                          count: board.tile(BoardTile.duePayments),
-                          accounts: dues,
-                          hidden: _hideMoney,
+                    ),
+                    const SizedBox(height: 10),
+                    if (orders.error != null)
+                      _Unreadable(message: orders.error!)
+                    else ...[
+                      _FilterRail(
+                        key: const Key('home-queue'),
+                        counts: {
+                          for (final k in BenchKind.values)
+                            k: queues[k]!.length,
+                        },
+                        selected: kind,
+                        onPick: (k) => setState(() => _picked = k),
+                      ),
+                      const SizedBox(height: 12),
+                      if (jobs.isEmpty)
+                        const _EmptyStub()
+                      else
+                        for (final (i, job) in jobs.take(_cards).indexed) ...[
+                          if (i > 0) const SizedBox(height: 10),
+                          _JobStub(order: job, kind: kind, now: now),
+                        ],
+                      if (jobs.length > _cards)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: OutlinedButton(
+                            onPressed: () => context.go(_queueRoute(kind)),
+                            child: Text(l10n.homeAllCount(jobs.length)),
+                          ),
                         ),
-                      if (board.tiles.containsKey(BoardTile.openEnquiries))
-                        _WantedCard(
-                          count: board.tile(BoardTile.openEnquiries),
-                          asked: asked,
-                        ),
-                      for (final tile in extra)
-                        _TileCard(tile: tile, count: board.tile(tile)),
                     ],
-                  ),
-                ],
+                    const SizedBox(height: 22),
+                    _SectionBar(title: l10n.homeAlsoToday),
+                    const SizedBox(height: 10),
+                    _BoardGrid(
+                      children: [
+                        if (dues != null)
+                          _DuesCard(
+                            count: board.tile(BoardTile.duePayments),
+                            accounts: dues,
+                            hidden: _hideMoney,
+                          ),
+                        if (board.tiles.containsKey(BoardTile.openEnquiries))
+                          _WantedCard(
+                            count: board.tile(BoardTile.openEnquiries),
+                            asked: asked,
+                          ),
+                        for (final tile in extra)
+                          _TileCard(tile: tile, count: board.tile(tile)),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

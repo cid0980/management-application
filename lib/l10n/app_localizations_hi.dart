@@ -1278,7 +1278,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get serviceOrdersCouldNotLoad => 'सर्विस ऑर्डर लोड नहीं हो सके';
 
   @override
-  String get searchServiceOrders => 'ऑर्डर नंबर, ग्राहक, डिवाइस या IMEI';
+  String get searchServiceOrders => 'रिपेयर खोजें';
 
   @override
   String get noComplaintRecorded => 'कोई शिकायत दर्ज नहीं';
@@ -4490,7 +4490,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get beforeItGoesBack => 'लौटाने से पहले जाँचें';
 
   @override
-  String get searchEverythingHint => 'नाम, नंबर, IMEI, जॉब या बिल खोजें';
+  String get searchEverythingHint => 'कुछ भी खोजें';
 
   @override
   String get recentlyOpened => 'हाल में खोले गए';
@@ -6151,4 +6151,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get done => 'हो गया';
+
+  @override
+  String get imeiOffPhoneHint => 'डिब्बे से नहीं, फ़ोन से (*#06#)';
 }

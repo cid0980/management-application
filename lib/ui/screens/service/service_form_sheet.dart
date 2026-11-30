@@ -615,9 +615,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm> {
             ),
             _field(
               'imei',
-              'IMEI — off the phone, not the box',
+              'IMEI',
               errors,
               keyboard: TextInputType.number,
+              // Short label, the advice under the box (#21).
+              help: context.l10n.imeiOffPhoneHint,
               // The phone is in the hand. If it switches on, *#06# puts the
               // IMEI barcode on its own screen.
               suffix: ImeiScanButton(

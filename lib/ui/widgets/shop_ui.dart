@@ -453,6 +453,9 @@ class FormSection extends StatelessWidget {
     child: Row(
       children: [
         Flexible(
+          // Most of the row is the title's; the line only fills what is
+          // left, so "Estimate & schedule" stays on one line (#21).
+          flex: 6,
           // The * is part of the title, so when a long title wraps (Tamil,
           // Hindi) it stays after the last word instead of drifting off to
           // the edge (FM #58).
@@ -735,41 +738,46 @@ class PickRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: SizedBox(
         height: 40,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [
-            for (final v in shown)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: ChoiceChip(
-                  key: prefix == null ? null : Key('option-$prefix-$v'),
-                  // Built-in values in the phone's language (FM #24).
-                  label: Text(shopValue(context, v)),
-                  avatar: leadingOf?.call(v),
-                  showCheckmark: false,
-                  selected: v == picked,
-                  // The picked one in navy, as a filled button reads.
-                  selectedColor: scheme.primary,
-                  side: v == picked ? BorderSide(color: scheme.primary) : null,
-                  labelStyle: v == picked
-                      ? TextStyle(
-                          color: scheme.onPrimary,
-                          fontWeight: FontWeight.w600,
-                        )
-                      : null,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: (_) => onPicked(v),
+        // A faded right edge while more is hidden (#23).
+        child: EdgeFade(
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final v in shown)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ChoiceChip(
+                    key: prefix == null ? null : Key('option-$prefix-$v'),
+                    // Built-in values in the phone's language (FM #24).
+                    label: Text(shopValue(context, v)),
+                    avatar: leadingOf?.call(v),
+                    showCheckmark: false,
+                    selected: v == picked,
+                    // The picked one in navy, as a filled button reads.
+                    selectedColor: scheme.primary,
+                    side: v == picked
+                        ? BorderSide(color: scheme.primary)
+                        : null,
+                    labelStyle: v == picked
+                        ? TextStyle(
+                            color: scheme.onPrimary,
+                            fontWeight: FontWeight.w600,
+                          )
+                        : null,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) => onPicked(v),
+                  ),
                 ),
-              ),
-            if (canAdd)
-              ActionChip(
-                key: prefix == null ? null : Key('create-$prefix'),
-                avatar: const Icon(Icons.add, size: 18),
-                label: Text(addLabel!(typed.trim())),
-                visualDensity: VisualDensity.compact,
-                onPressed: () => onAdd!(typed.trim()),
-              ),
-          ],
+              if (canAdd)
+                ActionChip(
+                  key: prefix == null ? null : Key('create-$prefix'),
+                  avatar: const Icon(Icons.add, size: 18),
+                  label: Text(addLabel!(typed.trim())),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => onAdd!(typed.trim()),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -823,33 +831,36 @@ class ToggleRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: SizedBox(
         height: 40,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [
-            for (final v in shown)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: FilterChip(
-                  key: prefix == null ? null : Key('option-$prefix-$v'),
-                  // Built-in values in the phone's language (FM #24).
-                  label: Text(shopValue(context, v)),
-                  selected: picked.contains(v),
-                  selectedColor: scheme.primary,
-                  checkmarkColor: scheme.onPrimary,
-                  side: picked.contains(v)
-                      ? BorderSide(color: scheme.primary)
-                      : null,
-                  labelStyle: picked.contains(v)
-                      ? TextStyle(
-                          color: scheme.onPrimary,
-                          fontWeight: FontWeight.w600,
-                        )
-                      : null,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: (on) => onToggle(v, on),
+        // A faded right edge while more is hidden (#23).
+        child: EdgeFade(
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final v in shown)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: FilterChip(
+                    key: prefix == null ? null : Key('option-$prefix-$v'),
+                    // Built-in values in the phone's language (FM #24).
+                    label: Text(shopValue(context, v)),
+                    selected: picked.contains(v),
+                    selectedColor: scheme.primary,
+                    checkmarkColor: scheme.onPrimary,
+                    side: picked.contains(v)
+                        ? BorderSide(color: scheme.primary)
+                        : null,
+                    labelStyle: picked.contains(v)
+                        ? TextStyle(
+                            color: scheme.onPrimary,
+                            fontWeight: FontWeight.w600,
+                          )
+                        : null,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (on) => onToggle(v, on),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1089,39 +1100,41 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return SingleChildScrollView(
-      controller: _scroll,
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final v in widget.values)
-            Padding(
-              key: v == widget.selected ? _chosen : null,
-              padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(
-                key: widget.keyOf?.call(v),
-                label: Text(widget.labelOf(v)),
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
-                selected: v == widget.selected,
-                selectedColor: scheme.primary,
-                side: v == widget.selected
-                    ? BorderSide(color: scheme.primary)
-                    : null,
-                labelStyle: v == widget.selected
-                    ? TextStyle(
-                        color: scheme.onPrimary,
-                        fontWeight: FontWeight.w600,
-                      )
-                    : null,
-                // The chosen one stays drawn as chosen; tapping it again
-                // does nothing.
-                onSelected: (_) {
-                  if (v != widget.selected) widget.onPicked(v);
-                },
+    return EdgeFade(
+      child: SingleChildScrollView(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final v in widget.values)
+              Padding(
+                key: v == widget.selected ? _chosen : null,
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  key: widget.keyOf?.call(v),
+                  label: Text(widget.labelOf(v)),
+                  showCheckmark: false,
+                  visualDensity: VisualDensity.compact,
+                  selected: v == widget.selected,
+                  selectedColor: scheme.primary,
+                  side: v == widget.selected
+                      ? BorderSide(color: scheme.primary)
+                      : null,
+                  labelStyle: v == widget.selected
+                      ? TextStyle(
+                          color: scheme.onPrimary,
+                          fontWeight: FontWeight.w600,
+                        )
+                      : null,
+                  // The chosen one stays drawn as chosen; tapping it again
+                  // does nothing.
+                  onSelected: (_) {
+                    if (v != widget.selected) widget.onPicked(v);
+                  },
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1174,11 +1187,15 @@ class ActionTile extends StatelessWidget {
               children: [
                 Icon(icon, size: 24, color: scheme.primary),
                 const SizedBox(height: 6),
-                Text(
+                // Whole words only: "Declaration" was broken mid-word (#14).
+                FitWordsText(
                   label,
+                  // The tile's width less its padding, when in a row.
+                  width: switch (_TileWidth.of(context)) {
+                    final w? => w - 14,
+                    null => null,
+                  },
                   textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -1201,17 +1218,38 @@ class ActionTileRow extends StatelessWidget {
   final List<Widget> tiles;
 
   @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, t) in tiles.indexed) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(child: t),
-        ],
-      ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    // Each tile's width, worked out here once: a tile's words are fitted to
+    // it without measuring inside IntrinsicHeight (which cannot).
+    builder: (context, box) => _TileWidth(
+      width: box.maxWidth.isFinite && tiles.isNotEmpty
+          ? (box.maxWidth - 8 * (tiles.length - 1)) / tiles.length
+          : null,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, t) in tiles.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(child: t),
+            ],
+          ],
+        ),
+      ),
     ),
   );
+}
+
+class _TileWidth extends InheritedWidget {
+  const _TileWidth({required this.width, required super.child});
+
+  final double? width;
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TileWidth>()?.width;
+
+  @override
+  bool updateShouldNotify(_TileWidth old) => old.width != width;
 }
 
 /// TEXT WHOSE WORDS ARE NEVER BROKEN
@@ -1227,42 +1265,102 @@ class FitWordsText extends StatelessWidget {
     required this.style,
     this.maxLines = 2,
     this.minScale = 0.6,
+    this.textAlign,
+    this.width,
   });
+
+  final TextAlign? textAlign;
+
+  /// The width to fit, when the caller knows it (no LayoutBuilder then, so
+  /// it works inside IntrinsicHeight).
+  final double? width;
 
   final String text;
   final TextStyle style;
   final int maxLines;
   final double minScale;
 
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      var scale = 1.0;
-      if (box.maxWidth.isFinite) {
-        final direction = Directionality.of(context);
-        final textScaler = MediaQuery.textScalerOf(context);
-        for (final word in text.split(RegExp(r'\s+'))) {
-          if (word.isEmpty) continue;
-          final painter = TextPainter(
-            text: TextSpan(text: word, style: style),
-            textDirection: direction,
-            textScaler: textScaler,
-            maxLines: 1,
-          )..layout();
-          final need = painter.width;
-          painter.dispose();
-          if (need > box.maxWidth) {
-            scale = (box.maxWidth / need).clamp(minScale, scale);
-          }
+  Text _fitted(BuildContext context, double maxWidth) {
+    var scale = 1.0;
+    if (maxWidth.isFinite && maxWidth > 0) {
+      final direction = Directionality.of(context);
+      final textScaler = MediaQuery.textScalerOf(context);
+      for (final word in text.split(RegExp(r'\s+'))) {
+        if (word.isEmpty) continue;
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: style),
+          textDirection: direction,
+          textScaler: textScaler,
+          maxLines: 1,
+        )..layout();
+        final need = painter.width;
+        painter.dispose();
+        if (need > maxWidth) {
+          scale = (maxWidth / need).clamp(minScale, scale);
         }
       }
-      final size = (style.fontSize ?? 14) * scale;
-      return Text(
-        text,
-        maxLines: maxLines,
-        overflow: TextOverflow.ellipsis,
-        style: style.copyWith(fontSize: size),
+    }
+    return Text(
+      text,
+      maxLines: maxLines,
+      textAlign: textAlign,
+      overflow: TextOverflow.ellipsis,
+      style: style.copyWith(fontSize: (style.fontSize ?? 14) * scale),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = width;
+    if (w != null) return _fitted(context, w);
+    return LayoutBuilder(
+      builder: (context, box) => _fitted(context, box.maxWidth),
+    );
+  }
+}
+
+/// A SIDEWAYS ROW THAT SAYS IT SCROLLS
+///
+/// While more of the row is hidden off the right edge, that edge fades out,
+/// so the cut chip reads as "more this way" rather than as a broken label
+/// (report #23). At the end of the row the fade is gone.
+class EdgeFade extends StatefulWidget {
+  const EdgeFade({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<EdgeFade> createState() => _EdgeFadeState();
+}
+
+class _EdgeFadeState extends State<EdgeFade> {
+  bool _more = false;
+
+  bool _update(ScrollMetrics m) {
+    if (m.axis != Axis.horizontal) return false;
+    final more = m.extentAfter > 1;
+    if (more != _more) setState(() => _more = more);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _update(n.metrics),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) => _update(n.metrics),
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => LinearGradient(
+              colors: [
+                Colors.black,
+                Colors.black,
+                _more ? Colors.transparent : Colors.black,
+              ],
+              stops: const [0, 0.88, 1],
+            ).createShader(rect),
+            child: widget.child,
+          ),
+        ),
       );
-    },
-  );
 }

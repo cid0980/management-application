@@ -1563,7 +1563,7 @@
   "@serviceOrdersCouldNotLoad": {
     "description": "Service list: the read failed"
   },
-  "searchServiceOrders": "Order number, customer, device or IMEI",
+  "searchServiceOrders": "Search repairs",
   "@searchServiceOrders": {
     "description": "Search box in the service list"
   },
@@ -5158,7 +5158,7 @@
       }
     }
   },
-  "searchEverythingHint": "Search name, number, IMEI, job or bill",
+  "searchEverythingHint": "Search anything",
   "recentlyOpened": "Recently opened",
   "@recentlyOpened": {
     "description": "Search page, before typing: records opened lately on this phone."
@@ -7307,5 +7307,9 @@
   "done": "Done",
   "@done": {
     "description": "Pattern lock sheet"
+  },
+  "imeiOffPhoneHint": "Off the phone (*#06#), not the box",
+  "@imeiOffPhoneHint": {
+    "description": "Repair form IMEI help"
   }
 }
