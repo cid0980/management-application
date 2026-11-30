@@ -243,6 +243,7 @@ class _SalaryCardState extends State<SalaryCard> {
     final amount = TextEditingController(
       text: current == null ? '' : formatIndianNumber(current.rate),
     );
+    String? err;
     final ok = await showInputSheet<bool>(
       context: context,
       builder: (sheet) => StatefulBuilder(
@@ -267,7 +268,9 @@ class _SalaryCardState extends State<SalaryCard> {
                 decoration: InputDecoration(
                   label: FieldLabel(sheet.l10n.salRate, required: true),
                   prefixText: '₹ ',
+                  errorText: err,
                 ),
+                onChanged: (_) => set(() => err = null),
               ),
             ],
           ),
@@ -275,7 +278,11 @@ class _SalaryCardState extends State<SalaryCard> {
             FilledButton(
               key: const Key('salary-rate-save'),
               onPressed: () {
-                if (asAmount(amount.text) <= 0) return;
+                // Said, not refused in silence (sweep after report 2).
+                if (asAmount(amount.text) <= 0) {
+                  set(() => err = sheet.l10n.amountNeeded);
+                  return;
+                }
                 Navigator.of(sheet).pop(true);
               },
               child: Text(sheet.l10n.save),
@@ -297,6 +304,7 @@ class _SalaryCardState extends State<SalaryCard> {
 
   Future<void> _advance(SalaryRepository repo) async {
     final amount = TextEditingController();
+    String? err;
     var method = 'Cash';
     final expenses = context.read<ExpenseRepository>();
     final actor = _actor();
@@ -316,7 +324,9 @@ class _SalaryCardState extends State<SalaryCard> {
                 decoration: InputDecoration(
                   label: FieldLabel(sheet.l10n.amount, required: true),
                   prefixText: '₹ ',
+                  errorText: err,
                 ),
+                onChanged: (_) => set(() => err = null),
               ),
               const SizedBox(height: 12),
               ChoiceRow<String>(
@@ -331,7 +341,11 @@ class _SalaryCardState extends State<SalaryCard> {
             FilledButton(
               key: const Key('advance-save'),
               onPressed: () {
-                if (asAmount(amount.text) <= 0) return;
+                // Said, not refused in silence (sweep after report 2).
+                if (asAmount(amount.text) <= 0) {
+                  set(() => err = sheet.l10n.amountNeeded);
+                  return;
+                }
                 Navigator.of(sheet).pop(true);
               },
               child: Text(sheet.l10n.salGiveAdvance),
