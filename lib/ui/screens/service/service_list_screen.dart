@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../widgets/date_text.dart';
+
+import '../../../l10n/value_labels.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -17,7 +21,6 @@ import '../../theme/app_theme.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/common/money.dart';
 
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../widgets/loading.dart';
@@ -283,7 +286,9 @@ class _OrderRow extends StatelessWidget {
                     Text(
                       order.complaints.isEmpty
                           ? l10n.noComplaintRecorded
-                          : order.complaints.join(', '),
+                          : order.complaints
+                                .map((c) => shopValue(context, c))
+                                .join(', '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: secondary,
@@ -311,7 +316,7 @@ class _OrderRow extends StatelessWidget {
                     ),
                   if (due != null)
                     Text(
-                      DateFormat.MMMd().format(due),
+                      monthDay(context, due),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: lifecycle == OrderLifecycle.overdue
                             ? c.stop

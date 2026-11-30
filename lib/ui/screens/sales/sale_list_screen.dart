@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/date_text.dart';
 
 import '../../../l10n/value_labels.dart';
 
@@ -15,7 +16,6 @@ import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
 import '../../../domain/common/money.dart';
 
-import 'package:intl/intl.dart';
 
 import '../../widgets/loading.dart';
 
@@ -294,7 +294,7 @@ class _SaleRow extends StatelessWidget {
                   ),
                   if (when != null)
                     Text(
-                      DateFormat.MMMd().format(when),
+                      monthDay(context, when),
                       style: theme.textTheme.bodySmall,
                     ),
                 ],

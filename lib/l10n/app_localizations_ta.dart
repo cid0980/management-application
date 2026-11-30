@@ -298,7 +298,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String handOverChecksLeft(int count) {
-    return 'இன்னும் $count சோதனைகள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இன்னும் $count சோதனைகள்',
+      one: 'இன்னும் 1 சோதனை',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -370,12 +376,24 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String billsCount(int count) {
-    return '$count பில்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பில்கள்',
+      one: '1 பில்',
+    );
+    return '$_temp0';
   }
 
   @override
   String itemsCount(int count) {
-    return '$count பொருட்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பொருட்கள்',
+      one: '1 பொருள்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -507,7 +525,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String daysCount(int count) {
-    return '$count நாட்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நாட்கள்',
+      one: '1 நாள்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1323,7 +1347,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String oldestDays(int days) {
-    return 'பழையது $days நாட்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'பழையது $days நாட்கள்',
+      one: 'பழையது 1 நாள்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2102,7 +2132,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String modelCount(int count) {
-    return '$count மாடல்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count மாடல்கள்',
+      one: '1 மாடல்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4126,7 +4162,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String importAdded(int count) {
-    return '$count வாடிக்கையாளர்கள் சேர்க்கப்பட்டனர்';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count வாடிக்கையாளர்கள் சேர்க்கப்பட்டனர்',
+      one: '1 வாடிக்கையாளர் சேர்க்கப்பட்டார்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4506,7 +4548,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String warrantyDaysN(int days) {
-    return '$days நாட்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days நாட்கள்',
+      one: '1 நாள்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4683,7 +4731,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String homeBillsCount(int count) {
-    return '$count பில்கள்';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பில்கள்',
+      one: '1 பில்',
+    );
+    return '$_temp0';
   }
 
   @override

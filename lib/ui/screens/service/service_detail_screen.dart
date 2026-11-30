@@ -1245,7 +1245,7 @@ class _Header extends StatelessWidget {
             ),
             if (order.complaints.isNotEmpty)
               Text(
-                order.complaints.join(', '),
+                order.complaints.map((c) => shopValue(context, c)).join(', '),
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: AppTheme.textSecondary,
                 ),

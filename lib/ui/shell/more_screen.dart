@@ -106,7 +106,11 @@ class MoreScreen extends StatelessWidget {
             subtitle: Text(
               [
                 if (auth.shopName != null) auth.shopName!,
-                user?.role.name ?? '',
+                // In the shop's language, not "admin" (#43).
+                if (user != null)
+                  user.isAdmin
+                      ? context.l10n.roleAdmin
+                      : context.l10n.roleStaff,
               ].where((p) => p.isNotEmpty).join(' · '),
             ),
           ),

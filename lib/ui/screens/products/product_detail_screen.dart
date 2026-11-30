@@ -421,6 +421,9 @@ class _MovementDialogState extends State<_MovementDialog> {
     title: Text(stockMoveLabel(context, widget.kind)),
     content: Column(
       mainAxisSize: MainAxisSize.min,
+      // A two-line message pushes the next box down instead of running into
+      // its label (#40).
+      spacing: 14,
       children: [
         TextField(
           textInputAction: TextInputAction.next,
@@ -436,6 +439,7 @@ class _MovementDialogState extends State<_MovementDialog> {
             labelText: context.l10n.howMany,
             helperText: context.l10n.onShelfCount(widget.onShelf),
             errorText: _quantityError,
+            errorMaxLines: 3,
           ),
           onChanged: (_) => setState(() => _quantityError = null),
         ),
@@ -449,6 +453,7 @@ class _MovementDialogState extends State<_MovementDialog> {
             // history do not say.
             helperText: context.l10n.requiredGoesInHistory,
             errorText: _reasonError,
+            errorMaxLines: 3,
           ),
           onChanged: (_) => setState(() => _reasonError = null),
         ),

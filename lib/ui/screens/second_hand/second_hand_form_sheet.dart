@@ -320,9 +320,13 @@ class _PurchaseFormState extends State<PurchaseForm> {
   void _goTo(int step, {Iterable<String> problems = const []}) {
     setState(() {
       _step = step;
+      _visited.add(step);
       if (problems.any(_folded.contains)) _open.add(step);
     });
   }
+
+  /// Steps opened at least once: only these can show a tick (#36).
+  final _visited = <int>{0};
 
   /// Next: only this step's own required fields are checked.
   void _next() {
@@ -925,6 +929,7 @@ class _PurchaseFormState extends State<PurchaseForm> {
                 done: {
                   for (var i = 0; i < steps.length; i++)
                     if (i < _step &&
+                        _visited.contains(i) &&
                         !_result.errors.keys.any((k) => _stepOf(k) == i))
                       i,
                 },

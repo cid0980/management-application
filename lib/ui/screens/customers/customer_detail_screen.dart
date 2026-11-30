@@ -339,6 +339,8 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        // A gap between boxes, so a label never sits on the line above (#24).
+        spacing: 14,
         children: [
           TextField(
             textInputAction: TextInputAction.next,
