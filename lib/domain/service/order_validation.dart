@@ -10,6 +10,7 @@
 /// put the message under the field instead of catching.
 library;
 
+import '../inventory/imei.dart';
 import '../common/money.dart';
 import 'checklist.dart';
 import 'order_state.dart';
@@ -45,6 +46,9 @@ OrderValidation validateOrder(ServiceOrder order) {
         'No IMEI — take it off the phone if it powers on, not the box';
   } else if (order.imei.length < 14 || order.imei.length > 16) {
     errors['imei'] = 'An IMEI is 14 to 16 digits; this is ${order.imei.length}';
+  } else if (order.imei.length == 15 && !passesLuhn(order.imei)) {
+    // A warning, not a refusal: some cheap phones carry a wrong one.
+    warnings['imei'] = 'This IMEI\'s check digit does not add up — check it';
   }
 
   // At least one complaint: the job card and the final bill are both built

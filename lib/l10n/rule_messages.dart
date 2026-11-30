@@ -13,6 +13,14 @@ library;
 import 'package:flutter/widgets.dart';
 
 const Map<String, (String, String)> kRuleTranslations = {
+  'This IMEI\'s check digit does not add up — check it': (
+    'இந்த IMEI-யின் கடைசி சரிபார்ப்பு எண் பொருந்தவில்லை — சரிபார்க்கவும்',
+    'इस IMEI का आख़िरी जाँच अंक मेल नहीं खाता — जाँच लें',
+  ),
+  'That call-back time has already passed': (
+    'அந்த திரும்ப அழைக்கும் நேரம் ஏற்கனவே கடந்துவிட்டது',
+    'वापस कॉल का वह समय निकल चुका है',
+  ),
   'Paid now cannot be more than the price': (
     'இப்போது கொடுத்தது விலையை விட அதிகமாக இருக்க முடியாது',
     'अभी दिया कीमत से ज़्यादा नहीं हो सकता',

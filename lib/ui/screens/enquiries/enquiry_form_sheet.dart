@@ -174,7 +174,13 @@ class _EnquiryFormState extends State<EnquiryForm> {
   );
 
   void _recompute() {
-    setState(() => _result = validateEnquiry(_asEnquiry()));
+    setState(
+      () => _result = validateEnquiry(
+        _asEnquiry(),
+        now: DateTime.now(),
+        previousFollowUp: widget.existing?.followUpAt,
+      ),
+    );
     context.read<DraftStore>().write(_draftKey, {
       for (final e in _c.entries) e.key: e.value.text,
       'about': _about,
@@ -183,7 +189,11 @@ class _EnquiryFormState extends State<EnquiryForm> {
 
   Future<void> _save() async {
     final enquiry = _asEnquiry();
-    final result = validateEnquiry(enquiry);
+    final result = validateEnquiry(
+      enquiry,
+      now: DateTime.now(),
+      previousFollowUp: widget.existing?.followUpAt,
+    );
     setState(() {
       _submitted = true;
       _result = result;
@@ -412,6 +422,10 @@ class _EnquiryFormState extends State<EnquiryForm> {
           ]),
           _Section(context.l10n.followUp, [
             DayTimeField(
+              key: const Key('enquiry-followUpAt'),
+              error: _submitted && errors['followUpAt'] != null
+                  ? ruleText(context, errors['followUpAt']!)
+                  : null,
               fieldKey: 'enquiry-followup',
               label: Text(context.l10n.ringThemBackOn),
               value: _followUpAt,

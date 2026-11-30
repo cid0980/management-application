@@ -248,15 +248,27 @@ class DayTimeField extends StatelessWidget {
                       last: last,
                     );
                     if (d == null) return;
-                    onPicked(
-                      DateTime(
-                        d.year,
-                        d.month,
-                        d.day,
-                        v?.hour ?? defaultHour,
-                        v?.minute ?? 0,
-                      ),
+                    var at = DateTime(
+                      d.year,
+                      d.month,
+                      d.day,
+                      v?.hour ?? defaultHour,
+                      v?.minute ?? 0,
                     );
+                    // Today picked after the usual time has gone: the next
+                    // full hour, not a time already past.
+                    if (at.isBefore(first) &&
+                        at.year == first.year &&
+                        at.month == first.month &&
+                        at.day == first.day) {
+                      at = DateTime(
+                        first.year,
+                        first.month,
+                        first.day,
+                        first.hour + 1,
+                      );
+                    }
+                    onPicked(at);
                   },
                   icon: const Icon(Icons.event, size: 18),
                   label: Text(v == null ? l10n.notSetTitle : formatDay(v)),

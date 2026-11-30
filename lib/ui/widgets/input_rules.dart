@@ -95,11 +95,27 @@ List<TextInputFormatter> digitsInput(int maxLength) => [
   LengthLimitingTextInputFormatter(maxLength),
 ];
 
+/// An IMEI box. Text with letters in it (pasted, autofill, voice) is not
+/// let in at all: taking the letters out would leave a number nobody typed.
+/// Spaces and dashes inside the digits are taken out.
+List<TextInputFormatter> imeiInput() => [
+  TextInputFormatter.withFunction((old, next) {
+    if (RegExp(r'[^0-9\s\-/]').hasMatch(next.text)) return old;
+    final digits = next.text.replaceAll(RegExp(r'\D'), '');
+    if (digits == next.text) return next;
+    return TextEditingValue(
+      text: digits,
+      selection: TextSelection.collapsed(offset: digits.length),
+    );
+  }),
+  LengthLimitingTextInputFormatter(kImeiDigits),
+];
+
 /// The typing rule for a form field, by its key — what the shared `_field`
 /// helpers of the forms use. Null for a field with no rule (names, notes).
 List<TextInputFormatter>? inputRuleFor(String field) => switch (field) {
   _ when _moneyFields.contains(field) => moneyInput(),
-  'imei' || 'imei2' => digitsInput(kImeiDigits),
+  'imei' || 'imei2' => imeiInput(),
   'phone' ||
   'altPhone' ||
   'customerPhone' ||

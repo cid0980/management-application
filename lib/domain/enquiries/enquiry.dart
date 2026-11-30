@@ -240,7 +240,13 @@ class EnquiryValidation {
   bool get hasWarnings => warnings.isNotEmpty;
 }
 
-EnquiryValidation validateEnquiry(Enquiry enquiry) {
+/// [now] and [previousFollowUp] check the call-back time: a new or changed
+/// one already gone is refused (an old one kept as it was is left alone).
+EnquiryValidation validateEnquiry(
+  Enquiry enquiry, {
+  DateTime? now,
+  DateTime? previousFollowUp,
+}) {
   final errors = <String, String>{};
   final warnings = <String, String>{};
 
@@ -265,6 +271,15 @@ EnquiryValidation validateEnquiry(Enquiry enquiry) {
   // change, so a form cannot save its way around it.
   if (enquiry.won && wonBlockFor(enquiry.outcomeRef) != null) {
     errors['outcomeRef'] = kWonBlockMessages[WonBlock.noOutcome]!;
+  }
+
+  final at = enquiry.followUpAt;
+  if (now != null &&
+      at != null &&
+      !enquiry.closed &&
+      at.isBefore(now) &&
+      at != previousFollowUp) {
+    errors['followUpAt'] = 'That call-back time has already passed';
   }
 
   if (enquiry.followUpAt == null && !enquiry.closed) {

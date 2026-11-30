@@ -129,6 +129,11 @@ class _TaskFormSheetState extends State<TaskFormSheet> {
     } else if (result.block == TaskBlock.noTitle) {
       // The cursor into the title, where the error now is.
       await jumpToFirstError(context, const [Key('task-title')]);
+    } else if (result.block == TaskBlock.noDueDate ||
+        result.block == TaskBlock.pastDue) {
+      // The day box can be below the Save bar: scrolled to, and its message
+      // shown under it, as every other form does.
+      await jumpToFirstError(context, const [Key('task-due')]);
     }
   }
 
