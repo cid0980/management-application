@@ -1760,5 +1760,9 @@
   "salOpenDays": "வெளியேறும் பதிவு இல்லாத {n} நாட்கள்: முதலில் சரிசெய்யவும்",
   "salPaidOn": "{day} அன்று கொடுக்கப்பட்டது · {method}",
   "salPayTitle": "{amount} கொடு",
-  "salRateIs": "{basis}: {amount}"
+  "salRateIs": "{basis}: {amount}",
+  "patternDrawButton": "பேட்டர்னை வரை",
+  "patternRedraw": "மீண்டும் வரை",
+  "patternFourDots": "பேட்டர்ன் குறைந்தது 4 புள்ளிகளை இணைக்கும்",
+  "done": "முடிந்தது"
 }

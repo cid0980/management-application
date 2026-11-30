@@ -10691,6 +10691,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{basis}: {amount}'**
   String salRateIs(String basis, String amount);
+
+  /// Pattern lock sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the pattern'**
+  String get patternDrawButton;
+
+  /// Pattern lock sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Draw again'**
+  String get patternRedraw;
+
+  /// Pattern lock sheet
+  ///
+  /// In en, this message translates to:
+  /// **'A pattern joins at least 4 dots'**
+  String get patternFourDots;
+
+  /// Pattern lock sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
 }
 
 class _AppLocalizationsDelegate

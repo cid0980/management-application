@@ -1760,5 +1760,9 @@
   "salOpenDays": "{n} दिन बिना आउट पंच: पहले ठीक करें",
   "salPaidOn": "{day} को दिया · {method}",
   "salPayTitle": "{amount} दें",
-  "salRateIs": "{basis}: {amount}"
+  "salRateIs": "{basis}: {amount}",
+  "patternDrawButton": "पैटर्न बनाएँ",
+  "patternRedraw": "फिर बनाएँ",
+  "patternFourDots": "पैटर्न में कम से कम 4 बिंदु जुड़ते हैं",
+  "done": "हो गया"
 }

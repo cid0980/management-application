@@ -688,14 +688,35 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm> {
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: 8),
-              Center(
-                child: PatternLock(
-                  value: _c['lockValue']!.text,
-                  onChanged: (v) {
-                    _c['lockValue']!.text = v;
-                    _recompute();
-                  },
-                ),
+              // Drawn in its own sheet, behind a button: a pad in the middle
+              // of a scrolling form caught ordinary scrolls as patterns (#3).
+              Row(
+                children: [
+                  if (_c['lockValue']!.text.trim().isNotEmpty) ...[
+                    PatternView(value: _c['lockValue']!.text, size: 90),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('pattern-open'),
+                      onPressed: () async {
+                        final drawn = await drawPatternSheet(
+                          context,
+                          initial: _c['lockValue']!.text,
+                        );
+                        if (drawn == null) return;
+                        setState(() => _c['lockValue']!.text = drawn);
+                        _recompute();
+                      },
+                      icon: const Icon(Icons.gesture),
+                      label: Text(
+                        _c['lockValue']!.text.trim().isEmpty
+                            ? context.l10n.patternDrawButton
+                            : context.l10n.patternRedraw,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               if (errors['lockValue'] != null)
                 Text(

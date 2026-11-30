@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'input_sheet.dart';
+
 import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 
@@ -258,4 +260,72 @@ class _PatternViewPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PatternViewPainter old) => old.dots.join() != dots.join();
+}
+
+/// The pad in a sheet of its own: draw, Clear, Done. Done needs at least 4
+/// dots (a real Android pattern). Null when closed without Done.
+Future<String?> drawPatternSheet(BuildContext context, {String initial = ''}) =>
+    showInputSheet<String>(
+      context: context,
+      builder: (_) => _PatternSheet(initial: initial),
+    );
+
+class _PatternSheet extends StatefulWidget {
+  const _PatternSheet({required this.initial});
+  final String initial;
+
+  @override
+  State<_PatternSheet> createState() => _PatternSheetState();
+}
+
+class _PatternSheetState extends State<_PatternSheet> {
+  late String _value = widget.initial;
+  String? _error;
+
+  int get _count => PatternLock.parse(_value).length;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.patternTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.patternDraw),
+          const SizedBox(height: 12),
+          Center(
+            child: PatternLock(
+              value: _value,
+              onChanged: (v) => setState(() {
+                _value = v;
+                _error = null;
+              }),
+            ),
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('pattern-done'),
+          onPressed: () {
+            if (_count < 4) {
+              setState(() => _error = l10n.patternFourDots);
+              return;
+            }
+            Navigator.of(context).pop(_value);
+          },
+          child: Text(l10n.done),
+        ),
+      ],
+    );
+  }
 }

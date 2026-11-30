@@ -7291,5 +7291,21 @@
         "type": "String"
       }
     }
+  },
+  "patternDrawButton": "Draw the pattern",
+  "@patternDrawButton": {
+    "description": "Pattern lock sheet"
+  },
+  "patternRedraw": "Draw again",
+  "@patternRedraw": {
+    "description": "Pattern lock sheet"
+  },
+  "patternFourDots": "A pattern joins at least 4 dots",
+  "@patternFourDots": {
+    "description": "Pattern lock sheet"
+  },
+  "done": "Done",
+  "@done": {
+    "description": "Pattern lock sheet"
   }
 }

@@ -6139,4 +6139,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String salRateIs(String basis, String amount) {
     return '$basis: $amount';
   }
+
+  @override
+  String get patternDrawButton => 'पैटर्न बनाएँ';
+
+  @override
+  String get patternRedraw => 'फिर बनाएँ';
+
+  @override
+  String get patternFourDots => 'पैटर्न में कम से कम 4 बिंदु जुड़ते हैं';
+
+  @override
+  String get done => 'हो गया';
 }

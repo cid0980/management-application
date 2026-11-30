@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/widgets/pattern_lock.dart';
 
 void main() {
@@ -14,13 +15,15 @@ void main() {
 
   testWidgets('drawing across the top row stores 1-2-3', (tester) async {
     String stored = '';
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: PatternLock(value: '', onChanged: (v) => stored = v),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: PatternLock(value: '', onChanged: (v) => stored = v),
+          ),
         ),
       ),
-    ));
+    );
     final grid = tester.getTopLeft(find.byKey(const Key('pattern-lock')));
     // Cells are 80 px; the dots sit at the centre of each.
     final gesture = await tester.startGesture(grid + const Offset(40, 40));
@@ -29,5 +32,54 @@ void main() {
     await gesture.up();
     await tester.pump();
     expect(stored, '1-2-3');
+  });
+
+  testWidgets('the sheet refuses fewer than 4 dots, then gives the pattern', (
+    tester,
+  ) async {
+    String? got;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async => got = await drawPatternSheet(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    Future<void> draw(List<Offset> cells) async {
+      final grid = tester.getTopLeft(find.byKey(const Key('pattern-lock')));
+      final g = await tester.startGesture(grid + cells.first);
+      for (final c in cells.skip(1)) {
+        await g.moveTo(grid + c);
+      }
+      await g.up();
+      await tester.pump();
+    }
+
+    await draw(const [Offset(40, 40), Offset(120, 40)]);
+    await tester.tap(find.byKey(const Key('pattern-done')));
+    await tester.pumpAndSettle();
+    expect(find.text('A pattern joins at least 4 dots'), findsOneWidget);
+    expect(got, isNull);
+
+    await tester.tap(find.byKey(const Key('pattern-clear')));
+    await tester.pumpAndSettle();
+    await draw(const [
+      Offset(40, 40),
+      Offset(120, 40),
+      Offset(200, 40),
+      Offset(200, 120),
+    ]);
+    await tester.tap(find.byKey(const Key('pattern-done')));
+    await tester.pumpAndSettle();
+    expect(got, '1-2-3-6');
   });
 }

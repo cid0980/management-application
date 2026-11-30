@@ -6200,4 +6200,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String salRateIs(String basis, String amount) {
     return '$basis: $amount';
   }
+
+  @override
+  String get patternDrawButton => 'பேட்டர்னை வரை';
+
+  @override
+  String get patternRedraw => 'மீண்டும் வரை';
+
+  @override
+  String get patternFourDots => 'பேட்டர்ன் குறைந்தது 4 புள்ளிகளை இணைக்கும்';
+
+  @override
+  String get done => 'முடிந்தது';
 }

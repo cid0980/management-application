@@ -6341,4 +6341,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String salRateIs(String basis, String amount) {
     return '$basis: $amount';
   }
+
+  @override
+  String get patternDrawButton => 'Draw the pattern';
+
+  @override
+  String get patternRedraw => 'Draw again';
+
+  @override
+  String get patternFourDots => 'A pattern joins at least 4 dots';
+
+  @override
+  String get done => 'Done';
 }
