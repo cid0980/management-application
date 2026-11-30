@@ -411,3 +411,9 @@ For **every bug** you fixed:
 | A blocking message queued behind an earlier SnackBar and never showed in time | §8 hide the current SnackBar first |
 | Camera text reading picked the first 15-digit number on the box (an EAN), not the IMEI | §8 prefer the labelled line; let the user tap |
 | APK build failed twice on Maven Central "429 Too Many Requests" | §11 retry network steps in CI |
+| Paste/voice put letters in a digits box; stripping them made a number nobody typed | §4 refuse the edit, don't rewrite it |
+| A dot in a quantity box was dropped: 1.5 became 15 | §4 refuse and say "Whole numbers only" |
+| A sideways-scrolling button row hid its last button ("Ret...") | §8 wrap buttons, never hide them |
+| A Tamil word wider than its tile was broken mid-word | §8 shrink to the widest word, wrap between words |
+| A bill X closed a filled bill with no question | §5 ask before throwing typing away |
+| Wallet credit/spend by hand moved no money anywhere | §6 every hand money move names how and reaches Reports |
