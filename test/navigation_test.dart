@@ -592,7 +592,11 @@ void main() {
     expect(find.text('Other'), findsNothing);
     final onBar = kBottomNav.map((d) => d.path).toSet();
     for (final item in kNavItems.where(
-      (i) => i.visibleTo(isAdmin: true) && !onBar.contains(i.path),
+      (i) =>
+          i.visibleTo(isAdmin: true) &&
+          !onBar.contains(i.path) &&
+          // Only for a shop with attendance switched on (off here).
+          i.path != '/attendance',
     )) {
       final key = find.byKey(Key('more-${item.path}'), skipOffstage: false);
       expect(key, findsOneWidget, reason: item.path);

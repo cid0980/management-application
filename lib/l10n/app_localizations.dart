@@ -9971,6 +9971,564 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thank you for selling your {phone} to {shop}. Paid to you: {amount}.'**
   String thankYouPurchase(String shop, String phone, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get navAttendance;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get attAbsent;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Add a punch by hand'**
+  String get attAddPunch;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get attApprove;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'approved'**
+  String get attApproved;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Send to the owner'**
+  String get attAskOwnerTitle;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'by the owner'**
+  String get attByOwner;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the shop hours'**
+  String get attClearHours;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Closes'**
+  String get attCloses;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Days worked'**
+  String get attDaysWorked;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot to punch? Ask the owner'**
+  String get attForgot;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get attFri;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes after opening that are not late'**
+  String get attGrace;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Half day'**
+  String get attHalfDay;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Half day'**
+  String get attHalfDayTitle;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Half days'**
+  String get attHalfDays;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get attHours;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Set the opening time to mark late arrivals, the closing time to count overtime. Not set: nothing is marked.'**
+  String get attHoursHint;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Shop hours'**
+  String get attHoursTitle;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get attIn;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount'**
+  String get attLateAmount;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off for each late mark'**
+  String get attLateAmountBox;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Half day after some'**
+  String get attLateHalfDay;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Late marks'**
+  String get attLateMarks;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Only marked'**
+  String get attLateNone;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'What a late mark costs'**
+  String get attLateTitle;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Punch only at the shop'**
+  String get attLocationCheck;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'The location is read only at the moment of a punch, never in the background.'**
+  String get attLocationHint;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get attLocationTitle;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'A fake location was found. The punch was not saved.'**
+  String get attMocked;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get attMon;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get attNextMonth;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'The location could not be read. Turn on location and try again.'**
+  String get attNoFix;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'No punches this month'**
+  String get attNoPunches;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting'**
+  String get attNoRequests;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Not in yet'**
+  String get attNotInYet;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get attNotSet;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance is not switched on for this shop.'**
+  String get attOff;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get attOff2;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Open: no punch out'**
+  String get attOpenDay;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Days without a punch out'**
+  String get attOpenDays;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Opens'**
+  String get attOpens;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Other time'**
+  String get attOtherTime;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get attOut;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime hours'**
+  String get attOvertime;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Per hour after closing'**
+  String get attOvertimeBox;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Empty: no overtime is paid.'**
+  String get attOvertimeHint;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime'**
+  String get attOvertimeTitle;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Divide by 26'**
+  String get attPayDays26;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Divide by 30'**
+  String get attPayDays30;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'How a monthly salary becomes a day\'s pay. With 26, weekly offs are not paid days.'**
+  String get attPayDaysHint;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Days in the month'**
+  String get attPayDaysMonth;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly salary per day'**
+  String get attPayDaysTitle;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get attPrevMonth;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Punch in'**
+  String get attPunchIn;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Punch out'**
+  String get attPunchOut;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Punched in'**
+  String get attPunchedIn;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Punched out'**
+  String get attPunchedOut;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed distance from the shop'**
+  String get attRadius;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot to punch'**
+  String get attReasonForgot;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'The location could not be read'**
+  String get attReasonNoLocation;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'No internet: the time could not be checked'**
+  String get attReasonOffline;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Not at the shop'**
+  String get attReasonOutside;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse'**
+  String get attRefuse;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get attRequests;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get attSat;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get attSendToOwner;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the owner'**
+  String get attSentToOwner;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Everything here is off until you set it. Staff can punch in and out with no setup.'**
+  String get attSettingsHint;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Set the shop\'s spot, or the check cannot work.'**
+  String get attSpotNeeded;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'The shop\'s spot is saved'**
+  String get attSpotSaved;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Set the shop\'s spot (stand in the shop)'**
+  String get attSpotSet;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Set the shop\'s spot again'**
+  String get attSpotSetAgain;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Out with no in'**
+  String get attStrayOut;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get attSummary;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get attSun;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get attThu;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get attTue;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Strike out'**
+  String get attVoid;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Strike out this punch?'**
+  String get attVoidTitle;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get attWed;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly off'**
+  String get attWeeklyOff;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly days off'**
+  String get attWeeklyOffTitle;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get attWhen;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get attWhoIsIn;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Every {n} late marks'**
+  String attEveryNLate(int n);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'In since {time}'**
+  String attInSince(String time);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Late {min} min'**
+  String attLateBy(int min);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String attMinutes(int n);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Out at {time}'**
+  String attOutAt(String time);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Under {h} h'**
+  String attUnderHours(num h);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'struck out: {why}'**
+  String attVoided(String why);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{n} waiting for the owner'**
+  String attWaitingOwner(int n);
 }
 
 class _AppLocalizationsDelegate

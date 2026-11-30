@@ -46,6 +46,7 @@ class NavItem {
     '/admin/labels' => l10n.navLabels,
     '/admin/settings' => l10n.navSettings,
     '/expenses' => l10n.navExpenses,
+    '/attendance' => l10n.navAttendance,
     '/reports' => l10n.navReports,
     '/admin/staff' => l10n.navStaff,
     '/admin/ratings' => l10n.navRatings,
@@ -81,6 +82,8 @@ const List<NavItem> kNavItems = [
     adminOnly: true,
   ),
   NavItem('Expenses', '/expenses', Icons.payments_outlined),
+  // Shown only when the shop has attendance switched on (More filters it).
+  NavItem('Attendance', '/attendance', Icons.how_to_reg_outlined),
   NavItem('Reports', '/reports', Icons.bar_chart_outlined, adminOnly: true),
   NavItem('Staff', '/admin/staff', Icons.badge_outlined, adminOnly: true),
   NavItem('Ratings', '/admin/ratings', Icons.star_outline, adminOnly: true),

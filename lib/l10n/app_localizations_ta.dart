@@ -5807,4 +5807,306 @@ class AppLocalizationsTa extends AppLocalizations {
   String thankYouPurchase(String shop, String phone, String amount) {
     return 'உங்கள் $phone-ஐ $shop-க்கு விற்றதற்கு நன்றி. உங்களுக்குக் கொடுத்தது: $amount.';
   }
+
+  @override
+  String get navAttendance => 'வருகைப் பதிவு';
+
+  @override
+  String get attAbsent => 'வரவில்லை';
+
+  @override
+  String get attAddPunch => 'கையால் பதிவு சேர்';
+
+  @override
+  String get attApprove => 'ஒப்புக்கொள்';
+
+  @override
+  String get attApproved => 'ஒப்புக்கொண்டது';
+
+  @override
+  String get attAskOwnerTitle => 'உரிமையாளருக்கு அனுப்பு';
+
+  @override
+  String get attByOwner => 'உரிமையாளர் பதிவு';
+
+  @override
+  String get attClearHours => 'கடை நேரத்தை நீக்கு';
+
+  @override
+  String get attCloses => 'மூடும் நேரம்';
+
+  @override
+  String get attDaysWorked => 'வேலை நாட்கள்';
+
+  @override
+  String get attForgot => 'பதிய மறந்தீர்களா? உரிமையாளரிடம் கேளுங்கள்';
+
+  @override
+  String get attFri => 'வெள்ளி';
+
+  @override
+  String get attGrace => 'தாமதமாகக் கணக்கிடாத நிமிடங்கள்';
+
+  @override
+  String get attHalfDay => 'அரை நாள்';
+
+  @override
+  String get attHalfDayTitle => 'அரை நாள்';
+
+  @override
+  String get attHalfDays => 'அரை நாட்கள்';
+
+  @override
+  String get attHours => 'மணி நேரம்';
+
+  @override
+  String get attHoursHint =>
+      'தாமதம் குறிக்க திறக்கும் நேரம், கூடுதல் நேரத்துக்கு மூடும் நேரம். அமைக்கவில்லை என்றால் எதுவும் குறிக்கப்படாது.';
+
+  @override
+  String get attHoursTitle => 'கடை நேரம்';
+
+  @override
+  String get attIn => 'உள்ளே';
+
+  @override
+  String get attLateAmount => 'நிலையான தொகை';
+
+  @override
+  String get attLateAmountBox => 'ஒவ்வொரு தாமதத்துக்கும் கழிப்பது';
+
+  @override
+  String get attLateHalfDay => 'சில முறைக்குப் பின் அரை நாள்';
+
+  @override
+  String get attLateMarks => 'தாமதங்கள்';
+
+  @override
+  String get attLateNone => 'குறித்தால் மட்டும்';
+
+  @override
+  String get attLateTitle => 'தாமதத்துக்கு என்ன';
+
+  @override
+  String get attLocationCheck => 'கடையில் மட்டும் பதிவு';
+
+  @override
+  String get attLocationHint =>
+      'இடம் பதிவு செய்யும் நேரத்தில் மட்டுமே படிக்கப்படும், பின்னணியில் இல்லை.';
+
+  @override
+  String get attLocationTitle => 'இடம்';
+
+  @override
+  String get attMocked => 'போலி இடம் கண்டறியப்பட்டது. பதிவு சேமிக்கப்படவில்லை.';
+
+  @override
+  String get attMon => 'திங்கள்';
+
+  @override
+  String get attNextMonth => 'அடுத்த மாதம்';
+
+  @override
+  String get attNoFix =>
+      'இடத்தைப் படிக்க முடியவில்லை. இருப்பிடத்தை இயக்கி மீண்டும் முயலவும்.';
+
+  @override
+  String get attNoPunches => 'இந்த மாதம் பதிவுகள் இல்லை';
+
+  @override
+  String get attNoRequests => 'காத்திருப்பது எதுவும் இல்லை';
+
+  @override
+  String get attNotInYet => 'இன்னும் வரவில்லை';
+
+  @override
+  String get attNotSet => 'அமைக்கவில்லை';
+
+  @override
+  String get attOff => 'இந்தக் கடைக்கு வருகைப் பதிவு இயக்கப்படவில்லை.';
+
+  @override
+  String get attOff2 => 'அணை';
+
+  @override
+  String get attOpenDay => 'திறந்தது: வெளியேறும் பதிவு இல்லை';
+
+  @override
+  String get attOpenDays => 'வெளியேறும் பதிவு இல்லாத நாட்கள்';
+
+  @override
+  String get attOpens => 'திறக்கும்';
+
+  @override
+  String get attOtherTime => 'வேறு நேரம்';
+
+  @override
+  String get attOut => 'வெளியே';
+
+  @override
+  String get attOvertime => 'கூடுதல் நேரம்';
+
+  @override
+  String get attOvertimeBox => 'மூடிய பின் ஒரு மணிக்கு';
+
+  @override
+  String get attOvertimeHint => 'காலியாக இருந்தால் கூடுதல் நேரம் இல்லை.';
+
+  @override
+  String get attOvertimeTitle => 'கூடுதல் நேரம்';
+
+  @override
+  String get attPayDays26 => '26-ஆல் வகு';
+
+  @override
+  String get attPayDays30 => '30-ஆல் வகு';
+
+  @override
+  String get attPayDaysHint =>
+      'மாதச் சம்பளம் ஒரு நாள் சம்பளமாக. 26 என்றால் வார விடுமுறை சம்பள நாள் அல்ல.';
+
+  @override
+  String get attPayDaysMonth => 'மாதத்தின் நாட்கள்';
+
+  @override
+  String get attPayDaysTitle => 'மாதச் சம்பளம் ஒரு நாளுக்கு';
+
+  @override
+  String get attPrevMonth => 'முந்தைய மாதம்';
+
+  @override
+  String get attPunchIn => 'உள்ளே பதி';
+
+  @override
+  String get attPunchOut => 'வெளியே பதி';
+
+  @override
+  String get attPunchedIn => 'உள்ளே பதிந்தது';
+
+  @override
+  String get attPunchedOut => 'வெளியே பதிந்தது';
+
+  @override
+  String get attRadius => 'கடையிலிருந்து அனுமதித்த தூரம்';
+
+  @override
+  String get attReasonForgot => 'பதிய மறந்தது';
+
+  @override
+  String get attReasonNoLocation => 'இடத்தைப் படிக்க முடியவில்லை';
+
+  @override
+  String get attReasonOffline =>
+      'இணையம் இல்லை: நேரத்தைச் சரிபார்க்க முடியவில்லை';
+
+  @override
+  String get attReasonOutside => 'கடையில் இல்லை';
+
+  @override
+  String get attRefuse => 'மறு';
+
+  @override
+  String get attRequests => 'உங்களுக்காகக் காத்திருப்பவை';
+
+  @override
+  String get attSat => 'சனி';
+
+  @override
+  String get attSendToOwner => 'அனுப்பு';
+
+  @override
+  String get attSentToOwner => 'உரிமையாளருக்கு அனுப்பப்பட்டது';
+
+  @override
+  String get attSettingsHint =>
+      'இங்குள்ள அனைத்தும் நீங்கள் அமைக்கும் வரை அணைந்திருக்கும். ஊழியர்கள் எந்த அமைப்பும் இல்லாமல் பதியலாம்.';
+
+  @override
+  String get attSpotNeeded =>
+      'கடையின் இடத்தை அமைக்கவும், இல்லையெனில் சரிபார்ப்பு வேலை செய்யாது.';
+
+  @override
+  String get attSpotSaved => 'கடையின் இடம் சேமிக்கப்பட்டது';
+
+  @override
+  String get attSpotSet => 'கடையின் இடத்தை அமை (கடையில் நின்று)';
+
+  @override
+  String get attSpotSetAgain => 'கடையின் இடத்தை மீண்டும் அமை';
+
+  @override
+  String get attStrayOut => 'உள்ளே இல்லாமல் வெளியே';
+
+  @override
+  String get attSummary => 'இந்த மாதம்';
+
+  @override
+  String get attSun => 'ஞாயிறு';
+
+  @override
+  String get attThu => 'வியாழன்';
+
+  @override
+  String get attTue => 'செவ்வாய்';
+
+  @override
+  String get attVoid => 'கோடிடு';
+
+  @override
+  String get attVoidTitle => 'இந்தப் பதிவைக் கோடிடவா?';
+
+  @override
+  String get attWed => 'புதன்';
+
+  @override
+  String get attWeeklyOff => 'வார விடுமுறை';
+
+  @override
+  String get attWeeklyOffTitle => 'வார விடுமுறை நாட்கள்';
+
+  @override
+  String get attWhen => 'எப்போது';
+
+  @override
+  String get attWhoIsIn => 'இன்று';
+
+  @override
+  String attEveryNLate(int n) {
+    return 'ஒவ்வொரு $n தாமதத்துக்கும்';
+  }
+
+  @override
+  String attInSince(String time) {
+    return '$time முதல் உள்ளே';
+  }
+
+  @override
+  String attLateBy(int min) {
+    return '$min நிமி தாமதம்';
+  }
+
+  @override
+  String attMinutes(int n) {
+    return '$n நிமி';
+  }
+
+  @override
+  String attOutAt(String time) {
+    return '$time-க்கு வெளியே';
+  }
+
+  @override
+  String attUnderHours(num h) {
+    return '$h மணிக்குக் கீழ்';
+  }
+
+  @override
+  String attVoided(String why) {
+    return 'கோடிட்டது: $why';
+  }
+
+  @override
+  String attWaitingOwner(int n) {
+    return '$n உரிமையாளருக்காகக் காத்திருக்கிறது';
+  }
 }

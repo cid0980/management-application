@@ -64,6 +64,14 @@ help pages on the day you submit.
    below), the icon and feature graphic (in `docs/store/`), and at least two
    phone screenshots — take those after the new design is built.
 
+## Location permission (attendance)
+
+The manifest asks for ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION only.
+Play shows no extra declaration for foreground location; if the review asks,
+the reason is: "Staff punch in and out of the shop; the shop may require the
+punch to be made at the shop, so the location is read once at that moment."
+The app's privacy policy (docs/privacy-policy.md) says the same.
+
 ## Data safety form — suggested answers
 
 Check every answer against what you actually do before submitting.
@@ -77,7 +85,9 @@ Check every answer against what you actually do before submitting.
 | Personal info: name, phone number | Collected (staff name; the shop's customers' names and numbers typed in by staff), for app functionality. |
 | Photos | Collected, optional (handset photos, ID cards on purchases), for app functionality. |
 | Financial info | Purchase history (bills the shop makes), for app functionality. No card numbers are stored. |
-| Location, contacts, messages, health | Not collected. (Import Contacts reads a vCard file the user picks; it is not access to the phone's contacts.) |
+| Location | **Precise location: collected, optional, not shared,** for App functionality (staff attendance). Read only in the foreground at the moment of a punch, and only in shops that turn on the location check. No background location: the app does not request ACCESS_BACKGROUND_LOCATION, and the location package's tracking service is removed from the manifest. |
+| Contacts, messages, health | Not collected. (Import Contacts reads a vCard file the user picks; it is not access to the phone's contacts.) |
+| Financial info: salary | Pay rates, advances and salary records the shop owner enters (attendance module), for App functionality; seen only by the owner and that staff member. |
 | Device or other IDs | Not collected about the user. IMEIs belong to the customers' handsets being repaired or sold. |
 
 ## Store listing draft (English)

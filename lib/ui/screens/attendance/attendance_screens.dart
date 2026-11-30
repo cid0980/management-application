@@ -1,0 +1,729 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app/auth_state.dart';
+import '../../../data/attendance/attendance_repository.dart';
+import '../../../data/attendance/location_reader.dart';
+import '../../../data/attendance/punch_action.dart';
+import '../../../data/shop_repository.dart';
+import '../../../domain/attendance/day_sheet.dart';
+import '../../../domain/attendance/punch.dart';
+import '../../../domain/common/dates.dart';
+import '../../../domain/shops/membership.dart';
+import '../../../l10n/l10n.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/date_sheet.dart';
+import '../../widgets/input_sheet.dart';
+import '../../widgets/shop_ui.dart';
+
+/// The attendance store, or null when the module is off or not provided.
+AttendanceRepository? attendanceOf(BuildContext context, {bool listen = true}) {
+  try {
+    final repo = listen
+        ? context.watch<AttendanceRepository>()
+        : context.read<AttendanceRepository>();
+    return repo.enabled ? repo : null;
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
+LocationReader _reader(BuildContext context) {
+  try {
+    return context.read<LocationReader>();
+  } on ProviderNotFoundException {
+    return const DeviceLocationReader();
+  }
+}
+
+String _reasonText(BuildContext context, RequestReason r) => switch (r) {
+  RequestReason.offline => context.l10n.attReasonOffline,
+  RequestReason.forgot => context.l10n.attReasonForgot,
+  RequestReason.noLocation => context.l10n.attReasonNoLocation,
+  RequestReason.outsideShop => context.l10n.attReasonOutside,
+};
+
+/// THE PUNCH CARD ON HOME
+///
+/// Your own day: in since when, and one big button. Shown only when the
+/// shop has attendance switched on.
+class PunchCard extends StatefulWidget {
+  const PunchCard({super.key});
+
+  @override
+  State<PunchCard> createState() => _PunchCardState();
+}
+
+class _PunchCardState extends State<PunchCard> {
+  bool _busy = false;
+
+  Future<void> _punch(AttendanceRepository repo, PunchKind kind) async {
+    final auth = context.read<AuthState>();
+    final me = auth.user;
+    if (me == null) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    final result = await punchNow(
+      repo: repo,
+      reader: _reader(context),
+      uid: me.uid,
+      kind: kind,
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (result.outcome) {
+      case PunchOutcome.done:
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              kind == PunchKind.pin ? l10n.attPunchedIn : l10n.attPunchedOut,
+            ),
+          ),
+        );
+      case PunchOutcome.mocked:
+        messenger.showSnackBar(SnackBar(content: Text(l10n.attMocked)));
+      case PunchOutcome.needsRequest:
+        await askOwner(
+          context,
+          repo,
+          kind: kind,
+          reason: result.reason ?? RequestReason.forgot,
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = attendanceOf(context);
+    final me = context.watch<AuthState>().user;
+    if (repo == null || me == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final now = DateTime.now();
+    final mine = repo.punches.where((p) => p.uid == me.uid && !p.voided);
+    final today = mine.where((p) => isSameDay(p.at.toLocal(), now)).toList()
+      ..sort((a, b) => a.at.compareTo(b.at));
+    final inNow = isInNow(mine, now);
+    final status = today.isEmpty
+        ? l10n.attNotInYet
+        : inNow
+        ? l10n.attInSince(formatTime12(today.last.at.toLocal()))
+        : l10n.attOutAt(formatTime12(today.last.at.toLocal()));
+    final pending = repo.requests.where((r) => r.uid == me.uid && r.pending);
+    return Card(
+      key: const Key('punch-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  inNow ? Icons.how_to_reg : Icons.schedule,
+                  color: AppTheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    status,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            if (pending.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  l10n.attWaitingOwner(pending.length),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              key: const Key('punch-button'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+              ),
+              onPressed: _busy
+                  ? null
+                  : () => _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
+              icon: Icon(inNow ? Icons.logout : Icons.login),
+              label: Text(inNow ? l10n.attPunchOut : l10n.attPunchIn),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const Key('punch-forgot'),
+                onPressed: () => askOwner(
+                  context,
+                  repo,
+                  kind: inNow ? PunchKind.pout : PunchKind.pin,
+                  reason: RequestReason.forgot,
+                  pickTime: true,
+                ),
+                child: Text(l10n.attForgot),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Send a punch to the owner to approve: [reason] says why it could not be
+/// made; for a forgotten one the time is picked.
+Future<void> askOwner(
+  BuildContext context,
+  AttendanceRepository repo, {
+  required PunchKind kind,
+  required RequestReason reason,
+  bool pickTime = false,
+}) async {
+  final me = context.read<AuthState>().user;
+  if (me == null) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final sent = await showInputSheet<PunchRequest>(
+    context: context,
+    builder: (_) => _RequestSheet(
+      uid: me.uid,
+      name: me.name.isNotEmpty ? me.name : me.email,
+      kind: kind,
+      reason: reason,
+      pickTime: pickTime,
+    ),
+  );
+  if (sent == null) return;
+  await repo.request(sent);
+  messenger.showSnackBar(SnackBar(content: Text(l10n.attSentToOwner)));
+}
+
+class _RequestSheet extends StatefulWidget {
+  const _RequestSheet({
+    required this.uid,
+    required this.name,
+    required this.kind,
+    required this.reason,
+    required this.pickTime,
+  });
+
+  final String uid;
+  final String name;
+  final PunchKind kind;
+  final RequestReason reason;
+  final bool pickTime;
+
+  @override
+  State<_RequestSheet> createState() => _RequestSheetState();
+}
+
+class _RequestSheetState extends State<_RequestSheet> {
+  late PunchKind _kind = widget.kind;
+  DateTime _at = DateTime.now();
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final now = DateTime.now();
+    return InputSheet(
+      title: Text(l10n.attAskOwnerTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(_reasonText(context, widget.reason)),
+          const SizedBox(height: 12),
+          ChoiceRow<PunchKind>(
+            key: const Key('request-kind'),
+            values: PunchKind.values,
+            selected: _kind,
+            labelOf: (k) => k == PunchKind.pin ? l10n.attIn : l10n.attOut,
+            onPicked: (k) => setState(() => _kind = k),
+          ),
+          if (widget.pickTime) ...[
+            const SizedBox(height: 12),
+            DayTimeField(
+              label: FieldLabel(l10n.attWhen, required: true),
+              fieldKey: 'request-at',
+              value: _at,
+              onPicked: (d) => setState(() => _at = d),
+              first: DateTime(now.year, now.month - 1),
+              last: now,
+            ),
+          ],
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('request-note'),
+            controller: _note,
+            decoration: InputDecoration(labelText: l10n.notes),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('request-send'),
+          onPressed: () => Navigator.of(context).pop(
+            PunchRequest(
+              id: '',
+              uid: widget.uid,
+              kind: _kind,
+              claimedAt: _at.isAfter(now) ? now : _at,
+              reason: widget.reason,
+              note: _note.text.trim(),
+              name: widget.name,
+            ),
+          ),
+          child: Text(l10n.attSendToOwner),
+        ),
+      ],
+    );
+  }
+}
+
+/// The shop's people, from the members list (or just me without it).
+class _Members extends StatelessWidget {
+  const _Members({required this.builder});
+
+  final Widget Function(List<ShopMember> members) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthState>();
+    final me = auth.user;
+    final fallback = [
+      if (me != null)
+        ShopMember(
+          uid: me.uid,
+          role: me.isAdmin ? ShopRole.admin : ShopRole.staff,
+          email: me.email,
+          name: me.name,
+        ),
+    ];
+    ShopRepository? shops;
+    try {
+      shops = context.read<ShopRepository>();
+    } on ProviderNotFoundException {
+      shops = null;
+    }
+    final shopId = auth.shopId;
+    if (shops == null || shopId == null) return builder(fallback);
+    return StreamBuilder<List<ShopMember>>(
+      stream: shops.watchMembers(shopId),
+      builder: (_, s) =>
+          builder(s.data == null || s.data!.isEmpty ? fallback : s.data!),
+    );
+  }
+}
+
+/// ATTENDANCE (More): the owner sees who is in today and what is waiting
+/// for them; staff go straight to their own month.
+class AttendanceScreen extends StatelessWidget {
+  const AttendanceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = attendanceOf(context);
+    final auth = context.watch<AuthState>();
+    final l10n = context.l10n;
+    if (repo == null) {
+      return Center(child: Text(l10n.attOff));
+    }
+    if (!auth.isAdmin) {
+      return MonthSheetScreen(uid: auth.user?.uid ?? '');
+    }
+    final now = DateTime.now();
+    return _Members(
+      builder: (members) => ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(l10n.attWhoIsIn, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                for (final m in members)
+                  Builder(
+                    builder: (context) {
+                      final theirs = repo.punches.where((p) => p.uid == m.uid);
+                      final today =
+                          theirs
+                              .where(
+                                (p) =>
+                                    !p.voided && isSameDay(p.at.toLocal(), now),
+                              )
+                              .toList()
+                            ..sort((a, b) => a.at.compareTo(b.at));
+                      final day = workDays(
+                        today,
+                        repo.rules,
+                        now: now,
+                      ).firstOrNull;
+                      final inNow = isInNow(theirs, now);
+                      final status = today.isEmpty
+                          ? l10n.attNotInYet
+                          : inNow
+                          ? l10n.attInSince(
+                              formatTime12(today.first.at.toLocal()),
+                            )
+                          : l10n.attOutAt(
+                              formatTime12(today.last.at.toLocal()),
+                            );
+                      return ListTile(
+                        key: Key('att-member-${m.uid}'),
+                        leading: Icon(
+                          inNow ? Icons.how_to_reg : Icons.person_outline,
+                          color: inNow ? AppTheme.primary : null,
+                        ),
+                        title: Text(m.label),
+                        subtitle: Text(
+                          [
+                            status,
+                            if (day?.late ?? false)
+                              l10n.attLateBy(day!.lateByMin),
+                          ].join(' · '),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push('/attendance/${m.uid}'),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.attRequests,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          if (repo.requests.where((r) => r.pending).isEmpty)
+            Text(l10n.attNoRequests)
+          else
+            for (final r in repo.requests.where((r) => r.pending))
+              _RequestTile(request: r),
+        ],
+      ),
+    );
+  }
+}
+
+class _RequestTile extends StatelessWidget {
+  const _RequestTile({required this.request});
+
+  final PunchRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final repo = context.read<AttendanceRepository>();
+    final me = context.read<AuthState>().user?.uid ?? '';
+    final r = request;
+    return Card(
+      key: Key('att-request-${r.id}'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '${r.name} · ${r.kind == PunchKind.pin ? l10n.attIn : l10n.attOut}'
+              ' · ${formatDayTime(r.claimedAt.toLocal())}',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text(_reasonText(context, r.reason)),
+            if (r.note.isNotEmpty) Text(r.note),
+            const SizedBox(height: 8),
+            ActionTileRow(
+              tiles: [
+                ActionTile(
+                  icon: Icons.close,
+                  label: l10n.attRefuse,
+                  onTap: () => repo.decide(r, approve: false, by: me),
+                ),
+                ActionTile(
+                  icon: Icons.schedule,
+                  label: l10n.attOtherTime,
+                  onTap: () async {
+                    final t = await pickTimeSheet(
+                      context,
+                      initial: TimeOfDay.fromDateTime(r.claimedAt.toLocal()),
+                    );
+                    if (t == null) return;
+                    final c = r.claimedAt.toLocal();
+                    await repo.decide(
+                      r,
+                      approve: true,
+                      by: me,
+                      at: DateTime(c.year, c.month, c.day, t.hour, t.minute),
+                    );
+                  },
+                ),
+                ActionTile(
+                  icon: Icons.check,
+                  label: l10n.attApprove,
+                  onTap: () => repo.decide(r, approve: true, by: me),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// ONE PERSON'S MONTH: days, hours, late marks, open days. The owner adds a
+/// punch by hand and voids a wrong one here.
+class MonthSheetScreen extends StatefulWidget {
+  const MonthSheetScreen({super.key, required this.uid});
+
+  final String uid;
+
+  @override
+  State<MonthSheetScreen> createState() => _MonthSheetScreenState();
+}
+
+class _MonthSheetScreenState extends State<MonthSheetScreen> {
+  late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  List<Punch>? _older;
+
+  bool get _inWindow {
+    final now = DateTime.now();
+    return !_month.isBefore(DateTime(now.year, now.month - 1));
+  }
+
+  Future<void> _move(int by) async {
+    final next = DateTime(_month.year, _month.month + by);
+    if (next.isAfter(DateTime.now())) return;
+    setState(() {
+      _month = next;
+      _older = null;
+    });
+    if (!_inWindow) {
+      final repo = context.read<AttendanceRepository>();
+      final got = await repo.punchesIn(widget.uid, next.year, next.month);
+      if (mounted) setState(() => _older = got);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = attendanceOf(context);
+    final l10n = context.l10n;
+    if (repo == null) return Center(child: Text(l10n.attOff));
+    final isAdmin = context.watch<AuthState>().isAdmin;
+    final me = context.read<AuthState>().user?.uid ?? '';
+    final source = _inWindow
+        ? repo.punches.where((p) => p.uid == widget.uid).toList()
+        : (_older ?? const <Punch>[]);
+    final now = DateTime.now();
+    final s = monthSummary(
+      source,
+      repo.rules,
+      year: _month.year,
+      month: _month.month,
+      now: now,
+    );
+    final hours = (s.minutes / 60).toStringAsFixed(1);
+    return Scaffold(
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            children: [
+              IconButton(
+                key: const Key('month-prev'),
+                tooltip: l10n.attPrevMonth,
+                onPressed: () => _move(-1),
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Expanded(
+                child: Text(
+                  '${_month.month.toString().padLeft(2, '0')}/${_month.year}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              IconButton(
+                key: const Key('month-next'),
+                tooltip: l10n.attNextMonth,
+                onPressed: () => _move(1),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+          FactsCard(
+            title: l10n.attSummary,
+            rows: [
+              FactRow(l10n.attDaysWorked, '${s.daysWorked}'),
+              FactRow(l10n.attHours, hours),
+              FactRow(l10n.attLateMarks, '${s.lateMarks}'),
+              if (s.halfDays > 0) FactRow(l10n.attHalfDays, '${s.halfDays}'),
+              if (s.overtimeMin > 0)
+                FactRow(
+                  l10n.attOvertime,
+                  (s.overtimeMin / 60).toStringAsFixed(1),
+                ),
+              FactRow(l10n.attAbsent, '${s.absent}'),
+              if (s.openDays > 0)
+                FactRow(l10n.attOpenDays, '${s.openDays}', bold: true),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (isAdmin)
+            OutlinedButton.icon(
+              key: const Key('att-add-punch'),
+              onPressed: () => _addByHand(repo, me),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.attAddPunch),
+            ),
+          const SizedBox(height: 8),
+          if (s.days.isEmpty) Text(l10n.attNoPunches),
+          for (final d in s.days.reversed)
+            Card(
+              key: Key('att-day-${d.date.day}'),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${formatDay(d.date)} · ${(d.minutes / 60).toStringAsFixed(1)} h',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        if (d.late) Text(l10n.attLateBy(d.lateByMin)),
+                        if (d.halfDay) Text(l10n.attHalfDay),
+                        if (d.open) Text(l10n.attOpenDay),
+                        if (d.strayOut) Text(l10n.attStrayOut),
+                        if (d.weeklyOff) Text(l10n.attWeeklyOff),
+                      ],
+                    ),
+                    for (final p in d.punches)
+                      InkWell(
+                        onTap: isAdmin && !p.voided
+                            ? () => _void(repo, p, me)
+                            : null,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Text(
+                            [
+                              p.isIn ? l10n.attIn : l10n.attOut,
+                              formatTime12(p.at.toLocal()),
+                              if (p.source == 'owner') l10n.attByOwner,
+                              if (p.source == 'request') l10n.attApproved,
+                              if (p.voided) l10n.attVoided(p.voidReason),
+                            ].join(' · '),
+                            style: TextStyle(
+                              decoration: p.voided
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _addByHand(AttendanceRepository repo, String me) async {
+    final now = DateTime.now();
+    var kind = PunchKind.pin;
+    var at = now;
+    final ok = await showInputSheet<bool>(
+      context: context,
+      builder: (sheet) => StatefulBuilder(
+        builder: (sheet, set) => InputSheet(
+          title: Text(sheet.l10n.attAddPunch),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ChoiceRow<PunchKind>(
+                values: PunchKind.values,
+                selected: kind,
+                labelOf: (k) =>
+                    k == PunchKind.pin ? sheet.l10n.attIn : sheet.l10n.attOut,
+                onPicked: (k) => set(() => kind = k),
+              ),
+              const SizedBox(height: 12),
+              DayTimeField(
+                label: FieldLabel(sheet.l10n.attWhen, required: true),
+                fieldKey: 'byhand-at',
+                value: at,
+                onPicked: (d) => set(() => at = d),
+                first: DateTime(now.year - 1),
+                last: now,
+              ),
+            ],
+          ),
+          actions: [
+            FilledButton(
+              key: const Key('byhand-save'),
+              onPressed: () => Navigator.of(sheet).pop(true),
+              child: Text(sheet.l10n.save),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    await repo.addByOwner(
+      Punch(
+        id: '',
+        uid: widget.uid,
+        kind: kind,
+        at: at,
+        source: 'owner',
+        by: me,
+      ),
+    );
+  }
+
+  Future<void> _void(AttendanceRepository repo, Punch p, String me) async {
+    final reason = TextEditingController();
+    final ok = await showInputSheet<bool>(
+      context: context,
+      builder: (sheet) => InputSheet(
+        title: Text(sheet.l10n.attVoidTitle),
+        content: TextField(
+          key: const Key('void-reason'),
+          controller: reason,
+          decoration: InputDecoration(
+            label: FieldLabel(sheet.l10n.why, required: true),
+          ),
+        ),
+        actions: [
+          FilledButton(
+            key: const Key('void-confirm'),
+            onPressed: () {
+              if (reason.text.trim().isEmpty) return;
+              Navigator.of(sheet).pop(true);
+            },
+            child: Text(sheet.l10n.attVoid),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await repo.voidPunch(p.id, reason: reason.text.trim(), by: me);
+    }
+  }
+}

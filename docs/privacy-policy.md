@@ -29,7 +29,16 @@ separate; people in one shop cannot see another shop's records.
   account id (not your email or anything your shop typed), so the fault can
   be fixed.
 
-The app does not read your location, messages or call log. It reads your
+- **Staff attendance (only in shops that use it):** each punch in or out
+  with its time, and — only if the shop turns on "Punch only at the shop" —
+  the phone's precise location at that moment and its distance from the
+  shop. The location is read once, when the staff member taps the button,
+  never in the background. The shop's owner sees everyone's punches; a staff
+  member sees their own. Pay rates, advances and salary records the owner
+  enters are seen by the owner and by that staff member only.
+
+Apart from attendance punches as above, the app does not read your location,
+messages or call log. It reads your
 phone's contacts only when you choose "Import contacts", and saves only the
 ones you tick; it can also read a contacts file you pick.
 

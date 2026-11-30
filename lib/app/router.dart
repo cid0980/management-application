@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../ui/screens/attendance/attendance_screens.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../ui/screens/login_screen.dart';
@@ -247,6 +250,19 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/expenses',
             pageBuilder: (_, s) => _page(s, const ExpenseListScreen()),
+          ),
+          GoRoute(
+            path: '/attendance',
+            pageBuilder: (_, s) => _page(s, const AttendanceScreen()),
+            routes: [
+              GoRoute(
+                path: ':uid',
+                pageBuilder: (_, s) => _page(
+                  s,
+                  MonthSheetScreen(uid: s.pathParameters['uid'] ?? ''),
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: '/admin/tasks',

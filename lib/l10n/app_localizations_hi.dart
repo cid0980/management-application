@@ -5748,4 +5748,304 @@ class AppLocalizationsHi extends AppLocalizations {
   String thankYouPurchase(String shop, String phone, String amount) {
     return 'अपना $phone $shop को बेचने के लिए धन्यवाद। आपको दिया: $amount।';
   }
+
+  @override
+  String get navAttendance => 'हाज़िरी';
+
+  @override
+  String get attAbsent => 'ग़ैरहाज़िर';
+
+  @override
+  String get attAddPunch => 'हाथ से पंच जोड़ें';
+
+  @override
+  String get attApprove => 'मंज़ूर';
+
+  @override
+  String get attApproved => 'मंज़ूर';
+
+  @override
+  String get attAskOwnerTitle => 'मालिक को भेजें';
+
+  @override
+  String get attByOwner => 'मालिक ने';
+
+  @override
+  String get attClearHours => 'दुकान का समय हटाएँ';
+
+  @override
+  String get attCloses => 'बंद';
+
+  @override
+  String get attDaysWorked => 'काम के दिन';
+
+  @override
+  String get attForgot => 'पंच भूल गए? मालिक से कहें';
+
+  @override
+  String get attFri => 'शुक्र';
+
+  @override
+  String get attGrace => 'खुलने के बाद देर न मानी जाने वाली मिनट';
+
+  @override
+  String get attHalfDay => 'आधा दिन';
+
+  @override
+  String get attHalfDayTitle => 'आधा दिन';
+
+  @override
+  String get attHalfDays => 'आधे दिन';
+
+  @override
+  String get attHours => 'घंटे';
+
+  @override
+  String get attHoursHint =>
+      'देर दर्ज करने के लिए खुलने का समय, ओवरटाइम के लिए बंद होने का समय। न रखें तो कुछ दर्ज नहीं होगा।';
+
+  @override
+  String get attHoursTitle => 'दुकान का समय';
+
+  @override
+  String get attIn => 'अंदर';
+
+  @override
+  String get attLateAmount => 'तय रकम';
+
+  @override
+  String get attLateAmountBox => 'हर देरी पर कटौती';
+
+  @override
+  String get attLateHalfDay => 'कुछ बार के बाद आधा दिन';
+
+  @override
+  String get attLateMarks => 'देरी';
+
+  @override
+  String get attLateNone => 'सिर्फ़ दर्ज';
+
+  @override
+  String get attLateTitle => 'देरी पर क्या';
+
+  @override
+  String get attLocationCheck => 'सिर्फ़ दुकान पर पंच';
+
+  @override
+  String get attLocationHint =>
+      'लोकेशन सिर्फ़ पंच के समय पढ़ी जाती है, बैकग्राउंड में कभी नहीं।';
+
+  @override
+  String get attLocationTitle => 'लोकेशन';
+
+  @override
+  String get attMocked => 'नकली लोकेशन मिली। पंच सेव नहीं हुआ।';
+
+  @override
+  String get attMon => 'सोम';
+
+  @override
+  String get attNextMonth => 'अगला महीना';
+
+  @override
+  String get attNoFix =>
+      'लोकेशन नहीं पढ़ी जा सकी। लोकेशन चालू करके फिर कोशिश करें।';
+
+  @override
+  String get attNoPunches => 'इस महीने कोई पंच नहीं';
+
+  @override
+  String get attNoRequests => 'कुछ बाकी नहीं';
+
+  @override
+  String get attNotInYet => 'अभी नहीं आए';
+
+  @override
+  String get attNotSet => 'नहीं रखा';
+
+  @override
+  String get attOff => 'इस दुकान के लिए हाज़िरी चालू नहीं है।';
+
+  @override
+  String get attOff2 => 'बंद';
+
+  @override
+  String get attOpenDay => 'खुला: आउट पंच नहीं';
+
+  @override
+  String get attOpenDays => 'आउट पंच के बिना दिन';
+
+  @override
+  String get attOpens => 'खुलता';
+
+  @override
+  String get attOtherTime => 'दूसरा समय';
+
+  @override
+  String get attOut => 'बाहर';
+
+  @override
+  String get attOvertime => 'ओवरटाइम घंटे';
+
+  @override
+  String get attOvertimeBox => 'बंद होने के बाद प्रति घंटा';
+
+  @override
+  String get attOvertimeHint => 'खाली: ओवरटाइम नहीं।';
+
+  @override
+  String get attOvertimeTitle => 'ओवरटाइम';
+
+  @override
+  String get attPayDays26 => '26 से भाग';
+
+  @override
+  String get attPayDays30 => '30 से भाग';
+
+  @override
+  String get attPayDaysHint =>
+      'मासिक वेतन से एक दिन का वेतन। 26 में साप्ताहिक छुट्टी वेतन वाला दिन नहीं।';
+
+  @override
+  String get attPayDaysMonth => 'महीने के दिन';
+
+  @override
+  String get attPayDaysTitle => 'मासिक वेतन प्रति दिन';
+
+  @override
+  String get attPrevMonth => 'पिछला महीना';
+
+  @override
+  String get attPunchIn => 'इन पंच';
+
+  @override
+  String get attPunchOut => 'आउट पंच';
+
+  @override
+  String get attPunchedIn => 'इन पंच हुआ';
+
+  @override
+  String get attPunchedOut => 'आउट पंच हुआ';
+
+  @override
+  String get attRadius => 'दुकान से अनुमत दूरी';
+
+  @override
+  String get attReasonForgot => 'पंच भूल गए';
+
+  @override
+  String get attReasonNoLocation => 'लोकेशन नहीं पढ़ी जा सकी';
+
+  @override
+  String get attReasonOffline => 'इंटरनेट नहीं: समय जाँचा नहीं जा सका';
+
+  @override
+  String get attReasonOutside => 'दुकान पर नहीं';
+
+  @override
+  String get attRefuse => 'मना';
+
+  @override
+  String get attRequests => 'आपके लिए बाकी';
+
+  @override
+  String get attSat => 'शनि';
+
+  @override
+  String get attSendToOwner => 'भेजें';
+
+  @override
+  String get attSentToOwner => 'मालिक को भेजा गया';
+
+  @override
+  String get attSettingsHint =>
+      'यहाँ सब कुछ तब तक बंद है जब तक आप न रखें। स्टाफ़ बिना सेटअप पंच कर सकते हैं।';
+
+  @override
+  String get attSpotNeeded => 'दुकान की जगह रखें, वरना जाँच काम नहीं करेगी।';
+
+  @override
+  String get attSpotSaved => 'दुकान की जगह सेव हुई';
+
+  @override
+  String get attSpotSet => 'दुकान की जगह रखें (दुकान में खड़े होकर)';
+
+  @override
+  String get attSpotSetAgain => 'दुकान की जगह फिर रखें';
+
+  @override
+  String get attStrayOut => 'इन के बिना आउट';
+
+  @override
+  String get attSummary => 'इस महीने';
+
+  @override
+  String get attSun => 'रवि';
+
+  @override
+  String get attThu => 'गुरु';
+
+  @override
+  String get attTue => 'मंगल';
+
+  @override
+  String get attVoid => 'काटें';
+
+  @override
+  String get attVoidTitle => 'यह पंच काटें?';
+
+  @override
+  String get attWed => 'बुध';
+
+  @override
+  String get attWeeklyOff => 'साप्ताहिक छुट्टी';
+
+  @override
+  String get attWeeklyOffTitle => 'साप्ताहिक छुट्टी के दिन';
+
+  @override
+  String get attWhen => 'कब';
+
+  @override
+  String get attWhoIsIn => 'आज';
+
+  @override
+  String attEveryNLate(int n) {
+    return 'हर $n देरी पर';
+  }
+
+  @override
+  String attInSince(String time) {
+    return '$time से अंदर';
+  }
+
+  @override
+  String attLateBy(int min) {
+    return '$min मिनट देर';
+  }
+
+  @override
+  String attMinutes(int n) {
+    return '$n मिनट';
+  }
+
+  @override
+  String attOutAt(String time) {
+    return '$time पर बाहर';
+  }
+
+  @override
+  String attUnderHours(num h) {
+    return '$h घंटे से कम';
+  }
+
+  @override
+  String attVoided(String why) {
+    return 'काटा गया: $why';
+  }
+
+  @override
+  String attWaitingOwner(int n) {
+    return '$n मालिक के पास बाकी';
+  }
 }

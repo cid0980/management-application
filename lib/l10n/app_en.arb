@@ -6740,5 +6740,417 @@
         "type": "String"
       }
     }
+  },
+  "navAttendance": "Attendance",
+  "@navAttendance": {
+    "description": "Attendance"
+  },
+  "attAbsent": "Absent",
+  "@attAbsent": {
+    "description": "Attendance"
+  },
+  "attAddPunch": "Add a punch by hand",
+  "@attAddPunch": {
+    "description": "Attendance"
+  },
+  "attApprove": "Approve",
+  "@attApprove": {
+    "description": "Attendance"
+  },
+  "attApproved": "approved",
+  "@attApproved": {
+    "description": "Attendance"
+  },
+  "attAskOwnerTitle": "Send to the owner",
+  "@attAskOwnerTitle": {
+    "description": "Attendance"
+  },
+  "attByOwner": "by the owner",
+  "@attByOwner": {
+    "description": "Attendance"
+  },
+  "attClearHours": "Clear the shop hours",
+  "@attClearHours": {
+    "description": "Attendance"
+  },
+  "attCloses": "Closes",
+  "@attCloses": {
+    "description": "Attendance"
+  },
+  "attDaysWorked": "Days worked",
+  "@attDaysWorked": {
+    "description": "Attendance"
+  },
+  "attForgot": "Forgot to punch? Ask the owner",
+  "@attForgot": {
+    "description": "Attendance"
+  },
+  "attFri": "Fri",
+  "@attFri": {
+    "description": "Attendance"
+  },
+  "attGrace": "Minutes after opening that are not late",
+  "@attGrace": {
+    "description": "Attendance"
+  },
+  "attHalfDay": "Half day",
+  "@attHalfDay": {
+    "description": "Attendance"
+  },
+  "attHalfDayTitle": "Half day",
+  "@attHalfDayTitle": {
+    "description": "Attendance"
+  },
+  "attHalfDays": "Half days",
+  "@attHalfDays": {
+    "description": "Attendance"
+  },
+  "attHours": "Hours",
+  "@attHours": {
+    "description": "Attendance"
+  },
+  "attHoursHint": "Set the opening time to mark late arrivals, the closing time to count overtime. Not set: nothing is marked.",
+  "@attHoursHint": {
+    "description": "Attendance"
+  },
+  "attHoursTitle": "Shop hours",
+  "@attHoursTitle": {
+    "description": "Attendance"
+  },
+  "attIn": "In",
+  "@attIn": {
+    "description": "Attendance"
+  },
+  "attLateAmount": "Fixed amount",
+  "@attLateAmount": {
+    "description": "Attendance"
+  },
+  "attLateAmountBox": "Taken off for each late mark",
+  "@attLateAmountBox": {
+    "description": "Attendance"
+  },
+  "attLateHalfDay": "Half day after some",
+  "@attLateHalfDay": {
+    "description": "Attendance"
+  },
+  "attLateMarks": "Late marks",
+  "@attLateMarks": {
+    "description": "Attendance"
+  },
+  "attLateNone": "Only marked",
+  "@attLateNone": {
+    "description": "Attendance"
+  },
+  "attLateTitle": "What a late mark costs",
+  "@attLateTitle": {
+    "description": "Attendance"
+  },
+  "attLocationCheck": "Punch only at the shop",
+  "@attLocationCheck": {
+    "description": "Attendance"
+  },
+  "attLocationHint": "The location is read only at the moment of a punch, never in the background.",
+  "@attLocationHint": {
+    "description": "Attendance"
+  },
+  "attLocationTitle": "Location",
+  "@attLocationTitle": {
+    "description": "Attendance"
+  },
+  "attMocked": "A fake location was found. The punch was not saved.",
+  "@attMocked": {
+    "description": "Attendance"
+  },
+  "attMon": "Mon",
+  "@attMon": {
+    "description": "Attendance"
+  },
+  "attNextMonth": "Next month",
+  "@attNextMonth": {
+    "description": "Attendance"
+  },
+  "attNoFix": "The location could not be read. Turn on location and try again.",
+  "@attNoFix": {
+    "description": "Attendance"
+  },
+  "attNoPunches": "No punches this month",
+  "@attNoPunches": {
+    "description": "Attendance"
+  },
+  "attNoRequests": "Nothing waiting",
+  "@attNoRequests": {
+    "description": "Attendance"
+  },
+  "attNotInYet": "Not in yet",
+  "@attNotInYet": {
+    "description": "Attendance"
+  },
+  "attNotSet": "Not set",
+  "@attNotSet": {
+    "description": "Attendance"
+  },
+  "attOff": "Attendance is not switched on for this shop.",
+  "@attOff": {
+    "description": "Attendance"
+  },
+  "attOff2": "Off",
+  "@attOff2": {
+    "description": "Attendance"
+  },
+  "attOpenDay": "Open: no punch out",
+  "@attOpenDay": {
+    "description": "Attendance"
+  },
+  "attOpenDays": "Days without a punch out",
+  "@attOpenDays": {
+    "description": "Attendance"
+  },
+  "attOpens": "Opens",
+  "@attOpens": {
+    "description": "Attendance"
+  },
+  "attOtherTime": "Other time",
+  "@attOtherTime": {
+    "description": "Attendance"
+  },
+  "attOut": "Out",
+  "@attOut": {
+    "description": "Attendance"
+  },
+  "attOvertime": "Overtime hours",
+  "@attOvertime": {
+    "description": "Attendance"
+  },
+  "attOvertimeBox": "Per hour after closing",
+  "@attOvertimeBox": {
+    "description": "Attendance"
+  },
+  "attOvertimeHint": "Empty: no overtime is paid.",
+  "@attOvertimeHint": {
+    "description": "Attendance"
+  },
+  "attOvertimeTitle": "Overtime",
+  "@attOvertimeTitle": {
+    "description": "Attendance"
+  },
+  "attPayDays26": "Divide by 26",
+  "@attPayDays26": {
+    "description": "Attendance"
+  },
+  "attPayDays30": "Divide by 30",
+  "@attPayDays30": {
+    "description": "Attendance"
+  },
+  "attPayDaysHint": "How a monthly salary becomes a day's pay. With 26, weekly offs are not paid days.",
+  "@attPayDaysHint": {
+    "description": "Attendance"
+  },
+  "attPayDaysMonth": "Days in the month",
+  "@attPayDaysMonth": {
+    "description": "Attendance"
+  },
+  "attPayDaysTitle": "Monthly salary per day",
+  "@attPayDaysTitle": {
+    "description": "Attendance"
+  },
+  "attPrevMonth": "Previous month",
+  "@attPrevMonth": {
+    "description": "Attendance"
+  },
+  "attPunchIn": "Punch in",
+  "@attPunchIn": {
+    "description": "Attendance"
+  },
+  "attPunchOut": "Punch out",
+  "@attPunchOut": {
+    "description": "Attendance"
+  },
+  "attPunchedIn": "Punched in",
+  "@attPunchedIn": {
+    "description": "Attendance"
+  },
+  "attPunchedOut": "Punched out",
+  "@attPunchedOut": {
+    "description": "Attendance"
+  },
+  "attRadius": "Allowed distance from the shop",
+  "@attRadius": {
+    "description": "Attendance"
+  },
+  "attReasonForgot": "Forgot to punch",
+  "@attReasonForgot": {
+    "description": "Attendance"
+  },
+  "attReasonNoLocation": "The location could not be read",
+  "@attReasonNoLocation": {
+    "description": "Attendance"
+  },
+  "attReasonOffline": "No internet: the time could not be checked",
+  "@attReasonOffline": {
+    "description": "Attendance"
+  },
+  "attReasonOutside": "Not at the shop",
+  "@attReasonOutside": {
+    "description": "Attendance"
+  },
+  "attRefuse": "Refuse",
+  "@attRefuse": {
+    "description": "Attendance"
+  },
+  "attRequests": "Waiting for you",
+  "@attRequests": {
+    "description": "Attendance"
+  },
+  "attSat": "Sat",
+  "@attSat": {
+    "description": "Attendance"
+  },
+  "attSendToOwner": "Send",
+  "@attSendToOwner": {
+    "description": "Attendance"
+  },
+  "attSentToOwner": "Sent to the owner",
+  "@attSentToOwner": {
+    "description": "Attendance"
+  },
+  "attSettingsHint": "Everything here is off until you set it. Staff can punch in and out with no setup.",
+  "@attSettingsHint": {
+    "description": "Attendance"
+  },
+  "attSpotNeeded": "Set the shop's spot, or the check cannot work.",
+  "@attSpotNeeded": {
+    "description": "Attendance"
+  },
+  "attSpotSaved": "The shop's spot is saved",
+  "@attSpotSaved": {
+    "description": "Attendance"
+  },
+  "attSpotSet": "Set the shop's spot (stand in the shop)",
+  "@attSpotSet": {
+    "description": "Attendance"
+  },
+  "attSpotSetAgain": "Set the shop's spot again",
+  "@attSpotSetAgain": {
+    "description": "Attendance"
+  },
+  "attStrayOut": "Out with no in",
+  "@attStrayOut": {
+    "description": "Attendance"
+  },
+  "attSummary": "This month",
+  "@attSummary": {
+    "description": "Attendance"
+  },
+  "attSun": "Sun",
+  "@attSun": {
+    "description": "Attendance"
+  },
+  "attThu": "Thu",
+  "@attThu": {
+    "description": "Attendance"
+  },
+  "attTue": "Tue",
+  "@attTue": {
+    "description": "Attendance"
+  },
+  "attVoid": "Strike out",
+  "@attVoid": {
+    "description": "Attendance"
+  },
+  "attVoidTitle": "Strike out this punch?",
+  "@attVoidTitle": {
+    "description": "Attendance"
+  },
+  "attWed": "Wed",
+  "@attWed": {
+    "description": "Attendance"
+  },
+  "attWeeklyOff": "Weekly off",
+  "@attWeeklyOff": {
+    "description": "Attendance"
+  },
+  "attWeeklyOffTitle": "Weekly days off",
+  "@attWeeklyOffTitle": {
+    "description": "Attendance"
+  },
+  "attWhen": "When",
+  "@attWhen": {
+    "description": "Attendance"
+  },
+  "attWhoIsIn": "Today",
+  "@attWhoIsIn": {
+    "description": "Attendance"
+  },
+  "attEveryNLate": "Every {n} late marks",
+  "@attEveryNLate": {
+    "description": "Attendance",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "attInSince": "In since {time}",
+  "@attInSince": {
+    "description": "Attendance",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "attLateBy": "Late {min} min",
+  "@attLateBy": {
+    "description": "Attendance",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "attMinutes": "{n} min",
+  "@attMinutes": {
+    "description": "Attendance",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "attOutAt": "Out at {time}",
+  "@attOutAt": {
+    "description": "Attendance",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "attUnderHours": "Under {h} h",
+  "@attUnderHours": {
+    "description": "Attendance",
+    "placeholders": {
+      "h": {
+        "type": "num"
+      }
+    }
+  },
+  "attVoided": "struck out: {why}",
+  "@attVoided": {
+    "description": "Attendance",
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "attWaitingOwner": "{n} waiting for the owner",
+  "@attWaitingOwner": {
+    "description": "Attendance",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

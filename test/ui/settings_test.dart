@@ -92,7 +92,10 @@ void main() {
       ]) {
         expect(find.text(group), findsOneWidget, reason: group);
       }
-      for (final page in SettingsPage.values) {
+      // Attendance shows only when the shop has it switched on (off here).
+      for (final page in SettingsPage.values.where(
+        (p) => p != SettingsPage.attendance,
+      )) {
         expect(
           find.byKey(Key('settings-${page.name}')),
           findsOneWidget,

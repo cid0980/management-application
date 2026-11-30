@@ -5950,4 +5950,304 @@ class AppLocalizationsEn extends AppLocalizations {
   String thankYouPurchase(String shop, String phone, String amount) {
     return 'Thank you for selling your $phone to $shop. Paid to you: $amount.';
   }
+
+  @override
+  String get navAttendance => 'Attendance';
+
+  @override
+  String get attAbsent => 'Absent';
+
+  @override
+  String get attAddPunch => 'Add a punch by hand';
+
+  @override
+  String get attApprove => 'Approve';
+
+  @override
+  String get attApproved => 'approved';
+
+  @override
+  String get attAskOwnerTitle => 'Send to the owner';
+
+  @override
+  String get attByOwner => 'by the owner';
+
+  @override
+  String get attClearHours => 'Clear the shop hours';
+
+  @override
+  String get attCloses => 'Closes';
+
+  @override
+  String get attDaysWorked => 'Days worked';
+
+  @override
+  String get attForgot => 'Forgot to punch? Ask the owner';
+
+  @override
+  String get attFri => 'Fri';
+
+  @override
+  String get attGrace => 'Minutes after opening that are not late';
+
+  @override
+  String get attHalfDay => 'Half day';
+
+  @override
+  String get attHalfDayTitle => 'Half day';
+
+  @override
+  String get attHalfDays => 'Half days';
+
+  @override
+  String get attHours => 'Hours';
+
+  @override
+  String get attHoursHint =>
+      'Set the opening time to mark late arrivals, the closing time to count overtime. Not set: nothing is marked.';
+
+  @override
+  String get attHoursTitle => 'Shop hours';
+
+  @override
+  String get attIn => 'In';
+
+  @override
+  String get attLateAmount => 'Fixed amount';
+
+  @override
+  String get attLateAmountBox => 'Taken off for each late mark';
+
+  @override
+  String get attLateHalfDay => 'Half day after some';
+
+  @override
+  String get attLateMarks => 'Late marks';
+
+  @override
+  String get attLateNone => 'Only marked';
+
+  @override
+  String get attLateTitle => 'What a late mark costs';
+
+  @override
+  String get attLocationCheck => 'Punch only at the shop';
+
+  @override
+  String get attLocationHint =>
+      'The location is read only at the moment of a punch, never in the background.';
+
+  @override
+  String get attLocationTitle => 'Location';
+
+  @override
+  String get attMocked => 'A fake location was found. The punch was not saved.';
+
+  @override
+  String get attMon => 'Mon';
+
+  @override
+  String get attNextMonth => 'Next month';
+
+  @override
+  String get attNoFix =>
+      'The location could not be read. Turn on location and try again.';
+
+  @override
+  String get attNoPunches => 'No punches this month';
+
+  @override
+  String get attNoRequests => 'Nothing waiting';
+
+  @override
+  String get attNotInYet => 'Not in yet';
+
+  @override
+  String get attNotSet => 'Not set';
+
+  @override
+  String get attOff => 'Attendance is not switched on for this shop.';
+
+  @override
+  String get attOff2 => 'Off';
+
+  @override
+  String get attOpenDay => 'Open: no punch out';
+
+  @override
+  String get attOpenDays => 'Days without a punch out';
+
+  @override
+  String get attOpens => 'Opens';
+
+  @override
+  String get attOtherTime => 'Other time';
+
+  @override
+  String get attOut => 'Out';
+
+  @override
+  String get attOvertime => 'Overtime hours';
+
+  @override
+  String get attOvertimeBox => 'Per hour after closing';
+
+  @override
+  String get attOvertimeHint => 'Empty: no overtime is paid.';
+
+  @override
+  String get attOvertimeTitle => 'Overtime';
+
+  @override
+  String get attPayDays26 => 'Divide by 26';
+
+  @override
+  String get attPayDays30 => 'Divide by 30';
+
+  @override
+  String get attPayDaysHint =>
+      'How a monthly salary becomes a day\'s pay. With 26, weekly offs are not paid days.';
+
+  @override
+  String get attPayDaysMonth => 'Days in the month';
+
+  @override
+  String get attPayDaysTitle => 'Monthly salary per day';
+
+  @override
+  String get attPrevMonth => 'Previous month';
+
+  @override
+  String get attPunchIn => 'Punch in';
+
+  @override
+  String get attPunchOut => 'Punch out';
+
+  @override
+  String get attPunchedIn => 'Punched in';
+
+  @override
+  String get attPunchedOut => 'Punched out';
+
+  @override
+  String get attRadius => 'Allowed distance from the shop';
+
+  @override
+  String get attReasonForgot => 'Forgot to punch';
+
+  @override
+  String get attReasonNoLocation => 'The location could not be read';
+
+  @override
+  String get attReasonOffline => 'No internet: the time could not be checked';
+
+  @override
+  String get attReasonOutside => 'Not at the shop';
+
+  @override
+  String get attRefuse => 'Refuse';
+
+  @override
+  String get attRequests => 'Waiting for you';
+
+  @override
+  String get attSat => 'Sat';
+
+  @override
+  String get attSendToOwner => 'Send';
+
+  @override
+  String get attSentToOwner => 'Sent to the owner';
+
+  @override
+  String get attSettingsHint =>
+      'Everything here is off until you set it. Staff can punch in and out with no setup.';
+
+  @override
+  String get attSpotNeeded => 'Set the shop\'s spot, or the check cannot work.';
+
+  @override
+  String get attSpotSaved => 'The shop\'s spot is saved';
+
+  @override
+  String get attSpotSet => 'Set the shop\'s spot (stand in the shop)';
+
+  @override
+  String get attSpotSetAgain => 'Set the shop\'s spot again';
+
+  @override
+  String get attStrayOut => 'Out with no in';
+
+  @override
+  String get attSummary => 'This month';
+
+  @override
+  String get attSun => 'Sun';
+
+  @override
+  String get attThu => 'Thu';
+
+  @override
+  String get attTue => 'Tue';
+
+  @override
+  String get attVoid => 'Strike out';
+
+  @override
+  String get attVoidTitle => 'Strike out this punch?';
+
+  @override
+  String get attWed => 'Wed';
+
+  @override
+  String get attWeeklyOff => 'Weekly off';
+
+  @override
+  String get attWeeklyOffTitle => 'Weekly days off';
+
+  @override
+  String get attWhen => 'When';
+
+  @override
+  String get attWhoIsIn => 'Today';
+
+  @override
+  String attEveryNLate(int n) {
+    return 'Every $n late marks';
+  }
+
+  @override
+  String attInSince(String time) {
+    return 'In since $time';
+  }
+
+  @override
+  String attLateBy(int min) {
+    return 'Late $min min';
+  }
+
+  @override
+  String attMinutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String attOutAt(String time) {
+    return 'Out at $time';
+  }
+
+  @override
+  String attUnderHours(num h) {
+    return 'Under $h h';
+  }
+
+  @override
+  String attVoided(String why) {
+    return 'struck out: $why';
+  }
+
+  @override
+  String attWaitingOwner(int n) {
+    return '$n waiting for the owner';
+  }
 }

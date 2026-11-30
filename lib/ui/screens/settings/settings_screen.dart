@@ -1,6 +1,10 @@
 import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
+
+import '../attendance/attendance_screens.dart' show attendanceOf;
+import '../attendance/attendance_settings.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../domain/common/money.dart';
@@ -271,6 +275,13 @@ class SettingsScreen extends StatelessWidget {
               onChanged: (v) =>
                   context.read<SettingsRepository>().setStaffSeeCosts(v),
             ),
+            // Only where the app's owner switched attendance on.
+            if (attendanceOf(context) != null)
+              item(
+                SettingsPage.attendance,
+                Icons.how_to_reg_outlined,
+                l10n.navAttendance,
+              ),
           ],
         ),
         _MenuGroup(
@@ -327,6 +338,7 @@ enum SettingsPage {
   reminders,
   expenses,
   repairWork,
+  attendance,
   discounts,
   rewards,
   web;
@@ -380,6 +392,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.reminders => l10n.settingsReminders,
     SettingsPage.web => l10n.publicWebAddressTitle,
     SettingsPage.discounts => l10n.setDiscounts,
+    SettingsPage.attendance => l10n.navAttendance,
     SettingsPage.rewards => l10n.setRewards,
     _ => optionKindLabel(context, page.kind!),
   };
@@ -440,6 +453,11 @@ class SettingsPageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (page == SettingsPage.attendance) {
+      return attendanceOf(context) == null
+          ? Center(child: Text(context.l10n.attOff))
+          : const AttendanceSettingsPage();
+    }
     final repo = context.watch<SettingsRepository>();
     final settings = repo.settings;
     final l10n = context.l10n;
@@ -477,6 +495,8 @@ class SettingsPageScreen extends StatelessWidget {
         _DiscountsSection(types: settings.discountTypes),
       ],
       SettingsPage.rewards => [_RewardsSection(settings: settings)],
+      // Its own scrolling page (below).
+      SettingsPage.attendance => const <Widget>[],
       SettingsPage.reminders => [const _RemindersSection()],
       SettingsPage.web => [
         _PublicWebAddressSection(url: settings.publicWebAddress),

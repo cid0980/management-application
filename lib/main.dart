@@ -5,6 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+
+import 'data/attendance/attendance_repository.dart';
+import 'data/attendance/firestore_attendance_repository.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -333,6 +337,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
 
   /// Money out: rent, tea, parts (domain/expenses/expense.dart).
   late final ExpenseRepository _expenses;
+  late final AttendanceRepository _attendance;
   late final SalesRepository _sales;
   late final LabelRepository _labels;
   late final RatingRepository _ratings;
@@ -425,6 +430,17 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
         ? InMemoryExpenseStore(seed: const [])
         : FirestoreExpenseStore(scope: scope);
 
+    // Staff attendance: switched on per shop in limits/{shop} (see
+    // docs/ATTENDANCE_DESIGN.md). Without Firebase it stays off.
+    final me = context.read<AuthState>();
+    _attendance = scope == null
+        ? InMemoryAttendanceStore(enabled: false)
+        : FirestoreAttendanceStore(
+            scope: scope,
+            uid: me.user?.uid ?? '',
+            isAdmin: me.isAdmin,
+          );
+
     // Completing a sale writes to stock, to products and to the wallet, so the
     // sales store holds all three rather than a screen wiring them together.
     _sales = scope == null
@@ -485,6 +501,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
       _enquiries,
       _tasks,
       _expenses,
+      _attendance,
       _sales,
       _labels,
       _ratings,
@@ -505,6 +522,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     _enquiries.dispose();
     _tasks.dispose();
     _expenses.dispose();
+    _attendance.dispose();
     _sales.dispose();
     _labels.dispose();
     _ratings.dispose();
@@ -543,6 +561,9 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           ),
           ChangeNotifierProvider<ExpenseRepository>.value(
             value: d?.expenses ?? _expenses,
+          ),
+          ChangeNotifierProvider<AttendanceRepository>.value(
+            value: _attendance,
           ),
           ChangeNotifierProvider<TaskRepository>.value(
             value: d?.tasks ?? _tasks,

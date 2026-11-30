@@ -7,6 +7,7 @@ import '../../app/auth_state.dart';
 import '../../app/nav.dart';
 import '../../l10n/l10n.dart';
 import '../tour/app_tour.dart';
+import '../screens/attendance/attendance_screens.dart';
 import '../widgets/input_sheet.dart';
 
 /// The More tab: every area the bottom bar has no room for, then logout.
@@ -25,6 +26,8 @@ class MoreScreen extends StatelessWidget {
     final items = kNavItems
         .where((i) => i.visibleTo(isAdmin: auth.isAdmin))
         .where((i) => !onBar.contains(i.path))
+        // Attendance only where the shop has it switched on.
+        .where((i) => i.path != '/attendance' || attendanceOf(context) != null)
         .toList();
 
     Widget group(List<Widget> rows) => Card(
@@ -53,7 +56,7 @@ class MoreScreen extends StatelessWidget {
       (l10n.moreGroupStock, ['/products', '/admin/labels', '/scanner']),
       (
         l10n.moreGroupPeople,
-        ['/customers', '/admin/staff', '/admin/import-contacts'],
+        ['/customers', '/admin/staff', '/attendance', '/admin/import-contacts'],
       ),
       (
         l10n.moreGroupWork,

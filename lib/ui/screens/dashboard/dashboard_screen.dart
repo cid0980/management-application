@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../attendance/attendance_screens.dart' show PunchCard;
+
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -178,6 +181,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ? () => openPage(context, '/reports?period=today')
                           : null,
                     ),
+                  ),
+                  // Punch in / out, when the shop has attendance on (draws
+                  // nothing otherwise).
+                  const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: PunchCard(),
                   ),
                   const SizedBox(height: 12),
                   const KeyedSubtree(
