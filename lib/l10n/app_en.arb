@@ -7524,5 +7524,44 @@
   "advanceHowBack": "How did the advance go back?",
   "@advanceHowBack": {
     "description": "UI text"
+  },
+  "labelSentAgain": "Label {number} sent to the printer again",
+  "@labelSentAgain": {
+    "description": "UI text",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "labelAssignedSent": "Label {number} assigned and sent to the printer",
+  "@labelAssignedSent": {
+    "description": "UI text",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "labelStillIs": "{problem} — the label is still {number}",
+  "@labelStillIs": {
+    "description": "UI text",
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "withdrawInviteQuestion": "Withdraw the invite for {email}?",
+  "@withdrawInviteQuestion": {
+    "description": "UI text",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   }
 }

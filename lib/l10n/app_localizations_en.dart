@@ -6504,4 +6504,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get advanceHowBack => 'How did the advance go back?';
+
+  @override
+  String labelSentAgain(String number) {
+    return 'Label $number sent to the printer again';
+  }
+
+  @override
+  String labelAssignedSent(String number) {
+    return 'Label $number assigned and sent to the printer';
+  }
+
+  @override
+  String labelStillIs(String problem, String number) {
+    return '$problem — the label is still $number';
+  }
+
+  @override
+  String withdrawInviteQuestion(String email) {
+    return 'Withdraw the invite for $email?';
+  }
 }

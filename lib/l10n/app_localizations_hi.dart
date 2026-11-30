@@ -6302,4 +6302,24 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get advanceHowBack => 'अग्रिम कैसे लौटाया?';
+
+  @override
+  String labelSentAgain(String number) {
+    return 'लेबल $number फिर से प्रिंटर को भेजा गया';
+  }
+
+  @override
+  String labelAssignedSent(String number) {
+    return 'लेबल $number दिया गया और प्रिंटर को भेजा गया';
+  }
+
+  @override
+  String labelStillIs(String problem, String number) {
+    return '$problem — लेबल अब भी $number है';
+  }
+
+  @override
+  String withdrawInviteQuestion(String email) {
+    return '$email का न्योता वापस लें?';
+  }
 }

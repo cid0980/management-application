@@ -150,6 +150,18 @@ class StaffScreen extends StatelessWidget {
                           tooltip: context.l10n.withdraw,
                           icon: const Icon(Icons.close),
                           onPressed: () async {
+                            // Asked first, like every change to who works
+                            // here (report 2 #7).
+                            final sure = await confirmSheet(
+                              context,
+                              title: context.l10n.withdrawInviteQuestion(
+                                invite.email,
+                              ),
+                              yes: context.l10n.withdraw,
+                              no: context.l10n.keep,
+                              yesKey: const Key('withdraw-confirm'),
+                            );
+                            if (!sure || !context.mounted) return;
                             final result = await shops.withdrawInvite(
                               shopId: shopId,
                               email: invite.email,

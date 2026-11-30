@@ -1805,5 +1805,9 @@
   "logoutQuestion": "इस फ़ोन से लॉग आउट करें?",
   "logoutBody": "वापस आने के लिए ईमेल और पासवर्ड चाहिए होगा।",
   "stayLoggedIn": "रहने दें",
-  "advanceHowBack": "अग्रिम कैसे लौटाया?"
+  "advanceHowBack": "अग्रिम कैसे लौटाया?",
+  "labelSentAgain": "लेबल {number} फिर से प्रिंटर को भेजा गया",
+  "labelAssignedSent": "लेबल {number} दिया गया और प्रिंटर को भेजा गया",
+  "labelStillIs": "{problem} — लेबल अब भी {number} है",
+  "withdrawInviteQuestion": "{email} का न्योता वापस लें?"
 }

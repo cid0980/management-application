@@ -219,7 +219,7 @@ class _Wallet extends StatelessWidget {
                         ? Icons.arrow_downward
                         : Icons.arrow_upward,
                   ),
-                  title: Text(m.reason),
+                  title: Text(ruleText(context, m.reason)),
                   // The bill's invoice number, not its internal id (FM #32),
                   // then when and by whom, as the stock history says it.
                   subtitle: Text(

@@ -6416,4 +6416,24 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get advanceHowBack => 'முன்பணம் எப்படித் திருப்பித் தரப்பட்டது?';
+
+  @override
+  String labelSentAgain(String number) {
+    return 'லேபிள் $number மீண்டும் பிரிண்டருக்கு அனுப்பப்பட்டது';
+  }
+
+  @override
+  String labelAssignedSent(String number) {
+    return 'லேபிள் $number ஒதுக்கப்பட்டு பிரிண்டருக்கு அனுப்பப்பட்டது';
+  }
+
+  @override
+  String labelStillIs(String problem, String number) {
+    return '$problem — லேபிள் இன்னும் $number';
+  }
+
+  @override
+  String withdrawInviteQuestion(String email) {
+    return '$email-க்கான அழைப்பைத் திரும்பப் பெறவா?';
+  }
 }

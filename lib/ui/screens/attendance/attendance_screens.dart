@@ -193,7 +193,7 @@ Future<void> askOwner(
     context: context,
     builder: (_) => _RequestSheet(
       uid: me.uid,
-      name: me.name.isNotEmpty ? me.name : me.email,
+      name: me.label,
       kind: kind,
       reason: reason,
       pickTime: pickTime,

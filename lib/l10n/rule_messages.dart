@@ -509,6 +509,8 @@ const Map<String, (String, String)> kRuleTranslations = {
         'இது இணைய முகவரி இல்லை — https:// என்று தொடங்க வேண்டும், உதா. https://your-shop.web.app',
         'यह वेब पता नहीं है — यह https:// से शुरू होता है, जैसे https://your-shop.web.app',
       ),
+  'Opening stock': ('தொடக்க இருப்பு', 'शुरुआती स्टॉक'),
+  'Against this bill': ('இந்த பில்லுக்கு', 'इस बिल पर'),
   'Follow-up overdue': ('பின்தொடர்தல் தாமதம்', 'फ़ॉलो-अप में देर'),
   'Open': ('திறந்தது', 'खुली'),
   'Dealt with': ('முடிக்கப்பட்டது', 'निपटाया गया'),
@@ -542,6 +544,22 @@ Map<String, String> ruleTexts(BuildContext context, Map<String, String> m) => {
 /// Messages with a number or a name inside, matched by shape. Each pattern's
 /// groups are put back into the Tamil or Hindi line as {1}, {2}, ….
 final List<(RegExp, String, String)> _patterns = [
+  // Stock and wallet history lines, written in English when they happen
+  // and shown in the shop's language (sweep after report 2).
+  (RegExp(r'^Sold on (.+)$'), '{1} இல் விற்பனை', '{1} पर बिका'),
+  (RegExp(r'^Used on (.+)$'), '{1} இல் பயன்படுத்தப்பட்டது', '{1} पर लगाया'),
+  (RegExp(r'^Taken off (.+)$'), '{1} இலிருந்து நீக்கப்பட்டது', '{1} से हटाया'),
+  (
+    RegExp(r'^Counted (\d+) on the shelf$'),
+    'அலமாரியில் {1} எண்ணப்பட்டது',
+    'शेल्फ़ पर {1} गिने गए',
+  ),
+  (
+    RegExp(r'^Points taken back: bill (.+) cancelled$'),
+    'புள்ளிகள் திரும்பப் பெறப்பட்டன: பில் {1} ரத்து',
+    'पॉइंट वापस लिए: बिल {1} रद्द',
+  ),
+  (RegExp(r'^Bill (.+) cancelled$'), 'பில் {1} ரத்து', 'बिल {1} रद्द'),
   (
     RegExp(r'^An IMEI is 14 to 16 digits; this is (\d+)$'),
     'IMEI 14 முதல் 16 இலக்கங்கள்; இது {1}',

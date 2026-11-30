@@ -693,11 +693,14 @@ class _Actions extends StatelessWidget {
         content: Text(
           result.sent
               ? assignment.alreadyLabelled
-                    ? 'Label ${entry.number} sent to the printer again'
-                    : 'Label ${entry.number} assigned and sent to the printer'
+                    ? printL10n.labelSentAgain('${entry.number}')
+                    : printL10n.labelAssignedSent('${entry.number}')
               // The number is assigned either way: a failed print is not a failed
               // assignment, and reassigning would burn a second number.
-              : '${printErrorText(printL10n, result.error!)} — the label is still ${entry.number}',
+              : printL10n.labelStillIs(
+                  printErrorText(printL10n, result.error!),
+                  '${entry.number}',
+                ),
         ),
       ),
     );

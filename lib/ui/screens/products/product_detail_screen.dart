@@ -183,7 +183,10 @@ class ProductDetailScreen extends StatelessWidget {
                 subtitle: Text(
                   [
                     // "Sold on INV-…", not the bill's internal id (FM #32).
-                    withRecordNumber(context, move.reason, move.reference),
+                    ruleText(
+                      context,
+                      withRecordNumber(context, move.reason, move.reference),
+                    ),
                     // When, and by whom (#41).
                     [
                       if (move.at != null) formatDayTime(move.at!),
@@ -378,11 +381,14 @@ class _Actions extends StatelessWidget {
         content: Text(
           result.sent
               ? assignment.alreadyLabelled
-                    ? 'Label ${entry.number} sent to the printer again'
-                    : 'Label ${entry.number} assigned and sent to the printer'
+                    ? printL10n.labelSentAgain('${entry.number}')
+                    : printL10n.labelAssignedSent('${entry.number}')
               // The number is assigned either way: reassigning after a failed
               // print would burn a second one.
-              : '${printErrorText(printL10n, result.error!)} — the label is still ${entry.number}',
+              : printL10n.labelStillIs(
+                  printErrorText(printL10n, result.error!),
+                  '${entry.number}',
+                ),
         ),
       ),
     );

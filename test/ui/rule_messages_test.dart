@@ -78,4 +78,26 @@ void main() {
       'Quoted ₹2500 against ₹3000 of costs',
     );
   });
+
+  test('stock and wallet history lines are shown in the shop language', () {
+    expect(
+      ruleTextIn('ta', 'Sold on INV-20261201-001'),
+      contains('INV-20261201-001'),
+    );
+    expect(
+      ruleTextIn('ta', 'Sold on INV-20261201-001'),
+      isNot(startsWith('Sold')),
+    );
+    expect(
+      ruleTextIn('hi', 'Used on SO-20261130-001'),
+      'SO-20261130-001 पर लगाया',
+    );
+    expect(ruleTextIn('hi', 'Bill INV-1 cancelled'), 'बिल INV-1 रद्द');
+    expect(
+      ruleTextIn('ta', 'Points taken back: bill INV-1 cancelled'),
+      contains('INV-1'),
+    );
+    expect(ruleTextIn('en', 'Opening stock'), 'Opening stock');
+    expect(ruleTextIn('hi', 'Opening stock'), 'शुरुआती स्टॉक');
+  });
 }

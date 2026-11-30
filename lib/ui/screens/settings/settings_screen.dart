@@ -626,6 +626,9 @@ class _DiscountSheetState extends State<_DiscountSheet> {
               label: FieldLabel(l10n.setDiscountName, required: true),
               errorText: _nameError,
             ),
+            onChanged: (_) {
+              if (_nameError != null) setState(() => _nameError = null);
+            },
           ),
           const SizedBox(height: 10),
           TextField(
@@ -639,6 +642,9 @@ class _DiscountSheetState extends State<_DiscountSheet> {
               suffixText: '%',
               errorText: _percentError,
             ),
+            onChanged: (_) {
+              if (_percentError != null) setState(() => _percentError = null);
+            },
           ),
         ],
       ),
@@ -1539,13 +1545,16 @@ class _ChecklistSection extends StatelessWidget {
           onSubmit: (value) async {
             final repo = context.read<SettingsRepository>();
             final messenger = ScaffoldMessenger.of(context);
+            final l10n = context.l10n;
             final result = await whileBusy(
               context,
               repo.setChecklist([...values, value.trim()]),
             );
             messenger.showSnackBar(
               SnackBar(
-                content: Text(result.ok ? 'Added "$value"' : result.error!),
+                content: Text(
+                  result.ok ? l10n.addedValue(value) : result.error!,
+                ),
               ),
             );
           },
@@ -1562,12 +1571,15 @@ class _ChecklistSection extends StatelessWidget {
   Future<void> _remove(BuildContext context, String item) async {
     final repo = context.read<SettingsRepository>();
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final result = await repo.setChecklist([
       for (final v in items.values)
         if (v != item) v,
     ]);
     messenger.showSnackBar(
-      SnackBar(content: Text(result.ok ? 'Removed "$item"' : result.error!)),
+      SnackBar(
+        content: Text(result.ok ? l10n.removedValue(item) : result.error!),
+      ),
     );
   }
 }

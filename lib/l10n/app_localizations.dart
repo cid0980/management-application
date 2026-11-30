@@ -10961,6 +10961,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How did the advance go back?'**
   String get advanceHowBack;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Label {number} sent to the printer again'**
+  String labelSentAgain(String number);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Label {number} assigned and sent to the printer'**
+  String labelAssignedSent(String number);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{problem} — the label is still {number}'**
+  String labelStillIs(String problem, String number);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw the invite for {email}?'**
+  String withdrawInviteQuestion(String email);
 }
 
 class _AppLocalizationsDelegate
