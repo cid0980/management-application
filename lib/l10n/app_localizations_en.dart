@@ -5891,4 +5891,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wholeNumbersOnly => 'Whole numbers only';
+
+  @override
+  String get changeGivenBack => 'Change given back';
 }

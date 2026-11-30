@@ -1624,5 +1624,6 @@
   "discardBillTitle": "இந்த பில்லை நீக்கவா?",
   "discardBillBody": "இதிலுள்ள வாடிக்கையாளரும் பொருட்களும் நீங்கும்.",
   "givenBackLabel": "திருப்பித் தந்தது",
-  "wholeNumbersOnly": "முழு எண்கள் மட்டும்"
+  "wholeNumbersOnly": "முழு எண்கள் மட்டும்",
+  "changeGivenBack": "திருப்பிக் கொடுத்த மீதி"
 }

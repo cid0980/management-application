@@ -6644,5 +6644,9 @@
   "wholeNumbersOnly": "Whole numbers only",
   "@wholeNumbersOnly": {
     "description": "Quantity box refused a dot or minus"
+  },
+  "changeGivenBack": "Change given back",
+  "@changeGivenBack": {
+    "description": "Repair page money row"
   }
 }

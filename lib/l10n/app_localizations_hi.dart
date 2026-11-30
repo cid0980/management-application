@@ -5690,4 +5690,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get wholeNumbersOnly => 'केवल पूरी संख्या';
+
+  @override
+  String get changeGivenBack => 'वापस दिया छुट्टा';
 }

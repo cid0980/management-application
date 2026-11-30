@@ -9875,6 +9875,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Whole numbers only'**
   String get wholeNumbersOnly;
+
+  /// Repair page money row
+  ///
+  /// In en, this message translates to:
+  /// **'Change given back'**
+  String get changeGivenBack;
 }
 
 class _AppLocalizationsDelegate

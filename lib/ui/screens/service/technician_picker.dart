@@ -80,7 +80,20 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
 
   Widget _row(List<ShopMember> members) {
     final l10n = context.l10n;
-    final byUid = {for (final m in members) m.uid: m};
+    // The signed-in person's own name wins over a member record that has
+    // only an email (#18): "Asen", not "asencid07@gmail.com".
+    final me = context.read<AuthState>().user;
+    final byUid = {
+      for (final m in members)
+        m.uid: m.uid == me?.uid && m.name.trim().isEmpty && me!.name.isNotEmpty
+            ? ShopMember(
+                uid: m.uid,
+                role: m.role,
+                email: m.email,
+                name: me.name,
+              )
+            : m,
+    };
     final linked = widget.uid.isNotEmpty && byUid.containsKey(widget.uid);
     final typed = !linked && widget.name.trim().isNotEmpty;
     final values = [_nobody, for (final m in members) m.uid, if (typed) _typed];

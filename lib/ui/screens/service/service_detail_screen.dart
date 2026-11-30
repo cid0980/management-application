@@ -154,6 +154,11 @@ class ServiceDetailScreen extends StatelessWidget {
             context.l10n.charged: order.finalPrice == null
                 ? context.l10n.notChargedYet
                 : rupees(order.finalPrice),
+            // The advance was more than the job: what went back (#19).
+            if (order.closed &&
+                order.finalPrice != null &&
+                changeOnHandover(order) > 0)
+              context.l10n.changeGivenBack: rupees(changeOnHandover(order)),
             if (canSeeMargins(context))
               context.l10n.profitMade: order.realisedProfit == null
                   ? context.l10n.notChargedYet

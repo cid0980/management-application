@@ -56,8 +56,11 @@ class ShopMember {
 
   /// What to show in a members list. Never blank: somebody who signed up and
   /// has not set a name still has an email.
-  String get label =>
-      name.trim().isNotEmpty ? name.trim() : (email.isNotEmpty ? email : uid);
+  /// An email is shown as the part before the @ ("asencid07"), so it never
+  /// breaks across two lines on a card (report #18).
+  String get label => name.trim().isNotEmpty
+      ? name.trim()
+      : (email.isNotEmpty ? email.split('@').first : uid);
 
   static ShopMember fromMap(String uid, Map<String, Object?> map) => ShopMember(
     uid: uid,

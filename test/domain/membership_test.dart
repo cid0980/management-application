@@ -218,7 +218,7 @@ void main() {
 
   group('a member is never shown blank', () {
     test('name, then email, then uid', () {
-      expect(_m('u', email: 'a@b.com').label, 'a@b.com');
+      expect(_m('u', email: 'a@b.com').label, 'a'); // before the @ (#18)
       expect(
         const ShopMember(uid: 'u', role: ShopRole.staff, name: 'Suresh').label,
         'Suresh',

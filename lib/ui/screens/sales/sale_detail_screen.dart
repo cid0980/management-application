@@ -98,6 +98,10 @@ class SaleDetailScreen extends StatelessWidget {
             context.l10n.discount: rupees(totals.discount),
             context.l10n.total: rupees(totals.total),
             context.l10n.paid: rupees(sale.amountPaid),
+            // Split at the counter: how much each way (#22).
+            if ((sale.paidBy?.length ?? 0) > 1)
+              for (final e in sale.paidBy!.entries)
+                '  ${shopValue(context, e.key)}': rupees(e.value),
             if (sale.walletUsed > 0)
               context.l10n.fromTheWallet: rupees(sale.walletUsed),
             // Financed sales show this plainly rather than a balance: the
