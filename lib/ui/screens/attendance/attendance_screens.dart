@@ -7,6 +7,8 @@ import '../../../data/attendance/attendance_repository.dart';
 import '../../../data/attendance/location_reader.dart';
 import '../../../data/attendance/punch_action.dart';
 import '../../../data/shop_repository.dart';
+import '../../../data/attendance/salary_repository.dart';
+import 'salary_card.dart';
 import '../../../domain/attendance/day_sheet.dart';
 import '../../../domain/attendance/punch.dart';
 import '../../../domain/common/dates.dart';
@@ -340,7 +342,10 @@ class AttendanceScreen extends StatelessWidget {
       return Center(child: Text(l10n.attOff));
     }
     if (!auth.isAdmin) {
-      return MonthSheetScreen(uid: auth.user?.uid ?? '');
+      return MonthSheetScreen(
+        uid: auth.user?.uid ?? '',
+        name: auth.user?.name ?? '',
+      );
     }
     final now = DateTime.now();
     return _Members(
@@ -394,7 +399,10 @@ class AttendanceScreen extends StatelessWidget {
                           ].join(' · '),
                         ),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push('/attendance/${m.uid}'),
+                        onTap: () => context.push(
+                          '/attendance/${m.uid}'
+                          '?name=${Uri.encodeComponent(m.label)}',
+                        ),
                       );
                     },
                   ),
@@ -486,9 +494,12 @@ class _RequestTile extends StatelessWidget {
 /// ONE PERSON'S MONTH: days, hours, late marks, open days. The owner adds a
 /// punch by hand and voids a wrong one here.
 class MonthSheetScreen extends StatefulWidget {
-  const MonthSheetScreen({super.key, required this.uid});
+  const MonthSheetScreen({super.key, required this.uid, this.name = ''});
 
   final String uid;
+
+  /// How the person is called, for salary notes ("Salary: Ravi, 11/2026").
+  final String name;
 
   @override
   State<MonthSheetScreen> createState() => _MonthSheetScreenState();
@@ -580,6 +591,19 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                 FactRow(l10n.attOpenDays, '${s.openDays}', bold: true),
             ],
           ),
+          // Pay (phase 2), where the shop's salary store is there.
+          if (_hasSalary(context))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SalaryCard(
+                uid: widget.uid,
+                name: widget.name.isEmpty ? widget.uid : widget.name,
+                year: _month.year,
+                month: _month.month,
+                summary: s,
+                rules: repo.rules,
+              ),
+            ),
           const SizedBox(height: 8),
           if (isAdmin)
             OutlinedButton.icon(
@@ -642,6 +666,15 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
         ],
       ),
     );
+  }
+
+  static bool _hasSalary(BuildContext context) {
+    try {
+      context.read<SalaryRepository>();
+      return true;
+    } on ProviderNotFoundException {
+      return false;
+    }
   }
 
   Future<void> _addByHand(AttendanceRepository repo, String me) async {

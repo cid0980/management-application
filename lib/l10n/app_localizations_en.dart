@@ -6250,4 +6250,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String attWaitingOwner(int n) {
     return '$n waiting for the owner';
   }
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get salAddLine => 'Bonus or deduction';
+
+  @override
+  String get salAdvance => 'Advance';
+
+  @override
+  String get salAdvances => 'Advances this month';
+
+  @override
+  String get salBonus => 'Bonus (+)';
+
+  @override
+  String get salDaily => 'Daily';
+
+  @override
+  String get salDeduction => 'Deduction (−)';
+
+  @override
+  String get salGiveAdvance => 'Give an advance';
+
+  @override
+  String get salGross => 'Pay for the days worked';
+
+  @override
+  String get salHourly => 'Hourly';
+
+  @override
+  String get salLineWhat => 'What it is for';
+
+  @override
+  String get salMarkPaid => 'Mark paid';
+
+  @override
+  String get salMonthly => 'Monthly';
+
+  @override
+  String get salNegative => 'The advances were more than the pay.';
+
+  @override
+  String get salNet => 'To pay';
+
+  @override
+  String get salNoRate => 'No pay set yet';
+
+  @override
+  String get salNotYet => 'Not worked out yet';
+
+  @override
+  String get salOvertime => 'Overtime';
+
+  @override
+  String get salRate => 'Rate';
+
+  @override
+  String get salSave => 'Save the month';
+
+  @override
+  String get salSetRate => 'Set the pay';
+
+  @override
+  String get salTitle => 'Salary';
+
+  @override
+  String salLate(int n) {
+    return 'Late marks ($n)';
+  }
+
+  @override
+  String salOpenDays(int n) {
+    return '$n days without a punch out: settle them first';
+  }
+
+  @override
+  String salPaidOn(String day, String method) {
+    return 'Paid $day · $method';
+  }
+
+  @override
+  String salPayTitle(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String salRateIs(String basis, String amount) {
+    return '$basis: $amount';
+  }
 }

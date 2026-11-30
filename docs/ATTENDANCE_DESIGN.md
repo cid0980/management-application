@@ -1,7 +1,6 @@
 # Staff attendance and salary — design for review
 
-Status: **proposal, nothing built yet.** Phase 1 (attendance) is built only
-after this is approved; Phase 2 (salary) only after Phase 1 is finished.
+Status: **approved and built** (phase 1 and phase 2, Dec 2026).
 
 ## Switching it on
 
@@ -93,13 +92,18 @@ owner confirms (they can adjust it).
   shop opening time unset, weekly off worked.
 
 ## Salary (Phase 2, unit-tested)
-- Monthly: per day = rate ÷ 26, 30 or the days in the month (setting);
-  pay = per day × days worked (half days count ½). **Decision to review:** with
-  30 or "month", weekly offs are paid days; with 26 they are not (the usual
-  meaning of each).
+- Monthly (as built): a day's pay = rate ÷ 26, 30 or the days in the month
+  (setting); the month's pay = the full rate − a day's pay for each working
+  day missed (a half day: half) + a day's pay for each weekly off worked.
+  So a full month is always the full salary, whatever the month's number of
+  Sundays (the first version, "day's pay × days worked", paid 25/26 in a
+  month with five Sundays; the test caught it).
 - Daily: rate × days worked. Hourly: rate × hours (open days not counted).
 - Then − late deduction (per the rule), + overtime, − advances in the month,
   ± the owner's lines. Amounts through the existing money helpers.
+- An advance is money out on the day it is given (a "Salary" expense then);
+  marking the month paid writes the rest (the net) as another "Salary"
+  expense. Together they are the month's pay in Reports.
 - A month is frozen when the owner saves it: changing a rate later never
   changes a saved month.
 

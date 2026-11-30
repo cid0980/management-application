@@ -7152,5 +7152,144 @@
         "type": "int"
       }
     }
+  },
+  "change": "Change",
+  "@change": {
+    "description": "Salary"
+  },
+  "salAddLine": "Bonus or deduction",
+  "@salAddLine": {
+    "description": "Salary"
+  },
+  "salAdvance": "Advance",
+  "@salAdvance": {
+    "description": "Salary"
+  },
+  "salAdvances": "Advances this month",
+  "@salAdvances": {
+    "description": "Salary"
+  },
+  "salBonus": "Bonus (+)",
+  "@salBonus": {
+    "description": "Salary"
+  },
+  "salDaily": "Daily",
+  "@salDaily": {
+    "description": "Salary"
+  },
+  "salDeduction": "Deduction (−)",
+  "@salDeduction": {
+    "description": "Salary"
+  },
+  "salGiveAdvance": "Give an advance",
+  "@salGiveAdvance": {
+    "description": "Salary"
+  },
+  "salGross": "Pay for the days worked",
+  "@salGross": {
+    "description": "Salary"
+  },
+  "salHourly": "Hourly",
+  "@salHourly": {
+    "description": "Salary"
+  },
+  "salLineWhat": "What it is for",
+  "@salLineWhat": {
+    "description": "Salary"
+  },
+  "salMarkPaid": "Mark paid",
+  "@salMarkPaid": {
+    "description": "Salary"
+  },
+  "salMonthly": "Monthly",
+  "@salMonthly": {
+    "description": "Salary"
+  },
+  "salNegative": "The advances were more than the pay.",
+  "@salNegative": {
+    "description": "Salary"
+  },
+  "salNet": "To pay",
+  "@salNet": {
+    "description": "Salary"
+  },
+  "salNoRate": "No pay set yet",
+  "@salNoRate": {
+    "description": "Salary"
+  },
+  "salNotYet": "Not worked out yet",
+  "@salNotYet": {
+    "description": "Salary"
+  },
+  "salOvertime": "Overtime",
+  "@salOvertime": {
+    "description": "Salary"
+  },
+  "salRate": "Rate",
+  "@salRate": {
+    "description": "Salary"
+  },
+  "salSave": "Save the month",
+  "@salSave": {
+    "description": "Salary"
+  },
+  "salSetRate": "Set the pay",
+  "@salSetRate": {
+    "description": "Salary"
+  },
+  "salTitle": "Salary",
+  "@salTitle": {
+    "description": "Salary"
+  },
+  "salLate": "Late marks ({n})",
+  "@salLate": {
+    "description": "Salary",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "salOpenDays": "{n} days without a punch out: settle them first",
+  "@salOpenDays": {
+    "description": "Salary",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "salPaidOn": "Paid {day} · {method}",
+  "@salPaidOn": {
+    "description": "Salary",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "salPayTitle": "Pay {amount}",
+  "@salPayTitle": {
+    "description": "Salary",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salRateIs": "{basis}: {amount}",
+  "@salRateIs": {
+    "description": "Salary",
+    "placeholders": {
+      "basis": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

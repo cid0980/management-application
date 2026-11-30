@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/attendance/attendance_repository.dart';
+import 'package:fm_shop/domain/attendance/salary.dart';
+import 'package:fm_shop/data/expense_repository.dart';
+import 'package:fm_shop/data/attendance/salary_repository.dart';
 import 'package:fm_shop/data/attendance/location_reader.dart';
 import 'package:fm_shop/domain/attendance/attendance_rules.dart';
 import 'package:fm_shop/domain/attendance/punch.dart';
@@ -211,5 +214,80 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.punches.single.voided, isTrue);
     expect(repo.punches.single.voidReason, 'Wrong day');
+  });
+
+  testWidgets('the owner sets the pay, gives an advance and pays the month: '
+      'both go out as Salary expenses', (tester) async {
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, 1);
+    final store = InMemoryAttendanceStore(
+      seed: [
+        Punch(
+          id: 'a',
+          uid: 'u',
+          kind: PunchKind.pin,
+          at: day.add(const Duration(hours: 10)),
+        ),
+        Punch(
+          id: 'b',
+          uid: 'u',
+          kind: PunchKind.pout,
+          at: day.add(const Duration(hours: 19)),
+        ),
+      ],
+    );
+    final salary = InMemorySalaryStore();
+    final expenses = InMemoryExpenseStore(seed: const []);
+    tester.view.physicalSize = const Size(540, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final auth = AuthState();
+    await auth.signInLocally(email: 'o@shop.com', role: Role.admin);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthState>.value(value: auth),
+          ChangeNotifierProvider<AttendanceRepository>.value(value: store),
+          ChangeNotifierProvider<SalaryRepository>.value(value: salary),
+          ChangeNotifierProvider<ExpenseRepository>.value(value: expenses),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: MonthSheetScreen(uid: 'u', name: 'Ravi'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No pay set yet'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('salary-set-rate')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Daily'));
+    await tester.enterText(find.byKey(const Key('salary-rate')), '600');
+    await tester.tap(find.byKey(const Key('salary-rate-save')));
+    await tester.pumpAndSettle();
+    expect(salary.rates['u']!.basis, PayBasis.daily);
+
+    await tester.tap(find.byKey(const Key('salary-advance')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('advance-amount')), '200');
+    await tester.tap(find.byKey(const Key('advance-save')));
+    await tester.pumpAndSettle();
+    expect(expenses.expenses.single.kind, 'Salary');
+    expect(expenses.expenses.single.amount, 200);
+
+    // One day at 600, less the 200 advance.
+    expect(find.text('₹400'), findsOneWidget);
+    await tester.tap(find.text('Mark paid'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('salary-pay-confirm')));
+    await tester.pumpAndSettle();
+    expect(expenses.expenses.length, 2);
+    expect(expenses.expenses.map((e) => e.amount), containsAll([200, 400]));
+    expect(salary.months.single.paid, isTrue);
+    expect(find.byKey(const Key('salary-paid')), findsOneWidget);
   });
 }

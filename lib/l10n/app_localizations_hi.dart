@@ -6048,4 +6048,95 @@ class AppLocalizationsHi extends AppLocalizations {
   String attWaitingOwner(int n) {
     return '$n मालिक के पास बाकी';
   }
+
+  @override
+  String get change => 'बदलें';
+
+  @override
+  String get salAddLine => 'बोनस या कटौती';
+
+  @override
+  String get salAdvance => 'एडवांस';
+
+  @override
+  String get salAdvances => 'इस महीने के एडवांस';
+
+  @override
+  String get salBonus => 'बोनस (+)';
+
+  @override
+  String get salDaily => 'रोज़ाना';
+
+  @override
+  String get salDeduction => 'कटौती (−)';
+
+  @override
+  String get salGiveAdvance => 'एडवांस दें';
+
+  @override
+  String get salGross => 'काम के दिनों का वेतन';
+
+  @override
+  String get salHourly => 'घंटे के';
+
+  @override
+  String get salLineWhat => 'किसलिए';
+
+  @override
+  String get salMarkPaid => 'भुगतान हुआ';
+
+  @override
+  String get salMonthly => 'मासिक';
+
+  @override
+  String get salNegative => 'एडवांस वेतन से ज़्यादा थे।';
+
+  @override
+  String get salNet => 'देना है';
+
+  @override
+  String get salNoRate => 'अभी वेतन तय नहीं';
+
+  @override
+  String get salNotYet => 'अभी हिसाब नहीं हुआ';
+
+  @override
+  String get salOvertime => 'ओवरटाइम';
+
+  @override
+  String get salRate => 'दर';
+
+  @override
+  String get salSave => 'महीना सेव करें';
+
+  @override
+  String get salSetRate => 'वेतन तय करें';
+
+  @override
+  String get salTitle => 'वेतन';
+
+  @override
+  String salLate(int n) {
+    return 'देरी ($n)';
+  }
+
+  @override
+  String salOpenDays(int n) {
+    return '$n दिन बिना आउट पंच: पहले ठीक करें';
+  }
+
+  @override
+  String salPaidOn(String day, String method) {
+    return '$day को दिया · $method';
+  }
+
+  @override
+  String salPayTitle(String amount) {
+    return '$amount दें';
+  }
+
+  @override
+  String salRateIs(String basis, String amount) {
+    return '$basis: $amount';
+  }
 }

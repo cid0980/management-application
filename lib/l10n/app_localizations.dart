@@ -10529,6 +10529,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} waiting for the owner'**
   String attWaitingOwner(int n);
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus or deduction'**
+  String get salAddLine;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get salAdvance;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Advances this month'**
+  String get salAdvances;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus (+)'**
+  String get salBonus;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get salDaily;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Deduction (−)'**
+  String get salDeduction;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Give an advance'**
+  String get salGiveAdvance;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for the days worked'**
+  String get salGross;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly'**
+  String get salHourly;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'What it is for'**
+  String get salLineWhat;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get salMarkPaid;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get salMonthly;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'The advances were more than the pay.'**
+  String get salNegative;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get salNet;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'No pay set yet'**
+  String get salNoRate;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Not worked out yet'**
+  String get salNotYet;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime'**
+  String get salOvertime;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get salRate;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Save the month'**
+  String get salSave;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Set the pay'**
+  String get salSetRate;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get salTitle;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Late marks ({n})'**
+  String salLate(int n);
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days without a punch out: settle them first'**
+  String salOpenDays(int n);
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {day} · {method}'**
+  String salPaidOn(String day, String method);
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String salPayTitle(String amount);
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'{basis}: {amount}'**
+  String salRateIs(String basis, String amount);
 }
 
 class _AppLocalizationsDelegate

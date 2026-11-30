@@ -259,7 +259,10 @@ GoRouter buildRouter(AuthState auth) {
                 path: ':uid',
                 pageBuilder: (_, s) => _page(
                   s,
-                  MonthSheetScreen(uid: s.pathParameters['uid'] ?? ''),
+                  MonthSheetScreen(
+                    uid: s.pathParameters['uid'] ?? '',
+                    name: s.uri.queryParameters['name'] ?? '',
+                  ),
                 ),
               ),
             ],

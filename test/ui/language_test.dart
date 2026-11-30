@@ -226,6 +226,8 @@ void main() {
         'reportDayLine',
         // A product name, written the same in every language.
         'contactWhatsApp',
+        // Just two placeholders and a colon (salary: "Monthly: ₹15,000").
+        'salRateIs',
       };
 
       final en = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())

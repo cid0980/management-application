@@ -7,6 +7,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'data/attendance/attendance_repository.dart';
+import 'data/attendance/salary_repository.dart';
 import 'data/attendance/firestore_attendance_repository.dart';
 
 import 'package:flutter/services.dart';
@@ -338,6 +339,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   /// Money out: rent, tea, parts (domain/expenses/expense.dart).
   late final ExpenseRepository _expenses;
   late final AttendanceRepository _attendance;
+  late final SalaryRepository _salary;
   late final SalesRepository _sales;
   late final LabelRepository _labels;
   late final RatingRepository _ratings;
@@ -440,6 +442,13 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
             uid: me.user?.uid ?? '',
             isAdmin: me.isAdmin,
           );
+    _salary = scope == null
+        ? InMemorySalaryStore()
+        : FirestoreSalaryStore(
+            scope: scope,
+            uid: me.user?.uid ?? '',
+            isAdmin: me.isAdmin,
+          );
 
     // Completing a sale writes to stock, to products and to the wallet, so the
     // sales store holds all three rather than a screen wiring them together.
@@ -523,6 +532,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     _tasks.dispose();
     _expenses.dispose();
     _attendance.dispose();
+    _salary.dispose();
     _sales.dispose();
     _labels.dispose();
     _ratings.dispose();
@@ -565,6 +575,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           ChangeNotifierProvider<AttendanceRepository>.value(
             value: _attendance,
           ),
+          ChangeNotifierProvider<SalaryRepository>.value(value: _salary),
           ChangeNotifierProvider<TaskRepository>.value(
             value: d?.tasks ?? _tasks,
           ),

@@ -6109,4 +6109,95 @@ class AppLocalizationsTa extends AppLocalizations {
   String attWaitingOwner(int n) {
     return '$n உரிமையாளருக்காகக் காத்திருக்கிறது';
   }
+
+  @override
+  String get change => 'மாற்று';
+
+  @override
+  String get salAddLine => 'போனஸ் அல்லது பிடித்தம்';
+
+  @override
+  String get salAdvance => 'முன்பணம்';
+
+  @override
+  String get salAdvances => 'இந்த மாத முன்பணம்';
+
+  @override
+  String get salBonus => 'போனஸ் (+)';
+
+  @override
+  String get salDaily => 'தினசரி';
+
+  @override
+  String get salDeduction => 'பிடித்தம் (−)';
+
+  @override
+  String get salGiveAdvance => 'முன்பணம் கொடு';
+
+  @override
+  String get salGross => 'வேலை நாட்களுக்கான சம்பளம்';
+
+  @override
+  String get salHourly => 'மணி நேர';
+
+  @override
+  String get salLineWhat => 'எதற்காக';
+
+  @override
+  String get salMarkPaid => 'கொடுத்ததாகக் குறி';
+
+  @override
+  String get salMonthly => 'மாதாந்திர';
+
+  @override
+  String get salNegative => 'முன்பணம் சம்பளத்தை விட அதிகம்.';
+
+  @override
+  String get salNet => 'கொடுக்க வேண்டியது';
+
+  @override
+  String get salNoRate => 'சம்பளம் இன்னும் அமைக்கவில்லை';
+
+  @override
+  String get salNotYet => 'இன்னும் கணக்கிடவில்லை';
+
+  @override
+  String get salOvertime => 'கூடுதல் நேரம்';
+
+  @override
+  String get salRate => 'விகிதம்';
+
+  @override
+  String get salSave => 'மாதத்தைச் சேமி';
+
+  @override
+  String get salSetRate => 'சம்பளம் அமை';
+
+  @override
+  String get salTitle => 'சம்பளம்';
+
+  @override
+  String salLate(int n) {
+    return 'தாமதங்கள் ($n)';
+  }
+
+  @override
+  String salOpenDays(int n) {
+    return 'வெளியேறும் பதிவு இல்லாத $n நாட்கள்: முதலில் சரிசெய்யவும்';
+  }
+
+  @override
+  String salPaidOn(String day, String method) {
+    return '$day அன்று கொடுக்கப்பட்டது · $method';
+  }
+
+  @override
+  String salPayTitle(String amount) {
+    return '$amount கொடு';
+  }
+
+  @override
+  String salRateIs(String basis, String amount) {
+    return '$basis: $amount';
+  }
 }
