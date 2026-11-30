@@ -9851,6 +9851,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'UPI back'**
   String get walletUpiBack;
+
+  /// New bill X
+  ///
+  /// In en, this message translates to:
+  /// **'Throw this bill away?'**
+  String get discardBillTitle;
+
+  /// New bill X
+  ///
+  /// In en, this message translates to:
+  /// **'The customer and the items on it are lost.'**
+  String get discardBillBody;
+
+  /// Cancelled bill refund row
+  ///
+  /// In en, this message translates to:
+  /// **'Given back'**
+  String get givenBackLabel;
 }
 
 class _AppLocalizationsDelegate

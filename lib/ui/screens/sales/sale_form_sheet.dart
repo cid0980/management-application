@@ -534,7 +534,7 @@ class _SaleFormState extends State<SaleForm> {
           key: const Key('form-close'),
           icon: const Icon(Icons.close),
           tooltip: context.l10n.closeWithoutSaving,
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: _discard,
         ),
       ),
       body: ListView(
@@ -920,6 +920,25 @@ class _SaleFormState extends State<SaleForm> {
     if (picked == null) return;
     setState(() => _items.add(_discounted(picked)));
     _recompute();
+  }
+
+  /// The X: a bill with something on it is not thrown away on one tap
+  /// (report #13).
+  Future<void> _discard() async {
+    final filled = _items.isNotEmpty || _phone.text.trim().isNotEmpty;
+    if (filled && widget.existing == null) {
+      final sure = await confirmSheet(
+        context,
+        title: context.l10n.discardBillTitle,
+        body: context.l10n.discardBillBody,
+        yes: context.l10n.discardPurchaseYes,
+        no: context.l10n.keepIt,
+        yesKey: const Key('discard-bill-confirm'),
+      );
+      if (!sure || !mounted) return;
+      await context.read<DraftStore>().clear(_draftKey);
+    }
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _addManual() async {

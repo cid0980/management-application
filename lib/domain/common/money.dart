@@ -50,7 +50,8 @@ String formatIndianNumber(num value) {
   paise %= 100;
   final decimals = paise == 0
       ? ''
-      : '.${paise.toString().padLeft(2, '0').replaceFirst(RegExp(r'0$'), '')}';
+      // Paise always as two digits: ₹530.30, never ₹530.3 (report #25).
+      : '.${paise.toString().padLeft(2, '0')}';
   return '${negative ? '-' : ''}${groupIndian(whole.toString())}$decimals';
 }
 

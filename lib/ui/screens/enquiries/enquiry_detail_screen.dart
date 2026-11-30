@@ -6,6 +6,7 @@ import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
+import '../../../domain/common/dates.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/enquiries/enquiry.dart';
@@ -69,7 +70,18 @@ class EnquiryDetailScreen extends StatelessWidget {
           RecordTitleCard(
             title: enquiry.headline,
             pills: [
-              _LifecyclePill(lifecycle: enquiry.lifecycleAt(now)),
+              // Open and not late: when to ring, not "Open" twice (#31).
+              if (enquiry.lifecycleAt(now) != EnquiryLifecycle.open)
+                _LifecyclePill(lifecycle: enquiry.lifecycleAt(now))
+              else if (enquiry.followUpAt != null)
+                StatusPill(
+                  context.l10n.ringBackNamed(
+                    formatDayTime(enquiry.followUpAt!),
+                  ),
+                  color: AppTheme.primary,
+                  soft: AppTheme.surfaceSubtle,
+                  icon: Icons.phone_callback_outlined,
+                ),
               // The raw status as well: an unrecognised one shows as itself.
               StatusPill(
                 enquiry.status,
@@ -131,7 +143,7 @@ class EnquiryDetailScreen extends StatelessWidget {
             context.l10n.askedOn: _formatDate(enquiry.askedAt),
             context.l10n.ringBack: enquiry.followUpAt == null
                 ? context.l10n.notSet
-                : _formatDate(enquiry.followUpAt),
+                : formatDayTime(enquiry.followUpAt!),
             if (enquiry.closedAt != null)
               context.l10n.dealtWith: _formatDate(enquiry.closedAt),
             if (enquiry.outcomeRef.isNotEmpty)
@@ -139,7 +151,7 @@ class EnquiryDetailScreen extends StatelessWidget {
           }),
           if (enquiry.notes.isNotEmpty)
             _Block(context.l10n.notes, {'': enquiry.notes}),
-          if (validation.hasWarnings)
+          if (validation.warnings.keys.any((k) => k != 'quotedPrice'))
             Padding(
               padding: const EdgeInsets.only(top: 16),
               child: Card(
@@ -155,8 +167,10 @@ class EnquiryDetailScreen extends StatelessWidget {
                         style: theme.textTheme.titleSmall,
                       ),
                       const SizedBox(height: 4),
-                      for (final w in validation.warnings.values)
-                        Text('• ${ruleText(context, w)}'),
+                      // Over budget has its own line under Money (#32).
+                      for (final e in validation.warnings.entries)
+                        if (e.key != 'quotedPrice')
+                          Text('• ${ruleText(context, e.value)}'),
                     ],
                   ),
                 ),

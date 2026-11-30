@@ -5678,4 +5678,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get walletUpiBack => 'UPI से वापस';
+
+  @override
+  String get discardBillTitle => 'यह बिल हटा दें?';
+
+  @override
+  String get discardBillBody => 'इस पर ग्राहक और सामान हट जाएँगे।';
+
+  @override
+  String get givenBackLabel => 'वापस दिया';
 }

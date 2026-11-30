@@ -973,7 +973,11 @@ class TourDriver {
       await _settle(const Duration(milliseconds: 400));
       // A form with something typed asks "Discard this?" before closing.
       // Left unanswered, that sheet sat over the next page of the tour.
-      for (final yes in const ['discard-confirm', 'confirm-yes']) {
+      for (final yes in const [
+        'discard-confirm',
+        'discard-bill-confirm',
+        'confirm-yes',
+      ]) {
         if (_find(yes) != null) {
           await tap(yes);
           break;

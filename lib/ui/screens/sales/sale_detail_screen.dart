@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/value_labels.dart';
+
 import '../../widgets/input_rules.dart';
 
 import 'package:provider/provider.dart';
@@ -11,6 +13,7 @@ import '../../widgets/contact_buttons.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
 import '../../../data/sales_repository.dart';
+import '../../../domain/common/dates.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
@@ -105,6 +108,15 @@ class SaleDetailScreen extends StatelessWidget {
               )
             else
               context.l10n.balance: rupees(sale.balanceDue),
+            // Cancelled: what went back, how, and when (#27).
+            if (sale.cancelled && sale.refund != null)
+              context.l10n.givenBackLabel: [
+                rupees(sale.refund!.amount),
+                sale.refund!.method == 'Wallet'
+                    ? context.l10n.refundToWallet
+                    : sale.refund!.method,
+                if (sale.refund!.at != null) formatDayTime(sale.refund!.at!),
+              ].join(' · '),
           }),
           // Each later payment with its day and method — what was collected
           // after the bill, and how.
@@ -238,6 +250,8 @@ class _Actions extends StatelessWidget {
         completed: sale.completed,
         // What was paid at the counter has to go back somehow: asked.
         toRefund: sale.completed ? sale.counterPaid : 0,
+        // Back the way it came in, until somebody picks otherwise (#26).
+        paidBy: sale.paymentMethod,
         hasCustomer: sale.customerId != null,
         movesStock: sale.stockLines.isNotEmpty,
       ),
@@ -368,7 +382,11 @@ class _CancelDialog extends StatefulWidget {
     this.toRefund = 0,
     this.hasCustomer = false,
     this.movesStock = true,
+    this.paidBy = 'Cash',
   });
+
+  /// How the bill was paid: where the refund starts.
+  final String paidBy;
 
   final bool completed;
 
@@ -390,7 +408,9 @@ class _CancelDialogState extends State<_CancelDialog> {
   late final _amount = TextEditingController(
     text: widget.toRefund > 0 ? formatIndianNumber(widget.toRefund) : '',
   );
-  String _method = 'Cash';
+  late String _method = const ['Cash', 'UPI', 'Card'].contains(widget.paidBy)
+      ? widget.paidBy
+      : 'Cash';
   String? _error;
   String? _amountError;
 
@@ -591,7 +611,7 @@ class _SaleHeader extends StatelessWidget {
                   ),
                 if (sale.paymentMethod.isNotEmpty)
                   StatusPill(
-                    sale.paymentMethod,
+                    shopValue(context, sale.paymentLabel),
                     color: AppTheme.primary,
                     soft: AppTheme.surfaceSubtle,
                   ),

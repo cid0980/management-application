@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../l10n/value_labels.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../../app/nav.dart';
@@ -154,7 +157,7 @@ class _AccountCard extends StatelessWidget {
                   context.l10n.billedPaidMethod(
                     formatIndianNumber(sale.total),
                     formatIndianNumber(sale.amountPaid),
-                    sale.paymentMethod,
+                    shopValue(context, sale.paymentLabel),
                   ),
                 ),
                 trailing: Text(rupees(sale.balanceDue)),

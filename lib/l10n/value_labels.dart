@@ -16,6 +16,11 @@ String shopValue(BuildContext context, String value) {
 }
 
 const Map<String, (String, String)> _values = {
+  // How a bill was paid (report #28, #43).
+  'Cash': ('ரொக்கம்', 'नकद'),
+  'Card': ('கார்டு', 'कार्ड'),
+  'Credit': ('கடன்', 'उधार'),
+  'Split': ('பிரித்து', 'बँटा हुआ'),
   // Faults (kComplaintTypes)
   'Display broken': ('டிஸ்ப்ளே உடைந்தது', 'डिस्प्ले टूटा'),
   'Display flickering': ('டிஸ்ப்ளே மின்னுகிறது', 'डिस्प्ले झिलमिलाता है'),

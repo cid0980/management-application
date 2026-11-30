@@ -1620,5 +1620,8 @@
   "walletCreditIsFree": "यहाँ पैसा नहीं लिया जाता: यह दुकान का दिया क्रेडिट है। दिया गया पैसा बिल से जाता है।",
   "walletNothingBack": "कुछ वापस नहीं दिया",
   "walletCashBack": "नकद वापस",
-  "walletUpiBack": "UPI से वापस"
+  "walletUpiBack": "UPI से वापस",
+  "discardBillTitle": "यह बिल हटा दें?",
+  "discardBillBody": "इस पर ग्राहक और सामान हट जाएँगे।",
+  "givenBackLabel": "वापस दिया"
 }

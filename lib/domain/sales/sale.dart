@@ -125,6 +125,13 @@ class Sale {
 
   bool get isFinanced => isFinanceMethod(paymentMethod);
 
+  /// How the bill reads as paid: "Credit" while nothing has been paid on it
+  /// (report #28), else the method it was booked under.
+  String get paymentLabel =>
+      !isFinanced && amountPaid <= 0 && walletUsed <= 0 && completed
+      ? 'Credit'
+      : paymentMethod;
+
   bool get completed => status == SaleStatus.completed;
   bool get cancelled => status == SaleStatus.cancelled;
 

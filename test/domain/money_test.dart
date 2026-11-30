@@ -10,8 +10,11 @@ void main() {
       expect(formatIndianNumber(1000), '1,000');
     });
 
-    test('paise, never more than two places', () {
-      expect(formatIndianNumber(99.5), '99.5');
+    test('paise always as two places, never more', () {
+      expect(
+        formatIndianNumber(99.5),
+        '99.50',
+      ); // ₹530.30, not ₹530.3 (report #25)
       expect(formatIndianNumber(1234.567), '1,234.57');
       expect(formatIndianNumber(10.0), '10');
     });
@@ -25,11 +28,16 @@ void main() {
 
   group('the amount in words, for the printed bill', () {
     test('Indian units', () {
-      expect(amountInWords(125000),
-          'One Lakh Twenty Five Thousand Rupees Only');
+      expect(
+        amountInWords(125000),
+        'One Lakh Twenty Five Thousand Rupees Only',
+      );
       expect(amountInWords(10000000), 'One Crore Rupees Only');
-      expect(amountInWords(9999), 'Nine Thousand Nine Hundred Ninety Nine '
-          'Rupees Only');
+      expect(
+        amountInWords(9999),
+        'Nine Thousand Nine Hundred Ninety Nine '
+        'Rupees Only',
+      );
     });
 
     test('paise are said too', () {

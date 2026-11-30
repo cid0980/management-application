@@ -6628,5 +6628,17 @@
   "walletUpiBack": "UPI back",
   "@walletUpiBack": {
     "description": "Wallet hand move"
+  },
+  "discardBillTitle": "Throw this bill away?",
+  "@discardBillTitle": {
+    "description": "New bill X"
+  },
+  "discardBillBody": "The customer and the items on it are lost.",
+  "@discardBillBody": {
+    "description": "New bill X"
+  },
+  "givenBackLabel": "Given back",
+  "@givenBackLabel": {
+    "description": "Cancelled bill refund row"
   }
 }

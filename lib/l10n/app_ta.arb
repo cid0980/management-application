@@ -1620,5 +1620,8 @@
   "walletCreditIsFree": "இங்கே பணம் வாங்கப்படுவதில்லை: இது கடை தரும் கிரெடிட். செலுத்தும் பணம் பில் மூலம் செல்லும்.",
   "walletNothingBack": "எதுவும் திருப்பித் தரவில்லை",
   "walletCashBack": "பணமாகத் திருப்பி",
-  "walletUpiBack": "UPI-யில் திருப்பி"
+  "walletUpiBack": "UPI-யில் திருப்பி",
+  "discardBillTitle": "இந்த பில்லை நீக்கவா?",
+  "discardBillBody": "இதிலுள்ள வாடிக்கையாளரும் பொருட்களும் நீங்கும்.",
+  "givenBackLabel": "திருப்பித் தந்தது"
 }

@@ -5879,4 +5879,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletUpiBack => 'UPI back';
+
+  @override
+  String get discardBillTitle => 'Throw this bill away?';
+
+  @override
+  String get discardBillBody => 'The customer and the items on it are lost.';
+
+  @override
+  String get givenBackLabel => 'Given back';
 }

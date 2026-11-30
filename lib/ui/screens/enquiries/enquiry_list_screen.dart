@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/enquiry_repository.dart';
+import '../../../domain/common/dates.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/enquiries/enquiry.dart';
 import '../../../domain/enquiries/enquiry_list.dart';
@@ -189,7 +190,9 @@ class _EnquiryRow extends StatelessWidget {
             Text(
               enquiry.followUpAt == null
                   ? context.l10n.noFollowUpSet
-                  : context.l10n.ringBackNamed(_formatDay(enquiry.followUpAt!)),
+                  : context.l10n.ringBackNamed(
+                      formatDayTime(enquiry.followUpAt!),
+                    ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: lifecycle == EnquiryLifecycle.overdue
                     ? theme.colorScheme.error
@@ -215,10 +218,6 @@ class _EnquiryRow extends StatelessWidget {
       ),
     );
   }
-
-  static String _formatDay(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/'
-      '${d.month.toString().padLeft(2, '0')}/${d.year}';
 }
 
 class _LifecycleChip extends StatelessWidget {

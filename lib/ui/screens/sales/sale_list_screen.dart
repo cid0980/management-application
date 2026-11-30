@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../l10n/value_labels.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -245,7 +248,7 @@ class _SaleRow extends StatelessWidget {
                       [
                         if (sale.customerName.isNotEmpty) sale.customerName,
                         context.l10n.itemsCount(sale.totals.lineCount),
-                        sale.paymentMethod,
+                        shopValue(context, sale.paymentLabel),
                       ].join(' · '),
                       style: secondary,
                     ),

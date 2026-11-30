@@ -5735,4 +5735,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get walletUpiBack => 'UPI-யில் திருப்பி';
+
+  @override
+  String get discardBillTitle => 'இந்த பில்லை நீக்கவா?';
+
+  @override
+  String get discardBillBody =>
+      'இதிலுள்ள வாடிக்கையாளரும் பொருட்களும் நீங்கும்.';
+
+  @override
+  String get givenBackLabel => 'திருப்பித் தந்தது';
 }
