@@ -110,7 +110,12 @@ ValidationResult validatePurchase(SecondHandDevice d) {
   } else if (!isDiallablePhone(d.sellerPhone)) {
     errors['sellerPhone'] = 'That is not a ten-digit mobile number';
   }
-  if (d.sellerAltPhone.isNotEmpty && !isDiallablePhone(d.sellerAltPhone)) {
+  if (d.sellerAltPhone.isNotEmpty &&
+      normalizePhone(d.sellerAltPhone) == normalizePhone(d.sellerPhone)) {
+    // Report #37: the other number is a second way to reach them.
+    errors['sellerAltPhone'] = 'That is the same number as above';
+  } else if (d.sellerAltPhone.isNotEmpty &&
+      !isDiallablePhone(d.sellerAltPhone)) {
     errors['sellerAltPhone'] = 'That is not a ten-digit mobile number';
   }
 

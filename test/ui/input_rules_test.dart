@@ -38,8 +38,14 @@ void main() {
     });
 
     testWidgets('quantities and codes are digits only', (tester) async {
-      expect(await typeInto(tester, wholeNumberInput(), '1.5'), '15');
-      expect(await typeInto(tester, wholeNumberInput(), '-3'), '3');
+      // A dot or a minus is not let in, and the box is told (#39): it used
+      // to be dropped, so 1.5 became 15.
+      var refused = 0;
+      final rule = wholeNumberInput(onRefused: () => refused++);
+      expect(await typeInto(tester, rule, '1.5'), '');
+      expect(await typeInto(tester, rule, '-3'), '');
+      expect(refused, 2);
+      expect(await typeInto(tester, rule, '15'), '15');
       // Letters are not let in at all: stripping them made a number nobody
       // typed (report #5). Spaces inside the digits are taken out.
       expect(await typeInto(tester, inputRuleFor('imei')!, 'AB35C1'), '');

@@ -175,7 +175,14 @@ class _TaskFormSheetState extends State<TaskFormSheet> {
           : DateTime(now.year - 1),
       last: DateTime(now.year + 3),
     );
-    if (picked != null) setState(() => _dueDate = picked);
+    if (picked != null) {
+      setState(() {
+        _dueDate = picked;
+        if (_block == TaskBlock.noDueDate || _block == TaskBlock.pastDue) {
+          _block = null;
+        }
+      });
+    }
   }
 
   @override
@@ -213,6 +220,12 @@ class _TaskFormSheetState extends State<TaskFormSheet> {
             textInputAction: TextInputAction.next,
             key: const Key('task-title'),
             controller: _title,
+            // The message goes as soon as there is something (#42).
+            onChanged: (v) {
+              if (_block == TaskBlock.noTitle && v.trim().isNotEmpty) {
+                setState(() => _block = null);
+              }
+            },
             textCapitalization: TextCapitalization.sentences,
             style: theme.textTheme.titleMedium,
             decoration: InputDecoration(

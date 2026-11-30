@@ -5687,4 +5687,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get givenBackLabel => 'वापस दिया';
+
+  @override
+  String get wholeNumbersOnly => 'केवल पूरी संख्या';
 }

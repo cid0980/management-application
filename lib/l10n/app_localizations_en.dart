@@ -5888,4 +5888,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get givenBackLabel => 'Given back';
+
+  @override
+  String get wholeNumbersOnly => 'Whole numbers only';
 }

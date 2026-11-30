@@ -9869,6 +9869,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Given back'**
   String get givenBackLabel;
+
+  /// Quantity box refused a dot or minus
+  ///
+  /// In en, this message translates to:
+  /// **'Whole numbers only'**
+  String get wholeNumbersOnly;
 }
 
 class _AppLocalizationsDelegate

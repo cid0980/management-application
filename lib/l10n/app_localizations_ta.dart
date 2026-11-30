@@ -5745,4 +5745,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get givenBackLabel => 'திருப்பித் தந்தது';
+
+  @override
+  String get wholeNumbersOnly => 'முழு எண்கள் மட்டும்';
 }

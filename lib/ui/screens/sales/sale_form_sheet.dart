@@ -313,6 +313,12 @@ class _SaleFormState extends State<SaleForm> {
         _split.values.every((c) => asAmount(c.text) == 0)) {
       errors['amountPaid'] = '#split';
     }
+    // A down payment bigger than the bill leaves nothing to finance (#34).
+    if (isFinanceMethod(_method) &&
+        asAmount(_paid.text) > _asSale().total &&
+        _paid.text.trim().isNotEmpty) {
+      errors['amountPaid'] = 'The down payment cannot be more than the bill';
+    }
     setState(() => _result = SaleValidation(errors, checked.warnings));
   }
 
@@ -320,6 +326,7 @@ class _SaleFormState extends State<SaleForm> {
   String _worded(String code) {
     final l10n = context.l10n;
     if (code == '#split') return l10n.splitSayHowMuch;
+    if (!code.startsWith('#')) return ruleText(context, code);
     if (code.startsWith('#walletHolds:')) {
       return l10n.walletHoldsOnly(
         formatIndianNumber(asAmount(code.split(':').last)),
@@ -1568,7 +1575,11 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
           TextField(
             textInputAction: TextInputAction.next,
             key: const Key('line-quantity'),
-            inputFormatters: wholeNumberInput(maxDigits: 4),
+            inputFormatters: wholeNumberInput(
+              maxDigits: 4,
+              onRefused: () =>
+                  setState(() => _qtyError = context.l10n.wholeNumbersOnly),
+            ),
             controller: _quantity,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(

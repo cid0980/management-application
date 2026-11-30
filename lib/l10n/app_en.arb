@@ -6640,5 +6640,9 @@
   "givenBackLabel": "Given back",
   "@givenBackLabel": {
     "description": "Cancelled bill refund row"
+  },
+  "wholeNumbersOnly": "Whole numbers only",
+  "@wholeNumbersOnly": {
+    "description": "Quantity box refused a dot or minus"
   }
 }

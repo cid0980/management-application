@@ -1623,5 +1623,6 @@
   "walletUpiBack": "UPI से वापस",
   "discardBillTitle": "यह बिल हटा दें?",
   "discardBillBody": "इस पर ग्राहक और सामान हट जाएँगे।",
-  "givenBackLabel": "वापस दिया"
+  "givenBackLabel": "वापस दिया",
+  "wholeNumbersOnly": "केवल पूरी संख्या"
 }

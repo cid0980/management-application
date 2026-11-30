@@ -398,7 +398,11 @@ class _MovementDialogState extends State<_MovementDialog> {
         TextField(
           textInputAction: TextInputAction.next,
           key: const Key('move-quantity'),
-          inputFormatters: wholeNumberInput(maxDigits: 5),
+          inputFormatters: wholeNumberInput(
+            maxDigits: 5,
+            onRefused: () =>
+                setState(() => _quantityError = context.l10n.wholeNumbersOnly),
+          ),
           controller: _quantity,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(

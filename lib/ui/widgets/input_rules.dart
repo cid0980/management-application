@@ -85,8 +85,19 @@ TextInputType? keyboardFor(String field) {
   return null;
 }
 
-List<TextInputFormatter> wholeNumberInput({int maxDigits = 6}) => [
-  FilteringTextInputFormatter.digitsOnly,
+/// A count: digits only. A dot or a minus is not let in (it used to be
+/// dropped, so 1.5 became 15); [onRefused] lets the box say so (#39).
+List<TextInputFormatter> wholeNumberInput({
+  int maxDigits = 6,
+  VoidCallback? onRefused,
+}) => [
+  TextInputFormatter.withFunction((old, next) {
+    if (RegExp(r'\D').hasMatch(next.text)) {
+      onRefused?.call();
+      return old;
+    }
+    return next;
+  }),
   LengthLimitingTextInputFormatter(maxDigits),
 ];
 
