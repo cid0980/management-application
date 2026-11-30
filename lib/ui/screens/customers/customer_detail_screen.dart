@@ -367,6 +367,18 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
             ),
             onChanged: (_) => setState(() => _reasonError = null),
           ),
+          // The usual reasons, one tap each; anything else can be typed.
+          PickRow(
+            keyPrefix: 'wallet-why',
+            typed: _reason.text,
+            values: [
+              context.l10n.reasonGoodwill,
+              context.l10n.reasonGift,
+              context.l10n.reasonRefund,
+              context.l10n.reasonCorrection,
+            ],
+            onPicked: (v) => setState(() => _reason.text = v),
+          ),
           const SizedBox(height: 12),
           if (widget.kind == WalletMoveKind.credit)
             // Said plainly: nothing here touches the till.

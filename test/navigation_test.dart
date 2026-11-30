@@ -1105,10 +1105,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Repair done'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('repair-done-what')),
-      'Display replaced',
+    // Tapped from the shop's issues list, not typed.
+    await tester.tap(
+      find.byKey(const Key('option-repair-work-Display broken')),
     );
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('repair-done-cost')), '1000');
     await tester.pumpAndSettle();
     // The price follows: old price + the repair, so the profit stays.
@@ -1128,7 +1129,7 @@ void main() {
     expect(after.isBeingRepaired, isFalse);
     expect(after.askingPrice, before.askingPrice + 1000);
     expect(after.costing.repairTotal, before.costing.repairTotal + 1000);
-    expect(after.repairs.last.description, 'Display replaced');
+    expect(after.repairs.last.description, 'Display broken');
     // Its job is closed with it, and earns nothing in Reports.
     final closed = service.byId(job.id)!;
     expect(closed.closed, isTrue);

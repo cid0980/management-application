@@ -16,7 +16,7 @@ String shopValue(BuildContext context, String value) {
 }
 
 const Map<String, (String, String)> _values = {
-  // Repair types (kRepairWork).
+  // Repair words (older records).
   'Display': ('டிஸ்ப்ளே', 'डिस्प्ले'),
   'Battery': ('பேட்டரி', 'बैटरी'),
   'Charging port': ('சார்ஜிங் போர்ட்', 'चार्जिंग पोर्ट'),

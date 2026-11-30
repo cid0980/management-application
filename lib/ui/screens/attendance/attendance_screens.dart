@@ -736,12 +736,27 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
       context: context,
       builder: (sheet) => InputSheet(
         title: Text(sheet.l10n.attVoidTitle),
-        content: TextField(
-          key: const Key('void-reason'),
-          controller: reason,
-          decoration: InputDecoration(
-            label: FieldLabel(sheet.l10n.why, required: true),
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const Key('void-reason'),
+              controller: reason,
+              decoration: InputDecoration(
+                label: FieldLabel(sheet.l10n.why, required: true),
+              ),
+            ),
+            const SizedBox(height: 8),
+            PickRow(
+              keyPrefix: 'void-why',
+              values: [
+                sheet.l10n.reasonWrongPerson,
+                sheet.l10n.reasonWrongTime,
+                sheet.l10n.reasonTappedTwice,
+              ],
+              onPicked: (v) => reason.text = v,
+            ),
+          ],
         ),
         actions: [
           FilledButton(

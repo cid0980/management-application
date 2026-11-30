@@ -457,6 +457,19 @@ class _MovementDialogState extends State<_MovementDialog> {
           ),
           onChanged: (_) => setState(() => _reasonError = null),
         ),
+        // The usual reasons, one tap each; anything else can be typed.
+        PickRow(
+          keyPrefix: 'move-why',
+          typed: _reason.text,
+          values: [
+            context.l10n.reasonNewStock,
+            context.l10n.reasonDamaged,
+            context.l10n.reasonLost,
+            context.l10n.reasonCountedAgain,
+            context.l10n.reasonBackToSupplier,
+          ],
+          onPicked: (v) => setState(() => _reason.text = v),
+        ),
       ],
     ),
     actions: [

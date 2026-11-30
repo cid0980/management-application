@@ -3,9 +3,6 @@ import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../../domain/settings/shop_settings.dart';
-import '../../../data/settings_repository.dart';
-
 import '../../widgets/photo_strip.dart';
 import '../../widgets/shop_photo_image.dart';
 import '../../../data/signatures.dart';
@@ -32,6 +29,7 @@ import '../../../domain/labels/label_target.dart';
 import '../../theme/app_theme.dart';
 import 'second_hand_form_sheet.dart';
 import 'send_to_repair_sheet.dart';
+import '../../widgets/issue_picker.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../domain/service/order_validation.dart';
@@ -1053,7 +1051,8 @@ class _RepairDoneSheet extends StatefulWidget {
 }
 
 class _RepairDoneSheetState extends State<_RepairDoneSheet> {
-  final _what = TextEditingController();
+  /// What was done: picked from the shop's issues list, never typed.
+  List<String> _what = const [];
   final _cost = TextEditingController();
   late final _price = TextEditingController(
     text: _money(widget.device.askingPrice),
@@ -1068,7 +1067,6 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
 
   @override
   void dispose() {
-    _what.dispose();
     _cost.dispose();
     _price.dispose();
     super.dispose();
@@ -1086,13 +1084,11 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
     final cost = asAmount(_cost.text);
     final price = asAmount(_price.text);
     setState(() {
-      _whatError = cost > 0 && _what.text.trim().isEmpty
-          ? l10n.repairDoneWhatNeeded
-          : null;
+      _whatError = cost > 0 && _what.isEmpty ? l10n.repairDoneWhatNeeded : null;
       _priceError = price <= 0 ? l10n.repairDonePriceNeeded : null;
     });
     if (_whatError != null || _priceError != null) return;
-    Navigator.of(context).pop((_what.text.trim(), cost, price));
+    Navigator.of(context).pop((_what.join(', '), cost, price));
   }
 
   @override
@@ -1108,51 +1104,22 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            key: const Key('repair-done-what'),
-            controller: _what,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l10n.repairDoneWhat,
-              prefixIcon: const Icon(Icons.build_outlined),
-              errorText: _whatError,
-            ),
+          // The same list as Take in a repair (Settings > Complaint
+          // types): one list, tapped, not typed.
+          Text(
+            l10n.repairDoneWhat,
+            style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 6),
-          // Taps, not typing: the shop's repair types (Settings), one or
-          // more; anything else can still be typed above.
-          Builder(
-            builder: (context) {
-              List<String> types;
-              try {
-                types = context
-                    .watch<SettingsRepository>()
-                    .settings
-                    .list(OptionKind.repairWork)
-                    .values;
-              } on ProviderNotFoundException {
-                types = kRepairWork;
-              }
-              final picked = _what.text
-                  .split(',')
-                  .map((p) => p.trim())
-                  .where((p) => p.isNotEmpty)
-                  .toSet();
-              return ToggleRow(
-                keyPrefix: 'repair-work',
-                values: types,
-                picked: picked,
-                onToggle: (v, on) => setState(() {
-                  final next = [
-                    for (final p in picked)
-                      if (p != v) p,
-                    if (on) v,
-                  ];
-                  _what.text = next.join(', ');
-                  _whatError = null;
-                }),
-              );
-            },
+          IssuePicker(
+            key: const Key('repair-done-what'),
+            keyPrefix: 'repair-work',
+            picked: _what,
+            error: _whatError,
+            onChanged: (v) => setState(() {
+              _what = v;
+              _whatError = null;
+            }),
           ),
           const SizedBox(height: 12),
           TextField(

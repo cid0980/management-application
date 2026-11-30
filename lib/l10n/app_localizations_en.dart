@@ -5907,13 +5907,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notThisCustomer => 'Not this customer';
 
   @override
-  String get optionRepairWork => 'Repair types';
-
-  @override
-  String get hintRepairWork =>
-      'Offered when a bought phone comes back from repair.';
-
-  @override
   String get pointsOffHint =>
       'Wallet points are off. The owner can turn them on in Settings > Money.';
 
@@ -6356,4 +6349,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imeiOffPhoneHint => 'Off the phone (*#06#), not the box';
+
+  @override
+  String get reasonNoParts => 'Parts not available';
+
+  @override
+  String get reasonCustomerDeclined => 'Customer did not want it';
+
+  @override
+  String get reasonCannotRepair => 'Cannot be repaired';
+
+  @override
+  String get reasonTooCostly => 'Too costly';
+
+  @override
+  String get reasonNewStock => 'New stock';
+
+  @override
+  String get reasonDamaged => 'Damaged';
+
+  @override
+  String get reasonLost => 'Lost';
+
+  @override
+  String get reasonCountedAgain => 'Counted again';
+
+  @override
+  String get reasonBackToSupplier => 'Back to the supplier';
+
+  @override
+  String get reasonGoodwill => 'Goodwill';
+
+  @override
+  String get reasonGift => 'Gift';
+
+  @override
+  String get reasonRefund => 'Refund';
+
+  @override
+  String get reasonCorrection => 'Correction';
+
+  @override
+  String get reasonWrongPerson => 'Wrong person';
+
+  @override
+  String get reasonWrongTime => 'Wrong time';
+
+  @override
+  String get reasonTappedTwice => 'Tapped twice';
 }

@@ -5706,12 +5706,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notThisCustomer => 'यह ग्राहक नहीं';
 
   @override
-  String get optionRepairWork => 'रिपेयर के प्रकार';
-
-  @override
-  String get hintRepairWork => 'खरीदा फ़ोन रिपेयर से लौटने पर दिखाए जाते हैं।';
-
-  @override
   String get pointsOffHint =>
       'वॉलेट पॉइंट बंद हैं। मालिक सेटिंग्स > पैसा में चालू कर सकते हैं।';
 
@@ -6154,4 +6148,52 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get imeiOffPhoneHint => 'डिब्बे से नहीं, फ़ोन से (*#06#)';
+
+  @override
+  String get reasonNoParts => 'पार्ट्स नहीं मिले';
+
+  @override
+  String get reasonCustomerDeclined => 'ग्राहक ने मना किया';
+
+  @override
+  String get reasonCannotRepair => 'ठीक नहीं हो सकता';
+
+  @override
+  String get reasonTooCostly => 'बहुत महँगा';
+
+  @override
+  String get reasonNewStock => 'नया स्टॉक';
+
+  @override
+  String get reasonDamaged => 'खराब';
+
+  @override
+  String get reasonLost => 'खो गया';
+
+  @override
+  String get reasonCountedAgain => 'फिर से गिना';
+
+  @override
+  String get reasonBackToSupplier => 'सप्लायर को लौटाया';
+
+  @override
+  String get reasonGoodwill => 'सद्भावना';
+
+  @override
+  String get reasonGift => 'उपहार';
+
+  @override
+  String get reasonRefund => 'रिफ़ंड';
+
+  @override
+  String get reasonCorrection => 'सुधार';
+
+  @override
+  String get reasonWrongPerson => 'गलत व्यक्ति';
+
+  @override
+  String get reasonWrongTime => 'गलत समय';
+
+  @override
+  String get reasonTappedTwice => 'दो बार दबाया';
 }

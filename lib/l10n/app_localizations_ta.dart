@@ -5817,13 +5817,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get notThisCustomer => 'இந்த வாடிக்கையாளர் இல்லை';
 
   @override
-  String get optionRepairWork => 'பழுது வகைகள்';
-
-  @override
-  String get hintRepairWork =>
-      'வாங்கிய போன் பழுது முடிந்து வரும்போது காட்டப்படும்.';
-
-  @override
   String get pointsOffHint =>
       'வாலட் புள்ளிகள் அணைக்கப்பட்டுள்ளன. உரிமையாளர் அமைப்புகள் > பணம் இல் இயக்கலாம்.';
 
@@ -6268,4 +6261,52 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get imeiOffPhoneHint => 'பெட்டியில் அல்ல, போனில் (*#06#)';
+
+  @override
+  String get reasonNoParts => 'பாகங்கள் கிடைக்கவில்லை';
+
+  @override
+  String get reasonCustomerDeclined => 'வாடிக்கையாளர் வேண்டாம் என்றார்';
+
+  @override
+  String get reasonCannotRepair => 'பழுது பார்க்க முடியாது';
+
+  @override
+  String get reasonTooCostly => 'அதிக செலவு';
+
+  @override
+  String get reasonNewStock => 'புதிய சரக்கு';
+
+  @override
+  String get reasonDamaged => 'சேதம்';
+
+  @override
+  String get reasonLost => 'தொலைந்தது';
+
+  @override
+  String get reasonCountedAgain => 'மீண்டும் எண்ணியது';
+
+  @override
+  String get reasonBackToSupplier => 'சப்ளையருக்குத் திருப்பியது';
+
+  @override
+  String get reasonGoodwill => 'நல்லெண்ணம்';
+
+  @override
+  String get reasonGift => 'பரிசு';
+
+  @override
+  String get reasonRefund => 'திருப்பிக் கொடுத்தது';
+
+  @override
+  String get reasonCorrection => 'திருத்தம்';
+
+  @override
+  String get reasonWrongPerson => 'தவறான நபர்';
+
+  @override
+  String get reasonWrongTime => 'தவறான நேரம்';
+
+  @override
+  String get reasonTappedTwice => 'இருமுறை தட்டியது';
 }

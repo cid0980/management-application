@@ -54,25 +54,7 @@ enum OptionKind {
 
   /// What the shop's money goes on — Expenses' "What for" row.
   expenseKinds,
-
-  /// What was done to a bought phone before it is sold again — the "Repair
-  /// done" sheet's row (Display, Battery…).
-  repairWork,
 }
-
-/// The repair types a shop starts with; changed in Settings.
-const List<String> kRepairWork = [
-  'Display',
-  'Battery',
-  'Charging port',
-  'Back panel',
-  'Speaker',
-  'Microphone',
-  'Camera',
-  'Buttons',
-  'Software',
-  'Water damage',
-];
 
 const Map<OptionKind, String> kOptionKindLabels = {
   OptionKind.brands: 'Brands',
@@ -85,7 +67,6 @@ const Map<OptionKind, String> kOptionKindLabels = {
   OptionKind.ram: 'RAM',
   OptionKind.rom: 'Storage (ROM)',
   OptionKind.expenseKinds: 'Expense types',
-  OptionKind.repairWork: 'Repair types',
 };
 
 const Map<OptionKind, String> kOptionKindHints = {
@@ -100,7 +81,6 @@ const Map<OptionKind, String> kOptionKindHints = {
   OptionKind.ram: 'Offered on the purchase form.',
   OptionKind.rom: 'Offered on the purchase form.',
   OptionKind.expenseKinds: 'Offered when adding an expense.',
-  OptionKind.repairWork: 'Offered when a bought phone comes back from repair.',
 };
 
 class ShopSettings {
@@ -145,7 +125,6 @@ class ShopSettings {
       OptionKind.ram: OptionSet(kDefaultRam),
       OptionKind.rom: OptionSet(kDefaultRom),
       OptionKind.expenseKinds: OptionSet(kExpenseKinds),
-      OptionKind.repairWork: OptionSet(kRepairWork),
     },
     modelsByBrand: {
       for (final entry in kDefaultModels.entries)
@@ -289,8 +268,6 @@ class ShopSettings {
             // ones. Once saved, an empty list stays empty like any other.
             kind == OptionKind.expenseKinds && !map.containsKey(kind.name)
                 ? kExpenseKinds
-                : kind == OptionKind.repairWork && !map.containsKey(kind.name)
-                ? kRepairWork
                 : _strings(map[kind.name]),
           ),
       },

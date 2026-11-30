@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../widgets/date_text.dart';
 
 import '../../../l10n/value_labels.dart';
@@ -15,7 +16,6 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
 import '../../../domain/common/money.dart';
-
 
 import '../../widgets/loading.dart';
 

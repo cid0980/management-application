@@ -205,6 +205,29 @@ void main() {
       expect(find.text('Who sold it to you?'), findsOneWidget);
     });
 
+    testWidgets('a repair before resale is picked from the issues list, '
+        'not typed', (tester) async {
+      await pumpForm(tester);
+      final add = find.byKey(const Key('purchase-add-repair'));
+      await reveal(tester, add);
+      await tester.ensureVisible(add);
+      await tester.pumpAndSettle();
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      // Nothing to type for what was done: only the find box and the row.
+      expect(find.byKey(const Key('resale-repair-find')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('repair-add')));
+      await tester.pumpAndSettle();
+      expect(find.text('Say what was done'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const Key('option-resale-repair-Display broken')),
+      );
+      await tester.enterText(find.byKey(const Key('repair-amount')), '1500');
+      await tester.tap(find.byKey(const Key('repair-add')));
+      await tester.pumpAndSettle();
+      expect(find.text('Display broken'), findsWidgets);
+    });
+
     testWidgets('an empty form saves nothing and goes back to the seller', (
       tester,
     ) async {

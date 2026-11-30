@@ -6,6 +6,8 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
+import '../../widgets/issue_picker.dart';
+
 import '../../../app/auth_state.dart';
 import '../../widgets/contact_buttons.dart';
 
@@ -1794,6 +1796,7 @@ class _PurchaseFormState extends State<PurchaseForm> {
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
+              key: const Key('purchase-add-repair'),
               onPressed: _addRepair,
               icon: const Icon(Icons.add),
               label: Text(context.l10n.addARepair),
@@ -3884,52 +3887,76 @@ class _RepairDialog extends StatefulWidget {
 }
 
 class _RepairDialogState extends State<_RepairDialog> {
-  final _description = TextEditingController();
+  /// Picked from the shop's issues list (the same one as Take in a repair).
+  List<String> _what = const [];
   final _amount = TextEditingController();
+  String? _whatError;
+  String? _amountError;
 
   @override
   void dispose() {
-    _description.dispose();
     _amount.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return InputSheet(
-      title: Text(context.l10n.repairDoneBeforeResale),
+      title: Text(l10n.repairDoneBeforeResale),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
         children: [
-          TextField(
-            textInputAction: TextInputAction.next,
+          Text(l10n.whatWasDone, style: Theme.of(context).textTheme.titleSmall),
+          IssuePicker(
             key: const Key('repair-description'),
-            controller: _description,
-            decoration: InputDecoration(labelText: context.l10n.whatWasDone),
+            keyPrefix: 'resale-repair',
+            picked: _what,
+            error: _whatError,
+            onChanged: (v) => setState(() {
+              _what = v;
+              _whatError = null;
+            }),
           ),
           TextField(
-            textInputAction: TextInputAction.next,
             key: const Key('repair-amount'),
             inputFormatters: moneyInput(),
             controller: _amount,
             keyboardType: moneyKeyboard,
-            decoration: InputDecoration(labelText: context.l10n.cost),
+            onChanged: (_) => setState(() => _amountError = null),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.cost, required: true),
+              prefixText: '₹ ',
+              errorText: _amountError,
+            ),
           ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.l10n.cancel),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(
-            RepairCost(
-              description: _description.text.trim(),
-              amount: asAmount(_amount.text),
-            ),
-          ),
-          child: Text(context.l10n.add),
+          key: const Key('repair-add'),
+          onPressed: () {
+            setState(() {
+              _whatError = _what.isEmpty ? l10n.repairDoneWhatNeeded : null;
+              _amountError = asAmount(_amount.text) <= 0
+                  ? l10n.amountNeeded
+                  : null;
+            });
+            if (_whatError != null || _amountError != null) return;
+            Navigator.of(context).pop(
+              RepairCost(
+                description: _what.join(', '),
+                amount: asAmount(_amount.text),
+              ),
+            );
+          },
+          child: Text(l10n.add),
         ),
       ],
     );

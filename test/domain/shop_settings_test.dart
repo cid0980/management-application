@@ -106,25 +106,10 @@ void main() {
         // Expense types came later: a document from before them has no
         // such key, which is "never set" (see the next test).
         if (kind == OptionKind.expenseKinds) continue;
-        if (kind == OptionKind.repairWork) continue; // the same, added later
 
         expect(settings.list(kind).isEmpty, isTrue, reason: kind.name);
       }
       expect(settings.preDeliveryChecklist.isEmpty, isTrue);
-    });
-
-    test('repair types: never saved gets the usual ones; emptied stays '
-        'empty', () {
-      expect(
-        ShopSettings.fromMap(const {}).list(OptionKind.repairWork).values,
-        kRepairWork,
-      );
-      expect(
-        ShopSettings.fromMap(const {'repairWork': <String>[]})
-            .list(OptionKind.repairWork)
-            .isEmpty,
-        isTrue,
-      );
     });
 
     test('expense types: never saved gets the usual ones; emptied stays '

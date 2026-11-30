@@ -9900,18 +9900,6 @@ abstract class AppLocalizations {
   /// **'Not this customer'**
   String get notThisCustomer;
 
-  /// Settings list: repair types
-  ///
-  /// In en, this message translates to:
-  /// **'Repair types'**
-  String get optionRepairWork;
-
-  /// Settings list: repair types
-  ///
-  /// In en, this message translates to:
-  /// **'Offered when a bought phone comes back from repair.'**
-  String get hintRepairWork;
-
   /// New bill points line
   ///
   /// In en, this message translates to:
@@ -10721,6 +10709,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off the phone (*#06#), not the box'**
   String get imeiOffPhoneHint;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Parts not available'**
+  String get reasonNoParts;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Customer did not want it'**
+  String get reasonCustomerDeclined;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be repaired'**
+  String get reasonCannotRepair;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Too costly'**
+  String get reasonTooCostly;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'New stock'**
+  String get reasonNewStock;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get reasonDamaged;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get reasonLost;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Counted again'**
+  String get reasonCountedAgain;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the supplier'**
+  String get reasonBackToSupplier;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Goodwill'**
+  String get reasonGoodwill;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get reasonGift;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get reasonRefund;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get reasonCorrection;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong person'**
+  String get reasonWrongPerson;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong time'**
+  String get reasonWrongTime;
+
+  /// Usual reason, one tap
+  ///
+  /// In en, this message translates to:
+  /// **'Tapped twice'**
+  String get reasonTappedTwice;
 }
 
 class _AppLocalizationsDelegate

@@ -918,6 +918,18 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             if (_error != null) setState(() => _error = null);
           },
         ),
+        // The usual reasons, one tap each; anything else can be typed.
+        PickRow(
+          keyPrefix: 'return-why',
+          typed: _controller.text,
+          values: [
+            context.l10n.reasonNoParts,
+            context.l10n.reasonCustomerDeclined,
+            context.l10n.reasonCannotRepair,
+            context.l10n.reasonTooCostly,
+          ],
+          onPicked: (v) => setState(() => _controller.text = v),
+        ),
         if (widget.advance > 0) ...[
           const SizedBox(height: 16),
           Text(

@@ -417,3 +417,4 @@ For **every bug** you fixed:
 | A Tamil word wider than its tile was broken mid-word | §8 shrink to the widest word, wrap between words |
 | A bill X closed a filled bill with no question | §5 ask before throwing typing away |
 | Wallet credit/spend by hand moved no money anywhere | §6 every hand money move names how and reaches Reports |
+| A second list ("Repair types") was added for repairs when the issues list already existed, and a typed "What was done" box was left in Buy phone | §8 one list per kind of thing; no typing where a list exists — check EVERY sheet of that kind |

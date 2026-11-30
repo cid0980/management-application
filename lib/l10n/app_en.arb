@@ -6666,14 +6666,6 @@
   "@notThisCustomer": {
     "description": "Remove the picked customer from a new bill"
   },
-  "optionRepairWork": "Repair types",
-  "@optionRepairWork": {
-    "description": "Settings list: repair types"
-  },
-  "hintRepairWork": "Offered when a bought phone comes back from repair.",
-  "@hintRepairWork": {
-    "description": "Settings list: repair types"
-  },
   "pointsOffHint": "Wallet points are off. The owner can turn them on in Settings > Money.",
   "@pointsOffHint": {
     "description": "New bill points line"
@@ -7311,5 +7303,69 @@
   "imeiOffPhoneHint": "Off the phone (*#06#), not the box",
   "@imeiOffPhoneHint": {
     "description": "Repair form IMEI help"
+  },
+  "reasonNoParts": "Parts not available",
+  "@reasonNoParts": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonCustomerDeclined": "Customer did not want it",
+  "@reasonCustomerDeclined": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonCannotRepair": "Cannot be repaired",
+  "@reasonCannotRepair": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonTooCostly": "Too costly",
+  "@reasonTooCostly": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonNewStock": "New stock",
+  "@reasonNewStock": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonDamaged": "Damaged",
+  "@reasonDamaged": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonLost": "Lost",
+  "@reasonLost": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonCountedAgain": "Counted again",
+  "@reasonCountedAgain": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonBackToSupplier": "Back to the supplier",
+  "@reasonBackToSupplier": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonGoodwill": "Goodwill",
+  "@reasonGoodwill": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonGift": "Gift",
+  "@reasonGift": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonRefund": "Refund",
+  "@reasonRefund": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonCorrection": "Correction",
+  "@reasonCorrection": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonWrongPerson": "Wrong person",
+  "@reasonWrongPerson": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonWrongTime": "Wrong time",
+  "@reasonWrongTime": {
+    "description": "Usual reason, one tap"
+  },
+  "reasonTappedTwice": "Tapped twice",
+  "@reasonTappedTwice": {
+    "description": "Usual reason, one tap"
   }
 }

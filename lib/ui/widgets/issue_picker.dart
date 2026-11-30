@@ -1,0 +1,96 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/settings_repository.dart';
+import '../../domain/service/complaints.dart' show kComplaintTypes;
+import '../../domain/settings/shop_settings.dart';
+import '../../l10n/l10n.dart';
+import 'shop_ui.dart';
+
+/// THE SHOP'S ISSUES, PICKED NOT TYPED
+///
+/// The same list as "Issues & complaints" on Take in a repair (Settings >
+/// Complaint types): a box that only narrows the row, and the sideways row
+/// to tap, one or more. Used wherever a repair is described — a repair job,
+/// and the repairs done to a bought phone — so there is one list, not two.
+class IssuePicker extends StatefulWidget {
+  const IssuePicker({
+    super.key,
+    required this.picked,
+    required this.onChanged,
+    this.keyPrefix = 'issue',
+    this.error,
+  });
+
+  final List<String> picked;
+  final ValueChanged<List<String>> onChanged;
+  final String keyPrefix;
+  final String? error;
+
+  @override
+  State<IssuePicker> createState() => _IssuePickerState();
+}
+
+class _IssuePickerState extends State<IssuePicker> {
+  final _find = TextEditingController();
+
+  @override
+  void dispose() {
+    _find.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    List<String> list;
+    try {
+      list = context
+          .watch<SettingsRepository>()
+          .settings
+          .list(OptionKind.complaintTypes)
+          .values;
+    } on ProviderNotFoundException {
+      list = kComplaintTypes;
+    }
+    // Something picked before that is no longer on the list still shows.
+    final values = [
+      ...list,
+      for (final p in widget.picked)
+        if (!list.contains(p)) p,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          key: Key('${widget.keyPrefix}-find'),
+          controller: _find,
+          textInputAction: TextInputAction.search,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: context.l10n.findAnIssue,
+            prefixIcon: const Icon(Icons.search),
+            border: const OutlineInputBorder(),
+            isDense: true,
+            errorText: widget.error,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ToggleRow(
+          keyPrefix: widget.keyPrefix,
+          values: values,
+          picked: widget.picked.toSet(),
+          typed: _find.text,
+          onToggle: (v, on) {
+            final next = [
+              for (final p in widget.picked)
+                if (p != v) p,
+              if (on) v,
+            ];
+            if (on) _find.clear();
+            widget.onChanged(next);
+          },
+        ),
+      ],
+    );
+  }
+}
