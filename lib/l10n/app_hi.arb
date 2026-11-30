@@ -1611,5 +1611,14 @@
   "setRewardsExample": "₹1,000 के बिल पर वॉलेट में {amount} मिलेगा",
   "walletEarned": "वॉलेट में {amount} जोड़ा गया",
   "setRewardsRule": "₹{every} = {points} पॉइंट, 1 पॉइंट = ₹{value}",
-  "readTapTheRight": "एक से ज़्यादा नंबर पढ़े गए। सही वाले पर टैप करें।"
+  "readTapTheRight": "एक से ज़्यादा नंबर पढ़े गए। सही वाले पर टैप करें।",
+  "changePrice": "कीमत या छूट बदलें",
+  "removeLine": "बिल से हटाएँ",
+  "priceEach": "एक की कीमत",
+  "priceNeeded": "कीमत ज़रूरी है",
+  "lineTotalIs": "यह लाइन: {amount}",
+  "walletCreditIsFree": "यहाँ पैसा नहीं लिया जाता: यह दुकान का दिया क्रेडिट है। दिया गया पैसा बिल से जाता है।",
+  "walletNothingBack": "कुछ वापस नहीं दिया",
+  "walletCashBack": "नकद वापस",
+  "walletUpiBack": "UPI से वापस"
 }

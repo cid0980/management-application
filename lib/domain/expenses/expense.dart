@@ -237,3 +237,6 @@ List<Expense> usualExpenses(Iterable<Expense> all, {int limit = 4}) {
   }
   return out;
 }
+
+/// The money-out kind for wallet credit handed back in cash or UPI.
+const kWalletRefundKind = 'Wallet refund';

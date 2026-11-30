@@ -5849,4 +5849,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get readTapTheRight =>
       'More than one number was read. Tap the right one.';
+
+  @override
+  String get changePrice => 'Change price or discount';
+
+  @override
+  String get removeLine => 'Remove from the bill';
+
+  @override
+  String get priceEach => 'Price each';
+
+  @override
+  String get priceNeeded => 'A price is needed';
+
+  @override
+  String lineTotalIs(String amount) {
+    return 'This line: $amount';
+  }
+
+  @override
+  String get walletCreditIsFree =>
+      'No money is taken here: this is credit the shop gives. Money paid in goes through a bill.';
+
+  @override
+  String get walletNothingBack => 'Nothing handed back';
+
+  @override
+  String get walletCashBack => 'Cash back';
+
+  @override
+  String get walletUpiBack => 'UPI back';
 }

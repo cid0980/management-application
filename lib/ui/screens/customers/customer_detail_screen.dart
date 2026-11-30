@@ -12,6 +12,9 @@ import '../../../domain/service/service_order.dart';
 import '../../../data/live_window.dart' show mergedById;
 
 import '../../../data/customer_repository.dart';
+import '../../../data/expense_repository.dart';
+import '../../../domain/expenses/expense.dart';
+import '../../../app/auth_state.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
 import '../../../data/enquiry_repository.dart';
@@ -234,22 +237,55 @@ class _Wallet extends StatelessWidget {
     final repo = context.read<CustomerRepository>();
     final messenger = ScaffoldMessenger.of(context);
 
-    final move = await showInputSheet<WalletMove>(
+    ExpenseRepository? expenses;
+    try {
+      expenses = context.read<ExpenseRepository>();
+    } on ProviderNotFoundException {
+      expenses = null;
+    }
+    AuthState? auth;
+    try {
+      auth = context.read<AuthState>();
+    } on ProviderNotFoundException {
+      auth = null;
+    }
+    final l10n = context.l10n;
+    final picked = await showInputSheet<(WalletMove, String)>(
       context: context,
       builder: (_) =>
           _WalletMoveDialog(kind: kind, balance: customer.walletBalance),
     );
-    if (move == null || !context.mounted) return;
+    if (picked == null || !context.mounted) return;
+    final (move, how) = picked;
 
     final result = await whileBusy(context, repo.moveWallet(customer.id, move));
     if (!context.mounted) return;
+    // Taken off the wallet and handed over in cash or UPI: money out, so the
+    // drawer and Reports know where it went (report #7).
+    if (result.allowed && kind == WalletMoveKind.debit && how != 'none') {
+      await expenses?.save(
+        Expense(
+          id: expenses.newId(),
+          amount: move.amount,
+          kind: kWalletRefundKind,
+          spentAt: DateTime.now(),
+          method: how,
+          note: '${customer.name}: ${move.reason}',
+        ),
+        ExpenseActor(
+          uid: auth?.user?.uid ?? '',
+          isAdmin: auth?.isAdmin ?? false,
+          name: auth?.user?.name ?? '',
+        ),
+      );
+    }
     // A refusal is an ordinary thing the counter handles, not an error: the
     // balance is untouched and the message says what to do instead.
     messenger.showSnackBar(
       SnackBar(
         content: Text(
           result.allowed
-              ? context.l10n.walletIsNow(formatIndianNumber(result.newBalance))
+              ? l10n.walletIsNow(formatIndianNumber(result.newBalance))
               : result.refusalMessage!,
         ),
       ),
@@ -282,6 +318,9 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
   /// (FM #52), and against the field it is about.
   String? _amountError;
   String? _reasonError;
+
+  /// Spend: 'none' (used up, nothing handed over), 'Cash' or 'UPI' back.
+  String _how = 'none';
 
   @override
   void dispose() {
@@ -326,6 +365,26 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
             ),
             onChanged: (_) => setState(() => _reasonError = null),
           ),
+          const SizedBox(height: 12),
+          if (widget.kind == WalletMoveKind.credit)
+            // Said plainly: nothing here touches the till.
+            Text(
+              context.l10n.walletCreditIsFree,
+              style: Theme.of(context).textTheme.bodySmall,
+            )
+          else
+            ChoiceRow<String>(
+              key: const Key('wallet-how'),
+              values: const ['none', 'Cash', 'UPI'],
+              selected: _how,
+              labelOf: (m) => switch (m) {
+                'none' => context.l10n.walletNothingBack,
+                'Cash' => context.l10n.walletCashBack,
+                _ => context.l10n.walletUpiBack,
+              },
+              keyOf: (m) => Key('wallet-how-$m'),
+              onPicked: (m) => setState(() => _how = m),
+            ),
         ],
       ),
       actions: [
@@ -354,7 +413,7 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
               });
               return;
             }
-            Navigator.of(context).pop(move);
+            Navigator.of(context).pop((move, _how));
           },
           child: Text(context.l10n.apply),
         ),

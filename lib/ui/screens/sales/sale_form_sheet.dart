@@ -603,6 +603,17 @@ class _SaleFormState extends State<SaleForm> {
             for (var i = 0; i < _items.length; i++)
               _LineTile(
                 item: _items[i],
+                // Bargained at the counter: the price or a discount on this
+                // line, in a sheet (report #8).
+                onEdit: () async {
+                  final edited = await showInputSheet<SaleItem>(
+                    context: context,
+                    builder: (_) => _EditLineSheet(item: _items[i]),
+                  );
+                  if (edited == null || !mounted) return;
+                  setState(() => _items[i] = edited);
+                  _recompute();
+                },
                 onRemove: () {
                   setState(() => _items.removeAt(i));
                   _recompute();
@@ -1340,16 +1351,22 @@ class _QuantityDialogState extends State<_QuantityDialog> {
 }
 
 class _LineTile extends StatelessWidget {
-  const _LineTile({required this.item, required this.onRemove});
+  const _LineTile({
+    required this.item,
+    required this.onRemove,
+    required this.onEdit,
+  });
 
   final SaleItem item;
   final VoidCallback onRemove;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
+      onTap: onEdit,
       title: Text(item.description),
       subtitle: Text(
         [
@@ -1365,11 +1382,116 @@ class _LineTile extends StatelessWidget {
         children: [
           Text(rupees(item.total)),
           IconButton(
+            tooltip: context.l10n.changePrice,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: onEdit,
+          ),
+          IconButton(
+            tooltip: context.l10n.removeLine,
             icon: const Icon(Icons.delete_outline),
             onPressed: onRemove,
           ),
         ],
       ),
+    );
+  }
+}
+
+/// One line's price and discount, changed at the counter.
+class _EditLineSheet extends StatefulWidget {
+  const _EditLineSheet({required this.item});
+
+  final SaleItem item;
+
+  @override
+  State<_EditLineSheet> createState() => _EditLineSheetState();
+}
+
+class _EditLineSheetState extends State<_EditLineSheet> {
+  late final _price = TextEditingController(
+    text: formatIndianNumber(widget.item.unitPrice),
+  );
+  late final _discount = TextEditingController(
+    text: widget.item.discount > 0
+        ? formatIndianNumber(widget.item.discount)
+        : '',
+  );
+  String? _priceError;
+  String? _discountError;
+
+  @override
+  void dispose() {
+    _price.dispose();
+    _discount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final qty = widget.item.effectiveQuantity;
+    final price = asAmount(_price.text);
+    final discount = asAmount(_discount.text);
+    final total = price * qty - discount;
+    return InputSheet(
+      title: Text(widget.item.description),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          TextField(
+            key: const Key('line-edit-price'),
+            controller: _price,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() => _priceError = null),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.priceEach, required: true),
+              prefixText: '₹ ',
+              errorText: _priceError,
+            ),
+          ),
+          TextField(
+            key: const Key('line-edit-discount'),
+            controller: _discount,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            onChanged: (_) => setState(() => _discountError = null),
+            decoration: InputDecoration(
+              labelText: l10n.discount,
+              prefixText: '₹ ',
+              errorText: _discountError,
+            ),
+          ),
+          Text(
+            l10n.lineTotalIs(rupees(total < 0 ? 0 : total)),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('line-edit-save'),
+          onPressed: () {
+            setState(() {
+              _priceError = price <= 0 ? l10n.priceNeeded : null;
+              _discountError = discount > price * qty
+                  ? ruleText(
+                      context,
+                      'The discount cannot be more than the line',
+                    )
+                  : null;
+            });
+            if (_priceError != null || _discountError != null) return;
+            Navigator.of(
+              context,
+            ).pop(widget.item.copyWith(unitPrice: price, discount: discount));
+          },
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }

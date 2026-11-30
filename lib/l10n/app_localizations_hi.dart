@@ -5648,4 +5648,34 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get readTapTheRight =>
       'एक से ज़्यादा नंबर पढ़े गए। सही वाले पर टैप करें।';
+
+  @override
+  String get changePrice => 'कीमत या छूट बदलें';
+
+  @override
+  String get removeLine => 'बिल से हटाएँ';
+
+  @override
+  String get priceEach => 'एक की कीमत';
+
+  @override
+  String get priceNeeded => 'कीमत ज़रूरी है';
+
+  @override
+  String lineTotalIs(String amount) {
+    return 'यह लाइन: $amount';
+  }
+
+  @override
+  String get walletCreditIsFree =>
+      'यहाँ पैसा नहीं लिया जाता: यह दुकान का दिया क्रेडिट है। दिया गया पैसा बिल से जाता है।';
+
+  @override
+  String get walletNothingBack => 'कुछ वापस नहीं दिया';
+
+  @override
+  String get walletCashBack => 'नकद वापस';
+
+  @override
+  String get walletUpiBack => 'UPI से वापस';
 }

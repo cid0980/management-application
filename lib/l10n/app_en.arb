@@ -6587,5 +6587,46 @@
   "readTapTheRight": "More than one number was read. Tap the right one.",
   "@readTapTheRight": {
     "description": "Camera text reading found several numbers"
+  },
+  "changePrice": "Change price or discount",
+  "@changePrice": {
+    "description": "Bill line edit"
+  },
+  "removeLine": "Remove from the bill",
+  "@removeLine": {
+    "description": "Bill line edit"
+  },
+  "priceEach": "Price each",
+  "@priceEach": {
+    "description": "Bill line edit"
+  },
+  "priceNeeded": "A price is needed",
+  "@priceNeeded": {
+    "description": "Bill line edit"
+  },
+  "lineTotalIs": "This line: {amount}",
+  "@lineTotalIs": {
+    "description": "Bill line edit",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCreditIsFree": "No money is taken here: this is credit the shop gives. Money paid in goes through a bill.",
+  "@walletCreditIsFree": {
+    "description": "Wallet hand move"
+  },
+  "walletNothingBack": "Nothing handed back",
+  "@walletNothingBack": {
+    "description": "Wallet hand move"
+  },
+  "walletCashBack": "Cash back",
+  "@walletCashBack": {
+    "description": "Wallet hand move"
+  },
+  "walletUpiBack": "UPI back",
+  "@walletUpiBack": {
+    "description": "Wallet hand move"
   }
 }

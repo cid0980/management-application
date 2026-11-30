@@ -9797,6 +9797,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More than one number was read. Tap the right one.'**
   String get readTapTheRight;
+
+  /// Bill line edit
+  ///
+  /// In en, this message translates to:
+  /// **'Change price or discount'**
+  String get changePrice;
+
+  /// Bill line edit
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the bill'**
+  String get removeLine;
+
+  /// Bill line edit
+  ///
+  /// In en, this message translates to:
+  /// **'Price each'**
+  String get priceEach;
+
+  /// Bill line edit
+  ///
+  /// In en, this message translates to:
+  /// **'A price is needed'**
+  String get priceNeeded;
+
+  /// Bill line edit
+  ///
+  /// In en, this message translates to:
+  /// **'This line: {amount}'**
+  String lineTotalIs(String amount);
+
+  /// Wallet hand move
+  ///
+  /// In en, this message translates to:
+  /// **'No money is taken here: this is credit the shop gives. Money paid in goes through a bill.'**
+  String get walletCreditIsFree;
+
+  /// Wallet hand move
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing handed back'**
+  String get walletNothingBack;
+
+  /// Wallet hand move
+  ///
+  /// In en, this message translates to:
+  /// **'Cash back'**
+  String get walletCashBack;
+
+  /// Wallet hand move
+  ///
+  /// In en, this message translates to:
+  /// **'UPI back'**
+  String get walletUpiBack;
 }
 
 class _AppLocalizationsDelegate

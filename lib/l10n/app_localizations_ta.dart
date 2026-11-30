@@ -5705,4 +5705,34 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get readTapTheRight =>
       'ஒன்றுக்கு மேற்பட்ட எண்கள் படிக்கப்பட்டன. சரியானதைத் தட்டவும்.';
+
+  @override
+  String get changePrice => 'விலை அல்லது தள்ளுபடியை மாற்று';
+
+  @override
+  String get removeLine => 'பில்லில் இருந்து நீக்கு';
+
+  @override
+  String get priceEach => 'ஒன்றின் விலை';
+
+  @override
+  String get priceNeeded => 'விலை தேவை';
+
+  @override
+  String lineTotalIs(String amount) {
+    return 'இந்த வரி: $amount';
+  }
+
+  @override
+  String get walletCreditIsFree =>
+      'இங்கே பணம் வாங்கப்படுவதில்லை: இது கடை தரும் கிரெடிட். செலுத்தும் பணம் பில் மூலம் செல்லும்.';
+
+  @override
+  String get walletNothingBack => 'எதுவும் திருப்பித் தரவில்லை';
+
+  @override
+  String get walletCashBack => 'பணமாகத் திருப்பி';
+
+  @override
+  String get walletUpiBack => 'UPI-யில் திருப்பி';
 }
