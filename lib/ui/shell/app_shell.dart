@@ -238,7 +238,7 @@ class _DockItem extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             decoration: ShapeDecoration(
               color: active ? Forest.lime : Colors.transparent,
               shape: const StadiumBorder(),
@@ -248,14 +248,17 @@ class _DockItem extends StatelessWidget {
               children: [
                 Icon(icon, size: 20, color: ink),
                 const SizedBox(height: 1),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                    color: ink,
+                // Shrunk to fit, never cut: Tamil names are long (report #12).
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                      color: ink,
+                    ),
                   ),
                 ),
               ],

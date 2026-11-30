@@ -20,7 +20,7 @@ import '../../../data/expense_repository.dart';
 import '../../../domain/expenses/expense.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
-import '../../widgets/shop_ui.dart' show groupsByCount;
+import '../../widgets/shop_ui.dart' show groupsByCount, FitWordsText;
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/service/order_state.dart' show kReadyStatus;
 import '../../../l10n/display_labels.dart';
@@ -912,21 +912,19 @@ class _BentoDeck extends StatelessWidget {
                       const Spacer(),
                       const _Barcode(),
                       const SizedBox(height: 6),
-                      Text(
+                      // Whole words, two lines if need be (Tamil, #12).
+                      FitWordsText(
                         l10n.newSale,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.4,
+                          height: 1.1,
                         ),
                       ),
-                      Text(
+                      FitWordsText(
                         l10n.homeSaleSub,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Color(0xC7FFFFFF),
                           fontSize: 12,
@@ -1020,10 +1018,8 @@ class _DeckTile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Icon(icon, size: big ? 20 : 18, color: Forest.ink900),
-            Text(
+            FitWordsText(
               label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: big ? 15 : 13,
                 fontWeight: big ? FontWeight.w800 : FontWeight.w700,

@@ -1210,3 +1210,56 @@ class ActionTileRow extends StatelessWidget {
     ),
   );
 }
+
+/// TEXT WHOSE WORDS ARE NEVER BROKEN
+///
+/// A tile's name in Tamil can have one word wider than the tile, which
+/// Flutter then breaks in the middle ("விசா-ரணை"). This lowers the size
+/// until the widest word fits (to at most [minScale] of it), then wraps
+/// between words as usual.
+class FitWordsText extends StatelessWidget {
+  const FitWordsText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.maxLines = 2,
+    this.minScale = 0.6,
+  });
+
+  final String text;
+  final TextStyle style;
+  final int maxLines;
+  final double minScale;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      var scale = 1.0;
+      if (box.maxWidth.isFinite) {
+        final direction = Directionality.of(context);
+        final textScaler = MediaQuery.textScalerOf(context);
+        for (final word in text.split(RegExp(r'\s+'))) {
+          if (word.isEmpty) continue;
+          final painter = TextPainter(
+            text: TextSpan(text: word, style: style),
+            textDirection: direction,
+            textScaler: textScaler,
+            maxLines: 1,
+          )..layout();
+          final need = painter.width;
+          painter.dispose();
+          if (need > box.maxWidth) {
+            scale = (box.maxWidth / need).clamp(minScale, scale);
+          }
+        }
+      }
+      final size = (style.fontSize ?? 14) * scale;
+      return Text(
+        text,
+        maxLines: maxLines,
+        overflow: TextOverflow.ellipsis,
+        style: style.copyWith(fontSize: size),
+      );
+    },
+  );
+}
