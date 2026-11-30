@@ -2031,7 +2031,11 @@ class _PurchaseFormState extends State<PurchaseForm>
     _pick(key, value);
     if (!result.ok) {
       messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.couldNotAddToList(result.error!))),
+        SnackBar(
+          content: Text(
+            l10n.couldNotAddToList(ruleText(context, result.error!)),
+          ),
+        ),
       );
     }
   }

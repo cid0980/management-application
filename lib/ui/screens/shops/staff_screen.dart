@@ -294,7 +294,9 @@ String roleLabel(BuildContext context, ShopRole role) => switch (role) {
 };
 
 void _say(BuildContext context, MemberResult result, {String? okMessage}) {
-  final message = result.ok ? okMessage : result.message;
+  final message = result.ok
+      ? okMessage
+      : (result.message == null ? null : ruleText(context, result.message!));
   if (message == null) return;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }

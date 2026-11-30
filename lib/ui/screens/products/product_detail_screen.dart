@@ -299,7 +299,7 @@ class _Actions extends StatelessWidget {
               ? context.l10n.nowOnTheShelf('${result.newCount}')
               // A refusal is an ordinary thing at a counter: the count is
               // untouched and the message says what to do instead.
-              : result.message!,
+              : ruleText(context, result.message!),
         ),
       ),
     );
@@ -308,6 +308,7 @@ class _Actions extends StatelessWidget {
   Future<void> _stockTake(BuildContext context) async {
     final repo = context.read<ProductRepository>();
     final messenger = ScaffoldMessenger.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
     final l10n = context.l10n;
 
     final counted = await showInputSheet<int>(
@@ -339,7 +340,7 @@ class _Actions extends StatelessWidget {
                     // better than a line in the history that looks like a change.
                     ? l10n.stockCountMatched
                     : l10n.stockCorrectedTo(counted)
-              : result.message!,
+              : ruleTextIn(lang, result.message!),
         ),
       ),
     );

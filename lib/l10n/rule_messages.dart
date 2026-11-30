@@ -509,6 +509,19 @@ const Map<String, (String, String)> kRuleTranslations = {
         'இது இணைய முகவரி இல்லை — https:// என்று தொடங்க வேண்டும், உதா. https://your-shop.web.app',
         'यह वेब पता नहीं है — यह https:// से शुरू होता है, जैसे https://your-shop.web.app',
       ),
+  'Pick a brand for this model first': (
+    'முதலில் இந்த மாடலுக்கான பிராண்டைத் தேர்ந்தெடுக்கவும்',
+    'पहले इस मॉडल का ब्रांड चुनें',
+  ),
+  'That record is gone — nothing to print a label for': (
+    'அந்தப் பதிவு இல்லை — லேபிள் அச்சிட எதுவும் இல்லை',
+    'वह रिकॉर्ड नहीं रहा — लेबल छापने को कुछ नहीं',
+  ),
+  'Printing was cancelled': ('அச்சிடுதல் ரத்து செய்யப்பட்டது', 'छपाई रद्द हुई'),
+  'What is charged has to be between ₹0 and ₹9,99,99,999': (
+    'வசூலிக்கும் தொகை ₹0 முதல் ₹9,99,99,999 வரை இருக்க வேண்டும்',
+    'ली जाने वाली रकम ₹0 से ₹9,99,99,999 के बीच होनी चाहिए',
+  ),
   'Opening stock': ('தொடக்க இருப்பு', 'शुरुआती स्टॉक'),
   'Against this bill': ('இந்த பில்லுக்கு', 'इस बिल पर'),
   'Follow-up overdue': ('பின்தொடர்தல் தாமதம்', 'फ़ॉलो-अप में देर'),
@@ -544,6 +557,18 @@ Map<String, String> ruleTexts(BuildContext context, Map<String, String> m) => {
 /// Messages with a number or a name inside, matched by shape. Each pattern's
 /// groups are put back into the Tamil or Hindi line as {1}, {2}, ….
 final List<(RegExp, String, String)> _patterns = [
+  (
+    RegExp(r'^The refund cannot be more than was paid \((.+)\)$'),
+    'திருப்பித் தரும் தொகை செலுத்தியதை ({1}) விட அதிகமாக இருக்க முடியாது',
+    'वापसी चुकाई गई रकम ({1}) से ज़्यादा नहीं हो सकती',
+  ),
+  // "Could not save. <why>": the action failed, then the reason as the
+  // phone gave it.
+  (
+    RegExp(r'^Could not [^.]+\.\s*(.*)$'),
+    'செய்ய முடியவில்லை. {1}',
+    'नहीं हो सका। {1}',
+  ),
   // Stock and wallet history lines, written in English when they happen
   // and shown in the shop's language (sweep after report 2).
   (RegExp(r'^Sold on (.+)$'), '{1} இல் விற்பனை', '{1} पर बिका'),

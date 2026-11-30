@@ -900,7 +900,7 @@ class BrandModelsScreen extends StatelessWidget {
                           ? l10n.addedUnderBrand(v, brand)
                           : result.ok
                           ? l10n.alreadyUnderBrand(v, brand)
-                          : result.error!,
+                          : ruleText(context, result.error!),
                     ),
                   ),
                 );
@@ -917,7 +917,7 @@ class BrandModelsScreen extends StatelessWidget {
                     content: Text(
                       result.ok
                           ? l10n.removedModelFrom(v, brand)
-                          : result.error!,
+                          : ruleText(context, result.error!),
                     ),
                   ),
                 );
@@ -943,6 +943,7 @@ Future<void> _addOption(
 ) async {
   final repo = context.read<SettingsRepository>();
   final messenger = ScaffoldMessenger.of(context);
+  final lang = Localizations.localeOf(context).languageCode;
   final l10n = context.l10n;
   final result = await whileBusy(context, repo.addOption(kind, value));
   messenger.showSnackBar(
@@ -953,7 +954,7 @@ Future<void> _addOption(
             : result.ok
             // Case and space do not make a new value.
             ? l10n.alreadyOnTheList(value)
-            : result.error!,
+            : ruleTextIn(lang, result.error!),
       ),
     ),
   );
@@ -966,11 +967,14 @@ Future<void> _removeOption(
 ) async {
   final repo = context.read<SettingsRepository>();
   final messenger = ScaffoldMessenger.of(context);
+  final lang = Localizations.localeOf(context).languageCode;
   final l10n = context.l10n;
   final result = await whileBusy(context, repo.removeOption(kind, value));
   messenger.showSnackBar(
     SnackBar(
-      content: Text(result.ok ? l10n.removedValue(value) : result.error!),
+      content: Text(
+        result.ok ? l10n.removedValue(value) : ruleTextIn(lang, result.error!),
+      ),
     ),
   );
 }
@@ -1335,7 +1339,11 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
       messenger.showSnackBar(SnackBar(content: Text(saved)));
     } else {
       messenger.showSnackBar(
-        SnackBar(content: Text(result.message ?? result.error ?? '')),
+        SnackBar(
+          content: Text(
+            ruleText(context, result.message ?? result.error ?? ''),
+          ),
+        ),
       );
     }
   }
@@ -1545,6 +1553,7 @@ class _ChecklistSection extends StatelessWidget {
           onSubmit: (value) async {
             final repo = context.read<SettingsRepository>();
             final messenger = ScaffoldMessenger.of(context);
+            final lang = Localizations.localeOf(context).languageCode;
             final l10n = context.l10n;
             final result = await whileBusy(
               context,
@@ -1553,7 +1562,9 @@ class _ChecklistSection extends StatelessWidget {
             messenger.showSnackBar(
               SnackBar(
                 content: Text(
-                  result.ok ? l10n.addedValue(value) : result.error!,
+                  result.ok
+                      ? l10n.addedValue(value)
+                      : ruleTextIn(lang, result.error!),
                 ),
               ),
             );
@@ -1571,6 +1582,7 @@ class _ChecklistSection extends StatelessWidget {
   Future<void> _remove(BuildContext context, String item) async {
     final repo = context.read<SettingsRepository>();
     final messenger = ScaffoldMessenger.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
     final l10n = context.l10n;
     final result = await repo.setChecklist([
       for (final v in items.values)
@@ -1578,7 +1590,9 @@ class _ChecklistSection extends StatelessWidget {
     ]);
     messenger.showSnackBar(
       SnackBar(
-        content: Text(result.ok ? l10n.removedValue(item) : result.error!),
+        content: Text(
+          result.ok ? l10n.removedValue(item) : ruleTextIn(lang, result.error!),
+        ),
       ),
     );
   }
@@ -1862,6 +1876,7 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
               if (problem != null) return;
               final repo = context.read<SettingsRepository>();
               final messenger = ScaffoldMessenger.of(context);
+              final lang = Localizations.localeOf(context).languageCode;
               final result = await whileBusy(
                 context,
                 repo.setPublicWebAddress(_controller.text),
@@ -1869,7 +1884,9 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
               messenger.showSnackBar(
                 SnackBar(
                   content: Text(
-                    result.ok ? l10n.publicWebAddressSaved : result.error!,
+                    result.ok
+                        ? l10n.publicWebAddressSaved
+                        : ruleTextIn(lang, result.error!),
                   ),
                 ),
               );
@@ -2035,7 +2052,9 @@ class _LanguageSection extends StatelessWidget {
             messenger.showSnackBar(
               SnackBar(
                 content: Text(
-                  result.ok ? context.l10n.languageSaved : result.error!,
+                  result.ok
+                      ? context.l10n.languageSaved
+                      : ruleText(context, result.error!),
                 ),
               ),
             );
