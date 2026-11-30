@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import 'root_messenger.dart';
+
 /// WHAT A NUMBER BOX ACCEPTS — ONE RULE FOR THE WHOLE APP
 ///
 /// Every money box, quantity box and code box takes its typing rules from
@@ -94,7 +96,9 @@ List<TextInputFormatter> wholeNumberInput({
 }) => [
   TextInputFormatter.withFunction((old, next) {
     if (RegExp(r'\D').hasMatch(next.text)) {
-      onRefused?.call();
+      // Said under the box when the form handles it, as a short notice
+      // otherwise: never refused in silence.
+      (onRefused ?? sayWholeNumbersOnly)();
       return old;
     }
     return next;

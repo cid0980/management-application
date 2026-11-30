@@ -1,5 +1,6 @@
 import 'dart:async';
 
+
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -67,6 +68,7 @@ import 'data/demo_stores.dart';
 import 'data/recent_records.dart';
 import 'data/reminders/phone_reminders.dart';
 import 'data/reminders/reminder_prefs.dart';
+import 'ui/widgets/root_messenger.dart';
 
 /// Firebase is initialized before the app runs, and a failure to reach it does
 /// NOT stop the app starting.
@@ -272,6 +274,7 @@ class _LocalizedApp extends StatelessWidget {
     );
 
     return MaterialApp.router(
+      scaffoldMessengerKey: rootMessengerKey,
       // The name in the phone's task switcher; matches the launcher label
       // (android/app/src/main/res/values/strings.xml).
       title: 'Shop Manager',

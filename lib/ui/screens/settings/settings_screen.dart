@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import '../attendance/attendance_screens.dart' show attendanceOf;
 import '../attendance/attendance_settings.dart';
 
-import 'package:flutter/services.dart';
-
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart';
 
@@ -635,15 +633,24 @@ class _DiscountSheetState extends State<_DiscountSheet> {
             key: const Key('discount-percent'),
             controller: _percent,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: wholeNumberInput(
+              maxDigits: 2,
+              onRefused: () =>
+                  setState(() => _percentError = l10n.wholeNumbersOnly),
+            ),
             maxLength: 2,
             decoration: InputDecoration(
               label: FieldLabel(l10n.setDiscountPercent, required: true),
               suffixText: '%',
               errorText: _percentError,
             ),
-            onChanged: (_) {
-              if (_percentError != null) setState(() => _percentError = null);
+            // "Whole numbers only" stays until the box is emptied, so 1.5
+            // cannot quietly become 15.
+            onChanged: (v) {
+              if (_percentError != null &&
+                  (_percentError != l10n.wholeNumbersOnly || v.isEmpty)) {
+                setState(() => _percentError = null);
+              }
             },
           ),
         ],
