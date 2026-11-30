@@ -1,3 +1,5 @@
+import '../../domain/common/dates.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../data/shop_photos.dart';
@@ -159,7 +161,6 @@ class _DetailsPanel extends StatelessWidget {
           future: details,
           builder: (context, snap) {
             final d = snap.data;
-            final m = MaterialLocalizations.of(context);
             final taken = d?.takenAt;
             return Column(
               mainAxisSize: MainAxisSize.min,
@@ -173,11 +174,7 @@ class _DetailsPanel extends StatelessWidget {
                   if (d.width != null && d.height != null)
                     row(l10n.photoPixels, '${d.width} × ${d.height}'),
                   if (taken != null)
-                    row(
-                      l10n.photoTakenAt,
-                      '${m.formatMediumDate(taken)}, '
-                      '${m.formatTimeOfDay(TimeOfDay.fromDateTime(taken))}',
-                    ),
+                    row(l10n.photoTakenAt, formatDayTime(taken)),
                   if (d.takenBy.isNotEmpty) row(l10n.photoTakenBy, d.takenBy),
                   if (d.source.isNotEmpty)
                     row(

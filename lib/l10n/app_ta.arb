@@ -777,7 +777,7 @@
   "notesFeatures": "சிறப்பு அம்சங்கள் / குறிப்புகள்",
   "purchaseDate": "வாங்கிய தேதி",
   "fieldSupplier": "சப்ளையர் (நேரடி விற்பனை இல்லையெனில்)",
-  "sellerSearch": "பெயர் அல்லது எண் மூலம் தேடுங்கள்",
+  "sellerSearch": "பெயர் அல்லது எண்",
   "sellerCantFind": "விற்றவரைக் காணவில்லையா?",
   "addNewCustomer": "புதிய வாடிக்கையாளரைச் சேர்",
   "saveAndSelect": "சேமித்து தேர்ந்தெடு",
@@ -867,7 +867,7 @@
   "addAsNewColour": "\"{value}\"-ஐ புதிய நிறமாகச் சேர்",
   "addAsNewSupplier": "\"{value}\"-ஐ புதிய சப்ளையராகச் சேர்",
   "sellerSearchLabel": "விற்றவர்",
-  "sellerSearchHint": "பெயர் அல்லது போன் எண்ணை டைப் செய்யவும்",
+  "sellerSearchHint": "பெயர் அல்லது போன் எண்",
   "noMatchingRecord": "எதுவும் பொருந்தவில்லை",
   "couldNotAddToList": "கடையின் பட்டியலில் சேர்க்க முடியவில்லை: {error}",
   "signatureLabel": "விற்றவரின் கையொப்பம்",
@@ -1804,5 +1804,6 @@
   "saveInvite": "அழைப்பைச் சேமி",
   "logoutQuestion": "இந்த போனிலிருந்து வெளியேறவா?",
   "logoutBody": "மீண்டும் உள்ளே வர மின்னஞ்சலும் கடவுச்சொல்லும் வேண்டும்.",
-  "stayLoggedIn": "இருக்கட்டும்"
+  "stayLoggedIn": "இருக்கட்டும்",
+  "advanceHowBack": "முன்பணம் எப்படித் திருப்பித் தரப்பட்டது?"
 }

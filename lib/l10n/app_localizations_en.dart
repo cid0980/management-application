@@ -6501,4 +6501,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stayLoggedIn => 'Stay';
+
+  @override
+  String get advanceHowBack => 'How did the advance go back?';
 }

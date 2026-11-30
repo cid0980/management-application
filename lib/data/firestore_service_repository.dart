@@ -403,6 +403,7 @@ class FirestoreServiceStore extends ChangeNotifier
     String id, {
     required String reason,
     bool refundAdvance = true,
+    String? refundMethod,
   }) {
     if (reason.trim().isEmpty) {
       throw 'Say why it is going back unrepaired';
@@ -424,7 +425,7 @@ class FirestoreServiceStore extends ChangeNotifier
               order,
               Collection(
                 amount: -advance,
-                method: order.advanceMethod,
+                method: refundMethod ?? order.advanceMethod,
                 at: now,
               ),
             ))

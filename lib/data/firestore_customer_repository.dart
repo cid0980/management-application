@@ -25,6 +25,8 @@
 /// frame, filled on the next, which is why it notifies.
 library;
 
+import '../domain/service/repair_history.dart';
+
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -245,7 +247,11 @@ class FirestoreCustomerStore extends ChangeNotifier
         reason: move.reason,
         reference: move.reference,
         at: move.at ?? DateTime.now(),
-        by: move.by,
+        // Who did it, on every line (report 2 #13): a bill moving points
+        // names nobody, so whoever is signed in did it.
+        by: (move.by ?? '').isNotEmpty
+            ? move.by
+            : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
       );
 
       transaction.update(ref, {

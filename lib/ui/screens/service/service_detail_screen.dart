@@ -849,18 +849,26 @@ class _Actions extends StatelessWidget {
   Future<void> _returnUnrepaired(BuildContext context) async {
     final repo = context.read<ServiceRepository>();
     final messenger = ScaffoldMessenger.of(context);
-    final picked = await showInputSheet<(String, bool)>(
+    final picked = await showInputSheet<(String, bool, String)>(
       context: context,
-      builder: (_) => _ReturnDialog(advance: order.advancePaid),
+      builder: (_) => _ReturnDialog(
+        advance: order.advancePaid,
+        advanceMethod: order.advanceMethod,
+      ),
     );
     if (picked == null) {
       return;
     }
-    final (reason, refund) = picked;
+    final (reason, refund, method) = picked;
     if (!context.mounted) return;
     if (!await guardRun(
       context,
-      () => repo.markReturned(order.id, reason: reason, refundAdvance: refund),
+      () => repo.markReturned(
+        order.id,
+        reason: reason,
+        refundAdvance: refund,
+        refundMethod: method,
+      ),
     )) {
       return;
     }
@@ -939,10 +947,13 @@ class _ChargeDialogState extends State<_ChargeDialog> {
 }
 
 class _ReturnDialog extends StatefulWidget {
-  const _ReturnDialog({this.advance = 0});
+  const _ReturnDialog({this.advance = 0, this.advanceMethod = 'Cash'});
 
   /// Taken at intake: given back, or kept as the fee — asked, not assumed.
   final num advance;
+
+  /// How the advance came in: where "how did it go back" starts.
+  final String advanceMethod;
 
   @override
   State<_ReturnDialog> createState() => _ReturnDialogState();
@@ -951,6 +962,10 @@ class _ReturnDialog extends StatefulWidget {
 class _ReturnDialogState extends State<_ReturnDialog> {
   final _controller = TextEditingController();
   bool _refund = true;
+  late String _method =
+      const ['Cash', 'UPI', 'Card'].contains(widget.advanceMethod)
+      ? widget.advanceMethod
+      : 'Cash';
   String? _error;
 
   @override
@@ -991,7 +1006,11 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             context.l10n.reasonCannotRepair,
             context.l10n.reasonTooCostly,
           ],
-          onPicked: (v) => setState(() => _controller.text = v),
+          // A picked reason answers the error too (report 2 #9).
+          onPicked: (v) => setState(() {
+            _controller.text = v;
+            _error = null;
+          }),
         ),
         if (widget.advance > 0) ...[
           const SizedBox(height: 16),
@@ -1010,6 +1029,24 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             keyOf: (r) => Key(r ? 'advance-refund' : 'advance-keep'),
             onPicked: (r) => setState(() => _refund = r),
           ),
+          // Given back: asked how, as the hand-over asks for change
+          // (report 2 #2, the same question here).
+          if (_refund) ...[
+            const SizedBox(height: 10),
+            Text(
+              context.l10n.advanceHowBack,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
+            ChoiceRow<String>(
+              key: const Key('return-refund-method'),
+              values: const ['Cash', 'UPI', 'Card'],
+              selected: _method,
+              labelOf: (m) => shopValue(context, m),
+              keyOf: (m) => Key('return-refund-$m'),
+              onPicked: (m) => setState(() => _method = m),
+            ),
+          ],
         ],
       ],
     ),
@@ -1025,7 +1062,8 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             setState(() => _error = context.l10n.returnNeedReason);
             return;
           }
-          Navigator.of(context).pop((_controller.text.trim(), _refund));
+          Navigator.of(context)
+              .pop((_controller.text.trim(), _refund, _method));
         },
         child: Text(context.l10n.returnIt),
       ),

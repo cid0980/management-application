@@ -1785,6 +1785,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                   IconButton(
+                    tooltip: context.l10n.remove,
                     icon: Icon(
                       Icons.delete_outline,
                       color: context.shopColors.stop,
@@ -2842,6 +2843,8 @@ class _DateField extends StatelessWidget {
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
+                  tooltip: MaterialLocalizations.of(context)
+                      .deleteButtonTooltip,
                   icon: const Icon(Icons.clear),
                   onPressed: controller.clear,
                 ),
@@ -3038,6 +3041,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
                         top: 2,
                         right: 2,
                         child: IconButton(
+                          tooltip: context.l10n.remove,
                           icon: Icon(Icons.close, color: c.stop),
                           onPressed: () => widget.onChanged(i, ''),
                         ),

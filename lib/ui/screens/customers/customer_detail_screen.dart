@@ -220,10 +220,17 @@ class _Wallet extends StatelessWidget {
                         : Icons.arrow_upward,
                   ),
                   title: Text(m.reason),
-                  // The bill's invoice number, not its internal id (FM #32).
-                  subtitle: m.reference == null
-                      ? null
-                      : Text(recordNumber(context, m.reference!)),
+                  // The bill's invoice number, not its internal id (FM #32),
+                  // then when and by whom, as the stock history says it.
+                  subtitle: Text(
+                    [
+                      if (m.reference != null)
+                        recordNumber(context, m.reference!),
+                      if (m.at != null) formatDayTime(m.at!),
+                      if ((m.by ?? '').isNotEmpty)
+                        context.l10n.historyBy(m.by!),
+                    ].join(' · '),
+                  ),
                   trailing: Text(
                     '${m.kind == WalletMoveKind.credit ? '+' : '−'}${rupees(m.amount)}',
                   ),
@@ -378,7 +385,11 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
               context.l10n.reasonRefund,
               context.l10n.reasonCorrection,
             ],
-            onPicked: (v) => setState(() => _reason.text = v),
+            // A picked reason answers the error too (report 2 #9).
+            onPicked: (v) => setState(() {
+              _reason.text = v;
+              _reasonError = null;
+            }),
           ),
           const SizedBox(height: 12),
           if (widget.kind == WalletMoveKind.credit)

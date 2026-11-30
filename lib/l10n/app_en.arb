@@ -7520,5 +7520,9 @@
   "stayLoggedIn": "Stay",
   "@stayLoggedIn": {
     "description": "UI text"
+  },
+  "advanceHowBack": "How did the advance go back?",
+  "@advanceHowBack": {
+    "description": "UI text"
   }
 }

@@ -1,3 +1,4 @@
+import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
 
 import 'dart:async';
@@ -838,37 +839,44 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   },
                 ),
               ),
-            _field(
-              'rawMaterialCost',
-              context.l10n.rawMaterial,
-              errors,
-              keyboard: TextInputType.number,
-            ),
-            _field(
-              'outsideLabourCost',
-              context.l10n.outsideLabour,
-              errors,
-              keyboard: TextInputType.number,
-            ),
-            if (errors.containsKey('costs')) _ErrorText(errors['costs']!),
-            // Live, so a quote below cost is visible before it is given.
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  context.l10n.costsProfitNamed(
-                    formatIndianNumber(order.costs),
-                    formatIndianNumber(order.estimatedProfit),
-                  ),
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: order.quotedAtALoss
-                        ? Theme.of(context).colorScheme.error
-                        : null,
+            // Staff without "see cost and profit" type the costs on a new
+            // job only, and never see the profit (report 2 #1, the same rule
+            // as the handset form).
+            if (canSeeMargins(context) || widget.existing == null) ...[
+              _field(
+                'rawMaterialCost',
+                context.l10n.rawMaterial,
+                errors,
+                keyboard: TextInputType.number,
+              ),
+              _field(
+                'outsideLabourCost',
+                context.l10n.outsideLabour,
+                errors,
+                keyboard: TextInputType.number,
+              ),
+              if (errors.containsKey('costs')) _ErrorText(errors['costs']!),
+            ],
+            if (canSeeMargins(context)) ...[
+              // Live, so a quote below cost is visible before it is given.
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    context.l10n.costsProfitNamed(
+                      formatIndianNumber(order.costs),
+                      formatIndianNumber(order.estimatedProfit),
+                    ),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: order.quotedAtALoss
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
             const SizedBox(height: 10),
             FieldLabel(context.l10n.technician),
             const SizedBox(height: 6),

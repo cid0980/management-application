@@ -118,6 +118,7 @@ abstract class ServiceRepository extends ChangeNotifier {
     String id, {
     required String reason,
     bool refundAdvance = true,
+    String? refundMethod,
   });
 
   /// The label fields for this order, for the registry's snapshot and for the
@@ -414,6 +415,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String id, {
     required String reason,
     bool refundAdvance = true,
+    String? refundMethod,
   }) async {
     if (reason.trim().isEmpty) throw 'Say why it is going back unrepaired';
     final order = byId(id);
@@ -434,7 +436,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
                 order,
                 Collection(
                   amount: -advance,
-                  method: order.advanceMethod,
+                  method: refundMethod ?? order.advanceMethod,
                   at: now,
                 ),
               )

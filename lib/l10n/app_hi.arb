@@ -1804,5 +1804,6 @@
   "saveInvite": "न्योता सेव करें",
   "logoutQuestion": "इस फ़ोन से लॉग आउट करें?",
   "logoutBody": "वापस आने के लिए ईमेल और पासवर्ड चाहिए होगा।",
-  "stayLoggedIn": "रहने दें"
+  "stayLoggedIn": "रहने दें",
+  "advanceHowBack": "अग्रिम कैसे लौटाया?"
 }

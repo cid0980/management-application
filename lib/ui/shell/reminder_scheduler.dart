@@ -1,8 +1,9 @@
+import '../../domain/common/dates.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/auth_state.dart';
@@ -283,13 +284,8 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     if (o.complaints.isNotEmpty) o.complaints.join(', '),
   ].where((p) => p.isNotEmpty).join(' · ');
 
-  static String _when(DateTime d, String locale) {
-    try {
-      return DateFormat('d MMM, h:mm a', locale).format(d);
-    } catch (_) {
-      return DateFormat('d MMM, h:mm a').format(d);
-    }
-  }
+  // The app's one date style (report 2 #19).
+  static String _when(DateTime d, String locale) => formatDayTime(d);
 
   @override
   void dispose() {

@@ -10955,6 +10955,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stay'**
   String get stayLoggedIn;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'How did the advance go back?'**
+  String get advanceHowBack;
 }
 
 class _AppLocalizationsDelegate

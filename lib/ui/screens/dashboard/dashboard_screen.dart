@@ -1271,7 +1271,7 @@ class _JobStub extends StatelessWidget {
       BenchKind.dueToday => (
         due == null || (due.hour == 0 && due.minute == 0)
             ? l10n.homeDueToday
-            : l10n.homeDueAt(DateFormat.jm().format(due)),
+            : l10n.homeDueAt(formatTime12(due)),
         Forest.dueBg,
         Forest.dueInk,
       ),

@@ -734,41 +734,57 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     final reason = TextEditingController();
     final ok = await showInputSheet<bool>(
       context: context,
-      builder: (sheet) => InputSheet(
-        title: Text(sheet.l10n.attVoidTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              key: const Key('void-reason'),
-              controller: reason,
-              decoration: InputDecoration(
-                label: FieldLabel(sheet.l10n.why, required: true),
-              ),
-            ),
-            const SizedBox(height: 8),
-            PickRow(
-              keyPrefix: 'void-why',
-              values: [
-                sheet.l10n.reasonWrongPerson,
-                sheet.l10n.reasonWrongTime,
-                sheet.l10n.reasonTappedTwice,
+      // Asked plainly when empty, and a picked reason shows as picked
+      // (report 2 #9: no silent refusals, no stale errors).
+      builder: (sheet) {
+        String? error;
+        return StatefulBuilder(
+          builder: (sheet, setSheet) => InputSheet(
+            title: Text(sheet.l10n.attVoidTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  key: const Key('void-reason'),
+                  controller: reason,
+                  decoration: InputDecoration(
+                    label: FieldLabel(sheet.l10n.why, required: true),
+                    errorText: error,
+                  ),
+                  onChanged: (_) => setSheet(() => error = null),
+                ),
+                const SizedBox(height: 8),
+                PickRow(
+                  keyPrefix: 'void-why',
+                  typed: reason.text,
+                  values: [
+                    sheet.l10n.reasonWrongPerson,
+                    sheet.l10n.reasonWrongTime,
+                    sheet.l10n.reasonTappedTwice,
+                  ],
+                  onPicked: (v) => setSheet(() {
+                    reason.text = v;
+                    error = null;
+                  }),
+                ),
               ],
-              onPicked: (v) => reason.text = v,
             ),
-          ],
-        ),
-        actions: [
-          FilledButton(
-            key: const Key('void-confirm'),
-            onPressed: () {
-              if (reason.text.trim().isEmpty) return;
-              Navigator.of(sheet).pop(true);
-            },
-            child: Text(sheet.l10n.attVoid),
+            actions: [
+              FilledButton(
+                key: const Key('void-confirm'),
+                onPressed: () {
+                  if (reason.text.trim().isEmpty) {
+                    setSheet(() => error = sheet.l10n.cancelNeedReason);
+                    return;
+                  }
+                  Navigator.of(sheet).pop(true);
+                },
+                child: Text(sheet.l10n.attVoid),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
     if (ok == true) {
       await repo.voidPunch(p.id, reason: reason.text.trim(), by: me);

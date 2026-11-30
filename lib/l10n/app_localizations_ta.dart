@@ -2726,7 +2726,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get fieldSupplier => 'சப்ளையர் (நேரடி விற்பனை இல்லையெனில்)';
 
   @override
-  String get sellerSearch => 'பெயர் அல்லது எண் மூலம் தேடுங்கள்';
+  String get sellerSearch => 'பெயர் அல்லது எண்';
 
   @override
   String get sellerCantFind => 'விற்றவரைக் காணவில்லையா?';
@@ -3039,7 +3039,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get sellerSearchLabel => 'விற்றவர்';
 
   @override
-  String get sellerSearchHint => 'பெயர் அல்லது போன் எண்ணை டைப் செய்யவும்';
+  String get sellerSearchHint => 'பெயர் அல்லது போன் எண்';
 
   @override
   String get noMatchingRecord => 'எதுவும் பொருந்தவில்லை';
@@ -6413,4 +6413,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get stayLoggedIn => 'இருக்கட்டும்';
+
+  @override
+  String get advanceHowBack => 'முன்பணம் எப்படித் திருப்பித் தரப்பட்டது?';
 }

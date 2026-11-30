@@ -876,7 +876,10 @@ class _BatchCard extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.smartphone),
                     title: Text(d.title),
-                    subtitle: Text(rupees(d.purchasePrice)),
+                    // What was paid is cost: not for staff (report 2 #1).
+                    subtitle: canSeeMargins(context)
+                        ? Text(rupees(d.purchasePrice))
+                        : null,
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _open(context, d),
                   ),

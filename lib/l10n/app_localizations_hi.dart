@@ -6299,4 +6299,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stayLoggedIn => 'रहने दें';
+
+  @override
+  String get advanceHowBack => 'अग्रिम कैसे लौटाया?';
 }
