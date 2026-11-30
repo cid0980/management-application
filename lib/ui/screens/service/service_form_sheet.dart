@@ -1020,28 +1020,32 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     String? help,
     Widget? suffix,
     bool required = false,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: TextField(
-      textInputAction: lines == 1
-          ? TextInputAction.next
-          : TextInputAction.newline,
-      key: Key('service-$key'),
-      controller: _c[key],
-      keyboardType: keyboardFor(key) ?? keyboard,
-      maxLines: lines,
-      // The app-wide typing rule for this kind of box (input_rules.dart).
-      inputFormatters: inputRuleFor(key),
-      maxLength: maxDigitsFor(key),
-      decoration: InputDecoration(
-        // The same icon as on the record page.
-        prefixIcon: fieldIcon(key) == null ? null : Icon(fieldIcon(key)),
-        label: FieldLabel(label, required: required),
-        border: const OutlineInputBorder(),
-        isDense: true,
-        errorText: errors[key],
-        helperText: help,
-        suffixIcon: suffix,
+  }) => Semantics(
+    // Each box its own node, reported where it is drawn (report 2 #14).
+    container: true,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextField(
+        textInputAction: lines == 1
+            ? TextInputAction.next
+            : TextInputAction.newline,
+        key: Key('service-$key'),
+        controller: _c[key],
+        keyboardType: keyboardFor(key) ?? keyboard,
+        maxLines: lines,
+        // The app-wide typing rule for this kind of box (input_rules.dart).
+        inputFormatters: inputRuleFor(key),
+        maxLength: maxDigitsFor(key),
+        decoration: InputDecoration(
+          // The same icon as on the record page.
+          prefixIcon: fieldIcon(key) == null ? null : Icon(fieldIcon(key)),
+          label: FieldLabel(label, required: required),
+          border: const OutlineInputBorder(),
+          isDense: true,
+          errorText: errors[key],
+          helperText: help,
+          suffixIcon: suffix,
+        ),
       ),
     ),
   );

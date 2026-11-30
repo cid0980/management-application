@@ -2089,44 +2089,49 @@ class _PurchaseFormState extends State<PurchaseForm>
     Widget? action,
     bool required = false,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TextField(
-        textInputAction: lines == 1
-            ? TextInputAction.next
-            : TextInputAction.newline,
-        // Keyed so a test can drive the field by name. The label alone is not
-        // enough: Material renders it in more than one place.
-        key: Key('purchase-$key'),
-        controller: _c[key],
-        keyboardType: keyboardFor(key) ?? keyboard,
-        maxLines: lines,
-        // The app-wide typing rule for this kind of box (input_rules.dart).
-        inputFormatters: inputRuleFor(key),
-        maxLength: maxDigitsFor(key),
-        // Money is the number people check twice, so it is written big.
-        style: money
-            ? Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800)
-            : null,
-        decoration: InputDecoration(
-          // The same icon as on the record page.
-          prefixIcon: fieldIcon(key) == null ? null : Icon(fieldIcon(key)),
-          label: FieldLabel(label, required: required),
-          floatingLabelBehavior: money ? FloatingLabelBehavior.always : null,
-          // The ₹ in front says "money" before the label is read.
-          prefixText: money ? '₹ ' : null,
-          errorText: errors[key],
-          helperText: hint,
-          suffixIcon: action == null
-              ? HelpButton(title: label, body: help)
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    action,
-                    HelpButton(title: label, body: help),
-                  ],
-                ),
+    // Its own node for screen readers: without it the box merged into the
+    // seller card above it and was reported 105 px too high (report 2 #14).
+    return Semantics(
+      container: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextField(
+          textInputAction: lines == 1
+              ? TextInputAction.next
+              : TextInputAction.newline,
+          // Keyed so a test can drive the field by name. The label alone is not
+          // enough: Material renders it in more than one place.
+          key: Key('purchase-$key'),
+          controller: _c[key],
+          keyboardType: keyboardFor(key) ?? keyboard,
+          maxLines: lines,
+          // The app-wide typing rule for this kind of box (input_rules.dart).
+          inputFormatters: inputRuleFor(key),
+          maxLength: maxDigitsFor(key),
+          // Money is the number people check twice, so it is written big.
+          style: money
+              ? Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800)
+              : null,
+          decoration: InputDecoration(
+            // The same icon as on the record page.
+            prefixIcon: fieldIcon(key) == null ? null : Icon(fieldIcon(key)),
+            label: FieldLabel(label, required: required),
+            floatingLabelBehavior: money ? FloatingLabelBehavior.always : null,
+            // The ₹ in front says "money" before the label is read.
+            prefixText: money ? '₹ ' : null,
+            errorText: errors[key],
+            helperText: hint,
+            suffixIcon: action == null
+                ? HelpButton(title: label, body: help)
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      action,
+                      HelpButton(title: label, body: help),
+                    ],
+                  ),
+          ),
         ),
       ),
     );

@@ -484,32 +484,36 @@ class _ProductFormState extends State<ProductForm>
     int lines = 1,
     String? help,
     bool required = false,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: TextField(
-      textInputAction: lines == 1
-          ? TextInputAction.next
-          : TextInputAction.newline,
-      key: Key('product-$key'),
-      controller: _c[key],
-      keyboardType: keyboardFor(key) ?? keyboard,
-      maxLines: lines,
-      // The app-wide typing rule for this kind of box (input_rules.dart).
-      inputFormatters: inputRuleFor(key),
-      maxLength: maxDigitsFor(key),
-      decoration: InputDecoration(
-        // The same icon as on the record page.
-        // A product's name is a thing, not a person (report 2 #29).
-        prefixIcon: key == 'name'
-            ? const Icon(Icons.inventory_2_outlined)
-            : fieldIcon(key) == null
-            ? null
-            : Icon(fieldIcon(key)),
-        label: FieldLabel(label, required: required),
-        border: const OutlineInputBorder(),
-        isDense: true,
-        errorText: errors[key],
-        helperText: help,
+  }) => Semantics(
+    // Each box its own node, reported where it is drawn (report 2 #14).
+    container: true,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextField(
+        textInputAction: lines == 1
+            ? TextInputAction.next
+            : TextInputAction.newline,
+        key: Key('product-$key'),
+        controller: _c[key],
+        keyboardType: keyboardFor(key) ?? keyboard,
+        maxLines: lines,
+        // The app-wide typing rule for this kind of box (input_rules.dart).
+        inputFormatters: inputRuleFor(key),
+        maxLength: maxDigitsFor(key),
+        decoration: InputDecoration(
+          // The same icon as on the record page.
+          // A product's name is a thing, not a person (report 2 #29).
+          prefixIcon: key == 'name'
+              ? const Icon(Icons.inventory_2_outlined)
+              : fieldIcon(key) == null
+              ? null
+              : Icon(fieldIcon(key)),
+          label: FieldLabel(label, required: required),
+          border: const OutlineInputBorder(),
+          isDense: true,
+          errorText: errors[key],
+          helperText: help,
+        ),
       ),
     ),
   );
