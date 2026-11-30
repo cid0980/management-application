@@ -132,6 +132,23 @@ class ShopWidgetProvider : HomeWidgetProvider() {
             text(R.id.widget_stock, "w_stock", "")
             optional(R.id.widget_owed, "w_owed")
 
+            // One tap into a form: the app opens the list, then its form
+            // (lib/ui/shell/app_shortcuts.dart reads "?new=").
+            fun action(id: Int, key: String, fallback: String, path: String) {
+              setTextViewText(id, get(key) ?: fallback)
+              setOnClickPendingIntent(
+                  id,
+                  HomeWidgetLaunchIntent.getActivity(
+                      context,
+                      MainActivity::class.java,
+                      Uri.parse("shopwidget://open/$path"),
+                  ),
+              )
+            }
+            action(R.id.widget_a_bill, "w_a_bill", "New bill", "sales?new=bill")
+            action(R.id.widget_a_repair, "w_a_repair", "New repair", "service?new=repair")
+            action(R.id.widget_a_buy, "w_a_buy", "Buy phone", "inventory/second-hand?new=buy")
+
             setOnClickPendingIntent(
                 R.id.widget_root,
                 HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java),

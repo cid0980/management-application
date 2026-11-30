@@ -1290,4 +1290,18 @@ void main() {
     expect(find.byKey(const Key('enquiry-make-bill')), findsOneWidget);
     expect(find.byKey(const Key('enquiry-start-repair')), findsNothing);
   });
+
+  testWidgets('a home-screen widget button opens its form', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/sales?new=bill');
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('New sale'), findsWidgets);
+    expect(find.byKey(const Key('sale-phone')), findsOneWidget);
+    // The address is cleaned, so Back to the list does not reopen it.
+    expect(router.routeInformationProvider.value.uri.query, isEmpty);
+  });
 }

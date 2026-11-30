@@ -81,6 +81,7 @@ const widgetKeys = [
   'w_job2', 'w_job2_at', 'w_job2_id', 'w_job2_label',
   'w_t_left', 'w_t_late', 'w_t_ready', 'w_u_m', 'w_u_h', 'w_u_d',
   'w_stock', 'w_owed', 'w_updated',
+  'w_a_bill', 'w_a_repair', 'w_a_buy',
   // Written by earlier versions; cleared so nothing old lingers.
   'w_split', 'w_repairs', 'w_late_job',
 ];
@@ -133,6 +134,10 @@ Map<String, String> widgetTexts(
         ? ''
         : l.widgetOwedShort(rupees(s.owed!)),
     'w_updated': _time(at, locale),
+    // The three quick buttons at the bottom of the widget.
+    'w_a_bill': l.shortcutNewBill,
+    'w_a_repair': l.homeNewRepair,
+    'w_a_buy': l.homeBuyPhone,
     // Only what this run could count: the refresh button reads bills,
     // repairs and expenses, and leaves the rest as the app last wrote them.
     if (s.spent != null) ...{

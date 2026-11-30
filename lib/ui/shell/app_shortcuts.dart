@@ -33,12 +33,41 @@ class AppShortcuts extends StatefulWidget {
 class _AppShortcutsState extends State<AppShortcuts> {
   final _actions = const QuickActions();
   bool _started = false;
+  GoRouter? _router;
+
+  /// The home-screen widget's buttons open "/sales?new=bill" and the like:
+  /// the list, then its form, as an icon shortcut does.
+  void _onRoute() {
+    final router = _router;
+    if (router == null || !mounted) return;
+    final uri = router.routeInformationProvider.value.uri;
+    final type = uri.queryParameters['new'];
+    if (type == null) return;
+    // Off the address first, so going back to the list does not open the
+    // form again.
+    router.go(uri.path);
+    _open(type);
+  }
+
+  @override
+  void dispose() {
+    _router?.routerDelegate.removeListener(_onRoute);
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started || kIsWeb) return;
+    if (_started) return;
     _started = true;
+    try {
+      _router = GoRouter.of(context)..routerDelegate.addListener(_onRoute);
+      // Opened by the widget while the app was closed: already there.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onRoute());
+    } catch (_) {
+      _router = null;
+    }
+    if (kIsWeb) return;
     final l10n = context.l10n;
     _setUp([
       ShortcutItem(

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A money column on the widget: a soft tile on the forest card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#1F3A2A" />
+    <corners android:radius="12dp" />
+</shape>
