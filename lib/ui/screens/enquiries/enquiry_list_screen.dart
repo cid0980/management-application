@@ -1,3 +1,5 @@
+import '../../../l10n/value_labels.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -209,9 +211,12 @@ class _EnquiryRow extends StatelessWidget {
             const SizedBox(height: 2),
             // The raw status too, but only when it says something the pill
             // does not ("Open / Open" said it twice — FM #55).
-            if (enquiry.status.toLowerCase() !=
+            if (shopValue(context, enquiry.status).toLowerCase() !=
                 enquiryLifecycleLabel(context, lifecycle).toLowerCase())
-              Text(enquiry.status, style: theme.textTheme.labelSmall),
+              Text(
+                shopValue(context, enquiry.status),
+                style: theme.textTheme.labelSmall,
+              ),
           ],
         ),
         isThreeLine: true,

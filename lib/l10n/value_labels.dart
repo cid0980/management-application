@@ -25,6 +25,22 @@ const Map<String, (String, String)> _values = {
   'Buttons': ('பட்டன்கள்', 'बटन'),
   'Software': ('சாஃப்ட்வேர்', 'सॉफ़्टवेयर'),
   'Water damage': ('தண்ணீர் சேதம்', 'पानी से खराबी'),
+  // ID proofs (kIdTypes) and what an enquiry is about (kEnquiryAbout).
+  'Driving License': ('ஓட்டுநர் உரிமம்', 'ड्राइविंग लाइसेंस'),
+  'Voter ID': ('வாக்காளர் அட்டை', 'वोटर आईडी'),
+  'Second-hand handset': ('பழைய போன்', 'पुराना फ़ोन'),
+  'Repair': ('பழுதுபார்ப்பு', 'मरम्मत'),
+  'Accessory': ('உபகரணம்', 'एक्सेसरी'),
+  'Trade-in value': ('மாற்று விலை', 'बदले में कीमत'),
+  'Price only': ('விலை மட்டும்', 'सिर्फ़ कीमत'),
+  // What came of an enquiry (kEnquiryStatuses): shown in the shop's
+  // language, stored in English (sweep after report 2).
+  'Open': ('திறந்தது', 'खुली'),
+  'Waiting For Stock': ('ஸ்டாக்குக்காகக் காத்திருப்பு', 'स्टॉक का इंतज़ार'),
+  'Quoted': ('விலை சொல்லப்பட்டது', 'कीमत बताई'),
+  'Won': ('வென்றது', 'मिल गई'),
+  'Lost': ('இழந்தது', 'हाथ से गई'),
+  'Closed': ('மூடப்பட்டது', 'बंद'),
   // How a bill was paid (report #28, #43).
   'Cash': ('ரொக்கம்', 'नकद'),
   'Card': ('கார்டு', 'कार्ड'),

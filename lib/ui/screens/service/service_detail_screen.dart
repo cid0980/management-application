@@ -172,7 +172,7 @@ class ServiceDetailScreen extends StatelessWidget {
             if (order.pickupPayment != null)
               context.l10n.paidAtPickup:
                   '${rupees(order.pickupPayment!.amount)} · '
-                  '${order.pickupPayment!.method}',
+                  '${shopValue(context, order.pickupPayment!.method)}',
             if (order.warrantyUntil != null)
               context.l10n.repairWarranty: order.underWarrantyAt(DateTime.now())
                   ? context.l10n.warrantyUntil(formatDay(order.warrantyUntil!))

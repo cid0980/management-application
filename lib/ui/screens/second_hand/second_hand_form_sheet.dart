@@ -1,3 +1,4 @@
+import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
 import '../../widgets/discard_guard.dart';
 import '../../../domain/common/initials.dart';
@@ -1685,7 +1686,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             key: const Key('purchase-pay-method'),
             values: const ['Cash', 'UPI'],
             selected: _payMethod,
-            labelOf: (m) => m,
+            labelOf: (m) => shopValue(context, m),
             onPicked: (m) => setState(() => _payMethod = m),
           ),
           if (asAmount(_c['purchasePrice']!.text) - _paidNow > 0)
@@ -2512,7 +2513,7 @@ class _NewCustomerState extends State<_NewCustomer> {
             ChoiceRow(
               values: kIdTypes,
               selected: _idType,
-              labelOf: (t) => t,
+              labelOf: (t) => shopValue(context, t),
               onPicked: (t) => setState(() => _idType = t),
             ),
             const SizedBox(height: 10),

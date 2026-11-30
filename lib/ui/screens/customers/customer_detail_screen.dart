@@ -1,3 +1,5 @@
+import '../../../l10n/value_labels.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/input_rules.dart';
@@ -623,7 +625,14 @@ class _HistoryState extends State<_History> {
                 ListTile(
                   key: Key('history-order-${o.id}'),
                   title: Text(o.title),
-                  subtitle: Text(serviceStatusLabel(context, o.status)),
+                  // The status and the day it came in (report 2 #4, #19).
+                  subtitle: Text(
+                    [
+                      serviceStatusLabel(context, o.status),
+                      if ((o.receivedAt ?? o.createdAt) != null)
+                        formatDay((o.receivedAt ?? o.createdAt)!),
+                    ].join(' · '),
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => openPage(context, '/service/${o.id}'),
                 ),
@@ -671,6 +680,12 @@ class _HistoryState extends State<_History> {
                 ListTile(
                   key: Key('history-enquiry-${e.id}'),
                   title: Text(e.headline),
+                  subtitle: Text(
+                    [
+                      shopValue(context, e.status),
+                      if (e.createdAt != null) formatDay(e.createdAt!),
+                    ].join(' · '),
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => openPage(context, '/enquiries/${e.id}'),
                 ),

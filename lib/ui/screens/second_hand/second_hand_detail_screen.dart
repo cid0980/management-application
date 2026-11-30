@@ -1,3 +1,4 @@
+import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
@@ -1256,7 +1257,7 @@ class _PaySellerSheetState extends State<_PaySellerSheet> {
           ChoiceRow<String>(
             values: const ['Cash', 'UPI'],
             selected: _method,
-            labelOf: (m) => m,
+            labelOf: (m) => shopValue(context, m),
             onPicked: (m) => setState(() => _method = m),
           ),
         ],

@@ -1,3 +1,5 @@
+import '../../../l10n/value_labels.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -159,7 +161,7 @@ class _SalaryCardState extends State<SalaryCard> {
                   child: Text(
                     l10n.salPaidOn(
                       shown.paidAt == null ? '' : formatDay(shown.paidAt!),
-                      shown.method,
+                      shopValue(context, shown.method),
                     ),
                     key: const Key('salary-paid'),
                   ),
@@ -170,7 +172,8 @@ class _SalaryCardState extends State<SalaryCard> {
               const SizedBox(height: 10),
               for (final a in monthAdvances)
                 Text(
-                  '${l10n.salAdvance}: ${rupees(a.amount)} · ${a.method} · '
+                  '${l10n.salAdvance}: ${rupees(a.amount)} · '
+                  '${shopValue(context, a.method)} · '
                   '${formatDay(a.at)}',
                 ),
               if (saved?.paid != true) ...[
@@ -319,7 +322,7 @@ class _SalaryCardState extends State<SalaryCard> {
               ChoiceRow<String>(
                 values: kExpenseMethods,
                 selected: method,
-                labelOf: (m) => m,
+                labelOf: (m) => shopValue(context, m),
                 onPicked: (m) => set(() => method = m),
               ),
             ],
@@ -430,7 +433,7 @@ class _SalaryCardState extends State<SalaryCard> {
           content: ChoiceRow<String>(
             values: kExpenseMethods,
             selected: method,
-            labelOf: (m) => m,
+            labelOf: (m) => shopValue(context, m),
             onPicked: (m) => set(() => method = m),
           ),
           actions: [

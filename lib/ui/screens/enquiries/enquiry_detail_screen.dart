@@ -1,3 +1,5 @@
+import '../../../l10n/value_labels.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -111,7 +113,8 @@ class EnquiryDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _Block(context.l10n.whatTheyAsked, {
-            if (enquiry.about.isNotEmpty) context.l10n.about: enquiry.about,
+            if (enquiry.about.isNotEmpty)
+              context.l10n.about: shopValue(context, enquiry.about),
             if (enquiry.question.isNotEmpty)
               context.l10n.inTheirWords: enquiry.question,
             if (enquiry.devices.isNotEmpty)
@@ -348,7 +351,7 @@ class _StatusPicker extends StatelessWidget {
             ChoiceRow<String>(
               values: options,
               selected: enquiry.status,
-              labelOf: (s) => s,
+              labelOf: (s) => shopValue(context, s),
               keyOf: (s) => Key('enquiry-status-$s'),
               onPicked: (s) => _set(context, s),
             ),

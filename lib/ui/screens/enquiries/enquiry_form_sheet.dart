@@ -1,3 +1,4 @@
+import '../../../l10n/value_labels.dart';
 import '../../widgets/discard_guard.dart';
 
 import 'dart:async';
@@ -367,7 +368,7 @@ class _EnquiryFormState extends State<EnquiryForm>
               key: const Key('enquiry-about'),
               values: _aboutOptions,
               selected: _about.isEmpty ? null : _about,
-              labelOf: (a) => a,
+              labelOf: (a) => shopValue(context, a),
               keyOf: (a) => Key('about-$a'),
               onPicked: (a) {
                 setState(() => _about = a);

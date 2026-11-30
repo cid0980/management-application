@@ -124,7 +124,7 @@ class SaleDetailScreen extends StatelessWidget {
                 rupees(sale.refund!.amount),
                 sale.refund!.method == 'Wallet'
                     ? context.l10n.refundToWallet
-                    : sale.refund!.method,
+                    : shopValue(context, sale.refund!.method),
                 if (sale.refund!.at != null) formatDayTime(sale.refund!.at!),
               ].join(' · '),
           }),
@@ -134,12 +134,9 @@ class SaleDetailScreen extends StatelessWidget {
             _Block(context.l10n.collectedLaterTitle, {
               for (final c in sale.collections)
                 c.at == null
-                    ? c.method
-                    : '${c.at!.day.toString().padLeft(2, '0')}/'
-                          '${c.at!.month.toString().padLeft(2, '0')}/'
-                          '${c.at!.year} · ${c.method}': rupees(
-                  c.amount,
-                ),
+                        ? shopValue(context, c.method)
+                        : '${formatDay(c.at!)} · ${shopValue(context, c.method)}':
+                    rupees(c.amount),
             }),
           if (sale.notes.isNotEmpty)
             _Block(context.l10n.notes, {'': sale.notes}),
@@ -360,7 +357,7 @@ class _CollectDialogState extends State<_CollectDialog> {
         ChoiceRow(
           values: const ['Cash', 'UPI', 'Card'],
           selected: _method,
-          labelOf: (m) => m,
+          labelOf: (m) => shopValue(context, m),
           keyOf: (m) => Key('collect-method-$m'),
           onPicked: (m) => setState(() => _method = m),
         ),

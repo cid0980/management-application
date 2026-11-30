@@ -304,7 +304,7 @@ class _HandOverPageState extends State<HandOverPage> {
                 key: const Key('handover-method'),
                 values: const ['Cash', 'UPI', 'Card'],
                 selected: _method,
-                labelOf: (m) => m,
+                labelOf: (m) => shopValue(context, m),
                 keyOf: (m) => Key('handover-pay-$m'),
                 onPicked: (m) => setState(() => _method = m),
               ),

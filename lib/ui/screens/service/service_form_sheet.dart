@@ -1,3 +1,4 @@
+import '../../../l10n/value_labels.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
 
@@ -831,7 +832,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 child: ChoiceRow(
                   values: const ['Cash', 'UPI', 'Card'],
                   selected: _advanceMethod,
-                  labelOf: (m) => m,
+                  labelOf: (m) => shopValue(context, m),
                   keyOf: (m) => Key('advance-$m'),
                   onPicked: (m) {
                     setState(() => _advanceMethod = m);

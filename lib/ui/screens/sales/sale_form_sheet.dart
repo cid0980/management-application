@@ -834,7 +834,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               key: const Key('sale-method'),
               values: kPaymentMethods,
               selected: _method,
-              labelOf: (m) => m,
+              labelOf: (m) => shopValue(context, m),
               keyOf: (m) => Key('sale-method-$m'),
               onPicked: (m) {
                 setState(() => _method = m);
@@ -909,7 +909,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   key: const Key('sale-down-method'),
                   values: const ['Cash', 'UPI', 'Card'],
                   selected: _downMethod,
-                  labelOf: (m) => m,
+                  labelOf: (m) => shopValue(context, m),
                   keyOf: (m) => Key('sale-down-$m'),
                   onPicked: (m) {
                     setState(() => _downMethod = m);
