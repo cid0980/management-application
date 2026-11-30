@@ -381,12 +381,20 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
           PickRow(
             keyPrefix: 'wallet-why',
             typed: _reason.text,
-            values: [
-              context.l10n.reasonGoodwill,
-              context.l10n.reasonGift,
-              context.l10n.reasonRefund,
-              context.l10n.reasonCorrection,
-            ],
+            // Adding and taking off have their own reasons (like report 2
+            // #26): "Gift" is not why credit is taken away.
+            values: widget.kind == WalletMoveKind.credit
+                ? [
+                    context.l10n.reasonGoodwill,
+                    context.l10n.reasonGift,
+                    context.l10n.reasonRefund,
+                    context.l10n.reasonCorrection,
+                  ]
+                : [
+                    context.l10n.reasonPaidOut,
+                    context.l10n.reasonAddedByMistake,
+                    context.l10n.reasonCorrection,
+                  ],
             // A picked reason answers the error too (report 2 #9).
             onPicked: (v) => setState(() {
               _reason.text = v;

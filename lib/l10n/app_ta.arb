@@ -1809,5 +1809,7 @@
   "labelSentAgain": "லேபிள் {number} மீண்டும் பிரிண்டருக்கு அனுப்பப்பட்டது",
   "labelAssignedSent": "லேபிள் {number} ஒதுக்கப்பட்டு பிரிண்டருக்கு அனுப்பப்பட்டது",
   "labelStillIs": "{problem} — லேபிள் இன்னும் {number}",
-  "withdrawInviteQuestion": "{email}-க்கான அழைப்பைத் திரும்பப் பெறவா?"
+  "withdrawInviteQuestion": "{email}-க்கான அழைப்பைத் திரும்பப் பெறவா?",
+  "reasonAddedByMistake": "தவறாகச் சேர்க்கப்பட்டது",
+  "reasonPaidOut": "வாடிக்கையாளருக்குத் திருப்பித் தரப்பட்டது"
 }

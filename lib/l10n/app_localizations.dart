@@ -10985,6 +10985,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Withdraw the invite for {email}?'**
   String withdrawInviteQuestion(String email);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Added by mistake'**
+  String get reasonAddedByMistake;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out to the customer'**
+  String get reasonPaidOut;
 }
 
 class _AppLocalizationsDelegate

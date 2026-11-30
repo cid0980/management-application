@@ -6322,4 +6322,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String withdrawInviteQuestion(String email) {
     return '$email का न्योता वापस लें?';
   }
+
+  @override
+  String get reasonAddedByMistake => 'ग़लती से जोड़ा गया';
+
+  @override
+  String get reasonPaidOut => 'ग्राहक को लौटाया';
 }

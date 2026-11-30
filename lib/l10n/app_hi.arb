@@ -1809,5 +1809,7 @@
   "labelSentAgain": "लेबल {number} फिर से प्रिंटर को भेजा गया",
   "labelAssignedSent": "लेबल {number} दिया गया और प्रिंटर को भेजा गया",
   "labelStillIs": "{problem} — लेबल अब भी {number} है",
-  "withdrawInviteQuestion": "{email} का न्योता वापस लें?"
+  "withdrawInviteQuestion": "{email} का न्योता वापस लें?",
+  "reasonAddedByMistake": "ग़लती से जोड़ा गया",
+  "reasonPaidOut": "ग्राहक को लौटाया"
 }

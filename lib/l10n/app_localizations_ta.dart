@@ -6436,4 +6436,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String withdrawInviteQuestion(String email) {
     return '$email-க்கான அழைப்பைத் திரும்பப் பெறவா?';
   }
+
+  @override
+  String get reasonAddedByMistake => 'தவறாகச் சேர்க்கப்பட்டது';
+
+  @override
+  String get reasonPaidOut => 'வாடிக்கையாளருக்குத் திருப்பித் தரப்பட்டது';
 }

@@ -7563,5 +7563,13 @@
         "type": "String"
       }
     }
+  },
+  "reasonAddedByMistake": "Added by mistake",
+  "@reasonAddedByMistake": {
+    "description": "UI text"
+  },
+  "reasonPaidOut": "Paid out to the customer",
+  "@reasonPaidOut": {
+    "description": "UI text"
   }
 }

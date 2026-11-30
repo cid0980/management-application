@@ -6524,4 +6524,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String withdrawInviteQuestion(String email) {
     return 'Withdraw the invite for $email?';
   }
+
+  @override
+  String get reasonAddedByMistake => 'Added by mistake';
+
+  @override
+  String get reasonPaidOut => 'Paid out to the customer';
 }
