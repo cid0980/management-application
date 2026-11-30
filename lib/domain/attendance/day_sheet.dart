@@ -1,0 +1,217 @@
+/// PUNCHES INTO DAYS
+///
+/// One person's punches become days: hours worked, late, half day, overtime,
+/// and the day left open by a forgotten punch-out. The owner's month sheet
+/// and Phase 2's salary both read this, so the rules live in one place.
+///
+/// - Punches are taken in time order; voided ones are ignored.
+/// - An "in" is closed by the next "out" within [kMaxShift]. That also
+///   closes a shift that runs past midnight; the hours belong to the day it
+///   started.
+/// - Two "in"s on the same day without an "out" between: the first counts
+///   (a double tap). An "in" left without an "out" makes its day OPEN: none
+///   of that stretch is counted, and the day is flagged for the owner (today
+///   it is simply "still in").
+/// - An "out" with no "in" before it is a stray, flagged, never counted.
+library;
+
+import 'attendance_rules.dart';
+import 'punch.dart';
+
+/// The longest an "in" can wait for its "out". Longer is a forgotten punch.
+const kMaxShift = Duration(hours: 16);
+
+class WorkDay {
+  WorkDay(this.date);
+
+  /// Local midnight of the day.
+  final DateTime date;
+  final List<Punch> punches = [];
+  int minutes = 0;
+  bool open = false;
+  bool strayOut = false;
+  bool late = false;
+  int lateByMin = 0;
+  bool halfDay = false;
+  int overtimeMin = 0;
+  bool weeklyOff = false;
+
+  bool get present => punches.any((p) => p.isIn);
+
+  /// Something the owner should look at.
+  bool get flagged => open || strayOut;
+}
+
+DateTime _day(DateTime t) {
+  final l = t.toLocal();
+  return DateTime(l.year, l.month, l.day);
+}
+
+/// The days of [punches] (one person's), with the shop's [rules]. [now]
+/// tells today apart: an open "in" today is "still in", not forgotten.
+List<WorkDay> workDays(
+  Iterable<Punch> punches,
+  AttendanceRules rules, {
+  required DateTime now,
+}) {
+  final sorted = punches.where((p) => !p.voided).toList()
+    ..sort((a, b) => a.at.compareTo(b.at));
+  final days = <DateTime, WorkDay>{};
+  WorkDay dayOf(DateTime t) {
+    final d = _day(t);
+    return days.putIfAbsent(d, () {
+      final w = WorkDay(d)..weeklyOff = rules.weeklyOff.contains(d.weekday);
+      return w;
+    });
+  }
+
+  final closes = rules.closesMinute;
+  Punch? openIn;
+  for (final p in sorted) {
+    dayOf(p.at).punches.add(p);
+    if (p.isIn) {
+      if (openIn != null) {
+        // Same day: a second tap, the first stands. Another day: the
+        // earlier one was never closed.
+        if (_day(openIn.at) == _day(p.at)) continue;
+        dayOf(openIn.at).open = true;
+      }
+      openIn = p;
+    } else {
+      final start = openIn;
+      if (start == null || p.at.difference(start.at) > kMaxShift) {
+        if (start != null) dayOf(start.at).open = true;
+        dayOf(p.at).strayOut = true;
+        openIn = null;
+        continue;
+      }
+      final w = dayOf(start.at);
+      w.minutes += p.at.difference(start.at).inMinutes;
+      if (closes != null && rules.overtimePerHour > 0) {
+        final d = _day(start.at);
+        final closeAt = DateTime(
+          d.year,
+          d.month,
+          d.day,
+        ).add(Duration(minutes: closes));
+        final from = start.at.toLocal().isAfter(closeAt)
+            ? start.at.toLocal()
+            : closeAt;
+        final extra = p.at.toLocal().difference(from).inMinutes;
+        if (extra > 0) w.overtimeMin += extra;
+      }
+      openIn = null;
+    }
+  }
+  if (openIn != null) {
+    final d = _day(openIn.at);
+    if (d != _day(now)) dayOf(openIn.at).open = true;
+  }
+
+  final opens = rules.opensMinute;
+  for (final w in days.values) {
+    final firstIn = w.punches.where((p) => p.isIn).firstOrNull;
+    if (opens != null && firstIn != null && !w.weeklyOff) {
+      final local = firstIn.at.toLocal();
+      final minute = local.hour * 60 + local.minute;
+      final by = minute - (opens + rules.graceMin);
+      if (by > 0) {
+        w.late = true;
+        w.lateByMin = minute - opens;
+      }
+    }
+    if (rules.halfDayHours > 0 &&
+        !w.open &&
+        w.present &&
+        w.minutes < rules.halfDayHours * 60) {
+      w.halfDay = true;
+    }
+  }
+  return days.values.toList()..sort((a, b) => a.date.compareTo(b.date));
+}
+
+/// One person's month, added up.
+class MonthSummary {
+  const MonthSummary({
+    required this.days,
+    required this.present,
+    required this.halfDays,
+    required this.minutes,
+    required this.lateMarks,
+    required this.overtimeMin,
+    required this.openDays,
+    required this.absent,
+    required this.weeklyOffs,
+  });
+
+  final List<WorkDay> days;
+
+  /// Days they came in (a half day counts here too, see [halfDays]).
+  final int present;
+  final int halfDays;
+  final int minutes;
+  final int lateMarks;
+  final int overtimeMin;
+
+  /// Days left open by a forgotten punch-out: the owner settles these.
+  final int openDays;
+
+  /// Working days already past with no punch at all.
+  final int absent;
+
+  /// The month's weekly days off (all of them, past and to come).
+  final int weeklyOffs;
+
+  /// Days worked as a number: a half day is half.
+  double get daysWorked => present - halfDays / 2;
+}
+
+MonthSummary monthSummary(
+  Iterable<Punch> punches,
+  AttendanceRules rules, {
+  required int year,
+  required int month,
+  required DateTime now,
+}) {
+  final first = DateTime(year, month);
+  final next = DateTime(year, month + 1);
+  final inMonth = workDays(
+    punches,
+    rules,
+    now: now,
+  ).where((w) => !w.date.isBefore(first) && w.date.isBefore(next)).toList();
+  final byDate = {for (final w in inMonth) w.date: w};
+  final today = _day(now);
+  var absent = 0;
+  var weeklyOffs = 0;
+  for (
+    var d = first;
+    d.isBefore(next);
+    d = DateTime(d.year, d.month, d.day + 1)
+  ) {
+    final off = rules.weeklyOff.contains(d.weekday);
+    if (off) weeklyOffs++;
+    if (!off && d.isBefore(today) && !(byDate[d]?.present ?? false)) {
+      absent++;
+    }
+  }
+  return MonthSummary(
+    days: inMonth,
+    present: inMonth.where((w) => w.present).length,
+    halfDays: inMonth.where((w) => w.halfDay).length,
+    minutes: inMonth.fold(0, (t, w) => t + w.minutes),
+    lateMarks: inMonth.where((w) => w.late).length,
+    overtimeMin: inMonth.fold(0, (t, w) => t + w.overtimeMin),
+    openDays: inMonth.where((w) => w.open).length,
+    absent: absent,
+    weeklyOffs: weeklyOffs,
+  );
+}
+
+/// Who is in right now: their last valid punch today is an "in".
+bool isInNow(Iterable<Punch> punches, DateTime now) {
+  final today = _day(now);
+  final todays = punches.where((p) => !p.voided && _day(p.at) == today).toList()
+    ..sort((a, b) => a.at.compareTo(b.at));
+  return todays.isNotEmpty && todays.last.isIn;
+}

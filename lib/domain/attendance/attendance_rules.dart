@@ -1,0 +1,179 @@
+/// THE SHOP'S ATTENDANCE RULES
+///
+/// Every one is the owner's choice, and every one is off until they set it:
+/// a shop that only wants "who came in, when" sets nothing. Stored at
+/// `shops/{shop}/attendanceRules/current`. See docs/ATTENDANCE_DESIGN.md.
+library;
+
+import '../inventory/purchase_costing.dart' show asAmount;
+
+/// What a late mark costs.
+enum LateRule {
+  /// Marked, nothing taken.
+  none,
+
+  /// A fixed amount off the month's pay for each late mark.
+  amount,
+
+  /// Every [AttendanceRules.lateCount] late marks count as half a day off.
+  halfDayAfter,
+}
+
+/// How a monthly salary is split into a day's pay (Phase 2).
+enum PayDays { d26, d30, month }
+
+class AttendanceRules {
+  const AttendanceRules({
+    this.locationCheck = false,
+    this.shopLat,
+    this.shopLng,
+    this.radiusM = 100,
+    this.opensAt = '',
+    this.closesAt = '',
+    this.graceMin = 0,
+    this.lateRule = LateRule.none,
+    this.lateAmount = 0,
+    this.lateCount = 3,
+    this.halfDayHours = 0,
+    this.weeklyOff = const [],
+    this.overtimePerHour = 0,
+    this.payDays = PayDays.d30,
+  });
+
+  /// Refuse a punch outside the shop (needs [shopLat]/[shopLng]).
+  final bool locationCheck;
+  final double? shopLat;
+  final double? shopLng;
+
+  /// How far from the shop a punch may be, in metres.
+  final int radiusM;
+
+  /// "HH:mm", or empty for "not set" (then nobody is ever late).
+  final String opensAt;
+
+  /// "HH:mm", or empty (then no overtime is counted).
+  final String closesAt;
+
+  /// Minutes after opening that are not late.
+  final int graceMin;
+
+  final LateRule lateRule;
+  final num lateAmount;
+  final int lateCount;
+
+  /// A worked day shorter than this is half a day; 0 = off.
+  final num halfDayHours;
+
+  /// Days off, 1 = Monday … 7 = Sunday (DateTime.weekday).
+  final List<int> weeklyOff;
+
+  /// ₹ an hour worked after [closesAt]; 0 = no overtime.
+  final num overtimePerHour;
+
+  final PayDays payDays;
+
+  bool get hasShopSpot => shopLat != null && shopLng != null;
+
+  /// The location check is only real once the shop's spot is set.
+  bool get checksLocation => locationCheck && hasShopSpot;
+
+  /// Minutes after midnight for an "HH:mm", or null when not set / unreadable.
+  static int? minutesOf(String hhmm) {
+    final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(hhmm.trim());
+    if (m == null) return null;
+    final h = int.parse(m[1]!);
+    final min = int.parse(m[2]!);
+    if (h > 23 || min > 59) return null;
+    return h * 60 + min;
+  }
+
+  int? get opensMinute => minutesOf(opensAt);
+  int? get closesMinute => minutesOf(closesAt);
+
+  AttendanceRules copyWith({
+    bool? locationCheck,
+    double? shopLat,
+    double? shopLng,
+    int? radiusM,
+    String? opensAt,
+    String? closesAt,
+    int? graceMin,
+    LateRule? lateRule,
+    num? lateAmount,
+    int? lateCount,
+    num? halfDayHours,
+    List<int>? weeklyOff,
+    num? overtimePerHour,
+    PayDays? payDays,
+  }) => AttendanceRules(
+    locationCheck: locationCheck ?? this.locationCheck,
+    shopLat: shopLat ?? this.shopLat,
+    shopLng: shopLng ?? this.shopLng,
+    radiusM: radiusM ?? this.radiusM,
+    opensAt: opensAt ?? this.opensAt,
+    closesAt: closesAt ?? this.closesAt,
+    graceMin: graceMin ?? this.graceMin,
+    lateRule: lateRule ?? this.lateRule,
+    lateAmount: lateAmount ?? this.lateAmount,
+    lateCount: lateCount ?? this.lateCount,
+    halfDayHours: halfDayHours ?? this.halfDayHours,
+    weeklyOff: weeklyOff ?? this.weeklyOff,
+    overtimePerHour: overtimePerHour ?? this.overtimePerHour,
+    payDays: payDays ?? this.payDays,
+  );
+
+  static AttendanceRules fromMap(Map<String, Object?> m) {
+    int i(Object? v, int fallback) =>
+        v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? fallback;
+    double? d(Object? v) => v is num ? v.toDouble() : null;
+    return AttendanceRules(
+      locationCheck: m['locationCheck'] == true,
+      shopLat: d(m['shopLat']),
+      shopLng: d(m['shopLng']),
+      radiusM: i(m['radiusM'], 100).clamp(10, 5000),
+      opensAt: (m['opensAt'] ?? '').toString(),
+      closesAt: (m['closesAt'] ?? '').toString(),
+      graceMin: i(m['graceMin'], 0).clamp(0, 240),
+      lateRule: LateRule.values.firstWhere(
+        (r) => r.name == m['lateRule'],
+        orElse: () => LateRule.none,
+      ),
+      lateAmount: asAmount(m['lateAmount']),
+      lateCount: i(m['lateCount'], 3).clamp(1, 31),
+      halfDayHours: asAmount(m['halfDayHours']),
+      weeklyOff: m['weeklyOff'] is Iterable
+          ? [
+              for (final v in m['weeklyOff'] as Iterable)
+                if (v is num && v >= 1 && v <= 7) v.toInt(),
+            ]
+          : const [],
+      overtimePerHour: asAmount(m['overtimePerHour']),
+      payDays: switch (m['payDays']) {
+        '26' => PayDays.d26,
+        'month' => PayDays.month,
+        _ => PayDays.d30,
+      },
+    );
+  }
+
+  Map<String, Object?> toMap() => {
+    'locationCheck': locationCheck,
+    'shopLat': shopLat,
+    'shopLng': shopLng,
+    'radiusM': radiusM,
+    'opensAt': opensAt,
+    'closesAt': closesAt,
+    'graceMin': graceMin,
+    'lateRule': lateRule.name,
+    'lateAmount': lateAmount,
+    'lateCount': lateCount,
+    'halfDayHours': halfDayHours,
+    'weeklyOff': weeklyOff,
+    'overtimePerHour': overtimePerHour,
+    'payDays': switch (payDays) {
+      PayDays.d26 => '26',
+      PayDays.d30 => '30',
+      PayDays.month => 'month',
+    },
+  };
+}
