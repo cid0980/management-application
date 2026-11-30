@@ -616,13 +616,17 @@ Future<Uint8List> buildVisitFinalBillPdf({
                   bold: true,
                 ),
                 if (o.imei.isNotEmpty) pw.Text('IMEI ${o.imei}', style: _small),
+                // Named as what it is: the complaint, then the parts fitted
+                // (report 2 #23, the same on the one-phone bill).
                 pw.Text(
-                  [
-                    if (o.complaints.isNotEmpty) o.complaints.join(', '),
-                    if (o.complaintNotes.isNotEmpty) o.complaintNotes,
-                  ].join(' · ').ifEmpty('-'),
+                  'Complaint: ${[if (o.complaints.isNotEmpty) o.complaints.join(', '), if (o.complaintNotes.isNotEmpty) o.complaintNotes].join(' · ').ifEmpty('-')}',
                   style: _small,
                 ),
+                if (o.partsUsed.isNotEmpty)
+                  pw.Text(
+                    'Parts fitted: ${[for (final p in o.partsUsed) '${p.name} × ${p.quantity}'].join(', ')}',
+                    style: _small,
+                  ),
                 if (o.warrantyUntil != null)
                   pw.Text(
                     'Warranty ${o.warrantyDays} days, until '
