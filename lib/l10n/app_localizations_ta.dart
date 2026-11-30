@@ -5782,4 +5782,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String pointsThisBill(String amount) {
     return 'இந்த பில் அவர்கள் வாலட்டில் $amount சேர்க்கும்';
   }
+
+  @override
+  String get addAnotherModel => 'இன்னொரு மாடல் சேர்';
 }

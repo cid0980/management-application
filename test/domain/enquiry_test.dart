@@ -17,34 +17,37 @@ Enquiry _e(
   String phone = '9876543210',
   String? customerId,
   String handledBy = 'Suresh',
-}) =>
-    Enquiry(
-      id: id,
-      customerId: customerId,
-      customerPhone: phone,
-      question: question,
-      status: status,
-      outcomeRef: outcomeRef,
-      budget: budget,
-      quotedPrice: quoted,
-      handledBy: handledBy,
-      followUpAt: followUp,
-      closedAt: closedAt,
-      askedAt: DateTime(2026, 3, 1),
-    );
+}) => Enquiry(
+  id: id,
+  customerId: customerId,
+  customerPhone: phone,
+  question: question,
+  status: status,
+  outcomeRef: outcomeRef,
+  budget: budget,
+  quotedPrice: quoted,
+  handledBy: handledBy,
+  followUpAt: followUp,
+  closedAt: closedAt,
+  askedAt: DateTime(2026, 3, 1),
+);
 
 void main() {
   group('derived state, not the raw status', () {
     test('a follow-up date in the past is overdue', () {
-      expect(_e('a', followUp: DateTime(2026, 3, 2)).lifecycleAt(_now),
-          EnquiryLifecycle.overdue);
+      expect(
+        _e('a', followUp: DateTime(2026, 3, 2)).lifecycleAt(_now),
+        EnquiryLifecycle.overdue,
+      );
     });
 
     test('closed beats overdue — the same rule as a service order', () {
-      final won = _e('a',
-          status: 'Won',
-          outcomeRef: 'INV-1',
-          followUp: DateTime(2026, 1, 1));
+      final won = _e(
+        'a',
+        status: 'Won',
+        outcomeRef: 'INV-1',
+        followUp: DateTime(2026, 1, 1),
+      );
       expect(won.lifecycleAt(_now), EnquiryLifecycle.closed);
       expect(won.isOverdueAt(_now), isFalse);
     });
@@ -59,10 +62,14 @@ void main() {
     });
 
     test('due today is the follow-up day, not the instant', () {
-      expect(_e('a', followUp: DateTime(2026, 3, 4, 1)).isDueTodayAt(_now),
-          isTrue);
-      expect(_e('a', followUp: DateTime(2026, 3, 5)).isDueTodayAt(_now),
-          isFalse);
+      expect(
+        _e('a', followUp: DateTime(2026, 3, 4, 1)).isDueTodayAt(_now),
+        isTrue,
+      );
+      expect(
+        _e('a', followUp: DateTime(2026, 3, 5)).isDueTodayAt(_now),
+        isFalse,
+      );
     });
 
     test('no follow-up date is open, never overdue', () {
@@ -121,8 +128,10 @@ void main() {
     });
 
     test('a number that cannot be rung is refused', () {
-      expect(validateEnquiry(_e('a', phone: '12345')).errors,
-          contains('customerPhone'));
+      expect(
+        validateEnquiry(_e('a', phone: '12345')).errors,
+        contains('customerPhone'),
+      );
     });
 
     test('something has to say what was asked', () {
@@ -164,8 +173,10 @@ void main() {
     });
 
     test('nobody recorded as having taken it is worth saying', () {
-      expect(validateEnquiry(_e('a', handledBy: '')).warnings,
-          contains('handledBy'));
+      expect(
+        validateEnquiry(_e('a', handledBy: '')).warnings,
+        contains('handledBy'),
+      );
     });
   });
 
@@ -194,8 +205,9 @@ void main() {
 
     test('a number written with +91 reads as ten digits', () {
       expect(
-        Enquiry.fromMap('a', {'customerPhone': '+91 90000 11111'})
-            .customerPhone,
+        Enquiry.fromMap('a', {
+          'customerPhone': '+91 90000 11111',
+        }).customerPhone,
         '9000011111',
       );
     });
@@ -209,11 +221,13 @@ void main() {
     });
 
     test('a record written here reads back the same', () {
-      final enquiry = _e('a',
-          status: 'Won',
-          outcomeRef: 'INV-1',
-          followUp: DateTime.utc(2026, 3, 6),
-          closedAt: DateTime.utc(2026, 3, 5));
+      final enquiry = _e(
+        'a',
+        status: 'Won',
+        outcomeRef: 'INV-1',
+        followUp: DateTime.utc(2026, 3, 6),
+        closedAt: DateTime.utc(2026, 3, 5),
+      );
       final back = Enquiry.fromMap('a', enquiry.toMap());
       expect(back.status, 'Won');
       expect(back.outcomeRef, 'INV-1');
@@ -227,11 +241,13 @@ void main() {
       _e('today', followUp: DateTime(2026, 3, 4, 16)),
       _e('later', followUp: DateTime(2026, 3, 10)),
       _e('unscheduled'),
-      _e('won',
-          status: 'Won',
-          outcomeRef: 'INV-1',
-          followUp: DateTime(2026, 1, 1),
-          closedAt: DateTime(2026, 1, 2)),
+      _e(
+        'won',
+        status: 'Won',
+        outcomeRef: 'INV-1',
+        followUp: DateTime(2026, 1, 1),
+        closedAt: DateTime(2026, 1, 2),
+      ),
     ];
 
     test('follow-up soonest first, unscheduled last', () {
@@ -258,18 +274,17 @@ void main() {
     });
 
     test('counts are against the same query the list is showing', () {
-      final counts =
-          enquiryTabCounts(all, query: 'A54', now: _now);
+      final counts = enquiryTabCounts(all, query: 'A54', now: _now);
       expect(counts[EnquiryTab.all], 5);
       final narrow = enquiryTabCounts(all, query: 'nothing matches', now: _now);
       expect(narrow[EnquiryTab.all], 0);
     });
 
     test('the call list is overdue first, then today', () {
-      expect(
-        enquiryCallList(all, now: _now).map((e) => e.id),
-        ['overdue', 'today'],
-      );
+      expect(enquiryCallList(all, now: _now).map((e) => e.id), [
+        'overdue',
+        'today',
+      ]);
     });
 
     test('the dashboard tile counts the open ones', () {
@@ -318,5 +333,16 @@ void main() {
     for (final tab in EnquiryTab.values) {
       expect(kEnquiryTabLabels[tab], isNotNull);
     }
+  });
+
+  test('more than one phone asked about round-trips and is searchable', () {
+    final e = Enquiry.fromMap('a', {
+      'brand': 'Samsung',
+      'model': 'A15',
+      'moreModels': ['Redmi Note 13', 'Vivo Y28'],
+    });
+    expect(e.devices, ['Samsung A15', 'Redmi Note 13', 'Vivo Y28']);
+    expect(Enquiry.fromMap('a', e.toMap()).moreModels, e.moreModels);
+    expect(e.matches('vivo'), isTrue);
   });
 }

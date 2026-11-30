@@ -40,6 +40,7 @@ class Enquiry {
     this.question = '',
     this.brand = '',
     this.model = '',
+    this.moreModels = const [],
     this.budget = 0,
     this.quotedPrice = 0,
     this.status = 'Open',
@@ -70,6 +71,9 @@ class Enquiry {
 
   final String brand;
   final String model;
+
+  /// Other phones they asked about, each "Brand Model", after the first.
+  final List<String> moreModels;
 
   /// What they said they would spend. Zero when they did not say, which is
   /// not the same as zero budget — see [hasBudget].
@@ -102,6 +106,9 @@ class Enquiry {
 
   String get device => [brand, model].where((p) => p.isNotEmpty).join(' ');
 
+  /// Every phone asked about, the first one first.
+  List<String> get devices => [if (device.isNotEmpty) device, ...moreModels];
+
   /// One line for the list. The question leads, because that is what the
   /// person reading the list is scanning for.
   String get headline {
@@ -132,6 +139,7 @@ class Enquiry {
     question,
     brand,
     model,
+    ...moreModels,
     handledBy,
     outcomeRef,
     notes,
@@ -145,6 +153,7 @@ class Enquiry {
     String? question,
     String? brand,
     String? model,
+    List<String>? moreModels,
     num? budget,
     num? quotedPrice,
     String? status,
@@ -164,6 +173,7 @@ class Enquiry {
     question: question ?? this.question,
     brand: brand ?? this.brand,
     model: model ?? this.model,
+    moreModels: moreModels ?? this.moreModels,
     budget: budget ?? this.budget,
     quotedPrice: quotedPrice ?? this.quotedPrice,
     status: status ?? this.status,
@@ -186,6 +196,13 @@ class Enquiry {
     question: _str(map['question'] ?? map['enquiry']),
     brand: _str(map['brand']),
     model: _str(map['model']),
+    moreModels: map['moreModels'] is Iterable
+        ? [
+            for (final m in map['moreModels'] as Iterable)
+              if (m != null && m.toString().trim().isNotEmpty)
+                m.toString().trim(),
+          ]
+        : const [],
     budget: asAmount(map['budget']),
     quotedPrice: asAmount(map['quotedPrice']),
     // An unrecognised status is kept rather than guessed at: the list
@@ -209,6 +226,7 @@ class Enquiry {
     'question': question,
     'brand': brand,
     'model': model,
+    if (moreModels.isNotEmpty) 'moreModels': moreModels,
     'budget': budget,
     'quotedPrice': quotedPrice,
     'status': status,

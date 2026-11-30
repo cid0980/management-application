@@ -5723,4 +5723,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String pointsThisBill(String amount) {
     return 'यह बिल उनके वॉलेट में $amount जोड़ेगा';
   }
+
+  @override
+  String get addAnotherModel => 'एक और मॉडल जोड़ें';
 }

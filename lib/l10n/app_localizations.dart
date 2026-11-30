@@ -9929,6 +9929,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This bill puts {amount} on their wallet'**
   String pointsThisBill(String amount);
+
+  /// Enquiry: keep this model and type the next
+  ///
+  /// In en, this message translates to:
+  /// **'Add another model'**
+  String get addAnotherModel;
 }
 
 class _AppLocalizationsDelegate

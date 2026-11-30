@@ -5925,4 +5925,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String pointsThisBill(String amount) {
     return 'This bill puts $amount on their wallet';
   }
+
+  @override
+  String get addAnotherModel => 'Add another model';
 }

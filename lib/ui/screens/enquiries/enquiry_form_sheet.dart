@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../app/auth_state.dart';
+import '../service/technician_picker.dart';
+
 import '../../widgets/fact_icons.dart';
 import '../../widgets/input_rules.dart';
 
@@ -77,6 +80,12 @@ class _EnquiryFormState extends State<EnquiryForm> {
   Customer? _customer;
   String _about = '';
   DateTime? _followUpAt;
+
+  /// Other phones asked about ("Brand Model"), after the one in the boxes.
+  final _moreModels = <String>[];
+
+  /// The staff member who took it (their name is in `_c['handledBy']`).
+  String _handledByUid = '';
   EnquiryValidation _result = const EnquiryValidation({}, {});
   bool _submitted = false;
 
@@ -102,6 +111,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
       _c['handledBy']!.text = e.handledBy;
       _c['notes']!.text = e.notes;
       _about = e.about;
+      _moreModels.addAll(e.moreModels);
       _followUpAt = e.followUpAt;
     } else {
       // Two days out: long enough that the answer may have changed, short
@@ -109,6 +119,14 @@ class _EnquiryFormState extends State<EnquiryForm> {
       // X next to it clears it for an enquiry answered on the spot.
       final now = DateTime.now();
       _followUpAt = DateTime(now.year, now.month, now.day + 2, 11);
+      // Taken by whoever is signed in, unless somebody else is picked.
+      try {
+        final me = context.read<AuthState>().user;
+        _c['handledBy']!.text = me?.name ?? '';
+        _handledByUid = me?.uid ?? '';
+      } on ProviderNotFoundException {
+        // A test pumping the form bare.
+      }
       _restoreDraft();
     }
     _recompute();
@@ -131,6 +149,12 @@ class _EnquiryFormState extends State<EnquiryForm> {
         if (c != null) c.text = (entry.value ?? '').toString();
       }
       _about = (draft.values['about'] ?? '').toString();
+      final more = draft.values['moreModels'];
+      if (more is Iterable) {
+        _moreModels
+          ..clear()
+          ..addAll(more.map((m) => '$m'));
+      }
     });
     _recompute();
   }
@@ -161,6 +185,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
     question: _c['question']!.text.trim(),
     brand: _c['brand']!.text.trim(),
     model: _c['model']!.text.trim(),
+    moreModels: List.of(_moreModels),
     budget: asAmount(_c['budget']!.text),
     quotedPrice: asAmount(_c['quotedPrice']!.text),
     status: widget.existing?.status ?? 'Open',
@@ -184,6 +209,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
     context.read<DraftStore>().write(_draftKey, {
       for (final e in _c.entries) e.key: e.value.text,
       'about': _about,
+      'moreModels': _moreModels,
     });
   }
 
@@ -403,6 +429,48 @@ class _EnquiryFormState extends State<EnquiryForm> {
                   _recompute();
                 },
               ),
+            // More than one phone: the one in the boxes goes on the list
+            // and the boxes are free for the next (owner's ask).
+            if (_moreModels.isNotEmpty)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final m in _moreModels) ...[
+                      InputChip(
+                        key: Key('enquiry-more-$m'),
+                        label: Text(m),
+                        onDeleted: () {
+                          setState(() => _moreModels.remove(m));
+                          _recompute();
+                        },
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                  ],
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('enquiry-add-model'),
+                onPressed: () {
+                  final device = [
+                    _c['brand']!.text.trim(),
+                    _c['model']!.text.trim(),
+                  ].where((p) => p.isNotEmpty).join(' ');
+                  if (device.isEmpty || _moreModels.contains(device)) return;
+                  setState(() {
+                    _moreModels.add(device);
+                    _c['brand']!.clear();
+                    _c['model']!.clear();
+                  });
+                  _recompute();
+                },
+                icon: const Icon(Icons.add),
+                label: Text(context.l10n.addAnotherModel),
+              ),
+            ),
           ]),
           _Section(context.l10n.money, [
             _field(
@@ -446,7 +514,27 @@ class _EnquiryFormState extends State<EnquiryForm> {
                 _recompute();
               },
             ),
-            _field('handledBy', context.l10n.takenBy, errors),
+            // Picked from the staff, not typed.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                context.l10n.takenBy,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+            TechnicianPicker(
+              key: const Key('enquiry-handledBy'),
+              uid: _handledByUid,
+              name: _c['handledBy']!.text,
+              onPicked: (uid, name) {
+                setState(() {
+                  _handledByUid = uid;
+                  _c['handledBy']!.text = name;
+                });
+                _recompute();
+              },
+            ),
+            const SizedBox(height: 12),
             _field('notes', context.l10n.notes, errors, lines: 3),
           ]),
           if (_result.hasWarnings) _Warnings(warnings: _result.warnings),

@@ -114,7 +114,8 @@ class EnquiryDetailScreen extends StatelessWidget {
             if (enquiry.about.isNotEmpty) context.l10n.about: enquiry.about,
             if (enquiry.question.isNotEmpty)
               context.l10n.inTheirWords: enquiry.question,
-            if (enquiry.device.isNotEmpty) context.l10n.device: enquiry.device,
+            if (enquiry.devices.isNotEmpty)
+              context.l10n.device: enquiry.devices.join(', '),
           }),
           _Block(context.l10n.money, {
             // Zero means they did not say, which is not a zero budget.

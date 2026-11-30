@@ -6690,5 +6690,9 @@
         "type": "String"
       }
     }
+  },
+  "addAnotherModel": "Add another model",
+  "@addAnotherModel": {
+    "description": "Enquiry: keep this model and type the next"
   }
 }

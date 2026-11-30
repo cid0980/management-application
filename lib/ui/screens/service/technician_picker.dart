@@ -31,13 +31,22 @@ class TechnicianPicker extends StatefulWidget {
 }
 
 class _TechnicianPickerState extends State<TechnicianPicker> {
+  /// Who is signed in; null when the picker is pumped without it (tests).
+  AuthState? get _auth {
+    try {
+      return context.read<AuthState>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   Stream<List<ShopMember>>? _members;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_members != null) return;
-    final shopId = context.read<AuthState>().shopId;
+    final shopId = _auth?.shopId;
     ShopRepository? shops;
     try {
       shops = context.read<ShopRepository?>();
@@ -51,7 +60,7 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
 
   /// Without the shop's list (offline start, tests): whoever is signed in.
   List<ShopMember> _fallback() {
-    final me = context.read<AuthState>().user;
+    final me = _auth?.user;
     if (me == null) return const [];
     return [
       ShopMember(
@@ -82,7 +91,7 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
     final l10n = context.l10n;
     // The signed-in person's own name wins over a member record that has
     // only an email (#18): "Asen", not "asencid07@gmail.com".
-    final me = context.read<AuthState>().user;
+    final me = _auth?.user;
     final byUid = {
       for (final m in members)
         m.uid: m.uid == me?.uid && m.name.trim().isEmpty && me!.name.isNotEmpty
@@ -111,7 +120,7 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
           ? l10n.technicianNobody
           : v == _typed
           ? l10n.technicianNotLinked(widget.name.trim())
-          : v == context.read<AuthState>().user?.uid
+          : v == _auth?.user?.uid
           ? l10n.technicianMe(byUid[v]!.label)
           : byUid[v]!.label,
       onPicked: (v) {
