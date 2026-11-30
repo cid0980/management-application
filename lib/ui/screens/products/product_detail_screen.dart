@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/common/dates.dart';
+import '../../../app/auth_state.dart';
+
 import '../../widgets/photo_strip.dart';
 import '../../widgets/input_rules.dart';
 
@@ -178,8 +181,15 @@ class ProductDetailScreen extends StatelessWidget {
                 ),
                 title: Text(stockMoveLabel(context, move.kind)),
                 subtitle: Text(
-                  // "Sold on INV-…", not the bill's internal id (FM #32).
-                  withRecordNumber(context, move.reason, move.reference),
+                  [
+                    // "Sold on INV-…", not the bill's internal id (FM #32).
+                    withRecordNumber(context, move.reason, move.reference),
+                    // When, and by whom (#41).
+                    [
+                      if (move.at != null) formatDayTime(move.at!),
+                      if ((move.by ?? '').isNotEmpty) move.by!,
+                    ].join(' · '),
+                  ].where((p) => p.isNotEmpty).join('\n'),
                 ),
                 trailing: Text(
                   '${move.signed > 0 ? '+' : '−'}${move.quantity}',
@@ -253,9 +263,26 @@ class _Actions extends StatelessWidget {
     }
 
     if (!context.mounted) return;
+    // Who did it, for the history (#41).
+    String who = '';
+    try {
+      who = context.read<AuthState>().user?.name ?? '';
+    } on ProviderNotFoundException {
+      who = '';
+    }
     final result = await guardSave(
       context,
-      () => repo.move(product.id, movement),
+      () => repo.move(
+        product.id,
+        StockMovement(
+          kind: movement.kind,
+          quantity: movement.quantity,
+          reason: movement.reason,
+          reference: movement.reference,
+          at: movement.at ?? DateTime.now(),
+          by: (movement.by ?? '').isNotEmpty ? movement.by : who,
+        ),
+      ),
     );
     if (result == null) {
       return;

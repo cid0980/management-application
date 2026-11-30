@@ -6648,5 +6648,14 @@
   "changeGivenBack": "Change given back",
   "@changeGivenBack": {
     "description": "Repair page money row"
+  },
+  "financePays": "{company} pays",
+  "@financePays": {
+    "description": "Bill row: what the finance company pays",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
   }
 }

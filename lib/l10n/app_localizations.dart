@@ -9881,6 +9881,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change given back'**
   String get changeGivenBack;
+
+  /// Bill row: what the finance company pays
+  ///
+  /// In en, this message translates to:
+  /// **'{company} pays'**
+  String financePays(String company);
 }
 
 class _AppLocalizationsDelegate

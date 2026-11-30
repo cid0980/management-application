@@ -5751,4 +5751,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get changeGivenBack => 'திருப்பிக் கொடுத்த மீதி';
+
+  @override
+  String financePays(String company) {
+    return '$company செலுத்துவது';
+  }
 }

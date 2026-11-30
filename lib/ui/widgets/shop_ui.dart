@@ -506,14 +506,17 @@ class ActionBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Every button in sight, on a second line if need be: a row
+              // that scrolled sideways cut "Returned unrepaired" to "Ret"
+              // with nothing saying more was there (#17).
               if (others.isNotEmpty)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
+                Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
-                      for (final (i, w) in others.indexed) ...[
-                        if (i > 0) const SizedBox(width: 8),
+                      for (final w in others) ...[
                         OutlinedButtonTheme(
                           data: OutlinedButtonThemeData(
                             style: OutlinedButton.styleFrom(

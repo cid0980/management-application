@@ -225,7 +225,7 @@ void main() {
 
       expect(h.products.byId('p-1')!.stockCount, 30);
       expect(find.text('Now 30 on the shelf'), findsOneWidget);
-      expect(find.text('Delivery from Chennai'), findsOneWidget);
+      expect(find.textContaining('Delivery from Chennai'), findsOneWidget);
     });
 
     testWidgets('an unexplained movement is refused', (tester) async {

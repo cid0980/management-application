@@ -5693,4 +5693,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get changeGivenBack => 'वापस दिया छुट्टा';
+
+  @override
+  String financePays(String company) {
+    return '$company देगा';
+  }
 }

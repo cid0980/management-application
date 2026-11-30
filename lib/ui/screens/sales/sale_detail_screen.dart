@@ -106,6 +106,11 @@ class SaleDetailScreen extends StatelessWidget {
               context.l10n.fromTheWallet: rupees(sale.walletUsed),
             // Financed sales show this plainly rather than a balance: the
             // customer owes nothing, and they must never reach Due Payments.
+            // What the finance company pays, named (#33).
+            if (sale.isFinanced && sale.total - sale.amountPaid > 0)
+              context.l10n.financePays(sale.paymentMethod): rupees(
+                sale.total - sale.amountPaid,
+              ),
             if (sale.isFinanced)
               context.l10n.customerOwes: context.l10n.nothingFinancedThrough(
                 sale.paymentMethod,

@@ -1625,5 +1625,6 @@
   "discardBillBody": "इस पर ग्राहक और सामान हट जाएँगे।",
   "givenBackLabel": "वापस दिया",
   "wholeNumbersOnly": "केवल पूरी संख्या",
-  "changeGivenBack": "वापस दिया छुट्टा"
+  "changeGivenBack": "वापस दिया छुट्टा",
+  "financePays": "{company} देगा"
 }
