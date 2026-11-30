@@ -40,7 +40,13 @@ void main() {
     testWidgets('quantities and codes are digits only', (tester) async {
       expect(await typeInto(tester, wholeNumberInput(), '1.5'), '15');
       expect(await typeInto(tester, wholeNumberInput(), '-3'), '3');
-      expect(await typeInto(tester, inputRuleFor('imei')!, 'AB35C1'), '351');
+      // Letters are not let in at all: stripping them made a number nobody
+      // typed (report #5). Spaces inside the digits are taken out.
+      expect(await typeInto(tester, inputRuleFor('imei')!, 'AB35C1'), '');
+      expect(
+        await typeInto(tester, inputRuleFor('imei')!, '35 4879 104'),
+        '354879104',
+      );
     });
   });
 
