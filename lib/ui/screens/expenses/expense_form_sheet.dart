@@ -1,3 +1,5 @@
+import '../../widgets/discard_guard.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/input_rules.dart';
@@ -64,7 +66,12 @@ class ExpenseFormSheet extends StatefulWidget {
   State<ExpenseFormSheet> createState() => _ExpenseFormSheetState();
 }
 
-class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
+class _ExpenseFormSheetState extends State<ExpenseFormSheet>
+    with DiscardGuard<ExpenseFormSheet> {
+  @override
+  String formState() =>
+      '${_amount.text}|$_kind|$_method|${_note.text}|${_day.year}-${_day.month}-${_day.day}';
+
   late final _amount = TextEditingController(
     text: widget.editing == null ? '' : '${widget.editing!.amount}',
   );
@@ -212,7 +219,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
           key: const Key('form-close'),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           icon: const Icon(Icons.close),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: closeForm,
         ),
         title: Text(editing == null ? l10n.expenseNew : l10n.expenseEdit),
         actions: [

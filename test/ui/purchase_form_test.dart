@@ -1020,7 +1020,7 @@ void main() {
       await tester.tap(find.byTooltip('Discard this draft'));
       await tester.pumpAndSettle();
       // Not on one tap: asked first, and "Keep it" keeps it.
-      expect(find.text('Throw this purchase away?'), findsOneWidget);
+      expect(find.text('Discard your changes?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('discard-confirm')));
       await tester.pumpAndSettle();
       expect(await drafts.read(draftKey('second_hand')), isNull);

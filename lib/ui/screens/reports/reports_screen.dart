@@ -177,11 +177,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
               : setState(() => _period = period),
         ),
         const SizedBox(height: 8),
-        Row(
+        // The period on its own line, the buttons under it: beside them it
+        // broke into three lines (report 2 #17).
+        Text(_rangeLabel(range), style: theme.textTheme.bodySmall),
+        Wrap(
+          spacing: 8,
           children: [
-            Expanded(
-              child: Text(_rangeLabel(range), style: theme.textTheme.bodySmall),
-            ),
             // The closing summary, as a PDF to print or send on WhatsApp.
             TextButton.icon(
               key: const Key('share-report'),

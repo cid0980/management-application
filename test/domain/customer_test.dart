@@ -8,15 +8,14 @@ Customer _c(
   String altPhone = '',
   String email = '',
   DateTime? updatedAt,
-}) =>
-    Customer(
-      id: id,
-      name: name,
-      phone: phone,
-      altPhone: altPhone,
-      email: email,
-      updatedAt: updatedAt,
-    );
+}) => Customer(
+  id: id,
+  name: name,
+  phone: phone,
+  altPhone: altPhone,
+  email: email,
+  updatedAt: updatedAt,
+);
 
 void main() {
   group('the number is the identity', () {
@@ -114,10 +113,18 @@ void main() {
   group('the autocomplete', () {
     final all = [
       _c('a', name: 'Ramesh K', updatedAt: DateTime(2026, 1, 1)),
-      _c('b', name: 'Ramesh Kumar', phone: '9123456780',
-          updatedAt: DateTime(2026, 6, 1)),
-      _c('c', name: 'Priya S', phone: '9988776655',
-          updatedAt: DateTime(2026, 3, 1)),
+      _c(
+        'b',
+        name: 'Ramesh Kumar',
+        phone: '9123456780',
+        updatedAt: DateTime(2026, 6, 1),
+      ),
+      _c(
+        'c',
+        name: 'Priya S',
+        phone: '9988776655',
+        updatedAt: DateTime(2026, 3, 1),
+      ),
     ];
 
     test('a number typed in full puts that person first', () {

@@ -949,7 +949,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get stockCouldNotBeLoaded => 'இருப்பை ஏற்ற முடியவில்லை';
 
   @override
-  String get searchStock => 'பிராண்ட், மாடல், IMEI, லேபிள் அல்லது விற்றவர்';
+  String get searchStock => 'மாடல், IMEI, லேபிள்';
 
   @override
   String askingTotal(String amount) {
@@ -1137,7 +1137,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get productsCouldNotBeLoaded => 'பொருட்களை ஏற்ற முடியவில்லை';
 
   @override
-  String get searchProducts => 'பெயர், பிராண்ட், வகை, SKU அல்லது சப்ளையர்';
+  String get searchProducts => 'பெயர், பிராண்ட், SKU';
 
   @override
   String costRetail(String cost, String retail) {
@@ -1541,7 +1541,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get salesCouldNotBeLoaded => 'விற்பனைகளை ஏற்ற முடியவில்லை';
 
   @override
-  String get searchSales => 'பில், வாடிக்கையாளர், பொருள் அல்லது IMEI';
+  String get searchSales => 'பில், பெயர், IMEI';
 
   @override
   String get drafts => 'வரைவுகள்';
@@ -1701,7 +1701,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get enquiriesCouldNotLoad => 'விசாரணைகளை ஏற்ற முடியவில்லை';
 
   @override
-  String get searchEnquiries => 'வாடிக்கையாளர், எண், மொபைல் அல்லது கேட்டது';
+  String get searchEnquiries => 'பெயர், எண், மொபைல்';
 
   @override
   String get record => 'பதிவு செய்';
@@ -1792,7 +1792,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'எண்கள் கடை முழுவதற்கும் ஒரே கவுண்டரிலிருந்து வரும், எனவே ஒரே நேரத்தில் இருவர் ஒதுக்கினாலும் ஒரே எண் கிடைக்காது. லேபிள்கள் 26001 இல் தொடங்கும்.';
 
   @override
-  String get searchLabels => 'லேபிள் எண், பதிவு அல்லது அச்சிட்டது';
+  String get searchLabels => 'லேபிள் எண், பொருள்';
 
   @override
   String get nothingPrintedYet =>
@@ -4755,7 +4755,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get homeLate => 'தாமதம்';
 
   @override
-  String get homeDueToday => 'இன்று தர வேண்டியவை';
+  String get homeDueToday => 'இன்று';
 
   @override
   String get homeReady => 'தயார்';
@@ -6333,4 +6333,19 @@ class AppLocalizationsTa extends AppLocalizations {
   String memberActionsFor(String name) {
     return '$name-க்கான விருப்பங்கள்';
   }
+
+  @override
+  String get discardChangesTitle => 'மாற்றங்களைக் கைவிடவா?';
+
+  @override
+  String get discardChangesBody => 'இங்கே மாற்றியவை சேமிக்கப்படாது.';
+
+  @override
+  String get discardChangesYes => 'கைவிடு';
+
+  @override
+  String get keepEditing => 'தொடர்ந்து திருத்து';
+
+  @override
+  String get reasonReturnedByCustomer => 'வாடிக்கையாளர் திருப்பியது';
 }

@@ -1,3 +1,5 @@
+import '../../domain/shops/membership.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -59,7 +61,11 @@ class _LoginScreenState extends State<LoginScreen> {
     // An empty box is said under that box, with the cursor put in it —
     // not sent off to come back as a server error.
     final missing = {
-      if (_email.text.trim().isEmpty) 'email': context.l10n.emailNeeded,
+      if (_email.text.trim().isEmpty)
+        'email': context.l10n.emailNeeded
+      // Said under the Email box, not under Password (report 2 #15).
+      else if (!looksLikeEmail(_email.text))
+        'email': ruleText(context, 'That is not an email address'),
       if (_password.text.isEmpty) 'password': context.l10n.passwordNeeded,
     };
     setState(() => _missing = missing);

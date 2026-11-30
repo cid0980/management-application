@@ -1729,7 +1729,7 @@ abstract class AppLocalizations {
   /// Search box in the stock list
   ///
   /// In en, this message translates to:
-  /// **'Brand, model, IMEI, label or seller'**
+  /// **'Model, IMEI or label'**
   String get searchStock;
 
   /// Total asking price of the stock on screen
@@ -2035,7 +2035,7 @@ abstract class AppLocalizations {
   /// Search box in the product list
   ///
   /// In en, this message translates to:
-  /// **'Name, brand, category, SKU or supplier'**
+  /// **'Name, brand or SKU'**
   String get searchProducts;
 
   /// Totals over the product list
@@ -2719,7 +2719,7 @@ abstract class AppLocalizations {
   /// Search box in the sale list
   ///
   /// In en, this message translates to:
-  /// **'Invoice, customer, item or IMEI'**
+  /// **'Bill, customer or IMEI'**
   String get searchSales;
 
   /// Tab in the sale list
@@ -2995,7 +2995,7 @@ abstract class AppLocalizations {
   /// Search box in the enquiry list
   ///
   /// In en, this message translates to:
-  /// **'Customer, number, device or what they asked'**
+  /// **'Name, number or phone'**
   String get searchEnquiries;
 
   /// Button that records an enquiry
@@ -3139,7 +3139,7 @@ abstract class AppLocalizations {
   /// Search box in the registry
   ///
   /// In en, this message translates to:
-  /// **'Label number, record or what was printed'**
+  /// **'Label number or item'**
   String get searchLabels;
 
   /// Empty registry
@@ -10841,6 +10841,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Options for {name}'**
   String memberActionsFor(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get discardChangesTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed here is not saved.'**
+  String get discardChangesBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardChangesYes;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Returned by a customer'**
+  String get reasonReturnedByCustomer;
 }
 
 class _AppLocalizationsDelegate

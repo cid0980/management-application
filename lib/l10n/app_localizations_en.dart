@@ -974,7 +974,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stockCouldNotBeLoaded => 'Stock could not be loaded';
 
   @override
-  String get searchStock => 'Brand, model, IMEI, label or seller';
+  String get searchStock => 'Model, IMEI or label';
 
   @override
   String askingTotal(String amount) {
@@ -1168,7 +1168,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productsCouldNotBeLoaded => 'Products could not be loaded';
 
   @override
-  String get searchProducts => 'Name, brand, category, SKU or supplier';
+  String get searchProducts => 'Name, brand or SKU';
 
   @override
   String costRetail(String cost, String retail) {
@@ -1587,7 +1587,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesCouldNotBeLoaded => 'Sales could not be loaded';
 
   @override
-  String get searchSales => 'Invoice, customer, item or IMEI';
+  String get searchSales => 'Bill, customer or IMEI';
 
   @override
   String get drafts => 'Drafts';
@@ -1754,7 +1754,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enquiriesCouldNotLoad => 'Enquiries could not be loaded';
 
   @override
-  String get searchEnquiries => 'Customer, number, device or what they asked';
+  String get searchEnquiries => 'Name, number or phone';
 
   @override
   String get record => 'Record';
@@ -1845,7 +1845,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Numbers come off one counter for the whole shop, so two people assigning at the same moment cannot get the same one. Labels start at 26001.';
 
   @override
-  String get searchLabels => 'Label number, record or what was printed';
+  String get searchLabels => 'Label number or item';
 
   @override
   String get nothingPrintedYet =>
@@ -6421,4 +6421,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String memberActionsFor(String name) {
     return 'Options for $name';
   }
+
+  @override
+  String get discardChangesTitle => 'Discard your changes?';
+
+  @override
+  String get discardChangesBody => 'What you changed here is not saved.';
+
+  @override
+  String get discardChangesYes => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get reasonReturnedByCustomer => 'Returned by a customer';
 }

@@ -1,3 +1,5 @@
+import '../../widgets/discard_guard.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -59,7 +61,8 @@ class CustomerForm extends StatefulWidget {
   State<CustomerForm> createState() => _CustomerFormState();
 }
 
-class _CustomerFormState extends State<CustomerForm> {
+class _CustomerFormState extends State<CustomerForm>
+    with DiscardGuard<CustomerForm> {
   final _c = <String, TextEditingController>{};
   Map<String, String> _errors = const {};
   bool _submitted = false;
@@ -147,12 +150,13 @@ class _CustomerFormState extends State<CustomerForm> {
 
   /// The X. The only thing that throws the draft away — dragging the sheet
   /// down keeps it, because that is as often a slip as a decision.
-  Future<void> _discard() async {
+  @override
+  String formState() => formFingerprint(_asCustomer().toMap());
+
+  /// The X: asks only when something was changed (report 2 #8).
+  Future<void> _discard() {
     final drafts = context.read<DraftStore>();
-    final navigator = Navigator.of(context);
-    await drafts.clear(_draftKey);
-    if (!mounted) return;
-    navigator.pop();
+    return closeForm(onDiscard: () => drafts.clear(_draftKey));
   }
 
   Future<void> _save() async {

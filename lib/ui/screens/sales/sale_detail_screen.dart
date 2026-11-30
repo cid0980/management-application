@@ -261,7 +261,15 @@ class _Actions extends StatelessWidget {
         // What was paid at the counter has to go back somehow: asked.
         toRefund: sale.completed ? sale.counterPaid : 0,
         // Back the way it came in, until somebody picks otherwise (#26).
-        paidBy: (sale.paidBy?.length ?? 0) > 1 ? 'Split' : sale.paymentMethod,
+        // A finance or credit bill's own method is not how money moved: its
+        // one payment's method is (report 2 #11).
+        paidBy: switch (sale.paidBy?.keys
+            .where((k) => sale.paidBy![k]! > 0)
+            .toList()) {
+          final keys? when keys.length > 1 => 'Split',
+          final keys? when keys.length == 1 => keys.first,
+          _ => sale.paymentMethod,
+        },
         hasCustomer: sale.customerId != null,
         movesStock: sale.stockLines.isNotEmpty,
       ),

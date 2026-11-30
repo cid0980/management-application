@@ -1,3 +1,5 @@
+import '../../widgets/discard_guard.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -59,7 +61,12 @@ class TaskFormSheet extends StatefulWidget {
   State<TaskFormSheet> createState() => _TaskFormSheetState();
 }
 
-class _TaskFormSheetState extends State<TaskFormSheet> {
+class _TaskFormSheetState extends State<TaskFormSheet>
+    with DiscardGuard<TaskFormSheet> {
+  @override
+  String formState() =>
+      '${_title.text}|${_description.text}|$_assignedTo|$_frequency|$_priority|$_dueDate';
+
   late final _title = TextEditingController(text: widget.editing?.title ?? '');
   late final _description = TextEditingController(
     text: widget.editing?.description ?? '',
@@ -200,7 +207,7 @@ class _TaskFormSheetState extends State<TaskFormSheet> {
           key: const Key('form-close'),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           icon: const Icon(Icons.close),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: closeForm,
         ),
         title: Text(editing == null ? l10n.taskNew : l10n.taskEdit),
         actions: [

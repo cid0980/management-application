@@ -1,3 +1,5 @@
+import '../../widgets/discard_guard.dart';
+
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
@@ -145,7 +147,10 @@ class SaleForm extends StatefulWidget {
   State<SaleForm> createState() => _SaleFormState();
 }
 
-class _SaleFormState extends State<SaleForm> {
+class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
+  @override
+  String formState() => formFingerprint(_asSale().toMap());
+
   final _phone = TextEditingController();
   final _name = TextEditingController();
   final _address = TextEditingController();
@@ -1065,7 +1070,11 @@ class _SaleFormState extends State<SaleForm> {
       );
       if (!sure || !mounted) return;
       await context.read<DraftStore>().clear(_draftKey);
+      if (mounted) Navigator.of(context).pop();
+      return;
     }
+    // Editing a saved bill: asks only when something was changed.
+    if (widget.existing != null) return closeForm();
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -1710,6 +1719,14 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
             ),
             controller: _quantity,
             keyboardType: TextInputType.number,
+            // "Whole numbers only" stays until the box is emptied, so 1.5
+            // cannot quietly become 15; anything else goes on the next key.
+            onChanged: (v) {
+              if (_qtyError != null &&
+                  (_qtyError != context.l10n.wholeNumbersOnly || v.isEmpty)) {
+                setState(() => _qtyError = null);
+              }
+            },
             decoration: InputDecoration(
               labelText: context.l10n.quantity,
               errorText: _qtyError,
@@ -1721,6 +1738,9 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
             inputFormatters: moneyInput(),
             controller: _discount,
             keyboardType: moneyKeyboard,
+            onChanged: (_) {
+              if (_discountError != null) setState(() => _discountError = null);
+            },
             decoration: InputDecoration(
               labelText: context.l10n.discountRupees,
               errorText: _discountError,

@@ -15,6 +15,8 @@
 /// and the person serving decides what to do.
 library;
 
+import '../domain/service/repair_history.dart';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
@@ -186,7 +188,11 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
         reason: movement.reason,
         reference: movement.reference,
         at: movement.at ?? DateTime.now(),
-        by: movement.by,
+        // Every row says who (report 2 #13): a bill or a repair part moves
+        // stock without naming anybody, so whoever is signed in did it.
+        by: (movement.by ?? '').isNotEmpty
+            ? movement.by
+            : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
       ),
     );
     notifyListeners();

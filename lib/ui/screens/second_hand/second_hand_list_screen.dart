@@ -279,10 +279,12 @@ class _StockCard extends StatelessWidget {
       _ => colours.stop,
     };
 
+    // The label first: it is what is looked for on the shelf, so a long
+    // line cuts the IMEI's end, never the label (report 2 #16).
     final details = [
+      if (device.labelNumber != null) l10n.labelNamed('${device.labelNumber}'),
       if (device.colour.isNotEmpty) device.colour,
       if (device.imei.isNotEmpty) 'IMEI ${device.imei}',
-      if (device.labelNumber != null) l10n.labelNamed('${device.labelNumber}'),
     ].join(' · ');
 
     // Three lines: what it is, how to find it, what it sells for — so a

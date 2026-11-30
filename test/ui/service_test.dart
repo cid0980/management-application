@@ -527,7 +527,7 @@ void main() {
       // It starts at 3 days, 6 PM, and that choice is shown as picked.
       expect(shows(day(3)), isTrue);
       // The time has its own button, on the 12-hour clock.
-      expect(shows('6:00 PM'), isTrue);
+      expect(shows('6:00\u00A0PM'), isTrue);
       for (final (key, n) in [
         ('promise-1', 1),
         ('promise-2', 2),
@@ -545,7 +545,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('time-14')));
       await tester.pumpAndSettle();
-      expect(shows('2:00 PM'), isTrue);
+      expect(shows('2:00\u00A0PM'), isTrue);
       // The day stays what was picked; only the time moved.
       expect(shows(day(7)), isTrue);
     });
@@ -870,25 +870,26 @@ void main() {
     expect(find.text('4417'), findsOneWidget);
   });
 
-  testWidgets('the repair form shows the job\'s photos and keeps them on save', (
-    tester,
-  ) async {
-    final order = _o(
-      'a',
-      status: 'Received',
-    ).copyWith(photos: const ['fs://shops/s1/photos/202611/1.jpg']);
-    final store = await pumpService(
-      tester,
-      Scaffold(body: ServiceIntakeForm(existing: order)),
-      seed: [order],
-    );
-    expect(find.byKey(const Key('intake-photo-strip')), findsOneWidget);
-    expect(find.byKey(const Key('intake-photo-0')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('service-save')));
-    await tester.tap(find.byKey(const Key('service-save')));
-    await tester.pumpAndSettle();
-    expect(store.byId('a')!.photos, ['fs://shops/s1/photos/202611/1.jpg']);
-  });
+  testWidgets(
+    'the repair form shows the job\'s photos and keeps them on save',
+    (tester) async {
+      final order = _o(
+        'a',
+        status: 'Received',
+      ).copyWith(photos: const ['fs://shops/s1/photos/202611/1.jpg']);
+      final store = await pumpService(
+        tester,
+        Scaffold(body: ServiceIntakeForm(existing: order)),
+        seed: [order],
+      );
+      expect(find.byKey(const Key('intake-photo-strip')), findsOneWidget);
+      expect(find.byKey(const Key('intake-photo-0')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('service-save')));
+      await tester.tap(find.byKey(const Key('service-save')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.photos, ['fs://shops/s1/photos/202611/1.jpg']);
+    },
+  );
 
   testWidgets('photos wait for a tap; empty slots show where they go', (
     tester,

@@ -1030,7 +1030,7 @@
   "@stockCouldNotBeLoaded": {
     "description": "Second-hand list: the read failed"
   },
-  "searchStock": "Brand, model, IMEI, label or seller",
+  "searchStock": "Model, IMEI or label",
   "@searchStock": {
     "description": "Search box in the stock list"
   },
@@ -1313,7 +1313,7 @@
   "@productsCouldNotBeLoaded": {
     "description": "Product list: the read failed"
   },
-  "searchProducts": "Name, brand, category, SKU or supplier",
+  "searchProducts": "Name, brand or SKU",
   "@searchProducts": {
     "description": "Search box in the product list"
   },
@@ -1905,7 +1905,7 @@
   "@salesCouldNotBeLoaded": {
     "description": "Sale list: the read failed"
   },
-  "searchSales": "Invoice, customer, item or IMEI",
+  "searchSales": "Bill, customer or IMEI",
   "@searchSales": {
     "description": "Search box in the sale list"
   },
@@ -2145,7 +2145,7 @@
   "@enquiriesCouldNotLoad": {
     "description": "Enquiry list: the read failed"
   },
-  "searchEnquiries": "Customer, number, device or what they asked",
+  "searchEnquiries": "Name, number or phone",
   "@searchEnquiries": {
     "description": "Search box in the enquiry list"
   },
@@ -2266,7 +2266,7 @@
   "@oneCounterExplainer": {
     "description": "Explains the label counter"
   },
-  "searchLabels": "Label number, record or what was printed",
+  "searchLabels": "Label number or item",
   "@searchLabels": {
     "description": "Search box in the registry"
   },
@@ -7404,5 +7404,25 @@
         "type": "String"
       }
     }
+  },
+  "discardChangesTitle": "Discard your changes?",
+  "@discardChangesTitle": {
+    "description": "UI text"
+  },
+  "discardChangesBody": "What you changed here is not saved.",
+  "@discardChangesBody": {
+    "description": "UI text"
+  },
+  "discardChangesYes": "Discard",
+  "@discardChangesYes": {
+    "description": "UI text"
+  },
+  "keepEditing": "Keep editing",
+  "@keepEditing": {
+    "description": "UI text"
+  },
+  "reasonReturnedByCustomer": "Returned by a customer",
+  "@reasonReturnedByCustomer": {
+    "description": "UI text"
   }
 }

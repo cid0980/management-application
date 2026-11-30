@@ -87,7 +87,9 @@ class DateRange {
 String formatTime12(DateTime d) {
   final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
   final m = d.minute.toString().padLeft(2, '0');
-  return '$h:$m ${d.hour < 12 ? 'AM' : 'PM'}';
+  // A no-break space: "9:17" and "PM" never land on two lines (report 2
+  // #17).
+  return '$h:$m\u00A0${d.hour < 12 ? 'AM' : 'PM'}';
 }
 
 /// "25/11/2026, 6:00 PM".

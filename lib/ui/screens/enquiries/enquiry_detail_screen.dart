@@ -295,15 +295,24 @@ class EnquiryDetailScreen extends StatelessWidget {
       last: DateTime(now.year + 2),
     );
     if (picked == null || !context.mounted) return;
-    final said = context.l10n.ringBackOn(_formatDate(picked));
-    if (!context.mounted) return;
-    if (!await guardRun(
+    // Then the time, as the enquiry form asks it (report 2 #12).
+    final old = enquiry.followUpAt;
+    final time = await pickTimeSheet(
       context,
-      () => repo.setFollowUp(
-        enquiry.id,
-        DateTime(picked.year, picked.month, picked.day, 11),
-      ),
-    )) {
+      initial: old == null
+          ? const TimeOfDay(hour: 11, minute: 0)
+          : TimeOfDay.fromDateTime(old),
+    );
+    if (time == null || !context.mounted) return;
+    final at = DateTime(
+      picked.year,
+      picked.month,
+      picked.day,
+      time.hour,
+      time.minute,
+    );
+    final said = context.l10n.ringBackOn(formatDayTime(at));
+    if (!await guardRun(context, () => repo.setFollowUp(enquiry.id, at))) {
       return;
     }
     messenger.showSnackBar(SnackBar(content: Text(said)));

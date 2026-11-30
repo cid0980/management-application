@@ -286,19 +286,16 @@ class _MemberCard extends StatelessWidget {
         // so the subtitle does not repeat it — the card used to show it twice
         // and break it mid-word ("…gmail.co / m") on a narrow phone.
         // The name; the email only as a small second line (report 2 #6).
-        title: Text(
-          member.label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: Text(member.label, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Smaller rather than cut ("…@gmail…", report 2 #16).
             if (member.email.isNotEmpty)
-              Text(
-                member.email,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(member.email, maxLines: 1),
               ),
             Text(
               [
@@ -374,9 +371,7 @@ class _MemberCard extends StatelessWidget {
                         ),
                         title: Text(
                           context.l10n.removeFromShop,
-                          style: block == null
-                              ? TextStyle(color: red)
-                              : null,
+                          style: block == null ? TextStyle(color: red) : null,
                         ),
                         subtitle: block == null
                             ? null
@@ -458,7 +453,9 @@ class _MemberCard extends StatelessWidget {
 
   static String _initials(ShopMember member) {
     return initialsOf(
-      member.name.trim().isNotEmpty ? member.name : member.email.split('@').first,
+      member.name.trim().isNotEmpty
+          ? member.name
+          : member.email.split('@').first,
     );
   }
 }

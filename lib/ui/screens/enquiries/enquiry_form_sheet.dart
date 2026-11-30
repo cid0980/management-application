@@ -1,3 +1,5 @@
+import '../../widgets/discard_guard.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -74,7 +76,8 @@ class EnquiryForm extends StatefulWidget {
   State<EnquiryForm> createState() => _EnquiryFormState();
 }
 
-class _EnquiryFormState extends State<EnquiryForm> {
+class _EnquiryFormState extends State<EnquiryForm>
+    with DiscardGuard<EnquiryForm> {
   final _c = <String, TextEditingController>{};
 
   Customer? _customer;
@@ -283,12 +286,13 @@ class _EnquiryFormState extends State<EnquiryForm> {
     await filing;
   }
 
-  Future<void> _discard() async {
+  @override
+  String formState() => formFingerprint(_asEnquiry().toMap());
+
+  /// The X: asks only when something was changed (report 2 #8).
+  Future<void> _discard() {
     final drafts = context.read<DraftStore>();
-    final navigator = Navigator.of(context);
-    await drafts.clear(_draftKey);
-    if (!mounted) return;
-    navigator.pop();
+    return closeForm(onDiscard: () => drafts.clear(_draftKey));
   }
 
   @override

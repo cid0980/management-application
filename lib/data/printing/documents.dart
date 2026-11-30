@@ -139,18 +139,22 @@ pw.Widget _header(ShopHeader shop, String title) {
   );
 }
 
-pw.Widget _row(String label, String value) => pw.Padding(
-  padding: const pw.EdgeInsets.only(bottom: 3),
-  child: pw.Row(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      pw.SizedBox(width: 92, child: pw.Text(label, style: _small)),
-      pw.Expanded(
-        child: pw.Text(value.trim().isEmpty ? '-' : value, style: _bold8),
+pw.Widget _row(String label, String value, {double labelWidth = 92}) =>
+    pw.Padding(
+      padding: const pw.EdgeInsets.only(bottom: 3),
+      child: pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.SizedBox(
+            width: labelWidth,
+            child: pw.Text(label, style: _small),
+          ),
+          pw.Expanded(
+            child: pw.Text(value.trim().isEmpty ? '-' : value, style: _bold8),
+          ),
+        ],
       ),
-    ],
-  ),
-);
+    );
 
 pw.Widget _totalRow(String label, String value, {bool bold = false}) {
   final style = pw.TextStyle(
@@ -481,24 +485,33 @@ Future<Uint8List> buildFinalBillPdf({
               ),
             ),
             pw.SizedBox(width: 12),
+            // Wide enough for "30/11/2026 09:17 PM" on one line
+            // (report 2 #17).
             pw.SizedBox(
-              width: 170,
+              width: 210,
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  _row('Received', _date(order.receivedAt)),
-                  _row('Completed', _date(order.completedAt)),
-                  _row('Status', order.status),
+                  _row('Received', _date(order.receivedAt), labelWidth: 62),
+                  _row('Completed', _date(order.completedAt), labelWidth: 62),
+                  _row('Status', order.status, labelWidth: 62),
                 ],
               ),
             ),
           ],
         ),
-        _section('Work carried out'),
+        // What the customer came in with is the complaint, not the work
+        // (report 2 #23); the parts fitted follow it.
+        _section('Complaint'),
         for (final complaint in order.complaints)
           pw.Text('· $complaint', style: _small),
         if (order.complaintNotes.isNotEmpty)
           pw.Text(order.complaintNotes, style: _small),
+        if (order.partsUsed.isNotEmpty) ...[
+          _section('Parts fitted'),
+          for (final part in order.partsUsed)
+            pw.Text('· ${part.name} × ${part.quantity}', style: _small),
+        ],
         pw.SizedBox(height: 10),
         pw.Align(
           alignment: pw.Alignment.centerRight,

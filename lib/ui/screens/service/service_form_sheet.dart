@@ -1,3 +1,5 @@
+import '../../widgets/discard_guard.dart';
+
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
@@ -138,7 +140,8 @@ class ServiceIntakeForm extends StatefulWidget {
   State<ServiceIntakeForm> createState() => _ServiceIntakeFormState();
 }
 
-class _ServiceIntakeFormState extends State<ServiceIntakeForm> {
+class _ServiceIntakeFormState extends State<ServiceIntakeForm>
+    with DiscardGuard<ServiceIntakeForm> {
   final _c = <String, TextEditingController>{};
   final _complaints = <String>[];
   final _accessories = <String>[];
@@ -496,12 +499,13 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm> {
     _ => 'service-$rule',
   });
 
-  Future<void> _discard() async {
+  @override
+  String formState() => formFingerprint(_asOrder().toMap());
+
+  /// The X: asks only when something was changed (report 2 #8).
+  Future<void> _discard() {
     final drafts = context.read<DraftStore>();
-    final navigator = Navigator.of(context);
-    await drafts.clear(_draftKey);
-    if (!mounted) return;
-    navigator.pop();
+    return closeForm(onDiscard: () => drafts.clear(_draftKey));
   }
 
   @override

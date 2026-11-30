@@ -1,3 +1,4 @@
+import '../../widgets/discard_guard.dart';
 import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
@@ -6,6 +7,7 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+
 import '../../widgets/margins.dart';
 
 import '../../widgets/issue_picker.dart';
@@ -212,7 +214,8 @@ const int _kPhotos = 4;
 /// under the photos where nobody scrolled to it.
 const int _kSign = 5;
 
-class _PurchaseFormState extends State<PurchaseForm> {
+class _PurchaseFormState extends State<PurchaseForm>
+    with DiscardGuard<PurchaseForm> {
   final _c = <String, TextEditingController>{};
   final _answers = <String, bool?>{};
   final _repairs = <RepairCost>[];
@@ -822,23 +825,15 @@ class _PurchaseFormState extends State<PurchaseForm> {
   }
 
   /// The X. The only thing that throws the draft away.
-  Future<void> _discard() async {
-    // Five steps of typing are not thrown away on one tap (FM #20).
-    final typed = _c.values.any((c) => c.text.trim().isNotEmpty);
-    if (typed) {
-      final sure = await confirmSheet(
-        context,
-        title: context.l10n.discardPurchaseTitle,
-        body: context.l10n.discardPurchaseBody,
-        yes: context.l10n.discardPurchaseYes,
-        no: context.l10n.keepIt,
-        yesKey: const Key('discard-confirm'),
-      );
-      if (!sure || !mounted) return;
-    }
-    await context.read<DraftStore>().clear(_draftKey);
-    if (mounted) Navigator.of(context).pop();
+  Future<void> _discard() {
+    // Asks only when something was changed (report 2 #8), with the same
+    // words as every other form.
+    final drafts = context.read<DraftStore>();
+    return closeForm(onDiscard: () => drafts.clear(_draftKey));
   }
+
+  @override
+  String formState() => formFingerprint(_asDevice().toMap());
 
   /// "Start fresh": the picked-up draft is cleared and the form is empty.
   Future<void> _startFresh() async {
@@ -1666,15 +1661,15 @@ class _PurchaseFormState extends State<PurchaseForm> {
         // on a new purchase (they are paying it); an edit hides it, and the
         // profit line is never shown to them (report 2, #1).
         if (_seeCost(context))
-        _field(
-          'purchasePrice',
-          context.l10n.paidToSeller,
-          context.l10n.helpPaid,
-          errors,
-          keyboard: TextInputType.number,
-          money: true,
-          required: true,
-        ),
+          _field(
+            'purchasePrice',
+            context.l10n.paidToSeller,
+            context.l10n.helpPaid,
+            errors,
+            keyboard: TextInputType.number,
+            money: true,
+            required: true,
+          ),
         // An advance now and the rest later: only what was handed over.
         if (widget.existing == null) ...[
           _field(
@@ -1760,14 +1755,14 @@ class _PurchaseFormState extends State<PurchaseForm> {
         onToggle: () => _toggleMore(_kPrice),
         children: [
           if (_seeCost(context))
-          _field(
-            'otherCost',
-            context.l10n.otherCosts,
-            context.l10n.helpOtherCost,
-            errors,
-            keyboard: TextInputType.number,
-            money: true,
-          ),
+            _field(
+              'otherCost',
+              context.l10n.otherCosts,
+              context.l10n.helpOtherCost,
+              errors,
+              keyboard: TextInputType.number,
+              money: true,
+            ),
           // Costed here, not as a service order: a service order assumes a
           // customer owes money, which lands this in Due Payments as a debt
           // and in Reports as revenue nobody paid.

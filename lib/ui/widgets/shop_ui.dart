@@ -384,6 +384,78 @@ Widget _row(BuildContext context, FactRow r) {
     );
   }
   final labelIcon = factLabelIcon(context.l10n, r.label);
+  final labelStyle = theme.textTheme.bodyMedium?.copyWith(
+    color: AppTheme.textSecondary,
+    fontSize: 15,
+  );
+  // A value too long to sit beside its label goes under it, at full width,
+  // instead of breaking into a narrow column ("30/11/2026, 9:17" / "PM",
+  // report 2 #17).
+  final text = r.value;
+  if (text != null) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final direction = Directionality.of(context);
+        final scaler = MediaQuery.textScalerOf(context);
+        double widthOf(String t, TextStyle? st) {
+          final p = TextPainter(
+            text: TextSpan(
+              text: t,
+              style: DefaultTextStyle.of(context).style.merge(st),
+            ),
+            textDirection: direction,
+            textScaler: scaler,
+            maxLines: 1,
+          )..layout();
+          final w = p.width;
+          p.dispose();
+          return w;
+        }
+
+        final need =
+            (labelIcon == null ? 0 : 30) +
+            widthOf(r.label, labelStyle) +
+            12 +
+            widthOf(
+              text,
+              theme.textTheme.bodyLarge?.copyWith(
+                fontWeight: r.bold ? FontWeight.w700 : FontWeight.w600,
+              ),
+            );
+        if (!box.maxWidth.isFinite || need <= box.maxWidth) {
+          return _besideRow(r, labelIcon, labelStyle, value);
+        }
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  if (labelIcon != null) ...[
+                    Icon(labelIcon, size: 20, color: AppTheme.textSecondary),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(child: Text(r.label, style: labelStyle)),
+                ],
+              ),
+              const SizedBox(height: 2),
+              value,
+            ],
+          ),
+        );
+      },
+    );
+  }
+  return _besideRow(r, labelIcon, labelStyle, value);
+}
+
+Widget _besideRow(
+  FactRow r,
+  IconData? labelIcon,
+  TextStyle? labelStyle,
+  Widget value,
+) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 5),
     child: Row(
@@ -396,15 +468,7 @@ Widget _row(BuildContext context, FactRow r) {
           Icon(labelIcon, size: 20, color: AppTheme.textSecondary),
           const SizedBox(width: 10),
         ],
-        Expanded(
-          child: Text(
-            r.label,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textSecondary,
-              fontSize: 15,
-            ),
-          ),
-        ),
+        Expanded(child: Text(r.label, style: labelStyle)),
         const SizedBox(width: 12),
         Flexible(
           child: Align(alignment: Alignment.centerRight, child: value),
@@ -1281,22 +1345,30 @@ class FitWordsText extends StatelessWidget {
   final double minScale;
 
   Text _fitted(BuildContext context, double maxWidth) {
+    // Measured in the font the text is really drawn in: the theme's family
+    // and spacing, not the bare style. Measuring without them is why
+    // "Declaration" still broke as "Declaratio / n" (report 2 #16).
+    final drawn = DefaultTextStyle.of(context).style.merge(style);
+    final size = drawn.fontSize ?? 14;
     var scale = 1.0;
-    if (maxWidth.isFinite && maxWidth > 0) {
+    // A pixel or two of room: text laid out at exactly its own width can
+    // still wrap the last letter.
+    final room = maxWidth - 2;
+    if (room.isFinite && room > 0) {
       final direction = Directionality.of(context);
       final textScaler = MediaQuery.textScalerOf(context);
       for (final word in text.split(RegExp(r'\s+'))) {
         if (word.isEmpty) continue;
         final painter = TextPainter(
-          text: TextSpan(text: word, style: style),
+          text: TextSpan(text: word, style: drawn),
           textDirection: direction,
           textScaler: textScaler,
           maxLines: 1,
         )..layout();
         final need = painter.width;
         painter.dispose();
-        if (need > maxWidth) {
-          scale = (maxWidth / need).clamp(minScale, scale);
+        if (need > room) {
+          scale = (room / need).clamp(minScale, scale);
         }
       }
     }
@@ -1305,7 +1377,7 @@ class FitWordsText extends StatelessWidget {
       maxLines: maxLines,
       textAlign: textAlign,
       overflow: TextOverflow.ellipsis,
-      style: style.copyWith(fontSize: (style.fontSize ?? 14) * scale),
+      style: drawn.copyWith(fontSize: size * scale),
     );
   }
 

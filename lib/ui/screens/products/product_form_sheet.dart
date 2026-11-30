@@ -1,4 +1,7 @@
+import '../../widgets/discard_guard.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../widgets/margins.dart';
 
 import '../../../data/shop_photos.dart' show isShopPhoto;
@@ -81,7 +84,8 @@ class ProductForm extends StatefulWidget {
   State<ProductForm> createState() => _ProductFormState();
 }
 
-class _ProductFormState extends State<ProductForm> {
+class _ProductFormState extends State<ProductForm>
+    with DiscardGuard<ProductForm> {
   final _c = <String, TextEditingController>{};
   final _photos = <String>[];
 
@@ -254,12 +258,13 @@ class _ProductFormState extends State<ProductForm> {
     );
   }
 
-  Future<void> _discard() async {
+  @override
+  String formState() => formFingerprint(_asProduct().toMap());
+
+  /// The X: asks only when something was changed (report 2 #8).
+  Future<void> _discard() {
     final drafts = context.read<DraftStore>();
-    final navigator = Navigator.of(context);
-    await drafts.clear(_draftKey);
-    if (!mounted) return;
-    navigator.pop();
+    return closeForm(onDiscard: () => drafts.clear(_draftKey));
   }
 
   @override
@@ -380,22 +385,22 @@ class _ProductFormState extends State<ProductForm> {
               keyboard: TextInputType.number,
             ),
             if (canSeeMargins(context))
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  context.l10n.profitPerUnitNamed(
-                    formatIndianNumber(product.unitProfit),
-                  ),
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: product.soldAtALoss
-                        ? Theme.of(context).colorScheme.error
-                        : null,
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    context.l10n.profitPerUnitNamed(
+                      formatIndianNumber(product.unitProfit),
+                    ),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: product.soldAtALoss
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
                   ),
                 ),
               ),
-            ),
           ]),
           _Section(context.l10n.whenToReorder, [
             _field(

@@ -1191,21 +1191,25 @@ class _FilterRail extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        // Shrinks to fit rather than cutting a word
+                        // ("இன்று தர…", report 2 #16).
                         Flexible(
-                          child: Text(
-                            switch (k) {
-                              BenchKind.late => l10n.homeLate,
-                              BenchKind.dueToday => l10n.homeDueToday,
-                              BenchKind.ready => l10n.homeReady,
-                            },
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: k == selected
-                                  ? Forest.ink900
-                                  : Forest.ink600,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              switch (k) {
+                                BenchKind.late => l10n.homeLate,
+                                BenchKind.dueToday => l10n.homeDueToday,
+                                BenchKind.ready => l10n.homeReady,
+                              },
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: k == selected
+                                    ? Forest.ink900
+                                    : Forest.ink600,
+                              ),
                             ),
                           ),
                         ),

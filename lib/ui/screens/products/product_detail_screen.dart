@@ -187,7 +187,8 @@ class ProductDetailScreen extends StatelessWidget {
                     // When, and by whom (#41).
                     [
                       if (move.at != null) formatDayTime(move.at!),
-                      if ((move.by ?? '').isNotEmpty) move.by!,
+                      if ((move.by ?? '').isNotEmpty)
+                        context.l10n.historyBy(move.by!),
                     ].join(' · '),
                   ].where((p) => p.isNotEmpty).join('\n'),
                 ),
@@ -441,7 +442,13 @@ class _MovementDialogState extends State<_MovementDialog> {
             errorText: _quantityError,
             errorMaxLines: 3,
           ),
-          onChanged: (_) => setState(() => _quantityError = null),
+          // "Whole numbers only" stays up after the next digit, or 1.5
+          // would quietly become 15 (report 2 #10).
+          onChanged: (v) {
+            if (_quantityError != context.l10n.wholeNumbersOnly || v.isEmpty) {
+              setState(() => _quantityError = null);
+            }
+          },
         ),
         TextField(
           textInputAction: TextInputAction.next,
@@ -461,14 +468,25 @@ class _MovementDialogState extends State<_MovementDialog> {
         PickRow(
           keyPrefix: 'move-why',
           typed: _reason.text,
-          values: [
-            context.l10n.reasonNewStock,
-            context.l10n.reasonDamaged,
-            context.l10n.reasonLost,
-            context.l10n.reasonCountedAgain,
-            context.l10n.reasonBackToSupplier,
-          ],
-          onPicked: (v) => setState(() => _reason.text = v),
+          // Stock coming in and stock going out have their own reasons
+          // (report 2 #26).
+          values: widget.kind == StockMoveKind.received
+              ? [
+                  context.l10n.reasonNewStock,
+                  context.l10n.reasonReturnedByCustomer,
+                  context.l10n.reasonCountedAgain,
+                ]
+              : [
+                  context.l10n.reasonDamaged,
+                  context.l10n.reasonLost,
+                  context.l10n.reasonCountedAgain,
+                  context.l10n.reasonBackToSupplier,
+                ],
+          // A picked reason answers the "why?" message too (report 2 #9).
+          onPicked: (v) => setState(() {
+            _reason.text = v;
+            _reasonError = null;
+          }),
         ),
       ],
     ),
@@ -542,7 +560,11 @@ class _StockTakeDialogState extends State<_StockTakeDialog> {
         TextField(
           textInputAction: TextInputAction.next,
           key: const Key('stocktake-counted'),
-          inputFormatters: wholeNumberInput(maxDigits: 5),
+          inputFormatters: wholeNumberInput(
+            maxDigits: 5,
+            onRefused: () =>
+                setState(() => _error = context.l10n.wholeNumbersOnly),
+          ),
           controller: _controller,
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
@@ -552,7 +574,11 @@ class _StockTakeDialogState extends State<_StockTakeDialog> {
             helperText: context.l10n.differenceGoesInHistory,
             errorText: _error,
           ),
-          onChanged: (_) => setState(() => _error = null),
+          onChanged: (v) {
+            if (_error != context.l10n.wholeNumbersOnly || v.isEmpty) {
+              setState(() => _error = null);
+            }
+          },
         ),
       ],
     ),

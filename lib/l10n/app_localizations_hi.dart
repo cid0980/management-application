@@ -918,7 +918,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stockCouldNotBeLoaded => 'स्टॉक लोड नहीं हो सका';
 
   @override
-  String get searchStock => 'ब्रांड, मॉडल, IMEI, लेबल या बेचने वाला';
+  String get searchStock => 'मॉडल, IMEI या लेबल';
 
   @override
   String askingTotal(String amount) {
@@ -1104,7 +1104,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get productsCouldNotBeLoaded => 'सामान लोड नहीं हो सका';
 
   @override
-  String get searchProducts => 'नाम, ब्रांड, श्रेणी, SKU या सप्लायर';
+  String get searchProducts => 'नाम, ब्रांड या SKU';
 
   @override
   String costRetail(String cost, String retail) {
@@ -1498,7 +1498,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get salesCouldNotBeLoaded => 'बिक्री लोड नहीं हो सकी';
 
   @override
-  String get searchSales => 'बिल, ग्राहक, आइटम या IMEI';
+  String get searchSales => 'बिल, ग्राहक या IMEI';
 
   @override
   String get drafts => 'ड्राफ़्ट';
@@ -1657,7 +1657,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enquiriesCouldNotLoad => 'पूछताछ लोड नहीं हो सकी';
 
   @override
-  String get searchEnquiries => 'ग्राहक, नंबर, डिवाइस या जो पूछा';
+  String get searchEnquiries => 'नाम, नंबर या फ़ोन';
 
   @override
   String get record => 'दर्ज करें';
@@ -1748,7 +1748,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'नंबर पूरी दुकान के लिए एक ही काउंटर से आते हैं, इसलिए दो लोग एक साथ देने पर भी एक ही नंबर नहीं मिलेगा। लेबल 26001 से शुरू होते हैं।';
 
   @override
-  String get searchLabels => 'लेबल नंबर, रिकॉर्ड या जो प्रिंट हुआ';
+  String get searchLabels => 'लेबल नंबर या आइटम';
 
   @override
   String get nothingPrintedYet =>
@@ -6220,4 +6220,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String memberActionsFor(String name) {
     return '$name के विकल्प';
   }
+
+  @override
+  String get discardChangesTitle => 'बदलाव छोड़ दें?';
+
+  @override
+  String get discardChangesBody => 'यहाँ किए बदलाव सेव नहीं होंगे।';
+
+  @override
+  String get discardChangesYes => 'छोड़ दें';
+
+  @override
+  String get keepEditing => 'बदलते रहें';
+
+  @override
+  String get reasonReturnedByCustomer => 'ग्राहक ने लौटाया';
 }
