@@ -418,3 +418,13 @@ For **every bug** you fixed:
 | A bill X closed a filled bill with no question | §5 ask before throwing typing away |
 | Wallet credit/spend by hand moved no money anywhere | §6 every hand money move names how and reaches Reports |
 | A second list ("Repair types") was added for repairs when the issues list already existed, and a typed "What was done" box was left in Buy phone | §8 one list per kind of thing; no typing where a list exists — check EVERY sheet of that kind |
+| Staff saw cost and profit in Edit forms although Settings hid them — the record pages were gated, the forms were not | §9 every place a cost shows, forms included, goes through canSeeMargins |
+| The member document was written with no name: Firebase fires sign-in before updateDisplayName finishes, so people showed as their email | §11 never read a value another async call is still writing; keep what was typed |
+| A role changed on one tap; the only admin could be offered "Make staff" | §5 confirm anything that changes what someone can see; show blocked choices greyed with the reason |
+| The X asked "Throw away?" on an untouched Edit, and other forms' X never asked | §5 one shared rule (DiscardGuard): ask only when the form differs from how it opened |
+| An error stayed red after the box was fixed or a chip was picked | §3 every way of setting a value (typing, chip, picker) clears its error |
+| A typed discount was wiped by picking a discount group | §6 keep what the person typed apart from what a rule adds |
+| Text measured in the bare style, drawn in the theme font: "Declaratio/n" | §8 measure with DefaultTextStyle merged |
+| "9:17" and "PM" on two lines; a long value squeezed into a narrow column | §7 no-break space before AM/PM; a long value goes under its label |
+| Refunds counted as "payments" in Reports | §6 count money in and money out separately |
+| Dates written three ways across the app | §7 one date style (dd/mm/yyyy) — formatDay, nothing else |
