@@ -6196,4 +6196,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reasonTappedTwice => 'दो बार दबाया';
+
+  @override
+  String get changeHowGiven => 'छुट्टा कैसे दिया?';
+
+  @override
+  String makeRoleQuestion(String name, String role) {
+    return '$name को $role बनाएँ?';
+  }
+
+  @override
+  String get makeAdminBody =>
+      'वे लागत, मुनाफ़ा और रिपोर्ट देखेंगे, और सेटिंग व स्टाफ़ बदल सकेंगे।';
+
+  @override
+  String get makeStaffBody =>
+      'वे अब रिपोर्ट नहीं देख पाएँगे, न सेटिंग और स्टाफ़ बदल पाएँगे।';
+
+  @override
+  String get changeRole => 'बदलें';
+
+  @override
+  String memberActionsFor(String name) {
+    return '$name के विकल्प';
+  }
 }

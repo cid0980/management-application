@@ -1,3 +1,4 @@
+import '../domain/common/initials.dart';
 import '../domain/service/repair_history.dart';
 import '../data/firestore_errors.dart';
 
@@ -53,15 +54,12 @@ class ShopUser {
 
   /// For the avatar. Two letters at most, and never empty — a user whose
   /// profile has no name still has an email.
+  /// The name, or the part of the email before the @ when no name was given.
+  String get label =>
+      name.trim().isNotEmpty ? name.trim() : email.split('@').first;
+
   String get initials {
-    final source = name.trim().isNotEmpty ? name.trim() : email;
-    final parts = source
-        .split(RegExp(r'[\s@._+-]+'))
-        .where((p) => p.isNotEmpty);
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return (parts.first.substring(0, 1) + parts.elementAt(1).substring(0, 1))
-        .toUpperCase();
+    return initialsOf(name.trim().isNotEmpty ? name : email.split('@').first);
   }
 }
 
@@ -131,6 +129,14 @@ class AuthState extends ChangeNotifier {
   StreamSubscription<User?>? _subscription;
 
   ShopUser? get user => _user;
+
+  /// The name typed at sign-up. Firebase fires the signed-in event before
+  /// updateDisplayName lands, so the member document was written with no
+  /// name and the Staff page showed the email (report 2 #6).
+  String _signUpName = '';
+
+  String _knownName(User u) =>
+      _signUpName.isNotEmpty ? _signUpName : (u.displayName ?? '').trim();
 
   /// Every change tells the repair history who is making changes on this
   /// phone ("Ready · by Suresh").
@@ -226,7 +232,7 @@ class AuthState extends ChangeNotifier {
         _user = ShopUser(
           uid: firebaseUser.uid,
           email: firebaseUser.email ?? '',
-          name: firebaseUser.displayName ?? '',
+          name: _knownName(firebaseUser),
           role: Role.admin,
         );
         _shopId = null;
@@ -272,15 +278,26 @@ class AuthState extends ChangeNotifier {
       return;
     }
 
+    // A member written with no name gets the one they signed up with. The
+    // rules let a person change only their own name.
+    var name = member.name;
+    final known = _knownName(firebaseUser);
+    if (name.isEmpty && known.isNotEmpty) {
+      name = known;
+      try {
+        await scope.members.doc(firebaseUser.uid).update({'name': known});
+      } catch (_) {
+        // Shown from this phone anyway; the next sign-in tries again.
+      }
+    }
+
     final shopDoc = await scope.shop.get();
     _shopId = shopId;
     _shopName = (shopDoc.data()?['name'] ?? '').toString();
     _user = ShopUser(
       uid: firebaseUser.uid,
       email: firebaseUser.email ?? member.email,
-      name: member.name.isNotEmpty
-          ? member.name
-          : (firebaseUser.displayName ?? ''),
+      name: name,
       role: member.isAdmin ? Role.admin : Role.staff,
     );
   }
@@ -305,7 +322,7 @@ class AuthState extends ChangeNotifier {
       uid: firebaseUser.uid,
       role: invite.role,
       email: email,
-      name: firebaseUser.displayName ?? '',
+      name: _knownName(firebaseUser),
       addedAt: DateTime.now(),
     );
 
@@ -342,6 +359,7 @@ class AuthState extends ChangeNotifier {
     }
     _error = null;
     _loading = true;
+    _signUpName = name.trim();
     notifyListeners();
     try {
       final credential = await a.createUserWithEmailAndPassword(

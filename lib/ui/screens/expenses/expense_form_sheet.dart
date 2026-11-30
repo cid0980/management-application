@@ -116,7 +116,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
     return ExpenseActor(
       uid: auth.user?.uid ?? '',
       isAdmin: auth.isAdmin,
-      name: auth.user?.name ?? '',
+      name: auth.user?.label ?? '',
     );
   }
 

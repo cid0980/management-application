@@ -94,7 +94,13 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// list is an ordinary state, and the page names what is left.
   /// [method] is how the balance ([ServiceOrder.toCollect]) was paid at the
   /// counter; it is recorded with the day, for Reports.
-  Future<CompletionCheck> complete(String id, {String method = 'Cash'});
+  /// [changeMethod]: how change was handed back when the advance was more
+  /// than the charge (asked at the hand-over; the advance's method if not).
+  Future<CompletionCheck> complete(
+    String id, {
+    String method = 'Cash',
+    String? changeMethod,
+  });
 
   /// The pre-delivery checks [complete] holds an order to, in order.
   List<String> get preDeliveryChecklist;
@@ -347,7 +353,11 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   }
 
   @override
-  Future<CompletionCheck> complete(String id, {String method = 'Cash'}) async {
+  Future<CompletionCheck> complete(
+    String id, {
+    String method = 'Cash',
+    String? changeMethod,
+  }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
 
@@ -372,7 +382,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
                 order,
                 Collection(
                   amount: -changeOnHandover(order),
-                  method: order.advanceMethod,
+                  method: changeMethod ?? order.advanceMethod,
                   at: now,
                 ),
               )

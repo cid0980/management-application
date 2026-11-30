@@ -293,14 +293,30 @@ void main() {
       expect(noPhone.warnings, contains('phone'));
     });
 
-    test('a GSTIN of the wrong length warns rather than refusing', () {
-      // Verifying one is the tax portal's job; refusing a real one would stop
-      // the shop printing.
-      final result = validateShop(
+    test('a GSTIN of the wrong length or shape is refused', () {
+      final short = validateShop(
         const Shop(id: 's', name: 'Shop', gstin: '33ABCDE1234F'),
       );
-      expect(result.isValid, isTrue);
-      expect(result.warnings['gstin'], contains('15 characters'));
+      expect(short.isValid, isFalse);
+      expect(short.errors['gstin'], contains('15 characters'));
+      final abc = validateShop(const Shop(id: 's', name: 'Shop', gstin: 'abc'));
+      expect(abc.isValid, isFalse);
+      final shape = validateShop(
+        const Shop(id: 's', name: 'Shop', gstin: 'ABCDEFGHIJKLMNO'),
+      );
+      expect(shape.errors['gstin'], contains('not a GSTIN'));
+      final good = validateShop(
+        const Shop(id: 's', name: 'Shop', gstin: '33abcde1234f1z5'),
+      );
+      expect(good.isValid, isTrue);
+    });
+
+    test('a web address needs https:// and a real host', () {
+      expect(webAddressProblem(''), isNull);
+      expect(webAddressProblem('https://my-shop.web.app'), isNull);
+      expect(webAddressProblem('abc'), isNotNull);
+      expect(webAddressProblem('https://abc'), isNotNull);
+      expect(webAddressProblem('my-shop.web.app'), isNotNull);
     });
 
     test(

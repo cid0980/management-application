@@ -1779,5 +1779,11 @@
   "reasonCorrection": "திருத்தம்",
   "reasonWrongPerson": "தவறான நபர்",
   "reasonWrongTime": "தவறான நேரம்",
-  "reasonTappedTwice": "இருமுறை தட்டியது"
+  "reasonTappedTwice": "இருமுறை தட்டியது",
+  "changeHowGiven": "மீதி எப்படிக் கொடுக்கப்பட்டது?",
+  "makeRoleQuestion": "{name}-ஐ {role} ஆக்கவா?",
+  "makeAdminBody": "அவர்கள் அடக்க விலை, லாபம், அறிக்கைகளைப் பார்ப்பார்கள்; அமைப்புகளையும் பணியாளர்களையும் மாற்றலாம்.",
+  "makeStaffBody": "இனி அவர்கள் அறிக்கைகளைப் பார்க்கவோ அமைப்புகள், பணியாளர்களை மாற்றவோ முடியாது.",
+  "changeRole": "மாற்று",
+  "memberActionsFor": "{name}-க்கான விருப்பங்கள்"
 }

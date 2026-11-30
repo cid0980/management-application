@@ -10805,6 +10805,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tapped twice'**
   String get reasonTappedTwice;
+
+  /// Hand-over: method of the change given back
+  ///
+  /// In en, this message translates to:
+  /// **'How was the change given?'**
+  String get changeHowGiven;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} {role}?'**
+  String makeRoleQuestion(String name, String role);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'They will see costs, profit and reports, and can change settings and staff.'**
+  String get makeAdminBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'They will no longer see reports or change settings and staff.'**
+  String get makeStaffBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeRole;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String memberActionsFor(String name);
 }
 
 class _AppLocalizationsDelegate

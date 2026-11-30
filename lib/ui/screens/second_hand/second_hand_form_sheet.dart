@@ -1,3 +1,4 @@
+import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
@@ -5,6 +6,7 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/margins.dart';
 
 import '../../widgets/issue_picker.dart';
 
@@ -1660,6 +1662,10 @@ class _PurchaseFormState extends State<PurchaseForm> {
         },
       ),
       _Panel([
+        // Staff without "see cost and profit": the price paid is asked only
+        // on a new purchase (they are paying it); an edit hides it, and the
+        // profit line is never shown to them (report 2, #1).
+        if (_seeCost(context))
         _field(
           'purchasePrice',
           context.l10n.paidToSeller,
@@ -1712,10 +1718,11 @@ class _PurchaseFormState extends State<PurchaseForm> {
           required: true,
         ),
         // Live, with the repairs in it — the reason to cost repairs here.
-        KeyedSubtree(
-          key: const Key('purchase-profit'),
-          child: _ProfitLine(costing: device.costing),
-        ),
+        if (canSeeMargins(context))
+          KeyedSubtree(
+            key: const Key('purchase-profit'),
+            child: _ProfitLine(costing: device.costing),
+          ),
         const SizedBox(height: 14),
         _DateTile(
           label: context.l10n.purchaseDate,
@@ -1752,6 +1759,7 @@ class _PurchaseFormState extends State<PurchaseForm> {
         open: _open.contains(_kPrice),
         onToggle: () => _toggleMore(_kPrice),
         children: [
+          if (_seeCost(context))
           _field(
             'otherCost',
             context.l10n.otherCosts,
@@ -1775,10 +1783,11 @@ class _PurchaseFormState extends State<PurchaseForm> {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    rupees(_repairs[i].amount),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
+                  if (_seeCost(context))
+                    Text(
+                      rupees(_repairs[i].amount),
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                   IconButton(
                     icon: Icon(
                       Icons.delete_outline,
@@ -2058,6 +2067,11 @@ class _PurchaseFormState extends State<PurchaseForm> {
     return 'TAC $tac${imei.length == 15 && !passesLuhn(imei) ? ' · check digit does not add up' : ''}';
   }
 
+  /// Costs on this form: always for the owner; for staff only while buying
+  /// (they enter what they pay), never on an edit unless allowed.
+  bool _seeCost(BuildContext context) =>
+      canSeeMargins(context) || widget.existing == null;
+
   Future<void> _addRepair() async {
     final repair = await showInputSheet<RepairCost>(
       context: context,
@@ -2303,12 +2317,7 @@ class _SellerCard extends StatelessWidget {
     final theme = Theme.of(context);
     final c = context.shopColors;
     final title = name.isEmpty ? phone : name;
-    final initials = title
-        .split(RegExp(r'\s+'))
-        .where((p) => p.isNotEmpty)
-        .take(2)
-        .map((p) => p[0].toUpperCase())
-        .join();
+    final initials = initialsOf(name, fallback: '');
     return Container(
       key: const Key('seller-card'),
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),

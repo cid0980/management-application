@@ -123,7 +123,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
       // Taken by whoever is signed in, unless somebody else is picked.
       try {
         final me = context.read<AuthState>().user;
-        _c['handledBy']!.text = me?.name ?? '';
+        _c['handledBy']!.text = me?.label ?? '';
         _handledByUid = me?.uid ?? '';
       } on ProviderNotFoundException {
         // A test pumping the form bare.

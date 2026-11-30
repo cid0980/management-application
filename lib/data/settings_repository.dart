@@ -20,6 +20,7 @@
 /// writes and they report failure.
 library;
 
+import '../domain/shops/shop.dart';
 import 'firestore_errors.dart';
 
 import 'package:flutter/foundation.dart';
@@ -330,6 +331,8 @@ class InMemorySettingsStore extends ChangeNotifier
 
   @override
   Future<OptionWriteResult> setPublicWebAddress(String url) async {
+    final problem = webAddressProblem(url);
+    if (problem != null) return OptionWriteResult.failed(problem);
     _settings = _settings.copyWith(
       publicWebAddress: url.trim(),
       updatedAt: DateTime.now(),

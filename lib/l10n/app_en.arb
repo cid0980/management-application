@@ -7367,5 +7367,42 @@
   "reasonTappedTwice": "Tapped twice",
   "@reasonTappedTwice": {
     "description": "Usual reason, one tap"
+  },
+  "changeHowGiven": "How was the change given?",
+  "@changeHowGiven": {
+    "description": "Hand-over: method of the change given back"
+  },
+  "makeRoleQuestion": "Make {name} {role}?",
+  "@makeRoleQuestion": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "makeAdminBody": "They will see costs, profit and reports, and can change settings and staff.",
+  "@makeAdminBody": {
+    "description": "UI text"
+  },
+  "makeStaffBody": "They will no longer see reports or change settings and staff.",
+  "@makeStaffBody": {
+    "description": "UI text"
+  },
+  "changeRole": "Change",
+  "@changeRole": {
+    "description": "UI text"
+  },
+  "memberActionsFor": "Options for {name}",
+  "@memberActionsFor": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

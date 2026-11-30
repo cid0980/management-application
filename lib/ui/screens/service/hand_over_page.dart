@@ -60,6 +60,9 @@ class HandOverPage extends StatefulWidget {
 class _HandOverPageState extends State<HandOverPage> {
   late final TextEditingController _price;
   String _method = 'Cash';
+
+  /// How the change went back (report 2, #2): asked, Cash first.
+  String _changeMethod = 'Cash';
   bool _showMissing = false;
   bool _priceMissing = false;
   bool _busy = false;
@@ -112,7 +115,11 @@ class _HandOverPageState extends State<HandOverPage> {
       if (!stock && order.finalPrice != price) {
         await repo.setFinalPrice(order.id, price);
       }
-      return repo.complete(order.id, method: _method);
+      return repo.complete(
+        order.id,
+        method: _method,
+        changeMethod: _changeMethod,
+      );
     });
     if (!mounted) return;
     setState(() => _busy = false);
@@ -279,6 +286,18 @@ class _HandOverPageState extends State<HandOverPage> {
                 bold: true,
               ),
 
+            // Change to hand back: asked how, as Cancel does (report 2, #2).
+            if (giveBack > 0) ...[
+              step(3, l10n.changeHowGiven),
+              ChoiceRow<String>(
+                key: const Key('handover-change-method'),
+                values: const ['Cash', 'UPI', 'Card'],
+                selected: _changeMethod,
+                labelOf: (m) => shopValue(context, m),
+                keyOf: (m) => Key('handover-change-$m'),
+                onPicked: (m) => setState(() => _changeMethod = m),
+              ),
+            ],
             if (toCollect > 0) ...[
               step(3, l10n.handOverHowPaid),
               ChoiceRow<String>(

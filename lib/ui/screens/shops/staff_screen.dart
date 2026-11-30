@@ -1,3 +1,5 @@
+import '../../../l10n/rule_messages.dart';
+import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
@@ -283,21 +285,34 @@ class _MemberCard extends StatelessWidget {
         // The email once, on one line. With no name the email IS the title,
         // so the subtitle does not repeat it — the card used to show it twice
         // and break it mid-word ("…gmail.co / m") on a narrow phone.
+        // The name; the email only as a small second line (report 2 #6).
         title: Text(
-          member.name.trim().isEmpty ? member.email : member.name,
+          member.label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
-          [
-            if (member.name.trim().isNotEmpty) member.email,
-            roleLabel(context, member.role),
-            if (member.isOwner) context.l10n.owner,
-            if (isMe) context.l10n.you,
-          ].join(' · '),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (member.email.isNotEmpty)
+              Text(
+                member.email,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            Text(
+              [
+                roleLabel(context, member.role),
+                if (member.isOwner) context.l10n.owner,
+                if (isMe) context.l10n.you,
+              ].join(' · '),
+            ),
+          ],
         ),
+        isThreeLine: member.email.isNotEmpty,
         trailing: IconButton(
           key: Key('member-actions-${member.uid}'),
+          tooltip: context.l10n.memberActionsFor(member.label),
           icon: const Icon(Icons.more_horiz),
           // A sheet from the bottom, like the rest of the app, not a pop-up
           // menu.
@@ -305,34 +320,72 @@ class _MemberCard extends StatelessWidget {
             final choice = await showInputSheet<String>(
               context: context,
               builder: (sheet) => PickSheet(
-                title: Text(
-                  member.name.trim().isNotEmpty ? member.name : member.email,
-                ),
+                title: Text(member.label),
                 children: [
+                  // A blocked choice stays visible, greyed, with the reason
+                  // under it — the only admin cannot demote or remove
+                  // themselves (report 2, "for you to check").
                   for (final role in ShopRole.values)
                     if (role != member.role)
-                      ListTile(
-                        leading: const Icon(Icons.badge_outlined),
-                        title: Text(
-                          context.l10n.makeRole(
-                            roleLabel(context, role).toLowerCase(),
-                          ),
+                      Builder(
+                        builder: (_) {
+                          final block = roleChangeBlockFor(
+                            actor: me,
+                            target: member,
+                            role: role,
+                            allMembers: members,
+                          );
+                          return ListTile(
+                            key: Key('member-role-${role.name}'),
+                            enabled: block == null,
+                            leading: const Icon(Icons.badge_outlined),
+                            title: Text(
+                              context.l10n.makeRole(
+                                roleLabel(context, role).toLowerCase(),
+                              ),
+                            ),
+                            subtitle: block == null
+                                ? null
+                                : Text(
+                                    ruleText(
+                                      context,
+                                      kMembershipMessages[block]!,
+                                    ),
+                                  ),
+                            onTap: () =>
+                                Navigator.of(sheet).pop('role:${role.name}'),
+                          );
+                        },
+                      ),
+                  Builder(
+                    builder: (_) {
+                      final block = removeBlockFor(
+                        actor: me,
+                        target: member,
+                        allMembers: members,
+                      );
+                      final red = Theme.of(sheet).colorScheme.error;
+                      return ListTile(
+                        key: const Key('member-remove'),
+                        enabled: block == null,
+                        leading: Icon(
+                          Icons.person_remove_outlined,
+                          color: block == null ? red : null,
                         ),
-                        onTap: () =>
-                            Navigator.of(sheet).pop('role:${role.name}'),
-                      ),
-                  ListTile(
-                    leading: Icon(
-                      Icons.person_remove_outlined,
-                      color: Theme.of(sheet).colorScheme.error,
-                    ),
-                    title: Text(
-                      context.l10n.removeFromShop,
-                      style: TextStyle(
-                        color: Theme.of(sheet).colorScheme.error,
-                      ),
-                    ),
-                    onTap: () => Navigator.of(sheet).pop('remove'),
+                        title: Text(
+                          context.l10n.removeFromShop,
+                          style: block == null
+                              ? TextStyle(color: red)
+                              : null,
+                        ),
+                        subtitle: block == null
+                            ? null
+                            : Text(
+                                ruleText(context, kMembershipMessages[block]!),
+                              ),
+                        onTap: () => Navigator.of(sheet).pop('remove'),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -349,6 +402,20 @@ class _MemberCard extends StatelessWidget {
       final role = choice == 'role:${ShopRole.admin.name}'
           ? ShopRole.admin
           : ShopRole.staff;
+      // One tap changed what somebody can see. Asked first (report 2 #7).
+      final sure = await confirmSheet(
+        context,
+        title: context.l10n.makeRoleQuestion(
+          member.label,
+          roleLabel(context, role).toLowerCase(),
+        ),
+        body: role == ShopRole.admin
+            ? context.l10n.makeAdminBody
+            : context.l10n.makeStaffBody,
+        yes: context.l10n.changeRole,
+        no: context.l10n.keep,
+      );
+      if (!sure || !context.mounted) return;
       final result = await whileBusy(
         context,
         shops.setRole(
@@ -368,9 +435,7 @@ class _MemberCard extends StatelessWidget {
     // Removing somebody takes their access away mid-shift. Asked first.
     final confirmed = await confirmSheet(
       context,
-      title: context.l10n.removeNamed(
-        member.name.isEmpty ? member.email : member.name,
-      ),
+      title: context.l10n.removeNamed(member.label),
       body: context.l10n.loseAccessNow,
       yes: context.l10n.remove,
       no: context.l10n.keep,
@@ -392,14 +457,9 @@ class _MemberCard extends StatelessWidget {
   }
 
   static String _initials(ShopMember member) {
-    final source = member.name.trim().isNotEmpty ? member.name : member.email;
-    final parts = source
-        .split(RegExp(r'[\s@._+-]+'))
-        .where((p) => p.isNotEmpty)
-        .toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase();
+    return initialsOf(
+      member.name.trim().isNotEmpty ? member.name : member.email.split('@').first,
+    );
   }
 }
 

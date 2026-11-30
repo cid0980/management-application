@@ -133,7 +133,15 @@ service cloud.firestore {
                    .data.ownerUid == request.auth.uid)
           || claimsInvite(shopId, uid);
 
-        allow update: if isAdminOf(shopId);
+        // An admin changes anything; a person may change only their own
+        // name (written after sign-up, report 2 #6) — never their role.
+        allow update: if isAdminOf(shopId)
+          || (signedIn()
+              && uid == request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['name'])
+              && request.resource.data.name is string
+              && request.resource.data.name.size() <= 80);
 
         // An admin removes people; anybody may remove THEMSELVES, which is
         // how deleting your own account works (a Google Play requirement).

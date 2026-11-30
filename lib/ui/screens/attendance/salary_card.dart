@@ -58,7 +58,7 @@ class _SalaryCardState extends State<SalaryCard> {
     return ExpenseActor(
       uid: a.user?.uid ?? '',
       isAdmin: a.isAdmin,
-      name: a.user?.name ?? '',
+      name: a.user?.label ?? '',
     );
   }
 

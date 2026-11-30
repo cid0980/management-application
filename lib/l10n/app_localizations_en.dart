@@ -6397,4 +6397,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reasonTappedTwice => 'Tapped twice';
+
+  @override
+  String get changeHowGiven => 'How was the change given?';
+
+  @override
+  String makeRoleQuestion(String name, String role) {
+    return 'Make $name $role?';
+  }
+
+  @override
+  String get makeAdminBody =>
+      'They will see costs, profit and reports, and can change settings and staff.';
+
+  @override
+  String get makeStaffBody =>
+      'They will no longer see reports or change settings and staff.';
+
+  @override
+  String get changeRole => 'Change';
+
+  @override
+  String memberActionsFor(String name) {
+    return 'Options for $name';
+  }
 }

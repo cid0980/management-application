@@ -64,7 +64,7 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
     name: _name.text,
     phone: _phone.text,
     address: _address.text,
-    gstin: _gstin.text,
+    gstin: _gstin.text.trim().toUpperCase(),
   );
 
   Future<void> _create() async {
@@ -210,6 +210,7 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                   border: const OutlineInputBorder(),
                   isDense: true,
                   helperText: context.l10n.gstinOptional,
+                  errorText: _fieldErrors['gstin'],
                 ),
                 onChanged: (_) => setState(() {}),
               ),

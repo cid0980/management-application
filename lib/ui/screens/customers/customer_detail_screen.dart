@@ -23,6 +23,7 @@ import '../../../data/second_hand_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/customers/customer_history.dart';
 import '../../../domain/common/money.dart';
+import '../../../domain/common/dates.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/customers/customer.dart';
@@ -275,7 +276,7 @@ class _Wallet extends StatelessWidget {
         ExpenseActor(
           uid: auth?.user?.uid ?? '',
           isAdmin: auth?.isAdmin ?? false,
-          name: auth?.user?.name ?? '',
+          name: auth?.user?.label ?? '',
         ),
       );
     }
@@ -626,9 +627,25 @@ class _HistoryState extends State<_History> {
                 ListTile(
                   key: Key('history-sale-${s.id}'),
                   title: Text(s.title),
+                  // The day, and a cancelled bill said so (report 2, #4).
+                  subtitle: Text(
+                    [
+                      if ((s.completedAt ?? s.createdAt) != null)
+                        formatDay((s.completedAt ?? s.createdAt)!),
+                      if (s.cancelled) l10n.cancelledStatus,
+                    ].join(' · '),
+                    style: s.cancelled
+                        ? TextStyle(color: Theme.of(context).colorScheme.error)
+                        : null,
+                  ),
                   trailing: Text(
                     rupees(s.total),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      decoration: s.cancelled
+                          ? TextDecoration.lineThrough
+                          : null,
+                    ),
                   ),
                   onTap: () => openPage(context, '/sales/${s.id}'),
                 ),

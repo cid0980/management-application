@@ -194,6 +194,15 @@ await check("shop B's admin cannot remove A's staff", () =>
 await check('staff cannot promote themselves to admin', () =>
   assertFails(setDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
     { role: 'admin', email: 'staff@shop.com' })));
+await check('staff can set their own name', () =>
+  assertSucceeds(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
+    { name: 'Suresh' })));
+await check('but not their role along with it', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
+    { name: 'Suresh', role: 'admin' })));
+await check("nor somebody else's name", () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff2'),
+    { name: 'Boss' })));
 await check('staff cannot add a new member', () =>
   assertFails(setDoc(doc(staffDb, 'shops/shop-a/members/uid-friend'),
     { role: 'admin', email: 'friend@x.com' })));

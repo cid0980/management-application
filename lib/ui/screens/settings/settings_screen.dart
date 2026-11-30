@@ -22,6 +22,7 @@ import '../../../app/auth_state.dart';
 import '../../../data/settings_repository.dart';
 import '../../../data/shop_repository.dart';
 import '../../../domain/shops/shop.dart';
+import '../../../l10n/rule_messages.dart';
 import '../../../domain/service/checklist.dart';
 import '../../../domain/settings/option_set.dart';
 import '../../../domain/settings/languages.dart';
@@ -1318,7 +1319,9 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
     if (!mounted) return;
     setState(() {
       _saving = false;
-      _errors = result.ok ? const {} : validateShop(updated).errors;
+      _errors = result.ok
+          ? const {}
+          : ruleTexts(context, validateShop(updated).errors);
     });
     if (result.ok) {
       _shop = result.shop ?? updated;
@@ -1801,6 +1804,7 @@ class _PublicWebAddressSection extends StatefulWidget {
 
 class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
   late final _controller = TextEditingController(text: widget.url);
+  String? _error;
 
   @override
   void dispose() {
@@ -1825,7 +1829,11 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
             hintText: 'https://your-shop.web.app',
             border: const OutlineInputBorder(),
             isDense: true,
+            errorText: _error,
           ),
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
         ),
         const SizedBox(height: 8),
         Align(
@@ -1833,6 +1841,13 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
           child: FilledButton(
             key: const Key('save-public-web-address'),
             onPressed: () async {
+              final problem = webAddressProblem(_controller.text);
+              setState(
+                () => _error = problem == null
+                    ? null
+                    : ruleText(context, problem),
+              );
+              if (problem != null) return;
               final repo = context.read<SettingsRepository>();
               final messenger = ScaffoldMessenger.of(context);
               final result = await whileBusy(

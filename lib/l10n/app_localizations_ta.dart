@@ -6309,4 +6309,28 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get reasonTappedTwice => 'இருமுறை தட்டியது';
+
+  @override
+  String get changeHowGiven => 'மீதி எப்படிக் கொடுக்கப்பட்டது?';
+
+  @override
+  String makeRoleQuestion(String name, String role) {
+    return '$name-ஐ $role ஆக்கவா?';
+  }
+
+  @override
+  String get makeAdminBody =>
+      'அவர்கள் அடக்க விலை, லாபம், அறிக்கைகளைப் பார்ப்பார்கள்; அமைப்புகளையும் பணியாளர்களையும் மாற்றலாம்.';
+
+  @override
+  String get makeStaffBody =>
+      'இனி அவர்கள் அறிக்கைகளைப் பார்க்கவோ அமைப்புகள், பணியாளர்களை மாற்றவோ முடியாது.';
+
+  @override
+  String get changeRole => 'மாற்று';
+
+  @override
+  String memberActionsFor(String name) {
+    return '$name-க்கான விருப்பங்கள்';
+  }
 }

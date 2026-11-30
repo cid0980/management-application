@@ -344,7 +344,7 @@ class AttendanceScreen extends StatelessWidget {
     if (!auth.isAdmin) {
       return MonthSheetScreen(
         uid: auth.user?.uid ?? '',
-        name: auth.user?.name ?? '',
+        name: auth.user?.label ?? '',
       );
     }
     final now = DateTime.now();

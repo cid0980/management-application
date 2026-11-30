@@ -176,21 +176,34 @@ class _SaleFormState extends State<SaleForm> {
     }
   }
 
-  /// A line with the picked type's percent off (none: no discount).
-  SaleItem _discounted(SaleItem item) {
+  /// The discount typed on each line by hand, kept beside [_items]: a group
+  /// discount never wipes it (report 2, #3).
+  final _ownDiscount = <num>[];
+
+  num _ownAt(int i) =>
+      i < _ownDiscount.length ? _ownDiscount[i] : _items[i].discount;
+
+  /// A line with the picked group's percent off, or its own typed discount
+  /// when that is larger; no group: its own discount.
+  SaleItem _discounted(SaleItem item, {num? own}) {
+    final mine = own ?? item.discount;
     final type = _discountType;
-    if (type == null) return item;
+    if (type == null) return item.copyWith(discount: mine);
     final pct = _settings?.discountTypes[type] ?? 0;
-    return item.copyWith(discount: roundMoney(item.gross * pct / 100));
+    final group = roundMoney(item.gross * pct / 100);
+    return item.copyWith(discount: group > mine ? group : mine);
+  }
+
+  void _addLine(SaleItem item) {
+    _ownDiscount.add(item.discount);
+    _items.add(_discounted(item));
   }
 
   void _pickDiscount(String? type) {
     setState(() {
       _discountType = type;
       for (var i = 0; i < _items.length; i++) {
-        _items[i] = type == null
-            ? _items[i].copyWith(discount: 0)
-            : _discounted(_items[i]);
+        _items[i] = _discounted(_items[i], own: _ownAt(i));
       }
     });
     _recompute();
@@ -217,7 +230,7 @@ class _SaleFormState extends State<SaleForm> {
     if (widget.existing == null) {
       try {
         final me = context.read<AuthState>().user;
-        _soldBy = me?.name ?? '';
+        _soldBy = me?.label ?? '';
         _soldByUid = me?.uid ?? '';
       } on ProviderNotFoundException {
         // Pumped bare in a test.
@@ -250,8 +263,10 @@ class _SaleFormState extends State<SaleForm> {
       _method = e.paymentMethod;
       _interState = e.interState;
       _items.addAll(e.items);
+      _ownDiscount.addAll(e.items.map((i) => i.discount));
     } else {
       _items.addAll(widget.initialItems);
+      _ownDiscount.addAll(widget.initialItems.map((i) => i.discount));
       _phone.text = widget.initialPhone;
       _name.text = widget.initialName;
     }
@@ -667,11 +682,21 @@ class _SaleFormState extends State<SaleForm> {
                     builder: (_) => _EditLineSheet(item: _items[i]),
                   );
                   if (edited == null || !mounted) return;
-                  setState(() => _items[i] = edited);
+                  setState(() {
+                    _items[i] = edited;
+                    // Typed by hand on the line: that is its own discount.
+                    while (_ownDiscount.length <= i) {
+                      _ownDiscount.add(0);
+                    }
+                    _ownDiscount[i] = edited.discount;
+                  });
                   _recompute();
                 },
                 onRemove: () {
-                  setState(() => _items.removeAt(i));
+                  setState(() {
+                    _items.removeAt(i);
+                    if (i < _ownDiscount.length) _ownDiscount.removeAt(i);
+                  });
                   _recompute();
                 },
               ),
@@ -1002,7 +1027,7 @@ class _SaleFormState extends State<SaleForm> {
       ),
     );
     if (picked == null) return;
-    setState(() => _items.add(_discounted(handsetLine(picked))));
+    setState(() => _addLine(handsetLine(picked)));
     _recompute();
   }
 
@@ -1021,7 +1046,7 @@ class _SaleFormState extends State<SaleForm> {
       ),
     );
     if (picked == null) return;
-    setState(() => _items.add(_discounted(picked)));
+    setState(() => _addLine(picked));
     _recompute();
   }
 
@@ -1050,7 +1075,7 @@ class _SaleFormState extends State<SaleForm> {
       builder: (_) => const _ManualLineDialog(),
     );
     if (item == null) return;
-    setState(() => _items.add(_discounted(item)));
+    setState(() => _addLine(item));
     _recompute();
   }
 }

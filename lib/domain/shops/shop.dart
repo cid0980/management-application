@@ -107,6 +107,27 @@ class ShopValidation {
   bool get hasWarnings => warnings.isNotEmpty;
 }
 
+/// True when [g] has a GSTIN's shape: 2 digits, a PAN (5 letters, 4 digits,
+/// 1 letter), then 3 letters or digits.
+bool isGstinShape(String g) =>
+    RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$').hasMatch(g);
+
+/// Null when [url] is empty or a web address (https://host.tld…); otherwise
+/// the reason in plain words.
+String? webAddressProblem(String url) {
+  final t = url.trim();
+  if (t.isEmpty) return null;
+  final u = Uri.tryParse(t);
+  if (u == null ||
+      !(u.scheme == 'https' || u.scheme == 'http') ||
+      !u.host.contains('.') ||
+      u.host.startsWith('.') ||
+      u.host.endsWith('.')) {
+    return 'That is not a web address — it starts with https:// like https://your-shop.web.app';
+  }
+  return null;
+}
+
 ShopValidation validateShop(Shop shop) {
   final errors = <String, String>{};
   final warnings = <String, String>{};
@@ -121,12 +142,17 @@ ShopValidation validateShop(Shop shop) {
     errors['phone'] = 'That is not a ten-digit mobile number';
   }
 
-  // 15 characters: two state digits, ten of PAN, then three more. Checked for
-  // shape only — verifying a GSTIN is the tax portal's job, and refusing a
-  // real one because of an over-strict pattern would stop the shop printing.
-  if (shop.gstin.isNotEmpty && shop.gstin.length != 15) {
-    warnings['gstin'] =
-        'A GSTIN is 15 characters — this one is ${shop.gstin.length}';
+  // 15 characters: two state digits, the ten of the PAN (five letters, four
+  // digits, a letter), then three letters or digits. Checked for shape only —
+  // verifying a GSTIN is the tax portal's job.
+  if (shop.gstin.isNotEmpty) {
+    final g = shop.gstin.trim().toUpperCase();
+    if (g.length != 15) {
+      errors['gstin'] = 'A GSTIN is 15 characters — this one is ${g.length}';
+    } else if (!isGstinShape(g)) {
+      errors['gstin'] =
+          'That is not a GSTIN — it starts with two digits and then the PAN';
+    }
   }
 
   if (shop.phone.isEmpty) {

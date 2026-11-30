@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/margins.dart';
 
 import '../../../data/shop_photos.dart' show isShopPhoto;
 import '../../../data/photo_uploader.dart';
@@ -356,12 +357,15 @@ class _ProductFormState extends State<ProductForm> {
             ),
           ]),
           _Section(context.l10n.pricing, [
-            _field(
-              'costPrice',
-              context.l10n.costPrice,
-              errors,
-              keyboard: TextInputType.number,
-            ),
+            // Cost and profit only for those allowed to see them (Settings >
+            // Staff can see cost and profit); a hidden cost is kept as it was.
+            if (canSeeMargins(context))
+              _field(
+                'costPrice',
+                context.l10n.costPrice,
+                errors,
+                keyboard: TextInputType.number,
+              ),
             _field(
               'sellingPrice',
               context.l10n.sellingPrice,
@@ -375,6 +379,7 @@ class _ProductFormState extends State<ProductForm> {
               errors,
               keyboard: TextInputType.number,
             ),
+            if (canSeeMargins(context))
             Card(
               margin: EdgeInsets.zero,
               child: Padding(

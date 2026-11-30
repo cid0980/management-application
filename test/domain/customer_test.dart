@@ -48,7 +48,14 @@ void main() {
 
     test('and is shown by number rather than as a blank row', () {
       expect(_c('a', name: '').display, '98765 43210');
-      expect(_c('a', name: '').initials, '9');
+      // A badge shows letters only; the screens draw a person icon instead.
+      expect(_c('a', name: '').initials, '?');
+    });
+
+    test('initials skip emoji and digits (report 2 #28)', () {
+      expect(_c('a', name: '😀 Ravi Kumar').initials, 'RK');
+      expect(_c('a', name: 'சுரேஷ்').initials, 'சு');
+      expect(_c('a', name: '123').initials, '?');
     });
   });
 

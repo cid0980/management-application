@@ -266,7 +266,7 @@ class _Actions extends StatelessWidget {
     // Who did it, for the history (#41).
     String who = '';
     try {
-      who = context.read<AuthState>().user?.name ?? '';
+      who = context.read<AuthState>().user?.label ?? '';
     } on ProviderNotFoundException {
       who = '';
     }

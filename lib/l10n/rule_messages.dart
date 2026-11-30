@@ -500,6 +500,15 @@ const Map<String, (String, String)> kRuleTranslations = {
     'இந்த ஸ்டாக் மாற்றம் எதற்கு என்று சொல்லுங்கள்',
     'यह स्टॉक बदलाव किसलिए है, बताएँ',
   ),
+  'That is not a GSTIN — it starts with two digits and then the PAN': (
+    'இது GSTIN இல்லை — இரண்டு இலக்கங்கள், பிறகு PAN எண் வர வேண்டும்',
+    'यह GSTIN नहीं है — पहले दो अंक, फिर PAN आता है',
+  ),
+  'That is not a web address — it starts with https:// like https://your-shop.web.app':
+      (
+        'இது இணைய முகவரி இல்லை — https:// என்று தொடங்க வேண்டும், உதா. https://your-shop.web.app',
+        'यह वेब पता नहीं है — यह https:// से शुरू होता है, जैसे https://your-shop.web.app',
+      ),
   'Follow-up overdue': ('பின்தொடர்தல் தாமதம்', 'फ़ॉलो-अप में देर'),
   'Open': ('திறந்தது', 'खुली'),
   'Dealt with': ('முடிக்கப்பட்டது', 'निपटाया गया'),

@@ -1779,5 +1779,11 @@
   "reasonCorrection": "सुधार",
   "reasonWrongPerson": "गलत व्यक्ति",
   "reasonWrongTime": "गलत समय",
-  "reasonTappedTwice": "दो बार दबाया"
+  "reasonTappedTwice": "दो बार दबाया",
+  "changeHowGiven": "छुट्टा कैसे दिया?",
+  "makeRoleQuestion": "{name} को {role} बनाएँ?",
+  "makeAdminBody": "वे लागत, मुनाफ़ा और रिपोर्ट देखेंगे, और सेटिंग व स्टाफ़ बदल सकेंगे।",
+  "makeStaffBody": "वे अब रिपोर्ट नहीं देख पाएँगे, न सेटिंग और स्टाफ़ बदल पाएँगे।",
+  "changeRole": "बदलें",
+  "memberActionsFor": "{name} के विकल्प"
 }

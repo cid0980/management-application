@@ -325,7 +325,11 @@ class FirestoreServiceStore extends ChangeNotifier
   }
 
   @override
-  Future<CompletionCheck> complete(String id, {String method = 'Cash'}) async {
+  Future<CompletionCheck> complete(
+    String id, {
+    String method = 'Cash',
+    String? changeMethod,
+  }) async {
     final ref = scope.serviceOrders.doc(id);
     return scope.firestore.runTransaction<CompletionCheck>((transaction) async {
       final snapshot = await transaction.get(ref);
@@ -370,7 +374,7 @@ class FirestoreServiceStore extends ChangeNotifier
               order,
               Collection(
                 amount: -changeOnHandover(order),
-                method: order.advanceMethod,
+                method: changeMethod ?? order.advanceMethod,
                 at: now,
               ),
             ))

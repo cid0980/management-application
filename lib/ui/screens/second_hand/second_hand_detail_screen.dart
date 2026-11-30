@@ -195,7 +195,9 @@ class SecondHandDetailScreen extends StatelessWidget {
           }),
           if (device.repairs.isNotEmpty)
             _Block(Icons.build_outlined, context.l10n.repairs, {
-              for (final r in device.repairs) r.description: rupees(r.amount),
+              // What each cost, only for those who may see costs.
+              for (final r in device.repairs)
+                r.description: canSeeMargins(context) ? rupees(r.amount) : ' ',
             }),
           _Block(Icons.fact_check_outlined, context.l10n.condition, {
             context.l10n.storedGrade: device.grade ?? context.l10n.notGraded,
@@ -395,7 +397,7 @@ class _Actions extends StatelessWidget {
                 context.read<SecondHandRepository>().devices,
               ),
               shop: shop,
-              staffName: context.read<AuthState>().user?.name ?? '',
+              staffName: context.read<AuthState>().user?.label ?? '',
               terms: [
                 en.purchaseTerm1,
                 en.purchaseTerm2,

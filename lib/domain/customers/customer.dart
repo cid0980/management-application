@@ -9,6 +9,7 @@
 /// `+919876543210` and `098765-43210`, which is exactly how they were.
 library;
 
+import '../common/initials.dart';
 import '../common/email.dart';
 import '../common/dates.dart';
 import '../common/phone.dart';
@@ -60,12 +61,7 @@ class Customer {
   /// For the avatar, and never empty — a walk-in recorded by number alone
   /// still has a number.
   String get initials {
-    final source = name.trim().isNotEmpty ? name.trim() : phone;
-    final parts = source.split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return (parts.first.substring(0, 1) + parts.elementAt(1).substring(0, 1))
-        .toUpperCase();
+    return initialsOf(name);
   }
 
   /// What the list and the autocomplete show.

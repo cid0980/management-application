@@ -100,7 +100,7 @@ class MoreScreen extends StatelessWidget {
               ),
             ),
             title: Text(
-              user?.name ?? user?.email ?? context.l10n.signedOut,
+              user?.label ?? context.l10n.signedOut,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             subtitle: Text(
