@@ -203,21 +203,28 @@ class _EnquiryRow extends StatelessWidget {
             ),
           ],
         ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            _LifecycleChip(lifecycle: lifecycle),
-            const SizedBox(height: 2),
-            // The raw status too, but only when it says something the pill
-            // does not ("Open / Open" said it twice — FM #55).
-            if (shopValue(context, enquiry.status).toLowerCase() !=
-                enquiryLifecycleLabel(context, lifecycle).toLowerCase())
-              Text(
-                shopValue(context, enquiry.status),
-                style: theme.textTheme.labelSmall,
-              ),
-          ],
+        // At most a third of the row: a long Tamil status took the whole
+        // width and the row could not be laid out (overflow sweep).
+        trailing: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 120),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _LifecycleChip(lifecycle: lifecycle),
+              // The raw status too, but only when it says something the
+              // pill does not ("Open / Open" said it twice — FM #55).
+              if (shopValue(context, enquiry.status).toLowerCase() !=
+                  enquiryLifecycleLabel(context, lifecycle).toLowerCase())
+                Text(
+                  shopValue(context, enquiry.status),
+                  style: theme.textTheme.labelSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                ),
+            ],
+          ),
         ),
         isThreeLine: true,
       ),

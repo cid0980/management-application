@@ -305,42 +305,49 @@ class _OrderRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (price > 0)
-                    Text(
-                      rupees(price),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+              // At most 120 wide, so "Due 03/12/2026" in Tamil cannot squeeze
+              // the status pill out of its row (overflow sweep).
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (price > 0)
+                      Text(
+                        rupees(price),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                  // One date style everywhere, with what the date is: the
-                  // day it went back for a closed job, the promised day
-                  // otherwise (report 2 #19).
-                  if (order.closed && order.completedAt != null)
-                    Text(
-                      l10n.rowHandedBack(formatDay(order.completedAt!)),
-                      style: theme.textTheme.bodySmall,
-                    )
-                  else if (due != null)
-                    Text(
-                      l10n.rowDue(formatDay(due)),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: lifecycle == OrderLifecycle.overdue
-                            ? c.stop
-                            : null,
+                    // One date style everywhere, with what the date is: the
+                    // day it went back for a closed job, the promised day
+                    // otherwise (report 2 #19).
+                    if (order.closed && order.completedAt != null)
+                      Text(
+                        l10n.rowHandedBack(formatDay(order.completedAt!)),
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.bodySmall,
+                      )
+                    else if (due != null)
+                      Text(
+                        l10n.rowDue(formatDay(due)),
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: lifecycle == OrderLifecycle.overdue
+                              ? c.stop
+                              : null,
+                        ),
                       ),
-                    ),
-                  const SizedBox(height: 4),
-                  if (call != null)
-                    IconButton.outlined(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: l10n.contactCall,
-                      onPressed: () => launchUrl(call),
-                      icon: const Icon(Icons.call_outlined),
-                    ),
-                ],
+                    const SizedBox(height: 4),
+                    if (call != null)
+                      IconButton.outlined(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: l10n.contactCall,
+                        onPressed: () => launchUrl(call),
+                        icon: const Icon(Icons.call_outlined),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

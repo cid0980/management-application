@@ -580,11 +580,18 @@ class _TillCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // At 360 wide this row ran 28 px (English) to 65 px (Tamil)
+                // past the card: the title wraps and the pill shrinks now
+                // (overflow sweep).
                 Row(
                   children: [
-                    Text(
-                      l10n.homeTodaysSales,
-                      style: muted.copyWith(fontWeight: FontWeight.w600),
+                    Flexible(
+                      flex: 3,
+                      child: Text(
+                        l10n.homeTodaysSales,
+                        maxLines: 2,
+                        style: muted.copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ),
                     const SizedBox(width: 4),
                     IconButton(
@@ -604,26 +611,33 @@ class _TillCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     if (billCount != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: billCount > 0
-                              ? Forest.lime
-                              : Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          l10n.homeBillsCount(billCount).toUpperCase(),
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: billCount > 0
-                                ? Forest.forest900
-                                : Forest.onForest,
+                      Flexible(
+                        flex: 2,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: billCount > 0
+                                  ? Forest.lime
+                                  : Colors.white.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(
+                              l10n.homeBillsCount(billCount).toUpperCase(),
+                              style: TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: billCount > 0
+                                    ? Forest.forest900
+                                    : Forest.onForest,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -938,8 +952,11 @@ class _BentoDeck extends StatelessWidget {
                           height: 1.1,
                         ),
                       ),
+                      // One line: two ran 6 px out of the 158-high card
+                      // (overflow sweep).
                       FitWordsText(
                         l10n.homeSaleSub,
+                        maxLines: 1,
                         style: const TextStyle(
                           color: Color(0xC7FFFFFF),
                           fontSize: 12,
