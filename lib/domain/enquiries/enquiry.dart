@@ -42,6 +42,7 @@ class Enquiry {
     this.model = '',
     this.moreModels = const [],
     this.budget = 0,
+    this.maxBudget = 0,
     this.quotedPrice = 0,
     this.status = 'Open',
     this.outcomeRef = '',
@@ -78,6 +79,10 @@ class Enquiry {
   /// What they said they would spend. Zero when they did not say, which is
   /// not the same as zero budget — see [hasBudget].
   final num budget;
+
+  /// The most they will go to, if they said (0 = not said). Apart from
+  /// [budget], what they would like to spend.
+  final num maxBudget;
 
   final num quotedPrice;
 
@@ -155,6 +160,7 @@ class Enquiry {
     String? model,
     List<String>? moreModels,
     num? budget,
+    num? maxBudget,
     num? quotedPrice,
     String? status,
     String? outcomeRef,
@@ -175,6 +181,7 @@ class Enquiry {
     model: model ?? this.model,
     moreModels: moreModels ?? this.moreModels,
     budget: budget ?? this.budget,
+    maxBudget: maxBudget ?? this.maxBudget,
     quotedPrice: quotedPrice ?? this.quotedPrice,
     status: status ?? this.status,
     outcomeRef: outcomeRef ?? this.outcomeRef,
@@ -204,6 +211,7 @@ class Enquiry {
           ]
         : const [],
     budget: asAmount(map['budget']),
+    maxBudget: asAmount(map['maxBudget']),
     quotedPrice: asAmount(map['quotedPrice']),
     // An unrecognised status is kept rather than guessed at: the list
     // shows it and `enquiryStatusOptions` offers it back.
@@ -228,6 +236,7 @@ class Enquiry {
     'model': model,
     if (moreModels.isNotEmpty) 'moreModels': moreModels,
     'budget': budget,
+    if (maxBudget > 0) 'maxBudget': maxBudget,
     'quotedPrice': quotedPrice,
     'status': status,
     'outcomeRef': outcomeRef,
@@ -283,6 +292,12 @@ EnquiryValidation validateEnquiry(
 
   if (enquiry.budget < 0 || enquiry.quotedPrice < 0) {
     errors['budget'] = 'A price cannot be negative';
+  }
+  if (enquiry.maxBudget > 0 &&
+      enquiry.budget > 0 &&
+      enquiry.maxBudget < enquiry.budget) {
+    errors['maxBudget'] =
+        'The most they will pay cannot be less than the budget';
   }
 
   // Won needs something to point at. Checked here as well as at the status

@@ -66,6 +66,7 @@ const Set<String> _moneyFields = {
   'sellingPrice',
   'mrp',
   'budget',
+  'maxBudget',
   'quotedPrice',
 };
 

@@ -1634,5 +1634,11 @@
   "pointsOffHint": "वॉलेट पॉइंट बंद हैं। मालिक सेटिंग्स > पैसा में चालू कर सकते हैं।",
   "pointsNeedCustomer": "पॉइंट रिकॉर्ड वाले ग्राहक को मिलते हैं: नंबर से चुनें।",
   "pointsThisBill": "यह बिल उनके वॉलेट में {amount} जोड़ेगा",
-  "addAnotherModel": "एक और मॉडल जोड़ें"
+  "addAnotherModel": "एक और मॉडल जोड़ें",
+  "maximumBudget": "अधिकतम बजट",
+  "thankYouTitle": "WhatsApp पर धन्यवाद भेजें?",
+  "notNow": "अभी नहीं",
+  "sendOnWhatsApp": "WhatsApp पर भेजें",
+  "thankYouSale": "{shop} से खरीदारी के लिए धन्यवाद! बिल {invoice}: {amount}। कभी भी मदद के लिए हाज़िर।",
+  "thankYouPurchase": "अपना {phone} {shop} को बेचने के लिए धन्यवाद। आपको दिया: {amount}।"
 }

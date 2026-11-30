@@ -5785,4 +5785,26 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get addAnotherModel => 'இன்னொரு மாடல் சேர்';
+
+  @override
+  String get maximumBudget => 'அதிகபட்ச பட்ஜெட்';
+
+  @override
+  String get thankYouTitle => 'WhatsApp-ல் நன்றி சொல்லவா?';
+
+  @override
+  String get notNow => 'இப்போது வேண்டாம்';
+
+  @override
+  String get sendOnWhatsApp => 'WhatsApp-ல் அனுப்பு';
+
+  @override
+  String thankYouSale(String shop, String invoice, String amount) {
+    return '$shop-ல் வாங்கியதற்கு நன்றி! பில் $invoice: $amount. எப்போதும் உதவ மகிழ்ச்சி.';
+  }
+
+  @override
+  String thankYouPurchase(String shop, String phone, String amount) {
+    return 'உங்கள் $phone-ஐ $shop-க்கு விற்றதற்கு நன்றி. உங்களுக்குக் கொடுத்தது: $amount.';
+  }
 }

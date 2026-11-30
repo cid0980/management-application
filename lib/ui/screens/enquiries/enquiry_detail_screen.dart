@@ -122,6 +122,8 @@ class EnquiryDetailScreen extends StatelessWidget {
             context.l10n.theirBudget: enquiry.hasBudget
                 ? rupees(enquiry.budget)
                 : context.l10n.theyDidNotSay,
+            if (enquiry.maxBudget > 0)
+              context.l10n.maximumBudget: rupees(enquiry.maxBudget),
             context.l10n.quoted: enquiry.quotedPrice > 0
                 ? rupees(enquiry.quotedPrice)
                 : context.l10n.notQuoted,

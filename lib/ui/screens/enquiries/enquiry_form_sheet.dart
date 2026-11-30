@@ -105,6 +105,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
       _c['brand']!.text = e.brand;
       _c['model']!.text = e.model;
       _c['budget']!.text = e.budget == 0 ? '' : e.budget.toString();
+      _c['maxBudget']!.text = e.maxBudget == 0 ? '' : e.maxBudget.toString();
       _c['quotedPrice']!.text = e.quotedPrice == 0
           ? ''
           : e.quotedPrice.toString();
@@ -187,6 +188,7 @@ class _EnquiryFormState extends State<EnquiryForm> {
     model: _c['model']!.text.trim(),
     moreModels: List.of(_moreModels),
     budget: asAmount(_c['budget']!.text),
+    maxBudget: asAmount(_c['maxBudget']!.text),
     quotedPrice: asAmount(_c['quotedPrice']!.text),
     status: widget.existing?.status ?? 'Open',
     outcomeRef: widget.existing?.outcomeRef ?? '',
@@ -482,6 +484,13 @@ class _EnquiryFormState extends State<EnquiryForm> {
               help: context.l10n.leaveEmptyIfNotSaid,
             ),
             _field(
+              'maxBudget',
+              context.l10n.maximumBudget,
+              errors,
+              keyboard: TextInputType.number,
+              help: context.l10n.leaveEmptyIfNotSaid,
+            ),
+            _field(
               'quotedPrice',
               context.l10n.whatTheyWereQuoted,
               errors,
@@ -602,6 +611,7 @@ const List<String> _fields = [
   'brand',
   'model',
   'budget',
+  'maxBudget',
   'quotedPrice',
   'handledBy',
   'notes',

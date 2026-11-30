@@ -51,6 +51,8 @@ class Sale {
     this.collections = const [],
     this.status = SaleStatus.draft,
     this.notes = '',
+    this.soldBy = '',
+    this.soldByUid = '',
     this.interState = false,
     this.pendingCompletion = false,
     this.completedAt,
@@ -91,6 +93,11 @@ class Sale {
 
   final SaleStatus status;
   final String notes;
+
+  /// The staff member who made the sale (name, and their uid when picked
+  /// from the staff list).
+  final String soldBy;
+  final String soldByUid;
   final DateTime? completedAt;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -194,6 +201,8 @@ class Sale {
     List<Collection>? collections,
     SaleStatus? status,
     String? notes,
+    String? soldBy,
+    String? soldByUid,
     bool? interState,
     bool? pendingCompletion,
     DateTime? completedAt,
@@ -213,6 +222,8 @@ class Sale {
     collections: collections ?? this.collections,
     status: status ?? this.status,
     notes: notes ?? this.notes,
+    soldBy: soldBy ?? this.soldBy,
+    soldByUid: soldByUid ?? this.soldByUid,
     interState: interState ?? this.interState,
     pendingCompletion: pendingCompletion ?? this.pendingCompletion,
     completedAt: completedAt ?? this.completedAt,
@@ -258,6 +269,8 @@ class Sale {
       _ => SaleStatus.draft,
     },
     notes: (map['notes'] ?? '').toString().trim(),
+    soldBy: (map['soldBy'] ?? '').toString().trim(),
+    soldByUid: (map['soldByUid'] ?? '').toString(),
     interState: map['interState'] == true,
     pendingCompletion: map['pendingCompletion'] == true,
     completedAt: normalizeDate(map['completedAt']),
@@ -279,6 +292,8 @@ class Sale {
     'collections': [for (final c in collections) c.toMap()],
     'status': status.name,
     'notes': notes,
+    if (soldBy.isNotEmpty) 'soldBy': soldBy,
+    if (soldByUid.isNotEmpty) 'soldByUid': soldByUid,
     'interState': interState,
     'pendingCompletion': pendingCompletion,
     'total': total,

@@ -4,6 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
+import '../../widgets/contact_buttons.dart';
+import '../service/technician_picker.dart';
+
 import '../../widgets/input_rules.dart';
 import '../../../l10n/value_labels.dart';
 
@@ -99,6 +102,23 @@ Future<Sale?> openSaleSheet(
       ),
     ),
   );
+  if (done is Sale && context.mounted && done.customerPhone.isNotEmpty) {
+    String shop = '';
+    try {
+      shop = context.read<AuthState>().shopName ?? '';
+    } on ProviderNotFoundException {
+      shop = '';
+    }
+    await offerThankYou(
+      context,
+      phone: done.customerPhone,
+      message: context.l10n.thankYouSale(
+        shop,
+        done.invoiceNumber,
+        rupees(done.total),
+      ),
+    );
+  }
   return done is Sale ? done : null;
 }
 
@@ -140,6 +160,10 @@ class _SaleFormState extends State<SaleForm> {
   /// Financed: how the down payment was paid.
   String _downMethod = 'Cash';
   final _items = <SaleItem>[];
+
+  /// Who made the sale: whoever is signed in, unless another is picked.
+  String _soldBy = '';
+  String _soldByUid = '';
 
   /// The discount type picked for this bill ("Family"), or null.
   String? _discountType;
@@ -190,9 +214,20 @@ class _SaleFormState extends State<SaleForm> {
     for (final c in [_phone, _name, _paid, _wallet, ..._split.values]) {
       c.addListener(_recompute);
     }
+    if (widget.existing == null) {
+      try {
+        final me = context.read<AuthState>().user;
+        _soldBy = me?.name ?? '';
+        _soldByUid = me?.uid ?? '';
+      } on ProviderNotFoundException {
+        // Pumped bare in a test.
+      }
+    }
     final e = widget.existing;
     if (e != null) {
       _phone.text = e.customerPhone;
+      _soldBy = e.soldBy;
+      _soldByUid = e.soldByUid;
       _name.text = e.customerName;
       // A completed bill shows exactly what was paid, 0 included; only a
       // draft's untouched box stays empty (= paid in full).
@@ -288,6 +323,8 @@ class _SaleFormState extends State<SaleForm> {
     status: widget.existing?.status ?? SaleStatus.draft,
     completedAt: widget.existing?.completedAt,
     createdAt: widget.existing?.createdAt,
+    soldBy: _soldBy,
+    soldByUid: _soldByUid,
   );
 
   /// What the typed boxes come to: paid, by method, and any change.
@@ -710,6 +747,17 @@ class _SaleFormState extends State<SaleForm> {
                   ),
                 ],
               ),
+            ),
+          ]),
+          _Section(context.l10n.takenBy, [
+            TechnicianPicker(
+              key: const Key('sale-sold-by'),
+              uid: _soldByUid,
+              name: _soldBy,
+              onPicked: (uid, name) => setState(() {
+                _soldByUid = uid;
+                _soldBy = name;
+              }),
             ),
           ]),
           _Section(context.l10n.payment, [

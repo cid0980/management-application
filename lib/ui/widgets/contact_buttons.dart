@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'input_sheet.dart';
+
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -172,4 +175,35 @@ class SwipeToContact extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// After a sale or a purchase: one tap opens WhatsApp with a thank-you
+/// already written; "Not now" closes it. Nothing is sent by itself.
+Future<void> offerThankYou(
+  BuildContext context, {
+  required String phone,
+  required String message,
+}) async {
+  final uri = whatsAppUri(phone, message);
+  if (uri == null || !context.mounted) return;
+  final send = await showInputSheet<bool>(
+    context: context,
+    builder: (sheet) => InputSheet(
+      title: Text(sheet.l10n.thankYouTitle),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(sheet).pop(false),
+          child: Text(sheet.l10n.notNow),
+        ),
+        FilledButton.icon(
+          key: const Key('thank-you-send'),
+          onPressed: () => Navigator.of(sheet).pop(true),
+          icon: const Icon(Icons.chat_outlined),
+          label: Text(sheet.l10n.sendOnWhatsApp),
+        ),
+      ],
+    ),
+  );
+  if (send == true && context.mounted) await openContactLink(context, uri);
 }

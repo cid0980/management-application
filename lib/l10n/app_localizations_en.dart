@@ -5928,4 +5928,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addAnotherModel => 'Add another model';
+
+  @override
+  String get maximumBudget => 'Maximum budget';
+
+  @override
+  String get thankYouTitle => 'Say thank you on WhatsApp?';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get sendOnWhatsApp => 'Send on WhatsApp';
+
+  @override
+  String thankYouSale(String shop, String invoice, String amount) {
+    return 'Thank you for shopping at $shop! Bill $invoice: $amount. We are happy to help any time.';
+  }
+
+  @override
+  String thankYouPurchase(String shop, String phone, String amount) {
+    return 'Thank you for selling your $phone to $shop. Paid to you: $amount.';
+  }
 }

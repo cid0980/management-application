@@ -5726,4 +5726,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get addAnotherModel => 'एक और मॉडल जोड़ें';
+
+  @override
+  String get maximumBudget => 'अधिकतम बजट';
+
+  @override
+  String get thankYouTitle => 'WhatsApp पर धन्यवाद भेजें?';
+
+  @override
+  String get notNow => 'अभी नहीं';
+
+  @override
+  String get sendOnWhatsApp => 'WhatsApp पर भेजें';
+
+  @override
+  String thankYouSale(String shop, String invoice, String amount) {
+    return '$shop से खरीदारी के लिए धन्यवाद! बिल $invoice: $amount। कभी भी मदद के लिए हाज़िर।';
+  }
+
+  @override
+  String thankYouPurchase(String shop, String phone, String amount) {
+    return 'अपना $phone $shop को बेचने के लिए धन्यवाद। आपको दिया: $amount।';
+  }
 }

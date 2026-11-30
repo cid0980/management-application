@@ -6,6 +6,9 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
+import '../../../app/auth_state.dart';
+import '../../widgets/contact_buttons.dart';
+
 import '../../widgets/fact_icons.dart';
 import '../../widgets/input_rules.dart';
 
@@ -125,8 +128,33 @@ Future<void> openPurchaseSheet(
   // "…& buy another from this seller" closes the form with the phone just
   // bought and opens the next one with the seller already filled in.
   var result = await open(sameSellerAs);
+  SecondHandDevice? last;
   while (result is AnotherPurchase && context.mounted) {
+    last = result.saved;
     result = await open(result.saved);
+  }
+  if (result is SecondHandDevice) last = result;
+  // A new purchase: thank the seller, one tap (not for an edit).
+  final bought = last;
+  if (existing == null &&
+      bought != null &&
+      bought.sellerPhone.isNotEmpty &&
+      context.mounted) {
+    String shop = '';
+    try {
+      shop = context.read<AuthState>().shopName ?? '';
+    } on ProviderNotFoundException {
+      shop = '';
+    }
+    await offerThankYou(
+      context,
+      phone: bought.sellerPhone,
+      message: context.l10n.thankYouPurchase(
+        shop,
+        bought.title,
+        rupees(bought.paidToSeller),
+      ),
+    );
   }
 }
 
@@ -763,7 +791,7 @@ class _PurchaseFormState extends State<PurchaseForm> {
       }(), label: l10n.printingNow);
     }
     if (!mounted) return;
-    navigator.pop(another ? AnotherPurchase(stored) : null);
+    navigator.pop(another ? AnotherPurchase(stored) : stored);
     messenger.showSnackBar(
       SnackBar(
         content: Text(another ? '$said · ${l10n.buyNextFromSeller}' : said),

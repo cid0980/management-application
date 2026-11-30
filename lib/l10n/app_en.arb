@@ -6694,5 +6694,51 @@
   "addAnotherModel": "Add another model",
   "@addAnotherModel": {
     "description": "Enquiry: keep this model and type the next"
+  },
+  "maximumBudget": "Maximum budget",
+  "@maximumBudget": {
+    "description": "Enquiry: the most they will pay"
+  },
+  "thankYouTitle": "Say thank you on WhatsApp?",
+  "@thankYouTitle": {
+    "description": "WhatsApp thank-you"
+  },
+  "notNow": "Not now",
+  "@notNow": {
+    "description": "WhatsApp thank-you"
+  },
+  "sendOnWhatsApp": "Send on WhatsApp",
+  "@sendOnWhatsApp": {
+    "description": "WhatsApp thank-you"
+  },
+  "thankYouSale": "Thank you for shopping at {shop}! Bill {invoice}: {amount}. We are happy to help any time.",
+  "@thankYouSale": {
+    "description": "WhatsApp thank-you",
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      },
+      "invoice": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "thankYouPurchase": "Thank you for selling your {phone} to {shop}. Paid to you: {amount}.",
+  "@thankYouPurchase": {
+    "description": "WhatsApp thank-you",
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

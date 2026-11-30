@@ -13,6 +13,10 @@ library;
 import 'package:flutter/widgets.dart';
 
 const Map<String, (String, String)> kRuleTranslations = {
+  'The most they will pay cannot be less than the budget': (
+    'அதிகபட்ச தொகை பட்ஜெட்டை விடக் குறைவாக இருக்க முடியாது',
+    'अधिकतम रकम बजट से कम नहीं हो सकती',
+  ),
   'That is the same number as above': (
     'இது மேலே உள்ள அதே எண்',
     'यह ऊपर वाला ही नंबर है',

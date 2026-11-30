@@ -1634,5 +1634,11 @@
   "pointsOffHint": "வாலட் புள்ளிகள் அணைக்கப்பட்டுள்ளன. உரிமையாளர் அமைப்புகள் > பணம் இல் இயக்கலாம்.",
   "pointsNeedCustomer": "புள்ளிகள் பதிவுள்ள வாடிக்கையாளருக்கே: எண்ணால் தேர்ந்தெடுக்கவும்.",
   "pointsThisBill": "இந்த பில் அவர்கள் வாலட்டில் {amount} சேர்க்கும்",
-  "addAnotherModel": "இன்னொரு மாடல் சேர்"
+  "addAnotherModel": "இன்னொரு மாடல் சேர்",
+  "maximumBudget": "அதிகபட்ச பட்ஜெட்",
+  "thankYouTitle": "WhatsApp-ல் நன்றி சொல்லவா?",
+  "notNow": "இப்போது வேண்டாம்",
+  "sendOnWhatsApp": "WhatsApp-ல் அனுப்பு",
+  "thankYouSale": "{shop}-ல் வாங்கியதற்கு நன்றி! பில் {invoice}: {amount}. எப்போதும் உதவ மகிழ்ச்சி.",
+  "thankYouPurchase": "உங்கள் {phone}-ஐ {shop}-க்கு விற்றதற்கு நன்றி. உங்களுக்குக் கொடுத்தது: {amount}."
 }

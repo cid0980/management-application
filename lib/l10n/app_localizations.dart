@@ -9935,6 +9935,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another model'**
   String get addAnotherModel;
+
+  /// Enquiry: the most they will pay
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum budget'**
+  String get maximumBudget;
+
+  /// WhatsApp thank-you
+  ///
+  /// In en, this message translates to:
+  /// **'Say thank you on WhatsApp?'**
+  String get thankYouTitle;
+
+  /// WhatsApp thank-you
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// WhatsApp thank-you
+  ///
+  /// In en, this message translates to:
+  /// **'Send on WhatsApp'**
+  String get sendOnWhatsApp;
+
+  /// WhatsApp thank-you
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for shopping at {shop}! Bill {invoice}: {amount}. We are happy to help any time.'**
+  String thankYouSale(String shop, String invoice, String amount);
+
+  /// WhatsApp thank-you
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for selling your {phone} to {shop}. Paid to you: {amount}.'**
+  String thankYouPurchase(String shop, String phone, String amount);
 }
 
 class _AppLocalizationsDelegate
