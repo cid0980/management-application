@@ -3,6 +3,9 @@ import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../../domain/settings/shop_settings.dart';
+import '../../../data/settings_repository.dart';
+
 import '../../widgets/photo_strip.dart';
 import '../../widgets/shop_photo_image.dart';
 import '../../../data/signatures.dart';
@@ -1114,6 +1117,42 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
               prefixIcon: const Icon(Icons.build_outlined),
               errorText: _whatError,
             ),
+          ),
+          const SizedBox(height: 6),
+          // Taps, not typing: the shop's repair types (Settings), one or
+          // more; anything else can still be typed above.
+          Builder(
+            builder: (context) {
+              List<String> types;
+              try {
+                types = context
+                    .watch<SettingsRepository>()
+                    .settings
+                    .list(OptionKind.repairWork)
+                    .values;
+              } on ProviderNotFoundException {
+                types = kRepairWork;
+              }
+              final picked = _what.text
+                  .split(',')
+                  .map((p) => p.trim())
+                  .where((p) => p.isNotEmpty)
+                  .toSet();
+              return ToggleRow(
+                keyPrefix: 'repair-work',
+                values: types,
+                picked: picked,
+                onToggle: (v, on) => setState(() {
+                  final next = [
+                    for (final p in picked)
+                      if (p != v) p,
+                    if (on) v,
+                  ];
+                  _what.text = next.join(', ');
+                  _whatError = null;
+                }),
+              );
+            },
           ),
           const SizedBox(height: 12),
           TextField(

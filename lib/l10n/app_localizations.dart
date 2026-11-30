@@ -9893,6 +9893,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back the way it came'**
   String get refundSameWays;
+
+  /// Remove the picked customer from a new bill
+  ///
+  /// In en, this message translates to:
+  /// **'Not this customer'**
+  String get notThisCustomer;
+
+  /// Settings list: repair types
+  ///
+  /// In en, this message translates to:
+  /// **'Repair types'**
+  String get optionRepairWork;
+
+  /// Settings list: repair types
+  ///
+  /// In en, this message translates to:
+  /// **'Offered when a bought phone comes back from repair.'**
+  String get hintRepairWork;
+
+  /// New bill points line
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet points are off. The owner can turn them on in Settings > Money.'**
+  String get pointsOffHint;
+
+  /// New bill points line
+  ///
+  /// In en, this message translates to:
+  /// **'Points go to a customer with a record: pick them by their number.'**
+  String get pointsNeedCustomer;
+
+  /// New bill points line
+  ///
+  /// In en, this message translates to:
+  /// **'This bill puts {amount} on their wallet'**
+  String pointsThisBill(String amount);
 }
 
 class _AppLocalizationsDelegate

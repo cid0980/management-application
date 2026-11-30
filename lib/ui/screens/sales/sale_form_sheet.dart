@@ -10,6 +10,7 @@ import '../../../l10n/value_labels.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/settings_repository.dart';
+import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../data/customer_repository.dart';
 import '../../widgets/save_guard.dart';
@@ -300,6 +301,13 @@ class _SaleFormState extends State<SaleForm> {
   );
 
   void _recompute() {
+    // A different number typed: the picked customer no longer applies, or
+    // the bill would be saved under them.
+    final picked = _customer;
+    if (picked != null &&
+        normalizePhone(_phone.text) != normalizePhone(picked.phone)) {
+      _customer = null;
+    }
     final checked = validateSale(_asSale());
     final errors = {...checked.errors};
     // The wallet box against what this customer's wallet holds.
@@ -567,6 +575,10 @@ class _SaleFormState extends State<SaleForm> {
             _CustomerMatch(
               phone: _phone.text,
               picked: _customer,
+              onCleared: () {
+                setState(() => _customer = null);
+                _recompute();
+              },
               onPicked: (c) {
                 setState(() {
                   _customer = c;
@@ -638,7 +650,7 @@ class _SaleFormState extends State<SaleForm> {
                 } on ProviderNotFoundException {
                   types = const {};
                 }
-                if (types.isEmpty || _items.isEmpty) {
+                if (types.isEmpty) {
                   return const SizedBox.shrink();
                 }
                 const none = '';
@@ -821,6 +833,42 @@ class _SaleFormState extends State<SaleForm> {
               ),
               const SizedBox(height: 10),
             ],
+            // Wallet points, always in sight: what this bill puts on the
+            // customer's wallet, or that points are off (Settings > Money).
+            Builder(
+              builder: (context) {
+                final rules = _settings;
+                if (rules == null) return const SizedBox.shrink();
+                // On what is paid now, as the points themselves are.
+                final earn = rules.rewardFor(
+                  _payment.paidBy.values.fold<num>(0, (a, b) => a + b),
+                );
+                final text = rules.rewardEvery <= 0
+                    ? context.l10n.pointsOffHint
+                    : (_bookMatch == null
+                          ? context.l10n.pointsNeedCustomer
+                          : context.l10n.pointsThisBill(rupees(earn)));
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.account_balance_wallet_outlined,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          text,
+                          key: const Key('sale-points'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
             if (_shopChargesGst)
               SwitchListTile(
                 key: const Key('sale-inter-state'),
@@ -965,20 +1013,27 @@ class _CustomerMatch extends StatelessWidget {
     required this.phone,
     required this.picked,
     required this.onPicked,
+    this.onCleared,
   });
 
   final String phone;
   final Customer? picked;
   final ValueChanged<Customer> onPicked;
 
+  /// The X on the picked customer: the bill is no longer theirs.
+  final VoidCallback? onCleared;
+
   @override
   Widget build(BuildContext context) {
     if (picked != null) {
       return Align(
         alignment: Alignment.centerLeft,
-        child: Chip(
+        child: InputChip(
+          key: const Key('sale-customer-picked'),
           avatar: const Icon(Icons.person, size: 16),
           label: Text(picked!.display),
+          onDeleted: onCleared,
+          deleteButtonTooltipMessage: context.l10n.notThisCustomer,
         ),
       );
     }

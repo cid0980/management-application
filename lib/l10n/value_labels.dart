@@ -16,6 +16,15 @@ String shopValue(BuildContext context, String value) {
 }
 
 const Map<String, (String, String)> _values = {
+  // Repair types (kRepairWork).
+  'Display': ('டிஸ்ப்ளே', 'डिस्प्ले'),
+  'Battery': ('பேட்டரி', 'बैटरी'),
+  'Charging port': ('சார்ஜிங் போர்ட்', 'चार्जिंग पोर्ट'),
+  'Back panel': ('பின் பேனல்', 'बैक पैनल'),
+  'Camera': ('கேமரா', 'कैमरा'),
+  'Buttons': ('பட்டன்கள்', 'बटन'),
+  'Software': ('சாஃப்ட்வேர்', 'सॉफ़्टवेयर'),
+  'Water damage': ('தண்ணீர் சேதம்', 'पानी से खराबी'),
   // How a bill was paid (report #28, #43).
   'Cash': ('ரொக்கம்', 'नकद'),
   'Card': ('கார்டு', 'कार्ड'),

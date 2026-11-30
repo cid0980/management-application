@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../data/shop_photos.dart' show isShopPhoto;
+import '../../../data/photo_uploader.dart';
+import '../../widgets/photo_strip.dart';
+
 import '../../../domain/common/money.dart';
 
 import '../../widgets/fact_icons.dart';
@@ -37,6 +41,14 @@ Future<void> openProductSheet(BuildContext context, {Product? existing}) async {
   final repo = context.read<ProductRepository>();
   final settings = context.read<SettingsRepository>();
   final drafts = context.read<DraftStore>();
+  // Optional: without it the form has no photo slots (a test may pump it
+  // bare).
+  PhotoUploader? photos;
+  try {
+    photos = context.read<PhotoUploader>();
+  } on ProviderNotFoundException {
+    photos = null;
+  }
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -49,6 +61,7 @@ Future<void> openProductSheet(BuildContext context, {Product? existing}) async {
         ChangeNotifierProvider<ProductRepository>.value(value: repo),
         ChangeNotifierProvider<SettingsRepository>.value(value: settings),
         Provider<DraftStore>.value(value: drafts),
+        if (photos != null) Provider<PhotoUploader>.value(value: photos),
       ],
       child: FractionallySizedBox(
         heightFactor: 0.95,
@@ -97,7 +110,7 @@ class _ProductFormState extends State<ProductForm> {
       _c['reorderLevel']!.text = e.reorderLevel == 0 ? '' : '${e.reorderLevel}';
       _c['notes']!.text = e.notes;
       _category = e.category;
-      _photos.addAll(e.photos);
+      _photos.addAll(e.photos.where(isShopPhoto));
     } else {
       _restoreDraft();
     }
@@ -127,7 +140,7 @@ class _ProductFormState extends State<ProductForm> {
       if (photos is Iterable) {
         _photos
           ..clear()
-          ..addAll(photos.map((p) => '$p'));
+          ..addAll(photos.map((p) => '$p').where(isShopPhoto));
       }
     });
     _recompute();
@@ -407,42 +420,21 @@ class _ProductFormState extends State<ProductForm> {
               ),
           ]),
           _Section(context.l10n.photo, [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (var i = 0; i < _photos.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    InputChip(
-                      label: Text(
-                        i == 0
-                            ? context.l10n.mainPhoto
-                            : context.l10n.photoNumbered('${i + 1}'),
-                      ),
-                      onDeleted: () {
-                        setState(() => _photos.removeAt(i));
-                        _recompute();
-                      },
-                    ),
-                  ],
-                ],
-              ),
+            // Real photos from the camera or gallery; the first is the main
+            // one. (The old button only added an empty "Main photo" chip.)
+            PhotoStrip(
+              keyPrefix: 'product-photo',
+              photos: _photos,
+              onAdd: (url) async {
+                setState(() => _photos.add(url));
+                _recompute();
+              },
+              onRemove: (url) {
+                setState(() => _photos.remove(url));
+                _recompute();
+              },
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () {
-                  setState(() => _photos.add('photo://${_photos.length + 1}'));
-                  _recompute();
-                },
-                icon: const Icon(Icons.add_a_photo_outlined),
-                label: Text(
-                  _photos.isEmpty
-                      ? context.l10n.addAPhoto
-                      : context.l10n.addAnother,
-                ),
-              ),
-            ),
+            const SizedBox(height: 8),
             _field('notes', context.l10n.notes, errors, lines: 3),
           ]),
           if (_result.hasWarnings) _Warnings(warnings: _result.warnings),

@@ -114,6 +114,7 @@ String optionKindLabel(BuildContext context, OptionKind kind) => switch (kind) {
   OptionKind.ram => context.l10n.optionRam,
   OptionKind.rom => context.l10n.optionRom,
   OptionKind.expenseKinds => context.l10n.optionExpenseKinds,
+  OptionKind.repairWork => context.l10n.optionRepairWork,
 };
 
 /// A condition-checklist item, by its stored key. The English is the same
@@ -242,4 +243,5 @@ String optionKindHint(BuildContext context, OptionKind kind) => switch (kind) {
   OptionKind.ram => context.l10n.hintRam,
   OptionKind.rom => context.l10n.hintRom,
   OptionKind.expenseKinds => context.l10n.hintExpenseKinds,
+  OptionKind.repairWork => context.l10n.hintRepairWork,
 };

@@ -1627,5 +1627,11 @@
   "wholeNumbersOnly": "केवल पूरी संख्या",
   "changeGivenBack": "वापस दिया छुट्टा",
   "financePays": "{company} देगा",
-  "refundSameWays": "जैसे आया वैसे वापस"
+  "refundSameWays": "जैसे आया वैसे वापस",
+  "notThisCustomer": "यह ग्राहक नहीं",
+  "optionRepairWork": "रिपेयर के प्रकार",
+  "hintRepairWork": "खरीदा फ़ोन रिपेयर से लौटने पर दिखाए जाते हैं।",
+  "pointsOffHint": "वॉलेट पॉइंट बंद हैं। मालिक सेटिंग्स > पैसा में चालू कर सकते हैं।",
+  "pointsNeedCustomer": "पॉइंट रिकॉर्ड वाले ग्राहक को मिलते हैं: नंबर से चुनें।",
+  "pointsThisBill": "यह बिल उनके वॉलेट में {amount} जोड़ेगा"
 }

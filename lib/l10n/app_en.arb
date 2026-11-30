@@ -6661,5 +6661,34 @@
   "refundSameWays": "Back the way it came",
   "@refundSameWays": {
     "description": "Cancel a split bill: each part back by its own method"
+  },
+  "notThisCustomer": "Not this customer",
+  "@notThisCustomer": {
+    "description": "Remove the picked customer from a new bill"
+  },
+  "optionRepairWork": "Repair types",
+  "@optionRepairWork": {
+    "description": "Settings list: repair types"
+  },
+  "hintRepairWork": "Offered when a bought phone comes back from repair.",
+  "@hintRepairWork": {
+    "description": "Settings list: repair types"
+  },
+  "pointsOffHint": "Wallet points are off. The owner can turn them on in Settings > Money.",
+  "@pointsOffHint": {
+    "description": "New bill points line"
+  },
+  "pointsNeedCustomer": "Points go to a customer with a record: pick them by their number.",
+  "@pointsNeedCustomer": {
+    "description": "New bill points line"
+  },
+  "pointsThisBill": "This bill puts {amount} on their wallet",
+  "@pointsThisBill": {
+    "description": "New bill points line",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

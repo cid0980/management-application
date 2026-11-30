@@ -11,28 +11,29 @@ ShopSettings _settings({
   List<String> colours = const ['Black'],
   List<String> complaints = const ['Not charging'],
   List<String> checklist = const ['Display OK'],
-}) =>
-    ShopSettings(
-      lists: {
-        OptionKind.brands: OptionSet(brands),
-        OptionKind.colours: OptionSet(colours),
-        OptionKind.complaintTypes: OptionSet(complaints),
-      },
-      modelsByBrand: {
-        for (final e in models.entries) e.key: OptionSet(e.value),
-      },
-      preDeliveryChecklist: OptionSet(checklist),
-    );
+}) => ShopSettings(
+  lists: {
+    OptionKind.brands: OptionSet(brands),
+    OptionKind.colours: OptionSet(colours),
+    OptionKind.complaintTypes: OptionSet(complaints),
+  },
+  modelsByBrand: {for (final e in models.entries) e.key: OptionSet(e.value)},
+  preDeliveryChecklist: OptionSet(checklist),
+);
 
 void main() {
   group('models hang off brands', () {
     test('asking for a brand gives only its models', () {
-      final settings = _settings(models: const {
-        'samsung': ['Galaxy A54', 'Galaxy M14'],
-        'apple': ['iPhone 11'],
-      });
-      expect(settings.modelsFor('Samsung').values,
-          ['Galaxy A54', 'Galaxy M14']);
+      final settings = _settings(
+        models: const {
+          'samsung': ['Galaxy A54', 'Galaxy M14'],
+          'apple': ['iPhone 11'],
+        },
+      );
+      expect(settings.modelsFor('Samsung').values, [
+        'Galaxy A54',
+        'Galaxy M14',
+      ]);
       expect(settings.modelsFor('Apple').values, ['iPhone 11']);
     });
 
@@ -48,10 +49,12 @@ void main() {
     });
 
     test('brandsWithModels names only the brands that have any', () {
-      final settings = _settings(models: const {
-        'samsung': ['Galaxy A54'],
-        'apple': <String>[],
-      });
+      final settings = _settings(
+        models: const {
+          'samsung': ['Galaxy A54'],
+          'apple': <String>[],
+        },
+      );
       expect(settings.brandsWithModels, ['Samsung']);
       expect(settings.modelCount, 1);
     });
@@ -103,9 +106,25 @@ void main() {
         // Expense types came later: a document from before them has no
         // such key, which is "never set" (see the next test).
         if (kind == OptionKind.expenseKinds) continue;
+        if (kind == OptionKind.repairWork) continue; // the same, added later
+
         expect(settings.list(kind).isEmpty, isTrue, reason: kind.name);
       }
       expect(settings.preDeliveryChecklist.isEmpty, isTrue);
+    });
+
+    test('repair types: never saved gets the usual ones; emptied stays '
+        'empty', () {
+      expect(
+        ShopSettings.fromMap(const {}).list(OptionKind.repairWork).values,
+        kRepairWork,
+      );
+      expect(
+        ShopSettings.fromMap(const {'repairWork': <String>[]})
+            .list(OptionKind.repairWork)
+            .isEmpty,
+        isTrue,
+      );
     });
 
     test('expense types: never saved gets the usual ones; emptied stays '
@@ -115,9 +134,9 @@ void main() {
         contains('Tea & food'),
       );
       expect(
-        ShopSettings.fromMap(const {
-          'expenseKinds': <String>[],
-        }).list(OptionKind.expenseKinds).isEmpty,
+        ShopSettings.fromMap(const {'expenseKinds': <String>[]})
+            .list(OptionKind.expenseKinds)
+            .isEmpty,
         isTrue,
       );
       expect(
@@ -132,15 +151,21 @@ void main() {
   group('reading and writing the document', () {
     test('what is written reads back the same', () {
       final settings = ShopSettings(
-        lists: {OptionKind.brands: OptionSet(['Samsung', 'Nokia'])},
-        modelsByBrand: {'samsung': OptionSet(['Galaxy A54'])},
+        lists: {
+          OptionKind.brands: OptionSet(['Samsung', 'Nokia']),
+        },
+        modelsByBrand: {
+          'samsung': OptionSet(['Galaxy A54']),
+        },
         preDeliveryChecklist: OptionSet(['Display OK', 'Charging tested']),
       );
       final back = ShopSettings.fromMap(settings.toMap());
       expect(back.list(OptionKind.brands).values, ['Samsung', 'Nokia']);
       expect(back.modelsFor('Samsung').values, ['Galaxy A54']);
-      expect(back.preDeliveryChecklist.values,
-          ['Display OK', 'Charging tested']);
+      expect(back.preDeliveryChecklist.values, [
+        'Display OK',
+        'Charging tested',
+      ]);
     });
 
     test('the checklist keeps its order through a round trip', () {

@@ -276,6 +276,29 @@ void main() {
       expect(h.sales.sales.single.invoiceNumber, 'INV-20260304-001');
     });
 
+    testWidgets('a picked customer can be taken off, and goes when another '
+        'number is typed', (tester) async {
+      await pumpSales(tester, const SaleForm());
+      await tester.enterText(find.byKey(const Key('sale-phone')), '98765');
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Ramesh K').first);
+      await tester.pumpAndSettle();
+      final chip = find.byKey(const Key('sale-customer-picked'));
+      expect(chip, findsOneWidget);
+      // Another number: no longer Ramesh's bill.
+      await tester.enterText(find.byKey(const Key('sale-phone')), '9123456780');
+      await tester.pumpAndSettle();
+      expect(chip, findsNothing);
+      // Picked again, then the X on the chip.
+      await tester.enterText(find.byKey(const Key('sale-phone')), '98765');
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Ramesh K').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Not this customer'));
+      await tester.pumpAndSettle();
+      expect(chip, findsNothing);
+    });
+
     testWidgets('an empty bill cannot be completed', (tester) async {
       final h = await pumpSales(tester, const SaleForm());
       await tester.tap(find.text('Complete sale'));

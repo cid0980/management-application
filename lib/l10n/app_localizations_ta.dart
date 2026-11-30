@@ -5759,4 +5759,27 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get refundSameWays => 'வந்த வழியே திருப்பி';
+
+  @override
+  String get notThisCustomer => 'இந்த வாடிக்கையாளர் இல்லை';
+
+  @override
+  String get optionRepairWork => 'பழுது வகைகள்';
+
+  @override
+  String get hintRepairWork =>
+      'வாங்கிய போன் பழுது முடிந்து வரும்போது காட்டப்படும்.';
+
+  @override
+  String get pointsOffHint =>
+      'வாலட் புள்ளிகள் அணைக்கப்பட்டுள்ளன. உரிமையாளர் அமைப்புகள் > பணம் இல் இயக்கலாம்.';
+
+  @override
+  String get pointsNeedCustomer =>
+      'புள்ளிகள் பதிவுள்ள வாடிக்கையாளருக்கே: எண்ணால் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String pointsThisBill(String amount) {
+    return 'இந்த பில் அவர்கள் வாலட்டில் $amount சேர்க்கும்';
+  }
 }

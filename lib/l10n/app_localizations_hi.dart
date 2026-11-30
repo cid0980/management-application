@@ -5701,4 +5701,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get refundSameWays => 'जैसे आया वैसे वापस';
+
+  @override
+  String get notThisCustomer => 'यह ग्राहक नहीं';
+
+  @override
+  String get optionRepairWork => 'रिपेयर के प्रकार';
+
+  @override
+  String get hintRepairWork => 'खरीदा फ़ोन रिपेयर से लौटने पर दिखाए जाते हैं।';
+
+  @override
+  String get pointsOffHint =>
+      'वॉलेट पॉइंट बंद हैं। मालिक सेटिंग्स > पैसा में चालू कर सकते हैं।';
+
+  @override
+  String get pointsNeedCustomer =>
+      'पॉइंट रिकॉर्ड वाले ग्राहक को मिलते हैं: नंबर से चुनें।';
+
+  @override
+  String pointsThisBill(String amount) {
+    return 'यह बिल उनके वॉलेट में $amount जोड़ेगा';
+  }
 }

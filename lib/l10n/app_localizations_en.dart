@@ -5902,4 +5902,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refundSameWays => 'Back the way it came';
+
+  @override
+  String get notThisCustomer => 'Not this customer';
+
+  @override
+  String get optionRepairWork => 'Repair types';
+
+  @override
+  String get hintRepairWork =>
+      'Offered when a bought phone comes back from repair.';
+
+  @override
+  String get pointsOffHint =>
+      'Wallet points are off. The owner can turn them on in Settings > Money.';
+
+  @override
+  String get pointsNeedCustomer =>
+      'Points go to a customer with a record: pick them by their number.';
+
+  @override
+  String pointsThisBill(String amount) {
+    return 'This bill puts $amount on their wallet';
+  }
 }
