@@ -28,7 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     # actions: write lets the last step delete old APK zips.
     permissions:
-      contents: read
+      # write: to put each build on the "latest" release (fixed download links)
+      contents: write
       actions: write
     timeout-minutes: 45
     steps:
@@ -135,3 +136,25 @@ jobs:
               core.info(`Deleted ${old.name} (${Math.round(old.size_in_bytes / 1e6)} MB)`);
             }
             core.info(`Kept: ${apks.slice(0, 2).map((a) => a.name).join(', ')}`);
+
+      # FIXED DOWNLOAD LINKS (owner, 1 Dec 2026)
+      # Every build from main replaces the two files on the release "latest":
+      #   https://github.com/<repo>/releases/download/latest/shop-manager.apk
+      #   https://github.com/<repo>/releases/download/latest/shop-manager.zip
+      # No GitHub login needed and the address never changes. The repository
+      # is public, so anybody with the link can download the app.
+      - name: Publish to the "latest" release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk shop-manager.apk
+          zip -j shop-manager.zip shop-manager.apk
+          notes="Build ${{ github.run_number }} · commit ${GITHUB_SHA::7} · $(date -u '+%d/%m/%Y %H:%M') UTC"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "Latest build (${{ github.run_number }})" --notes "$notes"
+          else
+            gh release create latest --title "Latest build (${{ github.run_number }})" \
+              --notes "$notes" --target "$GITHUB_SHA" --latest
+          fi
+          gh release upload latest shop-manager.apk shop-manager.zip --clobber
