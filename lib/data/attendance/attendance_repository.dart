@@ -14,7 +14,8 @@ class PunchRefused implements Exception {
 
 /// STAFF ATTENDANCE (docs/ATTENDANCE_DESIGN.md)
 ///
-/// [enabled] is the shop's switch (limits/{shop}.attendance, set by the app's
+/// [enabled]: on unless the shop owner switched it off in Settings (rules
+/// `off`). It used to be limits/{shop}.attendance, set by the app's
 /// owner): off, the module appears nowhere. An owner sees everyone's punches
 /// and requests; staff see their own.
 abstract class AttendanceRepository extends ChangeNotifier {
@@ -65,18 +66,23 @@ abstract class AttendanceRepository extends ChangeNotifier {
 /// In memory: tests, the web preview, the tour.
 class InMemoryAttendanceStore extends AttendanceRepository {
   InMemoryAttendanceStore({
-    this.enabled = true,
+    bool enabled = true,
     AttendanceRules initialRules = const AttendanceRules(),
     List<Punch> seed = const [],
     List<PunchRequest> requests = const [],
     DateTime Function()? clock,
-  }) : _rules = initialRules,
+  }) : shopOn = enabled,
+       _rules = initialRules,
        _punches = [...seed],
        _requests = [...requests],
        _clock = clock ?? DateTime.now;
 
+  /// Off only in tests that need the shop without attendance; the shop
+  /// owner's own switch is [AttendanceRules.off].
+  final bool shopOn;
+
   @override
-  final bool enabled;
+  bool get enabled => shopOn && !_rules.off;
   AttendanceRules _rules;
   final List<Punch> _punches;
   final List<PunchRequest> _requests;

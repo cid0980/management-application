@@ -6522,4 +6522,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get recChecking => 'எங்கு பயன்படுகிறது எனச் சரிபார்க்கிறது…';
+
+  @override
+  String get attUseTitle => 'இந்தக் கடையில் வருகைப் பதிவைப் பயன்படுத்து';
+
+  @override
+  String get attUseHint =>
+      'அணைத்தால்: பதிவு அட்டை, வருகைப் பக்கம், சம்பளம் எல்லோருக்கும் மறையும். பதிவானவை எதுவும் இழக்கப்படாது.';
 }

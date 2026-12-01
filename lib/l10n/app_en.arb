@@ -7695,5 +7695,13 @@
   "recChecking": "Checking where it is used…",
   "@recChecking": {
     "description": "UI text"
+  },
+  "attUseTitle": "Use attendance in this shop",
+  "@attUseTitle": {
+    "description": "UI text"
+  },
+  "attUseHint": "Off: the punch card, the Attendance page and salary are hidden for everybody. Nothing recorded is lost.",
+  "@attUseHint": {
+    "description": "UI text"
   }
 }

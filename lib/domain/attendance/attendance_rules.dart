@@ -24,6 +24,7 @@ enum PayDays { d26, d30, month }
 
 class AttendanceRules {
   const AttendanceRules({
+    this.off = false,
     this.locationCheck = false,
     this.shopLat,
     this.shopLng,
@@ -39,6 +40,11 @@ class AttendanceRules {
     this.overtimePerHour = 0,
     this.payDays = PayDays.d30,
   });
+
+  /// The shop owner switched attendance off (Settings > Attendance). On by
+  /// default for every shop: no switch to flip in the console (owner's
+  /// choice, 1 Dec 2026).
+  final bool off;
 
   /// Refuse a punch outside the shop (needs [shopLat]/[shopLng]).
   final bool locationCheck;
@@ -91,6 +97,7 @@ class AttendanceRules {
   int? get closesMinute => minutesOf(closesAt);
 
   AttendanceRules copyWith({
+    bool? off,
     bool? locationCheck,
     double? shopLat,
     double? shopLng,
@@ -106,6 +113,7 @@ class AttendanceRules {
     num? overtimePerHour,
     PayDays? payDays,
   }) => AttendanceRules(
+    off: off ?? this.off,
     locationCheck: locationCheck ?? this.locationCheck,
     shopLat: shopLat ?? this.shopLat,
     shopLng: shopLng ?? this.shopLng,
@@ -127,6 +135,7 @@ class AttendanceRules {
         v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? fallback;
     double? d(Object? v) => v is num ? v.toDouble() : null;
     return AttendanceRules(
+      off: m['off'] == true,
       locationCheck: m['locationCheck'] == true,
       shopLat: d(m['shopLat']),
       shopLng: d(m['shopLng']),
@@ -157,6 +166,7 @@ class AttendanceRules {
   }
 
   Map<String, Object?> toMap() => {
+    'off': off,
     'locationCheck': locationCheck,
     'shopLat': shopLat,
     'shopLng': shopLng,

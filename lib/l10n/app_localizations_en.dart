@@ -6616,4 +6616,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recChecking => 'Checking where it is used…';
+
+  @override
+  String get attUseTitle => 'Use attendance in this shop';
+
+  @override
+  String get attUseHint =>
+      'Off: the punch card, the Attendance page and salary are hidden for everybody. Nothing recorded is lost.';
 }

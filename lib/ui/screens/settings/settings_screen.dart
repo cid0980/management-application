@@ -2,7 +2,7 @@ import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
 
-import '../attendance/attendance_screens.dart' show attendanceOf;
+import '../../../data/attendance/attendance_repository.dart';
 import '../attendance/attendance_settings.dart';
 
 import '../../../domain/common/money.dart';
@@ -277,8 +277,9 @@ class SettingsScreen extends StatelessWidget {
               onChanged: (v) =>
                   context.read<SettingsRepository>().setStaffSeeCosts(v),
             ),
-            // Only where the app's owner switched attendance on.
-            if (attendanceOf(context) != null)
+            // Always here: on by default, the owner switches it off or on
+            // on its own page (owner's choice, 1 Dec).
+            if (_hasAttendance(context))
               item(
                 SettingsPage.attendance,
                 Icons.how_to_reg_outlined,
@@ -453,9 +454,9 @@ class SettingsPageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (page == SettingsPage.attendance) {
-      return attendanceOf(context) == null
-          ? Center(child: Text(context.l10n.attOff))
-          : const AttendanceSettingsPage();
+      return _hasAttendance(context)
+          ? const AttendanceSettingsPage()
+          : Center(child: Text(context.l10n.attOff));
     }
     final repo = context.watch<SettingsRepository>();
     final settings = repo.settings;
@@ -2133,5 +2134,15 @@ class _RemindersSection extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// Whether this build has attendance at all (its repository is provided).
+bool _hasAttendance(BuildContext context) {
+  try {
+    context.read<AttendanceRepository>();
+    return true;
+  } on ProviderNotFoundException {
+    return false;
   }
 }

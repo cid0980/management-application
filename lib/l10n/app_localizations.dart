@@ -11111,6 +11111,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checking where it is used…'**
   String get recChecking;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Use attendance in this shop'**
+  String get attUseTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the punch card, the Attendance page and salary are hidden for everybody. Nothing recorded is lost.'**
+  String get attUseHint;
 }
 
 class _AppLocalizationsDelegate

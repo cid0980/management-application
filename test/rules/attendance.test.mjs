@@ -40,8 +40,10 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(db, 'shops', shop, 'members', 'suresh'),
       { role: 'staff', email: 's@x.com' });
   }
-  await setDoc(doc(db, 'limits', 'shop-a'), { attendance: true });
-  await setDoc(doc(db, 'limits', 'shop-off'), { attendance: false });
+  // On by default (shop-a has no switch at all); shop-off's owner switched
+  // it off in Settings.
+  await setDoc(doc(db, 'shops', 'shop-off', 'attendanceRules', 'current'),
+    { off: true });
   const a = (p) => doc(db, 'shops', 'shop-a', ...p.split('/'));
   await setDoc(a('punches/p-suresh'),
     { uid: 'suresh', kind: 'in', at: new Date(), source: 'self', by: 'suresh' });
@@ -160,16 +162,20 @@ await check('writes rules, pay, advances, months; decides requests', async () =>
 });
 
 console.log('\n--- switched off, other shops ---');
-await check('a shop without the flag cannot punch or set rules', async () => {
+await check('switched off by its owner: nobody punches, no pay rates', async () => {
   const offRavi = env.authenticatedContext('ravi', { email: 'r@x.com' }).firestore();
   await assertFails(setDoc(doc(offRavi, 'shops/shop-off/punches/z'), myPunch('ravi')));
-  await assertFails(setDoc(doc(ownerDb, 'shops/shop-off/attendanceRules/current'),
-    { opensAt: '10:00' }));
   await assertFails(setDoc(doc(ownerDb, 'shops/shop-off/payRates/ravi'),
     { basis: 'daily', rate: 1 }));
 });
-await check('a shop cannot switch itself on', () =>
-  assertFails(setDoc(doc(ownerDb, 'limits/shop-off'), { attendance: true })));
+await check('staff cannot switch it back on', async () => {
+  const offRavi = env.authenticatedContext('ravi', { email: 'r@x.com' }).firestore();
+  await assertFails(setDoc(doc(offRavi, 'shops/shop-off/attendanceRules/current'),
+    { off: false }));
+});
+await check('the owner can switch it back on', () =>
+  assertSucceeds(setDoc(doc(ownerDb, 'shops/shop-off/attendanceRules/current'),
+    { off: false })));
 await check('a stranger reads and writes nothing', async () => {
   await assertFails(getDoc(doc(stranger, A('punches/p-ravi'))));
   await assertFails(getDoc(doc(stranger, A('payRates/ravi'))));

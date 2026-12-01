@@ -58,16 +58,18 @@ class FirestoreAttendanceStore extends AttendanceRepository {
   Future<void> load() async {
     if (_started || uid.isEmpty) return;
     _started = true;
-    // The switch: nothing else is read while it is off.
+    // On for every shop unless its owner switched it off (the rules
+    // document's `off`); punches and requests are read only while it is on.
     _subs.add(
-      scope.firestore.doc('limits/${scope.shopId}').snapshots().listen((s) {
-        final on = s.data()?['attendance'] == true;
+      _rulesDoc.snapshots().listen((s) {
+        _rules = AttendanceRules.fromMap(s.data() ?? const {});
+        final on = !_rules.off;
         if (on != _enabled) {
           _enabled = on;
           if (on) _listen();
-          notifyListeners();
         }
         _loading = false;
+        notifyListeners();
       }, onError: (_) {}),
     );
   }
@@ -76,12 +78,6 @@ class FirestoreAttendanceStore extends AttendanceRepository {
   void _listen() {
     if (_listening) return;
     _listening = true;
-    _subs.add(
-      _rulesDoc.snapshots().listen((s) {
-        _rules = AttendanceRules.fromMap(s.data() ?? const {});
-        notifyListeners();
-      }, onError: (_) {}),
-    );
     final now = DateTime.now();
     final since = DateTime(now.year, now.month - 1).toUtc();
     Query<Map<String, dynamic>> q = _punchCol.where(

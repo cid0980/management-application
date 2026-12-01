@@ -6407,4 +6407,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recChecking => 'कहाँ इस्तेमाल है, देख रहे हैं…';
+
+  @override
+  String get attUseTitle => 'इस दुकान में हाज़िरी चालू रखें';
+
+  @override
+  String get attUseHint =>
+      'बंद: पंच कार्ड, हाज़िरी पेज और वेतन सबके लिए छिप जाते हैं। दर्ज कुछ भी नहीं खोता।';
 }

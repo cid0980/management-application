@@ -100,4 +100,15 @@ void main() {
       expect(repo.punches.single.source, 'request');
     },
   );
+
+  test('attendance is on by default, and the shop owner switches it off and '
+      'on (owner, 1 Dec)', () async {
+    final store = InMemoryAttendanceStore();
+    expect(store.enabled, isTrue);
+    await store.saveRules(store.rules.copyWith(off: true));
+    expect(store.enabled, isFalse);
+    await store.saveRules(store.rules.copyWith(off: false));
+    expect(store.enabled, isTrue);
+    expect(AttendanceRules.fromMap(const {}).off, isFalse);
+  });
 }

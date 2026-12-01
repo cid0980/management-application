@@ -53,10 +53,13 @@ service cloud.firestore {
 
     // Staff attendance and salary (docs/ATTENDANCE_DESIGN.md) is switched on
     // per shop by the app's owner in limits/{shopId}; a shop cannot.
+    // On for every shop unless its owner switched it off in Settings (the
+    // rules document's `off`). It used to need limits/{shop}.attendance set
+    // by hand in the console for each shop (owner's choice, 1 Dec 2026).
     function attendanceOn(shopId) {
-      return exists(/databases/$(database)/documents/limits/$(shopId))
-        && get(/databases/$(database)/documents/limits/$(shopId))
-             .data.get('attendance', false) == true;
+      return !exists(/databases/$(database)/documents/shops/$(shopId)/attendanceRules/current)
+        || get(/databases/$(database)/documents/shops/$(shopId)/attendanceRules/current)
+             .data.get('off', false) != true;
     }
 
     function isAdminOf(shopId) {
@@ -218,7 +221,8 @@ service cloud.firestore {
       // needs the shop's spot), only the owner sets them.
       match /attendanceRules/{doc} {
         allow read: if isMember(shopId);
-        allow write: if isAdminOf(shopId) && attendanceOn(shopId);
+        // The owner can always switch it back on.
+        allow write: if isAdminOf(shopId);
       }
 
       // A punch: staff write only their own, only now (server time), only
