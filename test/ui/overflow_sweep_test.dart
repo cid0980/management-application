@@ -26,6 +26,8 @@ import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/devices/tac_registry.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/ui/screens/settings/settings_screen.dart'
+    show SettingsPage;
 
 typedef Stores = ({
   InMemorySecondHandStore stock,
@@ -36,12 +38,16 @@ typedef Stores = ({
   InMemorySalesStore sales,
 });
 
-Future<(GoRouter, Stores)> _pump(WidgetTester tester, String lang) async {
+Future<(GoRouter, Stores)> _pump(
+  WidgetTester tester,
+  String lang, {
+  Role role = Role.admin,
+}) async {
   tester.view.physicalSize = const Size(360, 740);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final auth = AuthState();
-  await auth.signInLocally(email: 'owner@shop.com', role: Role.admin);
+  await auth.signInLocally(email: 'owner@shop.com', role: role);
   final router = buildRouter(auth);
   final settings = InMemorySettingsStore();
   final stock = InMemorySecondHandStore();
@@ -123,8 +129,15 @@ Future<(GoRouter, Stores)> _pump(WidgetTester tester, String lang) async {
 }
 
 void main() {
-  for (final lang in ['ta', 'hi', 'en']) {
-    testWidgets('no page overflows in $lang at 360 wide', (tester) async {
+  for (final (lang, role) in [
+    ('ta', Role.admin),
+    ('hi', Role.admin),
+    ('en', Role.admin),
+    ('ta', Role.staff),
+  ]) {
+    testWidgets('no page overflows in $lang (${role.name}) at 360 wide', (
+      tester,
+    ) async {
       final problems = <String>[];
       final old = FlutterError.onError;
       // Every layout error on the way is collected, then reported at once.
@@ -145,7 +158,7 @@ void main() {
         }
       };
 
-      final (router, s) = await _pump(tester, lang);
+      final (router, s) = await _pump(tester, lang, role: role);
       final routes = [
         '/dashboard',
         '/service',
@@ -163,6 +176,9 @@ void main() {
         '/admin/labels',
         '/due-payments',
         '/attendance',
+        '/search',
+        '/admin/ratings',
+        for (final page in SettingsPage.values) '/admin/settings/${page.name}',
         for (final o in s.service.orders.take(4)) '/service/${o.id}',
         for (final x in s.sales.sales.take(4)) '/sales/${x.id}',
         for (final d in s.stock.devices.take(4))
