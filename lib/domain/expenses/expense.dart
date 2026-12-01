@@ -40,11 +40,18 @@ class Expense {
     this.note = '',
     this.paidBy = '',
     this.paidByName = '',
+    this.link = '',
     this.createdAt,
     this.updatedAt,
   });
 
   final String id;
+
+  /// Written by the Salary card (`salaryAdvance:id`, `salaryMonth:id`):
+  /// one payment, two views. Changed or removed only from there, so the two
+  /// never disagree (fix prompt 108, A2).
+  final String link;
+  bool get isLinked => link.isNotEmpty;
   final num amount;
   final String kind;
   final DateTime spentAt;
@@ -83,6 +90,7 @@ class Expense {
     paidByName: paidByName ?? this.paidByName,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    link: link,
   );
 
   static Expense fromMap(String id, Map<String, Object?> map) => Expense(
@@ -101,6 +109,7 @@ class Expense {
     paidByName: (map['paidByName'] as String?) ?? '',
     createdAt: normalizeDate(map['createdAt']),
     updatedAt: normalizeDate(map['updatedAt']),
+    link: (map['link'] ?? '').toString(),
   );
 
   Map<String, Object?> toMap() => {
@@ -113,6 +122,7 @@ class Expense {
     'paidByName': paidByName,
     if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
     if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
+    if (link.isNotEmpty) 'link': link,
   };
 
   bool matches(String query) {
@@ -140,6 +150,9 @@ enum ExpenseBlock {
   /// would land in a future day's figures.
   futureDay,
   adminOnly,
+
+  /// Part of a salary: changed or removed on the Salary card only.
+  linked,
 }
 
 /// Who is writing.

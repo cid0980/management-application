@@ -1,6 +1,5 @@
 import 'dart:async';
 
-
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -235,7 +234,10 @@ class _FmShopAppState extends State<FmShopApp> {
           // The key is what forces a fresh set of stores on a shop change.
           // Without it Flutter would reuse the State and the old shop's data
           // would still be sitting in it.
-          key: ValueKey(auth.shopId ?? 'no-shop'),
+          // The role too: after a role change every live view (punches,
+          // salary, requests) starts again with what the new role may read
+          // (fix prompt 108, A5), not only the menus.
+          key: ValueKey('${auth.shopId ?? 'no-shop'}|${auth.isAdmin}'),
           shopId: auth.shopId,
           // Inside _ShopRepositories, so the shop's own settings — and with
           // them its language — are above the app rather than below it.
@@ -435,8 +437,8 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
         ? InMemoryExpenseStore(seed: const [])
         : FirestoreExpenseStore(scope: scope);
 
-    // Staff attendance: switched on per shop in limits/{shop} (see
-    // docs/ATTENDANCE_DESIGN.md). Without Firebase it stays off.
+    // Staff attendance: on unless the shop owner switched it off in Settings
+    // (docs/ATTENDANCE_DESIGN.md). Without Firebase it stays off.
     final me = context.read<AuthState>();
     _attendance = scope == null
         ? InMemoryAttendanceStore(enabled: false)

@@ -36,7 +36,9 @@ abstract class SalaryRepository extends ChangeNotifier {
   /// Saves the month as worked out (a draft until paid).
   Future<void> saveMonth(SalaryMonth month);
 
-  /// Marks the month paid: the net goes out as a "Salary" expense.
+  /// Marks the month paid: the net goes out as a "Salary" expense. A month
+  /// that ends owing (net below zero) is never "paid": what is owed is
+  /// carried to the next month as a deduction, and no money moves (A4).
   Future<void> markPaid(
     SalaryMonth month, {
     required String method,
@@ -44,30 +46,55 @@ abstract class SalaryRepository extends ChangeNotifier {
     required ExpenseRepository expenses,
     required ExpenseActor actor,
   });
+
+  /// Takes an advance back off the books, with the expense it wrote: one
+  /// payment, two views (fix prompt 108, A2).
+  Future<void> removeAdvance(
+    SalaryAdvance advance, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  });
+
+  /// Opens a paid month again: its "Salary" expense (or the amount carried
+  /// to the next month) goes, and the month can be changed (A4).
+  Future<void> reopenMonth(
+    SalaryMonth month, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  });
 }
+
+/// The first day of the month after [year]/[month], at noon.
+DateTime _nextMonthStart(int year, int month) =>
+    DateTime(year, month + 1, 1, 12);
 
 String _monthLabel(int year, int month) =>
     '${month.toString().padLeft(2, '0')}/$year';
 
-Future<void> _expense(
+Future<String> _expense(
   ExpenseRepository expenses,
   ExpenseActor actor, {
   required num amount,
   required String method,
   required String note,
+  required String link,
 }) async {
-  if (amount <= 0) return;
+  if (amount <= 0) return '';
+  final id = expenses.newId();
   await expenses.save(
     Expense(
-      id: expenses.newId(),
+      id: id,
       amount: amount,
       kind: 'Salary',
       spentAt: DateTime.now(),
       method: method,
       note: note,
+      link: link,
     ),
     actor,
+    viaLink: true,
   );
+  return id;
 }
 
 class InMemorySalaryStore extends SalaryRepository {
@@ -107,25 +134,55 @@ class InMemorySalaryStore extends SalaryRepository {
     required ExpenseRepository expenses,
     required ExpenseActor actor,
   }) async {
+    final id = 'adv-${_next++}';
+    final expenseId = advance.carried
+        ? ''
+        : await _expense(
+            expenses,
+            actor,
+            amount: advance.amount,
+            method: advance.method,
+            note: 'Advance: $name',
+            link: 'salaryAdvance:$id',
+          );
     _advances.add(
       SalaryAdvance(
-        id: 'adv-${_next++}',
+        id: id,
         uid: advance.uid,
         amount: advance.amount,
         at: advance.at,
         method: advance.method,
         note: advance.note,
         by: advance.by,
+        expenseId: expenseId,
       ),
     );
-    await _expense(
-      expenses,
-      actor,
-      amount: advance.amount,
-      method: advance.method,
-      note: 'Advance: $name',
-    );
     notifyListeners();
+  }
+
+  @override
+  Future<void> removeAdvance(
+    SalaryAdvance advance, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  }) async {
+    if (advance.expenseId.isNotEmpty) {
+      await expenses.delete(advance.expenseId, actor, viaLink: true);
+    }
+    _advances.removeWhere((a) => a.id == advance.id);
+    notifyListeners();
+  }
+
+  @override
+  Future<void> reopenMonth(
+    SalaryMonth month, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  }) async {
+    await _undoPaid(month, expenses, actor, _advances, removeAdvance);
+    await saveMonth(
+      month.copyWith(status: SalaryStatus.draft, method: '', expenseId: ''),
+    );
   }
 
   @override
@@ -142,22 +199,7 @@ class InMemorySalaryStore extends SalaryRepository {
     required String name,
     required ExpenseRepository expenses,
     required ExpenseActor actor,
-  }) async {
-    await _expense(
-      expenses,
-      actor,
-      amount: month.net,
-      method: method,
-      note: 'Salary: $name, ${_monthLabel(month.year, month.month)}',
-    );
-    await saveMonth(
-      month.copyWith(
-        status: SalaryStatus.paid,
-        paidAt: DateTime.now(),
-        method: method,
-      ),
-    );
-  }
+  }) => _markPaid(this, month, method, name, expenses, actor);
 }
 
 class FirestoreSalaryStore extends SalaryRepository {
@@ -245,13 +287,41 @@ class FirestoreSalaryStore extends SalaryRepository {
     required ExpenseRepository expenses,
     required ExpenseActor actor,
   }) async {
-    await localWrite(_advCol.doc().set(advance.toMap()));
-    await _expense(
-      expenses,
-      actor,
-      amount: advance.amount,
-      method: advance.method,
-      note: 'Advance: $name',
+    final ref = _advCol.doc();
+    final expenseId = advance.carried
+        ? ''
+        : await _expense(
+            expenses,
+            actor,
+            amount: advance.amount,
+            method: advance.method,
+            note: 'Advance: $name',
+            link: 'salaryAdvance:${ref.id}',
+          );
+    await localWrite(ref.set({...advance.toMap(), 'expenseId': expenseId}));
+  }
+
+  @override
+  Future<void> removeAdvance(
+    SalaryAdvance advance, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  }) async {
+    if (advance.expenseId.isNotEmpty) {
+      await expenses.delete(advance.expenseId, actor, viaLink: true);
+    }
+    await localWrite(_advCol.doc(advance.id).delete());
+  }
+
+  @override
+  Future<void> reopenMonth(
+    SalaryMonth month, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  }) async {
+    await _undoPaid(month, expenses, actor, _advances, removeAdvance);
+    await saveMonth(
+      month.copyWith(status: SalaryStatus.draft, method: '', expenseId: ''),
     );
   }
 
@@ -266,22 +336,7 @@ class FirestoreSalaryStore extends SalaryRepository {
     required String name,
     required ExpenseRepository expenses,
     required ExpenseActor actor,
-  }) async {
-    await _expense(
-      expenses,
-      actor,
-      amount: month.net,
-      method: method,
-      note: 'Salary: $name, ${_monthLabel(month.year, month.month)}',
-    );
-    await saveMonth(
-      month.copyWith(
-        status: SalaryStatus.paid,
-        paidAt: DateTime.now(),
-        method: method,
-      ),
-    );
-  }
+  }) => _markPaid(this, month, method, name, expenses, actor);
 
   @override
   void dispose() {
@@ -289,5 +344,86 @@ class FirestoreSalaryStore extends SalaryRepository {
       s.cancel();
     }
     super.dispose();
+  }
+}
+
+/// Pays a month, or carries what is owed (net below zero) into the next.
+Future<void> _markPaid(
+  SalaryRepository repo,
+  SalaryMonth month,
+  String method,
+  String name,
+  ExpenseRepository expenses,
+  ExpenseActor actor,
+) async {
+  if (month.net < 0) {
+    // Owed by the person: never "paid". It comes off next month's pay as a
+    // carried amount; no money moves (fix prompt 108, A4).
+    await repo.addAdvance(
+      SalaryAdvance(
+        id: '',
+        uid: month.uid,
+        amount: -month.net,
+        at: _nextMonthStart(month.year, month.month),
+        method: kCarried,
+        note: 'Carried from ${_monthLabel(month.year, month.month)}',
+        by: actor.uid,
+      ),
+      name: name,
+      expenses: expenses,
+      actor: actor,
+    );
+    await repo.saveMonth(
+      month.copyWith(
+        status: SalaryStatus.paid,
+        paidAt: DateTime.now(),
+        method: kCarried,
+        expenseId: '',
+      ),
+    );
+    return;
+  }
+  final expenseId = await _expense(
+    expenses,
+    actor,
+    amount: month.net,
+    method: method,
+    note: 'Salary: $name, ${_monthLabel(month.year, month.month)}',
+    link: 'salaryMonth:${month.id}',
+  );
+  await repo.saveMonth(
+    month.copyWith(
+      status: SalaryStatus.paid,
+      paidAt: DateTime.now(),
+      method: method,
+      expenseId: expenseId,
+    ),
+  );
+}
+
+/// What paying [month] wrote, taken back: its expense, or the amount it
+/// carried into the next month.
+Future<void> _undoPaid(
+  SalaryMonth month,
+  ExpenseRepository expenses,
+  ExpenseActor actor,
+  List<SalaryAdvance> advances,
+  Future<void> Function(
+    SalaryAdvance, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  })
+  removeAdvance,
+) async {
+  if (month.expenseId.isNotEmpty) {
+    await expenses.delete(month.expenseId, actor, viaLink: true);
+  }
+  if (month.method == kCarried) {
+    final note = 'Carried from ${_monthLabel(month.year, month.month)}';
+    for (final a in [...advances]) {
+      if (a.uid == month.uid && a.carried && a.note == note) {
+        await removeAdvance(a, expenses: expenses, actor: actor);
+      }
+    }
   }
 }

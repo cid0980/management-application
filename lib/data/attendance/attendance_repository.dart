@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../domain/attendance/attendance_rules.dart';
+import '../../domain/attendance/punch_checks.dart';
 import '../../domain/attendance/punch.dart';
 
 /// Why a punch was not written.
@@ -119,15 +120,47 @@ class InMemoryAttendanceStore extends AttendanceRepository {
     note: p.note,
   );
 
+  void _check(
+    Punch p, {
+    required DateTime at,
+    bool live = false,
+    bool isRequest = false,
+  }) {
+    final problem = punchProblem(
+      uid: p.uid,
+      kind: p.kind,
+      at: at,
+      now: _clock(),
+      punches: _punches,
+      requests: _requests,
+      live: live,
+      isRequest: isRequest,
+    );
+    if (problem != null) throw PunchProblemException(problem);
+  }
+
   @override
   Future<void> punch(Punch punch) async {
     if (offline) throw const PunchRefused(true);
+    _check(punch, at: _clock(), live: true);
     _punches.add(_stamped(punch, _clock()));
     notifyListeners();
   }
 
   @override
   Future<void> request(PunchRequest request) async {
+    _check(
+      Punch(
+        id: '',
+        uid: request.uid,
+        kind: request.kind,
+        at: request.claimedAt,
+        source: 'request',
+        by: request.uid,
+      ),
+      at: request.claimedAt,
+      isRequest: true,
+    );
     _requests.add(
       PunchRequest(
         id: 'req-${_next++}',
@@ -145,6 +178,7 @@ class InMemoryAttendanceStore extends AttendanceRepository {
 
   @override
   Future<void> addByOwner(Punch punch) async {
+    _check(punch, at: punch.at);
     _punches.add(_stamped(punch, punch.at));
     notifyListeners();
   }
@@ -172,6 +206,20 @@ class InMemoryAttendanceStore extends AttendanceRepository {
     required String by,
     DateTime? at,
   }) async {
+    if (approve) {
+      final when = at ?? request.claimedAt;
+      _check(
+        Punch(
+          id: '',
+          uid: request.uid,
+          kind: request.kind,
+          at: when,
+          source: 'request',
+          by: by,
+        ),
+        at: when,
+      );
+    }
     final i = _requests.indexWhere((r) => r.id == request.id);
     if (i >= 0) _requests.removeAt(i);
     if (approve) {

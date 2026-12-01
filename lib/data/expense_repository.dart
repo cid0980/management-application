@@ -24,10 +24,20 @@ abstract class ExpenseRepository extends ChangeNotifier {
   String newId();
 
   /// Add, or (owner only) change. Null when saved.
-  Future<ExpenseBlock?> save(Expense expense, ExpenseActor actor);
+  /// [viaLink]: the Salary card changing its own expense; anything else
+  /// is refused for a linked one (ExpenseBlock.linked).
+  Future<ExpenseBlock?> save(
+    Expense expense,
+    ExpenseActor actor, {
+    bool viaLink = false,
+  });
 
   /// Owner only. Null when deleted.
-  Future<ExpenseBlock?> delete(String id, ExpenseActor actor);
+  Future<ExpenseBlock?> delete(
+    String id,
+    ExpenseActor actor, {
+    bool viaLink = false,
+  });
 }
 
 /// Shared by both stores: the record as it should be written.
@@ -72,8 +82,13 @@ class InMemoryExpenseStore extends ChangeNotifier implements ExpenseRepository {
   String newId() => 'exp-new-${_next++}';
 
   @override
-  Future<ExpenseBlock?> save(Expense expense, ExpenseActor actor) async {
+  Future<ExpenseBlock?> save(
+    Expense expense,
+    ExpenseActor actor, {
+    bool viaLink = false,
+  }) async {
     final existing = byId(expense.id);
+    if ((existing?.isLinked ?? false) && !viaLink) return ExpenseBlock.linked;
     final block = expenseSaveBlock(expense, actor, isNew: existing == null);
     if (block != null) return block;
     final stored = stampExpense(expense, existing, actor);
@@ -88,8 +103,13 @@ class InMemoryExpenseStore extends ChangeNotifier implements ExpenseRepository {
   }
 
   @override
-  Future<ExpenseBlock?> delete(String id, ExpenseActor actor) async {
+  Future<ExpenseBlock?> delete(
+    String id,
+    ExpenseActor actor, {
+    bool viaLink = false,
+  }) async {
     if (!actor.isAdmin) return ExpenseBlock.adminOnly;
+    if ((byId(id)?.isLinked ?? false) && !viaLink) return ExpenseBlock.linked;
     _all.removeWhere((e) => e.id == id);
     notifyListeners();
     return null;

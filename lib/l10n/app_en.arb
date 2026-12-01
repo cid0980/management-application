@@ -7703,5 +7703,154 @@
   "attUseHint": "Off: the punch card, the Attendance page and salary are hidden for everybody. Nothing recorded is lost.",
   "@attUseHint": {
     "description": "UI text"
+  },
+  "askNameTitle": "What is your name?",
+  "@askNameTitle": {
+    "description": "UI text"
+  },
+  "askNameBody": "The shop sees it on bills, repairs and attendance, instead of your email.",
+  "@askNameBody": {
+    "description": "UI text"
+  },
+  "askNameNeeded": "Type your name",
+  "@askNameNeeded": {
+    "description": "UI text"
+  },
+  "salTitleFor": "Salary · {month}",
+  "@salTitleFor": {
+    "description": "UI text",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "salCloses": "This closes {month} for {name}: no more advances, bonuses or changes, unless you open it again.",
+  "@salCloses": {
+    "description": "UI text",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "salNotOver": "{month} is not over yet: the days still to come are not counted.",
+  "@salNotOver": {
+    "description": "UI text",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "salOwesTitle": "{name} owes {amount}",
+  "@salOwesTitle": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salOwesBody": "The advances were more than the pay. Nothing is paid: {amount} is taken off next month's pay.",
+  "@salOwesBody": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salCarry": "Carry to next month",
+  "@salCarry": {
+    "description": "UI text"
+  },
+  "salCarriedOn": "Closed {date}: {amount} carried to next month",
+  "@salCarriedOn": {
+    "description": "UI text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salReopen": "Open the month again",
+  "@salReopen": {
+    "description": "UI text"
+  },
+  "salReopenTitle": "Open {month} again?",
+  "@salReopenTitle": {
+    "description": "UI text",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "salReopenBody": "What closing it wrote is taken back: the salary expense, or the amount carried to next month. You can change the month and close it again.",
+  "@salReopenBody": {
+    "description": "UI text"
+  },
+  "salRemoveAdvance": "Remove this advance?",
+  "@salRemoveAdvance": {
+    "description": "UI text"
+  },
+  "salRemoveAdvanceBody": "{amount} on {date}. It also comes off Expenses.",
+  "@salRemoveAdvanceBody": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "salCarriedLine": "Carried from last month",
+  "@salCarriedLine": {
+    "description": "UI text"
+  },
+  "salSaved": "Month saved",
+  "@salSaved": {
+    "description": "UI text"
+  },
+  "expenseLinked": "This is part of a salary. Change or remove it on the Salary card: More > Attendance > the person.",
+  "@expenseLinked": {
+    "description": "UI text"
+  },
+  "timeNotYet": "That time has not come yet. Pick {time} or earlier.",
+  "@timeNotYet": {
+    "description": "UI text",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "punchFuture": "That time has not come yet: only what already happened is recorded.",
+  "@punchFuture": {
+    "description": "UI text"
+  },
+  "punchRequestWaiting": "The same request is already waiting for the owner.",
+  "@punchRequestWaiting": {
+    "description": "UI text"
+  },
+  "punchSameAsPunch": "A punch of that kind at that time is already there.",
+  "@punchSameAsPunch": {
+    "description": "UI text"
+  },
+  "punchSameKindTwice": "Already punched that way today: punch the other way first.",
+  "@punchSameKindTwice": {
+    "description": "UI text"
   }
 }

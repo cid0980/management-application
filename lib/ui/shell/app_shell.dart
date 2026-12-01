@@ -1,3 +1,5 @@
+import '../widgets/input_sheet.dart';
+
 import 'dart:math' as math;
 
 import 'dart:async';
@@ -151,6 +153,8 @@ class AppShell extends StatelessWidget {
             const ReminderScheduler(),
             // The phone's home-screen widget, kept in step with Home.
             const ShopWidgetSync(),
+            // An account with no name is asked for one, once per session.
+            const _AskName(),
             Expanded(
               child: location == '/dashboard'
                   ? MediaQuery(
@@ -406,5 +410,97 @@ class _TourOfferState extends State<_TourOffer> {
     }
     if (auth != null) _maybeOffer(auth);
     return const SizedBox.shrink();
+  }
+}
+
+/// Asks a signed-in person with no name for one (fix prompt 108, A1), so
+/// the shop never shows their email instead.
+class _AskName extends StatefulWidget {
+  const _AskName();
+
+  @override
+  State<_AskName> createState() => _AskNameState();
+}
+
+class _AskNameState extends State<_AskName> {
+  bool _asked = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthState>();
+    if (!_asked && auth.needsName && auth.hasShop) {
+      _asked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        final name = await showInputSheet<String>(
+          context: context,
+          builder: (_) => const _NameSheet(),
+        );
+        if (name != null && name.trim().isNotEmpty) {
+          await auth.setMyName(name);
+        }
+      });
+    }
+    return const SizedBox.shrink();
+  }
+}
+
+class _NameSheet extends StatefulWidget {
+  const _NameSheet();
+
+  @override
+  State<_NameSheet> createState() => _NameSheetState();
+}
+
+class _NameSheetState extends State<_NameSheet> {
+  final _name = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.askNameTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.askNameBody),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('ask-name'),
+            controller: _name,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l10n.yourName,
+              errorText: _error,
+            ),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('ask-name-save'),
+          onPressed: () {
+            if (_name.text.trim().isEmpty) {
+              setState(() => _error = l10n.askNameNeeded);
+              return;
+            }
+            Navigator.of(context).pop(_name.text.trim());
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
   }
 }

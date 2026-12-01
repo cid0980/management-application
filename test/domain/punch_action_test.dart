@@ -79,7 +79,7 @@ void main() {
   test(
     'the owner approves a request: the punch at the time confirmed',
     () async {
-      final repo = InMemoryAttendanceStore();
+      final repo = InMemoryAttendanceStore(clock: () => DateTime(2026, 12, 2));
       await repo.request(
         PunchRequest(
           id: '',

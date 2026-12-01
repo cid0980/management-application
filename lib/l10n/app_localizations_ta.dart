@@ -6529,4 +6529,98 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get attUseHint =>
       'அணைத்தால்: பதிவு அட்டை, வருகைப் பக்கம், சம்பளம் எல்லோருக்கும் மறையும். பதிவானவை எதுவும் இழக்கப்படாது.';
+
+  @override
+  String get askNameTitle => 'உங்கள் பெயர் என்ன?';
+
+  @override
+  String get askNameBody =>
+      'உங்கள் மின்னஞ்சலுக்குப் பதிலாக, பில்கள், பழுதுபார்ப்புகள், வருகைப் பதிவில் இது கடைக்குத் தெரியும்.';
+
+  @override
+  String get askNameNeeded => 'உங்கள் பெயரை டைப் செய்யவும்';
+
+  @override
+  String salTitleFor(String month) {
+    return 'சம்பளம் · $month';
+  }
+
+  @override
+  String salCloses(String month, String name) {
+    return 'இது $name-க்கான $month-ஐ மூடும்: மீண்டும் திறக்கும் வரை முன்பணம், போனஸ், மாற்றம் எதுவும் இல்லை.';
+  }
+
+  @override
+  String salNotOver(String month) {
+    return '$month இன்னும் முடியவில்லை: வரவிருக்கும் நாட்கள் கணக்கில் இல்லை.';
+  }
+
+  @override
+  String salOwesTitle(String name, String amount) {
+    return '$name $amount தர வேண்டும்';
+  }
+
+  @override
+  String salOwesBody(String amount) {
+    return 'முன்பணம் சம்பளத்தை விட அதிகம். எதுவும் செலுத்தப்படாது: $amount அடுத்த மாத சம்பளத்தில் கழிக்கப்படும்.';
+  }
+
+  @override
+  String get salCarry => 'அடுத்த மாதத்துக்குக் கொண்டு செல்';
+
+  @override
+  String salCarriedOn(String date, String amount) {
+    return '$date மூடப்பட்டது: $amount அடுத்த மாதத்துக்கு';
+  }
+
+  @override
+  String get salReopen => 'மாதத்தை மீண்டும் திற';
+
+  @override
+  String salReopenTitle(String month) {
+    return '$month-ஐ மீண்டும் திறக்கவா?';
+  }
+
+  @override
+  String get salReopenBody =>
+      'மூடியபோது எழுதியது திரும்பப் பெறப்படும்: சம்பளச் செலவு அல்லது அடுத்த மாதத்துக்குக் கொண்டு சென்ற தொகை. மாதத்தை மாற்றி மீண்டும் மூடலாம்.';
+
+  @override
+  String get salRemoveAdvance => 'இந்த முன்பணத்தை நீக்கவா?';
+
+  @override
+  String salRemoveAdvanceBody(String amount, String date) {
+    return '$date அன்று $amount. செலவுகளிலிருந்தும் நீங்கும்.';
+  }
+
+  @override
+  String get salCarriedLine => 'கடந்த மாதத்திலிருந்து';
+
+  @override
+  String get salSaved => 'மாதம் சேமிக்கப்பட்டது';
+
+  @override
+  String get expenseLinked =>
+      'இது சம்பளத்தின் பகுதி. சம்பள அட்டையில் மாற்றவும் அல்லது நீக்கவும்: மேலும் > வருகைப் பதிவு > அந்த நபர்.';
+
+  @override
+  String timeNotYet(String time) {
+    return 'அந்த நேரம் இன்னும் வரவில்லை. $time அல்லது அதற்கு முன் தேர்ந்தெடுக்கவும்.';
+  }
+
+  @override
+  String get punchFuture =>
+      'அந்த நேரம் இன்னும் வரவில்லை: நடந்தது மட்டுமே பதிவாகும்.';
+
+  @override
+  String get punchRequestWaiting =>
+      'இதே கோரிக்கை ஏற்கனவே உரிமையாளரிடம் காத்திருக்கிறது.';
+
+  @override
+  String get punchSameAsPunch =>
+      'அதே நேரத்தில் அதே வகைப் பதிவு ஏற்கனவே உள்ளது.';
+
+  @override
+  String get punchSameKindTwice =>
+      'இன்று ஏற்கனவே அப்படிப் பதிவாகியுள்ளது: முதலில் மற்றதைப் பதிவு செய்யவும்.';
 }

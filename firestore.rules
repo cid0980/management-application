@@ -233,7 +233,12 @@ service cloud.firestore {
           || (isMember(shopId) && resource.data.uid == request.auth.uid);
         allow create: if attendanceOn(shopId) && isMember(shopId)
           && request.resource.data.kind in ['in', 'out']
-          && (isAdminOf(shopId)
+          // The owner's hand-made punch: never a time that has not come
+          // (fix prompt 108, A3; two minutes for a phone clock ahead).
+          && ((isAdminOf(shopId)
+               && request.resource.data.at is timestamp
+               && request.resource.data.at
+                    <= request.time + duration.value(2, 'm'))
               || (request.resource.data.uid == request.auth.uid
                   && request.resource.data.by == request.auth.uid
                   && request.resource.data.source == 'self'
@@ -257,6 +262,10 @@ service cloud.firestore {
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time
           && request.resource.data.kind in ['in', 'out']
+          // What is asked for has happened already (A3).
+          && request.resource.data.claimedAt is timestamp
+          && request.resource.data.claimedAt
+               <= request.time + duration.value(2, 'm')
           && request.resource.data.keys().hasOnly([
                'uid', 'kind', 'claimedAt', 'reason', 'note', 'createdAt',
                'status', 'name']);

@@ -44,6 +44,9 @@ class PayRate {
   };
 }
 
+/// The method of an advance that is a month's debt carried forward.
+const String kCarried = 'Carried';
+
 /// Money given ahead of the salary, taken off that month's pay.
 class SalaryAdvance {
   const SalaryAdvance({
@@ -54,7 +57,16 @@ class SalaryAdvance {
     this.method = 'Cash',
     this.note = '',
     this.by = '',
+    this.expenseId = '',
   });
+
+  /// The "Salary" expense this advance put in the drawer's money out; empty
+  /// for an amount carried over from a month that ended owing.
+  final String expenseId;
+
+  /// Carried from a month whose advances were more than its pay: taken off
+  /// this month, but no money moved (fix prompt 108, A4).
+  bool get carried => method == kCarried;
 
   final String id;
   final String uid;
@@ -73,6 +85,7 @@ class SalaryAdvance {
         method: (m['method'] ?? 'Cash').toString(),
         note: (m['note'] ?? '').toString(),
         by: (m['by'] ?? '').toString(),
+        expenseId: (m['expenseId'] ?? '').toString(),
       );
 
   Map<String, Object?> toMap() => {
@@ -82,6 +95,7 @@ class SalaryAdvance {
     'method': method,
     'note': note,
     'by': by,
+    'expenseId': expenseId,
   };
 }
 

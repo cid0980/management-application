@@ -102,68 +102,103 @@ Future<TimeOfDay?> pickTimeSheet(
   BuildContext context, {
   required TimeOfDay initial,
   String? title,
+  TimeOfDay? latest,
 }) {
   var minute = (initial.minute / 5).round() * 5;
   if (minute == 60) minute = 55;
   var picked = TimeOfDay(hour: initial.hour, minute: minute);
-  const quick = [10, 12, 14, 16, 18, 20];
+  int mins(TimeOfDay t) => t.hour * 60 + t.minute;
+  // With [latest] (today, for something that already happened): the quick
+  // times still to come are not offered, and a later wheel time is refused
+  // with a reason (fix prompt 108, A3).
+  final quick = [
+    for (final h in const [10, 12, 14, 16, 18, 20])
+      if (latest == null || h * 60 <= mins(latest)) h,
+  ];
+  String? error;
   return showInputSheet<TimeOfDay>(
     context: context,
-    builder: (sheet) {
-      final l10n = sheet.l10n;
-      return InputSheet(
-        title: Text(title ?? l10n.pickTimeTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final h in quick) ...[
-                    OutlinedButton(
-                      key: Key('time-$h'),
-                      onPressed: () =>
-                          Navigator.of(sheet)
-                              .pop(TimeOfDay(hour: h, minute: 0)),
-                      child: Text(formatTime12(DateTime(2000, 1, 1, h))),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 180,
-              child: CupertinoDatePicker(
-                key: const Key('time-wheel'),
-                mode: CupertinoDatePickerMode.time,
-                use24hFormat: false,
-                minuteInterval: 5,
-                initialDateTime: DateTime(
-                  2000,
-                  1,
-                  1,
-                  picked.hour,
-                  picked.minute,
+    builder: (sheet) => StatefulBuilder(
+      builder: (sheet, setSheet) {
+        final l10n = sheet.l10n;
+        return InputSheet(
+          title: Text(title ?? l10n.pickTimeTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (quick.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final h in quick) ...[
+                        OutlinedButton(
+                          key: Key('time-$h'),
+                          onPressed: () =>
+                              Navigator.of(sheet)
+                                  .pop(TimeOfDay(hour: h, minute: 0)),
+                          child: Text(formatTime12(DateTime(2000, 1, 1, h))),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
                 ),
-                onDateTimeChanged: (d) =>
-                    picked = TimeOfDay(hour: d.hour, minute: d.minute),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 180,
+                child: CupertinoDatePicker(
+                  key: const Key('time-wheel'),
+                  mode: CupertinoDatePickerMode.time,
+                  use24hFormat: false,
+                  minuteInterval: 5,
+                  initialDateTime: DateTime(
+                    2000,
+                    1,
+                    1,
+                    picked.hour,
+                    picked.minute,
+                  ),
+                  onDateTimeChanged: (d) {
+                    picked = TimeOfDay(hour: d.hour, minute: d.minute);
+                    if (error != null) setSheet(() => error = null);
+                  },
+                ),
               ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    error!,
+                    key: const Key('time-error'),
+                    style: TextStyle(color: Theme.of(sheet).colorScheme.error),
+                  ),
+                ),
+            ],
+          ),
+          actions: [
+            FilledButton(
+              key: const Key('time-done'),
+              onPressed: () {
+                if (latest != null && mins(picked) > mins(latest)) {
+                  setSheet(
+                    () => error = l10n.timeNotYet(
+                      formatTime12(
+                        DateTime(2000, 1, 1, latest.hour, latest.minute),
+                      ),
+                    ),
+                  );
+                  return;
+                }
+                Navigator.of(sheet).pop(picked);
+              },
+              child: Text(l10n.pickTimeDone),
             ),
           ],
-        ),
-        actions: [
-          FilledButton(
-            key: const Key('time-done'),
-            onPressed: () => Navigator.of(sheet).pop(picked),
-            child: Text(l10n.pickTimeDone),
-          ),
-        ],
-      );
-    },
+        );
+      },
+    ),
   );
 }
 
@@ -268,6 +303,8 @@ class DayTimeField extends StatelessWidget {
                         first.hour + 1,
                       );
                     }
+                    // Today picked when the usual time is still to come: now.
+                    if (at.isAfter(last)) at = last;
                     onPicked(at);
                   },
                   icon: const Icon(Icons.event, size: 18),
@@ -281,11 +318,18 @@ class DayTimeField extends StatelessWidget {
                   key: Key('$fieldKey-time'),
                   onPressed: () async {
                     final base = v ?? DateTime.now();
+                    // On the last allowed day (today, for something that
+                    // has happened), nothing after [last] is offered.
+                    final sameDay =
+                        base.year == last.year &&
+                        base.month == last.month &&
+                        base.day == last.day;
                     final t = await pickTimeSheet(
                       context,
                       initial: v == null
                           ? TimeOfDay(hour: defaultHour, minute: 0)
                           : TimeOfDay(hour: v.hour, minute: v.minute),
+                      latest: sameDay ? TimeOfDay.fromDateTime(last) : null,
                     );
                     if (t == null) return;
                     onPicked(

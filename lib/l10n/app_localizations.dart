@@ -11123,6 +11123,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off: the punch card, the Attendance page and salary are hidden for everybody. Nothing recorded is lost.'**
   String get attUseHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What is your name?'**
+  String get askNameTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The shop sees it on bills, repairs and attendance, instead of your email.'**
+  String get askNameBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Type your name'**
+  String get askNameNeeded;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Salary · {month}'**
+  String salTitleFor(String month);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'This closes {month} for {name}: no more advances, bonuses or changes, unless you open it again.'**
+  String salCloses(String month, String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{month} is not over yet: the days still to come are not counted.'**
+  String salNotOver(String month);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes {amount}'**
+  String salOwesTitle(String name, String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The advances were more than the pay. Nothing is paid: {amount} is taken off next month\'s pay.'**
+  String salOwesBody(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Carry to next month'**
+  String get salCarry;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Closed {date}: {amount} carried to next month'**
+  String salCarriedOn(String date, String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open the month again'**
+  String get salReopen;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open {month} again?'**
+  String salReopenTitle(String month);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What closing it wrote is taken back: the salary expense, or the amount carried to next month. You can change the month and close it again.'**
+  String get salReopenBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this advance?'**
+  String get salRemoveAdvance;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} on {date}. It also comes off Expenses.'**
+  String salRemoveAdvanceBody(String amount, String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Carried from last month'**
+  String get salCarriedLine;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Month saved'**
+  String get salSaved;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'This is part of a salary. Change or remove it on the Salary card: More > Attendance > the person.'**
+  String get expenseLinked;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'That time has not come yet. Pick {time} or earlier.'**
+  String timeNotYet(String time);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'That time has not come yet: only what already happened is recorded.'**
+  String get punchFuture;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The same request is already waiting for the owner.'**
+  String get punchRequestWaiting;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'A punch of that kind at that time is already there.'**
+  String get punchSameAsPunch;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Already punched that way today: punch the other way first.'**
+  String get punchSameKindTwice;
 }
 
 class _AppLocalizationsDelegate

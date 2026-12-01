@@ -11,8 +11,10 @@ import '../../../data/attendance/salary_repository.dart';
 import 'salary_card.dart';
 import '../../../domain/attendance/day_sheet.dart';
 import '../../../domain/attendance/punch.dart';
+import '../../../domain/attendance/punch_checks.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/shops/membership.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/date_sheet.dart';
@@ -86,6 +88,10 @@ class _PunchCardState extends State<PunchCard> {
         );
       case PunchOutcome.mocked:
         messenger.showSnackBar(SnackBar(content: Text(l10n.attMocked)));
+      case PunchOutcome.refused:
+        messenger.showSnackBar(
+          SnackBar(content: Text(punchProblemText(l10n, result.problem!))),
+        );
       case PunchOutcome.needsRequest:
         await askOwner(
           context,
@@ -200,8 +206,39 @@ Future<void> askOwner(
     ),
   );
   if (sent == null) return;
-  await repo.request(sent);
+  try {
+    await repo.request(sent);
+  } on PunchProblemException catch (e) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(punchProblemText(l10n, e.problem))),
+    );
+    return;
+  }
   messenger.showSnackBar(SnackBar(content: Text(l10n.attSentToOwner)));
+}
+
+/// A refused punch or request, in plain words (fix prompt 108, A3).
+String punchProblemText(AppLocalizations l10n, PunchProblem p) => switch (p) {
+  PunchProblem.future => l10n.punchFuture,
+  PunchProblem.requestWaiting => l10n.punchRequestWaiting,
+  PunchProblem.sameAsPunch => l10n.punchSameAsPunch,
+  PunchProblem.sameKindTwice => l10n.punchSameKindTwice,
+};
+
+/// Runs a punch write; a refusal is said, not swallowed.
+Future<void> _guardPunch(
+  BuildContext context,
+  Future<void> Function() w,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  try {
+    await w();
+  } on PunchProblemException catch (e) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(punchProblemText(l10n, e.problem))),
+    );
+  }
 }
 
 class _RequestSheet extends StatefulWidget {
@@ -226,6 +263,7 @@ class _RequestSheet extends StatefulWidget {
 class _RequestSheetState extends State<_RequestSheet> {
   late PunchKind _kind = widget.kind;
   DateTime _at = DateTime.now();
+  String? _error;
   final _note = TextEditingController();
 
   @override
@@ -259,9 +297,13 @@ class _RequestSheetState extends State<_RequestSheet> {
               label: FieldLabel(l10n.attWhen, required: true),
               fieldKey: 'request-at',
               value: _at,
-              onPicked: (d) => setState(() => _at = d),
+              onPicked: (d) => setState(() {
+                _at = d;
+                _error = null;
+              }),
               first: DateTime(now.year, now.month - 1),
               last: now,
+              error: _error,
             ),
           ],
           const SizedBox(height: 12),
@@ -275,17 +317,25 @@ class _RequestSheetState extends State<_RequestSheet> {
       actions: [
         FilledButton(
           key: const Key('request-send'),
-          onPressed: () => Navigator.of(context).pop(
-            PunchRequest(
-              id: '',
-              uid: widget.uid,
-              kind: _kind,
-              claimedAt: _at.isAfter(now) ? now : _at,
-              reason: widget.reason,
-              note: _note.text.trim(),
-              name: widget.name,
-            ),
-          ),
+          // Sends exactly what it shows; a time still to come is refused
+          // here, not quietly replaced by now (fix prompt 108, A3).
+          onPressed: () {
+            if (_at.isAfter(DateTime.now().add(kPunchClockSlack))) {
+              setState(() => _error = l10n.punchFuture);
+              return;
+            }
+            Navigator.of(context).pop(
+              PunchRequest(
+                id: '',
+                uid: widget.uid,
+                kind: _kind,
+                claimedAt: _at,
+                reason: widget.reason,
+                note: _note.text.trim(),
+                name: widget.name,
+              ),
+            );
+          },
           child: Text(l10n.attSendToOwner),
         ),
       ],
@@ -457,30 +507,45 @@ class _RequestTile extends StatelessWidget {
                 ActionTile(
                   icon: Icons.close,
                   label: l10n.attRefuse,
-                  onTap: () => repo.decide(r, approve: false, by: me),
+                  onTap: () => _guardPunch(
+                    context,
+                    () => repo.decide(r, approve: false, by: me),
+                  ),
                 ),
                 ActionTile(
                   icon: Icons.schedule,
                   label: l10n.attOtherTime,
                   onTap: () async {
+                    final c = r.claimedAt.toLocal();
+                    final now = DateTime.now();
+                    final today =
+                        c.year == now.year &&
+                        c.month == now.month &&
+                        c.day == now.day;
                     final t = await pickTimeSheet(
                       context,
-                      initial: TimeOfDay.fromDateTime(r.claimedAt.toLocal()),
+                      initial: TimeOfDay.fromDateTime(c),
+                      latest: today ? TimeOfDay.fromDateTime(now) : null,
                     );
-                    if (t == null) return;
-                    final c = r.claimedAt.toLocal();
-                    await repo.decide(
-                      r,
-                      approve: true,
-                      by: me,
-                      at: DateTime(c.year, c.month, c.day, t.hour, t.minute),
+                    if (t == null || !context.mounted) return;
+                    await _guardPunch(
+                      context,
+                      () => repo.decide(
+                        r,
+                        approve: true,
+                        by: me,
+                        at: DateTime(c.year, c.month, c.day, t.hour, t.minute),
+                      ),
                     );
                   },
                 ),
                 ActionTile(
                   icon: Icons.check,
                   label: l10n.attApprove,
-                  onTap: () => repo.decide(r, approve: true, by: me),
+                  onTap: () => _guardPunch(
+                    context,
+                    () => repo.decide(r, approve: true, by: me),
+                  ),
                 ),
               ],
             ),
@@ -717,15 +782,18 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
         ),
       ),
     );
-    if (ok != true) return;
-    await repo.addByOwner(
-      Punch(
-        id: '',
-        uid: widget.uid,
-        kind: kind,
-        at: at,
-        source: 'owner',
-        by: me,
+    if (ok != true || !mounted) return;
+    await _guardPunch(
+      context,
+      () => repo.addByOwner(
+        Punch(
+          id: '',
+          uid: widget.uid,
+          kind: kind,
+          at: at,
+          source: 'owner',
+          by: me,
+        ),
       ),
     );
   }

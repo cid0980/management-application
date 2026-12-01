@@ -1,5 +1,6 @@
 import '../../domain/attendance/attendance_rules.dart';
 import '../../domain/attendance/punch.dart';
+import '../../domain/attendance/punch_checks.dart';
 import 'attendance_repository.dart';
 import 'location_reader.dart';
 
@@ -13,11 +14,15 @@ enum PunchOutcome {
 
   /// A fake (mock) location: refused, and said so.
   mocked,
+
+  /// Refused by the punch check (a second "In" with no "Out" — A5).
+  refused,
 }
 
 class PunchResult {
-  const PunchResult(this.outcome, {this.reason, this.distanceM});
+  const PunchResult(this.outcome, {this.reason, this.distanceM, this.problem});
   final PunchOutcome outcome;
+  final PunchProblem? problem;
   final RequestReason? reason;
   final double? distanceM;
 }
@@ -77,6 +82,8 @@ Future<PunchResult> punchNow({
       PunchOutcome.needsRequest,
       reason: RequestReason.offline,
     );
+  } on PunchProblemException catch (e) {
+    return PunchResult(PunchOutcome.refused, problem: e.problem);
   }
   return const PunchResult(PunchOutcome.done);
 }

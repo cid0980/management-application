@@ -141,8 +141,55 @@ class AuthState extends ChangeNotifier {
   /// name and the Staff page showed the email (report 2 #6).
   String _signUpName = '';
 
-  String _knownName(User u) =>
-      _signUpName.isNotEmpty ? _signUpName : (u.displayName ?? '').trim();
+  /// Whose name [_signUpName] is. A name typed at Create account belongs to
+  /// that email only: it was once written into the next account that signed
+  /// in on the same phone (fix prompt 108, A1).
+  String _signUpEmail = '';
+
+  String _knownName(User u) {
+    final mine =
+        _signUpName.isNotEmpty &&
+        _signUpEmail.isNotEmpty &&
+        normalizeEmail(u.email) == _signUpEmail;
+    return mine ? _signUpName : (u.displayName ?? '').trim();
+  }
+
+  void _forgetSignUp() {
+    _signUpName = '';
+    _signUpEmail = '';
+  }
+
+  /// No name on this account (signed up before names were kept, or by a
+  /// path that had no name box): the app asks for one.
+  bool get needsName => _user != null && _user!.name.trim().isEmpty;
+
+  /// Sets the signed-in person's own name: on the account, and on their
+  /// member record (the rules let a person change only their own name).
+  Future<void> setMyName(String name) async {
+    final n = name.trim();
+    final current = _user;
+    if (n.isEmpty || current == null) return;
+    try {
+      await auth?.currentUser?.updateDisplayName(n);
+    } catch (_) {}
+    final db = firestore;
+    final shopId = _shopId;
+    if (db != null && shopId != null) {
+      try {
+        await ShopScope(
+          shopId: shopId,
+          firestore: db,
+        ).members.doc(current.uid).update({'name': n});
+      } catch (_) {}
+    }
+    _user = ShopUser(
+      uid: current.uid,
+      email: current.email,
+      name: n,
+      role: current.role,
+    );
+    notifyListeners();
+  }
 
   /// Every change tells the repair history who is making changes on this
   /// phone ("Ready · by Suresh").
@@ -405,18 +452,22 @@ class AuthState extends ChangeNotifier {
     _error = null;
     _loading = true;
     _signUpName = name.trim();
+    _signUpEmail = normalizeEmail(email);
     notifyListeners();
     try {
       final credential = await a.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
+      // Stored with the account at once, so it is still there the day this
+      // person signs in to join a shop.
       if (name.trim().isNotEmpty) {
         await credential.user?.updateDisplayName(name.trim());
       }
       // authStateChanges fires and resolves the shop; nothing more here.
       return true;
     } on FirebaseAuthException catch (e) {
+      _forgetSignUp();
       _error =
           kAuthMessages[e.code] ?? humanAuthMessage(e.code, signingUp: true);
       _loading = false;
@@ -460,6 +511,7 @@ class AuthState extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    _forgetSignUp();
     await _memberWatch?.cancel();
     _memberWatch = null;
     final a = auth;

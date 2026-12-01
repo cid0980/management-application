@@ -78,8 +78,13 @@ class FirestoreExpenseStore extends ChangeNotifier
   String newId() => scope.expenses.doc().id;
 
   @override
-  Future<ExpenseBlock?> save(Expense expense, ExpenseActor actor) async {
+  Future<ExpenseBlock?> save(
+    Expense expense,
+    ExpenseActor actor, {
+    bool viaLink = false,
+  }) async {
     final existing = byId(expense.id);
+    if ((existing?.isLinked ?? false) && !viaLink) return ExpenseBlock.linked;
     final block = expenseSaveBlock(expense, actor, isNew: existing == null);
     if (block != null) return block;
     final stored = stampExpense(expense, existing, actor);
@@ -88,8 +93,13 @@ class FirestoreExpenseStore extends ChangeNotifier
   }
 
   @override
-  Future<ExpenseBlock?> delete(String id, ExpenseActor actor) async {
+  Future<ExpenseBlock?> delete(
+    String id,
+    ExpenseActor actor, {
+    bool viaLink = false,
+  }) async {
     if (!actor.isAdmin) return ExpenseBlock.adminOnly;
+    if ((byId(id)?.isLinked ?? false) && !viaLink) return ExpenseBlock.linked;
     await localWrite(scope.expenses.doc(id).delete());
     return null;
   }

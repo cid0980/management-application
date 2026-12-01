@@ -6623,4 +6623,98 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attUseHint =>
       'Off: the punch card, the Attendance page and salary are hidden for everybody. Nothing recorded is lost.';
+
+  @override
+  String get askNameTitle => 'What is your name?';
+
+  @override
+  String get askNameBody =>
+      'The shop sees it on bills, repairs and attendance, instead of your email.';
+
+  @override
+  String get askNameNeeded => 'Type your name';
+
+  @override
+  String salTitleFor(String month) {
+    return 'Salary · $month';
+  }
+
+  @override
+  String salCloses(String month, String name) {
+    return 'This closes $month for $name: no more advances, bonuses or changes, unless you open it again.';
+  }
+
+  @override
+  String salNotOver(String month) {
+    return '$month is not over yet: the days still to come are not counted.';
+  }
+
+  @override
+  String salOwesTitle(String name, String amount) {
+    return '$name owes $amount';
+  }
+
+  @override
+  String salOwesBody(String amount) {
+    return 'The advances were more than the pay. Nothing is paid: $amount is taken off next month\'s pay.';
+  }
+
+  @override
+  String get salCarry => 'Carry to next month';
+
+  @override
+  String salCarriedOn(String date, String amount) {
+    return 'Closed $date: $amount carried to next month';
+  }
+
+  @override
+  String get salReopen => 'Open the month again';
+
+  @override
+  String salReopenTitle(String month) {
+    return 'Open $month again?';
+  }
+
+  @override
+  String get salReopenBody =>
+      'What closing it wrote is taken back: the salary expense, or the amount carried to next month. You can change the month and close it again.';
+
+  @override
+  String get salRemoveAdvance => 'Remove this advance?';
+
+  @override
+  String salRemoveAdvanceBody(String amount, String date) {
+    return '$amount on $date. It also comes off Expenses.';
+  }
+
+  @override
+  String get salCarriedLine => 'Carried from last month';
+
+  @override
+  String get salSaved => 'Month saved';
+
+  @override
+  String get expenseLinked =>
+      'This is part of a salary. Change or remove it on the Salary card: More > Attendance > the person.';
+
+  @override
+  String timeNotYet(String time) {
+    return 'That time has not come yet. Pick $time or earlier.';
+  }
+
+  @override
+  String get punchFuture =>
+      'That time has not come yet: only what already happened is recorded.';
+
+  @override
+  String get punchRequestWaiting =>
+      'The same request is already waiting for the owner.';
+
+  @override
+  String get punchSameAsPunch =>
+      'A punch of that kind at that time is already there.';
+
+  @override
+  String get punchSameKindTwice =>
+      'Already punched that way today: punch the other way first.';
 }

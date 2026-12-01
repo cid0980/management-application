@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/attendance/attendance_rules.dart';
+import '../../domain/attendance/punch_checks.dart';
 import '../../domain/attendance/punch.dart';
 import '../firestore_errors.dart';
 import '../firestore_paths.dart';
@@ -106,8 +107,31 @@ class FirestoreAttendanceStore extends AttendanceRepository {
     );
   }
 
+  /// The shared check, against what this phone has loaded (the rules refuse
+  /// a future time on the server as well).
+  void _check(
+    String uid,
+    PunchKind kind,
+    DateTime at, {
+    bool live = false,
+    bool isRequest = false,
+  }) {
+    final problem = punchProblem(
+      uid: uid,
+      kind: kind,
+      at: at,
+      now: DateTime.now(),
+      punches: _punches,
+      requests: _requests,
+      live: live,
+      isRequest: isRequest,
+    );
+    if (problem != null) throw PunchProblemException(problem);
+  }
+
   @override
   Future<void> punch(Punch punch) async {
+    _check(punch.uid, punch.kind, DateTime.now(), live: true);
     final ref = _punchCol.doc();
     try {
       await scope.firestore.runTransaction((tx) async {
@@ -124,17 +148,28 @@ class FirestoreAttendanceStore extends AttendanceRepository {
   }
 
   @override
-  Future<void> request(PunchRequest request) => localWrite(
-    _requestCol.doc().set({
-      ...request.toMap(),
-      'createdAt': FieldValue.serverTimestamp(),
-    }),
-  );
+  Future<void> request(PunchRequest request) {
+    _check(request.uid, request.kind, request.claimedAt, isRequest: true);
+    return localWrite(
+      _requestCol.doc().set({
+        ...request.toMap(),
+        // A timestamp, so the rules can refuse a time that has not come.
+        'claimedAt': Timestamp.fromDate(request.claimedAt),
+        'createdAt': FieldValue.serverTimestamp(),
+      }),
+    );
+  }
 
   @override
-  Future<void> addByOwner(Punch punch) => localWrite(
-    _punchCol.doc().set({...punch.toMap(), 'at': Timestamp.fromDate(punch.at)}),
-  );
+  Future<void> addByOwner(Punch punch) {
+    _check(punch.uid, punch.kind, punch.at);
+    return localWrite(
+      _punchCol.doc().set({
+        ...punch.toMap(),
+        'at': Timestamp.fromDate(punch.at),
+      }),
+    );
+  }
 
   @override
   Future<void> voidPunch(
@@ -156,6 +191,9 @@ class FirestoreAttendanceStore extends AttendanceRepository {
     required String by,
     DateTime? at,
   }) async {
+    if (approve) {
+      _check(request.uid, request.kind, at ?? request.claimedAt);
+    }
     final batch = scope.firestore.batch();
     batch.update(_requestCol.doc(request.id), {
       'status': approve ? 'approved' : 'refused',

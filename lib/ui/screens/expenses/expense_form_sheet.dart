@@ -211,7 +211,10 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     final theme = Theme.of(context);
     final editing = widget.editing;
     final isAdmin = context.watch<AuthState>().isAdmin;
-    final locked = editing != null && !isAdmin;
+    // A salary advance or a paid month is changed on the Salary card only,
+    // so the two views of one payment never disagree (fix prompt 108, A2).
+    final linked = editing?.isLinked ?? false;
+    final locked = editing != null && (!isAdmin || linked);
     final today = DateTime.now();
 
     return Scaffold(
@@ -224,7 +227,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
         ),
         title: Text(editing == null ? l10n.expenseNew : l10n.expenseEdit),
         actions: [
-          if (editing != null && isAdmin)
+          if (editing != null && isAdmin && !linked)
             IconButton(
               key: const Key('expense-delete'),
               tooltip: l10n.taskDelete,
@@ -240,7 +243,8 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                l10n.expenseOwnerOnly,
+                linked ? l10n.expenseLinked : l10n.expenseOwnerOnly,
+                key: const Key('expense-locked'),
                 style: TextStyle(color: theme.colorScheme.error),
               ),
             ),

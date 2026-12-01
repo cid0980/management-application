@@ -112,7 +112,12 @@ class _SalaryCardState extends State<SalaryCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.salTitle, style: theme.textTheme.titleMedium),
+            // Which month, so another month is never read as this one
+            // (fix prompt 108, A7).
+            Text(
+              l10n.salTitleFor(_monthName(widget.year, widget.month)),
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: 6),
             Row(
               children: [
@@ -159,22 +164,60 @@ class _SalaryCardState extends State<SalaryCard> {
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
-                    l10n.salPaidOn(
-                      shown.paidAt == null ? '' : formatDay(shown.paidAt!),
-                      shopValue(context, shown.method),
-                    ),
+                    shown.method == kCarried
+                        ? l10n.salCarriedOn(
+                            shown.paidAt == null
+                                ? ''
+                                : formatDay(shown.paidAt!),
+                            rupees(-shown.net),
+                          )
+                        : l10n.salPaidOn(
+                            shown.paidAt == null
+                                ? ''
+                                : formatDay(shown.paidAt!),
+                            shopValue(context, shown.method),
+                          ),
                     key: const Key('salary-paid'),
+                  ),
+                ),
+              // A paid month can be opened again; what closing it wrote
+              // goes with it (A4).
+              if (shown.paid && isAdmin && saved != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: const Key('salary-reopen'),
+                    onPressed: () => _reopen(repo, saved),
+                    icon: const Icon(Icons.lock_open_outlined),
+                    label: Text(l10n.salReopen),
                   ),
                 ),
             ] else if (!isAdmin)
               Text(l10n.salNotYet),
             if (isAdmin) ...[
               const SizedBox(height: 10),
+              // Each advance can be taken back here, with its expense
+              // (one payment, two views — A2).
               for (final a in monthAdvances)
-                Text(
-                  '${l10n.salAdvance}: ${rupees(a.amount)} · '
-                  '${shopValue(context, a.method)} · '
-                  '${formatDay(a.at)}',
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        a.carried
+                            ? '${l10n.salCarriedLine}: ${rupees(a.amount)}'
+                            : '${l10n.salAdvance}: ${rupees(a.amount)} · '
+                                  '${shopValue(context, a.method)} · '
+                                  '${formatDay(a.at)}',
+                      ),
+                    ),
+                    if (saved?.paid != true && !a.carried)
+                      IconButton(
+                        key: Key('salary-advance-remove-${a.id}'),
+                        tooltip: l10n.salRemoveAdvance,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => _removeAdvance(repo, a),
+                      ),
+                  ],
                 ),
               if (saved?.paid != true) ...[
                 Wrap(
@@ -202,7 +245,12 @@ class _SalaryCardState extends State<SalaryCard> {
                       ActionTile(
                         icon: Icons.save_outlined,
                         label: l10n.salSave,
-                        onTap: () => repo.saveMonth(live),
+                        onTap: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          final said = l10n.salSaved;
+                          await repo.saveMonth(live);
+                          messenger.showSnackBar(SnackBar(content: Text(said)));
+                        },
                       ),
                       ActionTile(
                         icon: Icons.check_circle_outline,
@@ -435,29 +483,68 @@ class _SalaryCardState extends State<SalaryCard> {
     setState(() => _lines.add(SalaryLine(label.text.trim(), plus ? v : -v)));
   }
 
+  /// Closing a month says what it closes, warns when the month is not over,
+  /// and never "pays" a month that ends owing: that is carried (A4).
   Future<void> _markPaid(SalaryRepository repo, SalaryMonth month) async {
     var method = 'Cash';
     final expenses = context.read<ExpenseRepository>();
     final actor = _actor();
+    final monthName = _monthName(month.year, month.month);
+    final now = DateTime.now();
+    final notOver = !now.isAfter(
+      DateTime(month.year, month.month + 1, 0, 23, 59),
+    );
+    final owes = month.net < 0;
     final ok = await showInputSheet<bool>(
       context: context,
       builder: (sheet) => StatefulBuilder(
-        builder: (sheet, set) => InputSheet(
-          title: Text(sheet.l10n.salPayTitle(rupees(month.net))),
-          content: ChoiceRow<String>(
-            values: kExpenseMethods,
-            selected: method,
-            labelOf: (m) => shopValue(context, m),
-            onPicked: (m) => set(() => method = m),
-          ),
-          actions: [
-            FilledButton(
-              key: const Key('salary-pay-confirm'),
-              onPressed: () => Navigator.of(sheet).pop(true),
-              child: Text(sheet.l10n.salMarkPaid),
+        builder: (sheet, set) {
+          final l10n = sheet.l10n;
+          final warn = TextStyle(color: Theme.of(sheet).colorScheme.error);
+          return InputSheet(
+            title: Text(
+              owes
+                  ? l10n.salOwesTitle(widget.name, rupees(-month.net))
+                  : l10n.salPayTitle(rupees(month.net)),
             ),
-          ],
-        ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (owes) Text(l10n.salOwesBody(rupees(-month.net))),
+                Text(l10n.salCloses(monthName, widget.name)),
+                if (notOver) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.salNotOver(monthName),
+                    key: const Key('salary-not-over'),
+                    style: warn,
+                  ),
+                ],
+                if (!owes) ...[
+                  const SizedBox(height: 10),
+                  ChoiceRow<String>(
+                    values: kExpenseMethods,
+                    selected: method,
+                    labelOf: (m) => shopValue(context, m),
+                    onPicked: (m) => set(() => method = m),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(sheet).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                key: const Key('salary-pay-confirm'),
+                onPressed: () => Navigator.of(sheet).pop(true),
+                child: Text(owes ? l10n.salCarry : l10n.salMarkPaid),
+              ),
+            ],
+          );
+        },
       ),
     );
     if (ok != true) return;
@@ -469,4 +556,41 @@ class _SalaryCardState extends State<SalaryCard> {
       actor: actor,
     );
   }
+
+  Future<void> _reopen(SalaryRepository repo, SalaryMonth month) async {
+    final expenses = context.read<ExpenseRepository>();
+    final actor = _actor();
+    final sure = await confirmSheet(
+      context,
+      title: context.l10n.salReopenTitle(_monthName(month.year, month.month)),
+      body: context.l10n.salReopenBody,
+      yes: context.l10n.salReopen,
+      no: context.l10n.cancel,
+      yesKey: const Key('salary-reopen-confirm'),
+      destructive: false,
+    );
+    if (!sure) return;
+    await repo.reopenMonth(month, expenses: expenses, actor: actor);
+  }
+
+  Future<void> _removeAdvance(SalaryRepository repo, SalaryAdvance a) async {
+    final expenses = context.read<ExpenseRepository>();
+    final actor = _actor();
+    final sure = await confirmSheet(
+      context,
+      title: context.l10n.salRemoveAdvance,
+      body: context.l10n.salRemoveAdvanceBody(
+        rupees(a.amount),
+        formatDay(a.at),
+      ),
+      yes: context.l10n.remove,
+      no: context.l10n.cancel,
+      yesKey: const Key('salary-advance-remove-confirm'),
+    );
+    if (!sure) return;
+    await repo.removeAdvance(a, expenses: expenses, actor: actor);
+  }
+
+  static String _monthName(int year, int month) =>
+      '${month.toString().padLeft(2, '0')}/$year';
 }

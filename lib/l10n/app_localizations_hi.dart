@@ -6414,4 +6414,96 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get attUseHint =>
       'बंद: पंच कार्ड, हाज़िरी पेज और वेतन सबके लिए छिप जाते हैं। दर्ज कुछ भी नहीं खोता।';
+
+  @override
+  String get askNameTitle => 'आपका नाम क्या है?';
+
+  @override
+  String get askNameBody =>
+      'आपके ईमेल की जगह यह दुकान को बिल, मरम्मत और हाज़िरी में दिखेगा।';
+
+  @override
+  String get askNameNeeded => 'अपना नाम लिखें';
+
+  @override
+  String salTitleFor(String month) {
+    return 'वेतन · $month';
+  }
+
+  @override
+  String salCloses(String month, String name) {
+    return 'इससे $name का $month बंद होगा: दोबारा खोलने तक कोई अग्रिम, बोनस या बदलाव नहीं।';
+  }
+
+  @override
+  String salNotOver(String month) {
+    return '$month अभी खत्म नहीं हुआ: आने वाले दिन नहीं गिने गए।';
+  }
+
+  @override
+  String salOwesTitle(String name, String amount) {
+    return '$name पर $amount बाकी';
+  }
+
+  @override
+  String salOwesBody(String amount) {
+    return 'अग्रिम वेतन से ज़्यादा था। कुछ नहीं दिया जाता: $amount अगले महीने के वेतन से कटेगा।';
+  }
+
+  @override
+  String get salCarry => 'अगले महीने में ले जाएँ';
+
+  @override
+  String salCarriedOn(String date, String amount) {
+    return '$date बंद: $amount अगले महीने में';
+  }
+
+  @override
+  String get salReopen => 'महीना फिर खोलें';
+
+  @override
+  String salReopenTitle(String month) {
+    return '$month फिर खोलें?';
+  }
+
+  @override
+  String get salReopenBody =>
+      'बंद करते समय जो लिखा गया वह हटेगा: वेतन खर्च या अगले महीने ले जाई गई रकम। आप महीना बदलकर फिर बंद कर सकते हैं।';
+
+  @override
+  String get salRemoveAdvance => 'यह अग्रिम हटाएँ?';
+
+  @override
+  String salRemoveAdvanceBody(String amount, String date) {
+    return '$date को $amount। खर्च से भी हटेगा।';
+  }
+
+  @override
+  String get salCarriedLine => 'पिछले महीने से';
+
+  @override
+  String get salSaved => 'महीना सेव हुआ';
+
+  @override
+  String get expenseLinked =>
+      'यह वेतन का हिस्सा है। इसे वेतन कार्ड पर बदलें या हटाएँ: और > हाज़िरी > वह व्यक्ति।';
+
+  @override
+  String timeNotYet(String time) {
+    return 'वह समय अभी आया नहीं। $time या उससे पहले चुनें।';
+  }
+
+  @override
+  String get punchFuture =>
+      'वह समय अभी आया नहीं: सिर्फ़ जो हो चुका वही दर्ज होता है।';
+
+  @override
+  String get punchRequestWaiting => 'यही अनुरोध पहले से मालिक के पास है।';
+
+  @override
+  String get punchSameAsPunch => 'उसी समय यही पंच पहले से है।';
+
+  @override
+  String get punchSameKindTwice =>
+      'आज पहले से वैसा पंच है: पहले दूसरा पंच करें।';
 }

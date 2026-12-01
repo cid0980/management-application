@@ -121,8 +121,15 @@ await check('staff read the rules, cannot change them', async () => {
 console.log('\n--- requests ---');
 await check('staff ask for themselves, pending, at server time', () =>
   assertSucceeds(setDoc(doc(ravi, A('punchRequests/q1')), {
-    uid: 'ravi', kind: 'out', claimedAt: '2026-12-01T19:00:00', reason: 'forgot',
-    note: '', createdAt: serverTimestamp(), status: 'pending', name: 'Ravi',
+    uid: 'ravi', kind: 'out', claimedAt: new Date(Date.now() - 3600e3),
+    reason: 'forgot', note: '', createdAt: serverTimestamp(),
+    status: 'pending', name: 'Ravi',
+  })));
+await check('but not for a time that has not come (fix prompt 108, A3)', () =>
+  assertFails(setDoc(doc(ravi, A('punchRequests/q-future')), {
+    uid: 'ravi', kind: 'out', claimedAt: new Date(Date.now() + 3 * 3600e3),
+    reason: 'forgot', note: '', createdAt: serverTimestamp(),
+    status: 'pending', name: 'Ravi',
   })));
 await check('not already approved, not for someone else', async () => {
   await assertFails(setDoc(doc(ravi, A('punchRequests/q2')), {
@@ -144,9 +151,13 @@ await check('reads everyone\'s punches, pay, months, requests', async () => {
   await assertSucceeds(getDocs(collection(ownerDb, A('salaryMonths'))));
   await assertSucceeds(getDocs(collection(ownerDb, A('punchRequests'))));
 });
-await check('marks a punch by hand at any time, voids one, never deletes', async () => {
+await check('marks a punch by hand (never later than now), voids one, never deletes', async () => {
   await assertSucceeds(setDoc(doc(ownerDb, A('punches/o1')), {
-    uid: 'suresh', kind: 'out', at: new Date('2026-12-01T19:00:00'),
+    uid: 'suresh', kind: 'out', at: new Date(Date.now() - 3600e3),
+    source: 'owner', by: 'owner',
+  }));
+  await assertFails(setDoc(doc(ownerDb, A('punches/o-future')), {
+    uid: 'suresh', kind: 'out', at: new Date(Date.now() + 3 * 3600e3),
     source: 'owner', by: 'owner',
   }));
   await assertSucceeds(updateDoc(doc(ownerDb, A('punches/p-suresh')),
