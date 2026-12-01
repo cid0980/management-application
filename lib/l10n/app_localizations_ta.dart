@@ -6623,4 +6623,40 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get punchSameKindTwice =>
       'இன்று ஏற்கனவே அப்படிப் பதிவாகியுள்ளது: முதலில் மற்றதைப் பதிவு செய்யவும்.';
+
+  @override
+  String get btTimeout =>
+      '30 விநாடிகளில் பிரிண்டர் பதில் தரவில்லை. அது இயக்கத்தில், காகிதத்துடன், போனுக்கு அருகில் உள்ளதா?';
+
+  @override
+  String get printStopped =>
+      'அச்சிடுதல் நிறுத்தப்பட்டது. அதன் பக்கத்திலிருந்து மீண்டும் அச்சிடுங்கள்.';
+
+  @override
+  String get busyCancel => 'ரத்து செய்';
+
+  @override
+  String thankYouRepairBack(
+    String name,
+    String device,
+    String order,
+    String shop,
+  ) {
+    return 'வணக்கம் $name, உங்கள் $device (ஆர்டர்: $order) உங்களிடம் ஒப்படைக்கப்பட்டது. $shop-ஐத் தேர்ந்தெடுத்ததற்கு நன்றி. - $shop';
+  }
+
+  @override
+  String thankYouRepairReturned(
+    String name,
+    String device,
+    String order,
+    String shop,
+  ) {
+    return 'வணக்கம் $name, உங்கள் $device (ஆர்டர்: $order) பழுது பார்க்காமல் உங்களிடம் திருப்பித் தரப்பட்டது. $shop-ஐத் தேர்ந்தெடுத்ததற்கு நன்றி. - $shop';
+  }
+
+  @override
+  String soldBeforeOn(String date) {
+    return 'இதற்கு முன் $date அன்று விற்கப்பட்டது: அந்தப் பதிவைத் திற';
+  }
 }

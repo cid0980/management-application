@@ -105,7 +105,9 @@ class _PrintSheetState extends State<_PrintSheet> {
           onLayout: (_) async => bytes,
         );
       }
-      navigator.pop();
+      // Only this sheet: if it was swiped away while the phone's print
+      // dialog was up, a late answer must not close the page under it.
+      if (mounted) navigator.pop();
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.printFailed(plainError(e)))),

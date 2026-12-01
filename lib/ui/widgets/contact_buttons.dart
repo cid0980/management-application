@@ -183,6 +183,8 @@ Future<void> offerThankYou(
   BuildContext context, {
   required String phone,
   required String message,
+  @visibleForTesting
+  Future<void> Function(BuildContext context, Uri uri) open = openContactLink,
 }) async {
   final uri = whatsAppUri(phone, message);
   if (uri == null || !context.mounted) return;
@@ -205,5 +207,5 @@ Future<void> offerThankYou(
       ],
     ),
   );
-  if (send == true && context.mounted) await openContactLink(context, uri);
+  if (send == true && context.mounted) await open(context, uri);
 }

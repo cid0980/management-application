@@ -551,7 +551,39 @@ Future<void> _openHandOver(BuildContext context, ServiceOrder order) async {
     messenger.showSnackBar(SnackBar(content: Text(l10n.stockRepairChecked)));
   } else if (done) {
     messenger.showSnackBar(SnackBar(content: Text(l10n.handedBackPrintBill)));
+    // One tap, never automatic (fix prompt 108, B3).
+    if (context.mounted) await _offerRepairMessage(context, order, back: true);
   }
+}
+
+/// "Hi Sanjay, your Apple iPhone 13 (Order: SO-…) has been handed back…":
+/// the shop's old system sent it; here it is one tap, never automatic.
+Future<void> _offerRepairMessage(
+  BuildContext context,
+  ServiceOrder order, {
+  required bool back,
+}) async {
+  if (order.customerPhone.trim().isEmpty) return;
+  final l10n = context.l10n;
+  final shop = shopNameOf(context);
+  final device = order.device.isEmpty ? order.title : order.device;
+  await offerThankYou(
+    context,
+    phone: order.customerPhone,
+    message: back
+        ? l10n.thankYouRepairBack(
+            order.customerName,
+            device,
+            order.orderNumber,
+            shop,
+          )
+        : l10n.thankYouRepairReturned(
+            order.customerName,
+            device,
+            order.orderNumber,
+            shop,
+          ),
+  );
 }
 
 class _Actions extends StatelessWidget {
@@ -887,6 +919,8 @@ class _Actions extends StatelessWidget {
     messenger.showSnackBar(
       SnackBar(content: Text(context.l10n.returnedToCustomer)),
     );
+    // One tap, never automatic (fix prompt 108, B3).
+    await _offerRepairMessage(context, order, back: false);
   }
 }
 

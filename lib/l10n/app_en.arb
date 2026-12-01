@@ -7852,5 +7852,62 @@
   "punchSameKindTwice": "Already punched that way today: punch the other way first.",
   "@punchSameKindTwice": {
     "description": "UI text"
+  },
+  "btTimeout": "The printer did not answer in 30 seconds. Is it on, with paper, and near the phone?",
+  "@btTimeout": {
+    "description": "UI text"
+  },
+  "printStopped": "Printing stopped. Print it again from its page.",
+  "@printStopped": {
+    "description": "UI text"
+  },
+  "busyCancel": "Cancel",
+  "@busyCancel": {
+    "description": "UI text"
+  },
+  "thankYouRepairBack": "Hi {name}, your {device} (Order: {order}) has been handed back to you. Thank you for choosing {shop}. - {shop}",
+  "@thankYouRepairBack": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      },
+      "order": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "thankYouRepairReturned": "Hi {name}, your {device} (Order: {order}) has been returned to you without repair. Thank you for choosing {shop}. - {shop}",
+  "@thankYouRepairReturned": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      },
+      "order": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "soldBeforeOn": "Sold before on {date}: open that record",
+  "@soldBeforeOn": {
+    "description": "UI text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

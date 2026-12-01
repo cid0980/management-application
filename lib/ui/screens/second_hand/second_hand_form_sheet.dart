@@ -1,3 +1,4 @@
+import '../../../domain/inventory/imei_reuse.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
 import '../../widgets/discard_guard.dart';
@@ -687,14 +688,18 @@ class _PurchaseFormState extends State<PurchaseForm>
     SecondHandDevice device,
     ValidationResult base,
   ) {
-    if (device.imei.isEmpty || base.errors.containsKey('imei')) return base;
-    final clash = context.read<SecondHandRepository>().devices.any(
-      (d) => d.id != device.id && !d.isSold && d.imei == device.imei,
+    // A sold phone may come back (a new record, new label); a number still
+    // on a phone in the shop is refused. Both IMEIs count (fix prompt 108,
+    // B7; domain/inventory/imei_reuse.dart).
+    if (device.imei.isEmpty && device.imei2.isEmpty) return base;
+    final box = imeiStillInShop(
+      device,
+      context.read<SecondHandRepository>().devices,
     );
-    if (!clash) return base;
+    if (box == null || base.errors.containsKey(box)) return base;
     return ValidationResult({
       ...base.errors,
-      'imei': 'This IMEI is already on a phone in stock',
+      box: 'This IMEI is already on a phone in stock',
     }, base.warnings);
   }
 
@@ -781,27 +786,32 @@ class _PurchaseFormState extends State<PurchaseForm>
     var said = l10n.savedNamed(stored.title);
     if (printLabel && labels != null) {
       // "Printing…" over the form while the number is minted and sent.
-      said = await whileBusy(context, () async {
-        // Through the registry, which is the only thing that mints a number.
-        final assignment = await labels.assign(
-          LabelTargetKind.secondHand,
-          stored.id,
-        );
-        if (!assignment.ok) return assignment.error!;
-        final number = assignment.entry!.number;
-        final sent = await printer?.printLabel(
-          LabelPrintJob(
-            number: number,
-            title: stored.title,
-            price: stored.askingPrice,
-          ),
-        );
-        // The number is assigned either way: a failed print is not a failed
-        // assignment, and the label can be reprinted from the phone's page.
-        return sent == null || sent.sent
-            ? l10n.labelPrinted('$number')
-            : '${printErrorText(l10n, sent.error!)} — label $number';
-      }(), label: l10n.printingNow);
+      said = await whileBusy(
+        context,
+        () async {
+          // Through the registry, which is the only thing that mints a number.
+          final assignment = await labels.assign(
+            LabelTargetKind.secondHand,
+            stored.id,
+          );
+          if (!assignment.ok) return assignment.error!;
+          final number = assignment.entry!.number;
+          final sent = await printer?.printLabel(
+            LabelPrintJob(
+              number: number,
+              title: stored.title,
+              price: stored.askingPrice,
+            ),
+          );
+          // The number is assigned either way: a failed print is not a failed
+          // assignment, and the label can be reprinted from the phone's page.
+          return sent == null || sent.sent
+              ? l10n.labelPrinted('$number')
+              : '${printErrorText(l10n, sent.error!)} — label $number';
+        }(),
+        label: l10n.printingNow,
+        onCancel: () => l10n.printStopped,
+      );
     }
     if (!mounted) return;
     navigator.pop(another ? AnotherPurchase(stored) : stored);

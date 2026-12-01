@@ -64,7 +64,14 @@ abstract final class BluetoothPrintError {
   static const permission = 'bt-permission';
   static const connect = 'bt-connect';
   static const write = 'bt-write';
+
+  /// No answer in [kBluetoothPrintTimeout]: said, never a box left spinning.
+  static const timeout = 'bt-timeout';
 }
+
+/// How long a label may take before the app gives up and says so (fix
+/// prompt 108, B1: the "Printing…" box must always end).
+const Duration kBluetoothPrintTimeout = Duration(seconds: 30);
 
 /// LABELS TO A BLUETOOTH PRINTER
 ///
@@ -82,7 +89,12 @@ class BluetoothLabelPrinter implements PrintServer {
   final BluetoothLink link;
 
   @override
-  Future<PrintResult> printLabel(LabelPrintJob job) async {
+  Future<PrintResult> printLabel(LabelPrintJob job) => _print(job).timeout(
+    kBluetoothPrintTimeout,
+    onTimeout: () => const PrintResult.failed(BluetoothPrintError.timeout),
+  );
+
+  Future<PrintResult> _print(LabelPrintJob job) async {
     if (prefs.address.isEmpty) {
       return const PrintResult.failed(BluetoothPrintError.noPrinter);
     }

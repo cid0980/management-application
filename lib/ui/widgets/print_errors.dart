@@ -10,6 +10,7 @@ String printErrorText(AppLocalizations l10n, String error) {
     BluetoothPrintError.permission => l10n.btPermission,
     BluetoothPrintError.connect => l10n.btConnect,
     BluetoothPrintError.write => l10n.btWrite,
+    BluetoothPrintError.timeout => l10n.btTimeout,
     _ => error,
   };
 }

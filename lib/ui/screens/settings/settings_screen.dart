@@ -1724,8 +1724,12 @@ class _LabelPrinterSection extends StatelessWidget {
   }
 
   /// "Printing…" over the screen while the label goes out.
-  Future<void> _printTest(BuildContext context) =>
-      whileBusy(context, _sendTest(context), label: context.l10n.printingNow);
+  Future<void> _printTest(BuildContext context) => whileBusy(
+    context,
+    _sendTest(context),
+    label: context.l10n.printingNow,
+    onCancel: () {},
+  );
 
   Future<void> _sendTest(BuildContext context) async {
     final l10n = context.l10n;

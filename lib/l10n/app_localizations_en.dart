@@ -6717,4 +6717,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get punchSameKindTwice =>
       'Already punched that way today: punch the other way first.';
+
+  @override
+  String get btTimeout =>
+      'The printer did not answer in 30 seconds. Is it on, with paper, and near the phone?';
+
+  @override
+  String get printStopped => 'Printing stopped. Print it again from its page.';
+
+  @override
+  String get busyCancel => 'Cancel';
+
+  @override
+  String thankYouRepairBack(
+    String name,
+    String device,
+    String order,
+    String shop,
+  ) {
+    return 'Hi $name, your $device (Order: $order) has been handed back to you. Thank you for choosing $shop. - $shop';
+  }
+
+  @override
+  String thankYouRepairReturned(
+    String name,
+    String device,
+    String order,
+    String shop,
+  ) {
+    return 'Hi $name, your $device (Order: $order) has been returned to you without repair. Thank you for choosing $shop. - $shop';
+  }
+
+  @override
+  String soldBeforeOn(String date) {
+    return 'Sold before on $date: open that record';
+  }
 }

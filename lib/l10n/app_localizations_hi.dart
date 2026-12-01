@@ -6506,4 +6506,39 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get punchSameKindTwice =>
       'आज पहले से वैसा पंच है: पहले दूसरा पंच करें।';
+
+  @override
+  String get btTimeout =>
+      'प्रिंटर ने 30 सेकंड में जवाब नहीं दिया। क्या वह चालू है, उसमें कागज़ है और फ़ोन के पास है?';
+
+  @override
+  String get printStopped => 'छपाई रोकी गई। इसके पेज से फिर छापें।';
+
+  @override
+  String get busyCancel => 'रद्द करें';
+
+  @override
+  String thankYouRepairBack(
+    String name,
+    String device,
+    String order,
+    String shop,
+  ) {
+    return 'नमस्ते $name, आपका $device (ऑर्डर: $order) आपको लौटा दिया गया है। $shop चुनने के लिए धन्यवाद। - $shop';
+  }
+
+  @override
+  String thankYouRepairReturned(
+    String name,
+    String device,
+    String order,
+    String shop,
+  ) {
+    return 'नमस्ते $name, आपका $device (ऑर्डर: $order) बिना मरम्मत के आपको लौटा दिया गया है। $shop चुनने के लिए धन्यवाद। - $shop';
+  }
+
+  @override
+  String soldBeforeOn(String date) {
+    return 'पहले $date को बिका था: वह रिकॉर्ड खोलें';
+  }
 }

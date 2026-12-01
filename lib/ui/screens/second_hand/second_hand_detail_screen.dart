@@ -1,3 +1,4 @@
+import '../../../domain/inventory/imei_reuse.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
 import '../../../data/firestore_errors.dart';
@@ -180,6 +181,8 @@ class SecondHandDetailScreen extends StatelessWidget {
           // not a bar pinned over it.
           _Actions(device: device, declaration: declaration),
           const SizedBox(height: 12),
+          // The same phone, sold before and bought again (fix prompt 108, B7).
+          _SoldBefore(device: device),
           _BatchCard(device: device, batch: batchOf(device, repo.devices)),
           _MoneyCard(device: device),
           _Block(Icons.smartphone_outlined, context.l10n.device, {
@@ -656,8 +659,12 @@ class _Actions extends StatelessWidget {
   /// one handset is a second sticker that resolves somewhere the first did
   /// not. So this either assigns or reprints, never both.
   /// "Printing…" over the screen while the label goes out.
-  Future<void> _label(BuildContext context) =>
-      whileBusy(context, _sendLabel(context), label: context.l10n.printingNow);
+  Future<void> _label(BuildContext context) => whileBusy(
+    context,
+    _sendLabel(context),
+    label: context.l10n.printingNow,
+    onCancel: () {},
+  );
 
   Future<void> _sendLabel(BuildContext context) async {
     final labels = context.read<LabelRepository>();
@@ -1283,6 +1290,59 @@ class _PaySellerSheetState extends State<_PaySellerSheet> {
           label: Text(l10n.paySeller),
         ),
       ],
+    );
+  }
+}
+
+/// "Sold before on 12/10/2026: open that record" when this phone (by either
+/// IMEI) was sold by the shop earlier. Older records are asked for once.
+class _SoldBefore extends StatefulWidget {
+  const _SoldBefore({required this.device});
+
+  final SecondHandDevice device;
+
+  @override
+  State<_SoldBefore> createState() => _SoldBeforeState();
+}
+
+class _SoldBeforeState extends State<_SoldBefore> {
+  List<SecondHandDevice> _older = const [];
+  bool _asked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_asked) return;
+    _asked = true;
+    final repo = context.read<SecondHandRepository>();
+    if (repo.liveSince == null) return;
+    for (final n in {widget.device.imei, widget.device.imei2}) {
+      if (n.trim().isEmpty) continue;
+      repo
+          .fetchOlder(imei: n)
+          .then((d) {
+            if (mounted) setState(() => _older = [..._older, ...d]);
+          })
+          .catchError((Object _) {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = context.watch<SecondHandRepository>();
+    final before = soldBefore(widget.device, [...repo.devices, ..._older]);
+    if (before == null) return const SizedBox.shrink();
+    final when = before.soldAt ?? before.purchasedAt ?? before.createdAt;
+    return Card(
+      key: const Key('sold-before'),
+      child: ListTile(
+        leading: const Icon(Icons.history),
+        title: Text(
+          context.l10n.soldBeforeOn(when == null ? '' : formatDay(when)),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => openPage(context, '/inventory/second-hand/${before.id}'),
+      ),
     );
   }
 }

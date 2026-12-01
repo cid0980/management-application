@@ -220,6 +220,7 @@ class _LabelRow extends StatelessWidget {
     context,
     _sendReprint(context, view),
     label: context.l10n.printingNow,
+    onCancel: () {},
   );
 
   Future<void> _sendReprint(BuildContext context, LabelView? view) async {

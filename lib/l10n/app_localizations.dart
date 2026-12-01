@@ -11261,6 +11261,52 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Already punched that way today: punch the other way first.'**
   String get punchSameKindTwice;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The printer did not answer in 30 seconds. Is it on, with paper, and near the phone?'**
+  String get btTimeout;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Printing stopped. Print it again from its page.'**
+  String get printStopped;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get busyCancel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}, your {device} (Order: {order}) has been handed back to you. Thank you for choosing {shop}. - {shop}'**
+  String thankYouRepairBack(
+    String name,
+    String device,
+    String order,
+    String shop,
+  );
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}, your {device} (Order: {order}) has been returned to you without repair. Thank you for choosing {shop}. - {shop}'**
+  String thankYouRepairReturned(
+    String name,
+    String device,
+    String order,
+    String shop,
+  );
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Sold before on {date}: open that record'**
+  String soldBeforeOn(String date);
 }
 
 class _AppLocalizationsDelegate

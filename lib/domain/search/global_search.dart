@@ -99,8 +99,15 @@ List<SearchGroup> searchEverything(
       for (final o in orders)
         if (o.matches(query)) repairHit(o, query),
     ],
+    // Newest first: a phone sold and bought again lists both records,
+    // the one in the shop now on top (fix prompt 108, B7).
     HitKind.phone: [
-      for (final d in devices)
+      for (final d
+          in [...devices]..sort(
+            (a, b) => (b.purchasedAt ?? b.createdAt ?? DateTime(0)).compareTo(
+              a.purchasedAt ?? a.createdAt ?? DateTime(0),
+            ),
+          ))
         if (d.matches(query)) phoneHit(d, query),
     ],
     HitKind.bill: [

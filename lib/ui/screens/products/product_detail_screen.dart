@@ -422,8 +422,12 @@ class _Actions extends StatelessWidget {
 
   /// Through the registry, which is the only thing that mints a number.
   /// "Printing…" over the screen while the label goes out.
-  Future<void> _label(BuildContext context) =>
-      whileBusy(context, _sendLabel(context), label: context.l10n.printingNow);
+  Future<void> _label(BuildContext context) => whileBusy(
+    context,
+    _sendLabel(context),
+    label: context.l10n.printingNow,
+    onCancel: () {},
+  );
 
   Future<void> _sendLabel(BuildContext context) async {
     final labels = context.read<LabelRepository>();
