@@ -435,7 +435,10 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
 
     _expenses = scope == null
         ? InMemoryExpenseStore(seed: const [])
-        : FirestoreExpenseStore(scope: scope);
+        : FirestoreExpenseStore(
+            scope: scope,
+            isAdmin: context.read<AuthState>().isAdmin,
+          );
 
     // Staff attendance: on unless the shop owner switched it off in Settings
     // (docs/ATTENDANCE_DESIGN.md). Without Firebase it stays off.

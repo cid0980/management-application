@@ -1887,5 +1887,15 @@
   "sellerLivePhoto": "விற்பவர் (கேமரா)",
   "extraIdTitle": "அடையாளச் சான்று {n}",
   "extraIdPhoto": "இந்த அடையாளத்தின் படம்",
-  "addAnotherId": "இன்னொரு அடையாளச் சான்றைச் சேர்"
+  "addAnotherId": "இன்னொரு அடையாளச் சான்றைச் சேர்",
+  "attVoidedNoReason": "நீக்கப்பட்டது",
+  "salGrossMonthly": "மாத சம்பளம்",
+  "salGrossMonthlyLess": "மாத சம்பளம், வராத நாட்கள் கழித்து",
+  "salGrossDaily": "வேலை செய்த நாட்கள் × நாள் சம்பளம்",
+  "salGrossHourly": "வேலை செய்த மணி × மணி சம்பளம்",
+  "formerStaff": "முன்னாள் பணியாளர்கள்",
+  "formerStaffHint": "விலகியவர்கள். ஒருவரைத் திறந்து அவர் மாதத்தைப் பார்த்து, தர வேண்டியதைக் கொடுக்கலாம்.",
+  "formerUnnamed": "முன்னாள் பணியாளர்",
+  "formerLeftOn": "{date} அன்று விலகினார்",
+  "formerLeftUnknown": "இது பதிவாகும் முன் விலகினார்"
 }

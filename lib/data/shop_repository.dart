@@ -74,6 +74,11 @@ abstract class ShopRepository extends ChangeNotifier {
   /// Invites sent but not yet claimed.
   Stream<List<ShopInvite>> watchInvites(String shopId);
 
+  /// People who have left (owner only): their month and pay can still be
+  /// opened. Empty where it is not kept.
+  Stream<List<FormerMember>> watchFormerMembers(String shopId) =>
+      Stream.value(const <FormerMember>[]);
+
   Future<MemberResult> invite({
     required String shopId,
     required String shopName,
@@ -204,6 +209,16 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
       );
 
   @override
+  Stream<List<FormerMember>> watchFormerMembers(String shopId) => _scope(shopId)
+      .formerMembers
+      .snapshots()
+      .map(
+        (s) => [
+          for (final doc in s.docs) FormerMember.fromMap(doc.id, doc.data()),
+        ],
+      );
+
+  @override
   Stream<List<ShopInvite>> watchInvites(String shopId) => _scope(shopId).invites
       .snapshots()
       .map(
@@ -313,6 +328,11 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     if (block != null) return MemberResult.refused(block);
     try {
       final batch = _db.batch();
+      // Kept first, so the owner can still open their month and pay them.
+      batch.set(
+        _scope(shopId).formerMembers.doc(target.uid),
+        FormerMember.recordOf(target, DateTime.now()),
+      );
       batch.delete(_scope(shopId).members.doc(target.uid));
       // Their pointer goes too, or their next sign-in sends them back into a
       // shop they have been removed from.

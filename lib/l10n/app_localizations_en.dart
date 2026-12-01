@@ -6843,4 +6843,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addAnotherId => 'Add another ID proof';
+
+  @override
+  String get attVoidedNoReason => 'struck out';
+
+  @override
+  String get salGrossMonthly => 'Monthly salary';
+
+  @override
+  String get salGrossMonthlyLess => 'Monthly salary, less days missed';
+
+  @override
+  String get salGrossDaily => 'Days worked × daily pay';
+
+  @override
+  String get salGrossHourly => 'Hours worked × hourly pay';
+
+  @override
+  String get formerStaff => 'Former staff';
+
+  @override
+  String get formerStaffHint =>
+      'People who have left. Open one to see their month and pay what is owed.';
+
+  @override
+  String get formerUnnamed => 'Former staff member';
+
+  @override
+  String formerLeftOn(String date) {
+    return 'Left on $date';
+  }
+
+  @override
+  String get formerLeftUnknown => 'Left before this was kept';
 }

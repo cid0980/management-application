@@ -336,6 +336,9 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 6. **Every button answers; a heading follows the period shown; time before a person joined is not counted against them.** A button that does nothing for this person says why or goes where it can be done. A month heading names the month on screen, not this month. Days before someone joined are not "absent".
 7. **A busy box ("Printing…") always ends:** success, failure, a timeout, or a Cancel the person can tap (and Back). Never an open-ended wait on a printer, a network call or Bluetooth.
 
+8. **A record only some people may read lives in its own collection.** Firestore rules cannot hide single documents from a list query, so hiding "salary" lines from staff in the screen is not a lock. Put private records (pay, advances' expenses, who left) in a collection only an admin can read, and list it in the catch-all's read AND write exclusions.
+9. **A thing the owner struck out stays visible, with why.** Never drop it from the list; show it crossed out, with the reason, and keep it out of every total.
+
 ## Done checklist — run this before saying a feature is finished
 
 For **every input** you added:
@@ -449,3 +452,6 @@ For **every bug** you fixed:
 | "Mark paid" on a month that owed the shop money recorded a negative salary as paid | §13.5 name what closes, ask, allow reopening; carry a negative amount |
 | The owner's "Forgot to punch" did nothing; a past month was headed "This month"; days before joining showed absent | §13.6 every button answers; the heading follows the period |
 | "Printing…" stayed for ever when the Bluetooth printer was off | §13.7 every busy box has a timeout and a Cancel |
+| Staff could read "Salary: Ravi" lines in Expenses; hiding them in the screen would not have stopped a direct query | §13.8 private records get their own admin-only collection |
+| A struck-out punch vanished, so nobody could tell why a day changed | §13.9 show it crossed out with the reason, never counted |
+| A person who left could not be opened, so a last salary could not be settled | §13.8 keep who left in an admin-only record |

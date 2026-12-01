@@ -154,6 +154,19 @@ service cloud.firestore {
           || (signedIn() && uid == request.auth.uid);
       }
 
+      // Who has left. The person leaving writes their own record in the same
+      // batch that removes them (deleting an account), or the admin who
+      // removes them does; only an admin reads or changes it afterwards, so
+      // the owner can still open a former person's month and pay.
+      match /formerMembers/{uid} {
+        allow read, delete: if isAdminOf(shopId);
+        // Written again if the same person joins and leaves a second time.
+        allow create, update: if isAdminOf(shopId)
+          || (signedIn() && uid == request.auth.uid && isMember(shopId)
+              && request.resource.data.keys().hasOnly(
+                   ['name', 'email', 'role', 'leftAt', 'joinedAt']));
+      }
+
       // The shop's own view of who it has invited.
       match /invites/{email} {
         allow read: if isMember(shopId);
@@ -165,9 +178,25 @@ service cloud.firestore {
       // Money out. Anyone in the shop writes one down — whoever paid for the
       // tea knows — but only an admin changes or deletes one afterwards, so
       // yesterday's spending cannot quietly shrink.
+      //
+      // What the Salary card writes (a paid month, an advance) is NOT here:
+      // it lives in payrollExpenses, below, which only an admin can read.
+      // No write to this collection may carry a `link` (that marks a salary
+      // expense), so a payroll record cannot be filed where staff can read it.
       match /expenses/{id} {
-        allow read, create: if isMember(shopId);
-        allow update, delete: if isAdminOf(shopId);
+        allow read: if isMember(shopId);
+        allow create: if isMember(shopId)
+          && !('link' in request.resource.data);
+        allow update: if isAdminOf(shopId)
+          && !('link' in request.resource.data);
+        allow delete: if isAdminOf(shopId);
+      }
+
+      // Salary paid and advances given, as expenses: the owner's alone, so no
+      // staff member can read what a colleague is paid. Listed in the
+      // catch-all's exclusions as well (Firestore ORs matches).
+      match /payrollExpenses/{id} {
+        allow read, write: if isAdminOf(shopId);
       }
 
       // EVERYTHING ELSE under a shop — stock, customers, sales, service
@@ -191,12 +220,14 @@ service cloud.firestore {
       match /{collection}/{document=**} {
         allow read: if isMember(shopId)
           && !(collection in ['punches', 'punchRequests', 'payRates',
-                              'salaryAdvances', 'salaryMonths']);
+                              'salaryAdvances', 'salaryMonths',
+                              'payrollExpenses', 'formerMembers']);
         allow write: if isMember(shopId)
           && !(collection in ['members', 'invites', 'expenses', 'usage',
                               'settings',
                               'attendanceRules', 'punches', 'punchRequests',
-                              'payRates', 'salaryAdvances', 'salaryMonths']);
+                              'payRates', 'salaryAdvances', 'salaryMonths',
+                              'payrollExpenses', 'formerMembers']);
       }
 
       // The shop's settings. Staff add to the lists from the forms (a new

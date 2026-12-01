@@ -61,6 +61,10 @@ const String kRatings = 'ratings';
 /// create a second, empty collection.
 const String kMembers = 'members';
 const String kInvites = 'invites';
+
+/// Who has left the shop: name and dates, kept so the owner can still open
+/// their month and settle their pay. Admin-only to read (firestore.rules).
+const String kFormerMembers = 'formerMembers';
 const String kSecondHand = 'second_hand_mobiles';
 const String kCustomers = 'customers';
 const String kProducts = 'products';
@@ -69,6 +73,11 @@ const String kSales = 'sales';
 const String kEnquiries = 'enquiries';
 const String kTasks = 'tasks';
 const String kExpenses = 'expenses';
+
+/// What the Salary card writes (a paid month, an advance): admin-only on the
+/// server, so staff cannot read what a colleague is paid. Everything else
+/// the shop spends stays in [kExpenses].
+const String kPayrollExpenses = 'payrollExpenses';
 const String kLabelRegistry = 'label_registry';
 const String kCounters = 'counters';
 const String kSettings = 'settings';
@@ -114,6 +123,8 @@ class ShopScope {
 
   CollectionReference<Map<String, dynamic>> get members => collection(kMembers);
   CollectionReference<Map<String, dynamic>> get invites => collection(kInvites);
+  CollectionReference<Map<String, dynamic>> get formerMembers =>
+      collection(kFormerMembers);
   CollectionReference<Map<String, dynamic>> get secondHand =>
       collection(kSecondHand);
   CollectionReference<Map<String, dynamic>> get customers =>
@@ -128,6 +139,8 @@ class ShopScope {
   CollectionReference<Map<String, dynamic>> get tasks => collection(kTasks);
   CollectionReference<Map<String, dynamic>> get expenses =>
       collection(kExpenses);
+  CollectionReference<Map<String, dynamic>> get payrollExpenses =>
+      collection(kPayrollExpenses);
   CollectionReference<Map<String, dynamic>> get labelRegistry =>
       collection(kLabelRegistry);
 

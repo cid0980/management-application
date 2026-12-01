@@ -4,7 +4,9 @@
 /// and the day left open by a forgotten punch-out. The owner's month sheet
 /// and Phase 2's salary both read this, so the rules live in one place.
 ///
-/// - Punches are taken in time order; voided ones are ignored.
+/// - Punches are taken in time order; voided ones are never counted, but
+///   they stay on their day in [WorkDay.struck], with the reason, so the
+///   owner can see what was removed and why.
 /// - An "in" is closed by the next "out" within [kMaxShift]. That also
 ///   closes a shift that runs past midnight; the hours belong to the day it
 ///   started.
@@ -27,6 +29,9 @@ class WorkDay {
   /// Local midnight of the day.
   final DateTime date;
   final List<Punch> punches = [];
+
+  /// Punches the owner struck out: shown, never counted.
+  final List<Punch> struck = [];
   int minutes = 0;
   bool open = false;
   bool strayOut = false;
@@ -63,6 +68,10 @@ List<WorkDay> workDays(
       final w = WorkDay(d)..weeklyOff = rules.weeklyOff.contains(d.weekday);
       return w;
     });
+  }
+
+  for (final p in punches.where((p) => p.voided)) {
+    dayOf(p.at).struck.add(p);
   }
 
   final closes = rules.closesMinute;

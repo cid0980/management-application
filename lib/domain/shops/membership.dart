@@ -32,6 +32,48 @@ const Map<ShopRole, String> kShopRoleLabels = {
 ShopRole roleFrom(Object? raw) =>
     raw?.toString() == 'admin' ? ShopRole.admin : ShopRole.staff;
 
+/// Someone who has left the shop (removed, or deleted their own account).
+/// Only what the owner needs to open their month again and settle their pay.
+class FormerMember {
+  const FormerMember({
+    required this.uid,
+    this.name = '',
+    this.email = '',
+    this.leftAt,
+    this.joinedAt,
+  });
+
+  final String uid;
+  final String name;
+  final String email;
+  final DateTime? leftAt;
+  final DateTime? joinedAt;
+
+  /// Never blank, like [ShopMember.label]. Empty when nothing is known
+  /// about them (a person removed before this was kept): the page says so.
+  String get label => name.trim().isNotEmpty
+      ? name.trim()
+      : (email.isNotEmpty ? email.split('@').first : '');
+
+  static FormerMember fromMap(String uid, Map<String, Object?> map) =>
+      FormerMember(
+        uid: uid,
+        name: (map['name'] ?? '').toString().trim(),
+        email: (map['email'] ?? '').toString().trim().toLowerCase(),
+        leftAt: normalizeDate(map['leftAt']),
+        joinedAt: normalizeDate(map['joinedAt']),
+      );
+
+  /// What is written when [member] leaves.
+  static Map<String, Object?> recordOf(ShopMember member, DateTime now) => {
+    'name': member.name,
+    'email': member.email,
+    'role': member.role.name,
+    'leftAt': now.toIso8601String(),
+    'joinedAt': member.addedAt?.toIso8601String(),
+  };
+}
+
 class ShopMember {
   const ShopMember({
     required this.uid,

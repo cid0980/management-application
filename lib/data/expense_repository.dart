@@ -56,15 +56,21 @@ Expense stampExpense(Expense e, Expense? existing, ExpenseActor actor) {
 }
 
 class InMemoryExpenseStore extends ChangeNotifier implements ExpenseRepository {
-  InMemoryExpenseStore({List<Expense>? seed}) {
+  InMemoryExpenseStore({List<Expense>? seed, this.isAdmin = true}) {
     _all = [...(seed ?? _seed())];
   }
+
+  /// Staff never see what the Salary card wrote (the server hides it too,
+  /// firestore.rules).
+  final bool isAdmin;
 
   late List<Expense> _all;
   int _next = 1;
 
   @override
-  List<Expense> get expenses => List.unmodifiable(newestFirst(_all));
+  List<Expense> get expenses => List.unmodifiable(
+    newestFirst(isAdmin ? _all : _all.where((e) => !e.isLinked).toList()),
+  );
 
   @override
   bool get loading => false;
@@ -89,6 +95,7 @@ class InMemoryExpenseStore extends ChangeNotifier implements ExpenseRepository {
   }) async {
     final existing = byId(expense.id);
     if ((existing?.isLinked ?? false) && !viaLink) return ExpenseBlock.linked;
+    if (expense.isLinked && !actor.isAdmin) return ExpenseBlock.adminOnly;
     final block = expenseSaveBlock(expense, actor, isNew: existing == null);
     if (block != null) return block;
     final stored = stampExpense(expense, existing, actor);

@@ -781,7 +781,10 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                         if (d.weeklyOff) Text(l10n.attWeeklyOff),
                       ],
                     ),
-                    for (final p in d.punches)
+                    for (final p in [
+                      ...d.punches,
+                      ...d.struck,
+                    ]..sort((a, b) => a.at.compareTo(b.at)))
                       InkWell(
                         onTap: isAdmin && !p.voided
                             ? () => _void(repo, p, me)
@@ -794,11 +797,17 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                               formatTime12(p.at.toLocal()),
                               if (p.source == 'owner') l10n.attByOwner,
                               if (p.source == 'request') l10n.attApproved,
-                              if (p.voided) l10n.attVoided(p.voidReason),
+                              if (p.voided)
+                                p.voidReason.trim().isEmpty
+                                    ? l10n.attVoidedNoReason
+                                    : l10n.attVoided(p.voidReason.trim()),
                             ].join(' · '),
                             style: TextStyle(
                               decoration: p.voided
                                   ? TextDecoration.lineThrough
+                                  : null,
+                              color: p.voided
+                                  ? Theme.of(context).disabledColor
                                   : null,
                             ),
                           ),

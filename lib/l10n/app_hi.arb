@@ -1887,5 +1887,15 @@
   "sellerLivePhoto": "बेचने वाला (कैमरा)",
   "extraIdTitle": "पहचान प्रमाण {n}",
   "extraIdPhoto": "इस पहचान की फ़ोटो",
-  "addAnotherId": "एक और पहचान प्रमाण जोड़ें"
+  "addAnotherId": "एक और पहचान प्रमाण जोड़ें",
+  "attVoidedNoReason": "हटाया गया",
+  "salGrossMonthly": "मासिक वेतन",
+  "salGrossMonthlyLess": "मासिक वेतन, छूटे दिन घटाकर",
+  "salGrossDaily": "काम किए दिन × दैनिक वेतन",
+  "salGrossHourly": "काम के घंटे × प्रति घंटा वेतन",
+  "formerStaff": "पूर्व कर्मचारी",
+  "formerStaffHint": "जो लोग जा चुके हैं। किसी को खोलकर उनका महीना देखें और बकाया दें।",
+  "formerUnnamed": "पूर्व कर्मचारी",
+  "formerLeftOn": "{date} को गए",
+  "formerLeftUnknown": "यह दर्ज होने से पहले गए"
 }

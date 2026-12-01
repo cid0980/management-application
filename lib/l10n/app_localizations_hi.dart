@@ -6633,4 +6633,37 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get addAnotherId => 'एक और पहचान प्रमाण जोड़ें';
+
+  @override
+  String get attVoidedNoReason => 'हटाया गया';
+
+  @override
+  String get salGrossMonthly => 'मासिक वेतन';
+
+  @override
+  String get salGrossMonthlyLess => 'मासिक वेतन, छूटे दिन घटाकर';
+
+  @override
+  String get salGrossDaily => 'काम किए दिन × दैनिक वेतन';
+
+  @override
+  String get salGrossHourly => 'काम के घंटे × प्रति घंटा वेतन';
+
+  @override
+  String get formerStaff => 'पूर्व कर्मचारी';
+
+  @override
+  String get formerStaffHint =>
+      'जो लोग जा चुके हैं। किसी को खोलकर उनका महीना देखें और बकाया दें।';
+
+  @override
+  String get formerUnnamed => 'पूर्व कर्मचारी';
+
+  @override
+  String formerLeftOn(String date) {
+    return '$date को गए';
+  }
+
+  @override
+  String get formerLeftUnknown => 'यह दर्ज होने से पहले गए';
 }

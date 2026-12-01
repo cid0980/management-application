@@ -4,10 +4,13 @@ import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
+import '../../../data/attendance/salary_repository.dart';
 import '../../../data/shop_repository.dart';
+import '../../../domain/common/dates.dart';
 import '../../../domain/shops/membership.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/input_sheet.dart';
@@ -179,6 +182,8 @@ class StaffScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                if (auth.isAdmin)
+                  _FormerStaff(shopId: shopId, shops: shops, members: members),
               ],
             );
           },
@@ -547,5 +552,95 @@ class _Problem extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// People who have left. The owner can still open their month and pay what
+/// is owed: a person who left before their last salary was settled must not
+/// be unreachable (owner decision, build 113).
+class _FormerStaff extends StatelessWidget {
+  const _FormerStaff({
+    required this.shopId,
+    required this.shops,
+    required this.members,
+  });
+
+  final String shopId;
+  final ShopRepository shops;
+  final List<ShopMember> members;
+
+  @override
+  Widget build(BuildContext context) {
+    final salary = _maybeSalary(context);
+    return StreamBuilder<List<FormerMember>>(
+      stream: shops.watchFormerMembers(shopId),
+      builder: (context, snap) {
+        final here = {for (final m in members) m.uid};
+        final left = [
+          for (final f in snap.data ?? const <FormerMember>[])
+            if (!here.contains(f.uid)) f,
+        ];
+        // Somebody removed before their leaving was kept still has a pay
+        // rate: they are listed too, without a name.
+        final known = {for (final f in left) f.uid};
+        final unnamed = [
+          for (final uid in salary?.rates.keys ?? const <String>[])
+            if (!here.contains(uid) && !known.contains(uid))
+              FormerMember(uid: uid),
+        ];
+        final all = [...left, ...unnamed];
+        if (all.isEmpty) return const SizedBox.shrink();
+        final l10n = context.l10n;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 24),
+            Text(
+              l10n.formerStaff,
+              key: const Key('former-staff-title'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.formerStaffHint),
+            const SizedBox(height: 8),
+            for (final f in all)
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  key: Key('former-${f.uid}'),
+                  leading: CircleAvatar(
+                    child: Text(f.label.isEmpty ? '?' : initialsOf(f.label)),
+                  ),
+                  title: Text(
+                    f.label.isEmpty ? l10n.formerUnnamed : f.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    f.leftAt == null
+                        ? l10n.formerLeftUnknown
+                        : l10n.formerLeftOn(formatDay(f.leftAt!)),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(
+                    '/attendance/${f.uid}'
+                    '?name=${Uri.encodeQueryComponent(f.label)}',
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  static SalaryRepository? _maybeSalary(BuildContext context) {
+    try {
+      final repo = context.read<SalaryRepository>();
+      repo.load();
+      return repo;
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 }

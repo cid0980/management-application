@@ -6751,4 +6751,37 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get addAnotherId => 'இன்னொரு அடையாளச் சான்றைச் சேர்';
+
+  @override
+  String get attVoidedNoReason => 'நீக்கப்பட்டது';
+
+  @override
+  String get salGrossMonthly => 'மாத சம்பளம்';
+
+  @override
+  String get salGrossMonthlyLess => 'மாத சம்பளம், வராத நாட்கள் கழித்து';
+
+  @override
+  String get salGrossDaily => 'வேலை செய்த நாட்கள் × நாள் சம்பளம்';
+
+  @override
+  String get salGrossHourly => 'வேலை செய்த மணி × மணி சம்பளம்';
+
+  @override
+  String get formerStaff => 'முன்னாள் பணியாளர்கள்';
+
+  @override
+  String get formerStaffHint =>
+      'விலகியவர்கள். ஒருவரைத் திறந்து அவர் மாதத்தைப் பார்த்து, தர வேண்டியதைக் கொடுக்கலாம்.';
+
+  @override
+  String get formerUnnamed => 'முன்னாள் பணியாளர்';
+
+  @override
+  String formerLeftOn(String date) {
+    return '$date அன்று விலகினார்';
+  }
+
+  @override
+  String get formerLeftUnknown => 'இது பதிவாகும் முன் விலகினார்';
 }

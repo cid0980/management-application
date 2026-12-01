@@ -141,7 +141,16 @@ class _SalaryCardState extends State<SalaryCard> {
             ),
             if (shown != null) ...[
               const Divider(),
-              _row(l10n.salGross, shown.gross),
+              // Named by how this person is paid, so a monthly salary on day 1
+              // is not read as "days worked" (owner decision, build 113).
+              _row(switch (shown.basis) {
+                PayBasis.monthly =>
+                  widget.summary.absent > 0 || widget.summary.halfDays > 0
+                      ? l10n.salGrossMonthlyLess
+                      : l10n.salGrossMonthly,
+                PayBasis.daily => l10n.salGrossDaily,
+                PayBasis.hourly => l10n.salGrossHourly,
+              }, shown.gross),
               if (shown.lateDeduction > 0)
                 _row(l10n.salLate(shown.lateMarks), -shown.lateDeduction),
               if (shown.overtimePay > 0)

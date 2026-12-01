@@ -605,6 +605,11 @@ class AuthState extends ChangeNotifier {
             batch.update(scope.members.doc(heir.uid), {'isOwner': true});
             batch.update(scope.shop, {'ownerUid': heir.uid});
           }
+          // So the owner can still open this person's month and pay them.
+          batch.set(
+            scope.formerMembers.doc(me.uid),
+            FormerMember.recordOf(me, DateTime.now()),
+          );
           batch.delete(scope.members.doc(me.uid));
         }
       }

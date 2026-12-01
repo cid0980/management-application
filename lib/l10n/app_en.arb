@@ -8044,5 +8044,50 @@
   "addAnotherId": "Add another ID proof",
   "@addAnotherId": {
     "description": "UI text"
+  },
+  "attVoidedNoReason": "struck out",
+  "@attVoidedNoReason": {
+    "description": "UI text"
+  },
+  "salGrossMonthly": "Monthly salary",
+  "@salGrossMonthly": {
+    "description": "UI text"
+  },
+  "salGrossMonthlyLess": "Monthly salary, less days missed",
+  "@salGrossMonthlyLess": {
+    "description": "UI text"
+  },
+  "salGrossDaily": "Days worked × daily pay",
+  "@salGrossDaily": {
+    "description": "UI text"
+  },
+  "salGrossHourly": "Hours worked × hourly pay",
+  "@salGrossHourly": {
+    "description": "UI text"
+  },
+  "formerStaff": "Former staff",
+  "@formerStaff": {
+    "description": "UI text"
+  },
+  "formerStaffHint": "People who have left. Open one to see their month and pay what is owed.",
+  "@formerStaffHint": {
+    "description": "UI text"
+  },
+  "formerUnnamed": "Former staff member",
+  "@formerUnnamed": {
+    "description": "UI text"
+  },
+  "formerLeftOn": "Left on {date}",
+  "@formerLeftOn": {
+    "description": "UI text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "formerLeftUnknown": "Left before this was kept",
+  "@formerLeftUnknown": {
+    "description": "UI text"
   }
 }

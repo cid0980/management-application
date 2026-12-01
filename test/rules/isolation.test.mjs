@@ -249,6 +249,60 @@ await check('the admin can change and delete it', async () => {
 await check('another shop cannot read them', () =>
   assertFails(getDocs(collection(b, 'shops/shop-a/expenses'))));
 
+console.log('\n--- salary expenses: the admin\'s alone (owner decision, build 113) ---');
+await check('the admin files a salary expense, reads and removes it', async () => {
+  await assertSucceeds(setDoc(doc(a, 'shops/shop-a/payrollExpenses/p-1'),
+    { amount: 14000, kind: 'Salary', link: 'salaryMonth:u1_202612' }));
+  await assertSucceeds(getDoc(doc(a, 'shops/shop-a/payrollExpenses/p-1')));
+  await assertSucceeds(getDocs(collection(a, 'shops/shop-a/payrollExpenses')));
+});
+await check('staff cannot read one, by id or by listing', async () => {
+  await assertFails(getDoc(doc(staffDb, 'shops/shop-a/payrollExpenses/p-1')));
+  await assertFails(getDocs(collection(staffDb, 'shops/shop-a/payrollExpenses')));
+});
+await check('staff cannot write, change or delete one', async () => {
+  await assertFails(setDoc(doc(staffDb, 'shops/shop-a/payrollExpenses/p-2'),
+    { amount: 1, kind: 'Salary' }));
+  await assertFails(updateDoc(doc(staffDb, 'shops/shop-a/payrollExpenses/p-1'),
+    { amount: 1 }));
+  await assertFails(deleteDoc(doc(staffDb, 'shops/shop-a/payrollExpenses/p-1')));
+});
+await check('another shop cannot read them', () =>
+  assertFails(getDocs(collection(b, 'shops/shop-a/payrollExpenses'))));
+await check('a salary expense cannot be filed with the open ones', async () => {
+  await assertFails(setDoc(doc(staffDb, 'shops/shop-a/expenses/e-link'),
+    { amount: 1, kind: 'Salary', link: 'salaryMonth:x' }));
+  await assertFails(setDoc(doc(a, 'shops/shop-a/expenses/e-link'),
+    { amount: 1, kind: 'Salary', link: 'salaryMonth:x' }));
+});
+await check('the admin may remove it', () =>
+  assertSucceeds(deleteDoc(doc(a, 'shops/shop-a/payrollExpenses/p-1'))));
+
+console.log('\n--- former staff: the admin\'s record of who left ---');
+await check('a person leaving writes their own record, only with these fields', async () => {
+  await assertSucceeds(setDoc(doc(staffDb, 'shops/shop-a/formerMembers/uid-staff'),
+    { name: 'Ravi', email: 'staff@shop.com', role: 'staff',
+      leftAt: '2026-12-01T10:00:00.000', joinedAt: null }));
+  await assertFails(setDoc(doc(staffDb, 'shops/shop-a/formerMembers/uid-staff'),
+    { name: 'Ravi', isOwner: true }));
+});
+await check('not for somebody else', () =>
+  assertFails(setDoc(doc(staffDb, 'shops/shop-a/formerMembers/uid-a'),
+    { name: 'Owner' })));
+await check('staff cannot read the list or delete a record', async () => {
+  await assertFails(getDocs(collection(staffDb, 'shops/shop-a/formerMembers')));
+  await assertFails(getDoc(doc(staffDb, 'shops/shop-a/formerMembers/uid-staff')));
+  await assertFails(deleteDoc(doc(staffDb, 'shops/shop-a/formerMembers/uid-staff')));
+});
+await check('the admin reads, writes and removes them', async () => {
+  await assertSucceeds(getDocs(collection(a, 'shops/shop-a/formerMembers')));
+  await assertSucceeds(setDoc(doc(a, 'shops/shop-a/formerMembers/uid-old'),
+    { name: 'Old', role: 'staff', leftAt: '2026-11-01T10:00:00.000' }));
+  await assertSucceeds(deleteDoc(doc(a, 'shops/shop-a/formerMembers/uid-old')));
+});
+await check('another shop reads nothing', () =>
+  assertFails(getDocs(collection(b, 'shops/shop-a/formerMembers'))));
+
 console.log('\n--- an invited person joins ---');
 await env.withSecurityRulesDisabled(async (ctx) => {
   const db = ctx.firestore();

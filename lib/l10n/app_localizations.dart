@@ -11463,6 +11463,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another ID proof'**
   String get addAnotherId;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'struck out'**
+  String get attVoidedNoReason;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly salary'**
+  String get salGrossMonthly;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly salary, less days missed'**
+  String get salGrossMonthlyLess;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Days worked × daily pay'**
+  String get salGrossDaily;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hours worked × hourly pay'**
+  String get salGrossHourly;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Former staff'**
+  String get formerStaff;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'People who have left. Open one to see their month and pay what is owed.'**
+  String get formerStaffHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Former staff member'**
+  String get formerUnnamed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Left on {date}'**
+  String formerLeftOn(String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Left before this was kept'**
+  String get formerLeftUnknown;
 }
 
 class _AppLocalizationsDelegate
