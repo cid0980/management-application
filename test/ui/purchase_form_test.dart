@@ -1130,4 +1130,74 @@ void main() {
       expect(store.devices.where((d) => d.labelNumber != null), hasLength(1));
     });
   });
+
+  group('fix prompt 108, B5 and B6: more ID, and the ID at step 1', () {
+    testWidgets('the ID taken at step 1 is already done at step 6, and a '
+        'live photo of the seller is kept', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await step(tester, 0);
+      await tapKey(tester, 'step1-idcard-front');
+      await tapKey(tester, 'step1-idcard-back');
+      await tapKey(tester, 'step1-idcard-face');
+      await tapKey(tester, 'declaration-agreed');
+      // No second entry: the tick takes, no "add both sides" asked.
+      await tapKey(tester, 'declaration-id-checked');
+      expect(
+        find.text('Add both sides of the ID card first, then tick'),
+        findsNothing,
+      );
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+      expect(saved.sellerIdVerified, isTrue);
+      expect(saved.idCardPhotos.every((p) => p.isNotEmpty), isTrue);
+      expect(saved.sellerPhoto, isNotEmpty);
+    });
+
+    testWidgets('up to two more ID proofs, each a type and a photo', (
+      tester,
+    ) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await tapKey(tester, 'declaration-agreed');
+      await tapKey(tester, 'declaration-id-checked');
+      await tapKey(tester, 'idcard-front');
+      await tapKey(tester, 'idcard-back');
+      await tapKey(tester, 'declaration-id-checked');
+      await tapKey(tester, 'add-extra-id');
+      await tapKey(tester, 'add-extra-id');
+      // Two more is the most.
+      expect(find.byKey(const Key('add-extra-id')), findsNothing);
+      // Half an ID is refused, in a sentence.
+      await tapKey(tester, 'extra-id-0-PAN');
+      await tapText(tester, 'Save');
+      expect(store.devices, isEmpty);
+      expect(
+        find.text('Each extra ID needs its type and a photo, or remove it'),
+        findsWidgets,
+      );
+      await tapKey(tester, 'extra-id-0-photo');
+      await tapKey(tester, 'extra-id-remove-1');
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+      expect(saved.extraIds, hasLength(1));
+      expect(saved.extraIds.single.type, 'PAN');
+      expect(saved.extraIds.single.photo, isNotEmpty);
+    });
+  });
+
+  test('extra IDs and the seller photo survive saving', () {
+    final d = SecondHandDevice(
+      id: 'x',
+      brand: 'Honor',
+      model: 'X',
+      extraIds: const [ExtraId(type: 'PAN', photo: 'p://1')],
+      sellerPhoto: 'p://face',
+    );
+    final back = SecondHandDevice.fromMap('x', d.toMap());
+    expect(back.extraIds.single.type, 'PAN');
+    expect(back.extraIds.single.photo, 'p://1');
+    expect(back.sellerPhoto, 'p://face');
+    expect(SecondHandDevice.fromMap('x', {'brand': 'Honor'}).extraIds, isEmpty);
+  });
 }

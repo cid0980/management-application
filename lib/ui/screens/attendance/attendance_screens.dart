@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
+import '../../../app/nav.dart' show openPage;
 import '../../../data/attendance/attendance_repository.dart';
 import '../../../data/attendance/location_reader.dart';
 import '../../../data/attendance/punch_action.dart';
@@ -163,16 +166,27 @@ class _PunchCardState extends State<PunchCard> {
             ),
             Align(
               alignment: Alignment.centerLeft,
+              // The owner does not ask the owner: they add it by hand on
+              // their own month (A7).
               child: TextButton(
                 key: const Key('punch-forgot'),
-                onPressed: () => askOwner(
-                  context,
-                  repo,
-                  kind: inNow ? PunchKind.pout : PunchKind.pin,
-                  reason: RequestReason.forgot,
-                  pickTime: true,
+                onPressed: context.read<AuthState>().isAdmin
+                    ? () => openPage(
+                        context,
+                        '/attendance/${context.read<AuthState>().user?.uid ?? ''}',
+                      )
+                    : () => askOwner(
+                        context,
+                        repo,
+                        kind: inNow ? PunchKind.pout : PunchKind.pin,
+                        reason: RequestReason.forgot,
+                        pickTime: true,
+                      ),
+                child: Text(
+                  context.read<AuthState>().isAdmin
+                      ? l10n.attOwnerForgot
+                      : l10n.attForgot,
                 ),
-                child: Text(l10n.attForgot),
               ),
             ),
           ],
@@ -574,6 +588,58 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
   late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
   List<Punch>? _older;
 
+  /// When this person joined the shop (their member record), read once.
+  DateTime? _joined;
+  String _memberName = '';
+  StreamSubscription<List<ShopMember>>? _members;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ShopRepository? shops;
+      try {
+        shops = context.read<ShopRepository>();
+      } on ProviderNotFoundException {
+        shops = null;
+      }
+      final shopId = context.read<AuthState>().shopId;
+      if (shops == null || shopId == null) return;
+      _members = shops.watchMembers(shopId).listen((all) {
+        final m = all.where((m) => m.uid == widget.uid).firstOrNull;
+        if (m != null && mounted) {
+          setState(() {
+            _joined = m.addedAt;
+            _memberName = m.label;
+          });
+        }
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _members?.cancel();
+    super.dispose();
+  }
+
+  String _whose(BuildContext context) {
+    if (widget.name.isNotEmpty) return widget.name;
+    if (_memberName.isNotEmpty) return _memberName;
+    final me = context.read<AuthState>().user;
+    return me != null && me.uid == widget.uid ? me.label : '';
+  }
+
+  static DateTime? _firstPunch(Iterable<Punch> all, String uid) {
+    DateTime? first;
+    for (final p in all) {
+      if (p.uid != uid || p.voided) continue;
+      if (first == null || p.at.isBefore(first)) first = p.at;
+    }
+    return first;
+  }
+
   bool get _inWindow {
     final now = DateTime.now();
     return !_month.isBefore(DateTime(now.year, now.month - 1));
@@ -604,18 +670,32 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
         ? repo.punches.where((p) => p.uid == widget.uid).toList()
         : (_older ?? const <Punch>[]);
     final now = DateTime.now();
+    // Not counted against them: the days before they joined, or before
+    // their first punch when the joining day is not known (A7).
+    final joined = _joined ?? _firstPunch(repo.punches, widget.uid);
     final s = monthSummary(
       source,
       repo.rules,
       year: _month.year,
       month: _month.month,
       now: now,
+      since: joined,
     );
     final hours = (s.minutes / 60).toStringAsFixed(1);
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Whose month it is (A7: the page said only "Attendance").
+          if (_whose(context).isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                l10n.attMonthOf(_whose(context)),
+                key: const Key('month-whose'),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
           Row(
             children: [
               IconButton(

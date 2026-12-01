@@ -98,6 +98,13 @@ class SaleDetailScreen extends StatelessWidget {
             context.l10n.discount: rupees(totals.discount),
             context.l10n.total: rupees(totals.total),
             if (sale.soldBy.isNotEmpty) context.l10n.takenBy: sale.soldBy,
+            // Who gave a discount on the whole bill, and why (B8).
+            if (sale.billDiscount > 0)
+              context.l10n.billDiscountBy: [
+                '− ${rupees(sale.billDiscount)}',
+                if (sale.billDiscountReason.isNotEmpty) sale.billDiscountReason,
+                if (sale.billDiscountBy.isNotEmpty) sale.billDiscountBy,
+              ].join(' · '),
             context.l10n.paid: rupees(sale.amountPaid),
             // Split at the counter: how much each way (#22).
             if ((sale.paidBy?.length ?? 0) > 1)

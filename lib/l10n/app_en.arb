@@ -7909,5 +7909,140 @@
         "type": "String"
       }
     }
+  },
+  "attUseOnHint": "On: staff punch in and out on Home; you see each person's month and salary in More > Attendance.",
+  "@attUseOnHint": {
+    "description": "UI text"
+  },
+  "attMonthOf": "Attendance · {name}",
+  "@attMonthOf": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attOwnerForgot": "Forgot to punch? Add it by hand",
+  "@attOwnerForgot": {
+    "description": "UI text"
+  },
+  "deleteAccountExplainNoShop": "This deletes your login. It cannot be undone.",
+  "@deleteAccountExplainNoShop": {
+    "description": "UI text"
+  },
+  "pickNew": "New",
+  "@pickNew": {
+    "description": "UI text"
+  },
+  "pickNewTitle": "Add a new one",
+  "@pickNewTitle": {
+    "description": "UI text"
+  },
+  "pickNewHint": "Saved to the shop's list in Settings and picked here.",
+  "@pickNewHint": {
+    "description": "UI text"
+  },
+  "newCategory": "New category",
+  "@newCategory": {
+    "description": "UI text"
+  },
+  "financeRefLabel": "Loan / App No",
+  "@financeRefLabel": {
+    "description": "UI text"
+  },
+  "financedAmount": "Financed by {company}: {amount}",
+  "@financedAmount": {
+    "description": "UI text",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billDiscountButton": "Discount on the whole bill",
+  "@billDiscountButton": {
+    "description": "UI text"
+  },
+  "billDiscountLine": "Bill discount − {amount} · {reason}",
+  "@billDiscountLine": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "billDiscountAmount": "Discount in rupees",
+  "@billDiscountAmount": {
+    "description": "UI text"
+  },
+  "billDiscountWhy": "Why",
+  "@billDiscountWhy": {
+    "description": "UI text"
+  },
+  "billDiscountTooMuch": "It cannot be more than the bill ({amount})",
+  "@billDiscountTooMuch": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billDiscountNeedWhy": "Say why — it goes on the bill's record",
+  "@billDiscountNeedWhy": {
+    "description": "UI text"
+  },
+  "billDiscountRemove": "Remove the bill discount",
+  "@billDiscountRemove": {
+    "description": "UI text"
+  },
+  "reasonRegularCustomer": "Regular customer",
+  "@reasonRegularCustomer": {
+    "description": "UI text"
+  },
+  "reasonBargained": "Bargained",
+  "@reasonBargained": {
+    "description": "UI text"
+  },
+  "reasonRoundOff": "Round off",
+  "@reasonRoundOff": {
+    "description": "UI text"
+  },
+  "billDiscountBy": "Bill discount",
+  "@billDiscountBy": {
+    "description": "UI text"
+  },
+  "sellerIdAndPhoto": "Seller's ID card and photo",
+  "@sellerIdAndPhoto": {
+    "description": "UI text"
+  },
+  "sellerLivePhoto": "Seller (camera)",
+  "@sellerLivePhoto": {
+    "description": "UI text"
+  },
+  "extraIdTitle": "ID proof {n}",
+  "@extraIdTitle": {
+    "description": "UI text",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "extraIdPhoto": "Photo of this ID",
+  "@extraIdPhoto": {
+    "description": "UI text"
+  },
+  "addAnotherId": "Add another ID proof",
+  "@addAnotherId": {
+    "description": "UI text"
   }
 }

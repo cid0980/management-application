@@ -249,6 +249,12 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   bool get _idPhotosComplete => _idCards.every((p) => p.trim().isNotEmpty);
 
+  /// More ID proofs, after the first (fix prompt 108, B5).
+  final _extraIds = <ExtraId>[];
+
+  /// The seller's photo, taken at the counter (B6); optional.
+  String _sellerPhoto = '';
+
   /// When the seller agreed to the declaration; null until they do.
   DateTime? _agreedAt;
   String? _sellerCustomerId;
@@ -303,7 +309,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       'status',
     },
     _kPhotos: {'photos'},
-    _kSign: {'sellerSignature', 'sellerIdVerified'},
+    _kSign: {'sellerSignature', 'sellerIdVerified', 'sellerExtraIds'},
   };
 
   /// The optional ones, kept folded away until someone wants them.
@@ -403,6 +409,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       _repairs.addAll(e.repairs);
       _fill(_photos, e.photos);
       _fill(_idCards, e.idCardPhotos);
+      _extraIds.addAll(e.extraIds);
+      _sellerPhoto = e.sellerPhoto;
       _gradeOverride = e.gradeOverridden ? e.grade : null;
       _stillBeingRepaired = e.isBeingRepaired;
       _signature = e.sellerSignature;
@@ -441,6 +449,8 @@ class _PurchaseFormState extends State<PurchaseForm>
         _c['sellerIdProof']!.text = seller.sellerIdProof;
         _c['supplier']!.text = seller.supplier;
         _fill(_idCards, seller.idCardPhotos);
+        _extraIds.addAll(seller.extraIds);
+        _sellerPhoto = seller.sellerPhoto;
         _signature = seller.sellerSignature;
         _idVerified = seller.sellerIdVerified;
         _agreedAt = seller.agreementAcceptedAt;
@@ -501,6 +511,17 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (photos is Iterable) _fill(_photos, photos);
       final cards = draft.values['idCardPhotos'];
       if (cards is Iterable) _fill(_idCards, cards);
+      final extra = draft.values['extraIds'];
+      if (extra is Iterable) {
+        _extraIds
+          ..clear()
+          ..addAll([
+            for (final e in extra)
+              if (e is Map) ExtraId.fromMap(Map<String, Object?>.from(e)),
+          ]);
+      }
+      final face = draft.values['sellerPhoto'];
+      if (face is String) _sellerPhoto = face;
       final customer = draft.values['sellerCustomerId'];
       if (customer is String && customer.isNotEmpty) {
         _sellerCustomerId = customer;
@@ -529,6 +550,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     'stillBeingRepaired': _stillBeingRepaired,
     'photos': _photos,
     'idCardPhotos': _idCards,
+    'extraIds': [for (final e in _extraIds) e.toMap()],
+    'sellerPhoto': _sellerPhoto,
     'sellerCustomerId': _sellerCustomerId ?? '',
     'purchasedAt': _purchasedAt.toIso8601String(),
     'sellerSignature': _signature ?? '',
@@ -592,6 +615,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       soldPrice: widget.existing?.soldPrice,
       photos: List.of(_photos),
       idCardPhotos: List.of(_idCards),
+      extraIds: List.of(_extraIds),
+      sellerPhoto: _sellerPhoto,
       supplier: spelled(lists.list(OptionKind.suppliers), 'supplier'),
       sellerCustomerId: _sellerCustomerId,
       sellerName: _c['sellerName']!.text.trim(),
@@ -680,6 +705,14 @@ class _PurchaseFormState extends State<PurchaseForm>
         : paidCheck;
     final withId = _idVerified && !_idPhotosComplete
         ? _withIdError(base)
+        : _extraIds.any((e) => !e.complete)
+        // An extra ID is its type and its photo; half of one proves
+        // nothing (B5).
+        ? ValidationResult({
+            ...base.errors,
+            'sellerExtraIds':
+                'Each extra ID needs its type and a photo, or remove it',
+          }, base.warnings)
         : base;
     return _withImeiClash(device, withId);
   }
@@ -859,6 +892,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       _repairs.clear();
       _photos.fillRange(0, _photos.length, '');
       _idCards.fillRange(0, _idCards.length, '');
+      _extraIds.clear();
+      _sellerPhoto = '';
       _sellerCustomerId = null;
       _signature = null;
       _idVerified = false;
@@ -1176,6 +1211,37 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         ],
       ),
+      // The ID card and a photo of the seller, here at the start, while
+      // the card is in hand. The same photos step 6 asks for: taken here,
+      // they show as done there (fix prompt 108, B6).
+      if (!_addingCustomer) ...[
+        const SizedBox(height: 12),
+        Text(context.l10n.sellerIdAndPhoto, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 6),
+        _PhotoGrid(
+          prefix: 'step1-idcard',
+          keys: const ['front', 'back', 'face'],
+          labels: [
+            context.l10n.idCardFront,
+            context.l10n.idCardBack,
+            context.l10n.sellerLivePhoto,
+          ],
+          values: [..._idCards, _sellerPhoto],
+          pickAt: (i) =>
+              i == 2 ? _photoPicker(cameraOnly: true) : _photoPicker(),
+          onChanged: (i, v) {
+            setState(() {
+              if (i == 2) {
+                _sellerPhoto = v;
+              } else {
+                _idCards[i] = v;
+                _idFromEarlier = null;
+              }
+            });
+            _recompute();
+          },
+        ),
+      ],
     ];
   }
 
@@ -1919,6 +1985,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           _askIdPhotos ||
               _idFromEarlier != null ||
               _idCards.any((p) => p.isNotEmpty) ||
+              _extraIds.isNotEmpty ||
               errors.containsKey('sellerIdVerified')
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1952,6 +2019,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                     _recompute();
                   },
                 ),
+                ..._extraIdRows(errors),
               ],
             )
           : null,
@@ -1964,14 +2032,87 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// Take or choose a real photo, when this build can upload one. Null when
   /// it cannot, and the tile records that the photo was taken instead.
-  Future<String?> Function(PhotoProgress onProgress)? _photoPicker() {
+  /// After the first ID: up to [kMaxExtraIds] more, each its type and a
+  /// photo (fix prompt 108, B5). Every photo is counted in the shop's
+  /// month like any other.
+  List<Widget> _extraIdRows(Map<String, String> errors) => [
+    for (var i = 0; i < _extraIds.length; i++) ...[
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              context.l10n.extraIdTitle(i + 2),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          IconButton(
+            key: Key('extra-id-remove-$i'),
+            tooltip: context.l10n.remove,
+            icon: const Icon(Icons.close),
+            onPressed: () {
+              setState(() => _extraIds.removeAt(i));
+              _recompute();
+            },
+          ),
+        ],
+      ),
+      ChoiceRow<String>(
+        key: Key('extra-id-type-$i'),
+        values: kIdTypes,
+        selected: _extraIds[i].type.isEmpty ? null : _extraIds[i].type,
+        labelOf: (t) => shopValue(context, t),
+        keyOf: (t) => Key('extra-id-$i-$t'),
+        onPicked: (t) {
+          setState(() => _extraIds[i] = _extraIds[i].copyWith(type: t));
+          _recompute();
+        },
+      ),
+      const SizedBox(height: 6),
+      _PhotoGrid(
+        prefix: 'extra-id-$i',
+        keys: const ['photo'],
+        labels: [context.l10n.extraIdPhoto],
+        values: [_extraIds[i].photo],
+        required: const {0},
+        pick: _photoPicker(),
+        onChanged: (_, v) {
+          setState(() => _extraIds[i] = _extraIds[i].copyWith(photo: v));
+          _recompute();
+        },
+      ),
+    ],
+    if (errors['sellerExtraIds'] != null)
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: _ErrorText(errors['sellerExtraIds']!),
+      ),
+    if (_idPhotosComplete && _extraIds.length < kMaxExtraIds)
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const Key('add-extra-id'),
+          icon: const Icon(Icons.add),
+          label: Text(context.l10n.addAnotherId),
+          onPressed: () {
+            setState(() => _extraIds.add(const ExtraId()));
+            _recompute();
+          },
+        ),
+      ),
+  ];
+
+  Future<String?> Function(PhotoProgress onProgress)? _photoPicker({
+    bool cameraOnly = false,
+  }) {
     final uploader = _maybe<PhotoUploader>(context);
     if (uploader == null || !uploader.isConfigured) return null;
     return (onProgress) async {
       final messenger = ScaffoldMessenger.of(context);
       final lang = Localizations.localeOf(context).languageCode;
       final l10n = context.l10n;
-      final camera = await pickPhotoSource(context);
+      // A live photo of the seller is the camera, never the gallery.
+      final camera = cameraOnly ? true : await pickPhotoSource(context);
       if (camera == null) return null;
       try {
         final url = await uploader.pickAndUpload(
@@ -2897,7 +3038,13 @@ class _PhotoGrid extends StatefulWidget {
     this.required = const {},
     this.errorAt,
     this.pick,
+    this.pickAt,
   });
+
+  /// A taker per slot, when one slot takes differently (the seller's live
+  /// photo is the camera only); otherwise [pick].
+  final Future<String?> Function(PhotoProgress onProgress)? Function(int i)?
+  pickAt;
 
   /// Takes a real photo and returns its address, telling [PhotoProgress]
   /// how it is getting on. Without it, a tap records that the photo was
@@ -2965,7 +3112,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
               onTap: _busy != null
                   ? null
                   : () async {
-                      final take = widget.pick;
+                      final take = widget.pickAt?.call(i) ?? widget.pick;
                       if (take == null) {
                         widget.onChanged(
                           i,
@@ -3019,36 +3166,44 @@ class _PhotoGridState extends State<_PhotoGrid> {
                           child: ShopPhotoImage(values[i]),
                         ),
                       ),
-                    Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            values[i].isNotEmpty
-                                ? Icons.check_circle
-                                : Icons.add_a_photo_outlined,
-                            size: 30,
-                            color: values[i].isNotEmpty
-                                ? c.good
-                                : theme.colorScheme.primary,
+                    // A long label (Tamil, a narrow phone) shrinks to fit
+                    // the tile rather than spilling out of it.
+                    Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                values[i].isNotEmpty
+                                    ? Icons.check_circle
+                                    : Icons.add_a_photo_outlined,
+                                size: 30,
+                                color: values[i].isNotEmpty
+                                    ? c.good
+                                    : theme.colorScheme.primary,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                labels[i],
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              Text(
+                                required.contains(i)
+                                    ? context.l10n.required
+                                    : context.l10n.tapToAddPhoto,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: required.contains(i)
+                                      ? theme.colorScheme.error
+                                      : null,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            labels[i],
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          Text(
-                            required.contains(i)
-                                ? context.l10n.required
-                                : context.l10n.tapToAddPhoto,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: required.contains(i)
-                                  ? theme.colorScheme.error
-                                  : null,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                     if (values[i].isNotEmpty && _busy != i)

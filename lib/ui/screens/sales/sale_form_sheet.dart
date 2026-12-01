@@ -158,6 +158,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   final _paid = TextEditingController();
   final _wallet = TextEditingController();
 
+  /// A discount on the whole bill (fix prompt 108, B8): amount, why, who.
+  num _billDiscount = 0;
+  String _billDiscountReason = '';
+  String _billDiscountBy = '';
+
+  /// The finance company's loan / application number (B10).
+  final _financeRef = TextEditingController();
+
   /// Split: how much came in by each way.
   final _split = {
     for (final m in const ['Cash', 'UPI', 'Card']) m: TextEditingController(),
@@ -251,6 +259,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         _soldBy = e.soldBy;
         _soldByUid = e.soldByUid;
       }
+      _billDiscount = e.billDiscount;
+      _billDiscountReason = e.billDiscountReason;
+      _billDiscountBy = e.billDiscountBy;
+      if (e.financeRef.isNotEmpty) {
+        _financeRef.text = e.financeRef;
+      }
       _name.text = e.customerName;
       // A completed bill shows exactly what was paid, 0 included; only a
       // draft's untouched box stays empty (= paid in full).
@@ -309,6 +323,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     _address.dispose();
     _paid.dispose();
     _wallet.dispose();
+    _financeRef.dispose();
     for (final c in _split.values) {
       c.dispose();
     }
@@ -350,11 +365,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     createdAt: widget.existing?.createdAt,
     soldBy: _soldBy,
     soldByUid: _soldByUid,
+    financeRef: isFinanceMethod(_method) ? _financeRef.text.trim() : '',
+    billDiscount: _billDiscount,
+    billDiscountReason: _billDiscountReason,
+    billDiscountBy: _billDiscountBy,
   );
 
   /// What the typed boxes come to: paid, by method, and any change.
   BillPayment get _payment => settleBill(
-    total: billTotals(_items).total,
+    total: billTotals(_items, billDiscount: _billDiscount).total,
     method: _method,
     typed: _paid.text,
     wallet: asAmount(_wallet.text),
@@ -779,6 +798,50 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 );
               },
             ),
+            // A discount on the whole bill, in rupees, with why (B8).
+            if (_items.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: _billDiscount > 0
+                    ? Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              context.l10n.billDiscountLine(
+                                rupees(_billDiscount),
+                                _billDiscountReason,
+                              ),
+                              key: const Key('sale-bill-discount-line'),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            key: const Key('sale-bill-discount-remove'),
+                            tooltip: context.l10n.billDiscountRemove,
+                            icon: const Icon(Icons.close),
+                            onPressed: () {
+                              setState(() {
+                                _billDiscount = 0;
+                                _billDiscountReason = '';
+                                _billDiscountBy = '';
+                              });
+                              _recompute();
+                            },
+                          ),
+                        ],
+                      )
+                    : Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          key: const Key('sale-bill-discount'),
+                          onPressed: _askBillDiscount,
+                          icon: const Icon(Icons.sell_outlined, size: 18),
+                          label: Text(context.l10n.billDiscountButton),
+                        ),
+                      ),
+              ),
             if (errors.containsKey('items'))
               KeyedSubtree(
                 key: const Key('sale-items'),
@@ -890,13 +953,45 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   hintText: isFinanceMethod(_method)
                       ? rupees(0)
                       : rupees(
-                          billTotals(_items).total - asAmount(_wallet.text),
+                          billTotals(
+                                _items,
+                                billDiscount: _billDiscount,
+                              ).total -
+                              asAmount(_wallet.text),
                         ),
                   helperText: isFinanceMethod(_method)
                       ? context.l10n.downPaymentEmptyMeansNone
                       : context.l10n.paidEmptyMeansFull,
                 ),
               ),
+              // Financed (B10): what the company pays, while typing, and its
+              // loan / application number.
+              if (isFinanceMethod(_method)) ...[
+                const SizedBox(height: 6),
+                Text(
+                  context.l10n.financedAmount(
+                    _method,
+                    rupees(
+                      (billTotals(_items, billDiscount: _billDiscount).total -
+                              asAmount(_paid.text))
+                          .clamp(0, double.infinity),
+                    ),
+                  ),
+                  key: const Key('sale-financed'),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const Key('sale-finance-ref'),
+                  controller: _financeRef,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.financeRefLabel,
+                    border: const OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+              ],
               // A down payment is money in the drawer or the bank: say which.
               if (isFinanceMethod(_method) && asAmount(_paid.text) > 0) ...[
                 const SizedBox(height: 8),
@@ -1109,6 +1204,29 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // Editing a saved bill: asks only when something was changed.
     if (widget.existing != null) return closeForm();
     if (mounted) Navigator.of(context).pop();
+  }
+
+  /// The whole-bill discount: never more than the lines come to, always
+  /// with a reason, and the person who gave it kept (B8).
+  Future<void> _askBillDiscount() async {
+    final max = billTotals(_items).total;
+    String who = _soldBy;
+    try {
+      who = context.read<AuthState>().user?.label ?? _soldBy;
+    } on ProviderNotFoundException {
+      // Pumped bare in a test.
+    }
+    final picked = await showInputSheet<(num, String)>(
+      context: context,
+      builder: (_) => _BillDiscountSheet(max: max),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _billDiscount = picked.$1;
+      _billDiscountReason = picked.$2;
+      _billDiscountBy = who;
+    });
+    _recompute();
   }
 
   Future<void> _addManual() async {
@@ -1942,3 +2060,102 @@ SaleItem handsetLine(SecondHandDevice d) => SaleItem(
   imei: d.imei,
   labelNumber: d.labelNumber,
 );
+
+class _BillDiscountSheet extends StatefulWidget {
+  const _BillDiscountSheet({required this.max});
+
+  /// What the lines come to: the discount cannot be more.
+  final num max;
+
+  @override
+  State<_BillDiscountSheet> createState() => _BillDiscountSheetState();
+}
+
+class _BillDiscountSheetState extends State<_BillDiscountSheet> {
+  final _amount = TextEditingController();
+  final _why = TextEditingController();
+  String? _amountError;
+  String? _whyError;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _why.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.billDiscountButton),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const Key('bill-discount-amount'),
+            controller: _amount,
+            autofocus: true,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.billDiscountAmount, required: true),
+              prefixText: '₹ ',
+              errorText: _amountError,
+            ),
+            onChanged: (_) {
+              if (_amountError != null) setState(() => _amountError = null);
+            },
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('bill-discount-why'),
+            controller: _why,
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.billDiscountWhy, required: true),
+              errorText: _whyError,
+            ),
+            onChanged: (_) {
+              if (_whyError != null) setState(() => _whyError = null);
+            },
+          ),
+          PickRow(
+            keyPrefix: 'bill-discount-why',
+            typed: _why.text,
+            values: [
+              l10n.reasonRegularCustomer,
+              l10n.reasonBargained,
+              l10n.reasonRoundOff,
+            ],
+            onPicked: (v) => setState(() {
+              _why.text = v;
+              _whyError = null;
+            }),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('bill-discount-save'),
+          onPressed: () {
+            final a = asAmount(_amount.text);
+            setState(() {
+              _amountError = a <= 0
+                  ? l10n.amountNeeded
+                  : a > widget.max
+                  ? l10n.billDiscountTooMuch(rupees(widget.max))
+                  : null;
+              _whyError = _why.text.trim().isEmpty
+                  ? l10n.billDiscountNeedWhy
+                  : null;
+            });
+            if (_amountError != null || _whyError != null) return;
+            Navigator.of(context).pop((a, _why.text.trim()));
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}

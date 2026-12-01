@@ -149,7 +149,10 @@ class BillTotals {
   final int lineCount;
 }
 
-BillTotals billTotals(Iterable<SaleItem> items) {
+/// [billDiscount]: a discount on the whole bill, in rupees (fix prompt 108,
+/// B8). Capped at what the lines come to: it never takes the bill below
+/// zero, and never raises it.
+BillTotals billTotals(Iterable<SaleItem> items, {num billDiscount = 0}) {
   num gross = 0;
   num discount = 0;
   num total = 0;
@@ -162,10 +165,13 @@ BillTotals billTotals(Iterable<SaleItem> items) {
     total += item.total;
     count++;
   }
+  final whole = billDiscount <= 0
+      ? 0
+      : (billDiscount > total ? total : billDiscount);
   return BillTotals(
     gross: gross,
-    discount: discount,
-    total: total,
+    discount: discount + whole,
+    total: total - whole,
     lineCount: count,
   );
 }

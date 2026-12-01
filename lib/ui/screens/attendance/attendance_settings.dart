@@ -74,7 +74,7 @@ class AttendanceSettingsPage extends StatelessWidget {
             l10n.attUseTitle,
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          subtitle: Text(l10n.attUseHint),
+          subtitle: Text(r.off ? l10n.attUseHint : l10n.attUseOnHint),
           value: !r.off,
           onChanged: (v) => save(r.copyWith(off: !v)),
         ),

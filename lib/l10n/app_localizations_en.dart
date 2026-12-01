@@ -6752,4 +6752,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String soldBeforeOn(String date) {
     return 'Sold before on $date: open that record';
   }
+
+  @override
+  String get attUseOnHint =>
+      'On: staff punch in and out on Home; you see each person\'s month and salary in More > Attendance.';
+
+  @override
+  String attMonthOf(String name) {
+    return 'Attendance · $name';
+  }
+
+  @override
+  String get attOwnerForgot => 'Forgot to punch? Add it by hand';
+
+  @override
+  String get deleteAccountExplainNoShop =>
+      'This deletes your login. It cannot be undone.';
+
+  @override
+  String get pickNew => 'New';
+
+  @override
+  String get pickNewTitle => 'Add a new one';
+
+  @override
+  String get pickNewHint =>
+      'Saved to the shop\'s list in Settings and picked here.';
+
+  @override
+  String get newCategory => 'New category';
+
+  @override
+  String get financeRefLabel => 'Loan / App No';
+
+  @override
+  String financedAmount(String company, String amount) {
+    return 'Financed by $company: $amount';
+  }
+
+  @override
+  String get billDiscountButton => 'Discount on the whole bill';
+
+  @override
+  String billDiscountLine(String amount, String reason) {
+    return 'Bill discount − $amount · $reason';
+  }
+
+  @override
+  String get billDiscountAmount => 'Discount in rupees';
+
+  @override
+  String get billDiscountWhy => 'Why';
+
+  @override
+  String billDiscountTooMuch(String amount) {
+    return 'It cannot be more than the bill ($amount)';
+  }
+
+  @override
+  String get billDiscountNeedWhy => 'Say why — it goes on the bill\'s record';
+
+  @override
+  String get billDiscountRemove => 'Remove the bill discount';
+
+  @override
+  String get reasonRegularCustomer => 'Regular customer';
+
+  @override
+  String get reasonBargained => 'Bargained';
+
+  @override
+  String get reasonRoundOff => 'Round off';
+
+  @override
+  String get billDiscountBy => 'Bill discount';
+
+  @override
+  String get sellerIdAndPhoto => 'Seller\'s ID card and photo';
+
+  @override
+  String get sellerLivePhoto => 'Seller (camera)';
+
+  @override
+  String extraIdTitle(int n) {
+    return 'ID proof $n';
+  }
+
+  @override
+  String get extraIdPhoto => 'Photo of this ID';
+
+  @override
+  String get addAnotherId => 'Add another ID proof';
 }

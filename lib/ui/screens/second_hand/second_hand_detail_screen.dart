@@ -1048,6 +1048,24 @@ class _DeclarationCard extends StatelessWidget {
           photos: device.idCardPhotos,
           slots: 2,
         ),
+        // More ID proofs and the seller's own photo (fix prompt 108, B5, B6).
+        for (final (i, e) in device.extraIds.indexed)
+          if (e.photo.isNotEmpty)
+            PhotoStrip(
+              keyPrefix: 'extra-id-photo-$i',
+              title: e.type.isEmpty
+                  ? l10n.extraIdTitle(i + 2)
+                  : '${l10n.extraIdTitle(i + 2)} · ${shopValue(context, e.type)}',
+              photos: [e.photo],
+              slots: 1,
+            ),
+        if (device.sellerPhoto.isNotEmpty)
+          PhotoStrip(
+            keyPrefix: 'seller-photo',
+            title: l10n.sellerLivePhoto,
+            photos: [device.sellerPhoto],
+            slots: 1,
+          ),
       ],
     );
   }

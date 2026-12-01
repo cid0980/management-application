@@ -326,6 +326,16 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 
 ---
 
+## 13. Records of what happened, periods, and things that wait
+
+1. **Nothing kept from a sign-up form outlives that sign-up.** A name typed while signing up belongs to that email only; forget it when the sign-up fails or someone signs out, or the next person signs in under it. If the name is missing, ask for it once, in the app.
+2. **One record for one payment; two views of it always agree.** A salary advance and its expense are one fact: link them, change and remove them together, and lock the copy so it can only be changed from where it was made.
+3. **A time that has not come is refused wherever something that happened is recorded:** punches, requests, approvals, by hand or not. Check it in the app (pickers hide future times) and in the server rules. A form sends exactly what it shows; never a time the person did not see.
+4. **The same request, punch or approval twice is one.** Refuse a second "in" after an "in", the same time as a punch already there, and a second request while one waits. Do it in the one shared check every path calls.
+5. **Closing a period says what it closes, asks first and can be undone.** Name the month and the amount on the button and in the question, and offer "Open again". A negative amount is never "paid": it is carried to the next period and says so.
+6. **Every button answers; a heading follows the period shown; time before a person joined is not counted against them.** A button that does nothing for this person says why or goes where it can be done. A month heading names the month on screen, not this month. Days before someone joined are not "absent".
+7. **A busy box ("Printing…") always ends:** success, failure, a timeout, or a Cancel the person can tap (and Back). Never an open-ended wait on a printer, a network call or Bluetooth.
+
 ## Done checklist — run this before saying a feature is finished
 
 For **every input** you added:
@@ -432,3 +442,10 @@ For **every bug** you fixed:
 | The last person could delete their account and leave a shop nobody can open | §5 say what leaving does to the shop; hand ownership on when the owner goes |
 | Tasks stayed with a removed person, unmarked | §12 when someone leaves, everything given to them says so |
 | A row's trailing widget wider than the row: the whole ListTile failed to lay out in Tamil | §8 cap trailing width; run test/ui/overflow_sweep_test.dart |
+| A name typed at sign-up was given to a different email that signed in next | §13.1 a sign-up's values belong to that sign-up only |
+| A salary advance and its expense disagreed after one was edited | §13.2 one payment, one linked record; the copy is locked |
+| A punch request for tonight was accepted at noon | §13.3 refuse a future time in the picker, the store and the rules |
+| Two "in" punches a minute apart, and the same request sent twice | §13.4 one shared check refuses duplicates on every path |
+| "Mark paid" on a month that owed the shop money recorded a negative salary as paid | §13.5 name what closes, ask, allow reopening; carry a negative amount |
+| The owner's "Forgot to punch" did nothing; a past month was headed "This month"; days before joining showed absent | §13.6 every button answers; the heading follows the period |
+| "Printing…" stayed for ever when the Bluetooth printer was off | §13.7 every busy box has a timeout and a Cancel |

@@ -311,6 +311,9 @@ class _ProductFormState extends State<ProductForm>
                 _c['brand']!.text = v;
                 _recompute();
               },
+              // A new brand, from here: saved to the list and picked (B9).
+              addLabel: context.l10n.addAsNewBrand,
+              onAdd: (v) => _addTo(OptionKind.brands, v, 'brand'),
             ),
             // One sideways row, not a pop-up list.
             Text(
@@ -328,6 +331,22 @@ class _ProductFormState extends State<ProductForm>
                 setState(() => _category = c);
                 _recompute();
               },
+            ),
+            // A new category from the form (B9).
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('new-category'),
+                onPressed: () async {
+                  final v = await askNewValue(context);
+                  if (v == null || v.isEmpty || !mounted) return;
+                  await _settingsRepo?.addOption(OptionKind.categories, v);
+                  setState(() => _category = v);
+                  _recompute();
+                },
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(context.l10n.newCategory),
+              ),
             ),
             if (errors['category'] != null)
               Padding(
@@ -348,6 +367,8 @@ class _ProductFormState extends State<ProductForm>
                 _c['colour']!.text = v;
                 _recompute();
               },
+              addLabel: context.l10n.addAsNewColour,
+              onAdd: (v) => _addTo(OptionKind.colours, v, 'colour'),
             ),
             _field('sku', 'SKU', errors, help: context.l10n.skuHelp),
             _field('supplier', context.l10n.supplier, errors),
@@ -355,6 +376,8 @@ class _ProductFormState extends State<ProductForm>
               typed: _c['supplier']!.text,
               keyPrefix: 'supplier',
               values: _shopSettings.list(OptionKind.suppliers).sorted,
+              addLabel: (v) => context.l10n.addNamed('"$v"'),
+              onAdd: (v) => _addTo(OptionKind.suppliers, v, 'supplier'),
               onPicked: (v) {
                 _c['supplier']!.text = v;
                 _recompute();
@@ -457,6 +480,22 @@ class _ProductFormState extends State<ProductForm>
         ),
       ),
     );
+  }
+
+  SettingsRepository? get _settingsRepo {
+    try {
+      return context.read<SettingsRepository>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  /// Saves [v] to the shop's list and puts it in the box (fix prompt 108, B9).
+  Future<void> _addTo(OptionKind kind, String v, String field) async {
+    await _settingsRepo?.addOption(kind, v);
+    if (!mounted) return;
+    _c[field]!.text = v;
+    _recompute();
   }
 
   ShopSettings get _shopSettings =>

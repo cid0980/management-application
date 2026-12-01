@@ -289,7 +289,13 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.deleteAccountExplain),
+          // No shop (removed, or never made one): nothing to be taken out
+          // of (fix prompt 108, A8).
+          Text(
+            widget.auth.hasShop
+                ? l10n.deleteAccountExplain
+                : l10n.deleteAccountExplainNoShop,
+          ),
           ..._consequence(context),
           const SizedBox(height: 16),
           TextField(

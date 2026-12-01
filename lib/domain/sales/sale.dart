@@ -53,6 +53,10 @@ class Sale {
     this.notes = '',
     this.soldBy = '',
     this.soldByUid = '',
+    this.financeRef = '',
+    this.billDiscount = 0,
+    this.billDiscountReason = '',
+    this.billDiscountBy = '',
     this.interState = false,
     this.pendingCompletion = false,
     this.completedAt,
@@ -98,6 +102,17 @@ class Sale {
   /// from the staff list).
   final String soldBy;
   final String soldByUid;
+
+  /// The finance company's loan / application number (Bajaj and the like),
+  /// printed on the invoice with the down payment and what is financed.
+  final String financeRef;
+
+  /// A discount on the whole bill, in rupees, with why and who gave it
+  /// (fix prompt 108, B8). Part of [totals]: the invoice, the balance and
+  /// every figure see it.
+  final num billDiscount;
+  final String billDiscountReason;
+  final String billDiscountBy;
   final DateTime? completedAt;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -126,7 +141,7 @@ class Sale {
     return p < 0 ? 0 : p;
   }
 
-  BillTotals get totals => billTotals(items);
+  BillTotals get totals => billTotals(items, billDiscount: billDiscount);
 
   num get total => totals.total;
 
@@ -203,6 +218,10 @@ class Sale {
     String? notes,
     String? soldBy,
     String? soldByUid,
+    String? financeRef,
+    num? billDiscount,
+    String? billDiscountReason,
+    String? billDiscountBy,
     bool? interState,
     bool? pendingCompletion,
     DateTime? completedAt,
@@ -224,6 +243,10 @@ class Sale {
     notes: notes ?? this.notes,
     soldBy: soldBy ?? this.soldBy,
     soldByUid: soldByUid ?? this.soldByUid,
+    financeRef: financeRef ?? this.financeRef,
+    billDiscount: billDiscount ?? this.billDiscount,
+    billDiscountReason: billDiscountReason ?? this.billDiscountReason,
+    billDiscountBy: billDiscountBy ?? this.billDiscountBy,
     interState: interState ?? this.interState,
     pendingCompletion: pendingCompletion ?? this.pendingCompletion,
     completedAt: completedAt ?? this.completedAt,
@@ -271,6 +294,10 @@ class Sale {
     notes: (map['notes'] ?? '').toString().trim(),
     soldBy: (map['soldBy'] ?? '').toString().trim(),
     soldByUid: (map['soldByUid'] ?? '').toString(),
+    financeRef: (map['financeRef'] ?? '').toString().trim(),
+    billDiscount: map['billDiscount'] is num ? map['billDiscount'] as num : 0,
+    billDiscountReason: (map['billDiscountReason'] ?? '').toString(),
+    billDiscountBy: (map['billDiscountBy'] ?? '').toString(),
     interState: map['interState'] == true,
     pendingCompletion: map['pendingCompletion'] == true,
     completedAt: normalizeDate(map['completedAt']),
@@ -294,6 +321,11 @@ class Sale {
     'notes': notes,
     if (soldBy.isNotEmpty) 'soldBy': soldBy,
     if (soldByUid.isNotEmpty) 'soldByUid': soldByUid,
+    if (financeRef.isNotEmpty) 'financeRef': financeRef,
+    // Always written: a merged save must be able to take it off again.
+    'billDiscount': billDiscount,
+    'billDiscountReason': billDiscountReason,
+    'billDiscountBy': billDiscountBy,
     'interState': interState,
     'pendingCompletion': pendingCompletion,
     'total': total,

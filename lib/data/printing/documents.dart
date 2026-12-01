@@ -399,11 +399,31 @@ Future<Uint8List> buildInvoicePdf({
                 if (totals.discount > 0) ...[
                   _totalRow('Before discount', rupees(totals.gross)),
                   _totalRow('Discount', '- ${rupees(totals.discount)}'),
+                  // Of which on the whole bill, with why (B8).
+                  if (sale.billDiscount > 0)
+                    _totalRow(
+                      sale.billDiscountReason.isEmpty
+                          ? 'of which on the bill'
+                          : 'of which on the bill (${sale.billDiscountReason})',
+                      '- ${rupees(sale.billDiscount)}',
+                    ),
                 ],
                 _totalRow('Total', rupees(totals.total), bold: true),
                 if (sale.walletUsed > 0)
                   _totalRow('From wallet', rupees(sale.walletUsed)),
-                _totalRow('Paid', rupees(sale.amountPaid)),
+                // Financed (B10): the loan number, what was put down, and
+                // what the finance company pays.
+                if (sale.isFinanced) ...[
+                  if (sale.financeRef.isNotEmpty)
+                    _totalRow('Loan / App No', sale.financeRef),
+                  _totalRow('Down Payment', rupees(sale.amountPaid)),
+                  _totalRow(
+                    'Financed',
+                    rupees(sale.total - sale.amountPaid),
+                    bold: true,
+                  ),
+                ] else
+                  _totalRow('Paid', rupees(sale.amountPaid)),
                 if (sale.balanceDue > 0)
                   _totalRow('Balance due', rupees(sale.balanceDue), bold: true),
                 ..._gstRows(
@@ -724,6 +744,15 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
         _row('Phone', device.sellerPhone),
         _row('Other phone', device.sellerAltPhone),
         _row('ID', device.sellerIdProof),
+        // Every ID type that was checked, the first and any more (B5).
+        if (device.extraIds.isNotEmpty)
+          _row(
+            'More ID checked',
+            device.extraIds
+                .map((e) => e.type)
+                .where((t) => t.isNotEmpty)
+                .join(', '),
+          ),
         _row('Date', _date(device.purchasedAt ?? device.createdAt)),
         for (final (n, d) in phones.indexed) ...[
           _section(
@@ -788,10 +817,15 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
+                  // Three times the old height, kept in proportion (fix
+                  // prompt 108, B4: it printed too small to read).
                   if (signature != null)
-                    pw.SizedBox(height: 34, child: pw.Image(signature))
+                    pw.SizedBox(
+                      height: 100,
+                      child: pw.Image(signature, fit: pw.BoxFit.contain),
+                    )
                   else
-                    pw.SizedBox(height: 34),
+                    pw.SizedBox(height: 100),
                   pw.Container(height: 0.6, color: PdfColors.grey600),
                   pw.SizedBox(height: 2),
                   pw.Text(

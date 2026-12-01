@@ -172,8 +172,12 @@ MonthSummary monthSummary(
   required int year,
   required int month,
   required DateTime now,
+  DateTime? since,
 }) {
   final first = DateTime(year, month);
+  // Days before the person joined (or before the first punch, when that is
+  // not known) are not absences (fix prompt 108, A7).
+  final start = since == null ? null : _day(since);
   final next = DateTime(year, month + 1);
   final inMonth = workDays(
     punches,
@@ -191,7 +195,11 @@ MonthSummary monthSummary(
   ) {
     final off = rules.weeklyOff.contains(d.weekday);
     if (off) weeklyOffs++;
-    if (!off && d.isBefore(today) && !(byDate[d]?.present ?? false)) {
+    final before = start != null && d.isBefore(start);
+    if (!off &&
+        !before &&
+        d.isBefore(today) &&
+        !(byDate[d]?.present ?? false)) {
       absent++;
     }
   }

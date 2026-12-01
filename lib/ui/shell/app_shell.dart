@@ -85,6 +85,14 @@ class AppShell extends StatelessWidget {
     GoRouterState.of(context);
     final location = currentUri(GoRouter.of(context)).path;
     _remember(context, location);
+    // Made staff while an admin page is open (even one opened on top of
+    // another): it closes at once, home (fix prompt 108, A8).
+    if (!isAdmin &&
+        (location.startsWith('/admin') || location.startsWith('/reports'))) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) GoRouter.of(context).go('/dashboard');
+      });
+    }
     final items = kNavItems
         .where((i) => i.visibleTo(isAdmin: isAdmin))
         .toList();

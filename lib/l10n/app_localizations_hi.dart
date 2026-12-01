@@ -6541,4 +6541,96 @@ class AppLocalizationsHi extends AppLocalizations {
   String soldBeforeOn(String date) {
     return 'पहले $date को बिका था: वह रिकॉर्ड खोलें';
   }
+
+  @override
+  String get attUseOnHint =>
+      'चालू: स्टाफ़ होम पर पंच करते हैं; हर व्यक्ति का महीना और वेतन और > हाज़िरी में दिखता है।';
+
+  @override
+  String attMonthOf(String name) {
+    return 'हाज़िरी · $name';
+  }
+
+  @override
+  String get attOwnerForgot => 'पंच भूल गए? हाथ से जोड़ें';
+
+  @override
+  String get deleteAccountExplainNoShop =>
+      'इससे आपका लॉगिन मिट जाएगा। यह वापस नहीं होगा।';
+
+  @override
+  String get pickNew => 'नया';
+
+  @override
+  String get pickNewTitle => 'नया जोड़ें';
+
+  @override
+  String get pickNewHint =>
+      'सेटिंग में दुकान की सूची में सेव होकर यहाँ चुना जाएगा।';
+
+  @override
+  String get newCategory => 'नई श्रेणी';
+
+  @override
+  String get financeRefLabel => 'लोन / ऐप नंबर';
+
+  @override
+  String financedAmount(String company, String amount) {
+    return '$company से फ़ाइनेंस: $amount';
+  }
+
+  @override
+  String get billDiscountButton => 'पूरे बिल पर छूट';
+
+  @override
+  String billDiscountLine(String amount, String reason) {
+    return 'बिल छूट − $amount · $reason';
+  }
+
+  @override
+  String get billDiscountAmount => 'छूट (रुपये)';
+
+  @override
+  String get billDiscountWhy => 'क्यों';
+
+  @override
+  String billDiscountTooMuch(String amount) {
+    return 'यह बिल ($amount) से ज़्यादा नहीं हो सकती';
+  }
+
+  @override
+  String get billDiscountNeedWhy =>
+      'क्यों, बताएँ — यह बिल के रिकॉर्ड में रहेगा';
+
+  @override
+  String get billDiscountRemove => 'बिल छूट हटाएँ';
+
+  @override
+  String get reasonRegularCustomer => 'नियमित ग्राहक';
+
+  @override
+  String get reasonBargained => 'मोलभाव';
+
+  @override
+  String get reasonRoundOff => 'राउंड ऑफ़';
+
+  @override
+  String get billDiscountBy => 'बिल छूट';
+
+  @override
+  String get sellerIdAndPhoto => 'बेचने वाले का पहचान पत्र और फ़ोटो';
+
+  @override
+  String get sellerLivePhoto => 'बेचने वाला (कैमरा)';
+
+  @override
+  String extraIdTitle(int n) {
+    return 'पहचान प्रमाण $n';
+  }
+
+  @override
+  String get extraIdPhoto => 'इस पहचान की फ़ोटो';
+
+  @override
+  String get addAnotherId => 'एक और पहचान प्रमाण जोड़ें';
 }

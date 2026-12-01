@@ -429,7 +429,11 @@ class _MenuGroup extends StatelessWidget {
               children: [
                 for (final (i, c) in children.indexed) ...[
                   if (i > 0) const Divider(height: 1, indent: 56),
-                  c,
+                  // Each row its own area for screen readers: "Attendance"
+                  // once claimed the whole card, over the cost switch, and a
+                  // tap at its reported centre flipped the switch (fix
+                  // prompt 108, A6).
+                  Semantics(container: true, child: c),
                 ],
               ],
             ),

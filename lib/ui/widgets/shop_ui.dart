@@ -1,3 +1,4 @@
+import 'input_sheet.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/value_labels.dart';
@@ -808,7 +809,10 @@ class PickRow extends StatelessWidget {
     }
     final canAdd =
         onAdd != null && addLabel != null && key.isNotEmpty && picked == null;
-    if (shown.isEmpty && !canAdd) return const SizedBox(height: 4);
+    // Nothing typed: a "+ New" chip at the end all the same, so a new model
+    // or colour is added from the form (fix prompt 108, B9).
+    final canNew = onAdd != null && key.isEmpty;
+    if (shown.isEmpty && !canAdd && !canNew) return const SizedBox(height: 4);
     final prefix = keyPrefix;
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -852,6 +856,17 @@ class PickRow extends StatelessWidget {
                   label: Text(addLabel!(typed.trim())),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => onAdd!(typed.trim()),
+                ),
+              if (canNew)
+                ActionChip(
+                  key: prefix == null ? null : Key('new-$prefix'),
+                  avatar: const Icon(Icons.add, size: 18),
+                  label: Text(context.l10n.pickNew),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () async {
+                    final v = await askNewValue(context);
+                    if (v != null && v.isNotEmpty) onAdd!(v);
+                  },
                 ),
             ],
           ),
@@ -1448,4 +1463,56 @@ class _EdgeFadeState extends State<EdgeFade> {
           ),
         ),
       );
+}
+
+/// Asks for one new value for a shop list (a brand, a colour, a category):
+/// what is typed is added to the list in Settings and picked (B9).
+Future<String?> askNewValue(BuildContext context) => showInputSheet<String>(
+  context: context,
+  builder: (sheet) => _NewValueSheet(),
+);
+
+class _NewValueSheet extends StatefulWidget {
+  @override
+  State<_NewValueSheet> createState() => _NewValueSheetState();
+}
+
+class _NewValueSheetState extends State<_NewValueSheet> {
+  final _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.pickNewTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            key: const Key('new-value'),
+            controller: _c,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
+          ),
+          const SizedBox(height: 6),
+          Text(l10n.pickNewHint, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('new-value-save'),
+          onPressed: () => Navigator.of(context).pop(_c.text.trim()),
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
 }

@@ -11307,6 +11307,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sold before on {date}: open that record'**
   String soldBeforeOn(String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'On: staff punch in and out on Home; you see each person\'s month and salary in More > Attendance.'**
+  String get attUseOnHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance · {name}'**
+  String attMonthOf(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot to punch? Add it by hand'**
+  String get attOwnerForgot;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your login. It cannot be undone.'**
+  String get deleteAccountExplainNoShop;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get pickNew;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new one'**
+  String get pickNewTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to the shop\'s list in Settings and picked here.'**
+  String get pickNewHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get newCategory;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Loan / App No'**
+  String get financeRefLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Financed by {company}: {amount}'**
+  String financedAmount(String company, String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Discount on the whole bill'**
+  String get billDiscountButton;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bill discount − {amount} · {reason}'**
+  String billDiscountLine(String amount, String reason);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Discount in rupees'**
+  String get billDiscountAmount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Why'**
+  String get billDiscountWhy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot be more than the bill ({amount})'**
+  String billDiscountTooMuch(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Say why — it goes on the bill\'s record'**
+  String get billDiscountNeedWhy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the bill discount'**
+  String get billDiscountRemove;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Regular customer'**
+  String get reasonRegularCustomer;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bargained'**
+  String get reasonBargained;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Round off'**
+  String get reasonRoundOff;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bill discount'**
+  String get billDiscountBy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Seller\'s ID card and photo'**
+  String get sellerIdAndPhoto;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Seller (camera)'**
+  String get sellerLivePhoto;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'ID proof {n}'**
+  String extraIdTitle(int n);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of this ID'**
+  String get extraIdPhoto;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add another ID proof'**
+  String get addAnotherId;
 }
 
 class _AppLocalizationsDelegate

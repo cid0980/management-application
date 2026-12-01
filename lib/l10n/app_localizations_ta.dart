@@ -6659,4 +6659,96 @@ class AppLocalizationsTa extends AppLocalizations {
   String soldBeforeOn(String date) {
     return 'இதற்கு முன் $date அன்று விற்கப்பட்டது: அந்தப் பதிவைத் திற';
   }
+
+  @override
+  String get attUseOnHint =>
+      'இயக்கத்தில்: பணியாளர்கள் முகப்பில் பதிவு செய்வார்கள்; ஒவ்வொருவரின் மாதமும் சம்பளமும் மேலும் > வருகைப் பதிவில் தெரியும்.';
+
+  @override
+  String attMonthOf(String name) {
+    return 'வருகைப் பதிவு · $name';
+  }
+
+  @override
+  String get attOwnerForgot => 'பதிய மறந்தீர்களா? கையால் சேர்க்கவும்';
+
+  @override
+  String get deleteAccountExplainNoShop =>
+      'இது உங்கள் உள்நுழைவை நீக்கும். இதைத் திரும்பப் பெற முடியாது.';
+
+  @override
+  String get pickNew => 'புதியது';
+
+  @override
+  String get pickNewTitle => 'புதியதைச் சேர்';
+
+  @override
+  String get pickNewHint =>
+      'அமைப்புகளில் கடையின் பட்டியலில் சேமித்து இங்கே தேர்ந்தெடுக்கப்படும்.';
+
+  @override
+  String get newCategory => 'புதிய வகை';
+
+  @override
+  String get financeRefLabel => 'கடன் / விண்ணப்ப எண்';
+
+  @override
+  String financedAmount(String company, String amount) {
+    return '$company நிதி: $amount';
+  }
+
+  @override
+  String get billDiscountButton => 'முழு பில்லுக்கும் தள்ளுபடி';
+
+  @override
+  String billDiscountLine(String amount, String reason) {
+    return 'பில் தள்ளுபடி − $amount · $reason';
+  }
+
+  @override
+  String get billDiscountAmount => 'தள்ளுபடி (ரூபாய்)';
+
+  @override
+  String get billDiscountWhy => 'ஏன்';
+
+  @override
+  String billDiscountTooMuch(String amount) {
+    return 'இது பில்லை ($amount) விட அதிகமாக இருக்க முடியாது';
+  }
+
+  @override
+  String get billDiscountNeedWhy =>
+      'ஏன் என்று சொல்லுங்கள் — இது பில் பதிவில் இருக்கும்';
+
+  @override
+  String get billDiscountRemove => 'பில் தள்ளுபடியை நீக்கு';
+
+  @override
+  String get reasonRegularCustomer => 'வழக்கமான வாடிக்கையாளர்';
+
+  @override
+  String get reasonBargained => 'பேரம் பேசியது';
+
+  @override
+  String get reasonRoundOff => 'முழுமையாக்கல்';
+
+  @override
+  String get billDiscountBy => 'பில் தள்ளுபடி';
+
+  @override
+  String get sellerIdAndPhoto => 'விற்பவரின் அடையாள அட்டை மற்றும் படம்';
+
+  @override
+  String get sellerLivePhoto => 'விற்பவர் (கேமரா)';
+
+  @override
+  String extraIdTitle(int n) {
+    return 'அடையாளச் சான்று $n';
+  }
+
+  @override
+  String get extraIdPhoto => 'இந்த அடையாளத்தின் படம்';
+
+  @override
+  String get addAnotherId => 'இன்னொரு அடையாளச் சான்றைச் சேர்';
 }

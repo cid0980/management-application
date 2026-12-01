@@ -573,6 +573,15 @@ class AuthState extends ChangeNotifier {
         );
       }
     } on FirebaseAuthException catch (e) {
+      // Only the password was typed here: say that, not "email and
+      // password" (fix prompt 108, A8).
+      if (const {
+        'wrong-password',
+        'invalid-credential',
+        'invalid-login-credentials',
+      }.contains(e.code)) {
+        return 'That password is not right';
+      }
       return kAuthMessages[e.code] ??
           humanAuthMessage(e.code, signingUp: false);
     }

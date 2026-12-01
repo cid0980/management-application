@@ -70,6 +70,8 @@ class SecondHandDevice {
     this.soldPrice,
     this.photos = const [],
     this.idCardPhotos = const [],
+    this.extraIds = const [],
+    this.sellerPhoto = '',
     this.gradeDetails = const {},
     this.supplier = '',
     this.sellerCustomerId,
@@ -139,6 +141,13 @@ class SecondHandDevice {
   /// The seller's ID card, front then back. Proof of who sold it, for when
   /// the police ask about a phone months later.
   final List<String> idCardPhotos;
+
+  /// Up to [kMaxExtraIds] more ID proofs, each a type and its photo (fix
+  /// prompt 108, B5).
+  final List<ExtraId> extraIds;
+
+  /// A photo of the seller taken at the counter; optional (B6).
+  final String sellerPhoto;
 
   /// What the grade needs said: for an A, the warranty expiry and the
   /// accessories; for anything less, a description of the wear or damage.
@@ -281,6 +290,8 @@ class SecondHandDevice {
     num? soldPrice,
     List<String>? photos,
     List<String>? idCardPhotos,
+    List<ExtraId>? extraIds,
+    String? sellerPhoto,
     Map<String, String>? gradeDetails,
     String? supplier,
     String? sellerCustomerId,
@@ -321,6 +332,8 @@ class SecondHandDevice {
       soldPrice: soldPrice ?? this.soldPrice,
       photos: photos ?? this.photos,
       idCardPhotos: idCardPhotos ?? this.idCardPhotos,
+      extraIds: extraIds ?? this.extraIds,
+      sellerPhoto: sellerPhoto ?? this.sellerPhoto,
       gradeDetails: gradeDetails ?? this.gradeDetails,
       supplier: supplier ?? this.supplier,
       sellerCustomerId: sellerCustomerId ?? this.sellerCustomerId,
@@ -369,6 +382,12 @@ class SecondHandDevice {
       soldPrice: map['soldPrice'] == null ? null : asAmount(map['soldPrice']),
       photos: _strings(map['photos']),
       idCardPhotos: _strings(map['idCardPhotos']),
+      extraIds: [
+        if (map['extraIds'] is Iterable)
+          for (final e in map['extraIds'] as Iterable)
+            if (e is Map) ExtraId.fromMap(Map<String, Object?>.from(e)),
+      ],
+      sellerPhoto: _str(map['sellerPhoto']),
       gradeDetails: _stringMap(map['gradeDetails']),
       supplier: _str(map['supplier']),
       sellerCustomerId: map['sellerCustomerId'] as String?,
@@ -421,6 +440,8 @@ class SecondHandDevice {
     'soldPrice': soldPrice,
     'photos': photos,
     'idCardPhotos': idCardPhotos,
+    'extraIds': [for (final e in extraIds) e.toMap()],
+    'sellerPhoto': sellerPhoto,
     'gradeDetails': gradeDetails,
     'supplier': supplier,
     'sellerCustomerId': sellerCustomerId,
@@ -536,4 +557,27 @@ List<SecondHandDevice> batchOf(
     ),
   );
   return phones;
+}
+
+/// At most this many ID proofs besides the first (fix prompt 108, B5).
+const int kMaxExtraIds = 2;
+
+/// One more ID proof the seller showed: its type and a photo of it.
+class ExtraId {
+  const ExtraId({this.type = '', this.photo = ''});
+
+  final String type;
+  final String photo;
+
+  bool get complete => type.trim().isNotEmpty && photo.trim().isNotEmpty;
+
+  ExtraId copyWith({String? type, String? photo}) =>
+      ExtraId(type: type ?? this.type, photo: photo ?? this.photo);
+
+  Map<String, Object?> toMap() => {'type': type, 'photo': photo};
+
+  static ExtraId fromMap(Map<String, Object?> m) => ExtraId(
+    type: (m['type'] ?? '').toString(),
+    photo: (m['photo'] ?? '').toString(),
+  );
 }
