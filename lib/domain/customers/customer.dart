@@ -27,9 +27,19 @@ class Customer {
     this.idNumber = '',
     this.walletBalance = 0,
     this.notes = '',
+    this.hidden = false,
+    this.deleted = false,
     this.createdAt,
     this.updatedAt,
   });
+
+  /// Off the lists and pickers, still open from the bills and repairs it
+  /// is on. Set instead of deleting once something points at it.
+  final bool hidden;
+
+  /// Deleted by the owner: kept as a marker (not removed) so every phone's
+  /// sync sees it go; never shown anywhere.
+  final bool deleted;
 
   final String id;
   final String name;
@@ -84,8 +94,12 @@ class Customer {
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool? hidden,
+    bool? deleted,
   }) => Customer(
     id: id,
+    hidden: hidden ?? this.hidden,
+    deleted: deleted ?? this.deleted,
     name: name ?? this.name,
     phone: phone ?? this.phone,
     altPhone: altPhone ?? this.altPhone,
@@ -101,6 +115,8 @@ class Customer {
 
   static Customer fromMap(String id, Map<String, Object?> map) => Customer(
     id: id,
+    hidden: map['hidden'] == true,
+    deleted: map['deleted'] == true,
     name: (map['name'] ?? '').toString().trim(),
     phone: normalizePhone((map['phone'] ?? '').toString()),
     altPhone: normalizePhone((map['altPhone'] ?? '').toString()),
@@ -115,6 +131,9 @@ class Customer {
   );
 
   Map<String, Object?> toMap() => {
+    // Written always: a merged save must be able to clear them.
+    'hidden': hidden,
+    'deleted': deleted,
     'name': name,
     'phone': phone,
     'altPhone': altPhone,

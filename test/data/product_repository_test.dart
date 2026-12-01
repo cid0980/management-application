@@ -5,32 +5,32 @@ import 'package:fm_shop/domain/products/product.dart';
 import 'package:fm_shop/domain/products/stock_movement.dart';
 
 Product _p(String id, {int count = 10, int reorder = 4, int? label}) => Product(
-      id: id,
-      name: 'Tempered glass',
-      brand: 'Spigen',
-      category: 'Screen guard',
-      sku: 'SG-A54',
-      costPrice: 45,
-      sellingPrice: 199,
-      stockCount: count,
-      reorderLevel: reorder,
-      labelNumber: label,
-    );
+  id: id,
+  name: 'Tempered glass',
+  brand: 'Spigen',
+  category: 'Screen guard',
+  sku: 'SG-A54',
+  costPrice: 45,
+  sellingPrice: 199,
+  stockCount: count,
+  reorderLevel: reorder,
+  labelNumber: label,
+);
 
 StockMovement _received(int quantity) => StockMovement(
-      kind: StockMoveKind.received,
-      quantity: quantity,
-      reason: 'Delivery',
-    );
+  kind: StockMoveKind.received,
+  quantity: quantity,
+  reason: 'Delivery',
+);
 
 void main() {
   group('a form cannot write a stock count', () {
     test('a save keeps whatever the shelf actually holds', () async {
       final store = InMemoryProductStore(seed: [_p('a', count: 10)]);
       addTearDown(store.dispose);
-      final saved = await store.save(_p('a', count: 999).copyWith(
-        sellingPrice: 249,
-      ));
+      final saved = await store.save(
+        _p('a', count: 999).copyWith(sellingPrice: 249),
+      );
       expect(saved.stockCount, 10);
       expect(saved.sellingPrice, 249);
     });
@@ -61,8 +61,7 @@ void main() {
       expect(store.history('a').first.kind, StockMoveKind.received);
     });
 
-    test('taking more off than is there is refused, count untouched',
-        () async {
+    test('taking more off than is there is refused, count untouched', () async {
       final store = InMemoryProductStore(seed: [_p('a', count: 2)]);
       addTearDown(store.dispose);
       final result = await store.sell('a', quantity: 3, saleId: 's-1');
@@ -70,8 +69,10 @@ void main() {
       expect(result.refusal, StockRefusal.insufficientStock);
       expect(store.byId('a')!.stockCount, 2);
       // And leaves no line in the history: nothing happened.
-      expect(store.history('a').where((m) => m.kind == StockMoveKind.sold),
-          isEmpty);
+      expect(
+        store.history('a').where((m) => m.kind == StockMoveKind.sold),
+        isEmpty,
+      );
     });
 
     test('a sale carries the bill as its reference', () async {
@@ -88,8 +89,12 @@ void main() {
     test('a return puts it back, saying why', () async {
       final store = InMemoryProductStore(seed: [_p('a', count: 7)]);
       addTearDown(store.dispose);
-      await store.returnStock('a',
-          quantity: 3, reason: 'Bill INV-1 cancelled', reference: 's-1');
+      await store.returnStock(
+        'a',
+        quantity: 3,
+        reason: 'Bill INV-1 cancelled',
+        reference: 's-1',
+      );
       expect(store.byId('a')!.stockCount, 10);
       expect(store.history('a').first.reason, 'Bill INV-1 cancelled');
     });
@@ -123,11 +128,14 @@ void main() {
       await store.save(_p('a'));
       await store.move('a', _received(50));
       await store.sell('a', quantity: 12, saleId: 's-1');
-      await store.move('a', const StockMovement(
-        kind: StockMoveKind.damaged,
-        quantity: 2,
-        reason: 'Dropped',
-      ));
+      await store.move(
+        'a',
+        const StockMovement(
+          kind: StockMoveKind.damaged,
+          quantity: 2,
+          reason: 'Dropped',
+        ),
+      );
 
       expect(store.byId('a')!.stockCount, 36);
       expect(countFromMovements(store.history('a')), 36);
@@ -139,8 +147,11 @@ void main() {
     test('records the difference, not the new count', () async {
       final store = InMemoryProductStore(seed: [_p('a', count: 3)]);
       addTearDown(store.dispose);
-      final result =
-          await store.stockTake('a', counted: 5, reason: 'Counted 5');
+      final result = await store.stockTake(
+        'a',
+        counted: 5,
+        reason: 'Counted 5',
+      );
       expect(result.allowed, isTrue);
       expect(store.byId('a')!.stockCount, 5);
       final move = store.history('a').first;
@@ -160,8 +171,11 @@ void main() {
       final store = InMemoryProductStore(seed: [_p('a', count: 5)]);
       addTearDown(store.dispose);
       final before = store.history('a').length;
-      final result =
-          await store.stockTake('a', counted: 5, reason: 'Counted 5');
+      final result = await store.stockTake(
+        'a',
+        counted: 5,
+        reason: 'Counted 5',
+      );
       expect(result.allowed, isTrue);
       expect(result.newCount, 5);
       expect(store.history('a'), hasLength(before));
@@ -180,8 +194,11 @@ void main() {
     test('a negative count is refused', () async {
       final store = InMemoryProductStore(seed: [_p('a', count: 5)]);
       addTearDown(store.dispose);
-      final result =
-          await store.stockTake('a', counted: -1, reason: 'Nonsense');
+      final result = await store.stockTake(
+        'a',
+        counted: -1,
+        reason: 'Nonsense',
+      );
       expect(result.refusal, StockRefusal.notAQuantity);
       expect(store.byId('a')!.stockCount, 5);
     });
@@ -227,14 +244,19 @@ void main() {
   test('a missing product is said so, not silently ignored', () {
     final store = InMemoryProductStore(seed: []);
     addTearDown(store.dispose);
-    expect(() => store.move('nope', _received(1)),
-        throwsA(isA<NoSuchProduct>()));
-    expect(() => store.sell('nope', quantity: 1, saleId: 's'),
-        throwsA(isA<NoSuchProduct>()));
-    expect(() => store.stockTake('nope', counted: 1, reason: 'x'),
-        throwsA(isA<NoSuchProduct>()));
-    expect(() => store.attachLabel('nope', 1),
-        throwsA(isA<NoSuchProduct>()));
+    expect(
+      () => store.move('nope', _received(1)),
+      throwsA(isA<NoSuchProduct>()),
+    );
+    expect(
+      () => store.sell('nope', quantity: 1, saleId: 's'),
+      throwsA(isA<NoSuchProduct>()),
+    );
+    expect(
+      () => store.stockTake('nope', counted: 1, reason: 'x'),
+      throwsA(isA<NoSuchProduct>()),
+    );
+    expect(() => store.attachLabel('nope', 1), throwsA(isA<NoSuchProduct>()));
   });
 
   test('a change notifies, so the list redraws without being told', () async {
@@ -273,8 +295,10 @@ void main() {
       final opening = store.history('p-1').single;
       expect(opening.kind, StockMoveKind.received);
       expect(opening.reason, 'Opening stock');
-      expect(countFromMovements(store.history('p-1')),
-          store.byId('p-1')!.stockCount);
+      expect(
+        countFromMovements(store.history('p-1')),
+        store.byId('p-1')!.stockCount,
+      );
     });
 
     test('a product seeded empty has no opening line to write', () {
@@ -283,4 +307,18 @@ void main() {
       expect(store.history('p-3'), isEmpty);
     });
   });
+
+  test(
+    'a hidden product leaves the list but still opens; a deleted one goes',
+    () async {
+      final store = InMemoryProductStore(seed: [_p('a'), _p('b')]);
+      addTearDown(store.dispose);
+      await store.save(store.byId('a')!.copyWith(hidden: true));
+      expect(store.products.map((p) => p.id), ['b']);
+      expect(store.byId('a'), isNotNull);
+      await store.save(store.byId('b')!.copyWith(deleted: true));
+      expect(store.byId('b'), isNull);
+      expect(store.products, isEmpty);
+    },
+  );
 }

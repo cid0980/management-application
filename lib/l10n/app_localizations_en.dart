@@ -6573,4 +6573,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String countWithCancelled(int count, int cancelled) {
     return '$count · $cancelled cancelled';
   }
+
+  @override
+  String get recDelete => 'Delete';
+
+  @override
+  String get recHide => 'Hide';
+
+  @override
+  String get recUnhide => 'Show in lists again';
+
+  @override
+  String get recHiddenPill => 'Hidden from lists';
+
+  @override
+  String recDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get recDeleteBody =>
+      'Nothing in the shop uses it, so it goes from every list. This cannot be undone.';
+
+  @override
+  String recHideTitle(String name) {
+    return 'Hide $name?';
+  }
+
+  @override
+  String get recHideBody =>
+      'It is on bills or repairs, so it cannot be deleted. It is taken off the lists and pickers; the old bills still open it. You can show it again from its page.';
+
+  @override
+  String recDeleted(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String recHidden(String name) {
+    return '$name hidden from lists';
+  }
+
+  @override
+  String get recChecking => 'Checking where it is used…';
 }

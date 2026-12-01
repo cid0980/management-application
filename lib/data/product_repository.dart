@@ -122,7 +122,8 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
   String? _error;
 
   @override
-  List<Product> get products => List.unmodifiable(_products);
+  List<Product> get products =>
+      List.unmodifiable(_products.where((p) => !p.hidden && !p.deleted));
 
   @override
   bool get loading => _loading;
@@ -140,7 +141,8 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
   }
 
   @override
-  Product? byId(String id) => _products.where((p) => p.id == id).firstOrNull;
+  Product? byId(String id) =>
+      _products.where((p) => p.id == id && !p.deleted).firstOrNull;
 
   @override
   Future<Product> save(Product product) async {

@@ -1,3 +1,9 @@
+import 'package:go_router/go_router.dart';
+
+import '../../../data/service_repository.dart';
+import '../../../data/sales_repository.dart';
+import '../../widgets/remove_record.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../domain/common/dates.dart';
@@ -95,6 +101,13 @@ class ProductDetailScreen extends StatelessWidget {
                   color: AppTheme.textSecondary,
                   soft: AppTheme.page,
                   icon: Icons.qr_code_2,
+                ),
+              if (product.hidden)
+                StatusPill(
+                  context.l10n.recHiddenPill,
+                  color: AppTheme.textSecondary,
+                  soft: AppTheme.page,
+                  icon: Icons.visibility_off_outlined,
                 ),
             ],
           ),
@@ -250,8 +263,69 @@ class _Actions extends StatelessWidget {
                 : context.l10n.reprintLabel('${product.labelNumber}'),
           ),
         ),
+        // Owner only: deleted when nothing uses it, hidden once it has been
+        // sold or fitted (owner's choice, 1 Dec).
+        if (_isAdmin(context))
+          RemoveRecordButton(
+            name: product.title,
+            hidden: product.hidden,
+            inUse: () async => _inUse(context),
+            onDelete: () async {
+              final repo = context.read<ProductRepository>();
+              final router = GoRouter.maybeOf(context);
+              await repo.save(product.copyWith(deleted: true));
+              router?.go('/products');
+            },
+            onHide: () => context.read<ProductRepository>().save(
+              product.copyWith(hidden: true),
+            ),
+            onUnhide: () => context.read<ProductRepository>().save(
+              product.copyWith(hidden: false),
+            ),
+          ),
       ],
     );
+  }
+
+  static bool _isAdmin(BuildContext context) {
+    try {
+      return context.read<AuthState>().isAdmin;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
+  /// Sold on a bill, fitted on a repair, or returned: the product's own
+  /// history says so for all time.
+  bool _inUse(BuildContext context) {
+    final history = context.read<ProductRepository>().history(product.id);
+    if (history.any(
+      (m) =>
+          m.kind == StockMoveKind.sold ||
+          m.kind == StockMoveKind.usedOnRepair ||
+          m.kind == StockMoveKind.returned,
+    )) {
+      return true;
+    }
+    try {
+      if (context.read<SalesRepository>().sales.any(
+        (s) => s.items.any((i) => i.recordId == product.id),
+      )) {
+        return true;
+      }
+    } on ProviderNotFoundException {
+      // Not provided in a test.
+    }
+    try {
+      if (context.read<ServiceRepository>().orders.any(
+        (o) => o.partsUsed.any((p) => p.productId == product.id),
+      )) {
+        return true;
+      }
+    } on ProviderNotFoundException {
+      // Not provided in a test.
+    }
+    return false;
   }
 
   Future<void> _move(BuildContext context, StockMoveKind kind) async {

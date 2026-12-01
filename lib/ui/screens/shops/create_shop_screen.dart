@@ -1,3 +1,5 @@
+import '../../shell/more_screen.dart' show openDeleteAccountSheet;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -275,6 +277,21 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
               Text(
                 context.l10n.changeLaterInSettings,
                 style: theme.textTheme.bodySmall,
+              ),
+              // Somebody removed from their shop lands here: they can delete
+              // their account without making a shop first (owner's choice).
+              const SizedBox(height: 32),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('setup-delete-account'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.error,
+                  ),
+                  onPressed: () => openDeleteAccountSheet(context),
+                  icon: const Icon(Icons.person_remove_outlined),
+                  label: Text(context.l10n.deleteMyAccount),
+                ),
               ),
             ],
           ),

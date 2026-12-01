@@ -3,14 +3,23 @@ import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/domain/customers/wallet.dart';
 
-Customer _c(String id, {String phone = '9876543210', String name = 'Ramesh K'}) =>
-    Customer(id: id, name: name, phone: phone);
+Customer _c(
+  String id, {
+  String phone = '9876543210',
+  String name = 'Ramesh K',
+}) => Customer(id: id, name: name, phone: phone);
 
-WalletMove _credit(num a) =>
-    WalletMove(kind: WalletMoveKind.credit, amount: a, reason: 'Refund left on account');
+WalletMove _credit(num a) => WalletMove(
+  kind: WalletMoveKind.credit,
+  amount: a,
+  reason: 'Refund left on account',
+);
 
-WalletMove _debit(num a) =>
-    WalletMove(kind: WalletMoveKind.debit, amount: a, reason: 'Against bill INV-1');
+WalletMove _debit(num a) => WalletMove(
+  kind: WalletMoveKind.debit,
+  amount: a,
+  reason: 'Against bill INV-1',
+);
 
 void main() {
   group('saving', () {
@@ -21,11 +30,13 @@ void main() {
       expect(store.byPhone('098765-43210')!.id, 'a');
     });
 
-    test('every save stamps updatedAt — it is how the other till learns',
-        () async {
-      final store = InMemoryCustomerStore(seed: []);
-      expect((await store.save(_c('a'))).updatedAt, isNotNull);
-    });
+    test(
+      'every save stamps updatedAt — it is how the other till learns',
+      () async {
+        final store = InMemoryCustomerStore(seed: []);
+        expect((await store.save(_c('a'))).updatedAt, isNotNull);
+      },
+    );
 
     test('a form cannot write a balance', () async {
       final store = InMemoryCustomerStore(seed: [_c('a')]);
@@ -107,11 +118,42 @@ void main() {
     expect(notified, 2);
   });
 
-  test('the seed holds a walk-in with no name and a number written with +91',
-      () {
-    final store = InMemoryCustomerStore();
-    expect(store.customers.any((c) => c.name.isEmpty), isTrue);
-    expect(store.byPhone('9000011111')!.name, 'Kavitha R');
-    expect(store.byId('c-4')!.walletBalance, 350);
+  test(
+    'the seed holds a walk-in with no name and a number written with +91',
+    () {
+      final store = InMemoryCustomerStore();
+      expect(store.customers.any((c) => c.name.isEmpty), isTrue);
+      expect(store.byPhone('9000011111')!.name, 'Kavitha R');
+      expect(store.byId('c-4')!.walletBalance, 350);
+    },
+  );
+
+  test('hidden customers leave the lists but still open; deleted ones go '
+      '(owner, 1 Dec)', () async {
+    final store = InMemoryCustomerStore(
+      seed: [
+        const Customer(id: 'a', name: 'Ravi', phone: '9876543210'),
+        const Customer(id: 'b', name: 'Mani', phone: '9123456780'),
+      ],
+    );
+    addTearDown(store.dispose);
+    await store.save(store.byId('a')!.copyWith(hidden: true));
+    expect(store.customers.map((c) => c.id), ['b']);
+    expect(store.byId('a'), isNotNull, reason: 'old bills still open it');
+    expect(store.byPhone('9876543210')?.id, 'a');
+
+    await store.save(store.byId('a')!.copyWith(hidden: false));
+    expect(store.customers.map((c) => c.id), containsAll(['a', 'b']));
+
+    await store.save(store.byId('b')!.copyWith(deleted: true));
+    expect(store.byId('b'), isNull);
+    expect(store.byPhone('9123456780'), isNull);
+    expect(store.customers.map((c) => c.id), ['a']);
+  });
+
+  test('hidden and deleted survive the round trip, and a save clears them', () {
+    final c = const Customer(id: 'a', name: 'R').copyWith(hidden: true);
+    expect(Customer.fromMap('a', c.toMap()).hidden, isTrue);
+    expect(c.copyWith(hidden: false).toMap()['hidden'], isFalse);
   });
 }

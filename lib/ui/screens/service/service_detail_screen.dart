@@ -137,8 +137,12 @@ class ServiceDetailScreen extends StatelessWidget {
           }),
           _Block(context.l10n.money, icon: Icons.currency_rupee, {
             context.l10n.estimateQuoted: rupees(order.estimatedPrice),
+            // With how the money moved, so it can be checked later
+            // (owner's choice, 1 Dec).
             if (order.advancePaid > 0)
-              context.l10n.advancePaid: rupees(order.advancePaid),
+              context.l10n.advancePaid:
+                  '${rupees(order.advancePaid)} · '
+                  '${shopValue(context, order.advanceMethod)}',
             if (order.advancePaid > 0 && !order.closed)
               context.l10n.toCollect: rupees(order.toCollect),
             if (canSeeMargins(context)) ...{
@@ -159,7 +163,13 @@ class ServiceDetailScreen extends StatelessWidget {
             if (order.closed &&
                 order.finalPrice != null &&
                 changeOnHandover(order) > 0)
-              context.l10n.changeGivenBack: rupees(changeOnHandover(order)),
+              context.l10n.changeGivenBack: [
+                rupees(changeOnHandover(order)),
+                // The money that went back is the payment below zero.
+                if (order.payments.where((p) => p.amount < 0).lastOrNull
+                    case final back?)
+                  shopValue(context, back.method),
+              ].join(' · '),
             if (canSeeMargins(context))
               context.l10n.profitMade: order.realisedProfit == null
                   ? context.l10n.notChargedYet

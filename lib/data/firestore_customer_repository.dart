@@ -58,7 +58,10 @@ class FirestoreCustomerStore extends ChangeNotifier
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _subscription;
 
   @override
-  List<Customer> get customers => List.unmodifiable(_customers);
+  // Hidden and deleted ones are off every list and picker; a hidden one
+  // still opens from the bills it is on.
+  List<Customer> get customers =>
+      List.unmodifiable(_customers.where((c) => !c.hidden && !c.deleted));
 
   @override
   bool get loading => _loading;
@@ -161,13 +164,14 @@ class FirestoreCustomerStore extends ChangeNotifier
   @override
   Customer? byId(String id) {
     for (final customer in _customers) {
-      if (customer.id == id) return customer;
+      if (customer.id == id && !customer.deleted) return customer;
     }
     return null;
   }
 
   @override
-  Customer? byPhone(String? phone) => findByPhone(_customers, phone);
+  Customer? byPhone(String? phone) =>
+      findByPhone(_customers.where((c) => !c.deleted), phone);
 
   @override
   Future<Customer> save(Customer customer) async {

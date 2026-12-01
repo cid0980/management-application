@@ -34,9 +34,19 @@ class Product {
     this.photos = const [],
     this.labelNumber,
     this.notes = '',
+    this.hidden = false,
+    this.deleted = false,
     this.createdAt,
     this.updatedAt,
   });
+
+  /// Off the lists and pickers, still open from the bills and repairs it
+  /// is on. Set instead of deleting once something points at it.
+  final bool hidden;
+
+  /// Deleted by the owner: kept as a marker (not removed) so every phone's
+  /// sync sees it go; never shown anywhere.
+  final bool deleted;
 
   final String id;
   final String name;
@@ -138,8 +148,12 @@ class Product {
     int? labelNumber,
     String? notes,
     DateTime? updatedAt,
+    bool? hidden,
+    bool? deleted,
   }) => Product(
     id: id,
+    hidden: hidden ?? this.hidden,
+    deleted: deleted ?? this.deleted,
     name: name ?? this.name,
     brand: brand ?? this.brand,
     category: category ?? this.category,
@@ -161,6 +175,8 @@ class Product {
 
   static Product fromMap(String id, Map<String, Object?> map) => Product(
     id: id,
+    hidden: map['hidden'] == true,
+    deleted: map['deleted'] == true,
     name: _str(map['name']),
     brand: _str(map['brand']),
     category: _str(map['category']),
@@ -185,6 +201,9 @@ class Product {
   );
 
   Map<String, Object?> toMap() => {
+    // Written always: a merged save must be able to clear them.
+    'hidden': hidden,
+    'deleted': deleted,
     'name': name,
     'brand': brand,
     'category': category,

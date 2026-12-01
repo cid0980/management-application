@@ -67,7 +67,10 @@ class InMemoryCustomerStore extends ChangeNotifier
   String? _error;
 
   @override
-  List<Customer> get customers => List.unmodifiable(_customers);
+  // Hidden and deleted ones are off every list and picker (owner's choice,
+  // 1 Dec); a hidden one still opens from the bills it is on.
+  List<Customer> get customers =>
+      List.unmodifiable(_customers.where((c) => !c.hidden && !c.deleted));
 
   @override
   bool get loading => _loading;
@@ -85,10 +88,12 @@ class InMemoryCustomerStore extends ChangeNotifier
   }
 
   @override
-  Customer? byId(String id) => _customers.where((c) => c.id == id).firstOrNull;
+  Customer? byId(String id) =>
+      _customers.where((c) => c.id == id && !c.deleted).firstOrNull;
 
   @override
-  Customer? byPhone(String? phone) => findByPhone(_customers, phone);
+  Customer? byPhone(String? phone) =>
+      findByPhone(_customers.where((c) => !c.deleted), phone);
 
   @override
   Future<Customer> save(Customer customer) async {

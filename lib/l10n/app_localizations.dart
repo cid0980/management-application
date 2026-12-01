@@ -11045,6 +11045,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} · {cancelled} cancelled'**
   String countWithCancelled(int count, int cancelled);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get recDelete;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get recHide;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Show in lists again'**
+  String get recUnhide;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from lists'**
+  String get recHiddenPill;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String recDeleteTitle(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the shop uses it, so it goes from every list. This cannot be undone.'**
+  String get recDeleteBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {name}?'**
+  String recHideTitle(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'It is on bills or repairs, so it cannot be deleted. It is taken off the lists and pickers; the old bills still open it. You can show it again from its page.'**
+  String get recHideBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String recDeleted(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{name} hidden from lists'**
+  String recHidden(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Checking where it is used…'**
+  String get recChecking;
 }
 
 class _AppLocalizationsDelegate

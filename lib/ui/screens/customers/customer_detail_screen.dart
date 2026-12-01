@@ -1,3 +1,6 @@
+import 'package:go_router/go_router.dart';
+
+import '../../widgets/remove_record.dart';
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -98,6 +101,11 @@ class CustomerDetailScreen extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     Text(formatPhone(customer.phone)),
+                    if (customer.hidden)
+                      Text(
+                        context.l10n.recHiddenPill,
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
                   ],
                 ),
               ),
@@ -131,9 +139,92 @@ class CustomerDetailScreen extends StatelessWidget {
           // Repairs, bills and enquiries, matched by id or by number — see
           // customer_history.dart.
           _History(customer: customer),
+          // Owner only: deleted when nothing points at them, hidden once
+          // they are on a bill, a repair or a purchase (owner's choice).
+          if (_isAdmin(context)) ...[
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: RemoveRecordButton(
+                name: customer.name.isEmpty
+                    ? formatPhone(customer.phone)
+                    : customer.name,
+                hidden: customer.hidden,
+                inUse: () => _inUse(context, customer, history),
+                onDelete: () async {
+                  final router = GoRouter.maybeOf(context);
+                  await repo.save(customer.copyWith(deleted: true));
+                  router?.go('/customers');
+                },
+                onHide: () => repo.save(customer.copyWith(hidden: true)),
+                onUnhide: () => repo.save(customer.copyWith(hidden: false)),
+              ),
+            ),
+          ],
         ],
       ),
     );
+  }
+}
+
+bool _isAdmin(BuildContext context) {
+  try {
+    return context.read<AuthState>().isAdmin;
+  } on ProviderNotFoundException {
+    return false;
+  }
+}
+
+/// On a bill, a repair, an enquiry, a purchase, or with wallet history:
+/// asked of the live lists and of the older records fetched on demand.
+Future<bool> _inUse(
+  BuildContext context,
+  Customer c,
+  List<WalletMove> wallet,
+) async {
+  if (wallet.isNotEmpty || c.walletBalance != 0) return true;
+  T? maybe<T>() {
+    try {
+      return context.read<T>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  final sales = maybe<SalesRepository>();
+  final service = maybe<ServiceRepository>();
+  final enquiries = maybe<EnquiryRepository>();
+  final stock = maybe<SecondHandRepository>();
+  bool samePerson(String? id, String phone) =>
+      id == c.id ||
+      (c.phone.isNotEmpty && normalizePhone(phone) == normalizePhone(c.phone));
+  if ((sales?.sales ?? const []).any(
+        (s) => samePerson(s.customerId, s.customerPhone),
+      ) ||
+      (service?.orders ?? const []).any(
+        (o) => samePerson(o.customerId, o.customerPhone),
+      ) ||
+      (enquiries?.enquiries ?? const []).any(
+        (e) => samePerson(e.customerId, e.customerPhone),
+      ) ||
+      (stock?.devices ?? const []).any(
+        (d) => samePerson(d.sellerCustomerId, d.sellerPhone),
+      )) {
+    return true;
+  }
+  try {
+    final older = await Future.wait<List<Object>>([
+      if (sales != null) sales.fetchOlder(customerId: c.id, phone: c.phone),
+      if (service != null) service.fetchOlder(customerId: c.id, phone: c.phone),
+      if (enquiries != null)
+        enquiries.fetchOlder(customerId: c.id, phone: c.phone),
+      if (stock != null)
+        stock.fetchOlder(sellerCustomerId: c.id, sellerPhone: c.phone),
+    ]);
+    return older.any((l) => l.isNotEmpty);
+  } catch (_) {
+    // Could not ask: hide rather than delete, to be safe.
+    return true;
   }
 }
 

@@ -61,7 +61,10 @@ class FirestoreProductStore extends ChangeNotifier
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _subscription;
 
   @override
-  List<Product> get products => List.unmodifiable(_products);
+  // Hidden and deleted ones are off every list and picker; a hidden one
+  // still opens from the bills it is on.
+  List<Product> get products =>
+      List.unmodifiable(_products.where((p) => !p.hidden && !p.deleted));
 
   @override
   bool get loading => _loading;
@@ -99,7 +102,7 @@ class FirestoreProductStore extends ChangeNotifier
   @override
   Product? byId(String id) {
     for (final product in _products) {
-      if (product.id == id) return product;
+      if (product.id == id && !product.deleted) return product;
     }
     return null;
   }

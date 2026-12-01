@@ -180,13 +180,18 @@ class MoreScreen extends StatelessWidget {
 
   /// The sheet does the deleting itself, so a wrong or empty password is
   /// said under the box and the sheet stays open (report 3 #3).
-  Future<void> _confirmDelete(BuildContext context) async {
-    final auth = context.read<AuthState>();
-    await showInputSheet<bool>(
-      context: context,
-      builder: (_) => _DeleteAccountDialog(auth: auth),
-    );
-  }
+  Future<void> _confirmDelete(BuildContext context) =>
+      openDeleteAccountSheet(context);
+}
+
+/// The Delete my account sheet: from More, and from "Set up your shop" for
+/// somebody who was removed from their shop and has none (owner's choice).
+Future<void> openDeleteAccountSheet(BuildContext context) async {
+  final auth = context.read<AuthState>();
+  await showInputSheet<bool>(
+    context: context,
+    builder: (_) => _DeleteAccountDialog(auth: auth),
+  );
 }
 
 class _DeleteAccountDialog extends StatefulWidget {

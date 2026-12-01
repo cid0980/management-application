@@ -6364,4 +6364,47 @@ class AppLocalizationsHi extends AppLocalizations {
   String countWithCancelled(int count, int cancelled) {
     return '$count · $cancelled रद्द';
   }
+
+  @override
+  String get recDelete => 'मिटाएँ';
+
+  @override
+  String get recHide => 'छिपाएँ';
+
+  @override
+  String get recUnhide => 'फिर से सूची में दिखाएँ';
+
+  @override
+  String get recHiddenPill => 'सूची से छिपा';
+
+  @override
+  String recDeleteTitle(String name) {
+    return '$name मिटाएँ?';
+  }
+
+  @override
+  String get recDeleteBody =>
+      'दुकान में इसका कहीं इस्तेमाल नहीं है, इसलिए यह हर सूची से हट जाएगा। यह वापस नहीं होगा।';
+
+  @override
+  String recHideTitle(String name) {
+    return '$name छिपाएँ?';
+  }
+
+  @override
+  String get recHideBody =>
+      'यह बिलों या मरम्मतों में है, इसलिए मिटाया नहीं जा सकता। इसे सूचियों से हटा दिया जाएगा; पुराने बिल इसे अब भी खोलते हैं। इसके पेज से फिर दिखा सकते हैं।';
+
+  @override
+  String recDeleted(String name) {
+    return '$name मिटाया गया';
+  }
+
+  @override
+  String recHidden(String name) {
+    return '$name सूची से छिपाया गया';
+  }
+
+  @override
+  String get recChecking => 'कहाँ इस्तेमाल है, देख रहे हैं…';
 }

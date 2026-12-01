@@ -7631,5 +7631,69 @@
         "type": "int"
       }
     }
+  },
+  "recDelete": "Delete",
+  "@recDelete": {
+    "description": "UI text"
+  },
+  "recHide": "Hide",
+  "@recHide": {
+    "description": "UI text"
+  },
+  "recUnhide": "Show in lists again",
+  "@recUnhide": {
+    "description": "UI text"
+  },
+  "recHiddenPill": "Hidden from lists",
+  "@recHiddenPill": {
+    "description": "UI text"
+  },
+  "recDeleteTitle": "Delete {name}?",
+  "@recDeleteTitle": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recDeleteBody": "Nothing in the shop uses it, so it goes from every list. This cannot be undone.",
+  "@recDeleteBody": {
+    "description": "UI text"
+  },
+  "recHideTitle": "Hide {name}?",
+  "@recHideTitle": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recHideBody": "It is on bills or repairs, so it cannot be deleted. It is taken off the lists and pickers; the old bills still open it. You can show it again from its page.",
+  "@recHideBody": {
+    "description": "UI text"
+  },
+  "recDeleted": "{name} deleted",
+  "@recDeleted": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recHidden": "{name} hidden from lists",
+  "@recHidden": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recChecking": "Checking where it is used…",
+  "@recChecking": {
+    "description": "UI text"
   }
 }

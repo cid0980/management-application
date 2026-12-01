@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../chips.dart';
+
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/print_server.dart';
@@ -21,17 +23,16 @@ Product _p(
   int count = 10,
   int reorder = 4,
   num selling = 199,
-}) =>
-    Product(
-      id: id,
-      name: name,
-      brand: 'Spigen',
-      category: 'Screen guard',
-      costPrice: 45,
-      sellingPrice: selling,
-      stockCount: count,
-      reorderLevel: reorder,
-    );
+}) => Product(
+  id: id,
+  name: name,
+  brand: 'Spigen',
+  category: 'Screen guard',
+  costPrice: 45,
+  sellingPrice: selling,
+  stockCount: count,
+  reorderLevel: reorder,
+);
 
 class Harness {
   Harness(this.products, this.labels, this.printer);
@@ -44,6 +45,7 @@ Future<Harness> pumpProducts(
   WidgetTester tester,
   Widget screen, {
   List<Product>? seed,
+  bool admin = false,
 }) async {
   tester.view.physicalSize = const Size(520, 3000);
   tester.view.devicePixelRatio = 1.0;
@@ -64,17 +66,18 @@ Future<Harness> pumpProducts(
   addTearDown(labels.dispose);
 
   final settingsStore = InMemorySettingsStore();
+  final auth = AuthState();
+  if (admin) await auth.signInLocally(email: 'o@shop.com', role: Role.admin);
+  addTearDown(auth.dispose);
 
   addTearDown(settingsStore.dispose);
-
 
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider<SettingsRepository>.value(
-          value: settingsStore,
-        ),
+        ChangeNotifierProvider<SettingsRepository>.value(value: settingsStore),
         ChangeNotifierProvider<ProductRepository>.value(value: products),
+        ChangeNotifierProvider<AuthState>.value(value: auth),
         ChangeNotifierProvider<LabelRepository>.value(value: labels),
         Provider<PrintServer>.value(value: printer),
         Provider<DraftStore>.value(value: InMemoryDraftStore()),
@@ -98,12 +101,17 @@ void main() {
       expect(find.text('Reorder at 4'), findsOneWidget);
     });
 
-    testWidgets('out of stock is its own answer, not a shade of low',
-        (tester) async {
-      await pumpProducts(tester, const ProductListScreen(), seed: [
-        _p('low', name: 'Charger', count: 4, reorder: 4),
-        _p('out', name: 'Cable', count: 0, reorder: 12),
-      ]);
+    testWidgets('out of stock is its own answer, not a shade of low', (
+      tester,
+    ) async {
+      await pumpProducts(
+        tester,
+        const ProductListScreen(),
+        seed: [
+          _p('low', name: 'Charger', count: 4, reorder: 4),
+          _p('out', name: 'Cable', count: 0, reorder: 12),
+        ],
+      );
       expect(chipLabelled('Out of stock 1'), findsOneWidget);
       expect(chipLabelled('To order 2'), findsOneWidget);
 
@@ -113,40 +121,59 @@ void main() {
     });
 
     testWidgets('problems sort to the top', (tester) async {
-      await pumpProducts(tester, const ProductListScreen(), seed: [
-        _p('plenty', name: 'Alpha', count: 48, reorder: 10),
-        _p('out', name: 'Zulu', count: 0, reorder: 12),
-      ]);
+      await pumpProducts(
+        tester,
+        const ProductListScreen(),
+        seed: [
+          _p('plenty', name: 'Alpha', count: 48, reorder: 10),
+          _p('out', name: 'Zulu', count: 0, reorder: 12),
+        ],
+      );
       // Alphabetically Alpha would lead; by level Zulu does, because it has
       // run out.
       final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
       expect((tiles.first.title as Text).data, 'Spigen Zulu');
     });
 
-    testWidgets('a product with no reorder level says so on the row',
-        (tester) async {
-      await pumpProducts(tester, const ProductListScreen(),
-          seed: [_p('p-1', reorder: 0)]);
+    testWidgets('a product with no reorder level says so on the row', (
+      tester,
+    ) async {
+      await pumpProducts(
+        tester,
+        const ProductListScreen(),
+        seed: [_p('p-1', reorder: 0)],
+      );
       // It will never show as low, and that is worth knowing.
       expect(find.text('No reorder level set'), findsOneWidget);
     });
 
-    testWidgets('lines and units are shown as different numbers',
-        (tester) async {
-      await pumpProducts(tester, const ProductListScreen(), seed: [
-        _p('a', name: 'Alpha', count: 10),
-        _p('b', name: 'Bravo', count: 5),
-      ]);
+    testWidgets('lines and units are shown as different numbers', (
+      tester,
+    ) async {
+      await pumpProducts(
+        tester,
+        const ProductListScreen(),
+        seed: [
+          _p('a', name: 'Alpha', count: 10),
+          _p('b', name: 'Bravo', count: 5),
+        ],
+      );
       expect(find.textContaining('2 products · 15 units'), findsOneWidget);
     });
 
     testWidgets('search covers name, category and SKU', (tester) async {
-      await pumpProducts(tester, const ProductListScreen(), seed: [
-        _p('a', name: 'Tempered glass'),
-        _p('b', name: 'Fast charger'),
-      ]);
+      await pumpProducts(
+        tester,
+        const ProductListScreen(),
+        seed: [
+          _p('a', name: 'Tempered glass'),
+          _p('b', name: 'Fast charger'),
+        ],
+      );
       await tester.enterText(
-          find.byKey(const Key('product-search')), 'charger');
+        find.byKey(const Key('product-search')),
+        'charger',
+      );
       await tester.pumpAndSettle();
       expect(find.text('Spigen Fast charger'), findsOneWidget);
       expect(find.text('Spigen Tempered glass'), findsNothing);
@@ -154,20 +181,25 @@ void main() {
   });
 
   group('the form cannot set a count', () {
-    testWidgets('a new product is saved at zero, whatever is typed elsewhere',
-        (tester) async {
+    testWidgets('a new product is saved at zero, whatever is typed elsewhere', (
+      tester,
+    ) async {
       final h = await pumpProducts(tester, const ProductListScreen(), seed: []);
       await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byKey(const Key('product-name')), 'Cable');
       await tester.enterText(
-          find.byKey(const Key('product-sellingPrice')), '249');
+        find.byKey(const Key('product-sellingPrice')),
+        '249',
+      );
       await tester.pumpAndSettle();
       // There is no stock field at all.
       expect(find.byKey(const Key('product-stockCount')), findsNothing);
-      expect(find.textContaining('A new product starts at zero'),
-          findsOneWidget);
+      expect(
+        find.textContaining('A new product starts at zero'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
@@ -188,17 +220,21 @@ void main() {
       expect(find.textContaining('A name is needed'), findsWidgets);
     });
 
-    testWidgets('a duplicate is refused, naming the one already on the list',
-        (tester) async {
+    testWidgets('a duplicate is refused, naming the one already on the list', (
+      tester,
+    ) async {
       final h = await pumpProducts(tester, const ProductListScreen());
       await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(const Key('product-name')), 'Tempered glass');
+        find.byKey(const Key('product-name')),
+        'Tempered glass',
+      );
+      await tester.enterText(find.byKey(const Key('product-brand')), 'Spigen');
       await tester.enterText(
-          find.byKey(const Key('product-brand')), 'Spigen');
-      await tester.enterText(
-          find.byKey(const Key('product-sellingPrice')), '199');
+        find.byKey(const Key('product-sellingPrice')),
+        '199',
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
@@ -209,8 +245,9 @@ void main() {
   });
 
   group('stock changes from the detail page, with a reason', () {
-    testWidgets('a delivery goes on the shelf and into the history',
-        (tester) async {
+    testWidgets('a delivery goes on the shelf and into the history', (
+      tester,
+    ) async {
       final h = await pumpProducts(
         tester,
         const ProductDetailScreen(id: 'p-1'),
@@ -219,7 +256,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('move-quantity')), '20');
       await tester.enterText(
-          find.byKey(const Key('move-reason')), 'Delivery from Chennai');
+        find.byKey(const Key('move-reason')),
+        'Delivery from Chennai',
+      );
       await tester.tap(find.widgetWithText(FilledButton, 'Record'));
       await tester.pumpAndSettle();
 
@@ -243,8 +282,9 @@ void main() {
       expect(h.products.byId('p-1')!.stockCount, 10);
     });
 
-    testWidgets('writing off more than is there is refused, count untouched',
-        (tester) async {
+    testWidgets('writing off more than is there is refused, count untouched', (
+      tester,
+    ) async {
       final h = await pumpProducts(
         tester,
         const ProductDetailScreen(id: 'p-1'),
@@ -267,8 +307,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('product-stocktake')));
       await tester.pumpAndSettle();
-      await tester.enterText(
-          find.byKey(const Key('stocktake-counted')), '13');
+      await tester.enterText(find.byKey(const Key('stocktake-counted')), '13');
       await tester.tap(find.widgetWithText(FilledButton, 'Correct it'));
       await tester.pumpAndSettle();
 
@@ -292,30 +331,37 @@ void main() {
       expect(h.products.history('p-1'), hasLength(before));
     });
 
-    testWidgets('an out-of-stock product says it cannot be sold',
-        (tester) async {
+    testWidgets('an out-of-stock product says it cannot be sold', (
+      tester,
+    ) async {
       await pumpProducts(
         tester,
         const ProductDetailScreen(id: 'p-1'),
         seed: [_p('p-1', count: 0, reorder: 12)],
       );
-      expect(find.textContaining('cannot be sold until some comes in'),
-          findsOneWidget);
+      expect(
+        find.textContaining('cannot be sold until some comes in'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('a product with no reorder level says what that means',
-        (tester) async {
+    testWidgets('a product with no reorder level says what that means', (
+      tester,
+    ) async {
       await pumpProducts(
         tester,
         const ProductDetailScreen(id: 'p-1'),
         seed: [_p('p-1', reorder: 0)],
       );
-      expect(find.textContaining('only ever show as out of stock'),
-          findsOneWidget);
+      expect(
+        find.textContaining('only ever show as out of stock'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('a missing product is said so, not shown blank',
-        (tester) async {
+    testWidgets('a missing product is said so, not shown blank', (
+      tester,
+    ) async {
       await pumpProducts(tester, const ProductDetailScreen(id: 'nope'));
       expect(find.textContaining('No product nope'), findsOneWidget);
     });
@@ -340,8 +386,9 @@ void main() {
       expect(find.textContaining('26001 assigned'), findsOneWidget);
     });
 
-    testWidgets('a second tap reprints rather than assigning again',
-        (tester) async {
+    testWidgets('a second tap reprints rather than assigning again', (
+      tester,
+    ) async {
       final h = await pumpProducts(
         tester,
         const ProductDetailScreen(id: 'p-1'),
@@ -363,6 +410,51 @@ void main() {
       // No second number was burnt.
       expect(h.labels.nextNumber, 26002);
       expect(find.textContaining('sent to the printer again'), findsOneWidget);
+    });
+  });
+
+  group('delete or hide (owner, 1 Dec)', () {
+    testWidgets('staff do not get the button', (tester) async {
+      await pumpProducts(tester, const ProductDetailScreen(id: 'p-1'));
+      expect(find.byKey(const Key('record-remove')), findsNothing);
+    });
+
+    testWidgets('never sold: deleted', (tester) async {
+      final h = await pumpProducts(
+        tester,
+        const ProductDetailScreen(id: 'p-1'),
+        admin: true,
+      );
+      await tester.ensureVisible(find.byKey(const Key('record-remove')));
+      await tester.tap(find.byKey(const Key('record-remove')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Delete Spigen'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('record-remove-confirm')));
+      await tester.pumpAndSettle();
+      expect(h.products.byId('p-1'), isNull);
+    });
+
+    testWidgets('sold once: hidden, and can be shown again', (tester) async {
+      final h = await pumpProducts(
+        tester,
+        const ProductDetailScreen(id: 'p-1'),
+        admin: true,
+      );
+      await h.products.sell('p-1', quantity: 1, saleId: 's-1');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('record-remove')));
+      await tester.tap(find.byKey(const Key('record-remove')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Hide Spigen'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('record-remove-confirm')));
+      await tester.pumpAndSettle();
+      expect(h.products.byId('p-1')!.hidden, isTrue);
+      expect(h.products.products, isEmpty);
+      expect(find.text('Hidden from lists'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('record-unhide')));
+      await tester.tap(find.byKey(const Key('record-unhide')));
+      await tester.pumpAndSettle();
+      expect(h.products.products, hasLength(1));
     });
   });
 }

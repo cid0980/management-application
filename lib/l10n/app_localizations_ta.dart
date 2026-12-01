@@ -6479,4 +6479,47 @@ class AppLocalizationsTa extends AppLocalizations {
   String countWithCancelled(int count, int cancelled) {
     return '$count · $cancelled ரத்து';
   }
+
+  @override
+  String get recDelete => 'நீக்கு';
+
+  @override
+  String get recHide => 'மறை';
+
+  @override
+  String get recUnhide => 'மீண்டும் பட்டியலில் காட்டு';
+
+  @override
+  String get recHiddenPill => 'பட்டியலில் மறைக்கப்பட்டது';
+
+  @override
+  String recDeleteTitle(String name) {
+    return '$name-ஐ நீக்கவா?';
+  }
+
+  @override
+  String get recDeleteBody =>
+      'கடையில் எதுவும் இதைப் பயன்படுத்தவில்லை, அதனால் எல்லாப் பட்டியலிலிருந்தும் நீங்கும். இதைத் திரும்பப் பெற முடியாது.';
+
+  @override
+  String recHideTitle(String name) {
+    return '$name-ஐ மறைக்கவா?';
+  }
+
+  @override
+  String get recHideBody =>
+      'இது பில்கள் அல்லது பழுதுபார்ப்புகளில் உள்ளது, அதனால் நீக்க முடியாது. பட்டியல்களில் இருந்து மறைக்கப்படும்; பழைய பில்களில் இருந்து இன்னும் திறக்கலாம். இதன் பக்கத்தில் இருந்து மீண்டும் காட்டலாம்.';
+
+  @override
+  String recDeleted(String name) {
+    return '$name நீக்கப்பட்டது';
+  }
+
+  @override
+  String recHidden(String name) {
+    return '$name பட்டியலில் மறைக்கப்பட்டது';
+  }
+
+  @override
+  String get recChecking => 'எங்கு பயன்படுகிறது எனச் சரிபார்க்கிறது…';
 }
