@@ -428,3 +428,7 @@ For **every bug** you fixed:
 | "9:17" and "PM" on two lines; a long value squeezed into a narrow column | §7 no-break space before AM/PM; a long value goes under its label |
 | Refunds counted as "payments" in Reports | §6 count money in and money out separately |
 | Dates written three ways across the app | §7 one date style (dd/mm/yyyy) — formatDay, nothing else |
+| A person made staff kept the admin pages until signing out, and saved an admin-only setting | §9 watch the member record live; refuse admin-only fields in the rules, not only in the menu |
+| The last person could delete their account and leave a shop nobody can open | §5 say what leaving does to the shop; hand ownership on when the owner goes |
+| Tasks stayed with a removed person, unmarked | §12 when someone leaves, everything given to them says so |
+| A row's trailing widget wider than the row: the whole ListTile failed to lay out in Tamil | §8 cap trailing width; run test/ui/overflow_sweep_test.dart |
