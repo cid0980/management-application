@@ -1,3 +1,4 @@
+import '../../widgets/person_label.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
@@ -1520,7 +1521,7 @@ class _TechnicianCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final name = order.technician.trim();
+    final name = personLabel(context, order.technician);
     return Card(
       key: const Key('technician-card'),
       margin: const EdgeInsets.only(top: 8),

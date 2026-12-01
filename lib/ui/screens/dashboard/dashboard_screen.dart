@@ -1,3 +1,5 @@
+import '../../widgets/person_label.dart';
+
 import 'package:flutter/material.dart';
 
 import '../attendance/attendance_screens.dart' show PunchCard;
@@ -1414,7 +1416,7 @@ class _JobStub extends StatelessWidget {
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
-                                    order.technician.trim(),
+                                    personLabel(context, order.technician),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(

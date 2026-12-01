@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../chips.dart';
+
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/data/customer_repository.dart';
@@ -25,21 +26,20 @@ Enquiry _e(
   num quoted = 0,
   String phone = '9876543210',
   String name = 'Ramesh K',
-}) =>
-    Enquiry(
-      id: id,
-      customerName: name,
-      customerPhone: phone,
-      question: question,
-      status: status,
-      outcomeRef: outcomeRef,
-      budget: budget,
-      quotedPrice: quoted,
-      handledBy: 'Suresh',
-      askedAt: _today.subtract(const Duration(days: 3)),
-      followUpAt: followUp,
-      closedAt: closedAt,
-    );
+}) => Enquiry(
+  id: id,
+  customerName: name,
+  customerPhone: phone,
+  question: question,
+  status: status,
+  outcomeRef: outcomeRef,
+  budget: budget,
+  quotedPrice: quoted,
+  handledBy: 'Suresh',
+  askedAt: _today.subtract(const Duration(days: 3)),
+  followUpAt: followUp,
+  closedAt: closedAt,
+);
 
 class Harness {
   Harness(this.enquiries, this.settings);
@@ -83,74 +83,109 @@ Future<void> tapTab(WidgetTester tester, String label) =>
 
 void main() {
   group('the list is a call list', () {
-    testWidgets('the question leads, because that is what is scanned for',
-        (tester) async {
+    testWidgets('the question leads, because that is what is scanned for', (
+      tester,
+    ) async {
       await pumpEnquiries(tester, const EnquiryListScreen(), seed: [_e('a')]);
       expect(find.text('Wants an A54 in second hand'), findsOneWidget);
     });
 
     testWidgets('an overdue follow-up is marked, and counted', (tester) async {
-      await pumpEnquiries(tester, const EnquiryListScreen(), seed: [
-        _e('late', followUp: _today.subtract(const Duration(days: 2))),
-      ]);
+      await pumpEnquiries(
+        tester,
+        const EnquiryListScreen(),
+        seed: [_e('late', followUp: _today.subtract(const Duration(days: 2)))],
+      );
       expect(chipLabelled('Overdue 1'), findsOneWidget);
-      expect(find.text('Follow-up overdue'), findsOneWidget);
+      // The row's tag says it too, as short as the chip (report 3 #6).
+      expect(
+        find.descendant(
+          of: find.byType(ListTile),
+          matching: find.text('Overdue'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a won enquiry from last month is not overdue', (tester) async {
       // Closed beats overdue, the same rule as a service order.
-      await pumpEnquiries(tester, const EnquiryListScreen(), seed: [
-        _e('won',
+      await pumpEnquiries(
+        tester,
+        const EnquiryListScreen(),
+        seed: [
+          _e(
+            'won',
             status: 'Won',
             outcomeRef: 'INV-1',
             followUp: _today.subtract(const Duration(days: 40)),
-            closedAt: _today.subtract(const Duration(days: 36))),
-      ]);
+            closedAt: _today.subtract(const Duration(days: 36)),
+          ),
+        ],
+      );
       expect(chipLabelled('Overdue 0'), findsOneWidget);
       expect(chipLabelled('Won 1'), findsOneWidget);
     });
 
-    testWidgets('one with no follow-up says so rather than looking urgent',
-        (tester) async {
-      await pumpEnquiries(tester, const EnquiryListScreen(),
-          seed: [_e('a')]);
+    testWidgets('one with no follow-up says so rather than looking urgent', (
+      tester,
+    ) async {
+      await pumpEnquiries(tester, const EnquiryListScreen(), seed: [_e('a')]);
       expect(find.text('No follow-up set'), findsOneWidget);
       expect(find.text('Open'), findsWidgets);
     });
 
-    testWidgets('a status this build has never seen shows as itself',
-        (tester) async {
-      await pumpEnquiries(tester, const EnquiryListScreen(), seed: [
-        _e('a', status: 'Call Back Later'),
-      ]);
+    testWidgets('a status this build has never seen shows as itself', (
+      tester,
+    ) async {
+      await pumpEnquiries(
+        tester,
+        const EnquiryListScreen(),
+        seed: [_e('a', status: 'Call Back Later')],
+      );
       expect(find.text('Call Back Later'), findsOneWidget);
       expect(chipLabelled('Open 1'), findsOneWidget);
     });
 
-    testWidgets('nothing closed yet reads as that, not as a zero rate',
-        (tester) async {
-      await pumpEnquiries(tester, const EnquiryListScreen(),
-          seed: [_e('a')]);
+    testWidgets('nothing closed yet reads as that, not as a zero rate', (
+      tester,
+    ) async {
+      await pumpEnquiries(tester, const EnquiryListScreen(), seed: [_e('a')]);
       expect(find.textContaining('nothing closed yet'), findsOneWidget);
     });
 
     testWidgets('and a rate once something has closed', (tester) async {
-      await pumpEnquiries(tester, const EnquiryListScreen(), seed: [
-        _e('won', status: 'Won', outcomeRef: 'INV-1'),
-        _e('lost', status: 'Lost'),
-      ]);
-      expect(find.textContaining('1 of 2 closed became business (50%)'),
-          findsOneWidget);
+      await pumpEnquiries(
+        tester,
+        const EnquiryListScreen(),
+        seed: [
+          _e('won', status: 'Won', outcomeRef: 'INV-1'),
+          _e('lost', status: 'Lost'),
+        ],
+      );
+      expect(
+        find.textContaining('1 of 2 closed became business (50%)'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('search covers the question and the number', (tester) async {
-      await pumpEnquiries(tester, const EnquiryListScreen(), seed: [
-        _e('a', question: 'Wants an A54'),
-        _e('b', question: 'Asked about a charger', phone: '9123456780',
-            name: 'Priya S'),
-      ]);
+      await pumpEnquiries(
+        tester,
+        const EnquiryListScreen(),
+        seed: [
+          _e('a', question: 'Wants an A54'),
+          _e(
+            'b',
+            question: 'Asked about a charger',
+            phone: '9123456780',
+            name: 'Priya S',
+          ),
+        ],
+      );
       await tester.enterText(
-          find.byKey(const Key('enquiry-search')), 'charger');
+        find.byKey(const Key('enquiry-search')),
+        'charger',
+      );
       await tester.pumpAndSettle();
       expect(find.text('Asked about a charger'), findsOneWidget);
       expect(find.text('Wants an A54'), findsNothing);
@@ -164,25 +199,34 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(
-          find.byKey(const Key('enquiry-customerPhone')), '9000000001');
-      await tester.enterText(find.byKey(const Key('enquiry-question')),
-          'Asked whether we stock 65W chargers');
+        find.byKey(const Key('enquiry-customerPhone')),
+        '9000000001',
+      );
+      await tester.enterText(
+        find.byKey(const Key('enquiry-question')),
+        'Asked whether we stock 65W chargers',
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
 
       expect(h.enquiries.enquiries, hasLength(1));
-      expect(h.enquiries.enquiries.single.question,
-          'Asked whether we stock 65W chargers');
+      expect(
+        h.enquiries.enquiries.single.question,
+        'Asked whether we stock 65W chargers',
+      );
     });
 
-    testWidgets('a number is required — the point is ringing them back',
-        (tester) async {
+    testWidgets('a number is required — the point is ringing them back', (
+      tester,
+    ) async {
       final h = await pumpEnquiries(tester, const EnquiryListScreen());
       await tester.tap(find.text('Record'));
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(const Key('enquiry-question')), 'Asked something');
+        find.byKey(const Key('enquiry-question')),
+        'Asked something',
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
@@ -191,23 +235,28 @@ void main() {
       expect(find.textContaining('ringing them back'), findsWidgets);
     });
 
-    testWidgets('the follow-up defaults to a date and can be cleared',
-        (tester) async {
+    testWidgets('the follow-up defaults to a date and can be cleared', (
+      tester,
+    ) async {
       await pumpEnquiries(tester, const EnquiryListScreen());
       await tester.tap(find.text('Record'));
       await tester.pumpAndSettle();
 
       // Offered with a default rather than left empty and hoped about.
-      expect(find.text('Not set — this will not come up again on its own'),
-          findsNothing);
+      expect(
+        find.text('Not set — this will not come up again on its own'),
+        findsNothing,
+      );
 
       final clear = find.byKey(const Key('enquiry-followup-clear'));
       await tester.ensureVisible(clear);
       await tester.pumpAndSettle();
       await tester.tap(clear);
       await tester.pumpAndSettle();
-      expect(find.text('Not set — this will not come up again on its own'),
-          findsOneWidget);
+      expect(
+        find.text('Not set — this will not come up again on its own'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a brand typed in is filed to the shop lists', (tester) async {
@@ -216,13 +265,15 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(
-          find.byKey(const Key('enquiry-customerPhone')), '9000000001');
+        find.byKey(const Key('enquiry-customerPhone')),
+        '9000000001',
+      );
       await tester.enterText(
-          find.byKey(const Key('enquiry-question')), 'Wants a Honor X9b');
-      await tester.enterText(
-          find.byKey(const Key('enquiry-brand')), 'Honor');
-      await tester.enterText(
-          find.byKey(const Key('enquiry-model')), 'X9b');
+        find.byKey(const Key('enquiry-question')),
+        'Wants a Honor X9b',
+      );
+      await tester.enterText(find.byKey(const Key('enquiry-brand')), 'Honor');
+      await tester.enterText(find.byKey(const Key('enquiry-model')), 'X9b');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
@@ -263,7 +314,9 @@ void main() {
       await tester.tap(chip);
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(const Key('outcome-ref')), 'INV-20260304-007');
+        find.byKey(const Key('outcome-ref')),
+        'INV-20260304-007',
+      );
       await tester.tap(find.widgetWithText(FilledButton, 'Mark won'));
       await tester.pumpAndSettle();
 
@@ -290,8 +343,9 @@ void main() {
       expect(find.textContaining('cannot be counted'), findsWidgets);
     });
 
-    testWidgets('and the page says beforehand what Won will ask for',
-        (tester) async {
+    testWidgets('and the page says beforehand what Won will ask for', (
+      tester,
+    ) async {
       // So nobody avoids Won because they do not know what it will want.
       await pumpEnquiries(
         tester,
@@ -306,8 +360,9 @@ void main() {
   });
 
   group('the detail page', () {
-    testWidgets('any other status moves freely, with no workflow to protect',
-        (tester) async {
+    testWidgets('any other status moves freely, with no workflow to protect', (
+      tester,
+    ) async {
       final h = await pumpEnquiries(
         tester,
         const EnquiryDetailScreen(id: 'a'),
@@ -343,8 +398,9 @@ void main() {
       expect(find.textContaining('against a ₹17,000 budget'), findsWidgets);
     });
 
-    testWidgets('a missing enquiry is said so, not shown blank',
-        (tester) async {
+    testWidgets('a missing enquiry is said so, not shown blank', (
+      tester,
+    ) async {
       await pumpEnquiries(tester, const EnquiryDetailScreen(id: 'nope'));
       expect(find.text('No enquiry nope'), findsOneWidget);
     });

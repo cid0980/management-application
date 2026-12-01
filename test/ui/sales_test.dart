@@ -613,4 +613,39 @@ void main() {
       expect(find.text('Nothing outstanding'), findsOneWidget);
     });
   });
+
+  testWidgets('a draft finished in place: the buttons are reported where they '
+      'are drawn (report 3 #8)', (tester) async {
+    final handle = tester.ensureSemantics();
+    final draft = Sale(
+      id: 's-1',
+      customerName: 'Ramesh K',
+      customerPhone: '9876543210',
+      items: const [SaleItem(description: 'Guard', unitPrice: 390)],
+      paymentMethod: 'UPI',
+      status: SaleStatus.draft,
+    );
+    final h = await pumpSales(
+      tester,
+      const SaleDetailScreen(id: 's-1'),
+      seed: [draft],
+    );
+    await h.sales.completeSale(h.sales.byId('s-1')!.copyWith(amountPaid: 390));
+    await tester.pumpAndSettle();
+
+    final button = find.ancestor(
+      of: find.text('Cancel this bill'),
+      matching: find.bySubtype<ButtonStyleButton>(),
+    );
+    expect(button, findsOneWidget);
+    final node = tester.getSemantics(button);
+    var rect = node.rect;
+    for (var n = node; n.parent != null; n = n.parent!) {
+      if (n.transform != null) {
+        rect = MatrixUtils.transformRect(n.transform!, rect);
+      }
+    }
+    expect(rect.top, closeTo(tester.getRect(button).top, 2));
+    handle.dispose();
+  });
 }

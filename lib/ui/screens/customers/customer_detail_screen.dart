@@ -650,6 +650,11 @@ class _HistoryState extends State<_History> {
           ListSection(
             title: l10n.navSales,
             empty: l10n.nothingYet,
+            // The sales that stand, with the cancelled ones said apart.
+            countText: switch (h.bills.where((s) => s.cancelled).length) {
+              0 => null,
+              final c => l10n.countWithCancelled(h.bills.length - c, c),
+            },
             children: [
               for (final s in h.bills)
                 ListTile(

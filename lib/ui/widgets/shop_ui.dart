@@ -383,6 +383,14 @@ Widget _row(BuildContext context, FactRow r) {
       ),
     );
   }
+  // No label (a note, a free text): the text takes the whole width, from
+  // the left, instead of the right half of the card (report 3 #7).
+  if (r.label.trim().isEmpty) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: SizedBox(width: double.infinity, child: value),
+    );
+  }
   final labelIcon = factLabelIcon(context.l10n, r.label);
   final labelStyle = theme.textTheme.bodyMedium?.copyWith(
     color: AppTheme.textSecondary,
@@ -622,11 +630,16 @@ class ListSection extends StatelessWidget {
     required this.title,
     required this.children,
     required this.empty,
+    this.countText,
   });
 
   final String title;
   final List<Widget> children;
   final String empty;
+
+  /// What the badge beside the title says; the number of rows when null.
+  /// "1 · 11 cancelled" when some rows do not count (report 3 #7).
+  final String? countText;
 
   @override
   Widget build(BuildContext context) {
@@ -653,7 +666,7 @@ class ListSection extends StatelessWidget {
                   ),
                   if (children.isNotEmpty)
                     Text(
-                      '${children.length}',
+                      countText ?? '${children.length}',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: AppTheme.textSecondary,
                       ),

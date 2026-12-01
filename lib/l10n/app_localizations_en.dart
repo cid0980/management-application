@@ -2012,7 +2012,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String claimedOnFirstSignIn(String role) {
-    return '$role · waiting for them to tap \"Create account\" with this email';
+    return '$role · waiting for them to sign in or create an account with this email';
   }
 
   @override
@@ -2029,7 +2029,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteSentTo(String email) {
-    return 'Saved. No email is sent: ask them to install the app and tap \"Create account\" with $email and a password of their own.';
+    return 'Saved. No email is sent. Ask them to open the app with $email: \"Create account\" if they are new, \"Sign in\" if they already have an account. Somebody who works at another shop joins this one only after leaving that shop.';
   }
 
   @override
@@ -4556,7 +4556,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Scan the phone\'s barcode to start a purchase with the brand and model filled in.';
 
   @override
-  String get enqFollowUpOverdue => 'Follow-up overdue';
+  String get enqFollowUpOverdue => 'Overdue';
 
   @override
   String get enqOpen => 'Open';
@@ -6530,4 +6530,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reasonPaidOut => 'Paid out to the customer';
+
+  @override
+  String get deleteAloneWarning =>
+      'You are the only person in this shop. Nobody will be able to open it again. To keep it, invite somebody and make them admin first.';
+
+  @override
+  String deleteOwnerHandover(String name) {
+    return 'The shop will belong to $name from now on.';
+  }
+
+  @override
+  String get passwordNeededToDelete => 'Type your password to confirm';
+
+  @override
+  String taskGivenToLeaver(String name) {
+    return '$name has left the shop — nobody sees this task now';
+  }
+
+  @override
+  String removeOpenTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count tasks are given to them. They will show as given to somebody who has left until you give them to someone else.',
+      one: '1 task is given to them. It will show as given to somebody who has left until you give it to someone else.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String personLeft(String name) {
+    return '$name (left)';
+  }
+
+  @override
+  String get staffSeeCostsOnHint =>
+      'On: staff phones show what the shop paid and what it makes.';
+
+  @override
+  String countWithCancelled(int count, int cancelled) {
+    return '$count · $cancelled cancelled';
+  }
 }

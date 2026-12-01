@@ -368,4 +368,23 @@ void main() {
       expect(leaveBlockFor(me: owner, allMembers: [owner]), isNull);
     });
   });
+
+  test('an owner who leaves hands the shop to the longest-standing admin '
+      '(report 3 #2)', () {
+    final owner = ShopMember(uid: 'o', role: ShopRole.admin, isOwner: true);
+    final newer = ShopMember(
+      uid: 'n',
+      role: ShopRole.admin,
+      addedAt: DateTime(2026, 11, 30),
+    );
+    final older = ShopMember(
+      uid: 'x',
+      role: ShopRole.admin,
+      addedAt: DateTime(2026, 11, 1),
+    );
+    const staff = ShopMember(uid: 's', role: ShopRole.staff);
+    expect(nextOwnerFor(owner, [owner, newer, older, staff])!.uid, 'x');
+    expect(nextOwnerFor(owner, [owner, staff]), isNull);
+    expect(nextOwnerFor(owner, [owner]), isNull);
+  });
 }

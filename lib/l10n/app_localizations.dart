@@ -3397,7 +3397,7 @@ abstract class AppLocalizations {
   /// Subtitle of a pending invite
   ///
   /// In en, this message translates to:
-  /// **'{role} · waiting for them to tap \"Create account\" with this email'**
+  /// **'{role} · waiting for them to sign in or create an account with this email'**
   String claimedOnFirstSignIn(String role);
 
   /// Tooltip on an invite
@@ -3427,7 +3427,7 @@ abstract class AppLocalizations {
   /// Snack bar
   ///
   /// In en, this message translates to:
-  /// **'Saved. No email is sent: ask them to install the app and tap \"Create account\" with {email} and a password of their own.'**
+  /// **'Saved. No email is sent. Ask them to open the app with {email}: \"Create account\" if they are new, \"Sign in\" if they already have an account. Somebody who works at another shop joins this one only after leaving that shop.'**
   String inviteSentTo(String email);
 
   /// A shop role
@@ -7743,7 +7743,7 @@ abstract class AppLocalizations {
   /// No description provided for @enqFollowUpOverdue.
   ///
   /// In en, this message translates to:
-  /// **'Follow-up overdue'**
+  /// **'Overdue'**
   String get enqFollowUpOverdue;
 
   /// No description provided for @enqOpen.
@@ -10997,6 +10997,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid out to the customer'**
   String get reasonPaidOut;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only person in this shop. Nobody will be able to open it again. To keep it, invite somebody and make them admin first.'**
+  String get deleteAloneWarning;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The shop will belong to {name} from now on.'**
+  String deleteOwnerHandover(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Type your password to confirm'**
+  String get passwordNeededToDelete;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has left the shop — nobody sees this task now'**
+  String taskGivenToLeaver(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task is given to them. It will show as given to somebody who has left until you give it to someone else.} other{{count} tasks are given to them. They will show as given to somebody who has left until you give them to someone else.}}'**
+  String removeOpenTasks(int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (left)'**
+  String personLeft(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'On: staff phones show what the shop paid and what it makes.'**
+  String get staffSeeCostsOnHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{count} · {cancelled} cancelled'**
+  String countWithCancelled(int count, int cancelled);
 }
 
 class _AppLocalizationsDelegate

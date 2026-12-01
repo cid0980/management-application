@@ -49,6 +49,8 @@ await env.withSecurityRulesDisabled(async (ctx) => {
     { role: 'staff', email: 'staff2@shop.com' });
   await setDoc(doc(db, 'invites', 'newstaff@shop.com'),
     { shopId: 'shop-a', shopName: 'shop-a', role: 'staff' });
+  await setDoc(doc(db, 'shops', 'shop-a', 'settings', 'options'),
+    { brands: ['Samsung'], staffSeeCosts: false });
 
 });
 
@@ -194,6 +196,18 @@ await check("shop B's admin cannot remove A's staff", () =>
 await check('staff cannot promote themselves to admin', () =>
   assertFails(setDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
     { role: 'admin', email: 'staff@shop.com' })));
+await check('staff can add a brand to the shop lists', () =>
+  assertSucceeds(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { brands: ['Samsung', 'Vivo'] })));
+await check('but cannot switch on "staff see cost" (report 3 #1)', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { staffSeeCosts: true })));
+await check('nor change the discounts or the language', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { discountTypes: { Family: 50 }, language: 'en' })));
+await check('the admin can', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { staffSeeCosts: true })));
 await check('staff can set their own name', () =>
   assertSucceeds(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
     { name: 'Suresh' })));

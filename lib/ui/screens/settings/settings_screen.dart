@@ -268,7 +268,11 @@ class SettingsScreen extends StatelessWidget {
                 color: AppTheme.primary,
               ),
               title: Text(l10n.staffSeeCostsTitle),
-              subtitle: Text(l10n.staffSeeCostsHint),
+              subtitle: Text(
+                settings.staffSeeCosts
+                    ? l10n.staffSeeCostsOnHint
+                    : l10n.staffSeeCostsHint,
+              ),
               value: settings.staffSeeCosts,
               onChanged: (v) =>
                   context.read<SettingsRepository>().setStaffSeeCosts(v),

@@ -198,6 +198,18 @@ MembershipRefusal? leaveBlockFor({
   return null;
 }
 
+/// Who takes the shop over when its owner [me] leaves: another admin, the
+/// longest-standing first. Null when there is none (leaveBlockFor then
+/// refuses, or [me] is the last person of all).
+ShopMember? nextOwnerFor(ShopMember me, Iterable<ShopMember> allMembers) {
+  final admins = allMembers.where((m) => m.uid != me.uid && m.isAdmin).toList()
+    ..sort(
+      (a, b) =>
+          (a.addedAt ?? DateTime(2100)).compareTo(b.addedAt ?? DateTime(2100)),
+    );
+  return admins.isEmpty ? null : admins.first;
+}
+
 /// Whether [actor] may change [target]'s role to [role].
 MembershipRefusal? roleChangeBlockFor({
   required ShopMember? actor,

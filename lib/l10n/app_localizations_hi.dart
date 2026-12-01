@@ -1909,7 +1909,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String claimedOnFirstSignIn(String role) {
-    return '$role · इस ईमेल से \"खाता बनाएँ\" दबाने का इंतज़ार';
+    return '$role · इस ईमेल से उनके साइन इन करने या खाता बनाने का इंतज़ार';
   }
 
   @override
@@ -1926,7 +1926,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String inviteSentTo(String email) {
-    return 'सेव हुआ। कोई ईमेल नहीं जाता: उनसे ऐप इंस्टॉल करके $email और अपने पासवर्ड से \"खाता बनाएँ\" दबाने को कहें।';
+    return 'सेव हुआ। कोई ईमेल नहीं जाता। उनसे $email से ऐप खोलने को कहें: नए हैं तो \"खाता बनाएँ\", पहले से खाता है तो \"साइन इन\"। जो किसी और दुकान में काम करते हैं, वे उस दुकान को छोड़ने के बाद ही यहाँ जुड़ पाएँगे।';
   }
 
   @override
@@ -4398,7 +4398,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'ब्रांड और मॉडल भरी खरीद शुरू करने के लिए फ़ोन का बारकोड स्कैन करें।';
 
   @override
-  String get enqFollowUpOverdue => 'फ़ॉलो-अप में देर';
+  String get enqFollowUpOverdue => 'देर';
 
   @override
   String get enqOpen => 'खुली';
@@ -4938,7 +4938,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get importUntickAll => 'सभी हटाएँ';
 
   @override
-  String get homeSaleSub => 'फ़ोन और एक्सेसरी';
+  String get homeSaleSub => 'फ़ोन, एक्सेसरी';
 
   @override
   String get homeDaybook => 'रोज़नामचा';
@@ -6328,4 +6328,40 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reasonPaidOut => 'ग्राहक को लौटाया';
+
+  @override
+  String get deleteAloneWarning =>
+      'इस दुकान में सिर्फ़ आप हैं। इसके बाद इसे कोई नहीं खोल पाएगा। दुकान रखनी है तो पहले किसी को बुलाकर एडमिन बनाएँ।';
+
+  @override
+  String deleteOwnerHandover(String name) {
+    return 'अब से यह दुकान $name की होगी।';
+  }
+
+  @override
+  String get passwordNeededToDelete => 'पुष्टि के लिए अपना पासवर्ड लिखें';
+
+  @override
+  String taskGivenToLeaver(String name) {
+    return '$name दुकान छोड़ चुके हैं — यह काम अब कोई नहीं देखता';
+  }
+
+  @override
+  String removeOpenTasks(int count) {
+    return '$count काम इन्हें दिए गए हैं। जब तक आप किसी और को नहीं देते, वे \"छोड़ चुके व्यक्ति के\" दिखेंगे।';
+  }
+
+  @override
+  String personLeft(String name) {
+    return '$name (छोड़ चुके)';
+  }
+
+  @override
+  String get staffSeeCostsOnHint =>
+      'चालू: स्टाफ़ के फ़ोन पर दुकान ने क्या दिया और कितना कमाया, दिखता है।';
+
+  @override
+  String countWithCancelled(int count, int cancelled) {
+    return '$count · $cancelled रद्द';
+  }
 }

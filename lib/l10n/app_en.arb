@@ -2507,7 +2507,7 @@
   "@nobodyWaitingToJoin": {
     "description": "Empty invite list"
   },
-  "claimedOnFirstSignIn": "{role} · waiting for them to tap \"Create account\" with this email",
+  "claimedOnFirstSignIn": "{role} · waiting for them to sign in or create an account with this email",
   "@claimedOnFirstSignIn": {
     "description": "Subtitle of a pending invite",
     "placeholders": {
@@ -2532,7 +2532,7 @@
   "@send": {
     "description": "Button"
   },
-  "inviteSentTo": "Saved. No email is sent: ask them to install the app and tap \"Create account\" with {email} and a password of their own.",
+  "inviteSentTo": "Saved. No email is sent. Ask them to open the app with {email}: \"Create account\" if they are new, \"Sign in\" if they already have an account. Somebody who works at another shop joins this one only after leaving that shop.",
   "@inviteSentTo": {
     "description": "Snack bar",
     "placeholders": {
@@ -5088,7 +5088,7 @@
   "scanHintLabel": "Scan a sticker to open the record it was printed for.",
   "scanHintRepair": "Scan the phone's barcode to start a repair with the brand and model filled in.",
   "scanHintPurchase": "Scan the phone's barcode to start a purchase with the brand and model filled in.",
-  "enqFollowUpOverdue": "Follow-up overdue",
+  "enqFollowUpOverdue": "Overdue",
   "enqOpen": "Open",
   "enqDealtWith": "Dealt with",
   "periodToday": "Today",
@@ -7571,5 +7571,65 @@
   "reasonPaidOut": "Paid out to the customer",
   "@reasonPaidOut": {
     "description": "UI text"
+  },
+  "deleteAloneWarning": "You are the only person in this shop. Nobody will be able to open it again. To keep it, invite somebody and make them admin first.",
+  "@deleteAloneWarning": {
+    "description": "UI text"
+  },
+  "deleteOwnerHandover": "The shop will belong to {name} from now on.",
+  "@deleteOwnerHandover": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordNeededToDelete": "Type your password to confirm",
+  "@passwordNeededToDelete": {
+    "description": "UI text"
+  },
+  "taskGivenToLeaver": "{name} has left the shop — nobody sees this task now",
+  "@taskGivenToLeaver": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeOpenTasks": "{count, plural, =1{1 task is given to them. It will show as given to somebody who has left until you give it to someone else.} other{{count} tasks are given to them. They will show as given to somebody who has left until you give them to someone else.}}",
+  "@removeOpenTasks": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personLeft": "{name} (left)",
+  "@personLeft": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSeeCostsOnHint": "On: staff phones show what the shop paid and what it makes.",
+  "@staffSeeCostsOnHint": {
+    "description": "UI text"
+  },
+  "countWithCancelled": "{count} · {cancelled} cancelled",
+  "@countWithCancelled": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "cancelled": {
+        "type": "int"
+      }
+    }
   }
 }

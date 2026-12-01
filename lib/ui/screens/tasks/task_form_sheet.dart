@@ -379,7 +379,8 @@ class _TaskFormSheetState extends State<TaskFormSheet>
       for (final m in members) {
         if (m.uid == uid) return m.label;
       }
-      return _assignedToName.isEmpty ? uid : _assignedToName;
+      // Somebody who has left: said so on the chip (report 3 #5).
+      return l10n.personLeft(_assignedToName.isEmpty ? uid : _assignedToName);
     }
 
     // Everyone in one sideways row: a tap, not a pop-up list.

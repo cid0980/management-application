@@ -156,44 +156,50 @@ class _Actions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ActionBar(
-      key: const Key('bill-actions'),
-      children: [
-        if (sale.status == SaleStatus.draft)
-          FilledButton.icon(
-            onPressed: () => openSaleSheet(context, existing: sale),
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(context.l10n.finishThisBill),
-          ),
-        if (sale.completed && sale.balanceDue > 0)
-          FilledButton.icon(
-            // Shown to staff as well, and refused with a reason. "No way
-            // to do this" and "you may not do this" are different answers
-            // to give someone standing at a counter.
-            onPressed: () => _collect(context),
-            icon: const Icon(Icons.currency_rupee),
-            label: Text(
-              context.l10n.collectAmount(formatIndianNumber(sale.balanceDue)),
+    // Built afresh when the bill changes state (a draft finished in place):
+    // otherwise Android kept the buttons' old places for screen readers and
+    // switch access (report 3 #8).
+    return KeyedSubtree(
+      key: ValueKey('bill-actions-${sale.status.name}'),
+      child: ActionBar(
+        key: const Key('bill-actions'),
+        children: [
+          if (sale.status == SaleStatus.draft)
+            FilledButton.icon(
+              onPressed: () => openSaleSheet(context, existing: sale),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(context.l10n.finishThisBill),
             ),
-          ),
-        if (sale.status != SaleStatus.cancelled)
-          OutlinedButton.icon(
-            onPressed: () => _cancel(context),
-            icon: const Icon(Icons.undo),
-            label: Text(context.l10n.cancelThisBill),
-          ),
-        if (sale.completed)
-          OutlinedButton.icon(
-            onPressed: () => showPrintSheet(
-              context,
-              title: context.l10n.printBillTitle,
-              fileName: 'bill-${sale.invoiceNumber}',
-              build: (shop, _) => buildInvoicePdf(sale: sale, shop: shop),
+          if (sale.completed && sale.balanceDue > 0)
+            FilledButton.icon(
+              // Shown to staff as well, and refused with a reason. "No way
+              // to do this" and "you may not do this" are different answers
+              // to give someone standing at a counter.
+              onPressed: () => _collect(context),
+              icon: const Icon(Icons.currency_rupee),
+              label: Text(
+                context.l10n.collectAmount(formatIndianNumber(sale.balanceDue)),
+              ),
             ),
-            icon: const Icon(Icons.print_outlined),
-            label: Text(context.l10n.printInvoice),
-          ),
-      ],
+          if (sale.status != SaleStatus.cancelled)
+            OutlinedButton.icon(
+              onPressed: () => _cancel(context),
+              icon: const Icon(Icons.undo),
+              label: Text(context.l10n.cancelThisBill),
+            ),
+          if (sale.completed)
+            OutlinedButton.icon(
+              onPressed: () => showPrintSheet(
+                context,
+                title: context.l10n.printBillTitle,
+                fileName: 'bill-${sale.invoiceNumber}',
+                build: (shop, _) => buildInvoicePdf(sale: sale, shop: shop),
+              ),
+              icon: const Icon(Icons.print_outlined),
+              label: Text(context.l10n.printInvoice),
+            ),
+        ],
+      ),
     );
   }
 

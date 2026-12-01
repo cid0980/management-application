@@ -1,3 +1,4 @@
+import '../../../data/task_repository.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
@@ -140,7 +141,13 @@ class StaffScreen extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 8),
                       child: ListTile(
                         leading: const Icon(Icons.mail_outline),
-                        title: Text(invite.email),
+                        // One line, smaller if need be: it broke inside
+                        // ".com" (report 3 #6).
+                        title: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(invite.email, maxLines: 1),
+                        ),
                         subtitle: Text(
                           context.l10n.claimedOnFirstSignIn(
                             roleLabel(context, invite.role),
@@ -298,7 +305,14 @@ void _say(BuildContext context, MemberResult result, {String? okMessage}) {
       ? okMessage
       : (result.message == null ? null : ruleText(context, result.message!));
   if (message == null) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  // A long message stays long enough to be read (report 3 #3).
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      duration: Duration(seconds: message.length > 80 ? 10 : 4),
+      showCloseIcon: message.length > 80,
+    ),
+  );
 }
 
 class _MemberCard extends StatelessWidget {
@@ -469,11 +483,25 @@ class _MemberCard extends StatelessWidget {
       return;
     }
 
-    // Removing somebody takes their access away mid-shift. Asked first.
+    // Removing somebody takes their access away mid-shift. Asked first,
+    // with their open tasks counted (report 3 #5).
+    var openTasks = 0;
+    try {
+      openTasks = context
+          .read<TaskRepository>()
+          .tasks
+          .where((t) => t.assignedTo == member.uid)
+          .length;
+    } on ProviderNotFoundException {
+      // Pumped without tasks in a test.
+    }
     final confirmed = await confirmSheet(
       context,
       title: context.l10n.removeNamed(member.label),
-      body: context.l10n.loseAccessNow,
+      body: [
+        context.l10n.loseAccessNow,
+        if (openTasks > 0) context.l10n.removeOpenTasks(openTasks),
+      ].join('\n\n'),
       yes: context.l10n.remove,
       no: context.l10n.keep,
     );

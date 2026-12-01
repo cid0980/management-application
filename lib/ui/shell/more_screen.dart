@@ -1,3 +1,6 @@
+import '../../l10n/rule_messages.dart';
+import '../../domain/shops/membership.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -175,23 +178,21 @@ class MoreScreen extends StatelessWidget {
     );
   }
 
+  /// The sheet does the deleting itself, so a wrong or empty password is
+  /// said under the box and the sheet stays open (report 3 #3).
   Future<void> _confirmDelete(BuildContext context) async {
     final auth = context.read<AuthState>();
-    final messenger = ScaffoldMessenger.of(context);
-    final password = await showInputSheet<String>(
+    await showInputSheet<bool>(
       context: context,
-      builder: (_) => const _DeleteAccountDialog(),
+      builder: (_) => _DeleteAccountDialog(auth: auth),
     );
-    if (password == null) return;
-    final problem = await auth.deleteAccount(password: password);
-    if (problem != null) {
-      messenger.showSnackBar(SnackBar(content: Text(problem)));
-    }
   }
 }
 
 class _DeleteAccountDialog extends StatefulWidget {
-  const _DeleteAccountDialog();
+  const _DeleteAccountDialog({required this.auth});
+
+  final AuthState auth;
 
   @override
   State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
@@ -200,11 +201,77 @@ class _DeleteAccountDialog extends StatefulWidget {
 class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   final _password = TextEditingController();
   bool _show = false;
+  bool _busy = false;
+  String? _error;
+
+  /// Everybody in the shop, read once: the last person is warned, an owner
+  /// is told who takes the shop over.
+  List<ShopMember>? _members;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.auth.shopMembers().then((m) {
+      if (mounted) setState(() => _members = m);
+    });
+  }
+
+  Future<void> _delete() async {
+    final l10n = context.l10n;
+    if (_password.text.isEmpty) {
+      setState(() => _error = l10n.passwordNeededToDelete);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final lang = Localizations.localeOf(context).languageCode;
+    final problem = await widget.auth.deleteAccount(password: _password.text);
+    if (!mounted) return;
+    if (problem == null) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _error = ruleTextIn(lang, problem);
+    });
+  }
 
   @override
   void dispose() {
     _password.dispose();
     super.dispose();
+  }
+
+  /// What deleting means for the shop: nobody left, or who takes it over.
+  List<Widget> _consequence(BuildContext context) {
+    final members = _members;
+    final me = widget.auth.user;
+    if (members == null || me == null) return const [];
+    final mine = members.where((m) => m.uid == me.uid).firstOrNull;
+    if (mine == null) return const [];
+    final error = Theme.of(context).colorScheme.error;
+    if (members.length == 1) {
+      return [
+        const SizedBox(height: 12),
+        Text(
+          context.l10n.deleteAloneWarning,
+          key: const Key('delete-alone-warning'),
+          style: TextStyle(color: error, fontWeight: FontWeight.w700),
+        ),
+      ];
+    }
+    final heir = mine.isOwner ? nextOwnerFor(mine, members) : null;
+    if (heir == null) return const [];
+    return [
+      const SizedBox(height: 12),
+      Text(
+        context.l10n.deleteOwnerHandover(heir.label),
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+    ];
   }
 
   @override
@@ -218,6 +285,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.deleteAccountExplain),
+          ..._consequence(context),
           const SizedBox(height: 16),
           TextField(
             key: const Key('delete-account-password'),
@@ -225,9 +293,14 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             obscureText: !_show,
             enableSuggestions: false,
             autocorrect: false,
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
             decoration: InputDecoration(
               labelText: l10n.passwordToConfirm,
               border: const OutlineInputBorder(),
+              errorText: _error,
+              errorMaxLines: 4,
               suffixIcon: IconButton(
                 tooltip: _show ? l10n.hidePassword : l10n.showPassword,
                 icon: Icon(
@@ -249,7 +322,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         FilledButton(
           key: const Key('delete-account-confirm'),
           style: FilledButton.styleFrom(backgroundColor: error),
-          onPressed: () => Navigator.of(context).pop(_password.text),
+          onPressed: _busy ? null : _delete,
           child: Text(l10n.deleteForever),
         ),
       ],

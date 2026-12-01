@@ -1,3 +1,4 @@
+import '../../widgets/person_label.dart';
 import '../../../domain/common/dates.dart';
 
 import 'package:flutter/material.dart';
@@ -298,7 +299,8 @@ class _OrderRow extends StatelessWidget {
                       [
                         if (order.customerName.isNotEmpty) order.customerName,
                         if (order.customerPhone.isNotEmpty) order.customerPhone,
-                        if (order.technician.isNotEmpty) order.technician,
+                        if (order.technician.isNotEmpty)
+                          personLabel(context, order.technician),
                       ].join(' · '),
                       style: secondary,
                     ),

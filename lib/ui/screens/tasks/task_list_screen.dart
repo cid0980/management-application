@@ -145,6 +145,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
                     now: now,
                     actor: actor,
                     manage: widget.manage,
+                    memberUids: members.isEmpty
+                        ? null
+                        : {for (final m in members) m.uid},
                   ),
                 ),
         ),
@@ -244,7 +247,17 @@ class _TaskCard extends StatelessWidget {
     required this.now,
     required this.actor,
     required this.manage,
+    this.memberUids,
   });
+
+  /// Everybody still in the shop; null when not known. A task given to
+  /// somebody not in it says so (report 3 #5).
+  final Set<String>? memberUids;
+
+  bool get _left =>
+      task.isAssigned &&
+      memberUids != null &&
+      !memberUids!.contains(task.assignedTo);
 
   final ShopTask task;
   final DateTime now;
@@ -367,7 +380,13 @@ class _TaskCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        task.isAssigned
+                        task.isAssigned && _left
+                            ? l10n.taskGivenToLeaver(
+                                task.assignedToName.isEmpty
+                                    ? task.assignedTo
+                                    : task.assignedToName,
+                              )
+                            : task.isAssigned
                             ? (task.assignedToName.isEmpty
                                   ? task.assignedTo
                                   : task.assignedToName)
@@ -375,7 +394,7 @@ class _TaskCard extends StatelessWidget {
                             // looks exactly like one that is being ignored.
                             : l10n.taskNobodySees,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: task.isAssigned ? null : colors.wait,
+                          color: task.isAssigned && !_left ? null : colors.wait,
                         ),
                       ),
                     ),

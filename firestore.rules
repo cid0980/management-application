@@ -191,8 +191,27 @@ service cloud.firestore {
                               'salaryAdvances', 'salaryMonths']);
         allow write: if isMember(shopId)
           && !(collection in ['members', 'invites', 'expenses', 'usage',
+                              'settings',
                               'attendanceRules', 'punches', 'punchRequests',
                               'payRates', 'salaryAdvances', 'salaryMonths']);
+      }
+
+      // The shop's settings. Staff add to the lists from the forms (a new
+      // brand or colour typed at the counter), but only an admin changes how
+      // the shop is run: who sees cost, discounts, points, the web address,
+      // the warranty, the checklist, the language. Checked on the write
+      // itself, so a phone that still shows Settings to somebody just made
+      // staff cannot save them (bug report 3, #1).
+      match /settings/{doc} {
+        allow write: if isAdminOf(shopId)
+          || (isMember(shopId)
+              && !(resource == null
+                   ? request.resource.data.keys()
+                   : request.resource.data.diff(resource.data).affectedKeys())
+                 .hasAny(['staffSeeCosts', 'discountTypes', 'rewardEvery',
+                          'rewardPoints', 'pointValue', 'publicWebAddress',
+                          'repairWarrantyDays', 'preDeliveryChecklist',
+                          'language']));
       }
 
       // ATTENDANCE (phase 1). The rules: every member reads them (the punch

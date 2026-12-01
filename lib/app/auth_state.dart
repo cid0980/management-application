@@ -128,6 +128,12 @@ class AuthState extends ChangeNotifier {
   String? _error;
   StreamSubscription<User?>? _subscription;
 
+  /// This person's own member document, watched while signed in: a role
+  /// changed by the owner (or by themselves) takes effect on this phone at
+  /// once, not at the next sign-in (bug report 3, #1). Removed from the shop:
+  /// the shop goes too.
+  StreamSubscription<Object?>? _memberWatch;
+
   ShopUser? get user => _user;
 
   /// The name typed at sign-up. Firebase fires the signed-in event before
@@ -177,6 +183,7 @@ class AuthState extends ChangeNotifier {
   @override
   void dispose() {
     _subscription?.cancel();
+    _memberWatch?.cancel();
     super.dispose();
   }
 
@@ -291,6 +298,8 @@ class AuthState extends ChangeNotifier {
       }
     }
 
+    _watchMember(scope, firebaseUser);
+
     final shopDoc = await scope.shop.get();
     _shopId = shopId;
     _shopName = (shopDoc.data()?['name'] ?? '').toString();
@@ -299,6 +308,42 @@ class AuthState extends ChangeNotifier {
       email: firebaseUser.email ?? member.email,
       name: name,
       role: member.isAdmin ? Role.admin : Role.staff,
+    );
+  }
+
+  void _watchMember(ShopScope scope, User firebaseUser) {
+    _memberWatch?.cancel();
+    _memberWatch = scope.members.doc(firebaseUser.uid).snapshots().listen(
+      (snap) {
+        final current = _user;
+        if (current == null || current.uid != firebaseUser.uid) return;
+        if (!snap.exists) {
+          // Removed from the shop while signed in.
+          _shopId = null;
+          _shopName = null;
+          _user = ShopUser(
+            uid: current.uid,
+            email: current.email,
+            name: current.name,
+            role: Role.staff,
+          );
+          notifyListeners();
+          return;
+        }
+        final member = ShopMember.fromMap(firebaseUser.uid, snap.data()!);
+        final role = member.isAdmin ? Role.admin : Role.staff;
+        if (role == current.role) return;
+        _user = ShopUser(
+          uid: current.uid,
+          email: current.email,
+          name: current.name,
+          role: role,
+        );
+        notifyListeners();
+      },
+      // A failed watch keeps the role read at sign-in; the rules still
+      // refuse what an admin-only write would do.
+      onError: (_) {},
     );
   }
 
@@ -415,6 +460,8 @@ class AuthState extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    await _memberWatch?.cancel();
+    _memberWatch = null;
     final a = auth;
     if (a != null) {
       await a.signOut();
@@ -441,6 +488,21 @@ class AuthState extends ChangeNotifier {
   /// The shop's own records (stock, bills, customers) are the business's and
   /// stay with the shop. Returns null when done, otherwise what went wrong.
   /// In local mode there is no account, so this just signs out.
+  /// Who else is in this shop, for the Delete my account sheet: it warns
+  /// the last person that the shop will be left with nobody, and tells an
+  /// owner who takes the shop over (report 3 #2). Null when unknown.
+  Future<List<ShopMember>?> shopMembers() async {
+    final db = firestore;
+    final shopId = _shopId;
+    if (db == null || shopId == null) return null;
+    try {
+      final snap = await ShopScope(shopId: shopId, firestore: db).members.get();
+      return [for (final d in snap.docs) ShopMember.fromMap(d.id, d.data())];
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<String?> deleteAccount({required String password}) async {
     final a = auth;
     final db = firestore;
@@ -475,6 +537,13 @@ class AuthState extends ChangeNotifier {
         for (final me in members.where((m) => m.uid == current.uid)) {
           final block = leaveBlockFor(me: me, allMembers: members);
           if (block != null) return kMembershipMessages[block];
+          // The owner leaving a shop that still has an admin hands it over,
+          // so the shop never names somebody who is gone (report 3 #2).
+          final heir = me.isOwner ? nextOwnerFor(me, members) : null;
+          if (heir != null) {
+            batch.update(scope.members.doc(heir.uid), {'isOwner': true});
+            batch.update(scope.shop, {'ownerUid': heir.uid});
+          }
           batch.delete(scope.members.doc(me.uid));
         }
       }

@@ -281,10 +281,11 @@ class _StockCard extends StatelessWidget {
 
     // The label first: it is what is looked for on the shelf, so a long
     // line cuts the IMEI's end, never the label (report 2 #16).
+    // The IMEI on a line of its own: on one line with the rest it lost its
+    // last digits (report 3 #6).
     final details = [
       if (device.labelNumber != null) l10n.labelNamed('${device.labelNumber}'),
       if (device.colour.isNotEmpty) device.colour,
-      if (device.imei.isNotEmpty) 'IMEI ${device.imei}',
     ].join(' · ');
 
     // Three lines: what it is, how to find it, what it sells for — so a
@@ -370,6 +371,16 @@ class _StockCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall,
+                      ),
+                    if (device.imei.isNotEmpty)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          'IMEI ${device.imei}',
+                          maxLines: 1,
+                          style: theme.textTheme.bodySmall,
+                        ),
                       ),
                     const SizedBox(height: 4),
                     if (device.isSold)

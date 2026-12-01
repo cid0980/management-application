@@ -1954,7 +1954,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String claimedOnFirstSignIn(String role) {
-    return '$role · இந்த மின்னஞ்சலுடன் அவர்கள் \"கணக்கை உருவாக்கு\" தட்டும் வரை காத்திருக்கிறது';
+    return '$role · இந்த மின்னஞ்சலுடன் அவர்கள் உள்நுழையும் வரை அல்லது கணக்கு உருவாக்கும் வரை காத்திருக்கிறது';
   }
 
   @override
@@ -1972,7 +1972,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String inviteSentTo(String email) {
-    return 'சேமிக்கப்பட்டது. மின்னஞ்சல் அனுப்பப்படாது: ஆப்பை நிறுவி, $email மற்றும் அவர்களின் சொந்த கடவுச்சொல்லுடன் \"கணக்கை உருவாக்கு\" தட்டச் சொல்லுங்கள்.';
+    return 'சேமிக்கப்பட்டது. மின்னஞ்சல் அனுப்பப்படாது. $email உடன் ஆப்பைத் திறக்கச் சொல்லுங்கள்: புதியவர் என்றால் \"கணக்கை உருவாக்கு\", ஏற்கனவே கணக்கு இருந்தால் \"உள்நுழை\". வேறு கடையில் வேலை செய்பவர் அந்தக் கடையை விட்ட பிறகே இதில் சேர முடியும்.';
   }
 
   @override
@@ -4485,7 +4485,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'பிராண்டும் மாடலும் நிரப்பப்பட்ட கொள்முதலைத் தொடங்க போனின் பார்கோடை ஸ்கேன் செய்யவும்.';
 
   @override
-  String get enqFollowUpOverdue => 'பின்தொடர்தல் தாமதம்';
+  String get enqFollowUpOverdue => 'தாமதம்';
 
   @override
   String get enqOpen => 'திறந்தது';
@@ -5041,7 +5041,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get importUntickAll => 'அனைத்தையும் நீக்கு';
 
   @override
-  String get homeSaleSub => 'போன் & உதிரிப் பொருட்கள்';
+  String get homeSaleSub => 'போன், உபகரணம்';
 
   @override
   String get homeDaybook => 'தினசரி கணக்கு';
@@ -6442,4 +6442,41 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get reasonPaidOut => 'வாடிக்கையாளருக்குத் திருப்பித் தரப்பட்டது';
+
+  @override
+  String get deleteAloneWarning =>
+      'இந்தக் கடையில் நீங்கள் மட்டுமே இருக்கிறீர்கள். இனி யாராலும் இதைத் திறக்க முடியாது. கடையை வைத்திருக்க, முதலில் ஒருவரை அழைத்து அட்மின் ஆக்குங்கள்.';
+
+  @override
+  String deleteOwnerHandover(String name) {
+    return 'இனி இந்தக் கடை $name-க்குச் சொந்தமாகும்.';
+  }
+
+  @override
+  String get passwordNeededToDelete =>
+      'உறுதிப்படுத்த உங்கள் கடவுச்சொல்லை டைப் செய்யவும்';
+
+  @override
+  String taskGivenToLeaver(String name) {
+    return '$name கடையை விட்டுவிட்டார் — இந்தப் பணியை இப்போது யாரும் பார்க்க முடியாது';
+  }
+
+  @override
+  String removeOpenTasks(int count) {
+    return '$count பணிகள் இவருக்குக் கொடுக்கப்பட்டுள்ளன. வேறு யாருக்காவது கொடுக்கும் வரை அவை \"விட்டுச் சென்றவருக்கு\" என்று காட்டும்.';
+  }
+
+  @override
+  String personLeft(String name) {
+    return '$name (விட்டுச் சென்றவர்)';
+  }
+
+  @override
+  String get staffSeeCostsOnHint =>
+      'இயக்கத்தில்: பணியாளர் போன்களில் கடை செலுத்தியதும் லாபமும் தெரியும்.';
+
+  @override
+  String countWithCancelled(int count, int cancelled) {
+    return '$count · $cancelled ரத்து';
+  }
 }
