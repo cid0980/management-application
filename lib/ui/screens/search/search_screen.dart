@@ -289,6 +289,7 @@ class _SearchScreenState extends State<SearchScreen> {
     '/expenses': 'spent spending money out rent tea salary bills paid',
     '/reports': 'profit takings sales today month export csv excel',
     '/due-payments': 'owed owes pending credit balance udhaar',
+    '/owed-to-sellers': 'owed seller balance pay advance purchase udhaar',
     '/admin/labels': 'sticker barcode qr print',
     '/scanner': 'barcode qr imei camera',
     '/admin/staff': 'team employee worker invite',

@@ -110,14 +110,17 @@ void main() {
   testWidgets('the owner approves a request and sees who is in', (
     tester,
   ) async {
+    // Yesterday: a time that has not come is refused (fix prompt 108, A3), so
+    // a test that runs before 9:50 AM must not ask for "today 9:50".
     final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day - 1);
     final store = InMemoryAttendanceStore(
       requests: [
         PunchRequest(
           id: 'q1',
           uid: 'ravi',
           kind: PunchKind.pin,
-          claimedAt: DateTime(now.year, now.month, now.day, 9, 50),
+          claimedAt: DateTime(day.year, day.month, day.day, 9, 50),
           reason: RequestReason.offline,
           name: 'Ravi',
         ),
@@ -139,7 +142,7 @@ void main() {
     expect(repo.punches.single.source, 'request');
     expect(
       repo.punches.single.at,
-      DateTime(now.year, now.month, now.day, 9, 50),
+      DateTime(day.year, day.month, day.day, 9, 50),
     );
   });
 

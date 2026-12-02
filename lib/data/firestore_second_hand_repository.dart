@@ -101,6 +101,10 @@ class FirestoreSecondHandStore extends ChangeNotifier
         _collection.where('status', isNotEqualTo: kSold),
         _collection.where('updatedAt', isGreaterThanOrEqualTo: since.iso),
         _collection.where('updatedAt', isGreaterThanOrEqualTo: since.ts),
+        // A phone the shop still owes a seller for stays on the live list
+        // however old and even once sold, so Home's "Owed to sellers" never
+        // misses one (written by SecondHandDevice.toMap).
+        _collection.where('owedToSeller', isGreaterThan: 0),
       ],
       onData: (docs) {
         // Every read normalizes — `fromMap` handles a Timestamp or an ISO

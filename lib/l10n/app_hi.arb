@@ -1897,5 +1897,11 @@
   "formerStaffHint": "जो लोग जा चुके हैं। किसी को खोलकर उनका महीना देखें और बकाया दें।",
   "formerUnnamed": "पूर्व कर्मचारी",
   "formerLeftOn": "{date} को गए",
-  "formerLeftUnknown": "यह दर्ज होने से पहले गए"
+  "formerLeftUnknown": "यह दर्ज होने से पहले गए",
+  "homeOwedToSellers": "बेचने वालों को देना है",
+  "homeOwedSellersCount": "{n} को देना है",
+  "owedToSellersNone": "आप पर किसी बेचने वाले का कुछ बकाया नहीं है।",
+  "owedToSellersTotal": "{n} बेचने वालों को ₹{total} देना बाकी है",
+  "owedSellerUnnamed": "बेचने वाला",
+  "owedPhoneOfPrice": "{price} में से {owed} बाकी"
 }

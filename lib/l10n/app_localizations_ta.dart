@@ -6784,4 +6784,29 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get formerLeftUnknown => 'இது பதிவாகும் முன் விலகினார்';
+
+  @override
+  String get homeOwedToSellers => 'விற்பவர்களுக்குத் தர வேண்டியது';
+
+  @override
+  String homeOwedSellersCount(int n) {
+    return '$n பேருக்குத் தர வேண்டும்';
+  }
+
+  @override
+  String get owedToSellersNone =>
+      'எந்த விற்பவருக்கும் நீங்கள் எதுவும் தர வேண்டியதில்லை.';
+
+  @override
+  String owedToSellersTotal(String total, int n) {
+    return '$n விற்பவர்களுக்கு ₹$total இன்னும் தர வேண்டும்';
+  }
+
+  @override
+  String get owedSellerUnnamed => 'விற்பவர்';
+
+  @override
+  String owedPhoneOfPrice(String owed, String price) {
+    return '$price-ல் $owed மீதம்';
+  }
 }

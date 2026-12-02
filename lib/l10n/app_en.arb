@@ -8089,5 +8089,50 @@
   "formerLeftUnknown": "Left before this was kept",
   "@formerLeftUnknown": {
     "description": "UI text"
+  },
+  "homeOwedToSellers": "Owed to sellers",
+  "@homeOwedToSellers": {
+    "description": "UI text"
+  },
+  "homeOwedSellersCount": "{n} to pay",
+  "@homeOwedSellersCount": {
+    "description": "UI text",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "owedToSellersNone": "You owe no seller anything.",
+  "@owedToSellersNone": {
+    "description": "UI text"
+  },
+  "owedToSellersTotal": "₹{total} still to pay to {n} sellers",
+  "@owedToSellersTotal": {
+    "description": "UI text",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "owedSellerUnnamed": "Seller",
+  "@owedSellerUnnamed": {
+    "description": "UI text"
+  },
+  "owedPhoneOfPrice": "{owed} left of {price}",
+  "@owedPhoneOfPrice": {
+    "description": "UI text",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
   }
 }

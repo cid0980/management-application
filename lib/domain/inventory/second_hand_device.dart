@@ -441,6 +441,9 @@ class SecondHandDevice {
     'photos': photos,
     'idCardPhotos': idCardPhotos,
     'extraIds': [for (final e in extraIds) e.toMap()],
+    // Stored so the live list can always find a phone the shop still owes a
+    // seller for, however old (a query on this; see the Firestore store).
+    'owedToSeller': owedToSeller,
     'sellerPhoto': sellerPhoto,
     'gradeDetails': gradeDetails,
     'supplier': supplier,

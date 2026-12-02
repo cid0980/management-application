@@ -11523,6 +11523,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Left before this was kept'**
   String get formerLeftUnknown;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to sellers'**
+  String get homeOwedToSellers;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{n} to pay'**
+  String homeOwedSellersCount(int n);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'You owe no seller anything.'**
+  String get owedToSellersNone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'₹{total} still to pay to {n} sellers'**
+  String owedToSellersTotal(String total, int n);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get owedSellerUnnamed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} left of {price}'**
+  String owedPhoneOfPrice(String owed, String price);
 }
 
 class _AppLocalizationsDelegate

@@ -24,6 +24,7 @@ import '../ui/screens/products/product_list_screen.dart';
 import '../ui/screens/sales/due_payments_screen.dart';
 import '../ui/screens/sales/sale_detail_screen.dart';
 import '../ui/screens/sales/sale_list_screen.dart';
+import '../ui/screens/second_hand/owed_to_sellers_screen.dart';
 import '../ui/screens/second_hand/second_hand_detail_screen.dart';
 import '../ui/screens/second_hand/second_hand_list_screen.dart';
 import '../ui/screens/settings/settings_screen.dart';
@@ -214,6 +215,10 @@ GoRouter buildRouter(AuthState auth) {
                     _page(s, EnquiryDetailScreen(id: s.pathParameters['id']!)),
               ),
             ],
+          ),
+          GoRoute(
+            path: '/owed-to-sellers',
+            pageBuilder: (_, s) => _page(s, const OwedToSellersScreen()),
           ),
           GoRoute(
             path: '/due-payments',

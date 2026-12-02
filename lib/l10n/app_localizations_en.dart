@@ -6876,4 +6876,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formerLeftUnknown => 'Left before this was kept';
+
+  @override
+  String get homeOwedToSellers => 'Owed to sellers';
+
+  @override
+  String homeOwedSellersCount(int n) {
+    return '$n to pay';
+  }
+
+  @override
+  String get owedToSellersNone => 'You owe no seller anything.';
+
+  @override
+  String owedToSellersTotal(String total, int n) {
+    return '₹$total still to pay to $n sellers';
+  }
+
+  @override
+  String get owedSellerUnnamed => 'Seller';
+
+  @override
+  String owedPhoneOfPrice(String owed, String price) {
+    return '$owed left of $price';
+  }
 }

@@ -6666,4 +6666,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get formerLeftUnknown => 'यह दर्ज होने से पहले गए';
+
+  @override
+  String get homeOwedToSellers => 'बेचने वालों को देना है';
+
+  @override
+  String homeOwedSellersCount(int n) {
+    return '$n को देना है';
+  }
+
+  @override
+  String get owedToSellersNone => 'आप पर किसी बेचने वाले का कुछ बकाया नहीं है।';
+
+  @override
+  String owedToSellersTotal(String total, int n) {
+    return '$n बेचने वालों को ₹$total देना बाकी है';
+  }
+
+  @override
+  String get owedSellerUnnamed => 'बेचने वाला';
+
+  @override
+  String owedPhoneOfPrice(String owed, String price) {
+    return '$price में से $owed बाकी';
+  }
 }

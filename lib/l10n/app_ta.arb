@@ -1897,5 +1897,11 @@
   "formerStaffHint": "விலகியவர்கள். ஒருவரைத் திறந்து அவர் மாதத்தைப் பார்த்து, தர வேண்டியதைக் கொடுக்கலாம்.",
   "formerUnnamed": "முன்னாள் பணியாளர்",
   "formerLeftOn": "{date} அன்று விலகினார்",
-  "formerLeftUnknown": "இது பதிவாகும் முன் விலகினார்"
+  "formerLeftUnknown": "இது பதிவாகும் முன் விலகினார்",
+  "homeOwedToSellers": "விற்பவர்களுக்குத் தர வேண்டியது",
+  "homeOwedSellersCount": "{n} பேருக்குத் தர வேண்டும்",
+  "owedToSellersNone": "எந்த விற்பவருக்கும் நீங்கள் எதுவும் தர வேண்டியதில்லை.",
+  "owedToSellersTotal": "{n} விற்பவர்களுக்கு ₹{total} இன்னும் தர வேண்டும்",
+  "owedSellerUnnamed": "விற்பவர்",
+  "owedPhoneOfPrice": "{price}-ல் {owed} மீதம்"
 }

@@ -15,6 +15,8 @@ import '../../../data/enquiry_repository.dart';
 import '../../../data/product_repository.dart';
 import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
+import '../../../data/second_hand_repository.dart';
+import '../../../domain/inventory/seller_dues.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/dashboard/board.dart';
@@ -133,6 +135,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final dues = board.tiles.containsKey(BoardTile.duePayments)
         ? dueAccounts(sales.sales)
         : null;
+    // What the shop still owes sellers for part-paid phones: the owner's
+    // money, so with the other money cards, and only when there is some.
+    final sellerOwed = auth.isAdmin
+        ? _sellerDues(context)
+        : const <SellerDue>[];
     // Each model once, the most asked-for first (two people after an A54
     // is one chip, not two).
     final asked = groupsByCount([
@@ -250,6 +257,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           _DuesCard(
                             count: board.tile(BoardTile.duePayments),
                             accounts: dues,
+                            hidden: _hideMoney,
+                          ),
+                        if (sellerOwed.isNotEmpty)
+                          _OwedToSellersCard(
+                            dues: sellerOwed,
                             hidden: _hideMoney,
                           ),
                         if (board.tiles.containsKey(BoardTile.openEnquiries))
@@ -1675,6 +1687,7 @@ class _BoardGrid extends StatelessWidget {
 
 class _BoardCard extends StatelessWidget {
   const _BoardCard({
+    super.key,
     required this.title,
     required this.onTap,
     required this.child,
@@ -1725,6 +1738,86 @@ class _BoardCard extends StatelessWidget {
       ),
     ),
   );
+}
+
+List<SellerDue> _sellerDues(BuildContext context) {
+  try {
+    return sellerDues(context.watch<SecondHandRepository>().devices);
+  } on ProviderNotFoundException {
+    return const [];
+  }
+}
+
+/// What the shop owes sellers for phones bought with an advance: the total,
+/// and who (their initials, the first two and "+n"). Opens the list.
+class _OwedToSellersCard extends StatelessWidget {
+  const _OwedToSellersCard({required this.dues, required this.hidden});
+
+  final List<SellerDue> dues;
+  final bool hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String initialOf(SellerDue d) {
+      final n = d.name.trim();
+      return n.isEmpty ? '#' : n.characters.first.toUpperCase();
+    }
+
+    final avatars = [
+      for (final d in dues.take(2)) initialOf(d),
+      if (dues.length > 2) '+${dues.length - 2}',
+    ];
+    return _BoardCard(
+      key: const Key('home-owed-sellers'),
+      title: l10n.homeOwedToSellers,
+      onTap: () => openPage(context, '/owed-to-sellers'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, a) in avatars.indexed)
+            Transform.translate(
+              offset: Offset(-6.0 * i, 0),
+              child: Container(
+                width: 24,
+                height: 24,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Forest.forest900,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Forest.surface, width: 2),
+                ),
+                child: Text(
+                  a,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: Forest.lime,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            hidden ? '₹ •••' : rupees(totalOwedToSellers(dues)),
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+              color: Forest.ink900,
+            ),
+          ),
+          Text(
+            l10n.homeOwedSellersCount(dues.length),
+            style: const TextStyle(fontSize: 12, color: Forest.ink600),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// What customers owe, and who: their initials, the first two and "+n".
