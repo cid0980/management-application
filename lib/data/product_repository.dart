@@ -171,6 +171,17 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
     final product = byId(id);
     if (product == null) throw NoSuchProduct(id);
 
+    // A bill takes its stock off ONCE: asked again for the same bill (a second
+    // till, a retry), nothing moves a second time.
+    if (movement.kind == StockMoveKind.sold &&
+        (movement.reference ?? '').isNotEmpty &&
+        (_history[id] ?? const <StockMovement>[]).any(
+          (m) =>
+              m.kind == StockMoveKind.sold && m.reference == movement.reference,
+        )) {
+      return StockMoveResult.allowed(product.stockCount);
+    }
+
     // Read, check, write. In Firestore this is the body of a transaction; the
     // decision itself is the same function either way.
     final result = applyStockMove(product.stockCount, movement);

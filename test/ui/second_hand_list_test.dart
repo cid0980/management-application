@@ -22,10 +22,7 @@ Finder tab(String label) {
   return find.ancestor(
     of: find.text(name),
     matching: find.byWidgetPredicate(
-      (w) =>
-          w is CountChip &&
-          w.label == name &&
-          '${w.count}' == count,
+      (w) => w is CountChip && w.label == name && '${w.count}' == count,
     ),
   );
 }
@@ -54,6 +51,9 @@ class _BrokenStore extends ChangeNotifier implements SecondHandRepository {
   SecondHandDevice? byId(String id) => null;
   @override
   DateTime? get liveSince => null;
+  @override
+  Future<SecondHandDevice> addSellerPayment(String id, SellerPayment payment) =>
+      throw UnimplementedError();
   @override
   Future<SecondHandDevice?> fetchById(String id) async => null;
   @override
@@ -94,21 +94,20 @@ Future<void> pumpList(WidgetTester tester, SecondHandRepository repo) async {
 
   addTearDown(settingsStore.dispose);
 
-
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider<SettingsRepository>.value(
-          value: settingsStore,
-        ),
+        ChangeNotifierProvider<SettingsRepository>.value(value: settingsStore),
         ChangeNotifierProvider<SecondHandRepository>.value(value: repo),
         ChangeNotifierProvider<LabelRepository>.value(
-          value: InMemoryLabelStore(targets: {
-            LabelTargetKind.secondHand: LabelTargetBinding(
-              snapshot: repo.labelSnapshot,
-              attach: (id, number) => repo.attachLabel(id, number),
-            ),
-          }),
+          value: InMemoryLabelStore(
+            targets: {
+              LabelTargetKind.secondHand: LabelTargetBinding(
+                snapshot: repo.labelSnapshot,
+                attach: (id, number) => repo.attachLabel(id, number),
+              ),
+            },
+          ),
         ),
         Provider<PrintServer>.value(value: RecordingPrintServer()),
       ],
@@ -119,8 +118,9 @@ Future<void> pumpList(WidgetTester tester, SecondHandRepository repo) async {
 }
 
 void main() {
-  testWidgets('a failed load says so rather than showing an empty shelf',
-      (tester) async {
+  testWidgets('a failed load says so rather than showing an empty shelf', (
+    tester,
+  ) async {
     final repo = _BrokenStore();
     addTearDown(repo.dispose);
     await pumpList(tester, repo);
@@ -132,8 +132,9 @@ void main() {
     expect(find.textContaining('Nothing in'), findsNothing);
   });
 
-  testWidgets('an empty tab says it is empty, and how to fill it',
-      (tester) async {
+  testWidgets('an empty tab says it is empty, and how to fill it', (
+    tester,
+  ) async {
     final repo = InMemorySecondHandStore(seed: []);
     addTearDown(repo.dispose);
     await pumpList(tester, repo);
@@ -165,8 +166,9 @@ void main() {
     expect(tab('All 1'), findsOneWidget);
   });
 
-  testWidgets('a sold row shows what it made, not what it hoped for',
-      (tester) async {
+  testWidgets('a sold row shows what it made, not what it hoped for', (
+    tester,
+  ) async {
     final repo = InMemorySecondHandStore();
     addTearDown(repo.dispose);
     await pumpList(tester, repo);
@@ -176,8 +178,9 @@ void main() {
     expect(find.textContaining('made ₹5,000'), findsOneWidget);
   });
 
-  testWidgets('a device on the bench is labelled as such, not as stock',
-      (tester) async {
+  testWidgets('a device on the bench is labelled as such, not as stock', (
+    tester,
+  ) async {
     final repo = InMemorySecondHandStore();
     addTearDown(repo.dispose);
     await pumpList(tester, repo);

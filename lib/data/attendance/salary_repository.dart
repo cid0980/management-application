@@ -16,6 +16,13 @@ import '../firestore_paths.dart';
 /// — an advance, a month paid — is also written as a "Salary" expense, so
 /// Reports and the drawer see it.
 abstract class SalaryRepository extends ChangeNotifier {
+  /// Why pay could not be read, or null. A failed read is said, never shown
+  /// as "no pay set yet": the owner could set a second rate over the real one.
+  String? get error => null;
+
+  /// Starts the readers again after a failure.
+  Future<void> reload() async {}
+
   Map<String, PayRate> get rates;
   List<SalaryAdvance> get advances;
   List<SalaryMonth> get months;
@@ -218,6 +225,35 @@ class FirestoreSalaryStore extends SalaryRepository {
   List<SalaryMonth> _months = const [];
   final _subs = <StreamSubscription<Object?>>[];
   bool _started = false;
+  String? _error;
+
+  @override
+  String? get error => _error;
+
+  void _ok() {
+    if (_error != null) _error = null;
+    notifyListeners();
+  }
+
+  /// A dropped connection is not an error: Firestore keeps working on its
+  /// copy. Anything else (not allowed, say) is said.
+  void _fail(Object e) {
+    if (e is FirebaseException && e.code == 'unavailable') return;
+    _error = describeFirestoreError(e, 'pay');
+    notifyListeners();
+  }
+
+  @override
+  Future<void> reload() async {
+    for (final s in _subs) {
+      await s.cancel();
+    }
+    _subs.clear();
+    _error = null;
+    _started = false;
+    notifyListeners();
+    await load();
+  }
 
   @override
   Map<String, PayRate> get rates => _rates;
@@ -244,8 +280,8 @@ class FirestoreSalaryStore extends SalaryRepository {
           _rates = {
             for (final d in s.docs) d.id: PayRate.fromMap(d.id, d.data()),
           };
-          notifyListeners();
-        }, onError: (_) {}),
+          _ok();
+        }, onError: _fail),
       );
     } else {
       _subs.add(
@@ -253,8 +289,8 @@ class FirestoreSalaryStore extends SalaryRepository {
           _rates = {
             if (d.exists) uid: PayRate.fromMap(uid, d.data() ?? const {}),
           };
-          notifyListeners();
-        }, onError: (_) {}),
+          _ok();
+        }, onError: _fail),
       );
     }
     Query<Map<String, dynamic>> mine(
@@ -265,14 +301,14 @@ class FirestoreSalaryStore extends SalaryRepository {
         _advances = [
           for (final d in s.docs) SalaryAdvance.fromMap(d.id, d.data()),
         ];
-        notifyListeners();
-      }, onError: (_) {}),
+        _ok();
+      }, onError: _fail),
     );
     _subs.add(
       mine(_monthCol).snapshots().listen((s) {
         _months = [for (final d in s.docs) SalaryMonth.fromMap(d.data())];
-        notifyListeners();
-      }, onError: (_) {}),
+        _ok();
+      }, onError: _fail),
     );
   }
 

@@ -1920,5 +1920,7 @@
   "attNoPunchesIn": "{month} மாதத்தில் பதிவுகள் இல்லை",
   "salRemoveAdvanceOf": "{amount} முன்பணத்தை நீக்கு",
   "salCarriedFromLast": "கடந்த மாதத்திலிருந்து கொண்டுவந்த {amount} இந்த மாதம் கழிக்கப்படும்.",
-  "tellCustomerTitle": "வாடிக்கையாளருக்கு WhatsApp-ல் தெரிவிக்கவா?"
+  "tellCustomerTitle": "வாடிக்கையாளருக்கு WhatsApp-ல் தெரிவிக்கவா?",
+  "attCouldNotLoad": "வருகைப் பதிவை ஏற்ற முடியவில்லை",
+  "payCouldNotLoad": "சம்பள விவரங்களை ஏற்ற முடியவில்லை"
 }

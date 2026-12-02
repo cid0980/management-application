@@ -623,15 +623,12 @@ class _Actions extends StatelessWidget {
     );
     if (paid == null || !context.mounted) return;
     final (amount, method) = paid;
+    // Added to the record as it stands now, not to the copy on this screen.
     await _run(
       context,
-      () => repo.save(
-        device.copyWith(
-          sellerPayments: [
-            ...device.paymentsToSeller,
-            SellerPayment(amount: amount, method: method, at: DateTime.now()),
-          ],
-        ),
+      () => repo.addSellerPayment(
+        device.id,
+        SellerPayment(amount: amount, method: method, at: DateTime.now()),
       ),
       context.l10n.paidSeller,
     );
@@ -729,6 +726,10 @@ class _Actions extends StatelessWidget {
     } on SoldDeviceLocked catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text(ruleTextIn(lang, plainError(e)))),
+      );
+    } on SellerPaymentRefused catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(ruleTextIn(lang, e.message))),
       );
     }
   }

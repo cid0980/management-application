@@ -36,6 +36,34 @@ class FirestoreAttendanceStore extends AttendanceRepository {
   List<PunchRequest> _requests = const [];
   final _subs = <StreamSubscription<Object?>>[];
   bool _started = false;
+  String? _error;
+
+  @override
+  String? get error => _error;
+
+  /// A dropped connection is not an error: Firestore keeps working on its
+  /// copy. Anything else (not allowed, say) is said.
+  void _fail(Object e) {
+    if (e is FirebaseException && e.code == 'unavailable') return;
+    _error = describeFirestoreError(e, 'attendance');
+    _loading = false;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> reload() async {
+    for (final s in _subs) {
+      await s.cancel();
+    }
+    _subs.clear();
+    _error = null;
+    _started = false;
+    _listening = false;
+    _enabled = false;
+    _loading = true;
+    notifyListeners();
+    await load();
+  }
 
   @override
   bool get enabled => _enabled;
@@ -70,8 +98,9 @@ class FirestoreAttendanceStore extends AttendanceRepository {
           if (on) _listen();
         }
         _loading = false;
+        _error = null;
         notifyListeners();
-      }, onError: (_) {}),
+      }, onError: _fail),
     );
   }
 
@@ -91,8 +120,9 @@ class FirestoreAttendanceStore extends AttendanceRepository {
         _punches = [for (final d in s.docs) Punch.fromMap(d.id, d.data())]
             .where((p) => isAdmin || !p.at.isBefore(since))
             .toList();
+        _error = null;
         notifyListeners();
-      }, onError: (_) {}),
+      }, onError: _fail),
     );
     final rq = isAdmin
         ? _requestCol.where('status', isEqualTo: 'pending')
@@ -102,8 +132,9 @@ class FirestoreAttendanceStore extends AttendanceRepository {
         _requests = [
           for (final d in s.docs) PunchRequest.fromMap(d.id, d.data()),
         ]..sort((a, b) => b.claimedAt.compareTo(a.claimedAt));
+        _error = null;
         notifyListeners();
-      }, onError: (_) {}),
+      }, onError: _fail),
     );
   }
 

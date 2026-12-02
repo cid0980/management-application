@@ -291,6 +291,24 @@ class FirestoreSecondHandStore extends ChangeNotifier
   }
 
   @override
+  Future<SecondHandDevice> addSellerPayment(
+    String id,
+    SellerPayment payment,
+  ) async {
+    return _transact(id, (device) {
+      // Checked against the record as it is NOW, on the server.
+      final problem = sellerPaymentProblem(device, payment.amount);
+      if (problem != null) throw SellerPaymentRefused(problem);
+      final all = [...device.paymentsToSeller, payment];
+      return {
+        'sellerPayments': [for (final p in all) p.toMap()],
+        'owedToSeller': device.copyWith(sellerPayments: all).owedToSeller,
+        'updatedAt': DateTime.now().toIso8601String(),
+      };
+    });
+  }
+
+  @override
   Future<SecondHandDevice> markSold(String id, {required num soldPrice}) async {
     return _transact(id, (device) {
       final now = DateTime.now();

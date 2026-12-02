@@ -535,6 +535,82 @@ const Map<String, (String, String)> kRuleTranslations = {
         'சேவையகத்தை அடைய முடியவில்லை, அதனால் கடை உருவாக்கப்படவில்லை. இணைப்பு வந்ததும் மீண்டும் முயலவும்.',
         'सर्वर तक नहीं पहुँच पाए, इसलिए दुकान नहीं बनी। कनेक्शन लौटने पर फिर कोशिश करें।',
       ),
+  'Nothing is owed to the seller on this phone': (
+    'இந்த போனுக்கு விற்பவருக்கு எதுவும் தர வேண்டியதில்லை',
+    'इस फ़ोन पर बेचने वाले का कुछ बकाया नहीं है',
+  ),
+  "You do not have access to this shop's attendance.": (
+    'இந்தக் கடையின் வருகைப் பதிவு உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की उपस्थिति तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's pay.": (
+    'இந்தக் கடையின் சம்பள விவரம் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की वेतन की जानकारी तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's customers.": (
+    'இந்தக் கடையின் வாடிக்கையாளர்கள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की ग्राहक तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's enquiries.": (
+    'இந்தக் கடையின் விசாரணைகள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की पूछताछ तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's expenses.": (
+    'இந்தக் கடையின் செலவுகள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की खर्च तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's label registry.": (
+    'இந்தக் கடையின் லேபிள் பதிவு உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की लेबल रजिस्टर तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's products.": (
+    'இந்தக் கடையின் பொருட்கள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की उत्पाद तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's ratings.": (
+    'இந்தக் கடையின் மதிப்பீடுகள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की रेटिंग तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's sales.": (
+    'இந்தக் கடையின் விற்பனைகள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की बिक्री तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's service orders.": (
+    'இந்தக் கடையின் பழுதுபார்ப்புகள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की मरम्मत ऑर्डर तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's settings.": (
+    'இந்தக் கடையின் அமைப்புகள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की सेटिंग्स तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's stock movements.": (
+    'இந்தக் கடையின் இருப்பு நகர்வுகள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की स्टॉक की गतिविधि तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's stock.": (
+    'இந்தக் கடையின் இருப்பு உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की स्टॉक तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's tasks.": (
+    'இந்தக் கடையின் பணிகள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की कार्य तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's wallet history.": (
+    'இந்தக் கடையின் வாலட் வரலாறு உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की वॉलेट इतिहास तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's staff list.": (
+    'இந்தக் கடையின் பணியாளர் பட்டியல் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की कर्मचारी सूची तक आपकी पहुँच नहीं है।',
+  ),
+  "You do not have access to this shop's invites.": (
+    'இந்தக் கடையின் அழைப்புகள் உங்களுக்குக் கிடைக்காது.',
+    'इस दुकान की आमंत्रण तक आपकी पहुँच नहीं है।',
+  ),
+  'Cannot reach Firestore. The app keeps working on its local copy.': (
+    'Firestore-ஐ அடைய முடியவில்லை. செயலி போனில் உள்ள நகலில் தொடர்ந்து வேலை செய்யும்.',
+    'Firestore तक नहीं पहुँच पा रहे। ऐप फ़ोन की कॉपी पर काम करता रहेगा।',
+  ),
   'That password is not right': (
     'அந்தக் கடவுச்சொல் சரியில்லை',
     'वह पासवर्ड सही नहीं है',
@@ -574,6 +650,11 @@ Map<String, String> ruleTexts(BuildContext context, Map<String, String> m) => {
 /// Messages with a number or a name inside, matched by shape. Each pattern's
 /// groups are put back into the Tamil or Hindi line as {1}, {2}, ….
 final List<(RegExp, String, String)> _patterns = [
+  (
+    RegExp(r'^That is more than the (.+) still owed to the seller$'),
+    'விற்பவருக்குத் தர வேண்டிய {1}-ஐ விட அதிகம்',
+    'बेचने वाले को देने बाकी {1} से ज़्यादा है',
+  ),
   (
     RegExp(r'^The refund cannot be more than was paid \((.+)\)$'),
     'திருப்பித் தரும் தொகை செலுத்தியதை ({1}) விட அதிகமாக இருக்க முடியாது',

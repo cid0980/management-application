@@ -339,6 +339,20 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 8. **A record only some people may read lives in its own collection.** Firestore rules cannot hide single documents from a list query, so hiding "salary" lines from staff in the screen is not a lock. Put private records (pay, advances' expenses, who left) in a collection only an admin can read, and list it in the catch-all's read AND write exclusions.
 9. **A thing the owner struck out stays visible, with why.** Never drop it from the list; show it crossed out, with the reason, and keep it out of every total.
 
+10. **When you correct a count, follow it to every figure worked out from it** (pay, totals, warnings). "Absent" was fixed for days before someone joined, and the pay still came out of the old count.
+11. **Time before a person joined, or after they left, is no time at all:** not absent, not worked, not paid. The first day is the joining day or the first punch if earlier; a month wholly outside it has no pay, no "Mark paid", no advance, and says why.
+12. **"I could not find out" is not "there is none".** A failed or cache-only read never opens a set-up page or a delete. Three answers: has it / has none (said by the SERVER) / could not find out (say so, try again by itself).
+13. **What a picker opens on passes the form's own check.** Round toward the allowed side, not the nearest. Test "Done" with nothing changed, every minute of the hour, and just after midnight.
+14. **When a person leaves, what waits for them or from them says so** (a request, a task, a pay month), and says where its result will go.
+15. **A message is written from the figures, not from the most common cause.** "The advances were more than the pay" was shown where there was no advance. Each kind of amount has its own line in a sum (an advance, an amount carried in).
+16. **A closed record shows the values it was closed with** (the pay rate, the figures), never today's.
+17. **A control that adds a choice stays in its place, and the new choice is in view.** "New" stays when the box is filled; the row scrolls to what was just added.
+18. **What is on the printout is on the page.** Boxes of one kind behave the same (one capitalisation rule). A sheet used for a second case gets its own heading. A screen-reader name says what the button does, not the question of the dialog it opens.
+19. **Adding to a list that other phones also add to is done on the record as it stands on the server, in a transaction, never on the copy a screen holds.** A seller payment appended to a stale copy overwrote the payment another phone had just recorded. Check the amount against the live figure too.
+20. **A read that fails is said, never shown as an empty answer.** "No pay set yet", "nobody in" and "nothing waiting" after a failed read invite the owner to set a second rate over the real one. A dropped connection is not an error (the phone's copy keeps working); anything else is.
+21. **Anything done "once per bill" is idempotent on the server.** The stock a bill takes off has an id made from the bill, so a second till or a retry finds it and moves nothing.
+22. **Rules enforce what the app never does.** The app never deletes a bill, a customer, a product or a repair, so the rules let only an admin delete them. A staff member with the API could otherwise remove history.
+
 ## Done checklist — run this before saying a feature is finished
 
 For **every input** you added:
@@ -455,3 +469,13 @@ For **every bug** you fixed:
 | Staff could read "Salary: Ravi" lines in Expenses; hiding them in the screen would not have stopped a direct query | §13.8 private records get their own admin-only collection |
 | A struck-out punch vanished, so nobody could tell why a day changed | §13.9 show it crossed out with the reason, never counted |
 | A person who left could not be opened, so a last salary could not be settled | §13.8 keep who left in an admin-only record |
+| A month before the person joined offered full pay and "Mark paid" | §13.10, §13.11 follow the correction to every figure; time outside the stay is no time |
+| An error while signing in opened "Set up your shop" for a shop owner | §13.12 three answers: has / none (server says) / could not find out |
+| The time picker opened on 1:35 at 1:33 and refused its own value | §13.13 round toward the allowed side; test Done with nothing changed |
+| A request from somebody who had left sat in "Waiting for you" with no explanation | §13.14 say they left and where the punch goes |
+| "The advances were more than the pay" where there was no advance; "1 days"; a closed month under a new rate | §13.15, §13.16 write from the figures; a closed record keeps its values |
+| "New" vanished once the box was filled; a picked category was out of sight; a product name started in small letters | §13.17, §13.18 one rule for boxes of one kind; the new choice in view |
+| A seller payment saved from a stale screen overwrote another phone's payment | §13.19 add to the live record in a transaction |
+| Failed pay or attendance reads showed "No pay set yet" / "Nothing waiting" | §13.20 a failed read is said, with Try again |
+| Two tills completing one bill could take its stock off twice | §13.21 once per bill is enforced where the data is |
+| Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |

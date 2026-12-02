@@ -11661,6 +11661,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tell the customer on WhatsApp?'**
   String get tellCustomerTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance could not be loaded'**
+  String get attCouldNotLoad;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pay could not be loaded'**
+  String get payCouldNotLoad;
 }
 
 class _AppLocalizationsDelegate

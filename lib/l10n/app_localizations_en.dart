@@ -6994,4 +6994,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tellCustomerTitle => 'Tell the customer on WhatsApp?';
+
+  @override
+  String get attCouldNotLoad => 'Attendance could not be loaded';
+
+  @override
+  String get payCouldNotLoad => 'Pay could not be loaded';
 }

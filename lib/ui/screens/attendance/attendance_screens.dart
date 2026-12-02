@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../../l10n/rule_messages.dart';
+import '../../widgets/empty_state.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -407,6 +411,17 @@ class AttendanceScreen extends StatelessWidget {
     final l10n = context.l10n;
     if (repo == null) {
       return Center(child: Text(l10n.attOff));
+    }
+    // Said, not shown as "nobody in" and "nothing waiting".
+    if (repo.error != null) {
+      return ErrorState(
+        title: l10n.attCouldNotLoad,
+        detail: ruleTextIn(
+          Localizations.localeOf(context).languageCode,
+          repo.error!,
+        ),
+        onRetry: repo.reload,
+      );
     }
     if (!auth.isAdmin) {
       return MonthSheetScreen(

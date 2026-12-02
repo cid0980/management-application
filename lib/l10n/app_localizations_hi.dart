@@ -6784,4 +6784,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tellCustomerTitle => 'ग्राहक को WhatsApp पर बताएँ?';
+
+  @override
+  String get attCouldNotLoad => 'उपस्थिति लोड नहीं हो सकी';
+
+  @override
+  String get payCouldNotLoad => 'वेतन की जानकारी लोड नहीं हो सकी';
 }

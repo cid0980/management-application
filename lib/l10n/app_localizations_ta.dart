@@ -6904,4 +6904,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tellCustomerTitle => 'வாடிக்கையாளருக்கு WhatsApp-ல் தெரிவிக்கவா?';
+
+  @override
+  String get attCouldNotLoad => 'வருகைப் பதிவை ஏற்ற முடியவில்லை';
+
+  @override
+  String get payCouldNotLoad => 'சம்பள விவரங்களை ஏற்ற முடியவில்லை';
 }

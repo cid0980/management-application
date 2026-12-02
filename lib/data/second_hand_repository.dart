@@ -18,6 +18,7 @@ library;
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
+import '../domain/common/money.dart' show rupees;
 import '../domain/common/phone.dart';
 import '../domain/inventory/purchase_costing.dart';
 import '../domain/inventory/second_hand_device.dart';
@@ -68,6 +69,12 @@ abstract class SecondHandRepository extends ChangeNotifier {
   /// Refused on a sold device: it is not in the shop to repair.
   Future<SecondHandDevice> setRepairing(String id, {required bool repairing});
 
+  /// Pay the seller part or all of what is owed. Added to the record AS IT
+  /// STANDS on the server, not to the copy a screen holds: a payment saved
+  /// from another phone a moment earlier is never overwritten (fix prompt
+  /// 113, backend hunt). Refused when it is more than what is still owed.
+  Future<SecondHandDevice> addSellerPayment(String id, SellerPayment payment);
+
   /// Record the handset going out. [soldPrice] is what it actually went for,
   /// which is the only figure Reports may use.
   Future<SecondHandDevice> markSold(String id, {required num soldPrice});
@@ -115,6 +122,27 @@ class SoldDeviceLocked implements Exception {
   @override
   String toString() =>
       'Device $id is sold. A sold handset cannot be put back into stock.';
+}
+
+/// A payment to the seller that cannot be recorded: nothing is owed, or it is
+/// more than is owed. Said in the shop's words ([message] is English; the
+/// screen translates it).
+class SellerPaymentRefused implements Exception {
+  const SellerPaymentRefused(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+/// Why [amount] cannot be paid to the seller now, or null if it can.
+String? sellerPaymentProblem(SecondHandDevice device, num amount) {
+  if (amount <= 0) return 'Type the amount paid';
+  final owed = device.owedToSeller;
+  if (owed <= 0) return 'Nothing is owed to the seller on this phone';
+  if (amount > owed) {
+    return 'That is more than the ${rupees(owed)} still owed to the seller';
+  }
+  return null;
 }
 
 class NoSuchDevice implements Exception {
@@ -228,6 +256,23 @@ class InMemorySecondHandStore extends ChangeNotifier
     return _replace(
       device.copyWith(
         status: repairing ? kRepairing : kAvailable,
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  @override
+  Future<SecondHandDevice> addSellerPayment(
+    String id,
+    SellerPayment payment,
+  ) async {
+    final device = byId(id);
+    if (device == null) throw NoSuchDevice(id);
+    final problem = sellerPaymentProblem(device, payment.amount);
+    if (problem != null) throw SellerPaymentRefused(problem);
+    return _replace(
+      device.copyWith(
+        sellerPayments: [...device.paymentsToSeller, payment],
         updatedAt: DateTime.now(),
       ),
     );

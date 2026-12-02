@@ -2,6 +2,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
+
+import '../../../l10n/rule_messages.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
@@ -71,6 +74,40 @@ class _SalaryCardState extends State<SalaryCard> {
     final isAdmin = context.watch<AuthState>().isAdmin;
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    // Pay that could not be read is said, not shown as "no pay set yet": the
+    // owner could set a second rate over the real one (backend hunt, after
+    // fix prompt 113).
+    if (repo.error != null) {
+      return Card(
+        key: const Key('salary-error'),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.payCouldNotLoad, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 6),
+              Text(
+                ruleTextIn(
+                  Localizations.localeOf(context).languageCode,
+                  repo.error!,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const Key('salary-error-retry'),
+                  onPressed: repo.reload,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.tryAgain),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final id = SalaryMonth.monthId(widget.uid, widget.year, widget.month);
     final saved = repo.months.where((m) => m.id == id).firstOrNull;
     // The owner's lines start from the saved month, once per month shown.

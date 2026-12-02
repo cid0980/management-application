@@ -246,6 +246,21 @@ class FirestoreProductStore extends ChangeNotifier
 
       final product = Product.fromMap(id, snapshot.data()!);
       final movement = build(product.stockCount);
+
+      // A bill takes its stock off ONCE. The history line of a sale has an id
+      // of its own, made from the bill, so a second till completing the same
+      // bill (or a retry after a lost answer) finds it there and moves
+      // nothing: the stock would otherwise come off twice (backend hunt,
+      // after fix prompt 113).
+      DocumentReference<Map<String, dynamic>>? saleLine;
+      if (movement != null &&
+          movement.kind == StockMoveKind.sold &&
+          (movement.reference ?? '').isNotEmpty) {
+        saleLine = scope.stockMovements(id).doc('sold_${movement.reference}');
+        if ((await transaction.get(saleLine)).exists) {
+          return StockMoveResult.allowed(product.stockCount);
+        }
+      }
       if (movement == null) {
         return refusalWhenNoMovement == null
             ? StockMoveResult.allowed(product.stockCount)
@@ -280,7 +295,10 @@ class FirestoreProductStore extends ChangeNotifier
         // count changed.
         'updatedAt': DateTime.now().toIso8601String(),
       });
-      transaction.set(scope.stockMovements(id).doc(), stamped.toMap());
+      transaction.set(
+        saleLine ?? scope.stockMovements(id).doc(),
+        stamped.toMap(),
+      );
       return result;
     });
   }

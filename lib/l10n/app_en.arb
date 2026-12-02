@@ -8262,5 +8262,13 @@
   "tellCustomerTitle": "Tell the customer on WhatsApp?",
   "@tellCustomerTitle": {
     "description": "UI text"
+  },
+  "attCouldNotLoad": "Attendance could not be loaded",
+  "@attCouldNotLoad": {
+    "description": "UI text"
+  },
+  "payCouldNotLoad": "Pay could not be loaded",
+  "@payCouldNotLoad": {
+    "description": "UI text"
   }
 }

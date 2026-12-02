@@ -303,6 +303,31 @@ await check('the admin reads, writes and removes them', async () => {
 await check('another shop reads nothing', () =>
   assertFails(getDocs(collection(b, 'shops/shop-a/formerMembers'))));
 
+console.log('\n--- nobody on staff removes a record (backend hunt, after prompt 113) ---');
+await check('staff cannot delete a customer, a bill, a repair, a phone or a product', async () => {
+  for (const path of [
+    'shops/shop-a/customers/c-1',
+    'shops/shop-a/second_hand_mobiles/sh-1',
+  ]) {
+    await assertFails(deleteDoc(doc(staffDb, path)));
+  }
+  await assertSucceeds(setDoc(doc(a, 'shops/shop-a/sales/s-9'), { total: 10 }));
+  await assertFails(deleteDoc(doc(staffDb, 'shops/shop-a/sales/s-9')));
+  await assertSucceeds(setDoc(doc(a, 'shops/shop-a/service_orders/o-9'), { total: 10 }));
+  await assertFails(deleteDoc(doc(staffDb, 'shops/shop-a/service_orders/o-9')));
+  await assertSucceeds(setDoc(doc(a, 'shops/shop-a/products/p-9'), { name: 'x' }));
+  await assertFails(deleteDoc(doc(staffDb, 'shops/shop-a/products/p-9')));
+});
+await check('staff still add and change them', async () => {
+  await assertSucceeds(setDoc(doc(staffDb, 'shops/shop-a/customers/c-new'), { name: 'New' }));
+  await assertSucceeds(updateDoc(doc(staffDb, 'shops/shop-a/customers/c-new'), { name: 'Newer' }));
+  await assertSucceeds(setDoc(doc(staffDb, 'shops/shop-a/sales/s-10'), { total: 5 }));
+});
+await check('the admin can still delete (a task, say)', async () => {
+  await assertSucceeds(setDoc(doc(staffDb, 'shops/shop-a/tasks/t-9'), { title: 'x' }));
+  await assertSucceeds(deleteDoc(doc(a, 'shops/shop-a/tasks/t-9')));
+});
+
 console.log('\n--- the profile points at one shop (fix prompt 113, A2) ---');
 await env.withSecurityRulesDisabled(async (ctx) => {
   const db = ctx.firestore();

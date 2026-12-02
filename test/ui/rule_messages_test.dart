@@ -100,4 +100,33 @@ void main() {
     expect(ruleTextIn('en', 'Opening stock'), 'Opening stock');
     expect(ruleTextIn('hi', 'Opening stock'), 'शुरुआती स्टॉक');
   });
+
+  test('a read the rules refuse is said in the shop\'s language, for every '
+      'area that can say it', () {
+    for (final what in [
+      'attendance',
+      'pay',
+      'customers',
+      'enquiries',
+      'expenses',
+      'products',
+      'sales',
+      'service orders',
+      'settings',
+      'stock',
+      'tasks',
+    ]) {
+      final english = "You do not have access to this shop's $what.";
+      expect(ruleTextIn('ta', english), isNot(english), reason: what);
+      expect(ruleTextIn('hi', english), isNot(english), reason: what);
+    }
+    expect(
+      ruleTextIn(
+        'hi',
+        'Cannot reach Firestore. The app keeps working on its '
+            'local copy.',
+      ),
+      isNot(contains('Firestore. The app')),
+    );
+  });
 }

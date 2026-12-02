@@ -1920,5 +1920,7 @@
   "attNoPunchesIn": "{month} में कोई पंच नहीं",
   "salRemoveAdvanceOf": "{amount} का एडवांस हटाएँ",
   "salCarriedFromLast": "पिछले महीने से लाया गया {amount} इस महीने कटेगा।",
-  "tellCustomerTitle": "ग्राहक को WhatsApp पर बताएँ?"
+  "tellCustomerTitle": "ग्राहक को WhatsApp पर बताएँ?",
+  "attCouldNotLoad": "उपस्थिति लोड नहीं हो सकी",
+  "payCouldNotLoad": "वेतन की जानकारी लोड नहीं हो सकी"
 }

@@ -20,6 +20,13 @@ class PunchRefused implements Exception {
 /// owner): off, the module appears nowhere. An owner sees everyone's punches
 /// and requests; staff see their own.
 abstract class AttendanceRepository extends ChangeNotifier {
+  /// Why attendance could not be read, or null. Said, never shown as "nobody
+  /// in" or "nothing waiting".
+  String? get error => null;
+
+  /// Starts the readers again after a failure.
+  Future<void> reload() async {}
+
   bool get enabled;
   bool get loading;
   AttendanceRules get rules;

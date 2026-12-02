@@ -222,7 +222,19 @@ service cloud.firestore {
           && !(collection in ['punches', 'punchRequests', 'payRates',
                               'salaryAdvances', 'salaryMonths',
                               'payrollExpenses', 'formerMembers']);
-        allow write: if isMember(shopId)
+        allow create, update: if isMember(shopId)
+          && !(collection in ['members', 'invites', 'expenses', 'usage',
+                              'settings',
+                              'attendanceRules', 'punches', 'punchRequests',
+                              'payRates', 'salaryAdvances', 'salaryMonths',
+                              'payrollExpenses', 'formerMembers']);
+
+        // Nothing the app does deletes a bill, a customer, a product, a
+        // repair or a phone: they are cancelled, returned or hidden, and the
+        // history stays. So a staff member cannot remove one through the
+        // database either (a task is deleted by an admin only). The same
+        // exclusions as above.
+        allow delete: if isAdminOf(shopId)
           && !(collection in ['members', 'invites', 'expenses', 'usage',
                               'settings',
                               'attendanceRules', 'punches', 'punchRequests',
