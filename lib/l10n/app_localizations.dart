@@ -10599,7 +10599,7 @@ abstract class AppLocalizations {
   /// Salary
   ///
   /// In en, this message translates to:
-  /// **'The advances were more than the pay.'**
+  /// **'What comes off the pay came to more than the pay.'**
   String get salNegative;
 
   /// Salary
@@ -10659,7 +10659,7 @@ abstract class AppLocalizations {
   /// Salary
   ///
   /// In en, this message translates to:
-  /// **'{n} days without a punch out: settle them first'**
+  /// **'{n, plural, =1{1 day without a punch out: settle it first} other{{n} days without a punch out: settle them first}}'**
   String salOpenDays(int n);
 
   /// Salary
@@ -11169,7 +11169,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'The advances were more than the pay. Nothing is paid: {amount} is taken off next month\'s pay.'**
+  /// **'What comes off the pay came to more than the pay. Nothing is paid: {amount} is taken off next month\'s pay.'**
   String salOwesBody(String amount);
 
   /// UI text
@@ -11559,6 +11559,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{owed} left of {price}'**
   String owedPhoneOfPrice(String owed, String price);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Joined on {date}. There is no pay for a month before that.'**
+  String salJoinedOn(String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Left on {date}. There is no pay for a month after that.'**
+  String salLeftOn(String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'This person was not in the shop this month. There is no pay.'**
+  String get salNoServiceMonth;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Before joining: 1 day} other{Before joining: {n} days}}'**
+  String salBeforeJoining(int n);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{After leaving: 1 day} other{After leaving: {n} days}}'**
+  String salAfterLeaving(int n);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server'**
+  String get cannotReachTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}. Your shop is safe. The app will try again by itself when the connection is back.'**
+  String cannotReachBody(String email);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Trying…'**
+  String get cannotReachTrying;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Left the shop on {date}'**
+  String attRequestLeftOn(String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Has left the shop'**
+  String get attRequestLeft;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Approved. The punch is on {who}\'s page.'**
+  String attApprovedOn(String who);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Approved. {who} has left, so the punch is on their page under Staff > Former staff.'**
+  String attApprovedLeft(String who);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Summary · {month}'**
+  String attSummaryFor(String month);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No punches in {month}'**
+  String attNoPunchesIn(String month);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the advance of {amount}'**
+  String salRemoveAdvanceOf(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} carried from last month is taken off this month.'**
+  String salCarriedFromLast(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the customer on WhatsApp?'**
+  String get tellCustomerTitle;
 }
 
 class _AppLocalizationsDelegate

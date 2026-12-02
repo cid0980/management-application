@@ -1,4 +1,5 @@
 import 'input_sheet.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/value_labels.dart';
@@ -809,9 +810,10 @@ class PickRow extends StatelessWidget {
     }
     final canAdd =
         onAdd != null && addLabel != null && key.isNotEmpty && picked == null;
-    // Nothing typed: a "+ New" chip at the end all the same, so a new model
-    // or colour is added from the form (fix prompt 108, B9).
-    final canNew = onAdd != null && key.isEmpty;
+    // A "+ New" chip at the end whenever "+ Add …" is not shown, so a new
+    // model or colour can always be added from the form, with the box empty
+    // or filled (fix prompt 108, B9; 113, A6).
+    final canNew = onAdd != null && !canAdd;
     if (shown.isEmpty && !canAdd && !canNew) return const SizedBox(height: 4);
     final prefix = keyPrefix;
     final scheme = Theme.of(context).colorScheme;
@@ -1159,6 +1161,18 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _showChosen());
+  }
+
+  @override
+  void didUpdateWidget(ChoiceRow<T> old) {
+    super.didUpdateWidget(old);
+    // A choice made later (a "+ New category" picked for you) is brought
+    // into view too, not only the one the row opened with (fix prompt 113,
+    // A6).
+    if (old.selected != widget.selected ||
+        old.values.length != widget.values.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showChosen());
+    }
   }
 
   @override

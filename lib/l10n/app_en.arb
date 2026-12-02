@@ -7197,7 +7197,7 @@
   "@salMonthly": {
     "description": "Salary"
   },
-  "salNegative": "The advances were more than the pay.",
+  "salNegative": "What comes off the pay came to more than the pay.",
   "@salNegative": {
     "description": "Salary"
   },
@@ -7242,7 +7242,7 @@
       }
     }
   },
-  "salOpenDays": "{n} days without a punch out: settle them first",
+  "salOpenDays": "{n, plural, =1{1 day without a punch out: settle it first} other{{n} days without a punch out: settle them first}}",
   "@salOpenDays": {
     "description": "Salary",
     "placeholders": {
@@ -7758,7 +7758,7 @@
       }
     }
   },
-  "salOwesBody": "The advances were more than the pay. Nothing is paid: {amount} is taken off next month's pay.",
+  "salOwesBody": "What comes off the pay came to more than the pay. Nothing is paid: {amount} is taken off next month's pay.",
   "@salOwesBody": {
     "description": "UI text",
     "placeholders": {
@@ -8134,5 +8134,133 @@
         "type": "String"
       }
     }
+  },
+  "salJoinedOn": "Joined on {date}. There is no pay for a month before that.",
+  "@salJoinedOn": {
+    "description": "UI text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "salLeftOn": "Left on {date}. There is no pay for a month after that.",
+  "@salLeftOn": {
+    "description": "UI text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "salNoServiceMonth": "This person was not in the shop this month. There is no pay.",
+  "@salNoServiceMonth": {
+    "description": "UI text"
+  },
+  "salBeforeJoining": "{n, plural, =1{Before joining: 1 day} other{Before joining: {n} days}}",
+  "@salBeforeJoining": {
+    "description": "UI text",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "salAfterLeaving": "{n, plural, =1{After leaving: 1 day} other{After leaving: {n} days}}",
+  "@salAfterLeaving": {
+    "description": "UI text",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cannotReachTitle": "Cannot reach the server",
+  "@cannotReachTitle": {
+    "description": "UI text"
+  },
+  "cannotReachBody": "Signed in as {email}. Your shop is safe. The app will try again by itself when the connection is back.",
+  "@cannotReachBody": {
+    "description": "UI text",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotReachTrying": "Trying…",
+  "@cannotReachTrying": {
+    "description": "UI text"
+  },
+  "attRequestLeftOn": "Left the shop on {date}",
+  "@attRequestLeftOn": {
+    "description": "UI text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "attRequestLeft": "Has left the shop",
+  "@attRequestLeft": {
+    "description": "UI text"
+  },
+  "attApprovedOn": "Approved. The punch is on {who}'s page.",
+  "@attApprovedOn": {
+    "description": "UI text",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "attApprovedLeft": "Approved. {who} has left, so the punch is on their page under Staff > Former staff.",
+  "@attApprovedLeft": {
+    "description": "UI text",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "attSummaryFor": "Summary · {month}",
+  "@attSummaryFor": {
+    "description": "UI text",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "attNoPunchesIn": "No punches in {month}",
+  "@attNoPunchesIn": {
+    "description": "UI text",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "salRemoveAdvanceOf": "Remove the advance of {amount}",
+  "@salRemoveAdvanceOf": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salCarriedFromLast": "{amount} carried from last month is taken off this month.",
+  "@salCarriedFromLast": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tellCustomerTitle": "Tell the customer on WhatsApp?",
+  "@tellCustomerTitle": {
+    "description": "UI text"
   }
 }

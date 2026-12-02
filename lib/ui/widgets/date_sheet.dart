@@ -104,10 +104,19 @@ Future<TimeOfDay?> pickTimeSheet(
   String? title,
   TimeOfDay? latest,
 }) {
-  var minute = (initial.minute / 5).round() * 5;
-  if (minute == 60) minute = 55;
-  var picked = TimeOfDay(hour: initial.hour, minute: minute);
   int mins(TimeOfDay t) => t.hour * 60 + t.minute;
+  // The wheel opens on a time the sheet itself accepts. Without [latest] the
+  // nearest step will do. With it, the wheel opens on the last step that is
+  // not after [latest] (1:30 at 1:33): the nearest step can lie after it, and
+  // "Done" with nothing changed was then refused (fix prompt 113, A3).
+  final base = latest != null && mins(initial) > mins(latest)
+      ? latest
+      : initial;
+  var minute = latest == null
+      ? (base.minute / 5).round() * 5
+      : (base.minute ~/ 5) * 5;
+  if (minute == 60) minute = 55;
+  var picked = TimeOfDay(hour: base.hour, minute: minute);
   // With [latest] (today, for something that already happened): the quick
   // times still to come are not offered, and a later wheel time is refused
   // with a reason (fix prompt 108, A3).

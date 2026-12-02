@@ -151,9 +151,36 @@ class MonthSummary {
     required this.openDays,
     required this.absent,
     required this.weeklyOffs,
+    this.start,
+    this.end,
+    this.daysBefore = 0,
+    this.workingBefore = 0,
+    this.daysAfter = 0,
+    this.workingAfter = 0,
+    this.noPay = false,
   });
 
   final List<WorkDay> days;
+
+  /// The first day this person counts from: the day they joined, or the first
+  /// punch that counts if that is earlier. Null when not known.
+  final DateTime? start;
+
+  /// The last day they count to: the day they left, or their last punch if
+  /// later. Null while they are still here.
+  final DateTime? end;
+
+  /// Days of this month before [start] / after [end]: not absent, not
+  /// worked, not paid. [workingBefore] and [workingAfter] leave out the
+  /// weekly days off among them.
+  final int daysBefore;
+  final int workingBefore;
+  final int daysAfter;
+  final int workingAfter;
+
+  /// The whole month falls outside the time they were here: no amount, no
+  /// "Mark paid" (fix prompt 113, A1).
+  final bool noPay;
 
   /// Days they came in (a half day counts here too, see [halfDays]).
   final int present;
@@ -182,21 +209,36 @@ MonthSummary monthSummary(
   required int month,
   required DateTime now,
   DateTime? since,
+  DateTime? until,
 }) {
   final first = DateTime(year, month);
-  // Days before the person joined (or before the first punch, when that is
-  // not known) are not absences (fix prompt 108, A7).
-  final start = since == null ? null : _day(since);
   final next = DateTime(year, month + 1);
-  final inMonth = workDays(
-    punches,
-    rules,
-    now: now,
-  ).where((w) => !w.date.isBefore(first) && w.date.isBefore(next)).toList();
+  final all = workDays(punches, rules, now: now);
+  // The time a person was here: from the day they joined (or the first punch
+  // that counts, if that is earlier: the owner can approve a punch for the
+  // day before) to the day they left (or the last punch, if later). Days
+  // outside it are no time at all: not absent, not worked, not paid (fix
+  // prompts 108 A7 and 113 A1).
+  DateTime? start = since == null ? null : _day(since);
+  DateTime? end = until == null ? null : _day(until);
+  if (all.isNotEmpty) {
+    final firstPunch = all
+        .firstWhere((w) => w.punches.isNotEmpty, orElse: () => all.first)
+        .date;
+    final lastPunch = all
+        .lastWhere((w) => w.punches.isNotEmpty, orElse: () => all.last)
+        .date;
+    if (start != null && firstPunch.isBefore(start)) start = firstPunch;
+    if (end != null && lastPunch.isAfter(end)) end = lastPunch;
+  }
+  final inMonth = all
+      .where((w) => !w.date.isBefore(first) && w.date.isBefore(next))
+      .toList();
   final byDate = {for (final w in inMonth) w.date: w};
   final today = _day(now);
   var absent = 0;
   var weeklyOffs = 0;
+  var daysBefore = 0, workingBefore = 0, daysAfter = 0, workingAfter = 0;
   for (
     var d = first;
     d.isBefore(next);
@@ -205,13 +247,29 @@ MonthSummary monthSummary(
     final off = rules.weeklyOff.contains(d.weekday);
     if (off) weeklyOffs++;
     final before = start != null && d.isBefore(start);
+    final after = end != null && d.isAfter(end);
+    if (before) {
+      daysBefore++;
+      if (!off) workingBefore++;
+    }
+    if (after) {
+      daysAfter++;
+      if (!off) workingAfter++;
+    }
     if (!off &&
         !before &&
+        !after &&
         d.isBefore(today) &&
         !(byDate[d]?.present ?? false)) {
       absent++;
     }
   }
+  final monthDays = next.difference(first).inDays;
+  // The whole month lies outside the time they were here.
+  final noPay =
+      (start != null && !start.isBefore(next)) ||
+      (end != null && end.isBefore(first)) ||
+      daysBefore + daysAfter >= monthDays;
   return MonthSummary(
     days: inMonth,
     present: inMonth.where((w) => w.present).length,
@@ -222,6 +280,13 @@ MonthSummary monthSummary(
     openDays: inMonth.where((w) => w.open).length,
     absent: absent,
     weeklyOffs: weeklyOffs,
+    start: start,
+    end: end,
+    daysBefore: daysBefore,
+    workingBefore: workingBefore,
+    daysAfter: daysAfter,
+    workingAfter: workingAfter,
+    noPay: noPay,
   );
 }
 

@@ -514,6 +514,32 @@ void main() {
       },
     );
 
+    testWidgets('a financed bill shows its loan number, as the printed bill '
+        'does (fix prompt 113, A6)', (tester) async {
+      await pumpSales(
+        tester,
+        const SaleDetailScreen(id: 's-1'),
+        seed: [
+          _completed(
+            total: 18500,
+            paid: 2000,
+            method: 'Bajaj Finance',
+          ).copyWith(financeRef: 'BFL12345'),
+        ],
+      );
+      expect(find.text('Loan / App No'), findsOneWidget);
+      expect(find.text('BFL12345'), findsOneWidget);
+    });
+
+    testWidgets('a bill that is not financed has no such row', (tester) async {
+      await pumpSales(
+        tester,
+        const SaleDetailScreen(id: 's-1'),
+        seed: [_completed(total: 1000, paid: 1000)],
+      );
+      expect(find.text('Loan / App No'), findsNothing);
+    });
+
     testWidgets('staff see what is owed and are told they may not collect', (
       tester,
     ) async {

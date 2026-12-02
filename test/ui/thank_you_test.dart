@@ -49,4 +49,35 @@ void main() {
     expect(opened.single.path, '/919876543210');
     expect(opened.single.queryParameters['text'], 'Thank you, Ravi');
   });
+
+  testWidgets('a sheet used for a second case can have its own heading', (
+    tester,
+  ) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const Scaffold(body: SizedBox());
+          },
+        ),
+      ),
+    );
+    final done = offerThankYou(
+      ctx,
+      phone: '98765 43210',
+      message: 'Your phone could not be repaired',
+      title: 'Tell the customer on WhatsApp?',
+      open: (_, _) async {},
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tell the customer on WhatsApp?'), findsOneWidget);
+    expect(find.text('Say thank you on WhatsApp?'), findsNothing);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    await done;
+  });
 }

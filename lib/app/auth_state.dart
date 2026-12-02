@@ -136,6 +136,16 @@ class AuthState extends ChangeNotifier {
 
   ShopUser? get user => _user;
 
+  /// The app could not find out which shop this login belongs to (no
+  /// connection, a timeout, an error): a third answer, apart from "has a
+  /// shop" and "has none". While it is true the app shows "Cannot reach the
+  /// server", never the set-up form (fix prompt 113, A2).
+  bool _cannotFindOut = false;
+  bool get cannotFindOut => _cannotFindOut;
+
+  /// Tries again on its own while [cannotFindOut].
+  Timer? _retryTimer;
+
   /// The name typed at sign-up. Firebase fires the signed-in event before
   /// updateDisplayName lands, so the member document was written with no
   /// name and the Staff page showed the email (report 2 #6).
@@ -231,7 +241,37 @@ class AuthState extends ChangeNotifier {
   void dispose() {
     _subscription?.cancel();
     _memberWatch?.cancel();
+    _retryTimer?.cancel();
     super.dispose();
+  }
+
+  /// A read that may say a document is not there only when the SERVER said
+  /// so. The phone's cache can hold a document, but its silence proves
+  /// nothing: an absence is asked again of the server, and a server that
+  /// cannot be reached is an error, not "none" (fix prompt 113, A2).
+  Future<DocumentSnapshot<Map<String, dynamic>>> _sure(
+    DocumentReference<Map<String, dynamic>> ref,
+  ) async {
+    final first = await ref.get();
+    if (first.exists || !first.metadata.isFromCache) return first;
+    return ref.get(const GetOptions(source: Source.server));
+  }
+
+  /// Asked again, by the person ("Try again") or by the timer.
+  Future<void> retrySignIn() async {
+    final current = auth?.currentUser;
+    if (current == null) return;
+    await _resolveShop(current);
+    notifyListeners();
+  }
+
+  void _scheduleRetry() {
+    _retryTimer?.cancel();
+    if (!_cannotFindOut) return;
+    _retryTimer = Timer(const Duration(seconds: 8), () async {
+      if (!_cannotFindOut) return;
+      await retrySignIn();
+    });
   }
 
   Future<void> _onAuthChanged(User? firebaseUser) async {
@@ -240,6 +280,8 @@ class AuthState extends ChangeNotifier {
       _shopId = null;
       _shopName = null;
       _loading = false;
+      _cannotFindOut = false;
+      _retryTimer?.cancel();
       notifyListeners();
       return;
     }
@@ -269,8 +311,10 @@ class AuthState extends ChangeNotifier {
     }
 
     try {
-      final profile = await userDoc(db, firebaseUser.uid).get();
+      final profile = await _sure(userDoc(db, firebaseUser.uid));
       final storedShopId = (profile.data()?['shopId'] ?? '').toString();
+      _cannotFindOut = false;
+      _error = null;
 
       if (storedShopId.isNotEmpty) {
         await _loadMembership(db, firebaseUser, storedShopId);
@@ -293,9 +337,13 @@ class AuthState extends ChangeNotifier {
         _shopName = null;
       }
     } catch (e) {
-      // Signed in but we cannot read the membership. Treated as "no shop"
-      // rather than as admin of something: guessing upwards here would hand
-      // somebody access to a shop on a failed read.
+      // Signed in, but the read failed: the app does not know whether this
+      // login has a shop. That is NOT "no shop": the router shows "Cannot
+      // reach the server" (never the set-up form, which offers "Create the
+      // shop" and "Delete my account" to the owner of a shop) and this tries
+      // again by itself. Nothing is guessed upwards either: no role is
+      // granted on a failed read.
+      _cannotFindOut = true;
       _error = 'Could not read your shop. ${plainError(e)}';
       _user = ShopUser(
         uid: firebaseUser.uid,
@@ -304,6 +352,8 @@ class AuthState extends ChangeNotifier {
         role: Role.staff,
       );
       _shopId = null;
+      _shopName = null;
+      _scheduleRetry();
     }
   }
 
@@ -313,7 +363,7 @@ class AuthState extends ChangeNotifier {
     String shopId,
   ) async {
     final scope = ShopScope(shopId: shopId, firestore: db);
-    final memberDoc = await scope.members.doc(firebaseUser.uid).get();
+    final memberDoc = await _sure(scope.members.doc(firebaseUser.uid));
     final member = memberDoc.exists
         ? ShopMember.fromMap(firebaseUser.uid, memberDoc.data()!)
         : null;
@@ -347,9 +397,14 @@ class AuthState extends ChangeNotifier {
 
     _watchMember(scope, firebaseUser);
 
-    final shopDoc = await scope.shop.get();
+    // The shop's name is only shown; membership is already known, so a
+    // failed read of it does not stop the person getting in.
+    String shopName = '';
+    try {
+      shopName = ((await scope.shop.get()).data()?['name'] ?? '').toString();
+    } catch (_) {}
     _shopId = shopId;
-    _shopName = (shopDoc.data()?['name'] ?? '').toString();
+    _shopName = shopName;
     _user = ShopUser(
       uid: firebaseUser.uid,
       email: firebaseUser.email ?? member.email,
@@ -403,7 +458,7 @@ class AuthState extends ChangeNotifier {
 
     // Found at a path computed from their own email. Searching the shops
     // collection is not an option for somebody who may read none of it.
-    final pending = await pendingInvite(db, email).get();
+    final pending = await _sure(pendingInvite(db, email));
     if (!pending.exists) return false;
 
     final invite = ShopInvite.fromMap(email, pending.data()!);
@@ -522,6 +577,8 @@ class AuthState extends ChangeNotifier {
     _user = null;
     _shopId = null;
     _shopName = null;
+    _cannotFindOut = false;
+    _retryTimer?.cancel();
     notifyListeners();
   }
 

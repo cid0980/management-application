@@ -303,6 +303,36 @@ await check('the admin reads, writes and removes them', async () => {
 await check('another shop reads nothing', () =>
   assertFails(getDocs(collection(b, 'shops/shop-a/formerMembers'))));
 
+console.log('\n--- the profile points at one shop (fix prompt 113, A2) ---');
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, 'users/uid-a'), { shopId: 'shop-a' });
+  await setDoc(doc(db, 'users/uid-b'), { shopId: 'shop-b' });
+  // Removed from shop-a long ago; the pointer was left behind.
+  await setDoc(doc(db, 'users/uid-stale'), { shopId: 'shop-a' });
+});
+const staleDb = env.authenticatedContext('uid-stale', { email: 'stale@shop.com' }).firestore();
+await check('a shop owner cannot point their profile at a second shop', () =>
+  assertFails(setDoc(doc(a, 'users/uid-a'), { shopId: 'shop-b', email: 'a@shop.com' })));
+await check('writing the same shop again is fine', () =>
+  assertSucceeds(setDoc(doc(a, 'users/uid-a'),
+    { shopId: 'shop-a', email: 'a@shop.com' })));
+await check('a stale pointer (no longer a member) can be pointed at a new shop', () =>
+  assertSucceeds(setDoc(doc(staleDb, 'users/uid-stale'),
+    { shopId: 'shop-new', email: 'stale@shop.com' })));
+await check('a profile with no shop gets one', async () => {
+  const fresh = env.authenticatedContext('uid-fresh', { email: 'f@shop.com' }).firestore();
+  await assertSucceeds(setDoc(doc(fresh, 'users/uid-fresh'), { email: 'f@shop.com' }));
+  await assertSucceeds(setDoc(doc(fresh, 'users/uid-fresh'),
+    { shopId: 'shop-new', email: 'f@shop.com' }));
+});
+await check('a person still deletes their own profile', () =>
+  assertSucceeds(deleteDoc(doc(b, 'users/uid-b'))));
+await check('nobody reads or writes another person\'s profile', async () => {
+  await assertFails(getDoc(doc(a, 'users/uid-stale')));
+  await assertFails(setDoc(doc(a, 'users/uid-stale'), { shopId: 'x' }));
+});
+
 console.log('\n--- an invited person joins ---');
 await env.withSecurityRulesDisabled(async (ctx) => {
   const db = ctx.firestore();

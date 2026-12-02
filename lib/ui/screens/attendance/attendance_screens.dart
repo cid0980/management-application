@@ -239,8 +239,9 @@ String punchProblemText(AppLocalizations l10n, PunchProblem p) => switch (p) {
   PunchProblem.sameKindTwice => l10n.punchSameKindTwice,
 };
 
-/// Runs a punch write; a refusal is said, not swallowed.
-Future<void> _guardPunch(
+/// Runs a punch write; a refusal is said, not swallowed. True when it was
+/// written.
+Future<bool> _guardPunch(
   BuildContext context,
   Future<void> Function() w,
 ) async {
@@ -248,10 +249,12 @@ Future<void> _guardPunch(
   final l10n = context.l10n;
   try {
     await w();
+    return true;
   } on PunchProblemException catch (e) {
     messenger.showSnackBar(
       SnackBar(content: Text(punchProblemText(l10n, e.problem))),
     );
+    return false;
   }
 }
 
@@ -482,18 +485,81 @@ class AttendanceScreen extends StatelessWidget {
           if (repo.requests.where((r) => r.pending).isEmpty)
             Text(l10n.attNoRequests)
           else
-            for (final r in repo.requests.where((r) => r.pending))
-              _RequestTile(request: r),
+            _PendingRequests(
+              requests: repo.requests.where((r) => r.pending).toList(),
+              members: members,
+            ),
         ],
       ),
     );
   }
 }
 
+/// The requests waiting, each knowing whether its person is still in the
+/// shop. One from somebody who has left says so, and where its punch will go
+/// (fix prompt 113, A4).
+class _PendingRequests extends StatelessWidget {
+  const _PendingRequests({required this.requests, required this.members});
+
+  final List<PunchRequest> requests;
+  final List<ShopMember> members;
+
+  @override
+  Widget build(BuildContext context) {
+    final here = {for (final m in members) m.uid};
+    ShopRepository? shops;
+    try {
+      shops = context.read<ShopRepository>();
+    } on ProviderNotFoundException {
+      shops = null;
+    }
+    final shopId = context.read<AuthState>().shopId;
+    Widget column(Map<String, FormerMember> former) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final r in requests)
+          _RequestTile(
+            request: r,
+            hasLeft: !here.contains(r.uid),
+            leftOn: former[r.uid]?.leftAt,
+          ),
+      ],
+    );
+    // Only the owner reads who has left, and the owner is who sees this page.
+    if (shops == null || shopId == null) return column(const {});
+    return StreamBuilder<List<FormerMember>>(
+      stream: shops.watchFormerMembers(shopId),
+      builder: (_, s) =>
+          column({for (final f in s.data ?? const <FormerMember>[]) f.uid: f}),
+    );
+  }
+}
+
 class _RequestTile extends StatelessWidget {
-  const _RequestTile({required this.request});
+  const _RequestTile({
+    required this.request,
+    this.hasLeft = false,
+    this.leftOn,
+  });
 
   final PunchRequest request;
+
+  /// The person is no longer in the shop.
+  final bool hasLeft;
+  final DateTime? leftOn;
+
+  /// Says where an approved punch went.
+  void _approved(BuildContext context, PunchRequest r) {
+    final l10n = context.l10n;
+    final who = r.name.isEmpty ? l10n.owedSellerUnnamed : r.name;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          hasLeft ? l10n.attApprovedLeft(who) : l10n.attApprovedOn(who),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -513,6 +579,14 @@ class _RequestTile extends StatelessWidget {
               ' · ${formatDayTime(r.claimedAt.toLocal())}',
               style: Theme.of(context).textTheme.titleSmall,
             ),
+            if (hasLeft)
+              Text(
+                key: Key('att-request-left-${r.id}'),
+                leftOn == null
+                    ? l10n.attRequestLeft
+                    : l10n.attRequestLeftOn(formatDay(leftOn!)),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             Text(_reasonText(context, r.reason)),
             if (r.note.isNotEmpty) Text(r.note),
             const SizedBox(height: 8),
@@ -542,7 +616,7 @@ class _RequestTile extends StatelessWidget {
                       latest: today ? TimeOfDay.fromDateTime(now) : null,
                     );
                     if (t == null || !context.mounted) return;
-                    await _guardPunch(
+                    final done = await _guardPunch(
                       context,
                       () => repo.decide(
                         r,
@@ -551,15 +625,19 @@ class _RequestTile extends StatelessWidget {
                         at: DateTime(c.year, c.month, c.day, t.hour, t.minute),
                       ),
                     );
+                    if (done && context.mounted) _approved(context, r);
                   },
                 ),
                 ActionTile(
                   icon: Icons.check,
                   label: l10n.attApprove,
-                  onTap: () => _guardPunch(
-                    context,
-                    () => repo.decide(r, approve: true, by: me),
-                  ),
+                  onTap: () async {
+                    final done = await _guardPunch(
+                      context,
+                      () => repo.decide(r, approve: true, by: me),
+                    );
+                    if (done && context.mounted) _approved(context, r);
+                  },
                 ),
               ],
             ),
@@ -593,6 +671,11 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
   String _memberName = '';
   StreamSubscription<List<ShopMember>>? _members;
 
+  /// When they left, from the owner's record of former staff (null while
+  /// they are in the shop, and for staff looking at their own page).
+  DateTime? _left;
+  StreamSubscription<List<FormerMember>>? _former;
+
   @override
   void initState() {
     super.initState();
@@ -612,15 +695,32 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
           setState(() {
             _joined = m.addedAt;
             _memberName = m.label;
+            // Back in the shop: not "left".
+            _left = null;
           });
         }
       });
+      // Only the owner can read who has left; a person who has, is no longer
+      // in the member list above.
+      if (context.read<AuthState>().isAdmin) {
+        _former = shops.watchFormerMembers(shopId).listen((all) {
+          final f = all.where((f) => f.uid == widget.uid).firstOrNull;
+          if (f != null && mounted && _memberName.isEmpty) {
+            setState(() {
+              _joined ??= f.joinedAt;
+              _memberName = f.label;
+              _left = f.leftAt;
+            });
+          }
+        }, onError: (_) {});
+      }
     });
   }
 
   @override
   void dispose() {
     _members?.cancel();
+    _former?.cancel();
     super.dispose();
   }
 
@@ -639,6 +739,9 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     }
     return first;
   }
+
+  static String _monthLabel(DateTime m) =>
+      '${m.month.toString().padLeft(2, '0')}/${m.year}';
 
   bool get _inWindow {
     final now = DateTime.now();
@@ -680,6 +783,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
       month: _month.month,
       now: now,
       since: joined,
+      until: _left,
     );
     final hours = (s.minutes / 60).toStringAsFixed(1);
     return Scaffold(
@@ -720,7 +824,8 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
             ],
           ),
           FactsCard(
-            title: l10n.attSummary,
+            // The month shown, not "This month" above another month (A5.1).
+            title: l10n.attSummaryFor(_monthLabel(_month)),
             rows: [
               FactRow(l10n.attDaysWorked, '${s.daysWorked}'),
               FactRow(l10n.attHours, hours),
@@ -758,7 +863,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               label: Text(l10n.attAddPunch),
             ),
           const SizedBox(height: 8),
-          if (s.days.isEmpty) Text(l10n.attNoPunches),
+          if (s.days.isEmpty) Text(l10n.attNoPunchesIn(_monthLabel(_month))),
           for (final d in s.days.reversed)
             Card(
               key: Key('att-day-${d.date.day}'),

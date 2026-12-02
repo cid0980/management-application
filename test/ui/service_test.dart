@@ -454,6 +454,27 @@ void main() {
       expect(store.byId('a')!.status, 'Returned');
       expect(store.byId('a')!.complaintNotes, contains('Beyond repair'));
     });
+
+    testWidgets('returned unrepaired: the WhatsApp sheet is not "thank you" '
+        '(fix prompt 113, A6)', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      await tester.ensureVisible(find.text('Returned unrepaired'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Returned unrepaired'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('return-reason')),
+        'Beyond repair',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Return it'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tell the customer on WhatsApp?'), findsOneWidget);
+      expect(find.text('Say thank you on WhatsApp?'), findsNothing);
+    });
   });
 
   group('what an intake files', () {

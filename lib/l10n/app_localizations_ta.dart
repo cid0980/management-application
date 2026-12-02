@@ -6196,7 +6196,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get salMonthly => 'மாதாந்திர';
 
   @override
-  String get salNegative => 'முன்பணம் சம்பளத்தை விட அதிகம்.';
+  String get salNegative =>
+      'சம்பளத்திலிருந்து கழிக்க வேண்டியது சம்பளத்தை விட அதிகம்.';
 
   @override
   String get salNet => 'கொடுக்க வேண்டியது';
@@ -6229,7 +6230,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String salOpenDays(int n) {
-    return 'வெளியேறும் பதிவு இல்லாத $n நாட்கள்: முதலில் சரிசெய்யவும்';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'வெளியேறும் பதிவு இல்லாத $n நாட்கள்: முதலில் சரிசெய்யவும்',
+      one: 'வெளியேறும் பதிவு இல்லாத 1 நாள்: முதலில் சரிசெய்யவும்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6562,7 +6569,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String salOwesBody(String amount) {
-    return 'முன்பணம் சம்பளத்தை விட அதிகம். எதுவும் செலுத்தப்படாது: $amount அடுத்த மாத சம்பளத்தில் கழிக்கப்படும்.';
+    return 'சம்பளத்திலிருந்து கழிக்க வேண்டியது சம்பளத்தை விட அதிகம். எதுவும் செலுத்தப்படாது: $amount அடுத்த மாத சம்பளத்தில் கழிக்கப்படும்.';
   }
 
   @override
@@ -6809,4 +6816,92 @@ class AppLocalizationsTa extends AppLocalizations {
   String owedPhoneOfPrice(String owed, String price) {
     return '$price-ல் $owed மீதம்';
   }
+
+  @override
+  String salJoinedOn(String date) {
+    return '$date அன்று சேர்ந்தார். அதற்கு முந்தைய மாதத்துக்குச் சம்பளம் இல்லை.';
+  }
+
+  @override
+  String salLeftOn(String date) {
+    return '$date அன்று விலகினார். அதற்குப் பிந்தைய மாதத்துக்குச் சம்பளம் இல்லை.';
+  }
+
+  @override
+  String get salNoServiceMonth =>
+      'இந்த மாதம் இவர் கடையில் இல்லை. சம்பளம் இல்லை.';
+
+  @override
+  String salBeforeJoining(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'சேரும் முன்: $n நாட்கள்',
+      one: 'சேரும் முன்: 1 நாள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String salAfterLeaving(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'விலகிய பின்: $n நாட்கள்',
+      one: 'விலகிய பின்: 1 நாள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cannotReachTitle => 'சேவையகத்தை அடைய முடியவில்லை';
+
+  @override
+  String cannotReachBody(String email) {
+    return '$email ஆக உள்நுழைந்துள்ளீர்கள். உங்கள் கடை பாதுகாப்பாக உள்ளது. இணைப்பு வந்ததும் செயலி தானாக மீண்டும் முயலும்.';
+  }
+
+  @override
+  String get cannotReachTrying => 'முயல்கிறது…';
+
+  @override
+  String attRequestLeftOn(String date) {
+    return '$date அன்று கடையை விட்டு விலகினார்';
+  }
+
+  @override
+  String get attRequestLeft => 'கடையை விட்டு விலகிவிட்டார்';
+
+  @override
+  String attApprovedOn(String who) {
+    return 'அனுமதிக்கப்பட்டது. பதிவு $who பக்கத்தில் உள்ளது.';
+  }
+
+  @override
+  String attApprovedLeft(String who) {
+    return 'அனுமதிக்கப்பட்டது. $who விலகிவிட்டதால், பதிவு பணியாளர்கள் > முன்னாள் பணியாளர்கள் என்பதில் அவர் பக்கத்தில் உள்ளது.';
+  }
+
+  @override
+  String attSummaryFor(String month) {
+    return 'சுருக்கம் · $month';
+  }
+
+  @override
+  String attNoPunchesIn(String month) {
+    return '$month மாதத்தில் பதிவுகள் இல்லை';
+  }
+
+  @override
+  String salRemoveAdvanceOf(String amount) {
+    return '$amount முன்பணத்தை நீக்கு';
+  }
+
+  @override
+  String salCarriedFromLast(String amount) {
+    return 'கடந்த மாதத்திலிருந்து கொண்டுவந்த $amount இந்த மாதம் கழிக்கப்படும்.';
+  }
+
+  @override
+  String get tellCustomerTitle => 'வாடிக்கையாளருக்கு WhatsApp-ல் தெரிவிக்கவா?';
 }

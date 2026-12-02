@@ -2261,6 +2261,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           key: Key('purchase-$key'),
           controller: _c[key],
           keyboardType: keyboardFor(key) ?? keyboard,
+          textCapitalization: capitalizationFor(key),
           maxLines: lines,
           // The app-wide typing rule for this kind of box (input_rules.dart).
           inputFormatters: inputRuleFor(key),

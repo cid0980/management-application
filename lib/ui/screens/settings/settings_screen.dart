@@ -1396,6 +1396,7 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
         key: Key('shop-$key'),
         controller: c,
         keyboardType: keyboardFor(key) ?? keyboard,
+        textCapitalization: capitalizationFor(key),
         maxLines: lines,
         inputFormatters: inputRuleFor(key),
         maxLength: maxDigitsFor(key),

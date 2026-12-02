@@ -119,6 +119,9 @@ class SaleDetailScreen extends StatelessWidget {
               context.l10n.financePays(sale.paymentMethod): rupees(
                 sale.total - sale.amountPaid,
               ),
+            // The loan / application number, as on the printed bill (A6.4).
+            if (sale.isFinanced && sale.financeRef.isNotEmpty)
+              context.l10n.financeRefLabel: sale.financeRef,
             if (sale.isFinanced)
               context.l10n.customerOwes: context.l10n.nothingFinancedThrough(
                 sale.paymentMethod,

@@ -28,6 +28,7 @@ import '../ui/screens/second_hand/owed_to_sellers_screen.dart';
 import '../ui/screens/second_hand/second_hand_detail_screen.dart';
 import '../ui/screens/second_hand/second_hand_list_screen.dart';
 import '../ui/screens/settings/settings_screen.dart';
+import '../ui/screens/shops/cannot_reach_screen.dart';
 import '../ui/screens/shops/create_shop_screen.dart';
 import '../ui/screens/service/service_detail_screen.dart';
 import '../ui/screens/service/service_list_screen.dart';
@@ -75,6 +76,16 @@ GoRouter buildRouter(AuthState auth) {
 
       if (!auth.signedIn) return _isPublic(location) ? null : '/login';
 
+      // The app could not find out whether this login has a shop. That is
+      // not "no shop": say so, and try again, rather than offering the
+      // set-up form (fix prompt 113, A2).
+      if (auth.cannotFindOut) {
+        return location == '/cannot-reach' ? null : '/cannot-reach';
+      }
+      if (location == '/cannot-reach') {
+        return auth.hasShop ? '/dashboard' : '/shop/new';
+      }
+
       // An account with no shop. Every screen in this app reads a shop's
       // data, so there is genuinely nothing to show them until they make one
       // — and a dashboard full of zeroes would look like a broken app rather
@@ -101,6 +112,10 @@ GoRouter buildRouter(AuthState auth) {
       GoRoute(
         path: '/shop/new',
         pageBuilder: (_, s) => _page(s, const CreateShopScreen()),
+      ),
+      GoRoute(
+        path: '/cannot-reach',
+        pageBuilder: (_, s) => _page(s, const CannotReachScreen()),
       ),
       // First-run setup was a screen of its own in the React app, where an
       // admin account had to be made before anything else. Here signing up IS

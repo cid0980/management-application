@@ -183,6 +183,9 @@ Future<void> offerThankYou(
   BuildContext context, {
   required String phone,
   required String message,
+  // A sheet used for a second case gets its own heading: a phone that was
+  // not repaired is not "thank you" (fix prompt 113, A6).
+  String? title,
   @visibleForTesting
   Future<void> Function(BuildContext context, Uri uri) open = openContactLink,
 }) async {
@@ -191,7 +194,7 @@ Future<void> offerThankYou(
   final send = await showInputSheet<bool>(
     context: context,
     builder: (sheet) => InputSheet(
-      title: Text(sheet.l10n.thankYouTitle),
+      title: Text(title ?? sheet.l10n.thankYouTitle),
       content: Text(message),
       actions: [
         TextButton(

@@ -1041,6 +1041,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         key: Key('service-$key'),
         controller: _c[key],
         keyboardType: keyboardFor(key) ?? keyboard,
+        textCapitalization: capitalizationFor(key),
         maxLines: lines,
         // The app-wide typing rule for this kind of box (input_rules.dart).
         inputFormatters: inputRuleFor(key),

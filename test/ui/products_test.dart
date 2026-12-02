@@ -180,6 +180,18 @@ void main() {
     });
   });
 
+  testWidgets('the Name box starts each word with a capital, like the other '
+      'forms (fix prompt 113, A6)', (tester) async {
+    await pumpProducts(tester, const ProductListScreen(), seed: []);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    TextCapitalization of(String key) =>
+        tester.widget<TextField>(find.byKey(Key(key))).textCapitalization;
+    expect(of('product-name'), TextCapitalization.words);
+    expect(of('product-notes'), TextCapitalization.sentences);
+    expect(of('product-sku'), TextCapitalization.none);
+  });
+
   group('the form cannot set a count', () {
     testWidgets('a new product is saved at zero, whatever is typed elsewhere', (
       tester,

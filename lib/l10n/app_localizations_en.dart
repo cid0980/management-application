@@ -6284,7 +6284,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salMonthly => 'Monthly';
 
   @override
-  String get salNegative => 'The advances were more than the pay.';
+  String get salNegative => 'What comes off the pay came to more than the pay.';
 
   @override
   String get salNet => 'To pay';
@@ -6317,7 +6317,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String salOpenDays(int n) {
-    return '$n days without a punch out: settle them first';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days without a punch out: settle them first',
+      one: '1 day without a punch out: settle it first',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6656,7 +6662,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String salOwesBody(String amount) {
-    return 'The advances were more than the pay. Nothing is paid: $amount is taken off next month\'s pay.';
+    return 'What comes off the pay came to more than the pay. Nothing is paid: $amount is taken off next month\'s pay.';
   }
 
   @override
@@ -6900,4 +6906,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String owedPhoneOfPrice(String owed, String price) {
     return '$owed left of $price';
   }
+
+  @override
+  String salJoinedOn(String date) {
+    return 'Joined on $date. There is no pay for a month before that.';
+  }
+
+  @override
+  String salLeftOn(String date) {
+    return 'Left on $date. There is no pay for a month after that.';
+  }
+
+  @override
+  String get salNoServiceMonth =>
+      'This person was not in the shop this month. There is no pay.';
+
+  @override
+  String salBeforeJoining(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Before joining: $n days',
+      one: 'Before joining: 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String salAfterLeaving(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'After leaving: $n days',
+      one: 'After leaving: 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cannotReachTitle => 'Cannot reach the server';
+
+  @override
+  String cannotReachBody(String email) {
+    return 'Signed in as $email. Your shop is safe. The app will try again by itself when the connection is back.';
+  }
+
+  @override
+  String get cannotReachTrying => 'Trying…';
+
+  @override
+  String attRequestLeftOn(String date) {
+    return 'Left the shop on $date';
+  }
+
+  @override
+  String get attRequestLeft => 'Has left the shop';
+
+  @override
+  String attApprovedOn(String who) {
+    return 'Approved. The punch is on $who\'s page.';
+  }
+
+  @override
+  String attApprovedLeft(String who) {
+    return 'Approved. $who has left, so the punch is on their page under Staff > Former staff.';
+  }
+
+  @override
+  String attSummaryFor(String month) {
+    return 'Summary · $month';
+  }
+
+  @override
+  String attNoPunchesIn(String month) {
+    return 'No punches in $month';
+  }
+
+  @override
+  String salRemoveAdvanceOf(String amount) {
+    return 'Remove the advance of $amount';
+  }
+
+  @override
+  String salCarriedFromLast(String amount) {
+    return '$amount carried from last month is taken off this month.';
+  }
+
+  @override
+  String get tellCustomerTitle => 'Tell the customer on WhatsApp?';
 }

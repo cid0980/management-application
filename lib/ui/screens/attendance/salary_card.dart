@@ -1,3 +1,4 @@
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -100,6 +101,9 @@ class _SalaryCardState extends State<SalaryCard> {
             advances: monthAdvances,
             lines: List.of(_lines),
           );
+    // A month wholly before the person joined or after they left has no
+    // pay (fix prompt 113, A1). One already closed still shows what it was.
+    final outside = widget.summary.noPay && saved?.paid != true;
     // Paid is frozen; a draft (or nothing saved) shows the live sum.
     final shown = saved != null && saved.paid
         ? saved
@@ -123,7 +127,14 @@ class _SalaryCardState extends State<SalaryCard> {
               children: [
                 Expanded(
                   child: Text(
-                    rate == null
+                    // A closed month shows the pay it was closed with, not
+                    // the rate set since (A5.5).
+                    saved != null && saved.paid
+                        ? l10n.salRateIs(
+                            _basisName(context, saved.basis),
+                            rupees(saved.rate),
+                          )
+                        : rate == null
                         ? l10n.salNoRate
                         : l10n.salRateIs(
                             _basisName(context, rate.basis),
@@ -139,7 +150,16 @@ class _SalaryCardState extends State<SalaryCard> {
                   ),
               ],
             ),
-            if (shown != null) ...[
+            if (outside)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  _outsideText(l10n),
+                  key: const Key('salary-outside'),
+                  style: theme.textTheme.bodyMedium,
+                ),
+              )
+            else if (shown != null) ...[
               const Divider(),
               // Named by how this person is paid, so a monthly salary on day 1
               // is not read as "days worked" (owner decision, build 113).
@@ -151,11 +171,21 @@ class _SalaryCardState extends State<SalaryCard> {
                 PayBasis.daily => l10n.salGrossDaily,
                 PayBasis.hourly => l10n.salGrossHourly,
               }, shown.gross),
+              // The days that are nobody's pay: before they joined, after
+              // they left (shown as days, not as "Absent").
+              if (widget.summary.daysBefore > 0)
+                _noteRow(l10n.salBeforeJoining(widget.summary.daysBefore)),
+              if (widget.summary.daysAfter > 0)
+                _noteRow(l10n.salAfterLeaving(widget.summary.daysAfter)),
               if (shown.lateDeduction > 0)
                 _row(l10n.salLate(shown.lateMarks), -shown.lateDeduction),
               if (shown.overtimePay > 0)
                 _row(l10n.salOvertime, shown.overtimePay),
               if (shown.advances > 0) _row(l10n.salAdvances, -shown.advances),
+              // Carried from a month that ended owing: its own line, not an
+              // advance (A5.3).
+              if (shown.carriedIn > 0)
+                _row(l10n.salCarriedLine, -shown.carriedIn),
               for (final l in shown.lines) _row(l.label, l.amount),
               const Divider(),
               _row(l10n.salNet, shown.net, bold: true),
@@ -203,7 +233,7 @@ class _SalaryCardState extends State<SalaryCard> {
                 ),
             ] else if (!isAdmin)
               Text(l10n.salNotYet),
-            if (isAdmin) ...[
+            if (isAdmin && !outside) ...[
               const SizedBox(height: 10),
               // Each advance can be taken back here, with its expense
               // (one payment, two views — A2).
@@ -222,7 +252,9 @@ class _SalaryCardState extends State<SalaryCard> {
                     if (saved?.paid != true && !a.carried)
                       IconButton(
                         key: Key('salary-advance-remove-${a.id}'),
-                        tooltip: l10n.salRemoveAdvance,
+                        // Says what the button does, not the question of
+                        // the dialog it opens (A5.6).
+                        tooltip: l10n.salRemoveAdvanceOf(rupees(a.amount)),
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () => _removeAdvance(repo, a),
                       ),
@@ -274,6 +306,23 @@ class _SalaryCardState extends State<SalaryCard> {
         ),
       ),
     );
+  }
+
+  Widget _noteRow(String text) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+  );
+
+  /// Why this month has no pay: before they joined, or after they left.
+  String _outsideText(AppLocalizations l10n) {
+    final s = widget.summary;
+    final first = DateTime(widget.year, widget.month);
+    if (s.end != null && s.end!.isBefore(first)) {
+      return l10n.salLeftOn(formatDay(s.end!));
+    }
+    return s.start == null
+        ? l10n.salNoServiceMonth
+        : l10n.salJoinedOn(formatDay(s.start!));
   }
 
   Widget _row(String label, num amount, {bool bold = false}) => Padding(
@@ -521,6 +570,8 @@ class _SalaryCardState extends State<SalaryCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (owes) Text(l10n.salOwesBody(rupees(-month.net))),
+                if (month.carriedIn > 0)
+                  Text(l10n.salCarriedFromLast(rupees(month.carriedIn))),
                 Text(l10n.salCloses(monthName, widget.name)),
                 if (notOver) ...[
                   const SizedBox(height: 6),

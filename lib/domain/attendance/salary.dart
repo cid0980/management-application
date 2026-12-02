@@ -133,6 +133,7 @@ class SalaryMonth {
     required this.advances,
     required this.lines,
     required this.net,
+    this.carriedIn = 0,
     this.status = SalaryStatus.draft,
     this.paidAt,
     this.method = '',
@@ -160,9 +161,14 @@ class SalaryMonth {
   final num lateDeduction;
   final num overtimePay;
   final num advances;
+
+  /// Taken off this month because last month ended owing (see
+  /// [SalaryAdvance.carried]). Its own line in the sum: it is not an advance
+  /// given this month (fix prompt 113, A5).
+  final num carriedIn;
   final List<SalaryLine> lines;
 
-  /// What is handed over. Below zero: the advances were more than the pay.
+  /// What is handed over. Below zero: what comes off was more than the pay.
   final num net;
   final SalaryStatus status;
   final DateTime? paidAt;
@@ -197,6 +203,7 @@ class SalaryMonth {
     lateDeduction: lateDeduction,
     overtimePay: overtimePay,
     advances: advances,
+    carriedIn: carriedIn,
     lines: lines,
     net: net,
     status: status ?? this.status,
@@ -229,6 +236,7 @@ class SalaryMonth {
       lateDeduction: asAmount(m['lateDeduction']),
       overtimePay: asAmount(m['overtimePay']),
       advances: asAmount(m['advances']),
+      carriedIn: asAmount(m['carriedIn']),
       lines: m['lines'] is Iterable
           ? [
               for (final l in m['lines'] as Iterable)
@@ -260,6 +268,7 @@ class SalaryMonth {
     'lateDeduction': lateDeduction,
     'overtimePay': overtimePay,
     'advances': advances,
+    'carriedIn': carriedIn,
     'lines': [for (final l in lines) l.toMap()],
     'net': net,
     'status': status.name,
@@ -296,6 +305,15 @@ SalaryMonth calculateSalary({
   // worked. The divisor (26, 30, the month's days) only sets what a day is
   // worth, so a full month is always the full salary, whatever the month's
   // number of Sundays. Daily pay is the days worked; hourly, the hours.
+  //
+  // Days before the person joined or after they left are unpaid. With a day
+  // of 26 (the working days) only their working days are taken off; with 30
+  // or the month's days, every calendar day is, the weekly days off too,
+  // since those are inside the month's pay (fix prompt 113, A1). A month
+  // wholly outside the time they were here pays nothing, whatever the basis.
+  final unpaidOutside = rules.payDays == PayDays.d26
+      ? summary.workingBefore + summary.workingAfter
+      : summary.daysBefore + summary.daysAfter;
   final offsWorked = summary.days.where((w) => w.weeklyOff && w.present).length;
   final num dayRate = switch (rate.basis) {
     PayBasis.monthly => rate.rate / divisor,
@@ -303,15 +321,17 @@ SalaryMonth calculateSalary({
     PayBasis.hourly => 0,
   };
   final double missed = summary.absent + summary.halfDays / 2;
-  final num gross = switch (rate.basis) {
-    PayBasis.monthly =>
-      (rate.rate - missed * dayRate + offsWorked * dayRate).clamp(
-        0,
-        double.infinity,
-      ),
-    PayBasis.daily => dayRate * worked,
-    PayBasis.hourly => rate.rate * hours,
-  };
+  final num gross = summary.noPay
+      ? 0
+      : switch (rate.basis) {
+          PayBasis.monthly =>
+            (rate.rate -
+                    (missed + unpaidOutside) * dayRate +
+                    offsWorked * dayRate)
+                .clamp(0, double.infinity),
+          PayBasis.daily => dayRate * worked,
+          PayBasis.hourly => rate.rate * hours,
+        };
   final double paidDays = switch (rate.basis) {
     PayBasis.monthly => dayRate == 0 ? 0 : gross / dayRate,
     PayBasis.daily => worked,
@@ -329,11 +349,19 @@ SalaryMonth calculateSalary({
   };
   final overtimeHours = summary.overtimeMin / 60;
   final num overtime = overtimeHours * rules.overtimePerHour;
-  final num advanced = advances
-      .where((a) => a.uid == uid && a.at.year == year && a.at.month == month)
+  final mine = advances.where(
+    (a) => a.uid == uid && a.at.year == year && a.at.month == month,
+  );
+  // An advance given this month, and what was carried in from a month that
+  // ended owing: two lines, not one (fix prompt 113, A5).
+  final num advanced = mine
+      .where((a) => !a.carried)
+      .fold<num>(0, (t, a) => t + a.amount);
+  final num carriedIn = mine
+      .where((a) => a.carried)
       .fold<num>(0, (t, a) => t + a.amount);
   final num extra = lines.fold<num>(0, (t, l) => t + l.amount);
-  final net = gross - late + overtime - advanced + extra;
+  final net = gross - late + overtime - advanced - carriedIn + extra;
 
   return SalaryMonth(
     uid: uid,
@@ -352,6 +380,7 @@ SalaryMonth calculateSalary({
     lateDeduction: roundMoney(late),
     overtimePay: roundMoney(overtime),
     advances: roundMoney(advanced),
+    carriedIn: roundMoney(carriedIn),
     lines: lines,
     net: roundMoney(net),
   );

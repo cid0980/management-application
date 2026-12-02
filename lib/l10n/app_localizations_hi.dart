@@ -6083,7 +6083,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get salMonthly => 'मासिक';
 
   @override
-  String get salNegative => 'एडवांस वेतन से ज़्यादा थे।';
+  String get salNegative => 'वेतन से जो कटना था वह वेतन से ज़्यादा था।';
 
   @override
   String get salNet => 'देना है';
@@ -6116,7 +6116,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String salOpenDays(int n) {
-    return '$n दिन बिना आउट पंच: पहले ठीक करें';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n दिन बिना आउट पंच: पहले ठीक करें',
+      one: '1 दिन बिना आउट पंच: पहले ठीक करें',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6447,7 +6453,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String salOwesBody(String amount) {
-    return 'अग्रिम वेतन से ज़्यादा था। कुछ नहीं दिया जाता: $amount अगले महीने के वेतन से कटेगा।';
+    return 'वेतन से जो कटना था वह वेतन से ज़्यादा था। कुछ नहीं दिया जाता: $amount अगले महीने के वेतन से कटेगा।';
   }
 
   @override
@@ -6690,4 +6696,92 @@ class AppLocalizationsHi extends AppLocalizations {
   String owedPhoneOfPrice(String owed, String price) {
     return '$price में से $owed बाकी';
   }
+
+  @override
+  String salJoinedOn(String date) {
+    return '$date को जुड़े। उससे पहले के महीने का वेतन नहीं बनता।';
+  }
+
+  @override
+  String salLeftOn(String date) {
+    return '$date को गए। उसके बाद के महीने का वेतन नहीं बनता।';
+  }
+
+  @override
+  String get salNoServiceMonth =>
+      'यह व्यक्ति इस महीने दुकान में नहीं था। वेतन नहीं बनता।';
+
+  @override
+  String salBeforeJoining(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'जुड़ने से पहले: $n दिन',
+      one: 'जुड़ने से पहले: 1 दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String salAfterLeaving(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'जाने के बाद: $n दिन',
+      one: 'जाने के बाद: 1 दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cannotReachTitle => 'सर्वर तक नहीं पहुँच पा रहे';
+
+  @override
+  String cannotReachBody(String email) {
+    return '$email के रूप में साइन इन हैं। आपकी दुकान सुरक्षित है। कनेक्शन लौटते ही ऐप अपने आप फिर कोशिश करेगा।';
+  }
+
+  @override
+  String get cannotReachTrying => 'कोशिश हो रही है…';
+
+  @override
+  String attRequestLeftOn(String date) {
+    return '$date को दुकान छोड़ी';
+  }
+
+  @override
+  String get attRequestLeft => 'दुकान छोड़ चुके हैं';
+
+  @override
+  String attApprovedOn(String who) {
+    return 'मंज़ूर। पंच $who के पेज पर है।';
+  }
+
+  @override
+  String attApprovedLeft(String who) {
+    return 'मंज़ूर। $who जा चुके हैं, इसलिए पंच कर्मचारी > पूर्व कर्मचारी में उनके पेज पर है।';
+  }
+
+  @override
+  String attSummaryFor(String month) {
+    return 'सारांश · $month';
+  }
+
+  @override
+  String attNoPunchesIn(String month) {
+    return '$month में कोई पंच नहीं';
+  }
+
+  @override
+  String salRemoveAdvanceOf(String amount) {
+    return '$amount का एडवांस हटाएँ';
+  }
+
+  @override
+  String salCarriedFromLast(String amount) {
+    return 'पिछले महीने से लाया गया $amount इस महीने कटेगा।';
+  }
+
+  @override
+  String get tellCustomerTitle => 'ग्राहक को WhatsApp पर बताएँ?';
 }

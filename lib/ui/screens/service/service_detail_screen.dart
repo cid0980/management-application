@@ -570,6 +570,8 @@ Future<void> _offerRepairMessage(
   await offerThankYou(
     context,
     phone: order.customerPhone,
+    // Handed back repaired: thank you. Returned unrepaired: just tell them.
+    title: back ? null : l10n.tellCustomerTitle,
     message: back
         ? l10n.thankYouRepairBack(
             order.customerName,

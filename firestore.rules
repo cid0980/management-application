@@ -356,10 +356,24 @@ service cloud.firestore {
     // plus deleted by an admin removing them — which is why delete is open to
     // a shop admin whose shop the document points at.
     match /users/{uid} {
-      allow read, write: if signedIn() && uid == request.auth.uid;
+      allow read, create: if signedIn() && uid == request.auth.uid;
+
+      // The pointer to a shop may be changed only while it points at none,
+      // or at a shop the person is no longer a member of (a stale pointer).
+      // A login that belongs to a shop cannot be pointed at a second one, so
+      // "Create the shop" cannot give a shop owner another (fix prompt 113,
+      // A2).
+      allow update: if signedIn() && uid == request.auth.uid
+        && (resource.data.get('shopId', '') == ''
+            || request.resource.data.get('shopId', '')
+               == resource.data.get('shopId', '')
+            || !exists(/databases/$(database)/documents/shops/
+                 $(resource.data.shopId)/members/$(uid)));
+
       allow delete: if signedIn()
-        && resource.data.shopId is string
-        && isAdminOf(resource.data.shopId);
+        && (uid == request.auth.uid
+            || (resource.data.shopId is string
+                && isAdminOf(resource.data.shopId)));
     }
 
     // Pending invites, keyed by email.

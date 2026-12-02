@@ -88,6 +88,38 @@ TextInputType? keyboardFor(String field) {
   return null;
 }
 
+const Set<String> _wordFields = {
+  'name',
+  'brand',
+  'model',
+  'colour',
+  'variant',
+  'supplier',
+  'sellerName',
+  'customerName',
+  'address',
+};
+const Set<String> _sentenceFields = {
+  'notes',
+  'note',
+  'complaint',
+  'remarks',
+  'description',
+  'conditionDescription',
+  'accessories',
+};
+
+/// How a box capitalises, by its key: a capital at the start of each word
+/// for the name of a person or a thing, at the start of a sentence for
+/// notes, nothing for the rest (numbers, codes). One rule for every form: a
+/// product was saved as "probe case" while the same box on another form gave
+/// capitals (fix prompt 113, A6).
+TextCapitalization capitalizationFor(String field) {
+  if (_wordFields.contains(field)) return TextCapitalization.words;
+  if (_sentenceFields.contains(field)) return TextCapitalization.sentences;
+  return TextCapitalization.none;
+}
+
 /// A count: digits only. A dot or a minus is not let in (it used to be
 /// dropped, so 1.5 became 15); [onRefused] lets the box say so (#39).
 List<TextInputFormatter> wholeNumberInput({

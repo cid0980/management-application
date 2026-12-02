@@ -148,6 +148,33 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
       updatedAt: now,
     );
 
+    // A login whose profile already points at a shop it belongs to must not
+    // make a second one: asked of the SERVER (not the cache), and a server
+    // that cannot be reached means "not created", never "go ahead" (fix
+    // prompt 113, A2). A stale pointer (the person was removed) is allowed.
+    try {
+      final profile = await userDoc(
+        _db,
+        ownerUid,
+      ).get(const GetOptions(source: Source.server));
+      final existing = (profile.data()?['shopId'] ?? '').toString();
+      if (existing.isNotEmpty) {
+        final member = await _scope(existing).members
+            .doc(ownerUid)
+            .get(const GetOptions(source: Source.server));
+        if (member.exists) {
+          return ShopResult.failed(
+            'You already have a shop. Sign out and sign in again to open it.',
+          );
+        }
+      }
+    } catch (_) {
+      return ShopResult.failed(
+        'Cannot reach the server, so the shop was not created. '
+        'Try again when the connection is back.',
+      );
+    }
+
     try {
       // One batch. Half of this would be a shop its own creator cannot see.
       final batch = _db.batch();
