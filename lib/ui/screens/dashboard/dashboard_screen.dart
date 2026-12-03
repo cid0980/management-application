@@ -1,5 +1,7 @@
 import '../../widgets/person_label.dart';
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../attendance/attendance_screens.dart' show PunchCard;
@@ -20,6 +22,8 @@ import '../../../domain/inventory/seller_dues.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/dashboard/board.dart';
+import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/reports/shop_report.dart';
 import '../../../domain/reports/sales_breakdown.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/app_localizations.dart';
@@ -180,7 +184,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     KeyedSubtree(
                       key: const Key('home-today'),
-                      child: _TillCard(
+                      child: _TillFlip(
                         takings: board.takings,
                         bills: board.bills,
                         repairs: repairTakingsOn(orders.orders, now),
@@ -193,6 +197,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         onOpen: auth.isAdmin
                             ? () => openPage(context, '/reports?period=today')
                             : null,
+                        isAdmin: auth.isAdmin,
+                        board: board,
                       ),
                     ),
                     // Punch in / out, when the shop has attendance on (draws
@@ -532,6 +538,7 @@ class _RoundButton extends StatelessWidget {
 /// went out. The eye hides every amount.
 class _TillCard extends StatelessWidget {
   const _TillCard({
+    required this.onFlip,
     required this.takings,
     required this.bills,
     required this.repairs,
@@ -541,6 +548,9 @@ class _TillCard extends StatelessWidget {
     required this.onToggleHidden,
     this.onOpen,
   });
+
+  /// Turns the card over (a tap anywhere on it, or the flip icon).
+  final VoidCallback onFlip;
 
   final BoardCount takings;
   final BoardCount bills;
@@ -586,7 +596,7 @@ class _TillCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const Key('home-today-open'),
-        onTap: onOpen,
+        onTap: onFlip,
         child: CustomPaint(
           painter: const _Rings(),
           child: Padding(
@@ -622,6 +632,15 @@ class _TillCard extends StatelessWidget {
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
                       ),
+                    ),
+                    IconButton(
+                      key: const Key('home-flip'),
+                      tooltip: l10n.homeFlipTooltip,
+                      visualDensity: VisualDensity.compact,
+                      color: Forest.onForest,
+                      iconSize: 18,
+                      onPressed: onFlip,
+                      icon: const Icon(Icons.flip),
                     ),
                     const Spacer(),
                     if (billCount != null)
@@ -699,33 +718,39 @@ class _TillCard extends StatelessWidget {
                             ),
                     ),
                     if (onOpen != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              l10n.homeDaybook,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                      // Its own button: the rest of the card turns it over.
+                      InkWell(
+                        key: const Key('home-today-daybook'),
+                        onTap: onOpen,
+                        borderRadius: BorderRadius.circular(9),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                l10n.homeDaybook,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Forest.onForest,
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              const Icon(
+                                Icons.arrow_outward,
+                                size: 14,
                                 color: Forest.onForest,
                               ),
-                            ),
-                            const SizedBox(width: 3),
-                            const Icon(
-                              Icons.arrow_outward,
-                              size: 14,
-                              color: Forest.onForest,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                   ],
@@ -840,6 +865,345 @@ class _TillCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// THE TODAY CARD, TURNED LIKE A BANK CARD
+///
+/// A tap on the card (or its flip icon) turns it over: the front is today's
+/// takings, the back is this month for the owner and today's work for staff
+/// (who have no Reports, so no month of money). The back is only built once
+/// the card has started turning, so Home does not work out a month of figures
+/// it is not showing.
+class _TillFlip extends StatefulWidget {
+  const _TillFlip({
+    required this.takings,
+    required this.bills,
+    required this.repairs,
+    required this.split,
+    required this.spent,
+    required this.hidden,
+    required this.onToggleHidden,
+    required this.isAdmin,
+    required this.board,
+    this.onOpen,
+  });
+
+  final BoardCount takings;
+  final BoardCount bills;
+  final num repairs;
+  final PaymentSplit? split;
+  final num spent;
+  final bool hidden;
+  final VoidCallback onToggleHidden;
+  final VoidCallback? onOpen;
+  final bool isAdmin;
+  final Board board;
+
+  @override
+  State<_TillFlip> createState() => _TillFlipState();
+}
+
+class _TillFlipState extends State<_TillFlip>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _flip() {
+    // No spinning for somebody who has switched animations off.
+    _c.duration = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 520);
+    if (_c.status == AnimationStatus.completed || _c.value > 0.5) {
+      _c.reverse();
+    } else {
+      _c.forward();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final front = _TillCard(
+      onFlip: _flip,
+      takings: widget.takings,
+      bills: widget.bills,
+      repairs: widget.repairs,
+      split: widget.split,
+      spent: widget.spent,
+      hidden: widget.hidden,
+      onToggleHidden: widget.onToggleHidden,
+      onOpen: widget.onOpen,
+    );
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final curved = Curves.easeInOutCubic.transform(_c.value);
+        final angle = curved * math.pi;
+        final showBack = angle > math.pi / 2;
+        return Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.0012)
+            ..rotateY(angle),
+          child: Stack(
+            children: [
+              // Kept in the layout (so the card keeps its height) but not
+              // drawn once it has turned away.
+              Visibility(
+                visible: !showBack,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: front,
+              ),
+              if (_c.value > 0 && showBack)
+                Positioned.fill(
+                  // The back is turned over again so it reads the right way.
+                  child: Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.rotationY(math.pi),
+                    child: _TillBack(
+                      isAdmin: widget.isAdmin,
+                      hidden: widget.hidden,
+                      board: widget.board,
+                      onFlip: _flip,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The back of the card. The owner: this month, worked out by the same
+/// functions as Reports (so the two never disagree). Staff: today's work, no
+/// money.
+class _TillBack extends StatelessWidget {
+  const _TillBack({
+    required this.isAdmin,
+    required this.hidden,
+    required this.board,
+    required this.onFlip,
+  });
+
+  final bool isAdmin;
+  final bool hidden;
+  final Board board;
+  final VoidCallback onFlip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final now = DateTime.now();
+    String money(num v) => hidden ? '₹ •••••' : rupees(v);
+    final List<(String, String)> figures;
+    VoidCallback? open;
+    if (isAdmin) {
+      final range = DateRange.month(now);
+      final report = buildReport(
+        range: range,
+        sales: context.watch<SalesRepository>().sales,
+        orders: context.watch<ServiceRepository>().orders,
+        stock: _stockOf(context),
+        customers: context.watch<CustomerRepository>().customers,
+      );
+      figures = [
+        (l10n.homeBackSales, money(report.takings)),
+        (l10n.homeBackRepairs, money(report.serviceRevenue)),
+        (l10n.homeBackMoneyOut, money(_spentIn(context, range))),
+        (l10n.homeBackOwed, money(report.outstanding)),
+      ];
+      open = () => openPage(context, '/reports?period=thisMonth');
+    } else {
+      String count(BoardTile t) {
+        final c = board.tile(t);
+        return c.value == null ? '–' : '${c.value!.toInt()}';
+      }
+
+      figures = [
+        (
+          tileLabel(l10n, BoardTile.pendingOrders),
+          count(BoardTile.pendingOrders),
+        ),
+        (tileLabel(l10n, BoardTile.dueToday), count(BoardTile.dueToday)),
+        (tileLabel(l10n, BoardTile.overdue), count(BoardTile.overdue)),
+        (
+          tileLabel(l10n, BoardTile.readyForPickup),
+          count(BoardTile.readyForPickup),
+        ),
+      ];
+    }
+    const muted = TextStyle(fontSize: 12.5, color: Forest.onForestMuted);
+    Widget cell((String, String) f) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            f.$1,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: muted,
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              f.$2,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.6,
+                color: Forest.onForest,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Material(
+      key: const Key('home-today-back'),
+      color: Forest.forest900,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onFlip,
+        child: CustomPaint(
+          painter: const _Rings(),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+            // The front decides the card's height. If the back's figures
+            // need more room (a long label in Tamil, a big amount), the whole
+            // face shrinks to fit rather than overflowing.
+            child: LayoutBuilder(
+              builder: (context, box) => FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: SizedBox(
+                  width: box.maxWidth,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              isAdmin ? l10n.homeBackMonth : l10n.homeBackWork,
+                              style: muted.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            key: const Key('home-flip-back'),
+                            tooltip: l10n.homeFlipTooltip,
+                            visualDensity: VisualDensity.compact,
+                            color: Forest.onForest,
+                            iconSize: 18,
+                            onPressed: onFlip,
+                            icon: const Icon(Icons.flip),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          cell(figures[0]),
+                          const SizedBox(width: 12),
+                          cell(figures[1]),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          cell(figures[2]),
+                          const SizedBox(width: 12),
+                          cell(figures[3]),
+                        ],
+                      ),
+                      if (open != null) ...[
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: InkWell(
+                            key: const Key('home-back-reports'),
+                            onTap: open,
+                            borderRadius: BorderRadius.circular(9),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    l10n.homeBackReports,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Forest.onForest,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 3),
+                                  const Icon(
+                                    Icons.arrow_outward,
+                                    size: 14,
+                                    color: Forest.onForest,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The second-hand stock, when this screen has it (a test may not).
+List<SecondHandDevice> _stockOf(BuildContext context) {
+  try {
+    return context.watch<SecondHandRepository>().devices;
+  } on ProviderNotFoundException {
+    return const [];
+  }
+}
+
+num _spentIn(BuildContext context, DateRange range) {
+  try {
+    return summarizeExpenses(
+      context.watch<ExpenseRepository>().expenses,
+      range,
+    ).total;
+  } on ProviderNotFoundException {
+    return 0;
   }
 }
 

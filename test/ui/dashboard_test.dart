@@ -236,4 +236,72 @@ void main() {
 
     expect(find.text('Nothing here right now'), findsOneWidget);
   });
+
+  group('the Today card turns over like a bank card', () {
+    testWidgets('a tap turns it: the owner sees this month, then it turns '
+        'back', (tester) async {
+      await _pump(tester);
+      expect(find.byKey(const Key('home-today-back')), findsNothing);
+      await tester.tap(find.byKey(const Key('home-today-open')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-today-back')), findsOneWidget);
+      expect(find.text('This month'), findsOneWidget);
+      for (final label in [
+        'Bills',
+        'Repairs delivered',
+        'Money out',
+        'Owed by customers',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.byKey(const Key('home-back-reports')), findsOneWidget);
+      // Turning it back.
+      await tester.tap(find.byKey(const Key('home-flip-back')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-today-back')), findsNothing);
+    });
+
+    testWidgets('the flip icon does the same', (tester) async {
+      await _pump(tester);
+      await tester.tap(find.byKey(const Key('home-flip')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-today-back')), findsOneWidget);
+    });
+
+    testWidgets('staff get today\'s work, with no money on it', (tester) async {
+      await _pump(tester, isAdmin: false);
+      await tester.tap(find.byKey(const Key('home-flip')));
+      await tester.pumpAndSettle();
+      final back = find.byKey(const Key('home-today-back'));
+      expect(back, findsOneWidget);
+      expect(find.text("Today's work"), findsOneWidget);
+      expect(find.text('This month'), findsNothing);
+      expect(
+        find.descendant(of: back, matching: find.textContaining('₹')),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('home-back-reports')), findsNothing);
+    });
+
+    testWidgets('the hide-amounts eye hides the back too', (tester) async {
+      await _pump(tester);
+      await tester.tap(find.byKey(const Key('home-hide-money')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('home-flip')));
+      await tester.pumpAndSettle();
+      final back = find.byKey(const Key('home-today-back'));
+      expect(
+        find.descendant(of: back, matching: find.text('₹ •••••')),
+        findsNWidgets(4),
+      );
+    });
+
+    testWidgets('the card keeps its height on both sides', (tester) async {
+      await _pump(tester);
+      final before = tester.getSize(find.byKey(const Key('home-today')));
+      await tester.tap(find.byKey(const Key('home-flip')));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byKey(const Key('home-today'))), before);
+    });
+  });
 }

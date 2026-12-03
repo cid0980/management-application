@@ -5581,7 +5581,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'What came in today from bills and repairs, split into cash, UPI and card.'**
+  /// **'What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over: the back shows this month (staff see today\'s work).'**
   String get tourTodayBody;
 
   /// App tour
@@ -11721,6 +11721,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send to the owner instead'**
   String get locSendOwner;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Flip the card'**
+  String get homeFlipTooltip;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get homeBackMonth;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s work'**
+  String get homeBackWork;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get homeBackSales;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs delivered'**
+  String get homeBackRepairs;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get homeBackMoneyOut;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Owed by customers'**
+  String get homeBackOwed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open reports'**
+  String get homeBackReports;
 }
 
 class _AppLocalizationsDelegate

@@ -913,7 +913,7 @@
   "tourSearchTitle": "कुछ भी खोजें",
   "tourSearchBody": "नाम, फ़ोन नंबर, IMEI, जॉब नंबर या बिल नंबर लिखें। स्कैन बटन लेबल या IMEI बारकोड पढ़ता है।",
   "tourTodayTitle": "आज की कमाई",
-  "tourTodayBody": "आज बिल और रिपेयर से आया पैसा — नकद, UPI और कार्ड में बँटा हुआ।",
+  "tourTodayBody": "आज बिलों और मरम्मत से जो आया, नकद, UPI और कार्ड में बँटा हुआ। कार्ड को छूकर पलटें: पीछे इस महीने का हिसाब दिखता है (स्टाफ को आज का काम)।",
   "tourActionsTitle": "यहाँ से शुरू करें",
   "tourActionsBody": "काउंटर के चार काम: नई बिक्री, नया रिपेयर, फ़ोन ख़रीदना और पूछताछ लिखना।",
   "tourQueueTitle": "आपका इंतज़ार कर रहे रिपेयर",
@@ -1930,5 +1930,13 @@
   "locFailedTitle": "लोकेशन पढ़ी नहीं जा सकी",
   "locFailedBody": "खिड़की के पास या बाहर जाएँ, लोकेशन चालू है यह देखें, फिर दोबारा कोशिश करें।",
   "locOpenSettings": "सेटिंग्स खोलें",
-  "locSendOwner": "इसके बजाय मालिक को भेजें"
+  "locSendOwner": "इसके बजाय मालिक को भेजें",
+  "homeFlipTooltip": "कार्ड पलटें",
+  "homeBackMonth": "इस महीने",
+  "homeBackWork": "आज का काम",
+  "homeBackSales": "बिल",
+  "homeBackRepairs": "दी गई मरम्मतें",
+  "homeBackMoneyOut": "खर्च",
+  "homeBackOwed": "ग्राहकों से लेना है",
+  "homeBackReports": "रिपोर्ट खोलें"
 }

@@ -955,7 +955,8 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     final router = await pumpApp(tester, auth);
-    await tester.tap(find.byKey(const Key('home-today-open')));
+    // The Daybook button is its own; the rest of the card turns it over.
+    await tester.tap(find.byKey(const Key('home-today-daybook')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/reports');
     expect(
@@ -967,7 +968,9 @@ void main() {
     expect(locationOf(router), '/dashboard');
   });
 
-  testWidgets("staff tapping the Today card stay on Home", (tester) async {
+  testWidgets("staff tapping the Today card stay on Home (it just turns)", (
+    tester,
+  ) async {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.staff);
     final router = await pumpApp(tester, auth);

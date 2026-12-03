@@ -3244,7 +3244,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourTodayBody =>
-      'What came in today from bills and repairs, split into cash, UPI and card.';
+      'What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over: the back shows this month (staff see today\'s work).';
 
   @override
   String get tourActionsTitle => 'Start here';
@@ -7027,4 +7027,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locSendOwner => 'Send to the owner instead';
+
+  @override
+  String get homeFlipTooltip => 'Flip the card';
+
+  @override
+  String get homeBackMonth => 'This month';
+
+  @override
+  String get homeBackWork => 'Today\'s work';
+
+  @override
+  String get homeBackSales => 'Bills';
+
+  @override
+  String get homeBackRepairs => 'Repairs delivered';
+
+  @override
+  String get homeBackMoneyOut => 'Money out';
+
+  @override
+  String get homeBackOwed => 'Owed by customers';
+
+  @override
+  String get homeBackReports => 'Open reports';
 }

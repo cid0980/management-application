@@ -3132,7 +3132,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourTodayBody =>
-      'आज बिल और रिपेयर से आया पैसा — नकद, UPI और कार्ड में बँटा हुआ।';
+      'आज बिलों और मरम्मत से जो आया, नकद, UPI और कार्ड में बँटा हुआ। कार्ड को छूकर पलटें: पीछे इस महीने का हिसाब दिखता है (स्टाफ को आज का काम)।';
 
   @override
   String get tourActionsTitle => 'यहाँ से शुरू करें';
@@ -6817,4 +6817,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get locSendOwner => 'इसके बजाय मालिक को भेजें';
+
+  @override
+  String get homeFlipTooltip => 'कार्ड पलटें';
+
+  @override
+  String get homeBackMonth => 'इस महीने';
+
+  @override
+  String get homeBackWork => 'आज का काम';
+
+  @override
+  String get homeBackSales => 'बिल';
+
+  @override
+  String get homeBackRepairs => 'दी गई मरम्मतें';
+
+  @override
+  String get homeBackMoneyOut => 'खर्च';
+
+  @override
+  String get homeBackOwed => 'ग्राहकों से लेना है';
+
+  @override
+  String get homeBackReports => 'रिपोर्ट खोलें';
 }

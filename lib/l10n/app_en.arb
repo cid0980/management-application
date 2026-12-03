@@ -3610,7 +3610,7 @@
   "@tourTodayTitle": {
     "description": "App tour"
   },
-  "tourTodayBody": "What came in today from bills and repairs, split into cash, UPI and card.",
+  "tourTodayBody": "What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over: the back shows this month (staff see today's work).",
   "@tourTodayBody": {
     "description": "App tour"
   },
@@ -8301,6 +8301,38 @@
   },
   "locSendOwner": "Send to the owner instead",
   "@locSendOwner": {
+    "description": "UI text"
+  },
+  "homeFlipTooltip": "Flip the card",
+  "@homeFlipTooltip": {
+    "description": "UI text"
+  },
+  "homeBackMonth": "This month",
+  "@homeBackMonth": {
+    "description": "UI text"
+  },
+  "homeBackWork": "Today's work",
+  "@homeBackWork": {
+    "description": "UI text"
+  },
+  "homeBackSales": "Bills",
+  "@homeBackSales": {
+    "description": "UI text"
+  },
+  "homeBackRepairs": "Repairs delivered",
+  "@homeBackRepairs": {
+    "description": "UI text"
+  },
+  "homeBackMoneyOut": "Money out",
+  "@homeBackMoneyOut": {
+    "description": "UI text"
+  },
+  "homeBackOwed": "Owed by customers",
+  "@homeBackOwed": {
+    "description": "UI text"
+  },
+  "homeBackReports": "Open reports",
+  "@homeBackReports": {
     "description": "UI text"
   }
 }

@@ -3192,7 +3192,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourTodayBody =>
-      'இன்று பில்கள், பழுதுபார்ப்புகளில் வந்த பணம் — ரொக்கம், UPI, கார்டு என பிரித்து.';
+      'இன்று பில்கள் மற்றும் பழுதுகளிலிருந்து வந்தது, ரொக்கம், UPI, கார்டு எனப் பிரித்து. அட்டையைத் தட்டித் திருப்பவும்: பின்புறம் இந்த மாதத்தைக் காட்டும் (பணியாளர்களுக்கு இன்றைய வேலை).';
 
   @override
   String get tourActionsTitle => 'இங்கே தொடங்குங்கள்';
@@ -6937,4 +6937,28 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get locSendOwner => 'அதற்குப் பதிலாக உரிமையாளருக்கு அனுப்பு';
+
+  @override
+  String get homeFlipTooltip => 'அட்டையைத் திருப்பு';
+
+  @override
+  String get homeBackMonth => 'இந்த மாதம்';
+
+  @override
+  String get homeBackWork => 'இன்றைய வேலை';
+
+  @override
+  String get homeBackSales => 'பில்கள்';
+
+  @override
+  String get homeBackRepairs => 'ஒப்படைத்த பழுதுகள்';
+
+  @override
+  String get homeBackMoneyOut => 'செலவு';
+
+  @override
+  String get homeBackOwed => 'வாடிக்கையாளர் தர வேண்டியது';
+
+  @override
+  String get homeBackReports => 'அறிக்கைகளைத் திற';
 }
