@@ -8697,6 +8697,125 @@
   "@notifUnavailable": {
     "description": "UI text"
   },
+  "navSuppliers": "Suppliers",
+  "@navSuppliers": {
+    "description": "UI text"
+  },
+  "suppliersOwedTotal": "You owe suppliers ₹{amount} · {count} to pay",
+  "@suppliersOwedTotal": {
+    "description": "UI text",
+    "placeholders": {"amount": {"type": "String"}, "count": {"type": "int"}}
+  },
+  "suppliersNothingOwed": "Nothing owed to suppliers",
+  "@suppliersNothingOwed": {
+    "description": "UI text"
+  },
+  "suppliersNone": "No supplier purchases yet. Add one here, or receive stock on a product and say what it cost.",
+  "@suppliersNone": {
+    "description": "UI text"
+  },
+  "newPurchase": "New purchase",
+  "@newPurchase": {
+    "description": "UI text"
+  },
+  "supplierBought": "Bought",
+  "@supplierBought": {
+    "description": "UI text"
+  },
+  "supplierPaid": "Paid",
+  "@supplierPaid": {
+    "description": "UI text"
+  },
+  "supplierOwed": "Owed",
+  "@supplierOwed": {
+    "description": "UI text"
+  },
+  "supplierOwedSince": "Owed since {date}",
+  "@supplierOwedSince": {
+    "description": "UI text",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "supplierPurchaseWord": "Purchase",
+  "@supplierPurchaseWord": {
+    "description": "UI text"
+  },
+  "supplierSettled": "Settled",
+  "@supplierSettled": {
+    "description": "UI text"
+  },
+  "supplierPaymentsTitle": "Payments",
+  "@supplierPaymentsTitle": {
+    "description": "UI text"
+  },
+  "supplierNoPayments": "Nothing paid yet",
+  "@supplierNoPayments": {
+    "description": "UI text"
+  },
+  "paySupplier": "Pay supplier",
+  "@paySupplier": {
+    "description": "UI text"
+  },
+  "supplierStillOwed": "{supplier}: {amount} still owed",
+  "@supplierStillOwed": {
+    "description": "UI text",
+    "placeholders": {"supplier": {"type": "String"}, "amount": {"type": "String"}}
+  },
+  "supplierPayAmount": "Amount paid",
+  "@supplierPayAmount": {
+    "description": "UI text"
+  },
+  "supplierPaymentSaved": "Payment saved",
+  "@supplierPaymentSaved": {
+    "description": "UI text"
+  },
+  "supplierPurchaseSaved": "Purchase saved",
+  "@supplierPurchaseSaved": {
+    "description": "UI text"
+  },
+  "purchaseSupplier": "Supplier",
+  "@purchaseSupplier": {
+    "description": "UI text"
+  },
+  "purchaseAmount": "What it came to",
+  "@purchaseAmount": {
+    "description": "UI text"
+  },
+  "purchasePaidNow": "Paid now",
+  "@purchasePaidNow": {
+    "description": "UI text"
+  },
+  "purchasePaidNowHelp": "Leave empty if nothing was paid yet — the rest stays owed until you pay it",
+  "@purchasePaidNowHelp": {
+    "description": "UI text"
+  },
+  "purchaseInvoice": "Bill / invoice number (optional)",
+  "@purchaseInvoice": {
+    "description": "UI text"
+  },
+  "purchaseNeedSupplier": "Pick the supplier",
+  "@purchaseNeedSupplier": {
+    "description": "UI text"
+  },
+  "purchasePaidTooMuch": "More than the purchase came to",
+  "@purchasePaidTooMuch": {
+    "description": "UI text"
+  },
+  "purchaseSave": "Save purchase",
+  "@purchaseSave": {
+    "description": "UI text"
+  },
+  "homeOwedSuppliers": "Owed to suppliers",
+  "@homeOwedSuppliers": {
+    "description": "UI text"
+  },
+  "receiveCostTitle": "What this delivery cost (optional)",
+  "@receiveCostTitle": {
+    "description": "UI text"
+  },
+  "receiveCostHelp": "Adds it to what you owe the supplier",
+  "@receiveCostHelp": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

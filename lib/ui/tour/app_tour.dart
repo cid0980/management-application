@@ -499,7 +499,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
     icon: Icons.bar_chart,
     title: l.tourChMoneyTitle,
     blurb: l.tourChMoneyBlurb,
-    pages: const ['/reports', '/due-payments', '/expenses'],
+    pages: const ['/reports', '/due-payments', '/expenses', '/suppliers'],
     steps: [
       TourStep(
         'report-periods',

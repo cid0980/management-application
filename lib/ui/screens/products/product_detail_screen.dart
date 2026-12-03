@@ -1,4 +1,9 @@
+import '../../../data/firestore_errors.dart' show plainError;
 import '../../../domain/settings/shop_settings.dart';
+import '../../../data/supplier_repository.dart';
+import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../l10n/value_labels.dart';
+import '../suppliers/suppliers_screen.dart' show PurchaseDraft;
 import '../../../data/settings_repository.dart';
 import '../../widgets/supplier_message.dart';
 
@@ -357,7 +362,7 @@ class _Actions extends StatelessWidget {
     final repo = context.read<ProductRepository>();
     final messenger = ScaffoldMessenger.of(context);
 
-    final movement = await showInputSheet<StockMovement>(
+    final picked = await showInputSheet<_MoveResult>(
       context: context,
       builder: (_) => _MovementDialog(
         kind: kind,
@@ -365,9 +370,10 @@ class _Actions extends StatelessWidget {
         supplier: product.supplier,
       ),
     );
-    if (movement == null) {
+    if (picked == null) {
       return;
     }
+    final movement = picked.move;
 
     if (!context.mounted) return;
     // Who did it, for the history (#41).
@@ -393,6 +399,26 @@ class _Actions extends StatelessWidget {
     );
     if (result == null) {
       return;
+    }
+    if (!context.mounted) return;
+    // A delivery with a cost is a purchase from that supplier: what it
+    // came to, and what was paid now. The rest stays owed.
+    final cost = picked.cost;
+    if (result.allowed && cost != null) {
+      try {
+        final suppliers = context.read<SupplierRepository>();
+        await suppliers.add(
+          cost.toPurchase(
+            id: suppliers.newId(),
+            byName: who,
+            productName: '${product.name} × ${movement.quantity}',
+          ),
+        );
+      } on ProviderNotFoundException {
+        // No supplier ledger here (a test, the tour): the stock still went in.
+      } catch (e) {
+        messenger.showSnackBar(SnackBar(content: Text(plainError(e))));
+      }
     }
     if (!context.mounted) return;
     messenger.showSnackBar(
@@ -522,9 +548,33 @@ class _MovementDialog extends StatefulWidget {
   State<_MovementDialog> createState() => _MovementDialogState();
 }
 
+/// What the movement sheet hands back: the stock movement, and (for a
+/// delivery the owner put a cost on) the purchase to record with it.
+class _MoveResult {
+  const _MoveResult(this.move, this.cost);
+
+  final StockMovement move;
+  final PurchaseDraft? cost;
+}
+
 class _MovementDialogState extends State<_MovementDialog> {
   final _quantity = TextEditingController();
   final _reason = TextEditingController();
+  final _cost = TextEditingController();
+  final _paid = TextEditingController();
+  late String _supplier = widget.supplier.trim();
+  String _method = 'Cash';
+  String? _costError;
+
+  /// Only the owner sees what the supplier is owed.
+  bool get _canCost {
+    try {
+      context.read<SupplierRepository>();
+      return context.read<AuthState>().isAdmin;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
 
   /// The stock rules' answer, said in the sheet with what was typed kept
   /// (FM #52), against the field it is about.
@@ -548,6 +598,8 @@ class _MovementDialogState extends State<_MovementDialog> {
   void dispose() {
     _quantity.dispose();
     _reason.dispose();
+    _cost.dispose();
+    _paid.dispose();
     super.dispose();
   }
 
@@ -609,15 +661,55 @@ class _MovementDialogState extends State<_MovementDialog> {
               );
               if (!mounted) return;
               setState(() {
+                _supplier = v;
                 _reason.text = _fromSupplier(v);
                 _reasonError = null;
               });
             },
             onPicked: (v) => setState(() {
+              _supplier = v;
               _reason.text = _fromSupplier(v);
               _reasonError = null;
             }),
           ),
+          // What it cost and what was paid now: the rest is owed to them.
+          if (_canCost) ...[
+            TextField(
+              key: const Key('move-cost'),
+              controller: _cost,
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              decoration: InputDecoration(
+                labelText: context.l10n.receiveCostTitle,
+                helperText: context.l10n.receiveCostHelp,
+                prefixText: '₹ ',
+                errorText: _costError,
+              ),
+              onChanged: (_) => setState(() => _costError = null),
+            ),
+            if (asAmount(_cost.text) > 0) ...[
+              TextField(
+                key: const Key('move-paid'),
+                controller: _paid,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.purchasePaidNow,
+                  helperText: context.l10n.purchasePaidNowHelp,
+                  helperMaxLines: 3,
+                  prefixText: '₹ ',
+                ),
+              ),
+              ChoiceRow<String>(
+                key: const Key('move-method'),
+                values: const ['Cash', 'UPI', 'Card'],
+                selected: _method,
+                labelOf: (m) => shopValue(context, m),
+                keyOf: (m) => Key('move-method-$m'),
+                onPicked: (m) => setState(() => _method = m),
+              ),
+            ],
+          ],
         ],
         TextField(
           textInputAction: TextInputAction.next,
@@ -688,7 +780,27 @@ class _MovementDialogState extends State<_MovementDialog> {
             });
             return;
           }
-          Navigator.of(context).pop(move);
+          PurchaseDraft? cost;
+          final amount = asAmount(_cost.text);
+          if (widget.kind == StockMoveKind.received && amount > 0) {
+            final paid = asAmount(_paid.text);
+            if (_supplier.isEmpty) {
+              setState(() => _costError = context.l10n.purchaseNeedSupplier);
+              return;
+            }
+            if (paid > amount) {
+              setState(() => _costError = context.l10n.purchasePaidTooMuch);
+              return;
+            }
+            cost = PurchaseDraft(
+              supplier: _supplier,
+              amount: amount,
+              paidNow: paid,
+              method: _method,
+              invoiceNo: '',
+            );
+          }
+          Navigator.of(context).pop(_MoveResult(move, cost));
         },
         child: Text(context.l10n.record),
       ),

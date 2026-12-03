@@ -7272,6 +7272,98 @@ class AppLocalizationsTa extends AppLocalizations {
   String get notifUnavailable => 'அறிவிப்புகள் போன் ஆப்பில் மட்டுமே';
 
   @override
+  String get navSuppliers => 'சப்ளையர்கள்';
+
+  @override
+  String suppliersOwedTotal(String amount, int count) {
+    return 'சப்ளையர்களுக்கு ₹$amount தர வேண்டும் · $count பேர்';
+  }
+
+  @override
+  String get suppliersNothingOwed => 'சப்ளையர்களுக்கு எதுவும் தர வேண்டியதில்லை';
+
+  @override
+  String get suppliersNone =>
+      'சப்ளையர் கொள்முதல் இன்னும் இல்லை. இங்கே சேர்க்கவும், அல்லது பொருளில் சரக்கு பெற்று விலையைச் சொல்லவும்.';
+
+  @override
+  String get supplierBought => 'வாங்கியது';
+
+  @override
+  String get supplierPaid => 'செலுத்தியது';
+
+  @override
+  String get supplierOwed => 'தர வேண்டியது';
+
+  @override
+  String supplierOwedSince(String date) {
+    return '$date முதல் தர வேண்டியது';
+  }
+
+  @override
+  String get supplierPurchaseWord => 'கொள்முதல்';
+
+  @override
+  String get supplierSettled => 'தீர்ந்தது';
+
+  @override
+  String get supplierPaymentsTitle => 'செலுத்தல்கள்';
+
+  @override
+  String get supplierNoPayments => 'இன்னும் எதுவும் செலுத்தவில்லை';
+
+  @override
+  String get paySupplier => 'சப்ளையருக்குச் செலுத்து';
+
+  @override
+  String supplierStillOwed(String supplier, String amount) {
+    return '$supplier: $amount தர வேண்டும்';
+  }
+
+  @override
+  String get supplierPayAmount => 'செலுத்திய தொகை';
+
+  @override
+  String get supplierPaymentSaved => 'செலுத்தல் சேமிக்கப்பட்டது';
+
+  @override
+  String get supplierPurchaseSaved => 'கொள்முதல் சேமிக்கப்பட்டது';
+
+  @override
+  String get purchaseSupplier => 'சப்ளையர்';
+
+  @override
+  String get purchaseAmount => 'மொத்தத் தொகை';
+
+  @override
+  String get purchasePaidNow => 'இப்போது செலுத்தியது';
+
+  @override
+  String get purchasePaidNowHelp =>
+      'இன்னும் செலுத்தவில்லை என்றால் காலியாக விடவும் — மீதம் செலுத்தும் வரை நிலுவையில் இருக்கும்';
+
+  @override
+  String get purchaseInvoice => 'பில் / இன்வாய்ஸ் எண் (விருப்பம்)';
+
+  @override
+  String get purchaseNeedSupplier => 'சப்ளையரைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get purchasePaidTooMuch => 'கொள்முதலை விட அதிகம்';
+
+  @override
+  String get purchaseSave => 'கொள்முதலைச் சேமி';
+
+  @override
+  String get homeOwedSuppliers => 'சப்ளையர்களுக்கு தர வேண்டியது';
+
+  @override
+  String get receiveCostTitle => 'இந்த சரக்கின் விலை (விருப்பம்)';
+
+  @override
+  String get receiveCostHelp => 'சப்ளையருக்குத் தர வேண்டியதில் சேர்க்கப்படும்';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

@@ -994,7 +994,7 @@ abstract class AppLocalizations {
   /// **'New service order'**
   String get newServiceOrder;
 
-  /// Quick action: buying a second-hand handset in
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'New purchase'**
@@ -12291,6 +12291,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are only on the phone app'**
   String get notifUnavailable;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get navSuppliers;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'You owe suppliers ₹{amount} · {count} to pay'**
+  String suppliersOwedTotal(String amount, int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing owed to suppliers'**
+  String get suppliersNothingOwed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No supplier purchases yet. Add one here, or receive stock on a product and say what it cost.'**
+  String get suppliersNone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get supplierBought;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get supplierPaid;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Owed'**
+  String get supplierOwed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Owed since {date}'**
+  String supplierOwedSince(String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get supplierPurchaseWord;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get supplierSettled;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get supplierPaymentsTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing paid yet'**
+  String get supplierNoPayments;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pay supplier'**
+  String get paySupplier;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{supplier}: {amount} still owed'**
+  String supplierStillOwed(String supplier, String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid'**
+  String get supplierPayAmount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Payment saved'**
+  String get supplierPaymentSaved;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase saved'**
+  String get supplierPurchaseSaved;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get purchaseSupplier;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What it came to'**
+  String get purchaseAmount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid now'**
+  String get purchasePaidNow;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty if nothing was paid yet — the rest stays owed until you pay it'**
+  String get purchasePaidNowHelp;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bill / invoice number (optional)'**
+  String get purchaseInvoice;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the supplier'**
+  String get purchaseNeedSupplier;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'More than the purchase came to'**
+  String get purchasePaidTooMuch;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Save purchase'**
+  String get purchaseSave;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to suppliers'**
+  String get homeOwedSuppliers;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What this delivery cost (optional)'**
+  String get receiveCostTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Adds it to what you owe the supplier'**
+  String get receiveCostHelp;
 
   /// UI text
   ///

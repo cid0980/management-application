@@ -287,6 +287,8 @@ class _SearchScreenState extends State<SearchScreen> {
   /// The words people use for a page that are not in its name.
   static const _navWords = {
     '/expenses': 'spent spending money out rent tea salary bills paid',
+    '/suppliers':
+        'supplier suppliers purchase owed due pay udhaar vendor wholesale',
     '/reports': 'profit takings sales today month export csv excel',
     '/due-payments': 'owed owes pending credit balance udhaar',
     '/owed-to-sellers': 'owed seller balance pay advance purchase udhaar',

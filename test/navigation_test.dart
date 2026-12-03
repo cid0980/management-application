@@ -17,6 +17,7 @@ import 'package:fm_shop/app/nav.dart';
 import 'package:fm_shop/app/router.dart';
 import 'package:fm_shop/data/recent_records.dart';
 import 'package:fm_shop/data/expense_repository.dart';
+import 'package:fm_shop/data/supplier_repository.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/enquiry_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
@@ -123,6 +124,9 @@ Future<GoRouter> pumpApp(
         Provider<TacRegistry>.value(value: SeedTacRegistry()),
         Provider<PrintServer>.value(value: RecordingPrintServer()),
         Provider<DraftStore>.value(value: InMemoryDraftStore()),
+        ChangeNotifierProvider<SupplierRepository>.value(
+          value: InMemorySupplierStore(),
+        ),
         ChangeNotifierProvider<ExpenseRepository>.value(
           value: InMemoryExpenseStore(),
         ),

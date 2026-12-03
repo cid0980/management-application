@@ -8,6 +8,8 @@ import '../domain/sales/sale_item.dart';
 import 'customer_repository.dart';
 import 'enquiry_repository.dart';
 import 'expense_repository.dart';
+import 'supplier_repository.dart';
+import '../domain/suppliers/supplier_purchase.dart';
 import 'label_repository.dart';
 import 'photo_uploader.dart';
 import 'print_server.dart';
@@ -37,6 +39,7 @@ class DemoStores {
     required this.enquiries,
     required this.tasks,
     required this.expenses,
+    required this.suppliers,
     required this.sales,
     required this.labels,
     required this.ratings,
@@ -135,6 +138,26 @@ class DemoStores {
       enquiries: InMemoryEnquiryStore(),
       tasks: InMemoryTaskStore(),
       expenses: InMemoryExpenseStore(),
+      // One supplier part-paid, so the Suppliers tour has a balance to show.
+      suppliers: InMemorySupplierStore(
+        seed: [
+          SupplierPurchase(
+            id: 'sup-demo-1',
+            supplier: 'Ritchie Mobiles',
+            amount: 12000,
+            boughtAt: DateTime.now().subtract(const Duration(days: 4)),
+            invoiceNo: 'RM-2041',
+            productName: 'Tempered glass × 100',
+            payments: [
+              SupplierPayment(
+                amount: 5000,
+                method: 'UPI',
+                at: DateTime.now().subtract(const Duration(days: 4)),
+              ),
+            ],
+          ),
+        ],
+      ),
       sales: sales,
       labels: labels,
       // A few answered ratings, so the Ratings tour has a score to show.
@@ -176,6 +199,7 @@ class DemoStores {
   final InMemoryEnquiryStore enquiries;
   final InMemoryTaskStore tasks;
   final InMemoryExpenseStore expenses;
+  final InMemorySupplierStore suppliers;
   final InMemorySalesStore sales;
   final InMemoryLabelStore labels;
   final InMemoryRatingStore ratings;
@@ -200,6 +224,7 @@ class DemoStores {
       enquiries,
       tasks,
       expenses,
+      suppliers,
       sales,
       labels,
       ratings,

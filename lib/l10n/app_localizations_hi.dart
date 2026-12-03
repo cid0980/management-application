@@ -518,7 +518,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get newServiceOrder => 'नया सर्विस ऑर्डर';
 
   @override
-  String get newPurchase => 'नई खरीद';
+  String get newPurchase => 'नई ख़रीद';
 
   @override
   String get newSale => 'नई बिक्री';
@@ -7148,6 +7148,98 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifUnavailable => 'सूचनाएँ सिर्फ़ फ़ोन ऐप में हैं';
+
+  @override
+  String get navSuppliers => 'सप्लायर';
+
+  @override
+  String suppliersOwedTotal(String amount, int count) {
+    return 'सप्लायरों को ₹$amount देना है · $count';
+  }
+
+  @override
+  String get suppliersNothingOwed => 'सप्लायरों का कुछ बकाया नहीं';
+
+  @override
+  String get suppliersNone =>
+      'अभी कोई सप्लायर ख़रीद नहीं। यहाँ जोड़ें, या प्रोडक्ट पर माल लेकर लागत बताएँ।';
+
+  @override
+  String get supplierBought => 'ख़रीदा';
+
+  @override
+  String get supplierPaid => 'चुकाया';
+
+  @override
+  String get supplierOwed => 'बाक़ी';
+
+  @override
+  String supplierOwedSince(String date) {
+    return '$date से बाक़ी';
+  }
+
+  @override
+  String get supplierPurchaseWord => 'ख़रीद';
+
+  @override
+  String get supplierSettled => 'चुकता';
+
+  @override
+  String get supplierPaymentsTitle => 'भुगतान';
+
+  @override
+  String get supplierNoPayments => 'अभी कुछ नहीं चुकाया';
+
+  @override
+  String get paySupplier => 'सप्लायर को भुगतान';
+
+  @override
+  String supplierStillOwed(String supplier, String amount) {
+    return '$supplier: $amount बाक़ी';
+  }
+
+  @override
+  String get supplierPayAmount => 'चुकाई रक़म';
+
+  @override
+  String get supplierPaymentSaved => 'भुगतान सहेजा गया';
+
+  @override
+  String get supplierPurchaseSaved => 'ख़रीद सहेजी गई';
+
+  @override
+  String get purchaseSupplier => 'सप्लायर';
+
+  @override
+  String get purchaseAmount => 'कुल रक़म';
+
+  @override
+  String get purchasePaidNow => 'अभी चुकाया';
+
+  @override
+  String get purchasePaidNowHelp =>
+      'अभी कुछ नहीं चुकाया तो ख़ाली छोड़ें — बाक़ी तब तक बकाया रहेगा';
+
+  @override
+  String get purchaseInvoice => 'बिल / इनवॉइस नंबर (वैकल्पिक)';
+
+  @override
+  String get purchaseNeedSupplier => 'सप्लायर चुनें';
+
+  @override
+  String get purchasePaidTooMuch => 'ख़रीद से ज़्यादा';
+
+  @override
+  String get purchaseSave => 'ख़रीद सहेजें';
+
+  @override
+  String get homeOwedSuppliers => 'सप्लायरों का बकाया';
+
+  @override
+  String get receiveCostTitle => 'इस माल की लागत (वैकल्पिक)';
+
+  @override
+  String get receiveCostHelp => 'सप्लायर के बकाया में जुड़ेगा';
 
   @override
   String get moreChangeStatus => 'स्थिति बदलें';

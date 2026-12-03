@@ -249,6 +249,29 @@ await check('the admin can change and delete it', async () => {
 await check('another shop cannot read them', () =>
   assertFails(getDocs(collection(b, 'shops/shop-a/expenses'))));
 
+console.log('\n--- supplier purchases: the admin\'s alone ---');
+await check('the admin records a purchase, reads it, pays it', async () => {
+  await assertSucceeds(setDoc(doc(a, 'shops/shop-a/supplierPurchases/sp-1'),
+    { supplier: 'Ritchie Mobiles', amount: 5000, paid: 0, due: 5000 }));
+  await assertSucceeds(getDoc(doc(a, 'shops/shop-a/supplierPurchases/sp-1')));
+  await assertSucceeds(getDocs(collection(a, 'shops/shop-a/supplierPurchases')));
+  await assertSucceeds(updateDoc(doc(a, 'shops/shop-a/supplierPurchases/sp-1'),
+    { paid: 5000, due: 0 }));
+});
+await check('staff cannot read one, by id or by listing', async () => {
+  await assertFails(getDoc(doc(staffDb, 'shops/shop-a/supplierPurchases/sp-1')));
+  await assertFails(getDocs(collection(staffDb, 'shops/shop-a/supplierPurchases')));
+});
+await check('staff cannot write, change or delete one', async () => {
+  await assertFails(setDoc(doc(staffDb, 'shops/shop-a/supplierPurchases/sp-2'),
+    { supplier: 'X', amount: 1 }));
+  await assertFails(updateDoc(doc(staffDb, 'shops/shop-a/supplierPurchases/sp-1'),
+    { due: 0 }));
+  await assertFails(deleteDoc(doc(staffDb, 'shops/shop-a/supplierPurchases/sp-1')));
+});
+await check('another shop cannot read them', () =>
+  assertFails(getDocs(collection(b, 'shops/shop-a/supplierPurchases'))));
+
 console.log('\n--- salary expenses: the admin\'s alone (owner decision, build 113) ---');
 await check('the admin files a salary expense, reads and removes it', async () => {
   await assertSucceeds(setDoc(doc(a, 'shops/shop-a/payrollExpenses/p-1'),

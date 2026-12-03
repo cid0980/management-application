@@ -1,0 +1,226 @@
+/// WHAT THE SHOP BOUGHT FROM A SUPPLIER, AND WHAT IT STILL OWES THEM
+///
+/// A phone bought from a person already has this (price, payments, what is
+/// owed — second_hand_device.dart). Stock bought from a SUPPLIER — screen
+/// guards, chargers, parts, the lot — had only a name on the product, so the
+/// shop could not say what a delivery cost, what had been paid, or what was
+/// still due to the shop's biggest creditor.
+///
+/// One purchase is one delivery or invoice: its amount, and the payments
+/// made against it (each money out on its own day, with how it was paid). What
+/// is due is the amount less the payments — worked out here and nowhere else,
+/// so Home, the supplier page and Reports cannot disagree.
+library;
+
+import '../common/dates.dart';
+import '../common/money.dart';
+import '../inventory/purchase_costing.dart' show asAmount;
+
+/// One payment to a supplier.
+class SupplierPayment {
+  const SupplierPayment({
+    required this.amount,
+    required this.method,
+    required this.at,
+    this.byName = '',
+  });
+
+  final num amount;
+  final String method;
+  final DateTime at;
+  final String byName;
+
+  factory SupplierPayment.fromMap(Map<String, Object?> m) => SupplierPayment(
+    amount: asAmount(m['amount']),
+    method: (m['method'] ?? 'Cash').toString(),
+    at: normalizeDate(m['at']) ?? DateTime.now(),
+    byName: (m['byName'] ?? '').toString(),
+  );
+
+  Map<String, Object?> toMap() => {
+    'amount': amount,
+    'method': method,
+    'at': at.toIso8601String(),
+    if (byName.isNotEmpty) 'byName': byName,
+  };
+}
+
+class SupplierPurchase {
+  const SupplierPurchase({
+    required this.id,
+    required this.supplier,
+    required this.amount,
+    required this.boughtAt,
+    this.invoiceNo = '',
+    this.note = '',
+    this.payments = const [],
+    this.productName = '',
+    this.byName = '',
+    this.createdAt,
+  });
+
+  final String id;
+
+  /// The supplier's name as it is on the shop's Suppliers list.
+  final String supplier;
+
+  /// What the delivery came to.
+  final num amount;
+  final DateTime boughtAt;
+  final String invoiceNo;
+  final String note;
+  final List<SupplierPayment> payments;
+
+  /// What it was, when it came in through a product ("Tempered glass × 50").
+  final String productName;
+  final String byName;
+  final DateTime? createdAt;
+
+  num get paid => roundMoney(payments.fold<num>(0, (t, p) => t + p.amount));
+
+  /// Still owed; never below zero.
+  num get due {
+    final left = roundMoney(amount - paid);
+    return left < 0 ? 0 : left;
+  }
+
+  bool get settled => due <= 0;
+
+  SupplierPurchase copyWith({List<SupplierPayment>? payments}) =>
+      SupplierPurchase(
+        id: id,
+        supplier: supplier,
+        amount: amount,
+        boughtAt: boughtAt,
+        invoiceNo: invoiceNo,
+        note: note,
+        payments: payments ?? this.payments,
+        productName: productName,
+        byName: byName,
+        createdAt: createdAt,
+      );
+
+  factory SupplierPurchase.fromMap(String id, Map<String, Object?> m) =>
+      SupplierPurchase(
+        id: id,
+        supplier: (m['supplier'] ?? '').toString(),
+        amount: asAmount(m['amount']),
+        boughtAt:
+            normalizeDate(m['boughtAt']) ??
+            normalizeDate(m['createdAt']) ??
+            DateTime.now(),
+        invoiceNo: (m['invoiceNo'] ?? '').toString(),
+        note: (m['note'] ?? '').toString(),
+        payments: [
+          if (m['payments'] is Iterable)
+            for (final p in m['payments'] as Iterable)
+              if (p is Map) SupplierPayment.fromMap(p.cast<String, Object?>()),
+        ],
+        productName: (m['productName'] ?? '').toString(),
+        byName: (m['byName'] ?? '').toString(),
+        createdAt: normalizeDate(m['createdAt']),
+      );
+
+  Map<String, Object?> toMap() => {
+    'supplier': supplier,
+    'amount': amount,
+    'boughtAt': boughtAt.toIso8601String(),
+    'invoiceNo': invoiceNo,
+    'note': note,
+    'payments': [for (final p in payments) p.toMap()],
+    'productName': productName,
+    'byName': byName,
+    'createdAt': (createdAt ?? DateTime.now()).toIso8601String(),
+    // Kept on the record so a query or an export need not recompute them.
+    'paid': paid,
+    'due': due,
+  };
+}
+
+/// Why a purchase or a payment cannot be saved; null when it can.
+String? supplierPurchaseProblem(SupplierPurchase p) {
+  if (p.supplier.trim().isEmpty) return 'Pick which supplier this is from';
+  if (p.amount <= 0) return 'What it came to has to be more than zero';
+  if (p.amount > kMaxMoney) return 'That amount is too large';
+  if (p.paid > p.amount) return 'More was paid than the purchase came to';
+  return null;
+}
+
+String? supplierPaymentProblem(SupplierPurchase p, num amount) {
+  if (amount <= 0) return 'The amount has to be more than zero';
+  if (amount > p.due) {
+    return 'That is more than the ₹${formatIndianNumber(p.due)} still owed';
+  }
+  return null;
+}
+
+/// One supplier, and what the shop has bought from and owes them.
+class SupplierBalance {
+  const SupplierBalance({required this.name, required this.purchases});
+
+  final String name;
+
+  /// Newest first.
+  final List<SupplierPurchase> purchases;
+
+  num get bought => roundMoney(purchases.fold<num>(0, (t, p) => t + p.amount));
+  num get paid => roundMoney(purchases.fold<num>(0, (t, p) => t + p.paid));
+  num get due => roundMoney(purchases.fold<num>(0, (t, p) => t + p.due));
+
+  /// The oldest purchase still owed on: how long it has waited.
+  DateTime? get owedSince {
+    DateTime? oldest;
+    for (final p in purchases) {
+      if (p.due <= 0) continue;
+      if (oldest == null || p.boughtAt.isBefore(oldest)) oldest = p.boughtAt;
+    }
+    return oldest;
+  }
+}
+
+String _norm(String s) =>
+    s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+/// Every supplier with a purchase, the most owed first (then by name).
+/// "Ritchie Mobiles" and "ritchie  mobiles" are one supplier.
+List<SupplierBalance> supplierBalances(Iterable<SupplierPurchase> all) {
+  final by = <String, List<SupplierPurchase>>{};
+  final shown = <String, String>{};
+  for (final p in all) {
+    final k = _norm(p.supplier);
+    if (k.isEmpty) continue;
+    by.putIfAbsent(k, () => []).add(p);
+    shown.putIfAbsent(k, () => p.supplier.trim());
+  }
+  final out =
+      [
+        for (final e in by.entries)
+          SupplierBalance(
+            name: shown[e.key]!,
+            purchases: [...e.value]
+              ..sort((a, b) => b.boughtAt.compareTo(a.boughtAt)),
+          ),
+      ]..sort((a, b) {
+        final c = b.due.compareTo(a.due);
+        return c != 0
+            ? c
+            : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      });
+  return out;
+}
+
+/// What the shop owes all its suppliers together.
+num totalOwedToSuppliers(Iterable<SupplierPurchase> all) =>
+    roundMoney(all.fold<num>(0, (t, p) => t + p.due));
+
+/// Payments to suppliers inside [range]: money out, each on its own day.
+Iterable<(SupplierPurchase, SupplierPayment)> supplierPaymentsIn(
+  Iterable<SupplierPurchase> all,
+  DateRange range,
+) sync* {
+  for (final p in all) {
+    for (final pay in p.payments) {
+      if (range.contains(pay.at)) yield (p, pay);
+    }
+  }
+}

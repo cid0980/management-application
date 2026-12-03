@@ -46,6 +46,7 @@ class NavItem {
     '/admin/labels' => l10n.navLabels,
     '/admin/settings' => l10n.navSettings,
     '/expenses' => l10n.navExpenses,
+    '/suppliers' => l10n.navSuppliers,
     '/attendance' => l10n.navAttendance,
     '/reports' => l10n.navReports,
     '/admin/staff' => l10n.navStaff,
@@ -82,6 +83,13 @@ const List<NavItem> kNavItems = [
     adminOnly: true,
   ),
   NavItem('Expenses', '/expenses', Icons.payments_outlined),
+  // What was bought from suppliers and is still owed: the owner's.
+  NavItem(
+    'Suppliers',
+    '/suppliers',
+    Icons.local_shipping_outlined,
+    adminOnly: true,
+  ),
   // Shown only when the shop has attendance switched on (More filters it).
   NavItem('Attendance', '/attendance', Icons.how_to_reg_outlined),
   NavItem('Reports', '/reports', Icons.bar_chart_outlined, adminOnly: true),

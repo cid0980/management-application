@@ -56,7 +56,10 @@ class MoreScreen extends StatelessWidget {
     // by what it is about. An area not named here still shows, under Other.
     final l10n = context.l10n;
     final sections = <(String?, List<String>)>[
-      (l10n.moreGroupMoney, ['/due-payments', '/expenses', '/reports']),
+      (
+        l10n.moreGroupMoney,
+        ['/due-payments', '/expenses', '/suppliers', '/reports'],
+      ),
       (l10n.moreGroupStock, ['/products', '/admin/labels', '/scanner']),
       (
         l10n.moreGroupPeople,

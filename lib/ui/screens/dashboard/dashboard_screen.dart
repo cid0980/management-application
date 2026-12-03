@@ -19,6 +19,8 @@ import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/seller_dues.dart';
+import '../../../data/supplier_repository.dart';
+import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/dashboard/board.dart';
@@ -144,6 +146,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final sellerOwed = auth.isAdmin
         ? _sellerDues(context)
         : const <SellerDue>[];
+    // And what it owes its suppliers for stock bought on credit.
+    final supplierOwed = auth.isAdmin
+        ? _supplierDues(context)
+        : const <SupplierBalance>[];
     // Each model once, the most asked-for first (two people after an A54
     // is one chip, not two).
     final asked = groupsByCount([
@@ -268,6 +274,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         if (sellerOwed.isNotEmpty)
                           _OwedToSellersCard(
                             dues: sellerOwed,
+                            hidden: _hideMoney,
+                          ),
+                        if (supplierOwed.isNotEmpty)
+                          _OwedToSuppliersCard(
+                            balances: supplierOwed,
                             hidden: _hideMoney,
                           ),
                         if (board.tiles.containsKey(BoardTile.openEnquiries))
@@ -2030,6 +2041,61 @@ List<SellerDue> _sellerDues(BuildContext context) {
     return sellerDues(context.watch<SecondHandRepository>().devices);
   } on ProviderNotFoundException {
     return const [];
+  }
+}
+
+/// Suppliers the shop still owes something, the most owed first.
+List<SupplierBalance> _supplierDues(BuildContext context) {
+  try {
+    return [
+      for (final b in supplierBalances(
+        context.watch<SupplierRepository>().purchases,
+      ))
+        if (b.due > 0) b,
+    ];
+  } on ProviderNotFoundException {
+    return const [];
+  }
+}
+
+/// What the shop owes suppliers for stock bought on credit: the total and
+/// how many suppliers. Opens the Suppliers page.
+class _OwedToSuppliersCard extends StatelessWidget {
+  const _OwedToSuppliersCard({required this.balances, required this.hidden});
+
+  final List<SupplierBalance> balances;
+  final bool hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final total = balances.fold<num>(0, (t, b) => t + b.due);
+    return _BoardCard(
+      key: const Key('home-owed-suppliers'),
+      title: l10n.homeOwedSuppliers,
+      onTap: () => openPage(context, '/suppliers'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            hidden ? '₹ •••' : rupees(total),
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+              color: Forest.ink900,
+            ),
+          ),
+          Text(
+            balances.length == 1
+                ? balances.first.name
+                : l10n.homeOwedSellersCount(balances.length),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, color: Forest.ink600),
+          ),
+        ],
+      ),
+    );
   }
 }
 

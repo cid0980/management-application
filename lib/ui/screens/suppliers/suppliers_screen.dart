@@ -1,0 +1,638 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app/auth_state.dart';
+import '../../../data/settings_repository.dart';
+import '../../../data/supplier_repository.dart';
+import '../../../domain/common/dates.dart';
+import '../../../domain/common/money.dart';
+import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/settings/shop_settings.dart' show OptionKind;
+import '../../../domain/suppliers/supplier_purchase.dart';
+import '../../../l10n/l10n.dart';
+import '../../../l10n/value_labels.dart';
+import '../../widgets/input_rules.dart';
+import '../../widgets/input_sheet.dart';
+import '../../widgets/save_guard.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/shop_ui.dart';
+
+/// SUPPLIERS: WHAT WAS BOUGHT, WHAT WAS PAID, WHAT IS STILL OWED
+///
+/// One card per supplier with the three numbers, and under it every purchase
+/// with what is still due on it. A purchase is added here or by receiving
+/// stock on a product; a payment is money out on its day (Reports counts it).
+class SuppliersScreen extends StatelessWidget {
+  const SuppliersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final repo = context.watch<SupplierRepository>();
+    final balances = supplierBalances(repo.purchases);
+    final owed = totalOwedToSuppliers(repo.purchases);
+    final owing = balances.where((b) => b.due > 0).length;
+    return Scaffold(
+      body: repo.loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              children: [
+                Card(
+                  key: const Key('suppliers-total'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.local_shipping_outlined),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            owed > 0
+                                ? l10n.suppliersOwedTotal(
+                                    formatIndianNumber(owed),
+                                    owing,
+                                  )
+                                : l10n.suppliersNothingOwed,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (balances.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 32, 8, 0),
+                    child: Text(
+                      l10n.suppliersNone,
+                      key: const Key('suppliers-none'),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                for (final b in balances) _SupplierCard(balance: b),
+              ],
+            ),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('suppliers-new'),
+        heroTag: 'supplier-new',
+        onPressed: () => addSupplierPurchase(context),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.newPurchase),
+      ),
+    );
+  }
+}
+
+class _SupplierCard extends StatelessWidget {
+  const _SupplierCard({required this.balance});
+
+  final SupplierBalance balance;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    Widget stat(String label, num v, {bool bad = false}) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 2),
+          Text(
+            rupees(v),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: bad ? theme.colorScheme.error : null,
+            ),
+          ),
+        ],
+      ),
+    );
+    final since = balance.owedSince;
+    return Card(
+      key: Key('supplier-${balance.name}'),
+      margin: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              balance.name,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                stat(l10n.supplierBought, balance.bought),
+                stat(l10n.supplierPaid, balance.paid),
+                stat(l10n.supplierOwed, balance.due, bad: balance.due > 0),
+              ],
+            ),
+            if (since != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  l10n.supplierOwedSince(formatDay(since)),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            const SizedBox(height: 6),
+            for (final p in balance.purchases)
+              ListTile(
+                key: Key('purchase-${p.id}'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  [
+                    if (p.productName.isNotEmpty) p.productName,
+                    if (p.invoiceNo.isNotEmpty) p.invoiceNo,
+                    if (p.productName.isEmpty && p.invoiceNo.isEmpty)
+                      l10n.supplierPurchaseWord,
+                  ].join(' · '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  '${formatDay(p.boughtAt)} · ${rupees(p.amount)}',
+                ),
+                trailing: p.settled
+                    ? Text(
+                        l10n.supplierSettled,
+                        style: TextStyle(
+                          color: context.shopColors.good,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
+                    : Text(
+                        rupees(p.due),
+                        style: TextStyle(
+                          color: theme.colorScheme.error,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                onTap: () => openPurchase(context, p.id),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+const _kMethods = ['Cash', 'UPI', 'Card'];
+
+/// The purchase, its payments, and the button to pay what is left.
+Future<void> openPurchase(BuildContext context, String id) async {
+  final repo = context.read<SupplierRepository>();
+  final p = repo.byId(id);
+  if (p == null) return;
+  final l10n = context.l10n;
+  final pay = await showInputSheet<bool>(
+    context: context,
+    builder: (ctx) => InputSheet(
+      title: Text(p.supplier),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            [
+              if (p.productName.isNotEmpty) p.productName,
+              if (p.invoiceNo.isNotEmpty) p.invoiceNo,
+              formatDay(p.boughtAt),
+            ].join(' · '),
+          ),
+          const SizedBox(height: 10),
+          _Line(l10n.supplierBought, rupees(p.amount)),
+          _Line(l10n.supplierPaid, rupees(p.paid)),
+          _Line(l10n.supplierOwed, rupees(p.due), bold: true),
+          const Divider(height: 22),
+          Text(
+            l10n.supplierPaymentsTitle,
+            style: Theme.of(ctx).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 4),
+          if (p.payments.isEmpty)
+            Text(l10n.supplierNoPayments)
+          else
+            for (final pay in p.payments)
+              _Line(
+                '${formatDay(pay.at)} · ${shopValue(ctx, pay.method)}',
+                rupees(pay.amount),
+              ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(MaterialLocalizations.of(ctx).closeButtonLabel),
+        ),
+        if (!p.settled)
+          FilledButton(
+            key: const Key('purchase-pay'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.paySupplier),
+          ),
+      ],
+    ),
+  );
+  if (pay == true && context.mounted) {
+    await paySupplier(context, p);
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line(this.label, this.value, {this.bold = false});
+
+  final String label;
+  final String value;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        Expanded(child: Text(label)),
+        Text(
+          value,
+          style: TextStyle(fontWeight: bold ? FontWeight.w800 : null),
+        ),
+      ],
+    ),
+  );
+}
+
+/// How much was paid, and how: money out on this day.
+Future<void> paySupplier(BuildContext context, SupplierPurchase p) async {
+  final repo = context.read<SupplierRepository>();
+  final l10n = context.l10n;
+  String who = '';
+  try {
+    who = context.read<AuthState>().user?.label ?? '';
+  } on ProviderNotFoundException {
+    who = '';
+  }
+  final picked = await showInputSheet<(num, String)>(
+    context: context,
+    builder: (_) => _PaySheet(purchase: p),
+  );
+  if (picked == null || !context.mounted) return;
+  final done = await guardSave(
+    context,
+    () => repo.pay(
+      p.id,
+      SupplierPayment(
+        amount: picked.$1,
+        method: picked.$2,
+        at: DateTime.now(),
+        byName: who,
+      ),
+    ),
+  );
+  if (done != null && context.mounted) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.supplierPaymentSaved)));
+  }
+}
+
+class _PaySheet extends StatefulWidget {
+  const _PaySheet({required this.purchase});
+
+  final SupplierPurchase purchase;
+
+  @override
+  State<_PaySheet> createState() => _PaySheetState();
+}
+
+class _PaySheetState extends State<_PaySheet> {
+  late final _amount = TextEditingController(
+    text: widget.purchase.due == widget.purchase.due.roundToDouble()
+        ? '${widget.purchase.due.round()}'
+        : '${widget.purchase.due}',
+  );
+  String _method = 'Cash';
+  String? _error;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.paySupplier),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.supplierStillOwed(
+              widget.purchase.supplier,
+              rupees(widget.purchase.due),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('pay-amount'),
+            controller: _amount,
+            autofocus: true,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.supplierPayAmount, required: true),
+              prefixText: '₹ ',
+              errorText: _error,
+            ),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          ),
+          const SizedBox(height: 12),
+          ChoiceRow<String>(
+            key: const Key('pay-method'),
+            values: _kMethods,
+            selected: _method,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('pay-method-$m'),
+            onPicked: (m) => setState(() => _method = m),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('pay-save'),
+          onPressed: () {
+            final a = asAmount(_amount.text);
+            final problem = supplierPaymentProblem(widget.purchase, a);
+            if (problem != null) {
+              setState(() => _error = problem);
+              return;
+            }
+            Navigator.of(context).pop((a, _method));
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// A purchase typed in: from whom, what it came to, what was paid now.
+Future<void> addSupplierPurchase(
+  BuildContext context, {
+  String supplier = '',
+  String productName = '',
+}) async {
+  final repo = context.read<SupplierRepository>();
+  final l10n = context.l10n;
+  String who = '';
+  try {
+    who = context.read<AuthState>().user?.label ?? '';
+  } on ProviderNotFoundException {
+    who = '';
+  }
+  final draft = await showInputSheet<PurchaseDraft>(
+    context: context,
+    builder: (_) => PurchaseSheet(supplier: supplier, productName: productName),
+  );
+  if (draft == null || !context.mounted) return;
+  final done = await guardSave(
+    context,
+    () => repo.add(draft.toPurchase(id: repo.newId(), byName: who)),
+  );
+  if (done != null && context.mounted) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.supplierPurchaseSaved)));
+  }
+}
+
+/// What the purchase sheet hands back.
+class PurchaseDraft {
+  const PurchaseDraft({
+    required this.supplier,
+    required this.amount,
+    required this.paidNow,
+    required this.method,
+    required this.invoiceNo,
+    this.productName = '',
+  });
+
+  final String supplier;
+  final num amount;
+  final num paidNow;
+  final String method;
+  final String invoiceNo;
+  final String productName;
+
+  SupplierPurchase toPurchase({
+    required String id,
+    String byName = '',
+    String? productName,
+  }) {
+    final now = DateTime.now();
+    return SupplierPurchase(
+      id: id,
+      supplier: supplier,
+      amount: amount,
+      boughtAt: now,
+      invoiceNo: invoiceNo,
+      productName: productName ?? this.productName,
+      byName: byName,
+      createdAt: now,
+      payments: [
+        if (paidNow > 0)
+          SupplierPayment(
+            amount: paidNow,
+            method: method,
+            at: now,
+            byName: byName,
+          ),
+      ],
+    );
+  }
+}
+
+class PurchaseSheet extends StatefulWidget {
+  const PurchaseSheet({super.key, this.supplier = '', this.productName = ''});
+
+  final String supplier;
+  final String productName;
+
+  @override
+  State<PurchaseSheet> createState() => _PurchaseSheetState();
+}
+
+class _PurchaseSheetState extends State<PurchaseSheet> {
+  late String _supplier = widget.supplier;
+  final _amount = TextEditingController();
+  final _paid = TextEditingController();
+  final _invoice = TextEditingController();
+  String _method = 'Cash';
+  String? _supplierError;
+  String? _amountError;
+  String? _paidError;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _paid.dispose();
+    _invoice.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    List<String> names;
+    SettingsRepository? settings;
+    try {
+      settings = context.watch<SettingsRepository>();
+      names = settings.settings.list(OptionKind.suppliers).sorted;
+    } on ProviderNotFoundException {
+      names = const [];
+    }
+    return InputSheet(
+      title: Text(l10n.newPurchase),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.purchaseSupplier,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          PickRow(
+            keyPrefix: 'purchase-supplier',
+            values: [
+              if (_supplier.isNotEmpty && !names.contains(_supplier)) _supplier,
+              ...names,
+            ],
+            typed: _supplier,
+            addLabel: (v) => l10n.addNamed('"$v"'),
+            onAdd: (v) async {
+              await settings?.addOption(OptionKind.suppliers, v);
+              if (!mounted) return;
+              setState(() {
+                _supplier = v;
+                _supplierError = null;
+              });
+            },
+            onPicked: (v) => setState(() {
+              _supplier = v;
+              _supplierError = null;
+            }),
+          ),
+          if (_supplier.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                _supplier,
+                key: const Key('purchase-supplier-picked'),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          if (_supplierError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                _supplierError!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('purchase-amount'),
+            controller: _amount,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.purchaseAmount, required: true),
+              prefixText: '₹ ',
+              errorText: _amountError,
+            ),
+            onChanged: (_) {
+              if (_amountError != null) setState(() => _amountError = null);
+            },
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('purchase-paid'),
+            controller: _paid,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            decoration: InputDecoration(
+              labelText: l10n.purchasePaidNow,
+              helperText: l10n.purchasePaidNowHelp,
+              helperMaxLines: 3,
+              prefixText: '₹ ',
+              errorText: _paidError,
+            ),
+            onChanged: (_) {
+              if (_paidError != null) setState(() => _paidError = null);
+            },
+          ),
+          const SizedBox(height: 10),
+          ChoiceRow<String>(
+            key: const Key('purchase-method'),
+            values: _kMethods,
+            selected: _method,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('purchase-method-$m'),
+            onPicked: (m) => setState(() => _method = m),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('purchase-invoice'),
+            controller: _invoice,
+            decoration: InputDecoration(labelText: l10n.purchaseInvoice),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('purchase-save'),
+          onPressed: () {
+            final amount = asAmount(_amount.text);
+            final paid = asAmount(_paid.text);
+            setState(() {
+              _supplierError = _supplier.trim().isEmpty
+                  ? l10n.purchaseNeedSupplier
+                  : null;
+              _amountError = amount <= 0 ? l10n.amountNeeded : null;
+              _paidError = paid > amount && amount > 0
+                  ? l10n.purchasePaidTooMuch
+                  : null;
+            });
+            if (_supplierError != null ||
+                _amountError != null ||
+                _paidError != null) {
+              return;
+            }
+            Navigator.of(context).pop(
+              PurchaseDraft(
+                supplier: _supplier.trim(),
+                amount: amount,
+                paidNow: paid,
+                method: _method,
+                invoiceNo: _invoice.text.trim(),
+                productName: widget.productName,
+              ),
+            );
+          },
+          child: Text(l10n.purchaseSave),
+        ),
+      ],
+    );
+  }
+}

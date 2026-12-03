@@ -35,6 +35,8 @@ import 'data/firestore_settings_repository.dart';
 import 'data/firestore_task_repository.dart';
 import 'data/firestore_expense_repository.dart';
 import 'data/expense_repository.dart';
+import 'data/firestore_supplier_repository.dart';
+import 'data/supplier_repository.dart';
 import 'data/shop_repository.dart';
 import 'data/enquiry_repository.dart';
 import 'data/label_repository.dart';
@@ -343,6 +345,9 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
 
   /// Money out: rent, tea, parts (domain/expenses/expense.dart).
   late final ExpenseRepository _expenses;
+
+  /// What was bought from suppliers and is still owed (owner only).
+  late final SupplierRepository _suppliers;
   late final AttendanceRepository _attendance;
   late final SalaryRepository _salary;
   late final SalesRepository _sales;
@@ -440,6 +445,13 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
             isAdmin: context.read<AuthState>().isAdmin,
           );
 
+    _suppliers = scope == null
+        ? InMemorySupplierStore()
+        : FirestoreSupplierStore(
+            scope: scope,
+            isAdmin: context.read<AuthState>().isAdmin,
+          );
+
     // Staff attendance: on unless the shop owner switched it off in Settings
     // (docs/ATTENDANCE_DESIGN.md). Without Firebase it stays off.
     final me = context.read<AuthState>();
@@ -518,6 +530,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
       _enquiries,
       _tasks,
       _expenses,
+      _suppliers,
       _attendance,
       _sales,
       _labels,
@@ -539,6 +552,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     _enquiries.dispose();
     _tasks.dispose();
     _expenses.dispose();
+    _suppliers.dispose();
     _attendance.dispose();
     _salary.dispose();
     _sales.dispose();
@@ -579,6 +593,9 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           ),
           ChangeNotifierProvider<ExpenseRepository>.value(
             value: d?.expenses ?? _expenses,
+          ),
+          ChangeNotifierProvider<SupplierRepository>.value(
+            value: d?.suppliers ?? _suppliers,
           ),
           ChangeNotifierProvider<AttendanceRepository>.value(
             value: _attendance,

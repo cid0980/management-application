@@ -7360,6 +7360,98 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifUnavailable => 'Notifications are only on the phone app';
 
   @override
+  String get navSuppliers => 'Suppliers';
+
+  @override
+  String suppliersOwedTotal(String amount, int count) {
+    return 'You owe suppliers ₹$amount · $count to pay';
+  }
+
+  @override
+  String get suppliersNothingOwed => 'Nothing owed to suppliers';
+
+  @override
+  String get suppliersNone =>
+      'No supplier purchases yet. Add one here, or receive stock on a product and say what it cost.';
+
+  @override
+  String get supplierBought => 'Bought';
+
+  @override
+  String get supplierPaid => 'Paid';
+
+  @override
+  String get supplierOwed => 'Owed';
+
+  @override
+  String supplierOwedSince(String date) {
+    return 'Owed since $date';
+  }
+
+  @override
+  String get supplierPurchaseWord => 'Purchase';
+
+  @override
+  String get supplierSettled => 'Settled';
+
+  @override
+  String get supplierPaymentsTitle => 'Payments';
+
+  @override
+  String get supplierNoPayments => 'Nothing paid yet';
+
+  @override
+  String get paySupplier => 'Pay supplier';
+
+  @override
+  String supplierStillOwed(String supplier, String amount) {
+    return '$supplier: $amount still owed';
+  }
+
+  @override
+  String get supplierPayAmount => 'Amount paid';
+
+  @override
+  String get supplierPaymentSaved => 'Payment saved';
+
+  @override
+  String get supplierPurchaseSaved => 'Purchase saved';
+
+  @override
+  String get purchaseSupplier => 'Supplier';
+
+  @override
+  String get purchaseAmount => 'What it came to';
+
+  @override
+  String get purchasePaidNow => 'Paid now';
+
+  @override
+  String get purchasePaidNowHelp =>
+      'Leave empty if nothing was paid yet — the rest stays owed until you pay it';
+
+  @override
+  String get purchaseInvoice => 'Bill / invoice number (optional)';
+
+  @override
+  String get purchaseNeedSupplier => 'Pick the supplier';
+
+  @override
+  String get purchasePaidTooMuch => 'More than the purchase came to';
+
+  @override
+  String get purchaseSave => 'Save purchase';
+
+  @override
+  String get homeOwedSuppliers => 'Owed to suppliers';
+
+  @override
+  String get receiveCostTitle => 'What this delivery cost (optional)';
+
+  @override
+  String get receiveCostHelp => 'Adds it to what you owe the supplier';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

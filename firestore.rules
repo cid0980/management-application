@@ -192,6 +192,13 @@ service cloud.firestore {
         allow delete: if isAdminOf(shopId);
       }
 
+      // What the shop bought from suppliers and still owes them: the owner's
+      // alone, to read and to write. Listed in the catch-all's exclusions as
+      // well (Firestore ORs matches).
+      match /supplierPurchases/{id} {
+        allow read, write: if isAdminOf(shopId);
+      }
+
       // Salary paid and advances given, as expenses: the owner's alone, so no
       // staff member can read what a colleague is paid. Listed in the
       // catch-all's exclusions as well (Firestore ORs matches).
@@ -221,13 +228,15 @@ service cloud.firestore {
         allow read: if isMember(shopId)
           && !(collection in ['punches', 'punchRequests', 'payRates',
                               'salaryAdvances', 'salaryMonths',
-                              'payrollExpenses', 'formerMembers']);
+                              'payrollExpenses', 'formerMembers',
+                              'supplierPurchases']);
         allow create, update: if isMember(shopId)
           && !(collection in ['members', 'invites', 'expenses', 'usage',
                               'settings',
                               'attendanceRules', 'punches', 'punchRequests',
                               'payRates', 'salaryAdvances', 'salaryMonths',
-                              'payrollExpenses', 'formerMembers']);
+                              'payrollExpenses', 'formerMembers',
+                              'supplierPurchases']);
 
         // Nothing the app does deletes a bill, a customer, a product, a
         // repair or a phone: they are cancelled, returned or hidden, and the
@@ -239,7 +248,8 @@ service cloud.firestore {
                               'settings',
                               'attendanceRules', 'punches', 'punchRequests',
                               'payRates', 'salaryAdvances', 'salaryMonths',
-                              'payrollExpenses', 'formerMembers']);
+                              'payrollExpenses', 'formerMembers',
+                              'supplierPurchases']);
       }
 
       // The shop's settings. Staff add to the lists from the forms (a new

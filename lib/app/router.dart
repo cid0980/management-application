@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/screens/suppliers/suppliers_screen.dart';
 import '../ui/screens/attendance/attendance_screens.dart';
 
 import 'package:go_router/go_router.dart';
@@ -59,7 +60,9 @@ bool _isPublic(String location) =>
 /// Admin-only areas. A staff member who follows a link into one is put back on
 /// the dashboard rather than shown an empty page.
 bool _isAdminOnly(String location) =>
-    location.startsWith('/admin') || location.startsWith('/reports');
+    location.startsWith('/admin') ||
+    location.startsWith('/reports') ||
+    location.startsWith('/suppliers');
 
 GoRouter buildRouter(AuthState auth) {
   return GoRouter(
@@ -266,6 +269,10 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/admin/ratings',
             pageBuilder: (_, s) => _page(s, const RatingsScreen()),
+          ),
+          GoRoute(
+            path: '/suppliers',
+            pageBuilder: (_, s) => _page(s, const SuppliersScreen()),
           ),
           GoRoute(
             path: '/expenses',

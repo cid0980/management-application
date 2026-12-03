@@ -74,6 +74,10 @@ const String kEnquiries = 'enquiries';
 const String kTasks = 'tasks';
 const String kExpenses = 'expenses';
 
+/// What the shop bought from its suppliers and what it still owes them.
+/// Admin-only on the server (firestore.rules).
+const String kSupplierPurchases = 'supplierPurchases';
+
 /// What the Salary card writes (a paid month, an advance): admin-only on the
 /// server, so staff cannot read what a colleague is paid. Everything else
 /// the shop spends stays in [kExpenses].

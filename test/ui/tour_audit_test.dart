@@ -9,6 +9,7 @@ import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/demo_stores.dart';
 import 'package:fm_shop/data/enquiry_repository.dart';
 import 'package:fm_shop/data/expense_repository.dart';
+import 'package:fm_shop/data/supplier_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/product_repository.dart';
@@ -79,6 +80,7 @@ void main() {
       '/scanner',
       '/reports',
       '/expenses',
+      '/suppliers',
       '/tasks',
       '/admin/labels',
       '/admin/staff',
@@ -131,6 +133,9 @@ void main() {
               ),
               ChangeNotifierProvider<EnquiryRepository>.value(
                 value: d.enquiries,
+              ),
+              ChangeNotifierProvider<SupplierRepository>.value(
+                value: d.suppliers,
               ),
               ChangeNotifierProvider<ExpenseRepository>.value(
                 value: d.expenses,

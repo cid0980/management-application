@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/settings_repository.dart';
+import 'package:fm_shop/data/supplier_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/product_repository.dart';
@@ -49,6 +50,7 @@ Future<Harness> pumpProducts(
   Widget screen, {
   List<Product>? seed,
   bool admin = false,
+  InMemorySupplierStore? suppliers,
 }) async {
   tester.view.physicalSize = const Size(520, 3000);
   tester.view.devicePixelRatio = 1.0;
@@ -82,6 +84,8 @@ Future<Harness> pumpProducts(
         ChangeNotifierProvider<ProductRepository>.value(value: products),
         ChangeNotifierProvider<AuthState>.value(value: auth),
         ChangeNotifierProvider<LabelRepository>.value(value: labels),
+        if (suppliers != null)
+          ChangeNotifierProvider<SupplierRepository>.value(value: suppliers),
         Provider<PrintServer>.value(value: printer),
         Provider<DraftStore>.value(value: InMemoryDraftStore()),
       ],
@@ -349,6 +353,88 @@ void main() {
       expect(h.products.byId('p-1')!.stockCount, 30);
       expect(find.text('Now 30 on the shelf'), findsOneWidget);
       expect(find.textContaining('Delivery from Chennai'), findsOneWidget);
+    });
+
+    testWidgets(
+      'a delivery with its cost is a purchase: part paid, rest owed',
+      (tester) async {
+        final suppliers = InMemorySupplierStore();
+        addTearDown(suppliers.dispose);
+        await pumpProducts(
+          tester,
+          const ProductDetailScreen(id: 'p-1'),
+          admin: true,
+          suppliers: suppliers,
+        );
+        await tester.tap(find.byKey(const Key('product-receive')));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('move-quantity')), '20');
+        await tester.enterText(
+          find.byKey(const Key('move-reason')),
+          'Delivery',
+        );
+        await tester.enterText(find.byKey(const Key('move-cost')), '900');
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('move-paid')), '300');
+        await tester.tap(find.byKey(const Key('move-method-UPI')));
+        // No supplier picked: the sheet says who it was bought from.
+        await tester.tap(find.widgetWithText(FilledButton, 'Record'));
+        await tester.pumpAndSettle();
+        expect(suppliers.purchases, isEmpty);
+
+        await tester.tap(find.byKey(const Key('new-move-supplier')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('new-value')),
+          'Chennai Traders',
+        );
+        await tester.tap(find.byKey(const Key('new-value-save')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Record'));
+        await tester.pumpAndSettle();
+
+        final p = suppliers.purchases.single;
+        expect(p.supplier, 'Chennai Traders');
+        expect(p.amount, 900);
+        expect(p.paid, 300);
+        expect(p.due, 600);
+        expect(p.payments.single.method, 'UPI');
+        expect(p.productName, 'Tempered glass × 20');
+      },
+    );
+
+    testWidgets('a delivery with no cost typed records no purchase', (
+      tester,
+    ) async {
+      final suppliers = InMemorySupplierStore();
+      addTearDown(suppliers.dispose);
+      final h = await pumpProducts(
+        tester,
+        const ProductDetailScreen(id: 'p-1'),
+        admin: true,
+        suppliers: suppliers,
+      );
+      await tester.tap(find.byKey(const Key('product-receive')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('move-quantity')), '5');
+      await tester.enterText(find.byKey(const Key('move-reason')), 'Delivery');
+      await tester.tap(find.widgetWithText(FilledButton, 'Record'));
+      await tester.pumpAndSettle();
+      expect(h.products.byId('p-1')!.stockCount, 15);
+      expect(suppliers.purchases, isEmpty);
+    });
+
+    testWidgets('staff are never asked what a delivery cost', (tester) async {
+      final suppliers = InMemorySupplierStore();
+      addTearDown(suppliers.dispose);
+      await pumpProducts(
+        tester,
+        const ProductDetailScreen(id: 'p-1'),
+        suppliers: suppliers,
+      );
+      await tester.tap(find.byKey(const Key('product-receive')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('move-cost')), findsNothing);
     });
 
     testWidgets('an unexplained movement is refused', (tester) async {
