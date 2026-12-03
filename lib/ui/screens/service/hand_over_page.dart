@@ -1,3 +1,5 @@
+import '../../widgets/busy_button.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/input_rules.dart';
@@ -324,21 +326,21 @@ class _HandOverPageState extends State<HandOverPage>
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: SizedBox(
             height: 56,
-            child: FilledButton.icon(
+            child: BusyButton(
               key: const Key('handover-confirm'),
               // Never greyed out: pressed with something missed, it goes
               // to it.
-              onPressed: _busy ? null : () => _handOver(order, entries),
-              icon: const Icon(Icons.check_circle_outline),
-              label: Text(
-                allTicked
-                    ? order.isShopStock
-                          ? l10n.stockChecksDone
-                          : (toCollect > 0
-                                ? l10n.handOverAndCollect(rupees(toCollect))
-                                : l10n.handOverButton)
-                    : l10n.handOverChecksLeft(entries.length - ticked),
-              ),
+              busy: _busy,
+              busyLabel: l10n.savingNow,
+              onPressed: () => _handOver(order, entries),
+              icon: Icons.check_circle_outline,
+              label: allTicked
+                  ? order.isShopStock
+                        ? l10n.stockChecksDone
+                        : (toCollect > 0
+                              ? l10n.handOverAndCollect(rupees(toCollect))
+                              : l10n.handOverButton)
+                  : l10n.handOverChecksLeft(entries.length - ticked),
             ),
           ),
         ),

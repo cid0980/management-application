@@ -93,7 +93,7 @@ class SecondHandDetailScreen extends StatelessWidget {
     final (Color soft, Color strong) = stateColours(context, device.status);
 
     return Scaffold(
-      body: ListView(
+      body: DetailList(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
           // The photos first: what the phone looks like settles most
@@ -185,7 +185,7 @@ class SecondHandDetailScreen extends StatelessWidget {
           _SoldBefore(device: device),
           _BatchCard(device: device, batch: batchOf(device, repo.devices)),
           _MoneyCard(device: device),
-          _Block(Icons.smartphone_outlined, context.l10n.device, {
+          FactBlock(context.l10n.device, icon: Icons.smartphone_outlined, {
             context.l10n.brand: device.brand,
             context.l10n.model: device.model,
             if (device.ram.isNotEmpty) context.l10n.optionRam: device.ram,
@@ -199,12 +199,19 @@ class SecondHandDetailScreen extends StatelessWidget {
             if (device.serial.isNotEmpty) context.l10n.serial: device.serial,
           }),
           if (device.repairs.isNotEmpty)
-            _Block(Icons.build_outlined, context.l10n.repairs, {
-              // What each cost, only for those who may see costs.
-              for (final r in device.repairs)
-                r.description: canSeeMargins(context) ? rupees(r.amount) : ' ',
-            }),
-          _Block(Icons.fact_check_outlined, context.l10n.condition, {
+            FactBlock(
+              context.l10n.repairs,
+              icon: Icons.build_outlined,
+              ownLabelIcon: Icons.build_outlined,
+              {
+                // What each cost, only for those who may see costs.
+                for (final r in device.repairs)
+                  r.description: canSeeMargins(context)
+                      ? rupees(r.amount)
+                      : ' ',
+              },
+            ),
+          FactBlock(context.l10n.condition, icon: Icons.fact_check_outlined, {
             context.l10n.storedGrade: device.grade ?? context.l10n.notGraded,
             if (device.batteryHealth != null)
               context.l10n.batteryHealthLabel.replaceAll(' %', ''): context.l10n
@@ -222,7 +229,7 @@ class SecondHandDetailScreen extends StatelessWidget {
                 _ => context.l10n.notesFeatures,
               }: e.value,
           }),
-          _Block(Icons.person_outline, context.l10n.seller, {
+          FactBlock(context.l10n.seller, icon: Icons.person_outline, {
             context.l10n.name: device.sellerName,
             context.l10n.shopPhone: device.sellerPhone,
             if (device.sellerAltPhone.isNotEmpty)
@@ -240,7 +247,9 @@ class SecondHandDetailScreen extends StatelessWidget {
           // What the seller signed and showed: the proof, not a yes/no.
           _DeclarationCard(device: device),
           if (device.notes.isNotEmpty)
-            _Block(Icons.notes, context.l10n.notes, {'': device.notes}),
+            FactBlock(context.l10n.notes, icon: Icons.notes, {
+              '': device.notes,
+            }),
         ],
       ),
       bottomNavigationBar: _Actions(device: device, declaration: declaration),
@@ -354,7 +363,7 @@ class _OwedLine extends StatelessWidget {
   Widget build(BuildContext context) {
     if (device.owedToSeller <= 0) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.zero,
       child: Text(
         context.l10n.owedToSellerLine(rupees(device.owedToSeller)),
         key: const Key('owed-to-seller'),
@@ -803,31 +812,6 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
   }
 }
 
-class _Block extends StatelessWidget {
-  const _Block(this.icon, this.title, this.rows);
-
-  final IconData icon;
-  final String title;
-  final Map<String, String> rows;
-
-  /// A labelled card, read like a paper job card. An empty value is left
-  /// out; a value of a single space marks a row that is its own label.
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: FactsCard(
-      icon: icon,
-      title: title,
-      rows: [
-        for (final e in rows.entries)
-          e.value.trim().isEmpty
-              ? FactRow.widget(e.key, const SizedBox.shrink())
-              : FactRow(e.key, e.value),
-      ],
-    ),
-  );
-}
-
 /// The other phones bought from this seller at the same time, and a way to
 /// buy one more from them.
 class _BatchCard extends StatelessWidget {
@@ -845,7 +829,7 @@ class _BatchCard extends StatelessWidget {
         if (d.id != device.id) d,
     ];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.zero,
       child: Card(
         key: const Key('batch-card'),
         child: Padding(

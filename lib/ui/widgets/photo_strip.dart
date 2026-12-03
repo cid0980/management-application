@@ -1,3 +1,4 @@
+import 'photo_progress.dart';
 import '../../data/firestore_errors.dart';
 import '../../l10n/rule_messages.dart';
 
@@ -165,6 +166,14 @@ class _PhotoStripState extends State<PhotoStrip> {
         },
       );
       if (url != null) {
+        // The picture is up; now it goes onto the record. Said as a third
+        // step, not left at "Uploading 100%".
+        if (mounted) {
+          setState(() {
+            _stage = PhotoStage.saving;
+            _fraction = null;
+          });
+        }
         await widget.onAdd!(url);
         messenger.showSnackBar(SnackBar(content: Text(l10n.photoSaved)));
       }
@@ -233,15 +242,6 @@ class _UploadingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final f = fraction;
-    final text = switch (stage) {
-      PhotoStage.shrinking => l10n.photoShrinking,
-      PhotoStage.uploading when f != null => l10n.photoUploading(
-        (f * 100).round(),
-      ),
-      PhotoStage.uploading => l10n.photoUploadingStart,
-    };
     return Container(
       width: 96,
       height: 118,
@@ -250,28 +250,8 @@ class _UploadingTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       padding: const EdgeInsets.all(8),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              value: stage == PhotoStage.uploading ? f : null,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
-            ),
-          ),
-        ],
+      child: Center(
+        child: PhotoProgressBody(stage: stage, fraction: fraction),
       ),
     );
   }

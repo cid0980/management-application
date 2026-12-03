@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../chips.dart';
@@ -15,6 +16,7 @@ import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/domain/products/product.dart';
+import 'package:fm_shop/domain/products/stock_movement.dart';
 import 'package:fm_shop/ui/screens/products/product_detail_screen.dart';
 import 'package:fm_shop/ui/screens/products/product_list_screen.dart';
 
@@ -193,33 +195,102 @@ void main() {
     expect(of('product-sku'), TextCapitalization.none);
   });
 
-  group('the form cannot set a count', () {
-    testWidgets('a new product is saved at zero, whatever is typed elsewhere', (
-      tester,
-    ) async {
+  group('how many you have when you add a product', () {
+    Future<Harness> openForm(WidgetTester tester) async {
       final h = await pumpProducts(tester, const ProductListScreen(), seed: []);
       await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
-
       await tester.enterText(find.byKey(const Key('product-name')), 'Cable');
       await tester.enterText(
         find.byKey(const Key('product-sellingPrice')),
         '249',
       );
       await tester.pumpAndSettle();
-      // There is no stock field at all.
-      expect(find.byKey(const Key('product-stockCount')), findsNothing);
-      expect(
-        find.textContaining('A new product starts at zero'),
-        findsOneWidget,
-      );
+      return h;
+    }
 
+    testWidgets('nothing typed: it starts at zero (no stock field exists on '
+        'the record itself)', (tester) async {
+      final h = await openForm(tester);
+      expect(find.byKey(const Key('product-stockCount')), findsNothing);
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
-
-      expect(h.products.products, hasLength(1));
       expect(h.products.products.single.stockCount, 0);
       expect(h.products.products.single.sellingPrice, 249);
+    });
+
+    testWidgets('an opening stock is the first delivery: the count starts '
+        'there and the history says so', (tester) async {
+      final h = await openForm(tester);
+      expect(find.byKey(const Key('product-openingStock')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('product-openingStock')),
+        '12',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      final saved = h.products.products.single;
+      expect(saved.stockCount, 12);
+      final history = h.products.history(saved.id);
+      expect(history, hasLength(1));
+      expect(history.single.kind, StockMoveKind.received);
+      expect(history.single.reason, 'Opening stock');
+    });
+
+    testWidgets(
+      'an order quantity is kept, and it is what a message asks for',
+      (tester) async {
+        final h = await openForm(tester);
+        await tester.enterText(
+          find.byKey(const Key('product-reorderLevel')),
+          '3',
+        );
+        await tester.enterText(
+          find.byKey(const Key('product-reorderQuantity')),
+          '5',
+        );
+        await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+        await tester.pumpAndSettle();
+        expect(h.products.products.single.reorderQuantity, 5);
+        expect(h.products.products.single.orderQuantity, 5);
+      },
+    );
+
+    testWidgets('a supplier\'s number is asked once and kept with the '
+        'supplier; a number WhatsApp would refuse is said', (tester) async {
+      final h = await openForm(tester);
+      await tester.enterText(
+        find.byKey(const Key('product-supplier')),
+        'Chennai Traders',
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('product-supplierPhone')),
+      );
+      await tester.enterText(
+        find.byKey(const Key('product-supplierPhone')),
+        '12345',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(h.products.products, isEmpty);
+      expect(find.text('Enter a valid mobile number'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key('product-supplierPhone')),
+        '9876543210',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(h.products.products, hasLength(1));
+      final ctx = tester.element(find.byType(ProductListScreen));
+      expect(
+        Provider.of<SettingsRepository>(
+          ctx,
+          listen: false,
+        ).settings.supplierPhone('chennai traders'),
+        '9876543210',
+      );
     });
 
     testWidgets('a name and a selling price are required', (tester) async {
@@ -385,6 +456,124 @@ void main() {
   ) async {
     await pumpProducts(tester, const ProductDetailScreen(id: 'p-1'));
     expectButtonBudget(tester, bar: 'product-actions', more: 'product-more');
+  });
+
+  group('telling the supplier we are low (WhatsApp)', () {
+    final opened = <String>[];
+    setUp(() {
+      opened.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/url_launcher'),
+            (call) async {
+              if (call.method == 'launch') {
+                opened.add((call.arguments as Map)['url'] as String);
+              }
+              return true;
+            },
+          );
+    });
+
+    Product low(
+      String id,
+      String name, {
+      String supplier = 'Chennai Traders',
+    }) => Product(
+      id: id,
+      name: name,
+      brand: 'Spigen',
+      sellingPrice: 100,
+      stockCount: 1,
+      reorderLevel: 3,
+      reorderQuantity: 5,
+      supplier: supplier,
+    );
+
+    testWidgets('a low product says how few are left, what to ask for, and '
+        'one button messages the supplier', (tester) async {
+      await pumpProducts(
+        tester,
+        const ProductDetailScreen(id: 'p-1'),
+        seed: [low('p-1', 'Glass')],
+      );
+      expect(
+        find.text('Only 1 left. Ask Chennai Traders for 5?'),
+        findsOneWidget,
+      );
+      // The supplier's number is not known yet: it is asked, once.
+      await tester.tap(find.byKey(const Key('ask-supplier')));
+      await tester.pumpAndSettle();
+      expect(opened, isEmpty);
+      await tester.enterText(find.byKey(const Key('supplier-number')), '98765');
+      await tester.tap(find.byKey(const Key('supplier-number-save')));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a valid mobile number'), findsOneWidget);
+      expect(opened, isEmpty);
+      await tester.enterText(
+        find.byKey(const Key('supplier-number')),
+        '9876543210',
+      );
+      await tester.tap(find.byKey(const Key('supplier-number-save')));
+      await tester.pumpAndSettle();
+      expect(opened, hasLength(1));
+      final url = Uri.parse(opened.single);
+      expect(url.host, 'wa.me');
+      expect(url.path, '/919876543210');
+      expect(url.queryParameters['text'], contains('Hello Chennai Traders'));
+      expect(
+        url.queryParameters['text'],
+        contains('Spigen Glass — 5 pcs (we have 1)'),
+      );
+
+      // The number was kept: the next time it opens straight away.
+      await tester.tap(find.byKey(const Key('ask-supplier')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('supplier-number')), findsNothing);
+      expect(opened, hasLength(2));
+    });
+
+    testWidgets('a product with plenty has no nudge', (tester) async {
+      await pumpProducts(
+        tester,
+        const ProductDetailScreen(id: 'p-1'),
+        seed: [low('p-1', 'Glass').copyWith(stockCount: 50)],
+      );
+      expect(find.byKey(const Key('ask-supplier-card')), findsNothing);
+    });
+
+    testWidgets('no supplier on a low product says to add one', (tester) async {
+      await pumpProducts(
+        tester,
+        const ProductDetailScreen(id: 'p-1'),
+        seed: [low('p-1', 'Glass', supplier: '')],
+      );
+      expect(
+        find.text('No supplier on this product yet. Add one when you edit it.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('ask-supplier')), findsNothing);
+    });
+
+    testWidgets('the To order list has one row per supplier, each to its own '
+        'number', (tester) async {
+      await pumpProducts(
+        tester,
+        const ProductListScreen(),
+        seed: [
+          low('a', 'Glass'),
+          low('b', 'Cable'),
+          low('c', 'Cover', supplier: 'Salem Supplies'),
+        ],
+      );
+      await tapTab(tester, 'To order 3');
+      expect(find.byKey(const Key('supplier-messages')), findsOneWidget);
+      expect(find.textContaining('2 items'), findsOneWidget);
+      expect(find.textContaining('1 item'), findsOneWidget);
+      // No number saved yet: the row says so.
+      expect(find.textContaining('Add their number'), findsNWidgets(2));
+      expect(find.byKey(const Key('message-Chennai Traders')), findsOneWidget);
+      expect(find.byKey(const Key('message-Salem Supplies')), findsOneWidget);
+    });
   });
 
   group('labels', () {

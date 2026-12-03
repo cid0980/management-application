@@ -1,3 +1,4 @@
+import '../../widgets/busy_button.dart';
 import '../../shell/more_screen.dart' show openDeleteAccountSheet;
 
 import 'dart:async';
@@ -262,16 +263,12 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
               ],
 
               const SizedBox(height: 24),
-              FilledButton(
+              BusyButton(
                 key: const Key('shop-create'),
-                onPressed: _busy ? null : _create,
-                child: _busy
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(context.l10n.createTheShop),
+                busy: _busy,
+                busyLabel: context.l10n.busyCreatingShop,
+                onPressed: _create,
+                label: context.l10n.createTheShop,
               ),
               const SizedBox(height: 8),
               Text(

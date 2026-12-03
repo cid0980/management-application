@@ -67,7 +67,7 @@ class EnquiryDetailScreen extends StatelessWidget {
     final validation = validateEnquiry(enquiry);
 
     return Scaffold(
-      body: ListView(
+      body: DetailList(
         padding: const EdgeInsets.all(16),
         children: [
           RecordTitleCard(
@@ -95,7 +95,7 @@ class EnquiryDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _StatusPicker(enquiry: enquiry),
-          _Block(context.l10n.whoAsked, {
+          FactBlock(context.l10n.whoAsked, {
             context.l10n.name: enquiry.customerName.isEmpty
                 ? context.l10n.noNameGiven
                 : enquiry.customerName,
@@ -113,7 +113,7 @@ class EnquiryDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _Block(context.l10n.whatTheyAsked, {
+          FactBlock(context.l10n.whatTheyAsked, {
             if (enquiry.about.isNotEmpty)
               context.l10n.about: shopValue(context, enquiry.about),
             if (enquiry.question.isNotEmpty)
@@ -121,7 +121,7 @@ class EnquiryDetailScreen extends StatelessWidget {
             if (enquiry.devices.isNotEmpty)
               context.l10n.device: enquiry.devices.join(', '),
           }),
-          _Block(context.l10n.money, {
+          FactBlock(context.l10n.money, {
             // Zero means they did not say, which is not a zero budget.
             context.l10n.theirBudget: enquiry.hasBudget
                 ? rupees(enquiry.budget)
@@ -146,7 +146,7 @@ class EnquiryDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-          _Block(context.l10n.followUp, {
+          FactBlock(context.l10n.followUp, {
             context.l10n.askedOn: _formatDate(enquiry.askedAt),
             context.l10n.ringBack: enquiry.followUpAt == null
                 ? context.l10n.notSet
@@ -157,10 +157,10 @@ class EnquiryDetailScreen extends StatelessWidget {
               context.l10n.whatItBecame: enquiry.outcomeRef,
           }),
           if (enquiry.notes.isNotEmpty)
-            _Block(context.l10n.notes, {'': enquiry.notes}),
+            FactBlock(context.l10n.notes, {'': enquiry.notes}),
           if (validation.warnings.keys.any((k) => k != 'quotedPrice'))
             Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: EdgeInsets.zero,
               child: Card(
                 margin: EdgeInsets.zero,
                 color: theme.colorScheme.secondaryContainer,
@@ -485,28 +485,6 @@ class _OutcomeDialogState extends State<_OutcomeDialog> {
         child: Text(context.l10n.markWon),
       ),
     ],
-  );
-}
-
-class _Block extends StatelessWidget {
-  const _Block(this.title, this.rows);
-  final String title;
-  final Map<String, String> rows;
-
-  /// A labelled card, read like a paper job card. An empty value is left
-  /// out; a value of a single space marks a row that is its own label.
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: FactsCard(
-      title: title,
-      rows: [
-        for (final e in rows.entries)
-          e.value.trim().isEmpty
-              ? FactRow.widget(e.key, const SizedBox.shrink())
-              : FactRow(e.key, e.value),
-      ],
-    ),
   );
 }
 

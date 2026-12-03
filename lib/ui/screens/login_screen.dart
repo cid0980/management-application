@@ -1,3 +1,4 @@
+import '../widgets/busy_button.dart';
 import '../../domain/shops/membership.dart';
 
 import 'package:flutter/material.dart';
@@ -249,16 +250,14 @@ class _LoginScreenState extends State<LoginScreen> {
     ],
 
     const SizedBox(height: 20),
-    FilledButton(
+    BusyButton(
       key: const Key('login-submit'),
-      onPressed: _busy || auth.loading ? null : () => _submit(auth),
-      child: _busy || auth.loading
-          ? const SizedBox(
-              height: 18,
-              width: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Text(_signingUp ? context.l10n.createAccount : context.l10n.signIn),
+      busy: _busy || auth.loading,
+      busyLabel: _signingUp
+          ? context.l10n.busyCreatingAccount
+          : context.l10n.busySigningIn,
+      onPressed: () => _submit(auth),
+      label: _signingUp ? context.l10n.createAccount : context.l10n.signIn,
     ),
     const SizedBox(height: 8),
     TextButton(

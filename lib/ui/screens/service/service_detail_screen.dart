@@ -99,7 +99,7 @@ class ServiceDetailScreen extends StatelessWidget {
     final check = canComplete(order, checklistItems: items);
 
     return Scaffold(
-      body: ListView(
+      body: DetailList(
         padding: const EdgeInsets.all(16),
         children: [
           _Header(order: order, now: now),
@@ -124,7 +124,7 @@ class ServiceDetailScreen extends StatelessWidget {
                       repo.save(order.copyWith(photos: [...order.photos, url])),
           ),
           const SizedBox(height: 8),
-          _Block(context.l10n.device, icon: Icons.smartphone_outlined, {
+          FactBlock(context.l10n.device, icon: Icons.smartphone_outlined, {
             context.l10n.brand: order.brand,
             context.l10n.model: order.model,
             'IMEI': order.imei.isEmpty ? context.l10n.notRecorded : order.imei,
@@ -134,14 +134,18 @@ class ServiceDetailScreen extends StatelessWidget {
                       .map((a) => shopValue(context, a))
                       .join(', '),
           }),
-          _Block(context.l10n.complaints, icon: Icons.report_problem_outlined, {
-            // The job card and the final bill are both built from these.
-            for (final c in order.complaints) shopValue(context, c): ' ',
-            if (order.complaintNotes.isNotEmpty)
-              context.l10n.notes: order.complaintNotes,
-          }),
+          FactBlock(
+            context.l10n.complaints,
+            icon: Icons.report_problem_outlined,
+            {
+              // The job card and the final bill are both built from these.
+              for (final c in order.complaints) shopValue(context, c): ' ',
+              if (order.complaintNotes.isNotEmpty)
+                context.l10n.notes: order.complaintNotes,
+            },
+          ),
           _RepairMoney(order: order),
-          _Block(context.l10n.schedule, icon: Icons.schedule, {
+          FactBlock(context.l10n.schedule, icon: Icons.schedule, {
             context.l10n.cameIn: _date(order.receivedAt),
             context.l10n.promised: _date(order.expectedCompletionAt),
             if (order.completedAt != null)
@@ -1134,17 +1138,20 @@ class _RepairMoney extends StatelessWidget {
           // Flexible: a long value ("not charged yet" in Tamil) wraps rather
           // than running off the card.
           Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: TextStyle(fontWeight: bold ? FontWeight.w800 : null),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: TextStyle(fontWeight: bold ? FontWeight.w800 : null),
+              ),
             ),
           ),
         ],
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: EdgeInsets.zero,
       child: Card(
         key: const Key('repair-money'),
         child: Padding(
@@ -1233,42 +1240,6 @@ class _RepairMoney extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Block extends StatelessWidget {
-  const _Block(this.title, this.rows, {this.icon});
-  final String title;
-  final Map<String, String> rows;
-  final IconData? icon;
-
-  /// A labelled card, read like a paper job card. An empty value is left
-  /// out; a value of a single space marks a row that is its own label.
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: FactsCard(
-      icon: icon,
-      title: title,
-      rows: [
-        for (final e in rows.entries)
-          // A row that is its own label (a complaint): the words, with a
-          // warning mark rather than an empty value beside them.
-          e.value.trim().isEmpty
-              ? FactRow.widget(
-                  e.key,
-                  Text(
-                    e.key,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  icon: Icons.error_outline,
-                )
-              : FactRow(e.key, e.value),
-      ],
-    ),
-  );
 }
 
 /// "₹1300 to collect — how did they pay?" Cash, UPI or card, recorded with
@@ -1695,7 +1666,6 @@ class _TechnicianCard extends StatelessWidget {
     final name = personLabel(context, order.technician);
     return Card(
       key: const Key('technician-card'),
-      margin: const EdgeInsets.only(top: 8),
       child: ListTile(
         // The icon says "technician"; the name is what matters.
         leading: FactIcon(Icons.engineering_outlined, meaning: l10n.technician),
@@ -1810,7 +1780,6 @@ class _HistoryCard extends StatelessWidget {
     final events = order.history.reversed.toList();
     return Card(
       key: const Key('repair-history'),
-      margin: const EdgeInsets.only(top: 8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         child: Column(

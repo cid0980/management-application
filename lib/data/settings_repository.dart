@@ -118,6 +118,9 @@ abstract class SettingsRepository extends ChangeNotifier {
   /// The language this shop works in, as a code. Everyone in the shop sees
   /// the same one, which is why it lives here and not on the device.
   Future<OptionWriteResult> setLanguage(String code);
+
+  /// Save [phone] as [supplier]'s WhatsApp number (empty clears it).
+  Future<OptionWriteResult> setSupplierPhone(String supplier, String phone);
 }
 
 class InMemorySettingsStore extends ChangeNotifier
@@ -345,6 +348,27 @@ class InMemorySettingsStore extends ChangeNotifier
   Future<OptionWriteResult> setLanguage(String code) async {
     _settings = _settings.copyWith(
       language: code.trim(),
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setSupplierPhone(
+    String supplier,
+    String phone,
+  ) async {
+    final key = normalizeOption(supplier);
+    if (key.isEmpty) return const OptionWriteResult.written(0);
+    final phones = {..._settings.supplierPhones};
+    if (phone.trim().isEmpty) {
+      phones.remove(key);
+    } else {
+      phones[key] = phone.trim();
+    }
+    _settings = _settings.copyWith(
+      supplierPhones: phones,
       updatedAt: DateTime.now(),
     );
     notifyListeners();

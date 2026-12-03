@@ -69,7 +69,7 @@ class SaleDetailScreen extends StatelessWidget {
     final totals = sale.totals;
 
     return Scaffold(
-      body: ListView(
+      body: DetailList(
         padding: const EdgeInsets.all(16),
         children: [
           _SaleHeader(sale: sale),
@@ -96,7 +96,7 @@ class SaleDetailScreen extends StatelessWidget {
                 ),
             ],
           ),
-          _Block(context.l10n.bill, {
+          FactBlock(context.l10n.bill, {
             context.l10n.gross: rupees(totals.gross),
             context.l10n.discount: rupees(totals.discount),
             context.l10n.total: rupees(totals.total),
@@ -137,7 +137,7 @@ class SaleDetailScreen extends StatelessWidget {
           // Every payment with what it was for, how, and the day.
           _BillPayments(sale: sale),
           if (sale.notes.isNotEmpty)
-            _Block(context.l10n.notes, {'': sale.notes}),
+            FactBlock(context.l10n.notes, {'': sale.notes}),
           const SizedBox(height: 80),
         ],
       ),
@@ -652,7 +652,7 @@ class _BillPayments extends StatelessWidget {
         ),
     ];
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: EdgeInsets.zero,
       child: Card(
         key: const Key('bill-payments'),
         child: Padding(
@@ -669,28 +669,6 @@ class _BillPayments extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Block extends StatelessWidget {
-  const _Block(this.title, this.rows);
-  final String title;
-  final Map<String, String> rows;
-
-  /// A labelled card, read like a paper job card. An empty value is left
-  /// out; a value of a single space marks a row that is its own label.
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: FactsCard(
-      title: title,
-      rows: [
-        for (final e in rows.entries)
-          e.value.trim().isEmpty
-              ? FactRow.widget(e.key, const SizedBox.shrink())
-              : FactRow(e.key, e.value),
-      ],
-    ),
-  );
 }
 
 /// The top of a bill: its number and state, the total and what is still

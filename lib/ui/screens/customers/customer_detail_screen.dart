@@ -80,7 +80,7 @@ class CustomerDetailScreen extends StatelessWidget {
     final ledger = balanceFromHistory(history);
 
     return Scaffold(
-      body: ListView(
+      body: DetailList(
         padding: const EdgeInsets.all(16),
         children: [
           Row(
@@ -124,7 +124,7 @@ class CustomerDetailScreen extends StatelessWidget {
               customer.email.isNotEmpty ||
               customer.address.isNotEmpty ||
               customer.notes.isNotEmpty)
-            _Block(context.l10n.details, {
+            FactBlock(context.l10n.details, {
               if (customer.altPhone.isNotEmpty)
                 context.l10n.secondNumber: formatPhone(customer.altPhone),
               if (customer.email.isNotEmpty) context.l10n.email: customer.email,
@@ -560,28 +560,6 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
       ],
     );
   }
-}
-
-class _Block extends StatelessWidget {
-  const _Block(this.title, this.rows);
-  final String title;
-  final Map<String, String> rows;
-
-  /// A labelled card, read like a paper job card. An empty value is left
-  /// out; a value of a single space marks a row that is its own label.
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: FactsCard(
-      title: title,
-      rows: [
-        for (final e in rows.entries)
-          e.value.trim().isEmpty
-              ? FactRow.widget(e.key, const SizedBox.shrink())
-              : FactRow(e.key, e.value),
-      ],
-    ),
-  );
 }
 
 /// The handsets this person has sold the shop, matched by number. The live

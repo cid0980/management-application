@@ -7083,6 +7083,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreEnquiryTitle => 'More for this enquiry';
 
   @override
+  String get busyFindingLocation => 'Finding your location…';
+
+  @override
+  String get busySavingPunch => 'Saving your punch…';
+
+  @override
+  String get busyCreatingShop => 'Creating your shop…';
+
+  @override
+  String get busySigningIn => 'Signing in…';
+
+  @override
+  String get busyCreatingAccount => 'Creating your account…';
+
+  @override
+  String get busyDeleting => 'Deleting…';
+
+  @override
+  String get attLoadingDay => 'Checking your day…';
+
+  @override
+  String get photoSavingToRecord => 'Adding it to the record…';
+
+  @override
+  String photoStep(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get productStockSection => 'How many you have';
+
+  @override
+  String get openingStockLabel => 'Opening stock: how many you have now';
+
+  @override
+  String get openingStockHelp =>
+      'Recorded as the first delivery, so the history says where the stock started.';
+
+  @override
+  String get reasonOpeningStock => 'Opening stock';
+
+  @override
+  String get reorderQuantityLabel => 'Order this many';
+
+  @override
+  String get reorderQuantityHelp =>
+      'How many to ask the supplier for when it runs low. Empty: enough to get back above the reorder level.';
+
+  @override
+  String get supplierPhoneLabel => 'Supplier\'s WhatsApp number';
+
+  @override
+  String get supplierPhoneHelp =>
+      'Saved with the supplier, so a low-stock message goes to them in one tap.';
+
+  @override
+  String get enterValidNumber => 'Enter a valid mobile number';
+
+  @override
+  String messageSupplierName(Object supplier) {
+    return 'Message $supplier';
+  }
+
+  @override
+  String lowStockAskLine(int have, String supplier, int qty) {
+    return 'Only $have left. Ask $supplier for $qty?';
+  }
+
+  @override
+  String outOfStockAskLine(String supplier, int qty) {
+    return 'Out of stock. Ask $supplier for $qty?';
+  }
+
+  @override
+  String get messageYourSuppliers => 'Message your suppliers';
+
+  @override
+  String supplierItemsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierAddNumber => 'Add their number';
+
+  @override
+  String get noSupplierOnProduct =>
+      'No supplier on this product yet. Add one when you edit it.';
+
+  @override
+  String receivedFromSupplier(String supplier) {
+    return 'Received from $supplier';
+  }
+
+  @override
+  String get fromWhichSupplier => 'From which supplier?';
+
+  @override
+  String get noSupplierGroup => 'No supplier saved';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

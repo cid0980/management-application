@@ -37,6 +37,9 @@ class PunchResult {
   final double? distanceM;
 }
 
+/// Where a punch has got to, so the button can say so.
+enum PunchStage { readingLocation, saving }
+
 /// THE PUNCH BUTTON'S WORK
 ///
 /// The location is read only when the shop checks it, and only now (never
@@ -47,10 +50,12 @@ Future<PunchResult> punchNow({
   required LocationReader reader,
   required String uid,
   required PunchKind kind,
+  void Function(PunchStage stage)? onStage,
 }) async {
   final AttendanceRules rules = repo.rules;
   double? lat, lng, acc, dist;
   if (rules.checksLocation) {
+    onStage?.call(PunchStage.readingLocation);
     final fix = await reader.readOnce();
     if (fix.problem == FixProblem.mocked) {
       return const PunchResult(PunchOutcome.mocked);
@@ -74,6 +79,7 @@ Future<PunchResult> punchNow({
       );
     }
   }
+  onStage?.call(PunchStage.saving);
   try {
     await repo.punch(
       Punch(

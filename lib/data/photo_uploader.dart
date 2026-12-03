@@ -19,7 +19,7 @@ class PhotoUploadError implements Exception {
 }
 
 /// Where an upload has got to, for the tile to say while it waits.
-enum PhotoStage { shrinking, uploading }
+enum PhotoStage { shrinking, uploading, saving }
 
 /// Told each stage as it starts; [fraction] is how much of an upload has
 /// gone (0–1), null while that is not known yet.

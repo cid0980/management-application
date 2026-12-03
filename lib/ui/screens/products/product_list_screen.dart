@@ -1,3 +1,6 @@
+import '../../../data/settings_repository.dart';
+import '../../widgets/supplier_message.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -104,28 +107,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ],
             ),
           ),
-          // The message to the supplier, written from the list.
+          // The messages to the suppliers, written from the list: one per
+          // supplier, each with what to ask for, to that supplier's number.
           if (_tab == ProductTab.toOrder && rows.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  key: const Key('send-order-list'),
-                  icon: const Icon(Icons.send_outlined),
-                  label: Text(context.l10n.sendOrderList),
-                  onPressed: () => openContactLink(
-                    context,
-                    Uri.https('wa.me', '/', {
-                      'text': orderListMessage(
-                        all,
-                        shopName: shopNameOf(context),
-                      ),
-                    }),
-                  ),
-                ),
-              ),
-            ),
+            _SupplierMessages(all: all),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
             child: Row(
@@ -260,5 +245,84 @@ class _LevelChip extends StatelessWidget {
       StockLevel.inStock => (c.goodSoft, c.good),
     };
     return StatusPill(stockLevelLabel(context, level), color: fg, soft: bg);
+  }
+}
+
+/// "Message your suppliers": one row per supplier that has something low.
+class _SupplierMessages extends StatelessWidget {
+  const _SupplierMessages({required this.all});
+
+  final List<Product> all;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final orders = ordersBySupplier(all);
+    if (orders.isEmpty) return const SizedBox.shrink();
+    final settings = context.watch<SettingsRepository>().settings;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Card(
+        key: const Key('supplier-messages'),
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 8, 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.messageYourSuppliers,
+                style: theme.textTheme.titleSmall,
+              ),
+              for (final o in orders)
+                ListTile(
+                  key: Key('supplier-row-${o.supplier}'),
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  leading: const Icon(Icons.local_shipping_outlined),
+                  title: Text(
+                    o.supplier.isEmpty ? l10n.noSupplierGroup : o.supplier,
+                  ),
+                  subtitle: Text(
+                    [
+                      l10n.supplierItemsCount(o.products.length),
+                      if (o.supplier.isNotEmpty &&
+                          settings.supplierPhone(o.supplier).isEmpty)
+                        l10n.supplierAddNumber,
+                    ].join(' · '),
+                  ),
+                  trailing: o.supplier.isEmpty
+                      // No supplier: the list goes to any chat to pick.
+                      ? IconButton(
+                          key: const Key('send-order-list'),
+                          tooltip: l10n.sendOrderList,
+                          icon: const Icon(Icons.send_outlined),
+                          onPressed: () => openContactLink(
+                            context,
+                            Uri.https('wa.me', '/', {
+                              'text': orderListMessage(
+                                o.products,
+                                shopName: shopNameOf(context),
+                              ),
+                            }),
+                          ),
+                        )
+                      : IconButton(
+                          key: Key('message-${o.supplier}'),
+                          tooltip: l10n.messageSupplierName(o.supplier),
+                          icon: const Icon(Icons.chat_outlined),
+                          onPressed: () => messageSupplier(
+                            context,
+                            supplier: o.supplier,
+                            products: o.products,
+                          ),
+                        ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

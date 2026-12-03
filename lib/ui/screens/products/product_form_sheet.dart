@@ -1,3 +1,6 @@
+import '../../../app/auth_state.dart';
+import '../../../domain/common/contact_links.dart';
+import '../../../domain/products/stock_movement.dart';
 import '../../widgets/discard_guard.dart';
 
 import 'package:flutter/material.dart';
@@ -93,6 +96,9 @@ class _ProductFormState extends State<ProductForm>
   ProductValidation _result = const ProductValidation({}, {});
   bool _submitted = false;
 
+  /// The supplier's number was typed and is not one WhatsApp could use.
+  String? _phoneError;
+
   String get _draftKey => draftKey('product', id: widget.existing?.id);
 
   @override
@@ -113,6 +119,10 @@ class _ProductFormState extends State<ProductForm>
       _c['sellingPrice']!.text = _money(e.sellingPrice);
       _c['mrp']!.text = _money(e.mrp);
       _c['reorderLevel']!.text = e.reorderLevel == 0 ? '' : '${e.reorderLevel}';
+      _c['reorderQuantity']!.text = e.reorderQuantity == 0
+          ? ''
+          : '${e.reorderQuantity}';
+      _c['supplierPhone']!.text = _shopSettings.supplierPhone(e.supplier);
       _c['notes']!.text = e.notes;
       _category = e.category;
       _photos.addAll(e.photos.where(isShopPhoto));
@@ -174,6 +184,7 @@ class _ProductFormState extends State<ProductForm>
     // Whatever the record already has. The form never sets it.
     stockCount: widget.existing?.stockCount ?? 0,
     reorderLevel: int.tryParse(_c['reorderLevel']!.text.trim()) ?? 0,
+    reorderQuantity: int.tryParse(_c['reorderQuantity']!.text.trim()) ?? 0,
     photos: List.of(_photos),
     labelNumber: widget.existing?.labelNumber,
     notes: _c['notes']!.text.trim(),
@@ -208,10 +219,25 @@ class _ProductFormState extends State<ProductForm>
       return;
     }
 
+    // A number that WhatsApp would refuse is said here, not found out when a
+    // low-stock message goes nowhere.
+    final phone = _c['supplierPhone']!.text.trim();
+    if (product.supplier.isNotEmpty &&
+        phone.isNotEmpty &&
+        whatsAppNumber(phone) == null) {
+      setState(() => _phoneError = context.l10n.enterValidNumber);
+      await jumpToFirstError(context, [const Key('product-supplierPhone')]);
+      return;
+    }
+    if (_phoneError != null) setState(() => _phoneError = null);
+
     final drafts = context.read<DraftStore>();
     final settings = context.read<SettingsRepository>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    // Read before any await below.
+    final openingReason = context.l10n.reasonOpeningStock;
+    final who = context.read<AuthState>().user?.label;
 
     final stored = await guardSave(
       context,
@@ -229,6 +255,29 @@ class _ProductFormState extends State<ProductForm>
     }
     await drafts.clear(_draftKey);
 
+    // The opening count, as the first delivery. Failing here does not undo
+    // the product: it is on the list, and Receive on its page does the same.
+    final opening = widget.existing == null
+        ? int.tryParse(_c['openingStock']!.text.trim()) ?? 0
+        : 0;
+    if (opening > 0) {
+      await repo.move(
+        stored.id,
+        StockMovement(
+          kind: StockMoveKind.received,
+          quantity: opening,
+          reason: openingReason,
+          at: DateTime.now(),
+          by: who,
+        ),
+      );
+    }
+    // The supplier's number, kept with the supplier for next time.
+    if (product.supplier.isNotEmpty &&
+        phone != settings.settings.supplierPhone(product.supplier)) {
+      await settings.setSupplierPhone(product.supplier, phone);
+    }
+
     // Filed AFTER the save, and nothing waits on it.
     final filing = settings.learn(
       productValues(
@@ -244,7 +293,7 @@ class _ProductFormState extends State<ProductForm>
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          widget.existing == null
+          widget.existing == null && opening == 0
               ? context.l10n.savedReceiveStock(stored.title)
               : context.l10n.savedNamed(stored.title),
         ),
@@ -373,9 +422,18 @@ class _ProductFormState extends State<ProductForm>
               onAdd: (v) => _addTo(OptionKind.suppliers, v, 'supplier'),
               onPicked: (v) {
                 _c['supplier']!.text = v;
+                // The number saved for them, so it is not typed twice.
+                _c['supplierPhone']!.text = _shopSettings.supplierPhone(v);
                 _recompute();
               },
             ),
+            // Their WhatsApp number: what lets "we are low" go to them in one
+            // tap. Asked once per supplier, kept in Settings.
+            if (_c['supplier']!.text.trim().isNotEmpty)
+              _field('supplierPhone', context.l10n.supplierPhoneLabel, {
+                ...errors,
+                'supplierPhone': ?_phoneError,
+              }, help: context.l10n.supplierPhoneHelp),
           ]),
           _Section(context.l10n.pricing, [
             // Cost and profit only for those allowed to see them (Settings >
@@ -418,6 +476,27 @@ class _ProductFormState extends State<ProductForm>
                 ),
               ),
           ]),
+          _Section(context.l10n.productStockSection, [
+            // A new product's first count is typed here, once. It is stored
+            // as the first delivery ("Opening stock"), never as a bare number,
+            // so the history still says where the stock started.
+            if (widget.existing == null)
+              _field(
+                'openingStock',
+                context.l10n.openingStockLabel,
+                errors,
+                keyboard: TextInputType.number,
+                help: context.l10n.openingStockHelp,
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  context.l10n.onTheShelfNow('${widget.existing!.stockCount}'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+          ]),
           _Section(context.l10n.whenToReorder, [
             _field(
               'reorderLevel',
@@ -428,22 +507,13 @@ class _ProductFormState extends State<ProductForm>
               // alert nobody trusts.
               help: context.l10n.reorderLevelHelp,
             ),
-            if (widget.existing != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  context.l10n.onTheShelfNow('${widget.existing!.stockCount}'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  context.l10n.newProductStartsAtZero,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
+            _field(
+              'reorderQuantity',
+              context.l10n.reorderQuantityLabel,
+              errors,
+              keyboard: TextInputType.number,
+              help: context.l10n.reorderQuantityHelp,
+            ),
           ]),
           _Section(context.l10n.photo, [
             // Real photos from the camera or gallery; the first is the main
@@ -563,6 +633,9 @@ const List<String> _fields = [
   'sellingPrice',
   'mrp',
   'reorderLevel',
+  'reorderQuantity',
+  'openingStock',
+  'supplierPhone',
   'notes',
 ];
 

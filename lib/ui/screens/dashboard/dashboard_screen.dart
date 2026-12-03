@@ -1267,132 +1267,70 @@ class _Rings extends CustomPainter {
   bool shouldRepaint(_Rings oldDelegate) => false;
 }
 
-/// New sale tall on the left; New repair, Buy phone and Enquiry beside it.
+/// The four things done most, as four equal buttons: one look, one size, an
+/// arrow that says "this opens something". New sale is the filled one.
 class _BentoDeck extends StatelessWidget {
   const _BentoDeck();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SizedBox(
-      height: 158,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            flex: 108,
-            child: Material(
-              color: Forest.forest800,
-              borderRadius: BorderRadius.circular(22),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                key: const Key('home-new-sale'),
-                onTap: () => startQuickAction(context, QuickAction.sale),
-                child: Padding(
-                  padding: const EdgeInsets.all(15),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.receipt_long,
-                            color: Forest.lime,
-                            size: 22,
-                          ),
-                          const Spacer(),
-                          Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.16),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.north_east,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      const _Barcode(),
-                      const SizedBox(height: 6),
-                      // Whole words, two lines if need be (Tamil, #12).
-                      FitWordsText(
-                        l10n.newSale,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                          height: 1.1,
-                        ),
-                      ),
-                      // One line: two ran 6 px out of the 158-high card
-                      // (overflow sweep).
-                      FitWordsText(
-                        l10n.homeSaleSub,
-                        maxLines: 1,
-                        style: const TextStyle(
-                          color: Color(0xC7FFFFFF),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
+    return Column(
+      children: [
+        SizedBox(
+          height: 76,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _DeckTile(
+                  key: const Key('home-new-sale'),
+                  icon: Icons.receipt_long,
+                  label: l10n.newSale,
+                  primary: true,
+                  onTap: () => startQuickAction(context, QuickAction.sale),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 100,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _DeckTile(
-                    key: const Key('home-new-repair'),
-                    icon: Icons.build_outlined,
-                    label: l10n.homeNewRepair,
-                    big: true,
-                    onTap: () =>
-                        startQuickAction(context, QuickAction.serviceOrder),
-                  ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _DeckTile(
+                  key: const Key('home-new-repair'),
+                  icon: Icons.build_outlined,
+                  label: l10n.homeNewRepair,
+                  onTap: () =>
+                      startQuickAction(context, QuickAction.serviceOrder),
                 ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _DeckTile(
-                          key: const Key('home-buy-phone'),
-                          icon: Icons.add_to_home_screen_outlined,
-                          label: l10n.homeBuyPhone,
-                          onTap: () =>
-                              startQuickAction(context, QuickAction.purchase),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _DeckTile(
-                          key: const Key('home-enquiry'),
-                          icon: Icons.chat_bubble_outline,
-                          label: l10n.homeEnquiry,
-                          onTap: () => openEnquirySheet(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 76,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _DeckTile(
+                  key: const Key('home-buy-phone'),
+                  icon: Icons.add_to_home_screen_outlined,
+                  label: l10n.homeBuyPhone,
+                  onTap: () => startQuickAction(context, QuickAction.purchase),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _DeckTile(
+                  key: const Key('home-enquiry'),
+                  icon: Icons.chat_bubble_outline,
+                  label: l10n.homeEnquiry,
+                  onTap: () => openEnquirySheet(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1403,88 +1341,71 @@ class _DeckTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.big = false,
+    this.primary = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final bool big;
+  final bool primary;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Forest.surface,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
-      side: const BorderSide(color: Forest.hairline),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: big ? 13 : 10, vertical: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Icon(icon, size: big ? 20 : 18, color: Forest.ink900),
-            FitWordsText(
-              label,
-              style: TextStyle(
-                fontSize: big ? 15 : 13,
-                fontWeight: big ? FontWeight.w800 : FontWeight.w700,
-                letterSpacing: -0.2,
-                height: 1.15,
-                color: Forest.ink900,
-              ),
+  Widget build(BuildContext context) {
+    final ink = primary ? Colors.white : Forest.ink900;
+    return Material(
+      color: primary ? Forest.forest800 : Forest.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: primary
+            ? BorderSide.none
+            : const BorderSide(color: Forest.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints.expand(),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: primary
+                        ? Forest.lime
+                        : Forest.forest800.withValues(alpha: 0.09),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 21, color: Forest.forest800),
+                ),
+                const SizedBox(width: 10),
+                // Whole words, two lines if need be (Tamil, Hindi).
+                Expanded(
+                  child: FitWordsText(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                      height: 1.15,
+                      color: ink,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 18,
+                  color: ink.withValues(alpha: 0.55),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
-}
-
-/// The receipt-barcode mark on New sale.
-class _Barcode extends StatelessWidget {
-  const _Barcode();
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 96,
-    height: 22,
-    child: CustomPaint(painter: _BarcodePainter()),
-  );
-}
-
-class _BarcodePainter extends CustomPainter {
-  static const _bars = [
-    (0.0, 3.0),
-    (6.0, 1.5),
-    (11.0, 4.0),
-    (18.0, 2.0),
-    (24.0, 1.5),
-    (29.0, 5.0),
-    (37.0, 2.0),
-    (43.0, 3.0),
-    (49.0, 1.5),
-    (54.0, 4.0),
-    (61.0, 2.0),
-    (67.0, 5.0),
-    (75.0, 1.5),
-    (80.0, 3.0),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.22);
-    for (final (x, w) in _bars) {
-      canvas.drawRect(Rect.fromLTWH(x, 0, w, size.height), paint);
-    }
+    );
   }
-
-  @override
-  bool shouldRepaint(_BarcodePainter oldDelegate) => false;
 }
 
 class _SectionBar extends StatelessWidget {

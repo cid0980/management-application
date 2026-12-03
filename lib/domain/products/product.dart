@@ -31,6 +31,7 @@ class Product {
     this.mrp = 0,
     this.stockCount = 0,
     this.reorderLevel = 0,
+    this.reorderQuantity = 0,
     this.photos = const [],
     this.labelNumber,
     this.notes = '',
@@ -84,6 +85,11 @@ class Product {
   /// configured, and nothing invents one.
   final int reorderLevel;
 
+  /// How many to order when it runs low: whatever the shop decided for THIS
+  /// product ("five at a time"). Zero means no choice was made, and the
+  /// suggestion (enough to get back above the reorder level) is used.
+  final int reorderQuantity;
+
   final List<String> photos;
 
   /// The shop label on the shelf edge, once the registry has minted one.
@@ -102,6 +108,15 @@ class Product {
 
   /// Null when no reorder level is set — there is no target to get back to.
   int? get suggestedOrder => suggestedReorderQuantity(stockCount, reorderLevel);
+
+  /// What a message to the supplier asks for: the shop's own number when it
+  /// set one, otherwise the suggestion, otherwise 1 (it is out and nothing
+  /// else is known).
+  int get orderQuantity {
+    if (reorderQuantity > 0) return reorderQuantity;
+    final s = suggestedOrder;
+    return s != null && s > 0 ? s : 1;
+  }
 
   /// What the shop makes on one.
   num get unitProfit => sellingPrice - costPrice;
@@ -144,6 +159,7 @@ class Product {
     num? mrp,
     int? stockCount,
     int? reorderLevel,
+    int? reorderQuantity,
     List<String>? photos,
     int? labelNumber,
     String? notes,
@@ -166,6 +182,7 @@ class Product {
     mrp: mrp ?? this.mrp,
     stockCount: stockCount ?? this.stockCount,
     reorderLevel: reorderLevel ?? this.reorderLevel,
+    reorderQuantity: reorderQuantity ?? this.reorderQuantity,
     photos: photos ?? this.photos,
     labelNumber: labelNumber ?? this.labelNumber,
     notes: notes ?? this.notes,
@@ -193,6 +210,7 @@ class Product {
     // sale "succeed" against stock that does not exist.
     stockCount: _count(map['stockCount'] ?? map['stock'] ?? map['quantity']),
     reorderLevel: _count(map['reorderLevel'] ?? map['lowStockThreshold']),
+    reorderQuantity: _count(map['reorderQuantity']),
     photos: _strings(map['photos']),
     labelNumber: _int(map['labelNumber']),
     notes: _str(map['notes']),
@@ -216,6 +234,7 @@ class Product {
     'mrp': mrp,
     'stockCount': stockCount,
     'reorderLevel': reorderLevel,
+    'reorderQuantity': reorderQuantity,
     'photos': photos,
     'labelNumber': labelNumber,
     'notes': notes,

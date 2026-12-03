@@ -158,11 +158,71 @@ String orderListMessage(Iterable<Product> all, {String shopName = ''}) {
   for (final e in bySupplier.entries) {
     b.write('\n\n${e.key}:');
     for (final p in e.value) {
-      final qty = p.suggestedOrder;
+      final qty = p.orderQuantity;
       b.write('\n• ${p.title}');
-      if (qty != null && qty > 0) b.write(' — order $qty');
+      b.write(' — order $qty');
       b.write(' (have ${p.stockCount})');
     }
   }
+  return b.toString();
+}
+
+/// One supplier and what to ask them for.
+class SupplierOrder {
+  const SupplierOrder(this.supplier, this.products);
+
+  /// As the products spell it; empty for products with no supplier.
+  final String supplier;
+  final List<Product> products;
+}
+
+/// Everything that needs ordering, one entry per supplier (case and spacing
+/// ignored, the first spelling kept), the ones with no supplier last. The
+/// most urgent product leads inside each.
+List<SupplierOrder> ordersBySupplier(Iterable<Product> all) {
+  final groups = <String, SupplierOrder>{};
+  final order = <String>[];
+  for (final p in all) {
+    if (!p.needsOrdering) continue;
+    final name = p.supplier.trim();
+    final key = name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    final g = groups.putIfAbsent(key, () {
+      order.add(key);
+      return SupplierOrder(name, []);
+    });
+    g.products.add(p);
+  }
+  for (final g in groups.values) {
+    g.products.sort((a, b) {
+      final out = (a.stockCount > 0 ? 1 : 0) - (b.stockCount > 0 ? 1 : 0);
+      return out != 0 ? out : a.title.compareTo(b.title);
+    });
+  }
+  final named = [
+    for (final k in order)
+      if (k.isNotEmpty) groups[k]!,
+  ];
+  return [...named, if (groups.containsKey('')) groups['']!];
+}
+
+/// The WhatsApp message to ONE supplier: who is asking, and each product with
+/// how many are wanted and how many are left. Plain English, short, ready to
+/// send as it is.
+String supplierOrderMessage({
+  required String supplier,
+  required Iterable<Product> products,
+  String shopName = '',
+}) {
+  final b = StringBuffer(supplier.isEmpty ? 'Hello,' : 'Hello $supplier,');
+  b.write(
+    shopName.isEmpty
+        ? '\nwe are running low. Please send:'
+        : '\nthis is $shopName. We are running low. Please send:',
+  );
+  for (final p in products) {
+    b.write('\n• ${p.title} — ${p.orderQuantity} pcs');
+    b.write(p.stockCount > 0 ? ' (we have ${p.stockCount})' : ' (we are out)');
+  }
+  b.write('\nThank you.');
   return b.toString();
 }

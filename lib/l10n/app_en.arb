@@ -8375,6 +8375,123 @@
   "@moreEnquiryTitle": {
     "description": "UI text"
   },
+  "busyFindingLocation": "Finding your location…",
+  "@busyFindingLocation": {
+    "description": "UI text"
+  },
+  "busySavingPunch": "Saving your punch…",
+  "@busySavingPunch": {
+    "description": "UI text"
+  },
+  "busyCreatingShop": "Creating your shop…",
+  "@busyCreatingShop": {
+    "description": "UI text"
+  },
+  "busySigningIn": "Signing in…",
+  "@busySigningIn": {
+    "description": "UI text"
+  },
+  "busyCreatingAccount": "Creating your account…",
+  "@busyCreatingAccount": {
+    "description": "UI text"
+  },
+  "busyDeleting": "Deleting…",
+  "@busyDeleting": {
+    "description": "UI text"
+  },
+  "attLoadingDay": "Checking your day…",
+  "@attLoadingDay": {
+    "description": "UI text"
+  },
+  "photoSavingToRecord": "Adding it to the record…",
+  "@photoSavingToRecord": {
+    "description": "UI text"
+  },
+  "photoStep": "Step {n} of {total}",
+  "@photoStep": {
+    "description": "UI text",
+    "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "productStockSection": "How many you have",
+  "@productStockSection": {
+    "description": "UI text"
+  },
+  "openingStockLabel": "Opening stock: how many you have now",
+  "@openingStockLabel": {
+    "description": "UI text"
+  },
+  "openingStockHelp": "Recorded as the first delivery, so the history says where the stock started.",
+  "@openingStockHelp": {
+    "description": "UI text"
+  },
+  "reasonOpeningStock": "Opening stock",
+  "@reasonOpeningStock": {
+    "description": "UI text"
+  },
+  "reorderQuantityLabel": "Order this many",
+  "@reorderQuantityLabel": {
+    "description": "UI text"
+  },
+  "reorderQuantityHelp": "How many to ask the supplier for when it runs low. Empty: enough to get back above the reorder level.",
+  "@reorderQuantityHelp": {
+    "description": "UI text"
+  },
+  "supplierPhoneLabel": "Supplier's WhatsApp number",
+  "@supplierPhoneLabel": {
+    "description": "UI text"
+  },
+  "supplierPhoneHelp": "Saved with the supplier, so a low-stock message goes to them in one tap.",
+  "@supplierPhoneHelp": {
+    "description": "UI text"
+  },
+  "enterValidNumber": "Enter a valid mobile number",
+  "@enterValidNumber": {
+    "description": "UI text"
+  },
+  "messageSupplierName": "Message {supplier}",
+  "@messageSupplierName": {
+    "description": "UI text"
+  },
+  "lowStockAskLine": "Only {have} left. Ask {supplier} for {qty}?",
+  "@lowStockAskLine": {
+    "description": "UI text",
+    "placeholders": {"have": {"type": "int"}, "supplier": {"type": "String"}, "qty": {"type": "int"}}
+  },
+  "outOfStockAskLine": "Out of stock. Ask {supplier} for {qty}?",
+  "@outOfStockAskLine": {
+    "description": "UI text",
+    "placeholders": {"supplier": {"type": "String"}, "qty": {"type": "int"}}
+  },
+  "messageYourSuppliers": "Message your suppliers",
+  "@messageYourSuppliers": {
+    "description": "UI text"
+  },
+  "supplierItemsCount": "{n, plural, =1{1 item} other{{n} items}}",
+  "@supplierItemsCount": {
+    "description": "UI text",
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "supplierAddNumber": "Add their number",
+  "@supplierAddNumber": {
+    "description": "UI text"
+  },
+  "noSupplierOnProduct": "No supplier on this product yet. Add one when you edit it.",
+  "@noSupplierOnProduct": {
+    "description": "UI text"
+  },
+  "receivedFromSupplier": "Received from {supplier}",
+  "@receivedFromSupplier": {
+    "description": "UI text",
+    "placeholders": {"supplier": {"type": "String"}}
+  },
+  "fromWhichSupplier": "From which supplier?",
+  "@fromWhichSupplier": {
+    "description": "UI text"
+  },
+  "noSupplierGroup": "No supplier saved",
+  "@noSupplierGroup": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

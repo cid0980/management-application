@@ -1,3 +1,5 @@
+import '../../widgets/photo_progress.dart';
+import '../../widgets/busy_button.dart';
 import '../../../domain/inventory/imei_reuse.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
@@ -2737,10 +2739,12 @@ class _NewCustomerState extends State<_NewCustomer> {
               ),
             ),
             const SizedBox(height: 12),
-            FilledButton(
+            BusyButton(
               key: const Key('new-customer-save'),
-              onPressed: _saving ? null : _save,
-              child: Text(context.l10n.saveAndSelect),
+              busy: _saving,
+              busyLabel: context.l10n.savingNow,
+              onPressed: _save,
+              label: context.l10n.saveAndSelect,
             ),
           ],
         ),
@@ -3117,18 +3121,6 @@ class _PhotoGridState extends State<_PhotoGrid> {
   Set<int> get required => widget.required;
   int? get errorAt => widget.errorAt;
 
-  String _busyText(BuildContext context) {
-    final l10n = context.l10n;
-    final f = _fraction;
-    return switch (_stage) {
-      PhotoStage.shrinking => l10n.photoShrinking,
-      PhotoStage.uploading when f != null => l10n.photoUploading(
-        (f * 100).round(),
-      ),
-      _ => l10n.photoUploadingStart,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -3268,25 +3260,12 @@ class _PhotoGridState extends State<_PhotoGrid> {
                             ),
                             borderRadius: BorderRadius.circular(17),
                           ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: 28,
-                                height: 28,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3,
-                                  value: _stage == PhotoStage.uploading
-                                      ? _fraction
-                                      : null,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                _busyText(context),
-                                style: theme.textTheme.titleSmall,
-                              ),
-                            ],
+                          child: Center(
+                            child: PhotoProgressBody(
+                              stage: _stage ?? PhotoStage.uploading,
+                              fraction: _fraction,
+                              compact: false,
+                            ),
                           ),
                         ),
                       ),

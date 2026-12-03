@@ -1,3 +1,4 @@
+import '../widgets/busy_button.dart';
 import '../../data/firestore_errors.dart';
 
 import 'dart:typed_data';
@@ -87,11 +88,17 @@ class _PrintSheetState extends State<_PrintSheet> {
   bool _includeLock = false;
   bool _busy = false;
 
+  /// Which of the two buttons was tapped, so only it shows the spinner.
+  bool _sharing = false;
+
   Future<void> _go({required bool share}) async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final l10n = context.l10n;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _sharing = share;
+    });
     try {
       final bytes = await widget.build(widget.header, _includeLock);
       if (share) {
@@ -140,26 +147,31 @@ class _PrintSheetState extends State<_PrintSheet> {
                 onChanged: (v) => setState(() => _includeLock = v),
               ),
             const SizedBox(height: 12),
-            FilledButton.icon(
+            BusyButton(
               key: const Key('print-now'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
                 shape: const StadiumBorder(),
               ),
+              busy: _busy && !_sharing,
+              busyLabel: l10n.printingNow,
               onPressed: _busy ? null : () => _go(share: false),
-              icon: const Icon(Icons.print_outlined),
-              label: Text(l10n.printNow),
+              icon: Icons.print_outlined,
+              label: l10n.printNow,
             ),
             const SizedBox(height: 10),
-            OutlinedButton.icon(
+            BusyButton(
               key: const Key('print-share'),
+              outlined: true,
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
                 shape: const StadiumBorder(),
               ),
+              busy: _busy && _sharing,
+              busyLabel: l10n.printingNow,
               onPressed: _busy ? null : () => _go(share: true),
-              icon: const Icon(Icons.share_outlined),
-              label: Text(l10n.printShare),
+              icon: Icons.share_outlined,
+              label: l10n.printShare,
             ),
           ],
         ),

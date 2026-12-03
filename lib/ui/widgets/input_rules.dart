@@ -35,6 +35,7 @@ const Set<String> _phoneFields = {
   'customerPhone',
   'sellerPhone',
   'sellerAltPhone',
+  'supplierPhone',
 };
 
 List<TextInputFormatter> phoneInput() => [_PhoneFormatter()];
@@ -72,7 +73,12 @@ const Set<String> _moneyFields = {
   'quotedPrice',
 };
 
-const Set<String> _wholeFields = {'reorderLevel', 'stock', 'openingStock'};
+const Set<String> _wholeFields = {
+  'reorderLevel',
+  'reorderQuantity',
+  'stock',
+  'openingStock',
+};
 
 /// The keyboard a form field opens, by its key: the number pad for anything
 /// that only takes numbers, the dial pad for phone numbers. Null for text.
@@ -170,7 +176,8 @@ List<TextInputFormatter>? inputRuleFor(String field) => switch (field) {
   'altPhone' ||
   'customerPhone' ||
   'sellerPhone' ||
-  'sellerAltPhone' => phoneInput(),
+  'sellerAltPhone' ||
+  'supplierPhone' => phoneInput(),
   'batteryHealth' => digitsInput(3),
   _ when _wholeFields.contains(field) => wholeNumberInput(maxDigits: 5),
   _ => null,

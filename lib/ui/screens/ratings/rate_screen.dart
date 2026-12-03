@@ -1,3 +1,5 @@
+import '../../widgets/busy_button.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -133,7 +135,7 @@ class _RateScreenState extends State<RateScreen> {
                       iconSize: 44,
                       tooltip: '$i',
                       onPressed: _sending
-                          ? null
+                          ? () {}
                           : () => setState(() {
                               _stars = i;
                               _problem = null;
@@ -164,13 +166,15 @@ class _RateScreenState extends State<RateScreen> {
                 ),
               ],
               const SizedBox(height: 16),
-              FilledButton(
+              BusyButton(
                 key: const Key('rate-send'),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                 ),
-                onPressed: _sending ? null : () => _send(rating),
-                child: Text(l10n.rateSend),
+                busy: _sending,
+                busyLabel: l10n.savingNow,
+                onPressed: () => _send(rating),
+                label: l10n.rateSend,
               ),
             ],
           );

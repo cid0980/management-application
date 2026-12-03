@@ -387,6 +387,49 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 - **Tests that tap something moved into More** open More first (`tapMoreRow`);
   a snackbar floating over the bar hides a button at the foot: clear it first.
 
+## 15. Waiting, uploads, looks and orders: say what is happening, look finished
+
+- **Every wait says what it is doing.** A button that goes grey while it works
+  tells the person nothing (location read for up to 20 s looked like a broken
+  button). One shared `BusyButton` shows a spinner and a sentence ("Finding
+  your location…", "Saving…"), stays looking enabled and ignores a second tap.
+  A guard test fails when a screen disables a button on a busy flag by hand.
+  A list or page that is loading shows a loading card, never an empty one: an
+  empty state may only appear once the read has finished.
+- **A progress bar must be true.** A 120 KB photo really goes from 0 to done in
+  one step, so a smooth percentage would be invented. Show the real stages
+  (shrinking, uploading, saving) as steps and fill a ring across them.
+- **Look at the real screen, not only the tests.** Tests passed while the
+  Home page was blank in the real build: a row set to stretch inside a column
+  with no height throws in layout, and a release build draws nothing instead
+  of an error. After any layout change, build the web preview, screenshot at
+  360 and 412 wide, and read the screenshot. A widget that measures with a
+  `LayoutBuilder` (`FitWordsText`) cannot sit inside `IntrinsicHeight`: give
+  the row a fixed height.
+- **Facts about a thing are laid out one way.** Icon, small label above, value
+  below (`FactBlock` / `FactsCard`). Icon-only rows were misread (a person icon
+  on a product's name) and mixed with label-left rows in the same card. A card
+  of amounts keeps label left, figure right. A blank value is left out, never
+  drawn as an empty row.
+- **A code (IMEI, SKU) never wraps.** Split across two lines it reads as two
+  numbers. Give it its own line and scale it down to fit (`FittedBox`).
+  Test at 320 wide and 2x text.
+- **Cards on a page are one gap apart, set by the page.** Cards that pad
+  themselves touch or float depending on who wrote them. `DetailList` puts the
+  same gap between every card and ignores hand-made spacers; no card pads
+  itself.
+- **The first few actions on a home screen are equal buttons**, same size, an
+  icon badge, a label and an arrow. Mixed sizes read as decoration, not as
+  something to press.
+- **Stock starts somewhere.** A new product asks for its opening stock and
+  records it as the first movement ("Opening stock"), never by writing the
+  count. The supplier is a name with a phone number kept on the shop; low
+  stock builds one message per supplier with the quantity to order.
+  WhatsApp cannot send by itself: the link opens the chat with the message
+  written and the person taps Send. Say that, do not promise "sent".
+- **A new fixed message needs Tamil and Hindi in the same change**
+  (`rule_messages.dart`); the guard test names the missing one.
+
 ## Done checklist — run this before saying a feature is finished
 
 For **every input** you added:
@@ -516,3 +559,6 @@ For **every bug** you fixed:
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |
 | A details page had a row of six buttons | §14 one main button and More; count the buttons in a test |
+| Every button went grey while working and said nothing; a photo jumped from 0 to done | §15 one BusyButton with a spinner and a sentence; show the real stages |
+| Home was blank in the real build while every test passed | §15 screenshot the web build at 360 and 412 after a layout change |
+| An IMEI ran into its label; icon-only rows showed a person icon on a product name; cards touched | §15 one fact layout, codes never wrap, one gap set by the page |

@@ -6994,6 +6994,112 @@ class AppLocalizationsTa extends AppLocalizations {
   String get moreEnquiryTitle => 'இந்த விசாரணைக்கு மேலும்';
 
   @override
+  String get busyFindingLocation => 'உங்கள் இடத்தைத் தேடுகிறது…';
+
+  @override
+  String get busySavingPunch => 'உங்கள் பஞ்சைச் சேமிக்கிறது…';
+
+  @override
+  String get busyCreatingShop => 'உங்கள் கடையை உருவாக்குகிறது…';
+
+  @override
+  String get busySigningIn => 'உள்நுழைகிறது…';
+
+  @override
+  String get busyCreatingAccount => 'உங்கள் கணக்கை உருவாக்குகிறது…';
+
+  @override
+  String get busyDeleting => 'நீக்குகிறது…';
+
+  @override
+  String get attLoadingDay => 'உங்கள் நாளைச் சரிபார்க்கிறது…';
+
+  @override
+  String get photoSavingToRecord => 'பதிவில் சேர்க்கிறது…';
+
+  @override
+  String photoStep(int n, int total) {
+    return 'படி $n / $total';
+  }
+
+  @override
+  String get productStockSection => 'உங்களிடம் எத்தனை உள்ளன';
+
+  @override
+  String get openingStockLabel => 'தொடக்க இருப்பு: இப்போது எத்தனை உள்ளன';
+
+  @override
+  String get openingStockHelp =>
+      'முதல் வரவாகப் பதிவாகும்; வரலாறு தொடக்கத்தைச் சொல்லும்.';
+
+  @override
+  String get reasonOpeningStock => 'தொடக்க இருப்பு';
+
+  @override
+  String get reorderQuantityLabel => 'இத்தனை ஆர்டர் செய்';
+
+  @override
+  String get reorderQuantityHelp =>
+      'குறையும் போது சப்ளையரிடம் கேட்கும் எண்ணிக்கை. காலி: மறுஆர்டர் அளவுக்கு மேல் வர போதுமானது.';
+
+  @override
+  String get supplierPhoneLabel => 'சப்ளையரின் வாட்ஸ்அப் எண்';
+
+  @override
+  String get supplierPhoneHelp =>
+      'சப்ளையருடன் சேமிக்கப்படும்; குறைவு செய்தி ஒரே தட்டலில் செல்லும்.';
+
+  @override
+  String get enterValidNumber => 'சரியான மொபைல் எண்ணை உள்ளிடவும்';
+
+  @override
+  String messageSupplierName(Object supplier) {
+    return '$supplierக்கு செய்தி';
+  }
+
+  @override
+  String lowStockAskLine(int have, String supplier, int qty) {
+    return '$have மட்டுமே உள்ளது. $supplierயிடம் $qty கேட்கலாமா?';
+  }
+
+  @override
+  String outOfStockAskLine(String supplier, int qty) {
+    return 'இருப்பு இல்லை. $supplierயிடம் $qty கேட்கலாமா?';
+  }
+
+  @override
+  String get messageYourSuppliers => 'உங்கள் சப்ளையர்களுக்கு செய்தி';
+
+  @override
+  String supplierItemsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n பொருட்கள்',
+      one: '1 பொருள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierAddNumber => 'எண்ணைச் சேர்';
+
+  @override
+  String get noSupplierOnProduct =>
+      'இந்தப் பொருளுக்கு சப்ளையர் இல்லை. திருத்தும் போது சேர்க்கவும்.';
+
+  @override
+  String receivedFromSupplier(String supplier) {
+    return '$supplierயிடமிருந்து பெற்றது';
+  }
+
+  @override
+  String get fromWhichSupplier => 'எந்த சப்ளையரிடமிருந்து?';
+
+  @override
+  String get noSupplierGroup => 'சப்ளையர் சேமிக்கப்படவில்லை';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

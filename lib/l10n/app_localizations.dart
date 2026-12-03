@@ -11833,6 +11833,174 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get busyFindingLocation;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Saving your punch…'**
+  String get busySavingPunch;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Creating your shop…'**
+  String get busyCreatingShop;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get busySigningIn;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Creating your account…'**
+  String get busyCreatingAccount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting…'**
+  String get busyDeleting;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your day…'**
+  String get attLoadingDay;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Adding it to the record…'**
+  String get photoSavingToRecord;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of {total}'**
+  String photoStep(int n, int total);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'How many you have'**
+  String get productStockSection;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock: how many you have now'**
+  String get openingStockLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded as the first delivery, so the history says where the stock started.'**
+  String get openingStockHelp;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get reasonOpeningStock;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Order this many'**
+  String get reorderQuantityLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'How many to ask the supplier for when it runs low. Empty: enough to get back above the reorder level.'**
+  String get reorderQuantityHelp;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier\'s WhatsApp number'**
+  String get supplierPhoneLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Saved with the supplier, so a low-stock message goes to them in one tap.'**
+  String get supplierPhoneHelp;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid mobile number'**
+  String get enterValidNumber;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Message {supplier}'**
+  String messageSupplierName(Object supplier);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Only {have} left. Ask {supplier} for {qty}?'**
+  String lowStockAskLine(int have, String supplier, int qty);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock. Ask {supplier} for {qty}?'**
+  String outOfStockAskLine(String supplier, int qty);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Message your suppliers'**
+  String get messageYourSuppliers;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 item} other{{n} items}}'**
+  String supplierItemsCount(int n);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add their number'**
+  String get supplierAddNumber;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No supplier on this product yet. Add one when you edit it.'**
+  String get noSupplierOnProduct;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Received from {supplier}'**
+  String receivedFromSupplier(String supplier);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'From which supplier?'**
+  String get fromWhichSupplier;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No supplier saved'**
+  String get noSupplierGroup;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 

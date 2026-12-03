@@ -48,6 +48,9 @@ ProductValidation validateProduct(
   if (product.reorderLevel < 0) {
     errors['reorderLevel'] = 'A reorder level cannot be negative';
   }
+  if (product.reorderQuantity < 0) {
+    errors['reorderQuantity'] = 'An order quantity cannot be negative';
+  }
 
   // Two records for one thing is how the counts start disagreeing: one till
   // sells from each and neither is right.

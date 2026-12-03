@@ -1,3 +1,4 @@
+import '../../widgets/busy_button.dart';
 import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
@@ -1443,11 +1444,13 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
           onPicked: (r) => setState(() => _gstRate = r),
         ),
         const SizedBox(height: 12),
-        FilledButton.icon(
+        BusyButton(
           key: const Key('shop-save'),
-          onPressed: _saving ? null : _save,
-          icon: const Icon(Icons.check),
-          label: Text(l10n.shopDetailsSave),
+          busy: _saving,
+          busyLabel: l10n.savingNow,
+          onPressed: _save,
+          icon: Icons.check,
+          label: l10n.shopDetailsSave,
         ),
       ],
     );

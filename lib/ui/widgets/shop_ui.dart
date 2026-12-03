@@ -324,35 +324,119 @@ class FactsCard extends StatelessWidget {
   }
 }
 
-/// Short facts with an icon go two to a line (brand and model, storage and
-/// colour); anything long, or without an icon, has the line to itself.
+/// HOW A CARD OF FACTS IS LAID OUT — ONE RULE, SO NO TWO ROWS EVER DISAGREE
+///
+/// A card that holds **facts about a thing** (a name, a brand, an IMEI, a
+/// colour) shows every row the same way: the icon in its soft square, the
+/// label small and grey above, the value under it at full width. A value can
+/// never collide with its label, a long IMEI has the whole line, and the
+/// icon never has to carry the meaning alone (a "person" icon on a product's
+/// name, a "chip" on its variant, were misread before). Short values go two
+/// to a line.
+///
+/// A card with **amounts** (paid, cost, total) keeps the ledger look: the
+/// words on the left, the figure on the right ([_row]).
 List<Widget> _rows(BuildContext context, List<FactRow> rows) {
-  // Long numbers (an IMEI, an ID number) never share a line: half a line
-  // would break them in two.
+  final l = context.l10n;
+  final facts = rows.any(
+    (r) => r.child == null && factIcon(l, r.label) != null,
+  );
+  if (!facts) return [for (final r in rows) _row(context, r)];
+  // Half a line would break a long value in two: those have the line to
+  // themselves.
   bool short(FactRow r) =>
       r.child == null &&
-      r.label != 'IMEI' &&
-      (r.icon ?? factIcon(context.l10n, r.label)) != null &&
-      r.value!.trim().length <= 12;
+      r.label.trim().isNotEmpty &&
+      r.value!.trim().length <= 14 &&
+      !r.value!.contains(RegExp(r'\d{9,}'));
   final out = <Widget>[];
   for (var i = 0; i < rows.length; i++) {
     final r = rows[i];
     if (short(r) && i + 1 < rows.length && short(rows[i + 1])) {
       out.add(
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _row(context, r)),
+            Expanded(child: _stackedRow(context, r)),
             const SizedBox(width: 10),
-            Expanded(child: _row(context, rows[i + 1])),
+            Expanded(child: _stackedRow(context, rows[i + 1])),
           ],
         ),
       );
       i++;
     } else {
-      out.add(_row(context, r));
+      out.add(_stackedRow(context, r));
     }
   }
   return out;
+}
+
+/// One fact in a card of facts: icon square, small label, value beneath.
+Widget _stackedRow(BuildContext context, FactRow r) {
+  final theme = Theme.of(context);
+  final l = context.l10n;
+  final icon =
+      r.icon ??
+      factIcon(l, r.label) ??
+      factLabelIcon(l, r.label) ??
+      Icons.notes;
+  final isCode = r.label == 'IMEI' || r.label == l.imei2 || r.label == 'SKU';
+  final text = r.value == null
+      ? null
+      : Text(
+          r.value!,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: r.color,
+            fontWeight: r.bold ? FontWeight.w700 : FontWeight.w600,
+            // Digits of equal width, so two IMEIs line up and read evenly.
+            fontFeatures: isCode ? const [FontFeature.tabularFigures()] : null,
+            letterSpacing: isCode ? 0.4 : null,
+          ),
+        );
+  // A code is never broken across two lines (a number split in the middle
+  // reads as two numbers): on a narrow phone or with big text it shrinks to
+  // fit its line instead.
+  final value =
+      r.child ??
+      (isCode
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: text,
+            )
+          : text!);
+  return Semantics(
+    label: r.label,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FactIcon(icon, meaning: r.label),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (r.child == null && r.label.trim().isNotEmpty)
+                  Text(
+                    r.label,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppTheme.textSecondary,
+                      fontSize: 12.5,
+                      height: 1.2,
+                    ),
+                  ),
+                if (r.child == null && r.label.trim().isNotEmpty)
+                  const SizedBox(height: 2),
+                value,
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// One fact: its icon and the value when the icon says what it is
@@ -510,6 +594,97 @@ class FactRow {
   final bool bold;
 
   bool get isEmpty => child == null && (value == null || value!.trim().isEmpty);
+}
+
+/// A titled card of facts from a map of label → value, the one way every
+/// details page lists what a record is.
+///
+/// - An empty value is **left out** (a brand nobody typed is not a fact).
+/// - A value of exactly one space marks a row that **is its own label** (a
+///   complaint, a repair line): the words alone, with [ownLabelIcon].
+class FactBlock extends StatelessWidget {
+  const FactBlock(
+    this.title,
+    this.rows, {
+    super.key,
+    this.icon,
+    this.ownLabelIcon = Icons.error_outline,
+  });
+
+  final String title;
+  final Map<String, String> rows;
+  final IconData? icon;
+  final IconData ownLabelIcon;
+
+  @override
+  Widget build(BuildContext context) => FactsCard(
+    icon: icon,
+    title: title,
+    rows: [
+      for (final e in rows.entries)
+        if (e.value.isNotEmpty)
+          e.value.trim().isEmpty
+              ? FactRow.widget(
+                  e.key,
+                  Text(
+                    e.key,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  icon: ownLabelIcon,
+                )
+              : FactRow(e.key, e.value),
+    ],
+  );
+}
+
+/// THE LIST OF CARDS ON EVERY DETAILS PAGE: ONE GAP BETWEEN ALL OF THEM
+///
+/// Each card used to pad itself (12 above, 8 below, none at all), so some
+/// touched and some floated. Here the page lists its cards and this puts the
+/// same [gap] between each pair; a card never pads itself. Hand-made spacers
+/// (`SizedBox(height: …)` with nothing in it) are ignored, except a last one,
+/// which stays as the room left for the bottom bar.
+class DetailList extends StatelessWidget {
+  const DetailList({
+    super.key,
+    required this.children,
+    this.padding = const EdgeInsets.all(16),
+    this.gap = 12,
+  });
+
+  final List<Widget> children;
+  final EdgeInsets padding;
+  final double gap;
+
+  static bool _spacer(Widget w) => w is SizedBox && w.child == null;
+
+  @override
+  Widget build(BuildContext context) {
+    var bottom = padding.bottom;
+    final kept = <Widget>[];
+    for (var i = 0; i < children.length; i++) {
+      final w = children[i];
+      if (_spacer(w)) {
+        if (i == children.length - 1) {
+          bottom += (w as SizedBox).height ?? 0;
+        }
+        continue;
+      }
+      kept.add(w);
+    }
+    return ListView(
+      padding: padding.copyWith(bottom: bottom),
+      children: [
+        for (var i = 0; i < kept.length; i++) ...[
+          if (i > 0) SizedBox(height: gap),
+          kept[i],
+        ],
+      ],
+    );
+  }
 }
 
 /// A bold section heading inside a form, with a thin line after it.

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/busy_button.dart';
+
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/empty_state.dart';
 
@@ -69,6 +71,9 @@ class PunchCard extends StatefulWidget {
 class _PunchCardState extends State<PunchCard> {
   bool _busy = false;
 
+  /// What the punch is doing now, for the button to say.
+  PunchStage? _stage;
+
   Future<void> _punch(AttendanceRepository repo, PunchKind kind) async {
     final auth = context.read<AuthState>();
     final me = auth.user;
@@ -81,9 +86,15 @@ class _PunchCardState extends State<PunchCard> {
       reader: _reader(context),
       uid: me.uid,
       kind: kind,
+      onStage: (stage) {
+        if (mounted) setState(() => _stage = stage);
+      },
     );
     if (!mounted) return;
-    setState(() => _busy = false);
+    setState(() {
+      _busy = false;
+      _stage = null;
+    });
     switch (result.outcome) {
       case PunchOutcome.done:
         messenger.showSnackBar(
@@ -177,6 +188,39 @@ class _PunchCardState extends State<PunchCard> {
     final me = context.watch<AuthState>().user;
     if (repo == null || me == null) return const SizedBox.shrink();
     final l10n = context.l10n;
+    // Not read yet: say so. "Not in yet" with a grey button, before the
+    // day's punches have arrived, tells the person something untrue.
+    if (repo.loading) {
+      return Card(
+        key: const Key('punch-card'),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.schedule, color: AppTheme.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.attLoadingDay,
+                      key: const Key('punch-loading'),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: const LinearProgressIndicator(minHeight: 6),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final now = DateTime.now();
     final mine = repo.punches.where((p) => p.uid == me.uid && !p.voided);
     final today = mine.where((p) => isSameDay(p.at.toLocal(), now)).toList()
@@ -188,54 +232,76 @@ class _PunchCardState extends State<PunchCard> {
         ? l10n.attInSince(formatTime12(today.last.at.toLocal()))
         : l10n.attOutAt(formatTime12(today.last.at.toLocal()));
     final pending = repo.requests.where((r) => r.uid == me.uid && r.pending);
+    final scheme = Theme.of(context).colorScheme;
     return Card(
       key: const Key('punch-card'),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Icon(
-                  inNow ? Icons.how_to_reg : Icons.schedule,
-                  color: AppTheme.primary,
+                // Green when they are in, quiet when not: the state at a
+                // glance, before the words are read.
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: inNow
+                        ? Colors.green.withValues(alpha: 0.15)
+                        : scheme.primary.withValues(alpha: 0.08),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    inNow ? Icons.how_to_reg : Icons.schedule,
+                    size: 21,
+                    color: inNow ? Colors.green.shade800 : AppTheme.primary,
+                  ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     status,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                 ),
               ],
             ),
             if (pending.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: 6, left: 52),
                 child: Text(
                   l10n.attWaitingOwner(pending.length),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
             const SizedBox(height: 10),
-            FilledButton.icon(
+            BusyButton(
               key: const Key('punch-button'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
-              onPressed: _busy
-                  ? null
-                  : () => _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
-              icon: Icon(inNow ? Icons.logout : Icons.login),
-              label: Text(inNow ? l10n.attPunchOut : l10n.attPunchIn),
+              busy: _busy,
+              busyLabel: _stage == PunchStage.saving
+                  ? l10n.busySavingPunch
+                  : l10n.busyFindingLocation,
+              onPressed: () =>
+                  _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
+              icon: inNow ? Icons.logout : Icons.login,
+              label: inNow ? l10n.attPunchOut : l10n.attPunchIn,
             ),
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: Alignment.center,
               // The owner does not ask the owner: they add it by hand on
               // their own month (A7).
-              child: TextButton(
+              child: TextButton.icon(
                 key: const Key('punch-forgot'),
+                icon: const Icon(Icons.history_toggle_off, size: 18),
                 onPressed: context.read<AuthState>().isAdmin
                     ? () => openPage(
                         context,
@@ -248,7 +314,7 @@ class _PunchCardState extends State<PunchCard> {
                         reason: RequestReason.forgot,
                         pickTime: true,
                       ),
-                child: Text(
+                label: Text(
                   context.read<AuthState>().isAdmin
                       ? l10n.attOwnerForgot
                       : l10n.attForgot,

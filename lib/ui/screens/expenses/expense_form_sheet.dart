@@ -1,3 +1,4 @@
+import '../../widgets/busy_button.dart';
 import '../../../domain/common/dates.dart';
 import '../../widgets/discard_guard.dart';
 
@@ -374,11 +375,13 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: SizedBox(
                   height: 52,
-                  child: FilledButton.icon(
+                  child: BusyButton(
                     key: const Key('expense-save'),
-                    onPressed: _saving ? null : _save,
-                    icon: const Icon(Icons.check),
-                    label: Text(l10n.save),
+                    busy: _saving,
+                    busyLabel: l10n.savingNow,
+                    onPressed: _save,
+                    icon: Icons.check,
+                    label: l10n.save,
                   ),
                 ),
               ),

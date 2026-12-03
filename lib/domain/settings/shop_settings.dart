@@ -96,8 +96,10 @@ class ShopSettings {
     this.rewardPoints = 1,
     this.pointValue = 1,
     this.language = '',
+    Map<String, String>? supplierPhones,
     this.updatedAt,
-  }) : _lists = {
+  }) : supplierPhones = {...?supplierPhones},
+       _lists = {
          for (final kind in OptionKind.values)
            kind: lists?[kind]?.copy() ?? OptionSet.empty(),
        },
@@ -181,6 +183,15 @@ class ShopSettings {
   /// this build does not have that language — see `languages.dart`.
   final String language;
 
+  /// Each supplier's WhatsApp number, by the supplier's name as the list
+  /// spells it (case and spacing ignored). Kept so "we are low on this" can
+  /// be sent to the right person in one tap.
+  final Map<String, String> supplierPhones;
+
+  /// The number for [supplier], or empty when none was saved.
+  String supplierPhone(String? supplier) =>
+      supplierPhones[normalizeOption(supplier)] ?? '';
+
   final DateTime? updatedAt;
 
   OptionSet list(OptionKind kind) => _lists[kind]!;
@@ -227,6 +238,7 @@ class ShopSettings {
     num? rewardPoints,
     num? pointValue,
     String? language,
+    Map<String, String>? supplierPhones,
     DateTime? updatedAt,
   }) => ShopSettings(
     lists: lists ?? _lists,
@@ -240,6 +252,7 @@ class ShopSettings {
     rewardPoints: rewardPoints ?? this.rewardPoints,
     pointValue: pointValue ?? this.pointValue,
     language: language ?? this.language,
+    supplierPhones: supplierPhones ?? this.supplierPhones,
     updatedAt: updatedAt ?? this.updatedAt,
   );
 
@@ -304,6 +317,12 @@ class ShopSettings {
           ? (map['pointValue'] as num).clamp(0, 100000)
           : 1,
       language: (map['language'] ?? '').toString().trim(),
+      supplierPhones: {
+        if (map['supplierPhones'] is Map)
+          for (final e in (map['supplierPhones'] as Map).entries)
+            if (e.value != null && e.value.toString().trim().isNotEmpty)
+              normalizeOption(e.key?.toString()): e.value.toString().trim(),
+      },
       updatedAt: map['updatedAt'] == null
           ? null
           : DateTime.tryParse(map['updatedAt'].toString()),
@@ -324,6 +343,7 @@ class ShopSettings {
     'rewardPoints': rewardPoints,
     'pointValue': pointValue,
     'language': language,
+    'supplierPhones': supplierPhones,
     'updatedAt': updatedAt?.toIso8601String(),
   };
 

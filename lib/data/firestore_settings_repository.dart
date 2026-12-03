@@ -398,6 +398,32 @@ class FirestoreSettingsStore extends ChangeNotifier
     }
   }
 
+  @override
+  Future<OptionWriteResult> setSupplierPhone(
+    String supplier,
+    String phone,
+  ) async {
+    final key = normalizeOption(supplier);
+    if (key.isEmpty) return const OptionWriteResult.written(0);
+    try {
+      // The one key, merged: a number saved on one phone must not undo a
+      // number another phone saved a second ago for a different supplier.
+      await localWrite(
+        _ref.set({
+          'supplierPhones': {
+            key: phone.trim().isEmpty ? FieldValue.delete() : phone.trim(),
+          },
+          'updatedAt': DateTime.now().toIso8601String(),
+        }, SetOptions(merge: true)),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed(
+        'Could not save the number. ${plainError(e)}',
+      );
+    }
+  }
+
   /// The defaults, written once, for a shop that has no settings document.
   ///
   /// `set` without merge, and only when nothing is there: a failure here is

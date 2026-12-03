@@ -1,3 +1,7 @@
+import '../../../domain/settings/shop_settings.dart';
+import '../../../data/settings_repository.dart';
+import '../../widgets/supplier_message.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../data/service_repository.dart';
@@ -75,7 +79,7 @@ class ProductDetailScreen extends StatelessWidget {
     final suggested = product.suggestedOrder;
 
     return Scaffold(
-      body: ListView(
+      body: DetailList(
         padding: const EdgeInsets.all(16),
         children: [
           PhotoStrip(
@@ -147,7 +151,11 @@ class ProductDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-          _Block(context.l10n.whatItIs, {
+          // Low or out: one tap to tell the supplier, with the number to ask
+          // for. WhatsApp opens with the message written; the last tap is
+          // the shop's own.
+          if (product.needsOrdering) _AskSupplier(product: product),
+          FactBlock(context.l10n.whatItIs, {
             context.l10n.name: product.name,
             context.l10n.brand: product.brand,
             context.l10n.category: product.category.isEmpty
@@ -158,7 +166,7 @@ class ProductDetailScreen extends StatelessWidget {
             'SKU': product.sku,
             context.l10n.supplier: product.supplier,
           }),
-          _Block(context.l10n.money, {
+          FactBlock(context.l10n.money, {
             if (canSeeMargins(context))
               context.l10n.costPrice: rupees(product.costPrice),
             context.l10n.sellingPrice: rupees(product.sellingPrice),
@@ -170,16 +178,18 @@ class ProductDetailScreen extends StatelessWidget {
               context.l10n.stockAtCost: rupees(product.stockCost),
             context.l10n.stockAtRetail: rupees(product.stockValue),
           }),
-          _Block(context.l10n.reordering, {
+          FactBlock(context.l10n.reordering, {
             context.l10n.reorderLevel: product.reorderLevel > 0
                 ? '${product.reorderLevel}'
                 // Nothing invents one, so the page says plainly what that
                 // means.
                 : context.l10n.noReorderLevelSet,
+            if (product.reorderQuantity > 0)
+              context.l10n.reorderQuantityLabel: '${product.reorderQuantity}',
             if (suggested != null) context.l10n.suggestedOrder: '$suggested',
           }),
           if (product.notes.isNotEmpty)
-            _Block(context.l10n.notes, {'': product.notes}),
+            FactBlock(context.l10n.notes, {'': product.notes}),
           const SizedBox(height: 16),
           Text(context.l10n.stockHistory, style: theme.textTheme.titleSmall),
           const Divider(),
@@ -252,6 +262,17 @@ class _Actions extends StatelessWidget {
           label: l10n.damaged,
           onTap: () => _move(context, StockMoveKind.damaged),
         ),
+        if (product.supplier.trim().isNotEmpty)
+          MoreAction(
+            key: 'message-supplier',
+            icon: Icons.chat_outlined,
+            label: l10n.messageSupplierName(product.supplier),
+            onTap: () => messageSupplier(
+              context,
+              supplier: product.supplier,
+              products: [product],
+            ),
+          ),
         MoreAction(
           key: 'product-edit',
           icon: Icons.edit_outlined,
@@ -338,7 +359,11 @@ class _Actions extends StatelessWidget {
 
     final movement = await showInputSheet<StockMovement>(
       context: context,
-      builder: (_) => _MovementDialog(kind: kind, onShelf: product.stockCount),
+      builder: (_) => _MovementDialog(
+        kind: kind,
+        onShelf: product.stockCount,
+        supplier: product.supplier,
+      ),
     );
     if (movement == null) {
       return;
@@ -481,10 +506,17 @@ class _Actions extends StatelessWidget {
 /// Owns its controllers, because the dialog's widgets keep rebuilding while
 /// the route animates out.
 class _MovementDialog extends StatefulWidget {
-  const _MovementDialog({required this.kind, required this.onShelf});
+  const _MovementDialog({
+    required this.kind,
+    required this.onShelf,
+    this.supplier = '',
+  });
 
   final StockMoveKind kind;
   final int onShelf;
+
+  /// The product's usual supplier: a delivery is assumed to come from them.
+  final String supplier;
 
   @override
   State<_MovementDialog> createState() => _MovementDialogState();
@@ -498,6 +530,19 @@ class _MovementDialogState extends State<_MovementDialog> {
   /// (FM #52), against the field it is about.
   String? _quantityError;
   String? _reasonError;
+
+  @override
+  void initState() {
+    super.initState();
+    // A delivery of this product is most likely from its supplier: said in
+    // the reason already, and changed by picking another below.
+    if (widget.kind == StockMoveKind.received &&
+        widget.supplier.trim().isNotEmpty) {
+      _reason.text = _fromSupplier(widget.supplier.trim());
+    }
+  }
+
+  String _fromSupplier(String name) => context.l10n.receivedFromSupplier(name);
 
   @override
   void dispose() {
@@ -539,6 +584,41 @@ class _MovementDialogState extends State<_MovementDialog> {
             }
           },
         ),
+        // Stock coming in: from which supplier, one tap (their name goes into
+        // the reason, so the history says who it came from).
+        if (widget.kind == StockMoveKind.received) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              context.l10n.fromWhichSupplier,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          PickRow(
+            keyPrefix: 'move-supplier',
+            values: context
+                .watch<SettingsRepository>()
+                .settings
+                .list(OptionKind.suppliers)
+                .sorted,
+            addLabel: (v) => context.l10n.addNamed('"$v"'),
+            onAdd: (v) async {
+              await context.read<SettingsRepository>().addOption(
+                OptionKind.suppliers,
+                v,
+              );
+              if (!mounted) return;
+              setState(() {
+                _reason.text = _fromSupplier(v);
+                _reasonError = null;
+              });
+            },
+            onPicked: (v) => setState(() {
+              _reason.text = _fromSupplier(v);
+              _reasonError = null;
+            }),
+          ),
+        ],
         TextField(
           textInputAction: TextInputAction.next,
           key: const Key('move-reason'),
@@ -693,28 +773,6 @@ class _StockTakeDialogState extends State<_StockTakeDialog> {
   );
 }
 
-class _Block extends StatelessWidget {
-  const _Block(this.title, this.rows);
-  final String title;
-  final Map<String, String> rows;
-
-  /// A labelled card, read like a paper job card. An empty value is left
-  /// out; a value of a single space marks a row that is its own label.
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
-    child: FactsCard(
-      title: title,
-      rows: [
-        for (final e in rows.entries)
-          e.value.trim().isEmpty
-              ? FactRow.widget(e.key, const SizedBox.shrink())
-              : FactRow(e.key, e.value),
-      ],
-    ),
-  );
-}
-
 class _LevelPill extends StatelessWidget {
   const _LevelPill({required this.level});
 
@@ -729,5 +787,58 @@ class _LevelPill extends StatelessWidget {
       StockLevel.inStock => (c.good, c.goodSoft),
     };
     return StatusPill(stockLevelLabel(context, level), color: fg, soft: soft);
+  }
+}
+
+/// The banner on a low or out-of-stock product: how few are left, what to ask
+/// for, and the one button that messages the supplier.
+class _AskSupplier extends StatelessWidget {
+  const _AskSupplier({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final supplier = product.supplier.trim();
+    final out = product.stockCount <= 0;
+    return Card(
+      key: const Key('ask-supplier-card'),
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              supplier.isEmpty
+                  ? l10n.noSupplierOnProduct
+                  : out
+                  ? l10n.outOfStockAskLine(supplier, product.orderQuantity)
+                  : l10n.lowStockAskLine(
+                      product.stockCount,
+                      supplier,
+                      product.orderQuantity,
+                    ),
+              style: theme.textTheme.titleSmall,
+            ),
+            if (supplier.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              FilledButton.tonalIcon(
+                key: const Key('ask-supplier'),
+                onPressed: () => messageSupplier(
+                  context,
+                  supplier: supplier,
+                  products: [product],
+                ),
+                icon: const Icon(Icons.chat_outlined),
+                label: Text(l10n.messageSupplierName(supplier)),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

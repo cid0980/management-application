@@ -20,7 +20,8 @@ import '../../l10n/app_localizations.dart';
 /// icons from this one table. A long press on an icon says what it means.
 IconData? factIcon(AppLocalizations l, String label) {
   if (label.trim().isEmpty) return null;
-  if (label == 'IMEI') return Icons.tag;
+  if (label == 'IMEI' || label == l.imei2) return Icons.tag;
+  if (label == 'SKU') return Icons.qr_code_2;
   final table = <String, IconData>{
     // People and how to reach them.
     l.name: Icons.person_outline,
@@ -79,7 +80,10 @@ class FactIcon extends StatelessWidget {
 /// the record page, so the form and the page look alike. Money boxes show ₹
 /// instead, and free-text boxes nothing.
 IconData? fieldIcon(String key) => switch (key) {
-  'customerPhone' || 'sellerPhone' || 'phone' => Icons.call_outlined,
+  'customerPhone' ||
+  'sellerPhone' ||
+  'supplierPhone' ||
+  'phone' => Icons.call_outlined,
   'altPhone' ||
   'sellerAltPhone' ||
   'secondPhone' => Icons.phone_forwarded_outlined,
@@ -98,8 +102,12 @@ IconData? fieldIcon(String key) => switch (key) {
   'supplier' => Icons.local_shipping_outlined,
   'sellerIdProof' || 'idProof' => Icons.badge_outlined,
   'category' => Icons.category_outlined,
-  'quantity' || 'stockCount' || 'stock' => Icons.inventory_2_outlined,
+  'quantity' ||
+  'stockCount' ||
+  'stock' ||
+  'openingStock' => Icons.inventory_2_outlined,
   'reorderLevel' => Icons.low_priority,
+  'reorderQuantity' => Icons.shopping_cart_outlined,
   'handledBy' => Icons.support_agent,
   'question' => Icons.help_outline,
   'complaintNotes' || 'notes' => Icons.sticky_note_2_outlined,

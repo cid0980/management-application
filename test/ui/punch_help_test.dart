@@ -1,6 +1,8 @@
 // After build 116: the "Send to the owner" sheet offers only the kind that
 // fits (you are out: "In"), and a punch with location off says so, with a way
 // out, instead of a vague "could not be read".
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
@@ -22,6 +24,12 @@ class _Reader implements LocationReader {
     reads++;
     return fix;
   }
+}
+
+class _SlowReader implements LocationReader {
+  final done = Completer<LocationFix>();
+  @override
+  Future<LocationFix> readOnce() => done.future;
 }
 
 Punch _p(String id, PunchKind kind, DateTime at) =>
@@ -310,5 +318,51 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.requests.single.reason, RequestReason.noLocation);
     });
+  });
+
+  // THE BUTTON SAYS WHAT IT IS DOING. Before this it went grey for up to 20
+  // seconds while the phone looked for a location, and said nothing.
+  testWidgets('while the location is being read the button says so, with a '
+      'spinner, and is not grey', (tester) async {
+    tester.view.physicalSize = const Size(540, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final auth = AuthState();
+    await auth.signInLocally(email: 'ravi@shop.com', role: Role.staff);
+    final store = InMemoryAttendanceStore(
+      initialRules: const AttendanceRules(
+        locationCheck: true,
+        shopLat: 11,
+        shopLng: 77,
+      ),
+    );
+    final reader = _SlowReader();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthState>.value(value: auth),
+          ChangeNotifierProvider<AttendanceRepository>.value(value: store),
+          Provider<LocationReader>.value(value: reader),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: PunchCard()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Punch in'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('punch-button')));
+    await tester.pump();
+    expect(find.text('Finding your location…'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // A second tap while it works does nothing.
+    await tester.tap(find.byKey(const Key('punch-button')));
+    await tester.pump();
+    reader.done.complete(const LocationFix.ok(11, 77, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Finding your location…'), findsNothing);
+    expect(store.punches, hasLength(1));
   });
 }

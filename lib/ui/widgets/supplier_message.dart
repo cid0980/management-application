@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/settings_repository.dart';
+import '../../domain/common/contact_links.dart';
+import '../../domain/products/product.dart';
+import '../../domain/products/product_list.dart';
+import '../../l10n/l10n.dart';
+import 'contact_buttons.dart';
+import 'input_rules.dart';
+import 'input_sheet.dart';
+
+/// "WE ARE LOW": THE MESSAGE TO ONE SUPPLIER, READY TO SEND
+///
+/// Opens WhatsApp on the supplier's number with the message already written
+/// (what is low, how many to send, how many are left). The app cannot press
+/// Send for you: WhatsApp never lets another app send silently, so the last tap
+/// is yours. The first time, it asks for the supplier's number and keeps it
+/// with the supplier in Settings.
+Future<void> messageSupplier(
+  BuildContext context, {
+  required String supplier,
+  required List<Product> products,
+}) async {
+  final settings = context.read<SettingsRepository>();
+  final shop = shopNameOf(context);
+  var phone = settings.settings.supplierPhone(supplier);
+  if (whatsAppNumber(phone) == null) {
+    final typed = await askSupplierNumber(context, supplier: supplier);
+    if (typed == null || !context.mounted) return;
+    phone = typed;
+    await settings.setSupplierPhone(supplier, phone);
+    if (!context.mounted) return;
+  }
+  await openContactLink(
+    context,
+    whatsAppUri(
+      phone,
+      supplierOrderMessage(
+        supplier: supplier,
+        products: products,
+        shopName: shop,
+      ),
+    ),
+  );
+}
+
+/// Asks for a supplier's WhatsApp number; null when closed. The number is
+/// checked in the sheet, so a wrong one is said before anything opens.
+Future<String?> askSupplierNumber(
+  BuildContext context, {
+  required String supplier,
+}) => showInputSheet<String>(
+  context: context,
+  builder: (sheet) => _NumberSheet(supplier: supplier),
+);
+
+class _NumberSheet extends StatefulWidget {
+  const _NumberSheet({required this.supplier});
+
+  final String supplier;
+
+  @override
+  State<_NumberSheet> createState() => _NumberSheetState();
+}
+
+class _NumberSheetState extends State<_NumberSheet> {
+  final _c = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final v = _c.text.trim();
+    if (whatsAppNumber(v) == null) {
+      setState(() => _error = context.l10n.enterValidNumber);
+      return;
+    }
+    Navigator.of(context).pop(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.messageSupplierName(widget.supplier)),
+      content: TextField(
+        key: const Key('supplier-number'),
+        controller: _c,
+        autofocus: true,
+        keyboardType: TextInputType.phone,
+        inputFormatters: phoneInput(),
+        decoration: InputDecoration(
+          labelText: l10n.supplierPhoneLabel,
+          helperText: l10n.supplierPhoneHelp,
+          errorText: _error,
+        ),
+        onChanged: (_) => setState(() => _error = null),
+        onSubmitted: (_) => _done(),
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('supplier-number-save'),
+          onPressed: _done,
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}

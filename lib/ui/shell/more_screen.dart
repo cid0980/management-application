@@ -1,3 +1,4 @@
+import '../widgets/busy_button.dart';
 import '../../l10n/rule_messages.dart';
 import '../../domain/shops/membership.dart';
 
@@ -330,11 +331,13 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        BusyButton(
           key: const Key('delete-account-confirm'),
           style: FilledButton.styleFrom(backgroundColor: error),
-          onPressed: _busy ? null : _delete,
-          child: Text(l10n.deleteForever),
+          busy: _busy,
+          busyLabel: l10n.busyDeleting,
+          onPressed: _delete,
+          label: l10n.deleteForever,
         ),
       ],
     );

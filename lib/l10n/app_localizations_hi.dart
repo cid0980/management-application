@@ -6873,6 +6873,112 @@ class AppLocalizationsHi extends AppLocalizations {
   String get moreEnquiryTitle => 'इस पूछताछ के लिए और';
 
   @override
+  String get busyFindingLocation => 'आपकी लोकेशन ढूँढ रहे हैं…';
+
+  @override
+  String get busySavingPunch => 'आपका पंच सेव हो रहा है…';
+
+  @override
+  String get busyCreatingShop => 'आपकी दुकान बन रही है…';
+
+  @override
+  String get busySigningIn => 'साइन इन हो रहा है…';
+
+  @override
+  String get busyCreatingAccount => 'आपका खाता बन रहा है…';
+
+  @override
+  String get busyDeleting => 'हटा रहे हैं…';
+
+  @override
+  String get attLoadingDay => 'आपका दिन देख रहे हैं…';
+
+  @override
+  String get photoSavingToRecord => 'रिकॉर्ड में जोड़ रहे हैं…';
+
+  @override
+  String photoStep(int n, int total) {
+    return 'चरण $n / $total';
+  }
+
+  @override
+  String get productStockSection => 'आपके पास कितने हैं';
+
+  @override
+  String get openingStockLabel => 'शुरुआती स्टॉक: अभी कितने हैं';
+
+  @override
+  String get openingStockHelp =>
+      'पहली डिलीवरी के रूप में दर्ज होगा, ताकि इतिहास बताए कि स्टॉक कहाँ से शुरू हुआ।';
+
+  @override
+  String get reasonOpeningStock => 'शुरुआती स्टॉक';
+
+  @override
+  String get reorderQuantityLabel => 'इतने ऑर्डर करें';
+
+  @override
+  String get reorderQuantityHelp =>
+      'कम होने पर सप्लायर से कितने माँगने हैं। खाली: रीऑर्डर लेवल से ऊपर आने जितने।';
+
+  @override
+  String get supplierPhoneLabel => 'सप्लायर का व्हाट्सऐप नंबर';
+
+  @override
+  String get supplierPhoneHelp =>
+      'सप्लायर के साथ सेव होगा, ताकि कम स्टॉक का संदेश एक टैप में जाए।';
+
+  @override
+  String get enterValidNumber => 'सही मोबाइल नंबर डालें';
+
+  @override
+  String messageSupplierName(Object supplier) {
+    return '$supplier को संदेश';
+  }
+
+  @override
+  String lowStockAskLine(int have, String supplier, int qty) {
+    return 'सिर्फ $have बचे हैं। $supplier से $qty माँगें?';
+  }
+
+  @override
+  String outOfStockAskLine(String supplier, int qty) {
+    return 'स्टॉक खत्म। $supplier से $qty माँगें?';
+  }
+
+  @override
+  String get messageYourSuppliers => 'अपने सप्लायरों को संदेश';
+
+  @override
+  String supplierItemsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n आइटम',
+      one: '1 आइटम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get supplierAddNumber => 'नंबर जोड़ें';
+
+  @override
+  String get noSupplierOnProduct =>
+      'इस प्रोडक्ट पर अभी सप्लायर नहीं है। एडिट में जोड़ें।';
+
+  @override
+  String receivedFromSupplier(String supplier) {
+    return '$supplier से मिला';
+  }
+
+  @override
+  String get fromWhichSupplier => 'किस सप्लायर से?';
+
+  @override
+  String get noSupplierGroup => 'सप्लायर सेव नहीं';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override
