@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fm_shop/domain/sales/sale.dart' show Collection;
 import 'package:fm_shop/domain/service/next_step.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/domain/labels/intake_prefill.dart';
@@ -639,6 +640,124 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Tell the customer on WhatsApp?'), findsOneWidget);
       expect(find.text('Say thank you on WhatsApp?'), findsNothing);
+    });
+  });
+
+  group('the repair\'s money, entry by entry', () {
+    ServiceOrder handedOver() =>
+        _o('a', status: 'Completed', finalPrice: 1800).copyWith(
+          advancePaid: 500,
+          advanceMethod: 'UPI',
+          payments: [
+            Collection(amount: 500, method: 'UPI', at: DateTime(2026, 3, 1)),
+          ],
+          pickupPayment: Collection(
+            amount: 1300,
+            method: 'Cash',
+            at: DateTime(2026, 3, 4),
+          ),
+          completedAt: DateTime(2026, 3, 4),
+          rawMaterialCost: 650,
+        );
+
+    testWidgets('after hand-over: the advance and the pickup payment, each '
+        'with how and when, and what they add up to', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [handedOver()],
+        isAdmin: true,
+      );
+      final money = find.byKey(const Key('repair-money'));
+      expect(money, findsOneWidget);
+      for (final text in [
+        'Advance',
+        'Paid at pickup',
+        'UPI · 01/03/2026',
+        'Cash · 04/03/2026',
+        '₹500',
+        '₹1,300',
+        'Paid in total',
+        '₹1,800',
+      ]) {
+        expect(
+          find.descendant(of: money, matching: find.text(text)),
+          findsWidgets,
+          reason: text,
+        );
+      }
+      // Nothing left to collect once handed back.
+      expect(find.text('Still to collect'), findsNothing);
+    });
+
+    testWidgets('the owner also sees what it cost and what was made', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [handedOver()],
+        isAdmin: true,
+      );
+      final money = find.byKey(const Key('repair-money'));
+      for (final text in ['Costs', 'Raw material', '₹650', 'Profit made']) {
+        expect(
+          find.descendant(of: money, matching: find.text(text)),
+          findsWidgets,
+          reason: text,
+        );
+      }
+    });
+
+    testWidgets('staff who may not see costs see the payments, not the costs', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [handedOver()],
+      );
+      final money = find.byKey(const Key('repair-money'));
+      expect(
+        find.descendant(of: money, matching: find.text('Paid at pickup')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: money, matching: find.text('Raw material')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: money, matching: find.text('Profit made')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('an open repair with an advance says what is still to '
+        'collect', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a', finalPrice: 1800).copyWith(
+            advancePaid: 500,
+            advanceMethod: 'UPI',
+            payments: [
+              Collection(amount: 500, method: 'UPI', at: DateTime(2026, 3, 1)),
+            ],
+          ),
+        ],
+      );
+      expect(find.text('Still to collect'), findsOneWidget);
+      expect(find.text('₹1,300'), findsWidgets);
+    });
+
+    testWidgets('nothing paid yet says so', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      expect(find.text('Nothing paid yet'), findsOneWidget);
     });
   });
 

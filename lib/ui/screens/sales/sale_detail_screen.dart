@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/money_ledger.dart';
+
 import '../../../l10n/value_labels.dart';
 
 import '../../widgets/input_rules.dart';
@@ -105,13 +107,6 @@ class SaleDetailScreen extends StatelessWidget {
                 if (sale.billDiscountReason.isNotEmpty) sale.billDiscountReason,
                 if (sale.billDiscountBy.isNotEmpty) sale.billDiscountBy,
               ].join(' · '),
-            context.l10n.paid: rupees(sale.amountPaid),
-            // Split at the counter: how much each way (#22).
-            if ((sale.paidBy?.length ?? 0) > 1)
-              for (final e in sale.paidBy!.entries)
-                '  ${shopValue(context, e.key)}': rupees(e.value),
-            if (sale.walletUsed > 0)
-              context.l10n.fromTheWallet: rupees(sale.walletUsed),
             // Financed sales show this plainly rather than a balance: the
             // customer owes nothing, and they must never reach Due Payments.
             // What the finance company pays, named (#33).
@@ -138,16 +133,8 @@ class SaleDetailScreen extends StatelessWidget {
                 if (sale.refund!.at != null) formatDayTime(sale.refund!.at!),
               ].join(' · '),
           }),
-          // Each later payment with its day and method — what was collected
-          // after the bill, and how.
-          if (sale.collections.isNotEmpty)
-            _Block(context.l10n.collectedLaterTitle, {
-              for (final c in sale.collections)
-                c.at == null
-                        ? shopValue(context, c.method)
-                        : '${formatDay(c.at!)} · ${shopValue(context, c.method)}':
-                    rupees(c.amount),
-            }),
+          // Every payment with what it was for, how, and the day.
+          _BillPayments(sale: sale),
           if (sale.notes.isNotEmpty)
             _Block(context.l10n.notes, {'': sale.notes}),
           const SizedBox(height: 80),
@@ -584,6 +571,82 @@ class _CancelDialogState extends State<_CancelDialog> {
       ),
     ],
   );
+}
+
+/// THE BILL'S PAYMENTS, ENTRY BY ENTRY
+///
+/// What was paid at the counter (each way it was split), from the wallet,
+/// collected later (each with its day), what went back; what is still owed.
+/// The same ledger as on a repair and on a bought phone.
+class _BillPayments extends StatelessWidget {
+  const _BillPayments({required this.sale});
+
+  final Sale sale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final atCounterTotal = sale.amountPaid - sale.collectedLater;
+    final split = sale.paidBy ?? const <String, num>{};
+    final splitSum = split.values.fold<num>(0, (t, v) => t + v);
+    final entries = <LedgerEntry>[
+      // Each way it was split, or the whole of it under the bill's method.
+      if (split.isNotEmpty && (splitSum - atCounterTotal).abs() < 0.01)
+        for (final e in split.entries)
+          LedgerEntry(
+            what: l10n.ledgerAtCounter,
+            amount: e.value,
+            method: e.key,
+            at: sale.completedAt,
+          )
+      else if (atCounterTotal > 0)
+        LedgerEntry(
+          what: l10n.ledgerAtCounter,
+          amount: atCounterTotal,
+          method: sale.paymentLabel,
+          at: sale.completedAt,
+        ),
+      if (sale.walletUsed > 0)
+        LedgerEntry(
+          what: l10n.fromTheWallet,
+          amount: sale.walletUsed,
+          at: sale.completedAt,
+        ),
+      for (final c in sale.collections)
+        LedgerEntry(
+          what: l10n.ledgerCollectedLater,
+          amount: c.amount,
+          method: c.method,
+          at: c.at,
+        ),
+      if (sale.cancelled && sale.refund != null)
+        LedgerEntry(
+          what: l10n.ledgerRefund,
+          amount: -sale.refund!.amount,
+          method: sale.refund!.method == 'Wallet'
+              ? l10n.refundToWallet
+              : sale.refund!.method,
+          at: sale.refund!.at,
+        ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        key: const Key('bill-payments'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: MoneyLedger(
+            title: l10n.ledgerPaid,
+            entries: entries,
+            totalLabel: l10n.ledgerPaidTotal,
+            remainingLabel: l10n.ledgerStillToCollect,
+            // A financed bill leaves nothing owed by the customer.
+            remaining: sale.isFinanced || sale.cancelled ? 0 : sale.balanceDue,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Block extends StatelessWidget {

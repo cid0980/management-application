@@ -514,6 +514,57 @@ void main() {
       },
     );
 
+    testWidgets('the payments are listed one by one: each way it was split, '
+        'later collections with their day, what is still owed', (tester) async {
+      await pumpSales(
+        tester,
+        const SaleDetailScreen(id: 's-1'),
+        seed: [
+          _completed(total: 1000, paid: 700).copyWith(
+            paidBy: {'Cash': 300, 'UPI': 200},
+            collections: [
+              Collection(amount: 200, method: 'Cash', at: DateTime(2026, 3, 3)),
+            ],
+          ),
+        ],
+      );
+      final card = find.byKey(const Key('bill-payments'));
+      expect(card, findsOneWidget);
+      for (final text in [
+        'Paid at the counter',
+        'Collected later',
+        'Cash · 03/03/2026',
+        '₹300',
+        '₹200',
+        'Paid in total',
+        '₹700',
+        'Still to collect',
+        '₹300',
+      ]) {
+        expect(
+          find.descendant(of: card, matching: find.text(text)),
+          findsWidgets,
+          reason: text,
+        );
+      }
+    });
+
+    testWidgets('a bill paid in one go shows the method and the day', (
+      tester,
+    ) async {
+      await pumpSales(
+        tester,
+        const SaleDetailScreen(id: 's-1'),
+        seed: [_completed(total: 1000, paid: 1000, method: 'UPI')],
+      );
+      final card = find.byKey(const Key('bill-payments'));
+      expect(
+        find.descendant(of: card, matching: find.text('UPI · 01/03/2026')),
+        findsOneWidget,
+      );
+      expect(find.text('Still to collect'), findsNothing);
+    });
+
     testWidgets('a financed bill shows its loan number, as the printed bill '
         'does (fix prompt 113, A6)', (tester) async {
       await pumpSales(

@@ -7092,4 +7092,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String addOptionNamed(String value) {
     return 'Add “$value”';
   }
+
+  @override
+  String get ledgerNothingYet => 'Nothing paid yet';
+
+  @override
+  String get ledgerPaid => 'Paid';
+
+  @override
+  String get ledgerPaidTotal => 'Paid in total';
+
+  @override
+  String get ledgerAdvance => 'Advance';
+
+  @override
+  String get ledgerAtPickup => 'Paid at pickup';
+
+  @override
+  String get ledgerGivenBack => 'Given back';
+
+  @override
+  String get ledgerStillToCollect => 'Still to collect';
+
+  @override
+  String get ledgerAtCounter => 'Paid at the counter';
+
+  @override
+  String get ledgerCollectedLater => 'Collected later';
+
+  @override
+  String get ledgerRefund => 'Refunded';
+
+  @override
+  String get ledgerToSeller => 'Paid to the seller';
+
+  @override
+  String get ledgerPurchase => 'Paid for the phone';
+
+  @override
+  String get ledgerStillToPay => 'Still to pay the seller';
+
+  @override
+  String get ledgerCosts => 'Costs';
+
+  @override
+  String get ledgerResult => 'Result';
 }

@@ -1949,5 +1949,20 @@
   "similarBody": "“{value}” பட்டியலில் உள்ளதற்கு நெருக்கமாக உள்ளது. அதையே பயன்படுத்தவா, அல்லது புதியதாகச் சேர்க்கவா?",
   "similarUse": "“{value}” ஐப் பயன்படுத்து",
   "similarAddNew": "“{value}” ஐ புதியதாகச் சேர்",
-  "addOptionNamed": "“{value}” ஐச் சேர்"
+  "addOptionNamed": "“{value}” ஐச் சேர்",
+  "ledgerNothingYet": "இன்னும் எதுவும் செலுத்தப்படவில்லை",
+  "ledgerPaid": "செலுத்தியது",
+  "ledgerPaidTotal": "மொத்தம் செலுத்தியது",
+  "ledgerAdvance": "முன்பணம்",
+  "ledgerAtPickup": "வாங்கும்போது செலுத்தியது",
+  "ledgerGivenBack": "திருப்பிக் கொடுத்தது",
+  "ledgerStillToCollect": "இன்னும் வசூலிக்க வேண்டியது",
+  "ledgerAtCounter": "கவுண்டரில் செலுத்தியது",
+  "ledgerCollectedLater": "பிறகு வசூலித்தது",
+  "ledgerRefund": "திருப்பிச் செலுத்தியது",
+  "ledgerToSeller": "விற்பவருக்குச் செலுத்தியது",
+  "ledgerPurchase": "போனுக்குச் செலுத்தியது",
+  "ledgerStillToPay": "விற்பவருக்கு இன்னும் தர வேண்டியது",
+  "ledgerCosts": "செலவுகள்",
+  "ledgerResult": "விளைவு"
 }

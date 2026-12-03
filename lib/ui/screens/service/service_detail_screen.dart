@@ -4,6 +4,8 @@ import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/money_ledger.dart';
+
 import '../../widgets/more_sheet.dart';
 import '../../../domain/service/next_step.dart';
 
@@ -138,55 +140,12 @@ class ServiceDetailScreen extends StatelessWidget {
             if (order.complaintNotes.isNotEmpty)
               context.l10n.notes: order.complaintNotes,
           }),
-          _Block(context.l10n.money, icon: Icons.currency_rupee, {
-            context.l10n.estimateQuoted: rupees(order.estimatedPrice),
-            // With how the money moved, so it can be checked later
-            // (owner's choice, 1 Dec).
-            if (order.advancePaid > 0)
-              context.l10n.advancePaid:
-                  '${rupees(order.advancePaid)} · '
-                  '${shopValue(context, order.advanceMethod)}',
-            if (order.advancePaid > 0 && !order.closed)
-              context.l10n.toCollect: rupees(order.toCollect),
-            if (canSeeMargins(context)) ...{
-              context.l10n.rawMaterial: rupees(order.rawMaterialCost),
-              context.l10n.outsideLabour: rupees(order.outsideLabourCost),
-              for (final p in order.partsUsed)
-                '${p.name}${p.quantity > 1 ? ' × ${p.quantity}' : ''}': rupees(
-                  p.unitCost * p.quantity,
-                ),
-              context.l10n.costs: rupees(order.costs),
-              context.l10n.profitAtEstimate: rupees(order.estimatedProfit),
-            },
-            // Null, not zero, until it is charged.
-            context.l10n.charged: order.finalPrice == null
-                ? context.l10n.notChargedYet
-                : rupees(order.finalPrice),
-            // The advance was more than the job: what went back (#19).
-            if (order.closed &&
-                order.finalPrice != null &&
-                changeOnHandover(order) > 0)
-              context.l10n.changeGivenBack: [
-                rupees(changeOnHandover(order)),
-                // The money that went back is the payment below zero.
-                if (order.payments.where((p) => p.amount < 0).lastOrNull
-                    case final back?)
-                  shopValue(context, back.method),
-              ].join(' · '),
-            if (canSeeMargins(context))
-              context.l10n.profitMade: order.realisedProfit == null
-                  ? context.l10n.notChargedYet
-                  : rupees(order.realisedProfit),
-          }),
+          _RepairMoney(order: order),
           _Block(context.l10n.schedule, icon: Icons.schedule, {
             context.l10n.cameIn: _date(order.receivedAt),
             context.l10n.promised: _date(order.expectedCompletionAt),
             if (order.completedAt != null)
               context.l10n.handedBack: _date(order.completedAt),
-            if (order.pickupPayment != null)
-              context.l10n.paidAtPickup:
-                  '${rupees(order.pickupPayment!.amount)} · '
-                  '${shopValue(context, order.pickupPayment!.method)}',
             if (order.warrantyUntil != null)
               context.l10n.repairWarranty: order.underWarrantyAt(DateTime.now())
                   ? context.l10n.warrantyUntil(formatDay(order.warrantyUntil!))
@@ -1167,6 +1126,150 @@ class _ReturnDialogState extends State<_ReturnDialog> {
       ),
     ],
   );
+}
+
+/// THE REPAIR'S MONEY, ENTRY BY ENTRY
+///
+/// What was quoted and charged; every payment with what it was for, how it was
+/// paid and the day (the advance, the change given back, what was collected at
+/// pickup); what is still to collect. For those who may see costs, what it
+/// cost (raw material, labour, each part) and what was made. After the
+/// hand-over this is the answer to "how much, how, for what" that only the
+/// print used to give.
+class _RepairMoney extends StatelessWidget {
+  const _RepairMoney({required this.order});
+
+  final ServiceOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final margins = canSeeMargins(context);
+    final entries = [
+      for (final p in advanceLedger(order))
+        LedgerEntry(
+          what: p.amount < 0 ? l10n.ledgerGivenBack : l10n.ledgerAdvance,
+          amount: p.amount,
+          method: p.method,
+          at: p.at,
+        ),
+      if (order.pickupPayment != null && order.pickupPayment!.amount > 0)
+        LedgerEntry(
+          what: l10n.ledgerAtPickup,
+          amount: order.pickupPayment!.amount,
+          method: order.pickupPayment!.method,
+          at: order.pickupPayment!.at,
+        ),
+    ];
+    Widget line(String label, String value, {bool bold = false}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          const SizedBox(width: 8),
+          // Flexible: a long value ("not charged yet" in Tamil) wraps rather
+          // than running off the card.
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(fontWeight: bold ? FontWeight.w800 : null),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        key: const Key('repair-money'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.currency_rupee, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.money,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              line(l10n.estimateQuoted, rupees(order.estimatedPrice)),
+              // Null, not zero, until it is charged.
+              line(
+                l10n.charged,
+                order.finalPrice == null
+                    ? l10n.notChargedYet
+                    : rupees(order.finalPrice),
+                bold: order.finalPrice != null,
+              ),
+              const Divider(height: 18),
+              MoneyLedger(
+                title: l10n.ledgerPaid,
+                entries: entries,
+                totalLabel: l10n.ledgerPaidTotal,
+                // Still to collect while it is open; nothing once handed back.
+                remainingLabel: l10n.ledgerStillToCollect,
+                remaining: order.closed ? 0 : order.toCollect,
+                emptyText: l10n.ledgerNothingYet,
+              ),
+              // The advance was more than the job: what went back (#19).
+              if (order.closed &&
+                  order.finalPrice != null &&
+                  changeOnHandover(order) > 0)
+                line(
+                  l10n.changeGivenBack,
+                  [
+                    rupees(changeOnHandover(order)),
+                    if (order.payments.where((p) => p.amount < 0).lastOrNull
+                        case final back?)
+                      shopValue(context, back.method),
+                  ].join(' · '),
+                ),
+              if (margins) ...[
+                const Divider(height: 18),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    l10n.ledgerCosts,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                line(l10n.rawMaterial, rupees(order.rawMaterialCost)),
+                line(l10n.outsideLabour, rupees(order.outsideLabourCost)),
+                for (final p in order.partsUsed)
+                  line(
+                    '${p.name}${p.quantity > 1 ? ' × ${p.quantity}' : ''}',
+                    rupees(p.unitCost * p.quantity),
+                  ),
+                line(l10n.costs, rupees(order.costs), bold: true),
+                const Divider(height: 18),
+                line(
+                  order.closed ? l10n.profitMade : l10n.profitAtEstimate,
+                  order.closed
+                      ? (order.realisedProfit == null
+                            ? l10n.notChargedYet
+                            : rupees(order.realisedProfit))
+                      : rupees(order.estimatedProfit),
+                  bold: true,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Block extends StatelessWidget {

@@ -6,6 +6,8 @@ import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/money_ledger.dart';
+
 import '../../widgets/photo_strip.dart';
 import '../../widgets/shop_photo_image.dart';
 import '../../../data/signatures.dart';
@@ -310,7 +312,23 @@ class _MoneyCard extends StatelessWidget {
             ),
             if (canSeeMargins(context)) ...[
               const Divider(height: 24),
-              line(context.l10n.paidToSeller, rupees(costing.purchasePrice)),
+              // Each payment to the seller: how much, how, and the day.
+              MoneyLedger(
+                title: context.l10n.ledgerToSeller,
+                entries: [
+                  for (final p in device.paymentsToSeller)
+                    LedgerEntry(
+                      what: context.l10n.ledgerPurchase,
+                      amount: p.amount,
+                      method: p.method,
+                      at: p.at,
+                    ),
+                ],
+                totalLabel: context.l10n.paidToSeller,
+                remainingLabel: context.l10n.ledgerStillToPay,
+                remaining: device.owedToSeller,
+              ),
+              const Divider(height: 24),
               line(context.l10n.repairs, rupees(costing.repairTotal)),
               line(context.l10n.otherCosts, rupees(costing.otherCost)),
               line(

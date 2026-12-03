@@ -11835,6 +11835,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add “{value}”'**
   String addOptionNamed(String value);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing paid yet'**
+  String get ledgerNothingYet;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get ledgerPaid;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in total'**
+  String get ledgerPaidTotal;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get ledgerAdvance;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at pickup'**
+  String get ledgerAtPickup;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Given back'**
+  String get ledgerGivenBack;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Still to collect'**
+  String get ledgerStillToCollect;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at the counter'**
+  String get ledgerAtCounter;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Collected later'**
+  String get ledgerCollectedLater;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get ledgerRefund;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to the seller'**
+  String get ledgerToSeller;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid for the phone'**
+  String get ledgerPurchase;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay the seller'**
+  String get ledgerStillToPay;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get ledgerCosts;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get ledgerResult;
 }
 
 class _AppLocalizationsDelegate

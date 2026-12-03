@@ -8398,5 +8398,65 @@
         "type": "String"
       }
     }
+  },
+  "ledgerNothingYet": "Nothing paid yet",
+  "@ledgerNothingYet": {
+    "description": "UI text"
+  },
+  "ledgerPaid": "Paid",
+  "@ledgerPaid": {
+    "description": "UI text"
+  },
+  "ledgerPaidTotal": "Paid in total",
+  "@ledgerPaidTotal": {
+    "description": "UI text"
+  },
+  "ledgerAdvance": "Advance",
+  "@ledgerAdvance": {
+    "description": "UI text"
+  },
+  "ledgerAtPickup": "Paid at pickup",
+  "@ledgerAtPickup": {
+    "description": "UI text"
+  },
+  "ledgerGivenBack": "Given back",
+  "@ledgerGivenBack": {
+    "description": "UI text"
+  },
+  "ledgerStillToCollect": "Still to collect",
+  "@ledgerStillToCollect": {
+    "description": "UI text"
+  },
+  "ledgerAtCounter": "Paid at the counter",
+  "@ledgerAtCounter": {
+    "description": "UI text"
+  },
+  "ledgerCollectedLater": "Collected later",
+  "@ledgerCollectedLater": {
+    "description": "UI text"
+  },
+  "ledgerRefund": "Refunded",
+  "@ledgerRefund": {
+    "description": "UI text"
+  },
+  "ledgerToSeller": "Paid to the seller",
+  "@ledgerToSeller": {
+    "description": "UI text"
+  },
+  "ledgerPurchase": "Paid for the phone",
+  "@ledgerPurchase": {
+    "description": "UI text"
+  },
+  "ledgerStillToPay": "Still to pay the seller",
+  "@ledgerStillToPay": {
+    "description": "UI text"
+  },
+  "ledgerCosts": "Costs",
+  "@ledgerCosts": {
+    "description": "UI text"
+  },
+  "ledgerResult": "Result",
+  "@ledgerResult": {
+    "description": "UI text"
   }
 }

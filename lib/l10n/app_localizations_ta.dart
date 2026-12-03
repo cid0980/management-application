@@ -7003,4 +7003,49 @@ class AppLocalizationsTa extends AppLocalizations {
   String addOptionNamed(String value) {
     return '“$value” ஐச் சேர்';
   }
+
+  @override
+  String get ledgerNothingYet => 'இன்னும் எதுவும் செலுத்தப்படவில்லை';
+
+  @override
+  String get ledgerPaid => 'செலுத்தியது';
+
+  @override
+  String get ledgerPaidTotal => 'மொத்தம் செலுத்தியது';
+
+  @override
+  String get ledgerAdvance => 'முன்பணம்';
+
+  @override
+  String get ledgerAtPickup => 'வாங்கும்போது செலுத்தியது';
+
+  @override
+  String get ledgerGivenBack => 'திருப்பிக் கொடுத்தது';
+
+  @override
+  String get ledgerStillToCollect => 'இன்னும் வசூலிக்க வேண்டியது';
+
+  @override
+  String get ledgerAtCounter => 'கவுண்டரில் செலுத்தியது';
+
+  @override
+  String get ledgerCollectedLater => 'பிறகு வசூலித்தது';
+
+  @override
+  String get ledgerRefund => 'திருப்பிச் செலுத்தியது';
+
+  @override
+  String get ledgerToSeller => 'விற்பவருக்குச் செலுத்தியது';
+
+  @override
+  String get ledgerPurchase => 'போனுக்குச் செலுத்தியது';
+
+  @override
+  String get ledgerStillToPay => 'விற்பவருக்கு இன்னும் தர வேண்டியது';
+
+  @override
+  String get ledgerCosts => 'செலவுகள்';
+
+  @override
+  String get ledgerResult => 'விளைவு';
 }

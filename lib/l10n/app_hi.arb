@@ -1949,5 +1949,20 @@
   "similarBody": "“{value}” सूची में मौजूद के करीब है। वही इस्तेमाल करें, या इसे नया जोड़ें?",
   "similarUse": "“{value}” इस्तेमाल करें",
   "similarAddNew": "“{value}” को नया जोड़ें",
-  "addOptionNamed": "“{value}” जोड़ें"
+  "addOptionNamed": "“{value}” जोड़ें",
+  "ledgerNothingYet": "अभी कुछ नहीं चुकाया",
+  "ledgerPaid": "चुकाया",
+  "ledgerPaidTotal": "कुल चुकाया",
+  "ledgerAdvance": "एडवांस",
+  "ledgerAtPickup": "लेते समय चुकाया",
+  "ledgerGivenBack": "लौटाया",
+  "ledgerStillToCollect": "अभी लेना बाकी",
+  "ledgerAtCounter": "काउंटर पर चुकाया",
+  "ledgerCollectedLater": "बाद में लिया",
+  "ledgerRefund": "वापस किया",
+  "ledgerToSeller": "बेचने वाले को चुकाया",
+  "ledgerPurchase": "फ़ोन के लिए चुकाया",
+  "ledgerStillToPay": "बेचने वाले को अभी देना बाकी",
+  "ledgerCosts": "लागत",
+  "ledgerResult": "नतीजा"
 }

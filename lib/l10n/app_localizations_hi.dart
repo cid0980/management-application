@@ -6882,4 +6882,49 @@ class AppLocalizationsHi extends AppLocalizations {
   String addOptionNamed(String value) {
     return '“$value” जोड़ें';
   }
+
+  @override
+  String get ledgerNothingYet => 'अभी कुछ नहीं चुकाया';
+
+  @override
+  String get ledgerPaid => 'चुकाया';
+
+  @override
+  String get ledgerPaidTotal => 'कुल चुकाया';
+
+  @override
+  String get ledgerAdvance => 'एडवांस';
+
+  @override
+  String get ledgerAtPickup => 'लेते समय चुकाया';
+
+  @override
+  String get ledgerGivenBack => 'लौटाया';
+
+  @override
+  String get ledgerStillToCollect => 'अभी लेना बाकी';
+
+  @override
+  String get ledgerAtCounter => 'काउंटर पर चुकाया';
+
+  @override
+  String get ledgerCollectedLater => 'बाद में लिया';
+
+  @override
+  String get ledgerRefund => 'वापस किया';
+
+  @override
+  String get ledgerToSeller => 'बेचने वाले को चुकाया';
+
+  @override
+  String get ledgerPurchase => 'फ़ोन के लिए चुकाया';
+
+  @override
+  String get ledgerStillToPay => 'बेचने वाले को अभी देना बाकी';
+
+  @override
+  String get ledgerCosts => 'लागत';
+
+  @override
+  String get ledgerResult => 'नतीजा';
 }
