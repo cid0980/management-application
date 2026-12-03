@@ -7051,4 +7051,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeBackReports => 'Open reports';
+
+  @override
+  String get stepStart => 'Start the repair';
+
+  @override
+  String get stepResumeParts => 'Parts arrived: back to work';
+
+  @override
+  String get stepResumeApproval => 'Customer said yes: back to work';
+
+  @override
+  String get moreButton => 'More';
+
+  @override
+  String get moreRepairTitle => 'More for this repair';
+
+  @override
+  String get moreChangeStatus => 'Change status';
 }

@@ -6961,4 +6961,23 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get homeBackReports => 'அறிக்கைகளைத் திற';
+
+  @override
+  String get stepStart => 'பழுதுபார்ப்பைத் தொடங்கு';
+
+  @override
+  String get stepResumeParts => 'பாகங்கள் வந்தன: வேலைக்குத் திரும்பு';
+
+  @override
+  String get stepResumeApproval =>
+      'வாடிக்கையாளர் சம்மதித்தார்: வேலைக்குத் திரும்பு';
+
+  @override
+  String get moreButton => 'மேலும்';
+
+  @override
+  String get moreRepairTitle => 'இந்தப் பழுதுக்கு மேலும்';
+
+  @override
+  String get moreChangeStatus => 'நிலையை மாற்று';
 }

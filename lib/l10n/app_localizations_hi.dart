@@ -6841,4 +6841,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeBackReports => 'रिपोर्ट खोलें';
+
+  @override
+  String get stepStart => 'मरम्मत शुरू करें';
+
+  @override
+  String get stepResumeParts => 'पार्ट्स आ गए: काम पर लौटें';
+
+  @override
+  String get stepResumeApproval => 'ग्राहक ने हाँ कहा: काम पर लौटें';
+
+  @override
+  String get moreButton => 'और';
+
+  @override
+  String get moreRepairTitle => 'इस मरम्मत के लिए और';
+
+  @override
+  String get moreChangeStatus => 'स्थिति बदलें';
 }

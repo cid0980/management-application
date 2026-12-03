@@ -1938,5 +1938,11 @@
   "homeBackRepairs": "ஒப்படைத்த பழுதுகள்",
   "homeBackMoneyOut": "செலவு",
   "homeBackOwed": "வாடிக்கையாளர் தர வேண்டியது",
-  "homeBackReports": "அறிக்கைகளைத் திற"
+  "homeBackReports": "அறிக்கைகளைத் திற",
+  "stepStart": "பழுதுபார்ப்பைத் தொடங்கு",
+  "stepResumeParts": "பாகங்கள் வந்தன: வேலைக்குத் திரும்பு",
+  "stepResumeApproval": "வாடிக்கையாளர் சம்மதித்தார்: வேலைக்குத் திரும்பு",
+  "moreButton": "மேலும்",
+  "moreRepairTitle": "இந்தப் பழுதுக்கு மேலும்",
+  "moreChangeStatus": "நிலையை மாற்று"
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fm_shop/domain/service/next_step.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/domain/labels/intake_prefill.dart';
 
@@ -99,6 +100,15 @@ Future<InMemoryServiceStore> pumpService(
   );
   await tester.pumpAndSettle();
   return service;
+}
+
+/// The bottom bar's "More" sheet, and one row of it (the page keeps one big
+/// button, the next step; everything else is in More).
+Future<void> moreRow(WidgetTester tester, String key) async {
+  await tester.tap(find.byKey(const Key('repair-more')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
 }
 
 Future<void> tapTab(WidgetTester tester, String label) =>
@@ -216,8 +226,15 @@ void main() {
     });
   });
 
-  group('the status picker', () {
-    testWidgets('Completed is not offered to anyone, of any role', (
+  group('the status sheet (More > Change status)', () {
+    Future<void> openStatuses(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('repair-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('more-status')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Completed and Returned are not offered to anyone', (
       tester,
     ) async {
       for (final isAdmin in [false, true]) {
@@ -227,15 +244,14 @@ void main() {
           seed: [_o('a')],
           isAdmin: isAdmin,
         );
-        expect(
-          find.widgetWithText(ChoiceChip, 'Completed'),
-          findsNothing,
-          reason: 'isAdmin: $isAdmin',
-        );
-        expect(
-          find.textContaining('Completed is not here for anyone'),
-          findsOneWidget,
-        );
+        await openStatuses(tester);
+        expect(find.byKey(const Key('status-Completed')), findsNothing);
+        expect(find.byKey(const Key('status-Returned')), findsNothing);
+        // The hand-over page and "Returned unrepaired" are the ways to those.
+        expect(find.byKey(const Key('status-Ready')), findsOneWidget);
+        // Unmounted, so this pass's open sheet does not cover the next one.
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
       }
     });
 
@@ -245,7 +261,10 @@ void main() {
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a')],
       );
-      expect(find.widgetWithText(ChoiceChip, 'Received'), findsNothing);
+      await openStatuses(tester);
+      expect(find.byKey(const Key('status-Received')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
 
       await pumpService(
         tester,
@@ -253,23 +272,173 @@ void main() {
         seed: [_o('a')],
         isAdmin: true,
       );
-      expect(find.widgetWithText(ChoiceChip, 'Received'), findsOneWidget);
+      await openStatuses(tester);
+      expect(find.byKey(const Key('status-Received')), findsOneWidget);
     });
 
-    testWidgets('an ordinary step goes through', (tester) async {
+    testWidgets('waiting for parts is one tap in the sheet', (tester) async {
       final store = await pumpService(
         tester,
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a')],
       );
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Parts Awaiting'));
+      await openStatuses(tester);
+      await tester.tap(find.byKey(const Key('status-Parts Awaiting')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.status, 'Parts Awaiting');
     });
   });
 
+  group('one button, the next step (step by step)', () {
+    testWidgets('each state has its own one button, and only one filled', (
+      tester,
+    ) async {
+      for (final (status, key, label) in [
+        ('Received', 'next-step-start', 'Start the repair'),
+        ('In Progress', 'mark-ready', 'Mark ready'),
+        ('Parts Awaiting', 'next-step-resume', 'Parts arrived: back to work'),
+        (
+          'Awaiting Customer Approval',
+          'next-step-resume',
+          'Customer said yes: back to work',
+        ),
+        ('Ready', 'hand-back', 'Hand the phone back'),
+        ('Completed', 'print-final-bill', 'Print final bill'),
+      ]) {
+        await pumpService(
+          tester,
+          const ServiceDetailScreen(id: 'a'),
+          seed: [_o('a', status: status, finalPrice: 1800)],
+          isAdmin: true,
+        );
+        expect(find.byKey(Key(key)), findsOneWidget, reason: status);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('repair-actions')),
+            matching: find.text(label),
+          ),
+          findsOneWidget,
+          reason: status,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('repair-actions')),
+            matching: find.byType(FilledButton),
+          ),
+          findsOneWidget,
+          reason: status,
+        );
+        // No row of status chips any more.
+        expect(find.byType(ChoiceChip), findsNothing, reason: status);
+      }
+    });
+
+    testWidgets('Received > In Progress > Ready > the hand-over page, one '
+        'button at a time', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Received', finalPrice: 1800)],
+      );
+      await tester.tap(find.byKey(const Key('next-step-start')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.status, 'In Progress');
+      await tester.tap(find.byKey(const Key('mark-ready')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.status, 'Ready');
+      await tester.tap(find.byKey(const Key('hand-back')));
+      await tester.pumpAndSettle();
+      expect(find.byType(HandOverPage), findsOneWidget);
+    });
+
+    testWidgets('after waiting for parts, the one button is "back to work"', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Parts Awaiting')],
+      );
+      await tester.tap(find.byKey(const Key('next-step-resume')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.status, 'In Progress');
+      expect(find.byKey(const Key('mark-ready')), findsOneWidget);
+    });
+
+    testWidgets('More holds the rest: edit, charge, parts, print, returned '
+        'unrepaired', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      // None of them on the page itself.
+      for (final label in [
+        'Edit',
+        'Set what is charged',
+        'Use a part from stock',
+        'Print job card',
+        'Returned unrepaired',
+      ]) {
+        expect(find.text(label), findsNothing, reason: label);
+      }
+      await tester.tap(find.byKey(const Key('repair-more')));
+      await tester.pumpAndSettle();
+      for (final key in [
+        'more-status',
+        'more-edit',
+        'more-charge',
+        'use-part',
+        'print-job-card',
+        'more-return',
+      ]) {
+        expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+      }
+    });
+
+    testWidgets('a handed-back repair: print the final bill, rating in More', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Completed', finalPrice: 1800)],
+      );
+      expect(find.byKey(const Key('print-final-bill')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('repair-more')));
+      await tester.pumpAndSettle();
+      // Nothing to change on a closed job.
+      expect(find.byKey(const Key('more-status')), findsNothing);
+      expect(find.byKey(const Key('more-edit')), findsNothing);
+    });
+  });
+
+  test('the next step of a repair, by status', () {
+    expect(nextStepFor('Received').kind, RepairStepKind.start);
+    expect(nextStepFor('In Progress').kind, RepairStepKind.ready);
+    expect(nextStepFor('Parts Awaiting').kind, RepairStepKind.resume);
+    expect(
+      nextStepFor('Awaiting Customer Approval').kind,
+      RepairStepKind.resume,
+    );
+    expect(nextStepFor('Ready').kind, RepairStepKind.handBack);
+    expect(nextStepFor('Completed').kind, RepairStepKind.printBill);
+    expect(nextStepFor('Returned').kind, RepairStepKind.printBill);
+    // A status this build has never seen is still "being worked on".
+    expect(nextStepFor('Waiting For Spare').kind, RepairStepKind.ready);
+    expect(nextStepFor(null).kind, RepairStepKind.ready);
+    // The step names the status it sets.
+    expect(nextStepFor('Received').target, 'In Progress');
+    expect(nextStepFor('In Progress').target, 'Ready');
+  });
+
   group('handing the phone back', () {
     Future<void> openHandOver(WidgetTester tester) async {
+      // Two steps, as a person takes them: mark it ready, then hand it back.
+      if (find.byKey(const Key('mark-ready')).evaluate().isNotEmpty) {
+        await tester.tap(find.byKey(const Key('mark-ready')));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.byKey(const Key('hand-back')));
       await tester.pumpAndSettle();
       expect(find.byType(HandOverPage), findsOneWidget);
@@ -390,8 +559,7 @@ void main() {
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a')],
       );
-      await tester.tap(find.text('Set what is charged'));
-      await tester.pumpAndSettle();
+      await moreRow(tester, 'more-charge');
       // From the bottom, not a box in the middle.
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
@@ -440,10 +608,7 @@ void main() {
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a')],
       );
-      await tester.ensureVisible(find.text('Returned unrepaired'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Returned unrepaired'));
-      await tester.pumpAndSettle();
+      await moreRow(tester, 'more-return');
       await tester.enterText(
         find.byKey(const Key('return-reason')),
         'Beyond repair',
@@ -462,10 +627,7 @@ void main() {
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a')],
       );
-      await tester.ensureVisible(find.text('Returned unrepaired'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Returned unrepaired'));
-      await tester.pumpAndSettle();
+      await moreRow(tester, 'more-return');
       await tester.enterText(
         find.byKey(const Key('return-reason')),
         'Beyond repair',
@@ -707,11 +869,7 @@ void main() {
       const ServiceDetailScreen(id: 'a'),
       seed: [_o('a', finalPrice: 1800)],
     );
-    // The status row is one sideways line: scrolled to, as a thumb would.
-    final ready = find.widgetWithText(ChoiceChip, 'Ready for pickup');
-    await tester.ensureVisible(ready);
-    await tester.pumpAndSettle();
-    await tester.tap(ready);
+    await tester.tap(find.byKey(const Key('mark-ready')));
     await tester.pump();
     await tester.pump();
     expect(
@@ -1107,16 +1265,14 @@ void main() {
       const ServiceDetailScreen(id: 'a'),
       seed: [_o('a')],
     );
-    await tester.tap(find.text('Edit').first);
-    await tester.pumpAndSettle();
+    await moreRow(tester, 'more-edit');
     expect(find.byType(ServiceIntakeForm), findsOneWidget);
     await tester.tap(find.byKey(const Key('form-close')));
     await tester.pumpAndSettle();
     expect(find.text('Discard your changes?'), findsNothing);
     expect(find.byType(ServiceIntakeForm), findsNothing);
 
-    await tester.tap(find.text('Edit').first);
-    await tester.pumpAndSettle();
+    await moreRow(tester, 'more-edit');
     await tester.enterText(
       find.byKey(const Key('service-complaintNotes')),
       'Also the speaker',

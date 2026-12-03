@@ -1230,9 +1230,10 @@ void main() {
 
     router.go('/service/so-1');
     await tester.pumpAndSettle();
-    final button = find.byKey(const Key('use-part'));
-    await tester.ensureVisible(button);
-    await tester.tap(button);
+    // "Use a part from stock" is in the repair's More sheet.
+    await tester.tap(find.byKey(const Key('repair-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('use-part')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('part-p-2')));
     await tester.pumpAndSettle();

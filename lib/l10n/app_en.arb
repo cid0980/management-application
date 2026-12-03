@@ -8334,5 +8334,29 @@
   "homeBackReports": "Open reports",
   "@homeBackReports": {
     "description": "UI text"
+  },
+  "stepStart": "Start the repair",
+  "@stepStart": {
+    "description": "UI text"
+  },
+  "stepResumeParts": "Parts arrived: back to work",
+  "@stepResumeParts": {
+    "description": "UI text"
+  },
+  "stepResumeApproval": "Customer said yes: back to work",
+  "@stepResumeApproval": {
+    "description": "UI text"
+  },
+  "moreButton": "More",
+  "@moreButton": {
+    "description": "UI text"
+  },
+  "moreRepairTitle": "More for this repair",
+  "@moreRepairTitle": {
+    "description": "UI text"
+  },
+  "moreChangeStatus": "Change status",
+  "@moreChangeStatus": {
+    "description": "UI text"
   }
 }

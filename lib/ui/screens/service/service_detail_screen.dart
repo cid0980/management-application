@@ -4,6 +4,9 @@ import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/more_sheet.dart';
+import '../../../domain/service/next_step.dart';
+
 import '../../widgets/pattern_lock.dart' show PatternView;
 import '../../widgets/photo_strip.dart';
 import '../../widgets/input_rules.dart';
@@ -99,7 +102,7 @@ class ServiceDetailScreen extends StatelessWidget {
         children: [
           _Header(order: order, now: now),
           const SizedBox(height: 12),
-          _StatusPicker(order: order, isAdmin: isAdmin),
+          _WhereCard(order: order),
           // Near the top, where it is seen: how far the checks are, and the
           // way into the hand-over page.
           _ChecklistCard(order: order, items: items, check: check),
@@ -193,7 +196,7 @@ class ServiceDetailScreen extends StatelessWidget {
           const SizedBox(height: 80),
         ],
       ),
-      bottomNavigationBar: _Actions(order: order, check: check),
+      bottomNavigationBar: _Actions(order: order, isAdmin: isAdmin),
     );
   }
 
@@ -241,23 +244,37 @@ String serviceCustomerMessage(BuildContext context, ServiceOrder order) {
   };
 }
 
-class _StatusPicker extends StatelessWidget {
-  const _StatusPicker({required this.order, required this.isAdmin});
+/// WHERE IS IT NOW: the four steps, with the current one marked. The one
+/// button that moves the repair on is at the bottom of the page (the next
+/// step), and "More" has the rest.
+class _WhereCard extends StatelessWidget {
+  const _WhereCard({required this.order});
 
   final ServiceOrder order;
-  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
-    if (order.closed) {
-      return Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Track(step: 3, status: order.status),
+    return Card(
+      key: const Key('repair-status'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!order.closed) ...[
+              Text(
+                context.l10n.whereIsItNow,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+            ],
+            _Track(
+              step: order.closed ? 3 : trackStepOf(order.status),
+              status: order.status,
+            ),
+            if (order.closed) ...[
               const SizedBox(height: 10),
               Text(
                 context.l10n.handedBackOn(
@@ -266,111 +283,54 @@ class _StatusPicker extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
-          ),
-        ),
-      );
-    }
-
-    // Returned has its own button below, which asks why and records when.
-    // As a chip here it closed the job with neither.
-    final options = statusOptionsFor(
-      order.status,
-      isAdmin: isAdmin,
-    ).where((s) => s != 'Returned').toList();
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.whereIsItNow,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            _Track(step: trackStepOf(order.status), status: order.status),
-            const SizedBox(height: 14),
-            // The usual next step as one big button: the work is done, so
-            // say so — marking Ready offers the WhatsApp to the customer.
-            if (!isReady(order.status) && options.contains(kReadyStatus)) ...[
-              FilledButton.icon(
-                key: const Key('mark-ready'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: context.shopColors.good,
-                  foregroundColor: context.shopColors.onGood,
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                onPressed: () => _set(context, kReadyStatus),
-                icon: const Icon(Icons.check_circle_outline),
-                label: Text(context.l10n.markReady),
-              ),
-              const SizedBox(height: 10),
-            ],
-            // Every step by name, for the ones between: waiting for parts,
-            // waiting for the customer to say yes.
-            Text(
-              context.l10n.status,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 4),
-            // One sideways row, not a block of three lines.
-            ChoiceRow<String>(
-              key: const Key('repair-status'),
-              values: options,
-              selected: order.status,
-              labelOf: (s) => serviceStatusLabel(context, s),
-              keyOf: (s) => Key('status-$s'),
-              onPicked: (s) => _set(context, s),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.l10n.completedIsNotHere,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
           ],
         ),
       ),
     );
   }
+}
 
-  Future<void> _set(BuildContext context, String status) async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await context.read<ServiceRepository>().setStatus(
-        order.id,
-        status,
-        isAdmin: isAdmin,
-      );
-      if (!context.mounted) return;
-      // Ready is the moment the customer wants to hear about: offer the
-      // message right here, already written with what there is to pay.
-      final wa = status == kReadyStatus
-          ? whatsAppUri(
-              order.customerPhone,
-              serviceCustomerMessage(context, order.copyWith(status: status)),
-            )
-          : null;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            context.l10n.statusNamed(serviceStatusLabel(context, status)),
-          ),
-          action: wa == null
-              ? null
-              : SnackBarAction(
-                  label: context.l10n.tellTheCustomer,
-                  onPressed: () =>
-                      launchUrl(wa, mode: LaunchMode.externalApplication),
-                ),
+/// Moves a repair to [status]. Marking it Ready is the moment the customer
+/// wants to hear about, so the message is offered right here, already
+/// written with what there is to pay.
+Future<void> _setRepairStatus(
+  BuildContext context,
+  ServiceOrder order,
+  String status, {
+  required bool isAdmin,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await context.read<ServiceRepository>().setStatus(
+      order.id,
+      status,
+      isAdmin: isAdmin,
+    );
+    if (!context.mounted) return;
+    final wa = status == kReadyStatus
+        ? whatsAppUri(
+            order.customerPhone,
+            serviceCustomerMessage(context, order.copyWith(status: status)),
+          )
+        : null;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          context.l10n.statusNamed(serviceStatusLabel(context, status)),
         ),
-      );
-    } on StatusNotAllowed catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(ruleText(context, plainError(e)))),
-      );
-    }
+        action: wa == null
+            ? null
+            : SnackBarAction(
+                label: context.l10n.tellTheCustomer,
+                onPressed: () =>
+                    launchUrl(wa, mode: LaunchMode.externalApplication),
+              ),
+      ),
+    );
+  } on StatusNotAllowed catch (e) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(ruleText(context, plainError(e)))),
+    );
   }
 }
 
@@ -588,156 +548,247 @@ Future<void> _offerRepairMessage(
   );
 }
 
+/// THE BOTTOM BAR: one big button, the next step, and "More".
+///
+/// Received: Start the repair. Being worked on: Mark ready. Waiting for a part
+/// or a yes: back to work. Ready: Hand the phone back. Handed back: Print the
+/// final bill. Everything else is in More (nextStepFor, domain/service).
 class _Actions extends StatelessWidget {
-  const _Actions({required this.order, required this.check});
+  const _Actions({required this.order, required this.isAdmin});
 
   final ServiceOrder order;
-  final CompletionCheck check;
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
-    return ActionBar(
+    final l10n = context.l10n;
+    final step = nextStepFor(order.status);
+    final (
+      String label,
+      IconData icon,
+      String key,
+      VoidCallback onTap,
+    ) = switch (step.kind) {
+      RepairStepKind.start => (
+        l10n.stepStart,
+        Icons.play_arrow_outlined,
+        'next-step-start',
+        () => _setRepairStatus(context, order, step.target!, isAdmin: isAdmin),
+      ),
+      RepairStepKind.ready => (
+        l10n.markReady,
+        Icons.check_circle_outline,
+        'mark-ready',
+        () => _setRepairStatus(context, order, step.target!, isAdmin: isAdmin),
+      ),
+      RepairStepKind.resume => (
+        step.from == 'Parts Awaiting'
+            ? l10n.stepResumeParts
+            : l10n.stepResumeApproval,
+        Icons.play_arrow_outlined,
+        'next-step-resume',
+        () => _setRepairStatus(context, order, step.target!, isAdmin: isAdmin),
+      ),
+      RepairStepKind.handBack => (
+        // The shop's own phone has no customer to hand it to: its checks.
+        order.isShopStock ? l10n.stockDoChecks : l10n.handThePhoneBack,
+        order.isShopStock ? Icons.checklist : Icons.check_circle_outline,
+        'hand-back',
+        () => _openHandOver(context, order),
+      ),
+      RepairStepKind.printBill => (
+        l10n.printFinalBill,
+        Icons.print_outlined,
+        'print-final-bill',
+        () => _print(context),
+      ),
+    };
+    return Material(
       key: const Key('repair-actions'),
-      children: [
-        // The shop's own phone: checks, parts, and the way to the phone.
-        if (!order.closed && order.isShopStock) ...[
-          FilledButton.icon(
-            key: const Key('hand-back'),
-            onPressed: () => _openHandOver(context, order),
-            icon: const Icon(Icons.checklist),
-            label: Text(context.l10n.stockDoChecks),
+      color: AppTheme.surface,
+      shape: const Border(top: BorderSide(color: AppTheme.borderSubtle)),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  key: Key(key),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    backgroundColor: step.kind == RepairStepKind.ready
+                        ? context.shopColors.good
+                        : null,
+                    foregroundColor: step.kind == RepairStepKind.ready
+                        ? context.shopColors.onGood
+                        : null,
+                  ),
+                  onPressed: onTap,
+                  icon: Icon(icon),
+                  // One line, smaller if a language needs it.
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label, maxLines: 1),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              MoreButton(
+                key: const Key('repair-more'),
+                onPressed: () => _more(context),
+              ),
+            ],
           ),
-          OutlinedButton.icon(
-            key: const Key('use-part'),
-            onPressed: () => _usePart(context),
-            icon: const Icon(Icons.memory),
-            label: Text(context.l10n.usePartFromStock),
+        ),
+      ),
+    );
+  }
+
+  /// Everything that is not the next step, as plain rows.
+  void _more(BuildContext context) {
+    final l10n = context.l10n;
+    final open = !order.closed;
+    showMoreSheet(
+      context,
+      title: l10n.moreRepairTitle,
+      actions: [
+        if (open)
+          MoreAction(
+            key: 'more-status',
+            icon: Icons.swap_horiz,
+            label: l10n.moreChangeStatus,
+            onTap: () => _changeStatus(context),
           ),
-          if (order.partsUsed.isNotEmpty)
-            OutlinedButton.icon(
-              key: const Key('remove-part'),
-              onPressed: () => _removePart(context),
-              icon: const Icon(Icons.remove_circle_outline),
-              label: Text(context.l10n.removePart),
-            ),
-        ],
+        if (open && !order.isShopStock)
+          MoreAction(
+            key: 'more-edit',
+            icon: Icons.edit_outlined,
+            label: l10n.edit,
+            onTap: () => openServiceSheet(context, existing: order),
+          ),
+        if (open && !order.isShopStock)
+          MoreAction(
+            key: 'more-charge',
+            icon: Icons.currency_rupee,
+            label: order.finalPrice == null
+                ? l10n.setWhatIsCharged
+                : l10n.chargedAmount(formatIndianNumber(order.finalPrice!)),
+            onTap: () => _charge(context),
+          ),
+        if (open)
+          MoreAction(
+            key: 'use-part',
+            icon: Icons.memory,
+            label: l10n.usePartFromStock,
+            onTap: () => _usePart(context),
+          ),
+        if (open && order.partsUsed.isNotEmpty)
+          MoreAction(
+            key: 'remove-part',
+            icon: Icons.remove_circle_outline,
+            label: l10n.removePart,
+            onTap: () => _removePart(context),
+          ),
         if (order.isShopStock)
-          OutlinedButton.icon(
-            key: const Key('open-stock-phone'),
-            onPressed: () => openPage(
+          MoreAction(
+            key: 'open-stock-phone',
+            icon: Icons.smartphone_outlined,
+            label: l10n.stockOpenPhone,
+            onTap: () => openPage(
               context,
               '/inventory/second-hand/${order.stockDeviceId}',
             ),
-            icon: const Icon(Icons.smartphone_outlined),
-            label: Text(context.l10n.stockOpenPhone),
           ),
-        if (!order.closed && !order.isShopStock) ...[
-          OutlinedButton.icon(
-            onPressed: () => openServiceSheet(context, existing: order),
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(context.l10n.edit),
+        if (open)
+          MoreAction(
+            key: 'print-job-card',
+            icon: Icons.print_outlined,
+            label: l10n.printJobCard,
+            onTap: () => _print(context),
           ),
-          OutlinedButton.icon(
-            onPressed: () => _charge(context),
-            icon: const Icon(Icons.currency_rupee),
-            label: Text(
-              order.finalPrice == null
-                  ? context.l10n.setWhatIsCharged
-                  : context.l10n.chargedAmount(
-                      formatIndianNumber(order.finalPrice!),
-                    ),
-            ),
+        if (open && !order.isShopStock)
+          MoreAction(
+            key: 'more-return',
+            icon: Icons.undo,
+            label: l10n.returnedUnrepaired,
+            destructive: true,
+            onTap: () => _returnUnrepaired(context),
           ),
-          FilledButton.icon(
-            key: const Key('hand-back'),
-            // Opens the hand-over page: checks, price, how they paid.
-            onPressed: () => _openHandOver(context, order),
-            icon: const Icon(Icons.check_circle_outline),
-            label: Text(context.l10n.handThePhoneBack),
-          ),
-          OutlinedButton.icon(
-            onPressed: () => _returnUnrepaired(context),
-            icon: const Icon(Icons.undo),
-            label: Text(context.l10n.returnedUnrepaired),
-          ),
-          OutlinedButton.icon(
-            key: const Key('use-part'),
-            onPressed: () => _usePart(context),
-            icon: const Icon(Icons.memory),
-            label: Text(context.l10n.usePartFromStock),
-          ),
-          if (order.partsUsed.isNotEmpty)
-            OutlinedButton.icon(
-              key: const Key('remove-part'),
-              onPressed: () => _removePart(context),
-              icon: const Icon(Icons.remove_circle_outline),
-              label: Text(context.l10n.removePart),
-            ),
-        ],
-        OutlinedButton.icon(
-          onPressed: () {
-            final result = validateJobCard(order);
-            if (!result.isValid) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(ruleText(context, result.errors.values.first)),
-                ),
-              );
-              return;
-            }
-            final checklist = context
-                .read<SettingsRepository>()
-                .settings
-                .preDeliveryChecklist
-                .values;
-            showPrintSheet(
-              context,
-              title: order.closed
-                  ? context.l10n.printFinalBillTitle
-                  : context.l10n.printJobCardTitle,
-              fileName: order.closed
-                  ? 'final-bill-${order.orderNumber}'
-                  : 'job-card-${order.orderNumber}',
-              // The PIN or pattern is the customer's to share, so it is
-              // asked about, and off unless someone turns it on.
-              offerLockChoice: !order.closed,
-              // Every phone in the visit on one print: the job cards one
-              // after another, and the phones handed back on one bill.
-              build: (shop, includeLock) {
-                final visit = visitOf(
-                  order,
-                  context.read<ServiceRepository>().orders,
-                );
-                final handedBack = [
-                  for (final o in visit)
-                    if (o.closed) o,
-                ];
-                return order.closed
-                    ? handedBack.length > 1
-                          ? buildVisitFinalBillPdf(
-                              orders: handedBack,
-                              shop: shop,
-                            )
-                          : buildFinalBillPdf(order: order, shop: shop)
-                    : buildJobCardPdf(
-                        order: order,
-                        shop: shop,
-                        checklist: checklist,
-                        includeLock: includeLock,
-                        visit: visit,
-                      );
-              },
-            );
-          },
-          icon: const Icon(Icons.print_outlined),
-          label: Text(
-            order.closed
-                ? context.l10n.printFinalBill
-                : context.l10n.printJobCard,
-          ),
-        ),
-        if (order.closed) RatingButton(order: order),
       ],
+      // A handed-back repair: ask for a rating, from here.
+      extra: [if (order.closed) RatingButton(order: order)],
+    );
+  }
+
+  /// Any status, by name: waiting for parts, waiting for the customer's yes,
+  /// or back a step. (Handed back is the hand-over page; returned has its own
+  /// row, which asks why.)
+  void _changeStatus(BuildContext context) {
+    final options = statusOptionsFor(
+      order.status,
+      isAdmin: isAdmin,
+    ).where((s) => s != 'Returned' && s != order.status).toList();
+    showMoreSheet(
+      context,
+      title: context.l10n.whereIsItNow,
+      actions: [
+        for (final s in options)
+          MoreAction(
+            key: 'status-$s',
+            icon: Icons.circle_outlined,
+            label: serviceStatusLabel(context, s),
+            onTap: () => _setRepairStatus(context, order, s, isAdmin: isAdmin),
+          ),
+      ],
+    );
+  }
+
+  /// The job card, or the final bill once handed back.
+  void _print(BuildContext context) {
+    final result = validateJobCard(order);
+    if (!result.isValid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ruleText(context, result.errors.values.first))),
+      );
+      return;
+    }
+    final checklist = context
+        .read<SettingsRepository>()
+        .settings
+        .preDeliveryChecklist
+        .values;
+    showPrintSheet(
+      context,
+      title: order.closed
+          ? context.l10n.printFinalBillTitle
+          : context.l10n.printJobCardTitle,
+      fileName: order.closed
+          ? 'final-bill-${order.orderNumber}'
+          : 'job-card-${order.orderNumber}',
+      // The PIN or pattern is the customer's to share, so it is asked about,
+      // and off unless someone turns it on.
+      offerLockChoice: !order.closed,
+      // Every phone in the visit on one print: the job cards one after
+      // another, and the phones handed back on one bill.
+      build: (shop, includeLock) {
+        final visit = visitOf(order, context.read<ServiceRepository>().orders);
+        final handedBack = [
+          for (final o in visit)
+            if (o.closed) o,
+        ];
+        return order.closed
+            ? handedBack.length > 1
+                  ? buildVisitFinalBillPdf(orders: handedBack, shop: shop)
+                  : buildFinalBillPdf(order: order, shop: shop)
+            : buildJobCardPdf(
+                order: order,
+                shop: shop,
+                checklist: checklist,
+                includeLock: includeLock,
+                visit: visit,
+              );
+      },
     );
   }
 

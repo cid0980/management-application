@@ -11769,6 +11769,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open reports'**
   String get homeBackReports;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Start the repair'**
+  String get stepStart;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Parts arrived: back to work'**
+  String get stepResumeParts;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Customer said yes: back to work'**
+  String get stepResumeApproval;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreButton;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'More for this repair'**
+  String get moreRepairTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get moreChangeStatus;
 }
 
 class _AppLocalizationsDelegate

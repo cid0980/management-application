@@ -220,7 +220,8 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourRepair16T,
         l.tourRepair16B,
         act: (d) async {
-          await d.tap('hand-back');
+          // The checklist card opens the hand-over page at any step.
+          await d.tap('handover-card');
         },
       ),
     ],

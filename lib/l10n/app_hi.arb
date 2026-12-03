@@ -1938,5 +1938,11 @@
   "homeBackRepairs": "दी गई मरम्मतें",
   "homeBackMoneyOut": "खर्च",
   "homeBackOwed": "ग्राहकों से लेना है",
-  "homeBackReports": "रिपोर्ट खोलें"
+  "homeBackReports": "रिपोर्ट खोलें",
+  "stepStart": "मरम्मत शुरू करें",
+  "stepResumeParts": "पार्ट्स आ गए: काम पर लौटें",
+  "stepResumeApproval": "ग्राहक ने हाँ कहा: काम पर लौटें",
+  "moreButton": "और",
+  "moreRepairTitle": "इस मरम्मत के लिए और",
+  "moreChangeStatus": "स्थिति बदलें"
 }
