@@ -43,6 +43,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/common/phone.dart';
 import '../domain/inventory/imei.dart';
 import '../domain/inventory/second_hand_device.dart';
+import '../domain/service/repair_history.dart' show HistoryActor;
 import '../domain/inventory/stock_state.dart';
 import '../domain/labels/label_entry.dart';
 import 'firestore_errors.dart';
@@ -268,6 +269,17 @@ class FirestoreSecondHandStore extends ChangeNotifier
       updatedAt: DateTime.now(),
       purchasedAt:
           device.purchasedAt ?? existing?.purchasedAt ?? DateTime.now(),
+      // Who bought it in, kept from the first save.
+      addedByUid: existing?.addedByUid.isNotEmpty == true
+          ? existing!.addedByUid
+          : (device.addedByUid.isNotEmpty
+                ? device.addedByUid
+                : HistoryActor.uid),
+      addedByName: existing?.addedByName.isNotEmpty == true
+          ? existing!.addedByName
+          : (device.addedByName.isNotEmpty
+                ? device.addedByName
+                : HistoryActor.name),
     );
 
     await localWrite(_collection.doc(stored.id).set(stored.toMap()));

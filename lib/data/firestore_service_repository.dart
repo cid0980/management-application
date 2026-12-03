@@ -312,6 +312,24 @@ class FirestoreServiceStore extends ChangeNotifier
   }
 
   @override
+  Future<ServiceOrder> setCosts(
+    String id, {
+    required num rawMaterial,
+    required num outsideLabour,
+  }) {
+    checkCost(rawMaterial);
+    checkCost(outsideLabour);
+    return _transact(
+      id,
+      (order) => {
+        'rawMaterialCost': rawMaterial,
+        'outsideLabourCost': outsideLabour,
+        'updatedAt': DateTime.now().toIso8601String(),
+      },
+    );
+  }
+
+  @override
   Future<ServiceOrder> removePart(String id, int index) {
     return _transact(id, (order) {
       if (index < 0 || index >= order.partsUsed.length) return {};

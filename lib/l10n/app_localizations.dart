@@ -12097,6 +12097,204 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'What this job cost the shop (only you see this)'**
+  String get handOverCostsHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add or change costs'**
+  String get editCosts;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get someone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'New repair: {device}'**
+  String newsRepairTitle(String device);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{customer} · taken in by {by}'**
+  String newsRepairBody(String customer, String by);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Phone bought: {device}'**
+  String newsHandsetTitle(String device);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{seller} · bought in by {by}'**
+  String newsHandsetBody(String seller, String by);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bought in by {by}'**
+  String newsHandsetBodyNoSeller(String by);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'New bill {invoice}'**
+  String newsBillTitle(String invoice);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{customer} · billed by {by}'**
+  String newsBillBody(String customer, String by);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent a punch request'**
+  String newsRequestTitle(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open Attendance to approve or refuse'**
+  String get newsRequestBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Your punch request was approved'**
+  String get newsRequestApproved;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Your punch request was refused'**
+  String get newsRequestRefused;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open Attendance to see it'**
+  String get newsRequestAnswerBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Check notifications on this phone'**
+  String get notifCheckTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are allowed'**
+  String get notifAllowed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked — alarms cannot ring'**
+  String get notifBlocked;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get notifAllowButton;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open phone settings'**
+  String get notifOpenSettings;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms ring at the exact minute'**
+  String get notifExactOn;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms may come a few minutes late'**
+  String get notifExactOff;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Allow exact alarms'**
+  String get notifExactButton;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'On some phones (Realme, Oppo, Xiaomi, Vivo, Samsung) the phone stops alarms to save battery. Open this app\'s battery settings and choose \"Unrestricted\" / \"No restrictions\", and allow auto-start.'**
+  String get notifBatteryNote;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test notification'**
+  String get notifTestNow;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Test the alarm (rings in 1 minute)'**
+  String get notifTestAlarm;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Test notification'**
+  String get notifTestTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'If you see and hear this, notifications work on this phone.'**
+  String get notifTestBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Test alarm'**
+  String get notifTestAlarmTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'This is how a repair alarm sounds.'**
+  String get notifTestAlarmBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm set. Lock the phone and wait one minute.'**
+  String get notifTestAlarmSet;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Could not set the alarm on this phone'**
+  String get notifTestAlarmFail;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are only on the phone app'**
+  String get notifUnavailable;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 

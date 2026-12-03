@@ -8,13 +8,18 @@ import 'package:provider/provider.dart';
 
 import '../../app/auth_state.dart';
 import '../../data/demo_stores.dart';
+import '../../data/attendance/attendance_repository.dart';
 import '../../data/enquiry_repository.dart';
+import '../../data/sales_repository.dart';
+import '../../data/second_hand_repository.dart';
 import '../../data/product_repository.dart';
 import '../../data/reminders/phone_reminders.dart';
 import '../../data/reminders/reminder_prefs.dart';
 import '../../data/service_repository.dart';
+import '../../domain/attendance/punch.dart';
 import '../../domain/reminders/morning_summary.dart';
 import '../../domain/reminders/repair_alarms.dart';
+import '../../domain/reminders/team_news.dart';
 import '../../domain/service/service_order.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
@@ -124,6 +129,10 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
       await phone.askExactAlarms();
     }
     if (prefs.alarms && myUid.isNotEmpty && !service.loading) {
+      // Whether this phone has looked before is decided once, so the first
+      // look never announces a pile of old jobs — and a later one is never
+      // taken for a first look (it used to swallow the first real job).
+      final seenBefore = prefs.seenAssignments;
       await _announceAssignments(
         phone,
         prefs,
@@ -131,10 +140,20 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
         myUid,
         l10n,
         locale,
+        seenBefore,
       );
       if (isAdmin) {
-        await _announceReadies(phone, prefs, service.orders, myUid, l10n);
+        await _announceReadies(
+          phone,
+          prefs,
+          service.orders,
+          myUid,
+          l10n,
+          seenBefore,
+        );
       }
+      if (prefs.seenAssignments == null) await prefs.markSeen(const []);
+      await _announceTeam(phone, prefs, service.orders, myUid, isAdmin, l10n);
     }
     final planned = <PlannedReminder>[
       // Jobs already late ring again: at the reminder time and at 3 PM
@@ -217,8 +236,8 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     String myUid,
     AppLocalizations l10n,
     String locale,
+    Set<String>? seen,
   ) async {
-    final seen = prefs.seenAssignments;
     final fresh = newAssignments(orders, myUid: myUid, seen: seen ?? {});
     if (fresh.isEmpty) return;
     // First look on this phone: what was already given is not news.
@@ -250,8 +269,8 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     List<ServiceOrder> orders,
     String myUid,
     AppLocalizations l10n,
+    Set<String>? seen,
   ) async {
-    final seen = prefs.seenAssignments;
     final fresh = newReadies(orders, myUid: myUid, seen: seen ?? {});
     if (fresh.isEmpty) return;
     if (seen != null) {
@@ -269,6 +288,56 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
       }
     }
     await prefs.markSeen(fresh.map((r) => r.key));
+  }
+
+  /// What other people did, told once, at once (team_news.dart): an owner
+  /// hears about new repairs, bought phones, bills and punch requests;
+  /// anybody hears their own punch request answered.
+  Future<void> _announceTeam(
+    PhoneReminders phone,
+    ReminderPrefs prefs,
+    List<ServiceOrder> orders,
+    String myUid,
+    bool isAdmin,
+    AppLocalizations l10n,
+  ) async {
+    final since = await prefs.startNews();
+    final seen = prefs.seenAssignments ?? <String>{};
+    final requests =
+        _maybe<AttendanceRepository>()?.requests ?? const <PunchRequest>[];
+    final news = [
+      if (isAdmin)
+        ...newsForOwner(
+          orders: orders,
+          devices: _maybe<SecondHandRepository>()?.devices ?? const [],
+          sales: _maybe<SalesRepository>()?.sales ?? const [],
+          requests: requests,
+          myUid: myUid,
+          seen: seen,
+          since: since,
+        ),
+      ...newsForRequester(
+        requests: requests,
+        myUid: myUid,
+        seen: seen,
+        since: since,
+      ),
+    ];
+    if (news.isEmpty) return;
+    for (final n in news.take(6)) {
+      final (title, body) = teamNewsText(l10n, n);
+      await phone.showNow(
+        PlannedReminder(
+          id: 600000 + n.key.hashCode.abs() % 100000,
+          at: DateTime.now(),
+          kind: ReminderKind.assigned,
+          title: title,
+          body: body,
+          route: n.route,
+        ),
+      );
+    }
+    await prefs.markSeen(news.map((n) => n.key));
   }
 
   static String _device(ServiceOrder o) =>
@@ -299,11 +368,47 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     _maybe<ServiceRepository>(listen: true);
     _maybe<EnquiryRepository>(listen: true);
     _maybe<ProductRepository>(listen: true);
+    _maybe<SecondHandRepository>(listen: true);
+    _maybe<SalesRepository>(listen: true);
+    _maybe<AttendanceRepository>(listen: true);
     _maybe<ReminderPrefs>(listen: true);
     _maybe<AuthState>(listen: true);
     if (_ready) _replanSoon();
     return const SizedBox.shrink();
   }
+}
+
+/// The words of one piece of team news.
+(String, String) teamNewsText(AppLocalizations l10n, TeamNews n) {
+  final by = n.by.trim().isEmpty ? l10n.someone : n.by.trim();
+  return switch (n.kind) {
+    TeamNewsKind.repair => (
+      l10n.newsRepairTitle(n.subject),
+      l10n.newsRepairBody(n.detail, by),
+    ),
+    TeamNewsKind.handset => (
+      l10n.newsHandsetTitle(n.subject),
+      n.detail.isEmpty
+          ? l10n.newsHandsetBodyNoSeller(by)
+          : l10n.newsHandsetBody(n.detail, by),
+    ),
+    TeamNewsKind.bill => (
+      l10n.newsBillTitle(n.subject),
+      l10n.newsBillBody(n.detail, by),
+    ),
+    TeamNewsKind.punchRequest => (
+      l10n.newsRequestTitle(by),
+      l10n.newsRequestBody,
+    ),
+    TeamNewsKind.requestApproved => (
+      l10n.newsRequestApproved,
+      l10n.newsRequestAnswerBody,
+    ),
+    TeamNewsKind.requestRefused => (
+      l10n.newsRequestRefused,
+      l10n.newsRequestAnswerBody,
+    ),
+  };
 }
 
 /// "2 due today · 1 late · 3 ready to hand back · 2 to ring back".

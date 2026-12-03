@@ -1286,6 +1286,44 @@ class _RepairMoney extends StatelessWidget {
                     rupees(p.unitCost * p.quantity),
                   ),
                 line(l10n.costs, rupees(order.costs), bold: true),
+                const SizedBox(height: 6),
+                // Two numbers, one tap: no hunting through the edit form.
+                Material(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
+                    key: const Key('repair-edit-costs'),
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => _editCosts(context, order),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 18,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              l10n.editCosts,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 const Divider(height: 18),
                 line(
                   order.closed ? l10n.profitMade : l10n.profitAtEstimate,
@@ -1301,6 +1339,99 @@ class _RepairMoney extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Raw material and outside labour for one job, in a small sheet.
+Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
+  final repo = context.read<ServiceRepository>();
+  final picked = await showInputSheet<(num, num)>(
+    context: context,
+    builder: (_) => _CostsSheet(order: order),
+  );
+  if (picked == null || !context.mounted) return;
+  await guardRun(
+    context,
+    () => repo.setCosts(
+      order.id,
+      rawMaterial: picked.$1,
+      outsideLabour: picked.$2,
+    ),
+  );
+}
+
+class _CostsSheet extends StatefulWidget {
+  const _CostsSheet({required this.order});
+
+  final ServiceOrder order;
+
+  @override
+  State<_CostsSheet> createState() => _CostsSheetState();
+}
+
+class _CostsSheetState extends State<_CostsSheet> {
+  late final _raw = TextEditingController(
+    text: widget.order.rawMaterialCost > 0
+        ? '${widget.order.rawMaterialCost}'
+        : '',
+  );
+  late final _outside = TextEditingController(
+    text: widget.order.outsideLabourCost > 0
+        ? '${widget.order.outsideLabourCost}'
+        : '',
+  );
+
+  @override
+  void dispose() {
+    _raw.dispose();
+    _outside.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.ledgerCosts),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const Key('costs-raw'),
+            controller: _raw,
+            autofocus: true,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: l10n.rawMaterial,
+              prefixText: '₹ ',
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('costs-outside'),
+            controller: _outside,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            decoration: InputDecoration(
+              labelText: l10n.outsideLabour,
+              prefixText: '₹ ',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('costs-save'),
+          onPressed: () =>
+              Navigator.of(context)
+                  .pop((asAmount(_raw.text), asAmount(_outside.text))),
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }

@@ -10,6 +10,7 @@ class ReminderPrefs extends ChangeNotifier {
   static const _alarmsKey = 'reminders.alarms';
   static const _exactKey = 'reminders.exactAsked';
   static const _seenKey = 'reminders.seenAssignments';
+  static const _newsKey = 'reminders.newsSince';
 
   bool _on = true;
   int _minutes = 9 * 60 + 30;
@@ -17,6 +18,7 @@ class ReminderPrefs extends ChangeNotifier {
   bool _alarms = true;
   bool _exactAsked = false;
   Set<String>? _seen;
+  DateTime? _newsSince;
 
   /// Repair alarms (an hour before, and when due): on unless turned off.
   bool get alarms => _alarms;
@@ -28,6 +30,21 @@ class ReminderPrefs extends ChangeNotifier {
   /// look: then everything already given is taken as known, so a new phone
   /// does not announce a pile of old jobs).
   Set<String>? get seenAssignments => _seen;
+
+  /// When this phone started telling about other people's work. Only what
+  /// happened after this is news; set the first time it is asked for.
+  DateTime? get newsSince => _newsSince;
+
+  Future<DateTime> startNews() async {
+    final existing = _newsSince;
+    if (existing != null) return existing;
+    final now = DateTime.now();
+    _newsSince = now;
+    try {
+      await SharedPreferencesAsync().setString(_newsKey, now.toIso8601String());
+    } catch (_) {}
+    return now;
+  }
 
   /// On unless turned off.
   bool get on => _on;
@@ -48,6 +65,8 @@ class ReminderPrefs extends ChangeNotifier {
       _asked = await p.getBool(_askedKey) ?? false;
       _alarms = await p.getBool(_alarmsKey) ?? true;
       _exactAsked = await p.getBool(_exactKey) ?? false;
+      final since = await p.getString(_newsKey);
+      _newsSince = since == null ? null : DateTime.tryParse(since);
       final seen = await p.getStringList(_seenKey);
       _seen = seen?.toSet();
       notifyListeners();

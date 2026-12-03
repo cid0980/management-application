@@ -7032,6 +7032,124 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get handOverCostsHint =>
+      'इस काम में दुकान का ख़र्च (सिर्फ़ आपको दिखता है)';
+
+  @override
+  String get editCosts => 'ख़र्च जोड़ें या बदलें';
+
+  @override
+  String get someone => 'कोई';
+
+  @override
+  String newsRepairTitle(String device) {
+    return 'नई मरम्मत: $device';
+  }
+
+  @override
+  String newsRepairBody(String customer, String by) {
+    return '$customer · $by ने लिया';
+  }
+
+  @override
+  String newsHandsetTitle(String device) {
+    return 'फ़ोन ख़रीदा: $device';
+  }
+
+  @override
+  String newsHandsetBody(String seller, String by) {
+    return '$seller · $by ने ख़रीदा';
+  }
+
+  @override
+  String newsHandsetBodyNoSeller(String by) {
+    return '$by ने ख़रीदा';
+  }
+
+  @override
+  String newsBillTitle(String invoice) {
+    return 'नया बिल $invoice';
+  }
+
+  @override
+  String newsBillBody(String customer, String by) {
+    return '$customer · $by ने बिल बनाया';
+  }
+
+  @override
+  String newsRequestTitle(String name) {
+    return '$name ने पंच अनुरोध भेजा';
+  }
+
+  @override
+  String get newsRequestBody => 'मंज़ूर या मना करने के लिए हाज़िरी खोलें';
+
+  @override
+  String get newsRequestApproved => 'आपका पंच अनुरोध मंज़ूर हुआ';
+
+  @override
+  String get newsRequestRefused => 'आपका पंच अनुरोध नामंज़ूर हुआ';
+
+  @override
+  String get newsRequestAnswerBody => 'देखने के लिए हाज़िरी खोलें';
+
+  @override
+  String get notifCheckTitle => 'इस फ़ोन पर सूचनाएँ जाँचें';
+
+  @override
+  String get notifAllowed => 'सूचनाएँ चालू हैं';
+
+  @override
+  String get notifBlocked => 'सूचनाएँ बंद हैं — अलार्म नहीं बजेगा';
+
+  @override
+  String get notifAllowButton => 'सूचनाएँ चालू करें';
+
+  @override
+  String get notifOpenSettings => 'फ़ोन सेटिंग खोलें';
+
+  @override
+  String get notifExactOn => 'अलार्म ठीक समय पर बजेगा';
+
+  @override
+  String get notifExactOff => 'अलार्म कुछ मिनट देर से आ सकता है';
+
+  @override
+  String get notifExactButton => 'सटीक अलार्म चालू करें';
+
+  @override
+  String get notifBatteryNote =>
+      'कुछ फ़ोन (Realme, Oppo, Xiaomi, Vivo, Samsung) बैटरी बचाने के लिए अलार्म रोक देते हैं। इस ऐप की बैटरी सेटिंग में \"Unrestricted\" / \"No restrictions\" चुनें और ऑटो-स्टार्ट की अनुमति दें।';
+
+  @override
+  String get notifTestNow => 'टेस्ट सूचना भेजें';
+
+  @override
+  String get notifTestAlarm => 'अलार्म जाँचें (1 मिनट में बजेगा)';
+
+  @override
+  String get notifTestTitle => 'टेस्ट सूचना';
+
+  @override
+  String get notifTestBody =>
+      'यह दिखे और सुनाई दे तो इस फ़ोन पर सूचनाएँ काम करती हैं।';
+
+  @override
+  String get notifTestAlarmTitle => 'टेस्ट अलार्म';
+
+  @override
+  String get notifTestAlarmBody => 'मरम्मत का अलार्म ऐसे बजता है।';
+
+  @override
+  String get notifTestAlarmSet => 'अलार्म लग गया। फ़ोन लॉक करके एक मिनट रुकें।';
+
+  @override
+  String get notifTestAlarmFail => 'इस फ़ोन पर अलार्म नहीं लग सका';
+
+  @override
+  String get notifUnavailable => 'सूचनाएँ सिर्फ़ फ़ोन ऐप में हैं';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

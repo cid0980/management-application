@@ -22,6 +22,7 @@ import '../domain/common/money.dart' show rupees;
 import '../domain/common/phone.dart';
 import '../domain/inventory/purchase_costing.dart';
 import '../domain/inventory/second_hand_device.dart';
+import '../domain/service/repair_history.dart' show HistoryActor;
 import '../domain/inventory/stock_state.dart';
 import '../domain/labels/label_entry.dart';
 
@@ -233,6 +234,17 @@ class InMemorySecondHandStore extends ChangeNotifier
       updatedAt: DateTime.now(),
       purchasedAt:
           device.purchasedAt ?? existing?.purchasedAt ?? DateTime.now(),
+      // Who bought it in, kept from the first save.
+      addedByUid: existing?.addedByUid.isNotEmpty == true
+          ? existing!.addedByUid
+          : (device.addedByUid.isNotEmpty
+                ? device.addedByUid
+                : HistoryActor.uid),
+      addedByName: existing?.addedByName.isNotEmpty == true
+          ? existing!.addedByName
+          : (device.addedByName.isNotEmpty
+                ? device.addedByName
+                : HistoryActor.name),
     );
 
     final index = _devices.indexWhere((d) => d.id == stored.id);

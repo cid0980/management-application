@@ -86,6 +86,8 @@ class SecondHandDevice {
     this.labelNumber,
     this.notes = '',
     this.batchId = '',
+    this.addedByUid = '',
+    this.addedByName = '',
     this.sellerPayments,
     this.purchasedAt,
     this.soldAt,
@@ -191,6 +193,11 @@ class SecondHandDevice {
   /// first phone's id): the seller is typed once and one declaration lists
   /// them all. Empty for a phone bought on its own — every older record.
   final String batchId;
+
+  /// Who bought it in (set once, when the record is first saved): so the
+  /// owner's phone can say "Suresh bought a phone". Empty on older records.
+  final String addedByUid;
+  final String addedByName;
 
   bool get inBatch => batchId.isNotEmpty;
 
@@ -312,6 +319,8 @@ class SecondHandDevice {
     int? labelNumber,
     String? notes,
     String? batchId,
+    String? addedByUid,
+    String? addedByName,
     DateTime? purchasedAt,
     DateTime? soldAt,
     DateTime? updatedAt,
@@ -355,6 +364,8 @@ class SecondHandDevice {
       labelNumber: labelNumber ?? this.labelNumber,
       notes: notes ?? this.notes,
       batchId: batchId ?? this.batchId,
+      addedByUid: addedByUid ?? this.addedByUid,
+      addedByName: addedByName ?? this.addedByName,
       sellerPayments: sellerPayments ?? this.sellerPayments,
       purchasedAt: purchasedAt ?? this.purchasedAt,
       soldAt: soldAt ?? this.soldAt,
@@ -411,6 +422,8 @@ class SecondHandDevice {
       labelNumber: _int(map['labelNumber']),
       notes: _str(map['notes']),
       batchId: _str(map['batchId']),
+      addedByUid: _str(map['addedByUid']),
+      addedByName: _str(map['addedByName']),
       sellerPayments: map['sellerPayments'] is Iterable
           ? [
               for (final e in map['sellerPayments'] as Iterable)
@@ -468,6 +481,8 @@ class SecondHandDevice {
     'labelNumber': labelNumber,
     'notes': notes,
     if (batchId.isNotEmpty) 'batchId': batchId,
+    if (addedByUid.isNotEmpty) 'addedByUid': addedByUid,
+    if (addedByName.isNotEmpty) 'addedByName': addedByName,
     if (sellerPayments != null)
       'sellerPayments': [for (final p in sellerPayments!) p.toMap()],
     'purchasedAt': purchasedAt?.toIso8601String(),

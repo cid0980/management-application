@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:geolocator/geolocator.dart' show Geolocator;
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -117,6 +118,64 @@ class PhoneReminders {
     } catch (_) {}
   }
 
+  /// Whether an alarm can ring at its exact minute (Android 12+: "Alarms &
+  /// reminders"). Without it alarms still come, minutes late.
+  Future<bool> exactAllowed() async {
+    if (!_supported) return false;
+    try {
+      return await _android?.canScheduleExactNotifications() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Asks for the exact-alarm permission now (opens the phone's screen).
+  Future<bool> askExactNow() async {
+    if (!_supported) return false;
+    try {
+      await _android?.requestExactAlarmsPermission();
+      return await exactAllowed();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The app's own page in the phone's Settings: the only place a person who
+  /// said "Don't allow" twice can turn notifications back on.
+  Future<void> openPhoneSettings() async {
+    try {
+      await Geolocator.openAppSettings();
+    } catch (_) {}
+  }
+
+  /// A test alarm, [afterSeconds] from now, to hear that alarms really ring
+  /// on this phone. Returns whether it was set.
+  Future<bool> scheduleTestAlarm({
+    required String title,
+    required String body,
+    int afterSeconds = 60,
+  }) async {
+    if (!_ready) return false;
+    try {
+      final exact = await exactAllowed();
+      await _plugin.zonedSchedule(
+        id: 2,
+        scheduledDate: tz.TZDateTime.now(tz.local)
+            .add(Duration(seconds: afterSeconds)),
+        notificationDetails: _details(ReminderKind.alarm),
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        title: title,
+        body: body,
+        payload: '/settings',
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static NotificationDetails _details(ReminderKind kind) => switch (kind) {
     ReminderKind.reminder => const NotificationDetails(
       android: AndroidNotificationDetails(
@@ -178,6 +237,8 @@ class PhoneReminders {
     if (!_ready) return;
     try {
       for (final p in await _plugin.pendingNotificationRequests()) {
+        // 2 is the test alarm from Settings: not part of the plan.
+        if (p.id == 2) continue;
         await _plugin.cancel(id: p.id);
       }
     } catch (_) {

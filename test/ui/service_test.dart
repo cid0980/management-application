@@ -522,6 +522,66 @@ void main() {
       },
     );
 
+    testWidgets('the owner types the costs on the hand-over page, beside '
+        'what is charged, and sees the profit as they go', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+        isAdmin: true,
+      );
+      await openHandOver(tester);
+      await tester.enterText(find.byKey(const Key('handover-raw')), '300');
+      await tester.enterText(find.byKey(const Key('handover-outside')), '200');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('handover-profit')),
+          matching: find.text('₹1,300'),
+        ),
+        findsOneWidget,
+      );
+      await tickAll(tester);
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.rawMaterialCost, 300);
+      expect(store.byId('a')!.outsideLabourCost, 200);
+      expect(store.byId('a')!.closed, isTrue);
+    });
+
+    testWidgets('staff are not shown the shop\'s costs on the hand-over page', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await openHandOver(tester);
+      expect(find.byKey(const Key('handover-raw')), findsNothing);
+      expect(find.byKey(const Key('handover-profit')), findsNothing);
+    });
+
+    testWidgets('the repair page has a one-tap "Add or change costs" for the '
+        'owner, with no edit form', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+        isAdmin: true,
+      );
+      await tester.ensureVisible(find.byKey(const Key('repair-edit-costs')));
+      await tester.tap(find.byKey(const Key('repair-edit-costs')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('costs-raw')), '450');
+      await tester.enterText(find.byKey(const Key('costs-outside')), '150');
+      await tester.tap(find.byKey(const Key('costs-save')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.rawMaterialCost, 450);
+      expect(store.byId('a')!.outsideLabourCost, 150);
+      expect(find.text('₹450'), findsWidgets);
+    });
+
     testWidgets('an empty price is pointed at, not handed back', (
       tester,
     ) async {

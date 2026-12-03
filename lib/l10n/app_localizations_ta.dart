@@ -7152,6 +7152,126 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get handOverCostsHint =>
+      'இந்த வேலைக்கு கடைக்கு ஆன செலவு (உங்களுக்கு மட்டுமே தெரியும்)';
+
+  @override
+  String get editCosts => 'செலவுகளைச் சேர் / மாற்று';
+
+  @override
+  String get someone => 'ஒருவர்';
+
+  @override
+  String newsRepairTitle(String device) {
+    return 'புதிய பழுது: $device';
+  }
+
+  @override
+  String newsRepairBody(String customer, String by) {
+    return '$customer · $by எடுத்துக்கொண்டார்';
+  }
+
+  @override
+  String newsHandsetTitle(String device) {
+    return 'போன் வாங்கப்பட்டது: $device';
+  }
+
+  @override
+  String newsHandsetBody(String seller, String by) {
+    return '$seller · $by வாங்கினார்';
+  }
+
+  @override
+  String newsHandsetBodyNoSeller(String by) {
+    return '$by வாங்கினார்';
+  }
+
+  @override
+  String newsBillTitle(String invoice) {
+    return 'புதிய பில் $invoice';
+  }
+
+  @override
+  String newsBillBody(String customer, String by) {
+    return '$customer · $by பில் போட்டார்';
+  }
+
+  @override
+  String newsRequestTitle(String name) {
+    return '$name வருகைக் கோரிக்கை அனுப்பினார்';
+  }
+
+  @override
+  String get newsRequestBody => 'ஏற்க அல்லது மறுக்க வருகையைத் திறக்கவும்';
+
+  @override
+  String get newsRequestApproved => 'உங்கள் வருகைக் கோரிக்கை ஏற்கப்பட்டது';
+
+  @override
+  String get newsRequestRefused => 'உங்கள் வருகைக் கோரிக்கை மறுக்கப்பட்டது';
+
+  @override
+  String get newsRequestAnswerBody => 'பார்க்க வருகையைத் திறக்கவும்';
+
+  @override
+  String get notifCheckTitle => 'இந்த போனில் அறிவிப்புகளைச் சரிபார்';
+
+  @override
+  String get notifAllowed => 'அறிவிப்புகள் அனுமதிக்கப்பட்டுள்ளன';
+
+  @override
+  String get notifBlocked =>
+      'அறிவிப்புகள் தடுக்கப்பட்டுள்ளன — அலாரம் ஒலிக்காது';
+
+  @override
+  String get notifAllowButton => 'அறிவிப்புகளை அனுமதி';
+
+  @override
+  String get notifOpenSettings => 'போன் அமைப்புகளைத் திற';
+
+  @override
+  String get notifExactOn => 'அலாரம் சரியான நிமிடத்தில் ஒலிக்கும்';
+
+  @override
+  String get notifExactOff => 'அலாரம் சில நிமிடம் தாமதமாகலாம்';
+
+  @override
+  String get notifExactButton => 'சரியான அலாரத்தை அனுமதி';
+
+  @override
+  String get notifBatteryNote =>
+      'சில போன்களில் (ரியல்மி, ஓப்போ, சியோமி, விவோ, சாம்சங்) பேட்டரியைச் சேமிக்க அலாரங்கள் நிறுத்தப்படும். இந்த ஆப்பின் பேட்டரி அமைப்பில் \"கட்டுப்பாடு இல்லை\" என்பதைத் தேர்ந்தெடுத்து, தானியங்கி தொடக்கத்தை அனுமதிக்கவும்.';
+
+  @override
+  String get notifTestNow => 'சோதனை அறிவிப்பை அனுப்பு';
+
+  @override
+  String get notifTestAlarm => 'அலாரத்தைச் சோதி (1 நிமிடத்தில் ஒலிக்கும்)';
+
+  @override
+  String get notifTestTitle => 'சோதனை அறிவிப்பு';
+
+  @override
+  String get notifTestBody =>
+      'இதைப் பார்த்து கேட்டால், இந்த போனில் அறிவிப்புகள் வேலை செய்கின்றன.';
+
+  @override
+  String get notifTestAlarmTitle => 'சோதனை அலாரம்';
+
+  @override
+  String get notifTestAlarmBody => 'பழுது அலாரம் இப்படித்தான் ஒலிக்கும்.';
+
+  @override
+  String get notifTestAlarmSet =>
+      'அலாரம் வைக்கப்பட்டது. போனை லாக் செய்து ஒரு நிமிடம் காத்திருக்கவும்.';
+
+  @override
+  String get notifTestAlarmFail => 'இந்த போனில் அலாரம் வைக்க முடியவில்லை';
+
+  @override
+  String get notifUnavailable => 'அறிவிப்புகள் போன் ஆப்பில் மட்டுமே';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

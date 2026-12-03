@@ -83,6 +83,15 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// completed order with no price is a phone handed back for free.
   Future<ServiceOrder> setFinalPrice(String id, num price);
 
+  /// What the job cost the shop beyond stock parts: raw material and outside
+  /// labour. Set from the repair page and the hand-over page, so nobody has
+  /// to open the whole edit form for two numbers.
+  Future<ServiceOrder> setCosts(
+    String id, {
+    required num rawMaterial,
+    required num outsideLabour,
+  });
+
   /// Records a part taken from stock for this job. The stock itself is moved
   /// by the product repository (`StockMoveKind.usedOnRepair`); this keeps
   /// what went into the phone and what it cost, on the job.
@@ -136,6 +145,13 @@ abstract class ServiceRepository extends ChangeNotifier {
 void checkChargeable(num price) {
   if (price < 0 || price > kMaxMoney) {
     throw 'What is charged has to be between ₹0 and ₹9,99,99,999';
+  }
+}
+
+/// A cost is zero or more, up to the app's money limit.
+void checkCost(num cost) {
+  if (cost < 0 || cost > kMaxMoney) {
+    throw 'A cost has to be between ₹0 and ₹9,99,99,999';
   }
 }
 
@@ -341,6 +357,25 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     if (order == null) throw NoSuchOrder(id);
     return _replace(
       order.copyWith(finalPrice: price, updatedAt: DateTime.now()),
+    );
+  }
+
+  @override
+  Future<ServiceOrder> setCosts(
+    String id, {
+    required num rawMaterial,
+    required num outsideLabour,
+  }) async {
+    checkCost(rawMaterial);
+    checkCost(outsideLabour);
+    final order = byId(id);
+    if (order == null) throw NoSuchOrder(id);
+    return _replace(
+      order.copyWith(
+        rawMaterialCost: rawMaterial,
+        outsideLabourCost: outsideLabour,
+        updatedAt: DateTime.now(),
+      ),
     );
   }
 

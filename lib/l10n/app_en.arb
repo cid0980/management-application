@@ -8557,6 +8557,146 @@
     "description": "UI text",
     "placeholders": {"date": {"type": "String"}}
   },
+  "handOverCostsHint": "What this job cost the shop (only you see this)",
+  "@handOverCostsHint": {
+    "description": "UI text"
+  },
+  "editCosts": "Add or change costs",
+  "@editCosts": {
+    "description": "UI text"
+  },
+  "someone": "Someone",
+  "@someone": {
+    "description": "UI text"
+  },
+  "newsRepairTitle": "New repair: {device}",
+  "@newsRepairTitle": {
+    "description": "UI text",
+    "placeholders": {"device": {"type": "String"}}
+  },
+  "newsRepairBody": "{customer} · taken in by {by}",
+  "@newsRepairBody": {
+    "description": "UI text",
+    "placeholders": {"customer": {"type": "String"}, "by": {"type": "String"}}
+  },
+  "newsHandsetTitle": "Phone bought: {device}",
+  "@newsHandsetTitle": {
+    "description": "UI text",
+    "placeholders": {"device": {"type": "String"}}
+  },
+  "newsHandsetBody": "{seller} · bought in by {by}",
+  "@newsHandsetBody": {
+    "description": "UI text",
+    "placeholders": {"seller": {"type": "String"}, "by": {"type": "String"}}
+  },
+  "newsHandsetBodyNoSeller": "Bought in by {by}",
+  "@newsHandsetBodyNoSeller": {
+    "description": "UI text",
+    "placeholders": {"by": {"type": "String"}}
+  },
+  "newsBillTitle": "New bill {invoice}",
+  "@newsBillTitle": {
+    "description": "UI text",
+    "placeholders": {"invoice": {"type": "String"}}
+  },
+  "newsBillBody": "{customer} · billed by {by}",
+  "@newsBillBody": {
+    "description": "UI text",
+    "placeholders": {"customer": {"type": "String"}, "by": {"type": "String"}}
+  },
+  "newsRequestTitle": "{name} sent a punch request",
+  "@newsRequestTitle": {
+    "description": "UI text",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "newsRequestBody": "Open Attendance to approve or refuse",
+  "@newsRequestBody": {
+    "description": "UI text"
+  },
+  "newsRequestApproved": "Your punch request was approved",
+  "@newsRequestApproved": {
+    "description": "UI text"
+  },
+  "newsRequestRefused": "Your punch request was refused",
+  "@newsRequestRefused": {
+    "description": "UI text"
+  },
+  "newsRequestAnswerBody": "Open Attendance to see it",
+  "@newsRequestAnswerBody": {
+    "description": "UI text"
+  },
+  "notifCheckTitle": "Check notifications on this phone",
+  "@notifCheckTitle": {
+    "description": "UI text"
+  },
+  "notifAllowed": "Notifications are allowed",
+  "@notifAllowed": {
+    "description": "UI text"
+  },
+  "notifBlocked": "Notifications are blocked — alarms cannot ring",
+  "@notifBlocked": {
+    "description": "UI text"
+  },
+  "notifAllowButton": "Allow notifications",
+  "@notifAllowButton": {
+    "description": "UI text"
+  },
+  "notifOpenSettings": "Open phone settings",
+  "@notifOpenSettings": {
+    "description": "UI text"
+  },
+  "notifExactOn": "Alarms ring at the exact minute",
+  "@notifExactOn": {
+    "description": "UI text"
+  },
+  "notifExactOff": "Alarms may come a few minutes late",
+  "@notifExactOff": {
+    "description": "UI text"
+  },
+  "notifExactButton": "Allow exact alarms",
+  "@notifExactButton": {
+    "description": "UI text"
+  },
+  "notifBatteryNote": "On some phones (Realme, Oppo, Xiaomi, Vivo, Samsung) the phone stops alarms to save battery. Open this app's battery settings and choose \"Unrestricted\" / \"No restrictions\", and allow auto-start.",
+  "@notifBatteryNote": {
+    "description": "UI text"
+  },
+  "notifTestNow": "Send a test notification",
+  "@notifTestNow": {
+    "description": "UI text"
+  },
+  "notifTestAlarm": "Test the alarm (rings in 1 minute)",
+  "@notifTestAlarm": {
+    "description": "UI text"
+  },
+  "notifTestTitle": "Test notification",
+  "@notifTestTitle": {
+    "description": "UI text"
+  },
+  "notifTestBody": "If you see and hear this, notifications work on this phone.",
+  "@notifTestBody": {
+    "description": "UI text"
+  },
+  "notifTestAlarmTitle": "Test alarm",
+  "@notifTestAlarmTitle": {
+    "description": "UI text"
+  },
+  "notifTestAlarmBody": "This is how a repair alarm sounds.",
+  "@notifTestAlarmBody": {
+    "description": "UI text"
+  },
+  "notifTestAlarmSet": "Alarm set. Lock the phone and wait one minute.",
+  "@notifTestAlarmSet": {
+    "description": "UI text"
+  },
+  "notifTestAlarmFail": "Could not set the alarm on this phone",
+  "@notifTestAlarmFail": {
+    "description": "UI text"
+  },
+  "notifUnavailable": "Notifications are only on the phone app",
+  "@notifUnavailable": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

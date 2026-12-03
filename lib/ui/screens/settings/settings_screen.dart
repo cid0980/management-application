@@ -44,6 +44,7 @@ import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../tour/app_tour.dart';
 import '../../../data/reminders/reminder_prefs.dart';
+import '../../../data/reminders/phone_reminders.dart';
 
 /// THE SHOP'S OWN VOCABULARY
 ///
@@ -2162,7 +2163,204 @@ class _RemindersSection extends StatelessWidget {
           l10n.settingsRepairAlarmsHelp,
           style: Theme.of(context).textTheme.bodySmall,
         ),
+        const SizedBox(height: 20),
+        const NotificationCheck(),
       ],
+    );
+  }
+}
+
+/// WHAT THIS PHONE WILL ACTUALLY DO
+///
+/// Reminders and alarms are only as good as the phone's permission for them:
+/// "notifications allowed", "alarms at the exact minute", and (on many
+/// phones) the battery saver leaving the app alone. This shows each, with a
+/// button to fix it, and two tests — a notification now and an alarm in one
+/// minute — so a person can hear that it works instead of finding out when a
+/// repair goes late.
+class NotificationCheck extends StatefulWidget {
+  const NotificationCheck({super.key});
+
+  @override
+  State<NotificationCheck> createState() => _NotificationCheckState();
+}
+
+class _NotificationCheckState extends State<NotificationCheck>
+    with WidgetsBindingObserver {
+  PhoneReminders? _phone;
+  bool? _allowed;
+  bool? _exact;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    try {
+      _phone = context.read<PhoneReminders>();
+    } on ProviderNotFoundException {
+      _phone = null;
+    }
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from the phone's settings: look again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final phone = _phone;
+    if (phone == null) return;
+    final allowed = await phone.enabled();
+    final exact = await phone.exactAllowed();
+    if (!mounted) return;
+    setState(() {
+      _allowed = allowed;
+      _exact = exact;
+    });
+  }
+
+  void _say(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final c = context.shopColors;
+    final phone = _phone;
+    Widget row(bool? ok, String text, {Widget? action}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                ok == null
+                    ? Icons.hourglass_empty
+                    : ok
+                    ? Icons.check_circle
+                    : Icons.error_outline,
+                color: ok == true ? c.good : (ok == null ? null : c.stop),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text(text)),
+            ],
+          ),
+          if (action != null)
+            Padding(padding: const EdgeInsets.only(top: 8), child: action),
+        ],
+      ),
+    );
+    return Card(
+      key: const Key('notification-check'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.notifCheckTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            if (phone == null)
+              Text(l10n.notifUnavailable)
+            else ...[
+              row(
+                _allowed,
+                _allowed == false ? l10n.notifBlocked : l10n.notifAllowed,
+                action: _allowed == false
+                    ? Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton(
+                              key: const Key('notif-allow'),
+                              onPressed: () async {
+                                await phone.askPermission();
+                                await _refresh();
+                                // Said "Don't allow" before: the phone will
+                                // not ask again, so go to its own settings.
+                                if (_allowed == false) {
+                                  await phone.openPhoneSettings();
+                                }
+                              },
+                              child: Text(l10n.notifAllowButton),
+                            ),
+                          ),
+                        ],
+                      )
+                    : null,
+              ),
+              row(
+                _exact,
+                _exact == false ? l10n.notifExactOff : l10n.notifExactOn,
+                action: _exact == false
+                    ? OutlinedButton(
+                        key: const Key('notif-exact'),
+                        onPressed: () async {
+                          await phone.askExactNow();
+                          await _refresh();
+                        },
+                        child: Text(l10n.notifExactButton),
+                      )
+                    : null,
+              ),
+              const SizedBox(height: 4),
+              Text(l10n.notifBatteryNote, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                key: const Key('notif-open-settings'),
+                onPressed: phone.openPhoneSettings,
+                child: Text(l10n.notifOpenSettings),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                key: const Key('notif-test-now'),
+                onPressed: () async {
+                  await phone.showNow(
+                    PlannedReminder(
+                      id: 3,
+                      at: DateTime.now(),
+                      kind: ReminderKind.assigned,
+                      title: l10n.notifTestTitle,
+                      body: l10n.notifTestBody,
+                      route: '/settings',
+                    ),
+                  );
+                },
+                child: Text(l10n.notifTestNow),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                key: const Key('notif-test-alarm'),
+                onPressed: () async {
+                  final title = l10n.notifTestAlarmTitle;
+                  final body = l10n.notifTestAlarmBody;
+                  final ok = await phone.scheduleTestAlarm(
+                    title: title,
+                    body: body,
+                  );
+                  if (!mounted) return;
+                  _say(ok ? l10n.notifTestAlarmSet : l10n.notifTestAlarmFail);
+                },
+                child: Text(l10n.notifTestAlarm),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

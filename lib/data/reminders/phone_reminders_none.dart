@@ -27,4 +27,12 @@ class PhoneReminders {
   Future<void> showNow(PlannedReminder r) async {}
   Future<void> askExactAlarms() async {}
   Future<bool> enabled() async => false;
+  Future<bool> exactAllowed() async => false;
+  Future<bool> askExactNow() async => false;
+  Future<void> openPhoneSettings() async {}
+  Future<bool> scheduleTestAlarm({
+    required String title,
+    required String body,
+    int afterSeconds = 60,
+  }) async => false;
 }

@@ -18,6 +18,7 @@ import '../../widgets/discard_guard.dart';
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/margins.dart';
 
 /// Opens the hand-over page for [orderId] over the whole app.
 ///
@@ -65,9 +66,12 @@ class _HandOverPageState extends State<HandOverPage>
   // The ticks save as they are tapped; the price and how it was paid do not,
   // so Back asks before losing them (like report 2 #8).
   @override
-  String formState() => '${_price.text}|$_method|$_changeMethod';
+  String formState() =>
+      '${_price.text}|$_method|$_changeMethod|${_raw.text}|${_outside.text}';
 
   late final TextEditingController _price;
+  late final TextEditingController _raw;
+  late final TextEditingController _outside;
   String _method = 'Cash';
 
   /// How the change went back (report 2, #2): asked, Cash first.
@@ -76,6 +80,9 @@ class _HandOverPageState extends State<HandOverPage>
   bool _priceMissing = false;
   bool _busy = false;
 
+  /// Whether this person sees costs; read while building (it watches).
+  bool _margins = true;
+
   @override
   void initState() {
     super.initState();
@@ -83,11 +90,25 @@ class _HandOverPageState extends State<HandOverPage>
     final p = order?.finalPrice ?? order?.estimatedPrice ?? 0;
     // A charge below zero (set before the rule existed) is not offered.
     _price = TextEditingController(text: p <= 0 ? '' : '$p');
+    // What the job cost beyond stock parts: filled in right here, where the
+    // charge is, instead of in the edit form.
+    _raw = TextEditingController(
+      text: (order?.rawMaterialCost ?? 0) <= 0
+          ? ''
+          : '${order!.rawMaterialCost}',
+    );
+    _outside = TextEditingController(
+      text: (order?.outsideLabourCost ?? 0) <= 0
+          ? ''
+          : '${order!.outsideLabourCost}',
+    );
   }
 
   @override
   void dispose() {
     _price.dispose();
+    _raw.dispose();
+    _outside.dispose();
     super.dispose();
   }
 
@@ -97,6 +118,7 @@ class _HandOverPageState extends State<HandOverPage>
   ) async {
     final repo = context.read<ServiceRepository>();
     final navigator = Navigator.of(context);
+    final margins = _margins;
     final unticked = [
       for (final e in entries)
         if (order.checklist[e.key] != true) e,
@@ -124,6 +146,19 @@ class _HandOverPageState extends State<HandOverPage>
       if (!stock && order.finalPrice != price) {
         await repo.setFinalPrice(order.id, price);
       }
+      // Only the people who see costs are shown (and so change) them.
+      if (!stock && margins) {
+        final raw = asAmount(_raw.text);
+        final outside = asAmount(_outside.text);
+        if (raw != order.rawMaterialCost ||
+            outside != order.outsideLabourCost) {
+          await repo.setCosts(
+            order.id,
+            rawMaterial: raw,
+            outsideLabour: outside,
+          );
+        }
+      }
       return repo.complete(
         order.id,
         method: _method,
@@ -137,6 +172,7 @@ class _HandOverPageState extends State<HandOverPage>
 
   @override
   Widget build(BuildContext context) {
+    _margins = canSeeMargins(context);
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final repo = context.watch<ServiceRepository>();
@@ -278,6 +314,52 @@ class _HandOverPageState extends State<HandOverPage>
               ),
             ),
             const SizedBox(height: 8),
+            // What it cost the shop, here beside what is charged: the owner
+            // sees the profit as the two numbers are typed.
+            if (_margins) ...[
+              const SizedBox(height: 4),
+              Text(l10n.handOverCostsHint, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 8),
+              TextField(
+                key: const Key('handover-raw'),
+                controller: _raw,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l10n.rawMaterial,
+                  prefixText: '₹ ',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key('handover-outside'),
+                controller: _outside,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l10n.outsideLabour,
+                  prefixText: '₹ ',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _MoneyLine(
+                l10n.profitMade,
+                rupees(
+                  price -
+                      asAmount(_raw.text) -
+                      asAmount(_outside.text) -
+                      order.partsCost,
+                ),
+                key: const Key('handover-profit'),
+                bold: true,
+              ),
+              const SizedBox(height: 8),
+            ],
             if (order.advancePaid > 0)
               _MoneyLine(l10n.advancePaid, '- ${rupees(order.advancePaid)}'),
             if (giveBack > 0)

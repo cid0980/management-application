@@ -7241,6 +7241,125 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get handOverCostsHint =>
+      'What this job cost the shop (only you see this)';
+
+  @override
+  String get editCosts => 'Add or change costs';
+
+  @override
+  String get someone => 'Someone';
+
+  @override
+  String newsRepairTitle(String device) {
+    return 'New repair: $device';
+  }
+
+  @override
+  String newsRepairBody(String customer, String by) {
+    return '$customer · taken in by $by';
+  }
+
+  @override
+  String newsHandsetTitle(String device) {
+    return 'Phone bought: $device';
+  }
+
+  @override
+  String newsHandsetBody(String seller, String by) {
+    return '$seller · bought in by $by';
+  }
+
+  @override
+  String newsHandsetBodyNoSeller(String by) {
+    return 'Bought in by $by';
+  }
+
+  @override
+  String newsBillTitle(String invoice) {
+    return 'New bill $invoice';
+  }
+
+  @override
+  String newsBillBody(String customer, String by) {
+    return '$customer · billed by $by';
+  }
+
+  @override
+  String newsRequestTitle(String name) {
+    return '$name sent a punch request';
+  }
+
+  @override
+  String get newsRequestBody => 'Open Attendance to approve or refuse';
+
+  @override
+  String get newsRequestApproved => 'Your punch request was approved';
+
+  @override
+  String get newsRequestRefused => 'Your punch request was refused';
+
+  @override
+  String get newsRequestAnswerBody => 'Open Attendance to see it';
+
+  @override
+  String get notifCheckTitle => 'Check notifications on this phone';
+
+  @override
+  String get notifAllowed => 'Notifications are allowed';
+
+  @override
+  String get notifBlocked => 'Notifications are blocked — alarms cannot ring';
+
+  @override
+  String get notifAllowButton => 'Allow notifications';
+
+  @override
+  String get notifOpenSettings => 'Open phone settings';
+
+  @override
+  String get notifExactOn => 'Alarms ring at the exact minute';
+
+  @override
+  String get notifExactOff => 'Alarms may come a few minutes late';
+
+  @override
+  String get notifExactButton => 'Allow exact alarms';
+
+  @override
+  String get notifBatteryNote =>
+      'On some phones (Realme, Oppo, Xiaomi, Vivo, Samsung) the phone stops alarms to save battery. Open this app\'s battery settings and choose \"Unrestricted\" / \"No restrictions\", and allow auto-start.';
+
+  @override
+  String get notifTestNow => 'Send a test notification';
+
+  @override
+  String get notifTestAlarm => 'Test the alarm (rings in 1 minute)';
+
+  @override
+  String get notifTestTitle => 'Test notification';
+
+  @override
+  String get notifTestBody =>
+      'If you see and hear this, notifications work on this phone.';
+
+  @override
+  String get notifTestAlarmTitle => 'Test alarm';
+
+  @override
+  String get notifTestAlarmBody => 'This is how a repair alarm sounds.';
+
+  @override
+  String get notifTestAlarmSet =>
+      'Alarm set. Lock the phone and wait one minute.';
+
+  @override
+  String get notifTestAlarmFail => 'Could not set the alarm on this phone';
+
+  @override
+  String get notifUnavailable => 'Notifications are only on the phone app';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override
