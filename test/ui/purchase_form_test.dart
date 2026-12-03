@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/customer_repository.dart';
+import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/settings_repository.dart';
@@ -26,6 +28,7 @@ import 'package:fm_shop/ui/widgets/signature_pad.dart';
 /// form did.
 late InMemorySettingsStore lastSettings;
 late InMemoryCustomerStore lastCustomers;
+late InMemoryServiceStore lastService;
 late RecordingPrintServer lastPrinter;
 
 Future<InMemorySecondHandStore> pumpForm(
@@ -69,6 +72,11 @@ Future<InMemorySecondHandStore> pumpForm(
   );
   addTearDown(labels.dispose);
   lastPrinter = RecordingPrintServer();
+  final service = InMemoryServiceStore(seed: const []);
+  addTearDown(service.dispose);
+  lastService = service;
+  final auth = AuthState();
+  await auth.signInLocally(email: 'a@b.c', role: Role.admin);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -77,6 +85,8 @@ Future<InMemorySecondHandStore> pumpForm(
         ChangeNotifierProvider<SecondHandRepository>.value(value: store),
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         ChangeNotifierProvider<LabelRepository>.value(value: labels),
+        ChangeNotifierProvider<ServiceRepository>.value(value: service),
+        ChangeNotifierProvider<AuthState>.value(value: auth),
         Provider<PrintServer>.value(value: lastPrinter),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
       ],
@@ -319,12 +329,7 @@ void main() {
       await fillValid(tester);
       await tapKey(tester, 'photo-front'); // tapped again: still there
       // Remove it.
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const Key('photo-front')),
-          matching: find.byIcon(Icons.close),
-        ),
-      );
+      await tester.tap(find.byKey(const Key('photo-front-remove')));
       await tester.pumpAndSettle();
       await tapText(tester, 'Save');
 
@@ -359,16 +364,60 @@ void main() {
       expect(lastPrinter.jobs.single.number, store.devices.single.labelNumber);
     });
 
-    testWidgets('the bench switch holds a handset off the shelf', (
-      tester,
-    ) async {
+    Finder aFault() => find
+        .byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith(
+                'option-stock-complaint-',
+              ),
+        )
+        .first;
+
+    testWidgets('"Send to repair after saving" saves the phone, then makes a '
+        'real job in Repairs for it', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester);
-      await tapText(tester, 'Still on the bench');
+      await tapText(tester, 'Send to repair after saving');
       await tapText(tester, 'Save');
+      // The same step as the phone page: what is wrong, who, by when.
+      expect(find.byKey(const Key('stock-send')), findsOneWidget);
+      await tester.tap(aFault());
+      await tester.tap(find.byKey(const Key('stock-send')));
+      await tester.pumpAndSettle();
 
-      expect(store.devices.single.isBeingRepaired, isTrue);
-      expect(store.devices.single.isSellable, isFalse);
+      final phone = store.devices.single;
+      expect(phone.isBeingRepaired, isTrue);
+      expect(phone.isSellable, isFalse);
+      // A job in Repairs, tied to the phone, not just a flag on it.
+      final job = lastService.orders.single;
+      expect(job.stockDeviceId, phone.id);
+      expect(job.isShopStock, isTrue);
+      expect(job.complaints, isNotEmpty);
+    });
+
+    testWidgets('cancelling the repair step leaves the phone saved, in stock, '
+        'with no job', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await tapText(tester, 'Send to repair after saving');
+      await tapText(tester, 'Save');
+      expect(find.byKey(const Key('stock-send')), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      expect(store.devices.single.isBeingRepaired, isFalse);
+      expect(store.devices.single.isSellable, isTrue);
+      expect(lastService.orders, isEmpty);
+    });
+
+    testWidgets('without the switch, nothing goes to repair', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await tapText(tester, 'Save');
+      expect(find.byKey(const Key('stock-send')), findsNothing);
+      expect(store.devices.single.isSellable, isTrue);
+      expect(lastService.orders, isEmpty);
     });
   });
 
@@ -807,6 +856,36 @@ void main() {
       final saved = store.devices.single;
       expect(saved.agreementAcceptedAt, isNotNull);
       expect(saved.sellerIdVerified, isTrue);
+    });
+
+    testWidgets('an ID tile keeps its name under the picture, never written '
+        'over it, and a taken one can be retaken or removed', (tester) async {
+      await pumpForm(tester);
+      await fillValid(tester);
+      await tapKey(tester, 'declaration-id-checked');
+      final tile = tester.getRect(find.byKey(const Key('idcard-front')));
+      final name = tester.getRect(find.text('ID card — front'));
+      expect(name.top, greaterThanOrEqualTo(tile.bottom - 0.5));
+      // Taken (no uploader here: recorded as taken): the tick sits by the
+      // name, the buttons on the picture.
+      await tapKey(tester, 'idcard-front');
+      expect(find.byKey(const Key('idcard-front-remove')), findsOneWidget);
+      await tapKey(tester, 'idcard-front-remove');
+      expect(find.byKey(const Key('idcard-front-remove')), findsNothing);
+    });
+
+    testWidgets('"Add another ID proof" is a full-width button', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await fillValid(tester);
+      await tapKey(tester, 'declaration-id-checked');
+      await tapKey(tester, 'idcard-front');
+      await tapKey(tester, 'idcard-back');
+      final add = tester.getRect(find.byKey(const Key('add-extra-id')));
+      final card = tester.getRect(find.byKey(const Key('idcard-front')));
+      expect(add.width, greaterThan(card.width * 1.8));
+      expect(add.height, greaterThanOrEqualTo(48));
     });
 
     testWidgets('the ID tick asks for both ID photos first, right under it', (

@@ -31,6 +31,7 @@ import '../../../data/photo_uploader.dart';
 import '../../widgets/photo_strip.dart' show pickPhotoSource;
 import '../../../data/shop_photos.dart';
 import '../../widgets/shop_photo_image.dart';
+import '../../widgets/photo_viewer.dart';
 import '../../../data/print_server.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../data/settings_repository.dart';
@@ -55,6 +56,8 @@ import '../../widgets/field_help.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/imei_scan.dart';
+import 'send_stock_to_repair.dart';
+import '../../../domain/service/service_order.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/signature_pad.dart';
 import '../../widgets/smart_autocomplete.dart';
@@ -232,7 +235,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   final _idCards = List<String>.filled(2, '');
 
   String? _gradeOverride;
-  bool _stillBeingRepaired = false;
+
+  /// "Send to repair after saving": the phone is saved in stock, then the
+  /// same Send-to-repair step as on its page makes a real job in Repairs.
+  bool _sendToBench = false;
   String? _signature;
 
   /// Somebody looked at the seller's government photo ID.
@@ -421,7 +427,6 @@ class _PurchaseFormState extends State<PurchaseForm>
       _extraIds.addAll(e.extraIds);
       _sellerPhoto = e.sellerPhoto;
       _gradeOverride = e.gradeOverridden ? e.grade : null;
-      _stillBeingRepaired = e.isBeingRepaired;
       _signature = e.sellerSignature;
       _idVerified = e.sellerIdVerified;
       _agreedAt = e.agreementAcceptedAt;
@@ -516,7 +521,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (answers is Map) {
         answers.forEach((k, v) => _answers['$k'] = v as bool?);
       }
-      _stillBeingRepaired = draft.values['stillBeingRepaired'] == true;
+      _sendToBench = draft.values['sendToBench'] == true;
       final photos = draft.values['photos'];
       if (photos is Iterable) _fill(_photos, photos);
       final cards = draft.values['idCardPhotos'];
@@ -557,7 +562,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   Map<String, Object?> _draftValues() => {
     for (final entry in _c.entries) entry.key: entry.value.text,
     'conditionAnswers': _answers,
-    'stillBeingRepaired': _stillBeingRepaired,
+    'sendToBench': _sendToBench,
     'photos': _photos,
     'idCardPhotos': _idCards,
     'extraIds': [for (final e in _extraIds) e.toMap()],
@@ -609,7 +614,9 @@ class _PurchaseFormState extends State<PurchaseForm>
       batteryHealth: batteryPercent(_c['batteryHealth']!.text),
       status: statusForSave(
         current: widget.existing?.status,
-        stillBeingRepaired: _stillBeingRepaired,
+        // A phone already on the bench stays there; a new one is in stock
+        // until its repair job is made (after the save).
+        stillBeingRepaired: widget.existing?.isBeingRepaired ?? false,
       ),
       grade: grade,
       gradeOverridden: _gradeOverride != null,
@@ -873,6 +880,15 @@ class _PurchaseFormState extends State<PurchaseForm>
       );
     }
     if (!mounted) return;
+    // To the bench: the same step as the phone page's Repair, over this form
+    // (asking what is wrong, who fixes it, by when), then a real job in
+    // Repairs. Cancelled, the phone stays saved in stock.
+    ServiceOrder? job;
+    if (_sendToBench && !stored.isSold && !stored.isBeingRepaired) {
+      job = await sendStockToRepair(context, stored);
+      if (!mounted) return;
+      if (job == null) said = '$said · ${l10n.notSentToRepair}';
+    }
     navigator.pop(another ? AnotherPurchase(stored) : stored);
     messenger.showSnackBar(
       SnackBar(
@@ -924,7 +940,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _signature = null;
       _idVerified = false;
       _agreedAt = null;
-      _stillBeingRepaired = false;
+      _sendToBench = false;
       _purchasedAt = _today();
       _step = _kSeller;
       _resumed = false;
@@ -1927,16 +1943,18 @@ class _PurchaseFormState extends State<PurchaseForm>
             ),
           ),
           const SizedBox(height: 8),
-          _HelpSwitch(
-            value: _stillBeingRepaired,
-            title: context.l10n.stillOnTheBench,
-            subtitle: context.l10n.stillOnTheBenchHint,
-            help: context.l10n.helpBench,
-            onChanged: (v) {
-              setState(() => _stillBeingRepaired = v);
-              _recompute();
-            },
-          ),
+          // Already on the bench: its job is in Repairs, not a switch here.
+          if (widget.existing?.isBeingRepaired != true)
+            _HelpSwitch(
+              value: _sendToBench,
+              title: context.l10n.stillOnTheBench,
+              subtitle: context.l10n.stillOnTheBenchHint,
+              help: context.l10n.helpBench,
+              onChanged: (v) {
+                setState(() => _sendToBench = v);
+                _recompute();
+              },
+            ),
         ],
       ),
       if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
@@ -2129,12 +2147,11 @@ class _PurchaseFormState extends State<PurchaseForm>
         child: _ErrorText(errors['sellerExtraIds']!),
       ),
     if (_idPhotosComplete && _extraIds.length < kMaxExtraIds)
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
+      Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: AddAnotherButton(
           key: const Key('add-extra-id'),
-          icon: const Icon(Icons.add),
-          label: Text(context.l10n.addAnotherId),
+          label: context.l10n.addAnotherId,
           onPressed: () {
             setState(() => _extraIds.add(const ExtraId()));
             _recompute();
@@ -3123,157 +3140,236 @@ class _PhotoGridState extends State<_PhotoGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final c = context.shopColors;
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.35,
-      children: [
-        for (var i = 0; i < keys.length; i++)
-          Material(
-            color: values[i].isNotEmpty
-                ? c.goodSoft
-                : theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(18),
-            child: InkWell(
-              key: Key('$prefix-${keys[i]}'),
-              borderRadius: BorderRadius.circular(18),
-              onTap: _busy != null
-                  ? null
-                  : () async {
-                      final take = widget.pickAt?.call(i) ?? widget.pick;
-                      if (take == null) {
-                        widget.onChanged(
-                          i,
-                          values[i].isNotEmpty
-                              ? values[i]
-                              : '$prefix://${keys[i]}',
-                        );
-                        return;
-                      }
-                      try {
-                        final url = await take((stage, fraction) {
-                          if (!mounted) return;
-                          setState(() {
-                            _busy = i;
-                            _stage = stage;
-                            _fraction = fraction;
-                          });
-                        });
-                        if (url != null) widget.onChanged(i, url);
-                      } finally {
-                        if (mounted) {
-                          setState(() {
-                            _busy = null;
-                            _stage = null;
-                            _fraction = null;
-                          });
-                        }
-                      }
-                    },
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: errorAt == i
-                        ? theme.colorScheme.error
-                        : values[i].isNotEmpty
-                        ? c.good
-                        : required.contains(i)
-                        ? theme.colorScheme.primary
-                        : AppTheme.borderSubtle,
-                    width: errorAt == i || required.contains(i) ? 2 : 1,
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    // The photo itself, once there is a real one.
-                    if (isShopPhoto(values[i]))
-                      Positioned.fill(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(17),
-                          child: ShopPhotoImage(values[i]),
-                        ),
-                      ),
-                    // A long label (Tamil, a narrow phone) shrinks to fit
-                    // the tile rather than spilling out of it.
-                    Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                values[i].isNotEmpty
-                                    ? Icons.check_circle
-                                    : Icons.add_a_photo_outlined,
-                                size: 30,
-                                color: values[i].isNotEmpty
-                                    ? c.good
-                                    : theme.colorScheme.primary,
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                labels[i],
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.titleSmall,
-                              ),
-                              Text(
-                                required.contains(i)
-                                    ? context.l10n.required
-                                    : context.l10n.tapToAddPhoto,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: required.contains(i)
-                                      ? theme.colorScheme.error
-                                      : null,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (values[i].isNotEmpty && _busy != i)
-                      Positioned(
-                        top: 2,
-                        right: 2,
-                        child: IconButton(
-                          tooltip: context.l10n.remove,
-                          icon: Icon(Icons.close, color: c.stop),
-                          onPressed: () => widget.onChanged(i, ''),
-                        ),
-                      ),
-                    // A photo on its way: which step, and how far.
-                    if (_busy == i)
-                      Positioned.fill(
-                        child: Container(
-                          key: Key('$prefix-${keys[i]}-uploading'),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface.withValues(
-                              alpha: 0.92,
-                            ),
-                            borderRadius: BorderRadius.circular(17),
-                          ),
-                          child: Center(
-                            child: PhotoProgressBody(
-                              stage: _stage ?? PhotoStage.uploading,
-                              fraction: _fraction,
-                              compact: false,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.0,
+      children: [for (var i = 0; i < keys.length; i++) _tile(context, i)],
+    );
+  }
+
+  /// Takes (or retakes) the photo for slot [i].
+  Future<void> _take(int i) async {
+    final take = widget.pickAt?.call(i) ?? widget.pick;
+    if (take == null) {
+      widget.onChanged(
+        i,
+        values[i].isNotEmpty ? values[i] : '$prefix://${keys[i]}',
+      );
+      return;
+    }
+    try {
+      final url = await take((stage, fraction) {
+        if (!mounted) return;
+        setState(() {
+          _busy = i;
+          _stage = stage;
+          _fraction = fraction;
+        });
+      });
+      if (url != null) widget.onChanged(i, url);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = null;
+          _stage = null;
+          _fraction = null;
+        });
+      }
+    }
+  }
+
+  /// One slot: the picture (or a camera) on top, its name underneath —
+  /// never written over the picture. Tapping a taken photo opens it big;
+  /// the small buttons on it retake or remove it.
+  Widget _tile(BuildContext context, int i) {
+    final theme = Theme.of(context);
+    final c = context.shopColors;
+    final l10n = context.l10n;
+    final has = values[i].isNotEmpty;
+    final real = isShopPhoto(values[i]);
+    final isRequired = required.contains(i);
+    final border = errorAt == i
+        ? theme.colorScheme.error
+        : has
+        ? c.good
+        : isRequired
+        ? theme.colorScheme.primary
+        : AppTheme.borderSubtle;
+    final busy = _busy == i;
+    Widget corner(Key k, IconData icon, String tip, VoidCallback onTap) =>
+        Material(
+          color: Colors.white,
+          elevation: 1,
+          shape: const CircleBorder(),
+          child: InkWell(
+            key: k,
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: Tooltip(
+              message: tip,
+              child: SizedBox(
+                width: 34,
+                height: 34,
+                child: Icon(icon, size: 18, color: c.stop),
               ),
             ),
           ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Material(
+                  color: has ? c.goodSoft : theme.colorScheme.surface,
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: border,
+                      width: errorAt == i || isRequired ? 2 : 1,
+                    ),
+                  ),
+                  child: InkWell(
+                    key: Key('$prefix-${keys[i]}'),
+                    onTap: busy
+                        ? null
+                        : (real && _busy == null
+                              ? () => openPhotoViewer(context, values[i])
+                              : (_busy == null ? () => _take(i) : null)),
+                    child: real
+                        ? ShopPhotoImage(values[i])
+                        : Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  has
+                                      ? Icons.check_circle
+                                      : Icons.add_a_photo_outlined,
+                                  size: 34,
+                                  color: has
+                                      ? c.good
+                                      : theme.colorScheme.primary,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  has ? l10n.photoTaken : l10n.tapToAddPhoto,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+              if (has && !busy)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.pick != null || widget.pickAt != null) ...[
+                        corner(
+                          Key('$prefix-${keys[i]}-retake'),
+                          Icons.cached,
+                          l10n.photoRetake,
+                          () => _take(i),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      corner(
+                        Key('$prefix-${keys[i]}-remove'),
+                        Icons.close,
+                        l10n.remove,
+                        () => widget.onChanged(i, ''),
+                      ),
+                    ],
+                  ),
+                ),
+              if (real && !busy)
+                Positioned(
+                  left: 6,
+                  bottom: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.zoom_out_map,
+                          size: 13,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.photoTapToView,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (busy)
+                Positioned.fill(
+                  child: Container(
+                    key: Key('$prefix-${keys[i]}-uploading'),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Center(
+                      child: PhotoProgressBody(
+                        stage: _stage ?? PhotoStage.uploading,
+                        fraction: _fraction,
+                        compact: false,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                labels[i],
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            if (has)
+              Icon(Icons.check_circle, size: 18, color: c.good)
+            else if (isRequired)
+              Text(
+                l10n.required,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }

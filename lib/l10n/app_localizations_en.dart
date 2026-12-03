@@ -898,11 +898,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addARepair => 'Add a repair';
 
   @override
-  String get stillOnTheBench => 'Still on the bench';
+  String get stillOnTheBench => 'Send to repair after saving';
 
   @override
   String get stillOnTheBenchHint =>
-      'Kept out of the sale picker until the repair is done.';
+      'Saves the phone, then asks what is wrong and who fixes it. It becomes a job in Repairs and comes back to stock when the repair is done.';
 
   @override
   String get conditionAndGrade => 'Condition & grade';
@@ -2508,7 +2508,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpBench =>
-      'Turn this on if the phone is still being repaired. It will not be shown as ready to sell until you turn it off.';
+      'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day; the phone shows in Repairs, and goes back on the shelf when the repair is done.';
 
   @override
   String get helpGrade =>
@@ -7006,14 +7006,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locOffBody =>
-      'Turn on location in the phone\'s settings, so the punch can show you are at the shop. Then try again.';
+      'Turn on location in the phone\'s settings, so the punch can show you are at the shop. Tap the button: we take you there, and punch when you come back.';
 
   @override
   String get locDeniedTitle => 'Location is not allowed for this app';
 
   @override
   String get locDeniedBody =>
-      'Allow location for this app in the phone\'s settings (Permissions, Location). Then try again.';
+      'Allow location for this app in the phone\'s settings (Permissions, Location). Tap the button: we take you there, and punch when you come back.';
 
   @override
   String get locFailedTitle => 'The location could not be read';
@@ -7023,7 +7023,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Go near a window or outside, make sure location is on, then try again.';
 
   @override
-  String get locOpenSettings => 'Open settings';
+  String get locOpenSettings => 'Turn on location';
 
   @override
   String get locSendOwner => 'Send to the owner instead';
@@ -7187,6 +7187,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSupplierGroup => 'No supplier saved';
+
+  @override
+  String get locAllow => 'Allow location';
+
+  @override
+  String get notSentToRepair => 'not sent to repair (use Repair on its page)';
+
+  @override
+  String get benchTitle => 'On the bench in Repairs';
+
+  @override
+  String get benchNoJob =>
+      'Marked as being repaired, but there is no repair job for it.';
+
+  @override
+  String get benchOpenJob => 'Open the repair job';
+
+  @override
+  String get benchMakeJob => 'Make the repair job';
+
+  @override
+  String get benchNoTechnician => 'No technician yet';
+
+  @override
+  String get stockPhoneCardTitle => 'The shop\'s own phone';
+
+  @override
+  String get stockPhoneCardHint =>
+      'When it is repaired it goes back on the shelf.';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get busyGoogle => 'Opening Google…';
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get photoTaken => 'Photo taken';
+
+  @override
+  String get photoRetake => 'Retake photo';
+
+  @override
+  String get idProofOnFile => 'ID proof on file';
+
+  @override
+  String idProofFrom(String date) {
+    return 'From the phone bought on $date';
+  }
 
   @override
   String get moreChangeStatus => 'Change status';

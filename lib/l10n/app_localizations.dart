@@ -1597,13 +1597,13 @@ abstract class AppLocalizations {
   /// Switch on the purchase form
   ///
   /// In en, this message translates to:
-  /// **'Still on the bench'**
+  /// **'Send to repair after saving'**
   String get stillOnTheBench;
 
   /// Under that switch
   ///
   /// In en, this message translates to:
-  /// **'Kept out of the sale picker until the repair is done.'**
+  /// **'Saves the phone, then asks what is wrong and who fixes it. It becomes a job in Repairs and comes back to stock when the repair is done.'**
   String get stillOnTheBenchHint;
 
   /// Form section
@@ -4255,7 +4255,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBench.
   ///
   /// In en, this message translates to:
-  /// **'Turn this on if the phone is still being repaired. It will not be shown as ready to sell until you turn it off.'**
+  /// **'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day; the phone shows in Repairs, and goes back on the shelf when the repair is done.'**
   String get helpBench;
 
   /// No description provided for @helpGrade.
@@ -11683,7 +11683,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Turn on location in the phone\'s settings, so the punch can show you are at the shop. Then try again.'**
+  /// **'Turn on location in the phone\'s settings, so the punch can show you are at the shop. Tap the button: we take you there, and punch when you come back.'**
   String get locOffBody;
 
   /// UI text
@@ -11695,7 +11695,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Allow location for this app in the phone\'s settings (Permissions, Location). Then try again.'**
+  /// **'Allow location for this app in the phone\'s settings (Permissions, Location). Tap the button: we take you there, and punch when you come back.'**
   String get locDeniedBody;
 
   /// UI text
@@ -11713,7 +11713,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Open settings'**
+  /// **'Turn on location'**
   String get locOpenSettings;
 
   /// UI text
@@ -11997,6 +11997,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No supplier saved'**
   String get noSupplierGroup;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get locAllow;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'not sent to repair (use Repair on its page)'**
+  String get notSentToRepair;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'On the bench in Repairs'**
+  String get benchTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as being repaired, but there is no repair job for it.'**
+  String get benchNoJob;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open the repair job'**
+  String get benchOpenJob;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Make the repair job'**
+  String get benchMakeJob;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No technician yet'**
+  String get benchNoTechnician;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The shop\'s own phone'**
+  String get stockPhoneCardTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'When it is repaired it goes back on the shelf.'**
+  String get stockPhoneCardHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Google…'**
+  String get busyGoogle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Photo taken'**
+  String get photoTaken;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Retake photo'**
+  String get photoRetake;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'ID proof on file'**
+  String get idProofOnFile;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'From the phone bought on {date}'**
+  String idProofFrom(String date);
 
   /// UI text
   ///

@@ -129,6 +129,19 @@ const Map<String, (String, String)> kRuleTranslations = {
     'कुछ गलत हुआ। ईमेल और पासवर्ड जाँचें।',
   ),
   'Fill in every field': ('எல்லாப் புலங்களையும் நிரப்பவும்', 'हर खाना भरें'),
+  'Google sign-in is not switched on for this app yet': (
+    'இந்தச் செயலிக்கு Google உள்நுழைவு இன்னும் இயக்கப்படவில்லை',
+    'इस ऐप के लिए Google साइन-इन अभी चालू नहीं है',
+  ),
+  'That email already has an account with a password — sign in with the password':
+      (
+        'அந்த மின்னஞ்சலுக்குக் கடவுச்சொல்லுடன் கணக்கு உள்ளது — கடவுச்சொல்லால் உள்நுழையவும்',
+        'उस ईमेल का पासवर्ड वाला खाता पहले से है — पासवर्ड से साइन इन करें',
+      ),
+  'Google sign-in did not finish. Try again.': (
+    'Google உள்நுழைவு முடியவில்லை. மீண்டும் முயலவும்.',
+    'Google साइन-इन पूरा नहीं हुआ। फिर से कोशिश करें।',
+  ),
   'Email sign-in is not switched on for this app yet': (
     'இந்த ஆப்பிற்கு மின்னஞ்சல் உள்நுழைவு இன்னும் இயக்கப்படவில்லை',
     'इस ऐप के लिए ईमेल साइन-इन अभी चालू नहीं है',

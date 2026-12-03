@@ -687,6 +687,35 @@ class DetailList extends StatelessWidget {
   }
 }
 
+/// "Add another …" under a list, or alone: one full-width outlined button
+/// with a plus. Before, it was a small text link floating inside an otherwise
+/// empty card. Used for another phone on the same visit, another phone from
+/// the same seller.
+class AddAnotherButton extends StatelessWidget {
+  const AddAnotherButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.add, size: 20),
+      label: Text(label, textAlign: TextAlign.center),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(50),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+  );
+}
+
 /// A bold section heading inside a form, with a thin line after it.
 class FormSection extends StatelessWidget {
   const FormSection(this.title, {super.key, this.required = false});

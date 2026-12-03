@@ -253,6 +253,67 @@ void main() {
       expect(opened, [FixProblem.serviceOff]);
     });
 
+    testWidgets('the buttons are stacked at full width, not crushed side by '
+        'side, and the main one says "Turn on location"', (tester) async {
+      await pump(
+        tester,
+        const PunchCard(),
+        rules: checked,
+        fix: const LocationFix.problem(FixProblem.serviceOff),
+      );
+      tester.view.physicalSize = const Size(360, 1400);
+      await tester.tap(find.byKey(const Key('punch-button')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final sheet = tester.getSize(find.byKey(const Key('loc-help-title')));
+      expect(sheet.width, greaterThan(150), reason: 'title not crushed');
+      final turnOn = find.byKey(const Key('loc-open-settings'));
+      expect(find.text('Turn on location'), findsOneWidget);
+      final tryAgain = find.byKey(const Key('loc-try-again'));
+      final owner = find.byKey(const Key('loc-send-owner'));
+      // Each button has the whole width, one above the other, main first.
+      for (final f in [turnOn, tryAgain, owner]) {
+        expect(tester.getSize(f).width, greaterThan(280));
+      }
+      expect(
+        tester.getTopLeft(turnOn).dy,
+        lessThan(tester.getTopLeft(tryAgain).dy),
+      );
+      expect(
+        tester.getTopLeft(tryAgain).dy,
+        lessThan(tester.getTopLeft(owner).dy),
+      );
+    });
+
+    testWidgets('after the phone settings, coming back punches by itself', (
+      tester,
+    ) async {
+      final (store, reader) = await pump(
+        tester,
+        const PunchCard(),
+        rules: checked,
+        fix: const LocationFix.problem(FixProblem.serviceOff),
+      );
+      debugSettingsOpener = (p) async {};
+      await tester.tap(find.byKey(const Key('punch-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('loc-open-settings')));
+      await tester.pumpAndSettle();
+      expect(store.punches, isEmpty);
+      // They switch location on and return to the app.
+      reader.fix = const LocationFix.ok(11, 77, 5);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(reader.reads, 2);
+      expect(store.punches, hasLength(1));
+      // A second return, later and unrelated, does not punch again.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(store.punches, hasLength(1));
+    });
+
     testWidgets('not allowed: its own words', (tester) async {
       await pump(
         tester,

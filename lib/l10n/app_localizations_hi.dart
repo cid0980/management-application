@@ -842,11 +842,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addARepair => 'मरम्मत जोड़ें';
 
   @override
-  String get stillOnTheBench => 'अभी मरम्मत में';
+  String get stillOnTheBench => 'सेव के बाद मरम्मत में भेजें';
 
   @override
   String get stillOnTheBenchHint =>
-      'मरम्मत पूरी होने तक बिक्री सूची में नहीं आएगा।';
+      'फ़ोन सेव करके पूछेगा कि क्या ख़राबी है और कौन ठीक करेगा। यह रिपेयर में एक जॉब बनता है और मरम्मत पूरी होने पर स्टॉक में लौट आता है।';
 
   @override
   String get conditionAndGrade => 'हालत और ग्रेड';
@@ -2398,7 +2398,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpBench =>
-      'अगर फ़ोन अभी मरम्मत में है तो इसे चालू करें। जब तक आप इसे बंद नहीं करते, यह बिक्री के लिए तैयार नहीं दिखेगा।';
+      'अगर बेचने से पहले फ़ोन की मरम्मत करनी है तो इसे चालू करें। सेव के बाद आप ख़राबी, टेक्नीशियन और दिन चुनते हैं; फ़ोन रिपेयर में दिखता है और मरम्मत पूरी होने पर वापस शेल्फ़ पर आ जाता है।';
 
   @override
   String get helpGrade =>
@@ -6796,14 +6796,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get locOffBody =>
-      'फ़ोन की सेटिंग्स में लोकेशन चालू करें, ताकि पंच दिखा सके कि आप दुकान पर हैं। फिर दोबारा कोशिश करें।';
+      'फ़ोन की सेटिंग्स में लोकेशन चालू करें, ताकि पंच दिखा सके कि आप दुकान पर हैं। बटन दबाएँ: हम आपको वहाँ ले जाएँगे और लौटने पर पंच कर देंगे।';
 
   @override
   String get locDeniedTitle => 'इस ऐप को लोकेशन की अनुमति नहीं है';
 
   @override
   String get locDeniedBody =>
-      'फ़ोन की सेटिंग्स (अनुमतियाँ, लोकेशन) में इस ऐप को लोकेशन की अनुमति दें। फिर दोबारा कोशिश करें।';
+      'फ़ोन की सेटिंग्स (अनुमतियाँ, लोकेशन) में इस ऐप को लोकेशन की अनुमति दें। बटन दबाएँ: हम आपको वहाँ ले जाएँगे और लौटने पर पंच कर देंगे।';
 
   @override
   String get locFailedTitle => 'लोकेशन पढ़ी नहीं जा सकी';
@@ -6813,7 +6813,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'खिड़की के पास या बाहर जाएँ, लोकेशन चालू है यह देखें, फिर दोबारा कोशिश करें।';
 
   @override
-  String get locOpenSettings => 'सेटिंग्स खोलें';
+  String get locOpenSettings => 'लोकेशन चालू करें';
 
   @override
   String get locSendOwner => 'इसके बजाय मालिक को भेजें';
@@ -6977,6 +6977,59 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get noSupplierGroup => 'सप्लायर सेव नहीं';
+
+  @override
+  String get locAllow => 'लोकेशन की अनुमति दें';
+
+  @override
+  String get notSentToRepair =>
+      'मरम्मत में नहीं भेजा (उसके पेज पर मरम्मत दबाएँ)';
+
+  @override
+  String get benchTitle => 'रिपेयर में, बेंच पर';
+
+  @override
+  String get benchNoJob =>
+      'मरम्मत में दर्ज है, लेकिन इसका कोई रिपेयर जॉब नहीं है।';
+
+  @override
+  String get benchOpenJob => 'रिपेयर जॉब खोलें';
+
+  @override
+  String get benchMakeJob => 'रिपेयर जॉब बनाएँ';
+
+  @override
+  String get benchNoTechnician => 'अभी टेक्नीशियन नहीं';
+
+  @override
+  String get stockPhoneCardTitle => 'दुकान का अपना फ़ोन';
+
+  @override
+  String get stockPhoneCardHint =>
+      'मरम्मत पूरी होने पर यह वापस शेल्फ़ पर जाएगा।';
+
+  @override
+  String get continueWithGoogle => 'Google से जारी रखें';
+
+  @override
+  String get busyGoogle => 'Google खुल रहा है…';
+
+  @override
+  String get orDivider => 'या';
+
+  @override
+  String get photoTaken => 'फ़ोटो ली गई';
+
+  @override
+  String get photoRetake => 'फिर से लें';
+
+  @override
+  String get idProofOnFile => 'फ़ाइल में पहचान प्रमाण';
+
+  @override
+  String idProofFrom(String date) {
+    return '$date को ख़रीदे फ़ोन से';
+  }
 
   @override
   String get moreChangeStatus => 'स्थिति बदलें';

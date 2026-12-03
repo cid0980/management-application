@@ -196,6 +196,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _receivedAt = e.receivedAt;
       _expectedAt = e.expectedCompletionAt;
     } else {
+      // Whoever is signed in has the job, until somebody else is picked.
+      final me = signedInPerson(context);
+      // The id first: setting the name saves a draft, and a draft saved with
+      // the name but no id is read back over the default.
+      _technicianUid = me.uid;
+      _c['technician']!.text = me.name;
       // A phone handed over now, promised in three days: the usual case, so
       // the form starts there rather than empty. Both are still editable, and
       // both are still validated.

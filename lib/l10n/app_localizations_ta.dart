@@ -872,11 +872,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get addARepair => 'பழுதைச் சேர்';
 
   @override
-  String get stillOnTheBench => 'இன்னும் பழுதுபார்ப்பில்';
+  String get stillOnTheBench => 'சேமித்த பின் பழுதுக்கு அனுப்பு';
 
   @override
   String get stillOnTheBenchHint =>
-      'பழுது முடியும் வரை விற்பனைப் பட்டியலில் வராது.';
+      'போனைச் சேமித்து, என்ன பழுது, யார் சரி செய்வார் எனக் கேட்கும். பழுதுகளில் ஒரு வேலையாகும்; பழுது முடிந்ததும் இருப்புக்குத் திரும்பும்.';
 
   @override
   String get conditionAndGrade => 'நிலை & தரம்';
@@ -2452,7 +2452,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get helpBench =>
-      'போன் இன்னும் பழுதுபார்ப்பில் இருந்தால் இதை இயக்குங்கள். இதை அணைக்கும் வரை விற்கத் தயார் எனக் காட்டாது.';
+      'விற்கும் முன் போனுக்குப் பழுது தேவைப்பட்டால் இதை இயக்குங்கள். சேமித்த பின் பழுது, தொழில்நுட்பர், நாளைத் தேர்வு செய்வீர்கள்; போன் பழுதுகளில் தெரியும், பழுது முடிந்ததும் மீண்டும் கடையில் வரும்.';
 
   @override
   String get helpGrade =>
@@ -6916,14 +6916,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get locOffBody =>
-      'நீங்கள் கடையில் இருப்பதைப் பதிவு காட்ட, போன் அமைப்புகளில் இருப்பிடத்தை இயக்கவும். பிறகு மீண்டும் முயலவும்.';
+      'நீங்கள் கடையில் இருப்பதைப் பதிவு காட்ட, போன் அமைப்புகளில் இருப்பிடத்தை இயக்கவும். பொத்தானைத் தொடவும்: அங்கே அழைத்துச் செல்வோம், திரும்பி வந்ததும் பதிவு செய்வோம்.';
 
   @override
   String get locDeniedTitle => 'இந்தச் செயலிக்கு இருப்பிட அனுமதி இல்லை';
 
   @override
   String get locDeniedBody =>
-      'போன் அமைப்புகளில் (அனுமதிகள், இருப்பிடம்) இந்தச் செயலிக்கு இருப்பிடத்தை அனுமதிக்கவும். பிறகு மீண்டும் முயலவும்.';
+      'போன் அமைப்புகளில் (அனுமதிகள், இருப்பிடம்) இந்தச் செயலிக்கு இருப்பிடத்தை அனுமதிக்கவும். பொத்தானைத் தொடவும்: அங்கே அழைத்துச் செல்வோம், திரும்பி வந்ததும் பதிவு செய்வோம்.';
 
   @override
   String get locFailedTitle => 'இருப்பிடத்தைப் படிக்க முடியவில்லை';
@@ -6933,7 +6933,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'ஜன்னல் அருகே அல்லது வெளியே சென்று, இருப்பிடம் இயக்கத்தில் உள்ளதா எனப் பார்த்து, மீண்டும் முயலவும்.';
 
   @override
-  String get locOpenSettings => 'அமைப்புகளைத் திற';
+  String get locOpenSettings => 'இருப்பிடத்தை இயக்கு';
 
   @override
   String get locSendOwner => 'அதற்குப் பதிலாக உரிமையாளருக்கு அனுப்பு';
@@ -7098,6 +7098,58 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get noSupplierGroup => 'சப்ளையர் சேமிக்கப்படவில்லை';
+
+  @override
+  String get locAllow => 'இருப்பிடத்தை அனுமதி';
+
+  @override
+  String get notSentToRepair =>
+      'பழுதுக்கு அனுப்பப்படவில்லை (அதன் பக்கத்தில் பழுது)';
+
+  @override
+  String get benchTitle => 'பழுதுகளில், பணிமேசையில்';
+
+  @override
+  String get benchNoJob =>
+      'பழுதுபார்ப்பில் எனக் குறிக்கப்பட்டுள்ளது, ஆனால் அதற்குப் பழுது வேலை இல்லை.';
+
+  @override
+  String get benchOpenJob => 'பழுது வேலையைத் திற';
+
+  @override
+  String get benchMakeJob => 'பழுது வேலையை உருவாக்கு';
+
+  @override
+  String get benchNoTechnician => 'இன்னும் தொழில்நுட்பர் இல்லை';
+
+  @override
+  String get stockPhoneCardTitle => 'கடையின் சொந்த போன்';
+
+  @override
+  String get stockPhoneCardHint => 'பழுது முடிந்ததும் மீண்டும் கடையில் வரும்.';
+
+  @override
+  String get continueWithGoogle => 'Google மூலம் தொடரவும்';
+
+  @override
+  String get busyGoogle => 'Google திறக்கிறது…';
+
+  @override
+  String get orDivider => 'அல்லது';
+
+  @override
+  String get photoTaken => 'புகைப்படம் எடுக்கப்பட்டது';
+
+  @override
+  String get photoRetake => 'மீண்டும் எடு';
+
+  @override
+  String get idProofOnFile => 'கோப்பில் உள்ள அடையாளச் சான்று';
+
+  @override
+  String idProofFrom(String date) {
+    return '$date அன்று வாங்கிய போனிலிருந்து';
+  }
 
   @override
   String get moreChangeStatus => 'நிலையை மாற்று';

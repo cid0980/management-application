@@ -986,7 +986,7 @@ void main() {
   ) async {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
-    final router = await pumpApp(tester, auth);
+    final router = await pumpApp(tester, auth, size: const Size(400, 3200));
     router.go('/customers/c-1');
     await tester.pumpAndSettle();
     final row = find.byWidgetPredicate(
@@ -994,21 +994,24 @@ void main() {
           w.key is ValueKey<String> &&
           (w.key as ValueKey<String>).value.startsWith('history-'),
     );
-    await tester.scrollUntilVisible(
-      row.first,
-      300,
-      scrollable: find
-          .byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          )
-          .first,
-    );
     await tester.tap(row.first);
     await tester.pumpAndSettle();
     expect(locationOf(router), isNot('/customers/c-1'));
     router.pop();
     await tester.pumpAndSettle();
     expect(locationOf(router), '/customers/c-1');
+  });
+
+  testWidgets("the ID taken when a person sold a phone is on THEIR page "
+      'too, not only on the phone', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth, size: const Size(400, 3200));
+    router.go('/customers/c-1');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('customer-id-on-file')), findsOneWidget);
+    expect(find.text('ID proof on file'), findsOneWidget);
+    expect(find.byKey(const Key('customer-idcard-strip')), findsOneWidget);
   });
 
   testWidgets("a phone's page shows the declaration: ticks, ID photos, "
@@ -1052,6 +1055,73 @@ void main() {
     );
     expect(find.text('Not signed'), findsNothing);
     expect(find.text('Government photo ID checked'), findsOneWidget);
+  });
+
+  testWidgets('a phone on the bench shows its repair job, the job shows the '
+      'phone: the way back is two visible buttons', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth, size: const Size(400, 3200));
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('bench-card')), findsNothing);
+    await tapMoreRow(tester, 'phone-more', 'tile-repair');
+    await tester.tap(
+      find
+          .byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith(
+                  'option-stock-complaint-',
+                ),
+          )
+          .first,
+    );
+    await tester.tap(find.byKey(const Key('stock-send')));
+    await tester.pumpAndSettle();
+    ScaffoldMessenger.of(tester.element(find.byKey(const Key('phone-actions'))))
+        .clearSnackBars();
+    await tester.pumpAndSettle();
+
+    // The phone says where its job is, with one button to it.
+    expect(find.byKey(const Key('bench-card')), findsOneWidget);
+    expect(find.text('On the bench in Repairs'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('open-repair-job')));
+    await tester.tap(find.byKey(const Key('open-repair-job')));
+    await tester.pumpAndSettle();
+    // The job says it is the shop's own phone, with one button back.
+    expect(find.byKey(const Key('stock-phone-card')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('open-stock-phone-card')));
+    await tester.tap(find.byKey(const Key('open-stock-phone-card')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('phone-actions')), findsOneWidget);
+    expect(find.byKey(const Key('bench-card')), findsOneWidget);
+  });
+
+  testWidgets('a phone the old switch marked as being repaired, with no job, '
+      'offers to make the job', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth, size: const Size(400, 3200));
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    final repo = Provider.of<SecondHandRepository>(
+      tester.element(find.byKey(const Key('phone-actions'))),
+      listen: false,
+    );
+    await repo.setRepairing('sh-1', repairing: true);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('bench-card')), findsOneWidget);
+    expect(
+      find.text('Marked as being repaired, but there is no repair job for it.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('open-repair-job')), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('make-repair-job')));
+    await tester.tap(find.byKey(const Key('make-repair-job')));
+    await tester.pumpAndSettle();
+    // The same step as everywhere: what is wrong, who, by when.
+    expect(find.byKey(const Key('stock-send')), findsOneWidget);
   });
 
   testWidgets('repair done on a bought phone: the cost goes on it and the '

@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app/auth_state.dart';
+import '../../../data/second_hand_repository.dart';
+import '../../../data/service_repository.dart';
+import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/service/service_order.dart';
+import '../../../l10n/l10n.dart';
+import '../../widgets/input_sheet.dart';
+import '../../widgets/save_guard.dart';
+import 'send_to_repair_sheet.dart';
+
+/// SEND THE SHOP'S OWN PHONE TO REPAIR — THE ONE WAY, FROM EVERYWHERE
+///
+/// Asks what is wrong, who fixes it and by when, then makes a real job in
+/// Repairs (where the technician is told and the checklist is ticked) and
+/// marks the phone as being repaired. The phone page's "Repair" and the
+/// "Send to repair" switch on the purchase form both come here, so there is
+/// no second, lesser way of "repairing" a phone that is not a job anywhere.
+///
+/// The way back is two taps, both visible: the job shows the phone and the
+/// phone shows the job (`StockBenchCard`); when the repair is done the phone
+/// goes back on the shelf with its cost.
+///
+/// Returns the job, or null when it was cancelled or did not save.
+Future<ServiceOrder?> sendStockToRepair(
+  BuildContext context,
+  SecondHandDevice device,
+) async {
+  final service = context.read<ServiceRepository>();
+  final stock = context.read<SecondHandRepository>();
+  final l10n = context.l10n;
+  final me = context.read<AuthState>().user?.uid ?? '';
+  final messenger = ScaffoldMessenger.of(context);
+  final router = GoRouter.maybeOf(context);
+  final req = await showInputSheet<StockRepairRequest>(
+    context: context,
+    builder: (_) => const SendToRepairSheet(),
+  );
+  if (req == null || !context.mounted) return null;
+  final now = DateTime.now();
+  final job = await guardSave(context, () async {
+    final saved = await service.save(
+      ServiceOrder(
+        id: 'so-${now.millisecondsSinceEpoch}',
+        customerName: l10n.shopStockCustomer,
+        customerPhone: '',
+        stockDeviceId: device.id,
+        brand: device.brand,
+        model: device.model,
+        imei: device.imei,
+        complaints: req.complaints,
+        status: 'Received',
+        technician: req.technician,
+        technicianUid: req.technicianUid,
+        assignedAt: req.technicianUid.isEmpty ? null : now,
+        assignedBy: req.technicianUid.isEmpty ? '' : me,
+        receivedAt: now,
+        expectedCompletionAt: req.promisedAt,
+        createdAt: now,
+      ),
+    );
+    await stock.setRepairing(device.id, repairing: true);
+    return saved;
+  });
+  if (job != null && router != null) {
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.sentToRepair),
+        action: SnackBarAction(
+          label: l10n.openSaved,
+          onPressed: () => router.go('/service/${job.id}'),
+        ),
+      ),
+    );
+  }
+  return job;
+}

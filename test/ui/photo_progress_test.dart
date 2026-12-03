@@ -66,19 +66,20 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Making it smaller…'), findsOneWidget);
-    expect(find.text('1/3'), findsOneWidget);
+    expect(find.text('8%'), findsOneWidget);
+    expect(find.textContaining('/3'), findsNothing);
 
     uploader.report(PhotoStage.uploading, 0.45);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Uploading 45%'), findsOneWidget);
-    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('Uploading…'), findsOneWidget);
+    expect(find.text('47%'), findsOneWidget);
 
     uploader.upload.complete('fs://shops/s/photos/202612/1.jpg');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Adding it to the record…'), findsOneWidget);
-    expect(find.text('3/3'), findsOneWidget);
+    expect(find.text('92%'), findsOneWidget);
 
     added.complete();
     await tester.pumpAndSettle();

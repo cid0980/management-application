@@ -103,6 +103,8 @@ class ServiceDetailScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _Header(order: order, now: now),
+          // The shop's own phone: the way back to it, in view.
+          if (order.isShopStock) _StockPhoneCard(order: order),
           const SizedBox(height: 12),
           _WhereCard(order: order),
           // Near the top, where it is seen: how far the checks are, and the
@@ -321,48 +323,47 @@ class _VisitCard extends StatelessWidget {
     ];
     // A lone, closed job has nothing to show or add.
     if (others.isEmpty && order.closed) return const SizedBox.shrink();
+    final add = order.closed
+        ? null
+        : AddAnotherButton(
+            key: const Key('visit-add'),
+            label: l10n.visitAddPhone,
+            onPressed: () => openServiceSheet(context, sameVisitAs: order),
+          );
+    // Alone: just the button. With other phones: the list, then the button.
+    if (others.isEmpty) {
+      return KeyedSubtree(key: const Key('visit-card'), child: add!);
+    }
     return Card(
       key: const Key('visit-card'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (others.isNotEmpty) ...[
-              Text(
-                l10n.visitPhones,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            Text(
+              l10n.visitPhones,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
-              Text(
-                l10n.visitPhoneCount(visit.length),
-                style: theme.textTheme.bodySmall,
-              ),
-              for (final o in others)
-                ListTile(
-                  key: Key('visit-${o.id}'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.smartphone),
-                  title: Text(o.device.isEmpty ? o.orderNumber : o.device),
-                  subtitle: Text(
-                    '${o.orderNumber} · ${serviceStatusLabel(context, o.status)}',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _openOther(context, o),
+            ),
+            Text(
+              l10n.visitPhoneCount(visit.length),
+              style: theme.textTheme.bodySmall,
+            ),
+            for (final o in others)
+              ListTile(
+                key: Key('visit-${o.id}'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.smartphone),
+                title: Text(o.device.isEmpty ? o.orderNumber : o.device),
+                subtitle: Text(
+                  '${o.orderNumber} · ${serviceStatusLabel(context, o.status)}',
                 ),
-            ],
-            if (!order.closed)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: const Key('visit-add'),
-                  onPressed: () =>
-                      openServiceSheet(context, sameVisitAs: order),
-                  icon: const Icon(Icons.add_circle_outline),
-                  label: Text(l10n.visitAddPhone),
-                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _openOther(context, o),
               ),
+            if (add != null) ...[const SizedBox(height: 8), add],
           ],
         ),
       ),
@@ -1103,6 +1104,68 @@ class _ReturnDialogState extends State<_ReturnDialog> {
 /// cost (raw material, labour, each part) and what was made. After the
 /// hand-over this is the answer to "how much, how, for what" that only the
 /// print used to give.
+/// On a repair of the shop's own phone: which phone, and the way back to it.
+class _StockPhoneCard extends StatelessWidget {
+  const _StockPhoneCard({required this.order});
+
+  final ServiceOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('stock-phone-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FactIcon(
+                  Icons.smartphone_outlined,
+                  meaning: l10n.stockPhoneCardTitle,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.stockPhoneCardTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.stockPhoneCardHint,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const Key('open-stock-phone-card'),
+              onPressed: () => openPage(
+                context,
+                '/inventory/second-hand/${order.stockDeviceId}',
+              ),
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: Text(l10n.stockOpenPhone),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _RepairMoney extends StatelessWidget {
   const _RepairMoney({required this.order});
 

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/customer_repository.dart';
+import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
@@ -49,6 +50,7 @@ Future<Harness> pumpSales(
   List<Sale>? seed,
   List<Product>? productSeed,
   bool isAdmin = false,
+  InMemorySettingsStore? settings,
 }) async {
   tester.view.physicalSize = const Size(520, 3000);
   tester.view.devicePixelRatio = 1.0;
@@ -90,6 +92,8 @@ Future<Harness> pumpSales(
         ChangeNotifierProvider<ProductRepository>.value(value: products),
         ChangeNotifierProvider<SalesRepository>.value(value: sales),
         Provider<DraftStore>.value(value: InMemoryDraftStore()),
+        if (settings != null)
+          ChangeNotifierProvider<SettingsRepository>.value(value: settings),
       ],
       child: MaterialApp(home: screen),
     ),
@@ -117,6 +121,51 @@ Sale _completed({
 );
 
 void main() {
+  group('a whole-bill discount and the Family / Friends / Regular one', () {
+    testWidgets('the bill discount takes over: the percent steps aside and '
+        'its picker is hidden until the bill discount is removed', (
+      tester,
+    ) async {
+      final settings = InMemorySettingsStore();
+      addTearDown(settings.dispose);
+      await pumpSales(tester, const SaleForm(), settings: settings);
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('discount-type-Family')));
+      await tester.pumpAndSettle();
+      // 10% of 18,500.
+      expect(find.textContaining('1,850'), findsWidgets);
+
+      await tester.ensureVisible(find.byKey(const Key('sale-bill-discount')));
+      await tester.tap(find.byKey(const Key('sale-bill-discount')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('bill-discount-amount')),
+        '500',
+      );
+      await tester.enterText(
+        find.byKey(const Key('bill-discount-why')),
+        'Regular buyer',
+      );
+      await tester.tap(find.byKey(const Key('bill-discount-save')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('sale-bill-discount-line')), findsOneWidget);
+      expect(find.byKey(const Key('sale-discount-type')), findsNothing);
+      expect(find.textContaining('1,850'), findsNothing);
+
+      await tester.ensureVisible(
+        find.byKey(const Key('sale-bill-discount-remove')),
+      );
+      await tester.tap(find.byKey(const Key('sale-bill-discount-remove')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-discount-type')), findsOneWidget);
+    });
+  });
+
   group('the stock picker', () {
     testWidgets(
       'offers only sellable handsets, and says why the rest are not',

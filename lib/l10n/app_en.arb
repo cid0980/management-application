@@ -922,11 +922,11 @@
   "@addARepair": {
     "description": "Button"
   },
-  "stillOnTheBench": "Still on the bench",
+  "stillOnTheBench": "Send to repair after saving",
   "@stillOnTheBench": {
     "description": "Switch on the purchase form"
   },
-  "stillOnTheBenchHint": "Kept out of the sale picker until the repair is done.",
+  "stillOnTheBenchHint": "Saves the phone, then asks what is wrong and who fixes it. It becomes a job in Repairs and comes back to stock when the repair is done.",
   "@stillOnTheBenchHint": {
     "description": "Under that switch"
   },
@@ -3114,7 +3114,7 @@
   "helpAsking": "The price you want to sell this phone for. The green box below shows your profit straight away. If it turns red, you will lose money at this price.",
   "helpProfit": "Selling price minus everything spent: what you paid, repairs and other costs. Green means profit, red means loss.",
   "helpRepairs": "Work done to make this phone ready to sell, and what it cost. Example: new battery ₹800. It is added to the cost, so the profit stays correct.",
-  "helpBench": "Turn this on if the phone is still being repaired. It will not be shown as ready to sell until you turn it off.",
+  "helpBench": "Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day; the phone shows in Repairs, and goes back on the shelf when the repair is done.",
   "helpGrade": "A letter for how good the phone is. A: everything works. B: 1 to 3 things not working. C: 4 or more not working, or the display was replaced or has white spots. D: damaged, bent or iCloud locked. The app works it out from the checks — tap a letter to choose it yourself.",
   "helpChecklist": "Everything starts as Working. Tap Not working only for what is broken. For questions like \"Display replaced\", tap Yes only if it is true.",
   "helpPhotos": "Take photos of the phone. The first one must be the front. Photos prove what state the phone was in when you bought it.",
@@ -8275,7 +8275,7 @@
   "@locOffTitle": {
     "description": "UI text"
   },
-  "locOffBody": "Turn on location in the phone's settings, so the punch can show you are at the shop. Then try again.",
+  "locOffBody": "Turn on location in the phone's settings, so the punch can show you are at the shop. Tap the button: we take you there, and punch when you come back.",
   "@locOffBody": {
     "description": "UI text"
   },
@@ -8283,7 +8283,7 @@
   "@locDeniedTitle": {
     "description": "UI text"
   },
-  "locDeniedBody": "Allow location for this app in the phone's settings (Permissions, Location). Then try again.",
+  "locDeniedBody": "Allow location for this app in the phone's settings (Permissions, Location). Tap the button: we take you there, and punch when you come back.",
   "@locDeniedBody": {
     "description": "UI text"
   },
@@ -8295,7 +8295,7 @@
   "@locFailedBody": {
     "description": "UI text"
   },
-  "locOpenSettings": "Open settings",
+  "locOpenSettings": "Turn on location",
   "@locOpenSettings": {
     "description": "UI text"
   },
@@ -8491,6 +8491,71 @@
   "noSupplierGroup": "No supplier saved",
   "@noSupplierGroup": {
     "description": "UI text"
+  },
+  "locAllow": "Allow location",
+  "@locAllow": {
+    "description": "UI text"
+  },
+  "notSentToRepair": "not sent to repair (use Repair on its page)",
+  "@notSentToRepair": {
+    "description": "UI text"
+  },
+  "benchTitle": "On the bench in Repairs",
+  "@benchTitle": {
+    "description": "UI text"
+  },
+  "benchNoJob": "Marked as being repaired, but there is no repair job for it.",
+  "@benchNoJob": {
+    "description": "UI text"
+  },
+  "benchOpenJob": "Open the repair job",
+  "@benchOpenJob": {
+    "description": "UI text"
+  },
+  "benchMakeJob": "Make the repair job",
+  "@benchMakeJob": {
+    "description": "UI text"
+  },
+  "benchNoTechnician": "No technician yet",
+  "@benchNoTechnician": {
+    "description": "UI text"
+  },
+  "stockPhoneCardTitle": "The shop's own phone",
+  "@stockPhoneCardTitle": {
+    "description": "UI text"
+  },
+  "stockPhoneCardHint": "When it is repaired it goes back on the shelf.",
+  "@stockPhoneCardHint": {
+    "description": "UI text"
+  },
+  "continueWithGoogle": "Continue with Google",
+  "@continueWithGoogle": {
+    "description": "UI text"
+  },
+  "busyGoogle": "Opening Google…",
+  "@busyGoogle": {
+    "description": "UI text"
+  },
+  "orDivider": "or",
+  "@orDivider": {
+    "description": "UI text"
+  },
+  "photoTaken": "Photo taken",
+  "@photoTaken": {
+    "description": "UI text"
+  },
+  "photoRetake": "Retake photo",
+  "@photoRetake": {
+    "description": "UI text"
+  },
+  "idProofOnFile": "ID proof on file",
+  "@idProofOnFile": {
+    "description": "UI text"
+  },
+  "idProofFrom": "From the phone bought on {date}",
+  "@idProofFrom": {
+    "description": "UI text",
+    "placeholders": {"date": {"type": "String"}}
   },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {

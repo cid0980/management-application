@@ -90,6 +90,19 @@ const Map<String, String> kAuthMessages = {
   'operation-not-allowed': 'Email sign-in is not switched on for this app yet',
 };
 
+/// What to say when "Continue with Google" fails: never Firebase's wording.
+String googleErrorFor(String code) {
+  debugPrint('Google sign-in refused: $code');
+  return switch (code) {
+    'operation-not-allowed' =>
+      'Google sign-in is not switched on for this app yet',
+    'account-exists-with-different-credential' => 'That email already has an account with a password — sign in with the password',
+    'network-request-failed' => kAuthMessages['network-request-failed']!,
+    'user-disabled' => kAuthMessages['user-disabled']!,
+    _ => 'Google sign-in did not finish. Try again.',
+  };
+}
+
 /// What to show for a Firebase code this app does not know.
 ///
 /// Deliberately never `e.message`: see the note above [kAuthMessages]. The
@@ -555,6 +568,41 @@ class AuthState extends ChangeNotifier {
     } on FirebaseAuthException catch (e) {
       _error =
           kAuthMessages[e.code] ?? humanAuthMessage(e.code, signingUp: false);
+      _loading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// "Continue with Google": Firebase's own sign-in page for Google, in the
+  /// phone's browser, then back here signed in. The same account the shop
+  /// already has when the Google email matches an existing login of that
+  /// email; a new person simply has no shop yet and goes on to "Set up your
+  /// shop" like anyone new.
+  ///
+  /// Needs Google switched on under Authentication > Sign-in method in the
+  /// Firebase console; until then the person is told so, not shown a code.
+  /// Closing the Google page is not an error.
+  Future<bool> signInWithGoogle() async {
+    final a = auth;
+    if (a == null) return false;
+    _error = null;
+    _loading = true;
+    notifyListeners();
+    try {
+      await a.signInWithProvider(GoogleAuthProvider()..addScope('email'));
+      return true;
+    } on FirebaseAuthException catch (e) {
+      const closed = {
+        'canceled',
+        'cancelled',
+        'popup-closed-by-user',
+        'web-context-canceled',
+        'web-context-cancelled',
+        'cancelled-popup-request',
+        'user-cancelled',
+      };
+      _error = closed.contains(e.code) ? null : googleErrorFor(e.code);
       _loading = false;
       notifyListeners();
       return false;

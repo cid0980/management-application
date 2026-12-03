@@ -776,7 +776,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 } on ProviderNotFoundException {
                   types = const {};
                 }
-                if (types.isEmpty) {
+                if (types.isEmpty ||
+                    (_billDiscount > 0 && _discountType == null)) {
                   return const SizedBox.shrink();
                 }
                 const none = '';
@@ -1216,7 +1217,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// The whole-bill discount: never more than the lines come to, always
   /// with a reason, and the person who gave it kept (B8).
   Future<void> _askBillDiscount() async {
-    final max = billTotals(_items).total;
+    // The whole-bill discount stands in for the Family / Friends / Regular
+    // percent, so the most it can be is what the lines come to without it.
+    final max = billTotals([
+      for (var i = 0; i < _items.length; i++)
+        _items[i].copyWith(discount: _ownAt(i)),
+    ]).total;
     String who = _soldBy;
     try {
       who = context.read<AuthState>().user?.label ?? _soldBy;
@@ -1232,6 +1238,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _billDiscount = picked.$1;
       _billDiscountReason = picked.$2;
       _billDiscountBy = who;
+      // One kind of discount at a time: the group percent steps aside (and
+      // its picker is hidden) while a whole-bill discount is on.
+      _discountType = null;
+      for (var i = 0; i < _items.length; i++) {
+        _items[i] = _discounted(_items[i], own: _ownAt(i));
+      }
     });
     _recompute();
   }

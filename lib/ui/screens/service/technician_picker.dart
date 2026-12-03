@@ -7,6 +7,19 @@ import '../../../domain/shops/membership.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/shop_ui.dart';
 
+/// The person signed in, as the default for any "who" box: the one who is
+/// doing the thing is the answer nine times in ten, so the box starts there
+/// and changes only if needed. Empty when nobody is signed in (a test pumped
+/// bare).
+({String uid, String name}) signedInPerson(BuildContext context) {
+  try {
+    final me = context.read<AuthState>().user;
+    return (uid: me?.uid ?? '', name: me?.label ?? '');
+  } on ProviderNotFoundException {
+    return (uid: '', name: '');
+  }
+}
+
 /// WHO IS ON THE JOB: A STAFF MEMBER, NOT A TYPED NAME
 ///
 /// One sideways row: Nobody, then the shop's people. Picking one links the

@@ -41,8 +41,9 @@ class SendToRepairSheet extends StatefulWidget {
 
 class _SendToRepairSheetState extends State<SendToRepairSheet> {
   final _picked = <String>{};
-  String _techUid = '';
-  String _tech = '';
+  // Whoever is signed in, until somebody else is picked.
+  late String _techUid = signedInPerson(context).uid;
+  late String _tech = signedInPerson(context).name;
   late DateTime _promised = _tomorrowAt6();
   String? _error;
 

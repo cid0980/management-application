@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 /// the thumb is at the bottom, the keyboard comes up from the bottom, and the
 /// app's own forms already open there — so these do too. The box keeps clear
 /// of the keyboard, and the buttons sit side by side at full width like the
-/// forms' own Save buttons.
+/// forms' own Save buttons (stacked when there are three or more).
 ///
 /// "Are you sure?" and "that did not save" come up the same way
 /// ([confirmSheet], [showMessageSheet]): nothing in the app pops up in the
@@ -68,14 +68,29 @@ class InputSheet extends StatelessWidget {
                 data: TextButtonThemeData(
                   style: theme.outlinedButtonTheme.style,
                 ),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < actions.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 12),
-                      Expanded(child: actions[i]),
-                    ],
-                  ],
-                ),
+                // Two buttons sit side by side. Three or more would be
+                // crushed into thin strips (and cut in Tamil), so they are
+                // stacked at full width, the last one - the main action - on
+                // top, the way the Cancel-then-Save order reads upwards.
+                child: actions.length <= 2
+                    ? Row(
+                        children: [
+                          for (var i = 0; i < actions.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 12),
+                            Expanded(child: actions[i]),
+                          ],
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = actions.length - 1; i >= 0; i--) ...[
+                            if (i < actions.length - 1)
+                              const SizedBox(height: 10),
+                            actions[i],
+                          ],
+                        ],
+                      ),
               ),
             ],
           ],

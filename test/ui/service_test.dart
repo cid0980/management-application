@@ -1239,6 +1239,58 @@ void main() {
       expect(o.assignedAt, isNotNull);
     });
 
+    Future<void> fillNewRepair(WidgetTester tester) async {
+      await tester.tap(find.text('New repair'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('service-customerPhone')),
+        '9876543210',
+      );
+      await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
+      await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
+      await tester.enterText(
+        find.byKey(const Key('service-complaintFind')),
+        'charging',
+      );
+      await tester.pumpAndSettle();
+      final complaint = find.widgetWithText(FilterChip, 'Not charging');
+      await tester.ensureVisible(complaint);
+      await tester.tap(complaint);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('service-estimatedPrice')),
+        '1500',
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a new repair already has whoever is signed in as its '
+        'technician: nobody has to be picked', (tester) async {
+      final store = await pumpService(tester, const ServiceListScreen());
+      await fillNewRepair(tester);
+      final save = find.widgetWithText(FilledButton, 'Save');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final o = store.orders.single;
+      expect(o.technicianUid, isNotEmpty);
+      expect(o.technician, isNotEmpty);
+    });
+
+    testWidgets('and "Nobody" is still one tap away', (tester) async {
+      final store = await pumpService(tester, const ServiceListScreen());
+      await fillNewRepair(tester);
+      final none = find.byKey(const Key('technician-none'));
+      await tester.ensureVisible(none);
+      await tester.tap(none);
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, 'Save');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(store.orders.single.technicianUid, isEmpty);
+    });
+
     testWidgets('the owner changes it from the repair page; a typed name '
         'shows as not linked', (tester) async {
       final store = await pumpService(

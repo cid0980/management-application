@@ -42,6 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _signingUp = false;
   bool _busy = false;
+  bool _googleBusy = false;
 
   /// The eye on the password box: shows what was typed, to check it.
   bool _showPassword = false;
@@ -88,6 +89,12 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
     if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _google(AuthState auth) async {
+    setState(() => _googleBusy = true);
+    await auth.signInWithGoogle();
+    if (mounted) setState(() => _googleBusy = false);
   }
 
   @override
@@ -258,6 +265,28 @@ class _LoginScreenState extends State<LoginScreen> {
           : context.l10n.busySigningIn,
       onPressed: () => _submit(auth),
       label: _signingUp ? context.l10n.createAccount : context.l10n.signIn,
+    ),
+    const SizedBox(height: 16),
+    Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(context.l10n.orDivider, style: theme.textTheme.bodySmall),
+        ),
+        const Expanded(child: Divider()),
+      ],
+    ),
+    const SizedBox(height: 16),
+    BusyButton(
+      key: const Key('login-google'),
+      outlined: true,
+      busy: _googleBusy,
+      busyLabel: context.l10n.busyGoogle,
+      onPressed: () => _google(auth),
+      label: context.l10n.continueWithGoogle,
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+      icon: Icons.g_mobiledata,
     ),
     const SizedBox(height: 8),
     TextButton(

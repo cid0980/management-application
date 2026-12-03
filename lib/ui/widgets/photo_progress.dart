@@ -34,6 +34,18 @@ String photoStageText(AppLocalizations l10n, PhotoStage stage, double? f) =>
       PhotoStage.saving => l10n.photoSavingToRecord,
     };
 
+/// The one percent the ring shows: how far across all three steps.
+int photoPercent(PhotoStage stage, double? fraction) =>
+    ((photoOverall(stage, fraction) ?? 0) * 100).round();
+
+/// What it is doing, in words only (the ring carries the number).
+String photoStageWords(AppLocalizations l10n, PhotoStage stage) =>
+    switch (stage) {
+      PhotoStage.shrinking => l10n.photoShrinking,
+      PhotoStage.uploading => l10n.photoUploadingStart,
+      PhotoStage.saving => l10n.photoSavingToRecord,
+    };
+
 /// The ring, the step number and the words for one photo on its way. Used by
 /// every place a photo is added.
 class PhotoProgressBody extends StatelessWidget {
@@ -54,7 +66,7 @@ class PhotoProgressBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final size = compact ? 40.0 : 48.0;
+    final size = compact ? 44.0 : 56.0;
     return Semantics(
       liveRegion: true,
       label:
@@ -83,9 +95,11 @@ class PhotoProgressBody extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${photoStep(stage)}/3',
+                  '${photoPercent(stage, fraction)}%',
+                  key: const Key('photo-percent'),
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w800,
+                    fontSize: compact ? 11 : 13,
                   ),
                 ),
               ],
@@ -93,7 +107,7 @@ class PhotoProgressBody extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            photoStageText(l10n, stage, fraction),
+            photoStageWords(l10n, stage),
             textAlign: TextAlign.center,
             maxLines: 2,
             style: TextStyle(

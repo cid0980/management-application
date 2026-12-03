@@ -45,6 +45,7 @@ import '../../widgets/contact_buttons.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
+import '../../widgets/photo_strip.dart';
 import '../../widgets/loading.dart';
 
 /// ONE CUSTOMER, AND EVERYTHING THE SHOP HAS DONE WITH THEM
@@ -599,6 +600,35 @@ class _SoldToShopState extends State<_SoldToShop> {
       [context.watch<SecondHandRepository>().devices, _older],
       (d) => d.id,
     ).where((d) => samePhone(d.sellerPhone, widget.customer.phone));
+    // The ID taken when they sold a phone, on THEIR page too: the newest
+    // purchase that has any ID on it.
+    final withId =
+        soldToShop
+            .where(
+              (d) =>
+                  d.idCardPhotos.any((p) => p.isNotEmpty) ||
+                  d.extraIds.any((e) => e.photo.isNotEmpty) ||
+                  d.sellerPhoto.isNotEmpty ||
+                  d.sellerIdProof.isNotEmpty,
+            )
+            .toList()
+          ..sort(
+            (a, b) => (b.purchasedAt ?? b.createdAt ?? DateTime(2000))
+                .compareTo(a.purchasedAt ?? a.createdAt ?? DateTime(2000)),
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (withId.isNotEmpty) _IdOnFile(device: withId.first),
+        _soldList(context, soldToShop),
+      ],
+    );
+  }
+
+  Widget _soldList(
+    BuildContext context,
+    Iterable<SecondHandDevice> soldToShop,
+  ) {
     return ListSection(
       title: context.l10n.soldToTheShop,
       empty: context.l10n.nothingYet,
@@ -615,6 +645,62 @@ class _SoldToShopState extends State<_SoldToShop> {
             onTap: () => openPage(context, '/inventory/second-hand/${d.id}'),
           ),
       ],
+    );
+  }
+}
+
+/// The ID proof kept for a person who sold the shop a phone: its reference
+/// and the photos, each opening full screen with a tap.
+class _IdOnFile extends StatelessWidget {
+  const _IdOnFile({required this.device});
+
+  final SecondHandDevice device;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final when = device.purchasedAt ?? device.createdAt;
+    final day = when == null ? '' : formatDay(when);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        key: const Key('customer-id-on-file'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.idProofOnFile, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 2),
+          Text(
+            device.sellerIdProof.isEmpty
+                ? l10n.idProofFrom(day)
+                : '${device.sellerIdProof} · ${l10n.idProofFrom(day)}',
+            style: theme.textTheme.bodySmall,
+          ),
+          PhotoStrip(
+            keyPrefix: 'customer-idcard',
+            title: l10n.idCardPhotosTitle,
+            photos: device.idCardPhotos,
+            slots: 2,
+          ),
+          for (final (i, e) in device.extraIds.indexed)
+            if (e.photo.isNotEmpty)
+              PhotoStrip(
+                keyPrefix: 'customer-extra-id-$i',
+                title: e.type.isEmpty
+                    ? l10n.extraIdTitle(i + 2)
+                    : '${l10n.extraIdTitle(i + 2)} · ${shopValue(context, e.type)}',
+                photos: [e.photo],
+                slots: 1,
+              ),
+          if (device.sellerPhoto.isNotEmpty)
+            PhotoStrip(
+              keyPrefix: 'customer-seller-photo',
+              title: l10n.sellerLivePhoto,
+              photos: [device.sellerPhoto],
+              slots: 1,
+            ),
+        ],
+      ),
     );
   }
 }

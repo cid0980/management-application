@@ -34,10 +34,9 @@ import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/labels/label_target.dart';
 import '../../theme/app_theme.dart';
 import 'second_hand_form_sheet.dart';
-import 'send_to_repair_sheet.dart';
+import 'send_stock_to_repair.dart';
 import '../../widgets/issue_picker.dart';
 import '../../../data/service_repository.dart';
-import '../../../domain/service/service_order.dart';
 import '../../../domain/service/order_validation.dart';
 import 'stock_badges.dart';
 import '../../../l10n/l10n.dart';
@@ -181,6 +180,8 @@ class SecondHandDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _OwedLine(device: device),
+          // On the bench: where the job is, and the way to it.
+          if (device.isBeingRepaired) _BenchCard(device: device),
           // The same phone, sold before and bought again (fix prompt 108, B7).
           _SoldBefore(device: device),
           _BatchCard(device: device, batch: batchOf(device, repo.devices)),
@@ -531,58 +532,8 @@ class _Actions extends StatelessWidget {
   /// repair came straight out of the profit.
   /// The shop's own phone goes to the bench as a job in Repairs: the
   /// technician is told, and the checklist is ticked there like any job.
-  Future<void> _sendToRepair(
-    BuildContext context,
-    SecondHandRepository repo,
-  ) async {
-    final service = context.read<ServiceRepository>();
-    final l10n = context.l10n;
-    final me = context.read<AuthState>().user?.uid ?? '';
-    final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
-    final req = await showInputSheet<StockRepairRequest>(
-      context: context,
-      builder: (_) => const SendToRepairSheet(),
-    );
-    if (req == null || !context.mounted) return;
-    final now = DateTime.now();
-    ServiceOrder? job;
-    await _run(context, () async {
-      job = await service.save(
-        ServiceOrder(
-          id: 'so-${now.millisecondsSinceEpoch}',
-          customerName: l10n.shopStockCustomer,
-          customerPhone: '',
-          stockDeviceId: device.id,
-          brand: device.brand,
-          model: device.model,
-          imei: device.imei,
-          complaints: req.complaints,
-          status: 'Received',
-          technician: req.technician,
-          technicianUid: req.technicianUid,
-          assignedAt: req.technicianUid.isEmpty ? null : now,
-          assignedBy: req.technicianUid.isEmpty ? '' : me,
-          receivedAt: now,
-          expectedCompletionAt: req.promisedAt,
-          createdAt: now,
-        ),
-      );
-      await repo.setRepairing(device.id, repairing: true);
-    }, '');
-    final saved = job;
-    if (saved != null && context.mounted) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.sentToRepair),
-          action: SnackBarAction(
-            label: l10n.openSaved,
-            onPressed: () => router.go('/service/${saved.id}'),
-          ),
-        ),
-      );
-    }
-  }
+  Future<void> _sendToRepair(BuildContext context, SecondHandRepository repo) =>
+      sendStockToRepair(context, device);
 
   Future<void> _repairDone(
     BuildContext context,
@@ -812,6 +763,81 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
   }
 }
 
+/// A phone being repaired: its job in Repairs, with one button to it. A phone
+/// marked as being repaired that has no job (the old switch did that) says so
+/// and offers to make the job, so every phone on the bench is somewhere in
+/// Repairs.
+class _BenchCard extends StatelessWidget {
+  const _BenchCard({required this.device});
+
+  final SecondHandDevice device;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final job = context
+        .watch<ServiceRepository>()
+        .orders
+        .where((o) => o.stockDeviceId == device.id && !o.closed)
+        .firstOrNull;
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('bench-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FactIcon(Icons.build_outlined, meaning: l10n.benchTitle),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.benchTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        job == null
+                            ? l10n.benchNoJob
+                            : [
+                                shopValue(context, job.status),
+                                job.technician.isEmpty
+                                    ? l10n.benchNoTechnician
+                                    : job.technician,
+                                if (job.expectedCompletionAt != null)
+                                  '${l10n.promised}: ${formatDay(job.expectedCompletionAt!)}',
+                              ].join(' · '),
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: Key(job == null ? 'make-repair-job' : 'open-repair-job'),
+              onPressed: job == null
+                  ? () => sendStockToRepair(context, device)
+                  : () => context.go('/service/${job.id}'),
+              icon: Icon(job == null ? Icons.add : Icons.open_in_new, size: 18),
+              label: Text(job == null ? l10n.benchMakeJob : l10n.benchOpenJob),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The other phones bought from this seller at the same time, and a way to
 /// buy one more from them.
 class _BatchCard extends StatelessWidget {
@@ -828,52 +854,48 @@ class _BatchCard extends StatelessWidget {
       for (final d in batch)
         if (d.id != device.id) d,
     ];
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: Card(
-        key: const Key('batch-card'),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (others.isNotEmpty) ...[
-                Text(
-                  l10n.boughtTogether,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  l10n.boughtTogetherCount(batch.length),
-                  style: theme.textTheme.bodySmall,
-                ),
-                for (final d in others)
-                  ListTile(
-                    key: Key('batch-${d.id}'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.smartphone),
-                    title: Text(d.title),
-                    // What was paid is cost: not for staff (report 2 #1).
-                    subtitle: canSeeMargins(context)
-                        ? Text(rupees(d.purchasePrice))
-                        : null,
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _open(context, d),
-                  ),
-              ],
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: const Key('batch-add'),
-                  onPressed: () =>
-                      openPurchaseSheet(context, sameSellerAs: device),
-                  icon: const Icon(Icons.add_circle_outline),
-                  label: Text(l10n.buyAnotherFromSeller),
-                ),
+    final add = AddAnotherButton(
+      key: const Key('batch-add'),
+      label: l10n.buyAnotherFromSeller,
+      onPressed: () => openPurchaseSheet(context, sameSellerAs: device),
+    );
+    // Alone: just the button. With other phones: the list, then the button.
+    if (others.isEmpty) {
+      return KeyedSubtree(key: const Key('batch-card'), child: add);
+    }
+    return Card(
+      key: const Key('batch-card'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.boughtTogether,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
-            ],
-          ),
+            ),
+            Text(
+              l10n.boughtTogetherCount(batch.length),
+              style: theme.textTheme.bodySmall,
+            ),
+            for (final d in others)
+              ListTile(
+                key: Key('batch-${d.id}'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.smartphone),
+                title: Text(d.title),
+                // What was paid is cost: not for staff (report 2 #1).
+                subtitle: canSeeMargins(context)
+                    ? Text(rupees(d.purchasePrice))
+                    : null,
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(context, d),
+              ),
+            const SizedBox(height: 8),
+            add,
+          ],
         ),
       ),
     );

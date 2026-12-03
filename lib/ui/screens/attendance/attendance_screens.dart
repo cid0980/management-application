@@ -68,8 +68,39 @@ class PunchCard extends StatefulWidget {
   State<PunchCard> createState() => _PunchCardState();
 }
 
-class _PunchCardState extends State<PunchCard> {
+class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
   bool _busy = false;
+
+  /// Set when the person is sent to the phone's settings to turn location
+  /// on: coming back to the app runs the punch again, so they do not have
+  /// to find the button a second time. Only for a few minutes, so a later,
+  /// unrelated return to the app never punches by itself.
+  VoidCallback? _afterSettings;
+  DateTime? _sentToSettingsAt;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final retry = _afterSettings;
+    final sent = _sentToSettingsAt;
+    _afterSettings = null;
+    _sentToSettingsAt = null;
+    if (retry == null || sent == null) return;
+    if (DateTime.now().difference(sent) > const Duration(minutes: 5)) return;
+    if (mounted) retry();
+  }
 
   /// What the punch is doing now, for the button to say.
   PunchStage? _stage;
@@ -141,27 +172,53 @@ class _PunchCardState extends State<PunchCard> {
           FixProblem.denied => (l10n.locDeniedTitle, l10n.locDeniedBody),
           _ => (l10n.locFailedTitle, l10n.locFailedBody),
         };
+        final canFixInSettings =
+            problem == FixProblem.serviceOff || problem == FixProblem.denied;
         return InputSheet(
-          title: Text(title, key: const Key('loc-help-title')),
+          title: Row(
+            children: [
+              Icon(
+                Icons.location_off_outlined,
+                color: Theme.of(sheet).colorScheme.error,
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text(title, key: const Key('loc-help-title'))),
+            ],
+          ),
           content: Text(body),
+          // Listed first-to-last as they read from the bottom: the sheet
+          // stacks three buttons with the last one on top.
           actions: [
             TextButton(
               key: const Key('loc-send-owner'),
               onPressed: () => Navigator.of(sheet).pop('owner'),
               child: Text(l10n.locSendOwner),
             ),
-            if (problem == FixProblem.serviceOff ||
-                problem == FixProblem.denied)
+            if (canFixInSettings)
               OutlinedButton(
+                key: const Key('loc-try-again'),
+                onPressed: () => Navigator.of(sheet).pop('again'),
+                child: Text(l10n.tryAgain),
+              ),
+            // The one thing to do: turn it on. Where there is nothing to
+            // switch (the reading failed), Try again is the main button.
+            if (canFixInSettings)
+              FilledButton.icon(
                 key: const Key('loc-open-settings'),
                 onPressed: () => Navigator.of(sheet).pop('settings'),
-                child: Text(l10n.locOpenSettings),
+                icon: const Icon(Icons.location_on_outlined),
+                label: Text(
+                  problem == FixProblem.denied
+                      ? l10n.locAllow
+                      : l10n.locOpenSettings,
+                ),
+              )
+            else
+              FilledButton(
+                key: const Key('loc-try-again'),
+                onPressed: () => Navigator.of(sheet).pop('again'),
+                child: Text(l10n.tryAgain),
               ),
-            FilledButton(
-              key: const Key('loc-try-again'),
-              onPressed: () => Navigator.of(sheet).pop('again'),
-              child: Text(l10n.tryAgain),
-            ),
           ],
         );
       },
@@ -169,6 +226,8 @@ class _PunchCardState extends State<PunchCard> {
     if (!mounted || choice == null) return;
     switch (choice) {
       case 'settings':
+        _afterSettings = () => _punch(repo, kind);
+        _sentToSettingsAt = DateTime.now();
         await openPhoneSettingsFor(problem);
       case 'again':
         await _punch(repo, kind);
