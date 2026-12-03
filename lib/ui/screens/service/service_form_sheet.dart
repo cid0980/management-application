@@ -7,6 +7,8 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
+import '../../widgets/new_option.dart';
+
 import '../../../domain/common/money.dart';
 
 import '../../widgets/fact_icons.dart';
@@ -599,6 +601,13 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 _c['brand']!.text = v;
                 _recompute();
               },
+              // A brand the shop has not got: "+ New", filed on the list.
+              addLabel: context.l10n.addOptionNamed,
+              onAdd: (v) {
+                fileOption(context, OptionKind.brands, v);
+                _c['brand']!.text = v;
+                _recompute();
+              },
             ),
             _field(
               'model',
@@ -618,6 +627,18 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 _c['model']!.text = v;
                 _recompute();
               },
+              // Under the brand picked: a model the shop has not got.
+              addLabel: context.l10n.addOptionNamed,
+              onAdd: _c['brand']!.text.trim().isEmpty
+                  ? null
+                  : (v) {
+                      context.read<SettingsRepository>().addModel(
+                        _c['brand']!.text.trim(),
+                        v,
+                      );
+                      _c['model']!.text = v;
+                      _recompute();
+                    },
             ),
             _field(
               'imei',
@@ -685,6 +706,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 setState(() => _lockType = t);
                 _recompute();
               },
+              addLabel: context.l10n.addOptionNamed,
+              onAdd: (t) {
+                fileOption(context, OptionKind.lockTypes, t);
+                setState(() => _lockType = t);
+                _recompute();
+              },
             ),
             // A phone that cannot be unlocked cannot be tested, and an
             // untested job comes straight back.
@@ -749,6 +776,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 );
                 _recompute();
               },
+              onAdd: (a) {
+                fileOption(context, OptionKind.accessories, a);
+                setState(() => _accessories.add(a));
+                _recompute();
+              },
             ),
           ]),
           _Section(context.l10n.issuesAndComplaints, required: true, [
@@ -783,6 +815,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   on ? _complaints.add(c) : _complaints.remove(c);
                   // Picked: back to the whole row for the next one.
                   if (on) _complaintFind.clear();
+                });
+                _recompute();
+              },
+              // An issue the list does not have: "+ New", or "+ Add …" for
+              // what is typed in the find box. Close to one it has (battery
+              // dropping ~ battery drain): asked first.
+              onAdd: (c) {
+                fileOption(context, OptionKind.complaintTypes, c);
+                setState(() {
+                  _complaints.add(c);
+                  _complaintFind.clear();
                 });
                 _recompute();
               },

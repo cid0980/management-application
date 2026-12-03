@@ -6859,4 +6859,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get moreChangeStatus => 'स्थिति बदलें';
+
+  @override
+  String get similarTitle => 'पहले से मौजूद जैसा लगता है';
+
+  @override
+  String similarBody(String value) {
+    return '“$value” सूची में मौजूद के करीब है। वही इस्तेमाल करें, या इसे नया जोड़ें?';
+  }
+
+  @override
+  String similarUse(String value) {
+    return '“$value” इस्तेमाल करें';
+  }
+
+  @override
+  String similarAddNew(String value) {
+    return '“$value” को नया जोड़ें';
+  }
+
+  @override
+  String addOptionNamed(String value) {
+    return '“$value” जोड़ें';
+  }
 }

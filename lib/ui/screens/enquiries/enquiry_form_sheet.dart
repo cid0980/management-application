@@ -5,6 +5,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/new_option.dart';
+
 import '../../../app/auth_state.dart';
 import '../service/technician_picker.dart';
 
@@ -397,6 +399,12 @@ class _EnquiryFormState extends State<EnquiryForm>
                 _c['brand']!.text = v;
                 _recompute();
               },
+              addLabel: context.l10n.addOptionNamed,
+              onAdd: (v) {
+                fileOption(context, OptionKind.brands, v);
+                _c['brand']!.text = v;
+                _recompute();
+              },
             ),
             _field('model', context.l10n.modelIfNamed, errors),
             // No brand yet: every model in Settings as "Brand Model", so one
@@ -432,6 +440,15 @@ class _EnquiryFormState extends State<EnquiryForm>
                   modelRecords(context),
                 ),
                 onPicked: (v) {
+                  _c['model']!.text = v;
+                  _recompute();
+                },
+                addLabel: context.l10n.addOptionNamed,
+                onAdd: (v) {
+                  context.read<SettingsRepository>().addModel(
+                    _c['brand']!.text.trim(),
+                    v,
+                  );
                   _c['model']!.text = v;
                   _recompute();
                 },

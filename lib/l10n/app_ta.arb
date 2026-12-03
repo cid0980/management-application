@@ -1944,5 +1944,10 @@
   "stepResumeApproval": "வாடிக்கையாளர் சம்மதித்தார்: வேலைக்குத் திரும்பு",
   "moreButton": "மேலும்",
   "moreRepairTitle": "இந்தப் பழுதுக்கு மேலும்",
-  "moreChangeStatus": "நிலையை மாற்று"
+  "moreChangeStatus": "நிலையை மாற்று",
+  "similarTitle": "ஏற்கெனவே உள்ளதைப் போல் தெரிகிறது",
+  "similarBody": "“{value}” பட்டியலில் உள்ளதற்கு நெருக்கமாக உள்ளது. அதையே பயன்படுத்தவா, அல்லது புதியதாகச் சேர்க்கவா?",
+  "similarUse": "“{value}” ஐப் பயன்படுத்து",
+  "similarAddNew": "“{value}” ஐ புதியதாகச் சேர்",
+  "addOptionNamed": "“{value}” ஐச் சேர்"
 }

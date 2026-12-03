@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/new_option.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../../data/settings_repository.dart';
@@ -69,6 +72,14 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
               on ? _picked.add(c) : _picked.remove(c);
               _error = null;
             }),
+            // An issue the list does not have, filed on it and picked.
+            onAdd: (c) {
+              fileOption(context, OptionKind.complaintTypes, c);
+              setState(() {
+                _picked.add(c);
+                _error = null;
+              });
+            },
           ),
           if (_error != null)
             Padding(

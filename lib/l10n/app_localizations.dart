@@ -11805,6 +11805,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like one you already have'**
+  String get similarTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'“{value}” is close to one on the list. Use that one, or add yours as a new one?'**
+  String similarBody(String value);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Use “{value}”'**
+  String similarUse(String value);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{value}” as new'**
+  String similarAddNew(String value);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{value}”'**
+  String addOptionNamed(String value);
 }
 
 class _AppLocalizationsDelegate

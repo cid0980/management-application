@@ -3,6 +3,8 @@ import '../../widgets/discard_guard.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/new_option.dart';
+
 import '../../widgets/input_rules.dart';
 
 import 'package:provider/provider.dart';
@@ -284,6 +286,15 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
                 _kind = k;
                 if (_block == ExpenseBlock.noKind) _block = null;
               }),
+              // A kind of spending the list does not have (Internet, say).
+              addKey: const Key('expense-kind-new'),
+              onAdd: (k) {
+                fileOption(context, OptionKind.expenseKinds, k);
+                setState(() {
+                  _kind = k;
+                  if (_block == ExpenseBlock.noKind) _block = null;
+                });
+              },
             ),
           ),
           if (_block == ExpenseBlock.noKind)

@@ -639,6 +639,101 @@ void main() {
     });
   });
 
+  group('adding an option from the repair form (+ New)', () {
+    Future<void> openForm(WidgetTester tester) async {
+      await pumpService(tester, const ServiceListScreen());
+      await tester.tap(find.text('New repair'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> addNew(WidgetTester tester, String key, String value) async {
+      final chip = find.byKey(Key(key));
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('new-value')), value);
+      await tester.tap(find.byKey(const Key('new-value-save')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a complaint close to one the shop has asks first (battery '
+        'dropping ~ battery draining); adding it anyway files and picks it', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await addNew(tester, 'new-complaint', 'Battery dropping');
+      expect(find.byKey(const Key('similar-title')), findsOneWidget);
+      expect(find.text('Use “Battery draining”'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('similar-add-new')));
+      await tester.pumpAndSettle();
+      expect(
+        lastSettings.settings
+            .list(OptionKind.complaintTypes)
+            .contains('Battery dropping'),
+        isTrue,
+      );
+      // And it is picked.
+      final chip = find.byKey(const Key('option-complaint-Battery dropping'));
+      expect(chip, findsOneWidget);
+      expect(tester.widget<FilterChip>(chip).selected, isTrue);
+    });
+
+    testWidgets('choosing the one the shop has adds nothing new', (
+      tester,
+    ) async {
+      await openForm(tester);
+      final before = lastSettings.settings
+          .list(OptionKind.complaintTypes)
+          .length;
+      await addNew(tester, 'new-complaint', 'Battery dropping');
+      await tester.tap(find.byKey(const Key('similar-use-Battery draining')));
+      await tester.pumpAndSettle();
+      expect(
+        lastSettings.settings.list(OptionKind.complaintTypes).length,
+        before,
+      );
+      final chip = find.byKey(const Key('option-complaint-Battery draining'));
+      expect(tester.widget<FilterChip>(chip).selected, isTrue);
+    });
+
+    testWidgets('an issue nothing like the list is added at once', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await addNew(tester, 'new-complaint', 'Phone keeps restarting');
+      expect(find.byKey(const Key('similar-title')), findsNothing);
+      expect(
+        lastSettings.settings
+            .list(OptionKind.complaintTypes)
+            .contains('Phone keeps restarting'),
+        isTrue,
+      );
+    });
+
+    testWidgets('what was left with the phone can be added too', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await addNew(tester, 'new-accessory', 'Tripod');
+      expect(
+        lastSettings.settings.list(OptionKind.accessories).contains('Tripod'),
+        isTrue,
+      );
+      final chip = find.byKey(const Key('option-accessory-Tripod'));
+      expect(tester.widget<FilterChip>(chip).selected, isTrue);
+    });
+
+    testWidgets('and so can a lock type', (tester) async {
+      await openForm(tester);
+      await addNew(tester, 'new-lock', 'Iris scan');
+      expect(
+        lastSettings.settings.list(OptionKind.lockTypes).contains('Iris scan'),
+        isTrue,
+      );
+    });
+  });
+
   group('what an intake files', () {
     testWidgets('a complaint the shop has never seen joins the list', (
       tester,

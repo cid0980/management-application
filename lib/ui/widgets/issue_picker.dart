@@ -5,6 +5,7 @@ import '../../data/settings_repository.dart';
 import '../../domain/service/complaints.dart' show kComplaintTypes;
 import '../../domain/settings/shop_settings.dart';
 import '../../l10n/l10n.dart';
+import 'new_option.dart';
 import 'shop_ui.dart';
 
 /// THE SHOP'S ISSUES, PICKED NOT TYPED
@@ -13,6 +14,7 @@ import 'shop_ui.dart';
 /// Complaint types): a box that only narrows the row, and the sideways row
 /// to tap, one or more. Used wherever a repair is described — a repair job,
 /// and the repairs done to a bought phone — so there is one list, not two.
+/// An issue that is not on it can be added right here ("+ New").
 class IssuePicker extends StatefulWidget {
   const IssuePicker({
     super.key,
@@ -88,6 +90,13 @@ class _IssuePickerState extends State<IssuePicker> {
             ];
             if (on) _find.clear();
             widget.onChanged(next);
+          },
+          // An issue the list does not have: filed on it and picked, after
+          // the "looks like one you have" check.
+          onAdd: (v) {
+            fileOption(context, OptionKind.complaintTypes, v);
+            _find.clear();
+            widget.onChanged([...widget.picked, v]);
           },
         ),
       ],

@@ -8358,5 +8358,45 @@
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"
+  },
+  "similarTitle": "Looks like one you already have",
+  "@similarTitle": {
+    "description": "UI text"
+  },
+  "similarBody": "“{value}” is close to one on the list. Use that one, or add yours as a new one?",
+  "@similarBody": {
+    "description": "UI text",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "similarUse": "Use “{value}”",
+  "@similarUse": {
+    "description": "UI text",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "similarAddNew": "Add “{value}” as new",
+  "@similarAddNew": {
+    "description": "UI text",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "addOptionNamed": "Add “{value}”",
+  "@addOptionNamed": {
+    "description": "UI text",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   }
 }

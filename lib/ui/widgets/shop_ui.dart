@@ -1,4 +1,4 @@
-import 'input_sheet.dart';
+import 'new_option.dart';
 
 import 'package:flutter/material.dart';
 
@@ -770,11 +770,33 @@ class PickRow extends StatelessWidget {
     this.leadingOf,
     this.addLabel,
     this.onAdd,
+    this.similarWords = false,
   });
 
   /// In the order they are offered: most used, or by name/size.
   final List<String> values;
   final ValueChanged<String> onPicked;
+
+  /// Whether sharing a word makes a new value "close to" an old one (true for
+  /// complaints and the like; false for brands, colours and sizes).
+  final bool similarWords;
+
+  /// "+ Add …" and "+ New" both go through the one check: a value that is
+  /// close to one on the list asks first (fix prompt, after build 119).
+  Future<void> _add(BuildContext context, String? typedValue) async {
+    final r = await askNewOption(
+      context,
+      existing: values,
+      sharedWords: similarWords,
+      typed: typedValue,
+    );
+    if (r == null) return;
+    if (r.isNew) {
+      onAdd!(r.value);
+    } else {
+      onPicked(r.value);
+    }
+  }
 
   /// What is in the box now.
   final String typed;
@@ -823,54 +845,61 @@ class PickRow extends StatelessWidget {
         height: 40,
         // A faded right edge while more is hidden (#23).
         child: EdgeFade(
-          child: ListView(
+          child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            children: [
-              for (final v in shown)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
-                    key: prefix == null ? null : Key('option-$prefix-$v'),
-                    // Built-in values in the phone's language (FM #24).
-                    label: Text(shopValue(context, v)),
-                    avatar: leadingOf?.call(v),
-                    showCheckmark: false,
-                    selected: v == picked,
-                    // The picked one in navy, as a filled button reads.
-                    selectedColor: scheme.primary,
-                    side: v == picked
-                        ? BorderSide(color: scheme.primary)
-                        : null,
-                    labelStyle: v == picked
-                        ? TextStyle(
-                            color: scheme.onPrimary,
-                            fontWeight: FontWeight.w600,
-                          )
-                        : null,
+            // Every chip is built (not only those on screen): each must be
+            // findable and tappable, and a row is dozens of chips.
+            child: Row(
+              children: [
+                // At the front, where it is seen: at the end of a long row it
+                // was off the screen.
+                if (canNew) ...[
+                  ActionChip(
+                    key: prefix == null ? null : Key('new-$prefix'),
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: Text(context.l10n.pickNew),
                     visualDensity: VisualDensity.compact,
-                    onSelected: (_) => onPicked(v),
+                    onPressed: () => _add(context, null),
                   ),
-                ),
-              if (canAdd)
-                ActionChip(
-                  key: prefix == null ? null : Key('create-$prefix'),
-                  avatar: const Icon(Icons.add, size: 18),
-                  label: Text(addLabel!(typed.trim())),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => onAdd!(typed.trim()),
-                ),
-              if (canNew)
-                ActionChip(
-                  key: prefix == null ? null : Key('new-$prefix'),
-                  avatar: const Icon(Icons.add, size: 18),
-                  label: Text(context.l10n.pickNew),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () async {
-                    final v = await askNewValue(context);
-                    if (v != null && v.isNotEmpty) onAdd!(v);
-                  },
-                ),
-            ],
+                  const SizedBox(width: 6),
+                ],
+                for (final v in shown)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      key: prefix == null ? null : Key('option-$prefix-$v'),
+                      // Built-in values in the phone's language (FM #24).
+                      label: Text(shopValue(context, v)),
+                      avatar: leadingOf?.call(v),
+                      showCheckmark: false,
+                      selected: v == picked,
+                      // The picked one in navy, as a filled button reads.
+                      selectedColor: scheme.primary,
+                      side: v == picked
+                          ? BorderSide(color: scheme.primary)
+                          : null,
+                      labelStyle: v == picked
+                          ? TextStyle(
+                              color: scheme.onPrimary,
+                              fontWeight: FontWeight.w600,
+                            )
+                          : null,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) => onPicked(v),
+                    ),
+                  ),
+                if (canAdd) ...[
+                  ActionChip(
+                    key: prefix == null ? null : Key('create-$prefix'),
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: Text(addLabel!(typed.trim())),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _add(context, typed.trim()),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -892,6 +921,8 @@ class ToggleRow extends StatelessWidget {
     required this.onToggle,
     this.typed = '',
     this.keyPrefix,
+    this.onAdd,
+    this.similarWords = true,
   });
 
   final List<String> values;
@@ -899,6 +930,28 @@ class ToggleRow extends StatelessWidget {
   final void Function(String value, bool on) onToggle;
   final String typed;
   final String? keyPrefix;
+
+  /// A new value for the list (filed by the caller, and picked). "+ New" at
+  /// the end of the row, and "+ Add …" for what is typed and not on the list.
+  final ValueChanged<String>? onAdd;
+
+  /// Close means sharing a word too ("Battery dropping" ~ "Battery drain").
+  final bool similarWords;
+
+  Future<void> _add(BuildContext context, String? typedValue) async {
+    final r = await askNewOption(
+      context,
+      existing: values,
+      sharedWords: similarWords,
+      typed: typedValue,
+    );
+    if (r == null) return;
+    if (r.isNew) {
+      onAdd!(r.value);
+    } else {
+      onToggle(r.value, true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -917,7 +970,13 @@ class ToggleRow extends StatelessWidget {
     final shown = [...values.where(picked.contains), ...starts, ...inside];
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    if (shown.isEmpty) {
+    // Typed, and not on the list: "+ Add …" for it; otherwise "+ New".
+    final typedNew =
+        onAdd != null &&
+        key.isNotEmpty &&
+        !values.any((v) => normalizeOption(v) == key);
+    final canNew = onAdd != null && !typedNew;
+    if (shown.isEmpty && !typedNew && !canNew) {
       return const SizedBox(height: 4);
     }
     final prefix = keyPrefix;
@@ -927,33 +986,61 @@ class ToggleRow extends StatelessWidget {
         height: 40,
         // A faded right edge while more is hidden (#23).
         child: EdgeFade(
-          child: ListView(
+          child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            children: [
-              for (final v in shown)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: FilterChip(
-                    key: prefix == null ? null : Key('option-$prefix-$v'),
-                    // Built-in values in the phone's language (FM #24).
-                    label: Text(shopValue(context, v)),
-                    selected: picked.contains(v),
-                    selectedColor: scheme.primary,
-                    checkmarkColor: scheme.onPrimary,
-                    side: picked.contains(v)
-                        ? BorderSide(color: scheme.primary)
-                        : null,
-                    labelStyle: picked.contains(v)
-                        ? TextStyle(
-                            color: scheme.onPrimary,
-                            fontWeight: FontWeight.w600,
-                          )
-                        : null,
+            // Every chip is built (not only those on screen): each must be
+            // findable and tappable, and a row is dozens of chips.
+            child: Row(
+              children: [
+                // "+ New" / "+ Add …" right after what is picked, before the rest:
+                // at the end of a long row they were off the screen.
+                if (canNew) ...[
+                  ActionChip(
+                    key: prefix == null ? null : Key('new-$prefix'),
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: Text(context.l10n.pickNew),
                     visualDensity: VisualDensity.compact,
-                    onSelected: (on) => onToggle(v, on),
+                    onPressed: () => _add(context, null),
                   ),
-                ),
-            ],
+                  const SizedBox(width: 6),
+                ],
+                for (final v in shown)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: FilterChip(
+                      key: prefix == null ? null : Key('option-$prefix-$v'),
+                      // Built-in values in the phone's language (FM #24).
+                      label: Text(shopValue(context, v)),
+                      selected: picked.contains(v),
+                      selectedColor: scheme.primary,
+                      checkmarkColor: scheme.onPrimary,
+                      side: picked.contains(v)
+                          ? BorderSide(color: scheme.primary)
+                          : null,
+                      labelStyle: picked.contains(v)
+                          ? TextStyle(
+                              color: scheme.onPrimary,
+                              fontWeight: FontWeight.w600,
+                            )
+                          : null,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (on) => onToggle(v, on),
+                    ),
+                  ),
+                // What is typed and not on the list: after the matches, so
+                // finding an issue is not pushed aside by "+ Add …".
+                if (typedNew) ...[
+                  ActionChip(
+                    key: prefix == null ? null : Key('create-$prefix'),
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: Text(context.l10n.addOptionNamed(typed.trim())),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _add(context, typed.trim()),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1141,6 +1228,9 @@ class ChoiceRow<T> extends StatefulWidget {
     required this.labelOf,
     required this.onPicked,
     this.keyOf,
+    this.onAdd,
+    this.addKey,
+    this.similarWords = true,
   });
 
   final List<T> values;
@@ -1148,6 +1238,28 @@ class ChoiceRow<T> extends StatefulWidget {
   final String Function(T value) labelOf;
   final ValueChanged<T> onPicked;
   final Key Function(T value)? keyOf;
+
+  /// A new value for the list (filed by the caller): "+ New" at the end of
+  /// the row. For rows of the shop's own words (a type, a category).
+  final ValueChanged<String>? onAdd;
+  final Key? addKey;
+  final bool similarWords;
+
+  Future<void> _add(BuildContext context) async {
+    final r = await askNewOption(
+      context,
+      existing: [for (final v in values) '$v'],
+      sharedWords: similarWords,
+    );
+    if (r == null) return;
+    if (r.isNew) {
+      onAdd!(r.value);
+    } else {
+      for (final v in values) {
+        if ('$v' == r.value) onPicked(v);
+      }
+    }
+  }
 
   @override
   State<ChoiceRow<T>> createState() => _ChoiceRowState<T>();
@@ -1212,6 +1324,18 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
+            // At the front, where it is seen.
+            if (widget.onAdd != null)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ActionChip(
+                  key: widget.addKey,
+                  avatar: const Icon(Icons.add, size: 18),
+                  label: Text(context.l10n.pickNew),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => widget._add(context),
+                ),
+              ),
             for (final v in widget.values)
               Padding(
                 key: v == widget.selected ? _chosen : null,
@@ -1477,56 +1601,4 @@ class _EdgeFadeState extends State<EdgeFade> {
           ),
         ),
       );
-}
-
-/// Asks for one new value for a shop list (a brand, a colour, a category):
-/// what is typed is added to the list in Settings and picked (B9).
-Future<String?> askNewValue(BuildContext context) => showInputSheet<String>(
-  context: context,
-  builder: (sheet) => _NewValueSheet(),
-);
-
-class _NewValueSheet extends StatefulWidget {
-  @override
-  State<_NewValueSheet> createState() => _NewValueSheetState();
-}
-
-class _NewValueSheetState extends State<_NewValueSheet> {
-  final _c = TextEditingController();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return InputSheet(
-      title: Text(l10n.pickNewTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            key: const Key('new-value'),
-            controller: _c,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
-          ),
-          const SizedBox(height: 6),
-          Text(l10n.pickNewHint, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
-      actions: [
-        FilledButton(
-          key: const Key('new-value-save'),
-          onPressed: () => Navigator.of(context).pop(_c.text.trim()),
-          child: Text(l10n.save),
-        ),
-      ],
-    );
-  }
 }

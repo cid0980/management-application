@@ -146,6 +146,25 @@ void main() {
       expect(find.textContaining('already on the list'), findsOneWidget);
     });
 
+    testWidgets('a value close to one on the list asks first, as at the '
+        'counter (a typo of Samsung)', (tester) async {
+      final store = await pumpSettings(tester, screen: brandsPage);
+      await addVia(tester, 'add-brands', 'Samsng');
+      expect(find.byKey(const Key('similar-title')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('similar-use-Samsung')));
+      await tester.pumpAndSettle();
+      expect(store.settings.list(OptionKind.brands).length, 2);
+      expect(find.textContaining('already on the list'), findsOneWidget);
+    });
+
+    testWidgets('close, but added as new on purpose', (tester) async {
+      final store = await pumpSettings(tester, screen: brandsPage);
+      await addVia(tester, 'add-brands', 'Samsng');
+      await tester.tap(find.byKey(const Key('similar-add-new')));
+      await tester.pumpAndSettle();
+      expect(store.settings.list(OptionKind.brands).contains('Samsng'), isTrue);
+    });
+
     testWidgets('a blank value files nothing', (tester) async {
       final store = await pumpSettings(tester, screen: coloursPage);
       await addVia(tester, 'add-colours', '   ');

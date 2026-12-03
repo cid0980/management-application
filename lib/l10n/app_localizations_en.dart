@@ -7069,4 +7069,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreChangeStatus => 'Change status';
+
+  @override
+  String get similarTitle => 'Looks like one you already have';
+
+  @override
+  String similarBody(String value) {
+    return '“$value” is close to one on the list. Use that one, or add yours as a new one?';
+  }
+
+  @override
+  String similarUse(String value) {
+    return 'Use “$value”';
+  }
+
+  @override
+  String similarAddNew(String value) {
+    return 'Add “$value” as new';
+  }
+
+  @override
+  String addOptionNamed(String value) {
+    return 'Add “$value”';
+  }
 }

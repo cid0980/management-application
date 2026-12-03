@@ -638,12 +638,13 @@ void main() {
       await step(tester, 1);
       final rows = find.ancestor(
         of: find.byKey(const Key('option-brand-Samsung')),
-        matching: find.byType(ListView),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is SingleChildScrollView &&
+              w.scrollDirection == Axis.horizontal,
+        ),
       );
-      expect(
-        tester.widget<ListView>(rows.first).scrollDirection,
-        Axis.horizontal,
-      );
+      expect(rows, findsWidgets);
       expect(find.byType(Wrap), findsNothing);
     });
 

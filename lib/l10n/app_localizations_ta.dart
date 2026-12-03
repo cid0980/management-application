@@ -6980,4 +6980,27 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get moreChangeStatus => 'நிலையை மாற்று';
+
+  @override
+  String get similarTitle => 'ஏற்கெனவே உள்ளதைப் போல் தெரிகிறது';
+
+  @override
+  String similarBody(String value) {
+    return '“$value” பட்டியலில் உள்ளதற்கு நெருக்கமாக உள்ளது. அதையே பயன்படுத்தவா, அல்லது புதியதாகச் சேர்க்கவா?';
+  }
+
+  @override
+  String similarUse(String value) {
+    return '“$value” ஐப் பயன்படுத்து';
+  }
+
+  @override
+  String similarAddNew(String value) {
+    return '“$value” ஐ புதியதாகச் சேர்';
+  }
+
+  @override
+  String addOptionNamed(String value) {
+    return '“$value” ஐச் சேர்';
+  }
 }

@@ -1944,5 +1944,10 @@
   "stepResumeApproval": "ग्राहक ने हाँ कहा: काम पर लौटें",
   "moreButton": "और",
   "moreRepairTitle": "इस मरम्मत के लिए और",
-  "moreChangeStatus": "स्थिति बदलें"
+  "moreChangeStatus": "स्थिति बदलें",
+  "similarTitle": "पहले से मौजूद जैसा लगता है",
+  "similarBody": "“{value}” सूची में मौजूद के करीब है। वही इस्तेमाल करें, या इसे नया जोड़ें?",
+  "similarUse": "“{value}” इस्तेमाल करें",
+  "similarAddNew": "“{value}” को नया जोड़ें",
+  "addOptionNamed": "“{value}” जोड़ें"
 }

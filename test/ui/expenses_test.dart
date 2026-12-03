@@ -63,6 +63,37 @@ void main() {
     expect(find.text('₹60'), findsWidgets);
   });
 
+  testWidgets('a kind of spending the list does not have: "+ New" at the '
+      'front of the row, picked and saved', (tester) async {
+    final store = await pumpExpenses(tester, role: Role.staff);
+    await tester.tap(find.byKey(const Key('expenses-new')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('expense-amount')), '799');
+    await tester.tap(find.byKey(const Key('expense-kind-new')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('new-value')), 'Internet');
+    await tester.tap(find.byKey(const Key('new-value-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('expense-save')));
+    await tester.pumpAndSettle();
+    expect(store.expenses.single.kind, 'Internet');
+  });
+
+  testWidgets('a kind close to one it has asks first ("Shop supply")', (
+    tester,
+  ) async {
+    await pumpExpenses(tester, role: Role.staff);
+    await tester.tap(find.byKey(const Key('expenses-new')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('expense-kind-new')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('new-value')), 'Shop supply');
+    await tester.tap(find.byKey(const Key('new-value-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('similar-title')), findsOneWidget);
+    expect(find.text('Use “Shop supplies”'), findsOneWidget);
+  });
+
   testWidgets('forgetting what it was for says so instead of saving', (
     tester,
   ) async {

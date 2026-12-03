@@ -331,22 +331,15 @@ class _ProductFormState extends State<ProductForm>
                 setState(() => _category = c);
                 _recompute();
               },
-            ),
-            // A new category from the form (B9).
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const Key('new-category'),
-                onPressed: () async {
-                  final v = await askNewValue(context);
-                  if (v == null || v.isEmpty || !mounted) return;
-                  await _settingsRepo?.addOption(OptionKind.categories, v);
-                  setState(() => _category = v);
-                  _recompute();
-                },
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(context.l10n.newCategory),
-              ),
+              // "+ New" at the end of the row: asks, checks it is not close
+              // to one the shop has, files it on the list and picks it.
+              addKey: const Key('new-category'),
+              onAdd: (v) async {
+                await _settingsRepo?.addOption(OptionKind.categories, v);
+                if (!mounted) return;
+                setState(() => _category = v);
+                _recompute();
+              },
             ),
             if (errors['category'] != null)
               Padding(

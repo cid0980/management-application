@@ -2,6 +2,9 @@ import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../../domain/settings/similar_options.dart';
+import '../../widgets/new_option.dart';
+
 import '../../../data/attendance/attendance_repository.dart';
 import '../attendance/attendance_settings.dart';
 
@@ -961,6 +964,21 @@ Future<void> _addOption(
   final messenger = ScaffoldMessenger.of(context);
   final lang = Localizations.localeOf(context).languageCode;
   final l10n = context.l10n;
+  // The same question as at the counter: close to one the list has?
+  final chosen = await askNewOption(
+    context,
+    existing: repo.settings.list(kind).values,
+    sharedWords: optionKindSharesWords(kind),
+    typed: value,
+  );
+  if (chosen == null || !context.mounted) return;
+  if (!chosen.isNew) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.alreadyOnTheList(chosen.value))),
+    );
+    return;
+  }
+  value = chosen.value;
   final result = await whileBusy(context, repo.addOption(kind, value));
   messenger.showSnackBar(
     SnackBar(
