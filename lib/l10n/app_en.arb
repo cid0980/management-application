@@ -226,8 +226,8 @@
   "reportMoneyOut": "Money out",
   "reportMoneyOutNone": "No expenses in this period.",
   "reportCashLeft": "Cash left in the drawer",
-  "reportCashLeftHint": "Cash taken on bills minus expenses paid in cash.",
-  "reportAfterExpenses": "After expenses",
+  "reportCashLeftHint": "All cash in, less all cash out.",
+  "reportAfterExpenses": "Left after money out",
   "exportExpenses": "Expenses, as a spreadsheet (CSV)",
   "homeSpentToday": "{amount} spent today",
   "@homeSpentToday": {
@@ -8814,6 +8814,165 @@
   },
   "receiveCostHelp": "Adds it to what you owe the supplier",
   "@receiveCostHelp": {
+    "description": "UI text"
+  },
+  "reportCashBookTitle": "Money in & out",
+  "@reportCashBookTitle": {
+    "description": "UI text"
+  },
+  "cashBookIn": "Money in",
+  "@cashBookIn": {
+    "description": "UI text"
+  },
+  "cashBookOut": "Money out",
+  "@cashBookOut": {
+    "description": "UI text"
+  },
+  "cashBookNet": "Left over",
+  "@cashBookNet": {
+    "description": "UI text"
+  },
+  "cashBookByMethod": "How it moved",
+  "@cashBookByMethod": {
+    "description": "UI text"
+  },
+  "cashBookColIn": "In",
+  "@cashBookColIn": {
+    "description": "UI text"
+  },
+  "cashBookColOut": "Out",
+  "@cashBookColOut": {
+    "description": "UI text"
+  },
+  "cashBookColNet": "Net",
+  "@cashBookColNet": {
+    "description": "UI text"
+  },
+  "cashBookCheck": "{moneyIn} in − {moneyOut} out = {net} · {count} entries",
+  "@cashBookCheck": {
+    "description": "UI text",
+    "placeholders": {"moneyIn": {"type": "String"}, "moneyOut": {"type": "String"}, "net": {"type": "String"}, "count": {"type": "int"}}
+  },
+  "cashBookByDay": "Day by day",
+  "@cashBookByDay": {
+    "description": "UI text"
+  },
+  "cashBookAllDays": "Show all {count} days",
+  "@cashBookAllDays": {
+    "description": "UI text",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "cashBookEveryEntry": "See every entry",
+  "@cashBookEveryEntry": {
+    "description": "UI text"
+  },
+  "cashBookFilterAll": "All",
+  "@cashBookFilterAll": {
+    "description": "UI text"
+  },
+  "cashBookNone": "No money moved in this period.",
+  "@cashBookNone": {
+    "description": "UI text"
+  },
+  "cashBookFinanceHint": "The finance company's share counts as money in, but it is not in your drawer or bank until they pay you.",
+  "@cashBookFinanceHint": {
+    "description": "UI text"
+  },
+  "cashSourceBillPaid": "Bill paid",
+  "@cashSourceBillPaid": {
+    "description": "UI text"
+  },
+  "cashSourceBillBalance": "Balance collected",
+  "@cashSourceBillBalance": {
+    "description": "UI text"
+  },
+  "cashSourceFinanced": "Finance company's share",
+  "@cashSourceFinanced": {
+    "description": "UI text"
+  },
+  "cashSourceRepair": "Repair payment",
+  "@cashSourceRepair": {
+    "description": "UI text"
+  },
+  "cashSourceRepairBack": "Change given back",
+  "@cashSourceRepairBack": {
+    "description": "UI text"
+  },
+  "cashSourceBillRefund": "Bill refund",
+  "@cashSourceBillRefund": {
+    "description": "UI text"
+  },
+  "cashSourceExpense": "Expense",
+  "@cashSourceExpense": {
+    "description": "UI text"
+  },
+  "cashSourcePhone": "Phone bought",
+  "@cashSourcePhone": {
+    "description": "UI text"
+  },
+  "cashSourceSupplier": "Supplier payment",
+  "@cashSourceSupplier": {
+    "description": "UI text"
+  },
+  "notSettledTitle": "Not settled yet",
+  "@notSettledTitle": {
+    "description": "UI text"
+  },
+  "notSettledOwedToYou": "Customers owe you",
+  "@notSettledOwedToYou": {
+    "description": "UI text"
+  },
+  "notSettledFinance": "Finance companies owe you (this period)",
+  "@notSettledFinance": {
+    "description": "UI text"
+  },
+  "notSettledSellers": "You owe phone sellers",
+  "@notSettledSellers": {
+    "description": "UI text"
+  },
+  "notSettledSuppliers": "You owe suppliers",
+  "@notSettledSuppliers": {
+    "description": "UI text"
+  },
+  "notSettledAdvances": "Advances held on repairs in the shop",
+  "@notSettledAdvances": {
+    "description": "UI text"
+  },
+  "notSettledWallet": "Wallet credit owed to customers",
+  "@notSettledWallet": {
+    "description": "UI text"
+  },
+  "notSettledNothing": "Everything is settled.",
+  "@notSettledNothing": {
+    "description": "UI text"
+  },
+  "notSettledRecords": "{count, plural, =1{1 record} other{{count} records}}",
+  "@notSettledRecords": {
+    "description": "UI text",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "costsNoPaymentTitle": "Costs with no payment record",
+  "@costsNoPaymentTitle": {
+    "description": "UI text"
+  },
+  "costsNoPaymentHelp": "These are costs written on repairs and phones. Nothing says when or how they were paid, so they are not in Money out. If cash left for them, write it as an expense so it shows.",
+  "@costsNoPaymentHelp": {
+    "description": "UI text"
+  },
+  "costRepairRaw": "Repair raw material",
+  "@costRepairRaw": {
+    "description": "UI text"
+  },
+  "costRepairOutside": "Repair outside labour",
+  "@costRepairOutside": {
+    "description": "UI text"
+  },
+  "costPhoneRepairs": "Phone repairs & other costs",
+  "@costPhoneRepairs": {
+    "description": "UI text"
+  },
+  "exportLedger": "Money in & out, as a spreadsheet (CSV)",
+  "@exportLedger": {
     "description": "UI text"
   },
   "moreChangeStatus": "Change status",

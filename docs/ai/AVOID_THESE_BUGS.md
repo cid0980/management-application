@@ -430,6 +430,55 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 - **A new fixed message needs Tamil and Hindi in the same change**
   (`rule_messages.dart`); the guard test names the missing one.
 
+## 16. Money in and out, flows with several doors, and what platforms hide
+
+- **One list of money, every page reads it.** Reports had a how-paid split, a
+  money-out card and a PDF, each adding up its own way, and they disagreed
+  (the PDF's "after expenses" ignored phone purchases). Build one list of
+  entries (`cash_book.dart`: what, how, which day, plus or minus) from every
+  place a payment is recorded; derive the split, the totals and the exports
+  from it, and guard with a test that in minus out is the net, the per-method
+  rows add to the net, the per-day rows add to the net, and the old split
+  equals the bill and repair entries.
+- **A money field with no payment behind it is listed, never added.** A
+  repair's raw-material and outside-labour cost has no date or method, so it
+  cannot be money out without double counting an expense. Show it in its own
+  "no payment record" block with the sentence saying why, so the field is
+  visible and the totals stay true.
+- **Say what is held and what is owed.** An advance on a repair in the shop,
+  wallet credit, a finance company's share and what is owed to sellers and
+  suppliers are positions, not flows. Each gets a row; none is added to money
+  in or out.
+- **A flow reachable from several places is one function.** A supplier
+  purchase can start from Suppliers or from receiving stock: both call
+  `PurchaseSheet` / `PurchaseDraft`, never a second copy of the fields.
+- **Default "who" to the signed-in person**, changeable, on every form that
+  records a person (technician, taken by).
+- **A drafted value is applied in the order it was typed.** A discount typed
+  and then a group picked must not wipe the typed one (bill discount vs
+  family/friends/regular discount).
+- **A new admin-only collection needs three rules edits.** Its own `match`
+  block, and its name in every catch-all exclusion list; otherwise staff can
+  read it through the catch-all. Add rules tests for admin read/write and
+  staff refusal.
+- **`context.watch` belongs in `build`.** Store the value (`canSeeMargins`)
+  in a field there; read the field in async handlers, never watch inside
+  them.
+- **`Material` takes `shape` or `borderRadius`, not both.**
+- **R8 strips what plugins read by reflection.** `flutter_local_notifications`
+  schedules through Gson; without keep rules in `proguard-rules.pro` the
+  release build silently drops alarms while debug works. Keep rules for the
+  plugin package and Gson's `TypeToken`.
+- **"Seen" sets: the first look must not swallow the first item.** A set
+  filled before anything was announced hid the first notification. Test the
+  first assignment, not only later ones.
+- **Sign-in by a provider needs its console set up.** Google sign-in needs
+  the provider enabled in Firebase, the app's SHA-1 and SHA-256 added, and a
+  fresh `google-services.json`. Say plainly that it cannot be proven without
+  a device.
+- **A sheet with three or more actions stacks them.** Use rows (`InkWell`) for
+  the extras, not more buttons; the button-budget test counts them.
+
 ## Done checklist — run this before saying a feature is finished
 
 For **every input** you added:
@@ -562,3 +611,7 @@ For **every bug** you fixed:
 | Every button went grey while working and said nothing; a photo jumped from 0 to done | §15 one BusyButton with a spinner and a sentence; show the real stages |
 | Home was blank in the real build while every test passed | §15 screenshot the web build at 360 and 412 after a layout change |
 | An IMEI ran into its label; icon-only rows showed a person icon on a product name; cards touched | §15 one fact layout, codes never wrap, one gap set by the page |
+| Reports disagreed with themselves: the PDF's "after expenses" left out phone purchases | §16 one list of money entries; every figure and export reads it, with a test that they add up |
+| A repair's raw-material cost had no payment record, so it could not honestly be money out | §16 list it apart with the reason; never add it to money out |
+| Release build dropped repair alarms while debug worked | §16 R8 keep rules for flutter_local_notifications and Gson |
+| A new admin-only collection was readable by staff through the catch-all rule | §16 add it to every catch-all exclusion list and test staff refusal |

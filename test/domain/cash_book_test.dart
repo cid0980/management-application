@@ -1,0 +1,396 @@
+// The cash book: every rupee that moved, on the day it moved, and sums that
+// must agree with each other and with the how-paid split.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/common/dates.dart';
+import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/domain/expenses/expense.dart';
+import 'package:fm_shop/domain/inventory/purchase_costing.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
+import 'package:fm_shop/domain/reports/cash_book.dart';
+import 'package:fm_shop/domain/reports/position.dart';
+import 'package:fm_shop/domain/reports/sales_breakdown.dart';
+import 'package:fm_shop/domain/sales/sale.dart';
+import 'package:fm_shop/domain/sales/sale_item.dart';
+import 'package:fm_shop/domain/service/service_order.dart';
+import 'package:fm_shop/domain/suppliers/supplier_purchase.dart';
+
+final _range = DateRange(DateTime(2026, 11, 1), DateTime(2026, 11, 30));
+DateTime _d(int day, [int h = 11]) => DateTime(2026, 11, day, h);
+
+Sale _bill(
+  String id,
+  String method,
+  num price, {
+  num? paid,
+  Map<String, num>? paidBy,
+  num wallet = 0,
+  int day = 10,
+  List<Collection> collections = const [],
+}) => Sale(
+  id: id,
+  invoiceNumber: 'INV-$id',
+  status: SaleStatus.completed,
+  paymentMethod: method,
+  amountPaid: paid ?? price - wallet,
+  walletUsed: wallet,
+  paidBy: paidBy,
+  collections: collections,
+  completedAt: _d(day),
+  items: [SaleItem(description: 'x', unitPrice: price)],
+);
+
+void main() {
+  test('every kind of payment lands as an entry on its own day', () {
+    final sales = [
+      _bill('a', 'Cash', 1000, paidBy: {'Cash': 1000}),
+      // Split: 600 cash + 400 UPI.
+      _bill('b', 'Split', 1000, paidBy: {'Cash': 600, 'UPI': 400}),
+      // Part-paid, the balance collected on the 20th by UPI.
+      _bill(
+        'c',
+        'Cash',
+        2000,
+        paid: 2000,
+        paidBy: {'Cash': 500},
+        collections: [Collection(amount: 1500, method: 'UPI', at: _d(20))],
+      ),
+      // Finance: 3000 down, the company pays 17000.
+      _bill('d', 'Bajaj Finance', 20000, paid: 3000, paidBy: {'Cash': 3000}),
+    ];
+    final book = buildCashBook(
+      range: _range,
+      sales: sales,
+      orders: const [],
+      stock: const [],
+    );
+    expect(book.moneyIn, 1000 + 1000 + 2000 + 20000);
+    expect(book.moneyOut, 0);
+    expect(book.flowOf('Cash').moneyIn, 1000 + 600 + 500 + 3000);
+    expect(book.flowOf('UPI').moneyIn, 400 + 1500);
+    expect(book.flowOf('Bajaj Finance').moneyIn, 17000);
+    expect(book.financeShare, 17000);
+    // The collection is the 20th's money, not the 10th's.
+    final twentieth = book.byDay.firstWhere((d) => d.day.day == 20);
+    expect(twentieth.moneyIn, 1500);
+  });
+
+  test('wallet credit used on a bill is no money', () {
+    final book = buildCashBook(
+      range: _range,
+      sales: [
+        _bill('a', 'Cash', 1000, wallet: 200, paidBy: {'Cash': 800}),
+      ],
+      orders: const [],
+      stock: const [],
+    );
+    expect(book.moneyIn, 800);
+  });
+
+  test('a refund is money out on the day it went back, by its method', () {
+    final cancelled = Sale(
+      id: 'r',
+      invoiceNumber: 'INV-r',
+      status: SaleStatus.cancelled,
+      paymentMethod: 'Cash',
+      amountPaid: 1000,
+      paidBy: const {'Cash': 1000},
+      completedAt: _d(3),
+      refund: Collection(amount: 900, method: 'UPI', at: _d(12)),
+      items: const [SaleItem(description: 'x', unitPrice: 1000)],
+    );
+    final book = buildCashBook(
+      range: _range,
+      sales: [cancelled],
+      orders: const [],
+      stock: const [],
+    );
+    expect(book.flowOf('Cash').moneyIn, 1000);
+    expect(book.flowOf('UPI').moneyOut, 900);
+    expect(book.net, 100);
+    // Refunded to the wallet: nothing left the shop.
+    final toWallet = Sale(
+      id: 'w',
+      status: SaleStatus.cancelled,
+      paymentMethod: 'Cash',
+      amountPaid: 500,
+      paidBy: const {'Cash': 500},
+      completedAt: _d(3),
+      refund: Collection(amount: 500, method: 'Wallet', at: _d(4)),
+      items: const [SaleItem(description: 'x', unitPrice: 500)],
+    );
+    expect(
+      buildCashBook(
+        range: _range,
+        sales: [toWallet],
+        orders: const [],
+        stock: const [],
+      ).moneyOut,
+      0,
+    );
+  });
+
+  test('repairs: advance in, pickup in, change given back out', () {
+    final job = ServiceOrder(
+      id: 'j',
+      customerName: 'Anand',
+      brand: 'Samsung',
+      model: 'A54',
+      status: 'Completed',
+      estimatedPrice: 1000,
+      finalPrice: 1000,
+      payments: [
+        Collection(amount: 1500, method: 'Cash', at: _d(5)),
+        Collection(amount: -500, method: 'Cash', at: _d(9)),
+      ],
+      completedAt: _d(9),
+    );
+    final book = buildCashBook(
+      range: _range,
+      sales: const [],
+      orders: [job],
+      stock: const [],
+    );
+    expect(book.moneyIn, 1500);
+    expect(book.moneyOut, 500);
+    expect(book.cashNet, 1000);
+  });
+
+  test('expenses, seller payments and supplier payments are money out', () {
+    final phone = SecondHandDevice(
+      id: 'sh',
+      brand: 'Honor',
+      model: 'Hot 30',
+      purchasePrice: 6000,
+      sellerName: 'Ramesh',
+      purchasedAt: _d(2),
+      sellerPayments: [
+        SellerPayment(amount: 4000, method: 'Cash', at: _d(2)),
+        SellerPayment(amount: 1000, method: 'UPI', at: _d(8)),
+      ],
+    );
+    final book = buildCashBook(
+      range: _range,
+      sales: const [],
+      orders: const [],
+      stock: [phone],
+      expenses: [
+        Expense(id: 'e', amount: 300, kind: 'Rent', spentAt: _d(1)),
+        Expense(
+          id: 'e2',
+          amount: 14000,
+          kind: 'Salary',
+          spentAt: _d(30),
+          method: 'UPI',
+        ),
+      ],
+      suppliers: [
+        SupplierPurchase(
+          id: 'sp',
+          supplier: 'Ritchie',
+          amount: 5000,
+          boughtAt: _d(1),
+          payments: [SupplierPayment(amount: 2000, method: 'Card', at: _d(15))],
+        ),
+      ],
+    );
+    expect(book.moneyIn, 0);
+    expect(book.moneyOut, 300 + 14000 + 5000 + 2000);
+    expect(book.bySource[CashSource.expense], 14300);
+    expect(book.bySource[CashSource.phonePurchase], 5000);
+    expect(book.bySource[CashSource.supplier], 2000);
+    expect(book.flowOf('Card').moneyOut, 2000);
+  });
+
+  test('other months are left out', () {
+    final book = buildCashBook(
+      range: _range,
+      sales: [
+        _bill('a', 'Cash', 100, day: 10, paidBy: {'Cash': 100}),
+      ],
+      orders: const [],
+      stock: const [],
+      expenses: [
+        Expense(
+          id: 'e',
+          amount: 5,
+          kind: 'Rent',
+          spentAt: DateTime(2026, 10, 31),
+        ),
+      ],
+    );
+    expect(book.count, 1);
+  });
+
+  test('the sums agree: entries, methods, days, sources, and the split', () {
+    final sales = [
+      _bill('a', 'Cash', 1000, paidBy: {'Cash': 1000}),
+      _bill('b', 'Split', 1000, paidBy: {'Cash': 600, 'UPI': 400}),
+      _bill(
+        'c',
+        'Cash',
+        2000,
+        paid: 2000,
+        paidBy: {'Cash': 500},
+        collections: [Collection(amount: 1500, method: 'UPI', at: _d(20))],
+      ),
+      _bill('d', 'Bajaj Finance', 20000, paid: 3000, paidBy: {'Cash': 3000}),
+      // An older bill, written before paidBy.
+      _bill('old', 'UPI', 700, day: 14),
+      Sale(
+        id: 'x',
+        status: SaleStatus.cancelled,
+        paymentMethod: 'Cash',
+        amountPaid: 1000,
+        paidBy: const {'Cash': 600, 'UPI': 400},
+        completedAt: _d(3),
+        refund: Collection(amount: 500, method: 'Split', at: _d(7)),
+        items: const [SaleItem(description: 'x', unitPrice: 1000)],
+      ),
+    ];
+    final orders = [
+      ServiceOrder(
+        id: 'j',
+        customerName: 'A',
+        brand: 'B',
+        model: 'C',
+        status: 'Received',
+        estimatedPrice: 900,
+        payments: [
+          Collection(amount: 300, method: 'UPI', at: _d(6)),
+          Collection(amount: -50, method: 'Cash', at: _d(7)),
+        ],
+      ),
+    ];
+    final expenses = [
+      Expense(id: 'e', amount: 250, kind: 'Tea & food', spentAt: _d(6)),
+    ];
+    final book = buildCashBook(
+      range: _range,
+      sales: sales,
+      orders: orders,
+      stock: const [],
+      expenses: expenses,
+    );
+
+    num sum(Iterable<num> xs) => xs.fold<num>(0, (a, b) => a + b);
+
+    // In minus out is the net; every entry is counted once.
+    expect(book.net, book.moneyIn - book.moneyOut);
+    expect(book.net, sum(book.entries.map((e) => e.amount)));
+    // The method rows add to the net.
+    expect(sum(book.byMethod.map((m) => m.net)), book.net);
+    // The day rows add to the net.
+    expect(sum(book.byDay.map((d) => d.net)), book.net);
+    // The sources add to what moved.
+    expect(sum(book.bySource.values), book.moneyIn + book.moneyOut);
+
+    // The how-paid split is the bill and repair entries, nothing else.
+    final split = paymentSplit(sales, _range, orders: orders);
+    final withoutExpenses = buildCashBook(
+      range: _range,
+      sales: sales,
+      orders: orders,
+      stock: const [],
+    );
+    for (final m in split.methods) {
+      expect(
+        withoutExpenses.flowOf(m.method).net,
+        m.collected,
+        reason: '${m.method} in the split and in the book',
+      );
+    }
+    expect(sum(split.methods.map((m) => m.collected)), withoutExpenses.net);
+  });
+
+  group('what is not settled yet', () {
+    test('who owes whom, and what is only held', () {
+      final owing = SecondHandDevice(
+        id: 'sh',
+        brand: 'Honor',
+        model: 'Hot 30',
+        purchasePrice: 6000,
+        sellerPayments: [
+          SellerPayment(amount: 4000, method: 'Cash', at: _d(2)),
+        ],
+      );
+      final open = ServiceOrder(
+        id: 'o',
+        customerName: 'A',
+        brand: 'B',
+        model: 'C',
+        status: 'In Progress',
+        estimatedPrice: 900,
+        payments: [Collection(amount: 300, method: 'UPI', at: _d(6))],
+      );
+      final p = moneyPosition(
+        range: _range,
+        sales: [
+          _bill('a', 'Cash', 1000, paid: 400, paidBy: {'Cash': 400}),
+        ],
+        orders: [open],
+        stock: [owing],
+        customers: const [Customer(id: 'c', name: 'N', walletBalance: 150)],
+        suppliers: [
+          SupplierPurchase(
+            id: 'sp',
+            supplier: 'R',
+            amount: 5000,
+            boughtAt: _d(1),
+          ),
+        ],
+      );
+      expect(p.customersOwe.amount, 600);
+      expect(p.owedToSellers.amount, 2000);
+      expect(p.owedToSuppliers.amount, 5000);
+      expect(p.repairAdvancesHeld.amount, 300);
+      expect(p.walletCredit.amount, 150);
+      expect(p.shopOwes, 2000 + 5000 + 150);
+    });
+
+    test('costs with no payment behind them are listed, not added to out', () {
+      final done = ServiceOrder(
+        id: 'o',
+        customerName: 'A',
+        brand: 'B',
+        model: 'C',
+        status: 'Completed',
+        estimatedPrice: 900,
+        finalPrice: 900,
+        rawMaterialCost: 200,
+        outsideLabourCost: 100,
+        completedAt: _d(9),
+      );
+      final phone = SecondHandDevice(
+        id: 'sh',
+        brand: 'Honor',
+        model: 'Hot 30',
+        purchasePrice: 6000,
+        otherCost: 50,
+        repairs: const [RepairCost(description: 'screen', amount: 700)],
+        purchasedAt: _d(2),
+        sellerPayments: [
+          SellerPayment(amount: 6000, method: 'Cash', at: _d(2)),
+        ],
+      );
+      final p = moneyPosition(
+        range: _range,
+        sales: const [],
+        orders: [done],
+        stock: [phone],
+        customers: const [],
+      );
+      expect(p.repairRawMaterial.amount, 200);
+      expect(p.repairOutsideLabour.amount, 100);
+      expect(p.phoneCosts.amount, 750);
+      expect(p.hasCostsWithoutPayment, isTrue);
+      // Money out is only what was paid: the phone, not its repair estimate.
+      final book = buildCashBook(
+        range: _range,
+        sales: const [],
+        orders: [done],
+        stock: [phone],
+      );
+      expect(book.moneyOut, 6000);
+    });
+  });
+}

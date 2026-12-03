@@ -10,9 +10,9 @@ library;
 
 import '../common/dates.dart';
 import '../common/money.dart';
-import '../sales/payment_methods.dart';
 import '../sales/sale.dart';
 import '../service/service_order.dart';
+import 'cash_book.dart';
 
 /// One day's takings.
 class DayTakings {
@@ -156,73 +156,21 @@ PaymentSplit paymentSplit(
     );
   }
 
+  // Every rupee a bill or a repair moved comes from the cash book's own
+  // rules, so this split and the money in/out page cannot disagree.
   for (final sale in sales) {
-    // A cancelled bill with a refund on record: its money stays on the days
-    // it came in, and the refund comes off on the day it went back. (Older
-    // cancelled bills, with no refund recorded, are left out as before.)
-    final refund = sale.refund;
-    if (sale.cancelled && refund != null) {
-      for (final c in sale.collections) {
-        if (range.contains(c.at)) add(c.method, c.amount, bill: true);
-      }
-      if (range.contains(sale.completedAt)) {
-        for (final e in (sale.paidBy ?? const <String, num>{}).entries) {
-          add(e.key, e.value, bill: true);
-        }
-      }
-      // Left on the wallet: no money went out. "Split": each part back the
-      // way it came, in proportion (#44).
-      final parts = sale.paidBy ?? const <String, num>{};
-      final partsTotal = parts.values.fold<num>(0, (a, b) => a + b);
-      if (refund.method == 'Split' && partsTotal > 0) {
-        if (range.contains(refund.at)) {
-          for (final e in parts.entries) {
-            add(
-              e.key,
-              -roundMoney(e.value * refund.amount / partsTotal),
-              bill: true,
-            );
-          }
-        }
-      } else if (refund.method != 'Wallet' && range.contains(refund.at)) {
-        add(refund.method, -refund.amount, bill: true);
-      }
-      continue;
+    for (final e in saleCashEntries(sale, range)) {
+      add(e.method, e.amount, bill: e.countsAsBill);
     }
-    if (!sale.completed) continue;
-    // A balance collected later counts on the day it came in, by how it
-    // came in — whatever day the bill itself was.
-    for (final c in sale.collections) {
-      if (range.contains(c.at)) add(c.method, c.amount, bill: true);
+    if (sale.completed && range.contains(sale.completedAt)) {
+      wallet += sale.walletUsed;
+      owed += sale.balanceDue;
     }
-    if (!range.contains(sale.completedAt)) continue;
-    final method = sale.paymentMethod.trim().isEmpty
-        ? 'Cash'
-        : sale.paymentMethod.trim();
-    final paidBy = sale.paidBy;
-    if (paidBy != null) {
-      // Each method's counter money in its own row: a split bill's cash is
-      // in the drawer figure, a financed bill's down payment too.
-      for (final e in paidBy.entries) {
-        add(e.key, e.value, bill: true);
-      }
-      if (isFinanceMethod(method)) {
-        add(method, sale.total - sale.amountPaid, bill: true);
-      }
-    } else {
-      // Bills written before paidBy: the old reading.
-      final atCounter = isFinanceMethod(method)
-          ? sale.total - sale.walletUsed
-          : sale.amountPaid - sale.collectedLater;
-      add(method, atCounter, bill: atCounter > 0);
-    }
-    wallet += sale.walletUsed;
-    owed += sale.balanceDue;
   }
   // Repairs: each payment on its own day, by its own method.
   for (final o in orders) {
-    for (final p in repairPayments(o)) {
-      if (range.contains(p.at)) add(p.method, p.amount, bill: true);
+    for (final e in repairCashEntries(o, range)) {
+      add(e.method, e.amount, bill: e.countsAsBill);
     }
   }
   final methods = [

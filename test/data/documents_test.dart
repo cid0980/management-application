@@ -6,6 +6,8 @@ import 'package:fm_shop/domain/expenses/expense.dart';
 import 'package:fm_shop/data/printing/documents.dart';
 import 'package:fm_shop/domain/common/dates.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
+import 'package:fm_shop/domain/reports/cash_book.dart';
+import 'package:fm_shop/domain/reports/position.dart';
 import 'package:fm_shop/domain/reports/sales_breakdown.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
@@ -293,6 +295,41 @@ void main() {
     );
     expect(_isPdf(withSpent), isTrue);
     expect(withSpent.length, greaterThan(bytes.length));
+
+    // With the cash book and what is not settled: every kind of money, and
+    // the costs with no payment behind them.
+    final book = buildCashBook(
+      range: day,
+      sales: sales,
+      orders: const [],
+      stock: const [],
+      expenses: [
+        Expense(
+          id: 'e1',
+          amount: 60,
+          kind: 'Tea & food',
+          spentAt: day.start.add(const Duration(hours: 11)),
+        ),
+      ],
+    );
+    final full = await buildShopReportPdf(
+      shop: _shop,
+      rangeLabel: '22/11/2026',
+      report: report,
+      split: paymentSplit(sales, day),
+      topSellers: topSellers(sales, day),
+      spent: summarizeExpenses(const [], day),
+      book: book,
+      position: moneyPosition(
+        range: day,
+        sales: sales,
+        orders: const [],
+        stock: const [],
+        customers: const [],
+      ),
+    );
+    expect(_isPdf(full), isTrue);
+    expect(full.length, greaterThan(bytes.length));
   });
 
   test('a GST shop gets a tax invoice that builds', () async {

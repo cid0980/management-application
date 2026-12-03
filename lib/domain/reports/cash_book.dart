@@ -1,0 +1,413 @@
+/// THE CASH BOOK: EVERY RUPEE THAT MOVED, ON THE DAY IT MOVED
+///
+/// One list of entries — what came in, what went out, how, when, and for
+/// what — built from every place the app records a payment:
+///
+/// - **in:** the bill's payment at the counter, a balance collected later, the
+///   finance company's share of a financed bill, a repair's advance and its
+///   payment at pickup;
+/// - **out:** a bill refund, change handed back on a repair, an expense (a
+///   salary, the rent, tea), a payment to the seller of a bought phone, and a
+///   payment to a supplier.
+///
+/// Everything else in the report (takings, the how-paid split, the drawer
+/// figure) is read off this one list, so the pages cannot disagree about what
+/// "money in" means. The sums are checked by `cash_book_test.dart`: in minus
+/// out is the net, the per-method rows add to the net, the per-day rows add to
+/// the net, and the how-paid split is exactly the bill and repair entries.
+///
+/// **An entry is dated on the day the money moved.** A balance collected on
+/// the 5th for a bill made on the 28th is the 5th's money. Wallet credit used
+/// on a bill is not money at all and is not here (it is a position: see
+/// `position.dart`).
+library;
+
+import '../common/dates.dart';
+import '../common/money.dart';
+import '../expenses/expense.dart';
+import '../inventory/second_hand_device.dart';
+import '../sales/payment_methods.dart';
+import '../sales/sale.dart';
+import '../service/service_order.dart';
+import '../suppliers/supplier_purchase.dart';
+
+/// Where an entry came from. Stored nowhere: it is how the entry was built.
+enum CashSource {
+  billPaid,
+  billBalance,
+  financed,
+  repair,
+  billRefund,
+  expense,
+  phonePurchase,
+  supplier,
+}
+
+/// One movement of money. [amount] is signed: in is plus, out is minus.
+class CashEntry {
+  const CashEntry({
+    required this.at,
+    required this.amount,
+    required this.method,
+    required this.source,
+    this.title = '',
+    this.refId = '',
+    this.countsAsBill = false,
+  });
+
+  final DateTime at;
+  final num amount;
+
+  /// 'Cash', 'UPI', 'Card', or a finance company's name.
+  final String method;
+  final CashSource source;
+
+  /// What it was for, in the shop's words: the bill, the repair, the phone,
+  /// the expense note.
+  final String title;
+
+  /// The record it came from (a bill id, an expense id), for opening it.
+  final String refId;
+
+  /// Whether the how-paid split counts a bill or job for this entry.
+  final bool countsAsBill;
+
+  bool get isIn => amount > 0;
+  bool get isOut => amount < 0;
+
+  /// How much, without the sign.
+  num get size => amount.abs();
+
+  /// What it is, in English, for files that leave the app (a spreadsheet, a
+  /// PDF). The screens say it in the phone's language instead.
+  String get kindName => switch (source) {
+    CashSource.billPaid => 'Bill paid',
+    CashSource.billBalance => 'Balance collected',
+    CashSource.financed => "Finance company's share",
+    CashSource.repair => isOut ? 'Change given back' : 'Repair payment',
+    CashSource.billRefund => 'Bill refund',
+    CashSource.expense => 'Expense',
+    CashSource.phonePurchase => 'Phone bought',
+    CashSource.supplier => 'Supplier payment',
+  };
+
+  /// A finance company's share is owed to the shop, not in the drawer or the
+  /// bank: it is money in on the books, and said so.
+  bool get isFinanceShare => source == CashSource.financed;
+}
+
+String _saleTitle(Sale s) {
+  final who = s.customerName.trim();
+  final no = s.invoiceNumber.trim();
+  return [if (no.isNotEmpty) no, if (who.isNotEmpty) who].join(' · ');
+}
+
+/// The money a bill moved inside [range]: what it took at the counter, what
+/// was collected on it later, and what went back if it was cancelled.
+///
+/// The one rule for a bill's money; `paymentSplit` is built from it.
+Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
+  final title = _saleTitle(sale);
+
+  CashEntry make(
+    DateTime? at,
+    String method,
+    num amount,
+    CashSource source, {
+    bool bill = true,
+  }) => CashEntry(
+    at: at ?? DateTime.fromMillisecondsSinceEpoch(0),
+    amount: amount,
+    method: method,
+    source: source,
+    title: title,
+    refId: sale.id,
+    countsAsBill: bill,
+  );
+
+  // A cancelled bill with a refund on record: its money stays on the days it
+  // came in, and the refund comes off on the day it went back. (Older
+  // cancelled bills, with no refund recorded, are left out as before.)
+  final refund = sale.refund;
+  if (sale.cancelled && refund != null) {
+    for (final c in sale.collections) {
+      if (range.contains(c.at)) {
+        yield make(c.at, c.method, c.amount, CashSource.billBalance);
+      }
+    }
+    if (range.contains(sale.completedAt)) {
+      for (final e in (sale.paidBy ?? const <String, num>{}).entries) {
+        yield make(sale.completedAt, e.key, e.value, CashSource.billPaid);
+      }
+    }
+    // Left on the wallet: no money went out. "Split": each part back the way
+    // it came, in proportion.
+    final parts = sale.paidBy ?? const <String, num>{};
+    final partsTotal = parts.values.fold<num>(0, (a, b) => a + b);
+    if (refund.method == 'Split' && partsTotal > 0) {
+      if (range.contains(refund.at)) {
+        for (final e in parts.entries) {
+          yield make(
+            refund.at,
+            e.key,
+            -roundMoney(e.value * refund.amount / partsTotal),
+            CashSource.billRefund,
+          );
+        }
+      }
+    } else if (refund.method != 'Wallet' && range.contains(refund.at)) {
+      yield make(
+        refund.at,
+        refund.method,
+        -refund.amount,
+        CashSource.billRefund,
+      );
+    }
+    return;
+  }
+  if (!sale.completed) return;
+
+  // A balance collected later counts on the day it came in, by how it came
+  // in — whatever day the bill itself was.
+  for (final c in sale.collections) {
+    if (range.contains(c.at)) {
+      yield make(c.at, c.method, c.amount, CashSource.billBalance);
+    }
+  }
+  if (!range.contains(sale.completedAt)) return;
+
+  final method = sale.paymentMethod.trim().isEmpty
+      ? 'Cash'
+      : sale.paymentMethod.trim();
+  final paidBy = sale.paidBy;
+  if (paidBy != null) {
+    // Each method's counter money in its own row: a split bill's cash is in
+    // the drawer figure, a financed bill's down payment too.
+    for (final e in paidBy.entries) {
+      yield make(sale.completedAt, e.key, e.value, CashSource.billPaid);
+    }
+    if (isFinanceMethod(method)) {
+      yield make(
+        sale.completedAt,
+        method,
+        sale.total - sale.amountPaid,
+        CashSource.financed,
+      );
+    }
+  } else {
+    // Bills written before paidBy: the old reading.
+    final atCounter = isFinanceMethod(method)
+        ? sale.total - sale.walletUsed
+        : sale.amountPaid - sale.collectedLater;
+    yield make(
+      sale.completedAt,
+      method,
+      atCounter,
+      isFinanceMethod(method) ? CashSource.financed : CashSource.billPaid,
+      bill: atCounter > 0,
+    );
+  }
+}
+
+/// The money a repair moved inside [range]: each advance and the payment at
+/// pickup on its own day by its own method, and change handed back as a
+/// minus.
+Iterable<CashEntry> repairCashEntries(
+  ServiceOrder order,
+  DateRange range,
+) sync* {
+  for (final p in repairPayments(order)) {
+    if (!range.contains(p.at)) continue;
+    yield CashEntry(
+      at: p.at!,
+      amount: p.amount,
+      method: p.method,
+      source: CashSource.repair,
+      title: order.title,
+      refId: order.id,
+      countsAsBill: true,
+    );
+  }
+}
+
+/// How much of one method moved.
+class MethodFlow {
+  const MethodFlow(this.method, this.moneyIn, this.moneyOut);
+
+  final String method;
+  final num moneyIn;
+  final num moneyOut;
+
+  num get net => roundMoney(moneyIn - moneyOut);
+}
+
+/// How much moved on one day.
+class DayFlow {
+  const DayFlow(this.day, this.moneyIn, this.moneyOut);
+
+  final DateTime day;
+  final num moneyIn;
+  final num moneyOut;
+
+  num get net => roundMoney(moneyIn - moneyOut);
+}
+
+/// What the period's money came to, with the entries behind it.
+class CashBook {
+  const CashBook({required this.range, required this.entries});
+
+  final DateRange range;
+
+  /// Newest first.
+  final List<CashEntry> entries;
+
+  bool get isEmpty => entries.isEmpty;
+
+  num get moneyIn => roundMoney(
+    entries.where((e) => e.isIn).fold<num>(0, (t, e) => t + e.amount),
+  );
+
+  num get moneyOut => roundMoney(
+    entries.where((e) => e.isOut).fold<num>(0, (t, e) => t + e.size),
+  );
+
+  num get net => roundMoney(moneyIn - moneyOut);
+
+  /// In minus out, as a check the page can show next to the entries.
+  int get count => entries.length;
+
+  /// Each method's in and out, most money in first. Finance companies are
+  /// their own rows.
+  List<MethodFlow> get byMethod {
+    final inn = <String, num>{};
+    final out = <String, num>{};
+    for (final e in entries) {
+      final m = e.method.trim().isEmpty ? 'Cash' : e.method.trim();
+      if (e.isIn) {
+        inn[m] = (inn[m] ?? 0) + e.amount;
+      } else {
+        out[m] = (out[m] ?? 0) + e.size;
+      }
+    }
+    final names = {...inn.keys, ...out.keys};
+    return [
+      for (final m in names)
+        MethodFlow(m, roundMoney(inn[m] ?? 0), roundMoney(out[m] ?? 0)),
+    ]..sort((a, b) {
+      final c = b.moneyIn.compareTo(a.moneyIn);
+      return c != 0 ? c : a.method.compareTo(b.method);
+    });
+  }
+
+  /// One method's row (zeros when nothing moved by it).
+  MethodFlow flowOf(String method) => byMethod.firstWhere(
+    (m) => m.method == method,
+    orElse: () => MethodFlow(method, 0, 0),
+  );
+
+  /// What the drawer gained or lost: cash in less cash out.
+  num get cashNet => flowOf('Cash').net;
+
+  /// Every day with something in it, newest first.
+  List<DayFlow> get byDay {
+    final inn = <DateTime, num>{};
+    final out = <DateTime, num>{};
+    for (final e in entries) {
+      final d = DateTime(e.at.year, e.at.month, e.at.day);
+      if (e.isIn) {
+        inn[d] = (inn[d] ?? 0) + e.amount;
+      } else {
+        out[d] = (out[d] ?? 0) + e.size;
+      }
+    }
+    final days = {...inn.keys, ...out.keys}.toList()
+      ..sort((a, b) => b.compareTo(a));
+    return [
+      for (final d in days)
+        DayFlow(d, roundMoney(inn[d] ?? 0), roundMoney(out[d] ?? 0)),
+    ];
+  }
+
+  /// In and out by where it came from.
+  Map<CashSource, num> get bySource {
+    final m = <CashSource, num>{};
+    for (final e in entries) {
+      m[e.source] = roundMoney((m[e.source] ?? 0) + e.size);
+    }
+    return m;
+  }
+
+  /// How much came in from [source].
+  num inOf(CashSource source) => roundMoney(
+    entries
+        .where((e) => e.source == source && e.isIn)
+        .fold<num>(0, (t, e) => t + e.amount),
+  );
+
+  /// How much went out through [source].
+  num outOf(CashSource source) => roundMoney(
+    entries
+        .where((e) => e.source == source && e.isOut)
+        .fold<num>(0, (t, e) => t + e.size),
+  );
+
+  /// What a finance company still has to pay the shop on bills in the period:
+  /// on the books as money in, not in the drawer or the bank.
+  num get financeShare => roundMoney(
+    entries.where((e) => e.isFinanceShare).fold<num>(0, (t, e) => t + e.amount),
+  );
+}
+
+/// Build the cash book for [range]. Everything is filtered here, not by the
+/// caller, so no page can use a different idea of "in the period".
+CashBook buildCashBook({
+  required DateRange range,
+  required Iterable<Sale> sales,
+  required Iterable<ServiceOrder> orders,
+  required Iterable<SecondHandDevice> stock,
+  Iterable<Expense> expenses = const [],
+  Iterable<SupplierPurchase> suppliers = const [],
+}) {
+  final all = <CashEntry>[
+    for (final s in sales) ...saleCashEntries(s, range),
+    for (final o in orders) ...repairCashEntries(o, range),
+    for (final e in expenses)
+      if (range.contains(e.spentAt) && e.amount != 0)
+        CashEntry(
+          at: e.spentAt,
+          amount: -e.amount,
+          method: e.method.trim().isEmpty ? 'Cash' : e.method,
+          source: CashSource.expense,
+          title: e.headline,
+          refId: e.id,
+        ),
+    for (final d in stock)
+      for (final p in d.paymentsToSeller)
+        if (range.contains(p.at) && p.amount != 0)
+          CashEntry(
+            at: p.at!,
+            amount: -p.amount,
+            method: p.method,
+            source: CashSource.phonePurchase,
+            title: [
+              d.title,
+              if (d.sellerName.trim().isNotEmpty) d.sellerName.trim(),
+            ].join(' · '),
+            refId: d.id,
+          ),
+    for (final (purchase, pay) in supplierPaymentsIn(suppliers, range))
+      if (pay.amount != 0)
+        CashEntry(
+          at: pay.at,
+          amount: -pay.amount,
+          method: pay.method,
+          source: CashSource.supplier,
+          title: [
+            purchase.supplier,
+            if (purchase.productName.isNotEmpty) purchase.productName,
+          ].join(' · '),
+          refId: purchase.id,
+        ),
+  ].where((e) => e.amount != 0).toList()..sort((a, b) => b.at.compareTo(a.at));
+  return CashBook(range: range, entries: all);
+}

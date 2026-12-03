@@ -252,11 +252,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportCashLeft => 'गल्ले में बची नकदी';
 
   @override
-  String get reportCashLeftHint =>
-      'बिलों से आई नकदी में से नकद दिए खर्च घटाकर।';
+  String get reportCashLeftHint => 'कुल नकद आया, कुल नकद गया घटाकर।';
 
   @override
-  String get reportAfterExpenses => 'खर्च के बाद';
+  String get reportAfterExpenses => 'गया पैसा घटाकर बचा';
 
   @override
   String get exportExpenses => 'खर्च, स्प्रेडशीट में (CSV)';
@@ -7240,6 +7239,136 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get receiveCostHelp => 'सप्लायर के बकाया में जुड़ेगा';
+
+  @override
+  String get reportCashBookTitle => 'आया और गया पैसा';
+
+  @override
+  String get cashBookIn => 'आया पैसा';
+
+  @override
+  String get cashBookOut => 'गया पैसा';
+
+  @override
+  String get cashBookNet => 'बचा';
+
+  @override
+  String get cashBookByMethod => 'कैसे आया-गया';
+
+  @override
+  String get cashBookColIn => 'आया';
+
+  @override
+  String get cashBookColOut => 'गया';
+
+  @override
+  String get cashBookColNet => 'बचा';
+
+  @override
+  String cashBookCheck(String moneyIn, String moneyOut, String net, int count) {
+    return '$moneyIn आया − $moneyOut गया = $net · $count एंट्री';
+  }
+
+  @override
+  String get cashBookByDay => 'दिन के हिसाब से';
+
+  @override
+  String cashBookAllDays(int count) {
+    return 'सभी $count दिन दिखाएं';
+  }
+
+  @override
+  String get cashBookEveryEntry => 'हर एंट्री देखें';
+
+  @override
+  String get cashBookFilterAll => 'सभी';
+
+  @override
+  String get cashBookNone => 'इस अवधि में कोई पैसा नहीं आया-गया।';
+
+  @override
+  String get cashBookFinanceHint =>
+      'फाइनेंस कंपनी का हिस्सा आय में गिना गया है, पर जब तक वे आपको नहीं देते यह गल्ले या बैंक में नहीं है।';
+
+  @override
+  String get cashSourceBillPaid => 'बिल भुगतान';
+
+  @override
+  String get cashSourceBillBalance => 'बकाया वसूली';
+
+  @override
+  String get cashSourceFinanced => 'फाइनेंस कंपनी का हिस्सा';
+
+  @override
+  String get cashSourceRepair => 'रिपेयर भुगतान';
+
+  @override
+  String get cashSourceRepairBack => 'वापस दिया बचा पैसा';
+
+  @override
+  String get cashSourceBillRefund => 'बिल रिफंड';
+
+  @override
+  String get cashSourceExpense => 'खर्च';
+
+  @override
+  String get cashSourcePhone => 'खरीदा फोन';
+
+  @override
+  String get cashSourceSupplier => 'सप्लायर भुगतान';
+
+  @override
+  String get notSettledTitle => 'अभी बाकी';
+
+  @override
+  String get notSettledOwedToYou => 'ग्राहकों से लेना है';
+
+  @override
+  String get notSettledFinance => 'फाइनेंस कंपनियों से लेना (इस अवधि)';
+
+  @override
+  String get notSettledSellers => 'फोन बेचने वालों को देना है';
+
+  @override
+  String get notSettledSuppliers => 'सप्लायर को देना है';
+
+  @override
+  String get notSettledAdvances => 'दुकान में पड़े रिपेयर के एडवांस';
+
+  @override
+  String get notSettledWallet => 'ग्राहकों का वॉलेट क्रेडिट';
+
+  @override
+  String get notSettledNothing => 'सब कुछ चुकता है।';
+
+  @override
+  String notSettledRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get costsNoPaymentTitle => 'बिना भुगतान रिकॉर्ड वाली लागतें';
+
+  @override
+  String get costsNoPaymentHelp =>
+      'ये रिपेयर और फोन पर लिखी लागतें हैं। कब और कैसे चुकाई गईं इसका रिकॉर्ड नहीं है, इसलिए ये गया पैसा में नहीं हैं। अगर इनके लिए नकद गया है तो उसे खर्च के रूप में लिखें।';
+
+  @override
+  String get costRepairRaw => 'रिपेयर कच्चा माल';
+
+  @override
+  String get costRepairOutside => 'रिपेयर बाहरी मजदूरी';
+
+  @override
+  String get costPhoneRepairs => 'फोन रिपेयर और अन्य लागत';
+
+  @override
+  String get exportLedger => 'आया-गया पैसा, स्प्रेडशीट (CSV)';
 
   @override
   String get moreChangeStatus => 'स्थिति बदलें';

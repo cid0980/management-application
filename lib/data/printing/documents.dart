@@ -27,6 +27,8 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../domain/common/money.dart';
 import '../../domain/inventory/second_hand_device.dart';
 import '../../domain/expenses/expense.dart';
+import '../../domain/reports/cash_book.dart';
+import '../../domain/reports/position.dart';
 import '../../domain/reports/sales_breakdown.dart';
 import '../../domain/reports/shop_report.dart';
 import '../../domain/sales/gst.dart';
@@ -965,6 +967,8 @@ Future<Uint8List> buildShopReportPdf({
   required PaymentSplit split,
   required List<ItemSales> topSellers,
   ExpenseSummary? spent,
+  CashBook? book,
+  MoneyPosition? position,
 }) {
   final doc = pw.Document(theme: _theme, title: 'Report $rangeLabel');
   num collected(bool Function(String) which) => split.methods
@@ -1001,7 +1005,58 @@ Future<Uint8List> buildShopReportPdf({
           _totalRow('Customer wallet used', rupees(split.wallet)),
         if (split.owed > 0)
           _totalRow('Still owed by customers', rupees(split.owed)),
-        if (spent != null) ...[
+        if (book != null) ...[
+          _section('Money in and out'),
+          _totalRow('Money in', rupees(book.moneyIn)),
+          _totalRow('Money out', rupees(book.moneyOut)),
+          _totalRow('Left over', rupees(book.net), bold: true),
+          pw.Text(
+            '${rupees(book.moneyIn)} in - ${rupees(book.moneyOut)} out = '
+            '${rupees(book.net)} (${book.count} entries)',
+            style: const pw.TextStyle(fontSize: 7),
+          ),
+          pw.SizedBox(height: 4),
+          for (final m in book.byMethod)
+            _totalRow(
+              m.method,
+              'in ${rupees(m.moneyIn)}   out ${rupees(m.moneyOut)}   '
+              'net ${rupees(m.net)}',
+            ),
+          _totalRow(
+            'Cash left in the drawer',
+            rupees(book.cashNet),
+            bold: true,
+          ),
+          if (spent != null)
+            for (final (kind, amount) in spent.byKind)
+              _totalRow('Spent: $kind', rupees(amount)),
+          if (book.outOf(CashSource.phonePurchase) > 0)
+            _totalRow(
+              'Phones bought (paid to sellers)',
+              rupees(book.outOf(CashSource.phonePurchase)),
+            ),
+          if (book.outOf(CashSource.supplier) > 0)
+            _totalRow(
+              'Paid to suppliers',
+              rupees(book.outOf(CashSource.supplier)),
+            ),
+          if (book.outOf(CashSource.billRefund) > 0)
+            _totalRow(
+              'Refunds on bills',
+              rupees(book.outOf(CashSource.billRefund)),
+            ),
+          if (book.outOf(CashSource.repair) > 0)
+            _totalRow(
+              'Change given back on repairs',
+              rupees(book.outOf(CashSource.repair)),
+            ),
+          if (book.financeShare > 0)
+            pw.Text(
+              'Finance companies owe ${rupees(book.financeShare)} of the '
+              'money in (not in the drawer or bank yet).',
+              style: const pw.TextStyle(fontSize: 7),
+            ),
+        ] else if (spent != null) ...[
           _section('Money out'),
           if (spent.isEmpty) pw.Text('No expenses.', style: _small),
           for (final (kind, amount) in spent.byKind)
@@ -1016,6 +1071,46 @@ Future<Uint8List> buildShopReportPdf({
             rupees(collected((m) => m == 'Cash') - spent.cash),
             bold: true,
           ),
+        ],
+        if (position != null) ...[
+          _section('Not settled yet'),
+          _totalRow('Customers owe you', rupees(position.customersOwe.amount)),
+          _totalRow(
+            'You owe phone sellers',
+            rupees(position.owedToSellers.amount),
+          ),
+          _totalRow(
+            'You owe suppliers',
+            rupees(position.owedToSuppliers.amount),
+          ),
+          _totalRow(
+            'Advances held on repairs in the shop',
+            rupees(position.repairAdvancesHeld.amount),
+          ),
+          _totalRow(
+            'Wallet credit owed to customers',
+            rupees(position.walletCredit.amount),
+          ),
+          if (position.hasCostsWithoutPayment) ...[
+            pw.SizedBox(height: 4),
+            pw.Text(
+              'Costs written down with no payment record '
+              '(not in money out):',
+              style: const pw.TextStyle(fontSize: 7),
+            ),
+            _totalRow(
+              'Repair raw material',
+              rupees(position.repairRawMaterial.amount),
+            ),
+            _totalRow(
+              'Repair outside labour',
+              rupees(position.repairOutsideLabour.amount),
+            ),
+            _totalRow(
+              'Phone repairs and other costs',
+              rupees(position.phoneCosts.amount),
+            ),
+          ],
         ],
         _section('Activity'),
         _row('Bills completed', '${report.billsCompleted}'),

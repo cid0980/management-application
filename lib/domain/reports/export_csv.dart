@@ -1,4 +1,5 @@
 import '../expenses/expense.dart';
+import 'cash_book.dart';
 import '../inventory/second_hand_device.dart';
 import '../inventory/stock_state.dart';
 import '../sales/sale.dart';
@@ -151,5 +152,27 @@ String expensesCsv(Iterable<Expense> expenses, DateTime from, DateTime to) {
         e.note,
         e.paidByName,
       ]),
+  ].join('\r\n');
+}
+
+/// The cash book, one row per movement of money, oldest first: what came in
+/// (plus) and went out (minus), how, when, and for what. The last rows are the
+/// totals, so the sheet can be checked against the Reports page.
+String cashBookCsv(CashBook book) {
+  final rows = [...book.entries]..sort((a, b) => a.at.compareTo(b.at));
+  return [
+    _row(['Date', 'In / out', 'Kind', 'Detail', 'How', 'Amount']),
+    for (final e in rows)
+      _row([
+        _date(e.at),
+        e.isIn ? 'In' : 'Out',
+        e.kindName,
+        e.title,
+        e.method,
+        e.amount,
+      ]),
+    _row(['', '', '', '', 'Money in', book.moneyIn]),
+    _row(['', '', '', '', 'Money out', -book.moneyOut]),
+    _row(['', '', '', '', 'Left over', book.net]),
   ].join('\r\n');
 }

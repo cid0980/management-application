@@ -255,10 +255,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get reportCashLeftHint =>
-      'பில்களில் வந்த பணம் கழித்தல் பணமாக செலுத்திய செலவுகள்.';
+      'வந்த பணம் முழுவதும், போன பணம் முழுவதும் கழித்தது.';
 
   @override
-  String get reportAfterExpenses => 'செலவுகளுக்குப் பின்';
+  String get reportAfterExpenses => 'போன பணத்திற்குப் பின் மீதம்';
 
   @override
   String get exportExpenses => 'செலவுகள், விரிதாளாக (CSV)';
@@ -7362,6 +7362,136 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get receiveCostHelp => 'சப்ளையருக்குத் தர வேண்டியதில் சேர்க்கப்படும்';
+
+  @override
+  String get reportCashBookTitle => 'வரவு & செலவு';
+
+  @override
+  String get cashBookIn => 'வந்த பணம்';
+
+  @override
+  String get cashBookOut => 'போன பணம்';
+
+  @override
+  String get cashBookNet => 'மீதம்';
+
+  @override
+  String get cashBookByMethod => 'எப்படி நகர்ந்தது';
+
+  @override
+  String get cashBookColIn => 'வரவு';
+
+  @override
+  String get cashBookColOut => 'செலவு';
+
+  @override
+  String get cashBookColNet => 'மீதம்';
+
+  @override
+  String cashBookCheck(String moneyIn, String moneyOut, String net, int count) {
+    return '$moneyIn வரவு − $moneyOut செலவு = $net · $count பதிவுகள்';
+  }
+
+  @override
+  String get cashBookByDay => 'நாள் வாரியாக';
+
+  @override
+  String cashBookAllDays(int count) {
+    return 'எல்லா $count நாட்களையும் காட்டு';
+  }
+
+  @override
+  String get cashBookEveryEntry => 'ஒவ்வொரு பதிவையும் பார்';
+
+  @override
+  String get cashBookFilterAll => 'எல்லாம்';
+
+  @override
+  String get cashBookNone => 'இந்தக் காலத்தில் பணம் நகரவில்லை.';
+
+  @override
+  String get cashBookFinanceHint =>
+      'நிதி நிறுவனத்தின் பங்கு வரவாகக் கணக்கில் உள்ளது; அவர்கள் உங்களுக்குக் கொடுக்கும் வரை அது கல்லாவிலோ வங்கியிலோ இல்லை.';
+
+  @override
+  String get cashSourceBillPaid => 'பில் செலுத்தல்';
+
+  @override
+  String get cashSourceBillBalance => 'பாக்கி வசூல்';
+
+  @override
+  String get cashSourceFinanced => 'நிதி நிறுவனப் பங்கு';
+
+  @override
+  String get cashSourceRepair => 'ரிப்பேர் கட்டணம்';
+
+  @override
+  String get cashSourceRepairBack => 'திருப்பிக் கொடுத்த மீதி';
+
+  @override
+  String get cashSourceBillRefund => 'பில் பணத் திருப்பம்';
+
+  @override
+  String get cashSourceExpense => 'செலவு';
+
+  @override
+  String get cashSourcePhone => 'வாங்கிய போன்';
+
+  @override
+  String get cashSourceSupplier => 'சப்ளையர் பணம்';
+
+  @override
+  String get notSettledTitle => 'இன்னும் தீராதவை';
+
+  @override
+  String get notSettledOwedToYou => 'வாடிக்கையாளர்கள் தர வேண்டியது';
+
+  @override
+  String get notSettledFinance => 'நிதி நிறுவனங்கள் தர வேண்டியது (இக்காலம்)';
+
+  @override
+  String get notSettledSellers => 'போன் விற்றவர்களுக்கு தர வேண்டியது';
+
+  @override
+  String get notSettledSuppliers => 'சப்ளையர்களுக்கு தர வேண்டியது';
+
+  @override
+  String get notSettledAdvances => 'கடையில் உள்ள ரிப்பேர்களின் முன்பணம்';
+
+  @override
+  String get notSettledWallet => 'வாடிக்கையாளர் வாலட் தொகை';
+
+  @override
+  String get notSettledNothing => 'எல்லாம் தீர்ந்தது.';
+
+  @override
+  String notSettledRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதிவுகள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get costsNoPaymentTitle => 'பணம் செலுத்திய பதிவு இல்லாத செலவுகள்';
+
+  @override
+  String get costsNoPaymentHelp =>
+      'இவை ரிப்பேர், போன்களில் எழுதிய செலவுகள். எப்போது, எப்படி கொடுத்தீர்கள் என்ற பதிவு இல்லை; அதனால் இவை போன பணத்தில் சேரவில்லை. இதற்குப் பணம் கொடுத்திருந்தால் செலவாக எழுதுங்கள்.';
+
+  @override
+  String get costRepairRaw => 'ரிப்பேர் மூலப்பொருள்';
+
+  @override
+  String get costRepairOutside => 'ரிப்பேர் வெளி வேலை';
+
+  @override
+  String get costPhoneRepairs => 'போன் ரிப்பேர் & பிற செலவுகள்';
+
+  @override
+  String get exportLedger => 'வரவு-செலவு, ஸ்ப்ரெட்ஷீட்டாக (CSV)';
 
   @override
   String get moreChangeStatus => 'நிலையை மாற்று';

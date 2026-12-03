@@ -1277,6 +1277,33 @@ void main() {
     expect(find.byKey(const Key('report-cash-left')), findsOneWidget);
   });
 
+  testWidgets('Reports show every rupee in and out, and what is not settled', (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/reports');
+    await tester.pumpAndSettle();
+    final scrollable = find
+        .byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        )
+        .first;
+    final book = find.byKey(const Key('report-cash-book'));
+    await tester.scrollUntilVisible(book, 300, scrollable: scrollable);
+    // The three figures and the sum behind them.
+    expect(find.byKey(const Key('cashbook-in')), findsOneWidget);
+    expect(find.byKey(const Key('cashbook-out')), findsOneWidget);
+    expect(find.byKey(const Key('cashbook-net')), findsOneWidget);
+    expect(find.byKey(const Key('cashbook-check')), findsOneWidget);
+    // The drawer is the Cash row.
+    expect(find.byKey(const Key('cashbook-method-Cash')), findsOneWidget);
+    final settled = find.byKey(const Key('report-not-settled'));
+    await tester.scrollUntilVisible(settled, 300, scrollable: scrollable);
+    expect(settled, findsOneWidget);
+  });
+
   testWidgets("Sell on a handset's page opens a bill with it already on it", (
     tester,
   ) async {

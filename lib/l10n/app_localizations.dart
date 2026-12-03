@@ -565,13 +565,13 @@ abstract class AppLocalizations {
   /// No description provided for @reportCashLeftHint.
   ///
   /// In en, this message translates to:
-  /// **'Cash taken on bills minus expenses paid in cash.'**
+  /// **'All cash in, less all cash out.'**
   String get reportCashLeftHint;
 
   /// No description provided for @reportAfterExpenses.
   ///
   /// In en, this message translates to:
-  /// **'After expenses'**
+  /// **'Left after money out'**
   String get reportAfterExpenses;
 
   /// No description provided for @exportExpenses.
@@ -12459,6 +12459,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adds it to what you owe the supplier'**
   String get receiveCostHelp;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Money in & out'**
+  String get reportCashBookTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get cashBookIn;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get cashBookOut;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Left over'**
+  String get cashBookNet;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'How it moved'**
+  String get cashBookByMethod;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get cashBookColIn;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get cashBookColOut;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get cashBookColNet;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{moneyIn} in − {moneyOut} out = {net} · {count} entries'**
+  String cashBookCheck(String moneyIn, String moneyOut, String net, int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Day by day'**
+  String get cashBookByDay;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} days'**
+  String cashBookAllDays(int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'See every entry'**
+  String get cashBookEveryEntry;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get cashBookFilterAll;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No money moved in this period.'**
+  String get cashBookNone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The finance company\'s share counts as money in, but it is not in your drawer or bank until they pay you.'**
+  String get cashBookFinanceHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bill paid'**
+  String get cashSourceBillPaid;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Balance collected'**
+  String get cashSourceBillBalance;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Finance company\'s share'**
+  String get cashSourceFinanced;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Repair payment'**
+  String get cashSourceRepair;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Change given back'**
+  String get cashSourceRepairBack;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bill refund'**
+  String get cashSourceBillRefund;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get cashSourceExpense;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Phone bought'**
+  String get cashSourcePhone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier payment'**
+  String get cashSourceSupplier;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Not settled yet'**
+  String get notSettledTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Customers owe you'**
+  String get notSettledOwedToYou;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Finance companies owe you (this period)'**
+  String get notSettledFinance;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'You owe phone sellers'**
+  String get notSettledSellers;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'You owe suppliers'**
+  String get notSettledSuppliers;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Advances held on repairs in the shop'**
+  String get notSettledAdvances;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet credit owed to customers'**
+  String get notSettledWallet;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is settled.'**
+  String get notSettledNothing;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String notSettledRecords(int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Costs with no payment record'**
+  String get costsNoPaymentTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'These are costs written on repairs and phones. Nothing says when or how they were paid, so they are not in Money out. If cash left for them, write it as an expense so it shows.'**
+  String get costsNoPaymentHelp;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Repair raw material'**
+  String get costRepairRaw;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Repair outside labour'**
+  String get costRepairOutside;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Phone repairs & other costs'**
+  String get costPhoneRepairs;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Money in & out, as a spreadsheet (CSV)'**
+  String get exportLedger;
 
   /// UI text
   ///

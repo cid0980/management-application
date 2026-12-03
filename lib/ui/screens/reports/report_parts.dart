@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/reports/seller_payments.dart';
+import '../../../domain/reports/cash_book.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/expenses/expense.dart';
 import '../../../domain/reports/sales_breakdown.dart';
@@ -835,35 +835,36 @@ class RankedRow {
   final int? rank;
 }
 
-/// Money out by kind, then what is left: two tiles, the cash that should
-/// be in the drawer the one to check at closing.
+/// Money out by what it was for, then what is left: two tiles, the cash that
+/// should be in the drawer the one to check at closing.
+///
+/// Every row and both tiles come from the cash book, so a payment to a
+/// supplier, a refund or change given back lowers what is left, and the tiles
+/// agree with the Money in & out card above.
 class MoneyOutCard extends StatelessWidget {
   const MoneyOutCard({
     super.key,
     required this.spent,
-    required this.cashIn,
-    required this.allIn,
-    this.phones = const SellerPaymentsSummary(),
+    required this.book,
     this.owedToSellers = 0,
   });
 
+  /// Expenses, by kind: the detail behind the book's expense rows.
   final ExpenseSummary spent;
-
-  /// Paid to the sellers of bought phones in the period (advances and
-  /// balances on their own days).
-  final SellerPaymentsSummary phones;
+  final CashBook book;
 
   /// Still owed to sellers right now, across every phone.
   final num owedToSellers;
-  final num cashIn;
-  final num allIn;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final left = cashIn - spent.cash - phones.cash;
-    final out = spent.total + phones.total;
+    final out = book.moneyOut;
+    final phones = book.outOf(CashSource.phonePurchase);
+    final suppliers = book.outOf(CashSource.supplier);
+    final refunds = book.outOf(CashSource.billRefund);
+    final changeBack = book.outOf(CashSource.repair);
     return ReportCard(
       key: const Key('report-money-out'),
       icon: Icons.outbox_outlined,
@@ -877,22 +878,40 @@ class MoneyOutCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (spent.isEmpty && phones.total == 0)
+          if (out == 0)
             Text(l10n.reportMoneyOutNone)
           else
             RankedBars(
               rows: [
-                if (phones.total > 0)
+                if (phones > 0)
                   RankedRow(
                     name: l10n.reportPhonesBought,
-                    amount: phones.total,
+                    amount: phones,
                     icon: Icons.phone_android,
+                  ),
+                if (suppliers > 0)
+                  RankedRow(
+                    name: l10n.cashSourceSupplier,
+                    amount: suppliers,
+                    icon: Icons.local_shipping_outlined,
                   ),
                 for (final (kind, amount) in spent.byKind)
                   RankedRow(
                     name: expenseKindLabel(l10n, kind),
                     amount: amount,
                     icon: expenseKindIcon(kind),
+                  ),
+                if (refunds > 0)
+                  RankedRow(
+                    name: l10n.cashSourceBillRefund,
+                    amount: refunds,
+                    icon: Icons.assignment_return_outlined,
+                  ),
+                if (changeBack > 0)
+                  RankedRow(
+                    name: l10n.cashSourceRepairBack,
+                    amount: changeBack,
+                    icon: Icons.currency_rupee,
                   ),
               ],
             ),
@@ -917,7 +936,7 @@ class MoneyOutCard extends StatelessWidget {
                   key: const Key('report-after-expenses'),
                   icon: Icons.account_balance_outlined,
                   label: l10n.reportAfterExpenses,
-                  amount: allIn - out,
+                  amount: book.net,
                 ),
               ),
               const SizedBox(width: 10),
@@ -927,7 +946,7 @@ class MoneyOutCard extends StatelessWidget {
                   icon: Icons.point_of_sale_outlined,
                   label: l10n.reportCashLeft,
                   hint: l10n.reportCashLeftHint,
-                  amount: left,
+                  amount: book.cashNet,
                   strong: true,
                 ),
               ),

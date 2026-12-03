@@ -264,11 +264,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportCashLeft => 'Cash left in the drawer';
 
   @override
-  String get reportCashLeftHint =>
-      'Cash taken on bills minus expenses paid in cash.';
+  String get reportCashLeftHint => 'All cash in, less all cash out.';
 
   @override
-  String get reportAfterExpenses => 'After expenses';
+  String get reportAfterExpenses => 'Left after money out';
 
   @override
   String get exportExpenses => 'Expenses, as a spreadsheet (CSV)';
@@ -7450,6 +7449,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiveCostHelp => 'Adds it to what you owe the supplier';
+
+  @override
+  String get reportCashBookTitle => 'Money in & out';
+
+  @override
+  String get cashBookIn => 'Money in';
+
+  @override
+  String get cashBookOut => 'Money out';
+
+  @override
+  String get cashBookNet => 'Left over';
+
+  @override
+  String get cashBookByMethod => 'How it moved';
+
+  @override
+  String get cashBookColIn => 'In';
+
+  @override
+  String get cashBookColOut => 'Out';
+
+  @override
+  String get cashBookColNet => 'Net';
+
+  @override
+  String cashBookCheck(String moneyIn, String moneyOut, String net, int count) {
+    return '$moneyIn in − $moneyOut out = $net · $count entries';
+  }
+
+  @override
+  String get cashBookByDay => 'Day by day';
+
+  @override
+  String cashBookAllDays(int count) {
+    return 'Show all $count days';
+  }
+
+  @override
+  String get cashBookEveryEntry => 'See every entry';
+
+  @override
+  String get cashBookFilterAll => 'All';
+
+  @override
+  String get cashBookNone => 'No money moved in this period.';
+
+  @override
+  String get cashBookFinanceHint =>
+      'The finance company\'s share counts as money in, but it is not in your drawer or bank until they pay you.';
+
+  @override
+  String get cashSourceBillPaid => 'Bill paid';
+
+  @override
+  String get cashSourceBillBalance => 'Balance collected';
+
+  @override
+  String get cashSourceFinanced => 'Finance company\'s share';
+
+  @override
+  String get cashSourceRepair => 'Repair payment';
+
+  @override
+  String get cashSourceRepairBack => 'Change given back';
+
+  @override
+  String get cashSourceBillRefund => 'Bill refund';
+
+  @override
+  String get cashSourceExpense => 'Expense';
+
+  @override
+  String get cashSourcePhone => 'Phone bought';
+
+  @override
+  String get cashSourceSupplier => 'Supplier payment';
+
+  @override
+  String get notSettledTitle => 'Not settled yet';
+
+  @override
+  String get notSettledOwedToYou => 'Customers owe you';
+
+  @override
+  String get notSettledFinance => 'Finance companies owe you (this period)';
+
+  @override
+  String get notSettledSellers => 'You owe phone sellers';
+
+  @override
+  String get notSettledSuppliers => 'You owe suppliers';
+
+  @override
+  String get notSettledAdvances => 'Advances held on repairs in the shop';
+
+  @override
+  String get notSettledWallet => 'Wallet credit owed to customers';
+
+  @override
+  String get notSettledNothing => 'Everything is settled.';
+
+  @override
+  String notSettledRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get costsNoPaymentTitle => 'Costs with no payment record';
+
+  @override
+  String get costsNoPaymentHelp =>
+      'These are costs written on repairs and phones. Nothing says when or how they were paid, so they are not in Money out. If cash left for them, write it as an expense so it shows.';
+
+  @override
+  String get costRepairRaw => 'Repair raw material';
+
+  @override
+  String get costRepairOutside => 'Repair outside labour';
+
+  @override
+  String get costPhoneRepairs => 'Phone repairs & other costs';
+
+  @override
+  String get exportLedger => 'Money in & out, as a spreadsheet (CSV)';
 
   @override
   String get moreChangeStatus => 'Change status';

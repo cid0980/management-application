@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/live_window.dart' show mergedById;
-import '../../../domain/reports/seller_payments.dart';
+import '../../../data/supplier_repository.dart';
+import '../../../domain/reports/cash_book.dart';
+import '../../../domain/reports/position.dart';
+import '../../../domain/suppliers/supplier_purchase.dart';
+import 'cash_book_cards.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
 
@@ -140,6 +144,23 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     // Money out. Absent only in a test that never gave the screen one.
     final expenses = _expensesOf(context);
+    final suppliers = _suppliersOf(context);
+    final book = buildCashBook(
+      range: range,
+      sales: allSales,
+      orders: allOrders,
+      stock: allStock,
+      expenses: expenses,
+      suppliers: suppliers,
+    );
+    final position = moneyPosition(
+      range: range,
+      sales: allSales,
+      orders: allOrders,
+      stock: allStock,
+      customers: customers.customers,
+      suppliers: suppliers,
+    );
     final split = paymentSplit(allSales, range, orders: allOrders);
 
     final report = buildReport(
@@ -202,6 +223,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   split: split,
                   topSellers: topSellers(allSales, range),
                   spent: summarizeExpenses(expenses, range),
+                  book: book,
+                  position: position,
                 ),
               ),
             ),
@@ -216,6 +239,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 sales: allSales,
                 orders: allOrders,
                 expenses: expenses,
+                book: book,
               ),
             ),
           ],
@@ -249,6 +273,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         ReportHeadline(report: report),
         const SizedBox(height: 14),
         TakingsChart(days: dailyTakings(allSales, range)),
+        CashBookCard(book: book),
         HowPaidCard(split: split),
         ActivityGrid(report: report),
         ReportCard(
@@ -273,14 +298,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
         ),
         MoneyOutCard(
-          phones: sellerPaymentsIn(allStock, range),
-          owedToSellers: allStock.fold<num>(0, (t, d) => t + d.owedToSeller),
+          book: book,
+          owedToSellers: position.owedToSellers.amount,
           spent: summarizeExpenses(expenses, range),
-          cashIn: split.methods
-              .where((m) => m.method == 'Cash')
-              .fold<num>(0, (t, m) => t + m.collected),
-          allIn: split.methods.fold<num>(0, (t, m) => t + m.collected),
         ),
+        NotSettledCard(position: position, financeShare: book.financeShare),
 
         if (report.isEmpty) ...[
           const SizedBox(height: 24),
@@ -322,6 +344,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 }
 
+List<SupplierPurchase> _suppliersOf(BuildContext context) {
+  try {
+    return context.watch<SupplierRepository>().purchases;
+  } on ProviderNotFoundException {
+    return const [];
+  }
+}
+
 List<Expense> _expensesOf(BuildContext context) {
   try {
     return context.watch<ExpenseRepository>().expenses;
@@ -337,6 +367,7 @@ Future<void> _export(
   required Iterable<Sale> sales,
   required Iterable<ServiceOrder> orders,
   Iterable<Expense> expenses = const [],
+  CashBook? book,
 }) async {
   final l10n = context.l10n;
   final which = await showInputSheet<String>(
@@ -356,6 +387,13 @@ Future<void> _export(
           title: Text(l10n.exportRepairs),
           onTap: () => Navigator.of(sheet).pop('repairs'),
         ),
+        if (book != null)
+          ListTile(
+            key: const Key('export-ledger'),
+            leading: const Icon(Icons.swap_vert),
+            title: Text(l10n.exportLedger),
+            onTap: () => Navigator.of(sheet).pop('ledger'),
+          ),
         ListTile(
           key: const Key('export-expenses'),
           leading: const Icon(Icons.payments_outlined),
@@ -381,6 +419,7 @@ Future<void> _export(
     'bills' => billsCsv(sales, range.start, to),
     'repairs' => repairsCsv(orders, range.start, to),
     'expenses' => expensesCsv(expenses, range.start, to),
+    'ledger' => cashBookCsv(book!),
     _ => stockCsv(devices),
   };
   // Stock is as it is today; bills and repairs are for the period shown.
