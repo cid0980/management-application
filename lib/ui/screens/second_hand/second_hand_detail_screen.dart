@@ -227,6 +227,8 @@ class SecondHandDetailScreen extends StatelessWidget {
             context.l10n.shopPhone: device.sellerPhone,
             if (device.sellerAltPhone.isNotEmpty)
               context.l10n.fieldAltPhone: device.sellerAltPhone,
+            if (device.sellerAddress.isNotEmpty)
+              context.l10n.address: device.sellerAddress,
             if (device.supplier.isNotEmpty)
               context.l10n.fieldSupplier: device.supplier,
             if (device.purchasedAt != null)

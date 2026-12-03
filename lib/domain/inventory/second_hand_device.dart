@@ -78,6 +78,7 @@ class SecondHandDevice {
     this.sellerName = '',
     this.sellerPhone = '',
     this.sellerAltPhone = '',
+    this.sellerAddress = '',
     this.sellerIdProof = '',
     this.sellerSignature,
     this.sellerIdVerified = false,
@@ -163,6 +164,10 @@ class SecondHandDevice {
   final String sellerName;
   final String sellerPhone;
   final String sellerAltPhone;
+
+  /// Where the seller lives: on the declaration, for the police and the
+  /// shop's own record. Optional.
+  final String sellerAddress;
   final String sellerIdProof;
 
   /// The seller's signature on the declaration, as a data URL or a stored URL.
@@ -263,6 +268,7 @@ class SecondHandDevice {
     sellerName,
     sellerPhone,
     sellerAltPhone,
+    sellerAddress,
     supplier,
     labelNumber?.toString(),
   ]);
@@ -298,6 +304,7 @@ class SecondHandDevice {
     String? sellerName,
     String? sellerPhone,
     String? sellerAltPhone,
+    String? sellerAddress,
     String? sellerIdProof,
     String? sellerSignature,
     bool? sellerIdVerified,
@@ -340,6 +347,7 @@ class SecondHandDevice {
       sellerName: sellerName ?? this.sellerName,
       sellerPhone: sellerPhone ?? this.sellerPhone,
       sellerAltPhone: sellerAltPhone ?? this.sellerAltPhone,
+      sellerAddress: sellerAddress ?? this.sellerAddress,
       sellerIdProof: sellerIdProof ?? this.sellerIdProof,
       sellerSignature: sellerSignature ?? this.sellerSignature,
       sellerIdVerified: sellerIdVerified ?? this.sellerIdVerified,
@@ -394,6 +402,7 @@ class SecondHandDevice {
       sellerName: _str(map['sellerName']),
       sellerPhone: normalizePhone(_str(map['sellerPhone'])),
       sellerAltPhone: normalizePhone(_str(map['sellerAltPhone'])),
+      sellerAddress: _str(map['sellerAddress']),
       sellerIdProof: _str(map['sellerIdProof']),
       sellerSignature: map['sellerSignature'] as String?,
       // The older app wrote `sellerIdVerified` too, so a record from it reads.
@@ -451,6 +460,7 @@ class SecondHandDevice {
     'sellerName': sellerName,
     'sellerPhone': sellerPhone,
     'sellerAltPhone': sellerAltPhone,
+    'sellerAddress': sellerAddress,
     'sellerIdProof': sellerIdProof,
     'sellerSignature': sellerSignature,
     'sellerIdVerified': sellerIdVerified,

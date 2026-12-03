@@ -54,6 +54,8 @@ ServiceOrder _o(
   expectedCompletionAt: expected ?? DateTime.now().add(const Duration(days: 2)),
 );
 
+late InMemoryCustomerStore lastBook;
+
 Future<InMemoryServiceStore> pumpService(
   WidgetTester tester,
   Widget screen, {
@@ -72,6 +74,7 @@ Future<InMemoryServiceStore> pumpService(
     today: DateTime(2026, 3, 4),
   );
   final customers = InMemoryCustomerStore();
+  lastBook = customers;
   final auth = AuthState();
   await auth.signInLocally(
     email: 'a@b.c',
@@ -1297,6 +1300,40 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.orders.single.customerName, isNotEmpty);
       expect(store.orders.single.customerId, isNotNull);
+    });
+
+    testWidgets('the address is asked of a known customer too: typed here, '
+        'kept on the job and on their record', (tester) async {
+      final store = await pumpService(tester, const ServiceListScreen());
+      await tester.tap(find.text('New repair'));
+      await tester.pumpAndSettle();
+      await fillPhone(tester, 'Honor', 'X9b');
+      final box = find.byKey(const Key('service-customerAddress'));
+      await tester.ensureVisible(box);
+      await tester.enterText(box, '9 Gandhi Road, Erode');
+      await tester.enterText(
+        find.byKey(const Key('service-estimatedPrice')),
+        '1500',
+      );
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, 'Save');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final job = store.orders.single;
+      expect(job.customerAddress, '9 Gandhi Road, Erode');
+      // The customer was already in the book: their record has it now.
+      expect(lastBook.byId(job.customerId!)!.address, '9 Gandhi Road, Erode');
+    });
+
+    testWidgets("the job's page shows the customer's address", (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a').copyWith(customerAddress: '9 Gandhi Road, Erode')],
+      );
+      expect(find.byKey(const Key('repair-customer-address')), findsOneWidget);
+      expect(find.text('9 Gandhi Road, Erode'), findsOneWidget);
     });
 
     testWidgets("a job's page lists the other phones in its visit", (

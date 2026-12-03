@@ -340,6 +340,7 @@ class _EnquiryFormState extends State<EnquiryForm>
                     _customer = c;
                     _c['customerName']!.text = c.name;
                     _c['customerPhone']!.text = c.phone;
+                    _c['customerAddress']!.text = c.address;
                   });
                   _recompute();
                 },
@@ -350,14 +351,14 @@ class _EnquiryFormState extends State<EnquiryForm>
               errors,
               help: context.l10n.nameOptionalEnough,
             ),
-            // New customers only: a known one's address is on their page.
-            if (_customer == null)
-              _field(
-                'customerAddress',
-                context.l10n.address,
-                errors,
-                help: context.l10n.addressOptionalHelp,
-              ),
+            // Anyone: a known customer's address is filled in and can be
+            // completed here.
+            _field(
+              'customerAddress',
+              context.l10n.address,
+              errors,
+              help: context.l10n.addressOptionalHelp,
+            ),
           ]),
           _Section(context.l10n.whatTheyAsked, [
             // One sideways row, not a pop-up list.

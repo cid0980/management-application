@@ -26,6 +26,7 @@ class ServiceOrder {
     this.customerId,
     this.customerName = '',
     this.customerPhone = '',
+    this.customerAddress = '',
     this.brand = '',
     this.model = '',
     this.imei = '',
@@ -102,6 +103,10 @@ class ServiceOrder {
   final String? customerId;
   final String customerName;
   final String customerPhone;
+
+  /// Where the customer lives, as it was when the job was taken in (printed on
+  /// the job card and the final bill). Optional.
+  final String customerAddress;
 
   final String brand;
   final String model;
@@ -256,6 +261,7 @@ class ServiceOrder {
     orderNumber,
     customerName,
     customerPhone,
+    customerAddress,
     brand,
     model,
     imei,
@@ -268,6 +274,7 @@ class ServiceOrder {
     String? customerId,
     String? customerName,
     String? customerPhone,
+    String? customerAddress,
     String? brand,
     String? model,
     String? imei,
@@ -309,6 +316,7 @@ class ServiceOrder {
     customerId: customerId ?? this.customerId,
     customerName: customerName ?? this.customerName,
     customerPhone: customerPhone ?? this.customerPhone,
+    customerAddress: customerAddress ?? this.customerAddress,
     brand: brand ?? this.brand,
     model: model ?? this.model,
     imei: imei ?? this.imei,
@@ -350,6 +358,7 @@ class ServiceOrder {
     customerId: map['customerId'] as String?,
     customerName: _str(map['customerName']),
     customerPhone: normalizePhone(_str(map['customerPhone'])),
+    customerAddress: _str(map['customerAddress']),
     brand: _str(map['brand']),
     model: _str(map['model']),
     imei: _str(map['imei']).replaceAll(RegExp(r'\D'), ''),
@@ -418,6 +427,7 @@ class ServiceOrder {
     'customerId': customerId,
     'customerName': customerName,
     'customerPhone': customerPhone,
+    'customerAddress': customerAddress,
     'brand': brand,
     'model': model,
     'imei': imei,

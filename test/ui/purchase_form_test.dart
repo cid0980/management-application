@@ -1201,4 +1201,63 @@ void main() {
     expect(back.sellerPhoto, 'p://face');
     expect(SecondHandDevice.fromMap('x', {'brand': 'Honor'}).extraIds, isEmpty);
   });
+
+  group('the seller\'s address (every form that names a person asks)', () {
+    testWidgets('the seller panel has an address box; what is typed is kept '
+        'on the phone and on the seller\'s record', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
+      await fill(tester, 'sellerAddress', '12 Main Road, Salem');
+      await tapText(tester, 'Save');
+      await tester.pumpAndSettle();
+      expect(store.devices.single.sellerAddress, '12 Main Road, Salem');
+      // Kept on Ramesh, so the next form that finds him already has it.
+      expect(lastCustomers.byId('c-ramesh')!.address, '12 Main Road, Salem');
+    });
+
+    testWidgets('a seller picked from the book comes with their address', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await lastCustomers.save(
+        const Customer(
+          id: 'c-meena',
+          name: 'Meena S',
+          phone: '9000011111',
+          address: '5 Temple Street, Erode',
+        ),
+      );
+      await pickSeller(tester, 'meena', 'c-meena');
+      final box = tester.widget<TextField>(
+        find.byKey(const Key('purchase-sellerAddress')),
+      );
+      expect(box.controller!.text, '5 Temple Street, Erode');
+    });
+
+    testWidgets('leaving the box empty never wipes a saved address', (
+      tester,
+    ) async {
+      final store = await pumpForm(tester);
+      // Ramesh, who is already in the book, now with an address.
+      await lastCustomers.save(
+        const Customer(
+          id: 'c-ramesh',
+          name: 'Ramesh Kumar',
+          phone: '9876543210',
+          address: '5 Temple Street, Erode',
+        ),
+      );
+      await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
+      await step(tester, 0);
+      final box = tester.widget<TextField>(
+        find.byKey(const Key('purchase-sellerAddress')),
+      );
+      expect(box.controller!.text, '5 Temple Street, Erode');
+      await fill(tester, 'sellerAddress', '');
+      await tapText(tester, 'Save');
+      await tester.pumpAndSettle();
+      expect(store.devices, hasLength(1));
+      expect(lastCustomers.byId('c-ramesh')!.address, '5 Temple Street, Erode');
+    });
+  });
 }

@@ -697,6 +697,14 @@ class _SaleHeader extends StatelessWidget {
                   color: AppTheme.textSecondary,
                 ),
               ),
+              if (sale.customerAddress.isNotEmpty)
+                Text(
+                  sale.customerAddress,
+                  key: const Key('sale-customer-address'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
               const SizedBox(height: 10),
               ContactButtons(
                 phone: sale.customerPhone,

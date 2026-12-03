@@ -1479,6 +1479,14 @@ class _Header extends StatelessWidget {
                   color: AppTheme.textSecondary,
                 ),
               ),
+            if (order.customerAddress.isNotEmpty)
+              Text(
+                order.customerAddress,
+                key: const Key('repair-customer-address'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppTheme.textSecondary,
+                ),
+              ),
             const SizedBox(height: 10),
             ContactButtons(
               phone: order.customerPhone,

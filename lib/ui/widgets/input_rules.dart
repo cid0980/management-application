@@ -98,6 +98,8 @@ const Set<String> _wordFields = {
   'sellerName',
   'customerName',
   'address',
+  'customerAddress',
+  'sellerAddress',
 };
 const Set<String> _sentenceFields = {
   'notes',

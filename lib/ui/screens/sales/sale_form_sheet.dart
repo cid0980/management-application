@@ -354,6 +354,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             ? _name.text.trim()
             : _bookMatch?.name ?? widget.existing?.customerName ?? ''),
     customerPhone: _phone.text.trim(),
+    customerAddress: _address.text.trim(),
     items: List.of(_items),
     paymentMethod: _method,
     amountPaid: _payment.amountPaid,
@@ -691,6 +692,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 setState(() {
                   _customer = c;
                   _phone.text = c.phone;
+                  // Theirs, kept on them: edit it here and it is updated.
+                  _address.text = c.address;
                 });
                 _recompute();
               },
@@ -711,6 +714,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   helperText: context.l10n.nameOptionalHelp,
                 ),
               ),
+            ],
+            // The address for anyone with a number, known or new: a known
+            // customer's is filled in and can be completed here.
+            if (_phone.text.trim().isNotEmpty) ...[
               const SizedBox(height: 8),
               TextField(
                 textInputAction: TextInputAction.next,

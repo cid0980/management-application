@@ -42,6 +42,7 @@ class Sale {
     this.customerId,
     this.customerName = '',
     this.customerPhone = '',
+    this.customerAddress = '',
     this.items = const [],
     this.paymentMethod = 'Cash',
     this.amountPaid = 0,
@@ -83,6 +84,10 @@ class Sale {
   final String? customerId;
   final String customerName;
   final String customerPhone;
+
+  /// Where the customer lives, as it was at the bill (printed on the invoice).
+  /// Optional.
+  final String customerAddress;
 
   final List<SaleItem> items;
 
@@ -188,6 +193,7 @@ class Sale {
     invoiceNumber,
     customerName,
     customerPhone,
+    customerAddress,
     paymentMethod,
     for (final i in items) i.description,
     for (final i in items) i.imei,
@@ -207,6 +213,7 @@ class Sale {
     String? customerId,
     String? customerName,
     String? customerPhone,
+    String? customerAddress,
     List<SaleItem>? items,
     String? paymentMethod,
     num? amountPaid,
@@ -232,6 +239,7 @@ class Sale {
     customerId: customerId ?? this.customerId,
     customerName: customerName ?? this.customerName,
     customerPhone: customerPhone ?? this.customerPhone,
+    customerAddress: customerAddress ?? this.customerAddress,
     items: items ?? this.items,
     paymentMethod: paymentMethod ?? this.paymentMethod,
     amountPaid: amountPaid ?? this.amountPaid,
@@ -260,6 +268,7 @@ class Sale {
     customerId: map['customerId'] as String?,
     customerName: (map['customerName'] ?? '').toString().trim(),
     customerPhone: normalizePhone((map['customerPhone'] ?? '').toString()),
+    customerAddress: (map['customerAddress'] ?? '').toString().trim(),
     items: map['items'] is Iterable
         ? [
             for (final e in map['items'] as Iterable)
@@ -310,6 +319,7 @@ class Sale {
     'customerId': customerId,
     'customerName': customerName,
     'customerPhone': customerPhone,
+    'customerAddress': customerAddress,
     'items': [for (final i in items) i.toMap()],
     'paymentMethod': paymentMethod,
     'amountPaid': amountPaid,

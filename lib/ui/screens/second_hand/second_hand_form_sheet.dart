@@ -286,7 +286,13 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// Which step each field lives on, so Next checks only that step and a
   /// failed Save can jump to where the problem is.
   static const Map<int, Set<String>> _stepFields = {
-    _kSeller: {'sellerName', 'sellerPhone', 'sellerAltPhone', 'sellerIdProof'},
+    _kSeller: {
+      'sellerName',
+      'sellerPhone',
+      'sellerAltPhone',
+      'sellerAddress',
+      'sellerIdProof',
+    },
     _kPhone: {
       'brand',
       'model',
@@ -399,6 +405,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _c['sellerName']!.text = e.sellerName;
       _c['sellerPhone']!.text = e.sellerPhone;
       _c['sellerAltPhone']!.text = e.sellerAltPhone;
+      _c['sellerAddress']!.text = e.sellerAddress;
       _c['sellerIdProof']!.text = e.sellerIdProof;
       _c['notes']!.text = e.notes;
       _c[kWarrantyExpiry]!.text = e.gradeDetails[kWarrantyExpiry] ?? '';
@@ -446,6 +453,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         _c['sellerName']!.text = seller.sellerName;
         _c['sellerPhone']!.text = seller.sellerPhone;
         _c['sellerAltPhone']!.text = seller.sellerAltPhone;
+        _c['sellerAddress']!.text = seller.sellerAddress;
         _c['sellerIdProof']!.text = seller.sellerIdProof;
         _c['supplier']!.text = seller.supplier;
         _fill(_idCards, seller.idCardPhotos);
@@ -622,6 +630,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       sellerName: _c['sellerName']!.text.trim(),
       sellerPhone: _c['sellerPhone']!.text.trim(),
       sellerAltPhone: _c['sellerAltPhone']!.text.trim(),
+      sellerAddress: _c['sellerAddress']!.text.trim(),
       sellerIdProof: _c['sellerIdProof']!.text.trim(),
       sellerSignature: _signature,
       sellerIdVerified: _idVerified,
@@ -768,6 +777,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     final repo = context.read<SecondHandRepository>();
     final drafts = context.read<DraftStore>();
     final settings = context.read<SettingsRepository>();
+    final book = _maybe<CustomerRepository>(context);
     final labels = _maybe<LabelRepository>(context);
     final printer = _maybe<PrintServer>(context);
     final navigator = Navigator.of(context);
@@ -801,6 +811,20 @@ class _PurchaseFormState extends State<PurchaseForm>
     });
     if (stored == null) return;
     await drafts.clear(_draftKey);
+
+    // The seller joins the book, or their address is kept on their record, so
+    // the next form that finds them already has it. After the save; nothing
+    // waits on it.
+    if (book != null) {
+      unawaited(
+        fileCustomer(
+          book,
+          name: device.sellerName,
+          phone: device.sellerPhone,
+          address: device.sellerAddress,
+        ),
+      );
+    }
 
     // Filed AFTER the save, and nothing waits on it: a brand joining a
     // dropdown must never be able to fail the purchase that was just made.
@@ -1252,12 +1276,25 @@ class _PurchaseFormState extends State<PurchaseForm>
   static bool _looksLikePhone(String s) =>
       RegExp(r'^[+\d][\d\s-]*$').hasMatch(s.trim());
 
-  Widget _altPhone(Map<String, String> errors) => _field(
-    'sellerAltPhone',
-    context.l10n.fieldAltPhone,
-    context.l10n.helpAltPhone,
-    errors,
-    keyboard: TextInputType.phone,
+  Widget _altPhone(Map<String, String> errors) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _field(
+        'sellerAltPhone',
+        context.l10n.fieldAltPhone,
+        context.l10n.helpAltPhone,
+        errors,
+        keyboard: TextInputType.phone,
+      ),
+      // Where the seller lives: on the declaration, and filed on their
+      // record so the next purchase and every other form already has it.
+      _field(
+        'sellerAddress',
+        context.l10n.address,
+        context.l10n.addressOptionalHelp,
+        errors,
+      ),
+    ],
   );
 
   /// "Change": back to an empty search box. What came with a picked customer
@@ -1270,6 +1307,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _c['sellerName']!.clear();
       _c['sellerPhone']!.clear();
       _c['sellerAltPhone']!.clear();
+      _c['sellerAddress']!.clear();
       if (fromCustomer) _c['sellerIdProof']!.clear();
     });
     _recompute();
@@ -1282,6 +1320,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     _c['sellerName']!.text = c.name;
     _c['sellerPhone']!.text = c.phone;
     _c['sellerAltPhone']!.text = c.altPhone;
+    _c['sellerAddress']!.text = c.address;
     if (c.idType.isNotEmpty || c.idNumber.isNotEmpty) {
       _c['sellerIdProof']!.text = [
         c.idType,
@@ -2313,6 +2352,7 @@ const List<String> _fields = [
   'sellerName',
   'sellerPhone',
   'sellerAltPhone',
+  'sellerAddress',
   'sellerIdProof',
   'notes',
   kWarrantyExpiry,

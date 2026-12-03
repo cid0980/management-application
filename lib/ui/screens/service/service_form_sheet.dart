@@ -325,6 +325,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         ? _c['customerName']!.text.trim()
         : _bookMatch?.name ?? '',
     customerPhone: _c['customerPhone']!.text.trim(),
+    customerAddress: _c['customerAddress']!.text.trim(),
     brand: _c['brand']!.text.trim(),
     model: _c['model']!.text.trim(),
     imei: _c['imei']!.text.replaceAll(RegExp(r'\D'), ''),
@@ -567,6 +568,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   _customer = c;
                   _c['customerName']!.text = c.name;
                   _c['customerPhone']!.text = c.phone;
+                  _c['customerAddress']!.text = c.address;
                 });
                 _recompute();
               },
@@ -577,14 +579,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               errors,
               help: context.l10n.nameOptionalHelp,
             ),
-            // New customers only: a known one's address is on their page.
-            if (_customer == null)
-              _field(
-                'customerAddress',
-                context.l10n.address,
-                errors,
-                help: context.l10n.addressOptionalHelp,
-              ),
+            // Anyone: a known customer's address is filled in and can be
+            // completed here (it is kept on them when the job is saved).
+            _field(
+              'customerAddress',
+              context.l10n.address,
+              errors,
+              help: context.l10n.addressOptionalHelp,
+            ),
           ]),
           _Section(context.l10n.device, [
             _field('brand', 'Brand', errors, required: true),

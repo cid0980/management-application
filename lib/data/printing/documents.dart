@@ -245,6 +245,8 @@ void _addJobCardPage(
           _row('Received', _date(order.receivedAt)),
           _row('Promised', _date(order.expectedCompletionAt)),
           _row('Customer', '${order.customerName}  ${order.customerPhone}'),
+          if (order.customerAddress.isNotEmpty)
+            _row('Address', order.customerAddress),
           _row('Device', order.device),
           _row('IMEI', order.imei),
           _row(technicianLabel, order.technician),
@@ -348,6 +350,8 @@ Future<Uint8List> buildInvoicePdf({
                   _row('Bill number', sale.invoiceNumber),
                   _row('Customer', sale.customerName),
                   _row('Phone', sale.customerPhone),
+                  if (sale.customerAddress.isNotEmpty)
+                    _row('Address', sale.customerAddress),
                 ],
               ),
             ),
@@ -499,6 +503,8 @@ Future<Uint8List> buildFinalBillPdf({
                   _row('Order', order.orderNumber),
                   _row('Customer', order.customerName),
                   _row('Phone', order.customerPhone),
+                  if (order.customerAddress.isNotEmpty)
+                    _row('Address', order.customerAddress),
                   _row('Device', order.device),
                   _row('IMEI', order.imei),
                 ],
@@ -622,6 +628,8 @@ Future<Uint8List> buildVisitFinalBillPdf({
         ),
         _row('Customer', first.customerName),
         _row('Phone', first.customerPhone),
+        if (first.customerAddress.isNotEmpty)
+          _row('Address', first.customerAddress),
         _row('Orders', [for (final o in orders) o.orderNumber].join(', ')),
         _section('Phones repaired'),
         for (final o in orders)
@@ -742,6 +750,8 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
         _section('Seller'),
         _row('Name', device.sellerName),
         _row('Phone', device.sellerPhone),
+        // For the police and the shop's own record.
+        _row('Address', device.sellerAddress),
         _row('Other phone', device.sellerAltPhone),
         _row('ID', device.sellerIdProof),
         // Every ID type that was checked, the first and any more (B5).

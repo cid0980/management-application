@@ -210,6 +210,23 @@ Customer? newCustomerFor({
   );
 }
 
+/// A known customer with [address] written onto them, or null when there is
+/// nothing to change: the box was left empty (an address is never blanked by
+/// a form that did not ask for it), the person is not in the book, or it is
+/// the address they already have.
+Customer? withAddress({
+  required Iterable<Customer> book,
+  required String phone,
+  required String address,
+  DateTime? now,
+}) {
+  final a = address.trim();
+  if (a.isEmpty) return null;
+  final known = findByPhone(book, phone);
+  if (known == null || known.address.trim() == a) return null;
+  return known.copyWith(address: a, updatedAt: now ?? DateTime.now());
+}
+
 /// Suggestions for the autocomplete, best first.
 ///
 /// A number typed in full puts the exact match at the top even when the name

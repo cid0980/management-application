@@ -232,7 +232,22 @@ Future<Customer?> fileCustomer(
     id: 'cust-${now.millisecondsSinceEpoch}',
     now: now,
   );
-  if (fresh == null) return null;
+  if (fresh == null) {
+    // Already in the book: an address typed in the form is kept on them, so
+    // every form that shows the box fills the one record (never blanked).
+    final updated = withAddress(
+      book: repo.customers,
+      phone: phone,
+      address: address,
+      now: now,
+    );
+    if (updated == null) return null;
+    try {
+      return await repo.save(updated);
+    } catch (_) {
+      return null;
+    }
+  }
   try {
     return await repo.save(fresh);
   } catch (_) {
