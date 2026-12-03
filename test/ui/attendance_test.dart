@@ -150,10 +150,11 @@ void main() {
     tester,
   ) async {
     final now = DateTime.now();
-    // Two days back and three days back, this month or the last (both in
-    // the loaded window).
-    final d1 = DateTime(now.year, now.month, now.day - 3);
-    final d2 = DateTime(now.year, now.month, now.day - 2);
+    // Two days in LAST month (in the loaded window), so both are on the one
+    // page whatever today's date is (on the 1st to 3rd, "three days back" and
+    // "two days back" used to fall in different months).
+    final d1 = DateTime(now.year, now.month - 1, 10);
+    final d2 = DateTime(now.year, now.month - 1, 11);
     final store = InMemoryAttendanceStore(
       initialRules: const AttendanceRules(opensAt: '10:00'),
       seed: [
@@ -183,11 +184,8 @@ void main() {
       role: Role.admin,
       store: store,
     );
-    // Shown on whichever month the days fall in; move back if needed.
-    if (find.byKey(Key('att-day-${d1.day}')).evaluate().isEmpty) {
-      await tester.tap(find.byKey(const Key('month-prev')));
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(find.byKey(const Key('month-prev')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('8.0 h'), findsOneWidget);
     expect(find.text('Late 30 min'), findsOneWidget);
     expect(find.text('Open: no punch out'), findsOneWidget);

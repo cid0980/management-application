@@ -6910,4 +6910,31 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get payCouldNotLoad => 'சம்பள விவரங்களை ஏற்ற முடியவில்லை';
+
+  @override
+  String get locOffTitle => 'இருப்பிடம் அணைக்கப்பட்டுள்ளது';
+
+  @override
+  String get locOffBody =>
+      'நீங்கள் கடையில் இருப்பதைப் பதிவு காட்ட, போன் அமைப்புகளில் இருப்பிடத்தை இயக்கவும். பிறகு மீண்டும் முயலவும்.';
+
+  @override
+  String get locDeniedTitle => 'இந்தச் செயலிக்கு இருப்பிட அனுமதி இல்லை';
+
+  @override
+  String get locDeniedBody =>
+      'போன் அமைப்புகளில் (அனுமதிகள், இருப்பிடம்) இந்தச் செயலிக்கு இருப்பிடத்தை அனுமதிக்கவும். பிறகு மீண்டும் முயலவும்.';
+
+  @override
+  String get locFailedTitle => 'இருப்பிடத்தைப் படிக்க முடியவில்லை';
+
+  @override
+  String get locFailedBody =>
+      'ஜன்னல் அருகே அல்லது வெளியே சென்று, இருப்பிடம் இயக்கத்தில் உள்ளதா எனப் பார்த்து, மீண்டும் முயலவும்.';
+
+  @override
+  String get locOpenSettings => 'அமைப்புகளைத் திற';
+
+  @override
+  String get locSendOwner => 'அதற்குப் பதிலாக உரிமையாளருக்கு அனுப்பு';
 }

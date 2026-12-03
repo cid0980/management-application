@@ -8270,5 +8270,37 @@
   "payCouldNotLoad": "Pay could not be loaded",
   "@payCouldNotLoad": {
     "description": "UI text"
+  },
+  "locOffTitle": "Location is turned off",
+  "@locOffTitle": {
+    "description": "UI text"
+  },
+  "locOffBody": "Turn on location in the phone's settings, so the punch can show you are at the shop. Then try again.",
+  "@locOffBody": {
+    "description": "UI text"
+  },
+  "locDeniedTitle": "Location is not allowed for this app",
+  "@locDeniedTitle": {
+    "description": "UI text"
+  },
+  "locDeniedBody": "Allow location for this app in the phone's settings (Permissions, Location). Then try again.",
+  "@locDeniedBody": {
+    "description": "UI text"
+  },
+  "locFailedTitle": "The location could not be read",
+  "@locFailedTitle": {
+    "description": "UI text"
+  },
+  "locFailedBody": "Go near a window or outside, make sure location is on, then try again.",
+  "@locFailedBody": {
+    "description": "UI text"
+  },
+  "locOpenSettings": "Open settings",
+  "@locOpenSettings": {
+    "description": "UI text"
+  },
+  "locSendOwner": "Send to the owner instead",
+  "@locSendOwner": {
+    "description": "UI text"
   }
 }

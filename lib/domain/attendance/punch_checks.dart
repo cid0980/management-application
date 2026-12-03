@@ -77,6 +77,43 @@ PunchProblem? punchProblem({
   return null;
 }
 
+/// The ONE kind a punch for [uid] at [at] can be, from what they did before.
+///
+/// After an "Out" (or with nothing before it) the next is an "In"; after an
+/// "In" it is an "Out", on the same day or within [kMaxShift] of it (a shift
+/// that runs past midnight). An "In" left open since an earlier day is a day
+/// the owner settles: a new day starts with an "In" again. A waiting request
+/// counts as the punch it will become. The "Forgot to punch" sheet offers only
+/// this, so nobody is asked to choose between a right and a wrong answer.
+PunchKind nextKindFor({
+  required String uid,
+  required DateTime at,
+  required Iterable<Punch> punches,
+  Iterable<PunchRequest> requests = const [],
+}) {
+  final before = <({DateTime at, PunchKind kind})>[
+    for (final p in punches)
+      if (p.uid == uid && !p.voided && p.at.isBefore(at))
+        (at: p.at, kind: p.kind),
+    for (final r in requests)
+      if (r.uid == uid && r.pending && r.claimedAt.isBefore(at))
+        (at: r.claimedAt, kind: r.kind),
+  ]..sort((a, b) => a.at.compareTo(b.at));
+  if (before.isEmpty) return PunchKind.pin;
+  final last = before.last;
+  if (last.kind == PunchKind.pout) return PunchKind.pin;
+  final la = last.at.toLocal();
+  final ta = at.toLocal();
+  final sameDay =
+      la.year == ta.year && la.month == ta.month && la.day == ta.day;
+  return sameDay || at.difference(last.at) <= kMaxShiftForPunch
+      ? PunchKind.pout
+      : PunchKind.pin;
+}
+
+/// How long an "In" waits for its "Out" (the same 16 hours the day sheet uses).
+const Duration kMaxShiftForPunch = Duration(hours: 16);
+
 /// Thrown by the stores when [punchProblem] refuses a write.
 class PunchProblemException implements Exception {
   const PunchProblemException(this.problem);

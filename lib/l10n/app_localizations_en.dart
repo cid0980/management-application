@@ -7000,4 +7000,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payCouldNotLoad => 'Pay could not be loaded';
+
+  @override
+  String get locOffTitle => 'Location is turned off';
+
+  @override
+  String get locOffBody =>
+      'Turn on location in the phone\'s settings, so the punch can show you are at the shop. Then try again.';
+
+  @override
+  String get locDeniedTitle => 'Location is not allowed for this app';
+
+  @override
+  String get locDeniedBody =>
+      'Allow location for this app in the phone\'s settings (Permissions, Location). Then try again.';
+
+  @override
+  String get locFailedTitle => 'The location could not be read';
+
+  @override
+  String get locFailedBody =>
+      'Go near a window or outside, make sure location is on, then try again.';
+
+  @override
+  String get locOpenSettings => 'Open settings';
+
+  @override
+  String get locSendOwner => 'Send to the owner instead';
 }

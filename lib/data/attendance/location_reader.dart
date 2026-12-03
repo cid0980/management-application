@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// What one location reading gave.
@@ -16,6 +17,26 @@ class LocationFix {
   final FixProblem? problem;
 
   bool get ok => problem == null;
+}
+
+/// Tests replace this to see which settings page would open.
+@visibleForTesting
+Future<void> Function(FixProblem problem)? debugSettingsOpener;
+
+/// Opens the phone's own settings page that fixes [problem]: the location
+/// switch when it is off, the app's permissions when it is not allowed.
+Future<void> openPhoneSettingsFor(FixProblem problem) async {
+  final fake = debugSettingsOpener;
+  if (fake != null) return fake(problem);
+  try {
+    if (problem == FixProblem.serviceOff) {
+      await Geolocator.openLocationSettings();
+    } else {
+      await Geolocator.openAppSettings();
+    }
+  } catch (_) {
+    // No settings page to open on this phone: the person was told what to do.
+  }
 }
 
 /// ONE LOCATION READING, AT THE MOMENT OF A PUNCH

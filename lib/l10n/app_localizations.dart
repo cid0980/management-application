@@ -11673,6 +11673,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pay could not be loaded'**
   String get payCouldNotLoad;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off'**
+  String get locOffTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location in the phone\'s settings, so the punch can show you are at the shop. Then try again.'**
+  String get locOffBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Location is not allowed for this app'**
+  String get locDeniedTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location for this app in the phone\'s settings (Permissions, Location). Then try again.'**
+  String get locDeniedBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The location could not be read'**
+  String get locFailedTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Go near a window or outside, make sure location is on, then try again.'**
+  String get locFailedBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get locOpenSettings;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Send to the owner instead'**
+  String get locSendOwner;
 }
 
 class _AppLocalizationsDelegate

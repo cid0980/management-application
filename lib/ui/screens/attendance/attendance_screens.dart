@@ -100,11 +100,73 @@ class _PunchCardState extends State<PunchCard> {
           SnackBar(content: Text(punchProblemText(l10n, result.problem!))),
         );
       case PunchOutcome.needsRequest:
+        // Location off, not allowed or not read: say which, and what to do,
+        // before offering the request (a vague "could not be read" left
+        // people not knowing the switch was off).
+        if (result.reason == RequestReason.noLocation && result.fix != null) {
+          await _locationHelp(repo, kind, result.fix!);
+          return;
+        }
         await askOwner(
           context,
           repo,
           kind: kind,
           reason: result.reason ?? RequestReason.forgot,
+        );
+    }
+  }
+
+  Future<void> _locationHelp(
+    AttendanceRepository repo,
+    PunchKind kind,
+    FixProblem problem,
+  ) async {
+    final choice = await showInputSheet<String>(
+      context: context,
+      builder: (sheet) {
+        final l10n = sheet.l10n;
+        final (title, body) = switch (problem) {
+          FixProblem.serviceOff => (l10n.locOffTitle, l10n.locOffBody),
+          FixProblem.denied => (l10n.locDeniedTitle, l10n.locDeniedBody),
+          _ => (l10n.locFailedTitle, l10n.locFailedBody),
+        };
+        return InputSheet(
+          title: Text(title, key: const Key('loc-help-title')),
+          content: Text(body),
+          actions: [
+            TextButton(
+              key: const Key('loc-send-owner'),
+              onPressed: () => Navigator.of(sheet).pop('owner'),
+              child: Text(l10n.locSendOwner),
+            ),
+            if (problem == FixProblem.serviceOff ||
+                problem == FixProblem.denied)
+              OutlinedButton(
+                key: const Key('loc-open-settings'),
+                onPressed: () => Navigator.of(sheet).pop('settings'),
+                child: Text(l10n.locOpenSettings),
+              ),
+            FilledButton(
+              key: const Key('loc-try-again'),
+              onPressed: () => Navigator.of(sheet).pop('again'),
+              child: Text(l10n.tryAgain),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case 'settings':
+        await openPhoneSettingsFor(problem);
+      case 'again':
+        await _punch(repo, kind);
+      case 'owner':
+        await askOwner(
+          context,
+          repo,
+          kind: kind,
+          reason: RequestReason.noLocation,
         );
     }
   }
@@ -221,6 +283,8 @@ Future<void> askOwner(
       kind: kind,
       reason: reason,
       pickTime: pickTime,
+      punches: repo.punches,
+      requests: repo.requests,
     ),
   );
   if (sent == null) return;
@@ -269,6 +333,8 @@ class _RequestSheet extends StatefulWidget {
     required this.kind,
     required this.reason,
     required this.pickTime,
+    this.punches = const [],
+    this.requests = const [],
   });
 
   final String uid;
@@ -277,13 +343,26 @@ class _RequestSheet extends StatefulWidget {
   final RequestReason reason;
   final bool pickTime;
 
+  /// What the person has done, so the sheet offers the one kind that fits.
+  final List<Punch> punches;
+  final List<PunchRequest> requests;
+
   @override
   State<_RequestSheet> createState() => _RequestSheetState();
 }
 
 class _RequestSheetState extends State<_RequestSheet> {
-  late PunchKind _kind = widget.kind;
   DateTime _at = DateTime.now();
+
+  /// The one kind that fits the time picked, from what they did before it:
+  /// after an "Out" an "In", after an "In" an "Out" (A fix after build 116:
+  /// the sheet used to offer both, whatever they had done).
+  PunchKind get _kind => nextKindFor(
+    uid: widget.uid,
+    at: _at,
+    punches: widget.punches,
+    requests: widget.requests,
+  );
   String? _error;
   final _note = TextEditingController();
 
@@ -305,12 +384,13 @@ class _RequestSheetState extends State<_RequestSheet> {
         children: [
           Text(_reasonText(context, widget.reason)),
           const SizedBox(height: 12),
+          // Only the kind that fits: nothing to choose wrongly.
           ChoiceRow<PunchKind>(
-            key: const Key('request-kind'),
-            values: PunchKind.values,
+            key: Key('request-kind-${_kind.name}'),
+            values: [_kind],
             selected: _kind,
             labelOf: (k) => k == PunchKind.pin ? l10n.attIn : l10n.attOut,
-            onPicked: (k) => setState(() => _kind = k),
+            onPicked: (_) {},
           ),
           if (widget.pickTime) ...[
             const SizedBox(height: 12),

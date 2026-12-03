@@ -20,8 +20,18 @@ enum PunchOutcome {
 }
 
 class PunchResult {
-  const PunchResult(this.outcome, {this.reason, this.distanceM, this.problem});
+  const PunchResult(
+    this.outcome, {
+    this.reason,
+    this.distanceM,
+    this.problem,
+    this.fix,
+  });
   final PunchOutcome outcome;
+
+  /// Why the location could not be used (off, not allowed, not read): the
+  /// screen says which, instead of a vague "could not be read".
+  final FixProblem? fix;
   final PunchProblem? problem;
   final RequestReason? reason;
   final double? distanceM;
@@ -46,9 +56,10 @@ Future<PunchResult> punchNow({
       return const PunchResult(PunchOutcome.mocked);
     }
     if (!fix.ok) {
-      return const PunchResult(
+      return PunchResult(
         PunchOutcome.needsRequest,
         reason: RequestReason.noLocation,
+        fix: fix.problem,
       );
     }
     lat = fix.lat;

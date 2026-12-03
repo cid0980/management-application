@@ -6790,4 +6790,31 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get payCouldNotLoad => 'वेतन की जानकारी लोड नहीं हो सकी';
+
+  @override
+  String get locOffTitle => 'लोकेशन बंद है';
+
+  @override
+  String get locOffBody =>
+      'फ़ोन की सेटिंग्स में लोकेशन चालू करें, ताकि पंच दिखा सके कि आप दुकान पर हैं। फिर दोबारा कोशिश करें।';
+
+  @override
+  String get locDeniedTitle => 'इस ऐप को लोकेशन की अनुमति नहीं है';
+
+  @override
+  String get locDeniedBody =>
+      'फ़ोन की सेटिंग्स (अनुमतियाँ, लोकेशन) में इस ऐप को लोकेशन की अनुमति दें। फिर दोबारा कोशिश करें।';
+
+  @override
+  String get locFailedTitle => 'लोकेशन पढ़ी नहीं जा सकी';
+
+  @override
+  String get locFailedBody =>
+      'खिड़की के पास या बाहर जाएँ, लोकेशन चालू है यह देखें, फिर दोबारा कोशिश करें।';
+
+  @override
+  String get locOpenSettings => 'सेटिंग्स खोलें';
+
+  @override
+  String get locSendOwner => 'इसके बजाय मालिक को भेजें';
 }
