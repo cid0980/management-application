@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../more.dart';
+
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/data/customer_repository.dart';
@@ -158,7 +161,7 @@ void main() {
         const CustomerDetailScreen(id: 'c-1'),
       );
 
-      await tester.tap(find.text('Add credit'));
+      await tapMoreRow(tester, 'customer-more', 'wallet-add');
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('wallet-amount')), '350');
       await tester.enterText(
@@ -190,7 +193,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Spend'));
+      await tapMoreRow(tester, 'customer-more', 'wallet-spend');
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('wallet-amount')), '500');
       await tester.enterText(
@@ -210,7 +213,7 @@ void main() {
         const CustomerDetailScreen(id: 'c-1'),
       );
 
-      await tester.tap(find.text('Add credit'));
+      await tapMoreRow(tester, 'customer-more', 'wallet-add');
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('wallet-amount')), '100');
       await tester.tap(find.widgetWithText(FilledButton, 'Apply'));

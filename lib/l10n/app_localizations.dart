@@ -11803,6 +11803,36 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'More for this bill'**
+  String get moreBillTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'More for this phone'**
+  String get morePhoneTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'More for this customer'**
+  String get moreCustomerTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'More for this product'**
+  String get moreProductTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'More for this enquiry'**
+  String get moreEnquiryTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 

@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 
 import '../../widgets/remove_record.dart';
+import '../../widgets/more_sheet.dart';
+import '../sales/sale_form_sheet.dart' show openSaleSheet;
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -109,11 +111,6 @@ class CustomerDetailScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: context.l10n.edit,
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => openCustomerSheet(context, existing: customer),
-              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -139,28 +136,60 @@ class CustomerDetailScreen extends StatelessWidget {
           // Repairs, bills and enquiries, matched by id or by number — see
           // customer_history.dart.
           _History(customer: customer),
+        ],
+      ),
+      bottomNavigationBar: StepBar(
+        key: const Key('customer-actions'),
+        moreKey: const Key('customer-more'),
+        moreTitle: context.l10n.moreCustomerTitle,
+        // The usual reason to open a customer: sell them something.
+        main: StepAction(
+          key: 'customer-new-bill',
+          icon: Icons.receipt_long,
+          label: context.l10n.makeABill,
+          onTap: () => openSaleSheet(
+            context,
+            initialPhone: customer.phone,
+            initialName: customer.name,
+          ),
+        ),
+        more: [
+          MoreAction(
+            key: 'wallet-add',
+            icon: Icons.add_card,
+            label: context.l10n.addCredit,
+            onTap: () => _Wallet.move(context, customer, WalletMoveKind.credit),
+          ),
+          MoreAction(
+            key: 'wallet-spend',
+            icon: Icons.account_balance_wallet_outlined,
+            label: context.l10n.spend,
+            onTap: () => _Wallet.move(context, customer, WalletMoveKind.debit),
+          ),
+          MoreAction(
+            key: 'customer-edit',
+            icon: Icons.edit_outlined,
+            label: context.l10n.edit,
+            onTap: () => openCustomerSheet(context, existing: customer),
+          ),
           // Owner only: deleted when nothing points at them, hidden once
           // they are on a bill, a repair or a purchase (owner's choice).
-          if (_isAdmin(context)) ...[
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: RemoveRecordButton(
-                name: customer.name.isEmpty
-                    ? formatPhone(customer.phone)
-                    : customer.name,
-                hidden: customer.hidden,
-                inUse: () => _inUse(context, customer, history),
-                onDelete: () async {
-                  final router = GoRouter.maybeOf(context);
-                  await repo.save(customer.copyWith(deleted: true));
-                  router?.go('/customers');
-                },
-                onHide: () => repo.save(customer.copyWith(hidden: true)),
-                onUnhide: () => repo.save(customer.copyWith(hidden: false)),
-              ),
+          if (_isAdmin(context))
+            removeRecordAction(
+              context,
+              name: customer.name.isEmpty
+                  ? formatPhone(customer.phone)
+                  : customer.name,
+              hidden: customer.hidden,
+              inUse: () => _inUse(context, customer, history),
+              onDelete: () async {
+                final router = GoRouter.maybeOf(context);
+                await repo.save(customer.copyWith(deleted: true));
+                router?.go('/customers');
+              },
+              onHide: () => repo.save(customer.copyWith(hidden: true)),
+              onUnhide: () => repo.save(customer.copyWith(hidden: false)),
             ),
-          ],
         ],
       ),
     );
@@ -261,26 +290,6 @@ class _Wallet extends StatelessWidget {
               key: const Key('wallet-balance'),
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    key: const Key('wallet-add'),
-                    onPressed: () => _move(context, WalletMoveKind.credit),
-                    child: Text(context.l10n.addCredit),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    key: const Key('wallet-spend'),
-                    onPressed: () => _move(context, WalletMoveKind.debit),
-                    child: Text(context.l10n.spend),
-                  ),
-                ),
-              ],
-            ),
             if (disagrees)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
@@ -334,7 +343,11 @@ class _Wallet extends StatelessWidget {
     );
   }
 
-  Future<void> _move(BuildContext context, WalletMoveKind kind) async {
+  static Future<void> move(
+    BuildContext context,
+    Customer customer,
+    WalletMoveKind kind,
+  ) async {
     final repo = context.read<CustomerRepository>();
     final messenger = ScaffoldMessenger.of(context);
 

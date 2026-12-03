@@ -7068,6 +7068,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreRepairTitle => 'More for this repair';
 
   @override
+  String get moreBillTitle => 'More for this bill';
+
+  @override
+  String get morePhoneTitle => 'More for this phone';
+
+  @override
+  String get moreCustomerTitle => 'More for this customer';
+
+  @override
+  String get moreProductTitle => 'More for this product';
+
+  @override
+  String get moreEnquiryTitle => 'More for this enquiry';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

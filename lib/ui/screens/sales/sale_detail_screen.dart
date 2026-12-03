@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
 import '../../widgets/save_guard.dart';
+import '../../widgets/more_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../theme/app_theme.dart';
@@ -156,44 +157,65 @@ class _Actions extends StatelessWidget {
     // Built afresh when the bill changes state (a draft finished in place):
     // otherwise Android kept the buttons' old places for screen readers and
     // switch access (report 3 #8).
+    final l10n = context.l10n;
+    void print() => showPrintSheet(
+      context,
+      title: l10n.printBillTitle,
+      fileName: 'bill-${sale.invoiceNumber}',
+      build: (shop, _) => buildInvoicePdf(sale: sale, shop: shop),
+    );
+    // THE NEXT STEP: finish a draft; collect what is owed; otherwise print.
+    // Shown to staff as well as the owner, and refused with a reason: "no way
+    // to do this" and "you may not do this" are different answers to give
+    // someone standing at a counter.
+    final StepAction? main = sale.status == SaleStatus.draft
+        ? StepAction(
+            key: 'bill-finish',
+            icon: Icons.edit_outlined,
+            label: l10n.finishThisBill,
+            onTap: () => openSaleSheet(context, existing: sale),
+          )
+        : sale.completed && sale.balanceDue > 0
+        ? StepAction(
+            key: 'bill-collect',
+            icon: Icons.currency_rupee,
+            label: l10n.collectAmount(formatIndianNumber(sale.balanceDue)),
+            onTap: () => _collect(context),
+            positive: true,
+          )
+        : sale.completed
+        ? StepAction(
+            key: 'bill-print',
+            icon: Icons.print_outlined,
+            label: l10n.printInvoice,
+            onTap: print,
+          )
+        : null;
+    // Built afresh when the bill changes state (a draft finished in place):
+    // otherwise Android kept the buttons' old places for screen readers and
+    // switch access (report 3 #8).
     return KeyedSubtree(
       key: ValueKey('bill-actions-${sale.status.name}'),
-      child: ActionBar(
+      child: StepBar(
         key: const Key('bill-actions'),
-        children: [
-          if (sale.status == SaleStatus.draft)
-            FilledButton.icon(
-              onPressed: () => openSaleSheet(context, existing: sale),
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(context.l10n.finishThisBill),
-            ),
-          if (sale.completed && sale.balanceDue > 0)
-            FilledButton.icon(
-              // Shown to staff as well, and refused with a reason. "No way
-              // to do this" and "you may not do this" are different answers
-              // to give someone standing at a counter.
-              onPressed: () => _collect(context),
-              icon: const Icon(Icons.currency_rupee),
-              label: Text(
-                context.l10n.collectAmount(formatIndianNumber(sale.balanceDue)),
-              ),
+        main: main,
+        moreKey: const Key('bill-more'),
+        moreTitle: l10n.moreBillTitle,
+        more: [
+          if (sale.completed && main?.key != 'bill-print')
+            MoreAction(
+              key: 'more-print-invoice',
+              icon: Icons.print_outlined,
+              label: l10n.printInvoice,
+              onTap: print,
             ),
           if (sale.status != SaleStatus.cancelled)
-            OutlinedButton.icon(
-              onPressed: () => _cancel(context),
-              icon: const Icon(Icons.undo),
-              label: Text(context.l10n.cancelThisBill),
-            ),
-          if (sale.completed)
-            OutlinedButton.icon(
-              onPressed: () => showPrintSheet(
-                context,
-                title: context.l10n.printBillTitle,
-                fileName: 'bill-${sale.invoiceNumber}',
-                build: (shop, _) => buildInvoicePdf(sale: sale, shop: shop),
-              ),
-              icon: const Icon(Icons.print_outlined),
-              label: Text(context.l10n.printInvoice),
+            MoreAction(
+              key: 'more-cancel-bill',
+              icon: Icons.undo,
+              label: l10n.cancelThisBill,
+              destructive: true,
+              onTap: () => _cancel(context),
             ),
         ],
       ),

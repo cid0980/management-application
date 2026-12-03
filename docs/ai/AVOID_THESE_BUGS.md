@@ -353,6 +353,40 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 21. **Anything done "once per bill" is idempotent on the server.** The stock a bill takes off has an id made from the bill, so a second till or a retry finds it and moves nothing.
 22. **Rules enforce what the app never does.** The app never deletes a bill, a customer, a product or a repair, so the rules let only an admin delete them. A staff member with the API could otherwise remove history.
 
+## 14. When the same complaint comes back, fix the class, not the screen
+
+- **Fix by rule, once, for every screen.** The owner said the same thing about
+  buttons, addresses, money and lists on page after page. Each time, the fix
+  was one shared widget or function plus a test that scans every screen: the
+  guard fails when the next screen forgets. A fix that touches one screen is
+  not done until you have searched for the others.
+- **Anything chosen from a Settings list can be added where it is picked.**
+  One shared row (`PickRow`, `ToggleRow`, `ChoiceRow` with `onAdd`) puts "+ New"
+  first, so it is in view; a typed new value is checked against the list
+  (`similarOptions`: plural/filler words, contains, spelling distance, numbers
+  must match: "iPhone 11" is not "iPhone 12") and the owner is asked "use the
+  one you have / add anyway / cancel". A guard test lists every `OptionKind`
+  and fails when one has no way to add.
+- **Every place that records a person asks for an address**, through the one
+  function that files a person (`fileCustomer`), which never blanks an address
+  that was already known. A guard fails when a form takes a phone number but no
+  address.
+- **A page that handles money lists it entry by entry.** One shared ledger
+  (what, how, when, amount; the total; what is still to come). Money that went
+  back is a minus. Owner-only costs and profit stay behind `canSeeMargins`.
+  Printing is not a substitute for showing it on the page. A guard fails when
+  a money page does not use the ledger.
+- **A details page ends in one main button and More.** One shared bar
+  (`StepBar`): the next step as one big button, everything else as plain rows
+  in the More sheet. The old row-of-buttons widget was deleted so it cannot be
+  used again, and a test counts the buttons on every details page in every
+  state of the record (two at the foot, six on the page).
+- **A chip row must build every chip.** A lazily built list does not build
+  off-screen chips, so a test cannot find them and a screen reader cannot
+  reach them: use a scroll view with a row for short lists of choices.
+- **Tests that tap something moved into More** open More first (`tapMoreRow`);
+  a snackbar floating over the bar hides a button at the foot: clear it first.
+
 ## Done checklist — run this before saying a feature is finished
 
 For **every input** you added:
@@ -479,3 +513,6 @@ For **every bug** you fixed:
 | Failed pay or attendance reads showed "No pay set yet" / "Nothing waiting" | §13.20 a failed read is said, with Try again |
 | Two tills completing one bill could take its stock off twice | §13.21 once per bill is enforced where the data is |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
+| The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
+| A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |
+| A details page had a row of six buttons | §14 one main button and More; count the buttons in a test |

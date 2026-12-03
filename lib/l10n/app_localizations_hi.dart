@@ -6858,6 +6858,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get moreRepairTitle => 'इस मरम्मत के लिए और';
 
   @override
+  String get moreBillTitle => 'इस बिल के लिए और';
+
+  @override
+  String get morePhoneTitle => 'इस फ़ोन के लिए और';
+
+  @override
+  String get moreCustomerTitle => 'इस ग्राहक के लिए और';
+
+  @override
+  String get moreProductTitle => 'इस प्रोडक्ट के लिए और';
+
+  @override
+  String get moreEnquiryTitle => 'इस पूछताछ के लिए और';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

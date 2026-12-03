@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:fm_shop/domain/sales/sale.dart' show Collection;
 import 'package:fm_shop/domain/service/next_step.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../more.dart';
+
 import 'package:fm_shop/domain/labels/intake_prefill.dart';
 
 import '../chips.dart';
@@ -641,6 +644,33 @@ void main() {
       expect(find.text('Tell the customer on WhatsApp?'), findsOneWidget);
       expect(find.text('Say thank you on WhatsApp?'), findsNothing);
     });
+  });
+
+  group('the foot of the repair page', () {
+    for (final status in [
+      'Received',
+      'In Progress',
+      'Parts Awaiting',
+      'Awaiting Customer Approval',
+      'Ready',
+      'Completed',
+      'Returned',
+    ]) {
+      testWidgets('$status: one main button and More', (tester) async {
+        await pumpService(
+          tester,
+          const ServiceDetailScreen(id: 'a'),
+          seed: [_o('a', status: status)],
+          isAdmin: true,
+        );
+        expectButtonBudget(
+          tester,
+          bar: 'repair-actions',
+          more: 'repair-more',
+          reason: status,
+        );
+      });
+    }
   });
 
   group('the repair\'s money, entry by entry', () {

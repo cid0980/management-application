@@ -20,6 +20,7 @@ import '../../../app/nav.dart';
 
 import '../../../data/label_repository.dart';
 import '../../widgets/fact_icons.dart';
+import '../../widgets/more_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../domain/inventory/stock_list.dart';
 import '../../widgets/print_errors.dart';
@@ -179,10 +180,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          // What to do with it, right under who it is — part of the page,
-          // not a bar pinned over it.
-          _Actions(device: device, declaration: declaration),
-          const SizedBox(height: 12),
+          _OwedLine(device: device),
           // The same phone, sold before and bought again (fix prompt 108, B7).
           _SoldBefore(device: device),
           _BatchCard(device: device, batch: batchOf(device, repo.devices)),
@@ -245,6 +243,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             _Block(Icons.notes, context.l10n.notes, {'': device.notes}),
         ],
       ),
+      bottomNavigationBar: _Actions(device: device, declaration: declaration),
     );
   }
 }
@@ -344,6 +343,35 @@ class _MoneyCard extends StatelessWidget {
   }
 }
 
+/// The red line of a part-paid purchase: what the seller is still owed. The
+/// button that pays it is in More.
+class _OwedLine extends StatelessWidget {
+  const _OwedLine({required this.device});
+
+  final SecondHandDevice device;
+
+  @override
+  Widget build(BuildContext context) {
+    if (device.owedToSeller <= 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        context.l10n.owedToSellerLine(rupees(device.owedToSeller)),
+        key: const Key('owed-to-seller'),
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.error,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+/// THE FOOT OF A PHONE'S PAGE: one button, then More.
+///
+/// In stock: sell it (a bill with this handset already on it). On the bench:
+/// repair done. Sold: print the declaration again. Everything else is a row
+/// in More.
 class _Actions extends StatelessWidget {
   const _Actions({required this.device, required this.declaration});
 
@@ -353,170 +381,136 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<SecondHandRepository>();
+    final l10n = context.l10n;
 
-    final colours = context.shopColors;
+    final printDeclaration = MoreAction(
+      key: 'tile-declaration',
+      icon: Icons.print_outlined,
+      label: l10n.tileDeclaration,
+      // Printing is offered either way: the message explains what is
+      // missing, which is more use than a disabled button.
+      onTap: () => _printDeclaration(context),
+    );
 
-    // Secondary actions as equal tiles, two to a row: easier to hit, and the
-    // icon carries the meaning for someone who reads slowly.
-    final tiles = <_Tile>[
-      if (!device.isSold) ...[
-        _Tile(
-          icon: Icons.edit_outlined,
-          label: context.l10n.edit,
-          onTap: () => openPurchaseSheet(context, existing: device),
-        ),
-        _Tile(
-          icon: device.isBeingRepaired
-              ? Icons.check_circle_outline
-              : Icons.build_outlined,
-          label: device.isBeingRepaired
-              ? context.l10n.tileRepairDone
-              : context.l10n.tileRepair,
-          // Done: what it cost, and the price it now sells for, in one go.
-          onTap: device.isBeingRepaired
-              ? () => _repairDone(context, repo)
-              : () => _sendToRepair(context, repo),
-        ),
-      ],
-      // Through the registry, which is the only thing that mints a number.
-      // This screen cannot invent one.
-      // A sold phone gets no new sticker (FM #36); one it already has can
-      // still be printed again.
-      if (!device.isSold || device.labelNumber != null)
-        _Tile(
-          icon: Icons.qr_code_2,
-          label: device.labelNumber == null
-              ? context.l10n.tileLabel
-              : context.l10n.tileLabelNumber('${device.labelNumber}'),
-          onTap: () => _label(context),
-        ),
-      _Tile(
-        icon: Icons.print_outlined,
-        label: context.l10n.tileDeclaration,
-        // Printing is offered either way: the message explains what is
-        // missing, which is more use than a disabled button.
-        onTap: () {
-          if (!declaration.isValid) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  ruleText(context, declaration.errors.values.first),
-                ),
-              ),
-            );
-            return;
-          }
-          // In English on paper, whatever the app's language: the print font
-          // has no Tamil or Hindi letters.
-          final en = AppLocalizationsEn();
-          showPrintSheet(
-            context,
-            title: context.l10n.printDeclarationTitle,
-            fileName: 'declaration-${device.id}',
-            build: (shop, _) => buildPurchaseDeclarationPdf(
-              device: device,
-              // Every phone bought from this seller in the same go.
-              batch: batchOf(
-                device,
-                context.read<SecondHandRepository>().devices,
-              ),
-              shop: shop,
-              staffName: context.read<AuthState>().user?.label ?? '',
-              terms: [
-                en.purchaseTerm1,
-                en.purchaseTerm2,
-                en.purchaseTerm3,
-                en.purchaseTerm4,
-                en.purchaseTerm5,
-                en.purchaseTerm6,
-                en.purchaseTerm7,
-                en.purchaseTerm8,
-                en.purchaseTerm9,
-              ],
-            ),
+    // Selling makes a bill, with this handset already on it: the bill is
+    // what puts the money in today's takings, records who bought it and how
+    // they paid, and marks it sold.
+    final StepAction main = device.isSold
+        ? StepAction(
+            key: 'phone-print-declaration',
+            icon: Icons.print_outlined,
+            label: l10n.tileDeclaration,
+            onTap: printDeclaration.onTap,
+          )
+        : device.isBeingRepaired
+        ? StepAction(
+            key: 'phone-repair-done',
+            icon: Icons.check_circle_outline,
+            label: l10n.tileRepairDone,
+            // Done: what it cost, and the price it now sells for, in one go.
+            onTap: () => _repairDone(context, repo),
+            positive: true,
+          )
+        : StepAction(
+            key: 'sell-make-bill',
+            icon: Icons.point_of_sale_outlined,
+            label: l10n.sellMakeBill,
+            // Green: this is money coming in.
+            positive: true,
+            onTap: () =>
+                openSaleSheet(context, initialItems: [handsetLine(device)]),
           );
-        },
-      ),
-    ];
 
-    // Order on the shelf: repair, label, edit, declaration.
-    final ordered = device.isSold
-        ? tiles
-        : [tiles[1], tiles[2], tiles[0], tiles[3]];
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Bought with an advance: what the seller is still owed, and the
-            // button that pays it (part or all), money out on its day.
-            if (device.owedToSeller > 0) ...[
-              Text(
-                context.l10n.owedToSellerLine(rupees(device.owedToSeller)),
-                key: const Key('owed-to-seller'),
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              OutlinedButton.icon(
-                key: const Key('pay-seller'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(46),
-                ),
-                onPressed: () => _paySeller(context, repo),
-                icon: const Icon(Icons.payments_outlined),
-                label: Text(context.l10n.paySeller),
-              ),
-              const SizedBox(height: 10),
-            ],
-            // Selling makes a bill, with this handset already on it: the
-            // bill is what puts the money in today's takings, records who
-            // bought it and how they paid, and marks it sold.
-            if (!device.isSold && device.stockState == 'available') ...[
-              FilledButton.icon(
-                key: const Key('sell-make-bill'),
-                // Green: this is money coming in.
-                style: FilledButton.styleFrom(
-                  backgroundColor: colours.good,
-                  foregroundColor: colours.onGood,
-                  minimumSize: const Size.fromHeight(52),
-                ),
-                onPressed: () =>
-                    openSaleSheet(context, initialItems: [handsetLine(device)]),
-                icon: const Icon(Icons.point_of_sale_outlined),
-                label: Text(context.l10n.sellMakeBill),
-              ),
-              const SizedBox(height: 10),
-            ],
-            // Every other action as an equal button: an icon, a short name
-            // that fits (no "Send to the b..."), a box that looks tappable.
-            ActionTileRow(
-              tiles: [
-                for (final t in ordered)
-                  ActionTile(icon: t.icon, label: t.label, onTap: t.onTap),
-              ],
+    return StepBar(
+      key: const Key('phone-actions'),
+      moreKey: const Key('phone-more'),
+      moreTitle: l10n.morePhoneTitle,
+      main: main,
+      more: [
+        // Bought with an advance: pay the seller part or all, money out on
+        // its day.
+        if (device.owedToSeller > 0)
+          MoreAction(
+            key: 'pay-seller',
+            icon: Icons.payments_outlined,
+            label: l10n.paySeller,
+            onTap: () => _paySeller(context, repo),
+          ),
+        if (!device.isSold) ...[
+          if (!device.isBeingRepaired)
+            MoreAction(
+              key: 'tile-repair',
+              icon: Icons.build_outlined,
+              label: l10n.tileRepair,
+              onTap: () => _sendToRepair(context, repo),
             ),
-            // Sold some other way — to a dealer, at a mela — with no bill
-            // from this shop: a real button, last.
-            if (!device.isSold) ...[
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                key: const Key('sold-without-bill'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(46),
-                ),
-                onPressed: () => _markSold(context, repo),
-                icon: const Icon(Icons.storefront_outlined),
-                label: Text(context.l10n.soldElsewhere),
-              ),
-            ],
-          ],
+          MoreAction(
+            key: 'tile-edit',
+            icon: Icons.edit_outlined,
+            label: l10n.edit,
+            onTap: () => openPurchaseSheet(context, existing: device),
+          ),
+        ],
+        // Through the registry, which is the only thing that mints a number.
+        // This screen cannot invent one. A sold phone gets no new sticker
+        // (FM #36); one it already has can still be printed again.
+        if (!device.isSold || device.labelNumber != null)
+          MoreAction(
+            key: 'tile-label',
+            icon: Icons.qr_code_2,
+            label: device.labelNumber == null
+                ? l10n.tileLabel
+                : l10n.tileLabelNumber('${device.labelNumber}'),
+            onTap: () => _label(context),
+          ),
+        if (!device.isSold) printDeclaration,
+        // Sold some other way — to a dealer, at a mela — with no bill from
+        // this shop.
+        if (!device.isSold)
+          MoreAction(
+            key: 'sold-without-bill',
+            icon: Icons.storefront_outlined,
+            label: l10n.soldElsewhere,
+            destructive: true,
+            onTap: () => _markSold(context, repo),
+          ),
+      ],
+    );
+  }
+
+  void _printDeclaration(BuildContext context) {
+    if (!declaration.isValid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ruleText(context, declaration.errors.values.first)),
         ),
+      );
+      return;
+    }
+    // In English on paper, whatever the app's language: the print font
+    // has no Tamil or Hindi letters.
+    final en = AppLocalizationsEn();
+    showPrintSheet(
+      context,
+      title: context.l10n.printDeclarationTitle,
+      fileName: 'declaration-${device.id}',
+      build: (shop, _) => buildPurchaseDeclarationPdf(
+        device: device,
+        // Every phone bought from this seller in the same go.
+        batch: batchOf(device, context.read<SecondHandRepository>().devices),
+        shop: shop,
+        staffName: context.read<AuthState>().user?.label ?? '',
+        terms: [
+          en.purchaseTerm1,
+          en.purchaseTerm2,
+          en.purchaseTerm3,
+          en.purchaseTerm4,
+          en.purchaseTerm5,
+          en.purchaseTerm6,
+          en.purchaseTerm7,
+          en.purchaseTerm8,
+          en.purchaseTerm9,
+        ],
       ),
     );
   }
@@ -805,38 +799,6 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
           child: Text(context.l10n.markSold),
         ),
       ],
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-      ),
-      onPressed: onTap,
-      child: Row(
-        children: [
-          Icon(icon, size: 22),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

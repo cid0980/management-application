@@ -19,6 +19,7 @@ import '../../widgets/record_refs.dart';
 import '../../../data/label_repository.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/print_errors.dart';
+import '../../widgets/more_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
@@ -227,46 +228,49 @@ class _Actions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ActionBar(
+    final l10n = context.l10n;
+    return StepBar(
       key: const Key('product-actions'),
-      children: [
-        FilledButton.icon(
-          key: const Key('product-receive'),
-          onPressed: () => _move(context, StockMoveKind.received),
-          icon: const Icon(Icons.add),
-          label: Text(context.l10n.receive),
+      moreKey: const Key('product-more'),
+      moreTitle: l10n.moreProductTitle,
+      main: StepAction(
+        key: 'product-receive',
+        icon: Icons.add,
+        label: l10n.receive,
+        onTap: () => _move(context, StockMoveKind.received),
+      ),
+      more: [
+        MoreAction(
+          key: 'product-stocktake',
+          icon: Icons.fact_check_outlined,
+          label: l10n.stockTake,
+          onTap: () => _stockTake(context),
         ),
-        OutlinedButton.icon(
-          key: const Key('product-stocktake'),
-          onPressed: () => _stockTake(context),
-          icon: const Icon(Icons.fact_check_outlined),
-          label: Text(context.l10n.stockTake),
+        MoreAction(
+          key: 'product-damaged',
+          icon: Icons.delete_outline,
+          label: l10n.damaged,
+          onTap: () => _move(context, StockMoveKind.damaged),
         ),
-        OutlinedButton.icon(
-          key: const Key('product-damaged'),
-          onPressed: () => _move(context, StockMoveKind.damaged),
-          icon: const Icon(Icons.delete_outline),
-          label: Text(context.l10n.damaged),
+        MoreAction(
+          key: 'product-edit',
+          icon: Icons.edit_outlined,
+          label: l10n.edit,
+          onTap: () => openProductSheet(context, existing: product),
         ),
-        OutlinedButton.icon(
-          onPressed: () => openProductSheet(context, existing: product),
-          icon: const Icon(Icons.edit_outlined),
-          label: Text(context.l10n.edit),
-        ),
-        OutlinedButton.icon(
-          key: const Key('product-label'),
-          onPressed: () => _label(context),
-          icon: const Icon(Icons.qr_code_2),
-          label: Text(
-            product.labelNumber == null
-                ? context.l10n.assignAndPrintLabel
-                : context.l10n.reprintLabel('${product.labelNumber}'),
-          ),
+        MoreAction(
+          key: 'product-label',
+          icon: Icons.qr_code_2,
+          label: product.labelNumber == null
+              ? l10n.assignAndPrintLabel
+              : l10n.reprintLabel('${product.labelNumber}'),
+          onTap: () => _label(context),
         ),
         // Owner only: deleted when nothing uses it, hidden once it has been
         // sold or fitted (owner's choice, 1 Dec).
         if (_isAdmin(context))
-          RemoveRecordButton(
+          removeRecordAction(
+            context,
             name: product.title,
             hidden: product.hidden,
             inUse: () async => _inUse(context),

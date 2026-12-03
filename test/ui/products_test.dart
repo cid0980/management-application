@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../chips.dart';
+import '../more.dart';
 
 import 'package:provider/provider.dart';
 
@@ -301,7 +302,7 @@ void main() {
         tester,
         const ProductDetailScreen(id: 'p-1'),
       );
-      await tester.tap(find.byKey(const Key('product-damaged')));
+      await tapMoreRow(tester, 'product-more', 'product-damaged');
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('move-quantity')), '50');
       await tester.enterText(find.byKey(const Key('move-reason')), 'Flood');
@@ -317,7 +318,7 @@ void main() {
         tester,
         const ProductDetailScreen(id: 'p-1'),
       );
-      await tester.tap(find.byKey(const Key('product-stocktake')));
+      await tapMoreRow(tester, 'product-more', 'product-stocktake');
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('stocktake-counted')), '13');
       await tester.tap(find.widgetWithText(FilledButton, 'Correct it'));
@@ -334,7 +335,7 @@ void main() {
         const ProductDetailScreen(id: 'p-1'),
       );
       final before = h.products.history('p-1').length;
-      await tester.tap(find.byKey(const Key('product-stocktake')));
+      await tapMoreRow(tester, 'product-more', 'product-stocktake');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Correct it'));
       await tester.pumpAndSettle();
@@ -379,16 +380,20 @@ void main() {
     });
   });
 
+  testWidgets('the foot of the product page: one main button and More', (
+    tester,
+  ) async {
+    await pumpProducts(tester, const ProductDetailScreen(id: 'p-1'));
+    expectButtonBudget(tester, bar: 'product-actions', more: 'product-more');
+  });
+
   group('labels', () {
     testWidgets('a product label comes off the one registry', (tester) async {
       final h = await pumpProducts(
         tester,
         const ProductDetailScreen(id: 'p-1'),
       );
-      await tester.ensureVisible(find.byKey(const Key('product-label')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('product-label')));
-      await tester.pumpAndSettle();
+      await tapMoreRow(tester, 'product-more', 'product-label');
 
       expect(h.products.byId('p-1')!.labelNumber, 26001);
       expect(h.labels.byNumber(26001)!.kind, LabelTargetKind.product);
@@ -405,18 +410,12 @@ void main() {
         tester,
         const ProductDetailScreen(id: 'p-1'),
       );
-      await tester.ensureVisible(find.byKey(const Key('product-label')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('product-label')));
-      await tester.pumpAndSettle();
+      await tapMoreRow(tester, 'product-more', 'product-label');
       // Let the first snackbar go: snackbars queue, so the second message
       // does not appear until the first has had its four seconds.
       await tester.pump(const Duration(seconds: 5));
 
-      await tester.ensureVisible(find.byKey(const Key('product-label')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('product-label')));
-      await tester.pumpAndSettle();
+      await tapMoreRow(tester, 'product-more', 'product-label');
 
       expect(h.labels.byNumber(26001)!.reprints, 1);
       // No second number was burnt.
@@ -437,8 +436,7 @@ void main() {
         const ProductDetailScreen(id: 'p-1'),
         admin: true,
       );
-      await tester.ensureVisible(find.byKey(const Key('record-remove')));
-      await tester.tap(find.byKey(const Key('record-remove')));
+      await tapMoreRow(tester, 'product-more', 'record-remove');
       await tester.pumpAndSettle();
       expect(find.textContaining('Delete Spigen'), findsOneWidget);
       await tester.tap(find.byKey(const Key('record-remove-confirm')));
@@ -454,8 +452,7 @@ void main() {
       );
       await h.products.sell('p-1', quantity: 1, saleId: 's-1');
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('record-remove')));
-      await tester.tap(find.byKey(const Key('record-remove')));
+      await tapMoreRow(tester, 'product-more', 'record-remove');
       await tester.pumpAndSettle();
       expect(find.textContaining('Hide Spigen'), findsOneWidget);
       await tester.tap(find.byKey(const Key('record-remove-confirm')));
@@ -463,8 +460,7 @@ void main() {
       expect(h.products.byId('p-1')!.hidden, isTrue);
       expect(h.products.products, isEmpty);
       expect(find.text('Hidden from lists'), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const Key('record-unhide')));
-      await tester.tap(find.byKey(const Key('record-unhide')));
+      await tapMoreRow(tester, 'product-more', 'record-unhide');
       await tester.pumpAndSettle();
       expect(h.products.products, hasLength(1));
     });

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
+import '../theme/app_theme.dart';
 import 'input_sheet.dart';
 
 /// One row of a "More" sheet.
@@ -82,4 +83,101 @@ class MoreButton extends StatelessWidget {
     icon: const Icon(Icons.more_horiz),
     label: Text(context.l10n.moreButton),
   );
+}
+
+/// The main button of a page: what usually happens next.
+class StepAction {
+  const StepAction({
+    required this.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.positive = false,
+  });
+
+  /// For tests and the tour.
+  final String key;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Money coming in or work finished: drawn green.
+  final bool positive;
+}
+
+/// THE FOOT OF EVERY DETAILS PAGE (one rule, in one place)
+///
+/// ONE big button (what usually happens next) and "More". Everything else is
+/// a plain row in the More sheet. A page never shows a row of buttons: the
+/// owner asked for one button after another, and a test counts the buttons
+/// on every details page.
+class StepBar extends StatelessWidget {
+  const StepBar({
+    super.key,
+    required this.moreTitle,
+    required this.more,
+    this.main,
+    this.extra = const [],
+    this.moreKey = const Key('page-more'),
+  });
+
+  /// Null when nothing is next (a cancelled bill): More stands alone.
+  final StepAction? main;
+  final String moreTitle;
+  final List<MoreAction> more;
+  final List<Widget> extra;
+  final Key moreKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final main = this.main;
+    final showMore = more.isNotEmpty || extra.isNotEmpty;
+    if (main == null && !showMore) return const SizedBox.shrink();
+    final colours = context.shopColors;
+    return Material(
+      color: AppTheme.surface,
+      shape: const Border(top: BorderSide(color: AppTheme.borderSubtle)),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Row(
+            children: [
+              if (main != null)
+                Expanded(
+                  child: FilledButton.icon(
+                    key: Key(main.key),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      backgroundColor: main.positive ? colours.good : null,
+                      foregroundColor: main.positive ? colours.onGood : null,
+                    ),
+                    onPressed: main.onTap,
+                    icon: Icon(main.icon),
+                    // One line, smaller if a language needs it.
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(main.label, maxLines: 1),
+                    ),
+                  ),
+                ),
+              if (main != null && showMore) const SizedBox(width: 10),
+              if (showMore)
+                if (main == null)
+                  Expanded(
+                    child: MoreButton(
+                      key: moreKey,
+                      onPressed: () => _open(context),
+                    ),
+                  )
+                else
+                  MoreButton(key: moreKey, onPressed: () => _open(context)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _open(BuildContext context) =>
+      showMoreSheet(context, title: moreTitle, actions: more, extra: extra);
 }

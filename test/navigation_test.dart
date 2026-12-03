@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'more.dart';
+
 import 'chips.dart';
 
 import 'package:go_router/go_router.dart';
@@ -1060,17 +1062,16 @@ void main() {
     router.go('/inventory/second-hand/sh-1');
     await tester.pumpAndSettle();
     final repo = Provider.of<SecondHandRepository>(
-      tester.element(find.byKey(const Key('sold-without-bill'))),
+      tester.element(find.byKey(const Key('phone-actions'))),
       listen: false,
     );
     final before = repo.devices.firstWhere((d) => d.id == 'sh-1');
     final service = Provider.of<ServiceRepository>(
-      tester.element(find.byKey(const Key('sold-without-bill'))),
+      tester.element(find.byKey(const Key('phone-actions'))),
       listen: false,
     );
     // Real buttons with names that fit: no 'Send to the b...'.
-    await tester.tap(find.text('Repair'));
-    await tester.pumpAndSettle();
+    await tapMoreRow(tester, 'phone-more', 'tile-repair');
     // Taps only: a fault from the shop's list, then send.
     await tester.tap(find.byKey(const Key('stock-send')));
     await tester.pumpAndSettle();
@@ -1098,19 +1099,22 @@ void main() {
     expect(job.customerName, 'Shop stock');
     expect(job.complaints, isNotEmpty);
 
+    // The "sent to repair" message floats over the bar until it goes.
+    ScaffoldMessenger.of(tester.element(find.byKey(const Key('phone-actions'))))
+        .clearSnackBars();
+    await tester.pumpAndSettle();
     // Not done before its checklist is ticked.
-    await tester.tap(find.text('Repair done'));
+    await tester.tap(find.byKey(const Key('phone-repair-done')));
     await tester.pumpAndSettle();
     expect(find.text('Tick the checklist on its repair first'), findsOneWidget);
     expect(find.byKey(const Key('repair-done-what')), findsNothing);
     for (final e in checklistEntries(service.checklistItems)) {
       await service.setCheck(job.id, e.key, ticked: true);
     }
-    ScaffoldMessenger.of(
-      tester.element(find.byKey(const Key('sold-without-bill'))),
-    ).clearSnackBars();
+    ScaffoldMessenger.of(tester.element(find.byKey(const Key('phone-actions'))))
+        .clearSnackBars();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Repair done'));
+    await tester.tap(find.byKey(const Key('phone-repair-done')));
     await tester.pumpAndSettle();
     // Tapped from the shop's issues list, not typed.
     await tester.tap(
@@ -1213,7 +1217,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SaleForm), findsOneWidget);
     expect(find.textContaining('Galaxy A54'), findsWidgets);
-    // The other way out is still there, and says what it is.
+  });
+
+  testWidgets('a phone in stock: one big button, and the other way out '
+      '(sold without a bill) is in More', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sell-make-bill')), findsOneWidget);
+    expect(find.byKey(const Key('sold-without-bill')), findsNothing);
+    await openMore(tester, 'phone-more');
     expect(find.byKey(const Key('sold-without-bill')), findsOneWidget);
   });
 

@@ -8355,6 +8355,26 @@
   "@moreRepairTitle": {
     "description": "UI text"
   },
+  "moreBillTitle": "More for this bill",
+  "@moreBillTitle": {
+    "description": "UI text"
+  },
+  "morePhoneTitle": "More for this phone",
+  "@morePhoneTitle": {
+    "description": "UI text"
+  },
+  "moreCustomerTitle": "More for this customer",
+  "@moreCustomerTitle": {
+    "description": "UI text"
+  },
+  "moreProductTitle": "More for this product",
+  "@moreProductTitle": {
+    "description": "UI text"
+  },
+  "moreEnquiryTitle": "More for this enquiry",
+  "@moreEnquiryTitle": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

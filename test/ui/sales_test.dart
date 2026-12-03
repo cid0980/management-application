@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../more.dart';
+
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
@@ -514,6 +517,53 @@ void main() {
       },
     );
 
+    testWidgets('the foot of the bill page: one main button and More, in '
+        'every state a bill can be in', (tester) async {
+      final states = <String, Sale>{
+        'draft': Sale(
+          id: 's-1',
+          customerName: 'Ramesh K',
+          customerPhone: '9876543210',
+          items: const [SaleItem(description: 'Guard', unitPrice: 390)],
+          paymentMethod: 'UPI',
+          status: SaleStatus.draft,
+        ),
+        'owing': _completed(total: 1000, paid: 400),
+        'paid': _completed(total: 1000, paid: 1000),
+        'cancelled': _completed(
+          total: 1000,
+          paid: 1000,
+        ).copyWith(status: SaleStatus.cancelled),
+      };
+      for (final e in states.entries) {
+        await pumpSales(
+          tester,
+          const SaleDetailScreen(id: 's-1'),
+          seed: [e.value],
+          isAdmin: true,
+        );
+        if (e.key == 'cancelled') {
+          // Nothing is next for a cancelled bill, and nothing is offered.
+          expect(find.byKey(const Key('bill-more')), findsNothing);
+          expect(
+            find.descendant(
+              of: find.byKey(const Key('bill-actions')),
+              matching: find.bySubtype<ButtonStyleButton>(),
+            ),
+            findsNothing,
+          );
+        } else {
+          expectButtonBudget(
+            tester,
+            bar: 'bill-actions',
+            more: 'bill-more',
+            reason: e.key,
+          );
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('the payments are listed one by one: each way it was split, '
         'later collections with their day, what is still owed', (tester) async {
       await pumpSales(
@@ -711,7 +761,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final button = find.ancestor(
-      of: find.text('Cancel this bill'),
+      of: find.text('Print invoice'),
       matching: find.bySubtype<ButtonStyleButton>(),
     );
     expect(button, findsOneWidget);

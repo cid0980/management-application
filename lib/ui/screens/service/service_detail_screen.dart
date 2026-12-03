@@ -522,162 +522,125 @@ class _Actions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final step = nextStepFor(order.status);
-    final (
-      String label,
-      IconData icon,
-      String key,
-      VoidCallback onTap,
-    ) = switch (step.kind) {
-      RepairStepKind.start => (
-        l10n.stepStart,
-        Icons.play_arrow_outlined,
-        'next-step-start',
-        () => _setRepairStatus(context, order, step.target!, isAdmin: isAdmin),
+    void setStatus() =>
+        _setRepairStatus(context, order, step.target!, isAdmin: isAdmin);
+    final main = switch (step.kind) {
+      RepairStepKind.start => StepAction(
+        key: 'next-step-start',
+        icon: Icons.play_arrow_outlined,
+        label: l10n.stepStart,
+        onTap: setStatus,
       ),
-      RepairStepKind.ready => (
-        l10n.markReady,
-        Icons.check_circle_outline,
-        'mark-ready',
-        () => _setRepairStatus(context, order, step.target!, isAdmin: isAdmin),
+      RepairStepKind.ready => StepAction(
+        key: 'mark-ready',
+        icon: Icons.check_circle_outline,
+        label: l10n.markReady,
+        onTap: setStatus,
+        positive: true,
       ),
-      RepairStepKind.resume => (
-        step.from == 'Parts Awaiting'
+      RepairStepKind.resume => StepAction(
+        key: 'next-step-resume',
+        icon: Icons.play_arrow_outlined,
+        label: step.from == 'Parts Awaiting'
             ? l10n.stepResumeParts
             : l10n.stepResumeApproval,
-        Icons.play_arrow_outlined,
-        'next-step-resume',
-        () => _setRepairStatus(context, order, step.target!, isAdmin: isAdmin),
+        onTap: setStatus,
       ),
-      RepairStepKind.handBack => (
+      RepairStepKind.handBack => StepAction(
+        key: 'hand-back',
         // The shop's own phone has no customer to hand it to: its checks.
-        order.isShopStock ? l10n.stockDoChecks : l10n.handThePhoneBack,
-        order.isShopStock ? Icons.checklist : Icons.check_circle_outline,
-        'hand-back',
-        () => _openHandOver(context, order),
+        icon: order.isShopStock ? Icons.checklist : Icons.check_circle_outline,
+        label: order.isShopStock ? l10n.stockDoChecks : l10n.handThePhoneBack,
+        onTap: () => _openHandOver(context, order),
       ),
-      RepairStepKind.printBill => (
-        l10n.printFinalBill,
-        Icons.print_outlined,
-        'print-final-bill',
-        () => _print(context),
+      RepairStepKind.printBill => StepAction(
+        key: 'print-final-bill',
+        icon: Icons.print_outlined,
+        label: l10n.printFinalBill,
+        onTap: () => _print(context),
       ),
     };
-    return Material(
+    return KeyedSubtree(
       key: const Key('repair-actions'),
-      color: AppTheme.surface,
-      shape: const Border(top: BorderSide(color: AppTheme.borderSubtle)),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  key: Key(key),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    backgroundColor: step.kind == RepairStepKind.ready
-                        ? context.shopColors.good
-                        : null,
-                    foregroundColor: step.kind == RepairStepKind.ready
-                        ? context.shopColors.onGood
-                        : null,
-                  ),
-                  onPressed: onTap,
-                  icon: Icon(icon),
-                  // One line, smaller if a language needs it.
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(label, maxLines: 1),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              MoreButton(
-                key: const Key('repair-more'),
-                onPressed: () => _more(context),
-              ),
-            ],
-          ),
-        ),
+      child: StepBar(
+        main: main,
+        moreKey: const Key('repair-more'),
+        moreTitle: l10n.moreRepairTitle,
+        more: _moreActions(context),
+        // A handed-back repair: ask for a rating, from here.
+        extra: [if (order.closed) RatingButton(order: order)],
       ),
     );
   }
 
   /// Everything that is not the next step, as plain rows.
-  void _more(BuildContext context) {
+  List<MoreAction> _moreActions(BuildContext context) {
     final l10n = context.l10n;
     final open = !order.closed;
-    showMoreSheet(
-      context,
-      title: l10n.moreRepairTitle,
-      actions: [
-        if (open)
-          MoreAction(
-            key: 'more-status',
-            icon: Icons.swap_horiz,
-            label: l10n.moreChangeStatus,
-            onTap: () => _changeStatus(context),
+    return [
+      if (open)
+        MoreAction(
+          key: 'more-status',
+          icon: Icons.swap_horiz,
+          label: l10n.moreChangeStatus,
+          onTap: () => _changeStatus(context),
+        ),
+      if (open && !order.isShopStock)
+        MoreAction(
+          key: 'more-edit',
+          icon: Icons.edit_outlined,
+          label: l10n.edit,
+          onTap: () => openServiceSheet(context, existing: order),
+        ),
+      if (open && !order.isShopStock)
+        MoreAction(
+          key: 'more-charge',
+          icon: Icons.currency_rupee,
+          label: order.finalPrice == null
+              ? l10n.setWhatIsCharged
+              : l10n.chargedAmount(formatIndianNumber(order.finalPrice!)),
+          onTap: () => _charge(context),
+        ),
+      if (open)
+        MoreAction(
+          key: 'use-part',
+          icon: Icons.memory,
+          label: l10n.usePartFromStock,
+          onTap: () => _usePart(context),
+        ),
+      if (open && order.partsUsed.isNotEmpty)
+        MoreAction(
+          key: 'remove-part',
+          icon: Icons.remove_circle_outline,
+          label: l10n.removePart,
+          onTap: () => _removePart(context),
+        ),
+      if (order.isShopStock)
+        MoreAction(
+          key: 'open-stock-phone',
+          icon: Icons.smartphone_outlined,
+          label: l10n.stockOpenPhone,
+          onTap: () => openPage(
+            context,
+            '/inventory/second-hand/${order.stockDeviceId}',
           ),
-        if (open && !order.isShopStock)
-          MoreAction(
-            key: 'more-edit',
-            icon: Icons.edit_outlined,
-            label: l10n.edit,
-            onTap: () => openServiceSheet(context, existing: order),
-          ),
-        if (open && !order.isShopStock)
-          MoreAction(
-            key: 'more-charge',
-            icon: Icons.currency_rupee,
-            label: order.finalPrice == null
-                ? l10n.setWhatIsCharged
-                : l10n.chargedAmount(formatIndianNumber(order.finalPrice!)),
-            onTap: () => _charge(context),
-          ),
-        if (open)
-          MoreAction(
-            key: 'use-part',
-            icon: Icons.memory,
-            label: l10n.usePartFromStock,
-            onTap: () => _usePart(context),
-          ),
-        if (open && order.partsUsed.isNotEmpty)
-          MoreAction(
-            key: 'remove-part',
-            icon: Icons.remove_circle_outline,
-            label: l10n.removePart,
-            onTap: () => _removePart(context),
-          ),
-        if (order.isShopStock)
-          MoreAction(
-            key: 'open-stock-phone',
-            icon: Icons.smartphone_outlined,
-            label: l10n.stockOpenPhone,
-            onTap: () => openPage(
-              context,
-              '/inventory/second-hand/${order.stockDeviceId}',
-            ),
-          ),
-        if (open)
-          MoreAction(
-            key: 'print-job-card',
-            icon: Icons.print_outlined,
-            label: l10n.printJobCard,
-            onTap: () => _print(context),
-          ),
-        if (open && !order.isShopStock)
-          MoreAction(
-            key: 'more-return',
-            icon: Icons.undo,
-            label: l10n.returnedUnrepaired,
-            destructive: true,
-            onTap: () => _returnUnrepaired(context),
-          ),
-      ],
-      // A handed-back repair: ask for a rating, from here.
-      extra: [if (order.closed) RatingButton(order: order)],
-    );
+        ),
+      if (open)
+        MoreAction(
+          key: 'print-job-card',
+          icon: Icons.print_outlined,
+          label: l10n.printJobCard,
+          onTap: () => _print(context),
+        ),
+      if (open && !order.isShopStock)
+        MoreAction(
+          key: 'more-return',
+          icon: Icons.undo,
+          label: l10n.returnedUnrepaired,
+          destructive: true,
+          onTap: () => _returnUnrepaired(context),
+        ),
+    ];
   }
 
   /// Any status, by name: waiting for parts, waiting for the customer's yes,

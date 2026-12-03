@@ -6979,6 +6979,21 @@ class AppLocalizationsTa extends AppLocalizations {
   String get moreRepairTitle => 'இந்தப் பழுதுக்கு மேலும்';
 
   @override
+  String get moreBillTitle => 'இந்த பில்லுக்கு மேலும்';
+
+  @override
+  String get morePhoneTitle => 'இந்த போனுக்கு மேலும்';
+
+  @override
+  String get moreCustomerTitle => 'இந்த வாடிக்கையாளருக்கு மேலும்';
+
+  @override
+  String get moreProductTitle => 'இந்தப் பொருளுக்கு மேலும்';
+
+  @override
+  String get moreEnquiryTitle => 'இந்த விசாரணைக்கு மேலும்';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

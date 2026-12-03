@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../data/enquiry_repository.dart';
 import '../../widgets/save_guard.dart';
+import '../../widgets/more_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
@@ -185,47 +186,45 @@ class EnquiryDetailScreen extends StatelessWidget {
           const SizedBox(height: 80),
         ],
       ),
-      bottomNavigationBar: ActionBar(
+      bottomNavigationBar: StepBar(
         key: const Key('enquiry-actions'),
-        children: [
-          OutlinedButton.icon(
-            onPressed: () => openEnquirySheet(context, existing: enquiry),
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(context.l10n.edit),
-          ),
-          // The enquiry became a job: open the repair form with what the
-          // enquiry already knows, and mark it Won with the job number.
-          // The enquiry became a job or a sale: the button fits what was
-          // asked about (FM #46) — a repair, or a bill for a phone or an
-          // accessory.
-          if (!enquiry.closed &&
-              enquiry.about != 'Repair' &&
-              enquiry.about.isNotEmpty)
-            FilledButton.icon(
-              key: const Key('enquiry-make-bill'),
-              onPressed: () => _makeBill(context, enquiry),
-              icon: const Icon(Icons.receipt_long),
-              label: Text(context.l10n.makeABill),
-            )
-          else if (!enquiry.closed)
-            FilledButton.icon(
-              key: const Key('enquiry-start-repair'),
-              onPressed: () => _startRepair(context, enquiry),
-              icon: const Icon(Icons.build_outlined),
-              label: Text(context.l10n.startARepair),
-            ),
+        moreKey: const Key('enquiry-more'),
+        moreTitle: context.l10n.moreEnquiryTitle,
+        // The enquiry became a job or a sale: the next step fits what was
+        // asked about (FM #46) — a repair, or a bill for a phone or an
+        // accessory. A settled enquiry has no next step.
+        main: enquiry.closed
+            ? null
+            : (enquiry.about != 'Repair' && enquiry.about.isNotEmpty)
+            ? StepAction(
+                key: 'enquiry-make-bill',
+                icon: Icons.receipt_long,
+                label: context.l10n.makeABill,
+                onTap: () => _makeBill(context, enquiry),
+              )
+            : StepAction(
+                key: 'enquiry-start-repair',
+                icon: Icons.build_outlined,
+                label: context.l10n.startARepair,
+                onTap: () => _startRepair(context, enquiry),
+              ),
+        more: [
           // A settled enquiry has nobody to ring back (FM #22).
           if (!enquiry.closed)
-            OutlinedButton.icon(
-              key: const Key('enquiry-followup-set'),
-              onPressed: () => _pickFollowUp(context, enquiry),
-              icon: const Icon(Icons.event),
-              label: Text(
-                enquiry.followUpAt == null
-                    ? context.l10n.setAFollowUp
-                    : context.l10n.changeTheFollowUp,
-              ),
+            MoreAction(
+              key: 'enquiry-followup-set',
+              icon: Icons.event,
+              label: enquiry.followUpAt == null
+                  ? context.l10n.setAFollowUp
+                  : context.l10n.changeTheFollowUp,
+              onTap: () => _pickFollowUp(context, enquiry),
             ),
+          MoreAction(
+            key: 'more-edit-enquiry',
+            icon: Icons.edit_outlined,
+            label: context.l10n.edit,
+            onTap: () => openEnquirySheet(context, existing: enquiry),
+          ),
         ],
       ),
     );
