@@ -128,17 +128,6 @@ class PhoneReminders {
     }
   }
 
-  /// Android 12 and later let an app ring at an exact minute only when the
-  /// person allows it ("Alarms & reminders"). Asked once, when there is a
-  /// repair alarm to set; without it alarms still come, a few minutes late.
-  Future<void> askExactAlarms() async {
-    if (!_supported) return;
-    try {
-      final can = await _android?.canScheduleExactNotifications() ?? true;
-      if (!can) await _android?.requestExactAlarmsPermission();
-    } catch (_) {}
-  }
-
   /// Whether an alarm can ring at its exact minute (Android 12+: "Alarms &
   /// reminders"). Without it alarms still come, minutes late.
   Future<bool> exactAllowed() async {
@@ -150,7 +139,10 @@ class PhoneReminders {
     }
   }
 
-  /// Asks for the exact-alarm permission now (opens the phone's screen).
+  /// Asks for the exact-alarm permission (Android 12+ "Alarms & reminders"):
+  /// opens the phone's own screen. Asked when the app opens and from
+  /// Settings; some phones (Oppo/ColorOS) never show that screen, so
+  /// Settings also says where to find it by hand.
   Future<bool> askExactNow() async {
     if (!_supported) return false;
     try {

@@ -34,7 +34,20 @@ void main() {
     expect(find.byKey(const Key('notif-open-settings')), findsOneWidget);
     expect(find.byKey(const Key('notif-test-now')), findsOneWidget);
     expect(find.byKey(const Key('notif-test-alarm')), findsOneWidget);
-    expect(find.textContaining('Realme'), findsOneWidget);
+    expect(find.textContaining('Realme'), findsWidgets);
+  });
+
+  testWidgets('says where in the phone\'s own Settings each permission is, '
+      'for phones that hide the page the button opens', (tester) async {
+    await pump(tester);
+    expect(find.textContaining('asked when the app opens'), findsOneWidget);
+    expect(
+      find.textContaining('Notifications > turn on "Allow notifications"'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Alarms & reminders'), findsWidgets);
+    expect(find.textContaining('Oppo'), findsWidgets);
+    expect(find.textContaining('Unrestricted'), findsWidgets);
   });
 
   testWidgets('without the phone app (web) it says so and offers nothing', (

@@ -7445,6 +7445,22 @@ class AppLocalizationsHi extends AppLocalizations {
       'कोई नहीं मिला। जोड़ने के लिए नीचे नंबर लिखें।';
 
   @override
+  String get notifAskedAtOpen =>
+      'ये ऐप खुलते समय पूछी जाती हैं। अगर कोई छूट गई, या फ़ोन ने सवाल नहीं दिखाया, तो उसे यहाँ से अनुमति दें।';
+
+  @override
+  String get notifWhereNotif =>
+      'अगर बटन से कुछ नहीं होता: फ़ोन Settings > Apps > यह ऐप > Notifications > \"Allow notifications\" चालू करें।';
+
+  @override
+  String get notifWhereExact =>
+      'अगर बटन से कुछ नहीं होता (Oppo, Realme और कुछ फ़ोन यह पेज छिपाते हैं): फ़ोन Settings > Apps > यह ऐप > \"Alarms & reminders\" ढूँढकर चालू करें। या Settings > Apps > Special app access > Alarms & reminders > यह ऐप। इसके बिना अलार्म कुछ मिनट देर से आएँगे।';
+
+  @override
+  String get notifWhereBattery =>
+      'बैटरी (फ़ोन यह ऐप को नहीं बताता, इसलिए खुद जाँचें): फ़ोन Settings > Battery > यह ऐप > \"Unrestricted\" / \"Allow background activity\"। Oppo/Realme पर Settings > Apps > यह ऐप > \"Auto-start\" भी चालू करें।';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

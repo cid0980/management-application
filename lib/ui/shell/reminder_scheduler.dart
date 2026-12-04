@@ -109,11 +109,20 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
         try {
           await phone.init(router.go);
           _startPush(phone, router.go, auth.shopId ?? '', auth.user!.uid);
-          // Asked again on every start while notifications are off: a
-          // technician with them off never hears a late job.
-          if ((prefs.on || prefs.alarms) && !await phone.enabled()) {
+          // Asked when the app opens, not when a repair is started: some
+          // phones (Oppo/ColorOS) never show the exact-alarm page when an
+          // app opens it in the middle of a job. Notifications are asked
+          // again on every start while they are off: a technician with them
+          // off never hears a late job. A missed one can be allowed later in
+          // Settings › Reminders, which also says where the phone keeps it.
+          if (!await phone.enabled()) {
             await prefs.markAsked();
             await phone.askPermission();
+          }
+          // "Alarms & reminders" (Android 12+) is asked once.
+          if (!prefs.exactAsked && !await phone.exactAllowed()) {
+            await prefs.markExactAsked();
+            await phone.askExactNow();
           }
         } catch (_) {
           return; // No reminders on this phone: the app works without them.
@@ -168,10 +177,6 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     final alarms = prefs.alarms && myUid.isNotEmpty
         ? repairAlarms(service.orders, myUid: myUid, isAdmin: isAdmin, now: now)
         : const <RepairAlarm>[];
-    if (alarms.isNotEmpty && !prefs.exactAsked) {
-      await prefs.markExactAsked();
-      await phone.askExactAlarms();
-    }
     if (prefs.alarms && myUid.isNotEmpty && !service.loading) {
       // Whether this phone has looked before is decided once, so the first
       // look never announces a pile of old jobs — and a later one is never

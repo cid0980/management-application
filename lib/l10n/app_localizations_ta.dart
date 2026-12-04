@@ -7568,6 +7568,22 @@ class AppLocalizationsTa extends AppLocalizations {
       'யாரும் கிடைக்கவில்லை. சேர்க்க கீழே எண்ணை உள்ளிடுக.';
 
   @override
+  String get notifAskedAtOpen =>
+      'இவை செயலியைத் திறக்கும்போது கேட்கப்படும். ஒன்றைத் தவறவிட்டால், அல்லது போன் கேள்வியைக் காட்டாவிட்டால், இங்கே அனுமதியுங்கள்.';
+
+  @override
+  String get notifWhereNotif =>
+      'பொத்தான் வேலை செய்யவில்லை என்றால்: போன் Settings > Apps > இந்தச் செயலி > Notifications > \"Allow notifications\" ஐ ஆன் செய்யுங்கள்.';
+
+  @override
+  String get notifWhereExact =>
+      'பொத்தான் வேலை செய்யவில்லை என்றால் (Oppo, Realme மற்றும் சில போன்கள் இந்தப் பக்கத்தை மறைக்கும்): போன் Settings > Apps > இந்தச் செயலி > \"Alarms & reminders\" ஐத் தேடி ஆன் செய்யுங்கள். அல்லது Settings > Apps > Special app access > Alarms & reminders > இந்தச் செயலி. இது இல்லையென்றால் அலாரம் சில நிமிடம் தாமதமாக வரும்.';
+
+  @override
+  String get notifWhereBattery =>
+      'பேட்டரி (இதை போன் செயலிக்குச் சொல்லாது, நீங்களே பாருங்கள்): போன் Settings > Battery > இந்தச் செயலி > \"Unrestricted\" / \"Allow background activity\". Oppo/Realme இல் Settings > Apps > இந்தச் செயலி > \"Auto-start\" ஐயும் ஆன் செய்யுங்கள்.';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

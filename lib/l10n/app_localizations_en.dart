@@ -7656,6 +7656,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nobody found. Type their number below to add them.';
 
   @override
+  String get notifAskedAtOpen =>
+      'These are asked when the app opens. If you missed one, or your phone did not show the question, allow it here.';
+
+  @override
+  String get notifWhereNotif =>
+      'If the button does nothing: phone Settings > Apps > this app > Notifications > turn on \"Allow notifications\".';
+
+  @override
+  String get notifWhereExact =>
+      'If the button does nothing (Oppo, Realme and some others hide this page): phone Settings > Apps > this app > look for \"Alarms & reminders\" and turn it on. Or Settings > Apps > Special app access > Alarms & reminders > this app. Without it, alarms come a few minutes late.';
+
+  @override
+  String get notifWhereBattery =>
+      'Battery (the phone cannot tell the app this one, so check it yourself): phone Settings > Battery > this app > \"Unrestricted\" / \"Allow background activity\". On Oppo/Realme also Settings > Apps > this app > \"Auto-start\" on.';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

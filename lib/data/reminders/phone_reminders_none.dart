@@ -25,7 +25,6 @@ class PhoneReminders {
   Future<bool> askPermission() async => false;
   Future<void> replaceAll(List<PlannedReminder> reminders) async {}
   Future<void> showNow(PlannedReminder r) async {}
-  Future<void> askExactAlarms() async {}
   Future<bool> enabled() async => false;
   Future<bool> exactAllowed() async => false;
   Future<bool> askExactNow() async => false;

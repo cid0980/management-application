@@ -2261,6 +2261,10 @@ class _NotificationCheckState extends State<NotificationCheck>
         ],
       ),
     );
+    Widget where(String text) => Padding(
+      padding: const EdgeInsets.only(left: 34, bottom: 6),
+      child: Text(text, style: theme.textTheme.bodySmall),
+    );
     return Card(
       key: const Key('notification-check'),
       child: Padding(
@@ -2275,6 +2279,10 @@ class _NotificationCheckState extends State<NotificationCheck>
               ),
             ),
             const SizedBox(height: 6),
+            if (phone != null) ...[
+              Text(l10n.notifAskedAtOpen, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 6),
+            ],
             if (phone == null)
               Text(l10n.notifUnavailable)
             else ...[
@@ -2303,6 +2311,7 @@ class _NotificationCheckState extends State<NotificationCheck>
                       )
                     : null,
               ),
+              if (_allowed == false) where(l10n.notifWhereNotif),
               row(
                 _exact,
                 _exact == false ? l10n.notifExactOff : l10n.notifExactOn,
@@ -2317,8 +2326,11 @@ class _NotificationCheckState extends State<NotificationCheck>
                       )
                     : null,
               ),
+              if (_exact == false) where(l10n.notifWhereExact),
               const SizedBox(height: 4),
               Text(l10n.notifBatteryNote, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 6),
+              where(l10n.notifWhereBattery),
               const SizedBox(height: 10),
               OutlinedButton(
                 key: const Key('notif-open-settings'),
