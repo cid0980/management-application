@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/logo_picker.dart';
 import 'package:fm_shop/data/settings_repository.dart';
-import 'package:fm_shop/domain/settings/print_details.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/settings/print_details_section.dart';
 import 'package:provider/provider.dart';
