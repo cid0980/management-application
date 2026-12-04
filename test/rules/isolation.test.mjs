@@ -272,6 +272,45 @@ await check('staff cannot write, change or delete one', async () => {
 await check('another shop cannot read them', () =>
   assertFails(getDocs(collection(b, 'shops/shop-a/supplierPurchases'))));
 
+console.log('\n--- push tokens: each person registers and reads only their own phone ---');
+const staff2Db = env.authenticatedContext('uid-staff2', { email: 'staff2@shop.com' }).firestore();
+const goodToken = (uid) => ({ token: 'T1', uid, platform: 'android', updatedAt: 'now' });
+await check('staff register their own phone', () =>
+  assertSucceeds(setDoc(doc(staffDb, 'shops/shop-a/pushTokens/T1'), goodToken('uid-staff'))));
+await check('they read and remove their own', async () => {
+  await assertSucceeds(getDoc(doc(staffDb, 'shops/shop-a/pushTokens/T1')));
+  await assertSucceeds(deleteDoc(doc(staffDb, 'shops/shop-a/pushTokens/T1')));
+  await assertSucceeds(setDoc(doc(staffDb, 'shops/shop-a/pushTokens/T1'), goodToken('uid-staff')));
+});
+await check('nobody registers a phone in somebody else\'s name', () =>
+  assertFails(setDoc(doc(staffDb, 'shops/shop-a/pushTokens/T2'), goodToken('uid-staff2'))));
+await check('nobody else reads or removes it, not even another staff member or the admin', async () => {
+  await assertFails(getDoc(doc(staff2Db, 'shops/shop-a/pushTokens/T1')));
+  await assertFails(deleteDoc(doc(staff2Db, 'shops/shop-a/pushTokens/T1')));
+  await assertFails(getDoc(doc(a, 'shops/shop-a/pushTokens/T1')));
+  await assertFails(getDocs(collection(staff2Db, 'shops/shop-a/pushTokens')));
+});
+await check('a phone left behind can be taken over by whoever now holds it', () =>
+  assertSucceeds(setDoc(doc(staff2Db, 'shops/shop-a/pushTokens/T1'), goodToken('uid-staff2'))));
+await check('an extra field is refused', () =>
+  assertFails(setDoc(doc(staffDb, 'shops/shop-a/pushTokens/T3'),
+    { ...goodToken('uid-staff'), role: 'admin' })));
+await check('another shop\'s people cannot register in this shop', () =>
+  assertFails(setDoc(doc(b, 'shops/shop-a/pushTokens/T4'), goodToken('uid-b'))));
+await check('the server log is closed to everyone', async () => {
+  await assertFails(getDoc(doc(a, 'shops/shop-a/pushLog/x')));
+  await assertFails(setDoc(doc(a, 'shops/shop-a/pushLog/x'), { at: 1 }));
+  await assertFails(setDoc(doc(staffDb, 'shops/shop-a/pushLog/x'), { at: 1 }));
+});
+
+await check('the "push works" marker is readable by the shop, writable by nobody', async () => {
+  await assertSucceeds(getDoc(doc(staffDb, 'shops/shop-a/pushStatus/server')));
+  await assertSucceeds(getDoc(doc(a, 'shops/shop-a/pushStatus/server')));
+  await assertFails(getDoc(doc(b, 'shops/shop-a/pushStatus/server')));
+  await assertFails(setDoc(doc(a, 'shops/shop-a/pushStatus/server'), { lastSentAt: 1 }));
+  await assertFails(setDoc(doc(staffDb, 'shops/shop-a/pushStatus/server'), { lastSentAt: 1 }));
+});
+
 console.log('\n--- salary expenses: the admin\'s alone (owner decision, build 113) ---');
 await check('the admin files a salary expense, reads and removes it', async () => {
   await assertSucceeds(setDoc(doc(a, 'shops/shop-a/payrollExpenses/p-1'),

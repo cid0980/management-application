@@ -199,6 +199,33 @@ service cloud.firestore {
         allow read, write: if isAdminOf(shopId);
       }
 
+      // The phones that get push notifications (functions/): one document per
+      // phone, named by its token. A person registers their own phone, reads
+      // and removes only their own, and may take over a token that was left
+      // behind by somebody who did not sign out (the token is secret to the
+      // phone, so holding it is holding the phone). Nobody reads another
+      // person's phones. The server (admin SDK) reads them all.
+      match /pushTokens/{token} {
+        allow create, update: if isMember(shopId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['token', 'uid', 'platform', 'updatedAt']);
+        allow read, delete: if isMember(shopId)
+          && resource.data.uid == request.auth.uid;
+      }
+
+      // The server stamps this after every push it sends; the phones read it
+      // to know push is working. Never written by a client.
+      match /pushStatus/{id} {
+        allow read: if isMember(shopId);
+        allow write: if false;
+      }
+
+      // What the server has already told people about, so it tells them once.
+      // The server only; no client reads or writes it.
+      match /pushLog/{id} {
+        allow read, write: if false;
+      }
+
       // Salary paid and advances given, as expenses: the owner's alone, so no
       // staff member can read what a colleague is paid. Listed in the
       // catch-all's exclusions as well (Firestore ORs matches).
@@ -229,14 +256,14 @@ service cloud.firestore {
           && !(collection in ['punches', 'punchRequests', 'payRates',
                               'salaryAdvances', 'salaryMonths',
                               'payrollExpenses', 'formerMembers',
-                              'supplierPurchases']);
+                              'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus']);
         allow create, update: if isMember(shopId)
           && !(collection in ['members', 'invites', 'expenses', 'usage',
                               'settings',
                               'attendanceRules', 'punches', 'punchRequests',
                               'payRates', 'salaryAdvances', 'salaryMonths',
                               'payrollExpenses', 'formerMembers',
-                              'supplierPurchases']);
+                              'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus']);
 
         // Nothing the app does deletes a bill, a customer, a product, a
         // repair or a phone: they are cancelled, returned or hidden, and the
@@ -249,7 +276,7 @@ service cloud.firestore {
                               'attendanceRules', 'punches', 'punchRequests',
                               'payRates', 'salaryAdvances', 'salaryMonths',
                               'payrollExpenses', 'formerMembers',
-                              'supplierPurchases']);
+                              'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus']);
       }
 
       // The shop's settings. Staff add to the lists from the forms (a new

@@ -13,6 +13,7 @@ import '../../data/enquiry_repository.dart';
 import '../../data/sales_repository.dart';
 import '../../data/second_hand_repository.dart';
 import '../../data/product_repository.dart';
+import '../../data/push/push_messaging.dart';
 import '../../data/reminders/phone_reminders.dart';
 import '../../data/reminders/reminder_prefs.dart';
 import '../../data/service_repository.dart';
@@ -41,6 +42,39 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
   Timer? _soon;
   bool _started = false;
   bool _ready = false;
+  bool _pushOn = false;
+  PushMessaging? _push;
+
+  /// Push from the server, so this phone hears while the app is closed
+  /// (functions/). Where there is none (web, tests) this does nothing.
+  void _startPush(
+    PhoneReminders phone,
+    void Function(String route) open,
+    String shopId,
+    String uid,
+  ) {
+    final push = _maybe<PushMessaging>();
+    if (push == null || _maybe<TourSandbox>()?.active == true) return;
+    _pushOn = true;
+    _push = push;
+    unawaited(
+      push.start(
+        shopId: shopId,
+        uid: uid,
+        onOpen: open,
+        show: (title, body, route) => phone.showNow(
+          PlannedReminder(
+            id: 500000 + (title + body).hashCode.abs() % 100000,
+            at: DateTime.now(),
+            kind: ReminderKind.assigned,
+            title: title,
+            body: body,
+            route: route,
+          ),
+        ),
+      ),
+    );
+  }
 
   T? _maybe<T>({bool listen = false}) {
     try {
@@ -61,6 +95,11 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     // over the login page (and, dismissed there, was never asked again).
     final auth = _maybe<AuthState>(listen: true);
     if (auth == null || auth.loading || !auth.hasShop || auth.user == null) {
+      // Signed out: this phone stops hearing that person's push.
+      if (_pushOn && auth != null && !auth.loading) {
+        _pushOn = false;
+        unawaited(_maybe<PushMessaging>()?.stop() ?? Future<void>.value());
+      }
       return;
     }
     if (!_started) {
@@ -69,6 +108,7 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
       unawaited(() async {
         try {
           await phone.init(router.go);
+          _startPush(phone, router.go, auth.shopId ?? '', auth.user!.uid);
           // Asked again on every start while notifications are off: a
           // technician with them off never hears a late job.
           if ((prefs.on || prefs.alarms) && !await phone.enabled()) {
@@ -121,6 +161,10 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
           ? _maybe<ProductRepository>()?.products ?? const []
           : const [],
     );
+    // The server tells this phone about other people's work (push): the
+    // phone's own copy marks the same news as seen but stays quiet, so each
+    // thing is told once. Only when push is proven live (push_status.dart).
+    final quiet = _maybe<PushMessaging>()?.active ?? false;
     final alarms = prefs.alarms && myUid.isNotEmpty
         ? repairAlarms(service.orders, myUid: myUid, isAdmin: isAdmin, now: now)
         : const <RepairAlarm>[];
@@ -141,6 +185,7 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
         l10n,
         locale,
         seenBefore,
+        quiet: quiet,
       );
       if (isAdmin) {
         await _announceReadies(
@@ -150,10 +195,19 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
           myUid,
           l10n,
           seenBefore,
+          quiet: quiet,
         );
       }
       if (prefs.seenAssignments == null) await prefs.markSeen(const []);
-      await _announceTeam(phone, prefs, service.orders, myUid, isAdmin, l10n);
+      await _announceTeam(
+        phone,
+        prefs,
+        service.orders,
+        myUid,
+        isAdmin,
+        l10n,
+        quiet: quiet,
+      );
     }
     final planned = <PlannedReminder>[
       // Jobs already late ring again: at the reminder time and at 3 PM
@@ -236,12 +290,13 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     String myUid,
     AppLocalizations l10n,
     String locale,
-    Set<String>? seen,
-  ) async {
+    Set<String>? seen, {
+    bool quiet = false,
+  }) async {
     final fresh = newAssignments(orders, myUid: myUid, seen: seen ?? {});
     if (fresh.isEmpty) return;
     // First look on this phone: what was already given is not news.
-    if (seen != null) {
+    if (seen != null && !quiet) {
       for (final o in fresh.take(5)) {
         final due = o.expectedCompletionAt;
         await phone.showNow(
@@ -269,11 +324,12 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     List<ServiceOrder> orders,
     String myUid,
     AppLocalizations l10n,
-    Set<String>? seen,
-  ) async {
+    Set<String>? seen, {
+    bool quiet = false,
+  }) async {
     final fresh = newReadies(orders, myUid: myUid, seen: seen ?? {});
     if (fresh.isEmpty) return;
-    if (seen != null) {
+    if (seen != null && !quiet) {
       for (final r in fresh.take(5)) {
         await phone.showNow(
           PlannedReminder(
@@ -299,8 +355,9 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     List<ServiceOrder> orders,
     String myUid,
     bool isAdmin,
-    AppLocalizations l10n,
-  ) async {
+    AppLocalizations l10n, {
+    bool quiet = false,
+  }) async {
     final since = await prefs.startNews();
     final seen = prefs.seenAssignments ?? <String>{};
     final requests =
@@ -324,7 +381,7 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
       ),
     ];
     if (news.isEmpty) return;
-    for (final n in news.take(6)) {
+    for (final n in quiet ? const <TeamNews>[] : news.take(6)) {
       final (title, body) = teamNewsText(l10n, n);
       await phone.showNow(
         PlannedReminder(
@@ -359,6 +416,8 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
   @override
   void dispose() {
     _soon?.cancel();
+    // The shell goes when somebody signs out: their phone leaves the list.
+    if (_pushOn) unawaited(_push?.stop() ?? Future<void>.value());
     super.dispose();
   }
 
@@ -373,6 +432,7 @@ class _ReminderSchedulerState extends State<ReminderScheduler> {
     _maybe<AttendanceRepository>(listen: true);
     _maybe<ReminderPrefs>(listen: true);
     _maybe<AuthState>(listen: true);
+    _maybe<PushMessaging>(listen: true);
     if (_ready) _replanSoon();
     return const SizedBox.shrink();
   }

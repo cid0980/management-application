@@ -78,6 +78,11 @@ const String kExpenses = 'expenses';
 /// Admin-only on the server (firestore.rules).
 const String kSupplierPurchases = 'supplierPurchases';
 
+/// Push notifications (functions/): one document per signed-in phone, and one
+/// document the server stamps after every push it sends.
+const String kPushTokens = 'pushTokens';
+const String kPushStatus = 'pushStatus';
+
 /// What the Salary card writes (a paid month, an advance): admin-only on the
 /// server, so staff cannot read what a colleague is paid. Everything else
 /// the shop spends stays in [kExpenses].

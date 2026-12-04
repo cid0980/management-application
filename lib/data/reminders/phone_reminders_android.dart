@@ -78,7 +78,28 @@ class PhoneReminders {
         route.isNotEmpty) {
       onTap(route);
     }
+    await _createChannels();
     _ready = true;
+  }
+
+  /// The channels exist before the first notification: a push from the
+  /// server names 'repair-assigned', and a channel that is not there yet
+  /// would drop it into the phone's generic "Miscellaneous" one, with no
+  /// sound and no heads-up.
+  Future<void> _createChannels() async {
+    try {
+      await _android?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          'repair-assigned',
+          'Repair updates',
+          description:
+              'A repair given to you, or (for owners) a repair made ready',
+          importance: Importance.high,
+        ),
+      );
+    } catch (_) {
+      // Made when the first notification shows, as before.
+    }
   }
 
   /// Android 13 and later ask the person before an app may show

@@ -479,6 +479,34 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 - **A sheet with three or more actions stacks them.** Use rows (`InkWell`) for
   the extras, not more buttons; the button-budget test counts them.
 
+## 17. Push from the server (Cloud Functions + FCM)
+
+- **firebase-admin 13+ has no `admin.firestore()` / `admin.messaging()`.** Import
+  `firebase-admin/app`, `/firestore`, `/messaging` and call `getFirestore()`,
+  `getMessaging()`. Check the installed major version before copying old
+  samples.
+- **Triggers run at least once, so a push can arrive twice.** Claim a key per
+  event (`create()` a log document; skip on ALREADY_EXISTS) before sending.
+- **A server-only collection needs three things:** its own rule (`allow
+  write: if false`), a place in every catch-all exclusion list, and a rules
+  test that staff and other shops are refused. Without them the catch-all
+  quietly lets members write it.
+- **Local news and server push must not both speak.** The phone goes quiet only
+  when the server has *proved* it works (it stamps a time after a successful
+  send, the phone reads it), never because "push is installed". If the
+  functions are not deployed, the phone keeps telling people itself.
+- **The Android channel must exist on the phone before the server names it.**
+  Create it at start-up; a missing channel makes some phones drop the push.
+- **A trigger's region must match the database.** Say so in the guide and give
+  one place to change it.
+- **Delete dead tokens when FCM says so** (`registration-token-not-registered`,
+  `invalid-registration-token`), and let a phone that changes hands re-register
+  under the new person.
+- **Never claim push works until a real phone received one.** The emulator and
+  unit tests prove the logic, not delivery, battery limits or the console.
+- **A guided tour card must be placed from its measured height.** A fixed
+  "240 px" guess pushed Next off the bottom of the screen on a tall page.
+
 ## Done checklist — run this before saying a feature is finished
 
 For **every input** you added:
@@ -615,3 +643,5 @@ For **every bug** you fixed:
 | A repair's raw-material cost had no payment record, so it could not honestly be money out | §16 list it apart with the reason; never add it to money out |
 | Release build dropped repair alarms while debug worked | §16 R8 keep rules for flutter_local_notifications and Gson |
 | A new admin-only collection was readable by staff through the catch-all rule | §16 add it to every catch-all exclusion list and test staff refusal |
+| Every event could be announced twice (phone and server) or not at all | §17 the phone goes quiet only when the server has proved it sends |
+| A tour step could not be finished: its Next button was below the screen | §17 place overlays by measured height, test that the button is on screen |

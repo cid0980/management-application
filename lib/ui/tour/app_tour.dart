@@ -1173,31 +1173,14 @@ class _TourLayer extends StatelessWidget {
                 );
           // The card goes on the other side of the lit part from the edge
           // it is nearer, so it never covers what it is talking about.
-          final Widget placed;
-          if (hole == null) {
-            placed = Positioned.fill(
-              child: Center(
-                child: Padding(padding: const EdgeInsets.all(16), child: card),
-              ),
-            );
-          } else if (hole.center.dy < size.height * 0.5) {
-            placed = Positioned(
-              left: 16,
-              right: 16,
-              top: (hole.bottom + 14).clamp(pad.top + 8, size.height - 240),
+          // Placed by the card's own measured height, so a long note (or a
+          // big text size) can never push its buttons off the screen.
+          final Widget placed = Positioned.fill(
+            child: CustomSingleChildLayout(
+              delegate: _CardPlacement(hole: hole, size: size, pad: pad),
               child: card,
-            );
-          } else {
-            placed = Positioned(
-              left: 16,
-              right: 16,
-              bottom: (size.height - hole.top + 14).clamp(
-                pad.bottom + 8,
-                size.height - pad.top - 240,
-              ),
-              child: card,
-            );
-          }
+            ),
+          );
           return Material(
             type: MaterialType.transparency,
             child: Stack(
@@ -1374,4 +1357,45 @@ class _TourCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Where the tour card sits: on the far side of the lit part from the edge it
+/// is nearer, never covering it, and always fully on the screen.
+class _CardPlacement extends SingleChildLayoutDelegate {
+  const _CardPlacement({
+    required this.hole,
+    required this.size,
+    required this.pad,
+  });
+
+  final Rect? hole;
+  final Size size;
+  final EdgeInsets pad;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints c) => BoxConstraints(
+    minWidth: c.maxWidth - 32,
+    maxWidth: c.maxWidth - 32,
+    maxHeight: c.maxHeight - pad.top - pad.bottom - 16,
+  );
+
+  @override
+  Offset getPositionForChild(Size area, Size child) {
+    final minY = pad.top + 8;
+    final maxY = area.height - pad.bottom - 8 - child.height;
+    double y;
+    final h = hole;
+    if (h == null) {
+      y = (area.height - child.height) / 2;
+    } else if (h.center.dy < area.height * 0.5) {
+      y = h.bottom + 14;
+    } else {
+      y = h.top - 14 - child.height;
+    }
+    return Offset(16, y.clamp(minY, maxY < minY ? minY : maxY));
+  }
+
+  @override
+  bool shouldRelayout(_CardPlacement old) =>
+      old.hole != hole || old.size != size || old.pad != pad;
 }

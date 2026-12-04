@@ -67,6 +67,7 @@ import 'ui/theme/app_theme.dart';
 import 'ui/tour/app_tour.dart';
 import 'data/demo_stores.dart';
 import 'data/recent_records.dart';
+import 'data/push/push_messaging.dart';
 import 'data/reminders/phone_reminders.dart';
 import 'data/reminders/reminder_prefs.dart';
 import 'ui/widgets/root_messenger.dart';
@@ -370,6 +371,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   /// (data/reminders/). On unless turned off in Settings.
   final ReminderPrefs _reminderPrefs = ReminderPrefs()..load();
   final PhoneReminders _phoneReminders = PhoneReminders();
+  final PushMessaging _push = PushMessaging();
 
   /// The record pages opened lately, for the Search page (recent_records.dart).
   final RecentRecords _recent = RecentRecords()..load();
@@ -622,6 +624,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           ChangeNotifierProvider<TourSandbox>.value(value: _sandbox),
           ChangeNotifierProvider<ReminderPrefs>.value(value: _reminderPrefs),
           Provider<PhoneReminders>.value(value: _phoneReminders),
+          ChangeNotifierProvider<PushMessaging>.value(value: _push),
           // The phone's home-screen widget (data/shop_widget.dart).
           Provider<ShopWidget>.value(value: const ShopWidget()),
           ChangeNotifierProvider<RecentRecords>.value(value: _recent),
