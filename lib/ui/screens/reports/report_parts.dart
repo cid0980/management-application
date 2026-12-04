@@ -863,6 +863,7 @@ class MoneyOutCard extends StatelessWidget {
     final out = book.moneyOut;
     final phones = book.outOf(CashSource.phonePurchase);
     final suppliers = book.outOf(CashSource.supplier);
+    final outside = book.outOf(CashSource.outsideLabour);
     final refunds = book.outOf(CashSource.billRefund);
     final changeBack = book.outOf(CashSource.repair);
     return ReportCard(
@@ -894,6 +895,12 @@ class MoneyOutCard extends StatelessWidget {
                     name: l10n.cashSourceSupplier,
                     amount: suppliers,
                     icon: Icons.local_shipping_outlined,
+                  ),
+                if (outside > 0)
+                  RankedRow(
+                    name: l10n.cashSourceOutsideLabour,
+                    amount: outside,
+                    icon: Icons.handshake_outlined,
                   ),
                 for (final (kind, amount) in spent.byKind)
                   RankedRow(

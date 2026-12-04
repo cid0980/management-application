@@ -357,6 +357,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     estimatedPrice: asAmount(_c['estimatedPrice']!.text),
     rawMaterialCost: asAmount(_c['rawMaterialCost']!.text),
     outsideLabourCost: asAmount(_c['outsideLabourCost']!.text),
+    // Written by the job page, kept through an edit.
+    outsideLabourBy: widget.existing?.outsideLabourBy ?? '',
+    outsideLabourPayments: widget.existing?.outsideLabourPayments ?? const [],
     finalPrice: widget.existing?.finalPrice,
     warrantyDays: widget.existing?.warrantyDays ?? 0,
     // Kept through an edit: they were written by the job page, not this form.

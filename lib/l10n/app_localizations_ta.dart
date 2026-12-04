@@ -7715,6 +7715,52 @@ class AppLocalizationsTa extends AppLocalizations {
       'கொள்முதல் சேமிக்கப்பட்டது, ஆனால் கையிருப்பு சேரவில்லை. பொருளின் பக்கத்தில் பெறவும்.';
 
   @override
+  String get optionOutsideLabour => 'வெளி வேலை செய்பவர்கள்';
+
+  @override
+  String get hintOutsideLabour =>
+      'ரிப்பேருக்கு வெளியே வேலை செய்தவருக்குப் பணம் கொடுக்கும்போது காட்டப்படும்.';
+
+  @override
+  String get cashSourceOutsideLabour => 'வெளி வேலைக்குக் கொடுத்தது';
+
+  @override
+  String get outsideLabourPerson => 'வெளி வேலை செய்தவர்';
+
+  @override
+  String get outsideLabourPaidSoFar => 'அவருக்குக் கொடுத்தது';
+
+  @override
+  String get outsideLabourStillOwed => 'இன்னும் கொடுக்க வேண்டியது';
+
+  @override
+  String get outsideLabourPayButton => 'வெளி வேலைக்குக் கொடு';
+
+  @override
+  String get outsideLabourPayTitle => 'வெளி வேலைக்குப் பணம்';
+
+  @override
+  String get outsideLabourPayAmount => 'இப்போது கொடுத்த தொகை';
+
+  @override
+  String get outsideLabourNeedPerson =>
+      'வெளி வேலை செய்தவரைத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String outsideLabourOwedHint(String amount) {
+    return 'அவருக்கு இன்னும் தர வேண்டியது: $amount';
+  }
+
+  @override
+  String outsideLabourPaidSaved(String name) {
+    return '$name க்கான பணம் சேமிக்கப்பட்டது';
+  }
+
+  @override
+  String get outsideLabourPickOrAdd =>
+      'வரிசையிலிருந்து தேர்ந்தெடுக்கவும் அல்லது புதிய பெயரைச் சேர்க்கவும்';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

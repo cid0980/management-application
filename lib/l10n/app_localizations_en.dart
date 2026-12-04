@@ -7800,6 +7800,50 @@ class AppLocalizationsEn extends AppLocalizations {
       'Purchase saved, but the stock was not added. Receive it on the product\'s page.';
 
   @override
+  String get optionOutsideLabour => 'Outside labour people';
+
+  @override
+  String get hintOutsideLabour =>
+      'Offered when you pay someone for outside work on a repair.';
+
+  @override
+  String get cashSourceOutsideLabour => 'Outside labour paid';
+
+  @override
+  String get outsideLabourPerson => 'Outside work done by';
+
+  @override
+  String get outsideLabourPaidSoFar => 'Paid to them';
+
+  @override
+  String get outsideLabourStillOwed => 'Still to pay them';
+
+  @override
+  String get outsideLabourPayButton => 'Pay outside labour';
+
+  @override
+  String get outsideLabourPayTitle => 'Pay for outside work';
+
+  @override
+  String get outsideLabourPayAmount => 'Amount paid now';
+
+  @override
+  String get outsideLabourNeedPerson => 'Pick who did the outside work';
+
+  @override
+  String outsideLabourOwedHint(String amount) {
+    return 'Still owed to them: $amount';
+  }
+
+  @override
+  String outsideLabourPaidSaved(String name) {
+    return 'Payment to $name saved';
+  }
+
+  @override
+  String get outsideLabourPickOrAdd => 'Pick from the row or add a new name';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

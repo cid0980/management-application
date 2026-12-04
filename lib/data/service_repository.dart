@@ -86,10 +86,22 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// What the job cost the shop beyond stock parts: raw material and outside
   /// labour. Set from the repair page and the hand-over page, so nobody has
   /// to open the whole edit form for two numbers.
+  ///
+  /// [outsideBy] is who did the outside work: null leaves it as it is, '' takes
+  /// the name off.
   Future<ServiceOrder> setCosts(
     String id, {
     required num rawMaterial,
     required num outsideLabour,
+    String? outsideBy,
+  });
+
+  /// Money paid to the outside person for this job: [amount] by [method],
+  /// today. Checked against what is still owed to them as it stands.
+  Future<ServiceOrder> payOutsideLabour(
+    String id, {
+    required num amount,
+    String method = 'Cash',
   });
 
   /// Records a part taken from stock for this job. The stock itself is moved
@@ -377,15 +389,41 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String id, {
     required num rawMaterial,
     required num outsideLabour,
+    String? outsideBy,
   }) async {
     checkCost(rawMaterial);
     checkCost(outsideLabour);
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
+    if (outsideLabour < order.outsideLabourPaid) {
+      throw outsideCostBelowPaid(order.outsideLabourPaid);
+    }
     return _replace(
       order.copyWith(
         rawMaterialCost: rawMaterial,
         outsideLabourCost: outsideLabour,
+        outsideLabourBy: outsideBy?.trim(),
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  @override
+  Future<ServiceOrder> payOutsideLabour(
+    String id, {
+    required num amount,
+    String method = 'Cash',
+  }) async {
+    final order = byId(id);
+    if (order == null) throw NoSuchOrder(id);
+    final problem = outsideLabourPaymentProblem(order, amount);
+    if (problem != null) throw problem;
+    return _replace(
+      order.copyWith(
+        outsideLabourPayments: [
+          ...order.outsideLabourPayments,
+          Collection(amount: amount, method: method, at: DateTime.now()),
+        ],
         updatedAt: DateTime.now(),
       ),
     );

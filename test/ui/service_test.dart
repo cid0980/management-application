@@ -656,6 +656,122 @@ void main() {
       expect(find.text('₹450'), findsWidgets);
     });
 
+    testWidgets('outside labour: pick or add who did it, then pay them in '
+        'parts: each payment is recorded with how and when', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+        isAdmin: true,
+      );
+      // The cost, and who: a new name is added to the shop's list.
+      await tester.ensureVisible(find.byKey(const Key('repair-edit-costs')));
+      await tester.tap(find.byKey(const Key('repair-edit-costs')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('costs-outside')), '500');
+      await tester.tap(find.byKey(const Key('new-outside-person')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('new-value')),
+        'Raju Chip Works',
+      );
+      await tester.tap(find.byKey(const Key('new-value-save')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('costs-save')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.outsideLabourCost, 500);
+      expect(store.byId('a')!.outsideLabourBy, 'Raju Chip Works');
+      expect(lastSettings.settings.list(OptionKind.outsideLabour).values, [
+        'Raju Chip Works',
+      ]);
+
+      // Nothing paid yet: all of it is still owed.
+      expect(store.byId('a')!.outsideLabourOwed, 500);
+      await tester.ensureVisible(find.byKey(const Key('repair-pay-outside')));
+      await tester.tap(find.byKey(const Key('repair-pay-outside')));
+      await tester.pumpAndSettle();
+
+      // More than is owed is refused on the sheet.
+      await tester.enterText(
+        find.byKey(const Key('outside-pay-amount')),
+        '900',
+      );
+      await tester.tap(find.byKey(const Key('outside-pay-save')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.outsideLabourPayments, isEmpty);
+      expect(find.textContaining('more than is owed'), findsOneWidget);
+
+      // Part now, by UPI.
+      await tester.enterText(
+        find.byKey(const Key('outside-pay-amount')),
+        '300',
+      );
+      await tester.tap(find.byKey(const Key('outside-pay-method-UPI')));
+      await tester.tap(find.byKey(const Key('outside-pay-save')));
+      await tester.pumpAndSettle();
+      var o = store.byId('a')!;
+      expect(o.outsideLabourPayments.single.amount, 300);
+      expect(o.outsideLabourPayments.single.method, 'UPI');
+      expect(o.outsideLabourPayments.single.at, isNotNull);
+      expect(o.outsideLabourPaid, 300);
+      expect(o.outsideLabourOwed, 200);
+
+      // The rest, in cash: nothing left to pay, so the button goes.
+      await tester.ensureVisible(find.byKey(const Key('repair-pay-outside')));
+      await tester.tap(find.byKey(const Key('repair-pay-outside')));
+      await tester.pumpAndSettle();
+      expect(find.text('Raju Chip Works'), findsWidgets);
+      await tester.tap(find.byKey(const Key('outside-pay-save')));
+      await tester.pumpAndSettle();
+      o = store.byId('a')!;
+      expect(o.outsideLabourPayments.map((p) => p.amount), [300, 200]);
+      expect(o.outsideLabourOwed, 0);
+      expect(find.byKey(const Key('repair-pay-outside')), findsNothing);
+    });
+
+    testWidgets('paying the outside person needs a name', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a').copyWith(outsideLabourCost: 400)],
+        isAdmin: true,
+      );
+      await tester.ensureVisible(find.byKey(const Key('repair-pay-outside')));
+      await tester.tap(find.byKey(const Key('repair-pay-outside')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('outside-pay-save')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.outsideLabourPayments, isEmpty);
+      expect(find.text('Pick who did the outside work'), findsOneWidget);
+    });
+
+    testWidgets('the cost cannot be set below what was already paid', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a').copyWith(
+            outsideLabourCost: 400,
+            outsideLabourBy: 'Raju',
+            outsideLabourPayments: [
+              Collection(amount: 300, method: 'Cash', at: DateTime(2026, 3, 3)),
+            ],
+          ),
+        ],
+        isAdmin: true,
+      );
+      await tester.ensureVisible(find.byKey(const Key('repair-edit-costs')));
+      await tester.tap(find.byKey(const Key('repair-edit-costs')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('costs-outside')), '100');
+      await tester.tap(find.byKey(const Key('costs-save')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.outsideLabourCost, 400);
+      expect(find.textContaining('Already paid'), findsOneWidget);
+    });
+
     testWidgets('an empty price is pointed at, not handed back', (
       tester,
     ) async {

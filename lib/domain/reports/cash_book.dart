@@ -8,7 +8,7 @@
 ///   payment at pickup;
 /// - **out:** a bill refund, change handed back on a repair, an expense (a
 ///   salary, the rent, tea), a payment to the seller of a bought phone, and a
-///   payment to a supplier.
+///   payment to a supplier, and what a repair paid to someone for outside work.
 ///
 /// Everything else in the report (takings, the how-paid split, the drawer
 /// figure) is read off this one list, so the pages cannot disagree about what
@@ -41,6 +41,7 @@ enum CashSource {
   expense,
   phonePurchase,
   supplier,
+  outsideLabour,
 }
 
 /// One movement of money. [amount] is signed: in is plus, out is minus.
@@ -89,6 +90,7 @@ class CashEntry {
     CashSource.expense => 'Expense',
     CashSource.phonePurchase => 'Phone bought',
     CashSource.supplier => 'Supplier payment',
+    CashSource.outsideLabour => 'Outside labour paid',
   };
 
   /// A finance company's share is owed to the shop, not in the drawer or the
@@ -226,6 +228,29 @@ Iterable<CashEntry> repairCashEntries(
       title: order.title,
       refId: order.id,
       countsAsBill: true,
+    );
+  }
+}
+
+/// What was paid to the outside person on a repair, each payment on its own
+/// day by its own method: money out. (The job's profit already counts the
+/// agreed cost; this is the cash that actually left.)
+Iterable<CashEntry> outsideLabourCashEntries(
+  ServiceOrder order,
+  DateRange range,
+) sync* {
+  for (final p in order.outsideLabourPayments) {
+    if (p.at == null || !range.contains(p.at) || p.amount == 0) continue;
+    yield CashEntry(
+      at: p.at!,
+      amount: -p.amount,
+      method: p.method,
+      source: CashSource.outsideLabour,
+      title: [
+        order.title,
+        if (order.outsideLabourBy.isNotEmpty) order.outsideLabourBy,
+      ].join(' · '),
+      refId: order.id,
     );
   }
 }
@@ -371,6 +396,7 @@ CashBook buildCashBook({
   final all = <CashEntry>[
     for (final s in sales) ...saleCashEntries(s, range),
     for (final o in orders) ...repairCashEntries(o, range),
+    for (final o in orders) ...outsideLabourCashEntries(o, range),
     for (final e in expenses)
       if (range.contains(e.spentAt) && e.amount != 0)
         CashEntry(

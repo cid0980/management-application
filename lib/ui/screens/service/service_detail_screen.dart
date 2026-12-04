@@ -47,6 +47,7 @@ import '../../../l10n/value_labels.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../data/printing/documents.dart';
 import '../../../data/settings_repository.dart';
+import '../../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../printing/print_sheet.dart';
 import '../../widgets/contact_buttons.dart';
 import '../ratings/rating_button.dart';
@@ -1419,6 +1420,39 @@ class _RepairMoney extends StatelessWidget {
                 ),
                 line(l10n.rawMaterial, rupees(order.rawMaterialCost)),
                 line(l10n.outsideLabour, rupees(order.outsideLabourCost)),
+                if (order.outsideLabourBy.isNotEmpty)
+                  line(l10n.outsideLabourPerson, order.outsideLabourBy),
+                // What has actually gone out to them, one line a payment.
+                for (final p in order.outsideLabourPayments)
+                  line(
+                    [
+                      if (p.at != null) formatDay(p.at!),
+                      shopValue(context, p.method),
+                    ].join(' · '),
+                    '− ${rupees(p.amount)}',
+                  ),
+                if (order.outsideLabourCost > 0) ...[
+                  if (order.outsideLabourPayments.isNotEmpty)
+                    line(
+                      l10n.outsideLabourPaidSoFar,
+                      rupees(order.outsideLabourPaid),
+                    ),
+                  line(
+                    l10n.outsideLabourStillOwed,
+                    rupees(order.outsideLabourOwed),
+                    bold: order.outsideLabourOwed > 0,
+                  ),
+                ],
+                if (order.outsideLabourOwed > 0)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton.icon(
+                      key: const Key('repair-pay-outside'),
+                      onPressed: () => _payOutside(context, order),
+                      icon: const Icon(Icons.handshake_outlined),
+                      label: Text(l10n.outsideLabourPayButton),
+                    ),
+                  ),
                 for (final p in order.partsUsed)
                   line(
                     '${p.name}${p.quantity > 1 ? ' × ${p.quantity}' : ''}',
@@ -1485,7 +1519,7 @@ class _RepairMoney extends StatelessWidget {
 /// Raw material and outside labour for one job, in a small sheet.
 Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
   final repo = context.read<ServiceRepository>();
-  final picked = await showInputSheet<(num, num)>(
+  final picked = await showInputSheet<(num, num, String)>(
     context: context,
     builder: (_) => _CostsSheet(order: order),
   );
@@ -1496,8 +1530,68 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
       order.id,
       rawMaterial: picked.$1,
       outsideLabour: picked.$2,
+      outsideBy: picked.$3,
     ),
   );
+}
+
+/// The row of the shop's outside-labour people: tap one, or "+ New" to add a
+/// name that joins the list for next time. A tap on the one marked clears it.
+class OutsidePersonRow extends StatelessWidget {
+  const OutsidePersonRow({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    List<String> names;
+    SettingsRepository? settings;
+    try {
+      settings = context.watch<SettingsRepository>();
+      names = settings.settings.list(OptionKind.outsideLabour).sorted;
+    } on ProviderNotFoundException {
+      names = const [];
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.outsideLabourPerson,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: 6),
+        PickRow(
+          keyPrefix: 'outside-person',
+          values: [
+            if (value.isNotEmpty && !names.contains(value)) value,
+            ...names,
+          ],
+          typed: value,
+          addLabel: (v) => l10n.addNamed('"$v"'),
+          onAdd: (v) async {
+            await settings?.addOption(OptionKind.outsideLabour, v);
+            onChanged(v);
+          },
+          onPicked: (v) => onChanged(v == value ? '' : v),
+        ),
+        if (value.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              value,
+              key: const Key('outside-person-picked'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class _CostsSheet extends StatefulWidget {
@@ -1520,6 +1614,8 @@ class _CostsSheetState extends State<_CostsSheet> {
         ? '${widget.order.outsideLabourCost}'
         : '',
   );
+  late String _by = widget.order.outsideLabourBy;
+  String? _outsideError;
 
   @override
   void dispose() {
@@ -1558,16 +1654,181 @@ class _CostsSheetState extends State<_CostsSheet> {
             decoration: InputDecoration(
               labelText: l10n.outsideLabour,
               prefixText: '₹ ',
+              errorText: _outsideError,
             ),
+            onChanged: (_) {
+              if (_outsideError != null) setState(() => _outsideError = null);
+            },
+          ),
+          const SizedBox(height: 10),
+          OutsidePersonRow(
+            value: _by,
+            onChanged: (v) => setState(() => _by = v),
           ),
         ],
       ),
       actions: [
         FilledButton(
           key: const Key('costs-save'),
-          onPressed: () =>
-              Navigator.of(context)
-                  .pop((asAmount(_raw.text), asAmount(_outside.text))),
+          onPressed: () {
+            final outside = asAmount(_outside.text);
+            // Not less than what the outside person has already been paid.
+            if (outside < widget.order.outsideLabourPaid) {
+              setState(
+                () => _outsideError = ruleText(
+                  context,
+                  outsideCostBelowPaid(widget.order.outsideLabourPaid),
+                ),
+              );
+              return;
+            }
+            Navigator.of(context).pop((asAmount(_raw.text), outside, _by));
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Pays the outside person: to whom (the row), how much, how, today. The name
+/// goes on the job when it was not there yet, so the payment says whom it
+/// went to.
+Future<void> _payOutside(BuildContext context, ServiceOrder order) async {
+  final repo = context.read<ServiceRepository>();
+  final l10n = context.l10n;
+  final picked = await showInputSheet<_OutsidePay>(
+    context: context,
+    builder: (_) => _PayOutsideSheet(order: order),
+  );
+  if (picked == null || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final done = await guardRun(context, () async {
+    if (picked.by != order.outsideLabourBy) {
+      await repo.setCosts(
+        order.id,
+        rawMaterial: order.rawMaterialCost,
+        outsideLabour: order.outsideLabourCost,
+        outsideBy: picked.by,
+      );
+    }
+    await repo.payOutsideLabour(
+      order.id,
+      amount: picked.amount,
+      method: picked.method,
+    );
+  });
+  if (done) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.outsideLabourPaidSaved(picked.by))),
+    );
+  }
+}
+
+class _OutsidePay {
+  const _OutsidePay(this.by, this.amount, this.method);
+
+  final String by;
+  final num amount;
+  final String method;
+}
+
+class _PayOutsideSheet extends StatefulWidget {
+  const _PayOutsideSheet({required this.order});
+
+  final ServiceOrder order;
+
+  @override
+  State<_PayOutsideSheet> createState() => _PayOutsideSheetState();
+}
+
+class _PayOutsideSheetState extends State<_PayOutsideSheet> {
+  late String _by = widget.order.outsideLabourBy;
+  late final _amount = TextEditingController(
+    text: '${widget.order.outsideLabourOwed}',
+  );
+  String _method = 'Cash';
+  String? _byError;
+  String? _amountError;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.outsideLabourPayTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.outsideLabourOwedHint(rupees(widget.order.outsideLabourOwed)),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          OutsidePersonRow(
+            value: _by,
+            onChanged: (v) => setState(() {
+              _by = v;
+              _byError = null;
+            }),
+          ),
+          if (_byError != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                _byError!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          const SizedBox(height: 6),
+          TextField(
+            key: const Key('outside-pay-amount'),
+            controller: _amount,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.outsideLabourPayAmount, required: true),
+              prefixText: '₹ ',
+              errorText: _amountError,
+            ),
+            onChanged: (_) {
+              if (_amountError != null) setState(() => _amountError = null);
+            },
+          ),
+          const SizedBox(height: 10),
+          ChoiceRow<String>(
+            key: const Key('outside-pay-method'),
+            values: const ['Cash', 'UPI', 'Card'],
+            selected: _method,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('outside-pay-method-$m'),
+            onPicked: (m) => setState(() => _method = m),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          key: const Key('outside-pay-save'),
+          onPressed: () {
+            final amount = asAmount(_amount.text);
+            final problem = outsideLabourPaymentProblem(widget.order, amount);
+            setState(() {
+              _byError = _by.trim().isEmpty
+                  ? l10n.outsideLabourNeedPerson
+                  : null;
+              _amountError = problem == null
+                  ? null
+                  : ruleText(context, problem);
+            });
+            if (_byError != null || problem != null) return;
+            Navigator.of(context).pop(_OutsidePay(_by.trim(), amount, _method));
+          },
           child: Text(l10n.save),
         ),
       ],

@@ -197,6 +197,7 @@ class SettingsScreen extends StatelessWidget {
               (OptionKind.categories, Icons.category_outlined),
               (OptionKind.suppliers, Icons.local_shipping_outlined),
               (OptionKind.expenseKinds, Icons.payments_outlined),
+              (OptionKind.outsideLabour, Icons.handshake_outlined),
             ])
               item(
                 SettingsPage.forKind(kind)!,
@@ -353,6 +354,7 @@ enum SettingsPage {
   printer,
   reminders,
   expenses,
+  outsideLabour,
   attendance,
   discounts,
   rewards,
@@ -367,6 +369,7 @@ enum SettingsPage {
     OptionKind.complaintTypes => problems,
     OptionKind.lockTypes => locks,
     OptionKind.expenseKinds => expenses,
+    OptionKind.outsideLabour => outsideLabour,
     _ => null,
   };
 
@@ -378,6 +381,7 @@ enum SettingsPage {
     problems => OptionKind.complaintTypes,
     locks => OptionKind.lockTypes,
     expenses => OptionKind.expenseKinds,
+    outsideLabour => OptionKind.outsideLabour,
     _ => null,
   };
 

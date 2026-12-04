@@ -55,6 +55,10 @@ enum OptionKind {
 
   /// What the shop's money goes on — Expenses' "What for" row.
   expenseKinds,
+
+  /// The people the shop pays for work done outside — a repair's "outside
+  /// labour". Starts empty: they are the shop's own contacts.
+  outsideLabour,
 }
 
 const Map<OptionKind, String> kOptionKindLabels = {
@@ -68,6 +72,7 @@ const Map<OptionKind, String> kOptionKindLabels = {
   OptionKind.ram: 'RAM',
   OptionKind.rom: 'Storage (ROM)',
   OptionKind.expenseKinds: 'Expense types',
+  OptionKind.outsideLabour: 'Outside labour people',
 };
 
 const Map<OptionKind, String> kOptionKindHints = {
@@ -82,6 +87,7 @@ const Map<OptionKind, String> kOptionKindHints = {
   OptionKind.ram: 'Offered on the purchase form.',
   OptionKind.rom: 'Offered on the purchase form.',
   OptionKind.expenseKinds: 'Offered when adding an expense.',
+  OptionKind.outsideLabour: 'Offered when paying for outside work on a repair.',
 };
 
 class ShopSettings {

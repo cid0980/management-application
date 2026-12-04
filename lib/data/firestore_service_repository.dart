@@ -316,17 +316,47 @@ class FirestoreServiceStore extends ChangeNotifier
     String id, {
     required num rawMaterial,
     required num outsideLabour,
+    String? outsideBy,
   }) {
     checkCost(rawMaterial);
     checkCost(outsideLabour);
-    return _transact(
-      id,
-      (order) => {
+    return _transact(id, (order) {
+      // Against what has been paid as it stands in Firestore.
+      if (outsideLabour < order.outsideLabourPaid) {
+        throw outsideCostBelowPaid(order.outsideLabourPaid);
+      }
+      return {
         'rawMaterialCost': rawMaterial,
         'outsideLabourCost': outsideLabour,
+        if (outsideBy != null) 'outsideLabourBy': outsideBy.trim(),
         'updatedAt': DateTime.now().toIso8601String(),
-      },
-    );
+      };
+    });
+  }
+
+  @override
+  Future<ServiceOrder> payOutsideLabour(
+    String id, {
+    required num amount,
+    String method = 'Cash',
+  }) {
+    return _transact(id, (order) {
+      // Checked against what is owed as it stands in Firestore, so two phones
+      // paying the same person cannot pay twice.
+      final problem = outsideLabourPaymentProblem(order, amount);
+      if (problem != null) throw problem;
+      return {
+        'outsideLabourPayments': [
+          for (final p in order.outsideLabourPayments) p.toMap(),
+          Collection(
+            amount: amount,
+            method: method,
+            at: DateTime.now(),
+          ).toMap(),
+        ],
+        'updatedAt': DateTime.now().toIso8601String(),
+      };
+    });
   }
 
   @override

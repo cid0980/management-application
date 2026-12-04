@@ -39,6 +39,8 @@ class ServiceOrder {
     this.estimatedPrice = 0,
     this.rawMaterialCost = 0,
     this.outsideLabourCost = 0,
+    this.outsideLabourBy = '',
+    this.outsideLabourPayments = const [],
     this.finalPrice,
     this.advancePaid = 0,
     this.advanceMethod = 'Cash',
@@ -141,6 +143,21 @@ class ServiceOrder {
   final num estimatedPrice;
   final num rawMaterialCost;
   final num outsideLabourCost;
+
+  /// Who did the outside work (a name from the shop's outside-labour list),
+  /// and what the shop has paid them so far, each on its own day by its own
+  /// method. The cost above is what was agreed; this is what has gone out.
+  final String outsideLabourBy;
+  final List<Collection> outsideLabourPayments;
+
+  num get outsideLabourPaid =>
+      roundMoney(outsideLabourPayments.fold<num>(0, (t, p) => t + p.amount));
+
+  /// Still to pay the outside person.
+  num get outsideLabourOwed {
+    final left = roundMoney(outsideLabourCost - outsideLabourPaid);
+    return left > 0 ? left : 0;
+  }
 
   /// What was actually charged, once the job is done. Null while it is open —
   /// not zero, the same reason a handset still in stock has no realised
@@ -301,6 +318,8 @@ class ServiceOrder {
     num? estimatedPrice,
     num? rawMaterialCost,
     num? outsideLabourCost,
+    String? outsideLabourBy,
+    List<Collection>? outsideLabourPayments,
     num? finalPrice,
     num? advancePaid,
     String? advanceMethod,
@@ -347,6 +366,8 @@ class ServiceOrder {
     estimatedPrice: estimatedPrice ?? this.estimatedPrice,
     rawMaterialCost: rawMaterialCost ?? this.rawMaterialCost,
     outsideLabourCost: outsideLabourCost ?? this.outsideLabourCost,
+    outsideLabourBy: outsideLabourBy ?? this.outsideLabourBy,
+    outsideLabourPayments: outsideLabourPayments ?? this.outsideLabourPayments,
     finalPrice: finalPrice ?? this.finalPrice,
     advancePaid: advancePaid ?? this.advancePaid,
     advanceMethod: advanceMethod ?? this.advanceMethod,
@@ -389,6 +410,13 @@ class ServiceOrder {
     estimatedPrice: asAmount(map['estimatedPrice']),
     rawMaterialCost: asAmount(map['rawMaterialCost']),
     outsideLabourCost: asAmount(map['outsideLabourCost']),
+    outsideLabourBy: _str(map['outsideLabourBy']),
+    outsideLabourPayments: map['outsideLabourPayments'] is Iterable
+        ? [
+            for (final e in map['outsideLabourPayments'] as Iterable)
+              if (e is Map) Collection.fromMap(Map<String, Object?>.from(e)),
+          ]
+        : const [],
     finalPrice: map['finalPrice'] == null ? null : asAmount(map['finalPrice']),
     advancePaid: asAmount(map['advancePaid']),
     advanceMethod: _str(map['advanceMethod']).isEmpty
@@ -468,6 +496,11 @@ class ServiceOrder {
     'estimatedPrice': estimatedPrice,
     'rawMaterialCost': rawMaterialCost,
     'outsideLabourCost': outsideLabourCost,
+    if (outsideLabourBy.isNotEmpty) 'outsideLabourBy': outsideLabourBy,
+    if (outsideLabourPayments.isNotEmpty)
+      'outsideLabourPayments': [
+        for (final p in outsideLabourPayments) p.toMap(),
+      ],
     'finalPrice': finalPrice,
     'advancePaid': advancePaid,
     'advanceMethod': advanceMethod,
@@ -613,6 +646,27 @@ String? dueCollectionProblem(ServiceOrder o, num amount) {
   if (amount <= 0) return 'Enter an amount above zero';
   if (amount > owed) {
     return 'That is more than is owed on this job (₹'
+        '${owed.round() == owed ? owed.round() : owed})';
+  }
+  return null;
+}
+
+/// What is said when the outside cost is set below what was already paid.
+String outsideCostBelowPaid(num paid) =>
+    'Already paid ₹${paid.round() == paid ? paid.round() : paid} to the '
+    'outside person: the cost cannot be less than that';
+
+/// Why [amount] cannot be paid to the outside person on [o], or null when it
+/// can: it has to be above zero and no more than is still owed to them.
+String? outsideLabourPaymentProblem(ServiceOrder o, num amount) {
+  if (o.outsideLabourCost <= 0) {
+    return 'Enter the outside labour cost first';
+  }
+  if (amount <= 0) return 'Enter an amount above zero';
+  final owed = o.outsideLabourOwed;
+  if (owed <= 0) return 'Nothing is owed for the outside labour';
+  if (amount > owed) {
+    return 'That is more than is owed for the outside labour (₹'
         '${owed.round() == owed ? owed.round() : owed})';
   }
   return null;

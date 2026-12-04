@@ -201,6 +201,40 @@ void main() {
     expect(book.flowOf('Card').moneyOut, 2000);
   });
 
+  test('what a repair paid its outside person is money out, on the day and '
+      'by the method it was paid', () {
+    final job = ServiceOrder(
+      id: 'j',
+      customerName: 'Mani',
+      brand: 'Vivo',
+      model: 'Y21',
+      customerPhone: '9000000000',
+      outsideLabourCost: 700,
+      outsideLabourBy: 'Raju',
+      outsideLabourPayments: [
+        Collection(amount: 400, method: 'Cash', at: _d(8)),
+        Collection(amount: 300, method: 'UPI', at: _d(22)),
+        // Another month: not in this one.
+        Collection(amount: 100, method: 'Cash', at: DateTime(2026, 10, 30)),
+      ],
+    );
+    final book = buildCashBook(
+      range: _range,
+      sales: const [],
+      orders: [job],
+      stock: const [],
+    );
+    expect(book.moneyIn, 0);
+    expect(book.moneyOut, 700);
+    expect(book.outOf(CashSource.outsideLabour), 700);
+    expect(book.flowOf('Cash').moneyOut, 400);
+    expect(book.flowOf('UPI').moneyOut, 300);
+    expect(book.entries.first.title, contains('Raju'));
+    expect(book.entries.first.kindName, 'Outside labour paid');
+    // The books agree with themselves, as for every other source.
+    expect(book.net, -700);
+  });
+
   test('other months are left out', () {
     final book = buildCashBook(
       range: _range,

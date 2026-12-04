@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/domain/service/order_state.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
+import 'package:fm_shop/domain/sales/sale.dart' show Collection;
 
 final _now = DateTime(2026, 3, 4, 12);
 
@@ -264,6 +265,48 @@ void main() {
       expect(visitOf(b, [b, other, a]).map((o) => o.id), ['a', 'b']);
       final alone = ServiceOrder.fromMap('z', const {});
       expect(visitOf(alone, [a, b]).single.id, 'z');
+    });
+  });
+
+  group('outside labour', () {
+    test('the name and the payments survive a round trip; owed is what is '
+        'left', () {
+      final o = ServiceOrder.fromMap('o', {
+        'outsideLabourCost': 500,
+        'outsideLabourBy': 'Raju',
+        'outsideLabourPayments': [
+          {'amount': 200, 'method': 'UPI', 'at': '2026-03-03T10:00:00.000'},
+        ],
+      });
+      expect(o.outsideLabourBy, 'Raju');
+      expect(o.outsideLabourPaid, 200);
+      expect(o.outsideLabourOwed, 300);
+      final back = ServiceOrder.fromMap('o', o.toMap());
+      expect(back.outsideLabourPayments.single.method, 'UPI');
+      expect(back.outsideLabourOwed, 300);
+    });
+
+    test('an old job has no name, no payments, and the whole cost owed', () {
+      final o = ServiceOrder.fromMap('o', {'outsideLabourCost': 250});
+      expect(o.outsideLabourBy, '');
+      expect(o.outsideLabourPayments, isEmpty);
+      expect(o.outsideLabourOwed, 250);
+      expect(o.toMap().containsKey('outsideLabourBy'), isFalse);
+    });
+
+    test('a payment must be above zero and no more than is owed', () {
+      final o = ServiceOrder(
+        id: 'o',
+        outsideLabourCost: 500,
+        outsideLabourPayments: [Collection(amount: 450, method: 'Cash')],
+      );
+      expect(outsideLabourPaymentProblem(o, 50), isNull);
+      expect(outsideLabourPaymentProblem(o, 0), isNotNull);
+      expect(outsideLabourPaymentProblem(o, 51), contains('more than is owed'));
+      expect(
+        outsideLabourPaymentProblem(const ServiceOrder(id: 'x'), 10),
+        contains('cost first'),
+      );
     });
   });
 }

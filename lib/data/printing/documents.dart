@@ -1688,6 +1688,11 @@ Future<Uint8List> buildShopReportPdf({
               'Paid to suppliers',
               rupees(book.outOf(CashSource.supplier)),
             ),
+          if (book.outOf(CashSource.outsideLabour) > 0)
+            _totalRow(
+              'Outside labour paid',
+              rupees(book.outOf(CashSource.outsideLabour)),
+            ),
           if (book.outOf(CashSource.billRefund) > 0)
             _totalRow(
               'Refunds on bills',

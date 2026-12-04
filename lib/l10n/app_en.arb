@@ -9235,6 +9235,60 @@
   "@purchaseStockFailed": {
     "description": "UI text"
   },
+  "optionOutsideLabour": "Outside labour people",
+  "@optionOutsideLabour": {
+    "description": "UI text"
+  },
+  "hintOutsideLabour": "Offered when you pay someone for outside work on a repair.",
+  "@hintOutsideLabour": {
+    "description": "UI text"
+  },
+  "cashSourceOutsideLabour": "Outside labour paid",
+  "@cashSourceOutsideLabour": {
+    "description": "UI text"
+  },
+  "outsideLabourPerson": "Outside work done by",
+  "@outsideLabourPerson": {
+    "description": "UI text"
+  },
+  "outsideLabourPaidSoFar": "Paid to them",
+  "@outsideLabourPaidSoFar": {
+    "description": "UI text"
+  },
+  "outsideLabourStillOwed": "Still to pay them",
+  "@outsideLabourStillOwed": {
+    "description": "UI text"
+  },
+  "outsideLabourPayButton": "Pay outside labour",
+  "@outsideLabourPayButton": {
+    "description": "UI text"
+  },
+  "outsideLabourPayTitle": "Pay for outside work",
+  "@outsideLabourPayTitle": {
+    "description": "UI text"
+  },
+  "outsideLabourPayAmount": "Amount paid now",
+  "@outsideLabourPayAmount": {
+    "description": "UI text"
+  },
+  "outsideLabourNeedPerson": "Pick who did the outside work",
+  "@outsideLabourNeedPerson": {
+    "description": "UI text"
+  },
+  "outsideLabourOwedHint": "Still owed to them: {amount}",
+  "@outsideLabourOwedHint": {
+    "description": "UI text",
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "outsideLabourPaidSaved": "Payment to {name} saved",
+  "@outsideLabourPaidSaved": {
+    "description": "UI text",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "outsideLabourPickOrAdd": "Pick from the row or add a new name",
+  "@outsideLabourPickOrAdd": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

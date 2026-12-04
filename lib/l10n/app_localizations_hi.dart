@@ -7588,6 +7588,50 @@ class AppLocalizationsHi extends AppLocalizations {
       'ख़रीद सेव हुई, पर स्टॉक नहीं जुड़ा। सामान के पेज पर \'मिला\' दर्ज करें।';
 
   @override
+  String get optionOutsideLabour => 'बाहर काम करने वाले';
+
+  @override
+  String get hintOutsideLabour =>
+      'रिपेयर के बाहरी काम का भुगतान करते समय दिखेगा।';
+
+  @override
+  String get cashSourceOutsideLabour => 'बाहरी काम का भुगतान';
+
+  @override
+  String get outsideLabourPerson => 'बाहरी काम किसने किया';
+
+  @override
+  String get outsideLabourPaidSoFar => 'उन्हें दिया';
+
+  @override
+  String get outsideLabourStillOwed => 'उन्हें अभी देना है';
+
+  @override
+  String get outsideLabourPayButton => 'बाहरी काम का भुगतान';
+
+  @override
+  String get outsideLabourPayTitle => 'बाहरी काम का भुगतान';
+
+  @override
+  String get outsideLabourPayAmount => 'अभी दी गई रकम';
+
+  @override
+  String get outsideLabourNeedPerson => 'चुनें कि बाहरी काम किसने किया';
+
+  @override
+  String outsideLabourOwedHint(String amount) {
+    return 'उन्हें अभी देना है: $amount';
+  }
+
+  @override
+  String outsideLabourPaidSaved(String name) {
+    return '$name को भुगतान सेव हुआ';
+  }
+
+  @override
+  String get outsideLabourPickOrAdd => 'पंक्ति से चुनें या नया नाम जोड़ें';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

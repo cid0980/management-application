@@ -13074,6 +13074,84 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Outside labour people'**
+  String get optionOutsideLabour;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Offered when you pay someone for outside work on a repair.'**
+  String get hintOutsideLabour;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Outside labour paid'**
+  String get cashSourceOutsideLabour;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Outside work done by'**
+  String get outsideLabourPerson;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to them'**
+  String get outsideLabourPaidSoFar;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay them'**
+  String get outsideLabourStillOwed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pay outside labour'**
+  String get outsideLabourPayButton;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for outside work'**
+  String get outsideLabourPayTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid now'**
+  String get outsideLabourPayAmount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pick who did the outside work'**
+  String get outsideLabourNeedPerson;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed to them: {amount}'**
+  String outsideLabourOwedHint(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Payment to {name} saved'**
+  String outsideLabourPaidSaved(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from the row or add a new name'**
+  String get outsideLabourPickOrAdd;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 

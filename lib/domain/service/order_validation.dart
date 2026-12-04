@@ -98,6 +98,9 @@ OrderValidation validateOrder(ServiceOrder order) {
   }
   if (order.rawMaterialCost < 0 || order.outsideLabourCost < 0) {
     errors['costs'] = 'A cost cannot be negative';
+  } else if (order.outsideLabourCost < order.outsideLabourPaid) {
+    // Already paid more than the cost now says.
+    errors['costs'] = outsideCostBelowPaid(order.outsideLabourPaid);
   }
 
   if (order.estimatedPrice > 0 && order.quotedAtALoss) {

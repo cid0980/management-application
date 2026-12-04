@@ -333,6 +333,14 @@ const Map<String, (String, String)> kRuleTranslations = {
     'முன்பணம் எதிர்மறையாக இருக்க முடியாது',
     'अग्रिम माइनस में नहीं हो सकता',
   ),
+  'Enter the outside labour cost first': (
+    'முதலில் வெளி வேலைக்கான செலவை உள்ளிடவும்',
+    'पहले बाहरी काम की लागत भरें',
+  ),
+  'Nothing is owed for the outside labour': (
+    'வெளி வேலைக்கு எதுவும் தர வேண்டியதில்லை',
+    'बाहरी काम का कुछ भी बाकी नहीं है',
+  ),
   'A cost cannot be negative': (
     'செலவு எதிர்மறையாக இருக்க முடியாது',
     'खर्च माइनस में नहीं हो सकता',
@@ -667,6 +675,18 @@ Map<String, String> ruleTexts(BuildContext context, Map<String, String> m) => {
 /// Messages with a number or a name inside, matched by shape. Each pattern's
 /// groups are put back into the Tamil or Hindi line as {1}, {2}, ….
 final List<(RegExp, String, String)> _patterns = [
+  (
+    RegExp(r'^That is more than is owed for the outside labour \((.+)\)$'),
+    'வெளி வேலைக்குத் தர வேண்டிய தொகையை ({1}) விட அதிகம்',
+    'बाहरी काम के बाकी ({1}) से ज़्यादा है',
+  ),
+  (
+    RegExp(
+      r'^Already paid (.+) to the outside person: the cost cannot be less than that$',
+    ),
+    'வெளி வேலை செய்தவருக்கு ஏற்கெனவே {1} கொடுத்தாகிவிட்டது: செலவு அதற்குக் குறைவாக இருக்க முடியாது',
+    'बाहरी काम वाले को पहले ही {1} दे चुके हैं: लागत उससे कम नहीं हो सकती',
+  ),
   (
     RegExp(r'^That is more than the (.+) still owed to the seller$'),
     'விற்பவருக்குத் தர வேண்டிய {1}-ஐ விட அதிகம்',
