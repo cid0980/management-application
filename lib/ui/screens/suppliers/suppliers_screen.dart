@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
+import '../../../data/product_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../data/supplier_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/products/product.dart';
+import '../../../domain/products/stock_movement.dart';
 import '../../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../l10n/l10n.dart';
@@ -401,18 +405,74 @@ Future<void> addSupplierPurchase(
   } on ProviderNotFoundException {
     who = '';
   }
+  // Read before any await below.
+  ProductRepository? products;
+  try {
+    products = context.read<ProductRepository>();
+  } on ProviderNotFoundException {
+    products = null;
+  }
   final draft = await showInputSheet<PurchaseDraft>(
     context: context,
     builder: (_) => PurchaseSheet(supplier: supplier, productName: productName),
   );
   if (draft == null || !context.mounted) return;
+  final received = draft.hasProduct ? draft.stockLabel(products) : '';
   final done = await guardSave(
     context,
-    () => repo.add(draft.toPurchase(id: repo.newId(), byName: who)),
+    () => repo.add(
+      draft.toPurchase(
+        id: repo.newId(),
+        byName: who,
+        productName: draft.hasProduct ? received : null,
+      ),
+    ),
   );
-  if (done != null && context.mounted) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.supplierPurchaseSaved)));
+  if (done == null || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  if (!draft.hasProduct || products == null) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.supplierPurchaseSaved)));
+    return;
+  }
+  // Into stock: a new product is made first, then what was bought comes in
+  // as a delivery from this supplier (its history says where it came from).
+  // Failing here does not undo the purchase, which is already on the ledger:
+  // Receive on the product's page does the same.
+  final reason = l10n.receivedFromSupplier(draft.supplier);
+  try {
+    final id = draft.productId.isNotEmpty
+        ? draft.productId
+        : (await products.save(
+            Product.fromMap('p-${DateTime.now().millisecondsSinceEpoch}', {
+              ...Product(
+                id: 'new',
+                name: draft.newProductName,
+                supplier: draft.supplier,
+                costPrice: draft.unitCost,
+                sellingPrice: draft.sellingPrice,
+              ).toMap(),
+              'createdAt': DateTime.now().toIso8601String(),
+            }),
+          )).id;
+    await products.move(
+      id,
+      StockMovement(
+        kind: StockMoveKind.received,
+        quantity: draft.quantity,
+        reason: reason,
+        at: DateTime.now(),
+        by: who.isEmpty ? null : who,
+      ),
+    );
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.purchaseStockAdded(draft.quantity, draft.stockName(products)),
+        ),
+      ),
+    );
+  } catch (_) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.purchaseStockFailed)));
   }
 }
 
@@ -425,6 +485,10 @@ class PurchaseDraft {
     required this.method,
     required this.invoiceNo,
     this.productName = '',
+    this.productId = '',
+    this.newProductName = '',
+    this.quantity = 0,
+    this.sellingPrice = 0,
   });
 
   final String supplier;
@@ -433,6 +497,28 @@ class PurchaseDraft {
   final String method;
   final String invoiceNo;
   final String productName;
+
+  /// What it was paid for, to go into stock: an existing product ([productId])
+  /// or a new one ([newProductName], with its [sellingPrice]); [quantity] of it.
+  final String productId;
+  final String newProductName;
+  final int quantity;
+  final num sellingPrice;
+
+  bool get hasProduct =>
+      quantity > 0 && (productId.isNotEmpty || newProductName.isNotEmpty);
+
+  /// What one cost, for a product made by this purchase.
+  num get unitCost => quantity > 0 ? (amount / quantity).round() : amount;
+
+  String stockName(ProductRepository? products) {
+    if (productId.isEmpty) return newProductName;
+    return products?.byId(productId)?.title ?? productName;
+  }
+
+  /// The purchase's "what it was for" line.
+  String stockLabel(ProductRepository? products) =>
+      '${stockName(products)} × $quantity';
 
   SupplierPurchase toPurchase({
     required String id,
@@ -477,7 +563,15 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
   final _amount = TextEditingController();
   final _paid = TextEditingController();
   final _invoice = TextEditingController();
+  final _quantity = TextEditingController();
+  final _selling = TextEditingController();
   String _method = 'Cash';
+
+  /// The product it was paid for: the title of one the shop has, or the name
+  /// of one to be made (then it is not in the list).
+  String _product = '';
+  String? _quantityError;
+  String? _sellingError;
   String? _supplierError;
   String? _amountError;
   String? _paidError;
@@ -487,6 +581,8 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
     _amount.dispose();
     _paid.dispose();
     _invoice.dispose();
+    _quantity.dispose();
+    _selling.dispose();
     super.dispose();
   }
 
@@ -501,6 +597,21 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
     } on ProviderNotFoundException {
       names = const [];
     }
+    // The "paid for what" row needs the shop's products, and is left out when
+    // the purchase already says what it is (made from a product's page).
+    ProductRepository? products;
+    try {
+      products = context.watch<ProductRepository>();
+    } on ProviderNotFoundException {
+      products = null;
+    }
+    final showProduct = products != null && widget.productName.isEmpty;
+    final titles = <String, Product>{};
+    for (final p in products?.products ?? const <Product>[]) {
+      if (p.deleted || p.hidden) continue;
+      titles.putIfAbsent(p.title, () => p);
+    }
+    final isNew = _product.isNotEmpty && !titles.containsKey(_product);
     return InputSheet(
       title: Text(l10n.newPurchase),
       content: Column(
@@ -551,6 +662,80 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
               ),
             ),
           const SizedBox(height: 12),
+          if (showProduct) ...[
+            Text(
+              l10n.purchaseForWhat,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              l10n.purchaseForWhatHint,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 6),
+            PickRow(
+              keyPrefix: 'purchase-product',
+              values: [if (isNew) _product, ...titles.keys],
+              typed: _product,
+              addLabel: (v) => l10n.addNamed('"$v"'),
+              onAdd: (v) => setState(() {
+                _product = v;
+              }),
+              onPicked: (v) => setState(() {
+                // A tap on the one already marked takes it off again.
+                _product = v == _product ? '' : v;
+              }),
+            ),
+            if (_product.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  isNew ? l10n.purchaseProductNew(_product) : _product,
+                  key: const Key('purchase-product-picked'),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            if (_product.isNotEmpty) ...[
+              TextField(
+                key: const Key('purchase-quantity'),
+                controller: _quantity,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  label: FieldLabel(l10n.purchaseQuantity, required: true),
+                  errorText: _quantityError,
+                ),
+                onChanged: (_) {
+                  if (_quantityError != null) {
+                    setState(() => _quantityError = null);
+                  }
+                },
+              ),
+              if (isNew) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('purchase-selling'),
+                  controller: _selling,
+                  keyboardType: moneyKeyboard,
+                  inputFormatters: moneyInput(),
+                  decoration: InputDecoration(
+                    label: FieldLabel(
+                      l10n.purchaseSellingPrice,
+                      required: true,
+                    ),
+                    prefixText: '₹ ',
+                    errorText: _sellingError,
+                  ),
+                  onChanged: (_) {
+                    if (_sellingError != null) {
+                      setState(() => _sellingError = null);
+                    }
+                  },
+                ),
+              ],
+            ],
+            const SizedBox(height: 12),
+          ],
           TextField(
             key: const Key('purchase-amount'),
             controller: _amount,
@@ -605,7 +790,16 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
           onPressed: () {
             final amount = asAmount(_amount.text);
             final paid = asAmount(_paid.text);
+            final qty = int.tryParse(_quantity.text.trim()) ?? 0;
+            final sell = asAmount(_selling.text);
+            final forStock = showProduct && _product.isNotEmpty;
             setState(() {
+              _quantityError = forStock && qty < 1
+                  ? l10n.purchaseNeedQuantity
+                  : null;
+              _sellingError = forStock && isNew && sell <= 0
+                  ? l10n.purchaseNeedSelling
+                  : null;
               _supplierError = _supplier.trim().isEmpty
                   ? l10n.purchaseNeedSupplier
                   : null;
@@ -616,7 +810,9 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             });
             if (_supplierError != null ||
                 _amountError != null ||
-                _paidError != null) {
+                _paidError != null ||
+                _quantityError != null ||
+                _sellingError != null) {
               return;
             }
             Navigator.of(context).pop(
@@ -627,6 +823,10 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                 method: _method,
                 invoiceNo: _invoice.text.trim(),
                 productName: widget.productName,
+                productId: forStock && !isNew ? titles[_product]!.id : '',
+                newProductName: forStock && isNew ? _product.trim() : '',
+                quantity: forStock ? qty : 0,
+                sellingPrice: forStock && isNew ? sell : 0,
               ),
             );
           },

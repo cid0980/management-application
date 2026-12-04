@@ -7767,6 +7767,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get printPreview => 'See a sample bill';
 
   @override
+  String get purchaseForWhat => 'Paid for what (adds to stock)';
+
+  @override
+  String get purchaseForWhatHint =>
+      'Pick a product you already have, or add a new one. What you bought goes into its stock.';
+
+  @override
+  String purchaseProductNew(String name) {
+    return 'New product: $name';
+  }
+
+  @override
+  String get purchaseQuantity => 'How many bought';
+
+  @override
+  String get purchaseNeedQuantity => 'Enter how many were bought (1 or more)';
+
+  @override
+  String get purchaseSellingPrice => 'Selling price of one';
+
+  @override
+  String get purchaseNeedSelling => 'A new product needs its selling price';
+
+  @override
+  String purchaseStockAdded(int quantity, String name) {
+    return 'Purchase saved. $quantity added to $name';
+  }
+
+  @override
+  String get purchaseStockFailed =>
+      'Purchase saved, but the stock was not added. Receive it on the product\'s page.';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

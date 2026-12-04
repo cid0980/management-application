@@ -3,8 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
+import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/supplier_repository.dart';
+import 'package:fm_shop/domain/products/product.dart';
+import 'package:fm_shop/domain/products/stock_movement.dart';
 import 'package:fm_shop/domain/settings/option_learning.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/domain/suppliers/supplier_purchase.dart';
@@ -33,6 +36,7 @@ SupplierPurchase _bought(String id, String supplier, num amount, num paid) =>
 Future<InMemorySupplierStore> _pump(
   WidgetTester tester, {
   List<SupplierPurchase> seed = const [],
+  InMemoryProductStore? products,
 }) async {
   tester.view.physicalSize = const Size(600, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -57,6 +61,8 @@ Future<InMemorySupplierStore> _pump(
         ChangeNotifierProvider<AuthState>.value(value: auth),
         ChangeNotifierProvider<SupplierRepository>.value(value: store),
         ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+        if (products != null)
+          ChangeNotifierProvider<ProductRepository>.value(value: products),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
@@ -185,5 +191,105 @@ void main() {
     await t.pumpAndSettle();
     expect(store.byId('1')!.due, 600);
     expect(find.byKey(const Key('pay-save')), findsOneWidget);
+  });
+
+  group('paid for what', () {
+    Future<void> openAndPickSupplier(WidgetTester t) async {
+      await t.tap(find.byKey(const Key('suppliers-new')));
+      await t.pumpAndSettle();
+      await t.tap(
+        find.byKey(const Key('option-purchase-supplier-Kumar Traders')),
+      );
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('an existing product: what was bought goes into its stock', (
+      t,
+    ) async {
+      final products = InMemoryProductStore(
+        seed: const [
+          Product(
+            id: 'p1',
+            name: 'Tempered glass',
+            brand: 'Gorilla',
+            sellingPrice: 99,
+          ),
+        ],
+      );
+      addTearDown(products.dispose);
+      final store = await _pump(t, products: products);
+      await openAndPickSupplier(t);
+
+      await t.tap(
+        find.byKey(const Key('option-purchase-product-Gorilla Tempered glass')),
+      );
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('purchase-quantity')), '25');
+      await t.enterText(find.byKey(const Key('purchase-amount')), '1250');
+      await t.tap(find.byKey(const Key('purchase-save')));
+      await t.pumpAndSettle();
+
+      final p = store.purchases.single;
+      expect(p.productName, 'Gorilla Tempered glass × 25');
+      expect(p.amount, 1250);
+      final glass = products.byId('p1')!;
+      expect(glass.stockCount, 25);
+      final move = products.history('p1').single;
+      expect(move.kind, StockMoveKind.received);
+      expect(move.quantity, 25);
+      expect(move.reason, contains('Kumar Traders'));
+    });
+
+    testWidgets('a new product is made, priced, and stocked', (t) async {
+      final products = InMemoryProductStore(seed: const []);
+      addTearDown(products.dispose);
+      final store = await _pump(t, products: products);
+      await openAndPickSupplier(t);
+
+      // Nothing in the row yet but "+ New".
+      await t.tap(find.byKey(const Key('new-purchase-product')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('new-value')), 'Type-C cable');
+      await t.tap(find.byKey(const Key('new-value-save')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('purchase-product-picked')), findsOneWidget);
+
+      // A new product needs its quantity and its selling price.
+      await t.enterText(find.byKey(const Key('purchase-amount')), '600');
+      await t.tap(find.byKey(const Key('purchase-save')));
+      await t.pumpAndSettle();
+      expect(store.purchases, isEmpty);
+      expect(find.text('Enter how many were bought (1 or more)'), findsOne);
+      expect(find.text('A new product needs its selling price'), findsOne);
+
+      await t.enterText(find.byKey(const Key('purchase-quantity')), '10');
+      await t.enterText(find.byKey(const Key('purchase-selling')), '120');
+      await t.tap(find.byKey(const Key('purchase-save')));
+      await t.pumpAndSettle();
+
+      expect(store.purchases.single.productName, 'Type-C cable × 10');
+      final made = products.products.single;
+      expect(made.name, 'Type-C cable');
+      expect(made.sellingPrice, 120);
+      expect(made.costPrice, 60);
+      expect(made.supplier, 'Kumar Traders');
+      expect(made.stockCount, 10);
+    });
+
+    testWidgets('no product picked: the purchase is just money, no stock', (
+      t,
+    ) async {
+      final products = InMemoryProductStore(
+        seed: const [Product(id: 'p1', name: 'Charger', sellingPrice: 300)],
+      );
+      addTearDown(products.dispose);
+      final store = await _pump(t, products: products);
+      await openAndPickSupplier(t);
+      await t.enterText(find.byKey(const Key('purchase-amount')), '900');
+      await t.tap(find.byKey(const Key('purchase-save')));
+      await t.pumpAndSettle();
+      expect(store.purchases.single.productName, '');
+      expect(products.byId('p1')!.stockCount, 0);
+    });
   });
 }

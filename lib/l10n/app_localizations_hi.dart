@@ -7555,6 +7555,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String get printPreview => 'नमूना बिल देखें';
 
   @override
+  String get purchaseForWhat => 'किस चीज़ के लिए (स्टॉक में जुड़ेगा)';
+
+  @override
+  String get purchaseForWhatHint =>
+      'अपना मौजूदा सामान चुनें या नया जोड़ें। जो ख़रीदा वह उसके स्टॉक में जुड़ेगा।';
+
+  @override
+  String purchaseProductNew(String name) {
+    return 'नया सामान: $name';
+  }
+
+  @override
+  String get purchaseQuantity => 'कितने ख़रीदे';
+
+  @override
+  String get purchaseNeedQuantity => 'कितने ख़रीदे यह भरें (1 या ज़्यादा)';
+
+  @override
+  String get purchaseSellingPrice => 'एक का बिक्री भाव';
+
+  @override
+  String get purchaseNeedSelling => 'नए सामान का बिक्री भाव ज़रूरी है';
+
+  @override
+  String purchaseStockAdded(int quantity, String name) {
+    return 'ख़रीद सेव हुई। $name में $quantity जुड़े';
+  }
+
+  @override
+  String get purchaseStockFailed =>
+      'ख़रीद सेव हुई, पर स्टॉक नहीं जुड़ा। सामान के पेज पर \'मिला\' दर्ज करें।';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

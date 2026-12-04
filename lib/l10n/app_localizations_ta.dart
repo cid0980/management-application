@@ -7681,6 +7681,40 @@ class AppLocalizationsTa extends AppLocalizations {
   String get printPreview => 'மாதிரி பில் பார்';
 
   @override
+  String get purchaseForWhat => 'எதற்காகக் கொடுத்தது (கையிருப்பில் சேரும்)';
+
+  @override
+  String get purchaseForWhatHint =>
+      'உங்களிடம் உள்ள பொருளைத் தேர்ந்தெடுக்கவும் அல்லது புதியதைச் சேர்க்கவும். வாங்கியது அதன் கையிருப்பில் சேரும்.';
+
+  @override
+  String purchaseProductNew(String name) {
+    return 'புதிய பொருள்: $name';
+  }
+
+  @override
+  String get purchaseQuantity => 'எத்தனை வாங்கியது';
+
+  @override
+  String get purchaseNeedQuantity =>
+      'எத்தனை வாங்கினீர்கள் என்று உள்ளிடவும் (1 அல்லது அதற்கு மேல்)';
+
+  @override
+  String get purchaseSellingPrice => 'ஒன்றின் விற்பனை விலை';
+
+  @override
+  String get purchaseNeedSelling => 'புதிய பொருளுக்கு விற்பனை விலை தேவை';
+
+  @override
+  String purchaseStockAdded(int quantity, String name) {
+    return 'கொள்முதல் சேமிக்கப்பட்டது. $name இல் $quantity சேர்ந்தது';
+  }
+
+  @override
+  String get purchaseStockFailed =>
+      'கொள்முதல் சேமிக்கப்பட்டது, ஆனால் கையிருப்பு சேரவில்லை. பொருளின் பக்கத்தில் பெறவும்.';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

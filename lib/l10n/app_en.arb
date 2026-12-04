@@ -9197,6 +9197,44 @@
   "@printPreview": {
     "description": "UI text"
   },
+  "purchaseForWhat": "Paid for what (adds to stock)",
+  "@purchaseForWhat": {
+    "description": "UI text"
+  },
+  "purchaseForWhatHint": "Pick a product you already have, or add a new one. What you bought goes into its stock.",
+  "@purchaseForWhatHint": {
+    "description": "UI text"
+  },
+  "purchaseProductNew": "New product: {name}",
+  "@purchaseProductNew": {
+    "description": "UI text",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "purchaseQuantity": "How many bought",
+  "@purchaseQuantity": {
+    "description": "UI text"
+  },
+  "purchaseNeedQuantity": "Enter how many were bought (1 or more)",
+  "@purchaseNeedQuantity": {
+    "description": "UI text"
+  },
+  "purchaseSellingPrice": "Selling price of one",
+  "@purchaseSellingPrice": {
+    "description": "UI text"
+  },
+  "purchaseNeedSelling": "A new product needs its selling price",
+  "@purchaseNeedSelling": {
+    "description": "UI text"
+  },
+  "purchaseStockAdded": "Purchase saved. {quantity} added to {name}",
+  "@purchaseStockAdded": {
+    "description": "UI text",
+    "placeholders": {"quantity": {"type": "int"}, "name": {"type": "String"}}
+  },
+  "purchaseStockFailed": "Purchase saved, but the stock was not added. Receive it on the product's page.",
+  "@purchaseStockFailed": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

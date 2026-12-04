@@ -13020,6 +13020,60 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Paid for what (adds to stock)'**
+  String get purchaseForWhat;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a product you already have, or add a new one. What you bought goes into its stock.'**
+  String get purchaseForWhatHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'New product: {name}'**
+  String purchaseProductNew(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'How many bought'**
+  String get purchaseQuantity;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many were bought (1 or more)'**
+  String get purchaseNeedQuantity;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price of one'**
+  String get purchaseSellingPrice;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'A new product needs its selling price'**
+  String get purchaseNeedSelling;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase saved. {quantity} added to {name}'**
+  String purchaseStockAdded(int quantity, String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase saved, but the stock was not added. Receive it on the product\'s page.'**
+  String get purchaseStockFailed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 
