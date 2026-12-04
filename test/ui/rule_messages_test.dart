@@ -129,4 +129,14 @@ void main() {
       isNot(contains('Firestore. The app')),
     );
   });
+
+  test('the Google sign-in failure keeps its code in every language', () {
+    const m =
+        'Google sign-in did not finish. Try again. (code: web-internal-error)';
+    expect(ruleTextIn('en', m), m);
+    expect(ruleTextIn('ta', m), contains('web-internal-error'));
+    expect(ruleTextIn('ta', m), isNot(contains('Try again')));
+    expect(ruleTextIn('hi', m), contains('web-internal-error'));
+    expect(ruleTextIn('hi', m), isNot(contains('Try again')));
+  });
 }

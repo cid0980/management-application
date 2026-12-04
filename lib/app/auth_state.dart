@@ -99,7 +99,9 @@ String googleErrorFor(String code) {
     'account-exists-with-different-credential' => 'That email already has an account with a password — sign in with the password',
     'network-request-failed' => kAuthMessages['network-request-failed']!,
     'user-disabled' => kAuthMessages['user-disabled']!,
-    _ => 'Google sign-in did not finish. Try again.',
+    // The code goes with it so a report says WHY (a fingerprint the console
+    // does not know, a missing provider, ...), not just that it failed.
+    _ => 'Google sign-in did not finish. Try again. (code: $code)',
   };
 }
 

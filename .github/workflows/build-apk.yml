@@ -76,6 +76,13 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
+      - name: Warn when the signing key is missing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        if: env.KEYSTORE_BASE64 == ''
+        run: |
+          echo "::warning title=No signing key::The ANDROID_KEYSTORE_* secrets are not set, so this APK is signed with a throw-away key made on this build machine. It cannot be installed over the last build and Google sign-in will not match. See docs/SIGNING.md."
+
       # Phones only: 64-bit and older 32-bit ARM. x86_64 is for computer
       # emulators and was a third of the download for nobody's phone.
       # The run number is the build number: Settings shows "Build 65", and

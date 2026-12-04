@@ -79,7 +79,10 @@ void main() {
     expect(auth.error, contains('Could not reach the server'));
     fa.failWith = 'something-new';
     await auth.signInWithGoogle();
-    expect(auth.error, 'Google sign-in did not finish. Try again.');
+    expect(
+      auth.error,
+      'Google sign-in did not finish. Try again. (code: something-new)',
+    );
   });
 
   test('without Firebase (local mode) it does nothing', () async {

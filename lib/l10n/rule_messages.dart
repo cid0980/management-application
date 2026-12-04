@@ -677,6 +677,11 @@ final List<(RegExp, String, String)> _patterns = [
     'திருப்பித் தரும் தொகை செலுத்தியதை ({1}) விட அதிகமாக இருக்க முடியாது',
     'वापसी चुकाई गई रकम ({1}) से ज़्यादा नहीं हो सकती',
   ),
+  (
+    RegExp(r'^Google sign-in did not finish\. Try again\. \(code: (.+)\)$'),
+    'Google உள்நுழைவு முடியவில்லை. மீண்டும் முயலவும். (குறியீடு: {1})',
+    'Google साइन-इन पूरा नहीं हुआ। फिर से कोशिश करें। (कोड: {1})',
+  ),
   // "Could not save. <why>": the action failed, then the reason as the
   // phone gave it.
   (
