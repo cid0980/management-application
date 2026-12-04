@@ -524,7 +524,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enquiryMarkAsBody =>
-      'The enquiry is settled and leaves the open list. It can be reopened.';
+      'The enquiry is closed and leaves the open list. You can open it again.';
 
   @override
   String get makeABill => 'Make a bill';
@@ -736,7 +736,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addACustomer => 'Add a customer';
 
   @override
-  String get discardThisDraft => 'Discard this draft';
+  String get discardThisDraft => 'Throw away this draft';
 
   @override
   String get howTheShopFindsThem => 'How the shop finds them again';
@@ -891,7 +891,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricing => 'Pricing';
 
   @override
-  String get repairAndRefurb => 'Repair & refurbishment';
+  String get repairAndRefurb => 'Repair and fix up';
 
   @override
   String get addARepair => 'Add a repair';
@@ -1051,7 +1051,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get category => 'Category';
 
   @override
-  String get notCategorised => 'not categorised';
+  String get notCategorised => 'no category';
 
   @override
   String get supplier => 'Supplier';
@@ -1083,7 +1083,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stockAtRetail => 'Stock at retail';
 
   @override
-  String get reordering => 'Reordering';
+  String get reordering => 'Order again';
 
   @override
   String get reorderLevel => 'Reorder level';
@@ -1283,7 +1283,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noChecklistConfigured =>
-      'No checklist configured in settings, so there is nothing to verify before handing a phone back.';
+      'No checklist is set in Settings, so there is nothing to check before giving the phone back.';
 
   @override
   String savedJobCard(String what) {
@@ -1372,7 +1372,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get nothingOutstanding => 'Nothing outstanding';
+  String get nothingOutstanding => 'Nothing is owed';
 
   @override
   String get financedNotCountedHere =>
@@ -1391,7 +1391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financedNotHere =>
-      'Financed sales are not here: the customer owes nothing, and the financier\'s settlement is a different ledger.';
+      'Financed sales are not here. The customer owes nothing, and what the finance company pays you is kept separately.';
 
   @override
   String oldestDays(int days) {
@@ -1476,11 +1476,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelThisBill => 'Cancel this bill';
 
   @override
-  String get printInvoice => 'Print invoice';
+  String get printInvoice => 'Print bill';
 
   @override
   String invoiceQueued(String number) {
-    return 'Invoice $number queued to print';
+    return 'Bill $number is waiting to print';
   }
 
   @override
@@ -1490,7 +1490,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String collectedSettled(String amount) {
-    return 'Collected ₹$amount — settled';
+    return 'Collected ₹$amount. Fully paid';
   }
 
   @override
@@ -1856,7 +1856,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get unreadableKind => 'Unreadable kind';
+  String get unreadableKind => 'Cannot read the type';
 
   @override
   String reprintedTimes(String count) {
@@ -1885,7 +1885,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nothingRegisteredUnder =>
-      'Nothing is registered under that number. If this is a sticker from the shop, quote the number at the counter.';
+      'No phone has that number. If this is a sticker from the shop, tell the number at the counter.';
 
   @override
   String get whatThisIs => 'What this is';
@@ -1898,7 +1898,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some details have changed since this label was printed. What is shown here is current.';
 
   @override
-  String get shownAsRecorded => 'Shown as currently recorded by the shop.';
+  String get shownAsRecorded => 'Shown as the shop saved it.';
 
   @override
   String get askAtTheCounter =>
@@ -2028,7 +2028,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteSentTo(String email) {
-    return 'Saved. No email is sent. Ask them to open the app with $email: \"Create account\" if they are new, \"Sign in\" if they already have an account. Somebody who works at another shop joins this one only after leaving that shop.';
+    return 'Saved. No email is sent. Ask them to open the app with $email: tap \"Create account\" if they are new, or \"Sign in\" if they already have an account. A person who works at another shop can join this one only after leaving that shop.';
   }
 
   @override
@@ -2088,7 +2088,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goesOnEveryBill => 'Goes on every bill and job card';
 
   @override
-  String get gstinOptional => 'Optional — printed on invoices if you have one';
+  String get gstinOptional => 'Optional. Printed on bills if you have one';
 
   @override
   String get createTheShop => 'Create the shop';
@@ -2105,7 +2105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listsGrowExplainer =>
-      'A value typed into a form that is not on a list joins it, so the next person finds it in the dropdown. This page is for tidying up — removing what the shop no longer uses, or fixing something that got in.';
+      'If you type something new in a form, it is added to the list, so the next person can pick it. Use this page to tidy up: remove what the shop no longer uses, or fix a wrong spelling.';
 
   @override
   String get emptyWillStartAgain =>
@@ -2339,7 +2339,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countedOnShelf => 'Counted on the shelf';
 
   @override
-  String get differenceGoesInHistory => 'The difference goes in the history';
+  String get differenceGoesInHistory => 'The change is saved in the history';
 
   @override
   String get correctIt => 'Correct it';
@@ -2475,7 +2475,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpImei =>
-      'A 15-digit number that belongs to this one phone only. Dial *#06# on the phone to see it. Copy it from the phone, not from the box — the box can belong to a different phone. Police use this number to trace stolen phones.';
+      'A 15-digit number that belongs to this phone only. Dial *#06# on the phone to see it. Copy it from the phone, not the box, because the box may belong to a different phone. Police use this number to find stolen phones.';
 
   @override
   String get helpImei2 =>
@@ -2507,11 +2507,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpBench =>
-      'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day; the phone shows in Repairs, and goes back on the shelf when the repair is done.';
+      'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.';
 
   @override
   String get helpGrade =>
-      'A letter for how good the phone is. A: everything works. B: 1 to 3 things not working. C: 4 or more not working, or the display was replaced or has white spots. D: damaged, bent or iCloud locked. The app works it out from the checks — tap a letter to choose it yourself.';
+      'A letter for how good the phone is. A: everything works. B: 1 to 3 things do not work. C: 4 or more do not work, or the screen was changed or has white spots. D: damaged, bent or iCloud locked. The app picks it from the checks. Tap a letter to choose it yourself.';
 
   @override
   String get helpChecklist =>
@@ -2539,11 +2539,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNotes =>
-      'Anything else worth remembering about this phone. Example: small scratch on the camera, comes with charger.';
+      'Anything else to remember about this phone. Example: small scratch near the camera, comes with charger.';
 
   @override
   String get helpSearchStock =>
-      'Type anything you know about the phone — brand, model, the IMEI number, the label number or the seller\'s name — and the list shows only matching phones.';
+      'Type anything you know about the phone: brand, model, IMEI number, label number or the seller\'s name. The list shows only phones that match.';
 
   @override
   String get helpStockTabs =>
@@ -3026,7 +3026,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpTaskFrequency =>
-      'How often the job comes back. Daily: every morning it must be done again. Weekly: once each week. Monthly: once each month. One time: do it once and it is finished.';
+      'How often the job comes back. Daily: every morning. Weekly: once a week. Monthly: once a month. One time: do it once and it is done.';
 
   @override
   String get helpTaskPriority =>
@@ -3243,7 +3243,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourTodayBody =>
-      'What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over: the back shows this month (staff see today\'s work).';
+      'What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over. The back shows this month (staff see today\'s work).';
 
   @override
   String get tourActionsTitle => 'Start here';
@@ -3561,7 +3561,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourChBillBlurb =>
-      'Who buys, what, how they paid, and the bill afterwards';
+      'Who buys, what they buy, how they pay, and the bill';
 
   @override
   String get tourBill1T => 'Bills';
@@ -3601,7 +3601,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourBill6B =>
-      'Gives the invoice number and takes the phone out of stock. Keep as draft to finish later.';
+      'Gives the bill number and takes the phone out of stock. Choose Keep as draft to finish later.';
 
   @override
   String get tourBill7T => 'A bill\'s page';
@@ -3877,7 +3877,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersHelp =>
-      'At opening time this phone says what the day holds: repairs due today, late and ready, and enquiries to ring back. Worked out from what this phone last saw, so open the app each day to keep it right.';
+      'At opening time this phone tells you what today holds: repairs due today, late and ready, and enquiries to call back. It uses what this phone last saw, so open the app every day to keep it right.';
 
   @override
   String get remindersAt => 'When';
@@ -3965,7 +3965,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpDeclaration =>
-      'This protects the shop if the phone turns out to be stolen. Read each line aloud to the seller. When they agree, tick the box and let them sign with a finger.';
+      'This protects the shop if the phone turns out to be stolen. Read each line to the seller. When they agree, tick the box and let them sign with a finger.';
 
   @override
   String get purchaseTerm1 =>
@@ -3973,7 +3973,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purchaseTerm2 =>
-      'The phone is not stolen or lost, was not obtained unlawfully, and is not part of any police complaint, FIR or court case.';
+      'The phone is not stolen or lost, was not got in any illegal way, and is not part of any police complaint, FIR or court case.';
 
   @override
   String get purchaseTerm3 =>
@@ -3993,7 +3993,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purchaseTerm7 =>
-      'The shop may repair, refurbish or resell the phone straight away without asking me, and I will have no claim on it.';
+      'The shop may repair, fix up or sell the phone straight away without asking me, and I will have no claim on it.';
 
   @override
   String get purchaseTerm8 =>
@@ -4385,7 +4385,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String stockCorrectedTo(int count) {
-    return 'Corrected to $count, with the difference in the history';
+    return 'Changed to $count. The change is saved in the history';
   }
 
   @override
@@ -4399,7 +4399,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String checklistCollisions(String items) {
-    return 'These read as the same item once punctuation and case are dropped: $items. They are kept apart, but they will look like duplicates on the checklist.';
+    return 'These look the same when punctuation and capital letters are ignored: $items. They are kept as separate items, but they will look like repeats on the checklist.';
   }
 
   @override
@@ -4412,7 +4412,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wonOutcomeHelp =>
-      'An invoice number, a service order number, or a note. A won enquiry with nothing to point at cannot be counted.';
+      'A bill number, a repair number, or a note. A won enquiry with nothing to point to cannot be counted.';
 
   @override
   String get deleteMyAccount => 'Delete my account';
@@ -4601,7 +4601,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sale price less purchase, repairs and other costs. Part of takings, not on top of it';
 
   @override
-  String get figOutstanding => 'Outstanding';
+  String get figOutstanding => 'Still owed';
 
   @override
   String get figOutstandingNote =>
@@ -4721,7 +4721,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gstRateHint =>
-      'The GST rate your prices include. Bills show CGST and SGST when you also have a GSTIN. Used handsets are left out (margin scheme). Check the rate with your accountant.';
+      'The GST rate your prices already include. Bills show CGST and SGST when you also have a GSTIN. Used phones are left out (margin scheme). Ask your accountant for the right rate.';
 
   @override
   String get gstOff => 'Off';
@@ -5052,7 +5052,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get batteryHealthHelp =>
-      'As the phone shows it: on an iPhone, Settings > Battery > Battery Health. On Android, a battery or diagnostics app. Leave empty if you could not check.';
+      'As the phone shows it. iPhone: Settings > Battery > Battery Health. Android: use a battery or phone-check app. Leave empty if you could not check.';
 
   @override
   String get batteryHealthHint => 'e.g. 91';
@@ -5074,21 +5074,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourRepairAnotherB =>
-      'Customer brought more than one phone? Save & add another phone: the next job starts with their details filled, both jobs are linked, and one final bill covers them all.';
+      'Did the customer bring more than one phone? Tap Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.';
 
   @override
   String get tourBuyAnotherT => 'More phones from the same seller';
 
   @override
   String get tourBuyAnotherB =>
-      'Buying several phones from one person? Save & buy another: the seller, ID and signature carry over, and one declaration lists every phone with the total.';
+      'Buying several phones from one person? Tap Save & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.';
 
   @override
   String get tourBillStockT => 'Pick a phone from stock';
 
   @override
   String get tourBillStockB =>
-      'Add from stock lists the phones ready to sell. Type a model or IMEI, or tap a brand, then + Add. Phones on the bench or sold are shown grey, with the reason.';
+      'Add from stock shows the phones ready to sell. Type a model or IMEI, or tap a brand, then tap + Add. Phones on the bench or already sold are grey, with the reason.';
 
   @override
   String get tourImportT => 'Bring in your contacts';
@@ -5169,7 +5169,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourWidgetBody =>
-      'Long-press an empty spot on the phone\'s home screen, tap Widgets, find Shop Manager and drag \"Shop today\" out. It shows today\'s sales and the repairs waiting; the green button refreshes it.';
+      'Press and hold an empty spot on the phone\'s home screen, tap Widgets, find Shop Manager and drag \"Shop today\" out. It shows today\'s sales and the repairs waiting. The green button refreshes it.';
 
   @override
   String get taskBlockPastDue => 'Pick today or a later day';
@@ -5200,7 +5200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourTeamInviteB =>
-      'Tap Invite, type the email they will sign in with, and pick Staff or Admin. When they sign up with that email, they join your shop by themselves — no code to share.';
+      'Tap Invite, type the email they will sign in with, and pick Staff or Admin. When they sign up with that email, they join your shop on their own. There is no code to share.';
 
   @override
   String get signatureTapToSign => 'Tap to sign';
@@ -5219,7 +5219,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourBuySignB =>
-      'Read every line to the seller, tick that they agree and that you saw their photo ID, then tap the box — they sign on a full screen. A new purchase cannot be saved without the signature.';
+      'Read every line to the seller, tick that they agree and that you saw their photo ID, then tap the box. They sign on a full screen. A new purchase cannot be saved without the signature.';
 
   @override
   String widgetRepairs(String amount, int back, int taken) {
@@ -5422,7 +5422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRepairAlarmsHelp =>
-      'On each technician\'s phone: a repair given to them, an alarm an hour before it is promised, and another when it is due and not ready. A repair with no technician rings on the admins\' phones.';
+      'On each technician\'s phone: an alert when a repair is given to them, an alarm an hour before it is promised, and another when it is due and not ready. A repair with no technician rings on the admins\' phones.';
 
   @override
   String get notSigned => 'Not signed';
@@ -5811,7 +5811,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setRewardsHint =>
-      'A customer with a record earns points on what they pay; the points go on their wallet as money off a later bill. Leave \'For every\' empty to turn points off.';
+      'A customer who is saved earns points on what they pay. The points go into their wallet as money off a later bill. Leave \'For every\' empty to turn points off.';
 
   @override
   String get setRewardEvery => 'For every (₹ paid)';
@@ -6429,13 +6429,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get discardChangesTitle => 'Discard your changes?';
+  String get discardChangesTitle => 'Throw away your changes?';
 
   @override
   String get discardChangesBody => 'What you changed here is not saved.';
 
   @override
-  String get discardChangesYes => 'Discard';
+  String get discardChangesYes => 'Throw away';
 
   @override
   String get keepEditing => 'Keep editing';
@@ -6608,7 +6608,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recHideBody =>
-      'It is on bills or repairs, so it cannot be deleted. It is taken off the lists and pickers; the old bills still open it. You can show it again from its page.';
+      'It is on bills or repairs, so it cannot be deleted. It is hidden from lists and pickers, and old bills can still open it. You can show it again from its page.';
 
   @override
   String recDeleted(String name) {
@@ -7328,7 +7328,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifBatteryNote =>
-      'On some phones (Realme, Oppo, Xiaomi, Vivo, Samsung) the phone stops alarms to save battery. Open this app\'s battery settings and choose \"Unrestricted\" / \"No restrictions\", and allow auto-start.';
+      'On some phones (Realme, Oppo, Xiaomi, Vivo, Samsung) the phone stops alarms to save battery. Open this app\'s battery settings, choose \"Unrestricted\" or \"No restrictions\", and allow auto-start.';
 
   @override
   String get notifTestNow => 'Send a test notification';
@@ -7431,7 +7431,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Leave empty if nothing was paid yet — the rest stays owed until you pay it';
 
   @override
-  String get purchaseInvoice => 'Bill / invoice number (optional)';
+  String get purchaseInvoice => 'Bill number (optional)';
 
   @override
   String get purchaseNeedSupplier => 'Pick the supplier';
@@ -7568,7 +7568,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get costsNoPaymentHelp =>
-      'These are costs written on repairs and phones. Nothing says when or how they were paid, so they are not in Money out. If cash left for them, write it as an expense so it shows.';
+      'These are costs written on repairs and phones. Nothing says when or how they were paid, so they are not in Money out. If cash was paid for them, add it as an expense so it shows.';
 
   @override
   String get costRepairRaw => 'Repair raw material';
@@ -7680,7 +7680,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printDetailsHint =>
-      'What your printed bills, job sheets and purchase forms say besides the shop\'s name and address (those are in Shop details). Anything left empty prints the standard wording.';
+      'What your printed bills, job sheets and purchase forms say besides the shop\'s name and address (those are in Shop details). If you leave a box empty, the standard words are printed.';
 
   @override
   String get printLogoTitle => 'Shop logo';

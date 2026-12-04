@@ -482,7 +482,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(h.products.byId('p-1')!.stockCount, 13);
-      expect(find.textContaining('Corrected to 13'), findsOneWidget);
+      expect(find.textContaining('Changed to 13'), findsOneWidget);
       expect(find.text('Stock-take: more than recorded'), findsOneWidget);
     });
 

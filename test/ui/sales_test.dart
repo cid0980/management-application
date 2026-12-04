@@ -794,7 +794,7 @@ void main() {
         const DuePaymentsScreen(),
         seed: [_completed(total: 18500, paid: 0, method: 'Bajaj Finance')],
       );
-      expect(find.text('Nothing outstanding'), findsOneWidget);
+      expect(find.text('Nothing is owed'), findsOneWidget);
       expect(find.textContaining('owe the shop nothing'), findsOneWidget);
     });
 
@@ -840,7 +840,7 @@ void main() {
         const DuePaymentsScreen(),
         repairs: [repairOwing('r1')],
       );
-      expect(find.text('Nothing outstanding'), findsNothing);
+      expect(find.text('Nothing is owed'), findsNothing);
       expect(find.text('₹600 owed by 1 customer'), findsOneWidget);
       expect(find.byKey(const Key('due-repairs-heading')), findsOneWidget);
       expect(find.byKey(const Key('repair-due-row-r1')), findsOneWidget);
@@ -868,7 +868,7 @@ void main() {
           repairOwing('open', status: 'Ready'),
         ],
       );
-      expect(find.text('Nothing outstanding'), findsOneWidget);
+      expect(find.text('Nothing is owed'), findsOneWidget);
     });
 
     testWidgets('a draft is not a debt', (tester) async {
@@ -884,7 +884,7 @@ void main() {
           ),
         ],
       );
-      expect(find.text('Nothing outstanding'), findsOneWidget);
+      expect(find.text('Nothing is owed'), findsOneWidget);
     });
   });
 
@@ -908,7 +908,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final button = find.ancestor(
-      of: find.text('Print invoice'),
+      of: find.text('Print bill'),
       matching: find.bySubtype<ButtonStyleButton>(),
     );
     expect(button, findsOneWidget);

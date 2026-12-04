@@ -432,7 +432,7 @@
       }
     }
   },
-  "enquiryMarkAsBody": "The enquiry is settled and leaves the open list. It can be reopened.",
+  "enquiryMarkAsBody": "The enquiry is closed and leaves the open list. You can open it again.",
   "makeABill": "Make a bill",
   "stocktakeTypeCount": "Type what is on the shelf — 0 if it is empty",
   "purchaseResumed": "Carried on from an unfinished purchase",
@@ -694,7 +694,7 @@
   "@addACustomer": {
     "description": "Form sheet title"
   },
-  "discardThisDraft": "Discard this draft",
+  "discardThisDraft": "Throw away this draft",
   "@discardThisDraft": {
     "description": "Tooltip on the X of a form sheet"
   },
@@ -914,7 +914,7 @@
   "@pricing": {
     "description": "Form section"
   },
-  "repairAndRefurb": "Repair & refurbishment",
+  "repairAndRefurb": "Repair and fix up",
   "@repairAndRefurb": {
     "description": "Form section"
   },
@@ -1152,7 +1152,7 @@
   "@category": {
     "description": "Field label"
   },
-  "notCategorised": "not categorised",
+  "notCategorised": "no category",
   "@notCategorised": {
     "description": "Value where no category was picked"
   },
@@ -1197,7 +1197,7 @@
   "@stockAtRetail": {
     "description": "Money row"
   },
-  "reordering": "Reordering",
+  "reordering": "Order again",
   "@reordering": {
     "description": "Section heading"
   },
@@ -1477,7 +1477,7 @@
   "@preDeliveryChecklist": {
     "description": "Section heading"
   },
-  "noChecklistConfigured": "No checklist configured in settings, so there is nothing to verify before handing a phone back.",
+  "noChecklistConfigured": "No checklist is set in Settings, so there is nothing to check before giving the phone back.",
   "@noChecklistConfigured": {
     "description": "When the checklist is empty"
   },
@@ -1608,7 +1608,7 @@
       }
     }
   },
-  "nothingOutstanding": "Nothing outstanding",
+  "nothingOutstanding": "Nothing is owed",
   "@nothingOutstanding": {
     "description": "Empty due-payments list"
   },
@@ -1628,7 +1628,7 @@
       }
     }
   },
-  "financedNotHere": "Financed sales are not here: the customer owes nothing, and the financier's settlement is a different ledger.",
+  "financedNotHere": "Financed sales are not here. The customer owes nothing, and what the finance company pays you is kept separately.",
   "@financedNotHere": {
     "description": "Under the due-payments heading"
   },
@@ -1746,11 +1746,11 @@
   "@cancelThisBill": {
     "description": "Button and dialog title"
   },
-  "printInvoice": "Print invoice",
+  "printInvoice": "Print bill",
   "@printInvoice": {
     "description": "Button"
   },
-  "invoiceQueued": "Invoice {number} queued to print",
+  "invoiceQueued": "Bill {number} is waiting to print",
   "@invoiceQueued": {
     "description": "Snack bar",
     "placeholders": {
@@ -1771,7 +1771,7 @@
       }
     }
   },
-  "collectedSettled": "Collected ₹{amount} — settled",
+  "collectedSettled": "Collected ₹{amount}. Fully paid",
   "@collectedSettled": {
     "description": "Snack bar after the final payment",
     "placeholders": {
@@ -2283,7 +2283,7 @@
       }
     }
   },
-  "unreadableKind": "Unreadable kind",
+  "unreadableKind": "Cannot read the type",
   "@unreadableKind": {
     "description": "A label whose kind this build does not know"
   },
@@ -2326,7 +2326,7 @@
       }
     }
   },
-  "nothingRegisteredUnder": "Nothing is registered under that number. If this is a sticker from the shop, quote the number at the counter.",
+  "nothingRegisteredUnder": "No phone has that number. If this is a sticker from the shop, tell the number at the counter.",
   "@nothingRegisteredUnder": {
     "description": "Public scan page, unknown label"
   },
@@ -2342,7 +2342,7 @@
   "@someDetailsChanged": {
     "description": "Public scan page"
   },
-  "shownAsRecorded": "Shown as currently recorded by the shop.",
+  "shownAsRecorded": "Shown as the shop saved it.",
   "@shownAsRecorded": {
     "description": "Public scan page"
   },
@@ -2532,7 +2532,7 @@
   "@send": {
     "description": "Button"
   },
-  "inviteSentTo": "Saved. No email is sent. Ask them to open the app with {email}: \"Create account\" if they are new, \"Sign in\" if they already have an account. Somebody who works at another shop joins this one only after leaving that shop.",
+  "inviteSentTo": "Saved. No email is sent. Ask them to open the app with {email}: tap \"Create account\" if they are new, or \"Sign in\" if they already have an account. A person who works at another shop can join this one only after leaving that shop.",
   "@inviteSentTo": {
     "description": "Snack bar",
     "placeholders": {
@@ -2620,7 +2620,7 @@
   "@goesOnEveryBill": {
     "description": "Helper under the shop name"
   },
-  "gstinOptional": "Optional — printed on invoices if you have one",
+  "gstinOptional": "Optional. Printed on bills if you have one",
   "@gstinOptional": {
     "description": "Helper under GSTIN"
   },
@@ -2640,7 +2640,7 @@
   "@listsGrowThemselves": {
     "description": "Settings heading"
   },
-  "listsGrowExplainer": "A value typed into a form that is not on a list joins it, so the next person finds it in the dropdown. This page is for tidying up — removing what the shop no longer uses, or fixing something that got in.",
+  "listsGrowExplainer": "If you type something new in a form, it is added to the list, so the next person can pick it. Use this page to tidy up: remove what the shop no longer uses, or fix a wrong spelling.",
   "@listsGrowExplainer": {
     "description": "Explains self-growing option lists"
   },
@@ -2974,7 +2974,7 @@
   "@countedOnShelf": {
     "description": "Field label in a stock take"
   },
-  "differenceGoesInHistory": "The difference goes in the history",
+  "differenceGoesInHistory": "The change is saved in the history",
   "@differenceGoesInHistory": {
     "description": "Helper in a stock take"
   },
@@ -3106,7 +3106,7 @@
   "helpBrand": "The company that made the phone. Example: Samsung, Vivo, Apple. It is written on the back of the phone. Tap a name below to fill it quickly.",
   "helpModel": "The phone's model name. Example: Galaxy A54, Y21. Find it in Settings > About phone.",
   "helpColour": "The colour of the phone's back. Example: Black, Blue. Helps find the right phone on the shelf.",
-  "helpImei": "A 15-digit number that belongs to this one phone only. Dial *#06# on the phone to see it. Copy it from the phone, not from the box — the box can belong to a different phone. Police use this number to trace stolen phones.",
+  "helpImei": "A 15-digit number that belongs to this phone only. Dial *#06# on the phone to see it. Copy it from the phone, not the box, because the box may belong to a different phone. Police use this number to find stolen phones.",
   "helpImei2": "Phones with two SIM slots have a second IMEI. *#06# shows both. Leave empty if there is only one.",
   "helpSerial": "The maker's serial number, found in Settings > About phone. Not needed for most phones — fill it if you have it.",
   "helpPaid": "The money you gave the person who sold you this phone. Example: 6000. Only numbers, no ₹ sign.",
@@ -3114,16 +3114,16 @@
   "helpAsking": "The price you want to sell this phone for. The green box below shows your profit straight away. If it turns red, you will lose money at this price.",
   "helpProfit": "Selling price minus everything spent: what you paid, repairs and other costs. Green means profit, red means loss.",
   "helpRepairs": "Work done to make this phone ready to sell, and what it cost. Example: new battery ₹800. It is added to the cost, so the profit stays correct.",
-  "helpBench": "Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day; the phone shows in Repairs, and goes back on the shelf when the repair is done.",
-  "helpGrade": "A letter for how good the phone is. A: everything works. B: 1 to 3 things not working. C: 4 or more not working, or the display was replaced or has white spots. D: damaged, bent or iCloud locked. The app works it out from the checks — tap a letter to choose it yourself.",
+  "helpBench": "Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.",
+  "helpGrade": "A letter for how good the phone is. A: everything works. B: 1 to 3 things do not work. C: 4 or more do not work, or the screen was changed or has white spots. D: damaged, bent or iCloud locked. The app picks it from the checks. Tap a letter to choose it yourself.",
   "helpChecklist": "Everything starts as Working. Tap Not working only for what is broken. For questions like \"Display replaced\", tap Yes only if it is true.",
   "helpPhotos": "Take photos of the phone. The first one must be the front. Photos prove what state the phone was in when you bought it.",
   "helpSellerName": "Full name of the person who sold you this phone, as on their ID card.",
   "helpSellerPhone": "The seller's 10-digit mobile number. Needed if the police ask about this phone later.",
   "helpIdProof": "Which ID the seller showed, and its last 4 digits. Example: Aadhaar 4412. This protects the shop if the phone turns out to be stolen.",
   "helpSigned": "Turn on after the seller has signed the paper saying the phone is theirs to sell. Needed to print the declaration.",
-  "helpNotes": "Anything else worth remembering about this phone. Example: small scratch on the camera, comes with charger.",
-  "helpSearchStock": "Type anything you know about the phone — brand, model, the IMEI number, the label number or the seller's name — and the list shows only matching phones.",
+  "helpNotes": "Anything else to remember about this phone. Example: small scratch near the camera, comes with charger.",
+  "helpSearchStock": "Type anything you know about the phone: brand, model, IMEI number, label number or the seller's name. The list shows only phones that match.",
   "helpStockTabs": "Green = in the shop. Orange label on a phone = it is being repaired. Grey = already sold. Tap a box to see only those phones.",
   "chkFrontCamera": "Front Camera (Clear dust)",
   "chkRearCamera": "Rear Camera (Clear dust)",
@@ -3314,7 +3314,7 @@
   "taskBlockNotYours": "This task belongs to someone else.",
   "helpTaskTitle": "Write the job in a few plain words. Example: Clean the display cabinet.",
   "helpTaskAssign": "The staff member who must do this job. Only that person sees it on their phone. If you choose nobody, no staff member will see it.",
-  "helpTaskFrequency": "How often the job comes back. Daily: every morning it must be done again. Weekly: once each week. Monthly: once each month. One time: do it once and it is finished.",
+  "helpTaskFrequency": "How often the job comes back. Daily: every morning. Weekly: once a week. Monthly: once a month. One time: do it once and it is done.",
   "helpTaskPriority": "High jobs are shown first and in red. Use High only for jobs that cannot wait.",
   "helpTaskDue": "The last day to finish this job. After this day it shows as Late.",
   "stockOnHand": "{count} on hand",
@@ -3610,7 +3610,7 @@
   "@tourTodayTitle": {
     "description": "App tour"
   },
-  "tourTodayBody": "What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over: the back shows this month (staff see today's work).",
+  "tourTodayBody": "What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over. The back shows this month (staff see today's work).",
   "@tourTodayBody": {
     "description": "App tour"
   },
@@ -3986,7 +3986,7 @@
   "@tourChBillTitle": {
     "description": "App tour"
   },
-  "tourChBillBlurb": "Who buys, what, how they paid, and the bill afterwards",
+  "tourChBillBlurb": "Who buys, what they buy, how they pay, and the bill",
   "@tourChBillBlurb": {
     "description": "App tour"
   },
@@ -4034,7 +4034,7 @@
   "@tourBill6T": {
     "description": "App tour"
   },
-  "tourBill6B": "Gives the invoice number and takes the phone out of stock. Keep as draft to finish later.",
+  "tourBill6B": "Gives the bill number and takes the phone out of stock. Choose Keep as draft to finish later.",
   "@tourBill6B": {
     "description": "App tour"
   },
@@ -4358,7 +4358,7 @@
   "@settingsReminders": {
     "description": "Reminders"
   },
-  "remindersHelp": "At opening time this phone says what the day holds: repairs due today, late and ready, and enquiries to ring back. Worked out from what this phone last saw, so open the app each day to keep it right.",
+  "remindersHelp": "At opening time this phone tells you what today holds: repairs due today, late and ready, and enquiries to call back. It uses what this phone last saw, so open the app every day to keep it right.",
   "@remindersHelp": {
     "description": "Reminders"
   },
@@ -4485,7 +4485,7 @@
   "@idCheckedHint": {
     "description": "Purchase declaration, signature and IMEI scan"
   },
-  "helpDeclaration": "This protects the shop if the phone turns out to be stolen. Read each line aloud to the seller. When they agree, tick the box and let them sign with a finger.",
+  "helpDeclaration": "This protects the shop if the phone turns out to be stolen. Read each line to the seller. When they agree, tick the box and let them sign with a finger.",
   "@helpDeclaration": {
     "description": "Purchase declaration, signature and IMEI scan"
   },
@@ -4493,7 +4493,7 @@
   "@purchaseTerm1": {
     "description": "Purchase declaration, signature and IMEI scan"
   },
-  "purchaseTerm2": "The phone is not stolen or lost, was not obtained unlawfully, and is not part of any police complaint, FIR or court case.",
+  "purchaseTerm2": "The phone is not stolen or lost, was not got in any illegal way, and is not part of any police complaint, FIR or court case.",
   "@purchaseTerm2": {
     "description": "Purchase declaration, signature and IMEI scan"
   },
@@ -4513,7 +4513,7 @@
   "@purchaseTerm6": {
     "description": "Purchase declaration, signature and IMEI scan"
   },
-  "purchaseTerm7": "The shop may repair, refurbish or resell the phone straight away without asking me, and I will have no claim on it.",
+  "purchaseTerm7": "The shop may repair, fix up or sell the phone straight away without asking me, and I will have no claim on it.",
   "@purchaseTerm7": {
     "description": "Purchase declaration, signature and IMEI scan"
   },
@@ -4977,7 +4977,7 @@
   "printServerSaved": "Print server saved",
   "printServerHint": "The small server on the counter PC that talks to the label printer. Printing never blocks a save — a printer that is off is reported, not an error.",
   "stockCountMatched": "The count already matched — nothing recorded",
-  "stockCorrectedTo": "Corrected to {count}, with the difference in the history",
+  "stockCorrectedTo": "Changed to {count}. The change is saved in the history",
   "@stockCorrectedTo": {
     "placeholders": {
       "count": {
@@ -4997,7 +4997,7 @@
     }
   },
   "offlineModeNote": "Offline mode — no account, and nothing is saved beyond this session. Pick a role to walk the app.",
-  "checklistCollisions": "These read as the same item once punctuation and case are dropped: {items}. They are kept apart, but they will look like duplicates on the checklist.",
+  "checklistCollisions": "These look the same when punctuation and capital letters are ignored: {items}. They are kept as separate items, but they will look like repeats on the checklist.",
   "@checklistCollisions": {
     "placeholders": {
       "items": {
@@ -5007,7 +5007,7 @@
   },
   "enquiryNobodyOnNumber": "Nobody in the book on that number — the enquiry will carry the number typed here.",
   "wonAsksWhich": "Marking this Won asks which sale or repair it became.",
-  "wonOutcomeHelp": "An invoice number, a service order number, or a note. A won enquiry with nothing to point at cannot be counted.",
+  "wonOutcomeHelp": "A bill number, a repair number, or a note. A won enquiry with nothing to point to cannot be counted.",
   "deleteMyAccount": "Delete my account",
   "deleteAccountExplain": "This deletes your login and takes you out of this shop. The shop's own records — stock, bills, customers — stay with the shop. This cannot be undone.",
   "passwordToConfirm": "Your password, to confirm",
@@ -5102,7 +5102,7 @@
   "figServiceNote": "Jobs that went back to the customer, at the price charged",
   "figMargin": "Second-hand margin",
   "figMarginNote": "Sale price less purchase, repairs and other costs. Part of takings, not on top of it",
-  "figOutstanding": "Outstanding",
+  "figOutstanding": "Still owed",
   "figOutstandingNote": "Owed right now, across all unpaid bills — not just this period. Financed sales are not counted",
   "repairWarranty": "Repair warranty",
   "repairWarrantyHint": "Printed on the final bill and checked when a phone comes back.",
@@ -5201,7 +5201,7 @@
     }
   },
   "gstRateTitle": "GST on bills",
-  "gstRateHint": "The GST rate your prices include. Bills show CGST and SGST when you also have a GSTIN. Used handsets are left out (margin scheme). Check the rate with your accountant.",
+  "gstRateHint": "The GST rate your prices already include. Bills show CGST and SGST when you also have a GSTIN. Used phones are left out (margin scheme). Ask your accountant for the right rate.",
   "gstOff": "Off",
   "hintBrands": "Offered on every intake and purchase form.",
   "hintSuppliers": "Offered when adding a product.",
@@ -5400,7 +5400,7 @@
   "igstTitle": "Customer in another state (IGST)",
   "igstHint": "The bill shows IGST instead of CGST + SGST.",
   "batteryHealthLabel": "Battery health %",
-  "batteryHealthHelp": "As the phone shows it: on an iPhone, Settings > Battery > Battery Health. On Android, a battery or diagnostics app. Leave empty if you could not check.",
+  "batteryHealthHelp": "As the phone shows it. iPhone: Settings > Battery > Battery Health. Android: use a battery or phone-check app. Leave empty if you could not check.",
   "batteryHealthHint": "e.g. 91",
   "batteryHealthValue": "Battery {percent}%",
   "@batteryHealthValue": {
@@ -5416,7 +5416,7 @@
   "@tourRepairAnotherT": {
     "description": "App tour"
   },
-  "tourRepairAnotherB": "Customer brought more than one phone? Save & add another phone: the next job starts with their details filled, both jobs are linked, and one final bill covers them all.",
+  "tourRepairAnotherB": "Did the customer bring more than one phone? Tap Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.",
   "@tourRepairAnotherB": {
     "description": "App tour"
   },
@@ -5424,7 +5424,7 @@
   "@tourBuyAnotherT": {
     "description": "App tour"
   },
-  "tourBuyAnotherB": "Buying several phones from one person? Save & buy another: the seller, ID and signature carry over, and one declaration lists every phone with the total.",
+  "tourBuyAnotherB": "Buying several phones from one person? Tap Save & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.",
   "@tourBuyAnotherB": {
     "description": "App tour"
   },
@@ -5432,7 +5432,7 @@
   "@tourBillStockT": {
     "description": "App tour"
   },
-  "tourBillStockB": "Add from stock lists the phones ready to sell. Type a model or IMEI, or tap a brand, then + Add. Phones on the bench or sold are shown grey, with the reason.",
+  "tourBillStockB": "Add from stock shows the phones ready to sell. Type a model or IMEI, or tap a brand, then tap + Add. Phones on the bench or already sold are grey, with the reason.",
   "@tourBillStockB": {
     "description": "App tour"
   },
@@ -5530,7 +5530,7 @@
   "@tourWidgetTitle": {
     "description": "App tour"
   },
-  "tourWidgetBody": "Long-press an empty spot on the phone's home screen, tap Widgets, find Shop Manager and drag \"Shop today\" out. It shows today's sales and the repairs waiting; the green button refreshes it.",
+  "tourWidgetBody": "Press and hold an empty spot on the phone's home screen, tap Widgets, find Shop Manager and drag \"Shop today\" out. It shows today's sales and the repairs waiting. The green button refreshes it.",
   "@tourWidgetBody": {
     "description": "App tour"
   },
@@ -5570,7 +5570,7 @@
   "@tourTeamInviteT": {
     "description": "App tour"
   },
-  "tourTeamInviteB": "Tap Invite, type the email they will sign in with, and pick Staff or Admin. When they sign up with that email, they join your shop by themselves — no code to share.",
+  "tourTeamInviteB": "Tap Invite, type the email they will sign in with, and pick Staff or Admin. When they sign up with that email, they join your shop on their own. There is no code to share.",
   "@tourTeamInviteB": {
     "description": "App tour"
   },
@@ -5594,7 +5594,7 @@
   "@tourBuySignT": {
     "description": "App tour"
   },
-  "tourBuySignB": "Read every line to the seller, tick that they agree and that you saw their photo ID, then tap the box — they sign on a full screen. A new purchase cannot be saved without the signature.",
+  "tourBuySignB": "Read every line to the seller, tick that they agree and that you saw their photo ID, then tap the box. They sign on a full screen. A new purchase cannot be saved without the signature.",
   "@tourBuySignB": {
     "description": "App tour"
   },
@@ -5945,7 +5945,7 @@
   "@settingsRepairAlarms": {
     "description": "Repair alarms and notifications"
   },
-  "settingsRepairAlarmsHelp": "On each technician's phone: a repair given to them, an alarm an hour before it is promised, and another when it is due and not ready. A repair with no technician rings on the admins' phones.",
+  "settingsRepairAlarmsHelp": "On each technician's phone: an alert when a repair is given to them, an alarm an hour before it is promised, and another when it is due and not ready. A repair with no technician rings on the admins' phones.",
   "@settingsRepairAlarmsHelp": {
     "description": "Repair alarms and notifications"
   },
@@ -6523,7 +6523,7 @@
   "@setRewardsOff": {
     "description": "Settings: discounts and wallet points"
   },
-  "setRewardsHint": "A customer with a record earns points on what they pay; the points go on their wallet as money off a later bill. Leave 'For every' empty to turn points off.",
+  "setRewardsHint": "A customer who is saved earns points on what they pay. The points go into their wallet as money off a later bill. Leave 'For every' empty to turn points off.",
   "@setRewardsHint": {
     "description": "Settings: discounts and wallet points"
   },
@@ -7405,7 +7405,7 @@
       }
     }
   },
-  "discardChangesTitle": "Discard your changes?",
+  "discardChangesTitle": "Throw away your changes?",
   "@discardChangesTitle": {
     "description": "UI text"
   },
@@ -7413,7 +7413,7 @@
   "@discardChangesBody": {
     "description": "UI text"
   },
-  "discardChangesYes": "Discard",
+  "discardChangesYes": "Throw away",
   "@discardChangesYes": {
     "description": "UI text"
   },
@@ -7670,7 +7670,7 @@
       }
     }
   },
-  "recHideBody": "It is on bills or repairs, so it cannot be deleted. It is taken off the lists and pickers; the old bills still open it. You can show it again from its page.",
+  "recHideBody": "It is on bills or repairs, so it cannot be deleted. It is hidden from lists and pickers, and old bills can still open it. You can show it again from its page.",
   "@recHideBody": {
     "description": "UI text"
   },
@@ -8657,7 +8657,7 @@
   "@notifExactButton": {
     "description": "UI text"
   },
-  "notifBatteryNote": "On some phones (Realme, Oppo, Xiaomi, Vivo, Samsung) the phone stops alarms to save battery. Open this app's battery settings and choose \"Unrestricted\" / \"No restrictions\", and allow auto-start.",
+  "notifBatteryNote": "On some phones (Realme, Oppo, Xiaomi, Vivo, Samsung) the phone stops alarms to save battery. Open this app's battery settings, choose \"Unrestricted\" or \"No restrictions\", and allow auto-start.",
   "@notifBatteryNote": {
     "description": "UI text"
   },
@@ -8788,7 +8788,7 @@
   "@purchasePaidNowHelp": {
     "description": "UI text"
   },
-  "purchaseInvoice": "Bill / invoice number (optional)",
+  "purchaseInvoice": "Bill number (optional)",
   "@purchaseInvoice": {
     "description": "UI text"
   },
@@ -8955,7 +8955,7 @@
   "@costsNoPaymentTitle": {
     "description": "UI text"
   },
-  "costsNoPaymentHelp": "These are costs written on repairs and phones. Nothing says when or how they were paid, so they are not in Money out. If cash left for them, write it as an expense so it shows.",
+  "costsNoPaymentHelp": "These are costs written on repairs and phones. Nothing says when or how they were paid, so they are not in Money out. If cash was paid for them, add it as an expense so it shows.",
   "@costsNoPaymentHelp": {
     "description": "UI text"
   },
@@ -9080,7 +9080,7 @@
   "@printDetailsSub": {
     "description": "UI text"
   },
-  "printDetailsHint": "What your printed bills, job sheets and purchase forms say besides the shop's name and address (those are in Shop details). Anything left empty prints the standard wording.",
+  "printDetailsHint": "What your printed bills, job sheets and purchase forms say besides the shop's name and address (those are in Shop details). If you leave a box empty, the standard words are printed.",
   "@printDetailsHint": {
     "description": "UI text"
   },

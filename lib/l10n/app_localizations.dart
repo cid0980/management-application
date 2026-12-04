@@ -919,7 +919,7 @@ abstract class AppLocalizations {
   /// No description provided for @enquiryMarkAsBody.
   ///
   /// In en, this message translates to:
-  /// **'The enquiry is settled and leaves the open list. It can be reopened.'**
+  /// **'The enquiry is closed and leaves the open list. You can open it again.'**
   String get enquiryMarkAsBody;
 
   /// No description provided for @makeABill.
@@ -1297,7 +1297,7 @@ abstract class AppLocalizations {
   /// Tooltip on the X of a form sheet
   ///
   /// In en, this message translates to:
-  /// **'Discard this draft'**
+  /// **'Throw away this draft'**
   String get discardThisDraft;
 
   /// Helper under the phone field
@@ -1585,7 +1585,7 @@ abstract class AppLocalizations {
   /// Form section
   ///
   /// In en, this message translates to:
-  /// **'Repair & refurbishment'**
+  /// **'Repair and fix up'**
   String get repairAndRefurb;
 
   /// Button
@@ -1831,7 +1831,7 @@ abstract class AppLocalizations {
   /// Value where no category was picked
   ///
   /// In en, this message translates to:
-  /// **'not categorised'**
+  /// **'no category'**
   String get notCategorised;
 
   /// Field label
@@ -1891,7 +1891,7 @@ abstract class AppLocalizations {
   /// Section heading
   ///
   /// In en, this message translates to:
-  /// **'Reordering'**
+  /// **'Order again'**
   String get reordering;
 
   /// Field label
@@ -2239,7 +2239,7 @@ abstract class AppLocalizations {
   /// When the checklist is empty
   ///
   /// In en, this message translates to:
-  /// **'No checklist configured in settings, so there is nothing to verify before handing a phone back.'**
+  /// **'No checklist is set in Settings, so there is nothing to check before giving the phone back.'**
   String get noChecklistConfigured;
 
   /// Snack bar after taking a repair in
@@ -2371,7 +2371,7 @@ abstract class AppLocalizations {
   /// Empty due-payments list
   ///
   /// In en, this message translates to:
-  /// **'Nothing outstanding'**
+  /// **'Nothing is owed'**
   String get nothingOutstanding;
 
   /// Empty due-payments list
@@ -2389,7 +2389,7 @@ abstract class AppLocalizations {
   /// Under the due-payments heading
   ///
   /// In en, this message translates to:
-  /// **'Financed sales are not here: the customer owes nothing, and the financier\'s settlement is a different ledger.'**
+  /// **'Financed sales are not here. The customer owes nothing, and what the finance company pays you is kept separately.'**
   String get financedNotHere;
 
   /// How long a balance has been outstanding
@@ -2527,13 +2527,13 @@ abstract class AppLocalizations {
   /// Button
   ///
   /// In en, this message translates to:
-  /// **'Print invoice'**
+  /// **'Print bill'**
   String get printInvoice;
 
   /// Snack bar
   ///
   /// In en, this message translates to:
-  /// **'Invoice {number} queued to print'**
+  /// **'Bill {number} is waiting to print'**
   String invoiceQueued(String number);
 
   /// Snack bar after a part payment
@@ -2545,7 +2545,7 @@ abstract class AppLocalizations {
   /// Snack bar after the final payment
   ///
   /// In en, this message translates to:
-  /// **'Collected ₹{amount} — settled'**
+  /// **'Collected ₹{amount}. Fully paid'**
   String collectedSettled(String amount);
 
   /// Snack bar after cancelling a completed bill
@@ -3157,7 +3157,7 @@ abstract class AppLocalizations {
   /// A label whose kind this build does not know
   ///
   /// In en, this message translates to:
-  /// **'Unreadable kind'**
+  /// **'Cannot read the type'**
   String get unreadableKind;
 
   /// How many times a label was reprinted
@@ -3199,7 +3199,7 @@ abstract class AppLocalizations {
   /// Public scan page, unknown label
   ///
   /// In en, this message translates to:
-  /// **'Nothing is registered under that number. If this is a sticker from the shop, quote the number at the counter.'**
+  /// **'No phone has that number. If this is a sticker from the shop, tell the number at the counter.'**
   String get nothingRegisteredUnder;
 
   /// Row on the public scan page
@@ -3223,7 +3223,7 @@ abstract class AppLocalizations {
   /// Public scan page
   ///
   /// In en, this message translates to:
-  /// **'Shown as currently recorded by the shop.'**
+  /// **'Shown as the shop saved it.'**
   String get shownAsRecorded;
 
   /// Public scan page
@@ -3427,7 +3427,7 @@ abstract class AppLocalizations {
   /// Snack bar
   ///
   /// In en, this message translates to:
-  /// **'Saved. No email is sent. Ask them to open the app with {email}: \"Create account\" if they are new, \"Sign in\" if they already have an account. Somebody who works at another shop joins this one only after leaving that shop.'**
+  /// **'Saved. No email is sent. Ask them to open the app with {email}: tap \"Create account\" if they are new, or \"Sign in\" if they already have an account. A person who works at another shop can join this one only after leaving that shop.'**
   String inviteSentTo(String email);
 
   /// A shop role
@@ -3529,7 +3529,7 @@ abstract class AppLocalizations {
   /// Helper under GSTIN
   ///
   /// In en, this message translates to:
-  /// **'Optional — printed on invoices if you have one'**
+  /// **'Optional. Printed on bills if you have one'**
   String get gstinOptional;
 
   /// Button
@@ -3559,7 +3559,7 @@ abstract class AppLocalizations {
   /// Explains self-growing option lists
   ///
   /// In en, this message translates to:
-  /// **'A value typed into a form that is not on a list joins it, so the next person finds it in the dropdown. This page is for tidying up — removing what the shop no longer uses, or fixing something that got in.'**
+  /// **'If you type something new in a form, it is added to the list, so the next person can pick it. Use this page to tidy up: remove what the shop no longer uses, or fix a wrong spelling.'**
   String get listsGrowExplainer;
 
   /// An empty option list
@@ -3949,7 +3949,7 @@ abstract class AppLocalizations {
   /// Helper in a stock take
   ///
   /// In en, this message translates to:
-  /// **'The difference goes in the history'**
+  /// **'The change is saved in the history'**
   String get differenceGoesInHistory;
 
   /// Button in a stock take
@@ -4207,7 +4207,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpImei.
   ///
   /// In en, this message translates to:
-  /// **'A 15-digit number that belongs to this one phone only. Dial *#06# on the phone to see it. Copy it from the phone, not from the box — the box can belong to a different phone. Police use this number to trace stolen phones.'**
+  /// **'A 15-digit number that belongs to this phone only. Dial *#06# on the phone to see it. Copy it from the phone, not the box, because the box may belong to a different phone. Police use this number to find stolen phones.'**
   String get helpImei;
 
   /// No description provided for @helpImei2.
@@ -4255,13 +4255,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpBench.
   ///
   /// In en, this message translates to:
-  /// **'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day; the phone shows in Repairs, and goes back on the shelf when the repair is done.'**
+  /// **'Turn this on if the phone needs repair before it is sold. After saving you choose the fault, the technician and the day. The phone shows in Repairs and goes back on the shelf when the repair is done.'**
   String get helpBench;
 
   /// No description provided for @helpGrade.
   ///
   /// In en, this message translates to:
-  /// **'A letter for how good the phone is. A: everything works. B: 1 to 3 things not working. C: 4 or more not working, or the display was replaced or has white spots. D: damaged, bent or iCloud locked. The app works it out from the checks — tap a letter to choose it yourself.'**
+  /// **'A letter for how good the phone is. A: everything works. B: 1 to 3 things do not work. C: 4 or more do not work, or the screen was changed or has white spots. D: damaged, bent or iCloud locked. The app picks it from the checks. Tap a letter to choose it yourself.'**
   String get helpGrade;
 
   /// No description provided for @helpChecklist.
@@ -4303,13 +4303,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpNotes.
   ///
   /// In en, this message translates to:
-  /// **'Anything else worth remembering about this phone. Example: small scratch on the camera, comes with charger.'**
+  /// **'Anything else to remember about this phone. Example: small scratch near the camera, comes with charger.'**
   String get helpNotes;
 
   /// No description provided for @helpSearchStock.
   ///
   /// In en, this message translates to:
-  /// **'Type anything you know about the phone — brand, model, the IMEI number, the label number or the seller\'s name — and the list shows only matching phones.'**
+  /// **'Type anything you know about the phone: brand, model, IMEI number, label number or the seller\'s name. The list shows only phones that match.'**
   String get helpSearchStock;
 
   /// No description provided for @helpStockTabs.
@@ -5221,7 +5221,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpTaskFrequency.
   ///
   /// In en, this message translates to:
-  /// **'How often the job comes back. Daily: every morning it must be done again. Weekly: once each week. Monthly: once each month. One time: do it once and it is finished.'**
+  /// **'How often the job comes back. Daily: every morning. Weekly: once a week. Monthly: once a month. One time: do it once and it is done.'**
   String get helpTaskFrequency;
 
   /// No description provided for @helpTaskPriority.
@@ -5581,7 +5581,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over: the back shows this month (staff see today\'s work).'**
+  /// **'What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over. The back shows this month (staff see today\'s work).'**
   String get tourTodayBody;
 
   /// App tour
@@ -6133,7 +6133,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Who buys, what, how they paid, and the bill afterwards'**
+  /// **'Who buys, what they buy, how they pay, and the bill'**
   String get tourChBillBlurb;
 
   /// App tour
@@ -6205,7 +6205,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Gives the invoice number and takes the phone out of stock. Keep as draft to finish later.'**
+  /// **'Gives the bill number and takes the phone out of stock. Choose Keep as draft to finish later.'**
   String get tourBill6B;
 
   /// App tour
@@ -6691,7 +6691,7 @@ abstract class AppLocalizations {
   /// Reminders
   ///
   /// In en, this message translates to:
-  /// **'At opening time this phone says what the day holds: repairs due today, late and ready, and enquiries to ring back. Worked out from what this phone last saw, so open the app each day to keep it right.'**
+  /// **'At opening time this phone tells you what today holds: repairs due today, late and ready, and enquiries to call back. It uses what this phone last saw, so open the app every day to keep it right.'**
   String get remindersHelp;
 
   /// Reminders
@@ -6829,7 +6829,7 @@ abstract class AppLocalizations {
   /// Purchase declaration, signature and IMEI scan
   ///
   /// In en, this message translates to:
-  /// **'This protects the shop if the phone turns out to be stolen. Read each line aloud to the seller. When they agree, tick the box and let them sign with a finger.'**
+  /// **'This protects the shop if the phone turns out to be stolen. Read each line to the seller. When they agree, tick the box and let them sign with a finger.'**
   String get helpDeclaration;
 
   /// Purchase declaration, signature and IMEI scan
@@ -6841,7 +6841,7 @@ abstract class AppLocalizations {
   /// Purchase declaration, signature and IMEI scan
   ///
   /// In en, this message translates to:
-  /// **'The phone is not stolen or lost, was not obtained unlawfully, and is not part of any police complaint, FIR or court case.'**
+  /// **'The phone is not stolen or lost, was not got in any illegal way, and is not part of any police complaint, FIR or court case.'**
   String get purchaseTerm2;
 
   /// Purchase declaration, signature and IMEI scan
@@ -6871,7 +6871,7 @@ abstract class AppLocalizations {
   /// Purchase declaration, signature and IMEI scan
   ///
   /// In en, this message translates to:
-  /// **'The shop may repair, refurbish or resell the phone straight away without asking me, and I will have no claim on it.'**
+  /// **'The shop may repair, fix up or sell the phone straight away without asking me, and I will have no claim on it.'**
   String get purchaseTerm7;
 
   /// Purchase declaration, signature and IMEI scan
@@ -7491,7 +7491,7 @@ abstract class AppLocalizations {
   /// No description provided for @stockCorrectedTo.
   ///
   /// In en, this message translates to:
-  /// **'Corrected to {count}, with the difference in the history'**
+  /// **'Changed to {count}. The change is saved in the history'**
   String stockCorrectedTo(int count);
 
   /// No description provided for @historyDisagrees.
@@ -7509,7 +7509,7 @@ abstract class AppLocalizations {
   /// No description provided for @checklistCollisions.
   ///
   /// In en, this message translates to:
-  /// **'These read as the same item once punctuation and case are dropped: {items}. They are kept apart, but they will look like duplicates on the checklist.'**
+  /// **'These look the same when punctuation and capital letters are ignored: {items}. They are kept as separate items, but they will look like repeats on the checklist.'**
   String checklistCollisions(String items);
 
   /// No description provided for @enquiryNobodyOnNumber.
@@ -7527,7 +7527,7 @@ abstract class AppLocalizations {
   /// No description provided for @wonOutcomeHelp.
   ///
   /// In en, this message translates to:
-  /// **'An invoice number, a service order number, or a note. A won enquiry with nothing to point at cannot be counted.'**
+  /// **'A bill number, a repair number, or a note. A won enquiry with nothing to point to cannot be counted.'**
   String get wonOutcomeHelp;
 
   /// No description provided for @deleteMyAccount.
@@ -7827,7 +7827,7 @@ abstract class AppLocalizations {
   /// No description provided for @figOutstanding.
   ///
   /// In en, this message translates to:
-  /// **'Outstanding'**
+  /// **'Still owed'**
   String get figOutstanding;
 
   /// No description provided for @figOutstandingNote.
@@ -8013,7 +8013,7 @@ abstract class AppLocalizations {
   /// No description provided for @gstRateHint.
   ///
   /// In en, this message translates to:
-  /// **'The GST rate your prices include. Bills show CGST and SGST when you also have a GSTIN. Used handsets are left out (margin scheme). Check the rate with your accountant.'**
+  /// **'The GST rate your prices already include. Bills show CGST and SGST when you also have a GSTIN. Used phones are left out (margin scheme). Ask your accountant for the right rate.'**
   String get gstRateHint;
 
   /// No description provided for @gstOff.
@@ -8505,7 +8505,7 @@ abstract class AppLocalizations {
   /// No description provided for @batteryHealthHelp.
   ///
   /// In en, this message translates to:
-  /// **'As the phone shows it: on an iPhone, Settings > Battery > Battery Health. On Android, a battery or diagnostics app. Leave empty if you could not check.'**
+  /// **'As the phone shows it. iPhone: Settings > Battery > Battery Health. Android: use a battery or phone-check app. Leave empty if you could not check.'**
   String get batteryHealthHelp;
 
   /// No description provided for @batteryHealthHint.
@@ -8541,7 +8541,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Customer brought more than one phone? Save & add another phone: the next job starts with their details filled, both jobs are linked, and one final bill covers them all.'**
+  /// **'Did the customer bring more than one phone? Tap Save & add another phone. The next job starts with their details filled in, both jobs are linked, and one final bill covers all.'**
   String get tourRepairAnotherB;
 
   /// App tour
@@ -8553,7 +8553,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Buying several phones from one person? Save & buy another: the seller, ID and signature carry over, and one declaration lists every phone with the total.'**
+  /// **'Buying several phones from one person? Tap Save & buy another. The seller, ID and signature carry over, and one form lists every phone with the total.'**
   String get tourBuyAnotherB;
 
   /// App tour
@@ -8565,7 +8565,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Add from stock lists the phones ready to sell. Type a model or IMEI, or tap a brand, then + Add. Phones on the bench or sold are shown grey, with the reason.'**
+  /// **'Add from stock shows the phones ready to sell. Type a model or IMEI, or tap a brand, then tap + Add. Phones on the bench or already sold are grey, with the reason.'**
   String get tourBillStockB;
 
   /// App tour
@@ -8697,7 +8697,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Long-press an empty spot on the phone\'s home screen, tap Widgets, find Shop Manager and drag \"Shop today\" out. It shows today\'s sales and the repairs waiting; the green button refreshes it.'**
+  /// **'Press and hold an empty spot on the phone\'s home screen, tap Widgets, find Shop Manager and drag \"Shop today\" out. It shows today\'s sales and the repairs waiting. The green button refreshes it.'**
   String get tourWidgetBody;
 
   /// Tasks
@@ -8757,7 +8757,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Tap Invite, type the email they will sign in with, and pick Staff or Admin. When they sign up with that email, they join your shop by themselves — no code to share.'**
+  /// **'Tap Invite, type the email they will sign in with, and pick Staff or Admin. When they sign up with that email, they join your shop on their own. There is no code to share.'**
   String get tourTeamInviteB;
 
   /// Buy phone
@@ -8793,7 +8793,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Read every line to the seller, tick that they agree and that you saw their photo ID, then tap the box — they sign on a full screen. A new purchase cannot be saved without the signature.'**
+  /// **'Read every line to the seller, tick that they agree and that you saw their photo ID, then tap the box. They sign on a full screen. A new purchase cannot be saved without the signature.'**
   String get tourBuySignB;
 
   /// Home-screen widget
@@ -9063,7 +9063,7 @@ abstract class AppLocalizations {
   /// Repair alarms and notifications
   ///
   /// In en, this message translates to:
-  /// **'On each technician\'s phone: a repair given to them, an alarm an hour before it is promised, and another when it is due and not ready. A repair with no technician rings on the admins\' phones.'**
+  /// **'On each technician\'s phone: an alert when a repair is given to them, an alarm an hour before it is promised, and another when it is due and not ready. A repair with no technician rings on the admins\' phones.'**
   String get settingsRepairAlarmsHelp;
 
   /// Phone page declaration / technician
@@ -9735,7 +9735,7 @@ abstract class AppLocalizations {
   /// Settings: discounts and wallet points
   ///
   /// In en, this message translates to:
-  /// **'A customer with a record earns points on what they pay; the points go on their wallet as money off a later bill. Leave \'For every\' empty to turn points off.'**
+  /// **'A customer who is saved earns points on what they pay. The points go into their wallet as money off a later bill. Leave \'For every\' empty to turn points off.'**
   String get setRewardsHint;
 
   /// Settings: discounts and wallet points
@@ -10845,7 +10845,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Discard your changes?'**
+  /// **'Throw away your changes?'**
   String get discardChangesTitle;
 
   /// UI text
@@ -10857,7 +10857,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Discard'**
+  /// **'Throw away'**
   String get discardChangesYes;
 
   /// UI text
@@ -11091,7 +11091,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'It is on bills or repairs, so it cannot be deleted. It is taken off the lists and pickers; the old bills still open it. You can show it again from its page.'**
+  /// **'It is on bills or repairs, so it cannot be deleted. It is hidden from lists and pickers, and old bills can still open it. You can show it again from its page.'**
   String get recHideBody;
 
   /// UI text
@@ -12235,7 +12235,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'On some phones (Realme, Oppo, Xiaomi, Vivo, Samsung) the phone stops alarms to save battery. Open this app\'s battery settings and choose \"Unrestricted\" / \"No restrictions\", and allow auto-start.'**
+  /// **'On some phones (Realme, Oppo, Xiaomi, Vivo, Samsung) the phone stops alarms to save battery. Open this app\'s battery settings, choose \"Unrestricted\" or \"No restrictions\", and allow auto-start.'**
   String get notifBatteryNote;
 
   /// UI text
@@ -12421,7 +12421,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Bill / invoice number (optional)'**
+  /// **'Bill number (optional)'**
   String get purchaseInvoice;
 
   /// UI text
@@ -12667,7 +12667,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'These are costs written on repairs and phones. Nothing says when or how they were paid, so they are not in Money out. If cash left for them, write it as an expense so it shows.'**
+  /// **'These are costs written on repairs and phones. Nothing says when or how they were paid, so they are not in Money out. If cash was paid for them, add it as an expense so it shows.'**
   String get costsNoPaymentHelp;
 
   /// UI text
@@ -12852,7 +12852,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'What your printed bills, job sheets and purchase forms say besides the shop\'s name and address (those are in Shop details). Anything left empty prints the standard wording.'**
+  /// **'What your printed bills, job sheets and purchase forms say besides the shop\'s name and address (those are in Shop details). If you leave a box empty, the standard words are printed.'**
   String get printDetailsHint;
 
   /// UI text

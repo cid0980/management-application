@@ -1907,7 +1907,7 @@ void main() {
     expect(find.byType(ServiceIntakeForm), findsOneWidget);
     await tester.tap(find.byKey(const Key('form-close')));
     await tester.pumpAndSettle();
-    expect(find.text('Discard your changes?'), findsNothing);
+    expect(find.text('Throw away your changes?'), findsNothing);
     expect(find.byType(ServiceIntakeForm), findsNothing);
 
     await moreRow(tester, 'more-edit');
@@ -1917,7 +1917,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('form-close')));
     await tester.pumpAndSettle();
-    expect(find.text('Discard your changes?'), findsOneWidget);
+    expect(find.text('Throw away your changes?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('discard-confirm')));
     await tester.pumpAndSettle();
     expect(find.byType(ServiceIntakeForm), findsNothing);

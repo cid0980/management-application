@@ -253,7 +253,7 @@ void main() {
       await pumpRouted(tester, '/service?imei=354879104523681&brand=Samsung');
       expect(find.text('Take in a repair'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Discard this draft'));
+      await tester.tap(find.byTooltip('Throw away this draft'));
       await tester.pumpAndSettle();
       expect(find.text('Take in a repair'), findsNothing);
     });
@@ -488,7 +488,7 @@ void main() {
           }),
         ],
       );
-      expect(find.text('Unreadable kind'), findsOneWidget);
+      expect(find.text('Cannot read the type'), findsOneWidget);
       expect(find.byKey(const Key('open-26001')), findsNothing);
     });
 
@@ -533,7 +533,7 @@ void main() {
       await pumpScan(tester, const PublicScanScreen(labelNumber: '26099'));
       expect(find.text('Label 26099'), findsOneWidget);
       expect(
-        find.textContaining('quote the number at the counter'),
+        find.textContaining('tell the number at the counter'),
         findsOneWidget,
       );
     });

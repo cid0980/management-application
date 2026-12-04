@@ -63,7 +63,7 @@ void main() {
   group('the menu', () {
     testWidgets('says the lists grow by themselves', (tester) async {
       await pumpSettings(tester);
-      expect(find.textContaining('joins it'), findsOneWidget);
+      expect(find.textContaining('is added to the list'), findsOneWidget);
     });
 
     testWidgets('the app tour can be started again from Settings, first', (
@@ -409,7 +409,7 @@ void main() {
           preDeliveryChecklist: OptionSet(['Display OK', 'Display: OK!']),
         ),
       );
-      expect(find.textContaining('read as the same item'), findsOneWidget);
+      expect(find.textContaining('look the same'), findsOneWidget);
       expect(find.textContaining('Display: OK!'), findsWidgets);
     });
   });
