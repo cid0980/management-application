@@ -98,48 +98,410 @@ String _date(DateTime? d) {
       '${two(h)}:${two(l.minute)} ${l.hour < 12 ? 'AM' : 'PM'}';
 }
 
+String _dayOf(DateTime? d) {
+  if (d == null) return '-';
+  final l = d.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(l.day)}/${two(l.month)}/${l.year}';
+}
+
+String _timeOf(DateTime? d) {
+  if (d == null) return '-';
+  final l = d.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
+  return '${two(h)}:${two(l.minute)} ${l.hour < 12 ? 'AM' : 'PM'}';
+}
+
 const _small = pw.TextStyle(fontSize: 8);
 final _bold8 = pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold);
 
-pw.Widget _header(ShopHeader shop, String title) {
+// THE LOOK — the web app's printed layout (blue shop-name header with a rule
+// under it, bordered panels, a blue table head, a "warranty terms" block, a
+// signature line with a seal, and the copy marked in the corner), drawn here
+// so a bill printed from the phone looks like the shop's paper bills.
+const _brand = PdfColor.fromInt(0xFF002395);
+const _hair = PdfColor.fromInt(0xFFDDDDDD);
+const _soft = PdfColor.fromInt(0xFFF8FAFC);
+const _muted = PdfColor.fromInt(0xFF555555);
+const _paid = PdfColor.fromInt(0xFF16A34A);
+const _owed = PdfColor.fromInt(0xFFED2939);
+
+/// The page's own settings, with the shop's name faintly across it, as on
+/// the web app's bills.
+pw.PageTheme _pageTheme(
+  ShopHeader shop, {
+  PdfPageFormat format = PdfPageFormat.a4,
+  double margin = 24,
+}) => pw.PageTheme(
+  pageFormat: format,
+  margin: pw.EdgeInsets.all(margin),
+  theme: _theme,
+  buildBackground: (_) => pw.FullPage(
+    ignoreMargins: true,
+    child: pw.Center(
+      child: pw.Transform.rotate(
+        angle: -0.785,
+        child: pw.Opacity(
+          opacity: 0.06,
+          child: pw.SizedBox(
+            width: 360,
+            child: pw.FittedBox(
+              child: pw.Text(
+                shop.name.toUpperCase(),
+                style: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  color: _brand,
+                  fontSize: 60,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+/// What prints at the top of every page: the shop's name in blue, its
+/// address and phone, the document's title on the right ([meta] under it),
+/// and a thick blue rule.
+pw.Widget _header(
+  ShopHeader shop,
+  String title, {
+  List<String> meta = const [],
+}) {
   final contact = [
-    if (shop.phone.isNotEmpty) shop.phone,
-    if (shop.gstin.isNotEmpty) 'GSTIN ${shop.gstin}',
-  ].join('  ·  ');
+    if (shop.phone.isNotEmpty) 'Ph: ${shop.phone}',
+    if (shop.gstin.isNotEmpty) 'GSTIN: ${shop.gstin}',
+  ].join('  |  ');
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.stretch,
     children: [
-      pw.Center(
-        child: pw.Text(
-          shop.name,
-          style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
-        ),
-      ),
-      if (shop.address.isNotEmpty)
-        pw.Center(
-          child: pw.Text(
-            shop.address,
-            textAlign: pw.TextAlign.center,
-            style: const pw.TextStyle(fontSize: 7.5),
+      pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Expanded(
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(
+                  shop.name.toUpperCase(),
+                  style: pw.TextStyle(
+                    fontSize: 17,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _brand,
+                  ),
+                ),
+                if (shop.address.isNotEmpty)
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.only(top: 2),
+                    child: pw.Text(
+                      shop.address,
+                      style: const pw.TextStyle(fontSize: 7.5, color: _muted),
+                    ),
+                  ),
+                if (contact.isNotEmpty)
+                  pw.Text(
+                    contact,
+                    style: const pw.TextStyle(fontSize: 7.5, color: _muted),
+                  ),
+              ],
+            ),
           ),
-        ),
-      if (contact.isNotEmpty)
-        pw.Center(
-          child: pw.Text(contact, style: const pw.TextStyle(fontSize: 7.5)),
-        ),
-      pw.SizedBox(height: 6),
-      pw.Divider(height: 1),
-      pw.SizedBox(height: 6),
-      pw.Center(
-        child: pw.Text(
-          title,
-          style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
-        ),
+          pw.SizedBox(width: 12),
+          pw.ConstrainedBox(
+            constraints: const pw.BoxConstraints(maxWidth: 200),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.end,
+              children: [
+                pw.Text(
+                  title,
+                  textAlign: pw.TextAlign.right,
+                  style: pw.TextStyle(
+                    fontSize: 12,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _brand,
+                  ),
+                ),
+                for (final line in meta)
+                  pw.Text(
+                    line,
+                    textAlign: pw.TextAlign.right,
+                    style: const pw.TextStyle(fontSize: 7.5, color: _muted),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
+      pw.SizedBox(height: 6),
+      pw.Container(height: 2.5, color: _brand),
       pw.SizedBox(height: 8),
     ],
   );
 }
+
+/// A bordered box with a small capital label: Billed To, Payment Details,
+/// Issues Reported …
+pw.Widget _panel(
+  String label,
+  List<pw.Widget> children, {
+  PdfColor? fill,
+  PdfColor border = _hair,
+}) => pw.Container(
+  padding: const pw.EdgeInsets.all(7),
+  decoration: pw.BoxDecoration(
+    color: fill,
+    border: pw.Border.all(color: border, width: 0.7),
+  ),
+  child: pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Text(
+        label.toUpperCase(),
+        style: pw.TextStyle(
+          fontSize: 6.5,
+          fontWeight: pw.FontWeight.bold,
+          color: _muted,
+          letterSpacing: 0.8,
+        ),
+      ),
+      pw.Container(
+        height: 0.5,
+        color: _hair,
+        margin: const pw.EdgeInsets.only(top: 3, bottom: 4),
+      ),
+      ...children,
+    ],
+  ),
+);
+
+/// Two panels side by side, the way "Billed To" and "Payment Details" sit.
+pw.Widget _twoPanels(pw.Widget left, pw.Widget right) => pw.Row(
+  crossAxisAlignment: pw.CrossAxisAlignment.start,
+  children: [
+    pw.Expanded(child: left),
+    pw.SizedBox(width: 6),
+    pw.Expanded(child: right),
+  ],
+);
+
+/// The grey band under the header: the number on the left, the date on the
+/// right.
+pw.Widget _metaBand(List<String> left, List<String> right) => pw.Container(
+  padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+  decoration: pw.BoxDecoration(
+    color: _soft,
+    border: pw.Border.all(color: _hair, width: 0.7),
+  ),
+  child: pw.Row(
+    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [for (final l in left) pw.Text(l, style: _small)],
+      ),
+      pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.end,
+        children: [for (final l in right) pw.Text(l, style: _small)],
+      ),
+    ],
+  ),
+);
+
+/// A table with the blue head the web bills have.
+pw.Widget _brandTable({
+  required List<String> headers,
+  required List<List<String>> rows,
+  Map<int, pw.TableColumnWidth>? widths,
+  Set<int> rightAligned = const {},
+}) => pw.TableHelper.fromTextArray(
+  headers: headers,
+  data: rows,
+  headerStyle: pw.TextStyle(
+    fontSize: 8,
+    fontWeight: pw.FontWeight.bold,
+    color: PdfColors.white,
+  ),
+  headerDecoration: const pw.BoxDecoration(color: _brand),
+  cellStyle: _small,
+  cellPadding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+  border: pw.TableBorder.all(color: _hair, width: 0.6),
+  oddRowDecoration: const pw.BoxDecoration(color: _soft),
+  columnWidths: widths,
+  headerAlignments: {
+    for (var i = 0; i < headers.length; i++)
+      i: rightAligned.contains(i)
+          ? pw.Alignment.centerRight
+          : pw.Alignment.centerLeft,
+  },
+  cellAlignments: {for (final i in rightAligned) i: pw.Alignment.centerRight},
+);
+
+/// The big line at the foot of the totals: white on blue.
+pw.Widget _netTotal(String label, String value) => pw.Container(
+  padding: const pw.EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+  color: _brand,
+  child: pw.Row(
+    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+    children: [
+      pw.Text(
+        label,
+        style: pw.TextStyle(
+          fontSize: 10.5,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColors.white,
+        ),
+      ),
+      pw.Text(
+        value,
+        style: pw.TextStyle(
+          fontSize: 10.5,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColors.white,
+        ),
+      ),
+    ],
+  ),
+);
+
+/// "WARRANTY TERMS & CONDITIONS" and the lines under it.
+pw.Widget _termsBlock(String title, List<String> lines) => pw.Container(
+  padding: const pw.EdgeInsets.all(7),
+  decoration: pw.BoxDecoration(border: pw.Border.all(color: _hair, width: 0.7)),
+  child: pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Text(
+        title,
+        style: pw.TextStyle(
+          fontSize: 8,
+          fontWeight: pw.FontWeight.bold,
+          color: _brand,
+        ),
+      ),
+      pw.Container(
+        height: 0.5,
+        color: _hair,
+        margin: const pw.EdgeInsets.only(top: 3, bottom: 4),
+      ),
+      for (final line in lines)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 2),
+          child: pw.Text(
+            '•  $line',
+            style: const pw.TextStyle(fontSize: 7, color: _muted),
+          ),
+        ),
+    ],
+  ),
+);
+
+/// The signature at the foot: the customer's line on the left, the shop's
+/// seal and authorised signature on the right, the copy marked beneath.
+pw.Widget _signatures({
+  required String customerLabel,
+  required String customerNote,
+  required ShopHeader shop,
+  String rightLabel = 'Authorised Signature',
+  String rightName = '',
+  bool seal = true,
+  String copy = 'Original Copy',
+}) => pw.Column(
+  crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+  children: [
+    pw.Container(height: 1.5, color: _brand),
+    pw.SizedBox(height: 6),
+    pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: pw.CrossAxisAlignment.end,
+      children: [
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(customerLabel, style: _bold8),
+            pw.SizedBox(height: 26),
+            pw.Container(width: 150, height: 0.7, color: PdfColors.black),
+            pw.SizedBox(height: 2),
+            pw.Text(
+              customerNote,
+              style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+            ),
+          ],
+        ),
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.end,
+          children: [
+            pw.Text(rightName.isEmpty ? shop.name : rightName, style: _bold8),
+            pw.SizedBox(height: 3),
+            if (seal)
+              pw.Container(
+                width: 52,
+                height: 52,
+                alignment: pw.Alignment.center,
+                decoration: pw.BoxDecoration(
+                  shape: pw.BoxShape.circle,
+                  border: pw.Border.all(color: _hair, width: 0.7),
+                ),
+                child: pw.Text(
+                  'SEAL',
+                  style: const pw.TextStyle(fontSize: 6, color: _hair),
+                ),
+              )
+            else
+              pw.SizedBox(height: 26),
+            pw.SizedBox(height: 3),
+            pw.Text(
+              rightLabel,
+              style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+            ),
+          ],
+        ),
+      ],
+    ),
+    pw.SizedBox(height: 6),
+    pw.Align(
+      alignment: pw.Alignment.centerRight,
+      child: pw.Text(
+        copy,
+        style: pw.TextStyle(
+          fontSize: 7,
+          fontStyle: pw.FontStyle.italic,
+          color: PdfColors.grey600,
+        ),
+      ),
+    ),
+  ],
+);
+
+/// What the shop's printed bill says when the shop has not written its own
+/// terms (the same five lines the web app prints).
+const defaultInvoiceTerms = [
+  'Goods once sold will not be taken back.',
+  'Warranty as per manufacturer terms only.',
+  'Physical and liquid damage not covered under warranty.',
+  'Please check all goods before leaving the shop.',
+  'The shop will not be responsible for any data loss.',
+];
+
+/// The job sheet's terms (the web app's three lines).
+const defaultServiceTerms = [
+  'No warranty / guarantee for aftermarket spare parts, especially display '
+      'components.',
+  'The shop will not take responsibility for devices not collected within 30 '
+      'days.',
+  'By agreeing, you allow the shop to use your name, phone number and IMEI '
+      'for customer support, service improvement and surveys, while keeping '
+      'your data safe under privacy laws.',
+];
+
+/// What a repaired phone's warranty says on the final bill.
+const defaultRepairWarranty =
+    'Mobile handsets and chargers are warranted for the period defined by '
+    'their manufacturers. Physical and liquid damage is not covered under '
+    'warranty.';
 
 pw.Widget _row(String label, String value, {double labelWidth = 92}) =>
     pw.Padding(
@@ -196,6 +558,7 @@ Future<Uint8List> buildJobCardPdf({
   bool includeLock = true,
   String technicianLabel = 'Repair Engineer',
   List<ServiceOrder> visit = const [],
+  List<String> terms = const [],
 }) {
   final doc = pw.Document(
     theme: _theme,
@@ -211,6 +574,7 @@ Future<Uint8List> buildJobCardPdf({
       checklist: checklist,
       includeLock: includeLock,
       technicianLabel: technicianLabel,
+      terms: terms.isEmpty ? defaultServiceTerms : terms,
       visitNote: jobs.length > 1
           ? 'Phone ${n + 1} of ${jobs.length} in this visit: '
                 '${[for (final o in jobs) o.orderNumber].join(', ')}'
@@ -227,94 +591,136 @@ void _addJobCardPage(
   required List<String> checklist,
   required bool includeLock,
   required String technicianLabel,
+  required List<String> terms,
   String? visitNote,
 }) {
   final hasLock = order.lockType.isNotEmpty && order.lockType != 'None';
+  final problem = [
+    if (order.complaints.isNotEmpty) order.complaints.join(', '),
+    if (order.complaintNotes.isNotEmpty) order.complaintNotes,
+  ].join('\n').ifEmpty('-');
   doc.addPage(
     pw.Page(
-      pageFormat: PdfPageFormat.a5,
-      margin: const pw.EdgeInsets.all(18),
+      pageTheme: _pageTheme(shop, format: PdfPageFormat.a5, margin: 18),
       build: (_) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
-          _header(shop, 'SERVICE JOB CARD'),
+          _header(
+            shop,
+            'Receipt / Job Sheet',
+            meta: ['Order: ${order.orderNumber}', _date(order.receivedAt)],
+          ),
           if (visitNote != null)
             pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 4),
               child: pw.Text(visitNote, style: _bold8),
             ),
-          _row('Order', order.orderNumber),
-          _row('Received', _date(order.receivedAt)),
-          _row('Promised', _date(order.expectedCompletionAt)),
-          _row('Customer', '${order.customerName}  ${order.customerPhone}'),
-          if (order.customerAddress.isNotEmpty)
-            _row('Address', order.customerAddress),
-          _row('Device', order.device),
-          _row('IMEI', order.imei),
-          _row(technicianLabel, order.technician),
-          pw.Divider(height: 10),
-          pw.Text('REPORTED PROBLEM', style: _bold8),
-          pw.SizedBox(height: 3),
-          pw.Text(
-            [
-              if (order.complaints.isNotEmpty) order.complaints.join(', '),
-              if (order.complaintNotes.isNotEmpty) order.complaintNotes,
-            ].join('\n').ifEmpty('-'),
-            style: _small,
-          ),
-          if (order.accessories.isNotEmpty) ...[
-            pw.SizedBox(height: 5),
-            pw.Text(
-              'WITH THE DEVICE: ${order.accessories.join(', ')}',
-              style: const pw.TextStyle(fontSize: 7.5),
-            ),
-          ],
-          if (hasLock) ...[
-            pw.SizedBox(height: 5),
-            pw.Text(
-              includeLock && order.lockValue.isNotEmpty
-                  ? 'LOCK: ${order.lockType} — ${order.lockValue}'
-                  : 'LOCK: ${order.lockType}',
-              style: const pw.TextStyle(fontSize: 7.5),
-            ),
-          ],
-          if (checklist.isNotEmpty) ...[
-            pw.SizedBox(height: 8),
-            pw.Text('BEFORE HANDING BACK', style: _bold8),
-            pw.SizedBox(height: 3),
-            pw.Wrap(
-              spacing: 10,
-              runSpacing: 2,
-              children: [
-                for (final item in checklist)
-                  pw.Text('[  ] $item', style: const pw.TextStyle(fontSize: 7)),
-              ],
-            ),
-          ],
-          pw.Spacer(),
-          pw.Divider(height: 1),
-          pw.SizedBox(height: 4),
-          pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [
+          _twoPanels(
+            _panel('Customer', [
               pw.Text(
-                order.advancePaid > 0
-                    ? 'Estimate ${rupees(order.estimatedPrice)}  ·  '
-                          'Advance ${rupees(order.advancePaid)}  ·  '
-                          'Balance ${rupees(order.toCollect)}'
-                    : 'Estimate ${rupees(order.estimatedPrice)}',
+                order.customerName.isEmpty ? '-' : order.customerName,
+                style: pw.TextStyle(
+                  fontSize: 9,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              if (order.customerPhone.isNotEmpty)
+                pw.Text('Ph: ${order.customerPhone}', style: _small),
+              if (order.customerAddress.isNotEmpty)
+                pw.Text(order.customerAddress, style: _small),
+            ]),
+            _panel('Product', [
+              pw.Text(
+                order.device.isEmpty ? '-' : order.device,
+                style: pw.TextStyle(
+                  fontSize: 9,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              if (order.imei.isNotEmpty)
+                pw.Text('IMEI: ${order.imei}', style: _small),
+              if (hasLock)
+                pw.Text(
+                  includeLock && order.lockValue.isNotEmpty
+                      ? 'Lock: ${order.lockType} — ${order.lockValue}'
+                      : 'Lock: ${order.lockType}',
+                  style: _small,
+                ),
+              if (order.accessories.isNotEmpty)
+                pw.Text(
+                  'With the device: ${order.accessories.join(', ')}',
+                  style: _small,
+                ),
+            ]),
+          ),
+          pw.SizedBox(height: 6),
+          _panel('Nature of Complaint', [pw.Text(problem, style: _small)]),
+          pw.SizedBox(height: 6),
+          _twoPanels(
+            _panel('Promised', [
+              pw.Text(_date(order.expectedCompletionAt), style: _bold8),
+            ]),
+            _panel(technicianLabel, [
+              pw.Text(
+                order.technician.isEmpty ? '-' : order.technician,
                 style: _bold8,
               ),
-              pw.Text(shop.footer, style: const pw.TextStyle(fontSize: 6.5)),
-            ],
+            ]),
           ),
-          pw.SizedBox(height: 14),
-          pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [
-              pw.Text('Customer signature', style: _small),
-              pw.Text('For ${shop.name}', style: _small),
-            ],
+          pw.SizedBox(height: 6),
+          pw.Container(
+            padding: const pw.EdgeInsets.all(7),
+            decoration: pw.BoxDecoration(
+              color: _soft,
+              border: pw.Border.all(color: _brand, width: 1),
+            ),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Text('Estimated Amount', style: _bold8),
+                pw.Text(
+                  order.advancePaid > 0
+                      ? '${rupees(order.estimatedPrice)}   (Advance '
+                            '${rupees(order.advancePaid)} · Balance '
+                            '${rupees(order.toCollect)})'
+                      : rupees(order.estimatedPrice),
+                  style: pw.TextStyle(
+                    fontSize: 10,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (checklist.isNotEmpty) ...[
+            pw.SizedBox(height: 6),
+            _panel('Before handing back', [
+              pw.Wrap(
+                spacing: 10,
+                runSpacing: 2,
+                children: [
+                  for (final item in checklist)
+                    pw.Text(
+                      '[  ] $item',
+                      style: const pw.TextStyle(fontSize: 7),
+                    ),
+                ],
+              ),
+            ]),
+          ],
+          pw.SizedBox(height: 6),
+          _termsBlock('Terms, Conditions & Privacy Policy', terms),
+          pw.Spacer(),
+          _signatures(
+            customerLabel: 'Customer Signature:',
+            customerNote: 'I agree to the above terms and conditions',
+            shop: shop,
+            rightName: order.technician.isEmpty
+                ? technicianLabel
+                : '$technicianLabel: ${order.technician}',
+            rightLabel: 'For ${shop.name}',
+            seal: false,
+            copy: 'Customer Copy',
           ),
         ],
       ),
@@ -331,10 +737,10 @@ Future<Uint8List> buildInvoicePdf({
 }) {
   final doc = pw.Document(theme: _theme, title: 'Bill ${sale.invoiceNumber}');
   final totals = sale.totals;
+  final when = sale.completedAt ?? sale.createdAt;
   doc.addPage(
     pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(24),
+      pageTheme: _pageTheme(shop),
       build: (_) => [
         _header(
           shop,
@@ -342,51 +748,96 @@ Future<Uint8List> buildInvoicePdf({
               ? 'BILL — CANCELLED'
               : (shop.chargesGst ? 'TAX INVOICE' : 'BILL'),
         ),
-        pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  _row('Bill number', sale.invoiceNumber),
-                  _row('Customer', sale.customerName),
-                  _row('Phone', sale.customerPhone),
-                  if (sale.customerAddress.isNotEmpty)
-                    _row('Address', sale.customerAddress),
-                ],
-              ),
-            ),
-            pw.SizedBox(width: 12),
-            pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.end,
-              children: [
-                pw.Text(
-                  _date(sale.completedAt ?? sale.createdAt),
-                  style: _small,
-                ),
-                pw.Text(sale.paymentMethod, style: _bold8),
-              ],
-            ),
+        _metaBand(
+          [
+            'Invoice No: ${sale.invoiceNumber}',
+            'Invoice Time: ${_timeOf(when)}',
+          ],
+          [
+            'Invoice Date: ${_dayOf(when)}',
+            if (sale.soldBy.isNotEmpty) 'Salesperson: ${sale.soldBy}',
           ],
         ),
+        pw.SizedBox(height: 6),
+        _twoPanels(
+          _panel('Billed To', [
+            pw.Text(
+              sale.customerName.isEmpty ? '-' : sale.customerName,
+              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+            ),
+            if (sale.customerAddress.isNotEmpty)
+              pw.Text(sale.customerAddress, style: _small),
+            if (sale.customerPhone.isNotEmpty)
+              pw.Text('Ph: ${sale.customerPhone}', style: _small),
+          ]),
+          _panel('Payment Details', [
+            _row('Method', sale.paymentMethod, labelWidth: 70),
+            if (sale.isFinanced) ...[
+              if (sale.financeRef.isNotEmpty)
+                _row('Loan / App No', sale.financeRef, labelWidth: 70),
+              _row('Down Payment', rupees(sale.amountPaid), labelWidth: 70),
+              _row(
+                'Financed',
+                rupees(sale.total - sale.amountPaid),
+                labelWidth: 70,
+              ),
+              pw.Text(
+                'PAID VIA FINANCE',
+                style: pw.TextStyle(
+                  fontSize: 8,
+                  fontWeight: pw.FontWeight.bold,
+                  color: _paid,
+                ),
+              ),
+            ] else ...[
+              _row('Amount Paid', rupees(sale.amountPaid), labelWidth: 70),
+              if (sale.balanceDue > 0)
+                pw.Text(
+                  'Balance Due: ${rupees(sale.balanceDue)}',
+                  style: pw.TextStyle(
+                    fontSize: 8,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _owed,
+                  ),
+                )
+              else
+                pw.Text(
+                  'FULLY PAID',
+                  style: pw.TextStyle(
+                    fontSize: 8,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _paid,
+                  ),
+                ),
+            ],
+          ]),
+        ),
         pw.SizedBox(height: 8),
-        pw.TableHelper.fromTextArray(
-          headers: const ['Item', 'Qty', 'Rate', 'Discount', 'Amount'],
-          headerStyle: _bold8,
-          cellStyle: _small,
-          cellAlignments: const {
-            1: pw.Alignment.centerRight,
-            2: pw.Alignment.centerRight,
-            3: pw.Alignment.centerRight,
-            4: pw.Alignment.centerRight,
+        _brandTable(
+          headers: const [
+            'S.No',
+            'Particulars',
+            'Qty',
+            'Rate',
+            'Discount',
+            'Amount',
+          ],
+          rightAligned: const {2, 3, 4, 5},
+          widths: {
+            0: const pw.FixedColumnWidth(30),
+            1: const pw.FlexColumnWidth(),
+            2: const pw.FixedColumnWidth(32),
+            3: const pw.FixedColumnWidth(62),
+            4: const pw.FixedColumnWidth(56),
+            5: const pw.FixedColumnWidth(68),
           },
-          data: [
-            for (final item in sale.items)
+          rows: [
+            for (final (n, item) in sale.items.indexed)
               [
+                '${n + 1}',
                 [
                   item.description,
-                  if ((item.imei ?? '').isNotEmpty) 'IMEI ${item.imei}',
+                  if ((item.imei ?? '').isNotEmpty) 'IMEI No: ${item.imei}',
                 ].join('\n'),
                 '${item.effectiveQuantity}',
                 formatIndianNumber(item.unitPrice),
@@ -399,7 +850,7 @@ Future<Uint8List> buildInvoicePdf({
         pw.Align(
           alignment: pw.Alignment.centerRight,
           child: pw.SizedBox(
-            width: 220,
+            width: 230,
             child: pw.Column(
               children: [
                 if (totals.discount > 0) ...[
@@ -414,24 +865,8 @@ Future<Uint8List> buildInvoicePdf({
                       '- ${rupees(sale.billDiscount)}',
                     ),
                 ],
-                _totalRow('Total', rupees(totals.total), bold: true),
                 if (sale.walletUsed > 0)
                   _totalRow('From wallet', rupees(sale.walletUsed)),
-                // Financed (B10): the loan number, what was put down, and
-                // what the finance company pays.
-                if (sale.isFinanced) ...[
-                  if (sale.financeRef.isNotEmpty)
-                    _totalRow('Loan / App No', sale.financeRef),
-                  _totalRow('Down Payment', rupees(sale.amountPaid)),
-                  _totalRow(
-                    'Financed',
-                    rupees(sale.total - sale.amountPaid),
-                    bold: true,
-                  ),
-                ] else
-                  _totalRow('Paid', rupees(sale.amountPaid)),
-                if (sale.balanceDue > 0)
-                  _totalRow('Balance due', rupees(sale.balanceDue), bold: true),
                 ..._gstRows(
                   shop.chargesGst
                       ? gstInclusive(
@@ -441,33 +876,115 @@ Future<Uint8List> buildInvoicePdf({
                         )
                       : null,
                 ),
+                pw.SizedBox(height: 2),
+                _netTotal('Net Total', rupees(totals.total)),
               ],
             ),
           ),
         ),
-        pw.SizedBox(height: 6),
-        pw.Text(amountInWords(totals.total), style: _bold8),
-        if (shop.chargesGst && hasMarginSchemeLines(sale))
-          pw.Text(
-            'Used handsets: GST under the margin scheme, not shown as tax on '
-            'this bill.',
-            style: const pw.TextStyle(fontSize: 6.5),
-          ),
-        if (terms.isNotEmpty) ...[
+        // Financed (B10): who lent it, the loan number, what was put down,
+        // and what the finance company pays.
+        if (sale.isFinanced) ...[
           pw.SizedBox(height: 8),
-          pw.Divider(height: 1),
-          pw.SizedBox(height: 4),
-          for (final term in terms)
-            pw.Text('· $term', style: const pw.TextStyle(fontSize: 6.5)),
+          pw.Container(
+            padding: const pw.EdgeInsets.all(8),
+            decoration: pw.BoxDecoration(
+              color: const PdfColor.fromInt(0xFFF5F8FF),
+              border: pw.Border.all(color: _brand, width: 1.2),
+              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
+            ),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      'FINANCED BY',
+                      style: pw.TextStyle(
+                        fontSize: 6.5,
+                        fontWeight: pw.FontWeight.bold,
+                        color: _muted,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    pw.Text(
+                      sale.paymentMethod.toUpperCase(),
+                      style: pw.TextStyle(
+                        fontSize: 13,
+                        fontWeight: pw.FontWeight.bold,
+                        color: _brand,
+                      ),
+                    ),
+                  ],
+                ),
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    if (sale.financeRef.isNotEmpty)
+                      pw.Text(
+                        'Loan / App No: ${sale.financeRef}',
+                        style: _bold8,
+                      ),
+                    pw.Text(
+                      'Down Payment ${rupees(sale.amountPaid)}  ·  '
+                      'Financed ${rupees(sale.total - sale.amountPaid)}',
+                      style: _small,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
-        pw.SizedBox(height: 18),
-        pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          children: [
-            pw.Text(shop.footer, style: const pw.TextStyle(fontSize: 7)),
-            pw.Text('For ${shop.name}', style: _small),
-          ],
+        pw.SizedBox(height: 8),
+        pw.Container(
+          padding: const pw.EdgeInsets.all(7),
+          decoration: pw.BoxDecoration(
+            color: _soft,
+            border: pw.Border.all(color: _hair, width: 0.7),
+          ),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                'Amount in Words: ${amountInWords(totals.total)}',
+                style: _bold8,
+              ),
+              pw.Text(
+                'Payment Info: ${sale.paymentMethod} ${rupees(totals.total)}',
+                style: _small,
+              ),
+              if (totals.discount > 0)
+                pw.Text(
+                  'Discount Applied: ${rupees(totals.discount)}',
+                  style: _small,
+                ),
+            ],
+          ),
         ),
+        if (shop.chargesGst && hasMarginSchemeLines(sale))
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(top: 3),
+            child: pw.Text(
+              'Used handsets: GST under the margin scheme, not shown as tax on '
+              'this bill.',
+              style: const pw.TextStyle(fontSize: 6.5),
+            ),
+          ),
+        pw.SizedBox(height: 8),
+        _termsBlock(
+          'WARRANTY TERMS & CONDITIONS',
+          terms.isEmpty ? defaultInvoiceTerms : terms,
+        ),
+        pw.SizedBox(height: 14),
+        _signatures(
+          customerLabel: "Customer's Signature:",
+          customerNote: 'Goods received in good condition',
+          shop: shop,
+        ),
+        pw.SizedBox(height: 4),
+        pw.Text(shop.footer, style: const pw.TextStyle(fontSize: 7)),
       ],
     ),
   );
@@ -486,116 +1003,142 @@ Future<Uint8List> buildFinalBillPdf({
   );
   // What was actually charged, once it is known; the estimate until then.
   final total = order.finalPrice ?? order.estimatedPrice;
+  final warranty = order.warrantyUntil == null
+      ? defaultRepairWarranty
+      : 'Repair warranty: ${order.warrantyDays} days, until '
+            '${_dayOf(order.warrantyUntil)}. It covers the work done on this '
+            'bill. $defaultRepairWarranty';
   doc.addPage(
     pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(24),
+      pageTheme: _pageTheme(shop),
       build: (_) => [
         _header(
           shop,
-          shop.chargesGst ? 'SERVICE — TAX INVOICE' : 'SERVICE — FINAL BILL',
+          shop.chargesGst ? 'SERVICE TAX INVOICE' : 'FINAL SERVICE BILL',
+          meta: ['Order: ${order.orderNumber}', _date(order.receivedAt)],
         ),
-        pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  _row('Order', order.orderNumber),
-                  _row('Customer', order.customerName),
-                  _row('Phone', order.customerPhone),
-                  if (order.customerAddress.isNotEmpty)
-                    _row('Address', order.customerAddress),
-                  _row('Device', order.device),
-                  _row('IMEI', order.imei),
-                ],
-              ),
+        _twoPanels(
+          _panel('Customer', [
+            pw.Text(
+              order.customerName.isEmpty ? '-' : order.customerName,
+              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
             ),
-            pw.SizedBox(width: 12),
-            // Wide enough for "30/11/2026 09:17 PM" on one line
-            // (report 2 #17).
-            pw.SizedBox(
-              width: 210,
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  _row('Received', _date(order.receivedAt), labelWidth: 62),
-                  _row('Completed', _date(order.completedAt), labelWidth: 62),
-                  _row('Status', order.status, labelWidth: 62),
-                ],
-              ),
+            if (order.customerPhone.isNotEmpty)
+              pw.Text('Ph: ${order.customerPhone}', style: _small),
+            if (order.customerAddress.isNotEmpty)
+              pw.Text(order.customerAddress, style: _small),
+          ]),
+          _panel('Product', [
+            pw.Text(
+              order.device.isEmpty ? '-' : order.device,
+              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
             ),
-          ],
+            if (order.imei.isNotEmpty)
+              pw.Text('IMEI: ${order.imei}', style: _small),
+            if (order.technician.isNotEmpty)
+              pw.Text('Technician: ${order.technician}', style: _small),
+            pw.Text(
+              'Completion Date: ${_date(order.completedAt)}',
+              style: _small,
+            ),
+          ]),
         ),
+        pw.SizedBox(height: 8),
         // What the customer came in with is the complaint, not the work
         // (report 2 #23); the parts fitted follow it.
-        _section('Complaint'),
-        for (final complaint in order.complaints)
-          pw.Text('· $complaint', style: _small),
-        if (order.complaintNotes.isNotEmpty)
-          pw.Text(order.complaintNotes, style: _small),
-        if (order.partsUsed.isNotEmpty) ...[
-          _section('Parts fitted'),
-          for (final part in order.partsUsed)
-            pw.Text('· ${part.name} × ${part.quantity}', style: _small),
-        ],
-        pw.SizedBox(height: 10),
+        _twoPanels(
+          _panel('Issues Reported', [
+            for (final complaint in order.complaints)
+              pw.Text('•  $complaint', style: _small),
+            if (order.complaintNotes.isNotEmpty)
+              pw.Text('•  ${order.complaintNotes}', style: _small),
+            if (order.complaints.isEmpty && order.complaintNotes.isEmpty)
+              pw.Text('-', style: _small),
+          ]),
+          _panel('Work Done / Solution', [
+            if (order.partsUsed.isEmpty)
+              pw.Text('Service completed successfully.', style: _small)
+            else
+              for (final part in order.partsUsed)
+                pw.Text(
+                  '•  ${part.name} × ${part.quantity} fitted',
+                  style: _small,
+                ),
+          ]),
+        ),
+        pw.SizedBox(height: 8),
         pw.Align(
           alignment: pw.Alignment.centerRight,
           child: pw.SizedBox(
-            width: 220,
-            child: pw.Column(
-              children: [
+            width: 250,
+            child: _panel('Payment Summary', [
+              _totalRow('Service charge', rupees(total)),
+              if (order.advancePaid > 0)
+                _totalRow('Advance paid', '- ${rupees(order.advancePaid)}'),
+              ..._gstRows(
+                shop.chargesGst ? gstInclusive(total, shop.gstRate) : null,
+              ),
+              pw.SizedBox(height: 2),
+              _netTotal('Total Amount', rupees(total)),
+              pw.SizedBox(height: 4),
+              // More was paid in advance than the charge: the bill says the
+              // difference went back, so it adds up.
+              if (order.advancePaid > total)
                 _totalRow(
-                  'Service charge',
-                  rupees(total),
-                  bold: order.advancePaid <= 0,
-                ),
-                if (order.advancePaid > 0) ...[
-                  _totalRow('Less advance', '- ${rupees(order.advancePaid)}'),
-                  // More was paid in advance than the charge: the bill says
-                  // the difference went back, so it adds up.
-                  if (order.advancePaid > total)
-                    _totalRow(
-                      'Change given back',
-                      rupees(order.advancePaid - total),
-                      bold: true,
-                    )
-                  else
-                    _totalRow(
-                      'Balance to pay',
+                  'Change given back',
+                  rupees(order.advancePaid - total),
+                  bold: true,
+                )
+              else if (order.toCollect > 0)
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text('Balance Due', style: _bold8),
+                    pw.Text(
                       rupees(order.toCollect),
-                      bold: true,
+                      style: pw.TextStyle(
+                        fontSize: 10,
+                        fontWeight: pw.FontWeight.bold,
+                        color: _owed,
+                      ),
                     ),
-                ],
-                ..._gstRows(
-                  shop.chargesGst ? gstInclusive(total, shop.gstRate) : null,
+                  ],
+                )
+              else
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text('Status', style: _bold8),
+                    pw.Text(
+                      'FULLY PAID',
+                      style: pw.TextStyle(
+                        fontSize: 9,
+                        fontWeight: pw.FontWeight.bold,
+                        color: _paid,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+            ]),
           ),
         ),
         pw.SizedBox(height: 6),
         pw.Text(amountInWords(total), style: _bold8),
-        if (order.warrantyUntil != null) ...[
-          pw.SizedBox(height: 6),
-          pw.Text(
-            'Repair warranty: ${order.warrantyDays} days, until '
-            '${_date(order.warrantyUntil).split(' ').first}. '
-            'Covers the work done on this bill.',
-            style: _small,
-          ),
-        ],
-        pw.SizedBox(height: 24),
-        pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          children: [
-            pw.Text('Customer signature — phone received', style: _small),
-            pw.Text('For ${shop.name}', style: _small),
-          ],
-        ),
         pw.SizedBox(height: 8),
+        _termsBlock('WARRANTY TERMS & CONDITIONS', [warranty]),
+        pw.SizedBox(height: 14),
+        _signatures(
+          customerLabel: 'Customer Signature:',
+          customerNote: 'Phone received in good condition',
+          shop: shop,
+          rightName: order.technician.isEmpty
+              ? 'Technician'
+              : 'Technician: ${order.technician}',
+          rightLabel: 'For ${shop.name}',
+          seal: false,
+          copy: 'Customer Copy',
+        ),
+        pw.SizedBox(height: 4),
         pw.Text(shop.footer, style: const pw.TextStyle(fontSize: 7)),
       ],
     ),
@@ -621,88 +1164,97 @@ Future<Uint8List> buildVisitFinalBillPdf({
   final balance = orders.fold<num>(0, (t, o) => t + o.toCollect);
   doc.addPage(
     pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(24),
+      pageTheme: _pageTheme(shop),
       build: (_) => [
         _header(
           shop,
-          shop.chargesGst ? 'SERVICE — TAX INVOICE' : 'SERVICE — FINAL BILL',
+          shop.chargesGst ? 'SERVICE TAX INVOICE' : 'FINAL SERVICE BILL',
+          meta: [
+            'Orders: ${[for (final o in orders) o.orderNumber].join(', ')}',
+          ],
         ),
-        _row('Customer', first.customerName),
-        _row('Phone', first.customerPhone),
-        if (first.customerAddress.isNotEmpty)
-          _row('Address', first.customerAddress),
-        _row('Orders', [for (final o in orders) o.orderNumber].join(', ')),
-        _section('Phones repaired'),
-        for (final o in orders)
-          pw.Padding(
-            padding: const pw.EdgeInsets.only(bottom: 6),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                _totalRow(
-                  '${o.orderNumber}  ${o.device}',
-                  rupees(charge(o)),
-                  bold: true,
-                ),
-                if (o.imei.isNotEmpty) pw.Text('IMEI ${o.imei}', style: _small),
-                // Named as what it is: the complaint, then the parts fitted
-                // (report 2 #23, the same on the one-phone bill).
-                pw.Text(
-                  'Complaint: ${[if (o.complaints.isNotEmpty) o.complaints.join(', '), if (o.complaintNotes.isNotEmpty) o.complaintNotes].join(' · ').ifEmpty('-')}',
-                  style: _small,
-                ),
-                if (o.partsUsed.isNotEmpty)
-                  pw.Text(
-                    'Parts fitted: ${[for (final p in o.partsUsed) '${p.name} × ${p.quantity}'].join(', ')}',
-                    style: _small,
-                  ),
-                if (o.warrantyUntil != null)
-                  pw.Text(
-                    'Warranty ${o.warrantyDays} days, until '
-                    '${_date(o.warrantyUntil).split(' ').first}',
-                    style: _small,
-                  ),
-              ],
-            ),
+        _panel('Customer', [
+          pw.Text(
+            first.customerName.isEmpty ? '-' : first.customerName,
+            style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
           ),
-        pw.SizedBox(height: 6),
+          if (first.customerPhone.isNotEmpty)
+            pw.Text('Ph: ${first.customerPhone}', style: _small),
+          if (first.customerAddress.isNotEmpty)
+            pw.Text(first.customerAddress, style: _small),
+        ]),
+        pw.SizedBox(height: 8),
+        _brandTable(
+          headers: const ['S.No', 'Phone and work done', 'Amount'],
+          rightAligned: const {2},
+          widths: {
+            0: const pw.FixedColumnWidth(30),
+            1: const pw.FlexColumnWidth(),
+            2: const pw.FixedColumnWidth(80),
+          },
+          rows: [
+            for (final (n, o) in orders.indexed)
+              [
+                '${n + 1}',
+                [
+                  '${o.orderNumber}  ${o.device}',
+                  if (o.imei.isNotEmpty) 'IMEI ${o.imei}',
+                  // Named as what it is: the complaint, then the parts
+                  // fitted (report 2 #23, the same on the one-phone bill).
+                  'Complaint: ${[if (o.complaints.isNotEmpty) o.complaints.join(', '), if (o.complaintNotes.isNotEmpty) o.complaintNotes].join(' · ').ifEmpty('-')}',
+                  if (o.partsUsed.isNotEmpty)
+                    'Parts fitted: ${[for (final p in o.partsUsed) '${p.name} × ${p.quantity}'].join(', ')}',
+                  if (o.warrantyUntil != null)
+                    'Warranty ${o.warrantyDays} days, until '
+                        '${_dayOf(o.warrantyUntil)}',
+                ].join('\n'),
+                formatIndianNumber(charge(o)),
+              ],
+          ],
+        ),
+        pw.SizedBox(height: 8),
         pw.Align(
           alignment: pw.Alignment.centerRight,
           child: pw.SizedBox(
-            width: 220,
+            width: 230,
             child: pw.Column(
               children: [
-                _totalRow('Total', rupees(total), bold: advance <= 0),
-                if (advance > 0) ...[
+                if (advance > 0)
                   _totalRow('Less advance', '- ${rupees(advance)}'),
-                  if (advance > total)
-                    _totalRow(
-                      'Change given back',
-                      rupees(advance - total),
-                      bold: true,
-                    )
-                  else
-                    _totalRow('Balance to pay', rupees(balance), bold: true),
-                ],
                 ..._gstRows(
                   shop.chargesGst ? gstInclusive(total, shop.gstRate) : null,
                 ),
+                pw.SizedBox(height: 2),
+                _netTotal('Total Amount', rupees(total)),
+                pw.SizedBox(height: 4),
+                if (advance > total)
+                  _totalRow(
+                    'Change given back',
+                    rupees(advance - total),
+                    bold: true,
+                  )
+                else if (balance > 0)
+                  _totalRow('Balance to pay', rupees(balance), bold: true)
+                else
+                  _totalRow('Status', 'FULLY PAID', bold: true),
               ],
             ),
           ),
         ),
         pw.SizedBox(height: 6),
         pw.Text(amountInWords(total), style: _bold8),
-        pw.SizedBox(height: 24),
-        pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          children: [
-            pw.Text('Customer signature — phones received', style: _small),
-            pw.Text('For ${shop.name}', style: _small),
-          ],
-        ),
         pw.SizedBox(height: 8),
+        _termsBlock('WARRANTY TERMS & CONDITIONS', [defaultRepairWarranty]),
+        pw.SizedBox(height: 14),
+        _signatures(
+          customerLabel: 'Customer Signature:',
+          customerNote: 'Phones received in good condition',
+          shop: shop,
+          rightLabel: 'For ${shop.name}',
+          seal: false,
+          copy: 'Customer Copy',
+        ),
+        pw.SizedBox(height: 4),
         pw.Text(shop.footer, style: const pw.TextStyle(fontSize: 7)),
       ],
     ),
@@ -735,55 +1287,60 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
 
   doc.addPage(
     pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(24),
+      pageTheme: _pageTheme(shop),
       build: (_) => [
-        _header(shop, 'MOBILE PURCHASE & SELLER DECLARATION'),
-        pw.Center(
-          child: pw.Text(
-            'FINAL SALE — NO RETURN, NO BUY-BACK',
-            style: pw.TextStyle(
-              fontSize: 8,
-              fontWeight: pw.FontWeight.bold,
-              color: PdfColors.red800,
-            ),
-          ),
+        _header(
+          shop,
+          'Mobile Purchase & Seller Declaration',
+          meta: [
+            'FINAL SALE — NO RETURN',
+            'Date: ${_dayOf(device.purchasedAt ?? device.createdAt)}',
+          ],
         ),
-        _section('Seller'),
-        _row('Name', device.sellerName),
-        _row('Phone', device.sellerPhone),
-        // For the police and the shop's own record.
-        _row('Address', device.sellerAddress),
-        _row('Other phone', device.sellerAltPhone),
-        _row('ID', device.sellerIdProof),
-        // Every ID type that was checked, the first and any more (B5).
-        if (device.extraIds.isNotEmpty)
-          _row(
-            'More ID checked',
-            device.extraIds
-                .map((e) => e.type)
-                .where((t) => t.isNotEmpty)
-                .join(', '),
-          ),
-        _row('Date', _date(device.purchasedAt ?? device.createdAt)),
+        _panel('Seller Details (person handing over the device)', [
+          _row('Name', device.sellerName),
+          _row('Mobile No.', device.sellerPhone),
+          _row('Alternate No.', device.sellerAltPhone),
+          _row('ID Type', device.sellerIdProof),
+          // Every ID type that was checked, the first and any more (B5).
+          if (device.extraIds.isNotEmpty)
+            _row(
+              'More ID checked',
+              device.extraIds
+                  .map((e) => e.type)
+                  .where((t) => t.isNotEmpty)
+                  .join(', '),
+            ),
+          // For the police and the shop's own record.
+          _row('Address', device.sellerAddress),
+        ]),
         for (final (n, d) in phones.indexed) ...[
-          _section(
-            phones.length > 1 ? 'Phone ${n + 1} of ${phones.length}' : 'Phone',
+          pw.SizedBox(height: 6),
+          _panel(
+            phones.length > 1
+                ? 'Device Details — phone ${n + 1} of ${phones.length}'
+                : 'Device Details',
+            [
+              _row('Brand / Model', [d.brand, d.model].join(' ').trim()),
+              _row('IMEI 1', d.imei),
+              _row('IMEI 2', d.imei2),
+              _row('Serial No.', d.serial),
+              _row('Colour', d.colour),
+              _row('RAM / Storage', d.memory),
+              _row(
+                'Condition Grade',
+                d.grade == null ? '' : 'Grade ${d.grade}',
+              ),
+              if (phones.length > 1) _row('Paid', rupees(d.purchasePrice)),
+            ],
           ),
-          _row('Device', [d.brand, d.model].join(' ').trim()),
-          _row('RAM / storage', d.memory),
-          _row('Colour', d.colour),
-          _row('IMEI 1', d.imei),
-          _row('IMEI 2', d.imei2),
-          _row('Serial', d.serial),
-          _row('Grade', d.grade ?? ''),
-          if (phones.length > 1) _row('Paid', rupees(d.purchasePrice)),
         ],
-        pw.SizedBox(height: 10),
+        pw.SizedBox(height: 8),
         pw.Container(
           padding: const pw.EdgeInsets.all(8),
           decoration: pw.BoxDecoration(
-            border: pw.Border.all(width: 0.6),
+            color: const PdfColor.fromInt(0xFFF5F8FF),
+            border: pw.Border.all(color: _brand, width: 1.2),
             borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
           ),
           child: pw.Row(
@@ -792,40 +1349,72 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
               pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text('Amount paid to seller', style: _small),
+                  pw.Text('Amount paid to seller', style: _bold8),
                   pw.Text(
                     amountInWords(paid),
-                    style: const pw.TextStyle(
-                      fontSize: 6.5,
-                      color: PdfColors.grey700,
-                    ),
+                    style: const pw.TextStyle(fontSize: 6.5, color: _muted),
                   ),
                 ],
               ),
               pw.Text(
                 rupees(paid),
                 style: pw.TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: pw.FontWeight.bold,
+                  color: _brand,
                 ),
               ),
             ],
           ),
         ),
-        _section('The seller declares'),
-        for (var i = 0; i < terms.length; i++)
-          pw.Padding(
-            padding: const pw.EdgeInsets.only(bottom: 3),
-            child: pw.Text(
-              '${i + 1}. ${terms[i]}',
-              style: const pw.TextStyle(fontSize: 7.5),
-            ),
+        pw.SizedBox(height: 8),
+        _panel('Final sale — no return, no buy-back', [
+          pw.Text(
+            'Once the seller hands over the device and receives the payment '
+            'stated above, the sale is final and irrevocable. The device '
+            'will not be returned to the seller under any circumstances. '
+            'The shop is free to repair, refurbish, resell or otherwise deal '
+            'with the device immediately, without any further notice or '
+            "consent from the seller.",
+            style: const pw.TextStyle(fontSize: 7.5),
           ),
+        ], border: _owed),
+        pw.SizedBox(height: 8),
+        _panel("Seller's Declaration", [
+          for (var i = 0; i < terms.length; i++)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 3),
+              child: pw.Text(
+                '${i + 1}. ${terms[i]}',
+                style: const pw.TextStyle(fontSize: 7.5),
+              ),
+            ),
+        ]),
+        pw.SizedBox(height: 8),
+        _panel(
+          'Important notice',
+          [
+            pw.Text(
+              'Selling a stolen or lost mobile phone, or any device that does '
+              'not belong to you, is a criminal offence. Altering, removing or '
+              'misrepresenting an IMEI number is also an offence under '
+              "applicable law. This shop records the seller's identity and the "
+              'device IMEI for every purchase and will co-operate fully with '
+              'the police and other authorities in any investigation. Giving '
+              'false information on this form may result in criminal '
+              'proceedings.',
+              style: const pw.TextStyle(fontSize: 7),
+            ),
+          ],
+          fill: const PdfColor.fromInt(0xFFFFF7ED),
+          border: const PdfColor.fromInt(0xFFF59E0B),
+        ),
         pw.SizedBox(height: 14),
         pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.end,
           children: [
             pw.Expanded(
+              flex: 5,
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
@@ -840,18 +1429,21 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
                     pw.SizedBox(height: 100),
                   pw.Container(height: 0.6, color: PdfColors.grey600),
                   pw.SizedBox(height: 2),
+                  pw.Text("Seller's Signature", style: _bold8),
                   pw.Text(
-                    "Seller's signature",
-                    style: const pw.TextStyle(fontSize: 7.5),
+                    'I have read and understood the above and I agree to it.',
+                    style: const pw.TextStyle(fontSize: 6.5, color: _muted),
                   ),
+                  if (device.sellerName.isNotEmpty)
+                    pw.Text(
+                      'Name: ${device.sellerName}',
+                      style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+                    ),
                   if (device.agreementAcceptedAt != null)
                     pw.Text(
                       'Read to the seller and agreed on '
                       '${_date(device.agreementAcceptedAt)}',
-                      style: const pw.TextStyle(
-                        fontSize: 6.5,
-                        color: PdfColors.grey700,
-                      ),
+                      style: const pw.TextStyle(fontSize: 6.5, color: _muted),
                     ),
                   if (device.sellerIdVerified)
                     pw.Text(
@@ -865,22 +1457,40 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
                 ],
               ),
             ),
-            pw.SizedBox(width: 24),
+            pw.SizedBox(width: 14),
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Container(
+                  width: 70,
+                  height: 70,
+                  alignment: pw.Alignment.center,
+                  decoration: pw.BoxDecoration(
+                    border: pw.Border.all(color: _hair, width: 0.8),
+                  ),
+                  child: pw.Text(
+                    'Left thumb',
+                    style: const pw.TextStyle(fontSize: 6.5, color: _hair),
+                  ),
+                ),
+                pw.SizedBox(height: 2),
+                pw.Text('Thumb Impression', style: _bold8),
+              ],
+            ),
+            pw.SizedBox(width: 14),
             pw.Expanded(
+              flex: 4,
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.SizedBox(height: 34),
                   pw.Container(height: 0.6, color: PdfColors.grey600),
                   pw.SizedBox(height: 2),
-                  pw.Text(
-                    'For ${shop.name}',
-                    style: const pw.TextStyle(fontSize: 7.5),
-                  ),
+                  pw.Text('For ${shop.name}', style: _bold8),
                   if (staffName.isNotEmpty)
                     pw.Text(
                       staffName,
-                      style: const pw.TextStyle(fontSize: 6.5),
+                      style: const pw.TextStyle(fontSize: 6.5, color: _muted),
                     ),
                 ],
               ),
@@ -888,9 +1498,21 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
           ],
         ),
         pw.SizedBox(height: 10),
-        pw.Text(
-          'Two copies to be signed — one kept by the shop, one given to the seller.',
-          style: const pw.TextStyle(fontSize: 6.5, color: PdfColors.grey700),
+        pw.Container(height: 1.5, color: _brand),
+        pw.SizedBox(height: 3),
+        pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Text(
+              'Two copies to be signed — one kept by the shop, one given to '
+              'the seller.',
+              style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+            ),
+            pw.Text(
+              'Shop Copy / Seller Copy',
+              style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+            ),
+          ],
         ),
       ],
     ),

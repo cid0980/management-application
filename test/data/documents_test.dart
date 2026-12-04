@@ -10,6 +10,7 @@ import 'package:fm_shop/domain/reports/cash_book.dart';
 import 'package:fm_shop/domain/reports/position.dart';
 import 'package:fm_shop/domain/reports/sales_breakdown.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart';
+import 'package:fm_shop/domain/sales/payment_methods.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
@@ -349,5 +350,32 @@ void main() {
     );
     expect(_isPdf(await buildInvoicePdf(sale: bill, shop: gstShop)), isTrue);
     expect(const ShopHeader(name: 'x', gstRate: 18).chargesGst, isFalse);
+  });
+
+  test('a financed bill and a bill with the shop\'s own terms build', () async {
+    final financed = Sale(
+      id: 's10',
+      invoiceNumber: 'INV-2',
+      status: SaleStatus.completed,
+      paymentMethod: kFinanceProviders.first,
+      financeRef: 'LN-778',
+      amountPaid: 3000,
+      completedAt: DateTime(2026, 11, 22),
+      soldBy: 'Suresh',
+      items: const [SaleItem(description: 'Vivo Y21', unitPrice: 13000)],
+    );
+    expect(financed.isFinanced, isTrue);
+    expect(
+      _isPdf(
+        await buildInvoicePdf(
+          sale: financed,
+          shop: _shop,
+          terms: const ['No exchange after 3 days.'],
+        ),
+      ),
+      isTrue,
+    );
+    expect(defaultInvoiceTerms, isNotEmpty);
+    expect(defaultServiceTerms, isNotEmpty);
   });
 }
