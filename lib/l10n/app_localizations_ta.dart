@@ -7820,6 +7820,51 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idDetailsRemove => 'இந்த விவரங்களை நீக்கு';
 
   @override
+  String get punchNotReadyTitle => 'பஞ்ச் இன்னும் தயாராகவில்லை';
+
+  @override
+  String get punchGapLocation => 'கடையின் இடம் அமைக்கப்படவில்லை';
+
+  @override
+  String get punchGapHours => 'திறக்கும், மூடும் நேரம் அமைக்கப்படவில்லை';
+
+  @override
+  String get punchGapPay => 'உங்கள் சம்பளம் அமைக்கப்படவில்லை';
+
+  @override
+  String get punchAskOwner =>
+      'இதை அமைப்புகளில் முடிக்க உரிமையாளரிடம் கேளுங்கள். பிறகு பஞ்ச் செய்யலாம்.';
+
+  @override
+  String get punchOpenSetup => 'வருகைப் பதிவை அமை';
+
+  @override
+  String get punchOwnerSetPay =>
+      'ஒவ்வொரு ஊழியரின் சம்பளத்தையும் அவர்களின் வருகைப் பக்கத்தில் அமையுங்கள்.';
+
+  @override
+  String get salOvertimeRate =>
+      'கூடுதல் நேரத்திற்கு ஒரு மணிக்கான சம்பளம் (விருப்பம்)';
+
+  @override
+  String get salOvertimeHelp =>
+      'கடையின் ஓவர்டைம் தொகையைப் பயன்படுத்த காலியாக விடுங்கள். இவருக்கு ஓவர்டைம் சம்பளம் இல்லை என்றால் 0 என டைப் செய்யுங்கள்.';
+
+  @override
+  String get salBasisHint =>
+      'மாதம் என்பது முழு நேர ஊழியர்களுக்கு. நாள் அல்லது மணி என்பது பகுதி நேர ஊழியர்களுக்கு.';
+
+  @override
+  String get salPrintSlip => 'சம்பளச் சீட்டை அச்சிடு';
+
+  @override
+  String get salPrintAllSlips => 'எல்லா சம்பளச் சீட்டுகளையும் அச்சிடு';
+
+  @override
+  String get salSlipNothing =>
+      'இந்த மாதத்திற்கு யாருக்கும் சம்பளம் அமைக்கப்படவில்லை.';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

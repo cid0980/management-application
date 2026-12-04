@@ -96,7 +96,7 @@ List<WorkDay> workDays(
       }
       final w = dayOf(start.at);
       w.minutes += p.at.difference(start.at).inMinutes;
-      if (closes != null && rules.overtimePerHour > 0) {
+      if (closes != null) {
         final d = _day(start.at);
         final closeAt = DateTime(
           d.year,

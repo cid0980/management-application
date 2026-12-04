@@ -17,6 +17,11 @@ enum PunchOutcome {
 
   /// Refused by the punch check (a second "In" with no "Out" — A5).
   refused,
+
+  /// The owner has not finished setting up attendance (shop location,
+  /// opening hours, this person's pay): nothing is written and no request
+  /// is offered, because a punch without them means nothing.
+  notSetUp,
 }
 
 class PunchResult {
@@ -26,6 +31,7 @@ class PunchResult {
     this.distanceM,
     this.problem,
     this.fix,
+    this.gaps = const [],
   });
   final PunchOutcome outcome;
 
@@ -35,6 +41,9 @@ class PunchResult {
   final PunchProblem? problem;
   final RequestReason? reason;
   final double? distanceM;
+
+  /// With [PunchOutcome.notSetUp]: what is still missing.
+  final List<PunchSetup> gaps;
 }
 
 /// Where a punch has got to, so the button can say so.
@@ -42,8 +51,10 @@ enum PunchStage { readingLocation, saving }
 
 /// THE PUNCH BUTTON'S WORK
 ///
-/// The location is read only when the shop checks it, and only now (never
-/// in the background). Outside the shop, no location, or offline: nothing is
+/// Nothing is recorded until the owner has set the shop's location, the
+/// opening hours and (for staff) their pay.
+///
+/// The location is read only now (never in the background). Outside the shop, no location, or offline: nothing is
 /// written, and the person can send it to the owner instead.
 Future<PunchResult> punchNow({
   required AttendanceRepository repo,
@@ -51,8 +62,16 @@ Future<PunchResult> punchNow({
   required String uid,
   required PunchKind kind,
   void Function(PunchStage stage)? onStage,
+
+  /// Staff need a pay rate before they can punch; the owner does not.
+  bool needsPay = false,
+  num payRate = 0,
 }) async {
   final AttendanceRules rules = repo.rules;
+  final gaps = punchSetupGaps(rules, needsPay: needsPay, payRate: payRate);
+  if (gaps.isNotEmpty) {
+    return PunchResult(PunchOutcome.notSetUp, gaps: gaps);
+  }
   double? lat, lng, acc, dist;
   if (rules.checksLocation) {
     onStage?.call(PunchStage.readingLocation);

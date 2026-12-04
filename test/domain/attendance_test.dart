@@ -213,21 +213,26 @@ void main() {
       expect(d.open, isTrue);
     });
 
-    test('overtime is the time after closing, only with a rate', () {
-      const r = AttendanceRules(closesAt: '20:00', overtimePerHour: 50);
-      final d = workDays(
-        [pin(DateTime(2026, 12, 1, 10)), pout(DateTime(2026, 12, 1, 21, 30))],
-        r,
-        now: now,
-      ).single;
-      expect(d.overtimeMin, 90);
-      final none = workDays(
-        [pin(DateTime(2026, 12, 1, 10)), pout(DateTime(2026, 12, 1, 21, 30))],
-        const AttendanceRules(closesAt: '20:00'),
-        now: now,
-      ).single;
-      expect(none.overtimeMin, 0);
-    });
+    test(
+      'overtime is the time after closing, counted with or without a shop rate',
+      () {
+        const r = AttendanceRules(closesAt: '20:00', overtimePerHour: 50);
+        final d = workDays(
+          [pin(DateTime(2026, 12, 1, 10)), pout(DateTime(2026, 12, 1, 21, 30))],
+          r,
+          now: now,
+        ).single;
+        expect(d.overtimeMin, 90);
+        final none = workDays(
+          [pin(DateTime(2026, 12, 1, 10)), pout(DateTime(2026, 12, 1, 21, 30))],
+          const AttendanceRules(closesAt: '20:00'),
+          now: now,
+        ).single;
+        // Counted anyway: a person may have their own rate. The pay is 0 when
+        // neither the shop nor the person has one (see the salary tests).
+        expect(none.overtimeMin, 90);
+      },
+    );
   });
 
   group('the month', () {

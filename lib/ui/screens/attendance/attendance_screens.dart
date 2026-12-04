@@ -18,6 +18,10 @@ import '../../../data/attendance/punch_action.dart';
 import '../../../data/shop_repository.dart';
 import '../../../data/attendance/salary_repository.dart';
 import 'salary_card.dart';
+import '../../../data/printing/documents.dart';
+import '../../../domain/attendance/salary.dart';
+import '../../printing/print_sheet.dart';
+import '../../../domain/attendance/attendance_rules.dart';
 import '../../../domain/attendance/day_sheet.dart';
 import '../../../domain/attendance/punch.dart';
 import '../../../domain/attendance/punch_checks.dart';
@@ -105,6 +109,37 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
   /// What the punch is doing now, for the button to say.
   PunchStage? _stage;
 
+  /// What is still not set that a punch needs (empty: ready). The owner needs
+  /// the shop's spot and hours; staff also need their pay. Until the pay rates
+  /// have been read, pay is not held against anybody.
+  List<PunchSetup> _gaps(AttendanceRepository repo) {
+    final me = context.read<AuthState>();
+    final salary = _salaryOrNull(context, watch: true);
+    final judgePay =
+        !me.isAdmin &&
+        salary != null &&
+        salary.ratesLoaded &&
+        salary.error == null;
+    return punchSetupGaps(
+      repo.rules,
+      needsPay: judgePay,
+      payRate: salary?.rates[me.user?.uid]?.rate ?? 0,
+    );
+  }
+
+  static SalaryRepository? _salaryOrNull(
+    BuildContext context, {
+    bool watch = false,
+  }) {
+    try {
+      return watch
+          ? context.watch<SalaryRepository>()
+          : context.read<SalaryRepository>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   Future<void> _punch(AttendanceRepository repo, PunchKind kind) async {
     final auth = context.read<AuthState>();
     final me = auth.user;
@@ -117,6 +152,8 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       reader: _reader(context),
       uid: me.uid,
       kind: kind,
+      needsPay: !auth.isAdmin && (_salaryOrNull(context)?.ratesLoaded ?? false),
+      payRate: _salaryOrNull(context)?.rates[me.uid]?.rate ?? 0,
       onStage: (stage) {
         if (mounted) setState(() => _stage = stage);
       },
@@ -134,6 +171,12 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
               kind == PunchKind.pin ? l10n.attPunchedIn : l10n.attPunchedOut,
             ),
           ),
+        );
+      case PunchOutcome.notSetUp:
+        // The card already says what is missing; this only covers a tap that
+        // raced the rules arriving.
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.punchNotReadyTitle)),
         );
       case PunchOutcome.mocked:
         messenger.showSnackBar(SnackBar(content: Text(l10n.attMocked)));
@@ -241,6 +284,68 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
     }
   }
 
+  /// In place of the punch button while the owner has not finished setting
+  /// up attendance: what is missing, and who has to fix it.
+  Widget _notReady(BuildContext context, List<PunchSetup> gaps) {
+    final l10n = context.l10n;
+    final isAdmin = context.read<AuthState>().isAdmin;
+    final theme = Theme.of(context);
+    String say(PunchSetup g) => switch (g) {
+      PunchSetup.location => l10n.punchGapLocation,
+      PunchSetup.hours => l10n.punchGapHours,
+      PunchSetup.pay => l10n.punchGapPay,
+    };
+    return Card(
+      key: const Key('punch-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          key: const Key('punch-not-ready'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.info_outline, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.punchNotReadyTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final g in gaps)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('•  '),
+                    Expanded(
+                      child: Text(say(g), key: Key('punch-gap-${g.name}')),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 6),
+            if (isAdmin) ...[
+              FilledButton(
+                key: const Key('punch-setup'),
+                onPressed: () => openPage(context, '/settings/attendance'),
+                child: Text(l10n.punchOpenSetup),
+              ),
+              if (gaps.contains(PunchSetup.pay))
+                Text(l10n.punchOwnerSetPay, style: theme.textTheme.bodySmall),
+            ] else
+              Text(l10n.punchAskOwner, style: theme.textTheme.bodyMedium),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final repo = attendanceOf(context);
@@ -280,6 +385,8 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         ),
       );
     }
+    final gaps = _gaps(repo);
+    if (gaps.isNotEmpty) return _notReady(context, gaps);
     final now = DateTime.now();
     final mine = repo.punches.where((p) => p.uid == me.uid && !p.voided);
     final today = mine.where((p) => isSameDay(p.at.toLocal(), now)).toList()
@@ -696,6 +803,16 @@ class AttendanceScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (_PunchCardState._salaryOrNull(context) != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('payslips-all'),
+                onPressed: () => _printAllPayslips(context, repo, members),
+                icon: const Icon(Icons.print_outlined),
+                label: Text(l10n.salPrintAllSlips),
+              ),
+            ),
           const SizedBox(height: 16),
           Text(
             l10n.attRequests,
@@ -1272,4 +1389,111 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
       await repo.voidPunch(p.id, reason: reason.text.trim(), by: me);
     }
   }
+}
+
+/// Pay slips for the whole team in one go: the month is picked (this one so
+/// far, or the last), and everybody who has pay set gets a page. A month
+/// already saved or paid prints as it was saved; any other is worked out now
+/// from the punches.
+Future<void> _printAllPayslips(
+  BuildContext context,
+  AttendanceRepository repo,
+  List<ShopMember> members,
+) async {
+  final l10n = context.l10n;
+  final now = DateTime.now();
+  final months = [
+    DateTime(now.year, now.month),
+    DateTime(now.year, now.month - 1),
+  ];
+  final picked = await showModalBottomSheet<DateTime>(
+    context: context,
+    useRootNavigator: true,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final m in months)
+            ListTile(
+              key: Key('payslips-month-${m.year}-${m.month}'),
+              leading: const Icon(Icons.calendar_month_outlined),
+              title: Text('${m.month.toString().padLeft(2, '0')}/${m.year}'),
+              onTap: () => Navigator.pop(ctx, m),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (picked == null || !context.mounted) return;
+  final salary = context.read<SalaryRepository>();
+  await salary.load();
+  final slips = payslipsFor(
+    members: members,
+    salary: salary,
+    punches: repo.punches,
+    rules: repo.rules,
+    year: picked.year,
+    month: picked.month,
+    now: DateTime.now(),
+  );
+  if (!context.mounted) return;
+  if (slips.isEmpty) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.salSlipNothing)));
+    return;
+  }
+  await showPrintSheet(
+    context,
+    title: l10n.salPrintAllSlips,
+    fileName: 'payslips-${picked.year}-${picked.month}',
+    build: (shop, _) => buildPayslipsPdf(shop: shop, slips: slips),
+  );
+}
+
+/// A payslip for each member with pay set. Pure, so it can be tested.
+List<Payslip> payslipsFor({
+  required List<ShopMember> members,
+  required SalaryRepository salary,
+  required Iterable<Punch> punches,
+  required AttendanceRules rules,
+  required int year,
+  required int month,
+  required DateTime now,
+}) {
+  final out = <Payslip>[];
+  for (final m in members) {
+    final rate = salary.rates[m.uid];
+    if (rate == null) continue;
+    final id = SalaryMonth.monthId(m.uid, year, month);
+    final saved = salary.months.where((x) => x.id == id).firstOrNull;
+    if (saved != null && saved.paid) {
+      out.add(Payslip(name: m.label, month: saved));
+      continue;
+    }
+    final summary = monthSummary(
+      punches.where((p) => p.uid == m.uid),
+      rules,
+      year: year,
+      month: month,
+      now: now,
+      since: m.addedAt,
+    );
+    if (summary.noPay) continue;
+    out.add(
+      Payslip(
+        name: m.label,
+        month: calculateSalary(
+          uid: m.uid,
+          year: year,
+          month: month,
+          rate: rate,
+          rules: rules,
+          summary: summary,
+          advances: salary.advances,
+          lines: saved?.lines ?? const [],
+        ),
+      ),
+    );
+  }
+  return out;
 }

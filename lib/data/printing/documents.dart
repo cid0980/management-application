@@ -25,6 +25,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../domain/common/money.dart';
+import '../../domain/attendance/salary.dart';
 import '../../domain/customers/customer.dart' show kIdTypes;
 import '../../domain/customers/id_proof.dart' show splitIdProof;
 import '../../domain/inventory/second_hand_device.dart';
@@ -1700,6 +1701,184 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
   );
   return doc.save();
 }
+
+/// One person's payslip: [name] and their month as worked out.
+class Payslip {
+  const Payslip({required this.name, required this.month, this.role = ''});
+  final String name;
+  final String role;
+  final SalaryMonth month;
+}
+
+const _monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// PAYSLIPS — one A5 page for each person: what they earned, what came off,
+/// and what they are handed. One person or the whole team goes through here,
+/// so printing "all staff" is the same page repeated, not another layout.
+Future<Uint8List> buildPayslipsPdf({
+  required ShopHeader shop,
+  required List<Payslip> slips,
+}) async {
+  final doc = pw.Document(theme: _theme, title: 'Payslips');
+  for (final slip in slips) {
+    final m = slip.month;
+    final basisWord = switch (m.basis) {
+      PayBasis.monthly => 'Monthly salary',
+      PayBasis.daily => 'Daily pay',
+      PayBasis.hourly => 'Hourly pay',
+    };
+    final rateWord = switch (m.basis) {
+      PayBasis.monthly => '${rupees(m.rate)} a month',
+      PayBasis.daily => '${rupees(m.rate)} a day',
+      PayBasis.hourly => '${rupees(m.rate)} an hour',
+    };
+    pw.Widget money(String label, num amount, {bool bold = false}) => _totalRow(
+      label,
+      amount < 0 ? '- ${rupees(-amount)}' : rupees(amount),
+      bold: bold,
+    );
+    doc.addPage(
+      pw.Page(
+        pageTheme: _pageTheme(shop, format: PdfPageFormat.a5, margin: 22),
+        build: (_) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
+            _header(
+              shop,
+              'PAYSLIP',
+              meta: ['${_monthNames[m.month - 1]} ${m.year}'],
+            ),
+            pw.SizedBox(height: 8),
+            _panel('Employee', [
+              _grid([
+                ('Name', slip.name),
+                ('Role', slip.role),
+                ('Pay type', basisWord),
+                ('Rate', rateWord),
+              ]),
+            ]),
+            pw.SizedBox(height: 6),
+            _panel('Attendance', [
+              _grid([
+                ('Days worked', _plain(m.daysWorked)),
+                ('Hours worked', _plain(m.hours)),
+                ('Late marks', '${m.lateMarks}'),
+                ('Overtime hours', _plain(m.overtimeHours)),
+              ]),
+            ]),
+            pw.SizedBox(height: 6),
+            _panel('Earnings', [
+              money(basisWord, m.gross),
+              if (m.overtimePay > 0)
+                money('Overtime (${_plain(m.overtimeHours)} h)', m.overtimePay),
+              for (final l in m.lines)
+                if (l.amount > 0) money(l.label, l.amount),
+            ]),
+            pw.SizedBox(height: 6),
+            _panel('Deductions', [
+              if (m.lateDeduction > 0)
+                money('Late marks (${m.lateMarks})', -m.lateDeduction),
+              if (m.advances > 0) money('Advances taken', -m.advances),
+              if (m.carriedIn > 0)
+                money('Carried from last month', -m.carriedIn),
+              for (final l in m.lines)
+                if (l.amount < 0) money(l.label, l.amount),
+              if (m.lateDeduction <= 0 &&
+                  m.advances <= 0 &&
+                  m.carriedIn <= 0 &&
+                  !m.lines.any((l) => l.amount < 0))
+                pw.Text('None', style: _small),
+            ]),
+            pw.SizedBox(height: 8),
+            pw.Container(
+              padding: const pw.EdgeInsets.all(8),
+              decoration: pw.BoxDecoration(
+                color: _tint,
+                border: pw.Border.all(color: _brand, width: 1.2),
+                borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
+              ),
+              child: pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text('Net pay', style: _bold8),
+                      pw.Text(
+                        m.net > 0 ? amountInWords(m.net) : '',
+                        style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+                      ),
+                    ],
+                  ),
+                  pw.Text(
+                    m.net < 0 ? '- ${rupees(-m.net)}' : rupees(m.net),
+                    style: pw.TextStyle(
+                      fontSize: 14,
+                      fontWeight: pw.FontWeight.bold,
+                      color: _brand,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            pw.SizedBox(height: 4),
+            pw.Text(
+              m.paid
+                  ? 'Paid on ${_dayOf(m.paidAt)}'
+                        '${m.method.isEmpty ? '' : ' by ${m.method}'}'
+                  : 'Not paid yet',
+              style: const pw.TextStyle(fontSize: 7.5, color: _muted),
+            ),
+            pw.Spacer(),
+            pw.Row(
+              children: [
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Container(height: 0.6, color: PdfColors.grey600),
+                      pw.SizedBox(height: 2),
+                      pw.Text("Employee's signature", style: _bold8),
+                    ],
+                  ),
+                ),
+                pw.SizedBox(width: 24),
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Container(height: 0.6, color: PdfColors.grey600),
+                      pw.SizedBox(height: 2),
+                      pw.Text('For ${shop.name}', style: _bold8),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  return doc.save();
+}
+
+/// 8 for a whole number, 7.5 for a half: no trailing ".0".
+String _plain(num n) =>
+    n == n.roundToDouble() ? n.round().toString() : n.toStringAsFixed(1);
 
 /// THE LABEL — one 50 × 30 mm sticker: the number as a barcode, the phone,
 /// the price, and the number again for when the scanner will not cooperate.

@@ -9365,6 +9365,58 @@
   "@idDetailsRemove": {
     "description": "UI text"
   },
+  "punchNotReadyTitle": "Punching is not ready yet",
+  "@punchNotReadyTitle": {
+    "description": "UI text"
+  },
+  "punchGapLocation": "The shop location is not set",
+  "@punchGapLocation": {
+    "description": "UI text"
+  },
+  "punchGapHours": "Opening and closing time are not set",
+  "@punchGapHours": {
+    "description": "UI text"
+  },
+  "punchGapPay": "Your pay is not set",
+  "@punchGapPay": {
+    "description": "UI text"
+  },
+  "punchAskOwner": "Ask the owner to finish this in Settings. Then you can punch in.",
+  "@punchAskOwner": {
+    "description": "UI text"
+  },
+  "punchOpenSetup": "Set up attendance",
+  "@punchOpenSetup": {
+    "description": "UI text"
+  },
+  "punchOwnerSetPay": "Set each staff member's pay on their attendance page.",
+  "@punchOwnerSetPay": {
+    "description": "UI text"
+  },
+  "salOvertimeRate": "Overtime pay per hour (optional)",
+  "@salOvertimeRate": {
+    "description": "UI text"
+  },
+  "salOvertimeHelp": "Leave empty to use the shop's overtime rate. Type 0 for no overtime pay for this person.",
+  "@salOvertimeHelp": {
+    "description": "UI text"
+  },
+  "salBasisHint": "Monthly is for full-time staff. Daily or hourly suits part-time staff.",
+  "@salBasisHint": {
+    "description": "UI text"
+  },
+  "salPrintSlip": "Print payslip",
+  "@salPrintSlip": {
+    "description": "UI text"
+  },
+  "salPrintAllSlips": "Print all payslips",
+  "@salPrintAllSlips": {
+    "description": "UI text"
+  },
+  "salSlipNothing": "No one has pay set for this month yet.",
+  "@salSlipNothing": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

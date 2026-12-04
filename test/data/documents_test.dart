@@ -2,6 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/attendance/attendance_rules.dart';
+import 'package:fm_shop/domain/attendance/day_sheet.dart';
+import 'package:fm_shop/domain/attendance/punch.dart';
+import 'package:fm_shop/domain/attendance/salary.dart';
 import 'package:fm_shop/domain/expenses/expense.dart';
 import 'package:fm_shop/data/printing/documents.dart';
 import 'package:fm_shop/domain/common/dates.dart';
@@ -68,6 +72,66 @@ void main() {
     receivedAt: DateTime(2026, 11, 12, 10, 30),
     expectedCompletionAt: DateTime(2026, 11, 14, 18),
   );
+
+  test('one pay slip page per person, however many are printed', () async {
+    const rules = AttendanceRules(closesAt: '18:00', overtimePerHour: 60);
+    SalaryMonth slip(String uid, PayBasis basis, num rate) {
+      final punches = [
+        for (var d = 2; d <= 6; d++) ...[
+          Punch(
+            id: '$uid-i$d',
+            uid: uid,
+            kind: PunchKind.pin,
+            at: DateTime(2026, 11, d, 10),
+          ),
+          Punch(
+            id: '$uid-o$d',
+            uid: uid,
+            kind: PunchKind.pout,
+            at: DateTime(2026, 11, d, 20),
+          ),
+        ],
+      ];
+      return calculateSalary(
+        uid: uid,
+        year: 2026,
+        month: 11,
+        rate: PayRate(uid: uid, basis: basis, rate: rate),
+        rules: rules,
+        summary: monthSummary(
+          punches,
+          rules,
+          year: 2026,
+          month: 11,
+          now: DateTime(2026, 12, 5),
+        ),
+        advances: const [],
+        lines: const [],
+      );
+    }
+
+    int pages(List<int> bytes) =>
+        RegExp(r'/Type\s*/Page(?![s\w])')
+            .allMatches(latin1.decode(bytes))
+            .length;
+
+    final one = await buildPayslipsPdf(
+      shop: _shop,
+      slips: [Payslip(name: 'Mani', month: slip('a', PayBasis.monthly, 15000))],
+    );
+    expect(_isPdf(one), isTrue);
+    expect(pages(one), 1);
+
+    final three = await buildPayslipsPdf(
+      shop: _shop,
+      slips: [
+        Payslip(name: 'Mani', month: slip('a', PayBasis.monthly, 15000)),
+        Payslip(name: 'Priya', month: slip('b', PayBasis.daily, 600)),
+        Payslip(name: 'Kumar', month: slip('c', PayBasis.hourly, 80)),
+      ],
+    );
+    expect(pages(three), 3);
+  });
 
   test('the job card builds, with and without the lock code', () async {
     expect(

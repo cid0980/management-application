@@ -13266,6 +13266,84 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Punching is not ready yet'**
+  String get punchNotReadyTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The shop location is not set'**
+  String get punchGapLocation;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Opening and closing time are not set'**
+  String get punchGapHours;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Your pay is not set'**
+  String get punchGapPay;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner to finish this in Settings. Then you can punch in.'**
+  String get punchAskOwner;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Set up attendance'**
+  String get punchOpenSetup;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Set each staff member\'s pay on their attendance page.'**
+  String get punchOwnerSetPay;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime pay per hour (optional)'**
+  String get salOvertimeRate;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the shop\'s overtime rate. Type 0 for no overtime pay for this person.'**
+  String get salOvertimeHelp;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly is for full-time staff. Daily or hourly suits part-time staff.'**
+  String get salBasisHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Print payslip'**
+  String get salPrintSlip;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Print all payslips'**
+  String get salPrintAllSlips;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No one has pay set for this month yet.'**
+  String get salSlipNothing;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 

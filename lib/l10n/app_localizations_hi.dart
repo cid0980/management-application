@@ -7691,6 +7691,49 @@ class AppLocalizationsHi extends AppLocalizations {
   String get idDetailsRemove => 'ये जानकारी हटाएँ';
 
   @override
+  String get punchNotReadyTitle => 'पंच अभी तैयार नहीं है';
+
+  @override
+  String get punchGapLocation => 'दुकान की जगह तय नहीं है';
+
+  @override
+  String get punchGapHours => 'खुलने और बंद होने का समय तय नहीं है';
+
+  @override
+  String get punchGapPay => 'आपका वेतन तय नहीं है';
+
+  @override
+  String get punchAskOwner =>
+      'मालिक से कहें कि सेटिंग्स में इसे पूरा करें। फिर आप पंच कर सकेंगे।';
+
+  @override
+  String get punchOpenSetup => 'हाज़िरी सेट करें';
+
+  @override
+  String get punchOwnerSetPay =>
+      'हर स्टाफ़ का वेतन उनके हाज़िरी पेज पर तय करें।';
+
+  @override
+  String get salOvertimeRate => 'ओवरटाइम का प्रति घंटा वेतन (ज़रूरी नहीं)';
+
+  @override
+  String get salOvertimeHelp =>
+      'दुकान की ओवरटाइम दर के लिए खाली छोड़ें। इस व्यक्ति को ओवरटाइम नहीं देना हो तो 0 लिखें।';
+
+  @override
+  String get salBasisHint =>
+      'मासिक पूरे समय के स्टाफ़ के लिए है। दैनिक या प्रति घंटा पार्ट-टाइम स्टाफ़ के लिए ठीक है।';
+
+  @override
+  String get salPrintSlip => 'पे-स्लिप प्रिंट करें';
+
+  @override
+  String get salPrintAllSlips => 'सभी पे-स्लिप प्रिंट करें';
+
+  @override
+  String get salSlipNothing => 'इस महीने किसी का वेतन तय नहीं है।';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

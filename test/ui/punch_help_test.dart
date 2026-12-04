@@ -129,7 +129,13 @@ void main() {
     WidgetTester tester,
     Widget home, {
     List<Punch> seed = const [],
-    AttendanceRules rules = const AttendanceRules(),
+    AttendanceRules rules = const AttendanceRules(
+      locationCheck: true,
+      shopLat: 11,
+      shopLng: 77,
+      opensAt: '09:00',
+      closesAt: '18:00',
+    ),
     LocationFix fix = const LocationFix.ok(11, 77, 5),
   }) async {
     tester.view.physicalSize = const Size(540, 1800);
@@ -228,6 +234,8 @@ void main() {
       locationCheck: true,
       shopLat: 11,
       shopLng: 77,
+      opensAt: '09:00',
+      closesAt: '18:00',
     );
 
     tearDown(() => debugSettingsOpener = null);
@@ -395,6 +403,8 @@ void main() {
         locationCheck: true,
         shopLat: 11,
         shopLng: 77,
+        opensAt: '09:00',
+        closesAt: '18:00',
       ),
     );
     final reader = _SlowReader();

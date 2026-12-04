@@ -7,7 +7,9 @@ import 'package:fm_shop/data/expense_repository.dart';
 import 'package:fm_shop/data/attendance/salary_repository.dart';
 import 'package:fm_shop/data/attendance/location_reader.dart';
 import 'package:fm_shop/domain/attendance/attendance_rules.dart';
+import 'package:fm_shop/domain/attendance/day_sheet.dart';
 import 'package:fm_shop/domain/attendance/punch.dart';
+import 'package:fm_shop/domain/shops/membership.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/attendance/attendance_screens.dart';
 import 'package:provider/provider.dart';
@@ -25,18 +27,31 @@ Future<(InMemoryAttendanceStore, AuthState)> pump(
   required Role role,
   InMemoryAttendanceStore? store,
   LocationReader? reader,
+  SalaryRepository? salary,
 }) async {
   tester.view.physicalSize = const Size(540, 1600);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final auth = AuthState();
   await auth.signInLocally(email: 'ravi@shop.com', role: role);
-  final repo = store ?? InMemoryAttendanceStore();
+  final repo =
+      store ??
+      InMemoryAttendanceStore(
+        initialRules: const AttendanceRules(
+          locationCheck: true,
+          shopLat: 11,
+          shopLng: 77,
+          opensAt: '09:00',
+          closesAt: '18:00',
+        ),
+      );
   await tester.pumpWidget(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AuthState>.value(value: auth),
         ChangeNotifierProvider<AttendanceRepository>.value(value: repo),
+        if (salary != null)
+          ChangeNotifierProvider<SalaryRepository>.value(value: salary),
         Provider<LocationReader>.value(
           value: reader ?? _Here(const LocationFix.ok(11, 77, 5)),
         ),
@@ -53,6 +68,71 @@ Future<(InMemoryAttendanceStore, AuthState)> pump(
 }
 
 void main() {
+  group('punching waits for the owner to set things up', () {
+    testWidgets('staff see what is missing and have no punch button', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const PunchCard(),
+        role: Role.staff,
+        store: InMemoryAttendanceStore(),
+      );
+      expect(find.byKey(const Key('punch-not-ready')), findsOneWidget);
+      expect(find.byKey(const Key('punch-button')), findsNothing);
+      expect(find.byKey(const Key('punch-forgot')), findsNothing);
+      expect(find.byKey(const Key('punch-gap-location')), findsOneWidget);
+      expect(find.byKey(const Key('punch-gap-hours')), findsOneWidget);
+      expect(find.textContaining('Ask the owner'), findsOneWidget);
+      expect(find.byKey(const Key('punch-setup')), findsNothing);
+    });
+
+    testWidgets('the owner gets a button to the setup page', (tester) async {
+      await pump(
+        tester,
+        const PunchCard(),
+        role: Role.admin,
+        store: InMemoryAttendanceStore(),
+      );
+      expect(find.byKey(const Key('punch-not-ready')), findsOneWidget);
+      expect(find.byKey(const Key('punch-setup')), findsOneWidget);
+      expect(find.byKey(const Key('punch-gap-pay')), findsNothing);
+    });
+
+    testWidgets('staff with no pay set cannot punch, with pay they can', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const PunchCard(),
+        role: Role.staff,
+        salary: InMemorySalaryStore(),
+      );
+      expect(find.byKey(const Key('punch-gap-pay')), findsOneWidget);
+      expect(find.byKey(const Key('punch-gap-location')), findsNothing);
+      expect(find.byKey(const Key('punch-button')), findsNothing);
+    });
+
+    testWidgets('with pay set the button is there', (tester) async {
+      await pump(
+        tester,
+        const PunchCard(),
+        role: Role.staff,
+        salary: InMemorySalaryStore(
+          rates: {
+            'local-staff': const PayRate(
+              uid: 'local-staff',
+              basis: PayBasis.monthly,
+              rate: 15000,
+            ),
+          },
+        ),
+      );
+      expect(find.byKey(const Key('punch-button')), findsOneWidget);
+      expect(find.byKey(const Key('punch-not-ready')), findsNothing);
+    });
+  });
+
   testWidgets('switched off: the punch card draws nothing', (tester) async {
     await pump(
       tester,
@@ -88,6 +168,8 @@ void main() {
         locationCheck: true,
         shopLat: 11,
         shopLng: 77,
+        opensAt: '09:00',
+        closesAt: '18:00',
       ),
     );
     final (repo, _) = await pump(
@@ -290,5 +372,164 @@ void main() {
     expect(expenses.expenses.map((e) => e.amount), containsAll([200, 400]));
     expect(salary.months.single.paid, isTrue);
     expect(find.byKey(const Key('salary-paid')), findsOneWidget);
+  });
+
+  testWidgets('the pay sheet keeps a person\'s own overtime rate', (
+    tester,
+  ) async {
+    final salary = InMemorySalaryStore();
+    tester.view.physicalSize = const Size(540, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final auth = AuthState();
+    await auth.signInLocally(email: 'o@shop.com', role: Role.admin);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthState>.value(value: auth),
+          ChangeNotifierProvider<AttendanceRepository>.value(
+            value: InMemoryAttendanceStore(),
+          ),
+          ChangeNotifierProvider<SalaryRepository>.value(value: salary),
+          ChangeNotifierProvider<ExpenseRepository>.value(
+            value: InMemoryExpenseStore(seed: const []),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: MonthSheetScreen(uid: 'u', name: 'Ravi'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('salary-set-rate')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hourly'));
+    await tester.enterText(find.byKey(const Key('salary-rate')), '70');
+    await tester.enterText(find.byKey(const Key('salary-overtime')), '110');
+    await tester.tap(find.byKey(const Key('salary-rate-save')));
+    await tester.pumpAndSettle();
+    expect(salary.rates['u']!.basis, PayBasis.hourly);
+    expect(salary.rates['u']!.rate, 70);
+    expect(salary.rates['u']!.overtimePerHour, 110);
+    expect(find.byKey(const Key('salary-print')), findsOneWidget);
+  });
+
+  group('pay slips for everybody', () {
+    const rules = AttendanceRules(closesAt: '18:00', overtimePerHour: 60);
+    ShopMember member(String uid, String name) => ShopMember(
+      uid: uid,
+      role: ShopRole.staff,
+      email: '$uid@shop.com',
+      name: name,
+      addedAt: DateTime(2026, 1, 1),
+    );
+    List<Punch> days(String uid) => [
+      for (var d = 2; d <= 4; d++) ...[
+        Punch(
+          id: '$uid-i$d',
+          uid: uid,
+          kind: PunchKind.pin,
+          at: DateTime(2026, 11, d, 10),
+        ),
+        Punch(
+          id: '$uid-o$d',
+          uid: uid,
+          kind: PunchKind.pout,
+          at: DateTime(2026, 11, d, 19),
+        ),
+      ],
+    ];
+
+    test('only people with pay set get a slip, each with their own rate', () {
+      final salary = InMemorySalaryStore(
+        rates: const {
+          'a': PayRate(uid: 'a', basis: PayBasis.daily, rate: 500),
+          'b': PayRate(
+            uid: 'b',
+            basis: PayBasis.hourly,
+            rate: 70,
+            overtimePerHour: 120,
+          ),
+        },
+      );
+      final slips = payslipsFor(
+        members: [
+          member('a', 'Mani'),
+          member('b', 'Priya'),
+          member('c', 'Raj'),
+        ],
+        salary: salary,
+        punches: [...days('a'), ...days('b'), ...days('c')],
+        rules: rules,
+        year: 2026,
+        month: 11,
+        now: DateTime(2026, 12, 5),
+      );
+      expect(slips.map((s) => s.name), ['Mani', 'Priya']);
+      // Three days at 500 for the daily one, plus 3 hours of overtime at the
+      // shop's 60.
+      expect(slips[0].month.overtimePay, 180);
+      // The hourly one has their own 120 an hour.
+      expect(slips[1].month.overtimePay, 360);
+    });
+
+    test('a month already paid prints as it was paid', () {
+      const rate = PayRate(uid: 'a', basis: PayBasis.daily, rate: 500);
+      final worked = calculateSalary(
+        uid: 'a',
+        year: 2026,
+        month: 11,
+        rate: rate,
+        rules: rules,
+        summary: monthSummary(
+          days('a'),
+          rules,
+          year: 2026,
+          month: 11,
+          now: DateTime(2026, 12, 5),
+        ),
+        advances: const [],
+        lines: const [],
+      );
+      final paid = worked.copyWith(status: SalaryStatus.paid, method: 'Cash');
+      final slips = payslipsFor(
+        members: [member('a', 'Mani')],
+        salary: InMemorySalaryStore(rates: const {'a': rate}, months: [paid]),
+        punches: days('a'),
+        rules: rules,
+        year: 2026,
+        month: 11,
+        now: DateTime(2026, 12, 5),
+      );
+      expect(slips.single.month.paid, isTrue);
+      expect(slips.single.month.method, 'Cash');
+    });
+
+    testWidgets('the owner list has the button; with no pay set it says so', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const AttendanceScreen(),
+        role: Role.admin,
+        salary: InMemorySalaryStore(),
+      );
+      expect(find.byKey(const Key('payslips-all')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('payslips-all')));
+      await tester.pumpAndSettle();
+      final now = DateTime.now();
+      await tester.tap(
+        find.byKey(Key('payslips-month-${now.year}-${now.month}')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('No one has pay set for this month yet.'),
+        findsOneWidget,
+      );
+    });
   });
 }

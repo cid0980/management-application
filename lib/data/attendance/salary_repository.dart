@@ -24,6 +24,10 @@ abstract class SalaryRepository extends ChangeNotifier {
   Future<void> reload() async {}
 
   Map<String, PayRate> get rates;
+
+  /// Whether the pay rates have been read (an empty map before that is not
+  /// "no pay set").
+  bool get ratesLoaded => true;
   List<SalaryAdvance> get advances;
   List<SalaryMonth> get months;
 
@@ -255,6 +259,9 @@ class FirestoreSalaryStore extends SalaryRepository {
     await load();
   }
 
+  bool _ratesLoaded = false;
+  @override
+  bool get ratesLoaded => _ratesLoaded;
   @override
   Map<String, PayRate> get rates => _rates;
   @override
@@ -280,6 +287,7 @@ class FirestoreSalaryStore extends SalaryRepository {
           _rates = {
             for (final d in s.docs) d.id: PayRate.fromMap(d.id, d.data()),
           };
+          _ratesLoaded = true;
           _ok();
         }, onError: _fail),
       );
@@ -289,6 +297,7 @@ class FirestoreSalaryStore extends SalaryRepository {
           _rates = {
             if (d.exists) uid: PayRate.fromMap(uid, d.data() ?? const {}),
           };
+          _ratesLoaded = true;
           _ok();
         }, onError: _fail),
       );

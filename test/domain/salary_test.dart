@@ -199,6 +199,66 @@ void main() {
       expect(s.overtimePay, 120);
     });
 
+    test('a person\'s own overtime rate beats the shop\'s', () {
+      const r = AttendanceRules(
+        closesAt: '18:00',
+        overtimePerHour: 60,
+        payDays: PayDays.month,
+      );
+      final s = calc(
+        worked(2026, 11, [2], outH: 20),
+        r,
+        const PayRate(
+          uid: 'u',
+          basis: PayBasis.monthly,
+          rate: 15000,
+          overtimePerHour: 100,
+        ),
+      );
+      expect(s.overtimeHours, 2);
+      expect(s.overtimePay, 200);
+    });
+
+    test('an own overtime rate of 0 means no overtime pay', () {
+      const r = AttendanceRules(
+        closesAt: '18:00',
+        overtimePerHour: 60,
+        payDays: PayDays.month,
+      );
+      final s = calc(
+        worked(2026, 11, [2], outH: 20),
+        r,
+        const PayRate(
+          uid: 'u',
+          basis: PayBasis.monthly,
+          rate: 15000,
+          overtimePerHour: 0,
+        ),
+      );
+      expect(s.overtimePay, 0);
+    });
+
+    test('overtime counts for a part-timer paid by the hour', () {
+      const r = AttendanceRules(
+        closesAt: '18:00',
+        overtimePerHour: 60,
+        payDays: PayDays.month,
+      );
+      final s = calc(
+        worked(2026, 11, [2], outH: 20),
+        r,
+        const PayRate(uid: 'u', basis: PayBasis.hourly, rate: 80),
+      );
+      expect(s.overtimePay, 120);
+    });
+
+    test('no rate anywhere: the time is counted, nothing is paid for it', () {
+      const r = AttendanceRules(closesAt: '18:00', payDays: PayDays.month);
+      final s = calc(worked(2026, 11, [2], outH: 20), r, monthly);
+      expect(s.overtimeHours, 2);
+      expect(s.overtimePay, 0);
+    });
+
     test('advances in the month come off; other months do not', () {
       const r = AttendanceRules(weeklyOff: [7], payDays: PayDays.d30);
       final s = calc(

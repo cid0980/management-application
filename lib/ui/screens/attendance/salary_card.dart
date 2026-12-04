@@ -18,6 +18,8 @@ import '../../../domain/common/money.dart';
 import '../../../domain/expenses/expense.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../l10n/l10n.dart';
+import '../../../data/printing/documents.dart';
+import '../../printing/print_sheet.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
@@ -236,6 +238,24 @@ class _SalaryCardState extends State<SalaryCard> {
                   l10n.salOpenDays(widget.summary.openDays),
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('salary-print'),
+                  onPressed: () => showPrintSheet(
+                    context,
+                    title: l10n.salPrintSlip,
+                    fileName:
+                        'payslip-${widget.name}-${widget.year}-${widget.month}',
+                    build: (shop, _) => buildPayslipsPdf(
+                      shop: shop,
+                      slips: [Payslip(name: widget.name, month: shown)],
+                    ),
+                  ),
+                  icon: const Icon(Icons.print_outlined),
+                  label: Text(l10n.salPrintSlip),
+                ),
+              ),
               if (shown.paid)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -386,6 +406,11 @@ class _SalaryCardState extends State<SalaryCard> {
     final amount = TextEditingController(
       text: current == null ? '' : formatIndianNumber(current.rate),
     );
+    final overtime = TextEditingController(
+      text: current?.overtimePerHour == null
+          ? ''
+          : formatIndianNumber(current!.overtimePerHour!),
+    );
     String? err;
     final ok = await showInputSheet<bool>(
       context: context,
@@ -402,6 +427,11 @@ class _SalaryCardState extends State<SalaryCard> {
                 labelOf: (b) => _basisName(sheet, b),
                 onPicked: (b) => set(() => basis = b),
               ),
+              const SizedBox(height: 4),
+              Text(
+                sheet.l10n.salBasisHint,
+                style: Theme.of(sheet).textTheme.bodySmall,
+              ),
               const SizedBox(height: 12),
               TextField(
                 key: const Key('salary-rate'),
@@ -414,6 +444,19 @@ class _SalaryCardState extends State<SalaryCard> {
                   errorText: err,
                 ),
                 onChanged: (_) => set(() => err = null),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('salary-overtime'),
+                controller: overtime,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                decoration: InputDecoration(
+                  labelText: sheet.l10n.salOvertimeRate,
+                  helperText: sheet.l10n.salOvertimeHelp,
+                  helperMaxLines: 3,
+                  prefixText: '₹ ',
+                ),
               ),
             ],
           ),
@@ -441,6 +484,10 @@ class _SalaryCardState extends State<SalaryCard> {
         basis: basis,
         rate: asAmount(amount.text),
         from: DateTime.now(),
+        // Empty: the shop's rate. Typed (even 0): this person's own.
+        overtimePerHour: overtime.text.trim().isEmpty
+            ? null
+            : asAmount(overtime.text),
       ),
     );
   }

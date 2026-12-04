@@ -19,6 +19,34 @@ enum LateRule {
   halfDayAfter,
 }
 
+/// What the owner has not set yet that a punch needs.
+enum PunchSetup {
+  /// The shop's spot, with the location check on: a punch is only real if it
+  /// is made at the shop.
+  location,
+
+  /// Opening and closing time: without them nobody can be late or work
+  /// overtime, so a punch means nothing.
+  hours,
+
+  /// The person's pay (monthly, daily or hourly): a punch with no pay behind
+  /// it cannot become a salary.
+  pay,
+}
+
+/// What must still be set before [PunchSetup]-gated punching works. Empty:
+/// ready. [needsPay] is true for staff (the owner is not paid a salary),
+/// [payRate] is the staff member's rate (0 or less = not set).
+List<PunchSetup> punchSetupGaps(
+  AttendanceRules rules, {
+  bool needsPay = false,
+  num payRate = 0,
+}) => [
+  if (!rules.checksLocation) PunchSetup.location,
+  if (rules.opensMinute == null || rules.closesMinute == null) PunchSetup.hours,
+  if (needsPay && payRate <= 0) PunchSetup.pay,
+];
+
 /// How a monthly salary is split into a day's pay (Phase 2).
 enum PayDays { d26, d30, month }
 

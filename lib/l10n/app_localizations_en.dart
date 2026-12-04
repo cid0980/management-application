@@ -7904,6 +7904,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idDetailsRemove => 'Remove these details';
 
   @override
+  String get punchNotReadyTitle => 'Punching is not ready yet';
+
+  @override
+  String get punchGapLocation => 'The shop location is not set';
+
+  @override
+  String get punchGapHours => 'Opening and closing time are not set';
+
+  @override
+  String get punchGapPay => 'Your pay is not set';
+
+  @override
+  String get punchAskOwner =>
+      'Ask the owner to finish this in Settings. Then you can punch in.';
+
+  @override
+  String get punchOpenSetup => 'Set up attendance';
+
+  @override
+  String get punchOwnerSetPay =>
+      'Set each staff member\'s pay on their attendance page.';
+
+  @override
+  String get salOvertimeRate => 'Overtime pay per hour (optional)';
+
+  @override
+  String get salOvertimeHelp =>
+      'Leave empty to use the shop\'s overtime rate. Type 0 for no overtime pay for this person.';
+
+  @override
+  String get salBasisHint =>
+      'Monthly is for full-time staff. Daily or hourly suits part-time staff.';
+
+  @override
+  String get salPrintSlip => 'Print payslip';
+
+  @override
+  String get salPrintAllSlips => 'Print all payslips';
+
+  @override
+  String get salSlipNothing => 'No one has pay set for this month yet.';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

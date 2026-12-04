@@ -20,12 +20,21 @@ class PayRate {
     required this.basis,
     required this.rate,
     this.from,
+    this.overtimePerHour,
   });
 
   final String uid;
   final PayBasis basis;
   final num rate;
   final DateTime? from;
+
+  /// ₹ an hour for work after closing time, for THIS person. Null: the
+  /// shop's overtime rate (Settings > Attendance) applies to them.
+  final num? overtimePerHour;
+
+  /// What an overtime hour pays this person.
+  num overtimeRate(AttendanceRules shop) =>
+      overtimePerHour ?? shop.overtimePerHour;
 
   static PayRate fromMap(String uid, Map<String, Object?> m) => PayRate(
     uid: uid,
@@ -35,12 +44,17 @@ class PayRate {
     ),
     rate: asAmount(m['rate']),
     from: normalizeDate(m['from']),
+    overtimePerHour: m['overtimePerHour'] == null
+        ? null
+        : asAmount(m['overtimePerHour']),
   );
 
   Map<String, Object?> toMap() => {
     'basis': basis.name,
     'rate': rate,
     'from': from?.toIso8601String(),
+    // Written always so a save can go back to the shop's rate (null).
+    'overtimePerHour': overtimePerHour,
   };
 }
 
@@ -348,7 +362,7 @@ SalaryMonth calculateSalary({
           : (summary.lateMarks ~/ rules.lateCount) * dayRate / 2,
   };
   final overtimeHours = summary.overtimeMin / 60;
-  final num overtime = overtimeHours * rules.overtimePerHour;
+  final num overtime = overtimeHours * rate.overtimeRate(rules);
   final mine = advances.where(
     (a) => a.uid == uid && a.at.year == year && a.at.month == month,
   );

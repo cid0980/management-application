@@ -22,17 +22,56 @@ void main() {
     shopLat: 11.0,
     shopLng: 77.0,
     radiusM: 100,
+    opensAt: '09:00',
+    closesAt: '18:00',
   );
 
   Future<PunchResult> go(InMemoryAttendanceStore repo, _Reader r) =>
       punchNow(repo: repo, reader: r, uid: 'ravi', kind: PunchKind.pin);
 
-  test('no location check: the location is not even read', () async {
+  test('nothing is set up: no punch, and it says what is missing', () async {
     final repo = InMemoryAttendanceStore();
     final r = _Reader(const LocationFix.ok(0, 0, 5));
-    expect((await go(repo, r)).outcome, PunchOutcome.done);
+    final res = await go(repo, r);
+    expect(res.outcome, PunchOutcome.notSetUp);
+    expect(res.gaps, [PunchSetup.location, PunchSetup.hours]);
     expect(r.reads, 0);
-    expect(repo.punches.single.uid, 'ravi');
+    expect(repo.punches, isEmpty);
+  });
+
+  test('staff with no pay set cannot punch; with pay they can', () async {
+    final repo = InMemoryAttendanceStore(initialRules: shop);
+    final r = _Reader(const LocationFix.ok(11.0003, 77.0, 8));
+    final none = await punchNow(
+      repo: repo,
+      reader: r,
+      uid: 'ravi',
+      kind: PunchKind.pin,
+      needsPay: true,
+    );
+    expect(none.outcome, PunchOutcome.notSetUp);
+    expect(none.gaps, [PunchSetup.pay]);
+    final paid = await punchNow(
+      repo: repo,
+      reader: r,
+      uid: 'ravi',
+      kind: PunchKind.pin,
+      needsPay: true,
+      payRate: 15000,
+    );
+    expect(paid.outcome, PunchOutcome.done);
+  });
+
+  test('the location check must be switched on, not only the spot saved', () {
+    const spotOnly = AttendanceRules(
+      shopLat: 11,
+      shopLng: 77,
+      opensAt: '09:00',
+      closesAt: '18:00',
+    );
+    expect(punchSetupGaps(spotOnly), [PunchSetup.location]);
+    expect(punchSetupGaps(shop), isEmpty);
+    expect(punchSetupGaps(shop, needsPay: true), [PunchSetup.pay]);
   });
 
   test('in the shop: punched, with where it was', () async {
@@ -70,8 +109,8 @@ void main() {
   });
 
   test('offline: no punch with a wrong time, a request offered', () async {
-    final repo = InMemoryAttendanceStore()..offline = true;
-    final res = await go(repo, _Reader(const LocationFix.ok(0, 0, 5)));
+    final repo = InMemoryAttendanceStore(initialRules: shop)..offline = true;
+    final res = await go(repo, _Reader(const LocationFix.ok(11.0003, 77.0, 5)));
     expect(res.reason, RequestReason.offline);
     expect(repo.punches, isEmpty);
   });
