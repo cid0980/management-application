@@ -37,6 +37,8 @@ import '../../domain/reports/shop_report.dart';
 import '../../domain/sales/gst.dart';
 import '../../domain/sales/sale.dart';
 import '../../domain/service/service_order.dart';
+import '../../domain/printing/label_design.dart';
+import '../../domain/printing/print_look.dart';
 import '../../domain/settings/print_details.dart';
 import '../../domain/shops/shop.dart';
 import '../signatures.dart';
@@ -73,12 +75,14 @@ class ShopHeader {
     this.gstRate = 0,
     this.details = const PrintDetails(),
     this.logo,
+    this.look = const PrintLook(),
   });
 
   factory ShopHeader.fromShop(
     Shop shop, {
     PrintDetails details = const PrintDetails(),
     Uint8List? logo,
+    PrintLook look = const PrintLook(),
   }) => ShopHeader(
     name: shop.name,
     address: shop.address,
@@ -87,6 +91,7 @@ class ShopHeader {
     gstRate: shop.gstRate,
     details: details,
     logo: logo,
+    look: look,
   );
 
   final String name;
@@ -103,12 +108,19 @@ class ShopHeader {
   /// The shop's logo picture (JPEG), or null.
   final Uint8List? logo;
 
+  /// The design this paper prints with (chosen on this phone).
+  final PrintLook look;
+
   /// The line at the foot of a bill.
   String get footer => details.footerText;
 
   bool get chargesGst => gstin.isNotEmpty && gstRate > 0;
 
-  ShopHeader copyWith({PrintDetails? details, Uint8List? logo}) => ShopHeader(
+  ShopHeader copyWith({
+    PrintDetails? details,
+    Uint8List? logo,
+    PrintLook? look,
+  }) => ShopHeader(
     name: name,
     address: address,
     phone: phone,
@@ -116,6 +128,7 @@ class ShopHeader {
     gstRate: gstRate,
     details: details ?? this.details,
     logo: logo ?? this.logo,
+    look: look ?? this.look,
   );
 }
 
@@ -152,10 +165,33 @@ final _bold8 = pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold);
 // so a bill printed from the phone looks like the shop's paper bills.
 // The colours are the app's own (AppTheme): the deep green as the brand, its
 // soft green-greys for borders and bands, so paper and screen match.
-const _brand = PdfColor.fromInt(0xFF102418); // AppTheme.primary
-const _hair = PdfColor.fromInt(0xFFD8DFD2); // AppTheme.borderSubtle
-const _soft = PdfColor.fromInt(0xFFF3F6EF); // a light tint of AppTheme.page
-const _tint = PdfColor.fromInt(0xFFE9F3DF); // a light tint of AppTheme.lime
+/// The design being drawn. Set at the start of each document (see
+/// [ShopHeader.look]); documents are drawn one at a time.
+PrintLook _look = const PrintLook();
+
+PdfColor _mix(int rgb, double white) {
+  int c(int shift) {
+    final v = (rgb >> shift) & 0xFF;
+    return (v + (255 - v) * white).round();
+  }
+
+  return PdfColor.fromInt(0xFF000000 | (c(16) << 16) | (c(8) << 8) | c(0));
+}
+
+PdfColor get _brand => PdfColor.fromInt(0xFF000000 | _look.accent);
+PdfColor get _hair => _look.accent == 0x000000
+    ? const PdfColor.fromInt(0xFF9A9A9A)
+    : const PdfColor.fromInt(0xFFD8DFD2); // AppTheme.borderSubtle
+PdfColor get _soft => !_look.shaded
+    ? PdfColors.white
+    : _look.accent == 0x102418
+    ? const PdfColor.fromInt(0xFFF3F6EF) // a light tint of AppTheme.page
+    : _mix(_look.accent, 0.95);
+PdfColor get _tint => !_look.shaded
+    ? PdfColors.white
+    : _look.accent == 0x102418
+    ? const PdfColor.fromInt(0xFFE9F3DF) // a light tint of AppTheme.lime
+    : _mix(_look.accent, 0.88);
 const _muted = PdfColor.fromInt(0xFF566159); // AppTheme.textSecondary
 const _paid = PdfColor.fromInt(0xFF065F46); // good
 const _owed = PdfColor.fromInt(0xFFC62828); // AppTheme.danger
@@ -165,12 +201,12 @@ const _owed = PdfColor.fromInt(0xFFC62828); // AppTheme.danger
 pw.PageTheme _pageTheme(
   ShopHeader shop, {
   PdfPageFormat format = PdfPageFormat.a4,
-  double margin = 24,
+  double? margin,
 }) => pw.PageTheme(
   pageFormat: format,
-  margin: pw.EdgeInsets.all(margin),
+  margin: pw.EdgeInsets.all(margin ?? _look.margin.points),
   theme: _theme,
-  buildBackground: !shop.details.showWatermark
+  buildBackground: !(shop.details.showWatermark && _look.showWatermark)
       ? null
       : (_) => pw.FullPage(
           ignoreMargins: true,
@@ -210,85 +246,119 @@ pw.Widget _header(
     if (shop.phone.isNotEmpty) 'Ph: ${shop.phone}',
     if (shop.gstin.isNotEmpty) 'GSTIN: ${shop.gstin}',
   ].join('  |  ');
+  final style = _look.header;
+  final onBand = style == HeaderStyle.band;
+  final ink = onBand ? PdfColors.white : _brand;
+  final sub = onBand ? PdfColors.white : _muted;
+  final logo = shop.logo != null && _look.showLogo
+      ? pw.SizedBox(
+          width: style == HeaderStyle.simple ? 36 : 52,
+          height: style == HeaderStyle.simple ? 36 : 52,
+          child: pw.Image(pw.MemoryImage(shop.logo!), fit: pw.BoxFit.contain),
+        )
+      : null;
+  final centered = style == HeaderStyle.centered;
+  final simple = style == HeaderStyle.simple;
+
+  pw.Widget lines() => pw.Column(
+    crossAxisAlignment: centered
+        ? pw.CrossAxisAlignment.center
+        : pw.CrossAxisAlignment.start,
+    children: [
+      pw.Text(
+        shop.name.toUpperCase(),
+        textAlign: centered ? pw.TextAlign.center : pw.TextAlign.left,
+        style: pw.TextStyle(
+          fontSize: simple ? 14 : 17,
+          fontWeight: pw.FontWeight.bold,
+          color: ink,
+        ),
+      ),
+      if (shop.address.isNotEmpty)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 2),
+          child: pw.Text(
+            shop.address,
+            textAlign: centered ? pw.TextAlign.center : pw.TextAlign.left,
+            style: pw.TextStyle(fontSize: 7.5, color: sub),
+          ),
+        ),
+      if (contact.isNotEmpty)
+        pw.Text(contact, style: pw.TextStyle(fontSize: 7.5, color: sub)),
+      if (!simple && shop.details.hours.trim().isNotEmpty)
+        pw.Text(
+          'Hours: ${shop.details.hours.trim()}',
+          style: pw.TextStyle(fontSize: 7.5, color: sub),
+        ),
+    ],
+  );
+
+  pw.Widget titleBlock({required bool right}) => pw.Column(
+    crossAxisAlignment: right
+        ? pw.CrossAxisAlignment.end
+        : pw.CrossAxisAlignment.center,
+    children: [
+      pw.Text(
+        title,
+        textAlign: right ? pw.TextAlign.right : pw.TextAlign.center,
+        style: pw.TextStyle(
+          fontSize: 12,
+          fontWeight: pw.FontWeight.bold,
+          color: ink,
+        ),
+      ),
+      for (final line in meta)
+        pw.Text(
+          line,
+          textAlign: right ? pw.TextAlign.right : pw.TextAlign.center,
+          style: pw.TextStyle(fontSize: 7.5, color: sub),
+        ),
+    ],
+  );
+
+  if (centered) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        if (logo != null) pw.Center(child: logo),
+        if (logo != null) pw.SizedBox(height: 4),
+        lines(),
+        pw.SizedBox(height: 6),
+        pw.Container(height: 1, color: _brand),
+        pw.SizedBox(height: 4),
+        titleBlock(right: false),
+        pw.SizedBox(height: 8),
+      ],
+    );
+  }
+
+  final row = pw.Row(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      if (logo != null) ...[logo, pw.SizedBox(width: 10)],
+      pw.Expanded(child: lines()),
+      pw.SizedBox(width: 12),
+      pw.ConstrainedBox(
+        constraints: const pw.BoxConstraints(maxWidth: 200),
+        child: titleBlock(right: true),
+      ),
+    ],
+  );
+
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.stretch,
     children: [
-      pw.Row(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          if (shop.logo != null) ...[
-            pw.SizedBox(
-              width: 52,
-              height: 52,
-              child: pw.Image(
-                pw.MemoryImage(shop.logo!),
-                fit: pw.BoxFit.contain,
-              ),
-            ),
-            pw.SizedBox(width: 10),
-          ],
-          pw.Expanded(
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Text(
-                  shop.name.toUpperCase(),
-                  style: pw.TextStyle(
-                    fontSize: 17,
-                    fontWeight: pw.FontWeight.bold,
-                    color: _brand,
-                  ),
-                ),
-                if (shop.address.isNotEmpty)
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.only(top: 2),
-                    child: pw.Text(
-                      shop.address,
-                      style: const pw.TextStyle(fontSize: 7.5, color: _muted),
-                    ),
-                  ),
-                if (contact.isNotEmpty)
-                  pw.Text(
-                    contact,
-                    style: const pw.TextStyle(fontSize: 7.5, color: _muted),
-                  ),
-                if (shop.details.hours.trim().isNotEmpty)
-                  pw.Text(
-                    'Hours: ${shop.details.hours.trim()}',
-                    style: const pw.TextStyle(fontSize: 7.5, color: _muted),
-                  ),
-              ],
-            ),
-          ),
-          pw.SizedBox(width: 12),
-          pw.ConstrainedBox(
-            constraints: const pw.BoxConstraints(maxWidth: 200),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.end,
-              children: [
-                pw.Text(
-                  title,
-                  textAlign: pw.TextAlign.right,
-                  style: pw.TextStyle(
-                    fontSize: 12,
-                    fontWeight: pw.FontWeight.bold,
-                    color: _brand,
-                  ),
-                ),
-                for (final line in meta)
-                  pw.Text(
-                    line,
-                    textAlign: pw.TextAlign.right,
-                    style: const pw.TextStyle(fontSize: 7.5, color: _muted),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      if (onBand)
+        pw.Container(
+          padding: const pw.EdgeInsets.all(8),
+          color: _brand,
+          child: row,
+        )
+      else
+        row,
       pw.SizedBox(height: 6),
-      pw.Container(height: 2.5, color: _brand),
-      pw.SizedBox(height: 8),
+      if (!onBand) pw.Container(height: simple ? 0.8 : 2.5, color: _brand),
+      pw.SizedBox(height: onBand ? 4 : 8),
     ],
   );
 }
@@ -299,12 +369,12 @@ pw.Widget _panel(
   String label,
   List<pw.Widget> children, {
   PdfColor? fill,
-  PdfColor border = _hair,
+  PdfColor? border,
 }) => pw.Container(
   padding: const pw.EdgeInsets.all(7),
   decoration: pw.BoxDecoration(
     color: fill,
-    border: pw.Border.all(color: border, width: 0.7),
+    border: pw.Border.all(color: border ?? _hair, width: 0.7),
   ),
   child: pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -376,11 +446,11 @@ pw.Widget _brandTable({
     fontWeight: pw.FontWeight.bold,
     color: PdfColors.white,
   ),
-  headerDecoration: const pw.BoxDecoration(color: _brand),
+  headerDecoration: pw.BoxDecoration(color: _brand),
   cellStyle: _small,
   cellPadding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
   border: pw.TableBorder.all(color: _hair, width: 0.6),
-  oddRowDecoration: const pw.BoxDecoration(color: _soft),
+  oddRowDecoration: pw.BoxDecoration(color: _soft),
   columnWidths: widths,
   headerAlignments: {
     for (var i = 0; i < headers.length; i++)
@@ -419,36 +489,40 @@ pw.Widget _netTotal(String label, String value) => pw.Container(
 );
 
 /// "WARRANTY TERMS & CONDITIONS" and the lines under it.
-pw.Widget _termsBlock(String title, List<String> lines) => pw.Container(
-  padding: const pw.EdgeInsets.all(7),
-  decoration: pw.BoxDecoration(border: pw.Border.all(color: _hair, width: 0.7)),
-  child: pw.Column(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      pw.Text(
-        title,
-        style: pw.TextStyle(
-          fontSize: 8,
-          fontWeight: pw.FontWeight.bold,
-          color: _brand,
+pw.Widget _termsBlock(String title, List<String> lines) => !_look.showTerms
+    ? pw.SizedBox()
+    : pw.Container(
+        padding: const pw.EdgeInsets.all(7),
+        decoration: pw.BoxDecoration(
+          border: pw.Border.all(color: _hair, width: 0.7),
         ),
-      ),
-      pw.Container(
-        height: 0.5,
-        color: _hair,
-        margin: const pw.EdgeInsets.only(top: 3, bottom: 4),
-      ),
-      for (final line in lines)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 2),
-          child: pw.Text(
-            '•  $line',
-            style: const pw.TextStyle(fontSize: 7, color: _muted),
-          ),
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(
+              title,
+              style: pw.TextStyle(
+                fontSize: 8,
+                fontWeight: pw.FontWeight.bold,
+                color: _brand,
+              ),
+            ),
+            pw.Container(
+              height: 0.5,
+              color: _hair,
+              margin: const pw.EdgeInsets.only(top: 3, bottom: 4),
+            ),
+            for (final line in lines)
+              pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 2),
+                child: pw.Text(
+                  '•  $line',
+                  style: const pw.TextStyle(fontSize: 7, color: _muted),
+                ),
+              ),
+          ],
         ),
-    ],
-  ),
-);
+      );
 
 /// The signature at the foot: the customer's line on the left, the shop's
 /// seal and authorised signature on the right, the copy marked beneath.
@@ -498,7 +572,7 @@ pw.Widget _signatures({
                 ),
                 child: pw.Text(
                   'SEAL',
-                  style: const pw.TextStyle(fontSize: 6, color: _hair),
+                  style: pw.TextStyle(fontSize: 6, color: _hair),
                 ),
               )
             else
@@ -649,6 +723,7 @@ Future<Uint8List> buildJobCardPdf({
   List<ServiceOrder> visit = const [],
   List<String> terms = const [],
 }) {
+  _look = shop.look;
   final doc = pw.Document(
     theme: _theme,
     title: 'Job card ${order.orderNumber}',
@@ -692,7 +767,11 @@ void _addJobCardPage(
   ].join('\n').ifEmpty('-');
   doc.addPage(
     pw.Page(
-      pageTheme: _pageTheme(shop, format: PdfPageFormat.a5, margin: 18),
+      pageTheme: _pageTheme(
+        shop,
+        format: PdfPageFormat.a5,
+        margin: _look.margin.points - 6,
+      ),
       build: (_) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
@@ -827,6 +906,7 @@ Future<Uint8List> buildInvoicePdf({
   required ShopHeader shop,
   List<String> terms = const [],
 }) {
+  _look = shop.look;
   final doc = pw.Document(theme: _theme, title: 'Bill ${sale.invoiceNumber}');
   final totals = sale.totals;
   final when = sale.completedAt ?? sale.createdAt;
@@ -1090,6 +1170,7 @@ Future<Uint8List> buildFinalBillPdf({
   required ServiceOrder order,
   required ShopHeader shop,
 }) {
+  _look = shop.look;
   final doc = pw.Document(
     theme: _theme,
     title: 'Final bill ${order.orderNumber}',
@@ -1246,6 +1327,7 @@ Future<Uint8List> buildVisitFinalBillPdf({
   required List<ServiceOrder> orders,
   required ShopHeader shop,
 }) {
+  _look = shop.look;
   final first = orders.first;
   final doc = pw.Document(
     theme: _theme,
@@ -1370,6 +1452,7 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
   String staffName = '',
   List<SecondHandDevice> batch = const [],
 }) async {
+  _look = shop.look;
   // Several phones from this seller: each one's details, and the total.
   final phones = batch.length > 1 ? batch : [device];
   final paid = phones.fold<num>(0, (t, d) => t + d.purchasePrice);
@@ -1643,10 +1726,7 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
                         ),
                         child: pw.Text(
                           'Left thumb',
-                          style: const pw.TextStyle(
-                            fontSize: 6.5,
-                            color: _hair,
-                          ),
+                          style: pw.TextStyle(fontSize: 6.5, color: _hair),
                         ),
                       ),
                       pw.SizedBox(height: 2),
@@ -1732,6 +1812,7 @@ Future<Uint8List> buildPayslipsPdf({
   required ShopHeader shop,
   required List<Payslip> slips,
 }) async {
+  _look = shop.look;
   final doc = pw.Document(theme: _theme, title: 'Payslips');
   for (final slip in slips) {
     final m = slip.month;
@@ -1752,7 +1833,11 @@ Future<Uint8List> buildPayslipsPdf({
     );
     doc.addPage(
       pw.Page(
-        pageTheme: _pageTheme(shop, format: PdfPageFormat.a5, margin: 22),
+        pageTheme: _pageTheme(
+          shop,
+          format: PdfPageFormat.a5,
+          margin: _look.margin.points - 2,
+        ),
         build: (_) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
@@ -1880,52 +1965,98 @@ Future<Uint8List> buildPayslipsPdf({
 String _plain(num n) =>
     n == n.roundToDouble() ? n.round().toString() : n.toStringAsFixed(1);
 
-/// THE LABEL — one 50 × 30 mm sticker: the number as a barcode, the phone,
-/// the price, and the number again for when the scanner will not cooperate.
+/// THE LABEL — one sticker (50 × 30 mm unless the shop chose another size):
+/// the parts the shop chose, in the order it chose. The number is always on
+/// it, and the barcode encodes the number alone.
 Future<Uint8List> buildLabelPdf({
   required int number,
   required String title,
   String subtitle = '',
   num? price,
   int copies = 1,
+  LabelDesign? design,
+  String shopName = '',
 }) {
+  final d = design ?? presetLabel(0);
+  final (wMm, hMm) = d.millimetres;
+  final k = d.bigText ? 1.35 : 1.0;
+  const margin = 3.0;
+  final pageH = hMm * PdfPageFormat.mm;
+  // Rough height of one line of writing, so the barcode gets what is left.
+  double line(double size) => size * 1.25;
+
+  final parts = <LabelPart, bool>{
+    LabelPart.shop: shopName.trim().isNotEmpty,
+    LabelPart.title: title.trim().isNotEmpty,
+    LabelPart.subtitle: subtitle.trim().isNotEmpty,
+    LabelPart.barcode: true,
+    LabelPart.number: true,
+    LabelPart.price: price != null && price > 0,
+  };
+  final show = [
+    for (final p in d.visible)
+      if (parts[p] == true) p,
+  ];
+  double used = 0;
+  for (final p in show) {
+    used += switch (p) {
+      LabelPart.shop => line(6.5 * k),
+      LabelPart.title => line(8 * k),
+      LabelPart.subtitle => line(6.5 * k),
+      LabelPart.number => line(7 * k),
+      LabelPart.price => line(9 * k),
+      LabelPart.barcode => 0,
+    };
+  }
+  final barcodeH = (pageH - margin * 2 - used - 4).clamp(12.0, 60.0);
+
+  pw.Widget build(LabelPart p) => switch (p) {
+    LabelPart.shop => pw.Text(
+      shopName.trim().toUpperCase(),
+      maxLines: 1,
+      style: pw.TextStyle(fontSize: 6.5 * k, color: _muted),
+    ),
+    LabelPart.title => pw.Text(
+      title,
+      maxLines: 1,
+      style: pw.TextStyle(fontSize: 8 * k, fontWeight: pw.FontWeight.bold),
+    ),
+    LabelPart.subtitle => pw.Text(
+      subtitle,
+      maxLines: 1,
+      style: pw.TextStyle(fontSize: 6.5 * k),
+    ),
+    LabelPart.barcode => pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 1),
+      child: pw.BarcodeWidget(
+        barcode: Barcode.code128(),
+        data: '$number',
+        height: barcodeH,
+        drawText: false,
+      ),
+    ),
+    LabelPart.number => pw.Text(
+      '$number',
+      style: pw.TextStyle(fontSize: 7 * k),
+    ),
+    LabelPart.price => pw.Text(
+      rupees(price ?? 0),
+      style: pw.TextStyle(fontSize: 9 * k, fontWeight: pw.FontWeight.bold),
+    ),
+  };
+
   final doc = pw.Document(theme: _theme, title: 'Label $number');
   for (var i = 0; i < (copies < 1 ? 1 : copies); i++) {
     doc.addPage(
       pw.Page(
-        pageFormat: const PdfPageFormat(
-          50 * PdfPageFormat.mm,
-          30 * PdfPageFormat.mm,
+        pageFormat: PdfPageFormat(
+          wMm * PdfPageFormat.mm,
+          hMm * PdfPageFormat.mm,
         ),
-        margin: const pw.EdgeInsets.all(3),
+        margin: const pw.EdgeInsets.all(margin),
         build: (_) => pw.Column(
           mainAxisAlignment: pw.MainAxisAlignment.center,
-          children: [
-            if (title.isNotEmpty) pw.Text(title, maxLines: 1, style: _bold8),
-            if (subtitle.isNotEmpty)
-              pw.Text(
-                subtitle,
-                maxLines: 1,
-                style: const pw.TextStyle(fontSize: 6.5),
-              ),
-            pw.SizedBox(height: 2),
-            pw.BarcodeWidget(
-              barcode: Barcode.code128(),
-              data: '$number',
-              height: 26,
-              drawText: false,
-            ),
-            pw.SizedBox(height: 1),
-            pw.Text('$number', style: const pw.TextStyle(fontSize: 7)),
-            if (price != null && price > 0)
-              pw.Text(
-                rupees(price),
-                style: pw.TextStyle(
-                  fontSize: 9,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-          ],
+          children: [for (final p in show) build(p)],
         ),
       ),
     );
@@ -1952,6 +2083,7 @@ Future<Uint8List> buildShopReportPdf({
   CashBook? book,
   MoneyPosition? position,
 }) {
+  _look = shop.look;
   final doc = pw.Document(theme: _theme, title: 'Report $rangeLabel');
   num collected(bool Function(String) which) => split.methods
       .where((m) => which(m.method))

@@ -15,6 +15,7 @@ import '../firestore_errors.dart';
 
 import 'package:printing/printing.dart';
 
+import '../../domain/printing/label_design.dart';
 import '../print_server.dart';
 import 'bluetooth_label_printer.dart';
 import 'documents.dart';
@@ -25,17 +26,28 @@ class ShopPrintServer implements PrintServer {
     required this.prefs,
     PrintServer? bluetooth,
     PrintServer? onDevice,
+    this.design,
+    this.shopName,
   }) : _bluetooth = bluetooth ?? BluetoothLabelPrinter(prefs: prefs),
        _onDevice = onDevice ?? SystemPrintServer();
 
   final LabelPrinterPrefs prefs;
+
+  /// The sticker layout chosen on this phone, read at print time (null: the
+  /// standard layout), and the shop's name for labels that show it.
+  final LabelDesign Function()? design;
+  final String Function()? shopName;
   final PrintServer _bluetooth;
   final PrintServer _onDevice;
 
   @override
-  Future<PrintResult> printLabel(LabelPrintJob job) => prefs.usesBluetooth
-      ? _bluetooth.printLabel(job)
-      : _onDevice.printLabel(job);
+  Future<PrintResult> printLabel(LabelPrintJob job) {
+    final d = design?.call();
+    final shaped = d == null ? job : job.withDesign(d, shopName?.call() ?? '');
+    return prefs.usesBluetooth
+        ? _bluetooth.printLabel(shaped)
+        : _onDevice.printLabel(shaped);
+  }
 }
 
 /// The sticker as a PDF, to the phone's print dialog.
@@ -49,6 +61,8 @@ class SystemPrintServer implements PrintServer {
         subtitle: job.subtitle,
         price: job.price,
         copies: job.copies,
+        design: job.design,
+        shopName: job.shopName,
       );
       final printed = await Printing.layoutPdf(
         name: 'label-${job.number}',

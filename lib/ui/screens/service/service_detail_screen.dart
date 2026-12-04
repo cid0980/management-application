@@ -1,4 +1,5 @@
 import '../../widgets/person_label.dart';
+import '../../../domain/printing/print_look.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
@@ -713,6 +714,7 @@ class _Actions extends StatelessWidget {
         .values;
     showPrintSheet(
       context,
+      paper: order.closed ? PrintDoc.finalBill : PrintDoc.jobCard,
       title: order.closed
           ? context.l10n.printFinalBillTitle
           : context.l10n.printJobCardTitle,

@@ -7947,6 +7947,160 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salSlipNothing => 'No one has pay set for this month yet.';
 
   @override
+  String get setPapers => 'Paper designs';
+
+  @override
+  String get setPapersSub => 'Choose how bills and forms look';
+
+  @override
+  String get setLabelDesign => 'Sticker label design';
+
+  @override
+  String get setLabelDesignSub => 'Choose what shows on the sticker and where';
+
+  @override
+  String get paperBill => 'Bill';
+
+  @override
+  String get paperJobCard => 'Repair job card';
+
+  @override
+  String get paperFinalBill => 'Final repair bill';
+
+  @override
+  String get paperDeclaration => 'Phone purchase form';
+
+  @override
+  String get paperPayslip => 'Pay slip';
+
+  @override
+  String get designClassic => 'Classic';
+
+  @override
+  String get designModern => 'Modern';
+
+  @override
+  String get designCompact => 'Compact';
+
+  @override
+  String get designPlain => 'Black and white';
+
+  @override
+  String get designPick => 'Pick a design';
+
+  @override
+  String get designInUse => 'In use';
+
+  @override
+  String get designChanged => 'Changed by you';
+
+  @override
+  String get designChange => 'Change this design';
+
+  @override
+  String get designColour => 'Main colour';
+
+  @override
+  String get designTop => 'Top of the page';
+
+  @override
+  String get designTopClassic => 'Standard';
+
+  @override
+  String get designTopBand => 'Colour bar';
+
+  @override
+  String get designTopCentered => 'In the middle';
+
+  @override
+  String get designTopSimple => 'Small';
+
+  @override
+  String get designMargin => 'Space at the edge';
+
+  @override
+  String get marginTight => 'Small';
+
+  @override
+  String get marginNormal => 'Normal';
+
+  @override
+  String get marginWide => 'Large';
+
+  @override
+  String get designShowLogo => 'Show my logo';
+
+  @override
+  String get designShowTerms => 'Show terms and warranty';
+
+  @override
+  String get designShowWatermark => 'Show the faint shop name behind';
+
+  @override
+  String get designShaded => 'Light colour behind boxes';
+
+  @override
+  String get designReset => 'Go back to the original';
+
+  @override
+  String get designSample => 'See a sample';
+
+  @override
+  String get designThisPhone => 'What you change is kept on this phone only.';
+
+  @override
+  String get designNoPreview => 'No preview';
+
+  @override
+  String get labelPartShop => 'Shop name';
+
+  @override
+  String get labelPartTitle => 'Phone name';
+
+  @override
+  String get labelPartSubtitle => 'Details';
+
+  @override
+  String get labelPartBarcode => 'Barcode';
+
+  @override
+  String get labelPartNumber => 'Number (always shown)';
+
+  @override
+  String get labelPartPrice => 'Price';
+
+  @override
+  String get labelDesignStandard => 'Standard';
+
+  @override
+  String get labelDesignBigPrice => 'Big price';
+
+  @override
+  String get labelDesignBarcode => 'Barcode only';
+
+  @override
+  String get labelDesignNamePrice => 'Name and price';
+
+  @override
+  String get labelParts => 'What shows, top to bottom';
+
+  @override
+  String get labelSizeTitle => 'Sticker size';
+
+  @override
+  String get labelBigText => 'Bigger writing';
+
+  @override
+  String get labelMoveUp => 'Move up';
+
+  @override
+  String get labelMoveDown => 'Move down';
+
+  @override
+  String get labelSizeNote =>
+      'This size is used when printing from the phone\'s print menu. A Bluetooth printer uses the size set under Label printer.';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

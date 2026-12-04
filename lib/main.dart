@@ -46,6 +46,7 @@ import 'data/print_server.dart';
 import 'data/printing/print_fonts.dart';
 import 'data/pending_bills.dart';
 import 'data/printing/label_printer_prefs.dart';
+import 'data/printing/print_look_store.dart';
 import 'data/printing/system_print_server.dart';
 import 'data/product_repository.dart';
 import 'data/rating_repository.dart';
@@ -243,6 +244,7 @@ class _FmShopAppState extends State<FmShopApp> {
           // (fix prompt 108, A5), not only the menus.
           key: ValueKey('${auth.shopId ?? 'no-shop'}|${auth.isAdmin}'),
           shopId: auth.shopId,
+          shopName: auth.shopName ?? '',
           // Inside _ShopRepositories, so the shop's own settings — and with
           // them its language — are above the app rather than below it.
           child: _LocalizedApp(router: _router),
@@ -326,7 +328,11 @@ class _ShopRepositories extends StatefulWidget {
     super.key,
     required this.shopId,
     required this.child,
+    this.shopName = '',
   });
+
+  /// The shop's name, for the sticker label when the shop chose to show it.
+  final String shopName;
 
   /// Null when nobody is signed in, or they have an account but no shop yet.
   final String? shopId;
@@ -366,6 +372,9 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   /// Which label printer this phone uses — kept on the phone, see
   /// label_printer_prefs.dart.
   final LabelPrinterPrefs _labelPrinter = LabelPrinterPrefs()..load();
+
+  /// Which design each paper and the label use: this phone only.
+  final PrintLookStore _looks = PrintLookStore()..load();
   final TourPrefs _tourPrefs = TourPrefs();
 
   /// The morning reminder and enquiry call-backs, shown by the phone itself
@@ -408,7 +417,11 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
         ? InMemorySettingsStore()
         : FirestoreSettingsStore(scope: scope);
 
-    _printer = ShopPrintServer(prefs: _labelPrinter);
+    _printer = ShopPrintServer(
+      prefs: _labelPrinter,
+      design: _looks.labelCurrent,
+      shopName: () => widget.shopName,
+    );
 
     _secondHand = scope == null
         ? InMemorySecondHandStore(seed: const [])
@@ -562,6 +575,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     _labels.dispose();
     _ratings.dispose();
     _labelPrinter.dispose();
+    _looks.dispose();
     _reminderPrefs.dispose();
     _sandbox.exit();
     _sandbox.dispose();
@@ -619,6 +633,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           Provider<TacRegistry>.value(value: _tacs),
           Provider<PrintServer>.value(value: d?.printer ?? _printer),
           ChangeNotifierProvider<LabelPrinterPrefs>.value(value: _labelPrinter),
+          ChangeNotifierProvider<PrintLookStore>.value(value: _looks),
           Provider<PhotoUploader>.value(value: d?.photos ?? _photos),
           Provider<LogoPicker>.value(value: const DeviceLogoPicker()),
           // The app tour is offered once per phone (ui/tour/app_tour.dart).

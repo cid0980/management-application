@@ -14,6 +14,8 @@
 /// save path.
 library;
 
+import '../domain/printing/label_design.dart';
+
 class PrintResult {
   const PrintResult.sent() : error = null;
   const PrintResult.failed(this.error);
@@ -34,6 +36,8 @@ class LabelPrintJob {
     this.subtitle = '',
     this.price,
     this.copies = 1,
+    this.design,
+    this.shopName = '',
   });
 
   final int number;
@@ -41,6 +45,21 @@ class LabelPrintJob {
   final String subtitle;
   final num? price;
   final int copies;
+
+  /// How the shop wants the sticker laid out (null: the standard layout).
+  final LabelDesign? design;
+  final String shopName;
+
+  LabelPrintJob withDesign(LabelDesign design, String shopName) =>
+      LabelPrintJob(
+        number: number,
+        title: title,
+        subtitle: subtitle,
+        price: price,
+        copies: copies,
+        design: design,
+        shopName: shopName,
+      );
 
   Map<String, Object?> toJson() => {
     'number': number,

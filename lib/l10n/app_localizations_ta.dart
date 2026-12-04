@@ -7865,6 +7865,163 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்த மாதத்திற்கு யாருக்கும் சம்பளம் அமைக்கப்படவில்லை.';
 
   @override
+  String get setPapers => 'காகித வடிவமைப்புகள்';
+
+  @override
+  String get setPapersSub =>
+      'பில்களும் படிவங்களும் எப்படி இருக்க வேண்டும் என்று தேர்வு செய்யுங்கள்';
+
+  @override
+  String get setLabelDesign => 'ஸ்டிக்கர் லேபிள் வடிவமைப்பு';
+
+  @override
+  String get setLabelDesignSub =>
+      'ஸ்டிக்கரில் என்ன, எங்கே வர வேண்டும் என்று தேர்வு செய்யுங்கள்';
+
+  @override
+  String get paperBill => 'பில்';
+
+  @override
+  String get paperJobCard => 'பழுது அட்டை';
+
+  @override
+  String get paperFinalBill => 'பழுது இறுதி பில்';
+
+  @override
+  String get paperDeclaration => 'போன் வாங்கும் படிவம்';
+
+  @override
+  String get paperPayslip => 'சம்பள சீட்டு';
+
+  @override
+  String get designClassic => 'பாரம்பரியம்';
+
+  @override
+  String get designModern => 'நவீனம்';
+
+  @override
+  String get designCompact => 'சிறியது';
+
+  @override
+  String get designPlain => 'கருப்பு வெள்ளை';
+
+  @override
+  String get designPick => 'ஒரு வடிவமைப்பைத் தேர்வு செய்யுங்கள்';
+
+  @override
+  String get designInUse => 'பயன்பாட்டில்';
+
+  @override
+  String get designChanged => 'நீங்கள் மாற்றியது';
+
+  @override
+  String get designChange => 'இந்த வடிவமைப்பை மாற்று';
+
+  @override
+  String get designColour => 'முக்கிய நிறம்';
+
+  @override
+  String get designTop => 'பக்கத்தின் மேல் பகுதி';
+
+  @override
+  String get designTopClassic => 'வழக்கமானது';
+
+  @override
+  String get designTopBand => 'நிறப் பட்டை';
+
+  @override
+  String get designTopCentered => 'நடுவில்';
+
+  @override
+  String get designTopSimple => 'சிறியது';
+
+  @override
+  String get designMargin => 'ஓரத்தில் இடைவெளி';
+
+  @override
+  String get marginTight => 'சிறியது';
+
+  @override
+  String get marginNormal => 'சாதாரணம்';
+
+  @override
+  String get marginWide => 'பெரியது';
+
+  @override
+  String get designShowLogo => 'என் லோகோவைக் காட்டு';
+
+  @override
+  String get designShowTerms => 'விதிகளையும் உத்தரவாதத்தையும் காட்டு';
+
+  @override
+  String get designShowWatermark => 'பின்னணியில் மங்கலான கடை பெயரைக் காட்டு';
+
+  @override
+  String get designShaded => 'பெட்டிகளின் பின்னால் இலகு நிறம்';
+
+  @override
+  String get designReset => 'முதல் வடிவத்துக்குத் திரும்பு';
+
+  @override
+  String get designSample => 'மாதிரியைப் பார்';
+
+  @override
+  String get designThisPhone =>
+      'நீங்கள் செய்யும் மாற்றங்கள் இந்த போனில் மட்டுமே இருக்கும்.';
+
+  @override
+  String get designNoPreview => 'முன்னோட்டம் இல்லை';
+
+  @override
+  String get labelPartShop => 'கடை பெயர்';
+
+  @override
+  String get labelPartTitle => 'போன் பெயர்';
+
+  @override
+  String get labelPartSubtitle => 'விவரங்கள்';
+
+  @override
+  String get labelPartBarcode => 'பார்கோடு';
+
+  @override
+  String get labelPartNumber => 'எண் (எப்போதும் வரும்)';
+
+  @override
+  String get labelPartPrice => 'விலை';
+
+  @override
+  String get labelDesignStandard => 'வழக்கமானது';
+
+  @override
+  String get labelDesignBigPrice => 'பெரிய விலை';
+
+  @override
+  String get labelDesignBarcode => 'பார்கோடு மட்டும்';
+
+  @override
+  String get labelDesignNamePrice => 'பெயரும் விலையும்';
+
+  @override
+  String get labelParts => 'என்ன வர வேண்டும், மேலிருந்து கீழ்';
+
+  @override
+  String get labelSizeTitle => 'ஸ்டிக்கர் அளவு';
+
+  @override
+  String get labelBigText => 'பெரிய எழுத்து';
+
+  @override
+  String get labelMoveUp => 'மேலே நகர்த்து';
+
+  @override
+  String get labelMoveDown => 'கீழே நகர்த்து';
+
+  @override
+  String get labelSizeNote =>
+      'இந்த அளவு போனின் பிரிண்ட் மெனுவில் அச்சிடும்போது பயன்படும். புளூடூத் பிரிண்டர் லேபிள் பிரிண்டரில் வைத்த அளவைப் பயன்படுத்தும்.';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

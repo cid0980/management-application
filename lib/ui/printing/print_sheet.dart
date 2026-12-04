@@ -9,6 +9,8 @@ import 'package:provider/provider.dart';
 
 import '../../app/auth_state.dart';
 import '../../data/printing/documents.dart';
+import '../../data/printing/print_look_store.dart';
+import '../../domain/printing/print_look.dart';
 import '../../data/settings_repository.dart';
 import '../../data/shop_repository.dart';
 import '../../domain/settings/print_details.dart';
@@ -29,8 +31,12 @@ Future<void> showPrintSheet(
   required String fileName,
   required Future<Uint8List> Function(ShopHeader shop, bool includeLock) build,
   bool offerLockChoice = false,
+
+  /// Which paper this is, so it prints in the design chosen for it on this
+  /// phone. Null: the standard design.
+  PrintDoc? paper,
 }) async {
-  final header = await _shopHeader(context);
+  final header = await loadShopHeader(context, paper);
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
@@ -46,7 +52,16 @@ Future<void> showPrintSheet(
   );
 }
 
-Future<ShopHeader> _shopHeader(BuildContext context) async {
+/// The shop's header for [paper], in the design chosen for it on this phone.
+Future<ShopHeader> loadShopHeader(BuildContext context, PrintDoc? paper) async {
+  PrintLook look = const PrintLook();
+  if (paper != null) {
+    try {
+      look = context.read<PrintLookStore>().current(paper);
+    } on ProviderNotFoundException {
+      look = const PrintLook();
+    }
+  }
   final auth = context.read<AuthState>();
   ShopRepository? shops;
   SettingsRepository? settings;
@@ -74,13 +89,23 @@ Future<ShopHeader> _shopHeader(BuildContext context) async {
     try {
       final shop = await shops.load(id);
       if (shop != null) {
-        return ShopHeader.fromShop(shop, details: details, logo: logo);
+        return ShopHeader.fromShop(
+          shop,
+          details: details,
+          logo: logo,
+          look: look,
+        );
       }
     } catch (_) {
       // Offline: the name is enough to print with.
     }
   }
-  return ShopHeader(name: auth.shopName ?? '', details: details, logo: logo);
+  return ShopHeader(
+    name: auth.shopName ?? '',
+    details: details,
+    logo: logo,
+    look: look,
+  );
 }
 
 class _PrintSheet extends StatefulWidget {

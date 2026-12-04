@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../domain/printing/print_look.dart';
 import '../../widgets/money_ledger.dart';
 
 import '../../../l10n/value_labels.dart';
@@ -160,6 +161,7 @@ class _Actions extends StatelessWidget {
     final l10n = context.l10n;
     void print() => showPrintSheet(
       context,
+      paper: PrintDoc.bill,
       title: l10n.printBillTitle,
       fileName: 'bill-${sale.invoiceNumber}',
       build: (shop, _) => buildInvoicePdf(sale: sale, shop: shop),

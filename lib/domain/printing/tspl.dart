@@ -17,6 +17,8 @@
 /// sticker), and the rupee sign is written "Rs.".
 library;
 
+import 'label_design.dart';
+
 /// Sticker sizes the app offers, width × height in millimetres.
 enum LabelSize {
   mm50x25(50, 25),
@@ -69,7 +71,22 @@ String tsplLabel({
   int copies = 1,
   LabelSize size = LabelSize.mm50x25,
   int darkness = kDefaultDarkness,
+  LabelDesign? design,
+  String shopName = '',
 }) {
+  if (design != null) {
+    return _designedLabel(
+      number: number,
+      title: title,
+      subtitle: subtitle,
+      price: price,
+      copies: copies,
+      size: size,
+      darkness: darkness,
+      design: design,
+      shopName: shopName,
+    );
+  }
   final width = size.widthMm * kDotsPerMm;
   final height = size.heightMm * kDotsPerMm;
   const margin = 12;
@@ -102,6 +119,76 @@ String tsplLabel({
     'BARCODE $margin,$barcodeY,"128",$barcodeHeight,1,0,2,4,"$number"',
     if (bottom.isNotEmpty)
       'TEXT $margin,$bottomY,"2",0,1,1,"${tsplText(bottom, maxChars: chars)}"',
+    'PRINT 1,${copies < 1 ? 1 : copies}',
+  ];
+  return '${lines.join('\r\n')}\r\n';
+}
+
+/// The label as the shop laid it out: the parts it chose, top to bottom in
+/// its order. The number is always among them (the barcode carries it, and
+/// the printer writes it under the barcode).
+String _designedLabel({
+  required int number,
+  required String title,
+  required String subtitle,
+  required num? price,
+  required int copies,
+  required LabelSize size,
+  required int darkness,
+  required LabelDesign design,
+  required String shopName,
+}) {
+  final width = size.widthMm * kDotsPerMm;
+  final height = size.heightMm * kDotsPerMm;
+  const margin = 12;
+  // Font "2" is 12 x 20 dots; "3" is 16 x 24 (bigger writing).
+  final big = design.bigText;
+  final font = big ? '3' : '2';
+  final charW = big ? 16 : 12;
+  final lineH = big ? 28 : 24;
+  final chars = (width - margin * 2) ~/ charW;
+
+  final text = <LabelPart, String>{
+    LabelPart.shop: tsplText(shopName, maxChars: chars),
+    LabelPart.title: tsplText(title, maxChars: chars),
+    LabelPart.subtitle: tsplText(subtitle, maxChars: chars),
+    LabelPart.price: price != null && price > 0
+        ? tsplText('Rs.${_amount(price)}', maxChars: chars)
+        : '',
+  };
+  final show = [
+    for (final p in design.visible)
+      if (p == LabelPart.barcode ||
+          p == LabelPart.number ||
+          (text[p] ?? '').isNotEmpty)
+        p,
+  ];
+  // The number is written by the barcode itself; the printer's own line
+  // under the bars is that text, so "number" adds no row of its own.
+  final rows = show.where((p) => p != LabelPart.number).toList();
+  final textRows = rows.where((p) => p != LabelPart.barcode).length;
+  final barcodeH = (height - 12 - textRows * lineH - 30).clamp(30, 200);
+
+  var y = 8;
+  final out = <String>[];
+  for (final p in rows) {
+    if (p == LabelPart.barcode) {
+      out.add('BARCODE $margin,$y,"128",$barcodeH,1,0,2,4,"$number"');
+      y += barcodeH + 30;
+    } else {
+      out.add('TEXT $margin,$y,"$font",0,1,1,"${text[p]}"');
+      y += lineH;
+    }
+  }
+  final lines = <String>[
+    'SIZE ${size.widthMm} mm,${size.heightMm} mm',
+    'GAP 2 mm,0 mm',
+    'DENSITY ${darkness.clamp(kMinDarkness, kMaxDarkness)}',
+    'SPEED 4',
+    'DIRECTION 1',
+    'REFERENCE 0,0',
+    'CLS',
+    ...out,
     'PRINT 1,${copies < 1 ? 1 : copies}',
   ];
   return '${lines.join('\r\n')}\r\n';

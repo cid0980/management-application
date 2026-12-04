@@ -7734,6 +7734,160 @@ class AppLocalizationsHi extends AppLocalizations {
   String get salSlipNothing => 'इस महीने किसी का वेतन तय नहीं है।';
 
   @override
+  String get setPapers => 'कागज़ के डिज़ाइन';
+
+  @override
+  String get setPapersSub => 'बिल और फ़ॉर्म कैसे दिखें, चुनें';
+
+  @override
+  String get setLabelDesign => 'स्टिकर लेबल का डिज़ाइन';
+
+  @override
+  String get setLabelDesignSub => 'स्टिकर पर क्या और कहाँ दिखे, चुनें';
+
+  @override
+  String get paperBill => 'बिल';
+
+  @override
+  String get paperJobCard => 'रिपेयर जॉब कार्ड';
+
+  @override
+  String get paperFinalBill => 'रिपेयर का अंतिम बिल';
+
+  @override
+  String get paperDeclaration => 'फ़ोन ख़रीद फ़ॉर्म';
+
+  @override
+  String get paperPayslip => 'वेतन पर्ची';
+
+  @override
+  String get designClassic => 'क्लासिक';
+
+  @override
+  String get designModern => 'मॉडर्न';
+
+  @override
+  String get designCompact => 'कॉम्पैक्ट';
+
+  @override
+  String get designPlain => 'सादा काला-सफ़ेद';
+
+  @override
+  String get designPick => 'डिज़ाइन चुनें';
+
+  @override
+  String get designInUse => 'उपयोग में';
+
+  @override
+  String get designChanged => 'आपने बदला';
+
+  @override
+  String get designChange => 'इस डिज़ाइन को बदलें';
+
+  @override
+  String get designColour => 'मुख्य रंग';
+
+  @override
+  String get designTop => 'पन्ने का ऊपरी हिस्सा';
+
+  @override
+  String get designTopClassic => 'सामान्य';
+
+  @override
+  String get designTopBand => 'रंगीन पट्टी';
+
+  @override
+  String get designTopCentered => 'बीच में';
+
+  @override
+  String get designTopSimple => 'छोटा';
+
+  @override
+  String get designMargin => 'किनारे की जगह';
+
+  @override
+  String get marginTight => 'कम';
+
+  @override
+  String get marginNormal => 'सामान्य';
+
+  @override
+  String get marginWide => 'ज़्यादा';
+
+  @override
+  String get designShowLogo => 'मेरा लोगो दिखाएँ';
+
+  @override
+  String get designShowTerms => 'शर्तें और वारंटी दिखाएँ';
+
+  @override
+  String get designShowWatermark => 'पीछे हल्का दुकान का नाम दिखाएँ';
+
+  @override
+  String get designShaded => 'डिब्बों के पीछे हल्का रंग';
+
+  @override
+  String get designReset => 'मूल डिज़ाइन पर लौटें';
+
+  @override
+  String get designSample => 'नमूना देखें';
+
+  @override
+  String get designThisPhone => 'आप जो बदलेंगे वह सिर्फ़ इसी फ़ोन में रहेगा।';
+
+  @override
+  String get designNoPreview => 'पूर्वावलोकन नहीं';
+
+  @override
+  String get labelPartShop => 'दुकान का नाम';
+
+  @override
+  String get labelPartTitle => 'फ़ोन का नाम';
+
+  @override
+  String get labelPartSubtitle => 'विवरण';
+
+  @override
+  String get labelPartBarcode => 'बारकोड';
+
+  @override
+  String get labelPartNumber => 'नंबर (हमेशा दिखेगा)';
+
+  @override
+  String get labelPartPrice => 'क़ीमत';
+
+  @override
+  String get labelDesignStandard => 'सामान्य';
+
+  @override
+  String get labelDesignBigPrice => 'बड़ी क़ीमत';
+
+  @override
+  String get labelDesignBarcode => 'सिर्फ़ बारकोड';
+
+  @override
+  String get labelDesignNamePrice => 'नाम और क़ीमत';
+
+  @override
+  String get labelParts => 'क्या दिखे, ऊपर से नीचे';
+
+  @override
+  String get labelSizeTitle => 'स्टिकर का आकार';
+
+  @override
+  String get labelBigText => 'बड़े अक्षर';
+
+  @override
+  String get labelMoveUp => 'ऊपर करें';
+
+  @override
+  String get labelMoveDown => 'नीचे करें';
+
+  @override
+  String get labelSizeNote =>
+      'यह आकार फ़ोन के प्रिंट मेन्यू से छापने पर लगेगा। ब्लूटूथ प्रिंटर वही आकार लेगा जो लेबल प्रिंटर में रखा है।';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

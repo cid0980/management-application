@@ -9417,6 +9417,210 @@
   "@salSlipNothing": {
     "description": "UI text"
   },
+  "setPapers": "Paper designs",
+  "@setPapers": {
+    "description": "UI text"
+  },
+  "setPapersSub": "Choose how bills and forms look",
+  "@setPapersSub": {
+    "description": "UI text"
+  },
+  "setLabelDesign": "Sticker label design",
+  "@setLabelDesign": {
+    "description": "UI text"
+  },
+  "setLabelDesignSub": "Choose what shows on the sticker and where",
+  "@setLabelDesignSub": {
+    "description": "UI text"
+  },
+  "paperBill": "Bill",
+  "@paperBill": {
+    "description": "UI text"
+  },
+  "paperJobCard": "Repair job card",
+  "@paperJobCard": {
+    "description": "UI text"
+  },
+  "paperFinalBill": "Final repair bill",
+  "@paperFinalBill": {
+    "description": "UI text"
+  },
+  "paperDeclaration": "Phone purchase form",
+  "@paperDeclaration": {
+    "description": "UI text"
+  },
+  "paperPayslip": "Pay slip",
+  "@paperPayslip": {
+    "description": "UI text"
+  },
+  "designClassic": "Classic",
+  "@designClassic": {
+    "description": "UI text"
+  },
+  "designModern": "Modern",
+  "@designModern": {
+    "description": "UI text"
+  },
+  "designCompact": "Compact",
+  "@designCompact": {
+    "description": "UI text"
+  },
+  "designPlain": "Black and white",
+  "@designPlain": {
+    "description": "UI text"
+  },
+  "designPick": "Pick a design",
+  "@designPick": {
+    "description": "UI text"
+  },
+  "designInUse": "In use",
+  "@designInUse": {
+    "description": "UI text"
+  },
+  "designChanged": "Changed by you",
+  "@designChanged": {
+    "description": "UI text"
+  },
+  "designChange": "Change this design",
+  "@designChange": {
+    "description": "UI text"
+  },
+  "designColour": "Main colour",
+  "@designColour": {
+    "description": "UI text"
+  },
+  "designTop": "Top of the page",
+  "@designTop": {
+    "description": "UI text"
+  },
+  "designTopClassic": "Standard",
+  "@designTopClassic": {
+    "description": "UI text"
+  },
+  "designTopBand": "Colour bar",
+  "@designTopBand": {
+    "description": "UI text"
+  },
+  "designTopCentered": "In the middle",
+  "@designTopCentered": {
+    "description": "UI text"
+  },
+  "designTopSimple": "Small",
+  "@designTopSimple": {
+    "description": "UI text"
+  },
+  "designMargin": "Space at the edge",
+  "@designMargin": {
+    "description": "UI text"
+  },
+  "marginTight": "Small",
+  "@marginTight": {
+    "description": "UI text"
+  },
+  "marginNormal": "Normal",
+  "@marginNormal": {
+    "description": "UI text"
+  },
+  "marginWide": "Large",
+  "@marginWide": {
+    "description": "UI text"
+  },
+  "designShowLogo": "Show my logo",
+  "@designShowLogo": {
+    "description": "UI text"
+  },
+  "designShowTerms": "Show terms and warranty",
+  "@designShowTerms": {
+    "description": "UI text"
+  },
+  "designShowWatermark": "Show the faint shop name behind",
+  "@designShowWatermark": {
+    "description": "UI text"
+  },
+  "designShaded": "Light colour behind boxes",
+  "@designShaded": {
+    "description": "UI text"
+  },
+  "designReset": "Go back to the original",
+  "@designReset": {
+    "description": "UI text"
+  },
+  "designSample": "See a sample",
+  "@designSample": {
+    "description": "UI text"
+  },
+  "designThisPhone": "What you change is kept on this phone only.",
+  "@designThisPhone": {
+    "description": "UI text"
+  },
+  "designNoPreview": "No preview",
+  "@designNoPreview": {
+    "description": "UI text"
+  },
+  "labelPartShop": "Shop name",
+  "@labelPartShop": {
+    "description": "UI text"
+  },
+  "labelPartTitle": "Phone name",
+  "@labelPartTitle": {
+    "description": "UI text"
+  },
+  "labelPartSubtitle": "Details",
+  "@labelPartSubtitle": {
+    "description": "UI text"
+  },
+  "labelPartBarcode": "Barcode",
+  "@labelPartBarcode": {
+    "description": "UI text"
+  },
+  "labelPartNumber": "Number (always shown)",
+  "@labelPartNumber": {
+    "description": "UI text"
+  },
+  "labelPartPrice": "Price",
+  "@labelPartPrice": {
+    "description": "UI text"
+  },
+  "labelDesignStandard": "Standard",
+  "@labelDesignStandard": {
+    "description": "UI text"
+  },
+  "labelDesignBigPrice": "Big price",
+  "@labelDesignBigPrice": {
+    "description": "UI text"
+  },
+  "labelDesignBarcode": "Barcode only",
+  "@labelDesignBarcode": {
+    "description": "UI text"
+  },
+  "labelDesignNamePrice": "Name and price",
+  "@labelDesignNamePrice": {
+    "description": "UI text"
+  },
+  "labelParts": "What shows, top to bottom",
+  "@labelParts": {
+    "description": "UI text"
+  },
+  "labelSizeTitle": "Sticker size",
+  "@labelSizeTitle": {
+    "description": "UI text"
+  },
+  "labelBigText": "Bigger writing",
+  "@labelBigText": {
+    "description": "UI text"
+  },
+  "labelMoveUp": "Move up",
+  "@labelMoveUp": {
+    "description": "UI text"
+  },
+  "labelMoveDown": "Move down",
+  "@labelMoveDown": {
+    "description": "UI text"
+  },
+  "labelSizeNote": "This size is used when printing from the phone's print menu. A Bluetooth printer uses the size set under Label printer.",
+  "@labelSizeNote": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

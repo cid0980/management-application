@@ -43,6 +43,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../tour/app_tour.dart';
+import 'print_designs.dart';
 import 'print_details_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
@@ -259,6 +260,18 @@ class SettingsScreen extends StatelessWidget {
           title: l10n.setGroupPrinting,
           children: [
             item(
+              SettingsPage.papers,
+              Icons.description_outlined,
+              l10n.setPapers,
+              l10n.setPapersSub,
+            ),
+            item(
+              SettingsPage.labelDesign,
+              Icons.label_outline,
+              l10n.setLabelDesign,
+              l10n.setLabelDesignSub,
+            ),
+            item(
               SettingsPage.printer,
               Icons.print_outlined,
               l10n.labelPrinter,
@@ -358,6 +371,8 @@ enum SettingsPage {
   attendance,
   discounts,
   rewards,
+  papers,
+  labelDesign,
   web;
 
   /// The page for a simple list, or null for lists with their own page.
@@ -407,6 +422,8 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.checklist => l10n.preDeliveryChecklist,
     SettingsPage.warranty => l10n.repairWarranty,
     SettingsPage.printer => l10n.labelPrinter,
+    SettingsPage.papers => l10n.setPapers,
+    SettingsPage.labelDesign => l10n.setLabelDesign,
     SettingsPage.reminders => l10n.settingsReminders,
     SettingsPage.web => l10n.publicWebAddressTitle,
     SettingsPage.discounts => l10n.setDiscounts,
@@ -514,6 +531,8 @@ class SettingsPageScreen extends StatelessWidget {
         _WarrantySection(days: settings.repairWarrantyDays),
       ],
       SettingsPage.printer => [const _LabelPrinterSection()],
+      SettingsPage.papers => [const PapersSection()],
+      SettingsPage.labelDesign => [const LabelDesignSection()],
       SettingsPage.discounts => [
         _DiscountsSection(types: settings.discountTypes),
       ],

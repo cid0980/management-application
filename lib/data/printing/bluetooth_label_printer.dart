@@ -114,6 +114,8 @@ class BluetoothLabelPrinter implements PrintServer {
           copies: job.copies,
           size: prefs.size,
           darkness: prefs.darkness,
+          design: job.design,
+          shopName: job.shopName,
         ),
       );
       if (!await link.isConnected && !await link.connect(prefs.address)) {

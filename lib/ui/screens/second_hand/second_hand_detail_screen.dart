@@ -1,4 +1,5 @@
 import '../../../domain/inventory/imei_reuse.dart';
+import '../../../domain/printing/print_look.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
 import '../../../data/firestore_errors.dart';
@@ -500,6 +501,7 @@ class _Actions extends StatelessWidget {
     }
     showPrintSheet(
       context,
+      paper: PrintDoc.declaration,
       title: context.l10n.printDeclarationTitle,
       fileName: 'declaration-${device.id}',
       build: (shop, _) => buildPurchaseDeclarationPdf(

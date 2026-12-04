@@ -11,6 +11,8 @@
 /// stores "standard", not a copy that would stop following the app.
 library;
 
+import '../../../domain/printing/print_look.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -189,6 +191,7 @@ class _PrintDetailsSectionState extends State<PrintDetailsSection> {
     );
     showPrintSheet(
       context,
+      paper: PrintDoc.bill,
       title: context.l10n.printPreview,
       fileName: 'sample-bill',
       build: (shop, _) => buildInvoicePdf(

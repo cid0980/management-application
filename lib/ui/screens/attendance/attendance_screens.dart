@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../domain/printing/print_look.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/busy_button.dart';
@@ -1444,6 +1446,7 @@ Future<void> _printAllPayslips(
   }
   await showPrintSheet(
     context,
+    paper: PrintDoc.payslip,
     title: l10n.salPrintAllSlips,
     fileName: 'payslips-${picked.year}-${picked.month}',
     build: (shop, _) => buildPayslipsPdf(shop: shop, slips: slips),

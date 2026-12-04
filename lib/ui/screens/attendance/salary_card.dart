@@ -1,4 +1,5 @@
 import '../../../l10n/app_localizations.dart';
+import '../../../domain/printing/print_look.dart';
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -244,6 +245,7 @@ class _SalaryCardState extends State<SalaryCard> {
                   key: const Key('salary-print'),
                   onPressed: () => showPrintSheet(
                     context,
+                    paper: PrintDoc.payslip,
                     title: l10n.salPrintSlip,
                     fileName:
                         'payslip-${widget.name}-${widget.year}-${widget.month}',

@@ -13344,6 +13344,312 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Paper designs'**
+  String get setPapers;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how bills and forms look'**
+  String get setPapersSub;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker label design'**
+  String get setLabelDesign;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what shows on the sticker and where'**
+  String get setLabelDesignSub;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get paperBill;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Repair job card'**
+  String get paperJobCard;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Final repair bill'**
+  String get paperFinalBill;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Phone purchase form'**
+  String get paperDeclaration;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pay slip'**
+  String get paperPayslip;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get designClassic;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Modern'**
+  String get designModern;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get designCompact;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white'**
+  String get designPlain;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a design'**
+  String get designPick;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get designInUse;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by you'**
+  String get designChanged;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Change this design'**
+  String get designChange;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Main colour'**
+  String get designColour;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Top of the page'**
+  String get designTop;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get designTopClassic;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Colour bar'**
+  String get designTopBand;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'In the middle'**
+  String get designTopCentered;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get designTopSimple;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Space at the edge'**
+  String get designMargin;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get marginTight;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get marginNormal;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get marginWide;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Show my logo'**
+  String get designShowLogo;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Show terms and warranty'**
+  String get designShowTerms;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Show the faint shop name behind'**
+  String get designShowWatermark;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Light colour behind boxes'**
+  String get designShaded;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to the original'**
+  String get designReset;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'See a sample'**
+  String get designSample;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What you change is kept on this phone only.'**
+  String get designThisPhone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No preview'**
+  String get designNoPreview;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name'**
+  String get labelPartShop;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Phone name'**
+  String get labelPartTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get labelPartSubtitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get labelPartBarcode;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Number (always shown)'**
+  String get labelPartNumber;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get labelPartPrice;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get labelDesignStandard;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Big price'**
+  String get labelDesignBigPrice;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode only'**
+  String get labelDesignBarcode;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Name and price'**
+  String get labelDesignNamePrice;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What shows, top to bottom'**
+  String get labelParts;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker size'**
+  String get labelSizeTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger writing'**
+  String get labelBigText;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get labelMoveUp;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get labelMoveDown;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'This size is used when printing from the phone\'s print menu. A Bluetooth printer uses the size set under Label printer.'**
+  String get labelSizeNote;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 
