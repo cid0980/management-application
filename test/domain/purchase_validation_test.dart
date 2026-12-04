@@ -38,7 +38,9 @@ SecondHandDevice _good({
     imei2: imei2,
     status: status,
     grade: gradeForSave(
-        answers: conditionAnswers, checklist: checklistFor(brand)),
+      answers: conditionAnswers,
+      checklist: checklistFor(brand),
+    ),
     conditionAnswers: conditionAnswers,
     repairs: repairs,
     purchasePrice: purchasePrice,
@@ -115,7 +117,10 @@ void main() {
   });
 
   test('a listing with no front view is not a listing', () {
-    expect(validatePurchase(_good(photos: const [])).errors, contains('photos'));
+    expect(
+      validatePurchase(_good(photos: const [])).errors,
+      contains('photos'),
+    );
   });
 
   group('the seller, for the declaration', () {
@@ -150,23 +155,25 @@ void main() {
 
   group('repairs', () {
     test('a negative repair cost is refused', () {
-      final result = validatePurchase(_good(
-        repairs: const [RepairCost(description: 'Display', amount: -100)],
-      ));
+      final result = validatePurchase(
+        _good(
+          repairs: const [RepairCost(description: 'Display', amount: -100)],
+        ),
+      );
       expect(result.errors, contains('repairs'));
     });
 
     test('a costed repair has to say what it was', () {
-      final result = validatePurchase(_good(
-        repairs: const [RepairCost(description: '', amount: 500)],
-      ));
+      final result = validatePurchase(
+        _good(repairs: const [RepairCost(description: '', amount: 500)]),
+      );
       expect(result.errors, contains('repairs'));
     });
 
     test('a zero-cost note is allowed', () {
-      final result = validatePurchase(_good(
-        repairs: const [RepairCost(description: 'Cleaned', amount: 0)],
-      ));
+      final result = validatePurchase(
+        _good(repairs: const [RepairCost(description: 'Cleaned', amount: 0)]),
+      );
       expect(result.isValid, isTrue);
     });
   });
@@ -179,28 +186,34 @@ void main() {
 
     test('an old record with the one-box variant is not made invalid', () {
       final old = _good(ram: '', rom: '');
-      final legacy = SecondHandDevice.fromMap(
-          'x', {...old.toMap(), 'variant': '8/128'});
+      final legacy = SecondHandDevice.fromMap('x', {
+        ...old.toMap(),
+        'variant': '8/128',
+      });
       final result = validatePurchase(legacy);
       expect(result.errors.keys, isNot(contains('ram')));
     });
 
     test('an iPhone needs its serial; anything else does not', () {
-      expect(validatePurchase(_good(brand: 'Apple')).errors,
-          contains('serial'));
       expect(
-          validatePurchase(_good(brand: 'Apple', serial: 'F2LX1234')).isValid,
-          isTrue);
+        validatePurchase(_good(brand: 'Apple')).errors,
+        contains('serial'),
+      );
+      expect(
+        validatePurchase(_good(brand: 'Apple', serial: 'F2LX1234')).isValid,
+        isTrue,
+      );
       expect(validatePurchase(_good()).errors, isNot(contains('serial')));
     });
 
     test('a selling price is needed', () {
-      expect(validatePurchase(_good(askingPrice: 0)).errors,
-          contains('askingPrice'));
+      expect(
+        validatePurchase(_good(askingPrice: 0)).errors,
+        contains('askingPrice'),
+      );
     });
 
-    test('an unchecked phone is not a warning — every check starts passed',
-        () {
+    test('an unchecked phone is not a warning — every check starts passed', () {
       final result = validatePurchase(_good(answers: const {}));
       expect(result.isValid, isTrue);
       expect(result.warnings, isNot(contains('grade')));
@@ -217,10 +230,9 @@ void main() {
     });
 
     test('sellable while damaged is called out', () {
-      final result = validatePurchase(_good(
-        status: kAvailable,
-        answers: const {'physical_damage': false},
-      ));
+      final result = validatePurchase(
+        _good(status: kAvailable, answers: const {'physical_damage': false}),
+      );
       expect(result.isValid, isTrue);
       expect(result.warnings['status'], contains('Physical Damage'));
     });
@@ -230,16 +242,30 @@ void main() {
     test('the same record that saves cannot print unsigned', () {
       final unsigned = _good(signature: null);
       expect(validatePurchase(unsigned).isValid, isTrue);
-      expect(
-        validateDeclaration(unsigned).errors,
-        contains('sellerSignature'),
-      );
+      expect(validateDeclaration(unsigned).errors, contains('sellerSignature'));
     });
 
     test('an ID proof reference is needed to print', () {
       final noId = _good(sellerIdProof: '');
       expect(validatePurchase(noId).isValid, isTrue);
       expect(validateDeclaration(noId).errors, contains('sellerIdProof'));
+    });
+
+    test('photos of both sides of the ID card are a proof too: it prints, and '
+        'the record says so (the bug was: photos taken, "no ID proof")', () {
+      final photos = _good(sellerIdProof: '')
+          .copyWith(idCardPhotos: const ['fs://front.jpg', 'fs://back.jpg']);
+      expect(photos.hasIdProof, isTrue);
+      expect(photos.idWasChecked, isTrue);
+      expect(
+        validateDeclaration(photos).errors,
+        isNot(contains('sellerIdProof')),
+      );
+      // One side only is not enough.
+      final half = _good(sellerIdProof: '')
+          .copyWith(idCardPhotos: const ['fs://front.jpg', '']);
+      expect(half.hasIdProof, isFalse);
+      expect(validateDeclaration(half).errors, contains('sellerIdProof'));
     });
 
     test('a fully signed record prints', () {

@@ -7632,6 +7632,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get outsideLabourPickOrAdd => 'पंक्ति से चुनें या नया नाम जोड़ें';
 
   @override
+  String get idProofPhotosOnly => 'कार्ड की फ़ोटो जुड़ी है (नंबर नहीं)';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

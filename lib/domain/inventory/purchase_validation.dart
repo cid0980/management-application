@@ -157,8 +157,10 @@ ValidationResult validateDeclaration(SecondHandDevice d) {
   if ((d.sellerSignature ?? '').isEmpty) {
     errors['sellerSignature'] = 'The seller has to sign the declaration';
   }
-  if (d.sellerIdProof.trim().isEmpty) {
-    errors['sellerIdProof'] = 'An ID proof reference is needed to print';
+  // The ID number typed in, or photos of the card: either is a proof.
+  if (!d.hasIdProof) {
+    errors['sellerIdProof'] =
+        'Add the seller\'s ID: its number, or photos of both sides';
   }
   return ValidationResult(errors, base.warnings);
 }

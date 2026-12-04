@@ -7761,6 +7761,9 @@ class AppLocalizationsTa extends AppLocalizations {
       'வரிசையிலிருந்து தேர்ந்தெடுக்கவும் அல்லது புதிய பெயரைச் சேர்க்கவும்';
 
   @override
+  String get idProofPhotosOnly => 'அட்டைப் படங்கள் சேர்க்கப்பட்டன (எண் இல்லை)';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

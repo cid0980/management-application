@@ -13152,6 +13152,12 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Card photos added (no number typed)'**
+  String get idProofPhotosOnly;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 

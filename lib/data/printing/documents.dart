@@ -1327,7 +1327,14 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
           _row('Name', device.sellerName),
           _row('Mobile No.', device.sellerPhone),
           _row('Alternate No.', device.sellerAltPhone),
-          _row('ID Type', device.sellerIdProof),
+          _row(
+            'ID Type',
+            device.sellerIdProof.isNotEmpty
+                ? device.sellerIdProof
+                : device.hasIdProof
+                ? 'ID card photographed'
+                : '',
+          ),
           // Every ID type that was checked, the first and any more (B5).
           if (device.extraIds.isNotEmpty)
             _row(
@@ -1471,7 +1478,7 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
                       '${_date(device.agreementAcceptedAt)}',
                       style: const pw.TextStyle(fontSize: 6.5, color: _muted),
                     ),
-                  if (device.sellerIdVerified)
+                  if (device.idWasChecked)
                     pw.Text(
                       'Original photo ID checked by shop staff',
                       style: pw.TextStyle(

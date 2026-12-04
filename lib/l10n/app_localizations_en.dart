@@ -7844,6 +7844,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outsideLabourPickOrAdd => 'Pick from the row or add a new name';
 
   @override
+  String get idProofPhotosOnly => 'Card photos added (no number typed)';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

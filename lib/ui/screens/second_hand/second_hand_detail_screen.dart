@@ -240,9 +240,11 @@ class SecondHandDetailScreen extends StatelessWidget {
               context.l10n.fieldSupplier: device.supplier,
             if (device.purchasedAt != null)
               context.l10n.purchaseDate: formatDay(device.purchasedAt!),
-            context.l10n.idProof: device.sellerIdProof.isEmpty
-                ? context.l10n.notRecorded
-                : device.sellerIdProof,
+            context.l10n.idProof: device.sellerIdProof.isNotEmpty
+                ? device.sellerIdProof
+                : device.hasIdProof
+                ? context.l10n.idProofPhotosOnly
+                : context.l10n.notRecorded,
           }),
           // What the seller signed and showed: the proof, not a yes/no.
           _DeclarationCard(device: device),
@@ -959,10 +961,8 @@ class _DeclarationCard extends StatelessWidget {
                       : l10n.agreedOn(formatDay(agreed)),
                 ),
                 tick(
-                  device.sellerIdVerified,
-                  device.sellerIdVerified
-                      ? l10n.idCheckedTitle
-                      : l10n.idNotChecked,
+                  device.idWasChecked,
+                  device.idWasChecked ? l10n.idCheckedTitle : l10n.idNotChecked,
                 ),
                 const SizedBox(height: 12),
                 Text(l10n.signed, style: theme.textTheme.labelLarge),

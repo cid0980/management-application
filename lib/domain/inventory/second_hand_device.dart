@@ -201,6 +201,22 @@ class SecondHandDevice {
 
   bool get inBatch => batchId.isNotEmpty;
 
+  /// Both sides of the seller's ID card were photographed.
+  bool get hasIdCardPhotos =>
+      idCardPhotos.where((p) => p.isNotEmpty).length >= 2;
+
+  /// The seller's ID is on record: its number typed in, or photos of the card
+  /// (both sides, or another ID with its photo). One rule for the declaration
+  /// check, the details page and the printed form, so they cannot disagree.
+  bool get hasIdProof =>
+      sellerIdProof.trim().isNotEmpty ||
+      hasIdCardPhotos ||
+      extraIds.any((e) => e.photo.trim().isNotEmpty);
+
+  /// Somebody looked at the original ID: ticked on the form, or both sides
+  /// of the card were photographed while the seller was there.
+  bool get idWasChecked => sellerIdVerified || hasIdCardPhotos;
+
   /// What was handed to the seller, each payment on its day: an advance
   /// now and the rest later. Null on a record written before this existed,
   /// which was paid in full, in cash, on the day it was bought.

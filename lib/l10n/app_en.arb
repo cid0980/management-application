@@ -9289,6 +9289,10 @@
   "@outsideLabourPickOrAdd": {
     "description": "UI text"
   },
+  "idProofPhotosOnly": "Card photos added (no number typed)",
+  "@idProofPhotosOnly": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

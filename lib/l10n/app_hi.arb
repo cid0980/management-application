@@ -2170,6 +2170,7 @@
   "outsideLabourOwedHint": "उन्हें अभी देना है: {amount}",
   "outsideLabourPaidSaved": "{name} को भुगतान सेव हुआ",
   "outsideLabourPickOrAdd": "पंक्ति से चुनें या नया नाम जोड़ें",
+  "idProofPhotosOnly": "कार्ड की फ़ोटो जुड़ी है (नंबर नहीं)",
   "moreChangeStatus": "स्थिति बदलें",
   "similarTitle": "पहले से मौजूद जैसा लगता है",
   "similarBody": "“{value}” सूची में मौजूद के करीब है। वही इस्तेमाल करें, या इसे नया जोड़ें?",
