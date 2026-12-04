@@ -7646,6 +7646,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get customerSearchLabel => 'Find a customer';
+
+  @override
+  String get customerSearchHint => 'Type a name or number';
+
+  @override
+  String get customerSearchNobody =>
+      'Nobody found. Type their number below to add them.';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

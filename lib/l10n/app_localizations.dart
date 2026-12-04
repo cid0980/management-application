@@ -12798,6 +12798,24 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Find a customer'**
+  String get customerSearchLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name or number'**
+  String get customerSearchHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody found. Type their number below to add them.'**
+  String get customerSearchNobody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 

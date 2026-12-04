@@ -24,13 +24,13 @@ import 'package:fm_shop/ui/screens/labels/public_scan_screen.dart';
 import 'package:fm_shop/ui/screens/scanner/scanner_screen.dart';
 
 SecondHandDevice _device(String id, {num asking = 18500}) => SecondHandDevice(
-      id: id,
-      brand: 'Samsung',
-      model: 'Galaxy A54',
-      imei: '354879104523681',
-      grade: 'A',
-      askingPrice: asking,
-    );
+  id: id,
+  brand: 'Samsung',
+  model: 'Galaxy A54',
+  imei: '354879104523681',
+  grade: 'A',
+  askingPrice: asking,
+);
 
 class Harness {
   Harness(this.stock, this.labels, this.printer);
@@ -68,13 +68,10 @@ Future<Harness> pumpScan(
 
   addTearDown(settingsStore.dispose);
 
-
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider<SettingsRepository>.value(
-          value: settingsStore,
-        ),
+        ChangeNotifierProvider<SettingsRepository>.value(value: settingsStore),
         ChangeNotifierProvider<SecondHandRepository>.value(value: stock),
         ChangeNotifierProvider<LabelRepository>.value(value: labels),
         Provider<TacRegistry>.value(value: SeedTacRegistry()),
@@ -172,8 +169,9 @@ Future<void> scan(WidgetTester tester, String code) async {
 
 void main() {
   group('a scan starts an intake, prefilled', () {
-    testWidgets('the repair form opens with the IMEI, brand and model in',
-        (tester) async {
+    testWidgets('the repair form opens with the IMEI, brand and model in', (
+      tester,
+    ) async {
       await pumpRouted(tester, '/scanner');
       await scan(tester, '354879104523681');
       await tester.tap(find.byKey(const Key('scan-intake-service')));
@@ -262,8 +260,9 @@ void main() {
   });
 
   group('the scanner', () {
-    testWidgets('a label opens the record itself, not a summary',
-        (tester) async {
+    testWidgets('a label opens the record itself, not a summary', (
+      tester,
+    ) async {
       final h = await pumpScan(tester, const ScannerScreen());
       await h.labels.assign(LabelTargetKind.secondHand, 'sh-1');
       await tester.pumpAndSettle();
@@ -277,25 +276,31 @@ void main() {
       expect(find.text('Open the second-hand handset'), findsOneWidget);
     });
 
-    testWidgets('an IMEI scanned in label mode is recognised, not failed',
-        (tester) async {
+    testWidgets('an IMEI scanned in label mode is recognised, not failed', (
+      tester,
+    ) async {
       await pumpScan(tester, const ScannerScreen());
       await scan(tester, '354879104523681');
 
       // The sentence this whole page exists for.
-      expect(find.textContaining('factory IMEI, not a shop label'),
-          findsOneWidget);
+      expect(
+        find.textContaining('factory IMEI, not a shop label'),
+        findsOneWidget,
+      );
       expect(find.text('IMEI 354879104523681'), findsOneWidget);
       expect(find.text('TAC 35487910'), findsOneWidget);
       // And the device table has already been asked, so the offer is useful.
-      expect(find.textContaining('Looks like a Samsung Galaxy A54'),
-          findsOneWidget);
+      expect(
+        find.textContaining('Looks like a Samsung Galaxy A54'),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('scan-intake-service')), findsOneWidget);
       expect(find.byKey(const Key('scan-intake-purchase')), findsOneWidget);
     });
 
-    testWidgets('an IMEI the table does not know still offers an intake',
-        (tester) async {
+    testWidgets('an IMEI the table does not know still offers an intake', (
+      tester,
+    ) async {
       await pumpScan(tester, const ScannerScreen());
       await scan(tester, '999999999999999');
       expect(find.textContaining('Not in the device table'), findsOneWidget);
@@ -313,19 +318,23 @@ void main() {
       expect(find.text('IMEI 354879104523681'), findsNothing);
     });
 
-    testWidgets('in an intake mode the same IMEI is not called a mistake',
-        (tester) async {
+    testWidgets('in an intake mode the same IMEI is not called a mistake', (
+      tester,
+    ) async {
       await pumpScan(tester, const ScannerScreen());
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       await scan(tester, '354879104523681');
-      expect(find.textContaining('factory IMEI, not a shop label'),
-          findsNothing);
+      expect(
+        find.textContaining('factory IMEI, not a shop label'),
+        findsNothing,
+      );
       expect(find.text('IMEI 354879104523681'), findsOneWidget);
     });
 
-    testWidgets('an unknown label says so with the number on the sticker',
-        (tester) async {
+    testWidgets('an unknown label says so with the number on the sticker', (
+      tester,
+    ) async {
       await pumpScan(tester, const ScannerScreen());
       await scan(tester, '26099');
       expect(find.text('Label 26099 is not in the registry'), findsOneWidget);
@@ -339,8 +348,9 @@ void main() {
       expect(find.textContaining('retail box'), findsOneWidget);
     });
 
-    testWidgets('a price corrected since printing shows the current one',
-        (tester) async {
+    testWidgets('a price corrected since printing shows the current one', (
+      tester,
+    ) async {
       final h = await pumpScan(tester, const ScannerScreen());
       await h.labels.assign(LabelTargetKind.secondHand, 'sh-1');
       await h.stock.save(h.stock.byId('sh-1')!.copyWith(askingPrice: 16900));
@@ -349,29 +359,37 @@ void main() {
       await scan(tester, '26001');
       expect(find.textContaining('₹16,900'), findsOneWidget);
       // And says the sticker is out of date, so nobody reads the old price out.
-      expect(find.textContaining('Changed since this sticker was printed'),
-          findsOneWidget);
+      expect(
+        find.textContaining('Changed since this sticker was printed'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a label whose record is gone still resolves, with no open '
         'button', (tester) async {
-      final h = await pumpScan(tester, const ScannerScreen(), seed: [
-        LabelEntry(
-          number: 26001,
-          kind: LabelTargetKind.secondHand,
-          recordId: 'deleted',
-          snapshot: const {
-            kLabelTitle: 'Samsung Galaxy A54',
-            kLabelPrice: 18500,
-          },
-        ),
-      ]);
+      final h = await pumpScan(
+        tester,
+        const ScannerScreen(),
+        seed: [
+          LabelEntry(
+            number: 26001,
+            kind: LabelTargetKind.secondHand,
+            recordId: 'deleted',
+            snapshot: const {
+              kLabelTitle: 'Samsung Galaxy A54',
+              kLabelPrice: 18500,
+            },
+          ),
+        ],
+      );
       expect(h.labels.byNumber(26001), isNotNull);
 
       await scan(tester, '26001');
       expect(find.text('Samsung Galaxy A54'), findsOneWidget);
-      expect(find.textContaining('record behind this label is gone'),
-          findsOneWidget);
+      expect(
+        find.textContaining('record behind this label is gone'),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('scan-open')), findsNothing);
     });
   });
@@ -382,12 +400,15 @@ void main() {
       expect(find.text('Next label: 26001'), findsOneWidget);
       // Opening the page must not consume one.
       expect(h.labels.nextNumber, 26001);
-      expect(find.textContaining('one counter for the whole shop'),
-          findsOneWidget);
+      expect(
+        find.textContaining('one counter for the whole shop'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('an empty registry explains where labels come from',
-        (tester) async {
+    testWidgets('an empty registry explains where labels come from', (
+      tester,
+    ) async {
       await pumpScan(tester, const LabelRegistryScreen());
       expect(find.textContaining('Nothing printed yet'), findsOneWidget);
     });
@@ -408,8 +429,9 @@ void main() {
       expect((tiles.first.title as Text).data, startsWith('26002'));
     });
 
-    testWidgets('a reprint keeps the number and sends it to the printer',
-        (tester) async {
+    testWidgets('a reprint keeps the number and sends it to the printer', (
+      tester,
+    ) async {
       final h = await pumpScan(tester, const LabelRegistryScreen());
       await h.labels.assign(LabelTargetKind.secondHand, 'sh-1');
       await tester.pumpAndSettle();
@@ -427,8 +449,9 @@ void main() {
       expect(find.textContaining('sent to the printer'), findsOneWidget);
     });
 
-    testWidgets('a failed print says why, and the label is still assigned',
-        (tester) async {
+    testWidgets('a failed print says why, and the label is still assigned', (
+      tester,
+    ) async {
       final h = await pumpScan(tester, const LabelRegistryScreen());
       await h.labels.assign(LabelTargetKind.secondHand, 'sh-1');
       await tester.pumpAndSettle();
@@ -449,17 +472,22 @@ void main() {
       expect(find.textContaining('Sticker out of date'), findsOneWidget);
     });
 
-    testWidgets('a label with an unreadable kind is still listed',
-        (tester) async {
+    testWidgets('a label with an unreadable kind is still listed', (
+      tester,
+    ) async {
       // The number is real and stuck to something.
-      await pumpScan(tester, const LabelRegistryScreen(), seed: [
-        LabelEntry.fromMap(const {
-          'number': 26001,
-          'kind': 'teleporter',
-          'recordId': 'x',
-          'snapshot': {kLabelTitle: 'Something'},
-        }),
-      ]);
+      await pumpScan(
+        tester,
+        const LabelRegistryScreen(),
+        seed: [
+          LabelEntry.fromMap(const {
+            'number': 26001,
+            'kind': 'teleporter',
+            'recordId': 'x',
+            'snapshot': {kLabelTitle: 'Something'},
+          }),
+        ],
+      );
       expect(find.text('Unreadable kind'), findsOneWidget);
       expect(find.byKey(const Key('open-26001')), findsNothing);
     });
@@ -482,8 +510,9 @@ void main() {
   });
 
   group('the public scan page', () {
-    testWidgets('shows what is on the sticker and nothing more',
-        (tester) async {
+    testWidgets('shows what is on the sticker and nothing more', (
+      tester,
+    ) async {
       final h = await pumpScan(
         tester,
         const PublicScanScreen(labelNumber: '26001'),
@@ -498,12 +527,15 @@ void main() {
       expect(find.textContaining('Seller'), findsNothing);
     });
 
-    testWidgets('an unknown number tells the customer what to do',
-        (tester) async {
+    testWidgets('an unknown number tells the customer what to do', (
+      tester,
+    ) async {
       await pumpScan(tester, const PublicScanScreen(labelNumber: '26099'));
       expect(find.text('Label 26099'), findsOneWidget);
-      expect(find.textContaining('quote the number at the counter'),
-          findsOneWidget);
+      expect(
+        find.textContaining('quote the number at the counter'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a number that is not a number does not throw', (tester) async {
@@ -511,8 +543,9 @@ void main() {
       expect(find.text('Label abc'), findsOneWidget);
     });
 
-    testWidgets('a changed price is shown as current, and said so',
-        (tester) async {
+    testWidgets('a changed price is shown as current, and said so', (
+      tester,
+    ) async {
       final h = await pumpScan(
         tester,
         const PublicScanScreen(labelNumber: '26001'),
@@ -524,8 +557,10 @@ void main() {
       expect(find.text('₹16,900'), findsOneWidget);
       // The alternative is a customer reading a stale price off a sticker and
       // the shop arguing about it.
-      expect(find.textContaining('What is shown here is current'),
-          findsOneWidget);
+      expect(
+        find.textContaining('What is shown here is current'),
+        findsOneWidget,
+      );
     });
   });
 }

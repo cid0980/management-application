@@ -1637,13 +1637,8 @@ void main() {
       expect(store.orders.single.customerId, isNotNull);
     });
 
-    Finder personChips() => find.descendant(
-      of: find.byType(ActionChip),
-      matching: find.byIcon(Icons.person_outline),
-    );
-
-    testWidgets('typing a name offers the people in the book with that name; '
-        'tapping one fills their number and address', (tester) async {
+    testWidgets('searching by name lists the matching customers; tapping one '
+        'fills their number, name and address', (tester) async {
       final store = await pumpService(tester, const ServiceListScreen());
       await lastBook.save(
         const Customer(
@@ -1659,18 +1654,15 @@ void main() {
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
 
-      final name = find.byKey(const Key('service-customerName'));
-      await tester.ensureVisible(name);
-      await tester.enterText(name, 'rav');
+      final search = find.byKey(const Key('service-customerSearch'));
+      await tester.ensureVisible(search);
+      await tester.enterText(search, 'rav');
       await tester.pumpAndSettle();
-      // Only the matching person is offered, with the number to tell
-      // same-named people apart.
-      expect(find.textContaining('Ravi Kumar'), findsWidgets);
-      expect(find.textContaining('Sita'), findsNothing);
+      // Only the matching person, with their number to tell people apart.
+      expect(find.byKey(const Key('customer-c-ravi')), findsOneWidget);
+      expect(find.byKey(const Key('customer-c-sita')), findsNothing);
 
-      await tester.tap(
-        find.widgetWithText(ActionChip, 'Ravi Kumar · 94444 00001'),
-      );
+      await tester.tap(find.byKey(const Key('customer-c-ravi')));
       await tester.pumpAndSettle();
       String text(String f) => tester
           .widget<TextField>(find.byKey(Key('service-$f')))
@@ -1679,26 +1671,31 @@ void main() {
       expect(text('customerPhone'), '9444400001');
       expect(text('customerName'), 'Ravi Kumar');
       expect(text('customerAddress'), '4 Mill Road, Erode');
-      // Picked: only the number's own match is left, not a second one
-      // under the name.
-      expect(personChips(), findsOneWidget);
+      // The box is ready for another search.
+      expect(text('customerSearch'), '');
       expect(store.orders, isEmpty);
     });
 
-    testWidgets('a name nobody has is a new customer: nothing is said', (
-      tester,
-    ) async {
-      await pumpService(tester, const ServiceListScreen());
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
-      final name = find.byKey(const Key('service-customerName'));
-      await tester.ensureVisible(name);
-      await tester.enterText(name, 'Zed Newcomer');
-      await tester.pumpAndSettle();
-      // No person chip (the other chips on the form are "+ New" ones).
-      expect(personChips(), findsNothing);
-      expect(find.textContaining('Nobody in the book'), findsNothing);
-    });
+    testWidgets(
+      'a number finds them too, and a stranger says how to add them',
+      (tester) async {
+        await pumpService(tester, const ServiceListScreen());
+        await lastBook.save(
+          const Customer(id: 'c-ravi', name: 'Ravi Kumar', phone: '9444400001'),
+        );
+        await tester.tap(find.text('New repair'));
+        await tester.pumpAndSettle();
+        final search = find.byKey(const Key('service-customerSearch'));
+        await tester.ensureVisible(search);
+        await tester.enterText(search, '94444');
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('customer-c-ravi')), findsOneWidget);
+        await tester.enterText(search, 'Zed Newcomer');
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('customer-c-ravi')), findsNothing);
+        expect(find.textContaining('Type their number below'), findsOneWidget);
+      },
+    );
 
     testWidgets('the address is asked of a known customer too: typed here, '
         'kept on the job and on their record', (tester) async {

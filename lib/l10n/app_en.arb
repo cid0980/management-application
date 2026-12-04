@@ -9044,6 +9044,18 @@
     "description": "UI text",
     "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "job": {"type": "String"}, "shop": {"type": "String"}}
   },
+  "customerSearchLabel": "Find a customer",
+  "@customerSearchLabel": {
+    "description": "UI text"
+  },
+  "customerSearchHint": "Type a name or number",
+  "@customerSearchHint": {
+    "description": "UI text"
+  },
+  "customerSearchNobody": "Nobody found. Type their number below to add them.",
+  "@customerSearchNobody": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

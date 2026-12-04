@@ -13,15 +13,14 @@ ShopTask _t(
   String assignedTo = 'local-staff',
   TaskFrequency frequency = TaskFrequency.daily,
   DateTime? dueDate,
-}) =>
-    ShopTask(
-      id: id,
-      title: title,
-      assignedTo: assignedTo,
-      assignedToName: assignedTo.isEmpty ? '' : 'Mani',
-      frequency: frequency,
-      dueDate: dueDate,
-    );
+}) => ShopTask(
+  id: id,
+  title: title,
+  assignedTo: assignedTo,
+  assignedToName: assignedTo.isEmpty ? '' : 'Mani',
+  frequency: frequency,
+  dueDate: dueDate,
+);
 
 Future<InMemoryTaskStore> pumpTasks(
   WidgetTester tester, {
@@ -59,8 +58,9 @@ void main() {
     _t('nobody', 'Count the accessories', assignedTo: ''),
   ];
 
-  testWidgets('a staff member sees their own tasks and nobody else\'s',
-      (tester) async {
+  testWidgets('a staff member sees their own tasks and nobody else\'s', (
+    tester,
+  ) async {
     await pumpTasks(tester, role: Role.staff, manage: false, seed: seed);
     expect(find.text('Wipe the cabinet'), findsOneWidget);
     expect(find.text('Bank the cash'), findsNothing);
@@ -70,10 +70,15 @@ void main() {
     expect(find.byKey(const Key('task-tab-unassigned')), findsNothing);
   });
 
-  testWidgets('tapping Done ticks today, and the task leaves To do',
-      (tester) async {
-    final store =
-        await pumpTasks(tester, role: Role.staff, manage: false, seed: seed);
+  testWidgets('tapping Done ticks today, and the task leaves To do', (
+    tester,
+  ) async {
+    final store = await pumpTasks(
+      tester,
+      role: Role.staff,
+      manage: false,
+      seed: seed,
+    );
     await tester.tap(find.byKey(const Key('task-done-mine')));
     await tester.pumpAndSettle();
     expect(store.byId('mine')!.isDoneOn(DateTime.now()), isTrue);
@@ -88,20 +93,27 @@ void main() {
     expect(store.byId('mine')!.isDoneOn(DateTime.now()), isFalse);
   });
 
-  testWidgets('the owner sees every task, and is told which nobody can see',
-      (tester) async {
+  testWidgets('the owner sees every task, and is told which nobody can see', (
+    tester,
+  ) async {
     await pumpTasks(tester, role: Role.admin, manage: true, seed: seed);
     expect(find.text('Wipe the cabinet'), findsOneWidget);
     expect(find.text('Bank the cash'), findsOneWidget);
     expect(find.text('Count the accessories'), findsOneWidget);
-    expect(find.text('Given to nobody — staff cannot see it yet'),
-        findsOneWidget);
+    expect(
+      find.text('Given to nobody — staff cannot see it yet'),
+      findsOneWidget,
+    );
     expect(find.text('Add task'), findsOneWidget);
   });
 
   testWidgets('the owner adds a task from the form', (tester) async {
-    final store =
-        await pumpTasks(tester, role: Role.admin, manage: true, seed: const []);
+    final store = await pumpTasks(
+      tester,
+      role: Role.admin,
+      manage: true,
+      seed: const [],
+    );
     await tester.tap(find.text('Add task'));
     await tester.pumpAndSettle();
 
@@ -112,7 +124,9 @@ void main() {
     expect(store.tasks, isEmpty);
 
     await tester.enterText(
-        find.byKey(const Key('task-title')), 'Sweep the front');
+      find.byKey(const Key('task-title')),
+      'Sweep the front',
+    );
     await tester.tap(find.byKey(const Key('task-frequency-weekly')));
     await tester.tap(find.byKey(const Key('task-priority-high')));
     await tester.pumpAndSettle();
@@ -128,17 +142,29 @@ void main() {
   });
 
   testWidgets('a one-time task past its day is marked Late', (tester) async {
-    await pumpTasks(tester, role: Role.staff, manage: false, seed: [
-      _t('late', 'Ring the supplier',
+    await pumpTasks(
+      tester,
+      role: Role.staff,
+      manage: false,
+      seed: [
+        _t(
+          'late',
+          'Ring the supplier',
           frequency: TaskFrequency.oneTime,
-          dueDate: DateTime.now().subtract(const Duration(days: 3))),
-    ]);
+          dueDate: DateTime.now().subtract(const Duration(days: 3)),
+        ),
+      ],
+    );
     expect(find.text('Late'), findsOneWidget);
   });
 
   testWidgets('the owner deletes a task after being asked', (tester) async {
-    final store =
-        await pumpTasks(tester, role: Role.admin, manage: true, seed: seed);
+    final store = await pumpTasks(
+      tester,
+      role: Role.admin,
+      manage: true,
+      seed: seed,
+    );
     await tester.tap(find.byKey(const Key('task-mine')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('task-delete')));

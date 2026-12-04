@@ -7558,6 +7558,16 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get customerSearchLabel => 'வாடிக்கையாளரைத் தேடுக';
+
+  @override
+  String get customerSearchHint => 'பெயர் அல்லது எண்ணை உள்ளிடுக';
+
+  @override
+  String get customerSearchNobody =>
+      'யாரும் கிடைக்கவில்லை. சேர்க்க கீழே எண்ணை உள்ளிடுக.';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

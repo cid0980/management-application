@@ -32,8 +32,9 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('staff do not see cost and profit unless the owner allows it',
-      (tester) async {
+  testWidgets('staff do not see cost and profit unless the owner allows it', (
+    tester,
+  ) async {
     final settings = InMemorySettingsStore();
     addTearDown(settings.dispose);
     await _pump(tester, role: Role.staff, settings: settings);

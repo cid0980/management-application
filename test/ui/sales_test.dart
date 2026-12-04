@@ -362,6 +362,45 @@ void main() {
       expect(chip, findsNothing);
     });
 
+    testWidgets('typing a name finds the customer; tapping fills the bill '
+        'with them', (tester) async {
+      await pumpSales(tester, const SaleForm());
+      final search = find.byKey(const Key('sale-customerSearch'));
+      await tester.enterText(search, 'ramesh');
+      await tester.pumpAndSettle();
+      // The row shows the name with the number under it.
+      expect(find.byKey(const Key('customer-c-1')), findsOneWidget);
+      expect(find.text('9876543210'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('customer-c-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-customer-picked')), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('sale-phone')))
+            .controller!
+            .text,
+        '9876543210',
+      );
+      // Somebody is picked, so the search box steps aside; the X brings it
+      // back.
+      expect(search, findsNothing);
+      await tester.tap(find.byTooltip('Not this customer'));
+      await tester.pumpAndSettle();
+      expect(search, findsOneWidget);
+    });
+
+    testWidgets('a name nobody has says how to add them: by their number', (
+      tester,
+    ) async {
+      await pumpSales(tester, const SaleForm());
+      await tester.enterText(
+        find.byKey(const Key('sale-customerSearch')),
+        'Zed Newcomer',
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Type their number below'), findsOneWidget);
+    });
+
     testWidgets('an empty bill cannot be completed', (tester) async {
       final h = await pumpSales(tester, const SaleForm());
       await tester.tap(find.text('Complete sale'));

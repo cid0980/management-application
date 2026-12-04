@@ -19,6 +19,7 @@ import '../../../data/settings_repository.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../data/customer_repository.dart';
+import '../../widgets/customer_search_field.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../data/sales_repository.dart';
@@ -328,6 +329,17 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Somebody chosen from the book, by number or by name.
+  void _pickCustomer(Customer c) {
+    setState(() {
+      _customer = c;
+      _phone.text = c.phone;
+      // Theirs, kept on them: edit it here and it is updated.
+      _address.text = c.address;
+    });
+    _recompute();
   }
 
   /// The customer for the number typed: the one picked, or the one the book
@@ -665,6 +677,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           _Section(context.l10n.customer, [
+            // By name or number, like the seller search on Buy phone. Gone
+            // once somebody is picked (their chip is below the number).
+            if (_customer == null) ...[
+              CustomerSearchField(
+                fieldKey: const Key('sale-customerSearch'),
+                onPicked: _pickCustomer,
+              ),
+              const SizedBox(height: 10),
+            ],
             TextField(
               textInputAction: TextInputAction.next,
               key: const Key('sale-phone'),
@@ -688,15 +709,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 setState(() => _customer = null);
                 _recompute();
               },
-              onPicked: (c) {
-                setState(() {
-                  _customer = c;
-                  _phone.text = c.phone;
-                  // Theirs, kept on them: edit it here and it is updated.
-                  _address.text = c.address;
-                });
-                _recompute();
-              },
+              onPicked: _pickCustomer,
             ),
             // Somebody not in the book: their name goes on the bill and into
             // the book with it. A number on its own is still enough.

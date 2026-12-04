@@ -7435,6 +7435,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get customerSearchLabel => 'ग्राहक खोजें';
+
+  @override
+  String get customerSearchHint => 'नाम या नंबर लिखें';
+
+  @override
+  String get customerSearchNobody =>
+      'कोई नहीं मिला। जोड़ने के लिए नीचे नंबर लिखें।';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

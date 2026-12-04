@@ -20,24 +20,24 @@ import 'package:fm_shop/ui/widgets/language_picker.dart';
 /// out in the chosen language, and that a widget built without the delegate
 /// falls back to English rather than throwing.
 Widget _app({Locale? locale, required Widget child}) => MaterialApp(
-      locale: locale,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: child),
-    );
+  locale: locale,
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ],
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: Scaffold(body: child),
+);
 
 class _ShowsNavLabel extends StatelessWidget {
   const _ShowsNavLabel();
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          for (final item in kNavItems.take(7)) Text(item.labelIn(context.l10n)),
-        ],
-      );
+    children: [
+      for (final item in kNavItems.take(7)) Text(item.labelIn(context.l10n)),
+    ],
+  );
 }
 
 void main() {
@@ -68,8 +68,9 @@ void main() {
     expect(find.text('Sales'), findsOneWidget);
   });
 
-  testWidgets('a widget with no delegate above it falls back to English',
-      (tester) async {
+  testWidgets('a widget with no delegate above it falls back to English', (
+    tester,
+  ) async {
     // A sheet pumped on its own in a test, an error screen built before
     // MaterialApp is ready. English is a till; a red screen is not.
     await tester.pumpWidget(
@@ -79,8 +80,9 @@ void main() {
     expect(find.text('Sales'), findsOneWidget);
   });
 
-  testWidgets('a language this build does not have still renders',
-      (tester) async {
+  testWidgets('a language this build does not have still renders', (
+    tester,
+  ) async {
     // Telugu is not in supportedLocales; Flutter falls back rather than
     // leaving a shop with a blank app.
     await tester.pumpWidget(
@@ -128,8 +130,9 @@ void main() {
       expect(picked, ShopLanguage.tamil);
     });
 
-    testWidgets('a busy picker ignores taps rather than vanishing',
-        (tester) async {
+    testWidgets('a busy picker ignores taps rather than vanishing', (
+      tester,
+    ) async {
       ShopLanguage? picked;
       await tester.pumpWidget(
         _app(
@@ -198,18 +201,23 @@ void main() {
       final ta = File('lib/l10n/app_ta.arb').readAsStringSync();
       final hi = File('lib/l10n/app_hi.arb').readAsStringSync();
 
-      Set<String> keysOf(String raw) => (jsonDecode(raw) as Map)
-          .keys
+      Set<String> keysOf(String raw) => (jsonDecode(raw) as Map).keys
           .cast<String>()
           .where((k) => !k.startsWith('@'))
           .toSet();
 
       final english = keysOf(en);
       expect(english, isNotEmpty);
-      expect(english.difference(keysOf(ta)), isEmpty,
-          reason: 'missing from Tamil');
-      expect(english.difference(keysOf(hi)), isEmpty,
-          reason: 'missing from Hindi');
+      expect(
+        english.difference(keysOf(ta)),
+        isEmpty,
+        reason: 'missing from Tamil',
+      );
+      expect(
+        english.difference(keysOf(hi)),
+        isEmpty,
+        reason: 'missing from Hindi',
+      );
     });
 
     test('nothing is left in English in a translated file', () {
@@ -230,10 +238,12 @@ void main() {
         'salRateIs',
       };
 
-      final en = jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
-          as Map<String, dynamic>;
-      final ta = jsonDecode(File('lib/l10n/app_ta.arb').readAsStringSync())
-          as Map<String, dynamic>;
+      final en = jsonDecode(
+        File('lib/l10n/app_en.arb').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final ta = jsonDecode(
+        File('lib/l10n/app_ta.arb').readAsStringSync(),
+      ) as Map<String, dynamic>;
 
       final untranslated = <String>[
         for (final key in en.keys)

@@ -17,6 +17,7 @@ import '../../widgets/input_rules.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/customer_repository.dart';
+import '../../widgets/customer_search_field.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/imei_scan.dart';
@@ -574,6 +575,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ),
             ),
           _Section(context.l10n.customer, [
+            // By name or number, like the seller search on Buy phone.
+            CustomerSearchField(
+              fieldKey: const Key('service-customerSearch'),
+              onPicked: _pickCustomer,
+            ),
+            const SizedBox(height: 10),
             _field(
               'customerPhone',
               context.l10n.phoneNumber,
@@ -592,14 +599,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               context.l10n.name,
               errors,
               help: context.l10n.nameOptionalHelp,
-            ),
-            // Typing a name finds people already in the book, the same as
-            // the seller search on the Buy phone form does.
-            _CustomerMatch(
-              byName: true,
-              phone: _c['customerName']!.text,
-              pickedName: _customer?.name,
-              onPicked: _pickCustomer,
             ),
             // Anyone: a known customer's address is filled in and can be
             // completed here (it is kept on them when the job is saved).
@@ -1149,46 +1148,21 @@ const List<String> _fields = [
 /// Shown as soon as there is enough of a number to narrow it down, so the
 /// person at the counter is picked rather than added again.
 class _CustomerMatch extends StatelessWidget {
-  const _CustomerMatch({
-    required this.phone,
-    required this.onPicked,
-    this.byName = false,
-    this.pickedName,
-  });
+  const _CustomerMatch({required this.phone, required this.onPicked});
 
-  /// What is typed: the number, or (with [byName]) the name.
   final String phone;
   final ValueChanged<Customer> onPicked;
 
-  /// Find by the name typed instead of the number. A name nobody has is a
-  /// new customer, not a mistake, so nothing is said when there is no match.
-  final bool byName;
-
-  /// The name of the customer already picked: their own chip is not offered
-  /// again right after tapping it.
-  final String? pickedName;
-
   @override
   Widget build(BuildContext context) {
-    final String query;
-    if (byName) {
-      query = phone.trim();
-      if (query.length < 2) return const SizedBox.shrink();
-      if (pickedName != null &&
-          pickedName!.trim().toLowerCase() == query.toLowerCase()) {
-        return const SizedBox.shrink();
-      }
-    } else {
-      query = phone.replaceAll(RegExp(r'\D'), '');
-      if (query.length < 4) return const SizedBox.shrink();
-    }
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 4) return const SizedBox.shrink();
 
     final matches = suggestCustomers(
       context.watch<CustomerRepository>().customers,
-      query,
+      digits,
       limit: 4,
     );
-    if (matches.isEmpty && byName) return const SizedBox.shrink();
     if (matches.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
