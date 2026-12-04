@@ -308,6 +308,18 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     });
   }
 
+  /// A customer tapped from the matches (found by number or by name): their
+  /// number, name and address fill the form.
+  void _pickCustomer(Customer c) {
+    setState(() {
+      _customer = c;
+      _c['customerName']!.text = c.name;
+      _c['customerPhone']!.text = c.phone;
+      _c['customerAddress']!.text = c.address;
+    });
+    _recompute();
+  }
+
   /// The customer for the number typed: the one picked from the matches, or
   /// the one the book already has on that number (FM #18) — so a known
   /// customer's name is on the record even when the match was not tapped.
@@ -569,21 +581,21 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             ),
             _CustomerMatch(
               phone: _c['customerPhone']!.text,
-              onPicked: (c) {
-                setState(() {
-                  _customer = c;
-                  _c['customerName']!.text = c.name;
-                  _c['customerPhone']!.text = c.phone;
-                  _c['customerAddress']!.text = c.address;
-                });
-                _recompute();
-              },
+              onPicked: _pickCustomer,
             ),
             _field(
               'customerName',
               context.l10n.name,
               errors,
               help: context.l10n.nameOptionalHelp,
+            ),
+            // Typing a name finds people already in the book, the same as
+            // the seller search on the Buy phone form does.
+            _CustomerMatch(
+              byName: true,
+              phone: _c['customerName']!.text,
+              pickedName: _customer?.name,
+              onPicked: _pickCustomer,
             ),
             // Anyone: a known customer's address is filled in and can be
             // completed here (it is kept on them when the job is saved).
@@ -1133,21 +1145,46 @@ const List<String> _fields = [
 /// Shown as soon as there is enough of a number to narrow it down, so the
 /// person at the counter is picked rather than added again.
 class _CustomerMatch extends StatelessWidget {
-  const _CustomerMatch({required this.phone, required this.onPicked});
+  const _CustomerMatch({
+    required this.phone,
+    required this.onPicked,
+    this.byName = false,
+    this.pickedName,
+  });
 
+  /// What is typed: the number, or (with [byName]) the name.
   final String phone;
   final ValueChanged<Customer> onPicked;
 
+  /// Find by the name typed instead of the number. A name nobody has is a
+  /// new customer, not a mistake, so nothing is said when there is no match.
+  final bool byName;
+
+  /// The name of the customer already picked: their own chip is not offered
+  /// again right after tapping it.
+  final String? pickedName;
+
   @override
   Widget build(BuildContext context) {
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 4) return const SizedBox.shrink();
+    final String query;
+    if (byName) {
+      query = phone.trim();
+      if (query.length < 2) return const SizedBox.shrink();
+      if (pickedName != null &&
+          pickedName!.trim().toLowerCase() == query.toLowerCase()) {
+        return const SizedBox.shrink();
+      }
+    } else {
+      query = phone.replaceAll(RegExp(r'\D'), '');
+      if (query.length < 4) return const SizedBox.shrink();
+    }
 
     final matches = suggestCustomers(
       context.watch<CustomerRepository>().customers,
-      digits,
+      query,
       limit: 4,
     );
+    if (matches.isEmpty && byName) return const SizedBox.shrink();
     if (matches.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
