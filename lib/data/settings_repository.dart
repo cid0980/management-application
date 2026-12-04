@@ -23,10 +23,12 @@ library;
 import '../domain/shops/shop.dart';
 import 'firestore_errors.dart';
 
+
 import 'package:flutter/foundation.dart';
 
 import '../domain/settings/option_learning.dart';
 import '../domain/settings/option_set.dart';
+import '../domain/settings/print_details.dart';
 import '../domain/settings/shop_settings.dart';
 
 /// What came of an append.
@@ -121,6 +123,18 @@ abstract class SettingsRepository extends ChangeNotifier {
 
   /// Save [phone] as [supplier]'s WhatsApp number (empty clears it).
   Future<OptionWriteResult> setSupplierPhone(String supplier, String phone);
+
+  /// What the shop's paper says besides its name: hours, terms, warranty
+  /// wording, watermark, footer (see print_details.dart).
+  Future<OptionWriteResult> setPrintDetails(PrintDetails details);
+
+  /// The shop's logo for its paper: a small picture, kept in its own
+  /// document so the settings every phone listens to stay small. Null when
+  /// there is none or it cannot be read.
+  Future<Uint8List?> loadLogo();
+
+  /// Save the logo ([jpeg] null removes it).
+  Future<OptionWriteResult> setLogo(Uint8List? jpeg);
 }
 
 class InMemorySettingsStore extends ChangeNotifier
@@ -372,6 +386,27 @@ class InMemorySettingsStore extends ChangeNotifier
       updatedAt: DateTime.now(),
     );
     notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  Uint8List? _logo;
+
+  @override
+  Future<OptionWriteResult> setPrintDetails(PrintDetails details) async {
+    if (failWith != null) return OptionWriteResult.failed(failWith!);
+    _settings = _settings.copyWith(printDetails: details);
+    _touch();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<Uint8List?> loadLogo() async => _logo;
+
+  @override
+  Future<OptionWriteResult> setLogo(Uint8List? jpeg) async {
+    if (failWith != null) return OptionWriteResult.failed(failWith!);
+    _logo = jpeg;
+    _touch();
     return const OptionWriteResult.written(1);
   }
 

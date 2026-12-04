@@ -34,6 +34,7 @@ import '../../domain/reports/shop_report.dart';
 import '../../domain/sales/gst.dart';
 import '../../domain/sales/sale.dart';
 import '../../domain/service/service_order.dart';
+import '../../domain/settings/print_details.dart';
 import '../../domain/shops/shop.dart';
 import '../signatures.dart';
 
@@ -58,7 +59,8 @@ pw.ThemeData get _theme {
   );
 }
 
-/// What prints at the top of every page: the shop that is printing it.
+/// What prints at the top of every page: the shop that is printing it, with
+/// its logo and the wording it chose in Settings › Bill and print details.
 class ShopHeader {
   const ShopHeader({
     required this.name,
@@ -66,15 +68,22 @@ class ShopHeader {
     this.phone = '',
     this.gstin = '',
     this.gstRate = 0,
-    this.footer = 'Thank you for your business!',
+    this.details = const PrintDetails(),
+    this.logo,
   });
 
-  factory ShopHeader.fromShop(Shop shop) => ShopHeader(
+  factory ShopHeader.fromShop(
+    Shop shop, {
+    PrintDetails details = const PrintDetails(),
+    Uint8List? logo,
+  }) => ShopHeader(
     name: shop.name,
     address: shop.address,
     phone: shop.phone,
     gstin: shop.gstin,
     gstRate: shop.gstRate,
+    details: details,
+    logo: logo,
   );
 
   final String name;
@@ -84,9 +93,27 @@ class ShopHeader {
 
   /// See [Shop.gstRate]. A tax split prints only with a GSTIN as well.
   final num gstRate;
-  final String footer;
+
+  /// Hours, terms, warranty wording, watermark, footer.
+  final PrintDetails details;
+
+  /// The shop's logo picture (JPEG), or null.
+  final Uint8List? logo;
+
+  /// The line at the foot of a bill.
+  String get footer => details.footerText;
 
   bool get chargesGst => gstin.isNotEmpty && gstRate > 0;
+
+  ShopHeader copyWith({PrintDetails? details, Uint8List? logo}) => ShopHeader(
+    name: name,
+    address: address,
+    phone: phone,
+    gstin: gstin,
+    gstRate: gstRate,
+    details: details ?? this.details,
+    logo: logo ?? this.logo,
+  );
 }
 
 String _date(DateTime? d) {
@@ -116,16 +143,19 @@ String _timeOf(DateTime? d) {
 const _small = pw.TextStyle(fontSize: 8);
 final _bold8 = pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold);
 
-// THE LOOK — the web app's printed layout (blue shop-name header with a rule
+// THE LOOK — the web app's printed layout (shop-name header with a rule
 // under it, bordered panels, a blue table head, a "warranty terms" block, a
 // signature line with a seal, and the copy marked in the corner), drawn here
 // so a bill printed from the phone looks like the shop's paper bills.
-const _brand = PdfColor.fromInt(0xFF002395);
-const _hair = PdfColor.fromInt(0xFFDDDDDD);
-const _soft = PdfColor.fromInt(0xFFF8FAFC);
-const _muted = PdfColor.fromInt(0xFF555555);
-const _paid = PdfColor.fromInt(0xFF16A34A);
-const _owed = PdfColor.fromInt(0xFFED2939);
+// The colours are the app's own (AppTheme): the deep green as the brand, its
+// soft green-greys for borders and bands, so paper and screen match.
+const _brand = PdfColor.fromInt(0xFF102418); // AppTheme.primary
+const _hair = PdfColor.fromInt(0xFFD8DFD2); // AppTheme.borderSubtle
+const _soft = PdfColor.fromInt(0xFFF3F6EF); // a light tint of AppTheme.page
+const _tint = PdfColor.fromInt(0xFFE9F3DF); // a light tint of AppTheme.lime
+const _muted = PdfColor.fromInt(0xFF566159); // AppTheme.textSecondary
+const _paid = PdfColor.fromInt(0xFF065F46); // good
+const _owed = PdfColor.fromInt(0xFFC62828); // AppTheme.danger
 
 /// The page's own settings, with the shop's name faintly across it, as on
 /// the web app's bills.
@@ -137,35 +167,37 @@ pw.PageTheme _pageTheme(
   pageFormat: format,
   margin: pw.EdgeInsets.all(margin),
   theme: _theme,
-  buildBackground: (_) => pw.FullPage(
-    ignoreMargins: true,
-    child: pw.Center(
-      child: pw.Transform.rotate(
-        angle: -0.785,
-        child: pw.Opacity(
-          opacity: 0.06,
-          child: pw.SizedBox(
-            width: 360,
-            child: pw.FittedBox(
-              child: pw.Text(
-                shop.name.toUpperCase(),
-                style: pw.TextStyle(
-                  fontWeight: pw.FontWeight.bold,
-                  color: _brand,
-                  fontSize: 60,
+  buildBackground: !shop.details.showWatermark
+      ? null
+      : (_) => pw.FullPage(
+          ignoreMargins: true,
+          child: pw.Center(
+            child: pw.Transform.rotate(
+              angle: -0.785,
+              child: pw.Opacity(
+                opacity: 0.06,
+                child: pw.SizedBox(
+                  width: 360,
+                  child: pw.FittedBox(
+                    child: pw.Text(
+                      shop.details.watermarkFor(shop.name).toUpperCase(),
+                      style: pw.TextStyle(
+                        fontWeight: pw.FontWeight.bold,
+                        color: _brand,
+                        fontSize: 60,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    ),
-  ),
 );
 
-/// What prints at the top of every page: the shop's name in blue, its
+/// What prints at the top of every page: the shop's name in the brand colour, its
 /// address and phone, the document's title on the right ([meta] under it),
-/// and a thick blue rule.
+/// and a thick rule.
 pw.Widget _header(
   ShopHeader shop,
   String title, {
@@ -181,6 +213,17 @@ pw.Widget _header(
       pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
+          if (shop.logo != null) ...[
+            pw.SizedBox(
+              width: 52,
+              height: 52,
+              child: pw.Image(
+                pw.MemoryImage(shop.logo!),
+                fit: pw.BoxFit.contain,
+              ),
+            ),
+            pw.SizedBox(width: 10),
+          ],
           pw.Expanded(
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -204,6 +247,11 @@ pw.Widget _header(
                 if (contact.isNotEmpty)
                   pw.Text(
                     contact,
+                    style: const pw.TextStyle(fontSize: 7.5, color: _muted),
+                  ),
+                if (shop.details.hours.trim().isNotEmpty)
+                  pw.Text(
+                    'Hours: ${shop.details.hours.trim()}',
                     style: const pw.TextStyle(fontSize: 7.5, color: _muted),
                   ),
               ],
@@ -311,7 +359,7 @@ pw.Widget _metaBand(List<String> left, List<String> right) => pw.Container(
   ),
 );
 
-/// A table with the blue head the web bills have.
+/// A table with the coloured head the web bills have.
 pw.Widget _brandTable({
   required List<String> headers,
   required List<List<String>> rows,
@@ -340,7 +388,7 @@ pw.Widget _brandTable({
   cellAlignments: {for (final i in rightAligned) i: pw.Alignment.centerRight},
 );
 
-/// The big line at the foot of the totals: white on blue.
+/// The big line at the foot of the totals: white on the brand colour.
 pw.Widget _netTotal(String label, String value) => pw.Container(
   padding: const pw.EdgeInsets.symmetric(horizontal: 7, vertical: 5),
   color: _brand,
@@ -476,33 +524,6 @@ pw.Widget _signatures({
   ],
 );
 
-/// What the shop's printed bill says when the shop has not written its own
-/// terms (the same five lines the web app prints).
-const defaultInvoiceTerms = [
-  'Goods once sold will not be taken back.',
-  'Warranty as per manufacturer terms only.',
-  'Physical and liquid damage not covered under warranty.',
-  'Please check all goods before leaving the shop.',
-  'The shop will not be responsible for any data loss.',
-];
-
-/// The job sheet's terms (the web app's three lines).
-const defaultServiceTerms = [
-  'No warranty / guarantee for aftermarket spare parts, especially display '
-      'components.',
-  'The shop will not take responsibility for devices not collected within 30 '
-      'days.',
-  'By agreeing, you allow the shop to use your name, phone number and IMEI '
-      'for customer support, service improvement and surveys, while keeping '
-      'your data safe under privacy laws.',
-];
-
-/// What a repaired phone's warranty says on the final bill.
-const defaultRepairWarranty =
-    'Mobile handsets and chargers are warranted for the period defined by '
-    'their manufacturers. Physical and liquid damage is not covered under '
-    'warranty.';
-
 pw.Widget _row(String label, String value, {double labelWidth = 92}) =>
     pw.Padding(
       padding: const pw.EdgeInsets.only(bottom: 3),
@@ -556,7 +577,7 @@ Future<Uint8List> buildJobCardPdf({
   required ShopHeader shop,
   List<String> checklist = const [],
   bool includeLock = true,
-  String technicianLabel = 'Repair Engineer',
+  String technicianLabel = '',
   List<ServiceOrder> visit = const [],
   List<String> terms = const [],
 }) {
@@ -573,8 +594,10 @@ Future<Uint8List> buildJobCardPdf({
       shop: shop,
       checklist: checklist,
       includeLock: includeLock,
-      technicianLabel: technicianLabel,
-      terms: terms.isEmpty ? defaultServiceTerms : terms,
+      technicianLabel: technicianLabel.isEmpty
+          ? shop.details.technicianTitle
+          : technicianLabel,
+      terms: terms.isNotEmpty ? terms : shop.details.serviceLines,
       visitNote: jobs.length > 1
           ? 'Phone ${n + 1} of ${jobs.length} in this visit: '
                 '${[for (final o in jobs) o.orderNumber].join(', ')}'
@@ -709,7 +732,8 @@ void _addJobCardPage(
             ]),
           ],
           pw.SizedBox(height: 6),
-          _termsBlock('Terms, Conditions & Privacy Policy', terms),
+          if (terms.isNotEmpty)
+            _termsBlock('Terms, Conditions & Privacy Policy', terms),
           pw.Spacer(),
           _signatures(
             customerLabel: 'Customer Signature:',
@@ -889,7 +913,7 @@ Future<Uint8List> buildInvoicePdf({
           pw.Container(
             padding: const pw.EdgeInsets.all(8),
             decoration: pw.BoxDecoration(
-              color: const PdfColor.fromInt(0xFFF5F8FF),
+              color: _tint,
               border: pw.Border.all(color: _brand, width: 1.2),
               borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
             ),
@@ -973,10 +997,11 @@ Future<Uint8List> buildInvoicePdf({
             ),
           ),
         pw.SizedBox(height: 8),
-        _termsBlock(
-          'WARRANTY TERMS & CONDITIONS',
-          terms.isEmpty ? defaultInvoiceTerms : terms,
-        ),
+        if ((terms.isNotEmpty ? terms : shop.details.invoiceLines).isNotEmpty)
+          _termsBlock(
+            'WARRANTY TERMS & CONDITIONS',
+            terms.isNotEmpty ? terms : shop.details.invoiceLines,
+          ),
         pw.SizedBox(height: 14),
         _signatures(
           customerLabel: "Customer's Signature:",
@@ -1004,10 +1029,10 @@ Future<Uint8List> buildFinalBillPdf({
   // What was actually charged, once it is known; the estimate until then.
   final total = order.finalPrice ?? order.estimatedPrice;
   final warranty = order.warrantyUntil == null
-      ? defaultRepairWarranty
+      ? shop.details.warranty
       : 'Repair warranty: ${order.warrantyDays} days, until '
             '${_dayOf(order.warrantyUntil)}. It covers the work done on this '
-            'bill. $defaultRepairWarranty';
+            'bill. ${shop.details.warranty}';
   doc.addPage(
     pw.MultiPage(
       pageTheme: _pageTheme(shop),
@@ -1244,7 +1269,7 @@ Future<Uint8List> buildVisitFinalBillPdf({
         pw.SizedBox(height: 6),
         pw.Text(amountInWords(total), style: _bold8),
         pw.SizedBox(height: 8),
-        _termsBlock('WARRANTY TERMS & CONDITIONS', [defaultRepairWarranty]),
+        _termsBlock('WARRANTY TERMS & CONDITIONS', [shop.details.warranty]),
         pw.SizedBox(height: 14),
         _signatures(
           customerLabel: 'Customer Signature:',
@@ -1273,13 +1298,14 @@ Future<Uint8List> buildVisitFinalBillPdf({
 Future<Uint8List> buildPurchaseDeclarationPdf({
   required SecondHandDevice device,
   required ShopHeader shop,
-  required List<String> terms,
+  List<String> terms = const [],
   String staffName = '',
   List<SecondHandDevice> batch = const [],
 }) async {
   // Several phones from this seller: each one's details, and the total.
   final phones = batch.length > 1 ? batch : [device];
   final paid = phones.fold<num>(0, (t, d) => t + d.purchasePrice);
+  final lines = terms.isNotEmpty ? terms : shop.details.purchaseLines;
   final doc = pw.Document(theme: _theme, title: 'Declaration ${device.title}');
 
   final signed = await loadSignature(device.sellerSignature);
@@ -1339,7 +1365,7 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
         pw.Container(
           padding: const pw.EdgeInsets.all(8),
           decoration: pw.BoxDecoration(
-            color: const PdfColor.fromInt(0xFFF5F8FF),
+            color: _tint,
             border: pw.Border.all(color: _brand, width: 1.2),
             borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
           ),
@@ -1381,11 +1407,11 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
         ], border: _owed),
         pw.SizedBox(height: 8),
         _panel("Seller's Declaration", [
-          for (var i = 0; i < terms.length; i++)
+          for (var i = 0; i < lines.length; i++)
             pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 3),
               child: pw.Text(
-                '${i + 1}. ${terms[i]}',
+                '${i + 1}. ${lines[i]}',
                 style: const pw.TextStyle(fontSize: 7.5),
               ),
             ),

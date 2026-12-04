@@ -4015,7 +4015,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printEnglishNote =>
-      'Printed in English, so every printer can show it.';
+      'Paper is printed in English letters: Tamil or Hindi typed here will not show on paper.';
 
   @override
   String get printLockCode => 'Print the PIN or pattern';
@@ -7670,6 +7670,101 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifWhereBattery =>
       'Battery (the phone cannot tell the app this one, so check it yourself): phone Settings > Battery > this app > \"Unrestricted\" / \"Allow background activity\". On Oppo/Realme also Settings > Apps > this app > \"Auto-start\" on.';
+
+  @override
+  String get setPrintDetails => 'Bill and print details';
+
+  @override
+  String get printDetailsSub => 'Logo, hours, terms, warranty wording';
+
+  @override
+  String get printDetailsHint =>
+      'What your printed bills, job sheets and purchase forms say besides the shop\'s name and address (those are in Shop details). Anything left empty prints the standard wording.';
+
+  @override
+  String get printLogoTitle => 'Shop logo';
+
+  @override
+  String get printLogoHint =>
+      'Printed at the top left of every bill and sheet. A square picture works best.';
+
+  @override
+  String get printLogoNone => 'No logo yet';
+
+  @override
+  String get printLogoGallery => 'Choose picture';
+
+  @override
+  String get printLogoCamera => 'Take photo';
+
+  @override
+  String get printLogoRemove => 'Remove logo';
+
+  @override
+  String get printLogoSaved => 'Logo saved';
+
+  @override
+  String get printLogoRemoved => 'Logo removed';
+
+  @override
+  String printLogoFailed(String error) {
+    return 'Could not save the logo. $error';
+  }
+
+  @override
+  String get printHours => 'Business hours';
+
+  @override
+  String get printHoursHint =>
+      'For example 10:00 AM - 9:00 PM. Left empty: not printed.';
+
+  @override
+  String get printWatermarkOn => 'Faint watermark behind the page';
+
+  @override
+  String get printWatermark => 'Watermark text';
+
+  @override
+  String get printWatermarkHint => 'Left empty: the shop\'s name';
+
+  @override
+  String get printFooter => 'Message at the foot of a bill';
+
+  @override
+  String get printFooterHint => 'Left empty: Thank you for your business!';
+
+  @override
+  String get printTechLabel => 'Technician\'s title on job sheets';
+
+  @override
+  String get printTechLabelHint => 'Left empty: Repair Engineer';
+
+  @override
+  String get printWarrantyText => 'Warranty wording on the repair bill';
+
+  @override
+  String get printInvoiceTerms => 'Terms under a sale bill';
+
+  @override
+  String get printServiceTerms => 'Terms on the repair job sheet';
+
+  @override
+  String get printPurchaseTerms => 'Seller\'s declaration when you buy a phone';
+
+  @override
+  String get printTermsHint => 'One point on each line. Empty prints none.';
+
+  @override
+  String get printUseStandard => 'Use the standard wording';
+
+  @override
+  String get printSave => 'Save print details';
+
+  @override
+  String get printSaved => 'Print details saved';
+
+  @override
+  String get printPreview => 'See a sample bill';
 
   @override
   String get moreChangeStatus => 'Change status';

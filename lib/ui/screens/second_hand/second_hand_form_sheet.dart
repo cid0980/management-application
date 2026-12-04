@@ -2002,23 +2002,40 @@ class _PurchaseFormState extends State<PurchaseForm>
     ];
   }
 
+  /// The shop's own purchase declaration, when it wrote one in Settings.
+  List<String>? _customPurchaseTerms() {
+    try {
+      return context
+          .read<SettingsRepository>()
+          .settings
+          .printDetails
+          .purchaseTerms;
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   /// The declaration read to the seller, the ID check and the signature —
   /// its own step, last, once the price is agreed.
   List<Widget> _signStep(Map<String, String> errors) => [
     // Last, as on the counter: the price is agreed, so the declaration's
     // "the amount stated above" means something when it is read out.
     _Declaration(
-      terms: [
-        context.l10n.purchaseTerm1,
-        context.l10n.purchaseTerm2,
-        context.l10n.purchaseTerm3,
-        context.l10n.purchaseTerm4,
-        context.l10n.purchaseTerm5,
-        context.l10n.purchaseTerm6,
-        context.l10n.purchaseTerm7,
-        context.l10n.purchaseTerm8,
-        context.l10n.purchaseTerm9,
-      ],
+      // What the shop set in Settings (read out as it will print), else the
+      // standard declaration in the app's language.
+      terms:
+          _customPurchaseTerms() ??
+          [
+            context.l10n.purchaseTerm1,
+            context.l10n.purchaseTerm2,
+            context.l10n.purchaseTerm3,
+            context.l10n.purchaseTerm4,
+            context.l10n.purchaseTerm5,
+            context.l10n.purchaseTerm6,
+            context.l10n.purchaseTerm7,
+            context.l10n.purchaseTerm8,
+            context.l10n.purchaseTerm9,
+          ],
       agreed: _agreedAt != null,
       idVerified: _idVerified,
       signature: _signature,

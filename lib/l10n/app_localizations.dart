@@ -6904,10 +6904,10 @@ abstract class AppLocalizations {
   /// **'Could not print: {error}'**
   String printFailed(String error);
 
-  /// Printing documents
+  /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Printed in English, so every printer can show it.'**
+  /// **'Paper is printed in English letters: Tamil or Hindi typed here will not show on paper.'**
   String get printEnglishNote;
 
   /// Printing documents
@@ -12836,6 +12836,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Battery (the phone cannot tell the app this one, so check it yourself): phone Settings > Battery > this app > \"Unrestricted\" / \"Allow background activity\". On Oppo/Realme also Settings > Apps > this app > \"Auto-start\" on.'**
   String get notifWhereBattery;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bill and print details'**
+  String get setPrintDetails;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Logo, hours, terms, warranty wording'**
+  String get printDetailsSub;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What your printed bills, job sheets and purchase forms say besides the shop\'s name and address (those are in Shop details). Anything left empty prints the standard wording.'**
+  String get printDetailsHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Shop logo'**
+  String get printLogoTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Printed at the top left of every bill and sheet. A square picture works best.'**
+  String get printLogoHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No logo yet'**
+  String get printLogoNone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Choose picture'**
+  String get printLogoGallery;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get printLogoCamera;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Remove logo'**
+  String get printLogoRemove;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Logo saved'**
+  String get printLogoSaved;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Logo removed'**
+  String get printLogoRemoved;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the logo. {error}'**
+  String printLogoFailed(String error);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Business hours'**
+  String get printHours;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'For example 10:00 AM - 9:00 PM. Left empty: not printed.'**
+  String get printHoursHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Faint watermark behind the page'**
+  String get printWatermarkOn;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark text'**
+  String get printWatermark;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty: the shop\'s name'**
+  String get printWatermarkHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Message at the foot of a bill'**
+  String get printFooter;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty: Thank you for your business!'**
+  String get printFooterHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Technician\'s title on job sheets'**
+  String get printTechLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty: Repair Engineer'**
+  String get printTechLabelHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty wording on the repair bill'**
+  String get printWarrantyText;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Terms under a sale bill'**
+  String get printInvoiceTerms;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Terms on the repair job sheet'**
+  String get printServiceTerms;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Seller\'s declaration when you buy a phone'**
+  String get printPurchaseTerms;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'One point on each line. Empty prints none.'**
+  String get printTermsHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Use the standard wording'**
+  String get printUseStandard;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Save print details'**
+  String get printSave;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Print details saved'**
+  String get printSaved;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'See a sample bill'**
+  String get printPreview;
 
   /// UI text
   ///

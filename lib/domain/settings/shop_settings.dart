@@ -29,6 +29,7 @@ import '../products/product.dart' show kProductCategories;
 import '../service/complaints.dart' show kAccessories, kComplaintTypes;
 import '../service/order_validation.dart' show kDefaultPreDeliveryChecklist;
 import 'option_set.dart';
+import 'print_details.dart';
 
 /// Which of the shop's lists a value belongs to.
 /// The discounts a new shop starts with; changed in Settings.
@@ -97,6 +98,7 @@ class ShopSettings {
     this.pointValue = 1,
     this.language = '',
     Map<String, String>? supplierPhones,
+    this.printDetails = const PrintDetails(),
     this.updatedAt,
   }) : supplierPhones = {...?supplierPhones},
        _lists = {
@@ -188,6 +190,10 @@ class ShopSettings {
   /// be sent to the right person in one tap.
   final Map<String, String> supplierPhones;
 
+  /// What the shop's paper says besides its name (hours, terms, warranty
+  /// wording, watermark, footer). See print_details.dart.
+  final PrintDetails printDetails;
+
   /// The number for [supplier], or empty when none was saved.
   String supplierPhone(String? supplier) =>
       supplierPhones[normalizeOption(supplier)] ?? '';
@@ -239,6 +245,7 @@ class ShopSettings {
     num? pointValue,
     String? language,
     Map<String, String>? supplierPhones,
+    PrintDetails? printDetails,
     DateTime? updatedAt,
   }) => ShopSettings(
     lists: lists ?? _lists,
@@ -253,6 +260,7 @@ class ShopSettings {
     pointValue: pointValue ?? this.pointValue,
     language: language ?? this.language,
     supplierPhones: supplierPhones ?? this.supplierPhones,
+    printDetails: printDetails ?? this.printDetails,
     updatedAt: updatedAt ?? this.updatedAt,
   );
 
@@ -323,6 +331,7 @@ class ShopSettings {
             if (e.value != null && e.value.toString().trim().isNotEmpty)
               normalizeOption(e.key?.toString()): e.value.toString().trim(),
       },
+      printDetails: PrintDetails.fromMap(map['printDetails']),
       updatedAt: map['updatedAt'] == null
           ? null
           : DateTime.tryParse(map['updatedAt'].toString()),
@@ -344,6 +353,7 @@ class ShopSettings {
     'pointValue': pointValue,
     'language': language,
     'supplierPhones': supplierPhones,
+    'printDetails': printDetails.toMap(),
     'updatedAt': updatedAt?.toIso8601String(),
   };
 

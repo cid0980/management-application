@@ -37,12 +37,14 @@ library;
 import '../domain/shops/shop.dart';
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/settings/option_learning.dart';
 import '../domain/settings/option_set.dart';
+import '../domain/settings/print_details.dart';
 import '../domain/settings/shop_settings.dart';
 import 'firestore_errors.dart';
 import 'firestore_paths.dart';
@@ -420,6 +422,58 @@ class FirestoreSettingsStore extends ChangeNotifier
     } catch (e) {
       return OptionWriteResult.failed(
         'Could not save the number. ${plainError(e)}',
+      );
+    }
+  }
+
+  @override
+  Future<OptionWriteResult> setPrintDetails(PrintDetails details) async {
+    try {
+      // mergeFields replaces the whole `printDetails` field: a list taken
+      // back to "standard" (left out of the map) must not survive from an
+      // earlier save, which an ordinary merge would keep.
+      await localWrite(
+        _ref.set({
+          'printDetails': details.toMap(),
+          'updatedAt': DateTime.now().toIso8601String(),
+        }, SetOptions(mergeFields: ['printDetails', 'updatedAt'])),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed('Could not save. ${plainError(e)}');
+    }
+  }
+
+  /// The logo lives in its own document (`settings/printLogo`), so the
+  /// settings every phone listens to do not carry a picture.
+  DocumentReference<Map<String, dynamic>> get _logoRef =>
+      scope.doc(kSettings, 'printLogo');
+
+  @override
+  Future<Uint8List?> loadLogo() async {
+    try {
+      final snap = await _logoRef.get();
+      final data = snap.data()?['logoData'];
+      if (data is! String || data.isEmpty) return null;
+      return base64Decode(data);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<OptionWriteResult> setLogo(Uint8List? jpeg) async {
+    try {
+      await localWrite(
+        _logoRef.set({
+          'logoData': jpeg == null ? '' : base64Encode(jpeg),
+          'updatedAt': DateTime.now().toIso8601String(),
+        }),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed(
+        'Could not save the logo. ${plainError(e)}',
       );
     }
   }

@@ -43,6 +43,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../tour/app_tour.dart';
+import 'print_details_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
 
@@ -133,6 +134,12 @@ class SettingsScreen extends StatelessWidget {
           title: l10n.setGroupShop,
           children: [
             item(SettingsPage.shop, Icons.storefront, l10n.shopDetailsTitle),
+            item(
+              SettingsPage.printing,
+              Icons.receipt_long_outlined,
+              l10n.setPrintDetails,
+              l10n.printDetailsSub,
+            ),
             item(
               SettingsPage.language,
               Icons.translate,
@@ -331,6 +338,7 @@ String appBuildLine(AppLocalizations l10n) {
 /// part of the address: /admin/settings/brands.
 enum SettingsPage {
   shop,
+  printing,
   language,
   brands,
   memory,
@@ -388,6 +396,7 @@ String? settingsTitleFor(BuildContext context, String location) {
   final l10n = context.l10n;
   return switch (page) {
     SettingsPage.shop => l10n.shopDetailsTitle,
+    SettingsPage.printing => l10n.setPrintDetails,
     SettingsPage.language => l10n.language,
     SettingsPage.brands => l10n.setBrandsModels,
     SettingsPage.memory => l10n.setMemory,
@@ -479,6 +488,7 @@ class SettingsPageScreen extends StatelessWidget {
     }
     final List<Widget> body = switch (page) {
       SettingsPage.shop => [const _ShopDetailsSection()],
+      SettingsPage.printing => [const PrintDetailsSection()],
       SettingsPage.language => [_LanguageSection(stored: settings.language)],
       SettingsPage.brands => [_BrandsSection(settings: settings)],
       SettingsPage.memory => [

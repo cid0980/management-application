@@ -9,7 +9,9 @@ import 'package:provider/provider.dart';
 
 import '../../app/auth_state.dart';
 import '../../data/printing/documents.dart';
+import '../../data/settings_repository.dart';
 import '../../data/shop_repository.dart';
+import '../../domain/settings/print_details.dart';
 import '../../l10n/l10n.dart';
 
 /// PRINT OR SEND
@@ -47,21 +49,38 @@ Future<void> showPrintSheet(
 Future<ShopHeader> _shopHeader(BuildContext context) async {
   final auth = context.read<AuthState>();
   ShopRepository? shops;
+  SettingsRepository? settings;
   try {
     shops = context.read<ShopRepository?>();
   } on ProviderNotFoundException {
     shops = null;
   }
+  try {
+    settings = context.read<SettingsRepository>();
+  } on ProviderNotFoundException {
+    settings = null;
+  }
+  // What the shop chose for its paper, and its logo. Offline the logo may
+  // not load: the paper prints without it rather than not at all.
+  final details = settings?.settings.printDetails ?? const PrintDetails();
+  Uint8List? logo;
+  try {
+    logo = await settings?.loadLogo();
+  } catch (_) {
+    logo = null;
+  }
   final id = auth.shopId;
   if (shops != null && id != null && id.isNotEmpty) {
     try {
       final shop = await shops.load(id);
-      if (shop != null) return ShopHeader.fromShop(shop);
+      if (shop != null) {
+        return ShopHeader.fromShop(shop, details: details, logo: logo);
+      }
     } catch (_) {
       // Offline: the name is enough to print with.
     }
   }
-  return ShopHeader(name: auth.shopName ?? '');
+  return ShopHeader(name: auth.shopName ?? '', details: details, logo: logo);
 }
 
 class _PrintSheet extends StatefulWidget {

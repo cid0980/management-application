@@ -3967,7 +3967,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get printEnglishNote =>
-      'எல்லா பிரிண்டரிலும் தெரிய, ஆங்கிலத்தில் அச்சிடப்படும்.';
+      'காகிதத்தில் ஆங்கில எழுத்துகள் மட்டுமே அச்சாகும்: இங்கே தமிழ் அல்லது இந்தி தட்டச்சு செய்தால் காகிதத்தில் தெரியாது.';
 
   @override
   String get printLockCode => 'PIN அல்லது பேட்டர்னை அச்சிடு';
@@ -7582,6 +7582,103 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get notifWhereBattery =>
       'பேட்டரி (இதை போன் செயலிக்குச் சொல்லாது, நீங்களே பாருங்கள்): போன் Settings > Battery > இந்தச் செயலி > \"Unrestricted\" / \"Allow background activity\". Oppo/Realme இல் Settings > Apps > இந்தச் செயலி > \"Auto-start\" ஐயும் ஆன் செய்யுங்கள்.';
+
+  @override
+  String get setPrintDetails => 'பில் மற்றும் அச்சு விவரங்கள்';
+
+  @override
+  String get printDetailsSub => 'லோகோ, நேரம், விதிமுறைகள், உத்தரவாத வாசகம்';
+
+  @override
+  String get printDetailsHint =>
+      'அச்சிடப்படும் பில், ஜாப் ஷீட், வாங்கும் படிவத்தில் கடை பெயர், முகவரி தவிர என்ன இருக்க வேண்டும் (அவை கடை விவரங்களில் உள்ளன). காலியாக விட்டால் நிலையான வாசகம் அச்சாகும்.';
+
+  @override
+  String get printLogoTitle => 'கடை லோகோ';
+
+  @override
+  String get printLogoHint =>
+      'ஒவ்வொரு பில், ஷீட்டின் மேல் இடது மூலையில் அச்சாகும். சதுரப் படம் சிறந்தது.';
+
+  @override
+  String get printLogoNone => 'இன்னும் லோகோ இல்லை';
+
+  @override
+  String get printLogoGallery => 'படத்தைத் தேர்ந்தெடு';
+
+  @override
+  String get printLogoCamera => 'புகைப்படம் எடு';
+
+  @override
+  String get printLogoRemove => 'லோகோவை நீக்கு';
+
+  @override
+  String get printLogoSaved => 'லோகோ சேமிக்கப்பட்டது';
+
+  @override
+  String get printLogoRemoved => 'லோகோ நீக்கப்பட்டது';
+
+  @override
+  String printLogoFailed(String error) {
+    return 'லோகோவைச் சேமிக்க முடியவில்லை. $error';
+  }
+
+  @override
+  String get printHours => 'வணிக நேரம்';
+
+  @override
+  String get printHoursHint =>
+      'எ.கா. 10:00 AM - 9:00 PM. காலியாக இருந்தால் அச்சாகாது.';
+
+  @override
+  String get printWatermarkOn => 'பக்கத்தின் பின்னால் மங்கலான வாட்டர்மார்க்';
+
+  @override
+  String get printWatermark => 'வாட்டர்மார்க் வாசகம்';
+
+  @override
+  String get printWatermarkHint => 'காலியாக இருந்தால்: கடை பெயர்';
+
+  @override
+  String get printFooter => 'பில்லின் கீழே செய்தி';
+
+  @override
+  String get printFooterHint =>
+      'காலியாக இருந்தால்: Thank you for your business!';
+
+  @override
+  String get printTechLabel => 'ஜாப் ஷீட்டில் டெக்னீஷியன் பட்டம்';
+
+  @override
+  String get printTechLabelHint => 'காலியாக இருந்தால்: Repair Engineer';
+
+  @override
+  String get printWarrantyText => 'ரிப்பேர் பில்லில் உத்தரவாத வாசகம்';
+
+  @override
+  String get printInvoiceTerms => 'விற்பனை பில்லின் கீழ் விதிமுறைகள்';
+
+  @override
+  String get printServiceTerms => 'ரிப்பேர் ஜாப் ஷீட்டில் விதிமுறைகள்';
+
+  @override
+  String get printPurchaseTerms => 'போன் வாங்கும்போது விற்பவரின் உறுதிமொழி';
+
+  @override
+  String get printTermsHint =>
+      'ஒவ்வொரு வரியிலும் ஒரு குறிப்பு. காலியாக இருந்தால் எதுவும் அச்சாகாது.';
+
+  @override
+  String get printUseStandard => 'நிலையான வாசகத்தைப் பயன்படுத்து';
+
+  @override
+  String get printSave => 'அச்சு விவரங்களைச் சேமி';
+
+  @override
+  String get printSaved => 'அச்சு விவரங்கள் சேமிக்கப்பட்டன';
+
+  @override
+  String get printPreview => 'மாதிரி பில் பார்';
 
   @override
   String get moreChangeStatus => 'நிலையை மாற்று';

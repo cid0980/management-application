@@ -11,6 +11,7 @@ import 'package:fm_shop/domain/reports/position.dart';
 import 'package:fm_shop/domain/reports/sales_breakdown.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart';
 import 'package:fm_shop/domain/sales/payment_methods.dart';
+import 'package:fm_shop/domain/settings/print_details.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
@@ -375,7 +376,7 @@ void main() {
       ),
       isTrue,
     );
-    expect(defaultInvoiceTerms, isNotEmpty);
-    expect(defaultServiceTerms, isNotEmpty);
+    expect(kStandardInvoiceTerms, isNotEmpty);
+    expect(kStandardServiceTerms, isNotEmpty);
   });
 }

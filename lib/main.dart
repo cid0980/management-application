@@ -40,6 +40,7 @@ import 'data/supplier_repository.dart';
 import 'data/shop_repository.dart';
 import 'data/enquiry_repository.dart';
 import 'data/label_repository.dart';
+import 'data/logo_picker.dart';
 import 'data/photo_uploader.dart';
 import 'data/print_server.dart';
 import 'data/printing/print_fonts.dart';
@@ -619,6 +620,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           Provider<PrintServer>.value(value: d?.printer ?? _printer),
           ChangeNotifierProvider<LabelPrinterPrefs>.value(value: _labelPrinter),
           Provider<PhotoUploader>.value(value: d?.photos ?? _photos),
+          Provider<LogoPicker>.value(value: const DeviceLogoPicker()),
           // The app tour is offered once per phone (ui/tour/app_tour.dart).
           Provider<TourPrefs>.value(value: _tourPrefs),
           ChangeNotifierProvider<TourSandbox>.value(value: _sandbox),

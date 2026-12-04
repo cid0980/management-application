@@ -3887,7 +3887,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get printEnglishNote =>
-      'हर प्रिंटर पर दिखे, इसलिए अंग्रेज़ी में प्रिंट होगा।';
+      'कागज़ पर अंग्रेज़ी अक्षर ही छपते हैं: यहाँ तमिल या हिंदी लिखने पर वह कागज़ पर नहीं दिखेगा।';
 
   @override
   String get printLockCode => 'PIN या पैटर्न प्रिंट करें';
@@ -7459,6 +7459,100 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get notifWhereBattery =>
       'बैटरी (फ़ोन यह ऐप को नहीं बताता, इसलिए खुद जाँचें): फ़ोन Settings > Battery > यह ऐप > \"Unrestricted\" / \"Allow background activity\"। Oppo/Realme पर Settings > Apps > यह ऐप > \"Auto-start\" भी चालू करें।';
+
+  @override
+  String get setPrintDetails => 'बिल और प्रिंट की जानकारी';
+
+  @override
+  String get printDetailsSub => 'लोगो, समय, शर्तें, वारंटी का शब्द';
+
+  @override
+  String get printDetailsHint =>
+      'आपके छपे बिल, जॉब शीट और खरीद फॉर्म पर दुकान के नाम और पते के अलावा क्या छपे (वे दुकान की जानकारी में हैं)। खाली छोड़ने पर मानक शब्द छपेंगे।';
+
+  @override
+  String get printLogoTitle => 'दुकान का लोगो';
+
+  @override
+  String get printLogoHint =>
+      'हर बिल और शीट के ऊपर बाईं ओर छपता है। चौकोर तस्वीर सबसे अच्छी रहती है।';
+
+  @override
+  String get printLogoNone => 'अभी लोगो नहीं है';
+
+  @override
+  String get printLogoGallery => 'तस्वीर चुनें';
+
+  @override
+  String get printLogoCamera => 'फ़ोटो लें';
+
+  @override
+  String get printLogoRemove => 'लोगो हटाएं';
+
+  @override
+  String get printLogoSaved => 'लोगो सेव हुआ';
+
+  @override
+  String get printLogoRemoved => 'लोगो हटाया गया';
+
+  @override
+  String printLogoFailed(String error) {
+    return 'लोगो सेव नहीं हो सका। $error';
+  }
+
+  @override
+  String get printHours => 'दुकान का समय';
+
+  @override
+  String get printHoursHint => 'जैसे 10:00 AM - 9:00 PM। खाली: नहीं छपेगा।';
+
+  @override
+  String get printWatermarkOn => 'पेज के पीछे हल्का वॉटरमार्क';
+
+  @override
+  String get printWatermark => 'वॉटरमार्क का शब्द';
+
+  @override
+  String get printWatermarkHint => 'खाली: दुकान का नाम';
+
+  @override
+  String get printFooter => 'बिल के नीचे संदेश';
+
+  @override
+  String get printFooterHint => 'खाली: Thank you for your business!';
+
+  @override
+  String get printTechLabel => 'जॉब शीट पर टेक्नीशियन का पद';
+
+  @override
+  String get printTechLabelHint => 'खाली: Repair Engineer';
+
+  @override
+  String get printWarrantyText => 'रिपेयर बिल पर वारंटी का शब्द';
+
+  @override
+  String get printInvoiceTerms => 'बिक्री बिल के नीचे शर्तें';
+
+  @override
+  String get printServiceTerms => 'रिपेयर जॉब शीट पर शर्तें';
+
+  @override
+  String get printPurchaseTerms => 'फ़ोन खरीदते समय विक्रेता की घोषणा';
+
+  @override
+  String get printTermsHint => 'हर लाइन में एक बात। खाली: कुछ नहीं छपेगा।';
+
+  @override
+  String get printUseStandard => 'मानक शब्द इस्तेमाल करें';
+
+  @override
+  String get printSave => 'प्रिंट की जानकारी सेव करें';
+
+  @override
+  String get printSaved => 'प्रिंट की जानकारी सेव हुई';
+
+  @override
+  String get printPreview => 'नमूना बिल देखें';
 
   @override
   String get moreChangeStatus => 'स्थिति बदलें';

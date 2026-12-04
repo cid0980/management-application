@@ -262,6 +262,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BackButton), findsOneWidget);
 
+    // The menu has grown past one screen: scroll to the row first.
+    await tester.ensureVisible(find.byKey(const Key('settings-brands')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings-brands')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/admin/settings/brands');

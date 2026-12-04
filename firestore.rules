@@ -286,15 +286,21 @@ service cloud.firestore {
       // itself, so a phone that still shows Settings to somebody just made
       // staff cannot save them (bug report 3, #1).
       match /settings/{doc} {
-        allow write: if isAdminOf(shopId)
-          || (isMember(shopId)
-              && !(resource == null
-                   ? request.resource.data.keys().toSet()
-                   : request.resource.data.diff(resource.data).affectedKeys())
-                 .hasAny(['staffSeeCosts', 'discountTypes', 'rewardEvery',
-                          'rewardPoints', 'pointValue', 'publicWebAddress',
-                          'repairWarrantyDays', 'preDeliveryChecklist',
-                          'language']));
+        allow write: if (isAdminOf(shopId)
+            || (isMember(shopId)
+                && !(resource == null
+                     ? request.resource.data.keys().toSet()
+                     : request.resource.data.diff(resource.data).affectedKeys())
+                   .hasAny(['staffSeeCosts', 'discountTypes', 'rewardEvery',
+                            'rewardPoints', 'pointValue', 'publicWebAddress',
+                            'repairWarrantyDays', 'preDeliveryChecklist',
+                            'language', 'printDetails', 'logoData'])))
+          // The logo is a small picture kept in its own document
+          // (settings/printLogo): at most ~120 KB of text, so nobody — the
+          // owner included — can fill the database through it.
+          && (!('logoData' in request.resource.data)
+              || (request.resource.data.logoData is string
+                  && request.resource.data.logoData.size() <= 125000));
       }
 
       // ATTENDANCE (phase 1). The rules: every member reads them (the punch

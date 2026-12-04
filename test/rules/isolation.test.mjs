@@ -208,6 +208,24 @@ await check('nor change the discounts or the language', () =>
 await check('the admin can', () =>
   assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
     { staffSeeCosts: true })));
+await check('staff cannot change what the shop prints', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { printDetails: { footer: 'Pay me' } })));
+await check('nor set its logo', () =>
+  assertFails(setDoc(doc(staffDb, 'shops/shop-a/settings/printLogo'),
+    { logoData: 'AAAA' })));
+await check('the admin can set what is printed and the logo', async () => {
+  await assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { printDetails: { footer: 'Thank you', invoiceTerms: ['One'] } }));
+  await assertSucceeds(setDoc(doc(a, 'shops/shop-a/settings/printLogo'),
+    { logoData: 'A'.repeat(1000) }));
+});
+await check('but a logo that is far too big is refused, even for the admin', () =>
+  assertFails(setDoc(doc(a, 'shops/shop-a/settings/printLogo'),
+    { logoData: 'A'.repeat(130000) })));
+await check("shop B's admin cannot touch A's logo", () =>
+  assertFails(setDoc(doc(b, 'shops/shop-a/settings/printLogo'),
+    { logoData: 'A' })));
 await check('staff can set their own name', () =>
   assertSucceeds(updateDoc(doc(staffDb, 'shops/shop-a/members/uid-staff'),
     { name: 'Suresh' })));

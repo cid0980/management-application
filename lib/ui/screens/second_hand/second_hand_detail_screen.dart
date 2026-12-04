@@ -42,7 +42,6 @@ import 'stock_badges.dart';
 import '../../../l10n/l10n.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/printing/documents.dart';
-import '../../../l10n/app_localizations_en.dart';
 import '../../printing/print_sheet.dart';
 import '../../widgets/margins.dart';
 import '../sales/sale_form_sheet.dart';
@@ -497,9 +496,6 @@ class _Actions extends StatelessWidget {
       );
       return;
     }
-    // In English on paper, whatever the app's language: the print font
-    // has no Tamil or Hindi letters.
-    final en = AppLocalizationsEn();
     showPrintSheet(
       context,
       title: context.l10n.printDeclarationTitle,
@@ -510,17 +506,8 @@ class _Actions extends StatelessWidget {
         batch: batchOf(device, context.read<SecondHandRepository>().devices),
         shop: shop,
         staffName: context.read<AuthState>().user?.label ?? '',
-        terms: [
-          en.purchaseTerm1,
-          en.purchaseTerm2,
-          en.purchaseTerm3,
-          en.purchaseTerm4,
-          en.purchaseTerm5,
-          en.purchaseTerm6,
-          en.purchaseTerm7,
-          en.purchaseTerm8,
-          en.purchaseTerm9,
-        ],
+        // The terms are the shop's own (Settings > Bill and print
+        // details), in English on paper whatever the app's language.
       ),
     );
   }

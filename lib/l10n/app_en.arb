@@ -9072,6 +9072,131 @@
   "@notifWhereBattery": {
     "description": "UI text"
   },
+  "setPrintDetails": "Bill and print details",
+  "@setPrintDetails": {
+    "description": "UI text"
+  },
+  "printDetailsSub": "Logo, hours, terms, warranty wording",
+  "@printDetailsSub": {
+    "description": "UI text"
+  },
+  "printDetailsHint": "What your printed bills, job sheets and purchase forms say besides the shop's name and address (those are in Shop details). Anything left empty prints the standard wording.",
+  "@printDetailsHint": {
+    "description": "UI text"
+  },
+  "printEnglishNote": "Paper is printed in English letters: Tamil or Hindi typed here will not show on paper.",
+  "@printEnglishNote": {
+    "description": "UI text"
+  },
+  "printLogoTitle": "Shop logo",
+  "@printLogoTitle": {
+    "description": "UI text"
+  },
+  "printLogoHint": "Printed at the top left of every bill and sheet. A square picture works best.",
+  "@printLogoHint": {
+    "description": "UI text"
+  },
+  "printLogoNone": "No logo yet",
+  "@printLogoNone": {
+    "description": "UI text"
+  },
+  "printLogoGallery": "Choose picture",
+  "@printLogoGallery": {
+    "description": "UI text"
+  },
+  "printLogoCamera": "Take photo",
+  "@printLogoCamera": {
+    "description": "UI text"
+  },
+  "printLogoRemove": "Remove logo",
+  "@printLogoRemove": {
+    "description": "UI text"
+  },
+  "printLogoSaved": "Logo saved",
+  "@printLogoSaved": {
+    "description": "UI text"
+  },
+  "printLogoRemoved": "Logo removed",
+  "@printLogoRemoved": {
+    "description": "UI text"
+  },
+  "printLogoFailed": "Could not save the logo. {error}",
+  "@printLogoFailed": {
+    "description": "UI text",
+    "placeholders": {"error": {"type": "String"}}
+  },
+  "printHours": "Business hours",
+  "@printHours": {
+    "description": "UI text"
+  },
+  "printHoursHint": "For example 10:00 AM - 9:00 PM. Left empty: not printed.",
+  "@printHoursHint": {
+    "description": "UI text"
+  },
+  "printWatermarkOn": "Faint watermark behind the page",
+  "@printWatermarkOn": {
+    "description": "UI text"
+  },
+  "printWatermark": "Watermark text",
+  "@printWatermark": {
+    "description": "UI text"
+  },
+  "printWatermarkHint": "Left empty: the shop's name",
+  "@printWatermarkHint": {
+    "description": "UI text"
+  },
+  "printFooter": "Message at the foot of a bill",
+  "@printFooter": {
+    "description": "UI text"
+  },
+  "printFooterHint": "Left empty: Thank you for your business!",
+  "@printFooterHint": {
+    "description": "UI text"
+  },
+  "printTechLabel": "Technician's title on job sheets",
+  "@printTechLabel": {
+    "description": "UI text"
+  },
+  "printTechLabelHint": "Left empty: Repair Engineer",
+  "@printTechLabelHint": {
+    "description": "UI text"
+  },
+  "printWarrantyText": "Warranty wording on the repair bill",
+  "@printWarrantyText": {
+    "description": "UI text"
+  },
+  "printInvoiceTerms": "Terms under a sale bill",
+  "@printInvoiceTerms": {
+    "description": "UI text"
+  },
+  "printServiceTerms": "Terms on the repair job sheet",
+  "@printServiceTerms": {
+    "description": "UI text"
+  },
+  "printPurchaseTerms": "Seller's declaration when you buy a phone",
+  "@printPurchaseTerms": {
+    "description": "UI text"
+  },
+  "printTermsHint": "One point on each line. Empty prints none.",
+  "@printTermsHint": {
+    "description": "UI text"
+  },
+  "printUseStandard": "Use the standard wording",
+  "@printUseStandard": {
+    "description": "UI text"
+  },
+  "printSave": "Save print details",
+  "@printSave": {
+    "description": "UI text"
+  },
+  "printSaved": "Print details saved",
+  "@printSaved": {
+    "description": "UI text"
+  },
+  "printPreview": "See a sample bill",
+  "@printPreview": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"
