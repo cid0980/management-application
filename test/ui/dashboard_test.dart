@@ -107,6 +107,49 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('what customers still owe on repairs is on the Home dues card', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      orders: [
+        ServiceOrder(
+          id: 'r1',
+          orderNumber: 'RO-1',
+          customerId: 'c-1',
+          customerName: 'Ramesh K',
+          customerPhone: '9876543210',
+          brand: 'Honor',
+          model: 'X9b',
+          estimatedPrice: 2000,
+          finalPrice: 2000,
+          status: 'Completed',
+          completedAt: DateTime(2026, 12, 1),
+          creditLeft: 1200,
+        ),
+        ServiceOrder(
+          id: 'r2',
+          orderNumber: 'RO-2',
+          customerId: 'c-2',
+          customerName: 'Sita',
+          customerPhone: '9876500000',
+          brand: 'Honor',
+          model: 'X9b',
+          estimatedPrice: 500,
+          finalPrice: 500,
+          status: 'Completed',
+          completedAt: DateTime(2026, 12, 1),
+          creditLeft: 300,
+        ),
+      ],
+    );
+    // Two customers, ₹1,500 together; the card no longer says "No pending
+    // credit".
+    expect(find.text('No pending credit'), findsNothing);
+    expect(find.text('₹1,500'), findsWidgets);
+    expect(find.text('2 customers pending'), findsOneWidget);
+  });
+
   testWidgets('a count that could not be read is not drawn as a zero', (
     tester,
   ) async {

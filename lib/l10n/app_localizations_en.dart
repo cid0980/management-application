@@ -7582,6 +7582,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportLedger => 'Money in & out, as a spreadsheet (CSV)';
 
   @override
+  String get handOverPaidFull => 'Paid in full';
+
+  @override
+  String get handOverPartDue => 'Part now, rest due';
+
+  @override
+  String get handOverPayingNow => 'They pay now';
+
+  @override
+  String handOverLeftDue(String amount) {
+    return 'Left due: $amount';
+  }
+
+  @override
+  String get handOverLeftDueHint =>
+      'The rest stays on their account. Collect it later from the repair page or Due payments.';
+
+  @override
+  String handOverLeaveDue(String amount) {
+    return 'Hand over · $amount left due';
+  }
+
+  @override
+  String get handOverPaidTooMuch => 'That is more than is owed';
+
+  @override
+  String collectDueButton(String amount) {
+    return 'Collect $amount due';
+  }
+
+  @override
+  String get collectDueTitle => 'Collect a due payment';
+
+  @override
+  String get collectDueAmount => 'Amount collected';
+
+  @override
+  String get collectDueSaved => 'Payment recorded';
+
+  @override
+  String get ledgerDueCollected => 'Due collected';
+
+  @override
+  String get ledgerStillDue => 'Still due';
+
+  @override
+  String get dueRepairsHeading => 'Repair balances';
+
+  @override
+  String dueOnRepair(String amount, String job) {
+    return '$amount due on $job';
+  }
+
+  @override
+  String waRepairDueReminder(
+    String name,
+    String amount,
+    String job,
+    String shop,
+  ) {
+    return 'Hello $name, a gentle reminder that $amount is still pending on your repair $job. - $shop';
+  }
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

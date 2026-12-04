@@ -359,6 +359,7 @@ class FirestoreServiceStore extends ChangeNotifier
     String id, {
     String method = 'Cash',
     String? changeMethod,
+    num? paidNow,
   }) async {
     final ref = scope.serviceOrders.doc(id);
     return scope.firestore.runTransaction<CompletionCheck>((transaction) async {
@@ -372,12 +373,15 @@ class FirestoreServiceStore extends ChangeNotifier
       if (!check.allowed) return check;
 
       final now = DateTime.now();
+      // Judged on the record as it stands now: what is owed, and so what may
+      // be left due.
+      final split = handOverSplit(order, paidNow);
       final handedBack = withHistory(
         order,
         order.copyWith(
           status: 'Completed',
-          pickupPayment: order.completedAt == null && order.toCollect > 0
-              ? Collection(amount: order.toCollect, method: method, at: now)
+          pickupPayment: order.completedAt == null && split.paidNow > 0
+              ? Collection(amount: split.paidNow, method: method, at: now)
               : order.pickupPayment,
         ),
         now,
@@ -391,12 +395,15 @@ class FirestoreServiceStore extends ChangeNotifier
         if (order.completedAt == null)
           'warrantyDays': settings?.settings.repairWarrantyDays ?? 0,
         // What was paid at pickup, how and when — once.
-        if (order.completedAt == null && order.toCollect > 0)
+        if (order.completedAt == null && split.paidNow > 0)
           'pickupPayment': Collection(
-            amount: order.toCollect,
+            amount: split.paidNow,
             method: method,
             at: now,
           ).toMap(),
+        // Part left unpaid: owed on their account until collected.
+        if (order.completedAt == null && split.creditLeft > 0)
+          'creditLeft': split.creditLeft,
         // An advance more than the charge: the difference went back.
         if (order.completedAt == null && changeOnHandover(order) > 0)
           'payments': [
@@ -413,6 +420,31 @@ class FirestoreServiceStore extends ChangeNotifier
         'updatedAt': now.toIso8601String(),
       });
       return check;
+    });
+  }
+
+  @override
+  Future<ServiceOrder> collectDue(
+    String id, {
+    required num amount,
+    String method = 'Cash',
+  }) {
+    return _transact(id, (order) {
+      // Checked against the balance as it stands in Firestore, so two tills
+      // collecting the same due cannot take it twice.
+      final problem = dueCollectionProblem(order, amount);
+      if (problem != null) throw problem;
+      return {
+        'duePayments': [
+          for (final p in order.duePayments) p.toMap(),
+          Collection(
+            amount: amount,
+            method: method,
+            at: DateTime.now(),
+          ).toMap(),
+        ],
+        'updatedAt': DateTime.now().toIso8601String(),
+      };
     });
   }
 

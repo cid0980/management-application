@@ -7371,6 +7371,70 @@ class AppLocalizationsHi extends AppLocalizations {
   String get exportLedger => 'आया-गया पैसा, स्प्रेडशीट (CSV)';
 
   @override
+  String get handOverPaidFull => 'पूरा चुकाया';
+
+  @override
+  String get handOverPartDue => 'कुछ अभी, बाकी उधार';
+
+  @override
+  String get handOverPayingNow => 'अभी देंगे';
+
+  @override
+  String handOverLeftDue(String amount) {
+    return 'बाकी उधार: $amount';
+  }
+
+  @override
+  String get handOverLeftDueHint =>
+      'बाकी उनके खाते में रहेगा। बाद में मरम्मत पेज या बकाया भुगतान से वसूल करें।';
+
+  @override
+  String handOverLeaveDue(String amount) {
+    return 'सौंपें · $amount बाकी';
+  }
+
+  @override
+  String get handOverPaidTooMuch => 'यह बकाया से ज़्यादा है';
+
+  @override
+  String collectDueButton(String amount) {
+    return '$amount बकाया वसूलें';
+  }
+
+  @override
+  String get collectDueTitle => 'बकाया भुगतान वसूलें';
+
+  @override
+  String get collectDueAmount => 'वसूली गई रकम';
+
+  @override
+  String get collectDueSaved => 'भुगतान दर्ज हुआ';
+
+  @override
+  String get ledgerDueCollected => 'बकाया वसूल';
+
+  @override
+  String get ledgerStillDue => 'अभी बाकी';
+
+  @override
+  String get dueRepairsHeading => 'मरम्मत का बकाया';
+
+  @override
+  String dueOnRepair(String amount, String job) {
+    return '$job पर $amount बकाया';
+  }
+
+  @override
+  String waRepairDueReminder(
+    String name,
+    String amount,
+    String job,
+    String shop,
+  ) {
+    return 'नमस्ते $name, आपकी मरम्मत $job पर $amount अभी बाकी है, यह एक विनम्र याद दिलाना है। - $shop';
+  }
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

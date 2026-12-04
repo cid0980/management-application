@@ -108,10 +108,22 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// counter; it is recorded with the day, for Reports.
   /// [changeMethod]: how change was handed back when the advance was more
   /// than the charge (asked at the hand-over; the advance's method if not).
+  /// [paidNow]: what the customer actually paid of that balance; null means
+  /// all of it. Less than the balance leaves the rest due on their account
+  /// ([ServiceOrder.creditLeft]), collected later with [collectDue].
   Future<CompletionCheck> complete(
     String id, {
     String method = 'Cash',
     String? changeMethod,
+    num? paidNow,
+  });
+
+  /// Money collected, after hand-over, against what was left due. Recorded
+  /// with its day and method, so Reports counts it on the day it came in.
+  Future<ServiceOrder> collectDue(
+    String id, {
+    required num amount,
+    String method = 'Cash',
   });
 
   /// The pre-delivery checks [complete] holds an order to, in order.
@@ -409,6 +421,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String id, {
     String method = 'Cash',
     String? changeMethod,
+    num? paidNow,
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -417,16 +430,20 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     if (!check.allowed) return check;
 
     final now = DateTime.now();
+    final split = handOverSplit(order, paidNow);
     _replace(
       order.copyWith(
         status: 'Completed',
+        creditLeft: order.completedAt == null
+            ? split.creditLeft
+            : order.creditLeft,
         // Kept, so an order completed twice shows the first time it went out.
         completedAt: order.completedAt ?? now,
         warrantyDays: order.completedAt == null
             ? (settings?.settings.repairWarrantyDays ?? 0)
             : order.warrantyDays,
-        pickupPayment: order.completedAt == null && order.toCollect > 0
-            ? Collection(amount: order.toCollect, method: method, at: now)
+        pickupPayment: order.completedAt == null && split.paidNow > 0
+            ? Collection(amount: split.paidNow, method: method, at: now)
             : order.pickupPayment,
         // An advance more than the charge: the difference went back.
         payments: order.completedAt == null && changeOnHandover(order) > 0
@@ -443,6 +460,27 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       ),
     );
     return check;
+  }
+
+  @override
+  Future<ServiceOrder> collectDue(
+    String id, {
+    required num amount,
+    String method = 'Cash',
+  }) async {
+    final order = byId(id);
+    if (order == null) throw NoSuchOrder(id);
+    final problem = dueCollectionProblem(order, amount);
+    if (problem != null) throw problem;
+    return _replace(
+      order.copyWith(
+        duePayments: [
+          ...order.duePayments,
+          Collection(amount: amount, method: method, at: DateTime.now()),
+        ],
+        updatedAt: DateTime.now(),
+      ),
+    );
   }
 
   @override

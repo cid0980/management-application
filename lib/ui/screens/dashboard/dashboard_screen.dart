@@ -35,6 +35,7 @@ import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
 import '../../widgets/shop_ui.dart' show groupsByCount, FitWordsText;
 import '../../../domain/sales/due_payments.dart';
+import '../../../domain/service/repair_dues.dart';
 import '../../../domain/service/order_state.dart' show kReadyStatus;
 import '../../../l10n/display_labels.dart';
 import '../../../l10n/value_labels.dart';
@@ -141,6 +142,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final dues = board.tiles.containsKey(BoardTile.duePayments)
         ? dueAccounts(sales.sales)
         : null;
+    // And repairs handed back with part unpaid: owed on the same card.
+    final repairDues = dues == null
+        ? const <RepairDueAccount>[]
+        : repairDueAccounts(orders.orders);
     // What the shop still owes sellers for part-paid phones: the owner's
     // money, so with the other money cards, and only when there is some.
     final sellerOwed = auth.isAdmin
@@ -269,6 +274,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           _DuesCard(
                             count: board.tile(BoardTile.duePayments),
                             accounts: dues,
+                            repairs: repairDues,
                             hidden: _hideMoney,
                           ),
                         if (sellerOwed.isNotEmpty)
@@ -2176,12 +2182,18 @@ class _DuesCard extends StatelessWidget {
   const _DuesCard({
     required this.count,
     required this.accounts,
+    required this.repairs,
     required this.hidden,
   });
 
   final BoardCount count;
   final List<DueAccount> accounts;
+
+  /// Repairs handed back with part unpaid, owed on the same card.
+  final List<RepairDueAccount> repairs;
   final bool hidden;
+
+  num get _repairTotal => repairs.fold<num>(0, (t, r) => t + r.outstanding);
 
   @override
   Widget build(BuildContext context) {
@@ -2191,9 +2203,30 @@ class _DuesCard extends StatelessWidget {
       return n.isEmpty ? '#' : n.characters.first.toUpperCase();
     }
 
+    // Bills and repairs together: one customer owing on both is one person.
+    final owed = combinedDues(accounts, repairs);
+    final everyone = <(String, String)>[
+      for (final a in accounts)
+        (
+          dueKeyOf(customerId: a.customerId, phone: a.customerPhone),
+          initialOf(a),
+        ),
+      for (final r in repairs)
+        (
+          r.key,
+          r.customerName.trim().isEmpty
+              ? '#'
+              : r.customerName.trim().characters.first.toUpperCase(),
+        ),
+    ];
+    final seen = <String>{};
+    final people = [
+      for (final (k, initial) in everyone)
+        if (seen.add(k)) initial,
+    ];
     final avatars = [
-      for (final a in accounts.take(2)) initialOf(a),
-      if (accounts.length > 2) '+${accounts.length - 2}',
+      for (final a in people.take(2)) a,
+      if (people.length > 2) '+${people.length - 2}',
     ];
     return _BoardCard(
       title: tileLabel(l10n, BoardTile.duePayments),
@@ -2234,7 +2267,7 @@ class _DuesCard extends StatelessWidget {
             _CountText(count: count, money: true)
           else
             Text(
-              hidden ? '₹ •••' : rupees(count.value ?? 0),
+              hidden ? '₹ •••' : rupees((count.value ?? 0) + _repairTotal),
               style: const TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
@@ -2244,9 +2277,9 @@ class _DuesCard extends StatelessWidget {
           Text(
             count.unavailable != null
                 ? l10n.couldNotBeRead
-                : accounts.isEmpty
+                : owed.customers == 0
                 ? l10n.homeNoCredit
-                : l10n.homeDueCustomers(accounts.length),
+                : l10n.homeDueCustomers(owed.customers),
             style: const TextStyle(fontSize: 12, color: Forest.ink600),
           ),
         ],

@@ -7494,6 +7494,70 @@ class AppLocalizationsTa extends AppLocalizations {
   String get exportLedger => 'வரவு-செலவு, ஸ்ப்ரெட்ஷீட்டாக (CSV)';
 
   @override
+  String get handOverPaidFull => 'முழுவதும் செலுத்தினார்';
+
+  @override
+  String get handOverPartDue => 'சிறிது இப்போது, மீதி நிலுவை';
+
+  @override
+  String get handOverPayingNow => 'இப்போது செலுத்துவது';
+
+  @override
+  String handOverLeftDue(String amount) {
+    return 'நிலுவை: $amount';
+  }
+
+  @override
+  String get handOverLeftDueHint =>
+      'மீதி அவர்களின் கணக்கில் இருக்கும். பின்னர் பழுதுப் பக்கம் அல்லது நிலுவைத் தொகைகளில் வசூலிக்கலாம்.';
+
+  @override
+  String handOverLeaveDue(String amount) {
+    return 'ஒப்படை · $amount நிலுவை';
+  }
+
+  @override
+  String get handOverPaidTooMuch => 'இது செலுத்த வேண்டியதை விட அதிகம்';
+
+  @override
+  String collectDueButton(String amount) {
+    return '$amount நிலுவை வசூலி';
+  }
+
+  @override
+  String get collectDueTitle => 'நிலுவைத் தொகை வசூல்';
+
+  @override
+  String get collectDueAmount => 'வசூலித்த தொகை';
+
+  @override
+  String get collectDueSaved => 'தொகை பதிவு செய்யப்பட்டது';
+
+  @override
+  String get ledgerDueCollected => 'நிலுவை வசூல்';
+
+  @override
+  String get ledgerStillDue => 'இன்னும் நிலுவை';
+
+  @override
+  String get dueRepairsHeading => 'பழுது நிலுவைகள்';
+
+  @override
+  String dueOnRepair(String amount, String job) {
+    return '$job இல் $amount நிலுவை';
+  }
+
+  @override
+  String waRepairDueReminder(
+    String name,
+    String amount,
+    String job,
+    String shop,
+  ) {
+    return 'வணக்கம் $name, உங்கள் பழுது $job இல் $amount இன்னும் நிலுவையில் உள்ளது என்பதை நினைவூட்டுகிறோம். - $shop';
+  }
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

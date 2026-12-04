@@ -6,9 +6,12 @@ import 'package:provider/provider.dart';
 
 import '../../../app/nav.dart';
 import '../../../data/sales_repository.dart';
+import '../../../data/service_repository.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/sales/due_payments.dart';
+import '../../../domain/service/repair_dues.dart';
+import '../../../domain/service/service_order.dart' show repairBalanceDue;
 import '../../../l10n/l10n.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../widgets/contact_buttons.dart';
@@ -37,10 +40,15 @@ class DuePaymentsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final repo = context.watch<SalesRepository>();
     final accounts = dueAccounts(repo.sales);
-    final total = totalOutstanding(repo.sales);
+    // Repairs handed back with part unpaid are owed too.
+    final repairs = repairDueAccounts(
+      context.watch<ServiceRepository>().orders,
+    );
+    final owed = combinedDues(accounts, repairs);
+    final total = owed.total;
     final now = DateTime.now();
 
-    if (accounts.isEmpty) {
+    if (accounts.isEmpty && repairs.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -68,7 +76,7 @@ class DuePaymentsScreen extends StatelessWidget {
         Text(
           context.l10n.owedByCustomers(
             formatIndianNumber(total),
-            accounts.length,
+            owed.customers,
           ),
           style: Theme.of(context).textTheme.titleMedium,
         ),
@@ -80,6 +88,17 @@ class DuePaymentsScreen extends StatelessWidget {
         const SizedBox(height: 16),
         for (final account in accounts)
           _AccountCard(account: account, now: now),
+        if (repairs.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: Text(
+              context.l10n.dueRepairsHeading,
+              key: const Key('due-repairs-heading'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          for (final account in repairs) _RepairAccountCard(account: account),
+        ],
       ],
     );
   }
@@ -172,6 +191,82 @@ class _AccountCard extends StatelessWidget {
                       openPage(context, '/customers/${account.customerId}'),
                   child: Text(context.l10n.openTheCustomer),
                 ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One customer's repairs with a balance due. Collecting happens on the
+/// repair, where the rule lives (admins only, as on bills).
+class _RepairAccountCard extends StatelessWidget {
+  const _RepairAccountCard({required this.account});
+
+  final RepairDueAccount account;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      key: Key('repair-due-${account.key}'),
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    account.customerName.isEmpty
+                        ? formatPhone(account.customerPhone)
+                        : account.customerName,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                Text(
+                  rupees(account.outstanding),
+                  style: theme.textTheme.titleSmall,
+                ),
+                IconButton(
+                  key: Key('remind-repair-${account.customerPhone}'),
+                  tooltip: context.l10n.contactRemind,
+                  icon: const Icon(
+                    Icons.chat_outlined,
+                    color: Color(0xFF128C4A),
+                  ),
+                  onPressed: () => openContactLink(
+                    context,
+                    whatsAppUri(
+                      account.customerPhone,
+                      context.l10n.waRepairDueReminder(
+                        account.customerName,
+                        rupees(account.outstanding),
+                        account.orders.map((o) => o.orderNumber).join(', '),
+                        shopNameOf(context),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              formatPhone(account.customerPhone),
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            for (final o in account.orders)
+              ListTile(
+                key: Key('repair-due-row-${o.id}'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(o.orderNumber),
+                subtitle: Text(o.device),
+                trailing: Text(rupees(repairBalanceDue(o))),
+                onTap: () => openPage(context, '/service/${o.id}'),
               ),
           ],
         ),

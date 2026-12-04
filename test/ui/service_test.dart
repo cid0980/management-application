@@ -502,6 +502,79 @@ void main() {
       expect(find.textContaining('Handed back'), findsWidgets);
     });
 
+    testWidgets('a shop gives credit: part now, the rest stays due on the '
+        'repair', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await openHandOver(tester);
+      await tickAll(tester);
+      await tester.ensureVisible(find.byKey(const Key('handover-part-due')));
+      await tester.tap(find.byKey(const Key('handover-part-due')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('handover-paid-now')), '500');
+      await tester.pumpAndSettle();
+      expect(find.text('Left due: ₹1,300'), findsOneWidget);
+      expect(find.text('Hand over · ₹1,300 left due'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+
+      final o = store.byId('a')!;
+      expect(o.status, 'Completed');
+      expect(o.pickupPayment!.amount, 500);
+      expect(o.creditLeft, 1300);
+      // The page says what is still due.
+      expect(find.text('Still due'), findsOneWidget);
+      expect(find.text('₹1,300'), findsWidgets);
+    });
+
+    testWidgets('nothing paid now is allowed: the whole charge stays due', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await openHandOver(tester);
+      await tickAll(tester);
+      await tester.ensureVisible(find.byKey(const Key('handover-part-due')));
+      await tester.tap(find.byKey(const Key('handover-part-due')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      final o = store.byId('a')!;
+      expect(o.status, 'Completed');
+      expect(o.pickupPayment, isNull);
+      expect(o.creditLeft, 1800);
+    });
+
+    testWidgets('paying more than is owed is refused on the page', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await openHandOver(tester);
+      await tickAll(tester);
+      await tester.ensureVisible(find.byKey(const Key('handover-part-due')));
+      await tester.tap(find.byKey(const Key('handover-part-due')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('handover-paid-now')),
+        '2500',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('That is more than is owed'), findsOneWidget);
+      expect(store.byId('a')!.status, isNot('Completed'));
+    });
+
     testWidgets(
       'nothing charged yet: the estimate is filled in and can change',
       (tester) async {
@@ -1740,5 +1813,95 @@ void main() {
     await tester.tap(find.byKey(const Key('discard-confirm')));
     await tester.pumpAndSettle();
     expect(find.byType(ServiceIntakeForm), findsNothing);
+  });
+
+  group('collecting what was left due', () {
+    ServiceOrder owing() => ServiceOrder(
+      id: 'a',
+      orderNumber: 'SO-20260304-001',
+      customerId: 'c-1',
+      customerName: 'Ramesh K',
+      customerPhone: '9876543210',
+      brand: 'Samsung',
+      model: 'Galaxy M14',
+      estimatedPrice: 1800,
+      finalPrice: 1800,
+      status: 'Completed',
+      completedAt: DateTime(2026, 3, 2),
+      receivedAt: DateTime(2026, 3, 1),
+      pickupPayment: Collection(
+        amount: 500,
+        method: 'Cash',
+        at: DateTime(2026, 3, 2),
+      ),
+      creditLeft: 1300,
+    );
+
+    testWidgets('an admin collects part, then the rest; the page follows', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [owing()],
+        isAdmin: true,
+      );
+      expect(find.text('Collect ₹1,300 due'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('collect-due')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('collect-due-amount')),
+        '800',
+      );
+      await tester.tap(find.byKey(const Key('collect-due-UPI')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('collect-due-save')));
+      await tester.pumpAndSettle();
+
+      expect(repairBalanceDue(store.byId('a')!), 500);
+      expect(store.byId('a')!.duePayments.single.method, 'UPI');
+      expect(find.text('Collect ₹500 due'), findsOneWidget);
+      expect(find.text('Due collected'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('collect-due')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('collect-due-save')));
+      await tester.pumpAndSettle();
+      expect(repairBalanceDue(store.byId('a')!), 0);
+      // Settled: back to the usual final-bill button.
+      expect(find.byKey(const Key('collect-due')), findsNothing);
+      expect(find.byKey(const Key('print-final-bill')), findsOneWidget);
+    });
+
+    testWidgets('more than is owed is refused', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [owing()],
+        isAdmin: true,
+      );
+      await tester.tap(find.byKey(const Key('collect-due')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('collect-due-amount')),
+        '1301',
+      );
+      await tester.tap(find.byKey(const Key('collect-due-save')));
+      await tester.pumpAndSettle();
+      expect(find.text('That is more than is owed'), findsOneWidget);
+      expect(store.byId('a')!.duePayments, isEmpty);
+    });
+
+    testWidgets('staff see what is due but do not collect it (as on bills)', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [owing()],
+      );
+      expect(find.byKey(const Key('collect-due')), findsNothing);
+      expect(find.text('Still due'), findsOneWidget);
+    });
   });
 }

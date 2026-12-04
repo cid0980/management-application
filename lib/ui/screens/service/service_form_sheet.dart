@@ -361,6 +361,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     // Kept through an edit: they were written by the job page, not this form.
     partsUsed: widget.existing?.partsUsed ?? const [],
     pickupPayment: widget.existing?.pickupPayment,
+    // Credit given at hand-over and what was collected since: written by
+    // the hand-over and Collect pages, kept through an edit.
+    creditLeft: widget.existing?.creditLeft ?? 0,
+    duePayments: widget.existing?.duePayments ?? const [],
     advancePaid: asAmount(_c['advancePaid']!.text),
     advanceMethod: _advanceMethod,
     // Each change to the advance is an entry on the day it was made.

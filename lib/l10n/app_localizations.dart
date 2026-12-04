@@ -12697,6 +12697,107 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Paid in full'**
+  String get handOverPaidFull;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Part now, rest due'**
+  String get handOverPartDue;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'They pay now'**
+  String get handOverPayingNow;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Left due: {amount}'**
+  String handOverLeftDue(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The rest stays on their account. Collect it later from the repair page or Due payments.'**
+  String get handOverLeftDueHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hand over · {amount} left due'**
+  String handOverLeaveDue(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than is owed'**
+  String get handOverPaidTooMuch;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {amount} due'**
+  String collectDueButton(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Collect a due payment'**
+  String get collectDueTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Amount collected'**
+  String get collectDueAmount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded'**
+  String get collectDueSaved;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Due collected'**
+  String get ledgerDueCollected;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Still due'**
+  String get ledgerStillDue;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Repair balances'**
+  String get dueRepairsHeading;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due on {job}'**
+  String dueOnRepair(String amount, String job);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}, a gentle reminder that {amount} is still pending on your repair {job}. - {shop}'**
+  String waRepairDueReminder(
+    String name,
+    String amount,
+    String job,
+    String shop,
+  );
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 

@@ -529,49 +529,74 @@ class _Actions extends StatelessWidget {
     final step = nextStepFor(order.status);
     void setStatus() =>
         _setRepairStatus(context, order, step.target!, isAdmin: isAdmin);
-    final main = switch (step.kind) {
-      RepairStepKind.start => StepAction(
-        key: 'next-step-start',
-        icon: Icons.play_arrow_outlined,
-        label: l10n.stepStart,
-        onTap: setStatus,
-      ),
-      RepairStepKind.ready => StepAction(
-        key: 'mark-ready',
-        icon: Icons.check_circle_outline,
-        label: l10n.markReady,
-        onTap: setStatus,
-        positive: true,
-      ),
-      RepairStepKind.resume => StepAction(
-        key: 'next-step-resume',
-        icon: Icons.play_arrow_outlined,
-        label: step.from == 'Parts Awaiting'
-            ? l10n.stepResumeParts
-            : l10n.stepResumeApproval,
-        onTap: setStatus,
-      ),
-      RepairStepKind.handBack => StepAction(
-        key: 'hand-back',
-        // The shop's own phone has no customer to hand it to: its checks.
-        icon: order.isShopStock ? Icons.checklist : Icons.check_circle_outline,
-        label: order.isShopStock ? l10n.stockDoChecks : l10n.handThePhoneBack,
-        onTap: () => _openHandOver(context, order),
-      ),
-      RepairStepKind.printBill => StepAction(
-        key: 'print-final-bill',
-        icon: Icons.print_outlined,
-        label: l10n.printFinalBill,
-        onTap: () => _print(context),
-      ),
-    };
+    // A job handed back with part unpaid: the next thing to do is collect it
+    // (admins only, as on bills); the final bill moves into More.
+    final due = repairBalanceDue(order);
+    final collecting = order.status == 'Completed' && due > 0 && isAdmin;
+    final main = collecting
+        ? StepAction(
+            key: 'collect-due',
+            icon: Icons.payments_outlined,
+            label: l10n.collectDueButton(rupees(due)),
+            onTap: () => _collectDue(context),
+            positive: true,
+          )
+        : switch (step.kind) {
+            RepairStepKind.start => StepAction(
+              key: 'next-step-start',
+              icon: Icons.play_arrow_outlined,
+              label: l10n.stepStart,
+              onTap: setStatus,
+            ),
+            RepairStepKind.ready => StepAction(
+              key: 'mark-ready',
+              icon: Icons.check_circle_outline,
+              label: l10n.markReady,
+              onTap: setStatus,
+              positive: true,
+            ),
+            RepairStepKind.resume => StepAction(
+              key: 'next-step-resume',
+              icon: Icons.play_arrow_outlined,
+              label: step.from == 'Parts Awaiting'
+                  ? l10n.stepResumeParts
+                  : l10n.stepResumeApproval,
+              onTap: setStatus,
+            ),
+            RepairStepKind.handBack => StepAction(
+              key: 'hand-back',
+              // The shop's own phone has no customer to hand it to: its checks.
+              icon: order.isShopStock
+                  ? Icons.checklist
+                  : Icons.check_circle_outline,
+              label: order.isShopStock
+                  ? l10n.stockDoChecks
+                  : l10n.handThePhoneBack,
+              onTap: () => _openHandOver(context, order),
+            ),
+            RepairStepKind.printBill => StepAction(
+              key: 'print-final-bill',
+              icon: Icons.print_outlined,
+              label: l10n.printFinalBill,
+              onTap: () => _print(context),
+            ),
+          };
     return KeyedSubtree(
       key: const Key('repair-actions'),
       child: StepBar(
         main: main,
         moreKey: const Key('repair-more'),
         moreTitle: l10n.moreRepairTitle,
-        more: _moreActions(context),
+        more: [
+          if (collecting)
+            MoreAction(
+              key: 'print-final-bill',
+              icon: Icons.print_outlined,
+              label: l10n.printFinalBill,
+              onTap: () => _print(context),
+            ),
+          ..._moreActions(context),
+        ],
         // A handed-back repair: ask for a rating, from here.
         extra: [if (order.closed) RatingButton(order: order)],
       ),
@@ -842,6 +867,26 @@ class _Actions extends StatelessWidget {
     } on ProviderNotFoundException {
       return null;
     }
+  }
+
+  Future<void> _collectDue(BuildContext context) async {
+    final repo = context.read<ServiceRepository>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final owed = repairBalanceDue(order);
+    final picked = await showInputSheet<(num, String)>(
+      context: context,
+      builder: (_) => _CollectDueSheet(owed: owed),
+    );
+    if (picked == null || !context.mounted) return;
+    final (amount, method) = picked;
+    if (!await guardRun(
+      context,
+      () => repo.collectDue(order.id, amount: amount, method: method),
+    )) {
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(l10n.collectDueSaved)));
   }
 
   Future<void> _charge(BuildContext context) async {
@@ -1166,6 +1211,87 @@ class _StockPhoneCard extends StatelessWidget {
   }
 }
 
+/// Collect the due balance on a handed-back job, all or part of it.
+class _CollectDueSheet extends StatefulWidget {
+  const _CollectDueSheet({required this.owed});
+
+  final num owed;
+
+  @override
+  State<_CollectDueSheet> createState() => _CollectDueSheetState();
+}
+
+class _CollectDueSheetState extends State<_CollectDueSheet> {
+  late final _amount = TextEditingController(
+    text: widget.owed == widget.owed.round()
+        ? '${widget.owed.round()}'
+        : '${widget.owed}',
+  );
+  String _method = 'Cash';
+  String? _error;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.collectDueTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const Key('collect-due-amount'),
+            controller: _amount,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            onChanged: (_) => setState(() => _error = null),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.collectDueAmount, required: true),
+              prefixText: '₹ ',
+              errorText: _error,
+              helperText: l10n.handOverLeftDue(rupees(widget.owed)),
+            ),
+          ),
+          const SizedBox(height: 10),
+          ChoiceRow<String>(
+            key: const Key('collect-due-method'),
+            values: const ['Cash', 'UPI', 'Card'],
+            selected: _method,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('collect-due-$m'),
+            onPicked: (m) => setState(() => _method = m),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton.icon(
+          key: const Key('collect-due-save'),
+          onPressed: () {
+            final amount = asAmount(_amount.text);
+            if (amount <= 0) {
+              setState(() => _error = l10n.amountNeeded);
+              return;
+            }
+            if (amount > widget.owed) {
+              setState(() => _error = l10n.handOverPaidTooMuch);
+              return;
+            }
+            Navigator.of(context).pop((amount, _method));
+          },
+          icon: const Icon(Icons.payments_outlined),
+          label: Text(l10n.collectDueTitle),
+        ),
+      ],
+    );
+  }
+}
+
 class _RepairMoney extends StatelessWidget {
   const _RepairMoney({required this.order});
 
@@ -1190,6 +1316,13 @@ class _RepairMoney extends StatelessWidget {
           amount: order.pickupPayment!.amount,
           method: order.pickupPayment!.method,
           at: order.pickupPayment!.at,
+        ),
+      for (final p in order.duePayments)
+        LedgerEntry(
+          what: l10n.ledgerDueCollected,
+          amount: p.amount,
+          method: p.method,
+          at: p.at,
         ),
     ];
     Widget line(String label, String value, {bool bold = false}) => Padding(
@@ -1250,8 +1383,14 @@ class _RepairMoney extends StatelessWidget {
                 entries: entries,
                 totalLabel: l10n.ledgerPaidTotal,
                 // Still to collect while it is open; nothing once handed back.
-                remainingLabel: l10n.ledgerStillToCollect,
-                remaining: order.closed ? 0 : order.toCollect,
+                remainingLabel: order.closed
+                    ? l10n.ledgerStillDue
+                    : l10n.ledgerStillToCollect,
+                // Open: what they pay at hand-over. Handed back: what was
+                // left on their account and has not been collected.
+                remaining: order.closed
+                    ? repairBalanceDue(order)
+                    : order.toCollect,
                 emptyText: l10n.ledgerNothingYet,
               ),
               // The advance was more than the job: what went back (#19).

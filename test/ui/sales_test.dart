@@ -11,6 +11,8 @@ import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
+import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
@@ -51,6 +53,7 @@ Future<Harness> pumpSales(
   List<Product>? productSeed,
   bool isAdmin = false,
   InMemorySettingsStore? settings,
+  List<ServiceOrder>? repairs,
 }) async {
   tester.view.physicalSize = const Size(520, 3000);
   tester.view.devicePixelRatio = 1.0;
@@ -71,12 +74,19 @@ Future<Harness> pumpSales(
     counter: InMemoryCounter(),
     today: DateTime(2026, 3, 4),
   );
+  final service = InMemoryServiceStore(
+    seed: repairs ?? const [],
+    checklist: const [],
+    counter: InMemoryCounter(),
+    today: DateTime(2026, 3, 4),
+  );
   final auth = AuthState();
   await auth.signInLocally(
     email: 'a@b.c',
     role: isAdmin ? Role.admin : Role.staff,
   );
 
+  addTearDown(service.dispose);
   addTearDown(stock.dispose);
   addTearDown(products.dispose);
   addTearDown(customers.dispose);
@@ -91,6 +101,7 @@ Future<Harness> pumpSales(
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         ChangeNotifierProvider<ProductRepository>.value(value: products),
         ChangeNotifierProvider<SalesRepository>.value(value: sales),
+        ChangeNotifierProvider<ServiceRepository>.value(value: service),
         Provider<DraftStore>.value(value: InMemoryDraftStore()),
         if (settings != null)
           ChangeNotifierProvider<SettingsRepository>.value(value: settings),
@@ -771,6 +782,65 @@ void main() {
       expect(find.text('₹1,400 owed by 1 customer'), findsOneWidget);
       expect(find.text('Ramesh K'), findsOneWidget);
       expect(find.textContaining('2 bills'), findsOneWidget);
+    });
+
+    ServiceOrder repairOwing(
+      String id, {
+      num credit = 600,
+      String phone = '9876543210',
+      String? customerId = 'c-1',
+      String status = 'Completed',
+    }) => ServiceOrder(
+      id: id,
+      orderNumber: 'RO-$id',
+      customerId: customerId,
+      customerName: 'Ramesh K',
+      customerPhone: phone,
+      brand: 'Honor',
+      model: 'X9b',
+      estimatedPrice: 1000,
+      finalPrice: 1000,
+      status: status,
+      completedAt: DateTime(2026, 3, 1),
+      creditLeft: credit,
+    );
+
+    testWidgets('a repair handed back with part unpaid is owed too, in its own '
+        'section', (tester) async {
+      await pumpSales(
+        tester,
+        const DuePaymentsScreen(),
+        repairs: [repairOwing('r1')],
+      );
+      expect(find.text('Nothing outstanding'), findsNothing);
+      expect(find.text('₹600 owed by 1 customer'), findsOneWidget);
+      expect(find.byKey(const Key('due-repairs-heading')), findsOneWidget);
+      expect(find.byKey(const Key('repair-due-row-r1')), findsOneWidget);
+      expect(find.text('RO-r1'), findsOneWidget);
+    });
+
+    testWidgets('one customer owing on a bill and a repair is one customer '
+        'with one total', (tester) async {
+      await pumpSales(
+        tester,
+        const DuePaymentsScreen(),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        repairs: [repairOwing('r1')],
+      );
+      expect(find.text('₹1,600 owed by 1 customer'), findsOneWidget);
+    });
+
+    testWidgets('a repair that is not owing is not listed: handed back in '
+        'full, or still on the bench', (tester) async {
+      await pumpSales(
+        tester,
+        const DuePaymentsScreen(),
+        repairs: [
+          repairOwing('full', credit: 0),
+          repairOwing('open', status: 'Ready'),
+        ],
+      );
+      expect(find.text('Nothing outstanding'), findsOneWidget);
     });
 
     testWidgets('a draft is not a debt', (tester) async {

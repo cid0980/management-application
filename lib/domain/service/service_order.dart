@@ -60,6 +60,8 @@ class ServiceOrder {
     this.visitId = '',
     this.stockDeviceId = '',
     this.payments = const [],
+    this.creditLeft = 0,
+    this.duePayments = const [],
   });
 
   /// MONEY TAKEN OR GIVEN BACK ON THIS JOB, EACH ON ITS OWN DAY
@@ -152,6 +154,18 @@ class ServiceOrder {
 
   /// How the advance was paid — counted on the day the phone came in.
   final String advanceMethod;
+
+  /// WHAT WAS LEFT DUE WHEN THE PHONE WENT BACK
+  ///
+  /// A shop gives credit: the customer takes the phone and pays part now and
+  /// the rest later. This is the amount that was left owing at hand-over,
+  /// fixed then (zero for every job handed back in full, which is every job
+  /// written before this existed). What has been paid since is
+  /// [duePayments]; what is still owed is [repairBalanceDue].
+  final num creditLeft;
+
+  /// Money collected after hand-over against [creditLeft], each on its day.
+  final List<Collection> duePayments;
 
   /// What was paid when the phone was handed back, how, and when. Null until
   /// then, or when nothing was left to pay.
@@ -307,11 +321,15 @@ class ServiceOrder {
     String? visitId,
     String? stockDeviceId,
     List<Collection>? payments,
+    num? creditLeft,
+    List<Collection>? duePayments,
   }) => ServiceOrder(
     id: id,
     visitId: visitId ?? this.visitId,
     stockDeviceId: stockDeviceId ?? this.stockDeviceId,
     payments: payments ?? this.payments,
+    creditLeft: creditLeft ?? this.creditLeft,
+    duePayments: duePayments ?? this.duePayments,
     orderNumber: orderNumber ?? this.orderNumber,
     customerId: customerId ?? this.customerId,
     customerName: customerName ?? this.customerName,
@@ -417,6 +435,13 @@ class ServiceOrder {
               if (e is Map) Collection.fromMap(Map<String, Object?>.from(e)),
           ]
         : const [],
+    creditLeft: asAmount(map['creditLeft']),
+    duePayments: map['duePayments'] is Iterable
+        ? [
+            for (final e in map['duePayments'] as Iterable)
+              if (e is Map) Collection.fromMap(Map<String, Object?>.from(e)),
+          ]
+        : const [],
   );
 
   Map<String, Object?> toMap() => {
@@ -424,6 +449,9 @@ class ServiceOrder {
     if (visitId.isNotEmpty) 'visitId': visitId,
     if (stockDeviceId.isNotEmpty) 'stockDeviceId': stockDeviceId,
     if (payments.isNotEmpty) 'payments': [for (final p in payments) p.toMap()],
+    if (creditLeft > 0) 'creditLeft': creditLeft,
+    if (duePayments.isNotEmpty)
+      'duePayments': [for (final p in duePayments) p.toMap()],
     'customerId': customerId,
     'customerName': customerName,
     'customerPhone': customerPhone,
@@ -509,7 +537,19 @@ ServiceOrder? warrantyMatch(
 List<Collection> repairPayments(ServiceOrder o) => [
   ...advanceLedger(o),
   if (o.pickupPayment != null && o.pickupPayment!.amount > 0) o.pickupPayment!,
+  ...o.duePayments,
 ];
+
+/// What the customer still owes on a job handed back with part unpaid: what
+/// was left due at hand-over less what they have paid since. Zero for a job
+/// that is still open (its balance is [ServiceOrder.toCollect], asked at
+/// hand-over) and for every job handed back in full.
+num repairBalanceDue(ServiceOrder o) {
+  if (o.creditLeft <= 0) return 0;
+  final paid = o.duePayments.fold<num>(0, (t, p) => t + p.amount);
+  final left = roundMoney(o.creditLeft - paid);
+  return left > 0 ? left : 0;
+}
 
 /// The job's advance payments as dated entries: [ServiceOrder.payments], or
 /// for a job written before them, its advance on the day it came in.
@@ -549,6 +589,33 @@ List<Collection> advanceAfterEdit(
     before,
     Collection(amount: delta, method: method, at: now),
   );
+}
+
+/// How a hand-over divides the balance: what the customer pays now and what
+/// is left due on their account. [paidNow] null means the whole balance (the
+/// usual hand-over). Throws the message the counter shows when it is not an
+/// amount between nothing and the balance.
+({num paidNow, num creditLeft}) handOverSplit(ServiceOrder o, num? paidNow) {
+  final owed = o.toCollect;
+  if (paidNow == null) return (paidNow: owed, creditLeft: 0);
+  if (paidNow < 0 || paidNow > owed) {
+    throw 'What they pay now has to be between ₹0 and what is owed '
+        '(₹${owed.round() == owed ? owed.round() : owed})';
+  }
+  return (paidNow: paidNow, creditLeft: roundMoney(owed - paidNow));
+}
+
+/// Why [amount] cannot be collected against [o]'s due balance, or null when
+/// it can.
+String? dueCollectionProblem(ServiceOrder o, num amount) {
+  final owed = repairBalanceDue(o);
+  if (owed <= 0) return 'Nothing is owed on this job';
+  if (amount <= 0) return 'Enter an amount above zero';
+  if (amount > owed) {
+    return 'That is more than is owed on this job (₹'
+        '${owed.round() == owed ? owed.round() : owed})';
+  }
+  return null;
 }
 
 /// Handed back at pickup when the advance was more than the charge.

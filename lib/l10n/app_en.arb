@@ -8975,6 +8975,75 @@
   "@exportLedger": {
     "description": "UI text"
   },
+  "handOverPaidFull": "Paid in full",
+  "@handOverPaidFull": {
+    "description": "UI text"
+  },
+  "handOverPartDue": "Part now, rest due",
+  "@handOverPartDue": {
+    "description": "UI text"
+  },
+  "handOverPayingNow": "They pay now",
+  "@handOverPayingNow": {
+    "description": "UI text"
+  },
+  "handOverLeftDue": "Left due: {amount}",
+  "@handOverLeftDue": {
+    "description": "UI text",
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "handOverLeftDueHint": "The rest stays on their account. Collect it later from the repair page or Due payments.",
+  "@handOverLeftDueHint": {
+    "description": "UI text"
+  },
+  "handOverLeaveDue": "Hand over · {amount} left due",
+  "@handOverLeaveDue": {
+    "description": "UI text",
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "handOverPaidTooMuch": "That is more than is owed",
+  "@handOverPaidTooMuch": {
+    "description": "UI text"
+  },
+  "collectDueButton": "Collect {amount} due",
+  "@collectDueButton": {
+    "description": "UI text",
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "collectDueTitle": "Collect a due payment",
+  "@collectDueTitle": {
+    "description": "UI text"
+  },
+  "collectDueAmount": "Amount collected",
+  "@collectDueAmount": {
+    "description": "UI text"
+  },
+  "collectDueSaved": "Payment recorded",
+  "@collectDueSaved": {
+    "description": "UI text"
+  },
+  "ledgerDueCollected": "Due collected",
+  "@ledgerDueCollected": {
+    "description": "UI text"
+  },
+  "ledgerStillDue": "Still due",
+  "@ledgerStillDue": {
+    "description": "UI text"
+  },
+  "dueRepairsHeading": "Repair balances",
+  "@dueRepairsHeading": {
+    "description": "UI text"
+  },
+  "dueOnRepair": "{amount} due on {job}",
+  "@dueOnRepair": {
+    "description": "UI text",
+    "placeholders": {"amount": {"type": "String"}, "job": {"type": "String"}}
+  },
+  "waRepairDueReminder": "Hello {name}, a gentle reminder that {amount} is still pending on your repair {job}. - {shop}",
+  "@waRepairDueReminder": {
+    "description": "UI text",
+    "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "job": {"type": "String"}, "shop": {"type": "String"}}
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

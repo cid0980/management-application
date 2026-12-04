@@ -67,11 +67,19 @@ class _HandOverPageState extends State<HandOverPage>
   // so Back asks before losing them (like report 2 #8).
   @override
   String formState() =>
-      '${_price.text}|$_method|$_changeMethod|${_raw.text}|${_outside.text}';
+      '${_price.text}|$_method|$_changeMethod|${_raw.text}|${_outside.text}|'
+      '$_credit|${_paidNow.text}';
 
   late final TextEditingController _price;
   late final TextEditingController _raw;
   late final TextEditingController _outside;
+
+  /// What they pay now when part is left due (blank = nothing now).
+  final _paidNow = TextEditingController();
+
+  /// Part (or none) of the balance is left on their account.
+  bool _credit = false;
+  bool _paidTooMuch = false;
   String _method = 'Cash';
 
   /// How the change went back (report 2, #2): asked, Cash first.
@@ -109,6 +117,7 @@ class _HandOverPageState extends State<HandOverPage>
     _price.dispose();
     _raw.dispose();
     _outside.dispose();
+    _paidNow.dispose();
     super.dispose();
   }
 
@@ -141,6 +150,16 @@ class _HandOverPageState extends State<HandOverPage>
       return;
     }
     final price = asAmount(priceText);
+    // What they pay of the balance now; the rest, if any, stays due.
+    final owed = (price - order.advancePaid) < 0
+        ? 0
+        : price - order.advancePaid;
+    final num? paidNow = _credit && owed > 0 ? asAmount(_paidNow.text) : null;
+    if (paidNow != null && paidNow > owed) {
+      setState(() => _paidTooMuch = true);
+      await jumpToFirstError(context, const [Key('handover-paid-now')]);
+      return;
+    }
     setState(() => _busy = true);
     final result = await guardSave(context, () async {
       if (!stock && order.finalPrice != price) {
@@ -163,6 +182,7 @@ class _HandOverPageState extends State<HandOverPage>
         order.id,
         method: _method,
         changeMethod: _changeMethod,
+        paidNow: paidNow,
       );
     });
     if (!mounted) return;
@@ -188,6 +208,11 @@ class _HandOverPageState extends State<HandOverPage>
     final toCollect = (price - order.advancePaid) < 0
         ? 0
         : price - order.advancePaid;
+    // Part (or none) paid now: what is left stays due on their account.
+    final paidNowValue = _credit && toCollect > 0
+        ? asAmount(_paidNow.text)
+        : toCollect;
+    final leftDue = toCollect > paidNowValue ? toCollect - paidNowValue : 0;
     // More was taken in advance than the charge: the difference goes back.
     final giveBack = order.advancePaid > price ? order.advancePaid - price : 0;
     final error = theme.colorScheme.error;
@@ -389,7 +414,58 @@ class _HandOverPageState extends State<HandOverPage>
                 onPicked: (m) => setState(() => _changeMethod = m),
               ),
             ],
+            // A shop gives credit: the customer may take the phone and pay
+            // part now and the rest later. It stays on their account, on
+            // Due payments and Home, until it is collected.
             if (toCollect > 0) ...[
+              const SizedBox(height: 8),
+              ChoiceRow<bool>(
+                key: const Key('handover-credit'),
+                values: const [false, true],
+                selected: _credit,
+                labelOf: (v) =>
+                    v ? l10n.handOverPartDue : l10n.handOverPaidFull,
+                keyOf: (v) => Key(v ? 'handover-part-due' : 'handover-full'),
+                onPicked: (v) => setState(() {
+                  _credit = v;
+                  _paidTooMuch = false;
+                }),
+              ),
+              if (_credit) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('handover-paid-now'),
+                  controller: _paidNow,
+                  keyboardType: moneyKeyboard,
+                  inputFormatters: moneyInput(),
+                  onChanged: (_) => setState(() => _paidTooMuch = false),
+                  decoration: InputDecoration(
+                    labelText: l10n.handOverPayingNow,
+                    hintText: '0',
+                    prefixText: '₹ ',
+                    border: const OutlineInputBorder(),
+                    errorText: _paidTooMuch || paidNowValue > toCollect
+                        ? l10n.handOverPaidTooMuch
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                _MoneyLine(
+                  l10n.handOverLeftDue(rupees(leftDue)),
+                  '',
+                  key: const Key('handover-left-due'),
+                  bold: true,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    l10n.handOverLeftDueHint,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ],
+            if (toCollect > 0 && paidNowValue > 0) ...[
               step(3, l10n.handOverHowPaid),
               ChoiceRow<String>(
                 key: const Key('handover-method'),
@@ -420,7 +496,11 @@ class _HandOverPageState extends State<HandOverPage>
                   ? order.isShopStock
                         ? l10n.stockChecksDone
                         : (toCollect > 0
-                              ? l10n.handOverAndCollect(rupees(toCollect))
+                              ? (leftDue > 0
+                                    ? l10n.handOverLeaveDue(rupees(leftDue))
+                                    : l10n.handOverAndCollect(
+                                        rupees(paidNowValue),
+                                      ))
                               : l10n.handOverButton)
                   : l10n.handOverChecksLeft(entries.length - ticked),
             ),
