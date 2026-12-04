@@ -1,5 +1,8 @@
 import '../../widgets/photo_progress.dart';
 import '../../widgets/address_fields.dart';
+import '../../widgets/id_proof_field.dart';
+import '../../../domain/customers/aadhaar_text.dart';
+import '../../../domain/customers/id_proof.dart';
 import '../../widgets/busy_button.dart';
 import '../../../domain/inventory/imei_reuse.dart';
 import '../../../l10n/value_labels.dart';
@@ -1246,11 +1249,14 @@ class _PurchaseFormState extends State<PurchaseForm>
         open: _open.contains(_kSeller),
         onToggle: () => _toggleMore(_kSeller),
         children: [
-          _field(
-            'sellerIdProof',
-            context.l10n.idProof,
-            context.l10n.helpIdProof,
-            errors,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: IdProofField(
+              controller: _c['sellerIdProof']!,
+              keyPrefix: 'purchase-sellerIdProof',
+              errorText: errors['sellerIdProof'],
+              onScanned: _idCardRead,
+            ),
           ),
         ],
       ),
@@ -1317,6 +1323,31 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// "Change": back to an empty search box. What came with a picked customer
   /// goes with them, so the next seller does not inherit their ID.
+  /// A scanned Aadhaar card: the seller's name and address are filled where
+  /// they are empty, and the card's words are kept on their customer record.
+  Future<void> _idCardRead(AadhaarDetails d) async {
+    if (_c['sellerName']!.text.trim().isEmpty) _c['sellerName']!.text = d.name;
+    if (_c['sellerAddress']!.text.trim().isEmpty) {
+      _c['sellerAddress']!.text = d.address;
+    }
+    final book = _maybe<CustomerRepository>(context);
+    final id = _sellerCustomerId;
+    final who = id == null ? null : book?.byId(id);
+    if (book != null && who != null) {
+      await guardSave(
+        context,
+        () => book.save(
+          who.copyWith(
+            idType: kAadhaar,
+            idNumber: d.number,
+            idDetails: d.toText(),
+          ),
+        ),
+      );
+    }
+    _recompute();
+  }
+
   void _clearSeller() {
     final fromCustomer = _sellerCustomerId != null;
     setState(() {
@@ -2641,9 +2672,10 @@ class _NewCustomer extends StatefulWidget {
 class _NewCustomerState extends State<_NewCustomer> {
   late final _name = TextEditingController(text: widget.name);
   late final _phone = TextEditingController(text: widget.phone);
-  final _idNumber = TextEditingController();
+  // "Aadhaar" to start: the number pad is open from the first tap.
+  final _idProof = TextEditingController(text: kAadhaar);
   final _address = TextEditingController();
-  String _idType = kIdTypes.first;
+  String _idDetails = '';
   Map<String, String> _errors = const {};
   bool _saving = false;
 
@@ -2651,22 +2683,26 @@ class _NewCustomerState extends State<_NewCustomer> {
   void dispose() {
     _name.dispose();
     _phone.dispose();
-    _idNumber.dispose();
+    _idProof.dispose();
     _address.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
+    final id = splitIdProof(_idProof.text, kIdTypes);
     final customer = Customer(
       id: 'c-${DateTime.now().millisecondsSinceEpoch}',
       name: _name.text.trim(),
       phone: _phone.text.trim(),
-      idType: _idType,
-      idNumber: _idNumber.text.trim(),
+      idType: id.type,
+      idNumber: id.number,
+      idDetails: _idDetails,
       address: _address.text.trim(),
     );
+    final idProblem = idNumberProblem(id.type, id.number);
     final errors = <String, String>{
       if (customer.name.isEmpty) 'name': context.l10n.fieldSellerName,
+      if (idProblem != null) 'id': ruleText(context, idProblem),
       // The same check as Customers > Add: a number already in the book is
       // that customer, not a second record (FM #9).
       ...ruleTexts(
@@ -2740,26 +2776,15 @@ class _NewCustomerState extends State<_NewCustomer> {
               ),
             ),
             const SizedBox(height: 12),
-            Text(context.l10n.idTypeLabel, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 6),
-            ChoiceRow(
-              values: kIdTypes,
-              selected: _idType,
-              labelOf: (t) => shopValue(context, t),
-              onPicked: (t) => setState(() => _idType = t),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('new-customer-id'),
-              controller: _idNumber,
-              decoration: InputDecoration(
-                labelText: context.l10n.idNumberLabel,
-                suffixIcon: HelpButton(
-                  title: context.l10n.idNumberLabel,
-                  body: context.l10n.helpIdNumber,
-                ),
-              ),
+            IdProofField(
+              controller: _idProof,
+              keyPrefix: 'new-customer-id',
+              errorText: _errors['id'],
+              onScanned: (d) => setState(() {
+                _idDetails = d.toText();
+                if (_name.text.trim().isEmpty) _name.text = d.name;
+                if (_address.text.trim().isEmpty) _address.text = d.address;
+              }),
             ),
             const SizedBox(height: 10),
             AddressFields(

@@ -13,6 +13,18 @@ library;
 import 'package:flutter/widgets.dart';
 
 const Map<String, (String, String)> kRuleTranslations = {
+  'An Aadhaar number is exactly 12 digits': (
+    'ஆதார் எண் சரியாக 12 இலக்கங்கள்',
+    'आधार नंबर ठीक 12 अंकों का होता है',
+  ),
+  'A PAN is 5 letters, 4 digits, 1 letter (like ABCDE1234F)': (
+    'PAN என்பது 5 எழுத்துகள், 4 எண்கள், 1 எழுத்து (ABCDE1234F போல)',
+    'PAN में 5 अक्षर, 4 अंक, 1 अक्षर होते हैं (जैसे ABCDE1234F)',
+  ),
+  'This ID number is 6 to 20 letters and digits': (
+    'இந்த அடையாள எண் 6 முதல் 20 எழுத்துகள் மற்றும் எண்கள்',
+    'यह पहचान नंबर 6 से 20 अक्षर और अंक का होता है',
+  ),
   'The most they will pay cannot be less than the budget': (
     'அதிகபட்ச தொகை பட்ஜெட்டை விடக் குறைவாக இருக்க முடியாது',
     'अधिकतम रकम बजट से कम नहीं हो सकती',

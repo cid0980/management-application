@@ -177,7 +177,6 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
     final c = context.shopColors;
     return switch (tab) {
       StockTab.available => c.good,
-      StockTab.repairing => c.wait,
       StockTab.sold => c.done,
       StockTab.all => null,
     };

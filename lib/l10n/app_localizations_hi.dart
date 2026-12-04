@@ -2437,7 +2437,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpStockTabs =>
-      'हरा = बिकने को तैयार। नारंगी = मरम्मत में। स्लेटी = बिक चुका। सिर्फ़ वही फ़ोन देखने के लिए किसी बॉक्स को छुएँ।';
+      'हरा = दुकान में। फ़ोन पर नारंगी लेबल = मरम्मत में है। स्लेटी = बिक चुका। सिर्फ़ वही फ़ोन देखने के लिए किसी बॉक्स को छुएँ।';
 
   @override
   String get chkFrontCamera => 'आगे का कैमरा (धूल नहीं)';
@@ -3162,7 +3162,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'कितने फ़ोन हैं, कितने में बिकेंगे और उनमें कितना मुनाफ़ा है।';
 
   @override
-  String get tourStockTabsTitle => 'स्टॉक में, रिपेयर में, बिक चुके';
+  String get tourStockTabsTitle => 'स्टॉक में, बिक चुके';
 
   @override
   String get tourStockTabsBody =>
@@ -7646,6 +7646,49 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get addressPincodeBad => 'पिनकोड 6 अंकों का होता है';
+
+  @override
+  String get idScanButton => 'कैमरे से कार्ड पढ़ें';
+
+  @override
+  String get idScanFront => 'आधार कार्ड के आगे का फ़ोटो लें';
+
+  @override
+  String get idScanBack => 'अब कार्ड के पीछे का फ़ोटो लें';
+
+  @override
+  String get idScanSkipBack => 'पीछे का छोड़ें';
+
+  @override
+  String get idScanTitle => 'जो पढ़ा गया उसे जाँचें';
+
+  @override
+  String get idScanHint => 'कैमरा गलती कर सकता है। गलत लाइन ठीक करें।';
+
+  @override
+  String get idScanNothing =>
+      'कुछ पढ़ा नहीं गया। अच्छी रोशनी में फिर कोशिश करें, या खुद लिखें।';
+
+  @override
+  String get idScanUse => 'ये जानकारी इस्तेमाल करें';
+
+  @override
+  String get idScanDob => 'जन्म तिथि';
+
+  @override
+  String get idScanGender => 'लिंग';
+
+  @override
+  String get idScanRelative => 'पिता / माता / पति';
+
+  @override
+  String get idScanAddress => 'कार्ड पर पता';
+
+  @override
+  String get idDetailsTitle => 'पहचान पत्र की जानकारी';
+
+  @override
+  String get idDetailsRemove => 'ये जानकारी हटाएँ';
 
   @override
   String get moreChangeStatus => 'स्थिति बदलें';

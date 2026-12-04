@@ -3124,7 +3124,7 @@
   "helpSigned": "Turn on after the seller has signed the paper saying the phone is theirs to sell. Needed to print the declaration.",
   "helpNotes": "Anything else worth remembering about this phone. Example: small scratch on the camera, comes with charger.",
   "helpSearchStock": "Type anything you know about the phone — brand, model, the IMEI number, the label number or the seller's name — and the list shows only matching phones.",
-  "helpStockTabs": "Green = ready to sell. Orange = being repaired. Grey = already sold. Tap a box to see only those phones.",
+  "helpStockTabs": "Green = in the shop. Orange label on a phone = it is being repaired. Grey = already sold. Tap a box to see only those phones.",
   "chkFrontCamera": "Front Camera (Clear dust)",
   "chkRearCamera": "Rear Camera (Clear dust)",
   "chkFingerprint": "Fingerprint Sensor",
@@ -3646,7 +3646,7 @@
   "@tourStockBody": {
     "description": "App tour"
   },
-  "tourStockTabsTitle": "In stock, on the bench, sold",
+  "tourStockTabsTitle": "In stock and sold",
   "@tourStockTabsTitle": {
     "description": "App tour"
   },
@@ -9307,6 +9307,62 @@
   },
   "addressPincodeBad": "A pincode has 6 digits",
   "@addressPincodeBad": {
+    "description": "UI text"
+  },
+  "idScanButton": "Read the card with the camera",
+  "@idScanButton": {
+    "description": "UI text"
+  },
+  "idScanFront": "Photograph the FRONT of the Aadhaar card",
+  "@idScanFront": {
+    "description": "UI text"
+  },
+  "idScanBack": "Now the BACK of the card",
+  "@idScanBack": {
+    "description": "UI text"
+  },
+  "idScanSkipBack": "Skip the back",
+  "@idScanSkipBack": {
+    "description": "UI text"
+  },
+  "idScanTitle": "Check what was read",
+  "@idScanTitle": {
+    "description": "UI text"
+  },
+  "idScanHint": "A camera can make mistakes. Fix any line that is wrong.",
+  "@idScanHint": {
+    "description": "UI text"
+  },
+  "idScanNothing": "Nothing could be read. Try again in good light, or type it.",
+  "@idScanNothing": {
+    "description": "UI text"
+  },
+  "idScanUse": "Use these details",
+  "@idScanUse": {
+    "description": "UI text"
+  },
+  "idScanDob": "Date of birth",
+  "@idScanDob": {
+    "description": "UI text"
+  },
+  "idScanGender": "Gender",
+  "@idScanGender": {
+    "description": "UI text"
+  },
+  "idScanRelative": "Father / mother / husband",
+  "@idScanRelative": {
+    "description": "UI text"
+  },
+  "idScanAddress": "Address on the card",
+  "@idScanAddress": {
+    "description": "UI text"
+  },
+  "idDetailsTitle": "Details from the ID card",
+  "@idDetailsTitle": {
+    "description": "UI text"
+  },
+  "idDetailsRemove": "Remove these details",
+  "@idDetailsRemove": {
     "description": "UI text"
   },
   "moreChangeStatus": "Change status",

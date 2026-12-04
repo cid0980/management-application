@@ -240,6 +240,51 @@ void main() {
     },
   );
 
+  test(
+    'a declaration is ONE page, however long the terms and the phones',
+    () async {
+      int pages(List<int> pdf) =>
+          RegExp(r'/Type\s*/Page(?![a-z])')
+              .allMatches(String.fromCharCodes(pdf))
+              .length;
+      final long = [
+        for (var i = 0; i < 14; i++)
+          'Declaration clause number ${i + 1}: the seller states that the '
+              'device described above is theirs to sell, is free of any loan, '
+              'claim or complaint, and is handed over for the amount paid.',
+      ];
+      final phones = [
+        for (var i = 0; i < 6; i++)
+          SecondHandDevice(
+            id: 'p$i',
+            brand: 'Samsung',
+            model: 'Galaxy A5$i',
+            imei: '35678901234567$i',
+            purchasePrice: 9000,
+            sellerName: 'Ramesh K',
+            sellerAddress: '12 Gandhi Road, Karungalpalayam, Erode - 638003',
+            sellerIdProof: 'Aadhaar 123456789012',
+            batchId: 'p0',
+          ),
+      ];
+      final bytes = await buildPurchaseDeclarationPdf(
+        device: phones.first,
+        shop: _shop,
+        terms: long,
+        batch: phones,
+        staffName: 'Suresh',
+      );
+      expect(_isPdf(bytes), isTrue);
+      expect(pages(bytes), 1);
+      final plain = await buildPurchaseDeclarationPdf(
+        device: phones.first,
+        shop: _shop,
+        terms: const ['I am the lawful owner.'],
+      );
+      expect(pages(plain), 1);
+    },
+  );
+
   test('the label sticker builds, one page per copy', () async {
     final bytes = await buildLabelPdf(
       number: 26042,

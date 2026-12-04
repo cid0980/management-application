@@ -1,0 +1,175 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/customers/aadhaar_text.dart';
+import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/ui/widgets/id_proof_field.dart';
+
+const _front = '''
+Government of India
+Rajesh Kumar
+DOB: 12/05/1990
+Male
+1234 5678 9012
+''';
+const _back = '''
+Address:
+S/O: Murugan, 12 Gandhi Road,
+Erode, Tamil Nadu - 638003
+1234 5678 9012
+''';
+
+Future<TextEditingController> _pump(
+  WidgetTester tester, {
+  String start = '',
+  Future<String?> Function()? readCard,
+  void Function(AadhaarDetails)? onScanned,
+}) async {
+  tester.view.physicalSize = const Size(520, 1600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  final c = TextEditingController(text: start);
+  addTearDown(c.dispose);
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: IdProofField(
+            controller: c,
+            keyPrefix: 'idp',
+            readCard: readCard,
+            onScanned: onScanned == null ? null : (d) => onScanned(d),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return c;
+}
+
+TextField _box(WidgetTester tester) =>
+    tester.widget<TextField>(find.byKey(const Key('idp')));
+
+void main() {
+  testWidgets('Aadhaar: number pad, digits only, twelve at most', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+    await tester.pumpAndSettle();
+    expect(_box(tester).keyboardType, TextInputType.number);
+
+    await tester.enterText(find.byKey(const Key('idp')), '12ab34 56789012999');
+    await tester.pumpAndSettle();
+    // Letters and spaces are dropped; the thirteenth digit is cut off.
+    expect(_box(tester).controller!.text, '123456789012');
+  });
+
+  testWidgets('a short Aadhaar says so while typing; twelve is accepted', (
+    tester,
+  ) async {
+    final c = await _pump(tester);
+    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('idp')), '12345');
+    await tester.pumpAndSettle();
+    expect(find.text('An Aadhaar number is exactly 12 digits'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('idp')), '123456789012');
+    await tester.pumpAndSettle();
+    expect(find.text('An Aadhaar number is exactly 12 digits'), findsNothing);
+    expect(c.text, 'Aadhaar 123456789012');
+  });
+
+  testWidgets('PAN opens the letter keyboard and is shouted in capitals', (
+    tester,
+  ) async {
+    final c = await _pump(tester);
+    await tester.tap(find.byKey(const Key('idp-type-PAN')));
+    await tester.pumpAndSettle();
+    expect(_box(tester).keyboardType, TextInputType.text);
+    await tester.enterText(find.byKey(const Key('idp')), 'abcde1234f');
+    await tester.pumpAndSettle();
+    expect(c.text, 'PAN ABCDE1234F');
+  });
+
+  testWidgets('an old saved proof shows as it was, without a complaint', (
+    tester,
+  ) async {
+    await _pump(tester, start: 'Aadhaar 4412');
+    expect(_box(tester).controller!.text, '4412');
+    expect(find.text('An Aadhaar number is exactly 12 digits'), findsNothing);
+  });
+
+  testWidgets(
+    'a proof set from outside (a picked customer) refills the boxes',
+    (tester) async {
+      final c = await _pump(tester);
+      c.text = 'PAN ABCDE1234F';
+      await tester.pumpAndSettle();
+      expect(_box(tester).controller!.text, 'ABCDE1234F');
+    },
+  );
+
+  testWidgets('scanning front and back fills the number after a check', (
+    tester,
+  ) async {
+    var reads = 0;
+    AadhaarDetails? got;
+    final c = await _pump(
+      tester,
+      readCard: () async => reads++ == 0 ? _front : _back,
+      onScanned: (d) => got = d,
+    );
+    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp-scan')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp-scan-go'))); // front
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp-scan-go'))); // back
+    await tester.pumpAndSettle();
+
+    // Checked by the person before it is kept.
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('idp-scan-name')))
+          .controller!
+          .text,
+      'Rajesh Kumar',
+    );
+    await tester.enterText(find.byKey(const Key('idp-scan-name')), 'Rajesh K');
+    await tester.ensureVisible(find.byKey(const Key('idp-scan-use')));
+    await tester.tap(find.byKey(const Key('idp-scan-use')));
+    await tester.pumpAndSettle();
+
+    expect(c.text, 'Aadhaar 123456789012');
+    expect(got!.name, 'Rajesh K');
+    expect(got!.relative, 'Murugan');
+    expect(got!.address, contains('12 Gandhi Road'));
+    expect(got!.toText(), contains('Date of birth: 12/05/1990'));
+  });
+
+  testWidgets('a photo with nothing readable says so and keeps nothing', (
+    tester,
+  ) async {
+    AadhaarDetails? got;
+    final c = await _pump(
+      tester,
+      readCard: () async => '~~ ##',
+      onScanned: (d) => got = d,
+    );
+    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp-scan')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp-scan-go')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp-scan-skip'))); // no back
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nothing could be read'), findsOneWidget);
+    expect(got, isNull);
+    expect(c.text, 'Aadhaar');
+  });
+}

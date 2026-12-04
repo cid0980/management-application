@@ -2547,7 +2547,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpStockTabs =>
-      'Green = ready to sell. Orange = being repaired. Grey = already sold. Tap a box to see only those phones.';
+      'Green = in the shop. Orange label on a phone = it is being repaired. Grey = already sold. Tap a box to see only those phones.';
 
   @override
   String get chkFrontCamera => 'Front Camera (Clear dust)';
@@ -3274,7 +3274,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'How many phones you hold, what they would sell for, and the profit in them.';
 
   @override
-  String get tourStockTabsTitle => 'In stock, on the bench, sold';
+  String get tourStockTabsTitle => 'In stock and sold';
 
   @override
   String get tourStockTabsBody =>
@@ -7858,6 +7858,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressPincodeBad => 'A pincode has 6 digits';
+
+  @override
+  String get idScanButton => 'Read the card with the camera';
+
+  @override
+  String get idScanFront => 'Photograph the FRONT of the Aadhaar card';
+
+  @override
+  String get idScanBack => 'Now the BACK of the card';
+
+  @override
+  String get idScanSkipBack => 'Skip the back';
+
+  @override
+  String get idScanTitle => 'Check what was read';
+
+  @override
+  String get idScanHint =>
+      'A camera can make mistakes. Fix any line that is wrong.';
+
+  @override
+  String get idScanNothing =>
+      'Nothing could be read. Try again in good light, or type it.';
+
+  @override
+  String get idScanUse => 'Use these details';
+
+  @override
+  String get idScanDob => 'Date of birth';
+
+  @override
+  String get idScanGender => 'Gender';
+
+  @override
+  String get idScanRelative => 'Father / mother / husband';
+
+  @override
+  String get idScanAddress => 'Address on the card';
+
+  @override
+  String get idDetailsTitle => 'Details from the ID card';
+
+  @override
+  String get idDetailsRemove => 'Remove these details';
 
   @override
   String get moreChangeStatus => 'Change status';

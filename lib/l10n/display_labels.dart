@@ -47,7 +47,6 @@ String stockStateLabel(BuildContext context, String? state) => switch (state) {
 
 String stockTabLabel(BuildContext context, StockTab tab) => switch (tab) {
   StockTab.available => context.l10n.stateInStock,
-  StockTab.repairing => context.l10n.tabRepairing,
   StockTab.sold => context.l10n.stateSold,
   StockTab.all => context.l10n.all,
 };

@@ -4315,7 +4315,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpStockTabs.
   ///
   /// In en, this message translates to:
-  /// **'Green = ready to sell. Orange = being repaired. Grey = already sold. Tap a box to see only those phones.'**
+  /// **'Green = in the shop. Orange label on a phone = it is being repaired. Grey = already sold. Tap a box to see only those phones.'**
   String get helpStockTabs;
 
   /// No description provided for @chkFrontCamera.
@@ -5635,7 +5635,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'In stock, on the bench, sold'**
+  /// **'In stock and sold'**
   String get tourStockTabsTitle;
 
   /// App tour
@@ -13178,6 +13178,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A pincode has 6 digits'**
   String get addressPincodeBad;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Read the card with the camera'**
+  String get idScanButton;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph the FRONT of the Aadhaar card'**
+  String get idScanFront;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Now the BACK of the card'**
+  String get idScanBack;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the back'**
+  String get idScanSkipBack;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Check what was read'**
+  String get idScanTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'A camera can make mistakes. Fix any line that is wrong.'**
+  String get idScanHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing could be read. Try again in good light, or type it.'**
+  String get idScanNothing;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Use these details'**
+  String get idScanUse;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get idScanDob;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get idScanGender;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Father / mother / husband'**
+  String get idScanRelative;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Address on the card'**
+  String get idScanAddress;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Details from the ID card'**
+  String get idDetailsTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Remove these details'**
+  String get idDetailsRemove;
 
   /// UI text
   ///

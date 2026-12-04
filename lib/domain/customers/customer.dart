@@ -25,6 +25,7 @@ class Customer {
     this.address = '',
     this.idType = '',
     this.idNumber = '',
+    this.idDetails = '',
     this.walletBalance = 0,
     this.notes = '',
     this.hidden = false,
@@ -56,6 +57,10 @@ class Customer {
   /// number. Asked when someone sells the shop a phone.
   final String idType;
   final String idNumber;
+
+  /// The words read off the ID card (name, date of birth, parent, address),
+  /// as lines of text. Empty when nobody scanned a card.
+  final String idDetails;
 
   /// What the shop owes them in credit. Moved only through the wallet rules,
   /// never written directly from a form.
@@ -90,6 +95,7 @@ class Customer {
     String? address,
     String? idType,
     String? idNumber,
+    String? idDetails,
     num? walletBalance,
     String? notes,
     DateTime? createdAt,
@@ -107,6 +113,7 @@ class Customer {
     address: address ?? this.address,
     idType: idType ?? this.idType,
     idNumber: idNumber ?? this.idNumber,
+    idDetails: idDetails ?? this.idDetails,
     walletBalance: walletBalance ?? this.walletBalance,
     notes: notes ?? this.notes,
     createdAt: createdAt ?? this.createdAt,
@@ -124,6 +131,7 @@ class Customer {
     address: (map['address'] ?? '').toString().trim(),
     idType: (map['idType'] ?? '').toString().trim(),
     idNumber: (map['idNumber'] ?? '').toString().trim(),
+    idDetails: (map['idDetails'] ?? '').toString().trim(),
     walletBalance: _num(map['walletBalance']),
     notes: (map['notes'] ?? '').toString().trim(),
     createdAt: normalizeDate(map['createdAt']),
@@ -141,6 +149,7 @@ class Customer {
     'address': address,
     'idType': idType,
     'idNumber': idNumber,
+    'idDetails': idDetails,
     'walletBalance': walletBalance,
     'notes': notes,
     'createdAt': createdAt?.toIso8601String(),

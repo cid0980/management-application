@@ -511,13 +511,16 @@ void main() {
         '9000011111',
       );
       await tester.tap(find.text('PAN'));
-      await tester.enterText(find.byKey(const Key('new-customer-id')), 'ABCDE');
+      await tester.enterText(
+        find.byKey(const Key('new-customer-id')),
+        'ABCDE1234F',
+      );
       await tester.tap(find.byKey(const Key('new-customer-save')));
       await tester.pumpAndSettle();
 
       final added = lastCustomers.customers.firstWhere((c) => c.name == 'Anbu');
       expect(added.idType, 'PAN');
-      expect(added.idNumber, 'ABCDE');
+      expect(added.idNumber, 'ABCDE1234F');
       expect(find.text('From your customers'), findsOneWidget);
     });
 

@@ -150,8 +150,9 @@ void main() {
 
     // The seed is two on the shelf (one of them written by an older build with
     // a status this one has never seen), one on the bench, one sold.
-    expect(tab('In stock 2'), findsOneWidget);
-    expect(tab('Repairing 1'), findsOneWidget);
+    // The one on the bench is still stock: no tab of its own.
+    expect(tab('In stock 3'), findsOneWidget);
+    expect(find.textContaining('Repairing'), findsNothing);
     expect(tab('Sold 1'), findsOneWidget);
     expect(tab('All 4'), findsOneWidget);
 
@@ -161,8 +162,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'xiaomi');
     await tester.pumpAndSettle();
-    expect(tab('In stock 0'), findsOneWidget);
-    expect(tab('Repairing 1'), findsOneWidget);
+    expect(tab('In stock 1'), findsOneWidget);
     expect(tab('All 1'), findsOneWidget);
   });
 
@@ -185,7 +185,7 @@ void main() {
     addTearDown(repo.dispose);
     await pumpList(tester, repo);
 
-    await tapTab(tester, 'Repairing 1');
+    // Under In stock, with its badge saying it is being repaired.
     expect(find.text(kStockLabels[kRepairing]!), findsOneWidget);
     expect(find.text('Xiaomi Redmi Note 12 6/128'), findsOneWidget);
   });

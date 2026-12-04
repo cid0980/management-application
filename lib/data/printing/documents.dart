@@ -25,6 +25,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../domain/common/money.dart';
+import '../../domain/customers/customer.dart' show kIdTypes;
+import '../../domain/customers/id_proof.dart' show splitIdProof;
 import '../../domain/inventory/second_hand_device.dart';
 import '../../domain/expenses/expense.dart';
 import '../../domain/reports/cash_book.dart';
@@ -540,6 +542,71 @@ pw.Widget _row(String label, String value, {double labelWidth = 92}) =>
         ],
       ),
     );
+
+/// Fields two to a line, each "label ........ value" with a dotted line under
+/// the value, as the shop's paper declaration always was. A blank value stays
+/// a ruled blank to fill in by hand.
+pw.Widget _grid(List<(String, String)> cells) {
+  pw.Widget cell((String, String) c) => pw.Padding(
+    padding: const pw.EdgeInsets.only(bottom: 3),
+    child: pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.end,
+      children: [
+        pw.Text('${c.$1}  ', style: _small),
+        pw.Expanded(
+          child: pw.Container(
+            height: 11,
+            alignment: pw.Alignment.bottomLeft,
+            decoration: const pw.BoxDecoration(
+              border: pw.Border(
+                bottom: pw.BorderSide(color: PdfColors.grey500, width: 0.5),
+              ),
+            ),
+            child: pw.Text(c.$2.trim(), style: _bold8, maxLines: 1),
+          ),
+        ),
+      ],
+    ),
+  );
+  return pw.Column(
+    children: [
+      for (var i = 0; i < cells.length; i += 2)
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.end,
+          children: [
+            pw.Expanded(child: cell(cells[i])),
+            pw.SizedBox(width: 14),
+            pw.Expanded(
+              child: i + 1 < cells.length ? cell(cells[i + 1]) : pw.SizedBox(),
+            ),
+          ],
+        ),
+    ],
+  );
+}
+
+/// One field across the whole width (an address is long).
+pw.Widget _gridFull(String label, String value) => pw.Padding(
+  padding: const pw.EdgeInsets.only(bottom: 3),
+  child: pw.Row(
+    crossAxisAlignment: pw.CrossAxisAlignment.end,
+    children: [
+      pw.Text('$label  ', style: _small),
+      pw.Expanded(
+        child: pw.Container(
+          constraints: const pw.BoxConstraints(minHeight: 11),
+          alignment: pw.Alignment.bottomLeft,
+          decoration: const pw.BoxDecoration(
+            border: pw.Border(
+              bottom: pw.BorderSide(color: PdfColors.grey500, width: 0.5),
+            ),
+          ),
+          child: pw.Text(value.trim(), style: _bold8),
+        ),
+      ),
+    ],
+  ),
+);
 
 pw.Widget _totalRow(String label, String value, {bool bold = false}) {
   final style = pw.TextStyle(
@@ -1311,243 +1378,324 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
   final signed = await loadSignature(device.sellerSignature);
   final signature = signed == null ? null : pw.MemoryImage(signed);
 
+  // ONE PAGE, ALWAYS: fields in a grid (two to a line, as on the old paper
+  // form), and the whole sheet is scaled down a little if a long list of
+  // terms or many phones would run past the bottom. A signed declaration on
+  // two sheets is easily lost one of them.
+  const pageWidth = 595.28 - 2 * 24;
+  final idKind = splitIdProof(device.sellerIdProof, kIdTypes);
   doc.addPage(
-    pw.MultiPage(
+    pw.Page(
       pageTheme: _pageTheme(shop),
-      build: (_) => [
-        _header(
-          shop,
-          'Mobile Purchase & Seller Declaration',
-          meta: [
-            'FINAL SALE — NO RETURN',
-            'Date: ${_dayOf(device.purchasedAt ?? device.createdAt)}',
-          ],
-        ),
-        _panel('Seller Details (person handing over the device)', [
-          _row('Name', device.sellerName),
-          _row('Mobile No.', device.sellerPhone),
-          _row('Alternate No.', device.sellerAltPhone),
-          _row(
-            'ID Type',
-            device.sellerIdProof.isNotEmpty
-                ? device.sellerIdProof
-                : device.hasIdProof
-                ? 'ID card photographed'
-                : '',
-          ),
-          // Every ID type that was checked, the first and any more (B5).
-          if (device.extraIds.isNotEmpty)
-            _row(
-              'More ID checked',
-              device.extraIds
-                  .map((e) => e.type)
-                  .where((t) => t.isNotEmpty)
-                  .join(', '),
-            ),
-          // For the police and the shop's own record.
-          _row('Address', device.sellerAddress),
-        ]),
-        for (final (n, d) in phones.indexed) ...[
-          pw.SizedBox(height: 6),
-          _panel(
-            phones.length > 1
-                ? 'Device Details — phone ${n + 1} of ${phones.length}'
-                : 'Device Details',
-            [
-              _row('Brand / Model', [d.brand, d.model].join(' ').trim()),
-              _row('IMEI 1', d.imei),
-              _row('IMEI 2', d.imei2),
-              _row('Serial No.', d.serial),
-              _row('Colour', d.colour),
-              _row('RAM / Storage', d.memory),
-              _row(
-                'Condition Grade',
-                d.grade == null ? '' : 'Grade ${d.grade}',
-              ),
-              if (phones.length > 1) _row('Paid', rupees(d.purchasePrice)),
-            ],
-          ),
-        ],
-        pw.SizedBox(height: 8),
-        pw.Container(
-          padding: const pw.EdgeInsets.all(8),
-          decoration: pw.BoxDecoration(
-            color: _tint,
-            border: pw.Border.all(color: _brand, width: 1.2),
-            borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
-          ),
-          child: pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+      build: (_) => pw.FittedBox(
+        fit: pw.BoxFit.scaleDown,
+        alignment: pw.Alignment.topCenter,
+        child: pw.SizedBox(
+          width: pageWidth,
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
-              pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text('Amount paid to seller', style: _bold8),
-                  pw.Text(
-                    amountInWords(paid),
-                    style: const pw.TextStyle(fontSize: 6.5, color: _muted),
-                  ),
+              _header(
+                shop,
+                'Mobile Purchase & Seller Declaration',
+                meta: [
+                  'FINAL SALE — NO RETURN',
+                  'Date: ${_dayOf(device.purchasedAt ?? device.createdAt)}',
                 ],
               ),
-              pw.Text(
-                rupees(paid),
-                style: pw.TextStyle(
-                  fontSize: 14,
-                  fontWeight: pw.FontWeight.bold,
-                  color: _brand,
-                ),
-              ),
-            ],
-          ),
-        ),
-        pw.SizedBox(height: 8),
-        _panel('Final sale — no return, no buy-back', [
-          pw.Text(
-            'Once the seller hands over the device and receives the payment '
-            'stated above, the sale is final and irrevocable. The device '
-            'will not be returned to the seller under any circumstances. '
-            'The shop is free to repair, refurbish, resell or otherwise deal '
-            'with the device immediately, without any further notice or '
-            "consent from the seller.",
-            style: const pw.TextStyle(fontSize: 7.5),
-          ),
-        ], border: _owed),
-        pw.SizedBox(height: 8),
-        _panel("Seller's Declaration", [
-          for (var i = 0; i < lines.length; i++)
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 3),
-              child: pw.Text(
-                '${i + 1}. ${lines[i]}',
-                style: const pw.TextStyle(fontSize: 7.5),
-              ),
-            ),
-        ]),
-        pw.SizedBox(height: 8),
-        _panel(
-          'Important notice',
-          [
-            pw.Text(
-              'Selling a stolen or lost mobile phone, or any device that does '
-              'not belong to you, is a criminal offence. Altering, removing or '
-              'misrepresenting an IMEI number is also an offence under '
-              "applicable law. This shop records the seller's identity and the "
-              'device IMEI for every purchase and will co-operate fully with '
-              'the police and other authorities in any investigation. Giving '
-              'false information on this form may result in criminal '
-              'proceedings.',
-              style: const pw.TextStyle(fontSize: 7),
-            ),
-          ],
-          fill: const PdfColor.fromInt(0xFFFFF7ED),
-          border: const PdfColor.fromInt(0xFFF59E0B),
-        ),
-        pw.SizedBox(height: 14),
-        pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.end,
-          children: [
-            pw.Expanded(
-              flex: 5,
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  // Three times the old height, kept in proportion (fix
-                  // prompt 108, B4: it printed too small to read).
-                  if (signature != null)
-                    pw.SizedBox(
-                      height: 100,
-                      child: pw.Image(signature, fit: pw.BoxFit.contain),
-                    )
-                  else
-                    pw.SizedBox(height: 100),
-                  pw.Container(height: 0.6, color: PdfColors.grey600),
-                  pw.SizedBox(height: 2),
-                  pw.Text("Seller's Signature", style: _bold8),
-                  pw.Text(
-                    'I have read and understood the above and I agree to it.',
-                    style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+              _panel('Seller Details (person handing over the device)', [
+                _grid([
+                  ('Name', device.sellerName),
+                  ('Mobile No.', device.sellerPhone),
+                  ('Alternate No.', device.sellerAltPhone),
+                  (
+                    'ID Type',
+                    idKind.type.isNotEmpty
+                        ? idKind.type
+                        : device.hasIdProof && device.sellerIdProof.isEmpty
+                        ? 'ID card photographed'
+                        : '',
                   ),
-                  if (device.sellerName.isNotEmpty)
-                    pw.Text(
-                      'Name: ${device.sellerName}',
-                      style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+                  ('ID Number', idKind.number),
+                  (
+                    'More ID checked',
+                    device.extraIds
+                        .map((e) => e.type)
+                        .where((t) => t.isNotEmpty)
+                        .join(', '),
+                  ),
+                ]),
+                // For the police and the shop's own record.
+                _gridFull('Address', device.sellerAddress),
+              ]),
+              pw.SizedBox(height: 5),
+              if (phones.length == 1)
+                _panel('Device Details', [
+                  _grid([
+                    ('Brand', phones.first.brand),
+                    ('Model', phones.first.model),
+                    ('IMEI 1', phones.first.imei),
+                    ('IMEI 2', phones.first.imei2),
+                    ('Serial No.', phones.first.serial),
+                    ('Colour', phones.first.colour),
+                    ('RAM / Storage', phones.first.memory),
+                    (
+                      'Condition Grade',
+                      phones.first.grade == null
+                          ? ''
+                          : 'Grade ${phones.first.grade}',
                     ),
-                  if (device.agreementAcceptedAt != null)
-                    pw.Text(
-                      'Read to the seller and agreed on '
-                      '${_date(device.agreementAcceptedAt)}',
-                      style: const pw.TextStyle(fontSize: 6.5, color: _muted),
-                    ),
-                  if (device.idWasChecked)
-                    pw.Text(
-                      'Original photo ID checked by shop staff',
-                      style: pw.TextStyle(
-                        fontSize: 6.5,
-                        fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.green800,
+                  ]),
+                ])
+              else
+                // Several phones from one seller: a line each, not a panel each.
+                _panel('Device Details — ${phones.length} phones', [
+                  for (final (n, d) in phones.indexed)
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.only(bottom: 2),
+                      child: pw.Row(
+                        children: [
+                          pw.SizedBox(
+                            width: 14,
+                            child: pw.Text('${n + 1}.', style: _small),
+                          ),
+                          pw.Expanded(
+                            flex: 5,
+                            child: pw.Text(
+                              [d.brand, d.model].join(' ').trim(),
+                              style: _bold8,
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 5,
+                            child: pw.Text(
+                              'IMEI ${d.imei.isEmpty ? '-' : d.imei}'
+                              '${d.imei2.isEmpty ? '' : ' / ${d.imei2}'}',
+                              style: _small,
+                            ),
+                          ),
+                          pw.Expanded(
+                            flex: 3,
+                            child: pw.Text(
+                              d.serial.isEmpty ? '' : 'S/N ${d.serial}',
+                              style: _small,
+                            ),
+                          ),
+                          pw.SizedBox(
+                            width: 62,
+                            child: pw.Text(
+                              rupees(d.purchasePrice),
+                              style: _bold8,
+                              textAlign: pw.TextAlign.right,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                ],
-              ),
-            ),
-            pw.SizedBox(width: 14),
-            pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Container(
-                  width: 70,
-                  height: 70,
-                  alignment: pw.Alignment.center,
-                  decoration: pw.BoxDecoration(
-                    border: pw.Border.all(color: _hair, width: 0.8),
-                  ),
-                  child: pw.Text(
-                    'Left thumb',
-                    style: const pw.TextStyle(fontSize: 6.5, color: _hair),
+                ]),
+              pw.SizedBox(height: 5),
+              pw.Container(
+                padding: const pw.EdgeInsets.all(8),
+                decoration: pw.BoxDecoration(
+                  color: _tint,
+                  border: pw.Border.all(color: _brand, width: 1.2),
+                  borderRadius: const pw.BorderRadius.all(
+                    pw.Radius.circular(3),
                   ),
                 ),
-                pw.SizedBox(height: 2),
-                pw.Text('Thumb Impression', style: _bold8),
-              ],
-            ),
-            pw.SizedBox(width: 14),
-            pw.Expanded(
-              flex: 4,
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.SizedBox(height: 34),
-                  pw.Container(height: 0.6, color: PdfColors.grey600),
-                  pw.SizedBox(height: 2),
-                  pw.Text('For ${shop.name}', style: _bold8),
-                  if (staffName.isNotEmpty)
-                    pw.Text(
-                      staffName,
-                      style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text('Amount paid to seller', style: _bold8),
+                        pw.Text(
+                          amountInWords(paid),
+                          style: const pw.TextStyle(
+                            fontSize: 6.5,
+                            color: _muted,
+                          ),
+                        ),
+                      ],
                     ),
+                    pw.Text(
+                      rupees(paid),
+                      style: pw.TextStyle(
+                        fontSize: 14,
+                        fontWeight: pw.FontWeight.bold,
+                        color: _brand,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 5),
+              _panel('Final sale — no return, no buy-back', [
+                pw.Text(
+                  'Once the seller hands over the device and receives the payment '
+                  'stated above, the sale is final and irrevocable. The device '
+                  'will not be returned to the seller under any circumstances. '
+                  'The shop is free to repair, refurbish, resell or otherwise deal '
+                  'with the device immediately, without any further notice or '
+                  "consent from the seller.",
+                  style: const pw.TextStyle(fontSize: 7.5),
+                ),
+              ], border: _owed),
+              pw.SizedBox(height: 5),
+              _panel("Seller's Declaration", [
+                for (var i = 0; i < lines.length; i++)
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.only(bottom: 3),
+                    child: pw.Text(
+                      '${i + 1}. ${lines[i]}',
+                      style: const pw.TextStyle(fontSize: 7.5),
+                    ),
+                  ),
+              ]),
+              pw.SizedBox(height: 5),
+              _panel(
+                'Important notice',
+                [
+                  pw.Text(
+                    'Selling a stolen or lost mobile phone, or any device that does '
+                    'not belong to you, is a criminal offence. Altering, removing or '
+                    'misrepresenting an IMEI number is also an offence under '
+                    "applicable law. This shop records the seller's identity and the "
+                    'device IMEI for every purchase and will co-operate fully with '
+                    'the police and other authorities in any investigation. Giving '
+                    'false information on this form may result in criminal '
+                    'proceedings.',
+                    style: const pw.TextStyle(fontSize: 7),
+                  ),
+                ],
+                fill: const PdfColor.fromInt(0xFFFFF7ED),
+                border: const PdfColor.fromInt(0xFFF59E0B),
+              ),
+              pw.SizedBox(height: 8),
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  pw.Expanded(
+                    flex: 5,
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        // Three times the old height, kept in proportion (fix
+                        // prompt 108, B4: it printed too small to read).
+                        if (signature != null)
+                          pw.SizedBox(
+                            height: 64,
+                            child: pw.Image(signature, fit: pw.BoxFit.contain),
+                          )
+                        else
+                          pw.SizedBox(height: 64),
+                        pw.Container(height: 0.6, color: PdfColors.grey600),
+                        pw.SizedBox(height: 2),
+                        pw.Text("Seller's Signature", style: _bold8),
+                        pw.Text(
+                          'I have read and understood the above and I agree to it.',
+                          style: const pw.TextStyle(
+                            fontSize: 6.5,
+                            color: _muted,
+                          ),
+                        ),
+                        if (device.sellerName.isNotEmpty)
+                          pw.Text(
+                            'Name: ${device.sellerName}',
+                            style: const pw.TextStyle(
+                              fontSize: 6.5,
+                              color: _muted,
+                            ),
+                          ),
+                        if (device.agreementAcceptedAt != null)
+                          pw.Text(
+                            'Read to the seller and agreed on '
+                            '${_date(device.agreementAcceptedAt)}',
+                            style: const pw.TextStyle(
+                              fontSize: 6.5,
+                              color: _muted,
+                            ),
+                          ),
+                        if (device.idWasChecked)
+                          pw.Text(
+                            'Original photo ID checked by shop staff',
+                            style: pw.TextStyle(
+                              fontSize: 6.5,
+                              fontWeight: pw.FontWeight.bold,
+                              color: PdfColors.green800,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  pw.SizedBox(width: 14),
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Container(
+                        width: 70,
+                        height: 70,
+                        alignment: pw.Alignment.center,
+                        decoration: pw.BoxDecoration(
+                          border: pw.Border.all(color: _hair, width: 0.8),
+                        ),
+                        child: pw.Text(
+                          'Left thumb',
+                          style: const pw.TextStyle(
+                            fontSize: 6.5,
+                            color: _hair,
+                          ),
+                        ),
+                      ),
+                      pw.SizedBox(height: 2),
+                      pw.Text('Thumb Impression', style: _bold8),
+                    ],
+                  ),
+                  pw.SizedBox(width: 14),
+                  pw.Expanded(
+                    flex: 4,
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.SizedBox(height: 34),
+                        pw.Container(height: 0.6, color: PdfColors.grey600),
+                        pw.SizedBox(height: 2),
+                        pw.Text('For ${shop.name}', style: _bold8),
+                        if (staffName.isNotEmpty)
+                          pw.Text(
+                            staffName,
+                            style: const pw.TextStyle(
+                              fontSize: 6.5,
+                              color: _muted,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ],
+              pw.SizedBox(height: 10),
+              pw.Container(height: 1.5, color: _brand),
+              pw.SizedBox(height: 3),
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Text(
+                    'Two copies to be signed — one kept by the shop, one given to '
+                    'the seller.',
+                    style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+                  ),
+                  pw.Text(
+                    'Shop Copy / Seller Copy',
+                    style: const pw.TextStyle(fontSize: 6.5, color: _muted),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        pw.SizedBox(height: 10),
-        pw.Container(height: 1.5, color: _brand),
-        pw.SizedBox(height: 3),
-        pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          children: [
-            pw.Text(
-              'Two copies to be signed — one kept by the shop, one given to '
-              'the seller.',
-              style: const pw.TextStyle(fontSize: 6.5, color: _muted),
-            ),
-            pw.Text(
-              'Shop Copy / Seller Copy',
-              style: const pw.TextStyle(fontSize: 6.5, color: _muted),
-            ),
-          ],
-        ),
-      ],
+      ),
     ),
   );
   return doc.save();

@@ -1,0 +1,355 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../data/text_reading/text_reader.dart';
+import '../../domain/customers/aadhaar_text.dart';
+import '../../domain/customers/customer.dart' show kIdTypes;
+import '../../domain/customers/id_proof.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/rule_messages.dart';
+import '../../l10n/value_labels.dart';
+import 'field_help.dart';
+import 'shop_ui.dart';
+
+/// AN ID PROOF: WHICH CARD, THEN ITS NUMBER
+///
+/// Reads and writes ONE text ([controller], "Aadhaar 123456789012"), the way
+/// every record keeps it, but asks for it in two steps: tap the kind of card,
+/// then type its number. The number box takes what that card can have:
+/// Aadhaar is twelve digits on the number pad and nothing else; PAN is
+/// capital letters and digits; "Other" is free.
+///
+/// For an Aadhaar card the camera can read the card (front, then back) and
+/// hand the name, birth date, parent and address to [onScanned] after the
+/// person has checked them.
+///
+/// Keys: `<keyPrefix>-type-<kind>` for the kinds, `<keyPrefix>` for the
+/// number box, `<keyPrefix>-scan` for the camera button.
+class IdProofField extends StatefulWidget {
+  const IdProofField({
+    super.key,
+    required this.controller,
+    this.keyPrefix = 'id-proof',
+    this.errorText,
+    this.onScanned,
+    this.readCard,
+  });
+
+  final TextEditingController controller;
+  final String keyPrefix;
+
+  /// A problem the form found (an ID needed and missing).
+  final String? errorText;
+
+  /// The checked details of a scanned Aadhaar card. Null: no camera button.
+  final ValueChanged<AadhaarDetails>? onScanned;
+
+  /// Reads one photo's text; the phone camera unless a test gives its own.
+  final Future<String?> Function()? readCard;
+
+  @override
+  State<IdProofField> createState() => _IdProofFieldState();
+}
+
+class _IdProofFieldState extends State<IdProofField> {
+  final _number = TextEditingController();
+  String _type = '';
+  String _written = '';
+  bool _touched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _readFromOutside();
+    widget.controller.addListener(_outsideChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_outsideChanged);
+    _number.dispose();
+    super.dispose();
+  }
+
+  void _outsideChanged() {
+    if (widget.controller.text == _written) return;
+    setState(_readFromOutside);
+  }
+
+  void _readFromOutside() {
+    final s = splitIdProof(widget.controller.text, kIdTypes);
+    _type = s.type;
+    _number.text = s.number;
+    _written = widget.controller.text;
+    _touched = false;
+  }
+
+  void _write() {
+    final text = joinIdProof(_type, _number.text);
+    _written = text;
+    if (widget.controller.text != text) widget.controller.text = text;
+  }
+
+  void _pickType(String t) {
+    setState(() {
+      _type = t == _type ? '' : t;
+      _number.text = cleanIdNumber(_type, _number.text);
+      _touched = true;
+    });
+    _write();
+  }
+
+  Future<void> _scan() async {
+    final read = widget.readCard ?? readTextWithCamera;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final front = await _askAndRead(l10n.idScanFront, read, canSkip: false);
+    if (front == null || !mounted) return;
+    final back = await _askAndRead(l10n.idScanBack, read, canSkip: true);
+    if (!mounted) return;
+    final found = parseAadhaar(front: front, back: back ?? '');
+    if (found.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.idScanNothing)));
+      return;
+    }
+    final checked = await showModalBottomSheet<AadhaarDetails>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      useRootNavigator: true,
+      builder: (_) => _ScanReview(keyPrefix: widget.keyPrefix, found: found),
+    );
+    if (checked == null || !mounted) return;
+    setState(() {
+      _type = kAadhaar;
+      _number.text = cleanIdNumber(kAadhaar, checked.number);
+      _touched = true;
+    });
+    _write();
+    widget.onScanned?.call(checked);
+  }
+
+  /// A short question, then the camera. Null when the person said no.
+  Future<String?> _askAndRead(
+    String question,
+    Future<String?> Function() read, {
+    required bool canSkip,
+  }) async {
+    final l10n = context.l10n;
+    final go = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(question, style: Theme.of(ctx).textTheme.titleMedium),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                key: Key('${widget.keyPrefix}-scan-go'),
+                onPressed: () => Navigator.pop(ctx, true),
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: Text(l10n.idScanButton),
+              ),
+              TextButton(
+                key: Key('${widget.keyPrefix}-scan-skip'),
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(canSkip ? l10n.idScanSkipBack : l10n.cancel),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (go != true) return canSkip ? '' : null;
+    return await read() ?? (canSkip ? '' : null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final k = widget.keyPrefix;
+    final numeric = idIsNumeric(_type);
+    final problem = _touched ? idNumberProblem(_type, _number.text) : null;
+    final shownError =
+        widget.errorText ??
+        (problem == null ? null : ruleText(context, problem));
+    final canScan =
+        widget.onScanned != null &&
+        _type == kAadhaar &&
+        (widget.readCard != null || canReadText);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.idTypeLabel, style: theme.textTheme.bodyMedium),
+        const SizedBox(height: 6),
+        ChoiceRow<String>(
+          values: kIdTypes,
+          selected: _type.isEmpty ? null : _type,
+          labelOf: (t) => shopValue(context, t),
+          keyOf: (t) => Key('$k-type-$t'),
+          onPicked: _pickType,
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          key: Key(k),
+          controller: _number,
+          textInputAction: TextInputAction.next,
+          keyboardType: numeric ? TextInputType.number : TextInputType.text,
+          textCapitalization: _type == kPan || _type == 'Voter ID'
+              ? TextCapitalization.characters
+              : TextCapitalization.none,
+          inputFormatters: [
+            if (numeric) FilteringTextInputFormatter.digitsOnly,
+            _IdFormatter(() => _type),
+          ],
+          maxLength: idMaxLength(_type),
+          onChanged: (_) {
+            setState(() => _touched = true);
+            _write();
+          },
+          decoration: InputDecoration(
+            labelText: l10n.idNumberLabel,
+            errorText: shownError,
+            suffixIcon: HelpButton(
+              title: l10n.idNumberLabel,
+              body: l10n.helpIdNumber,
+            ),
+          ),
+        ),
+        if (canScan) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: Key('$k-scan'),
+            onPressed: _scan,
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: Text(l10n.idScanButton),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Cuts what is typed or pasted down to what the chosen card can hold.
+class _IdFormatter extends TextInputFormatter {
+  _IdFormatter(this.type);
+  final String Function() type;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue old,
+    TextEditingValue now,
+  ) {
+    final t = type();
+    if (t != kAadhaar &&
+        t != kPan &&
+        t != 'Driving License' &&
+        t != 'Voter ID') {
+      return now;
+    }
+    final clean = cleanIdNumber(t, now.text);
+    if (clean == now.text) return now;
+    return TextEditingValue(
+      text: clean,
+      selection: TextSelection.collapsed(offset: clean.length),
+    );
+  }
+}
+
+/// What the camera read, as boxes to correct before it is kept.
+class _ScanReview extends StatefulWidget {
+  const _ScanReview({required this.keyPrefix, required this.found});
+
+  final String keyPrefix;
+  final AadhaarDetails found;
+
+  @override
+  State<_ScanReview> createState() => _ScanReviewState();
+}
+
+class _ScanReviewState extends State<_ScanReview> {
+  late final _name = TextEditingController(text: widget.found.name);
+  late final _dob = TextEditingController(text: widget.found.dob);
+  late final _gender = TextEditingController(text: widget.found.gender);
+  late final _relative = TextEditingController(text: widget.found.relative);
+  late final _address = TextEditingController(text: widget.found.address);
+  late final _number = TextEditingController(text: widget.found.number);
+
+  @override
+  void dispose() {
+    for (final c in [_name, _dob, _gender, _relative, _address, _number]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final k = widget.keyPrefix;
+    Widget box(
+      String key,
+      TextEditingController c,
+      String label, {
+      int lines = 1,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextField(
+        key: Key('$k-scan-$key'),
+        controller: c,
+        minLines: 1,
+        maxLines: lines,
+        decoration: InputDecoration(labelText: label),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+        children: [
+          Text(l10n.idScanTitle, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(l10n.idScanHint),
+          const SizedBox(height: 14),
+          box('name', _name, l10n.name),
+          box('dob', _dob, l10n.idScanDob),
+          box('gender', _gender, l10n.idScanGender),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: TextField(
+              key: Key('$k-scan-number'),
+              controller: _number,
+              keyboardType: TextInputType.number,
+              maxLength: kAadhaarDigits,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(labelText: l10n.idNumberLabel),
+            ),
+          ),
+          box('relative', _relative, l10n.idScanRelative),
+          box('address', _address, l10n.idScanAddress, lines: 4),
+          FilledButton(
+            key: Key('$k-scan-use'),
+            onPressed: () => Navigator.pop(
+              context,
+              widget.found.copyWith(
+                name: _name.text.trim(),
+                dob: _dob.text.trim(),
+                gender: _gender.text.trim(),
+                number: _number.text.trim(),
+                relative: _relative.text.trim(),
+                address: _address.text.trim(),
+              ),
+            ),
+            child: Text(l10n.idScanUse),
+          ),
+        ],
+      ),
+    );
+  }
+}

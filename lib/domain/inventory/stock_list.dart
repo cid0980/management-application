@@ -12,18 +12,19 @@ library;
 import 'second_hand_device.dart';
 import 'stock_state.dart';
 
-enum StockTab { available, repairing, sold, all }
+/// No "Repairing" tab: a phone sent to the Repairs page is still the shop's
+/// stock, so it stays under In stock (its badge says it is being repaired).
+enum StockTab { available, sold, all }
 
 const Map<StockTab, String> kStockTabLabels = {
   StockTab.available: 'In stock',
-  StockTab.repairing: 'Repairing',
   StockTab.sold: 'Sold',
   StockTab.all: 'All',
 };
 
 bool inTab(SecondHandDevice d, StockTab tab) => switch (tab) {
-  StockTab.available => d.stockState == kAvailable,
-  StockTab.repairing => d.stockState == kRepairing,
+  StockTab.available =>
+    d.stockState == kAvailable || d.stockState == kRepairing,
   StockTab.sold => d.stockState == kSold,
   StockTab.all => true,
 };

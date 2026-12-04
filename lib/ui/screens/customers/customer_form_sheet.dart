@@ -1,5 +1,7 @@
 import '../../widgets/discard_guard.dart';
 import '../../widgets/address_fields.dart';
+import '../../widgets/id_proof_field.dart';
+import '../../../domain/customers/id_proof.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -67,6 +69,8 @@ class _CustomerFormState extends State<CustomerForm>
   final _c = <String, TextEditingController>{};
   Map<String, String> _errors = const {};
   bool _submitted = false;
+  final _idProof = TextEditingController();
+  String _idDetails = '';
 
   String get _draftKey => draftKey('customer', id: widget.existing?.id);
 
@@ -84,6 +88,8 @@ class _CustomerFormState extends State<CustomerForm>
       _c['email']!.text = e.email;
       _c['address']!.text = e.address;
       _c['notes']!.text = e.notes;
+      _idProof.text = joinIdProof(e.idType, e.idNumber);
+      _idDetails = e.idDetails;
     } else {
       if (widget.initialPhone != null) {
         _c['phone']!.text = widget.initialPhone!;
@@ -97,6 +103,7 @@ class _CustomerFormState extends State<CustomerForm>
     for (final c in _c.values) {
       c.dispose();
     }
+    _idProof.dispose();
     super.dispose();
   }
 
@@ -124,17 +131,34 @@ class _CustomerFormState extends State<CustomerForm>
     });
   }
 
-  Customer _asCustomer() => Customer(
-    id: widget.existing?.id ?? 'new',
-    name: _c['name']!.text.trim(),
-    phone: _c['phone']!.text.trim(),
-    altPhone: _c['altPhone']!.text.trim(),
-    email: _c['email']!.text.trim(),
-    address: _c['address']!.text.trim(),
-    notes: _c['notes']!.text.trim(),
-    walletBalance: widget.existing?.walletBalance ?? 0,
-    createdAt: widget.existing?.createdAt,
-  );
+  Customer _asCustomer() {
+    final id = splitIdProof(_idProof.text, kIdTypes);
+    return Customer(
+      id: widget.existing?.id ?? 'new',
+      idType: id.type,
+      idNumber: id.number,
+      idDetails: _idDetails,
+      name: _c['name']!.text.trim(),
+      phone: _c['phone']!.text.trim(),
+      altPhone: _c['altPhone']!.text.trim(),
+      email: _c['email']!.text.trim(),
+      address: _c['address']!.text.trim(),
+      notes: _c['notes']!.text.trim(),
+      walletBalance: widget.existing?.walletBalance ?? 0,
+      createdAt: widget.existing?.createdAt,
+    );
+  }
+
+  /// Why the ID number just typed cannot be right, or null. A number saved
+  /// earlier is left alone: only a changed number is judged.
+  String? _idProblem() {
+    final id = splitIdProof(_idProof.text, kIdTypes);
+    final old = widget.existing;
+    if (old != null && old.idType == id.type && old.idNumber == id.number) {
+      return null;
+    }
+    return idNumberProblem(id.type, id.number);
+  }
 
   void _revalidate() {
     final repo = context.read<CustomerRepository>();
@@ -168,10 +192,15 @@ class _CustomerFormState extends State<CustomerForm>
 
     final customer = _asCustomer();
     final result = validateCustomer(customer, existing: repo.customers);
+    final idProblem = _idProblem();
     setState(() {
       _submitted = true;
-      _errors = result.errors;
+      _errors = {...result.errors, 'id': ?idProblem};
     });
+    if (idProblem != null && result.isValid) {
+      await jumpToFirstError(context, const [Key('customer-id')]);
+      return;
+    }
     if (!result.isValid) {
       // To the first field that needs something; its error is under it.
       final firstError = ruleText(context, result.errors.values.first);
@@ -262,6 +291,35 @@ class _CustomerFormState extends State<CustomerForm>
               controller: _c['address']!,
               keyPrefix: 'customer-address',
             ),
+            const SizedBox(height: 10),
+            IdProofField(
+              controller: _idProof,
+              keyPrefix: 'customer-id',
+              errorText: errors['id'],
+              onScanned: (d) => setState(() {
+                _idDetails = d.toText();
+                if (_c['name']!.text.trim().isEmpty) _c['name']!.text = d.name;
+                if (_c['address']!.text.trim().isEmpty) {
+                  _c['address']!.text = d.address;
+                }
+              }),
+            ),
+            if (_idDetails.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Card(
+                key: const Key('customer-id-details'),
+                child: ListTile(
+                  title: Text(context.l10n.idDetailsTitle),
+                  subtitle: Text(_idDetails),
+                  trailing: IconButton(
+                    key: const Key('customer-id-details-remove'),
+                    tooltip: context.l10n.idDetailsRemove,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(() => _idDetails = ''),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             _field('notes', context.l10n.notes, errors, lines: 3),
           ],

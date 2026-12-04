@@ -2492,7 +2492,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get helpStockTabs =>
-      'பச்சை = விற்கத் தயார். ஆரஞ்சு = பழுதுபார்ப்பில். சாம்பல் = ஏற்கனவே விற்றது. அந்த போன்களை மட்டும் பார்க்க ஒரு பெட்டியைத் தொடுங்கள்.';
+      'பச்சை = கடையில் உள்ளது. போனில் ஆரஞ்சு லேபிள் = பழுதுபார்ப்பில் உள்ளது. சாம்பல் = ஏற்கனவே விற்றது. அந்த போன்களை மட்டும் பார்க்க ஒரு பெட்டியைத் தொடுங்கள்.';
 
   @override
   String get chkFrontCamera => 'முன் கேமரா (தூசி இல்லை)';
@@ -3223,7 +3223,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'எத்தனை போன்கள் உள்ளன, எவ்வளவுக்கு விற்கும், அவற்றில் உள்ள லாபம்.';
 
   @override
-  String get tourStockTabsTitle => 'கையிருப்பு, பழுதில், விற்றவை';
+  String get tourStockTabsTitle => 'கையிருப்பு, விற்றவை';
 
   @override
   String get tourStockTabsBody =>
@@ -7775,6 +7775,49 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get addressPincodeBad => 'அஞ்சல் குறியீடு 6 இலக்கம்';
+
+  @override
+  String get idScanButton => 'கேமராவால் கார்டைப் படிக்கவும்';
+
+  @override
+  String get idScanFront => 'ஆதார் அட்டையின் முன்பக்கத்தைப் படம் எடுக்கவும்';
+
+  @override
+  String get idScanBack => 'இப்போது அட்டையின் பின்பக்கம்';
+
+  @override
+  String get idScanSkipBack => 'பின்பக்கம் வேண்டாம்';
+
+  @override
+  String get idScanTitle => 'படித்ததைச் சரிபார்க்கவும்';
+
+  @override
+  String get idScanHint => 'கேமரா தவறு செய்யலாம். தவறான வரியைத் திருத்துங்கள்.';
+
+  @override
+  String get idScanNothing =>
+      'எதுவும் படிக்க முடியவில்லை. நல்ல வெளிச்சத்தில் மீண்டும் முயலுங்கள், அல்லது டைப் செய்யுங்கள்.';
+
+  @override
+  String get idScanUse => 'இந்த விவரங்களைப் பயன்படுத்து';
+
+  @override
+  String get idScanDob => 'பிறந்த தேதி';
+
+  @override
+  String get idScanGender => 'பாலினம்';
+
+  @override
+  String get idScanRelative => 'தந்தை / தாய் / கணவர்';
+
+  @override
+  String get idScanAddress => 'அட்டையில் உள்ள முகவரி';
+
+  @override
+  String get idDetailsTitle => 'அடையாள அட்டை விவரங்கள்';
+
+  @override
+  String get idDetailsRemove => 'இந்த விவரங்களை நீக்கு';
 
   @override
   String get moreChangeStatus => 'நிலையை மாற்று';

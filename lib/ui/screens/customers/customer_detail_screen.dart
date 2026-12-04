@@ -17,6 +17,7 @@ import '../../../app/nav.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../data/live_window.dart' show mergedById;
+import '../../../domain/customers/id_proof.dart' show joinIdProof;
 
 import '../../../data/customer_repository.dart';
 import '../../../data/expense_repository.dart';
@@ -124,6 +125,7 @@ class CustomerDetailScreen extends StatelessWidget {
           if (customer.altPhone.isNotEmpty ||
               customer.email.isNotEmpty ||
               customer.address.isNotEmpty ||
+              customer.idNumber.isNotEmpty ||
               customer.notes.isNotEmpty)
             FactBlock(context.l10n.details, {
               if (customer.altPhone.isNotEmpty)
@@ -131,7 +133,20 @@ class CustomerDetailScreen extends StatelessWidget {
               if (customer.email.isNotEmpty) context.l10n.email: customer.email,
               if (customer.address.isNotEmpty)
                 context.l10n.address: customer.address,
+              if (customer.idNumber.isNotEmpty)
+                context.l10n.idProof: joinIdProof(
+                  customer.idType,
+                  customer.idNumber,
+                ),
               if (customer.notes.isNotEmpty) context.l10n.notes: customer.notes,
+            }),
+          if (customer.idDetails.isNotEmpty)
+            FactBlock(context.l10n.idDetailsTitle, {
+              for (final line in customer.idDetails.split('\n'))
+                if (line.contains(': '))
+                  line.substring(0, line.indexOf(': ')): line.substring(
+                    line.indexOf(': ') + 2,
+                  ),
             }),
           _SoldToShop(customer: customer),
           // Repairs, bills and enquiries, matched by id or by number — see

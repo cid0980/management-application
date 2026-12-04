@@ -18,22 +18,21 @@ SecondHandDevice _d(
   num? soldPrice,
   List<RepairCost> repairs = const [],
   DateTime? purchasedAt,
-}) =>
-    SecondHandDevice(
-      id: id,
-      brand: brand,
-      model: model,
-      status: status,
-      imei: imei,
-      labelNumber: label,
-      sellerName: sellerName,
-      sellerPhone: sellerPhone,
-      purchasePrice: purchasePrice,
-      askingPrice: askingPrice,
-      soldPrice: soldPrice,
-      repairs: repairs,
-      purchasedAt: purchasedAt,
-    );
+}) => SecondHandDevice(
+  id: id,
+  brand: brand,
+  model: model,
+  status: status,
+  imei: imei,
+  labelNumber: label,
+  sellerName: sellerName,
+  sellerPhone: sellerPhone,
+  purchasePrice: purchasePrice,
+  askingPrice: askingPrice,
+  soldPrice: soldPrice,
+  repairs: repairs,
+  purchasedAt: purchasedAt,
+);
 
 void main() {
   group('tabs read the derived state, not the raw status', () {
@@ -44,14 +43,16 @@ void main() {
       expect(stockRows([unknown], tab: StockTab.available), hasLength(1));
     });
 
-    test('each of the three states has its own tab', () {
+    test('a phone being repaired stays in stock; sold has its own tab', () {
       final all = [
         _d('a'),
         _d('b', status: kRepairing),
         _d('c', status: kSold),
       ];
-      expect(stockRows(all, tab: StockTab.available).single.id, 'a');
-      expect(stockRows(all, tab: StockTab.repairing).single.id, 'b');
+      expect(stockRows(all, tab: StockTab.available).map((d) => d.id).toSet(), {
+        'a',
+        'b',
+      });
       expect(stockRows(all, tab: StockTab.sold).single.id, 'c');
       expect(stockRows(all, tab: StockTab.all), hasLength(3));
     });
@@ -117,8 +118,7 @@ void main() {
       _d('c', brand: 'Apple', status: kSold),
     ];
     final counts = stockTabCounts(all, query: 'samsung');
-    expect(counts[StockTab.available], 1);
-    expect(counts[StockTab.repairing], 1);
+    expect(counts[StockTab.available], 2);
     expect(counts[StockTab.sold], 0);
     expect(counts[StockTab.all], 2);
   });
@@ -154,21 +154,23 @@ void main() {
       expect(value.expectedProfit, 3000);
     });
 
-    test('a handset on the bench is stock, and its repairs are in the cost',
-        () {
-      final value = stockValue([
-        _d(
-          'b',
-          status: kRepairing,
-          purchasePrice: 6200,
-          askingPrice: 11500,
-          repairs: const [RepairCost(description: 'Display', amount: 2400)],
-        ),
-      ]);
-      expect(value.count, 1);
-      expect(value.cost, 8600);
-      expect(value.expectedProfit, 2900);
-    });
+    test(
+      'a handset on the bench is stock, and its repairs are in the cost',
+      () {
+        final value = stockValue([
+          _d(
+            'b',
+            status: kRepairing,
+            purchasePrice: 6200,
+            askingPrice: 11500,
+            repairs: const [RepairCost(description: 'Display', amount: 2400)],
+          ),
+        ]);
+        expect(value.count, 1);
+        expect(value.cost, 8600);
+        expect(value.expectedProfit, 2900);
+      },
+    );
   });
 
   group('days in stock', () {
@@ -195,7 +197,10 @@ void main() {
 
     test('a phone on the bench or sold is never flagged', () {
       final old = DateTime(2026, 9, 1);
-      expect(isStale(_d('f', status: kRepairing, purchasedAt: old), now), isFalse);
+      expect(
+        isStale(_d('f', status: kRepairing, purchasedAt: old), now),
+        isFalse,
+      );
       expect(isStale(_d('g', status: kSold, purchasedAt: old), now), isFalse);
     });
   });
