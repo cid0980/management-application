@@ -3390,17 +3390,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'This starts a new repair. Watch: the tour fills one in with practice data.';
 
   @override
-  String get tourRepair3T => 'The customer\'s number';
+  String get tourRepair3T => 'Find the customer';
 
   @override
   String get tourRepair3B =>
-      'Type it first: someone who has been before is found, and a tap fills their name.';
+      'Type a name or number. Someone who came before shows up; tap them. A new person: tap Add.';
 
   @override
-  String get tourRepair4T => 'Name';
+  String get tourRepair4T => 'New customer';
 
   @override
-  String get tourRepair4B => 'Optional: the number alone is enough.';
+  String get tourRepair4B =>
+      'Only a name and a 10 digit number are needed. Address is optional.';
 
   @override
   String get tourRepair5T => 'Brand';
@@ -3573,7 +3574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourBill2B =>
-      'Their number finds them; a new number joins your customers.';
+      'Type a name or number to find them. A new person is added to your customers.';
 
   @override
   String get tourBill3T => 'What they buy';
@@ -7845,6 +7846,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get idProofPhotosOnly => 'Card photos added (no number typed)';
+
+  @override
+  String get addressLineLabel => 'Address (house, street, area)';
+
+  @override
+  String get addressCityLabel => 'City or town';
+
+  @override
+  String get addressPincodeLabel => 'Pincode';
+
+  @override
+  String get addressPincodeBad => 'A pincode has 6 digits';
 
   @override
   String get moreChangeStatus => 'Change status';

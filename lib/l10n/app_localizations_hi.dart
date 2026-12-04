@@ -3277,17 +3277,18 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह नया रिपेयर शुरू करता है। देखिए: टूर अभ्यास डेटा से एक भरेगा।';
 
   @override
-  String get tourRepair3T => 'ग्राहक का नंबर';
+  String get tourRepair3T => 'ग्राहक खोजें';
 
   @override
   String get tourRepair3B =>
-      'पहले यही लिखें: पहले आए ग्राहक मिल जाते हैं, दबाने पर नाम भर जाता है।';
+      'नाम या नंबर लिखें। पहले आए ग्राहक दिखेंगे, उन्हें दबाएँ। नया हो तो जोड़ें दबाएँ।';
 
   @override
-  String get tourRepair4T => 'नाम';
+  String get tourRepair4T => 'नया ग्राहक';
 
   @override
-  String get tourRepair4B => 'ज़रूरी नहीं: सिर्फ़ नंबर काफ़ी है।';
+  String get tourRepair4B =>
+      'सिर्फ़ नाम और 10 अंकों का नंबर चाहिए। पता ज़रूरी नहीं।';
 
   @override
   String get tourRepair5T => 'ब्रांड';
@@ -3455,7 +3456,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourBill2B =>
-      'नंबर से वे मिल जाते हैं; नया नंबर ग्राहकों में जुड़ता है।';
+      'नाम या नंबर लिखकर खोजें। नया ग्राहक आपके ग्राहकों में जुड़ जाएगा।';
 
   @override
   String get tourBill3T => 'क्या ख़रीद रहे हैं';
@@ -7633,6 +7634,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get idProofPhotosOnly => 'कार्ड की फ़ोटो जुड़ी है (नंबर नहीं)';
+
+  @override
+  String get addressLineLabel => 'पता (मकान, गली, इलाका)';
+
+  @override
+  String get addressCityLabel => 'शहर या कस्बा';
+
+  @override
+  String get addressPincodeLabel => 'पिनकोड';
+
+  @override
+  String get addressPincodeBad => 'पिनकोड 6 अंकों का होता है';
 
   @override
   String get moreChangeStatus => 'स्थिति बदलें';

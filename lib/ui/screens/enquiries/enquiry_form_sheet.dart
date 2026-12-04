@@ -1,5 +1,6 @@
 import '../../../l10n/value_labels.dart';
 import '../../widgets/discard_guard.dart';
+import '../../widgets/customer_picker.dart';
 
 import 'dart:async';
 
@@ -238,7 +239,13 @@ class _EnquiryFormState extends State<EnquiryForm>
       final said = ScaffoldMessenger.of(context);
       final jumped = await jumpToFirstError(
         context,
-        result.errors.keys.map((rule) => Key('enquiry-$rule')),
+        result.errors.keys.map(
+          (rule) => Key(
+            rule == 'customerPhone'
+                ? 'enquiry-customerSearch'
+                : 'enquiry-$rule',
+          ),
+        ),
       );
       if (!jumped) said.showSnackBar(SnackBar(content: Text(firstError)));
       return;
@@ -323,41 +330,26 @@ class _EnquiryFormState extends State<EnquiryForm>
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           _Section(context.l10n.whoAsked, [
-            _field(
-              'customerPhone',
-              context.l10n.phoneNumber,
-              errors,
-              keyboard: TextInputType.phone,
-              help: context.l10n.pointIsRingingBack,
-              required: true,
-            ),
-            if (!errors.containsKey('customerPhone'))
-              _CustomerMatch(
-                phone: _c['customerPhone']!.text,
-                picked: _customer,
-                onPicked: (c) {
-                  setState(() {
-                    _customer = c;
-                    _c['customerName']!.text = c.name;
-                    _c['customerPhone']!.text = c.phone;
-                    _c['customerAddress']!.text = c.address;
-                  });
-                  _recompute();
-                },
-              ),
-            _field(
-              'customerName',
-              context.l10n.name,
-              errors,
-              help: context.l10n.nameOptionalEnough,
-            ),
-            // Anyone: a known customer's address is filled in and can be
-            // completed here.
-            _field(
-              'customerAddress',
-              context.l10n.address,
-              errors,
-              help: context.l10n.addressOptionalHelp,
+            CustomerPicker(
+              keyPrefix: 'enquiry',
+              nameController: _c['customerName']!,
+              phoneController: _c['customerPhone']!,
+              addressController: _c['customerAddress']!,
+              errorText: errors['customerPhone'],
+              helper: context.l10n.pointIsRingingBack,
+              onPicked: (c) {
+                setState(() {
+                  _customer = c;
+                  _c['customerName']!.text = c.name;
+                  _c['customerPhone']!.text = c.phone;
+                  _c['customerAddress']!.text = c.address;
+                });
+                _recompute();
+              },
+              onCleared: () {
+                setState(() => _customer = null);
+                _recompute();
+              },
             ),
           ]),
           _Section(context.l10n.whatTheyAsked, [
@@ -644,67 +636,6 @@ const List<String> _fields = [
   'handledBy',
   'notes',
 ];
-
-class _CustomerMatch extends StatelessWidget {
-  const _CustomerMatch({
-    required this.phone,
-    required this.picked,
-    required this.onPicked,
-  });
-
-  final String phone;
-  final Customer? picked;
-  final ValueChanged<Customer> onPicked;
-
-  @override
-  Widget build(BuildContext context) {
-    if (picked != null) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: Chip(
-          avatar: const Icon(Icons.person, size: 16),
-          label: Text(picked!.display),
-        ),
-      );
-    }
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 4) return const SizedBox.shrink();
-
-    final matches = suggestCustomers(
-      context.watch<CustomerRepository>().customers,
-      digits,
-      limit: 4,
-    );
-    if (matches.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(
-          context.l10n.enquiryNobodyOnNumber,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      // One sideways row, like every other pick in the app.
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final c in matches) ...[
-              ActionChip(
-                avatar: const Icon(Icons.person_outline, size: 16),
-                label: Text(c.display),
-                onPressed: () => onPicked(c),
-              ),
-              const SizedBox(width: 6),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _Section extends StatelessWidget {
   const _Section(this.title, this.children);

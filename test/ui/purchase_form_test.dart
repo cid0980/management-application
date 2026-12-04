@@ -1286,7 +1286,8 @@ void main() {
         'on the phone and on the seller\'s record', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
-      await fill(tester, 'sellerAddress', '12 Main Road, Salem');
+      await fill(tester, 'sellerAddress-line', '12 Main Road');
+      await fill(tester, 'sellerAddress-city', 'Salem');
       await tapText(tester, 'Save');
       await tester.pumpAndSettle();
       expect(store.devices.single.sellerAddress, '12 Main Road, Salem');
@@ -1307,10 +1308,7 @@ void main() {
         ),
       );
       await pickSeller(tester, 'meena', 'c-meena');
-      final box = tester.widget<TextField>(
-        find.byKey(const Key('purchase-sellerAddress')),
-      );
-      expect(box.controller!.text, '5 Temple Street, Erode');
+      expect(_addressBoxes(tester), ('5 Temple Street', 'Erode', ''));
     });
 
     testWidgets('leaving the box empty never wipes a saved address', (
@@ -1328,15 +1326,26 @@ void main() {
       );
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
       await step(tester, 0);
-      final box = tester.widget<TextField>(
-        find.byKey(const Key('purchase-sellerAddress')),
-      );
-      expect(box.controller!.text, '5 Temple Street, Erode');
-      await fill(tester, 'sellerAddress', '');
+      expect(_addressBoxes(tester), ('5 Temple Street', 'Erode', ''));
+      for (final box in ['line', 'city', 'pincode']) {
+        await tester.enterText(
+          find.byKey(Key('purchase-sellerAddress-$box')),
+          '',
+        );
+      }
       await tapText(tester, 'Save');
       await tester.pumpAndSettle();
       expect(store.devices, hasLength(1));
       expect(lastCustomers.byId('c-ramesh')!.address, '5 Temple Street, Erode');
     });
   });
+}
+
+/// What the three address boxes hold: line, city, pincode.
+(String, String, String) _addressBoxes(WidgetTester tester) {
+  String text(String box) => tester
+      .widget<TextField>(find.byKey(Key('purchase-sellerAddress-$box')))
+      .controller!
+      .text;
+  return (text('line'), text('city'), text('pincode'));
 }

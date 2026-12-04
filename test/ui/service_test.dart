@@ -3,6 +3,8 @@ import 'package:fm_shop/domain/sales/sale.dart' show Collection;
 import 'package:fm_shop/domain/service/next_step.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../customer_pick.dart';
+
 import '../more.dart';
 
 import 'package:fm_shop/domain/labels/intake_prefill.dart';
@@ -1146,10 +1148,7 @@ void main() {
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.byKey(const Key('service-customerPhone')),
-        '9876543210',
-      );
+      await addCustomer(tester, 'service', phone: '9876543210');
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
       await tester.pumpAndSettle();
@@ -1277,10 +1276,7 @@ void main() {
       final store = await pumpService(tester, const ServiceListScreen());
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('service-customerPhone')),
-        '9876543210',
-      );
+      await addCustomer(tester, 'service', phone: '9876543210');
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
       await tester.pumpAndSettle();
@@ -1451,10 +1447,7 @@ void main() {
       final store = await pumpService(tester, const ServiceListScreen());
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('service-customerPhone')),
-        '9876543210',
-      );
+      await addCustomer(tester, 'service', phone: '9876543210');
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
       await tester.enterText(
@@ -1492,10 +1485,7 @@ void main() {
     Future<void> fillNewRepair(WidgetTester tester) async {
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('service-customerPhone')),
-        '9876543210',
-      );
+      await addCustomer(tester, 'service', phone: '9876543210');
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
       await tester.enterText(
@@ -1661,12 +1651,11 @@ void main() {
       ),
       drafts: drafts,
     );
-    String text(String key) => tester
-        .widget<TextField>(find.byKey(Key('service-$key')))
-        .controller!
-        .text;
-    expect(text('customerPhone'), '9876543210');
-    expect(text('customerName'), 'Ramesh K');
+    // The enquiry's person is on the card, not yesterday's.
+    expect(find.byKey(const Key('service-customer-card')), findsOneWidget);
+    expect(find.text('Ramesh K'), findsOneWidget);
+    expect(find.text('9876543210'), findsOneWidget);
+    expect(find.text('Yesterday'), findsNothing);
   });
 
   group('several phones in one visit', () {
@@ -1677,10 +1666,7 @@ void main() {
       bool phone = true,
     }) async {
       if (phone) {
-        await tester.enterText(
-          find.byKey(const Key('service-customerPhone')),
-          '9876543210',
-        );
+        await addCustomer(tester, 'service', phone: '9876543210');
       }
       await tester.enterText(find.byKey(const Key('service-brand')), brand);
       await tester.enterText(find.byKey(const Key('service-model')), model);
@@ -1780,15 +1766,18 @@ void main() {
 
       await tester.tap(find.byKey(const Key('customer-c-ravi')));
       await tester.pumpAndSettle();
-      String text(String f) => tester
-          .widget<TextField>(find.byKey(Key('service-$f')))
-          .controller!
-          .text;
-      expect(text('customerPhone'), '9444400001');
-      expect(text('customerName'), 'Ravi Kumar');
-      expect(text('customerAddress'), '4 Mill Road, Erode');
-      // The box is ready for another search.
-      expect(text('customerSearch'), '');
+      // The person is on the card with their number; the box steps aside.
+      expect(find.byKey(const Key('service-customer-card')), findsOneWidget);
+      expect(find.text('Ravi Kumar'), findsOneWidget);
+      expect(find.text('9444400001'), findsOneWidget);
+      expect(search, findsNothing);
+      // Their address is under "More details", split into its boxes.
+      await tester.tap(find.byKey(const Key('service-customer-more')));
+      await tester.pumpAndSettle();
+      String text(String f) =>
+          tester.widget<TextField>(find.byKey(Key(f))).controller!.text;
+      expect(text('service-customerAddress-line'), '4 Mill Road');
+      expect(text('service-customerAddress-city'), 'Erode');
       expect(store.orders, isEmpty);
     });
 
@@ -1809,7 +1798,7 @@ void main() {
         await tester.enterText(search, 'Zed Newcomer');
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('customer-c-ravi')), findsNothing);
-        expect(find.textContaining('Type their number below'), findsOneWidget);
+        expect(find.byKey(const Key('service-add-customer')), findsOneWidget);
       },
     );
 
@@ -1819,9 +1808,15 @@ void main() {
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       await fillPhone(tester, 'Honor', 'X9b');
-      final box = find.byKey(const Key('service-customerAddress'));
+      await tester.tap(find.byKey(const Key('service-customer-more')));
+      await tester.pumpAndSettle();
+      final box = find.byKey(const Key('service-customerAddress-line'));
       await tester.ensureVisible(box);
-      await tester.enterText(box, '9 Gandhi Road, Erode');
+      await tester.enterText(box, '9 Gandhi Road');
+      await tester.enterText(
+        find.byKey(const Key('service-customerAddress-city')),
+        'Erode',
+      );
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',

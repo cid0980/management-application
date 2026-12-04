@@ -1,4 +1,5 @@
 import '../../widgets/photo_progress.dart';
+import '../../widgets/address_fields.dart';
 import '../../widgets/busy_button.dart';
 import '../../../domain/inventory/imei_reuse.dart';
 import '../../../l10n/value_labels.dart';
@@ -1306,11 +1307,10 @@ class _PurchaseFormState extends State<PurchaseForm>
       ),
       // Where the seller lives: on the declaration, and filed on their
       // record so the next purchase and every other form already has it.
-      _field(
-        'sellerAddress',
-        context.l10n.address,
-        context.l10n.addressOptionalHelp,
-        errors,
+      AddressFields(
+        controller: _c['sellerAddress']!,
+        keyPrefix: 'purchase-sellerAddress',
+        onChanged: _recompute,
       ),
     ],
   );
@@ -2762,15 +2762,9 @@ class _NewCustomerState extends State<_NewCustomer> {
               ),
             ),
             const SizedBox(height: 10),
-            TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('new-customer-address'),
+            AddressFields(
               controller: _address,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: context.l10n.address,
-                helperText: context.l10n.addressOptionalHelp,
-              ),
+              keyPrefix: 'new-customer-address',
             ),
             const SizedBox(height: 12),
             BusyButton(

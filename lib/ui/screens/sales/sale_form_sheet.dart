@@ -19,7 +19,7 @@ import '../../../data/settings_repository.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../data/customer_repository.dart';
-import '../../widgets/customer_search_field.dart';
+import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../data/sales_repository.dart';
@@ -335,6 +335,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   void _pickCustomer(Customer c) {
     setState(() {
       _customer = c;
+      _name.text = c.name;
       _phone.text = c.phone;
       // Theirs, kept on them: edit it here and it is updated.
       _address.text = c.address;
@@ -521,7 +522,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         context,
         result.errors.keys.map(
           (rule) => Key(switch (rule) {
-            'customer' => 'sale-phone',
+            'customer' => 'sale-customerSearch',
             'amountPaid' => 'sale-paid',
             'walletUsed' => 'sale-wallet',
             _ => 'sale-$rule',
@@ -677,74 +678,18 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           _Section(context.l10n.customer, [
-            // By name or number, like the seller search on Buy phone. Gone
-            // once somebody is picked (their chip is below the number).
-            if (_customer == null) ...[
-              CustomerSearchField(
-                fieldKey: const Key('sale-customerSearch'),
-                onPicked: _pickCustomer,
-              ),
-              const SizedBox(height: 10),
-            ],
-            TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('sale-phone'),
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              inputFormatters: phoneInput(),
-              maxLength: kPhoneDigits,
-              decoration: InputDecoration(
-                label: FieldLabel(context.l10n.phoneNumber, required: true),
-                border: const OutlineInputBorder(),
-                isDense: true,
-                errorText: errors['customer'],
-                helperText: context.l10n.findsWhoeverBeenHere,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _CustomerMatch(
-              phone: _phone.text,
-              picked: _customer,
+            CustomerPicker(
+              keyPrefix: 'sale',
+              nameController: _name,
+              phoneController: _phone,
+              addressController: _address,
+              errorText: errors['customer'],
+              onPicked: _pickCustomer,
               onCleared: () {
                 setState(() => _customer = null);
                 _recompute();
               },
-              onPicked: _pickCustomer,
             ),
-            // Somebody not in the book: their name goes on the bill and into
-            // the book with it. A number on its own is still enough.
-            if (_customer == null && _phone.text.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('sale-name'),
-                controller: _name,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: context.l10n.name,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                  helperText: context.l10n.nameOptionalHelp,
-                ),
-              ),
-            ],
-            // The address for anyone with a number, known or new: a known
-            // customer's is filled in and can be completed here.
-            if (_phone.text.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('sale-address'),
-                controller: _address,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: context.l10n.address,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                  helperText: context.l10n.addressOptionalHelp,
-                ),
-              ),
-            ],
           ]),
           _Section(context.l10n.items, required: true, [
             for (var i = 0; i < _items.length; i++)
@@ -1269,69 +1214,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     if (item == null) return;
     setState(() => _addLine(item));
     _recompute();
-  }
-}
-
-/// Whoever has been here before, found by the number being typed.
-class _CustomerMatch extends StatelessWidget {
-  const _CustomerMatch({
-    required this.phone,
-    required this.picked,
-    required this.onPicked,
-    this.onCleared,
-  });
-
-  final String phone;
-  final Customer? picked;
-  final ValueChanged<Customer> onPicked;
-
-  /// The X on the picked customer: the bill is no longer theirs.
-  final VoidCallback? onCleared;
-
-  @override
-  Widget build(BuildContext context) {
-    if (picked != null) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: InputChip(
-          key: const Key('sale-customer-picked'),
-          avatar: const Icon(Icons.person, size: 16),
-          label: Text(picked!.display),
-          onDeleted: onCleared,
-          deleteButtonTooltipMessage: context.l10n.notThisCustomer,
-        ),
-      );
-    }
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 4) return const SizedBox.shrink();
-
-    final matches = suggestCustomers(
-      context.watch<CustomerRepository>().customers,
-      digits,
-      limit: 4,
-    );
-    if (matches.isEmpty) {
-      return Text(
-        context.l10n.nobodyOnThatNumberBill,
-        style: Theme.of(context).textTheme.bodySmall,
-      );
-    }
-    // One sideways row, like every other pick in the app.
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final c in matches) ...[
-            ActionChip(
-              avatar: const Icon(Icons.person_outline, size: 16),
-              label: Text(c.display),
-              onPressed: () => onPicked(c),
-            ),
-            const SizedBox(width: 6),
-          ],
-        ],
-      ),
-    );
   }
 }
 

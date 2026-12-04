@@ -5839,25 +5839,25 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'The customer\'s number'**
+  /// **'Find the customer'**
   String get tourRepair3T;
 
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Type it first: someone who has been before is found, and a tap fills their name.'**
+  /// **'Type a name or number. Someone who came before shows up; tap them. A new person: tap Add.'**
   String get tourRepair3B;
 
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Name'**
+  /// **'New customer'**
   String get tourRepair4T;
 
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Optional: the number alone is enough.'**
+  /// **'Only a name and a 10 digit number are needed. Address is optional.'**
   String get tourRepair4B;
 
   /// App tour
@@ -6157,7 +6157,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Their number finds them; a new number joins your customers.'**
+  /// **'Type a name or number to find them. A new person is added to your customers.'**
   String get tourBill2B;
 
   /// App tour
@@ -13154,6 +13154,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Card photos added (no number typed)'**
   String get idProofPhotosOnly;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Address (house, street, area)'**
+  String get addressLineLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'City or town'**
+  String get addressCityLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pincode'**
+  String get addressPincodeLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'A pincode has 6 digits'**
+  String get addressPincodeBad;
 
   /// UI text
   ///

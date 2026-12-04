@@ -17,7 +17,7 @@ import '../../widgets/input_rules.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/customer_repository.dart';
-import '../../widgets/customer_search_field.dart';
+import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/imei_scan.dart';
@@ -523,7 +523,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   /// The field an error belongs to, by its widget key.
   static Key _errorKey(String rule) => Key(switch (rule) {
-    'customer' => 'service-customerPhone',
+    'customer' => 'service-customerSearch',
     'complaints' => 'service-complaintFind',
     'costs' => 'service-rawMaterialCost',
     'expectedCompletionAt' => 'service-expectedAt',
@@ -578,38 +578,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ),
             ),
           _Section(context.l10n.customer, [
-            // By name or number, like the seller search on Buy phone.
-            CustomerSearchField(
-              fieldKey: const Key('service-customerSearch'),
+            CustomerPicker(
+              keyPrefix: 'service',
+              nameController: _c['customerName']!,
+              phoneController: _c['customerPhone']!,
+              addressController: _c['customerAddress']!,
+              errorText: errors['customerPhone'] ?? errors['customer'],
               onPicked: _pickCustomer,
-            ),
-            const SizedBox(height: 10),
-            _field(
-              'customerPhone',
-              context.l10n.phoneNumber,
-              // The customer's error belongs on the number that finds them.
-              {...errors, 'customerPhone': ?errors['customer']},
-              keyboard: TextInputType.phone,
-              help: context.l10n.findsWhoeverBeenHere,
-              required: true,
-            ),
-            _CustomerMatch(
-              phone: _c['customerPhone']!.text,
-              onPicked: _pickCustomer,
-            ),
-            _field(
-              'customerName',
-              context.l10n.name,
-              errors,
-              help: context.l10n.nameOptionalHelp,
-            ),
-            // Anyone: a known customer's address is filled in and can be
-            // completed here (it is kept on them when the job is saved).
-            _field(
-              'customerAddress',
-              context.l10n.address,
-              errors,
-              help: context.l10n.addressOptionalHelp,
+              onCleared: () {
+                setState(() => _customer = null);
+                _recompute();
+              },
             ),
           ]),
           _Section(context.l10n.device, [
@@ -1145,57 +1124,6 @@ const List<String> _fields = [
   'advancePaid',
   'technician',
 ];
-
-/// Whoever has been here before, found by the number being typed.
-///
-/// Shown as soon as there is enough of a number to narrow it down, so the
-/// person at the counter is picked rather than added again.
-class _CustomerMatch extends StatelessWidget {
-  const _CustomerMatch({required this.phone, required this.onPicked});
-
-  final String phone;
-  final ValueChanged<Customer> onPicked;
-
-  @override
-  Widget build(BuildContext context) {
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 4) return const SizedBox.shrink();
-
-    final matches = suggestCustomers(
-      context.watch<CustomerRepository>().customers,
-      digits,
-      limit: 4,
-    );
-    if (matches.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(
-          context.l10n.nobodyOnThatNumber,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      // One sideways row, like every other pick in the app.
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final c in matches) ...[
-              ActionChip(
-                avatar: const Icon(Icons.person_outline, size: 16),
-                label: Text(c.display),
-                onPressed: () => onPicked(c),
-              ),
-              const SizedBox(width: 6),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// One of the two mandatory dates.
 ///

@@ -1,0 +1,476 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/customer_repository.dart';
+import '../../domain/common/initials.dart';
+import '../../domain/customers/customer.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/rule_messages.dart';
+import '../theme/app_theme.dart';
+import 'address_fields.dart';
+import 'busy_button.dart';
+import 'input_rules.dart';
+import 'save_guard.dart';
+import 'shop_ui.dart' show FieldLabel;
+import 'smart_autocomplete.dart';
+
+/// THE CUSTOMER BOX: ONE FIELD, THE SAME ON EVERY FORM
+///
+/// What people expect from any app: one box, type a name or a number, tap who
+/// you meant; somebody new is added right there with "Add ... as a new
+/// customer". Once somebody is chosen their card shows, with "Change" and an
+/// "Add more details" fold for the address.
+///
+/// The form keeps its own [nameController] and [phoneController] (and
+/// [addressController]): this box only fills and clears them, so each form's
+/// save and validation work as before. When the app has no customer book to
+/// search (offline, or a screen shown on its own) the box falls back to a name
+/// and a number, each on its own line.
+///
+/// Keys: `<keyPrefix>-customerSearch` (the search box), `-add-customer`
+/// (the "Add" row), `-customer-card`, `-customer-change`, `-customer-more`
+/// (the fold) and, in the new-customer form, `-new-name`, `-new-phone`,
+/// `-new-save`.
+class CustomerPicker extends StatefulWidget {
+  const CustomerPicker({
+    super.key,
+    required this.keyPrefix,
+    required this.nameController,
+    required this.phoneController,
+    required this.onPicked,
+    this.addressController,
+    this.onCleared,
+    this.errorText,
+    this.required = true,
+    this.helper,
+  });
+
+  final String keyPrefix;
+  final TextEditingController nameController;
+  final TextEditingController phoneController;
+
+  /// When given, the card has an "Add more details" fold with the address.
+  final TextEditingController? addressController;
+
+  /// A customer was chosen or just added. The form fills itself from them.
+  final ValueChanged<Customer> onPicked;
+
+  /// "Change" was tapped: the form forgets the person.
+  final VoidCallback? onCleared;
+
+  final String? errorText;
+  final bool required;
+  final String? helper;
+
+  @override
+  State<CustomerPicker> createState() => _CustomerPickerState();
+}
+
+class _CustomerPickerState extends State<CustomerPicker> {
+  final _query = TextEditingController();
+  bool _adding = false;
+  String _seed = '';
+  bool _moreOpen = false;
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  bool get _has =>
+      widget.phoneController.text.trim().isNotEmpty ||
+      widget.nameController.text.trim().isNotEmpty;
+
+  void _clear() {
+    widget.nameController.clear();
+    widget.phoneController.clear();
+    widget.addressController?.clear();
+    _query.clear();
+    widget.onCleared?.call();
+  }
+
+  static bool _looksLikePhone(String s) =>
+      RegExp(r'^[+\d][\d\s-]*$').hasMatch(s.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final customers = _maybeCustomers(context);
+    final k = widget.keyPrefix;
+    return AnimatedBuilder(
+      animation: Listenable.merge([
+        widget.nameController,
+        widget.phoneController,
+      ]),
+      builder: (context, _) {
+        if (customers == null) return _plain(context);
+        if (_adding) {
+          return NewCustomerForm(
+            keyPrefix: k,
+            name: _looksLikePhone(_seed) ? '' : _seed,
+            phone: _looksLikePhone(_seed) ? _seed : '',
+            onCancel: () => setState(() => _adding = false),
+            onSave: (c) async {
+              final saved = await guardSave(context, () => customers.save(c));
+              if (saved == null || !mounted) return;
+              setState(() => _adding = false);
+              widget.onPicked(saved);
+            },
+          );
+        }
+        if (_has) return _card(context);
+        return _search(context, customers);
+      },
+    );
+  }
+
+  Widget _search(BuildContext context, CustomerRepository customers) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final k = widget.keyPrefix;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SmartAutocomplete<Customer>(
+          fieldKey: Key('$k-customerSearch'),
+          controller: _query,
+          loading: customers.loading,
+          keyboardType: TextInputType.text,
+          search: (q) => suggestCustomers(customers.customers, q, limit: 5),
+          titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
+          subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
+          leadingOf: (c) => CircleAvatar(
+            backgroundColor: theme.colorScheme.primaryContainer,
+            foregroundColor: theme.colorScheme.onPrimaryContainer,
+            child: Text(c.initials),
+          ),
+          optionKey: (c) => Key('customer-${c.id}'),
+          onSelected: (c) {
+            _query.clear();
+            widget.onPicked(c);
+          },
+          // The same number is the same person, and a name typed exactly is
+          // somebody already in the book: no second record either way.
+          isExisting: (q) =>
+              findByPhone(customers.customers, q) != null ||
+              customers.customers.any(
+                (c) => c.name.trim().toLowerCase() == q.trim().toLowerCase(),
+              ),
+          createKey: Key('$k-add-customer'),
+          createLabel: l10n.addAsNewCustomer,
+          onCreate: (q) => setState(() {
+            _seed = q;
+            _adding = true;
+          }),
+          decoration: InputDecoration(
+            label: FieldLabel(l10n.customer, required: widget.required),
+            hintText: l10n.customerSearchHint,
+            prefixIcon: const Icon(Icons.search),
+            errorText: widget.errorText,
+            helperText: widget.helper,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _card(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final k = widget.keyPrefix;
+    final name = widget.nameController.text.trim();
+    final phone = widget.phoneController.text.trim();
+    final title = name.isEmpty ? phone : name;
+    final initials = initialsOf(name, fallback: '');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          key: Key('$k-customer-card'),
+          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: widget.errorText == null
+                  ? AppTheme.borderSubtle
+                  : theme.colorScheme.error,
+            ),
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: theme.colorScheme.primaryContainer,
+                foregroundColor: theme.colorScheme.onPrimaryContainer,
+                child: Text(
+                  initials.isEmpty ? '?' : initials,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleMedium),
+                    if (name.isNotEmpty && phone.isNotEmpty)
+                      Text(phone, style: theme.textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+              TextButton(
+                key: Key('$k-customer-change'),
+                onPressed: _clear,
+                child: Text(l10n.change),
+              ),
+            ],
+          ),
+        ),
+        if (widget.errorText != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 0, 0),
+            child: Text(
+              widget.errorText!,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
+        if (widget.addressController != null) ...[
+          const SizedBox(height: 8),
+          Material(
+            color: theme.colorScheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              key: Key('$k-customer-more'),
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => setState(() => _moreOpen = !_moreOpen),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      _moreOpen
+                          ? Icons.remove_circle_outline
+                          : Icons.add_circle_outline,
+                      color: theme.colorScheme.secondary,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _moreOpen ? l10n.wizHideDetails : l10n.wizMoreDetails,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _moreOpen ? Icons.expand_less : Icons.expand_more,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (_moreOpen)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: AddressFields(
+                controller: widget.addressController!,
+                keyPrefix: '$k-customerAddress',
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  /// No customer book to search: a name and a number, each on its line.
+  Widget _plain(BuildContext context) {
+    final l10n = context.l10n;
+    final k = widget.keyPrefix;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          key: Key('$k-customerName'),
+          controller: widget.nameController,
+          textInputAction: TextInputAction.next,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(labelText: l10n.name),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          key: Key('$k-customerPhone'),
+          controller: widget.phoneController,
+          keyboardType: TextInputType.phone,
+          inputFormatters: phoneInput(),
+          maxLength: kPhoneDigits,
+          decoration: InputDecoration(
+            label: FieldLabel(l10n.phoneNumber, required: widget.required),
+            errorText: widget.errorText,
+          ),
+        ),
+        if (widget.addressController != null)
+          AddressFields(
+            controller: widget.addressController!,
+            keyPrefix: '$k-customerAddress',
+          ),
+      ],
+    );
+  }
+}
+
+CustomerRepository? _maybeCustomers(BuildContext context) {
+  try {
+    return context.watch<CustomerRepository>();
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
+/// Somebody new, added in place: name, number (on the number keypad) and an
+/// address if wanted. Saved to the customer book, then chosen.
+class NewCustomerForm extends StatefulWidget {
+  const NewCustomerForm({
+    super.key,
+    required this.keyPrefix,
+    required this.name,
+    required this.phone,
+    required this.onCancel,
+    required this.onSave,
+  });
+
+  final String keyPrefix;
+  final String name;
+  final String phone;
+  final VoidCallback onCancel;
+  final Future<void> Function(Customer) onSave;
+
+  @override
+  State<NewCustomerForm> createState() => _NewCustomerFormState();
+}
+
+class _NewCustomerFormState extends State<NewCustomerForm> {
+  late final _name = TextEditingController(text: widget.name);
+  late final _phone = TextEditingController(text: widget.phone);
+  final _address = TextEditingController();
+  Map<String, String> _errors = const {};
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _address.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final customer = Customer(
+      id: 'c-${DateTime.now().millisecondsSinceEpoch}',
+      name: _name.text.trim(),
+      phone: _phone.text.trim(),
+      address: _address.text.trim(),
+    );
+    CustomerRepository? repo;
+    try {
+      repo = context.read<CustomerRepository>();
+    } on ProviderNotFoundException {
+      repo = null;
+    }
+    final errors = <String, String>{
+      if (customer.name.isEmpty) 'name': context.l10n.fieldSellerName,
+      ...ruleTexts(
+        context,
+        validateCustomer(
+          customer,
+          existing: repo?.customers ?? const [],
+        ).errors,
+      ),
+    };
+    if (errors.isNotEmpty) {
+      setState(() => _errors = errors);
+      return;
+    }
+    setState(() => _saving = true);
+    await widget.onSave(customer);
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final k = widget.keyPrefix;
+    return Card(
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.person_add_alt_1_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.addNewCustomer,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                IconButton(
+                  key: Key('$k-new-cancel'),
+                  icon: const Icon(Icons.close),
+                  tooltip: l10n.cancel,
+                  onPressed: widget.onCancel,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: Key('$k-new-name'),
+              controller: _name,
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: l10n.name,
+                errorText: _errors['name'],
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              key: Key('$k-new-phone'),
+              controller: _phone,
+              textInputAction: TextInputAction.next,
+              keyboardType: TextInputType.phone,
+              inputFormatters: phoneInput(),
+              maxLength: kPhoneDigits,
+              decoration: InputDecoration(
+                labelText: l10n.phoneNumber,
+                errorText: _errors['phone'],
+              ),
+            ),
+            const SizedBox(height: 4),
+            AddressFields(controller: _address, keyPrefix: '$k-new-address'),
+            const SizedBox(height: 12),
+            BusyButton(
+              key: Key('$k-new-save'),
+              busy: _saving,
+              busyLabel: l10n.savingNow,
+              onPressed: _save,
+              label: l10n.saveAndSelect,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

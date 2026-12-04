@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'customer_pick.dart';
+
 import 'more.dart';
 
 import 'chips.dart';
@@ -542,10 +544,7 @@ void main() {
       final router = await pumpApp(tester, auth, size: const Size(400, 3200));
       await tester.tap(find.byKey(const Key('home-new-repair')));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('service-customerPhone')),
-        '9876543210',
-      );
+      await addCustomer(tester, 'service', phone: '9876543210');
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
       await tester.enterText(
@@ -732,12 +731,12 @@ void main() {
     expect(find.byType(ServiceIntakeForm), findsOneWidget);
     final phone = tester.widget<EditableText>(
       find.descendant(
-        of: find.byKey(const Key('service-customerPhone')),
+        of: find.byKey(const Key('service-customerSearch')),
         matching: find.byType(EditableText),
       ),
     );
     expect(phone.controller.text, '9876500001');
-    expect(find.text("The customer's number"), findsOneWidget);
+    expect(find.text('Find the customer'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tour-skip')));
     await wait();
@@ -1432,7 +1431,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(find.text('New sale'), findsWidgets);
-    expect(find.byKey(const Key('sale-phone')), findsOneWidget);
+    expect(find.byKey(const Key('sale-customerSearch')), findsOneWidget);
     // The address is cleaned, so Back to the list does not reopen it.
     expect(router.routeInformationProvider.value.uri.query, isEmpty);
   });

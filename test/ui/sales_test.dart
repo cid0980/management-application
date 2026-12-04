@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../customer_pick.dart';
+
 import '../more.dart';
 
 import 'package:provider/provider.dart';
@@ -305,7 +307,7 @@ void main() {
 
     testWidgets('keeping it as a draft leaves the shelf alone', (tester) async {
       final h = await pumpSales(tester, const SaleForm());
-      await tester.enterText(find.byKey(const Key('sale-phone')), '9876543210');
+      await addCustomer(tester, 'sale', phone: '9876543210');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
@@ -321,9 +323,7 @@ void main() {
 
     testWidgets('completing sells it and numbers the invoice', (tester) async {
       final h = await pumpSales(tester, const SaleForm());
-      await tester.enterText(find.byKey(const Key('sale-phone')), '9876543210');
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Ramesh K · 98765 43210'));
+      await addCustomer(tester, 'sale', phone: '9876543210');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
@@ -339,27 +339,21 @@ void main() {
       expect(h.sales.sales.single.invoiceNumber, 'INV-20260304-001');
     });
 
-    testWidgets('a picked customer can be taken off, and goes when another '
-        'number is typed', (tester) async {
+    testWidgets('a picked customer can be changed for another', (tester) async {
       await pumpSales(tester, const SaleForm());
-      await tester.enterText(find.byKey(const Key('sale-phone')), '98765');
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      final card = find.byKey(const Key('sale-customer-card'));
+      expect(card, findsOneWidget);
+      expect(find.text('Ramesh K'), findsOneWidget);
+      // Change: the box comes back, empty, and the bill has no customer.
+      await tester.tap(find.byKey(const Key('sale-customer-change')));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Ramesh K').first);
-      await tester.pumpAndSettle();
-      final chip = find.byKey(const Key('sale-customer-picked'));
-      expect(chip, findsOneWidget);
-      // Another number: no longer Ramesh's bill.
-      await tester.enterText(find.byKey(const Key('sale-phone')), '9123456780');
-      await tester.pumpAndSettle();
-      expect(chip, findsNothing);
-      // Picked again, then the X on the chip.
-      await tester.enterText(find.byKey(const Key('sale-phone')), '98765');
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Ramesh K').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Not this customer'));
-      await tester.pumpAndSettle();
-      expect(chip, findsNothing);
+      expect(card, findsNothing);
+      expect(find.byKey(const Key('sale-customerSearch')), findsOneWidget);
+      // A number nobody has is added as a new customer.
+      await addCustomer(tester, 'sale', phone: '9123456780', name: 'Meena');
+      expect(find.text('Meena'), findsOneWidget);
+      expect(card, findsOneWidget);
     });
 
     testWidgets('typing a name finds the customer; tapping fills the bill '
@@ -373,18 +367,13 @@ void main() {
       expect(find.text('9876543210'), findsOneWidget);
       await tester.tap(find.byKey(const Key('customer-c-1')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sale-customer-picked')), findsOneWidget);
-      expect(
-        tester
-            .widget<TextField>(find.byKey(const Key('sale-phone')))
-            .controller!
-            .text,
-        '9876543210',
-      );
-      // Somebody is picked, so the search box steps aside; the X brings it
+      expect(find.byKey(const Key('sale-customer-card')), findsOneWidget);
+      expect(find.text('Ramesh K'), findsOneWidget);
+      expect(find.text('9876543210'), findsOneWidget);
+      // Somebody is picked, so the search box steps aside; Change brings it
       // back.
       expect(search, findsNothing);
-      await tester.tap(find.byTooltip('Not this customer'));
+      await tester.tap(find.byKey(const Key('sale-customer-change')));
       await tester.pumpAndSettle();
       expect(search, findsOneWidget);
     });
@@ -398,7 +387,7 @@ void main() {
         'Zed Newcomer',
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('Type their number below'), findsOneWidget);
+      expect(find.byKey(const Key('sale-add-customer')), findsOneWidget);
     });
 
     testWidgets('an empty bill cannot be completed', (tester) async {
@@ -413,7 +402,7 @@ void main() {
   group('a typed line', () {
     testWidgets('goes on the bill and touches no stock', (tester) async {
       final h = await pumpSales(tester, const SaleForm());
-      await tester.enterText(find.byKey(const Key('sale-phone')), '9876543210');
+      await addCustomer(tester, 'sale', phone: '9876543210');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('sale-add-line')));
       await tester.pumpAndSettle();
@@ -576,7 +565,7 @@ void main() {
         const SaleForm(),
         productSeed: [prod()],
       );
-      await tester.enterText(find.byKey(const Key('sale-phone')), '9876543210');
+      await addCustomer(tester, 'sale', phone: '9876543210');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('sale-add-product')));
       await tester.pumpAndSettle();

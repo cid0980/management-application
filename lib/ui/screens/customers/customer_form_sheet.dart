@@ -1,4 +1,5 @@
 import '../../widgets/discard_guard.dart';
+import '../../widgets/address_fields.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -257,7 +258,11 @@ class _CustomerFormState extends State<CustomerForm>
               errors,
               keyboard: TextInputType.emailAddress,
             ),
-            _field('address', context.l10n.address, errors, lines: 2),
+            AddressFields(
+              controller: _c['address']!,
+              keyPrefix: 'customer-address',
+            ),
+            const SizedBox(height: 10),
             _field('notes', context.l10n.notes, errors, lines: 3),
           ],
         ),

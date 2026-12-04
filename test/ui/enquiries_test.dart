@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../customer_pick.dart';
+
 import '../chips.dart';
 
 import 'package:provider/provider.dart';
@@ -198,10 +200,7 @@ void main() {
       await tester.tap(find.text('Record'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.byKey(const Key('enquiry-customerPhone')),
-        '9000000001',
-      );
+      await addCustomer(tester, 'enquiry', phone: '9000000001');
       await tester.enterText(
         find.byKey(const Key('enquiry-question')),
         'Asked whether we stock 65W chargers',
@@ -264,10 +263,7 @@ void main() {
       await tester.tap(find.text('Record'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.byKey(const Key('enquiry-customerPhone')),
-        '9000000001',
-      );
+      await addCustomer(tester, 'enquiry', phone: '9000000001');
       await tester.enterText(
         find.byKey(const Key('enquiry-question')),
         'Wants a Honor X9b',

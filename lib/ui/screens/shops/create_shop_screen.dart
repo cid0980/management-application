@@ -1,4 +1,5 @@
 import '../../widgets/busy_button.dart';
+import '../../widgets/address_fields.dart';
 import '../../shell/more_screen.dart' show openDeleteAccountSheet;
 
 import 'dart:async';
@@ -192,16 +193,7 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 12),
-              TextField(
-                key: const Key('shop-address'),
-                controller: _address,
-                maxLines: 2,
-                decoration: InputDecoration(
-                  labelText: context.l10n.address,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
+              AddressFields(controller: _address, keyPrefix: 'shop-address'),
               const SizedBox(height: 12),
               TextField(
                 textInputAction: TextInputAction.next,

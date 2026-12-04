@@ -3340,17 +3340,18 @@ class AppLocalizationsTa extends AppLocalizations {
       'இது புதிய பழுதைத் தொடங்கும். பாருங்கள்: பயிற்சித் தகவலுடன் ஒன்று நிரப்பப்படும்.';
 
   @override
-  String get tourRepair3T => 'வாடிக்கையாளர் எண்';
+  String get tourRepair3T => 'வாடிக்கையாளரைத் தேடுங்கள்';
 
   @override
   String get tourRepair3B =>
-      'முதலில் இதை டைப் செய்யவும்: முன்பு வந்தவர் தெரிவார், தட்டினால் பெயர் நிரம்பும்.';
+      'பெயர் அல்லது எண்ணை டைப் செய்யுங்கள். முன்பு வந்தவர் தெரிவார், அவரைத் தட்டுங்கள். புதியவர் என்றால் சேர் என்பதைத் தட்டுங்கள்.';
 
   @override
-  String get tourRepair4T => 'பெயர்';
+  String get tourRepair4T => 'புதிய வாடிக்கையாளர்';
 
   @override
-  String get tourRepair4B => 'விருப்பம்: எண் மட்டும் போதும்.';
+  String get tourRepair4B =>
+      'பெயரும் 10 இலக்க எண்ணும் மட்டும் போதும். முகவரி விருப்பம்.';
 
   @override
   String get tourRepair5T => 'பிராண்ட்';
@@ -3522,7 +3523,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourBill2B =>
-      'எண் அவரைக் கண்டுபிடிக்கும்; புதிய எண் வாடிக்கையாளர்களில் சேரும்.';
+      'பெயர் அல்லது எண்ணை டைப் செய்து தேடுங்கள். புதியவர் உங்கள் வாடிக்கையாளர்களில் சேர்க்கப்படுவார்.';
 
   @override
   String get tourBill3T => 'என்ன வாங்குகிறார்';
@@ -7762,6 +7763,18 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get idProofPhotosOnly => 'அட்டைப் படங்கள் சேர்க்கப்பட்டன (எண் இல்லை)';
+
+  @override
+  String get addressLineLabel => 'முகவரி (வீடு, தெரு, பகுதி)';
+
+  @override
+  String get addressCityLabel => 'நகரம் அல்லது ஊர்';
+
+  @override
+  String get addressPincodeLabel => 'அஞ்சல் குறியீடு';
+
+  @override
+  String get addressPincodeBad => 'அஞ்சல் குறியீடு 6 இலக்கம்';
 
   @override
   String get moreChangeStatus => 'நிலையை மாற்று';

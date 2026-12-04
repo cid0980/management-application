@@ -132,20 +132,21 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
       ),
       TourStep('repairs-new', l.tourRepair2T, l.tourRepair2B),
       TourStep(
-        'service-customerPhone',
+        'service-customerSearch',
         l.tourRepair3T,
         l.tourRepair3B,
         act: (d) async {
           await d.tap('repairs-new');
-          await d.type('service-customerPhone', '9876500001');
+          await d.type('service-customerSearch', '9876500001');
         },
       ),
       TourStep(
-        'service-customerName',
+        'service-new-name',
         l.tourRepair4T,
         l.tourRepair4B,
         act: (d) async {
-          await d.type('service-customerName', 'Karthik');
+          await d.tap('service-add-customer');
+          await d.type('service-new-name', 'Karthik');
         },
       ),
       TourStep(
@@ -153,6 +154,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourRepair5T,
         l.tourRepair5B,
         act: (d) async {
+          await d.tap('service-new-save');
           await d.tap('option-brand-Samsung');
         },
       ),
@@ -330,12 +332,15 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
     steps: [
       TourStep('sales-tabs', l.tourBill1T, l.tourBill1B, route: '/sales'),
       TourStep(
-        'sale-phone',
+        'sale-customerSearch',
         l.tourBill2T,
         l.tourBill2B,
         act: (d) async {
           await d.tap('sales-new');
-          await d.type('sale-phone', '9876543210');
+          await d.type('sale-customerSearch', '9876543210');
+          await d.tap('sale-add-customer');
+          await d.type('sale-new-name', 'Ravi');
+          await d.tap('sale-new-save');
         },
       ),
       TourStep(
@@ -478,7 +483,10 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourEnquiries2B,
         act: (d) async {
           await d.tap('enquiries-new');
-          await d.type('enquiry-customerPhone', '9123400000');
+          await d.type('enquiry-customerSearch', '9123400000');
+          await d.tap('enquiry-add-customer');
+          await d.type('enquiry-new-name', 'Suresh');
+          await d.tap('enquiry-new-save');
           await d.tap('about-Second-hand handset');
           await d.type('enquiry-question', 'iPhone 13 under 30,000');
         },
@@ -953,6 +961,10 @@ class TourDriver {
     }
     final editable = box;
     if (editable == null) return;
+    // A box with a list under it (the customer search) only shows the list
+    // while it has the cursor, as for a finger.
+    editable.requestKeyboard();
+    await _settle(const Duration(milliseconds: 100));
     for (var n = 1; n <= text.length; n++) {
       if (!editable.mounted) return;
       editable.userUpdateTextEditingValue(

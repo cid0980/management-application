@@ -3790,19 +3790,19 @@
   "@tourRepair2B": {
     "description": "App tour"
   },
-  "tourRepair3T": "The customer's number",
+  "tourRepair3T": "Find the customer",
   "@tourRepair3T": {
     "description": "App tour"
   },
-  "tourRepair3B": "Type it first: someone who has been before is found, and a tap fills their name.",
+  "tourRepair3B": "Type a name or number. Someone who came before shows up; tap them. A new person: tap Add.",
   "@tourRepair3B": {
     "description": "App tour"
   },
-  "tourRepair4T": "Name",
+  "tourRepair4T": "New customer",
   "@tourRepair4T": {
     "description": "App tour"
   },
-  "tourRepair4B": "Optional: the number alone is enough.",
+  "tourRepair4B": "Only a name and a 10 digit number are needed. Address is optional.",
   "@tourRepair4B": {
     "description": "App tour"
   },
@@ -4002,7 +4002,7 @@
   "@tourBill2T": {
     "description": "App tour"
   },
-  "tourBill2B": "Their number finds them; a new number joins your customers.",
+  "tourBill2B": "Type a name or number to find them. A new person is added to your customers.",
   "@tourBill2B": {
     "description": "App tour"
   },
@@ -9291,6 +9291,22 @@
   },
   "idProofPhotosOnly": "Card photos added (no number typed)",
   "@idProofPhotosOnly": {
+    "description": "UI text"
+  },
+  "addressLineLabel": "Address (house, street, area)",
+  "@addressLineLabel": {
+    "description": "UI text"
+  },
+  "addressCityLabel": "City or town",
+  "@addressCityLabel": {
+    "description": "UI text"
+  },
+  "addressPincodeLabel": "Pincode",
+  "@addressPincodeLabel": {
+    "description": "UI text"
+  },
+  "addressPincodeBad": "A pincode has 6 digits",
+  "@addressPincodeBad": {
     "description": "UI text"
   },
   "moreChangeStatus": "Change status",
