@@ -8101,6 +8101,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'This size is used when printing from the phone\'s print menu. A Bluetooth printer uses the size set under Label printer.';
 
   @override
+  String get previewButton => 'Preview';
+
+  @override
+  String get previewZoomIn => 'Zoom in';
+
+  @override
+  String get previewZoomOut => 'Zoom out';
+
+  @override
+  String get previewFit => 'Fit to screen';
+
+  @override
+  String get previewHint => 'Pinch or double-tap to zoom. Drag to move.';
+
+  @override
+  String get previewUnavailable =>
+      'The preview cannot be drawn on this phone. You can still print or send it.';
+
+  @override
+  String get previewLoading => 'Getting the page ready';
+
+  @override
+  String previewPage(int n, int total) {
+    return 'Page $n of $total';
+  }
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
@@ -5,6 +7,7 @@ import 'package:fm_shop/data/printing/print_look_store.dart';
 import 'package:fm_shop/domain/printing/label_design.dart';
 import 'package:fm_shop/domain/printing/print_look.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/ui/printing/pdf_preview.dart';
 import 'package:fm_shop/ui/printing/print_sheet.dart';
 import 'package:fm_shop/ui/screens/settings/print_designs.dart';
 import 'package:provider/provider.dart';
@@ -12,7 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<PrintLookStore> pump(WidgetTester tester, Widget page) async {
   // No PDF drawing on the test machine: the cards show "No preview".
-  pagePictureOf = (pdf) async {
+  pdfPagesOf = (_, _) async => [];
+  pagePictureOf = (pdf, dpi) async {
     await pdf;
     return null;
   };
@@ -189,5 +193,82 @@ void main() {
     expect(slip!.look, presetLook(PrintDoc.payslip, 0));
     final none = await tester.runAsync(() => loadShopHeader(inside, null));
     expect(none!.look, const PrintLook());
+  });
+
+  testWidgets('any design can be opened full screen before it is chosen', (
+    tester,
+  ) async {
+    await pump(tester, const PapersSection());
+    await tester.tap(find.byKey(const Key('paper-bill')));
+    await tester.pumpAndSettle();
+    // The zoom button on design 2's card opens that design, not the chosen one.
+    await tester.tap(find.byKey(const Key('design-zoom-2')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PdfPreviewPage), findsOneWidget);
+    expect(find.textContaining('Bill - Compact'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('preview-close')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PdfPreviewPage), findsNothing);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('design-preview')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.byKey(const Key('design-preview')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PdfPreviewPage), findsOneWidget);
+    expect(find.textContaining('Bill - Classic'), findsOneWidget);
+  });
+
+  testWidgets('the sticker can be opened full screen', (tester) async {
+    await pump(tester, const LabelDesignSection());
+    await tester.tap(find.byKey(const Key('label-zoom')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PdfPreviewPage), findsOneWidget);
+  });
+
+  testWidgets('the print sheet has a Preview button before Print', (
+    tester,
+  ) async {
+    final store = await pump(tester, const SizedBox());
+    late BuildContext inside;
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthState>.value(
+            value: AuthState()
+              ..signInLocally(email: 'o@shop.com', role: Role.admin),
+          ),
+          ChangeNotifierProvider<PrintLookStore>.value(value: store),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (c) {
+              inside = c;
+              return const Scaffold(body: SizedBox());
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      showPrintSheet(
+        inside,
+        title: 'Bill',
+        fileName: 'bill',
+        paper: PrintDoc.bill,
+        build: (shop, _) async => Uint8List(4),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('print-preview')), findsOneWidget);
+    expect(find.byKey(const Key('print-now')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('print-preview')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PdfPreviewPage), findsOneWidget);
   });
 }

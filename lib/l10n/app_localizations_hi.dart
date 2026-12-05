@@ -7888,6 +7888,34 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह आकार फ़ोन के प्रिंट मेन्यू से छापने पर लगेगा। ब्लूटूथ प्रिंटर वही आकार लेगा जो लेबल प्रिंटर में रखा है।';
 
   @override
+  String get previewButton => 'पूर्वावलोकन';
+
+  @override
+  String get previewZoomIn => 'ज़ूम इन';
+
+  @override
+  String get previewZoomOut => 'ज़ूम आउट';
+
+  @override
+  String get previewFit => 'स्क्रीन में फिट करें';
+
+  @override
+  String get previewHint =>
+      'ज़ूम करने के लिए दो उँगलियों से दबाएँ या दो बार टैप करें। हिलाने के लिए खींचें।';
+
+  @override
+  String get previewUnavailable =>
+      'इस फ़ोन पर पूर्वावलोकन नहीं दिख सका। फिर भी आप छाप या भेज सकते हैं।';
+
+  @override
+  String get previewLoading => 'पन्ना तैयार हो रहा है';
+
+  @override
+  String previewPage(int n, int total) {
+    return 'पन्ना $n / $total';
+  }
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

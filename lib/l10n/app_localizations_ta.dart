@@ -8022,6 +8022,34 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்த அளவு போனின் பிரிண்ட் மெனுவில் அச்சிடும்போது பயன்படும். புளூடூத் பிரிண்டர் லேபிள் பிரிண்டரில் வைத்த அளவைப் பயன்படுத்தும்.';
 
   @override
+  String get previewButton => 'முன்னோட்டம்';
+
+  @override
+  String get previewZoomIn => 'பெரிதாக்கு';
+
+  @override
+  String get previewZoomOut => 'சிறிதாக்கு';
+
+  @override
+  String get previewFit => 'திரைக்கு பொருத்து';
+
+  @override
+  String get previewHint =>
+      'பெரிதாக்க இரு விரலால் அழுத்துங்கள் அல்லது இருமுறை தட்டுங்கள். நகர்த்த இழுக்கவும்.';
+
+  @override
+  String get previewUnavailable =>
+      'இந்த போனில் முன்னோட்டம் காட்ட முடியவில்லை. அச்சிடலாம் அல்லது அனுப்பலாம்.';
+
+  @override
+  String get previewLoading => 'பக்கம் தயாராகிறது';
+
+  @override
+  String previewPage(int n, int total) {
+    return 'பக்கம் $n / $total';
+  }
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

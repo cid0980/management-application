@@ -13650,6 +13650,54 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewButton;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get previewZoomIn;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get previewZoomOut;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to screen'**
+  String get previewFit;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch or double-tap to zoom. Drag to move.'**
+  String get previewHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The preview cannot be drawn on this phone. You can still print or send it.'**
+  String get previewUnavailable;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the page ready'**
+  String get previewLoading;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n} of {total}'**
+  String previewPage(int n, int total);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 

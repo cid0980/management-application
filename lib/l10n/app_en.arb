@@ -9621,6 +9621,39 @@
   "@labelSizeNote": {
     "description": "UI text"
   },
+  "previewButton": "Preview",
+  "@previewButton": {
+    "description": "UI text"
+  },
+  "previewZoomIn": "Zoom in",
+  "@previewZoomIn": {
+    "description": "UI text"
+  },
+  "previewZoomOut": "Zoom out",
+  "@previewZoomOut": {
+    "description": "UI text"
+  },
+  "previewFit": "Fit to screen",
+  "@previewFit": {
+    "description": "UI text"
+  },
+  "previewHint": "Pinch or double-tap to zoom. Drag to move.",
+  "@previewHint": {
+    "description": "UI text"
+  },
+  "previewUnavailable": "The preview cannot be drawn on this phone. You can still print or send it.",
+  "@previewUnavailable": {
+    "description": "UI text"
+  },
+  "previewLoading": "Getting the page ready",
+  "@previewLoading": {
+    "description": "UI text"
+  },
+  "previewPage": "Page {n} of {total}",
+  "@previewPage": {
+    "description": "UI text",
+    "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

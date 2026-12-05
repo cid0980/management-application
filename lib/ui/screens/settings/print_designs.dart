@@ -12,6 +12,7 @@ import '../../../domain/printing/label_design.dart';
 import '../../../domain/printing/print_look.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
+import '../../printing/pdf_preview.dart';
 import '../../printing/print_sheet.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
@@ -64,17 +65,23 @@ PrintLookStore _storeOf(BuildContext context, PrintLookStore? fallback) {
 
 /// A picture of page one of a PDF, or null when the phone cannot draw it.
 /// Tried once per look; the picture is a preview only.
-Future<Uint8List?> _pagePicture(Future<Uint8List> pdf) => pagePictureOf(pdf);
+Future<Uint8List?> _pagePicture(Future<Uint8List> pdf, {int dpi = 110}) =>
+    pagePictureOf(pdf, dpi);
 
 /// How a PDF becomes a picture. The phone's own drawing in the app; a test
 /// puts its own here (the test machine has no PDF drawing).
 @visibleForTesting
-Future<Uint8List?> Function(Future<Uint8List> pdf) pagePictureOf = _rasterPage;
+Future<Uint8List?> Function(Future<Uint8List> pdf, int dpi) pagePictureOf =
+    _rasterPage;
 
-Future<Uint8List?> _rasterPage(Future<Uint8List> pdf) async {
+Future<Uint8List?> _rasterPage(Future<Uint8List> pdf, int dpi) async {
   try {
     final bytes = await pdf;
-    await for (final page in Printing.raster(bytes, pages: [0], dpi: 60)) {
+    await for (final page in Printing.raster(
+      bytes,
+      pages: [0],
+      dpi: dpi.toDouble(),
+    )) {
       return await page.toPng();
     }
   } catch (_) {
@@ -84,45 +91,75 @@ Future<Uint8List?> _rasterPage(Future<Uint8List> pdf) async {
 }
 
 class _Picture extends StatelessWidget {
-  const _Picture({required this.future, required this.aspect});
+  const _Picture({
+    required this.future,
+    required this.aspect,
+    this.onZoom,
+    this.zoomKey,
+  });
 
   final Future<Uint8List?> future;
   final double aspect;
+
+  /// Opens the page full screen. Null: no zoom button.
+  final VoidCallback? onZoom;
+  final Key? zoomKey;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AspectRatio(
       aspectRatio: aspect,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: AppTheme.borderSubtle),
-        ),
-        child: FutureBuilder<Uint8List?>(
-          future: future,
-          builder: (_, snap) {
-            if (snap.connectionState != ConnectionState.done) {
-              return const Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              );
-            }
-            final png = snap.data;
-            if (png == null) {
-              return Center(
-                child: Text(
-                  l10n.designNoPreview,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              );
-            }
-            return Image.memory(png, fit: BoxFit.contain);
-          },
-        ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: AppTheme.borderSubtle),
+            ),
+            child: FutureBuilder<Uint8List?>(
+              future: future,
+              builder: (_, snap) {
+                if (snap.connectionState != ConnectionState.done) {
+                  return const Center(
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  );
+                }
+                final png = snap.data;
+                if (png == null) {
+                  return Center(
+                    child: Text(
+                      l10n.designNoPreview,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  );
+                }
+                return Image.memory(
+                  png,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                );
+              },
+            ),
+          ),
+          if (onZoom != null)
+            Positioned(
+              right: 2,
+              bottom: 2,
+              child: IconButton.filledTonal(
+                key: zoomKey,
+                tooltip: l10n.previewButton,
+                visualDensity: VisualDensity.compact,
+                onPressed: onZoom,
+                icon: const Icon(Icons.zoom_in),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -223,6 +260,19 @@ class _PaperDesignerState extends State<_PaperDesigner> {
     );
   }
 
+  /// The example paper of design [index], full screen.
+  void _preview(int index, PrintLook look) {
+    final header = _header;
+    if (header == null) return;
+    showPdfPreview(
+      context,
+      title:
+          '${paperName(context.l10n, widget.doc)} - '
+          '${designName(context.l10n, index)}',
+      pdf: samplePaperPdf(widget.doc, header.copyWith(look: look)),
+    );
+  }
+
   PrintDoc get doc => widget.doc;
   PrintLookStore get store => widget.store;
 
@@ -262,7 +312,12 @@ class _PaperDesignerState extends State<_PaperDesigner> {
                 ),
                 child: Column(
                   children: [
-                    _Picture(future: _picture(i, theirs), aspect: 0.72),
+                    _Picture(
+                      future: _picture(i, theirs),
+                      aspect: 0.72,
+                      zoomKey: Key('design-zoom-$i'),
+                      onZoom: () => _preview(i, theirs),
+                    ),
                     const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -418,6 +473,13 @@ class _PaperDesignerState extends State<_PaperDesigner> {
                 (l, v) => l.copyWith(shaded: v),
               ),
               const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('design-preview'),
+                onPressed: () => _preview(chosen, look),
+                icon: const Icon(Icons.zoom_in),
+                label: Text(l10n.previewButton),
+              ),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
@@ -550,7 +612,16 @@ class _LabelDesignSectionState extends State<LabelDesignSection> {
         Center(
           child: SizedBox(
             width: 220,
-            child: _Picture(future: _picture(design), aspect: w / h),
+            child: _Picture(
+              future: _picture(design),
+              aspect: w / h,
+              zoomKey: const Key('label-zoom'),
+              onZoom: () => showPdfPreview(
+                context,
+                title: l10n.setLabelDesign,
+                pdf: _sample(design, ''),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 14),

@@ -15,6 +15,7 @@ import '../../data/settings_repository.dart';
 import '../../data/shop_repository.dart';
 import '../../domain/settings/print_details.dart';
 import '../../l10n/l10n.dart';
+import 'pdf_preview.dart';
 
 /// PRINT OR SEND
 ///
@@ -191,6 +192,23 @@ class _PrintSheetState extends State<_PrintSheet> {
                 onChanged: (v) => setState(() => _includeLock = v),
               ),
             const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const Key('print-preview'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: _busy
+                  ? null
+                  : () => showPdfPreview(
+                      context,
+                      title: widget.title,
+                      pdf: widget.build(widget.header, _includeLock),
+                    ),
+              icon: const Icon(Icons.zoom_in),
+              label: Text(l10n.previewButton),
+            ),
+            const SizedBox(height: 10),
             BusyButton(
               key: const Key('print-now'),
               style: FilledButton.styleFrom(
