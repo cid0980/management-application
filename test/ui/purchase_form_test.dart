@@ -1034,6 +1034,27 @@ void main() {
       expect(find.byKey(const Key('imei-scan')), findsOneWidget);
     });
 
+    testWidgets('the scan card is the first thing on the form, and on the '
+        'Phone step', (tester) async {
+      await pumpForm(tester);
+      // Seller step: the card sits above the seller's box.
+      final card = find.byKey(const Key('imei-top-card'));
+      expect(card, findsOneWidget);
+      expect(
+        tester.getTopLeft(card).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const Key('purchase-sellerSearch'))).dy,
+        ),
+      );
+      await step(tester, 1);
+      expect(card, findsOneWidget);
+      expect(find.byKey(const Key('imei-scan-top')), findsOneWidget);
+      expect(
+        tester.getTopLeft(card).dy,
+        lessThan(tester.getTopLeft(find.byKey(const Key('purchase-brand'))).dy),
+      );
+    });
+
     testWidgets('Next with a box empty puts the cursor in it', (tester) async {
       await pumpForm(tester);
       await step(tester, 1);

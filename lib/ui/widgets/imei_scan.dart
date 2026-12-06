@@ -25,6 +25,15 @@ import 'input_sheet.dart';
 /// Only what looks like an IMEI is taken — a box also carries an EAN and a
 /// serial barcode, and picking one of those up would fill the IMEI with the
 /// wrong number.
+/// Opens the camera sheet and returns the first IMEI, and the second when the
+/// box had two. Null when closed without one. Shared by the small camera
+/// button beside an IMEI box and the big "Scan IMEI" card at the top of a form.
+Future<(String, String?)?> scanImeiPair(BuildContext context, {String? hint}) =>
+    showInputSheet<(String, String?)>(
+      context: context,
+      builder: (_) => _ImeiScanDialog(hint: hint),
+    );
+
 class ImeiScanButton extends StatelessWidget {
   const ImeiScanButton({super.key, required this.onScanned, this.hint});
 
@@ -36,10 +45,7 @@ class ImeiScanButton extends StatelessWidget {
   final String? hint;
 
   Future<void> _scan(BuildContext context) async {
-    final pair = await showInputSheet<(String, String?)>(
-      context: context,
-      builder: (_) => _ImeiScanDialog(hint: hint),
-    );
+    final pair = await scanImeiPair(context, hint: hint);
     if (pair == null) return;
     onScanned(pair.$1, pair.$2);
   }

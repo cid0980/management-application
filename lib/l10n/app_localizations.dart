@@ -13856,6 +13856,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Result'**
   String get ledgerResult;
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the IMEI first'**
+  String get imeiTopTitle;
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the phone\'s IMEI. The brand and model fill in below.'**
+  String get imeiTopBody;
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'Scan IMEI'**
+  String get imeiTopButton;
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get imeiTopAgain;
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the model...'**
+  String get imeiTopLooking;
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'Model found: {device}'**
+  String imeiTopFound(String device);
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'This model is not in the list yet. Type the brand and model below.'**
+  String get imeiTopNotFound;
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the model list now. Type the brand and model below.'**
+  String get imeiTopCouldNot;
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'The list says {device}. What is typed below is different.'**
+  String imeiTopDiffers(String device);
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'Use the list'**
+  String get imeiTopUse;
+
+  /// Scan the IMEI first, at the top of a form
+  ///
+  /// In en, this message translates to:
+  /// **'The last digit of this IMEI does not add up. Scan again or check the number.'**
+  String get imeiTopCheckDigit;
 }
 
 class _AppLocalizationsDelegate

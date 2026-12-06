@@ -60,6 +60,7 @@ import '../../widgets/field_help.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/imei_scan.dart';
+import '../../widgets/imei_scan_card.dart';
 import 'send_stock_to_repair.dart';
 import '../../../domain/service/service_order.dart';
 import '../../widgets/shop_ui.dart';
@@ -483,8 +484,12 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   late Map<String, Object?> _fresh;
 
+  /// What the scan at the top of the form found (see ImeiScanCard).
+  final _imeiScan = ImeiScanStatus();
+
   @override
   void dispose() {
+    _imeiScan.dispose();
     _sellerQuery.dispose();
     for (final c in _c.values) {
       c.dispose();
@@ -1036,6 +1041,10 @@ class _PurchaseFormState extends State<PurchaseForm>
                   key: ValueKey('step-body-$_step'),
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
+                    // Scan first: the IMEI, brand and model below fill in from
+                    // it. On the seller step too, so the first thing a person
+                    // meets is the scan; the numbers land on the Phone step.
+                    if (_step == _kSeller || _step == _kPhone) _imeiCard(),
                     if (_resumed)
                       Card(
                         key: const Key('purchase-resumed'),
@@ -2296,6 +2305,22 @@ class _PurchaseFormState extends State<PurchaseForm>
       );
     }
   }
+
+  Widget _imeiCard() => ImeiScanCard(
+    status: _imeiScan,
+    onImei: (first, second) {
+      _c['imei']!.text = first;
+      if (second != null) _c['imei2']!.text = second;
+      _recompute();
+    },
+    onFill: (brand, model) {
+      if (brand != null) _pick('brand', brand);
+      if (model != null) _pick('model', model);
+    },
+    brand: () => _c['brand']!.text,
+    model: () => _c['model']!.text,
+    shopBrands: () => _brands.values,
+  );
 
   void _pick(String key, String value) {
     // read, not watch: this runs from a tap, outside a build.

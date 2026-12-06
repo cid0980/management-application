@@ -9782,5 +9782,59 @@
   "ledgerResult": "Result",
   "@ledgerResult": {
     "description": "UI text"
+  },
+  "imeiTopTitle": "Scan the IMEI first",
+  "@imeiTopTitle": {
+    "description": "Scan the IMEI first, at the top of a form"
+  },
+  "imeiTopBody": "Point the camera at the phone's IMEI. The brand and model fill in below.",
+  "@imeiTopBody": {
+    "description": "Scan the IMEI first, at the top of a form"
+  },
+  "imeiTopButton": "Scan IMEI",
+  "@imeiTopButton": {
+    "description": "Scan the IMEI first, at the top of a form"
+  },
+  "imeiTopAgain": "Scan again",
+  "@imeiTopAgain": {
+    "description": "Scan the IMEI first, at the top of a form"
+  },
+  "imeiTopLooking": "Looking for the model...",
+  "@imeiTopLooking": {
+    "description": "Scan the IMEI first, at the top of a form"
+  },
+  "imeiTopFound": "Model found: {device}",
+  "@imeiTopFound": {
+    "description": "Scan the IMEI first, at the top of a form",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiTopNotFound": "This model is not in the list yet. Type the brand and model below.",
+  "@imeiTopNotFound": {
+    "description": "Scan the IMEI first, at the top of a form"
+  },
+  "imeiTopCouldNot": "Could not check the model list now. Type the brand and model below.",
+  "@imeiTopCouldNot": {
+    "description": "Scan the IMEI first, at the top of a form"
+  },
+  "imeiTopDiffers": "The list says {device}. What is typed below is different.",
+  "@imeiTopDiffers": {
+    "description": "Scan the IMEI first, at the top of a form",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "imeiTopUse": "Use the list",
+  "@imeiTopUse": {
+    "description": "Scan the IMEI first, at the top of a form"
+  },
+  "imeiTopCheckDigit": "The last digit of this IMEI does not add up. Scan again or check the number.",
+  "@imeiTopCheckDigit": {
+    "description": "Scan the IMEI first, at the top of a form"
   }
 }

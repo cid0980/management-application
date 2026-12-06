@@ -407,6 +407,17 @@ service cloud.firestore {
 
     // ---- outside any shop ----------------------------------------------
 
+    // THE PHONE MODEL TABLE. `tacs/<first 8 digits of an IMEI>` says which
+    // model a phone is. Shared by every shop and loaded once by the app's
+    // owner (Admin SDK, which skips these rules), so a phone may only read ONE
+    // document by its ID: no listing the table, and no writing to it — a
+    // wrong entry planted from an app would put the wrong model on every
+    // shop's next scan.
+    match /tacs/{tac} {
+      allow get: if signedIn() && tac.matches('[0-9]{8}');
+      allow list, write: if false;
+    }
+
     // Which shop a person belongs to. Read and written by that person alone,
     // plus deleted by an admin removing them — which is why delete is open to
     // a shop admin whose shop the document points at.

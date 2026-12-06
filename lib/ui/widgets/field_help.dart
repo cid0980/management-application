@@ -51,23 +51,33 @@ class _HelpButtonState extends State<HelpButton> {
     final scheme = Theme.of(context).colorScheme;
     return CompositedTransformTarget(
       link: _link,
-      child: OverlayPortal(
-        controller: _portal,
-        overlayChildBuilder: (overlay) => _Bubble(
-          link: _link,
-          above: _above,
-          title: widget.title,
-          body: widget.body,
-          onClose: _portal.hide,
-        ),
-        child: IconButton(
-          tooltip: context.l10n.helpWhatIsThis,
-          // Teal, the supporting colour: it reads as "tap me for help" and
-          // not as part of the value typed in the field. The icon is small;
-          // the IconButton keeps the tap area at 48.
-          icon: Icon(Icons.help, color: scheme.secondary),
-          onPressed: _toggle,
-        ),
+      // The button is a sibling of the portal, not its child: a child of an
+      // OverlayPortal gets a semantics traversal parent that Flutter does not
+      // drop when the field is scrolled out of view, and a debug build with
+      // TalkBack on then throws "Invisible SemanticsNodes".
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          IconButton(
+            tooltip: context.l10n.helpWhatIsThis,
+            // Teal, the supporting colour: it reads as "tap me for help" and
+            // not as part of the value typed in the field. The icon is small;
+            // the IconButton keeps the tap area at 48.
+            icon: Icon(Icons.help, color: scheme.secondary),
+            onPressed: _toggle,
+          ),
+          OverlayPortal(
+            controller: _portal,
+            overlayChildBuilder: (overlay) => _Bubble(
+              link: _link,
+              above: _above,
+              title: widget.title,
+              body: widget.body,
+              onClose: _portal.hide,
+            ),
+            child: const SizedBox.shrink(),
+          ),
+        ],
       ),
     );
   }

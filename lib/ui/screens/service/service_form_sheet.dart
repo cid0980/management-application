@@ -21,6 +21,7 @@ import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/imei_scan.dart';
+import '../../widgets/imei_scan_card.dart';
 import 'technician_picker.dart';
 import '../../../app/auth_state.dart';
 import '../../widgets/shop_ui.dart';
@@ -215,8 +216,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     _recompute();
   }
 
+  /// What the scan at the top of the form found (see ImeiScanCard).
+  final _imeiScan = ImeiScanStatus();
+
   @override
   void dispose() {
+    _imeiScan.dispose();
     for (final c in _c.values) {
       c.dispose();
     }
@@ -563,6 +568,25 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
+          // Scan first: the IMEI, brand and model below fill in from it.
+          ImeiScanCard(
+            status: _imeiScan,
+            // The phone is in the hand. If it switches on, *#06# puts the
+            // IMEI barcode on its own screen.
+            hint: context.l10n.imeiScanPointPhone,
+            onImei: (first, _) {
+              _c['imei']!.text = first;
+              _recompute();
+            },
+            onFill: (brand, model) {
+              if (brand != null) _c['brand']!.text = brand;
+              if (model != null) _c['model']!.text = model;
+              _recompute();
+            },
+            brand: () => _c['brand']!.text,
+            model: () => _c['model']!.text,
+            shopBrands: () => _shopSettings.list(OptionKind.brands).values,
+          ),
           if (widget.sameVisitAs case final v?)
             Card(
               key: const Key('service-visit-banner'),

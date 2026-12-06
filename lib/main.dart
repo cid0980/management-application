@@ -68,6 +68,7 @@ import 'ui/shell/keyboard_release.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/tour/app_tour.dart';
 import 'data/demo_stores.dart';
+import 'data/firestore_tac_registry.dart';
 import 'data/recent_records.dart';
 import 'data/push/push_messaging.dart';
 import 'data/reminders/phone_reminders.dart';
@@ -363,7 +364,13 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   late final RatingRepository _ratings;
 
   /// Read-only, and a hint rather than an answer — see tac_registry.dart.
-  final _tacs = SeedTacRegistry();
+  ///
+  /// The ten commonest models are built in; every other one is a single
+  /// document read from the `tacs` collection when its IMEI is scanned (see
+  /// firestore_tac_registry.dart). With no Firebase, only the built-in ones.
+  late final TacRegistry _tacs = firebaseStartupError == null
+      ? FirestoreTacRegistry()
+      : SeedTacRegistry();
 
   /// Labels go to the shop PC when its address is in settings, and to the
   /// phone's own print dialog otherwise. See system_print_server.dart.

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../data/label_repository.dart';
 import '../../../domain/devices/tac_registry.dart';
+import '../../../domain/inventory/imei.dart';
 import '../../../domain/labels/intake_prefill.dart';
 import '../../../domain/labels/label_entry.dart';
 import '../../../domain/labels/scan_resolution.dart';
@@ -62,6 +63,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
       } catch (_) {
         // Not reachable: resolveScan says "not a label we know".
       }
+      if (!mounted) return;
+    }
+    // An IMEI: ask the model table first (one document read), so the result
+    // can name the phone. A table that cannot be reached just does not.
+    if (looksLikeImei(_code.text)) {
+      await tacs.find(_code.text);
       if (!mounted) return;
     }
     setState(() {

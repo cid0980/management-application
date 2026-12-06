@@ -8143,4 +8143,45 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get ledgerResult => 'விளைவு';
+
+  @override
+  String get imeiTopTitle => 'முதலில் IMEI-ஐ ஸ்கேன் செய்யவும்';
+
+  @override
+  String get imeiTopBody =>
+      'போனின் IMEI மீது கேமராவைக் காட்டவும். பிராண்டும் மாடலும் கீழே தானாக நிரம்பும்.';
+
+  @override
+  String get imeiTopButton => 'IMEI ஸ்கேன்';
+
+  @override
+  String get imeiTopAgain => 'மீண்டும் ஸ்கேன்';
+
+  @override
+  String get imeiTopLooking => 'மாடலைத் தேடுகிறது...';
+
+  @override
+  String imeiTopFound(String device) {
+    return 'மாடல் கிடைத்தது: $device';
+  }
+
+  @override
+  String get imeiTopNotFound =>
+      'இந்த மாடல் பட்டியலில் இன்னும் இல்லை. பிராண்டையும் மாடலையும் கீழே டைப் செய்யவும்.';
+
+  @override
+  String get imeiTopCouldNot =>
+      'இப்போது மாடல் பட்டியலைப் பார்க்க முடியவில்லை. பிராண்டையும் மாடலையும் கீழே டைப் செய்யவும்.';
+
+  @override
+  String imeiTopDiffers(String device) {
+    return 'பட்டியல் சொல்வது $device. கீழே டைப் செய்தது வேறு.';
+  }
+
+  @override
+  String get imeiTopUse => 'பட்டியலை எடு';
+
+  @override
+  String get imeiTopCheckDigit =>
+      'இந்த IMEI-யின் கடைசி எண் பொருந்தவில்லை. மீண்டும் ஸ்கேன் செய்யவும் அல்லது எண்ணைச் சரிபார்க்கவும்.';
 }

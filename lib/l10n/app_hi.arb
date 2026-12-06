@@ -2287,5 +2287,16 @@
   "ledgerPurchase": "फ़ोन के लिए चुकाया",
   "ledgerStillToPay": "बेचने वाले को अभी देना बाकी",
   "ledgerCosts": "लागत",
-  "ledgerResult": "नतीजा"
+  "ledgerResult": "नतीजा",
+  "imeiTopTitle": "पहले IMEI स्कैन करें",
+  "imeiTopBody": "फ़ोन के IMEI की ओर कैमरा करें। ब्रांड और मॉडल नीचे अपने आप भर जाएंगे।",
+  "imeiTopButton": "IMEI स्कैन",
+  "imeiTopAgain": "फिर से स्कैन",
+  "imeiTopLooking": "मॉडल ढूँढ रहे हैं...",
+  "imeiTopFound": "मॉडल मिला: {device}",
+  "imeiTopNotFound": "यह मॉडल अभी सूची में नहीं है। ब्रांड और मॉडल नीचे टाइप करें।",
+  "imeiTopCouldNot": "अभी मॉडल की सूची नहीं देख पाए। ब्रांड और मॉडल नीचे टाइप करें।",
+  "imeiTopDiffers": "सूची में {device} है। नीचे जो टाइप है वह अलग है।",
+  "imeiTopUse": "सूची वाला लें",
+  "imeiTopCheckDigit": "इस IMEI का आख़िरी अंक मेल नहीं खाता। फिर से स्कैन करें या नंबर जाँचें।"
 }

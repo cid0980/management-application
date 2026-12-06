@@ -30,6 +30,18 @@ class TacEntry {
       [brand, model, variant].where((p) => p.isNotEmpty).join(' ');
 }
 
+/// What asking the table came back with.
+///
+/// [checked] is false when the table could not be asked at all (no signal, no
+/// permission): "not in the table" and "could not look" are different things to
+/// say to a person, so they are different answers.
+class TacAnswer {
+  const TacAnswer(this.entry, {this.checked = true});
+
+  final TacEntry? entry;
+  final bool checked;
+}
+
 /// What a TAC lookup can tell an intake form.
 abstract class TacRegistry {
   /// The device for this TAC, or null when the table does not have it.
@@ -37,6 +49,86 @@ abstract class TacRegistry {
   /// Null is the ordinary case, not an error: the table is a convenience and
   /// most of the shop's stock is not in it.
   TacEntry? lookup(String? tacOrImei);
+
+  /// The same question, allowed to go to the server. A scan form awaits this;
+  /// [lookup] stays instant for code that cannot wait.
+  Future<TacAnswer> find(String? tacOrImei) async =>
+      TacAnswer(lookup(tacOrImei));
+}
+
+/// The eight digits that key a TAC, or null when there are not eight.
+String? tacKey(String? tacOrImei) {
+  final digits = (tacOrImei ?? '').replaceAll(RegExp(r'\D'), '');
+  return digits.length < 8 ? null : digits.substring(0, 8);
+}
+
+/// "SAMSUNG" and "samsung" are Samsung. The loaded table is upper-case.
+String tidyBrand(String raw) {
+  final words = raw.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  return words
+      .map(
+        (w) => w.length <= 3 && w == w.toUpperCase() && w.length > 1
+            ? w // OPPO stays loud only when short, like LG, HTC, ZTE
+            : w[0].toUpperCase() + w.substring(1).toLowerCase(),
+      )
+      .join(' ');
+}
+
+/// A table row (`tacs/{tac}`) as an entry, or null when it is not usable.
+TacEntry? tacEntryFromMap(String tac, Map<String, Object?>? data) {
+  if (data == null) return null;
+  final brand = (data['brand'] as String?)?.trim() ?? '';
+  final specs = ((data['specs'] ?? data['model']) as String?)?.trim() ?? '';
+  if (brand.isEmpty && specs.isEmpty) return null;
+  return TacEntry(tac: tac, brand: tidyBrand(brand), model: specs);
+}
+
+/// What a scan may put into a form, and what it must leave alone.
+///
+/// The table is a hint (see the library note): it fills an empty brand or
+/// model, and never replaces what somebody typed. When it disagrees with a
+/// typed value it says so and lets the person choose.
+class TacFill {
+  const TacFill({this.brand, this.model, this.differs = false});
+
+  /// Values to put in, null when the box already has something.
+  final String? brand;
+  final String? model;
+
+  /// A box holds something other than what the table says.
+  final bool differs;
+}
+
+TacFill planTacFill(
+  TacEntry entry, {
+  required String brand,
+  required String model,
+  Iterable<String> shopBrands = const [],
+}) {
+  // The shop's own spelling of the brand wins, so a scan does not make a
+  // second "SAMSUNG" next to the shop's "Samsung".
+  var tableBrand = entry.brand;
+  for (final b in shopBrands) {
+    if (b.trim().toLowerCase() == tableBrand.toLowerCase()) {
+      tableBrand = b.trim();
+      break;
+    }
+  }
+  final hasBrand = brand.trim().isNotEmpty;
+  final hasModel = model.trim().isNotEmpty;
+  final brandDiffers =
+      hasBrand &&
+      tableBrand.isNotEmpty &&
+      brand.trim().toLowerCase() != tableBrand.toLowerCase();
+  final modelDiffers =
+      hasModel &&
+      entry.model.isNotEmpty &&
+      model.trim().toLowerCase() != entry.model.toLowerCase();
+  return TacFill(
+    brand: hasBrand || tableBrand.isEmpty ? null : tableBrand,
+    model: hasModel || entry.model.isEmpty ? null : entry.model,
+    differs: brandDiffers || modelDiffers,
+  );
 }
 
 /// The TACs the shop sees most. Stands in for the `tac_registry` collection
@@ -65,8 +157,11 @@ class SeedTacRegistry implements TacRegistry {
     // Takes a full IMEI or a bare TAC: the caller has whatever the scanner
     // gave it, and making it slice the string first is how a lookup gets done
     // against fifteen digits and silently finds nothing.
-    final digits = (tacOrImei ?? '').replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 8) return null;
-    return _byTac[digits.substring(0, 8)];
+    final key = tacKey(tacOrImei);
+    return key == null ? null : _byTac[key];
   }
+
+  @override
+  Future<TacAnswer> find(String? tacOrImei) async =>
+      TacAnswer(lookup(tacOrImei));
 }

@@ -1301,6 +1301,24 @@ void main() {
       expect(find.textContaining('at least one complaint'), findsOneWidget);
     });
 
+    testWidgets('the scan card is the first thing on the form, above the '
+        'customer', (tester) async {
+      await pumpService(tester, const ServiceListScreen());
+      await tester.tap(find.text('New repair'));
+      await tester.pumpAndSettle();
+      final card = find.byKey(const Key('imei-top-card'));
+      expect(card, findsOneWidget);
+      expect(find.byKey(const Key('imei-scan-top')), findsOneWidget);
+      expect(
+        tester.getTopLeft(card).dy,
+        lessThan(tester.getTopLeft(find.byKey(const Key('service-imei'))).dy),
+      );
+      expect(
+        tester.getTopLeft(card).dy,
+        lessThan(tester.getTopLeft(find.text('Customer').first).dy),
+      );
+    });
+
     testWidgets('the IMEI box has a camera button, as on Buy phone', (
       tester,
     ) async {

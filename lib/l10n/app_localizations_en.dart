@@ -8221,4 +8221,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ledgerResult => 'Result';
+
+  @override
+  String get imeiTopTitle => 'Scan the IMEI first';
+
+  @override
+  String get imeiTopBody =>
+      'Point the camera at the phone\'s IMEI. The brand and model fill in below.';
+
+  @override
+  String get imeiTopButton => 'Scan IMEI';
+
+  @override
+  String get imeiTopAgain => 'Scan again';
+
+  @override
+  String get imeiTopLooking => 'Looking for the model...';
+
+  @override
+  String imeiTopFound(String device) {
+    return 'Model found: $device';
+  }
+
+  @override
+  String get imeiTopNotFound =>
+      'This model is not in the list yet. Type the brand and model below.';
+
+  @override
+  String get imeiTopCouldNot =>
+      'Could not check the model list now. Type the brand and model below.';
+
+  @override
+  String imeiTopDiffers(String device) {
+    return 'The list says $device. What is typed below is different.';
+  }
+
+  @override
+  String get imeiTopUse => 'Use the list';
+
+  @override
+  String get imeiTopCheckDigit =>
+      'The last digit of this IMEI does not add up. Scan again or check the number.';
 }

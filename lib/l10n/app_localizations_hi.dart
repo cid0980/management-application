@@ -8009,4 +8009,45 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ledgerResult => 'नतीजा';
+
+  @override
+  String get imeiTopTitle => 'पहले IMEI स्कैन करें';
+
+  @override
+  String get imeiTopBody =>
+      'फ़ोन के IMEI की ओर कैमरा करें। ब्रांड और मॉडल नीचे अपने आप भर जाएंगे।';
+
+  @override
+  String get imeiTopButton => 'IMEI स्कैन';
+
+  @override
+  String get imeiTopAgain => 'फिर से स्कैन';
+
+  @override
+  String get imeiTopLooking => 'मॉडल ढूँढ रहे हैं...';
+
+  @override
+  String imeiTopFound(String device) {
+    return 'मॉडल मिला: $device';
+  }
+
+  @override
+  String get imeiTopNotFound =>
+      'यह मॉडल अभी सूची में नहीं है। ब्रांड और मॉडल नीचे टाइप करें।';
+
+  @override
+  String get imeiTopCouldNot =>
+      'अभी मॉडल की सूची नहीं देख पाए। ब्रांड और मॉडल नीचे टाइप करें।';
+
+  @override
+  String imeiTopDiffers(String device) {
+    return 'सूची में $device है। नीचे जो टाइप है वह अलग है।';
+  }
+
+  @override
+  String get imeiTopUse => 'सूची वाला लें';
+
+  @override
+  String get imeiTopCheckDigit =>
+      'इस IMEI का आख़िरी अंक मेल नहीं खाता। फिर से स्कैन करें या नंबर जाँचें।';
 }
