@@ -47,6 +47,7 @@ import 'print_designs.dart';
 import 'print_details_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
+import '../../../data/push/push_messaging.dart';
 
 /// THE SHOP'S OWN VOCABULARY
 ///
@@ -2197,7 +2198,72 @@ class _RemindersSection extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 20),
+        const PushCheck(),
+        const SizedBox(height: 20),
         const NotificationCheck(),
+      ],
+    );
+  }
+}
+
+/// MESSAGES WHEN THE APP IS CLOSED: IS IT WORKING?
+///
+/// Two things must be true for the owner's phone to buzz with the app closed:
+/// this phone has signed up (it has a token on file), and the shop's server
+/// has sent messages before (the server part was deployed and fired). This
+/// says which of the two is missing, and how to test it properly: a person is
+/// never sent news about what they did themselves.
+class PushCheck extends StatelessWidget {
+  const PushCheck({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    PushMessaging? push;
+    try {
+      push = context.watch<PushMessaging>();
+    } on ProviderNotFoundException {
+      push = null;
+    }
+    if (push == null) return const SizedBox.shrink();
+    final last = push.serverLastSentAt;
+    final theme = Theme.of(context);
+    Widget line(bool good, String text, Key key) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            good ? Icons.check_circle_outline : Icons.error_outline,
+            size: 20,
+            color: good ? Colors.green.shade700 : Colors.orange.shade800,
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, key: key)),
+        ],
+      ),
+    );
+    return Column(
+      key: const Key('push-check'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.pushCheckTitle, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
+        line(
+          push.registered,
+          push.registered ? l10n.pushPhoneYes : l10n.pushPhoneNo,
+          const Key('push-phone'),
+        ),
+        line(
+          last != null,
+          last == null
+              ? l10n.pushServerNever
+              : l10n.pushServerLast(
+                  MaterialLocalizations.of(context).formatMediumDate(last),
+                ),
+          const Key('push-server'),
+        ),
+        Text(l10n.pushNotYours, style: theme.textTheme.bodySmall),
       ],
     );
   }

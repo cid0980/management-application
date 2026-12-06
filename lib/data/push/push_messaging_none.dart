@@ -4,6 +4,14 @@ import 'package:flutter/foundation.dart';
 class PushMessaging extends ChangeNotifier {
   bool get active => false;
   bool get registered => false;
+
+  /// When the server last sent anything to this shop (never, here).
+  DateTime? get serverLastSentAt => null;
+
+  /// Tests set the state the Settings check reads. Nothing to set here.
+  @visibleForTesting
+  void debugSet({String? token, DateTime? lastSentAt}) {}
+
   Future<void> start({
     required String shopId,
     required String uid,

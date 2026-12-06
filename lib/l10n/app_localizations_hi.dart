@@ -7916,6 +7916,30 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get pushCheckTitle => 'ऐप बंद होने पर संदेश';
+
+  @override
+  String get pushPhoneYes =>
+      'यह फ़ोन ऐप बंद होने पर संदेश पाने के लिए जुड़ा है।';
+
+  @override
+  String get pushPhoneNo =>
+      'यह फ़ोन अभी नहीं जुड़ा है। इंटरनेट चालू करके ऐप खोलें, नोटिफ़िकेशन की अनुमति दें, फिर यहाँ दोबारा देखें।';
+
+  @override
+  String get pushServerNever =>
+      'दुकान के सर्वर ने अभी तक कोई संदेश नहीं भेजा। अगर टीम ने काम किया है, तो सर्वर वाला हिस्सा सेट नहीं है या डिप्लॉय नहीं हुआ है।';
+
+  @override
+  String pushServerLast(String date) {
+    return 'दुकान के सर्वर ने आख़िरी संदेश $date को भेजा।';
+  }
+
+  @override
+  String get pushNotYours =>
+      'आपके अपने किए काम की ख़बर आपको नहीं आती। जाँचने के लिए दूसरे फ़ोन पर किसी स्टाफ़ से रिपेयर लेने या बिल बनाने को कहें। ऐप बंद होने पर भी मालिक का फ़ोन बजना चाहिए।';
+
+  @override
   String get moreChangeStatus => 'स्थिति बदलें';
 
   @override

@@ -9654,6 +9654,31 @@
     "description": "UI text",
     "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}
   },
+  "pushCheckTitle": "Messages when the app is closed",
+  "@pushCheckTitle": {
+    "description": "UI text"
+  },
+  "pushPhoneYes": "This phone is signed up for messages when the app is closed.",
+  "@pushPhoneYes": {
+    "description": "UI text"
+  },
+  "pushPhoneNo": "This phone is not signed up yet. Open the app with internet on, allow notifications, then look here again.",
+  "@pushPhoneNo": {
+    "description": "UI text"
+  },
+  "pushServerNever": "The shop's server has not sent any message yet. If your team has been working, the server part is not set up or not deployed.",
+  "@pushServerNever": {
+    "description": "UI text"
+  },
+  "pushServerLast": "The shop's server last sent a message on {date}.",
+  "@pushServerLast": {
+    "description": "UI text",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "pushNotYours": "You are not sent news about what you did yourself. To test, ask a staff member on another phone to take in a repair or make a bill. The owner phone should buzz even when the app is closed.",
+  "@pushNotYours": {
+    "description": "UI text"
+  },
   "moreChangeStatus": "Change status",
   "@moreChangeStatus": {
     "description": "UI text"

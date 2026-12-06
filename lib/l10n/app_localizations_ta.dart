@@ -8050,6 +8050,30 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get pushCheckTitle => 'ஆப் மூடியிருக்கும்போது செய்திகள்';
+
+  @override
+  String get pushPhoneYes =>
+      'ஆப் மூடியிருக்கும்போது செய்தி பெற இந்த போன் பதிவு செய்யப்பட்டுள்ளது.';
+
+  @override
+  String get pushPhoneNo =>
+      'இந்த போன் இன்னும் பதிவாகவில்லை. இணையத்துடன் ஆப்பைத் திறந்து, அறிவிப்புகளை அனுமதித்து, மீண்டும் இங்கே பாருங்கள்.';
+
+  @override
+  String get pushServerNever =>
+      'கடையின் சர்வர் இன்னும் எந்தச் செய்தியும் அனுப்பவில்லை. குழு வேலை செய்திருந்தால், சர்வர் பகுதி அமைக்கப்படவில்லை அல்லது வெளியிடப்படவில்லை.';
+
+  @override
+  String pushServerLast(String date) {
+    return 'கடையின் சர்வர் கடைசியாக $date அன்று செய்தி அனுப்பியது.';
+  }
+
+  @override
+  String get pushNotYours =>
+      'நீங்கள் செய்தவற்றைப் பற்றிய செய்தி உங்களுக்கு வராது. சோதிக்க, வேறு போனில் ஒரு ஊழியர் பழுது எடுக்கவோ பில் போடவோ சொல்லுங்கள். ஆப் மூடியிருந்தாலும் உரிமையாளர் போன் ஒலிக்க வேண்டும்.';
+
+  @override
   String get moreChangeStatus => 'நிலையை மாற்று';
 
   @override

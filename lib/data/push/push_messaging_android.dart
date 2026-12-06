@@ -24,6 +24,17 @@ class PushMessaging extends ChangeNotifier {
   StreamSubscription<RemoteMessage>? _opened;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _status;
 
+  /// When the shop's server last sent a message (null: never, or not read).
+  DateTime? get serverLastSentAt => _serverLastSentAt;
+
+  /// A test sets what the phone would have learned.
+  @visibleForTesting
+  void debugSet({String? token, DateTime? lastSentAt}) {
+    _token = token;
+    _serverLastSentAt = lastSentAt;
+    notifyListeners();
+  }
+
   /// Whether this phone has a token on file for the signed-in person.
   bool get registered => _token != null;
 

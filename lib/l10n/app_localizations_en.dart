@@ -8128,6 +8128,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pushCheckTitle => 'Messages when the app is closed';
+
+  @override
+  String get pushPhoneYes =>
+      'This phone is signed up for messages when the app is closed.';
+
+  @override
+  String get pushPhoneNo =>
+      'This phone is not signed up yet. Open the app with internet on, allow notifications, then look here again.';
+
+  @override
+  String get pushServerNever =>
+      'The shop\'s server has not sent any message yet. If your team has been working, the server part is not set up or not deployed.';
+
+  @override
+  String pushServerLast(String date) {
+    return 'The shop\'s server last sent a message on $date.';
+  }
+
+  @override
+  String get pushNotYours =>
+      'You are not sent news about what you did yourself. To test, ask a staff member on another phone to take in a repair or make a bill. The owner phone should buzz even when the app is closed.';
+
+  @override
   String get moreChangeStatus => 'Change status';
 
   @override

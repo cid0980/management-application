@@ -13698,6 +13698,42 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Messages when the app is closed'**
+  String get pushCheckTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is signed up for messages when the app is closed.'**
+  String get pushPhoneYes;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is not signed up yet. Open the app with internet on, allow notifications, then look here again.'**
+  String get pushPhoneNo;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The shop\'s server has not sent any message yet. If your team has been working, the server part is not set up or not deployed.'**
+  String get pushServerNever;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The shop\'s server last sent a message on {date}.'**
+  String pushServerLast(String date);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'You are not sent news about what you did yourself. To test, ask a staff member on another phone to take in a repair or make a bill. The owner phone should buzz even when the app is closed.'**
+  String get pushNotYours;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Change status'**
   String get moreChangeStatus;
 
