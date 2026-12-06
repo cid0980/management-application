@@ -59,6 +59,10 @@ Future<void> openProductSheet(BuildContext context, {Product? existing}) async {
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    // The grab bar: the same top as every other sheet, and a swipe down
+    // that always closes it (the form's own scrolling cannot swallow it).
+    // The half-typed form is kept as a draft, so closing is never a loss.
+    showDragHandle: true,
     useSafeArea: true,
     // Over the whole app, not inside the tab, so the bottom bar does not
     // sit under the form's own buttons.

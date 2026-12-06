@@ -1,24 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../domain/common/dates.dart';
 
 import '../../l10n/l10n.dart';
 import 'input_sheet.dart';
+import 'shop_sound.dart';
 
-/// The tick a wheel makes as each row passes under the finger: the phone's
-/// own click sound and a short buzz. The sound follows the phone's "touch
-/// sounds" setting (off there means silent here); the buzz follows its
-/// vibration setting. Never throws — a phone without either stays quiet.
-void wheelTick() {
-  try {
-    SystemSound.play(SystemSoundType.click);
-    HapticFeedback.selectionClick();
-  } catch (_) {
-    // No sound or buzz here: the wheel still turns.
-  }
-}
+/// The tick a wheel makes as each row passes under the finger (see
+/// [ShopSound]; off with the switch in Settings).
+void wheelTick() => ShopSound.tick();
 
 /// [d] moved forward by [months], on the same day of the month — or the last
 /// day of that month when it has no such day (31 Jan + 1 month = 28/29 Feb).

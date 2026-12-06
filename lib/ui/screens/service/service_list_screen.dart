@@ -66,7 +66,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
     }
   }
 
-  String _query = '';
+  String _query = SearchMemory.read('repairs');
 
   /// A scan that lands here with an IMEI on the route opens the intake form
   /// straight away, prefilled.
@@ -177,6 +177,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
         children: [
           NavySearchBlock(
             fieldKey: const Key('service-search'),
+            memoryKey: 'repairs',
             hint: l10n.searchServiceOrders,
             onChanged: (v) => setState(() => _query = v),
             onScan: () => context.go('/scanner'),

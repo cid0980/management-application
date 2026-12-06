@@ -8081,4 +8081,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reportRangeTo => 'किस दिन तक?';
+
+  @override
+  String get settingsSounds => 'क्लिक और कंपन';
+
+  @override
+  String get settingsSoundsHelp =>
+      'तारीख़ के पहियों पर टिक, स्कैन पढ़ने या सेव होने पर क्लिक और कंपन, सेव न होने पर दो कंपन। इस फ़ोन की टच साउंड और वाइब्रेशन सेटिंग के अनुसार।';
 }

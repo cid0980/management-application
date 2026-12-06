@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/expense_repository.dart';
+import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/expenses/expense.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/expenses/expense_list_screen.dart';
@@ -14,7 +15,9 @@ Future<InMemoryExpenseStore> pumpExpenses(
   List<Expense> seed = const [],
   Locale? locale,
   Size size = const Size(540, 1600),
+  DraftStore? draftStore,
 }) async {
+  final drafts = draftStore ?? InMemoryDraftStore();
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -28,6 +31,7 @@ Future<InMemoryExpenseStore> pumpExpenses(
       providers: [
         ChangeNotifierProvider<AuthState>.value(value: auth),
         ChangeNotifierProvider<ExpenseRepository>.value(value: store),
+        Provider<DraftStore>.value(value: drafts),
       ],
       child: MaterialApp(
         locale: locale,
@@ -61,6 +65,50 @@ void main() {
     // On the list, under today, with today's total.
     expect(find.byKey(Key('expense-${saved.id}')), findsOneWidget);
     expect(find.text('₹60'), findsWidgets);
+  });
+
+  testWidgets('pulled down half-typed, it comes back the same; saving or the '
+      'X clears it', (tester) async {
+    final drafts = InMemoryDraftStore();
+    await pumpExpenses(tester, role: Role.staff, draftStore: drafts);
+
+    Future<void> open() async {
+      await tester.tap(find.byKey(const Key('expenses-new')));
+      await tester.pumpAndSettle();
+    }
+
+    // The grab bar is there, and a swipe down on it closes the sheet.
+    await open();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('expense-amount')), '45');
+    await tester.tap(find.byKey(const Key('expense-kind-Tea & food')));
+    await tester.pump();
+    final top = tester.getTopLeft(find.byType(BottomSheet));
+    await tester.dragFrom(top + const Offset(270, 12), const Offset(0, 1200));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+
+    // Opened again: the same amount and the same kind.
+    await open();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('expense-amount')))
+          .controller!
+          .text,
+      '45',
+    );
+
+    // Saved: the next one starts empty.
+    await tester.tap(find.byKey(const Key('expense-save')));
+    await tester.pumpAndSettle();
+    await open();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('expense-amount')))
+          .controller!
+          .text,
+      isEmpty,
+    );
   });
 
   testWidgets('a kind of spending the list does not have: "+ New" at the '

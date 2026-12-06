@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../domain/common/form_draft.dart';
 import '../../l10n/l10n.dart';
 import 'input_sheet.dart';
 
@@ -29,12 +31,61 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
     }
   }
 
+  // ── A kept draft, for the forms that opt in ──────────────────────────────
+  //
+  // A form that returns a [draftSlot] keeps what was typed when the sheet is
+  // pulled down (or the phone call takes over) and fills it back in the next
+  // time a NEW one is opened. Saving and the X's "discard" clear it: those
+  // are the only two things that throw work away (see form_draft.dart).
+
+  /// Where this form's draft lives; null (the default) keeps none. Use
+  /// [draftKey], and only for a new record.
+  String? get draftSlot => null;
+
+  /// What to keep. Plain values only.
+  Map<String, Object?> draftValues() => const {};
+
+  /// Fill the form from a kept draft (inside setState).
+  void applyDraft(Map<String, Object?> values) {}
+
+  DraftStore? _draftStore;
+  bool _draftSettled = false;
+
+  /// The form was saved: nothing to keep.
+  void draftSaved() {
+    _draftSettled = true;
+    final slot = draftSlot;
+    if (slot != null) _draftStore?.clear(slot);
+  }
+
   @override
   void initState() {
     super.initState();
+    final slot = draftSlot;
+    if (slot != null) {
+      try {
+        _draftStore = context.read<DraftStore>();
+      } on ProviderNotFoundException {
+        _draftStore = null;
+      }
+      _draftStore?.read(slot).then((draft) {
+        if (draft == null || draft.isEmpty || !mounted) return;
+        setState(() => applyDraft(draft.values));
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) rememberStart();
     });
+  }
+
+  @override
+  void dispose() {
+    final slot = draftSlot;
+    final store = _draftStore;
+    if (slot != null && store != null && !_draftSettled && changedSinceOpen) {
+      store.write(slot, draftValues());
+    }
+    super.dispose();
   }
 
   /// The X: asks first when something changed, then [onDiscard] (clear the
@@ -53,6 +104,9 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
       if (!sure || !mounted) return;
     }
     await onDiscard?.call();
+    _draftSettled = true;
+    final slot = draftSlot;
+    if (slot != null) await _draftStore?.clear(slot);
     if (mounted) Navigator.of(context).pop();
   }
 }

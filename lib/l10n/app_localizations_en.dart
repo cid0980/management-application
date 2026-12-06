@@ -8299,4 +8299,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportRangeTo => 'Until which day?';
+
+  @override
+  String get settingsSounds => 'Clicks and buzzes';
+
+  @override
+  String get settingsSoundsHelp =>
+      'A tick on the date wheels, a click and buzz when a scan is read or something is saved, two buzzes when it did not save. Follows this phone\'s touch sounds and vibration settings.';
 }

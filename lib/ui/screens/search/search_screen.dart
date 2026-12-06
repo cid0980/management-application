@@ -22,6 +22,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading.dart';
+import '../../widgets/shop_ui.dart' show SearchMemory;
 
 /// SEARCH EVERYTHING — `/search`
 ///
@@ -36,7 +37,7 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  final _query = TextEditingController();
+  final _query = TextEditingController(text: SearchMemory.read('global'));
 
   /// Records outside the live lists, found on the server for a job number,
   /// bill number, phone number or IMEI nothing on the phone matched.
@@ -92,6 +93,13 @@ class _SearchScreenState extends State<SearchScreen> {
         .catchError((Object _) {
           if (mounted) setState(() => _asking = false);
         });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Open a result and come back: the words are still here.
+    _query.addListener(() => SearchMemory.write('global', _query.text));
   }
 
   @override

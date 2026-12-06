@@ -55,7 +55,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     }
   }
 
-  String _query = '';
+  String _query = SearchMemory.read('products');
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +83,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
         children: [
           NavySearchBlock(
             fieldKey: const Key('product-search'),
+            memoryKey: 'products',
             hint: context.l10n.searchProducts,
             onChanged: (v) => setState(() => _query = v),
             onScan: () => context.go('/scanner'),

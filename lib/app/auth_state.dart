@@ -9,6 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/firestore_paths.dart';
+import '../ui/widgets/shop_ui.dart' show SearchMemory;
 import '../domain/shops/membership.dart';
 
 /// WHO IS SIGNED IN, AND WHICH SHOP THEY ARE IN
@@ -617,6 +618,8 @@ class AuthState extends ChangeNotifier {
 
   Future<void> signOut() async {
     _forgetSignUp();
+    // The next person to sign in on this phone starts with empty search boxes.
+    SearchMemory.clear();
     await _memberWatch?.cancel();
     _memberWatch = null;
     final a = auth;

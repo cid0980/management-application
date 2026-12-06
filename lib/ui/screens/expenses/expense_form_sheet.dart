@@ -1,5 +1,6 @@
 import '../../widgets/busy_button.dart';
 import '../../../domain/common/dates.dart';
+import '../../../domain/common/form_draft.dart';
 import '../../widgets/discard_guard.dart';
 
 import 'package:flutter/material.dart';
@@ -36,15 +37,26 @@ Future<void> openExpenseSheet(BuildContext context, {Expense? editing}) async {
   } on ProviderNotFoundException {
     settings = null;
   }
+  DraftStore? drafts;
+  try {
+    drafts = context.read<DraftStore>();
+  } on ProviderNotFoundException {
+    drafts = null;
+  }
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    // The grab bar: the same top as every other sheet, and a swipe down
+    // that always closes it (the form's own scrolling cannot swallow it).
+    // The half-typed form is kept as a draft, so closing is never a loss.
+    showDragHandle: true,
     useSafeArea: true,
     useRootNavigator: true,
     builder: (_) => MultiProvider(
       providers: [
         ChangeNotifierProvider<ExpenseRepository>.value(value: repo),
         ChangeNotifierProvider<AuthState>.value(value: auth),
+        if (drafts != null) Provider<DraftStore>.value(value: drafts),
         if (settings != null)
           ChangeNotifierProvider<SettingsRepository>.value(value: settings),
       ],
@@ -72,6 +84,30 @@ class ExpenseFormSheet extends StatefulWidget {
 
 class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     with DiscardGuard<ExpenseFormSheet> {
+  // Only a new expense keeps a draft: an edit starts from the saved one.
+  @override
+  String? get draftSlot => widget.editing == null ? draftKey('expense') : null;
+
+  @override
+  Map<String, Object?> draftValues() => {
+    'amount': _amount.text,
+    'kind': _kind,
+    'method': _method,
+    'note': _note.text,
+    'day': _day.toIso8601String(),
+  };
+
+  @override
+  void applyDraft(Map<String, Object?> v) {
+    _amount.text = '${v['amount'] ?? ''}';
+    _kind = v['kind'] is String && (v['kind'] as String).isNotEmpty
+        ? v['kind'] as String
+        : null;
+    _method = '${v['method'] ?? _method}';
+    _note.text = '${v['note'] ?? ''}';
+    _day = DateTime.tryParse('${v['day'] ?? ''}') ?? _day;
+  }
+
   @override
   String formState() =>
       '${_amount.text}|$_kind|$_method|${_note.text}|${_day.year}-${_day.month}-${_day.day}';
@@ -171,6 +207,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
       _block = block;
     });
     if (ok) {
+      draftSaved();
       navigator.pop();
       messenger.showSnackBar(SnackBar(content: Text(saved)));
     } else if (block == ExpenseBlock.noAmount ||

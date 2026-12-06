@@ -41,7 +41,7 @@ class SecondHandListScreen extends StatefulWidget {
 
 class _SecondHandListScreenState extends State<SecondHandListScreen> {
   StockTab _tab = StockTab.available;
-  String _query = '';
+  String _query = SearchMemory.read('mobiles');
 
   /// A scan that lands here with an IMEI on the route opens the intake form
   /// straight away, prefilled.
@@ -156,6 +156,7 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
         children: [
           NavySearchBlock(
             key: const Key('mobiles-search'),
+            memoryKey: 'mobiles',
             hint: l10n.searchStock,
             onChanged: (v) => setState(() => _query = v),
             onScan: () => context.go('/scanner'),

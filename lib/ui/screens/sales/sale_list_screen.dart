@@ -53,7 +53,7 @@ class _SaleListScreenState extends State<SaleListScreen> {
     }
   }
 
-  String _query = '';
+  String _query = SearchMemory.read('sales');
 
   @override
   Widget build(BuildContext context) {
@@ -162,6 +162,7 @@ class _SaleListScreenState extends State<SaleListScreen> {
         children: [
           NavySearchBlock(
             fieldKey: const Key('sale-search'),
+            memoryKey: 'sales',
             hint: l10n.searchSales,
             onChanged: (v) => setState(() => _query = v),
           ),

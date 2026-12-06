@@ -18,7 +18,33 @@ import 'fact_icons.dart';
 
 /// The navy block under a page's top bar, holding its search box — the same
 /// shape as Home's. [onScan] puts a scan button at the end of the box.
-class NavySearchBlock extends StatelessWidget {
+/// WHAT WAS TYPED IN EACH LIST'S SEARCH BOX, KEPT FOR THE SESSION
+///
+/// Open a result from a search and come back: the list is rebuilt, and an
+/// empty box meant typing the same words again every time. A list that gives
+/// its search box a memory key finds its words here when it comes back. Kept
+/// in memory until the app is closed, never on disk.
+class SearchMemory {
+  SearchMemory._();
+
+  static final Map<String, String> _words = {};
+
+  static String read(String? key) => key == null ? '' : _words[key] ?? '';
+
+  static void write(String? key, String text) {
+    if (key == null) return;
+    if (text.isEmpty) {
+      _words.remove(key);
+    } else {
+      _words[key] = text;
+    }
+  }
+
+  /// Forget everything (a different person signed in).
+  static void clear() => _words.clear();
+}
+
+class NavySearchBlock extends StatefulWidget {
   const NavySearchBlock({
     super.key,
     required this.hint,
@@ -26,7 +52,13 @@ class NavySearchBlock extends StatelessWidget {
     this.onScan,
     this.trailing,
     this.fieldKey,
+    this.memoryKey,
   });
+
+  /// Names this list's words in [SearchMemory]: they are put back in the box
+  /// when the list is opened again, and the list reads them with
+  /// [SearchMemory.read] for its own first build.
+  final String? memoryKey;
 
   final String hint;
   final ValueChanged<String> onChanged;
@@ -37,8 +69,30 @@ class NavySearchBlock extends StatelessWidget {
   final Key? fieldKey;
 
   @override
+  State<NavySearchBlock> createState() => _NavySearchBlockState();
+}
+
+class _NavySearchBlockState extends State<NavySearchBlock> {
+  late final TextEditingController _text = TextEditingController(
+    text: SearchMemory.read(widget.memoryKey),
+  );
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _changed(String v) {
+    SearchMemory.write(widget.memoryKey, v);
+    widget.onChanged(v);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final onScan = widget.onScan;
+    final trailing = widget.trailing;
     // Home's search row on every list: a white box on the page, the scan
     // button a forest tile beside it.
     return ColoredBox(
@@ -49,17 +103,33 @@ class NavySearchBlock extends StatelessWidget {
           children: [
             Expanded(
               child: TextField(
-                key: fieldKey,
-                onChanged: onChanged,
+                key: widget.fieldKey,
+                controller: _text,
+                onChanged: (v) {
+                  _changed(v);
+                  setState(() {});
+                },
                 textInputAction: TextInputAction.search,
                 style: theme.textTheme.bodyLarge,
                 decoration: InputDecoration(
-                  hintText: hint,
+                  hintText: widget.hint,
                   hintMaxLines: 1,
                   prefixIcon: const Icon(
                     Icons.search,
                     color: AppTheme.textSecondary,
                   ),
+                  // A remembered search needs an easy way to wipe it.
+                  suffixIcon: widget.memoryKey == null || _text.text.isEmpty
+                      ? null
+                      : IconButton(
+                          key: const Key('search-clear'),
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            _text.clear();
+                            _changed('');
+                            setState(() {});
+                          },
+                        ),
                   border: _line,
                   enabledBorder: _line,
                   focusedBorder: _focused,
@@ -90,7 +160,7 @@ class NavySearchBlock extends StatelessWidget {
               const SizedBox(width: 4),
               IconTheme(
                 data: const IconThemeData(color: AppTheme.text),
-                child: trailing!,
+                child: trailing,
               ),
             ],
           ],

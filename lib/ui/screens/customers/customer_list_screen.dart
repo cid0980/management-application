@@ -27,7 +27,7 @@ class CustomerListScreen extends StatefulWidget {
 }
 
 class _CustomerListScreenState extends State<CustomerListScreen> {
-  String _query = '';
+  String _query = SearchMemory.read('customers');
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +50,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
         children: [
           NavySearchBlock(
             fieldKey: const Key('customer-search'),
+            memoryKey: 'customers',
             hint: context.l10n.searchNameOrNumber,
             onChanged: (v) => setState(() => _query = v),
           ),

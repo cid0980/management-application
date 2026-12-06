@@ -9872,5 +9872,7 @@
   },
   "dateOneYear": "1 year",
   "reportRangeFrom": "From which day?",
-  "reportRangeTo": "Until which day?"
+  "reportRangeTo": "Until which day?",
+  "settingsSounds": "Clicks and buzzes",
+  "settingsSoundsHelp": "A tick on the date wheels, a click and buzz when a scan is read or something is saved, two buzzes when it did not save. Follows this phone's touch sounds and vibration settings."
 }

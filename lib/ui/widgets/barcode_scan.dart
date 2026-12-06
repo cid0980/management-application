@@ -1,3 +1,5 @@
+import 'shop_sound.dart';
+
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -51,6 +53,7 @@ class _ScanDialogState extends State<_ScanDialog> {
       // A label's QR code is a link ending in the number; keep the number.
       final value = raw.contains('/scan/') ? raw.split('/scan/').last : raw;
       _done = true;
+      ShopSound.done();
       Navigator.of(context).pop(value);
       return;
     }

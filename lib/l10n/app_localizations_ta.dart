@@ -8215,4 +8215,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get reportRangeTo => 'எந்த நாள் வரை?';
+
+  @override
+  String get settingsSounds => 'கிளிக் மற்றும் அதிர்வு';
+
+  @override
+  String get settingsSoundsHelp =>
+      'தேதி சக்கரங்களில் டிக், ஸ்கேன் படித்ததும் அல்லது சேமித்ததும் கிளிக் மற்றும் அதிர்வு, சேமிக்காவிட்டால் இரண்டு அதிர்வு. இந்த போனின் தொடு ஒலி, அதிர்வு அமைப்பைப் பின்பற்றும்.';
 }

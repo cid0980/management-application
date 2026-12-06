@@ -1,3 +1,4 @@
+import 'shop_sound.dart';
 import '../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
@@ -136,6 +137,7 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
       // The same barcode stays in frame for several frames: ignoring a repeat
       // is what lets the second scan be a different number.
       if (raw == _first || raw == _second) continue;
+      ShopSound.done();
       setState(() {
         if (_first == null) {
           _first = raw;

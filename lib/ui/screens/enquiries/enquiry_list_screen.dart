@@ -36,7 +36,7 @@ class EnquiryListScreen extends StatefulWidget {
 
 class _EnquiryListScreenState extends State<EnquiryListScreen> {
   EnquiryTab _tab = EnquiryTab.open;
-  String _query = '';
+  String _query = SearchMemory.read('enquiries');
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +64,7 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
         children: [
           NavySearchBlock(
             fieldKey: const Key('enquiry-search'),
+            memoryKey: 'enquiries',
             hint: context.l10n.searchEnquiries,
             onChanged: (v) => setState(() => _query = v),
           ),

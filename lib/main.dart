@@ -1,3 +1,5 @@
+import 'ui/widgets/shop_sound.dart';
+
 import 'dart:async';
 
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -92,6 +94,7 @@ String? firebaseStartupError;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ShopSound.load();
   // The phone's own navigation bar, in the app's colours rather than black.
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(

@@ -13976,6 +13976,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Until which day?'**
   String get reportRangeTo;
+
+  /// No description provided for @settingsSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Clicks and buzzes'**
+  String get settingsSounds;
+
+  /// No description provided for @settingsSoundsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A tick on the date wheels, a click and buzz when a scan is read or something is saved, two buzzes when it did not save. Follows this phone\'s touch sounds and vibration settings.'**
+  String get settingsSoundsHelp;
 }
 
 class _AppLocalizationsDelegate

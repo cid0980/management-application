@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'input_sheet.dart';
+import 'shop_sound.dart';
 
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -95,16 +95,9 @@ String shopNameOf(BuildContext context) {
   }
 }
 
-/// The short buzz of a swipe reaching its line. Follows the phone's own
-/// touch-feedback setting; never throws.
+/// The short buzz of a swipe reaching its line (see [ShopSound]).
 @visibleForTesting
-void swipeBuzz() {
-  try {
-    HapticFeedback.mediumImpact();
-  } catch (_) {
-    // No vibration on this phone: the swipe works the same.
-  }
-}
+void swipeBuzz() => ShopSound.done();
 
 /// SWIPE TO CALL OR MESSAGE
 ///

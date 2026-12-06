@@ -1,3 +1,4 @@
+import '../../widgets/shop_sound.dart';
 import '../../widgets/busy_button.dart';
 import '../../../data/firestore_errors.dart';
 
@@ -2197,10 +2198,48 @@ class _RemindersSection extends StatelessWidget {
           l10n.settingsRepairAlarmsHelp,
           style: Theme.of(context).textTheme.bodySmall,
         ),
+        const SizedBox(height: 16),
+        const _SoundSwitch(),
         const SizedBox(height: 20),
         const PushCheck(),
         const SizedBox(height: 20),
         const NotificationCheck(),
+      ],
+    );
+  }
+}
+
+/// The one switch for every click and buzz the app makes (see [ShopSound]).
+class _SoundSwitch extends StatefulWidget {
+  const _SoundSwitch();
+
+  @override
+  State<_SoundSwitch> createState() => _SoundSwitchState();
+}
+
+class _SoundSwitchState extends State<_SoundSwitch> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile(
+          key: const Key('sounds-on'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.settingsSounds),
+          value: ShopSound.enabled,
+          onChanged: (on) {
+            ShopSound.setEnabled(on);
+            setState(() {});
+            // Hear what it is like, right now.
+            ShopSound.done();
+          },
+        ),
+        Text(
+          l10n.settingsSoundsHelp,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       ],
     );
   }

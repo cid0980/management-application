@@ -17,6 +17,7 @@ import '../../widgets/form_jump.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/input_sheet.dart';
+import '../../../domain/common/form_draft.dart';
 import '../../widgets/date_sheet.dart';
 
 /// Open the add / edit task form over the whole screen, bottom bar included.
@@ -24,16 +25,27 @@ Future<void> openTaskSheet(BuildContext context, {ShopTask? editing}) async {
   final repo = context.read<TaskRepository>();
   final auth = context.read<AuthState>();
   final shops = context.read<ShopRepository?>();
+  DraftStore? drafts;
+  try {
+    drafts = context.read<DraftStore>();
+  } on ProviderNotFoundException {
+    drafts = null;
+  }
 
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    // The grab bar: the same top as every other sheet, and a swipe down
+    // that always closes it (the form's own scrolling cannot swallow it).
+    // The half-typed form is kept as a draft, so closing is never a loss.
+    showDragHandle: true,
     useSafeArea: true,
     useRootNavigator: true,
     builder: (_) => MultiProvider(
       providers: [
         ChangeNotifierProvider<TaskRepository>.value(value: repo),
         ChangeNotifierProvider<AuthState>.value(value: auth),
+        if (drafts != null) Provider<DraftStore>.value(value: drafts),
       ],
       child: FractionallySizedBox(
         heightFactor: 0.95,
@@ -64,6 +76,38 @@ class TaskFormSheet extends StatefulWidget {
 
 class _TaskFormSheetState extends State<TaskFormSheet>
     with DiscardGuard<TaskFormSheet> {
+  // Only a new task keeps a draft: an edit starts from the saved one.
+  @override
+  String? get draftSlot => widget.editing == null ? draftKey('task') : null;
+
+  @override
+  Map<String, Object?> draftValues() => {
+    'title': _title.text,
+    'description': _description.text,
+    'assignedTo': _assignedTo,
+    'assignedToName': _assignedToName,
+    'frequency': _frequency.name,
+    'priority': _priority.name,
+    'due': _dueDate?.toIso8601String(),
+  };
+
+  @override
+  void applyDraft(Map<String, Object?> v) {
+    _title.text = '${v['title'] ?? ''}';
+    _description.text = '${v['description'] ?? ''}';
+    _assignedTo = '${v['assignedTo'] ?? ''}';
+    _assignedToName = '${v['assignedToName'] ?? ''}';
+    _frequency = TaskFrequency.values.firstWhere(
+      (f) => f.name == v['frequency'],
+      orElse: () => _frequency,
+    );
+    _priority = TaskPriority.values.firstWhere(
+      (p) => p.name == v['priority'],
+      orElse: () => _priority,
+    );
+    _dueDate = DateTime.tryParse('${v['due'] ?? ''}');
+  }
+
   @override
   String formState() =>
       '${_title.text}|${_description.text}|$_assignedTo|$_frequency|$_priority|$_dueDate';
@@ -132,6 +176,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
       _block = result.block;
     });
     if (result.ok) {
+      draftSaved();
       navigator.pop();
       messenger.showSnackBar(SnackBar(content: Text(saved)));
     } else if (result.block == TaskBlock.noTitle) {
