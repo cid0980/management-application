@@ -128,6 +128,66 @@ void tableRules() {
       expect(e.model, 'iPhone 11 A2221 2019');
     });
 
+    // The real rows of the loaded table, as the import report shows them.
+    test('the brand is not repeated and the first real name wins', () {
+      String model(String brand, String specs) =>
+          tacEntryFromMap('1', {'brand': brand, 'specs': specs})!.model;
+      expect(model('OPPO', 'OPPO A74, Oppo CPH2219'), 'A74');
+      expect(model('GOSUNCN', 'GOSUNCN, GOSUNCN ME3630-W'), 'ME3630-W');
+      expect(
+        model('SAMSUNG', 'SAMSUNG, SAMSUNG GALAXY TAB S9 5G'),
+        'Galaxy Tab S9 5G',
+      );
+      expect(
+        model('SAMSUNG', 'SAMSUNG GALAXY A3 (2016), Samsung SM-A310M2016'),
+        'Galaxy A3 (2016)',
+      );
+      expect(model('NOKIA', 'NOKIA 6210'), '6210');
+      expect(model('VIVO', 'VIVO Y19 5G, Vivo Mobile V2432'), 'Y19 5G');
+      expect(model('TCL', 'TCL FLIP 2, TCL Comm 4058G2024'), 'Flip 2');
+      expect(
+        model('LAVA', 'LAVA YUVA STAR 4-SMART 4 PLUS'),
+        'Yuva Star 4-SMART 4 Plus',
+      );
+    });
+
+    test('a model code is passed over for the name that follows it', () {
+      expect(
+        tacEntryFromMap('1', {
+          'brand': 'OPPO',
+          'specs': 'OPPO CPH2781, OPPO CPH2781, Oppo A6 Pro, 2025',
+        })!.model,
+        'A6 Pro',
+      );
+    });
+
+    test('capitals stay where they belong, mixed case is left alone', () {
+      expect(
+        modelFromSpecs('Sony', 'SONY XPERIA 10 III LITE, Sony PM-1354-BV'),
+        'Xperia 10 III Lite',
+      );
+      expect(
+        modelFromSpecs('Apple', 'iPhone 11 A2221 2019'),
+        'iPhone 11 A2221 2019',
+      );
+      expect(
+        modelFromSpecs('Samsung', 'Galaxy A54 5G LTE'),
+        'Galaxy A54 5G LTE',
+      );
+    });
+
+    test('with only a code there is nothing better, so the code is used', () {
+      expect(modelFromSpecs('Acme', 'ACME RM-1234'), 'RM-1234');
+    });
+
+    test('the device name has the brand once', () {
+      final e = tacEntryFromMap('86042705', {
+        'brand': 'OPPO',
+        'specs': 'OPPO A74, Oppo CPH2219',
+      })!;
+      expect(e.device, 'Oppo A74');
+    });
+
     test('an empty or missing row is no entry', () {
       expect(tacEntryFromMap('1', null), isNull);
       expect(tacEntryFromMap('1', {'brand': ' ', 'specs': ''}), isNull);

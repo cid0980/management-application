@@ -80,7 +80,72 @@ TacEntry? tacEntryFromMap(String tac, Map<String, Object?>? data) {
   final brand = (data['brand'] as String?)?.trim() ?? '';
   final specs = ((data['specs'] ?? data['model']) as String?)?.trim() ?? '';
   if (brand.isEmpty && specs.isEmpty) return null;
-  return TacEntry(tac: tac, brand: tidyBrand(brand), model: specs);
+  final tidy = tidyBrand(brand);
+  return TacEntry(tac: tac, brand: tidy, model: modelFromSpecs(tidy, specs));
+}
+
+/// The phone's name out of the loaded table's `specs` text.
+///
+/// The text is the source's own, and it repeats the brand and lists several
+/// names: `OPPO A74, Oppo CPH2219`, `SAMSUNG, SAMSUNG GALAXY TAB S9 5G`,
+/// `SAMSUNG GALAXY A3 (2016), Samsung SM-A310M2016`. The Model box wants one
+/// name without the brand in front of it, so:
+///
+/// - the parts between commas are looked at one by one;
+/// - a part that is only the brand is dropped, and the brand is cut off the
+///   front of the others;
+/// - the first part that is not a bare model code (`CPH2219`) or a year wins,
+///   because the marketing name comes before the code more often than not;
+///   when every part is a code, the first one is used;
+/// - a name the source wrote in capitals is put into ordinary letters.
+///
+/// A guess, like all of the table: the form stays editable.
+String modelFromSpecs(String brand, String specs) {
+  final b = brand.trim().toLowerCase();
+  String stripBrand(String part) {
+    final lower = part.toLowerCase();
+    if (b.isNotEmpty && lower.startsWith('$b ')) {
+      return part.substring(b.length).trim();
+    }
+    return part;
+  }
+
+  final parts = <String>[];
+  for (final raw in specs.split(',')) {
+    final part = raw.trim();
+    if (part.isEmpty || part.toLowerCase() == b) continue;
+    final stripped = stripBrand(part);
+    if (stripped.isEmpty || stripped.toLowerCase() == b) continue;
+    if (!parts.any((p) => p.toLowerCase() == stripped.toLowerCase())) {
+      parts.add(stripped);
+    }
+  }
+  if (parts.isEmpty) return specs.trim();
+  final code = RegExp(r'^[A-Za-z]{0,4}[- ]?\d{2,5}[A-Za-z0-9-]*$');
+  final year = RegExp(r'^(19|20)\d{2}$');
+  final name = parts.firstWhere(
+    (p) => !code.hasMatch(p) && !year.hasMatch(p),
+    orElse: () => parts.first,
+  );
+  return _tidyCaps(name);
+}
+
+/// "GALAXY TAB S9 5G" becomes "Galaxy Tab S9 5G". Only text with no lower-case
+/// letter is touched; a word with a digit (S9, 5G, SM-A546E) and the few that
+/// are always capitals (LTE, NFC, roman numerals) stay as they are.
+String _tidyCaps(String text) {
+  if (text.contains(RegExp(r'[a-z]'))) return text;
+  const alwaysCaps = {'LTE', 'NFC', 'FE', 'GT', 'SE', 'XL', 'HD', 'TV', 'UI'};
+  String word(String w) {
+    if (w.contains(RegExp(r'\d')) ||
+        alwaysCaps.contains(w) ||
+        RegExp(r'^[IVX]+$').hasMatch(w)) {
+      return w;
+    }
+    return w.isEmpty ? w : w[0] + w.substring(1).toLowerCase();
+  }
+
+  return text.split(' ').map(word).join(' ');
 }
 
 /// What a scan may put into a form, and what it must leave alone.

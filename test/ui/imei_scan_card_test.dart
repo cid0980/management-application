@@ -54,7 +54,7 @@ class _HarnessState extends State<_Harness> {
   );
 }
 
-Future<_HarnessState> pump(
+Future<_HarnessState> _pump(
   WidgetTester tester, {
   required (String, String?)? scanned,
   String brand = '',
@@ -91,14 +91,14 @@ void main() {
   testWidgets('before a scan it says what to do and offers the button', (
     tester,
   ) async {
-    await pump(tester, scanned: null, tacs: table(null));
+    await _pump(tester, scanned: null, tacs: table(null));
     expect(find.text('Scan the IMEI first'), findsOneWidget);
     expect(find.text('Scan IMEI'), findsOneWidget);
     expect(find.byKey(const Key('imei-top-number')), findsNothing);
   });
 
   testWidgets('a scan fills the IMEI, brand and model below', (tester) async {
-    await pump(
+    await _pump(
       tester,
       scanned: ('359999111234567', null),
       tacs: table({'brand': 'SAMSUNG', 'specs': 'Galaxy M35 SM-M356B 2024'}),
@@ -115,7 +115,7 @@ void main() {
   });
 
   testWidgets('a box with two IMEIs fills both', (tester) async {
-    await pump(
+    await _pump(
       tester,
       scanned: ('359999111234567', '359999111234575'),
       tacs: table(null),
@@ -126,7 +126,7 @@ void main() {
   });
 
   testWidgets('the shop spelling of the brand is used', (tester) async {
-    await pump(
+    await _pump(
       tester,
       scanned: ('359999111234567', null),
       tacs: table({'brand': 'ONEPLUS', 'specs': 'Nord CE 4'}),
@@ -137,7 +137,7 @@ void main() {
 
   testWidgets('typed words are never replaced; the card says so and offers '
       'the list', (tester) async {
-    await pump(
+    await _pump(
       tester,
       scanned: ('359999111234567', null),
       brand: 'Vivo',
@@ -160,7 +160,7 @@ void main() {
 
   testWidgets('a model not in the list says to type it, and leaves the boxes '
       'alone', (tester) async {
-    await pump(tester, scanned: ('359999111234567', null), tacs: table(null));
+    await _pump(tester, scanned: ('359999111234567', null), tacs: table(null));
     await scan(tester);
     expect(text(tester, 'imei'), '359999111234567');
     expect(text(tester, 'brand'), '');
@@ -169,7 +169,7 @@ void main() {
 
   testWidgets('a list that cannot be reached says so, and the IMEI still '
       'goes in', (tester) async {
-    await pump(
+    await _pump(
       tester,
       scanned: ('359999111234567', null),
       tacs: FirestoreTacRegistry(fetch: (_) async => throw 'offline'),
@@ -185,7 +185,7 @@ void main() {
   testWidgets('with no model list at all the IMEI still goes in', (
     tester,
   ) async {
-    await pump(tester, scanned: ('359999111234567', null));
+    await _pump(tester, scanned: ('359999111234567', null));
     await scan(tester);
     expect(text(tester, 'imei'), '359999111234567');
     expect(find.byKey(const Key('imei-top-result')), findsNothing);
@@ -194,7 +194,7 @@ void main() {
   testWidgets('a number whose last digit does not add up is flagged', (
     tester,
   ) async {
-    await pump(tester, scanned: ('359999111234568', null), tacs: table(null));
+    await _pump(tester, scanned: ('359999111234568', null), tacs: table(null));
     await scan(tester);
     expect(find.byKey(const Key('imei-top-digit')), findsOneWidget);
   });
@@ -202,7 +202,7 @@ void main() {
   testWidgets('closing the camera without a scan changes nothing', (
     tester,
   ) async {
-    await pump(
+    await _pump(
       tester,
       scanned: null,
       tacs: table({'brand': 'A', 'specs': 'B'}),
