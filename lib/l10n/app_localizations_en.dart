@@ -8262,4 +8262,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get imeiTopCheckDigit =>
       'The last digit of this IMEI does not add up. Scan again or check the number.';
+
+  @override
+  String idScanFrontOf(String card) {
+    return 'Photograph the FRONT of the $card';
+  }
+
+  @override
+  String get idScanCardAadhaar => 'Aadhaar card';
+
+  @override
+  String get idScanCardPan => 'PAN card';
+
+  @override
+  String get idScanCardVoter => 'Voter ID card';
+
+  @override
+  String get idScanCardLicence => 'driving licence';
 }

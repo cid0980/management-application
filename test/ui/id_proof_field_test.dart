@@ -172,4 +172,116 @@ void main() {
     expect(got, isNull);
     expect(c.text, 'Aadhaar');
   });
+
+  group('the other cards the camera can read', () {
+    Future<void> scan(
+      WidgetTester tester,
+      String type, {
+      int photos = 2,
+    }) async {
+      await tester.ensureVisible(find.byKey(Key('idp-type-$type')));
+      await tester.tap(find.byKey(Key('idp-type-$type')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('idp-scan')));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < photos; i++) {
+        await tester.tap(find.byKey(const Key('idp-scan-go')));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    Future<void> use(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(const Key('idp-scan-use')));
+      await tester.tap(find.byKey(const Key('idp-scan-use')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('PAN: one photo, then the check, then the number is kept', (
+      tester,
+    ) async {
+      var reads = 0;
+      AadhaarDetails? got;
+      final c = await _pump(
+        tester,
+        readCard: () async {
+          reads++;
+          return 'INCOME TAX DEPARTMENT\nABCDE1234F\nName\nRAMESH KUMAR\n'
+              "Father's Name\nSURESH KUMAR\nDate of Birth\n12/05/1990";
+        },
+        onScanned: (d) => got = d,
+      );
+      await scan(tester, 'PAN', photos: 1);
+      // A PAN has only a front: no question about the back.
+      expect(find.text('Now the BACK of the card'), findsNothing);
+      expect(reads, 1);
+      expect(find.byKey(const Key('idp-scan-gender')), findsNothing);
+      await use(tester);
+      expect(c.text, 'PAN ABCDE1234F');
+      expect(got!.type, 'PAN');
+      expect(got!.name, 'Ramesh Kumar');
+      expect(got!.relative, 'Suresh Kumar');
+      expect(got!.toText(), contains('PAN number: ABCDE1234F'));
+    });
+
+    testWidgets('driving licence: front, back, and its own number', (
+      tester,
+    ) async {
+      var reads = 0;
+      AadhaarDetails? got;
+      final c = await _pump(
+        tester,
+        readCard: () async => reads++ == 0
+            ? 'Driving Licence\nDL No: TN01 20110012345\nName: RAMESH KUMAR\n'
+                  'DOB: 12-05-1990'
+            : 'Address: 12, ANNA STREET, MADURAI - 625001',
+        onScanned: (d) => got = d,
+      );
+      await scan(tester, 'Driving License');
+      await use(tester);
+      expect(c.text, 'Driving License TN0120110012345');
+      expect(got!.type, 'Driving License');
+      expect(got!.address, contains('MADURAI'));
+      expect(got!.toText(), contains('Driving licence number'));
+    });
+
+    testWidgets('voter ID: the card asks for its own front', (tester) async {
+      await _pump(
+        tester,
+        readCard: () async => 'ABC1234567\nElector\'s Name : Ramesh Kumar',
+        onScanned: (_) {},
+      );
+      await tester.ensureVisible(find.byKey(const Key('idp-type-Voter ID')));
+      await tester.tap(find.byKey(const Key('idp-type-Voter ID')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('idp-scan')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Photograph the FRONT of the Voter ID card'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Other has no camera button', (tester) async {
+      await _pump(tester, readCard: () async => '', onScanned: (_) {});
+      await tester.ensureVisible(find.byKey(const Key('idp-type-Other')));
+      await tester.tap(find.byKey(const Key('idp-type-Other')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('idp-scan')), findsNothing);
+    });
+
+    testWidgets('a PAN photo with no PAN in it says so and keeps nothing', (
+      tester,
+    ) async {
+      AadhaarDetails? got;
+      final c = await _pump(
+        tester,
+        readCard: () async => '~~ ##',
+        onScanned: (d) => got = d,
+      );
+      await scan(tester, 'PAN', photos: 1);
+      expect(find.textContaining('Nothing could be read'), findsOneWidget);
+      expect(got, isNull);
+      expect(c.text, 'PAN');
+    });
+  });
 }

@@ -13922,6 +13922,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The last digit of this IMEI does not add up. Scan again or check the number.'**
   String get imeiTopCheckDigit;
+
+  /// Reading an ID card with the camera
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph the FRONT of the {card}'**
+  String idScanFrontOf(String card);
+
+  /// Reading an ID card with the camera
+  ///
+  /// In en, this message translates to:
+  /// **'Aadhaar card'**
+  String get idScanCardAadhaar;
+
+  /// Reading an ID card with the camera
+  ///
+  /// In en, this message translates to:
+  /// **'PAN card'**
+  String get idScanCardPan;
+
+  /// Reading an ID card with the camera
+  ///
+  /// In en, this message translates to:
+  /// **'Voter ID card'**
+  String get idScanCardVoter;
+
+  /// Reading an ID card with the camera
+  ///
+  /// In en, this message translates to:
+  /// **'driving licence'**
+  String get idScanCardLicence;
 }
 
 class _AppLocalizationsDelegate

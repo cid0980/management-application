@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../data/text_reading/text_reader.dart';
 import '../../domain/customers/aadhaar_text.dart';
 import '../../domain/customers/customer.dart' show kIdTypes;
+import '../../domain/customers/id_card_text.dart';
 import '../../domain/customers/id_proof.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/rule_messages.dart';
@@ -19,9 +20,10 @@ import 'shop_ui.dart';
 /// Aadhaar is twelve digits on the number pad and nothing else; PAN is
 /// capital letters and digits; "Other" is free.
 ///
-/// For an Aadhaar card the camera can read the card (front, then back) and
-/// hand the name, birth date, parent and address to [onScanned] after the
-/// person has checked them.
+/// For an Aadhaar, PAN, voter ID or driving licence the camera can read the
+/// card (front, then back; a PAN has only a front) and hand the name, birth
+/// date, parent and address to [onScanned] after the person has checked them.
+/// The number is the dependable part; the rest depends on the card's layout.
 ///
 /// Keys: `<keyPrefix>-type-<kind>` for the kinds, `<keyPrefix>` for the
 /// number box, `<keyPrefix>-scan` for the camera button.
@@ -41,7 +43,8 @@ class IdProofField extends StatefulWidget {
   /// A problem the form found (an ID needed and missing).
   final String? errorText;
 
-  /// The checked details of a scanned Aadhaar card. Null: no camera button.
+  /// The checked details of a scanned card (its `type` says which kind). Null:
+  /// no camera button.
   final ValueChanged<AadhaarDetails>? onScanned;
 
   /// Reads one photo's text; the phone camera unless a test gives its own.
@@ -99,15 +102,33 @@ class _IdProofFieldState extends State<IdProofField> {
     _write();
   }
 
+  String _cardName(String type) {
+    final l10n = context.l10n;
+    return switch (type) {
+      kPan => l10n.idScanCardPan,
+      'Voter ID' => l10n.idScanCardVoter,
+      'Driving License' => l10n.idScanCardLicence,
+      _ => l10n.idScanCardAadhaar,
+    };
+  }
+
   Future<void> _scan() async {
     final read = widget.readCard ?? readTextWithCamera;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final front = await _askAndRead(l10n.idScanFront, read, canSkip: false);
+    final type = _type;
+    final front = await _askAndRead(
+      l10n.idScanFrontOf(_cardName(type)),
+      read,
+      canSkip: false,
+    );
     if (front == null || !mounted) return;
-    final back = await _askAndRead(l10n.idScanBack, read, canSkip: true);
-    if (!mounted) return;
-    final found = parseAadhaar(front: front, back: back ?? '');
+    String? back = '';
+    if (idHasBackToRead(type)) {
+      back = await _askAndRead(l10n.idScanBack, read, canSkip: true);
+      if (!mounted) return;
+    }
+    final found = parseIdCard(type, front: front, back: back ?? '');
     if (found.isEmpty) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.idScanNothing)));
       return;
@@ -121,8 +142,8 @@ class _IdProofFieldState extends State<IdProofField> {
     );
     if (checked == null || !mounted) return;
     setState(() {
-      _type = kAadhaar;
-      _number.text = cleanIdNumber(kAadhaar, checked.number);
+      _type = checked.type;
+      _number.text = cleanIdNumber(checked.type, checked.number);
       _touched = true;
     });
     _write();
@@ -180,7 +201,7 @@ class _IdProofFieldState extends State<IdProofField> {
         (problem == null ? null : ruleText(context, problem));
     final canScan =
         widget.onScanned != null &&
-        _type == kAadhaar &&
+        idCanBeRead(_type) &&
         (widget.readCard != null || canReadText);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,6 +313,7 @@ class _ScanReviewState extends State<_ScanReview> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final k = widget.keyPrefix;
+    final type = widget.found.type;
     Widget box(
       String key,
       TextEditingController c,
@@ -319,15 +341,24 @@ class _ScanReviewState extends State<_ScanReview> {
           const SizedBox(height: 14),
           box('name', _name, l10n.name),
           box('dob', _dob, l10n.idScanDob),
-          box('gender', _gender, l10n.idScanGender),
+          // PAN and driving licences have no gender line; Aadhaar and voter
+          // ID do.
+          if (type == kAadhaar || type == 'Voter ID')
+            box('gender', _gender, l10n.idScanGender),
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: TextField(
               key: Key('$k-scan-number'),
               controller: _number,
-              keyboardType: TextInputType.number,
-              maxLength: kAadhaarDigits,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: idIsNumeric(type)
+                  ? TextInputType.number
+                  : TextInputType.text,
+              textCapitalization: TextCapitalization.characters,
+              maxLength: idMaxLength(type),
+              inputFormatters: [
+                if (idIsNumeric(type)) FilteringTextInputFormatter.digitsOnly,
+                _IdFormatter(() => type),
+              ],
               decoration: InputDecoration(labelText: l10n.idNumberLabel),
             ),
           ),

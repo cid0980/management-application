@@ -8050,4 +8050,21 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get imeiTopCheckDigit =>
       'इस IMEI का आख़िरी अंक मेल नहीं खाता। फिर से स्कैन करें या नंबर जाँचें।';
+
+  @override
+  String idScanFrontOf(String card) {
+    return '$card के आगे वाले हिस्से की फ़ोटो लें';
+  }
+
+  @override
+  String get idScanCardAadhaar => 'आधार कार्ड';
+
+  @override
+  String get idScanCardPan => 'पैन कार्ड';
+
+  @override
+  String get idScanCardVoter => 'वोटर आईडी कार्ड';
+
+  @override
+  String get idScanCardLicence => 'ड्राइविंग लाइसेंस';
 }

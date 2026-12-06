@@ -9836,5 +9836,30 @@
   "imeiTopCheckDigit": "The last digit of this IMEI does not add up. Scan again or check the number.",
   "@imeiTopCheckDigit": {
     "description": "Scan the IMEI first, at the top of a form"
+  },
+  "idScanFrontOf": "Photograph the FRONT of the {card}",
+  "@idScanFrontOf": {
+    "description": "Reading an ID card with the camera",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "idScanCardAadhaar": "Aadhaar card",
+  "@idScanCardAadhaar": {
+    "description": "Reading an ID card with the camera"
+  },
+  "idScanCardPan": "PAN card",
+  "@idScanCardPan": {
+    "description": "Reading an ID card with the camera"
+  },
+  "idScanCardVoter": "Voter ID card",
+  "@idScanCardVoter": {
+    "description": "Reading an ID card with the camera"
+  },
+  "idScanCardLicence": "driving licence",
+  "@idScanCardLicence": {
+    "description": "Reading an ID card with the camera"
   }
 }

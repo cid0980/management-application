@@ -8184,4 +8184,21 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get imeiTopCheckDigit =>
       'இந்த IMEI-யின் கடைசி எண் பொருந்தவில்லை. மீண்டும் ஸ்கேன் செய்யவும் அல்லது எண்ணைச் சரிபார்க்கவும்.';
+
+  @override
+  String idScanFrontOf(String card) {
+    return '$card முன் பக்கத்தை புகைப்படம் எடுக்கவும்';
+  }
+
+  @override
+  String get idScanCardAadhaar => 'ஆதார் அட்டை';
+
+  @override
+  String get idScanCardPan => 'பான் அட்டை';
+
+  @override
+  String get idScanCardVoter => 'வாக்காளர் அட்டை';
+
+  @override
+  String get idScanCardLicence => 'ஓட்டுநர் உரிமம்';
 }

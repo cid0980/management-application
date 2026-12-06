@@ -2298,5 +2298,10 @@
   "imeiTopCouldNot": "अभी मॉडल की सूची नहीं देख पाए। ब्रांड और मॉडल नीचे टाइप करें।",
   "imeiTopDiffers": "सूची में {device} है। नीचे जो टाइप है वह अलग है।",
   "imeiTopUse": "सूची वाला लें",
-  "imeiTopCheckDigit": "इस IMEI का आख़िरी अंक मेल नहीं खाता। फिर से स्कैन करें या नंबर जाँचें।"
+  "imeiTopCheckDigit": "इस IMEI का आख़िरी अंक मेल नहीं खाता। फिर से स्कैन करें या नंबर जाँचें।",
+  "idScanFrontOf": "{card} के आगे वाले हिस्से की फ़ोटो लें",
+  "idScanCardAadhaar": "आधार कार्ड",
+  "idScanCardPan": "पैन कार्ड",
+  "idScanCardVoter": "वोटर आईडी कार्ड",
+  "idScanCardLicence": "ड्राइविंग लाइसेंस"
 }

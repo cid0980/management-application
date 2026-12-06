@@ -10,6 +10,7 @@ library;
 
 class AadhaarDetails {
   const AadhaarDetails({
+    this.type = 'Aadhaar',
     this.name = '',
     this.dob = '',
     this.gender = '',
@@ -19,6 +20,11 @@ class AadhaarDetails {
     this.address = '',
     this.pincode = '',
   });
+
+  /// Which card this was read from: Aadhaar, PAN, Voter ID or Driving
+  /// License. The class began as the Aadhaar reader and now holds the details
+  /// of any of them (see id_card_text.dart); the unused parts stay empty.
+  final String type;
 
   final String name;
 
@@ -44,6 +50,7 @@ class AadhaarDetails {
       address.isEmpty;
 
   AadhaarDetails copyWith({
+    String? type,
     String? name,
     String? dob,
     String? gender,
@@ -53,6 +60,7 @@ class AadhaarDetails {
     String? address,
     String? pincode,
   }) => AadhaarDetails(
+    type: type ?? this.type,
     name: name ?? this.name,
     dob: dob ?? this.dob,
     gender: gender ?? this.gender,
@@ -78,13 +86,19 @@ class AadhaarDetails {
       'C/O' => 'Care of',
       _ => 'Parent / guardian',
     };
+    final numberLabel = switch (type) {
+      'PAN' => 'PAN number',
+      'Voter ID' => 'Voter ID number',
+      'Driving License' => 'Driving licence number',
+      _ => 'Aadhaar number',
+    };
     final lines = <(String, String)>[
       ('Name', name),
       ('Date of birth', dob),
       ('Gender', gender),
       (relationLabel, relative),
       ('Address', address),
-      ('Aadhaar number', spaced),
+      (numberLabel, spaced),
     ];
     return [
       for (final l in lines)
