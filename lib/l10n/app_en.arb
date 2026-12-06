@@ -9861,5 +9861,16 @@
   "idScanCardLicence": "driving licence",
   "@idScanCardLicence": {
     "description": "Reading an ID card with the camera"
-  }
+  },
+  "dateMonthsCount": "{count, plural, =1{1 month} other{{count} months}}",
+  "@dateMonthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dateOneYear": "1 year",
+  "reportRangeFrom": "From which day?",
+  "reportRangeTo": "Until which day?"
 }

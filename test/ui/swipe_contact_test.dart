@@ -61,6 +61,60 @@ void main() {
     },
   );
 
+  group('a buzz when the swipe reaches its line', () {
+    final buzzes = <String>[];
+    setUp(() {
+      buzzes.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            if (call.method == 'HapticFeedback.vibrate') {
+              buzzes.add('${call.arguments}');
+            }
+            return null;
+          });
+    });
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    testWidgets('right and left each buzz once, not again as the row returns', (
+      tester,
+    ) async {
+      await pump(tester, '9876543210');
+      await tester.drag(find.text('Galaxy A54'), const Offset(500, 0));
+      await tester.pumpAndSettle();
+      expect(buzzes, hasLength(1));
+      await tester.drag(find.text('Galaxy A54'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(buzzes, hasLength(2));
+    });
+
+    testWidgets('a wobble that never reaches the line does not buzz', (
+      tester,
+    ) async {
+      await pump(tester, '9876543210');
+      await tester.drag(find.text('Galaxy A54'), const Offset(60, 0));
+      await tester.pumpAndSettle();
+      expect(buzzes, isEmpty);
+    });
+
+    testWidgets('letting go before the line buzzes nothing and rings nobody', (
+      tester,
+    ) async {
+      await pump(tester, '9876543210');
+      final g = await tester.startGesture(
+        tester.getCenter(find.text('Galaxy A54')),
+      );
+      await g.moveBy(const Offset(150, 0));
+      await tester.pump();
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(buzzes, isEmpty);
+      expect(opened, isEmpty);
+    });
+  });
+
   testWidgets('a small sideways wobble while scrolling rings nobody', (
     tester,
   ) async {

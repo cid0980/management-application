@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/printing/documents.dart';
 import 'package:fm_shop/data/printing/print_look_store.dart';
+import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/printing/print_samples.dart';
 import 'package:fm_shop/domain/printing/label_design.dart';
 import 'package:fm_shop/domain/printing/print_look.dart';
@@ -131,7 +132,79 @@ void main() {
     });
   });
 
-  group('kept on this phone only', () {
+  group('one design for the whole shop', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    Future<PrintLookStore> phone(InMemorySettingsStore shop) async {
+      // Each phone has its own settings file, as in real life.
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      return PrintLookStore(prefs)..attach(shop);
+    }
+
+    test(
+      'what the owner chooses and edits is what every phone prints',
+      () async {
+        final shop = InMemorySettingsStore();
+        final owner = await phone(shop);
+        final staff = await phone(shop);
+        expect(staff.chosen(PrintDoc.bill), 0);
+
+        await owner.choose(PrintDoc.bill, 2);
+        await owner.save(
+          PrintDoc.bill,
+          2,
+          owner.lookOf(PrintDoc.bill, 2).copyWith(accent: 0xB91C1C),
+        );
+        await owner.chooseLabel(1);
+
+        expect(staff.chosen(PrintDoc.bill), 2);
+        expect(staff.current(PrintDoc.bill).accent, 0xB91C1C);
+        expect(staff.isEdited(PrintDoc.bill, 2), isTrue);
+        expect(staff.labelChosen(), 1);
+        // A paper nobody touched is still the ready design.
+        expect(
+          staff.current(PrintDoc.payslip),
+          presetLook(PrintDoc.payslip, 0),
+        );
+      },
+    );
+
+    test('a staff phone with an old local choice follows the shop', () async {
+      final shop = InMemorySettingsStore();
+      SharedPreferences.setMockInitialValues({'print.chosen.bill': 3});
+      final staff = PrintLookStore(await SharedPreferences.getInstance())
+        ..attach(shop);
+      expect(staff.chosen(PrintDoc.bill), 3, reason: 'nothing shared yet');
+      await shop.setPrintLooks({'print_chosen_bill': 1});
+      expect(staff.chosen(PrintDoc.bill), 1, reason: 'the shop wins');
+    });
+
+    test(
+      'an owner\'s earlier local setup goes up with the next change',
+      () async {
+        final shop = InMemorySettingsStore();
+        SharedPreferences.setMockInitialValues({'print.chosen.bill': 3});
+        final owner = PrintLookStore(await SharedPreferences.getInstance())
+          ..attach(shop);
+        await owner.choose(PrintDoc.payslip, 1);
+        final other = await phone(shop);
+        expect(other.chosen(PrintDoc.bill), 3);
+        expect(other.chosen(PrintDoc.payslip), 1);
+      },
+    );
+
+    test('a refused save leaves the phone on what the shop said', () async {
+      final shop = InMemorySettingsStore();
+      final owner = await phone(shop);
+      await owner.choose(PrintDoc.bill, 1);
+      shop.failWith = 'No permission';
+      await owner.choose(PrintDoc.bill, 2);
+      expect(owner.chosen(PrintDoc.bill), 1);
+    });
+  });
+
+  group('kept per phone until the shop has its own', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
     test('a new phone starts with the first design for everything', () async {

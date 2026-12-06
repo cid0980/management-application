@@ -423,6 +423,8 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     _settings = scope == null
         ? InMemorySettingsStore()
         : FirestoreSettingsStore(scope: scope);
+    // Print designs are the shop's: whatever the owner chose, everyone prints.
+    _looks.attach(_settings);
 
     _printer = ShopPrintServer(
       prefs: _labelPrinter,

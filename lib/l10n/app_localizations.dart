@@ -13952,6 +13952,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'driving licence'**
   String get idScanCardLicence;
+
+  /// No description provided for @dateMonthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String dateMonthsCount(int count);
+
+  /// No description provided for @dateOneYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get dateOneYear;
+
+  /// No description provided for @reportRangeFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From which day?'**
+  String get reportRangeFrom;
+
+  /// No description provided for @reportRangeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Until which day?'**
+  String get reportRangeTo;
 }
 
 class _AppLocalizationsDelegate

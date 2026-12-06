@@ -3143,6 +3143,8 @@ class _DateField extends StatelessWidget {
             initial: DateTime.tryParse(controller.text) ?? now,
             first: DateTime(now.year - 2),
             last: DateTime(now.year + 3),
+            // A warranty is a length of time: 1, 3, 6 months, 1 year.
+            afterMonths: const [1, 3, 6, 12],
           );
           if (picked != null) {
             controller.text = picked.toIso8601String().substring(0, 10);

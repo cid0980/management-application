@@ -23,7 +23,6 @@ library;
 import '../domain/shops/shop.dart';
 import 'firestore_errors.dart';
 
-
 import 'package:flutter/foundation.dart';
 
 import '../domain/settings/option_learning.dart';
@@ -127,6 +126,10 @@ abstract class SettingsRepository extends ChangeNotifier {
   /// What the shop's paper says besides its name: hours, terms, warranty
   /// wording, watermark, footer (see print_details.dart).
   Future<OptionWriteResult> setPrintDetails(PrintDetails details);
+
+  /// The shop's chosen paper designs and the owner's changes to them, for
+  /// every member to print with (see [ShopSettings.printLooks]).
+  Future<OptionWriteResult> setPrintLooks(Map<String, Object?> looks);
 
   /// The shop's logo for its paper: a small picture, kept in its own
   /// document so the settings every phone listens to stay small. Null when
@@ -386,6 +389,14 @@ class InMemorySettingsStore extends ChangeNotifier
       updatedAt: DateTime.now(),
     );
     notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setPrintLooks(Map<String, Object?> looks) async {
+    if (failWith != null) return OptionWriteResult.failed(failWith!);
+    _settings = _settings.copyWith(printLooks: looks);
+    _touch();
     return const OptionWriteResult.written(1);
   }
 

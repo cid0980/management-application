@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/widgets/date_sheet.dart';
@@ -66,7 +67,7 @@ void main() {
     expect(got, today().subtract(const Duration(days: 1)));
   });
 
-  testWidgets('any other day: a tap on the month closes it with that day', (
+  testWidgets('any other day: the wheels open on the day and Done keeps it', (
     tester,
   ) async {
     final ctx = await host(tester);
@@ -79,15 +80,94 @@ void main() {
       last: DateTime(now.year + 1),
     ).then((d) => got = d);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('date-calendar')),
-        matching: find.text('15'),
+    // No calendar grid: day, month and year turn like the time wheel.
+    expect(find.byType(CalendarDatePicker), findsNothing);
+    expect(find.byKey(const Key('date-calendar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('date-done')));
+    await tester.pumpAndSettle();
+    expect(got, DateTime(now.year, now.month, 1));
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  testWidgets('turning the day wheel changes the day Done keeps', (
+    tester,
+  ) async {
+    final ctx = await host(tester);
+    DateTime? got;
+    pickDateSheet(
+      ctx,
+      initial: DateTime(2026, 6, 10),
+      first: DateTime(2020),
+      last: DateTime(2030),
+    ).then((d) => got = d);
+    await tester.pumpAndSettle();
+    // The wheels run day, month, year: drag the day (10) up two rows.
+    await tester.drag(find.text('10'), const Offset(0, -64));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('date-done')));
+    await tester.pumpAndSettle();
+    expect(got, DateTime(2026, 6, 12));
+  });
+
+  testWidgets('each row the day wheel passes makes a tick', (tester) async {
+    final sounds = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemSound.play') sounds.add('${call.arguments}');
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
       ),
     );
+    final ctx = await host(tester);
+    pickDateSheet(
+      ctx,
+      initial: DateTime(2026, 6, 10),
+      first: DateTime(2020),
+      last: DateTime(2030),
+    );
     await tester.pumpAndSettle();
-    expect(got, DateTime(now.year, now.month, 15));
-    expect(find.byType(BottomSheet), findsNothing);
+    await tester.drag(find.text('10'), const Offset(0, -64));
+    await tester.pumpAndSettle();
+    expect(sounds, isNotEmpty);
+    expect(sounds.every((s) => s.contains('click')), isTrue);
+  });
+
+  testWidgets('a warranty offers 1, 3 and 6 months and a year, not tomorrow', (
+    tester,
+  ) async {
+    final ctx = await host(tester);
+    final now = DateTime.now();
+    DateTime? got;
+    pickDateSheet(
+      ctx,
+      initial: now,
+      first: DateTime(now.year - 2),
+      last: DateTime(now.year + 3),
+      afterMonths: const [1, 3, 6, 12],
+    ).then((d) => got = d);
+    await tester.pumpAndSettle();
+    expect(find.text('1 month'), findsOneWidget);
+    expect(find.text('3 months'), findsOneWidget);
+    expect(find.text('6 months'), findsOneWidget);
+    expect(find.text('1 year'), findsOneWidget);
+    expect(find.byKey(const Key('date-tomorrow')), findsNothing);
+    expect(find.byKey(const Key('date-today')), findsNothing);
+    await tester.tap(find.byKey(const Key('date-months3')));
+    await tester.pumpAndSettle();
+    expect(got, addMonthsTo(today(), 3));
+  });
+
+  test('months added never run past the end of the month', () {
+    expect(addMonthsTo(DateTime(2026, 1, 31), 1), DateTime(2026, 2, 28));
+    expect(addMonthsTo(DateTime(2027, 8, 31), 6), DateTime(2028, 2, 29));
+    expect(addMonthsTo(DateTime(2026, 12, 6), 1), DateTime(2027, 1, 6));
+    expect(addMonthsTo(DateTime(2026, 12, 6), 12), DateTime(2027, 12, 6));
   });
 
   for (final lang in ['ta', 'hi', 'en']) {

@@ -211,6 +211,12 @@ await check('the admin can', () =>
 await check('staff cannot change what the shop prints', () =>
   assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
     { printDetails: { footer: 'Pay me' } })));
+await check('staff cannot change which paper design the shop prints with', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { printLooks: { print_chosen_bill: 3 } })));
+await check('the admin can choose the paper designs for everyone', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { printLooks: { print_chosen_bill: 2 } })));
 await check('nor set its logo', () =>
   assertFails(setDoc(doc(staffDb, 'shops/shop-a/settings/printLogo'),
     { logoData: 'AAAA' })));

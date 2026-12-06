@@ -8067,4 +8067,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get idScanCardLicence => 'ड्राइविंग लाइसेंस';
+
+  @override
+  String dateMonthsCount(int count) {
+    return '$count महीना';
+  }
+
+  @override
+  String get dateOneYear => '1 साल';
+
+  @override
+  String get reportRangeFrom => 'किस दिन से?';
+
+  @override
+  String get reportRangeTo => 'किस दिन तक?';
 }

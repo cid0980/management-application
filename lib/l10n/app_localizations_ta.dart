@@ -8201,4 +8201,18 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get idScanCardLicence => 'ஓட்டுநர் உரிமம்';
+
+  @override
+  String dateMonthsCount(int count) {
+    return '$count மாதம்';
+  }
+
+  @override
+  String get dateOneYear => '1 வருடம்';
+
+  @override
+  String get reportRangeFrom => 'எந்த நாளிலிருந்து?';
+
+  @override
+  String get reportRangeTo => 'எந்த நாள் வரை?';
 }

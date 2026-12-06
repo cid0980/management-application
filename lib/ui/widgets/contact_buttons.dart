@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'input_sheet.dart';
 
@@ -94,6 +95,17 @@ String shopNameOf(BuildContext context) {
   }
 }
 
+/// The short buzz of a swipe reaching its line. Follows the phone's own
+/// touch-feedback setting; never throws.
+@visibleForTesting
+void swipeBuzz() {
+  try {
+    HapticFeedback.mediumImpact();
+  } catch (_) {
+    // No vibration on this phone: the swipe works the same.
+  }
+}
+
 /// SWIPE TO CALL OR MESSAGE
 ///
 /// A row in a list of people's records (a repair, an enquiry) slides: to the
@@ -164,6 +176,13 @@ class SwipeToContact extends StatelessWidget {
         l10n.contactWhatsApp,
         const Color(0xFF128C4A),
       ),
+      // A short buzz the moment the swipe goes far enough that letting go
+      // will call or open WhatsApp — the way Gmail's swipe tells you. Only on
+      // the way in: the row springing back after it lets go is not a second
+      // buzz.
+      onUpdate: (details) {
+        if (details.reached && !details.previousReached) swipeBuzz();
+      },
       confirmDismiss: (direction) async {
         final uri = direction == DismissDirection.startToEnd
             ? callUri(phone)

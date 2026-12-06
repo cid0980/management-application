@@ -105,8 +105,10 @@ class ShopSettings {
     this.language = '',
     Map<String, String>? supplierPhones,
     this.printDetails = const PrintDetails(),
+    Map<String, Object?>? printLooks,
     this.updatedAt,
   }) : supplierPhones = {...?supplierPhones},
+       printLooks = {...?printLooks},
        _lists = {
          for (final kind in OptionKind.values)
            kind: lists?[kind]?.copy() ?? OptionSet.empty(),
@@ -200,6 +202,15 @@ class ShopSettings {
   /// wording, watermark, footer). See print_details.dart.
   final PrintDetails printDetails;
 
+  /// WHICH DESIGN EACH PAPER USES, AND THE OWNER'S CHANGES TO THEM
+  ///
+  /// Kept with the shop, not on one phone, so the owner and every member
+  /// print the same paper. Flat keys as in `PrintLookStore` (the choice per
+  /// paper, each edited design, the label designs). Empty until an owner
+  /// first chooses or edits one. Only an owner can change it
+  /// (firestore.rules).
+  final Map<String, Object?> printLooks;
+
   /// The number for [supplier], or empty when none was saved.
   String supplierPhone(String? supplier) =>
       supplierPhones[normalizeOption(supplier)] ?? '';
@@ -252,6 +263,7 @@ class ShopSettings {
     String? language,
     Map<String, String>? supplierPhones,
     PrintDetails? printDetails,
+    Map<String, Object?>? printLooks,
     DateTime? updatedAt,
   }) => ShopSettings(
     lists: lists ?? _lists,
@@ -267,6 +279,7 @@ class ShopSettings {
     language: language ?? this.language,
     supplierPhones: supplierPhones ?? this.supplierPhones,
     printDetails: printDetails ?? this.printDetails,
+    printLooks: printLooks ?? this.printLooks,
     updatedAt: updatedAt ?? this.updatedAt,
   );
 
@@ -338,6 +351,12 @@ class ShopSettings {
               normalizeOption(e.key?.toString()): e.value.toString().trim(),
       },
       printDetails: PrintDetails.fromMap(map['printDetails']),
+      printLooks: map['printLooks'] is Map
+          ? {
+              for (final e in (map['printLooks'] as Map).entries)
+                if (e.key != null) e.key.toString(): e.value,
+            }
+          : null,
       updatedAt: map['updatedAt'] == null
           ? null
           : DateTime.tryParse(map['updatedAt'].toString()),
@@ -360,6 +379,7 @@ class ShopSettings {
     'language': language,
     'supplierPhones': supplierPhones,
     'printDetails': printDetails.toMap(),
+    'printLooks': printLooks,
     'updatedAt': updatedAt?.toIso8601String(),
   };
 

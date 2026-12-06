@@ -5,17 +5,54 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/printing/print_look.dart';
 import '../../domain/printing/label_design.dart';
+import '../settings_repository.dart';
 
-/// WHICH DESIGN EACH PAPER USES, AND WHAT WAS CHANGED, ON THIS PHONE ONLY
+/// WHICH DESIGN EACH PAPER USES, AND WHAT WAS CHANGED — ONE FOR THE WHOLE SHOP
 ///
-/// Kept in the phone's own settings file (not the database): the choice and
-/// every change show up on this phone only, and a new phone starts with the
-/// ready designs.
+/// When the owner chooses a design or edits one, everybody in the shop prints
+/// with it: the choice is kept with the shop's settings (see
+/// [ShopSettings.printLooks]) and every phone follows it, so nobody makes
+/// their own version. Only an owner can change it (firestore.rules).
+///
+/// The phone's own settings file stays as a copy for when the shop's cannot
+/// be read (offline the first time, no shop) and for a phone that has not
+/// heard from the shop yet. While the shop has nothing saved, a phone uses its
+/// own copy — so what an owner set up before designs were shared is not lost,
+/// and goes up to the shop with the owner's next change.
 class PrintLookStore extends ChangeNotifier {
   /// With [prefs] given (a test) it is ready at once; otherwise call [load].
   PrintLookStore([SharedPreferences? prefs]) : _loaded = prefs;
 
   SharedPreferences? _loaded;
+
+  SettingsRepository? _shop;
+
+  /// The shop's copy, in the flat keys below with '.' written as '_' (a dot
+  /// in a database field name is a path). Empty when the shop has none.
+  Map<String, Object?> _shared = const {};
+
+  static String _sk(String key) => key.replaceAll('.', '_');
+
+  /// Follow the shop's settings: everything chosen there shows here, and an
+  /// owner's change goes there. Call once, as soon as the shop is known.
+  void attach(SettingsRepository shop) {
+    _shop?.removeListener(_onShop);
+    _shop = shop..addListener(_onShop);
+    _onShop();
+  }
+
+  void _onShop() {
+    final next = _shop?.settings.printLooks ?? const <String, Object?>{};
+    if (jsonEncode(next) == jsonEncode(_shared)) return;
+    _shared = next;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _shop?.removeListener(_onShop);
+    super.dispose();
+  }
 
   /// Until the phone's file is read, every paper has its ready design.
   Future<void> load() async {
@@ -33,6 +70,66 @@ class PrintLookStore extends ChangeNotifier {
     return _loaded;
   }
 
+  bool get _useShop => _shared.isNotEmpty;
+
+  Object? _get(String key) => _useShop ? _shared[_sk(key)] : _loaded?.get(key);
+
+  bool _has(String key) => _get(key) != null;
+
+  int? _int(String key) {
+    final v = _get(key);
+    return v is num ? v.toInt() : null;
+  }
+
+  String? _str(String key) {
+    final v = _get(key);
+    return v is String ? v : null;
+  }
+
+  /// Everything now in force, flat: the shop's copy, or this phone's.
+  Map<String, Object?> _current() {
+    if (_useShop) return {..._shared};
+    final prefs = _loaded;
+    return {
+      if (prefs != null)
+        for (final k in prefs.getKeys())
+          if (k.startsWith('print.')) _sk(k): prefs.get(k),
+    };
+  }
+
+  /// Keep [value] under [key] (null removes it): on this phone, and — so
+  /// every other phone follows — in the shop's settings. A phone that may
+  /// not change the shop's settings (not an owner) keeps its own copy until
+  /// the shop's arrives, which then wins.
+  Future<void> _put(String key, Object? value) async {
+    final shared = _current();
+    if (value == null) {
+      shared.remove(_sk(key));
+    } else {
+      shared[_sk(key)] = value;
+    }
+    final prefs = await _write();
+    if (prefs != null) {
+      if (value == null) {
+        await prefs.remove(key);
+      } else if (value is int) {
+        await prefs.setInt(key, value);
+      } else if (value is String) {
+        await prefs.setString(key, value);
+      }
+    }
+    final shop = _shop;
+    if (shop != null) {
+      _shared = shared;
+      final result = await shop.setPrintLooks(shared);
+      if (result.error != null) {
+        // Not saved to the shop: back to what the shop last said.
+        _shared = shop.settings.printLooks;
+      }
+    }
+    notifyListeners();
+  }
+
   String _chosenKey(PrintDoc d) => 'print.chosen.${d.name}';
   String _lookKey(PrintDoc d, int i) => 'print.look.${d.name}.$i';
   static const _labelChosen = 'print.label.chosen';
@@ -40,23 +137,19 @@ class PrintLookStore extends ChangeNotifier {
 
   /// The design number (0 to 3) this paper prints with.
   int chosen(PrintDoc d) {
-    final v = _loaded?.getInt(_chosenKey(d)) ?? 0;
+    final v = _int(_chosenKey(d)) ?? 0;
     return v >= 0 && v < kTemplatesPerDoc ? v : 0;
   }
 
-  Future<void> choose(PrintDoc d, int index) async {
-    await (await _write())?.setInt(_chosenKey(d), index);
-    notifyListeners();
-  }
+  Future<void> choose(PrintDoc d, int index) => _put(_chosenKey(d), index);
 
   /// Whether the owner changed this design from the ready one.
-  bool isEdited(PrintDoc d, int index) =>
-      (_loaded?.containsKey(_lookKey(d, index)) ?? false);
+  bool isEdited(PrintDoc d, int index) => _has(_lookKey(d, index));
 
   /// The look of design [index]: the owner's change, else the ready design.
   PrintLook lookOf(PrintDoc d, int index) {
     final base = presetLook(d, index);
-    final raw = _loaded?.getString(_lookKey(d, index));
+    final raw = _str(_lookKey(d, index));
     if (raw == null) return base;
     try {
       final m = jsonDecode(raw);
@@ -70,37 +163,23 @@ class PrintLookStore extends ChangeNotifier {
   /// The look this paper prints with now.
   PrintLook current(PrintDoc d) => lookOf(d, chosen(d));
 
-  Future<void> save(PrintDoc d, int index, PrintLook look) async {
-    await (await _write())?.setString(
-      _lookKey(d, index),
-      jsonEncode(look.toMap()),
-    );
-    notifyListeners();
-  }
+  Future<void> save(PrintDoc d, int index, PrintLook look) =>
+      _put(_lookKey(d, index), jsonEncode(look.toMap()));
 
-  Future<void> reset(PrintDoc d, int index) async {
-    await (await _write())?.remove(_lookKey(d, index));
-    notifyListeners();
-  }
-
-  // The sticker label has its own designs (see label_design.dart).
+  Future<void> reset(PrintDoc d, int index) => _put(_lookKey(d, index), null);
 
   int labelChosen() {
-    final v = _loaded?.getInt(_labelChosen) ?? 0;
+    final v = _int(_labelChosen) ?? 0;
     return v >= 0 && v < kLabelTemplates ? v : 0;
   }
 
-  Future<void> chooseLabel(int index) async {
-    await (await _write())?.setInt(_labelChosen, index);
-    notifyListeners();
-  }
+  Future<void> chooseLabel(int index) => _put(_labelChosen, index);
 
-  bool labelEdited(int index) =>
-      (_loaded?.containsKey(_labelKey(index)) ?? false);
+  bool labelEdited(int index) => _has(_labelKey(index));
 
   LabelDesign labelOf(int index) {
     final base = presetLabel(index);
-    final raw = _loaded?.getString(_labelKey(index));
+    final raw = _str(_labelKey(index));
     if (raw == null) return base;
     try {
       final m = jsonDecode(raw);
@@ -113,16 +192,8 @@ class PrintLookStore extends ChangeNotifier {
 
   LabelDesign labelCurrent() => labelOf(labelChosen());
 
-  Future<void> saveLabel(int index, LabelDesign design) async {
-    await (await _write())?.setString(
-      _labelKey(index),
-      jsonEncode(design.toMap()),
-    );
-    notifyListeners();
-  }
+  Future<void> saveLabel(int index, LabelDesign design) =>
+      _put(_labelKey(index), jsonEncode(design.toMap()));
 
-  Future<void> resetLabel(int index) async {
-    await (await _write())?.remove(_labelKey(index));
-    notifyListeners();
-  }
+  Future<void> resetLabel(int index) => _put(_labelKey(index), null);
 }

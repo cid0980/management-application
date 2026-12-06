@@ -2303,5 +2303,9 @@
   "idScanCardAadhaar": "आधार कार्ड",
   "idScanCardPan": "पैन कार्ड",
   "idScanCardVoter": "वोटर आईडी कार्ड",
-  "idScanCardLicence": "ड्राइविंग लाइसेंस"
+  "idScanCardLicence": "ड्राइविंग लाइसेंस",
+  "dateMonthsCount": "{count} महीना",
+  "dateOneYear": "1 साल",
+  "reportRangeFrom": "किस दिन से?",
+  "reportRangeTo": "किस दिन तक?"
 }

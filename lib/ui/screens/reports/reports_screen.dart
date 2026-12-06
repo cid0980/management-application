@@ -22,6 +22,7 @@ import '../../../data/service_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/reports/shop_report.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/date_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../domain/reports/sales_breakdown.dart';
 import '../../../l10n/display_labels.dart';
@@ -317,18 +318,32 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
+  /// A range of days is two taps on the same day sheet the whole app uses:
+  /// from which day, then until which day (not before the first).
   Future<void> _pickCustom(BuildContext context, DateTime now) async {
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year - 5),
-      lastDate: now,
-      initialDateRange: _custom == null
-          ? null
-          : DateTimeRange(start: _custom!.start, end: _custom!.end),
+    final l10n = context.l10n;
+    final first = DateTime(now.year - 5);
+    final today = DateTime(now.year, now.month, now.day);
+    final from = await pickDateSheet(
+      context,
+      title: l10n.reportRangeFrom,
+      initial: _custom?.start ?? today,
+      first: first,
+      last: today,
     );
-    if (picked == null) return;
+    if (from == null || !context.mounted) return;
+    final until = await pickDateSheet(
+      context,
+      title: l10n.reportRangeTo,
+      initial: _custom != null && !_custom!.end.isBefore(from)
+          ? _custom!.end
+          : (from.isAfter(today) ? today : from),
+      first: from,
+      last: today,
+    );
+    if (until == null) return;
     setState(() {
-      _custom = DateRange(picked.start, picked.end);
+      _custom = DateRange(from, until);
       _period = ReportPeriod.custom;
     });
   }

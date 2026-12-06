@@ -1,18 +1,46 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../domain/common/dates.dart';
 
 import '../../l10n/l10n.dart';
 import 'input_sheet.dart';
 
-/// PICKING A DAY: FROM THE BOTTOM, WITH THE USUAL ANSWERS FIRST
+/// The tick a wheel makes as each row passes under the finger: the phone's
+/// own click sound and a short buzz. The sound follows the phone's "touch
+/// sounds" setting (off there means silent here); the buzz follows its
+/// vibration setting. Never throws — a phone without either stays quiet.
+void wheelTick() {
+  try {
+    SystemSound.play(SystemSoundType.click);
+    HapticFeedback.selectionClick();
+  } catch (_) {
+    // No sound or buzz here: the wheel still turns.
+  }
+}
+
+/// [d] moved forward by [months], on the same day of the month — or the last
+/// day of that month when it has no such day (31 Jan + 1 month = 28/29 Feb).
+DateTime addMonthsTo(DateTime d, int months) {
+  final index = d.year * 12 + (d.month - 1) + months;
+  final y = index ~/ 12;
+  final m = index % 12 + 1;
+  final lastDay = DateTime(y, m + 1, 0).day;
+  return DateTime(y, m, d.day > lastDay ? lastDay : d.day);
+}
+
+/// PICKING A DAY: FROM THE BOTTOM, THE USUAL ANSWERS FIRST, THEN A WHEEL
 ///
-/// Most dates in the shop are one of a few: today, tomorrow, in a couple of
-/// days, next week (a repair's promised date, a call-back), or today and
-/// yesterday (when a phone was bought). Those are one tap, in a row across
-/// the top; the month below is for anything else, and a tap on a day closes
-/// the sheet with it. No box in the middle of the screen, no OK button.
+/// The usual answers are one tap, in a row across the top, and close the
+/// sheet: today, tomorrow, in a few days or next week for a promised date;
+/// today and the days before for something that already happened. A field
+/// that is about a length of time — a warranty — passes [afterMonths]
+/// (1, 3, 6 months, 1 year from today) instead.
+///
+/// For anything else, the wheels below turn day, month and year, the same
+/// way the time sheet turns hours and minutes, and Done keeps what they show.
+/// No calendar grid in the middle of the screen.
 ///
 /// Null if the sheet is swiped away. Only days between [first] and [last]
 /// are offered.
@@ -22,19 +50,28 @@ Future<DateTime?> pickDateSheet(
   required DateTime first,
   required DateTime last,
   String? title,
+  List<int> afterMonths = const [],
 }) {
   DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
   final lo = day(first);
   final hi = day(last);
   DateTime clamp(DateTime d) =>
       d.isBefore(lo) ? lo : (d.isAfter(hi) ? hi : day(d));
+  var picked = clamp(initial);
   return showInputSheet<DateTime>(
     context: context,
     builder: (sheet) {
       final l10n = sheet.l10n;
       final today = day(DateTime.now());
       final quick = <(String, DateTime, String)>[
-        if (hi.isAfter(today)) ...[
+        if (afterMonths.isNotEmpty)
+          for (final n in afterMonths)
+            (
+              n == 12 ? l10n.dateOneYear : l10n.dateMonthsCount(n),
+              addMonthsTo(today, n),
+              'months$n',
+            )
+        else if (hi.isAfter(today)) ...[
           (l10n.today, today, 'today'),
           (l10n.dateTomorrow, today.add(const Duration(days: 1)), 'tomorrow'),
           (l10n.dateInDays(3), today.add(const Duration(days: 3)), 'in3'),
@@ -63,31 +100,49 @@ Future<DateTime?> pickDateSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final (label, d, key) in offered) ...[
-                    OutlinedButton(
-                      key: Key('date-$key'),
-                      onPressed: () => Navigator.of(sheet).pop(d),
-                      child: Text(label),
-                    ),
-                    const SizedBox(width: 8),
+            if (offered.isNotEmpty)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final (label, d, key) in offered) ...[
+                      OutlinedButton(
+                        key: Key('date-$key'),
+                        onPressed: () => Navigator.of(sheet).pop(d),
+                        child: Text(label),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
             const SizedBox(height: 8),
-            CalendarDatePicker(
-              key: const Key('date-calendar'),
-              initialDate: clamp(initial),
-              firstDate: lo,
-              lastDate: hi,
-              onDateChanged: (d) => Navigator.of(sheet).pop(d),
+            SizedBox(
+              height: 180,
+              child: CupertinoDatePicker(
+                key: const Key('date-calendar'),
+                mode: CupertinoDatePickerMode.date,
+                dateOrder: DatePickerDateOrder.dmy,
+                initialDateTime: picked,
+                minimumDate: lo,
+                maximumDate: hi,
+                minimumYear: lo.year,
+                maximumYear: hi.year,
+                onDateTimeChanged: (d) {
+                  picked = day(d);
+                  wheelTick();
+                },
+              ),
             ),
           ],
         ),
+        actions: [
+          FilledButton(
+            key: const Key('date-done'),
+            onPressed: () => Navigator.of(sheet).pop(clamp(picked)),
+            child: Text(l10n.pickTimeDone),
+          ),
+        ],
       );
     },
   );
@@ -170,6 +225,7 @@ Future<TimeOfDay?> pickTimeSheet(
                     picked.minute,
                   ),
                   onDateTimeChanged: (d) {
+                    wheelTick();
                     picked = TimeOfDay(hour: d.hour, minute: d.minute);
                     if (error != null) setSheet(() => error = null);
                   },

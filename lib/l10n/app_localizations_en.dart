@@ -8279,4 +8279,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get idScanCardLicence => 'driving licence';
+
+  @override
+  String dateMonthsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dateOneYear => '1 year';
+
+  @override
+  String get reportRangeFrom => 'From which day?';
+
+  @override
+  String get reportRangeTo => 'Until which day?';
 }

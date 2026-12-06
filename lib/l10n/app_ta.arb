@@ -2303,5 +2303,9 @@
   "idScanCardAadhaar": "ஆதார் அட்டை",
   "idScanCardPan": "பான் அட்டை",
   "idScanCardVoter": "வாக்காளர் அட்டை",
-  "idScanCardLicence": "ஓட்டுநர் உரிமம்"
+  "idScanCardLicence": "ஓட்டுநர் உரிமம்",
+  "dateMonthsCount": "{count} மாதம்",
+  "dateOneYear": "1 வருடம்",
+  "reportRangeFrom": "எந்த நாளிலிருந்து?",
+  "reportRangeTo": "எந்த நாள் வரை?"
 }
