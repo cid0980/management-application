@@ -2447,7 +2447,7 @@ class _NotificationCheckState extends State<NotificationCheck>
                       kind: ReminderKind.assigned,
                       title: l10n.notifTestTitle,
                       body: l10n.notifTestBody,
-                      route: '/settings',
+                      route: '/admin/settings',
                     ),
                   );
                 },

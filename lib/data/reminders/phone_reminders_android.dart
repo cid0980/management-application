@@ -181,7 +181,7 @@ class PhoneReminders {
             : AndroidScheduleMode.inexactAllowWhileIdle,
         title: title,
         body: body,
-        payload: '/settings',
+        payload: '/admin/settings',
       );
       return true;
     } catch (_) {

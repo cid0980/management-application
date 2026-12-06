@@ -335,7 +335,8 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             if (isAdmin) ...[
               FilledButton(
                 key: const Key('punch-setup'),
-                onPressed: () => openPage(context, '/settings/attendance'),
+                onPressed: () =>
+                    openPage(context, '/admin/settings/attendance'),
                 child: Text(l10n.punchOpenSetup),
               ),
               if (gaps.contains(PunchSetup.pay))
