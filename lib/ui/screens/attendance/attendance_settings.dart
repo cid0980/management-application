@@ -25,16 +25,6 @@ class AttendanceSettingsPage extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     void save(AttendanceRules next) => repo.saveRules(next);
-    Widget title(String t, [String? hint]) => Padding(
-      padding: const EdgeInsets.only(top: 18, bottom: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t, style: theme.textTheme.titleSmall),
-          if (hint != null) Text(hint, style: theme.textTheme.bodySmall),
-        ],
-      ),
-    );
     Future<String?> time(String current) async {
       final m = AttendanceRules.minutesOf(current) ?? 10 * 60;
       final t = await pickTimeSheet(
@@ -63,173 +53,505 @@ class AttendanceSettingsPage extends StatelessWidget {
       l10n.attSun,
     ];
 
+    String metres(int m) => switch (m) {
+      50 => l10n.attRadiusSmall,
+      100 => l10n.attRadiusMedium,
+      200 => l10n.attRadiusLarge,
+      _ => l10n.attRadiusHuge,
+    };
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
       children: [
         // The shop's own switch: on by default (owner's choice, 1 Dec).
-        SwitchListTile(
-          key: const Key('att-use'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            l10n.attUseTitle,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+        _Card(
+          icon: Icons.fingerprint,
+          title: l10n.attUseTitle,
+          help: r.off ? l10n.attUseHint : l10n.attUseOnHint,
+          trailing: Switch(
+            key: const Key('att-use'),
+            value: !r.off,
+            onChanged: (v) => save(r.copyWith(off: !v)),
           ),
-          subtitle: Text(r.off ? l10n.attUseHint : l10n.attUseOnHint),
-          value: !r.off,
-          onChanged: (v) => save(r.copyWith(off: !v)),
+          children: const [],
         ),
-        if (r.off)
-          const SizedBox.shrink()
-        else ...[
-          Text(l10n.attSettingsHint, style: theme.textTheme.bodySmall),
-          title(l10n.attLocationTitle, l10n.attLocationHint),
-          SwitchListTile(
-            key: const Key('att-location-check'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.attLocationCheck),
-            value: r.locationCheck,
-            onChanged: (v) => save(r.copyWith(locationCheck: v)),
+        if (!r.off) ...[
+          _HowItWorks(
+            title: l10n.attHowTitle,
+            steps: [l10n.attHow1, l10n.attHow2, l10n.attHow3],
           ),
-          OutlinedButton.icon(
-            key: const Key('att-set-spot'),
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              LocationReader reader;
-              try {
-                reader = context.read<LocationReader>();
-              } on ProviderNotFoundException {
-                reader = const DeviceLocationReader();
-              }
-              final fix = await reader.readOnce();
-              if (!fix.ok) {
-                messenger.showSnackBar(SnackBar(content: Text(l10n.attNoFix)));
-                return;
-              }
-              save(r.copyWith(shopLat: fix.lat, shopLng: fix.lng));
-              messenger.showSnackBar(
-                SnackBar(content: Text(l10n.attSpotSaved)),
-              );
-            },
-            icon: const Icon(Icons.my_location),
-            label: Text(r.hasShopSpot ? l10n.attSpotSetAgain : l10n.attSpotSet),
+          _Checklist(
+            title: l10n.attSetupTitle,
+            items: [
+              (l10n.attCheckSpot, r.hasShopSpot || !r.locationCheck),
+              (l10n.attCheckHours, r.opensAt.isNotEmpty),
+              (l10n.attCheckOff, r.weeklyOff.isNotEmpty),
+            ],
+            note: l10n.attSettingsHint,
           ),
-          if (r.locationCheck && !r.hasShopSpot)
-            Text(
-              l10n.attSpotNeeded,
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-          const SizedBox(height: 8),
-          Text(l10n.attRadius),
-          ChoiceRow<int>(
-            key: const Key('att-radius'),
-            values: const [50, 100, 200, 500],
-            selected: r.radiusM,
-            labelOf: (m) => '$m m',
-            onPicked: (m) => save(r.copyWith(radiusM: m)),
-          ),
-          title(l10n.attHoursTitle, l10n.attHoursHint),
-          ActionTileRow(
-            tiles: [
-              ActionTile(
-                icon: Icons.login,
-                label: '${l10n.attOpens}: ${shown(r.opensAt)}',
-                onTap: () async {
-                  final t = await time(r.opensAt);
-                  if (t != null) save(r.copyWith(opensAt: t));
-                },
+          // 1 ── where
+          _Card(
+            icon: Icons.place_outlined,
+            number: 1,
+            title: l10n.attCardWhere,
+            help: l10n.attCardWhereHelp,
+            status: r.locationCheck
+                ? (r.hasShopSpot ? l10n.attSpotIsSet : l10n.attSpotIsMissing)
+                : l10n.attCheckOffStatus,
+            statusOk: !r.locationCheck || r.hasShopSpot,
+            children: [
+              SwitchListTile(
+                key: const Key('att-location-check'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.attLocationCheck),
+                subtitle: Text(l10n.attLocationHint),
+                value: r.locationCheck,
+                onChanged: (v) => save(r.copyWith(locationCheck: v)),
               ),
-              ActionTile(
-                icon: Icons.logout,
-                label: '${l10n.attCloses}: ${shown(r.closesAt)}',
-                onTap: () async {
-                  final t = await time(r.closesAt);
-                  if (t != null) save(r.copyWith(closesAt: t));
+              if (r.locationCheck) ...[
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  key: const Key('att-set-spot'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    LocationReader reader;
+                    try {
+                      reader = context.read<LocationReader>();
+                    } on ProviderNotFoundException {
+                      reader = const DeviceLocationReader();
+                    }
+                    final fix = await reader.readOnce();
+                    if (!fix.ok) {
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(l10n.attNoFix)),
+                      );
+                      return;
+                    }
+                    save(r.copyWith(shopLat: fix.lat, shopLng: fix.lng));
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.attSpotSaved)),
+                    );
+                  },
+                  icon: const Icon(Icons.my_location),
+                  label: Text(
+                    r.hasShopSpot ? l10n.attSpotSetAgain : l10n.attSpotSet,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(l10n.attSpotHow, style: theme.textTheme.bodySmall),
+                if (!r.hasShopSpot)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      l10n.attSpotNeeded,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                Text(l10n.attRadius, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 6),
+                ChoiceRow<int>(
+                  key: const Key('att-radius'),
+                  values: const [50, 100, 200, 500],
+                  selected: r.radiusM,
+                  labelOf: (m) => '$m m',
+                  onPicked: (m) => save(r.copyWith(radiusM: m)),
+                ),
+                const SizedBox(height: 4),
+                Text(metres(r.radiusM), style: theme.textTheme.bodySmall),
+              ],
+            ],
+          ),
+          // 2 ── hours
+          _Card(
+            icon: Icons.schedule,
+            number: 2,
+            title: l10n.attHoursTitle,
+            help: l10n.attHoursHint,
+            status: r.opensAt.isEmpty
+                ? l10n.attNotSet
+                : '${shown(r.opensAt)} – ${shown(r.closesAt)}',
+            statusOk: r.opensAt.isNotEmpty,
+            children: [
+              ActionTileRow(
+                tiles: [
+                  ActionTile(
+                    icon: Icons.login,
+                    label: '${l10n.attOpens}: ${shown(r.opensAt)}',
+                    onTap: () async {
+                      final t = await time(r.opensAt);
+                      if (t != null) save(r.copyWith(opensAt: t));
+                    },
+                  ),
+                  ActionTile(
+                    icon: Icons.logout,
+                    label: '${l10n.attCloses}: ${shown(r.closesAt)}',
+                    onTap: () async {
+                      final t = await time(r.closesAt);
+                      if (t != null) save(r.copyWith(closesAt: t));
+                    },
+                  ),
+                ],
+              ),
+              if (r.opensAt.isNotEmpty || r.closesAt.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => save(
+                      AttendanceRules.fromMap({
+                        ...r.toMap(),
+                        'opensAt': '',
+                        'closesAt': '',
+                      }),
+                    ),
+                    child: Text(l10n.attClearHours),
+                  ),
+                ),
+              const SizedBox(height: 12),
+              Text(l10n.attGrace, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 6),
+              ChoiceRow<int>(
+                values: const [0, 5, 10, 15, 30],
+                selected: r.graceMin,
+                labelOf: (m) => l10n.attMinutes(m),
+                onPicked: (m) => save(r.copyWith(graceMin: m)),
+              ),
+            ],
+          ),
+          // 3 ── late
+          _Card(
+            icon: Icons.timer_off_outlined,
+            number: 3,
+            title: l10n.attLateTitle,
+            help: l10n.attLateHelp,
+            children: [
+              ChoiceRow<LateRule>(
+                key: const Key('att-late-rule'),
+                values: LateRule.values,
+                selected: r.lateRule,
+                labelOf: (v) => switch (v) {
+                  LateRule.none => l10n.attLateNone,
+                  LateRule.amount => l10n.attLateAmount,
+                  LateRule.halfDayAfter => l10n.attLateHalfDay,
+                },
+                onPicked: (v) => save(r.copyWith(lateRule: v)),
+              ),
+              if (r.lateRule == LateRule.amount)
+                _MoneyBox(
+                  label: l10n.attLateAmountBox,
+                  value: r.lateAmount,
+                  onSaved: (v) => save(r.copyWith(lateAmount: v)),
+                ),
+              if (r.lateRule == LateRule.halfDayAfter) ...[
+                const SizedBox(height: 8),
+                ChoiceRow<int>(
+                  values: const [2, 3, 4, 5],
+                  selected: r.lateCount,
+                  labelOf: (n) => l10n.attEveryNLate(n),
+                  onPicked: (n) => save(r.copyWith(lateCount: n)),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Text(l10n.attHalfDayTitle, style: theme.textTheme.titleSmall),
+              Text(l10n.attHalfDayHelp, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 6),
+              ChoiceRow<num>(
+                values: const [0, 3, 4, 5, 6],
+                selected: r.halfDayHours,
+                labelOf: (h) => h == 0 ? l10n.attOff2 : l10n.attUnderHours(h),
+                onPicked: (h) => save(r.copyWith(halfDayHours: h)),
+              ),
+            ],
+          ),
+          // 4 ── days off
+          _Card(
+            icon: Icons.event_busy_outlined,
+            number: 4,
+            title: l10n.attWeeklyOffTitle,
+            help: l10n.attWeeklyOffHelp,
+            status: r.weeklyOff.isEmpty
+                ? l10n.attNotSet
+                : r.weeklyOff.map((d) => dayNames[d - 1]).join(', '),
+            statusOk: r.weeklyOff.isNotEmpty,
+            children: [
+              ToggleRow(
+                keyPrefix: 'att-off',
+                values: [for (final d in days) dayNames[d - 1]],
+                picked: {for (final d in r.weeklyOff) dayNames[d - 1]},
+                onToggle: (name, on) {
+                  final d = dayNames.indexOf(name) + 1;
+                  final next = {...r.weeklyOff};
+                  on ? next.add(d) : next.remove(d);
+                  save(r.copyWith(weeklyOff: next.toList()..sort()));
                 },
               ),
             ],
           ),
-          if (r.opensAt.isNotEmpty || r.closesAt.isNotEmpty)
-            TextButton(
-              onPressed: () => save(
-                AttendanceRules.fromMap({
-                  ...r.toMap(),
-                  'opensAt': '',
-                  'closesAt': '',
-                }),
+          // 5 ── pay
+          _Card(
+            icon: Icons.payments_outlined,
+            number: 5,
+            title: l10n.attPayCardTitle,
+            help: l10n.attPayCardHelp,
+            children: [
+              Text(l10n.attPayDaysTitle, style: theme.textTheme.titleSmall),
+              Text(l10n.attPayDaysHint, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 6),
+              ChoiceRow<PayDays>(
+                values: PayDays.values,
+                selected: r.payDays,
+                labelOf: (p) => switch (p) {
+                  PayDays.d26 => l10n.attPayDays26,
+                  PayDays.d30 => l10n.attPayDays30,
+                  PayDays.month => l10n.attPayDaysMonth,
+                },
+                onPicked: (p) => save(r.copyWith(payDays: p)),
               ),
-              child: Text(l10n.attClearHours),
-            ),
-          const SizedBox(height: 8),
-          Text(l10n.attGrace),
-          ChoiceRow<int>(
-            values: const [0, 5, 10, 15, 30],
-            selected: r.graceMin,
-            labelOf: (m) => l10n.attMinutes(m),
-            onPicked: (m) => save(r.copyWith(graceMin: m)),
-          ),
-          title(l10n.attLateTitle),
-          ChoiceRow<LateRule>(
-            key: const Key('att-late-rule'),
-            values: LateRule.values,
-            selected: r.lateRule,
-            labelOf: (v) => switch (v) {
-              LateRule.none => l10n.attLateNone,
-              LateRule.amount => l10n.attLateAmount,
-              LateRule.halfDayAfter => l10n.attLateHalfDay,
-            },
-            onPicked: (v) => save(r.copyWith(lateRule: v)),
-          ),
-          if (r.lateRule == LateRule.amount)
-            _MoneyBox(
-              label: l10n.attLateAmountBox,
-              value: r.lateAmount,
-              onSaved: (v) => save(r.copyWith(lateAmount: v)),
-            ),
-          if (r.lateRule == LateRule.halfDayAfter)
-            ChoiceRow<int>(
-              values: const [2, 3, 4, 5],
-              selected: r.lateCount,
-              labelOf: (n) => l10n.attEveryNLate(n),
-              onPicked: (n) => save(r.copyWith(lateCount: n)),
-            ),
-          title(l10n.attHalfDayTitle),
-          ChoiceRow<num>(
-            values: const [0, 3, 4, 5, 6],
-            selected: r.halfDayHours,
-            labelOf: (h) => h == 0 ? l10n.attOff2 : l10n.attUnderHours(h),
-            onPicked: (h) => save(r.copyWith(halfDayHours: h)),
-          ),
-          title(l10n.attWeeklyOffTitle),
-          ToggleRow(
-            keyPrefix: 'att-off',
-            values: [for (final d in days) dayNames[d - 1]],
-            picked: {for (final d in r.weeklyOff) dayNames[d - 1]},
-            onToggle: (name, on) {
-              final d = dayNames.indexOf(name) + 1;
-              final next = {...r.weeklyOff};
-              on ? next.add(d) : next.remove(d);
-              save(r.copyWith(weeklyOff: next.toList()..sort()));
-            },
-          ),
-          title(l10n.attOvertimeTitle, l10n.attOvertimeHint),
-          _MoneyBox(
-            label: l10n.attOvertimeBox,
-            value: r.overtimePerHour,
-            onSaved: (v) => save(r.copyWith(overtimePerHour: v)),
-          ),
-          title(l10n.attPayDaysTitle, l10n.attPayDaysHint),
-          ChoiceRow<PayDays>(
-            values: PayDays.values,
-            selected: r.payDays,
-            labelOf: (p) => switch (p) {
-              PayDays.d26 => l10n.attPayDays26,
-              PayDays.d30 => l10n.attPayDays30,
-              PayDays.month => l10n.attPayDaysMonth,
-            },
-            onPicked: (p) => save(r.copyWith(payDays: p)),
+              const SizedBox(height: 4),
+              Text(
+                switch (r.payDays) {
+                  PayDays.d26 => l10n.attPayExample('15,000', '26', '577'),
+                  PayDays.d30 => l10n.attPayExample('15,000', '30', '500'),
+                  PayDays.month => l10n.attPayExampleMonth,
+                },
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.attOvertimeTitle, style: theme.textTheme.titleSmall),
+              Text(l10n.attOvertimeHint, style: theme.textTheme.bodySmall),
+              _MoneyBox(
+                label: l10n.attOvertimeBox,
+                value: r.overtimePerHour,
+                onSaved: (v) => save(r.copyWith(overtimePerHour: v)),
+              ),
+            ],
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The three lines that say how the whole thing works, before any setting.
+class _HowItWorks extends StatelessWidget {
+  const _HowItWorks({required this.title, required this.steps});
+
+  final String title;
+  final List<String> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.lightbulb_outline, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          for (final (i, step) in steps.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 11,
+                    backgroundColor: theme.colorScheme.primary,
+                    child: Text(
+                      '${i + 1}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(step, style: theme.textTheme.bodyMedium),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What is done and what is still to do, so the page never has to be
+/// understood all at once.
+class _Checklist extends StatelessWidget {
+  const _Checklist({
+    required this.title,
+    required this.items,
+    required this.note,
+  });
+
+  final String title;
+  final List<(String, bool)> items;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final done = items.where((i) => i.$2).length;
+    return _Card(
+      icon: Icons.checklist,
+      title: title,
+      status: '$done / ${items.length}',
+      statusOk: done == items.length,
+      children: [
+        for (final (label, ok) in items)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                Icon(
+                  ok ? Icons.check_circle : Icons.radio_button_unchecked,
+                  size: 20,
+                  color: ok
+                      ? const Color(0xFF1B7F4B)
+                      : theme.colorScheme.outline,
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(label)),
+              ],
+            ),
+          ),
+        const SizedBox(height: 4),
+        Text(note, style: theme.textTheme.bodySmall),
+      ],
+    );
+  }
+}
+
+/// One decision on its own card: a number, a plain title, one sentence saying
+/// what it is for, whether it is done, and then the choices.
+class _Card extends StatelessWidget {
+  const _Card({
+    required this.icon,
+    required this.title,
+    required this.children,
+    this.number,
+    this.help,
+    this.status,
+    this.statusOk = false,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final int? number;
+  final String title;
+  final String? help;
+  final String? status;
+  final bool statusOk;
+  final Widget? trailing;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // A Material, not a coloured box: the switches inside draw their touch
+    // splash on it, and a box in between would hide it.
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Material(
+        color: theme.colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icon, color: theme.colorScheme.primary),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          number == null ? title : '$number. $title',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        if (status != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  statusOk
+                                      ? Icons.check_circle
+                                      : Icons.info_outline,
+                                  size: 16,
+                                  color: statusOk
+                                      ? const Color(0xFF1B7F4B)
+                                      : theme.colorScheme.error,
+                                ),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Text(
+                                    status!,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: statusOk
+                                          ? const Color(0xFF1B7F4B)
+                                          : theme.colorScheme.error,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  ?trailing,
+                ],
+              ),
+              if (help != null) ...[
+                const SizedBox(height: 10),
+                Text(help!, style: theme.textTheme.bodyMedium),
+              ],
+              if (children.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                ...children,
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -8088,4 +8088,95 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsSoundsHelp =>
       'तारीख़ के पहियों पर टिक, स्कैन पढ़ने या सेव होने पर क्लिक और कंपन, सेव न होने पर दो कंपन। इस फ़ोन की टच साउंड और वाइब्रेशन सेटिंग के अनुसार।';
+
+  @override
+  String get attHowTitle => 'हाज़िरी और वेतन कैसे काम करते हैं';
+
+  @override
+  String get attHow1 =>
+      'स्टाफ आते समय ‘पंच इन’ और जाते समय ‘पंच आउट’ दबाता है। यह बटन होम स्क्रीन पर है।';
+
+  @override
+  String get attHow2 =>
+      'महीने के अंत में और > हाज़िरी खोलें और किसी एक पर टैप करें। काम के दिन, देर के दिन और ओवरटाइम दिखेंगे।';
+
+  @override
+  String get attHow3 =>
+      'उसी पेज पर वेतन तय करें, एडवांस, बोनस या कटौती जोड़ें, फिर ‘दिया’ दबाएँ। वह रकम खर्च में जुड़ जाती है।';
+
+  @override
+  String get attSetupTitle => 'सेटअप की प्रगति';
+
+  @override
+  String get attCheckSpot => 'दुकान की जगह सेव है (या दूरी की जाँच बंद है)';
+
+  @override
+  String get attCheckHours => 'खुलने का समय तय है';
+
+  @override
+  String get attCheckOff => 'हफ्ते की छुट्टी चुनी है';
+
+  @override
+  String get attCheckOffStatus => 'दूरी की जाँच बंद है';
+
+  @override
+  String get attCardWhere => 'आपकी दुकान कहाँ है?';
+
+  @override
+  String get attCardWhereHelp =>
+      'यह चालू हो तो स्टाफ तभी पंच कर सकता है जब वह दुकान पर हो। दुकान के अंदर काउंटर के पास खड़े होकर हरा बटन एक बार दबाएँ।';
+
+  @override
+  String get attSpotIsSet => 'दुकान की जगह सेव है';
+
+  @override
+  String get attSpotIsMissing => 'दुकान की जगह अभी सेव नहीं है';
+
+  @override
+  String get attSpotHow =>
+      'टिप: फोन में लोकेशन चालू करें और कुछ सेकंड रुकें। यह दुकान के अंदर करें, बाहर नहीं।';
+
+  @override
+  String get attRadiusSmall =>
+      '50 मी: छोटी दुकान। स्टाफ को अंदर या दरवाज़े पर होना होगा।';
+
+  @override
+  String get attRadiusMedium =>
+      '100 मी: दुकान और उसके सामने की सड़क। ज़्यादातर दुकानों के लिए अच्छा।';
+
+  @override
+  String get attRadiusLarge =>
+      '200 मी: बड़ी दुकान, या बाज़ार/मॉल के अंदर की दुकान।';
+
+  @override
+  String get attRadiusHuge =>
+      '500 मी: बहुत बड़ा इलाका। स्टाफ काफी दूर से भी पंच कर सकता है।';
+
+  @override
+  String get attLateHelp =>
+      'खुलने के समय और छूट के समय के बाद पंच करे तो वह देर से माना जाता है।';
+
+  @override
+  String get attHalfDayHelp =>
+      'कोई एक दिन में इससे कम घंटे काम करे तो वह दिन आधा गिना जाता है। बंद रखने पर पंच वाला हर दिन पूरा दिन गिना जाता है।';
+
+  @override
+  String get attWeeklyOffHelp =>
+      'वह दिन या दिन चुनें जब स्टाफ के लिए दुकान बंद रहती है। ये दिन गैर-हाज़िर नहीं गिने जाते।';
+
+  @override
+  String get attPayCardTitle => 'वेतन कैसे निकाला जाता है';
+
+  @override
+  String get attPayCardHelp =>
+      'किसी का महीना खोलकर वेतन देते समय ये दो सेटिंग काम आती हैं।';
+
+  @override
+  String get attPayExampleMonth =>
+      'उदाहरण: 31 दिन के महीने में एक दिन का वेतन = वेतन ÷ 31।';
+
+  @override
+  String attPayExample(String salary, String days, String perDay) {
+    return 'उदाहरण: ₹$salary वेतन ÷ $days = एक दिन के ₹$perDay।';
+  }
 }

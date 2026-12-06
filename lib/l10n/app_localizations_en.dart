@@ -5966,7 +5966,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attByOwner => 'by the owner';
 
   @override
-  String get attClearHours => 'Clear the shop hours';
+  String get attClearHours => 'Clear opening and closing time';
 
   @override
   String get attCloses => 'Closes';
@@ -5981,13 +5981,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attFri => 'Fri';
 
   @override
-  String get attGrace => 'Minutes after opening that are not late';
+  String get attGrace =>
+      'Grace time: how many minutes after opening still count as on time?';
 
   @override
   String get attHalfDay => 'Half day';
 
   @override
-  String get attHalfDayTitle => 'Half day';
+  String get attHalfDayTitle => 'When does a day count as a half day?';
 
   @override
   String get attHalfDays => 'Half days';
@@ -5997,38 +5998,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attHoursHint =>
-      'Set the opening time to mark late arrivals, the closing time to count overtime. Not set: nothing is marked.';
+      'Opening time is used to find who is late. Closing time is used to count overtime. If you leave them empty, nobody is marked late.';
 
   @override
-  String get attHoursTitle => 'Shop hours';
+  String get attHoursTitle => 'Opening and closing time';
 
   @override
   String get attIn => 'In';
 
   @override
-  String get attLateAmount => 'Fixed amount';
+  String get attLateAmount => 'Cut some money';
 
   @override
-  String get attLateAmountBox => 'Taken off for each late mark';
+  String get attLateAmountBox => 'Money cut for each late day';
 
   @override
-  String get attLateHalfDay => 'Half day after some';
+  String get attLateHalfDay => 'Cut half a day';
 
   @override
   String get attLateMarks => 'Late marks';
 
   @override
-  String get attLateNone => 'Only marked';
+  String get attLateNone => 'Just note it';
 
   @override
-  String get attLateTitle => 'What a late mark costs';
+  String get attLateTitle => 'What happens when someone is late?';
 
   @override
-  String get attLocationCheck => 'Punch only at the shop';
+  String get attLocationCheck => 'Staff must be at the shop to punch';
 
   @override
   String get attLocationHint =>
-      'The location is read only at the moment of a punch, never in the background.';
+      'The app looks at the phone\'s location only at the moment of a punch. It never tracks anyone.';
 
   @override
   String get attLocationTitle => 'Location';
@@ -6044,7 +6045,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attNoFix =>
-      'The location could not be read. Turn on location and try again.';
+      'Could not find where you are. Turn on Location in your phone, then try again.';
 
   @override
   String get attNoPunches => 'No punches this month';
@@ -6083,29 +6084,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attOvertime => 'Overtime hours';
 
   @override
-  String get attOvertimeBox => 'Per hour after closing';
+  String get attOvertimeBox => 'Money for each hour after closing';
 
   @override
-  String get attOvertimeHint => 'Empty: no overtime is paid.';
+  String get attOvertimeHint => 'Leave empty if you do not pay overtime.';
 
   @override
   String get attOvertimeTitle => 'Overtime';
 
   @override
-  String get attPayDays26 => 'Divide by 26';
+  String get attPayDays26 => 'Salary ÷ 26';
 
   @override
-  String get attPayDays30 => 'Divide by 30';
+  String get attPayDays30 => 'Salary ÷ 30';
 
   @override
   String get attPayDaysHint =>
-      'How a monthly salary becomes a day\'s pay. With 26, weekly offs are not paid days.';
+      'For a monthly salary, the app divides it to find one day\'s pay (used for absent days and half days).';
 
   @override
-  String get attPayDaysMonth => 'Days in the month';
+  String get attPayDaysMonth => 'Salary ÷ days in that month';
 
   @override
-  String get attPayDaysTitle => 'Monthly salary per day';
+  String get attPayDaysTitle => 'How much is one day of salary?';
 
   @override
   String get attPrevMonth => 'Previous month';
@@ -6123,7 +6124,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attPunchedOut => 'Punched out';
 
   @override
-  String get attRadius => 'Allowed distance from the shop';
+  String get attRadius => 'How far from the shop can staff punch?';
 
   @override
   String get attReasonForgot => 'Forgot to punch';
@@ -6154,19 +6155,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attSettingsHint =>
-      'Everything here is off until you set it. Staff can punch in and out with no setup.';
+      'Do these in order. Anything you skip stays off, and staff can still punch in and out.';
 
   @override
-  String get attSpotNeeded => 'Set the shop\'s spot, or the check cannot work.';
+  String get attSpotNeeded =>
+      'Set the shop spot first. Without it, the distance check cannot work.';
 
   @override
-  String get attSpotSaved => 'The shop\'s spot is saved';
+  String get attSpotSaved => 'Done. This is now the shop spot.';
 
   @override
-  String get attSpotSet => 'Set the shop\'s spot (stand in the shop)';
+  String get attSpotSet => 'Use where I am now as the shop spot';
 
   @override
-  String get attSpotSetAgain => 'Set the shop\'s spot again';
+  String get attSpotSetAgain => 'Change the shop spot to where I am now';
 
   @override
   String get attStrayOut => 'Out with no in';
@@ -6196,7 +6198,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attWeeklyOff => 'Weekly off';
 
   @override
-  String get attWeeklyOffTitle => 'Weekly days off';
+  String get attWeeklyOffTitle => 'Weekly day off';
 
   @override
   String get attWhen => 'When';
@@ -8306,4 +8308,95 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSoundsHelp =>
       'A tick on the date wheels, a click and buzz when a scan is read or something is saved, two buzzes when it did not save. Follows this phone\'s touch sounds and vibration settings.';
+
+  @override
+  String get attHowTitle => 'How attendance and pay work';
+
+  @override
+  String get attHow1 =>
+      'Staff tap Punch in when they arrive and Punch out when they leave. The button is on the Home screen.';
+
+  @override
+  String get attHow2 =>
+      'At the end of the month, open More > Attendance and tap a person. You see days worked, late days and overtime.';
+
+  @override
+  String get attHow3 =>
+      'On that same page you set the salary, add advances, bonus or cuts, and tap Paid. The money is added to Money out.';
+
+  @override
+  String get attSetupTitle => 'Setup progress';
+
+  @override
+  String get attCheckSpot => 'Shop spot saved (or the distance check is off)';
+
+  @override
+  String get attCheckHours => 'Opening time set';
+
+  @override
+  String get attCheckOff => 'Weekly day off chosen';
+
+  @override
+  String get attCheckOffStatus => 'Distance check is off';
+
+  @override
+  String get attCardWhere => 'Where is your shop?';
+
+  @override
+  String get attCardWhereHelp =>
+      'If this is on, staff can punch only when they are at the shop. Stand inside your shop, near the counter, and tap the green button once.';
+
+  @override
+  String get attSpotIsSet => 'Shop spot is saved';
+
+  @override
+  String get attSpotIsMissing => 'Shop spot is not saved yet';
+
+  @override
+  String get attSpotHow =>
+      'Tip: switch on Location in your phone and wait a few seconds. Do this when you are inside the shop, not outside.';
+
+  @override
+  String get attRadiusSmall =>
+      '50 m: a small shop, staff must be inside or at the door.';
+
+  @override
+  String get attRadiusMedium =>
+      '100 m: the shop and the street in front of it. A good choice for most shops.';
+
+  @override
+  String get attRadiusLarge =>
+      '200 m: a big shop, or a shop inside a market or mall.';
+
+  @override
+  String get attRadiusHuge =>
+      '500 m: a very large area. Staff can punch from quite far away.';
+
+  @override
+  String get attLateHelp =>
+      'A person is late if they punch in after opening time plus grace time.';
+
+  @override
+  String get attHalfDayHelp =>
+      'If someone works fewer hours than this in a day, the day counts as half. Off means every day with a punch counts as a full day.';
+
+  @override
+  String get attWeeklyOffHelp =>
+      'Pick the day or days the shop is closed for staff. These days are not counted as absent.';
+
+  @override
+  String get attPayCardTitle => 'How pay is worked out';
+
+  @override
+  String get attPayCardHelp =>
+      'These two settings are used when you open a person\'s month to pay their salary.';
+
+  @override
+  String get attPayExampleMonth =>
+      'Example: in a 31-day month, a day of salary is the salary ÷ 31.';
+
+  @override
+  String attPayExample(String salary, String days, String perDay) {
+    return 'Example: a salary of ₹$salary ÷ $days = ₹$perDay for one day.';
+  }
 }

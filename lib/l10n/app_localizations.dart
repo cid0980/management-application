@@ -10005,7 +10005,7 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Clear the shop hours'**
+  /// **'Clear opening and closing time'**
   String get attClearHours;
 
   /// Attendance
@@ -10035,7 +10035,7 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Minutes after opening that are not late'**
+  /// **'Grace time: how many minutes after opening still count as on time?'**
   String get attGrace;
 
   /// Attendance
@@ -10047,7 +10047,7 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Half day'**
+  /// **'When does a day count as a half day?'**
   String get attHalfDayTitle;
 
   /// Attendance
@@ -10065,13 +10065,13 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Set the opening time to mark late arrivals, the closing time to count overtime. Not set: nothing is marked.'**
+  /// **'Opening time is used to find who is late. Closing time is used to count overtime. If you leave them empty, nobody is marked late.'**
   String get attHoursHint;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Shop hours'**
+  /// **'Opening and closing time'**
   String get attHoursTitle;
 
   /// Attendance
@@ -10083,19 +10083,19 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Fixed amount'**
+  /// **'Cut some money'**
   String get attLateAmount;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Taken off for each late mark'**
+  /// **'Money cut for each late day'**
   String get attLateAmountBox;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Half day after some'**
+  /// **'Cut half a day'**
   String get attLateHalfDay;
 
   /// Attendance
@@ -10107,25 +10107,25 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Only marked'**
+  /// **'Just note it'**
   String get attLateNone;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'What a late mark costs'**
+  /// **'What happens when someone is late?'**
   String get attLateTitle;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Punch only at the shop'**
+  /// **'Staff must be at the shop to punch'**
   String get attLocationCheck;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'The location is read only at the moment of a punch, never in the background.'**
+  /// **'The app looks at the phone\'s location only at the moment of a punch. It never tracks anyone.'**
   String get attLocationHint;
 
   /// Attendance
@@ -10155,7 +10155,7 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'The location could not be read. Turn on location and try again.'**
+  /// **'Could not find where you are. Turn on Location in your phone, then try again.'**
   String get attNoFix;
 
   /// Attendance
@@ -10233,13 +10233,13 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Per hour after closing'**
+  /// **'Money for each hour after closing'**
   String get attOvertimeBox;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Empty: no overtime is paid.'**
+  /// **'Leave empty if you do not pay overtime.'**
   String get attOvertimeHint;
 
   /// Attendance
@@ -10251,31 +10251,31 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Divide by 26'**
+  /// **'Salary ÷ 26'**
   String get attPayDays26;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Divide by 30'**
+  /// **'Salary ÷ 30'**
   String get attPayDays30;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'How a monthly salary becomes a day\'s pay. With 26, weekly offs are not paid days.'**
+  /// **'For a monthly salary, the app divides it to find one day\'s pay (used for absent days and half days).'**
   String get attPayDaysHint;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Days in the month'**
+  /// **'Salary ÷ days in that month'**
   String get attPayDaysMonth;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Monthly salary per day'**
+  /// **'How much is one day of salary?'**
   String get attPayDaysTitle;
 
   /// Attendance
@@ -10311,7 +10311,7 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Allowed distance from the shop'**
+  /// **'How far from the shop can staff punch?'**
   String get attRadius;
 
   /// Attendance
@@ -10371,31 +10371,31 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Everything here is off until you set it. Staff can punch in and out with no setup.'**
+  /// **'Do these in order. Anything you skip stays off, and staff can still punch in and out.'**
   String get attSettingsHint;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Set the shop\'s spot, or the check cannot work.'**
+  /// **'Set the shop spot first. Without it, the distance check cannot work.'**
   String get attSpotNeeded;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'The shop\'s spot is saved'**
+  /// **'Done. This is now the shop spot.'**
   String get attSpotSaved;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Set the shop\'s spot (stand in the shop)'**
+  /// **'Use where I am now as the shop spot'**
   String get attSpotSet;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Set the shop\'s spot again'**
+  /// **'Change the shop spot to where I am now'**
   String get attSpotSetAgain;
 
   /// Attendance
@@ -10455,7 +10455,7 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Weekly days off'**
+  /// **'Weekly day off'**
   String get attWeeklyOffTitle;
 
   /// Attendance
@@ -13988,6 +13988,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A tick on the date wheels, a click and buzz when a scan is read or something is saved, two buzzes when it did not save. Follows this phone\'s touch sounds and vibration settings.'**
   String get settingsSoundsHelp;
+
+  /// No description provided for @attHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How attendance and pay work'**
+  String get attHowTitle;
+
+  /// No description provided for @attHow1.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff tap Punch in when they arrive and Punch out when they leave. The button is on the Home screen.'**
+  String get attHow1;
+
+  /// No description provided for @attHow2.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of the month, open More > Attendance and tap a person. You see days worked, late days and overtime.'**
+  String get attHow2;
+
+  /// No description provided for @attHow3.
+  ///
+  /// In en, this message translates to:
+  /// **'On that same page you set the salary, add advances, bonus or cuts, and tap Paid. The money is added to Money out.'**
+  String get attHow3;
+
+  /// No description provided for @attSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup progress'**
+  String get attSetupTitle;
+
+  /// No description provided for @attCheckSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop spot saved (or the distance check is off)'**
+  String get attCheckSpot;
+
+  /// No description provided for @attCheckHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening time set'**
+  String get attCheckHours;
+
+  /// No description provided for @attCheckOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly day off chosen'**
+  String get attCheckOff;
+
+  /// No description provided for @attCheckOffStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance check is off'**
+  String get attCheckOffStatus;
+
+  /// No description provided for @attCardWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is your shop?'**
+  String get attCardWhere;
+
+  /// No description provided for @attCardWhereHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'If this is on, staff can punch only when they are at the shop. Stand inside your shop, near the counter, and tap the green button once.'**
+  String get attCardWhereHelp;
+
+  /// No description provided for @attSpotIsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop spot is saved'**
+  String get attSpotIsSet;
+
+  /// No description provided for @attSpotIsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop spot is not saved yet'**
+  String get attSpotIsMissing;
+
+  /// No description provided for @attSpotHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: switch on Location in your phone and wait a few seconds. Do this when you are inside the shop, not outside.'**
+  String get attSpotHow;
+
+  /// No description provided for @attRadiusSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'50 m: a small shop, staff must be inside or at the door.'**
+  String get attRadiusSmall;
+
+  /// No description provided for @attRadiusMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'100 m: the shop and the street in front of it. A good choice for most shops.'**
+  String get attRadiusMedium;
+
+  /// No description provided for @attRadiusLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'200 m: a big shop, or a shop inside a market or mall.'**
+  String get attRadiusLarge;
+
+  /// No description provided for @attRadiusHuge.
+  ///
+  /// In en, this message translates to:
+  /// **'500 m: a very large area. Staff can punch from quite far away.'**
+  String get attRadiusHuge;
+
+  /// No description provided for @attLateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A person is late if they punch in after opening time plus grace time.'**
+  String get attLateHelp;
+
+  /// No description provided for @attHalfDayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'If someone works fewer hours than this in a day, the day counts as half. Off means every day with a punch counts as a full day.'**
+  String get attHalfDayHelp;
+
+  /// No description provided for @attWeeklyOffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the day or days the shop is closed for staff. These days are not counted as absent.'**
+  String get attWeeklyOffHelp;
+
+  /// No description provided for @attPayCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How pay is worked out'**
+  String get attPayCardTitle;
+
+  /// No description provided for @attPayCardHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These two settings are used when you open a person\'s month to pay their salary.'**
+  String get attPayCardHelp;
+
+  /// No description provided for @attPayExampleMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: in a 31-day month, a day of salary is the salary ÷ 31.'**
+  String get attPayExampleMonth;
+
+  /// No description provided for @attPayExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: a salary of ₹{salary} ÷ {days} = ₹{perDay} for one day.'**
+  String attPayExample(String salary, String days, String perDay);
 }
 
 class _AppLocalizationsDelegate

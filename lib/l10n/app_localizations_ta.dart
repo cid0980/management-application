@@ -8222,4 +8222,96 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get settingsSoundsHelp =>
       'தேதி சக்கரங்களில் டிக், ஸ்கேன் படித்ததும் அல்லது சேமித்ததும் கிளிக் மற்றும் அதிர்வு, சேமிக்காவிட்டால் இரண்டு அதிர்வு. இந்த போனின் தொடு ஒலி, அதிர்வு அமைப்பைப் பின்பற்றும்.';
+
+  @override
+  String get attHowTitle => 'வருகையும் சம்பளமும் எப்படி வேலை செய்கிறது';
+
+  @override
+  String get attHow1 =>
+      'ஊழியர்கள் வரும்போது ‘உள்ளே’ (Punch in), போகும்போது ‘வெளியே’ (Punch out) தட்டுவார்கள். இந்த பொத்தான் முகப்புத் திரையில் உள்ளது.';
+
+  @override
+  String get attHow2 =>
+      'மாத இறுதியில் மேலும் > வருகை திறந்து ஒருவரைத் தட்டுங்கள். வேலை செய்த நாட்கள், தாமத நாட்கள், கூடுதல் நேரம் தெரியும்.';
+
+  @override
+  String get attHow3 =>
+      'அதே பக்கத்தில் சம்பளம் வையுங்கள், முன்பணம், போனஸ் அல்லது பிடித்தம் சேருங்கள், பிறகு ‘கொடுத்தது’ தட்டுங்கள். அந்தப் பணம் செலவுகளில் சேரும்.';
+
+  @override
+  String get attSetupTitle => 'அமைப்பு முன்னேற்றம்';
+
+  @override
+  String get attCheckSpot =>
+      'கடை இடம் சேமிக்கப்பட்டது (அல்லது தூரச் சோதனை அணைந்துள்ளது)';
+
+  @override
+  String get attCheckHours => 'திறக்கும் நேரம் வைக்கப்பட்டது';
+
+  @override
+  String get attCheckOff => 'வாராந்திர விடுமுறை நாள் தேர்ந்தெடுக்கப்பட்டது';
+
+  @override
+  String get attCheckOffStatus => 'தூரச் சோதனை அணைந்துள்ளது';
+
+  @override
+  String get attCardWhere => 'உங்கள் கடை எங்கே உள்ளது?';
+
+  @override
+  String get attCardWhereHelp =>
+      'இது இயக்கத்தில் இருந்தால், ஊழியர்கள் கடையில் இருக்கும்போது மட்டுமே பதிவு செய்ய முடியும். கடைக்குள் கல்லாவின் அருகில் நின்று பச்சை பொத்தானை ஒருமுறை தட்டுங்கள்.';
+
+  @override
+  String get attSpotIsSet => 'கடை இடம் சேமிக்கப்பட்டது';
+
+  @override
+  String get attSpotIsMissing => 'கடை இடம் இன்னும் சேமிக்கப்படவில்லை';
+
+  @override
+  String get attSpotHow =>
+      'குறிப்பு: போனில் இருப்பிடத்தை இயக்கி சில வினாடிகள் காத்திருங்கள். கடைக்குள் இருக்கும்போது செய்யுங்கள், வெளியே அல்ல.';
+
+  @override
+  String get attRadiusSmall =>
+      '50 மீ: சிறிய கடை. ஊழியர்கள் உள்ளே அல்லது வாசலில் இருக்க வேண்டும்.';
+
+  @override
+  String get attRadiusMedium =>
+      '100 மீ: கடையும் அதன் முன் தெருவும். பெரும்பாலான கடைகளுக்கு நல்லது.';
+
+  @override
+  String get attRadiusLarge =>
+      '200 மீ: பெரிய கடை, அல்லது சந்தை/மாலுக்குள் உள்ள கடை.';
+
+  @override
+  String get attRadiusHuge =>
+      '500 மீ: மிகப் பெரிய பகுதி. ஊழியர்கள் வெகு தொலைவிலிருந்தும் பதிவு செய்யலாம்.';
+
+  @override
+  String get attLateHelp =>
+      'திறக்கும் நேரமும் சலுகை நேரமும் முடிந்த பிறகு பதிவு செய்தால் அவர் தாமதம்.';
+
+  @override
+  String get attHalfDayHelp =>
+      'ஒருவர் ஒரு நாளில் இதைவிடக் குறைந்த மணி நேரம் வேலை செய்தால் அந்த நாள் அரை நாள். அணைத்திருந்தால், பதிவு உள்ள ஒவ்வொரு நாளும் முழு நாள்.';
+
+  @override
+  String get attWeeklyOffHelp =>
+      'ஊழியர்களுக்கு கடை மூடியிருக்கும் நாளை அல்லது நாட்களைத் தேர்ந்தெடுங்கள். இந்த நாட்கள் வராதது என கணக்கிடப்படாது.';
+
+  @override
+  String get attPayCardTitle => 'சம்பளம் எப்படி கணக்கிடப்படுகிறது';
+
+  @override
+  String get attPayCardHelp =>
+      'ஒருவரின் மாதத்தைத் திறந்து சம்பளம் கொடுக்கும்போது இந்த இரண்டு அமைப்புகள் பயன்படும்.';
+
+  @override
+  String get attPayExampleMonth =>
+      'எடுத்துக்காட்டு: 31 நாள் மாதத்தில், ஒரு நாள் சம்பளம் = சம்பளம் ÷ 31.';
+
+  @override
+  String attPayExample(String salary, String days, String perDay) {
+    return 'எடுத்துக்காட்டு: ₹$salary சம்பளம் ÷ $days = ஒரு நாளுக்கு ₹$perDay.';
+  }
 }
