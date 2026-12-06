@@ -9906,5 +9906,16 @@
       "days": {"type": "String"},
       "perDay": {"type": "String"}
     }
-  }
+  },
+  "staffRolesTitle": "Who can do what",
+  "staffRoleAdminLong": "The owner and people you trust. They see costs, profit, reports and salary, and can change settings and staff.",
+  "staffRoleStaffLong": "Your team. They punch in, make bills, take repairs and sell. They cannot see costs, profit, reports or salary, and cannot change settings.",
+  "staffRolesHowTo": "To add a person, tap Invite and type their email. They sign in with that email and join. To change a role or remove a person, tap the ⋯ next to their name.",
+  "staffRoleAdminShort": "Admin: sees costs, profit, reports and salary, and can change settings and staff.",
+  "staffRoleStaffShort": "Staff: can bill, sell and take repairs. Cannot see costs, profit, reports or salary, and cannot change settings.",
+  "salStepsTitle": "How to pay this salary",
+  "salSteps": "1. Check the days and amounts above.\n2. Add any advance already given, and any bonus or cut.\n3. Tap Save the month to keep it.\n4. Tap Mark paid when you hand over the money. It is added to Money out.",
+  "salBasisMonthlyHelp": "Monthly: the same salary every month. Money is cut for absent days and half days.",
+  "salBasisDailyHelp": "Daily: a rate for each day the person worked.",
+  "salBasisHourlyHelp": "Hourly: a rate for each hour the person worked."
 }

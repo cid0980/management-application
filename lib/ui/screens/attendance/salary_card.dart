@@ -320,6 +320,27 @@ class _SalaryCardState extends State<SalaryCard> {
                   ],
                 ),
               if (saved?.paid != true) ...[
+                Container(
+                  key: const Key('salary-steps'),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.07),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.salStepsTitle,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(l10n.salSteps, style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -428,6 +449,16 @@ class _SalaryCardState extends State<SalaryCard> {
                 selected: basis,
                 labelOf: (b) => _basisName(sheet, b),
                 onPicked: (b) => set(() => basis = b),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                switch (basis) {
+                  PayBasis.monthly => sheet.l10n.salBasisMonthlyHelp,
+                  PayBasis.daily => sheet.l10n.salBasisDailyHelp,
+                  PayBasis.hourly => sheet.l10n.salBasisHourlyHelp,
+                },
+                key: const Key('salary-basis-help'),
+                style: Theme.of(sheet).textTheme.bodySmall,
               ),
               const SizedBox(height: 4),
               Text(

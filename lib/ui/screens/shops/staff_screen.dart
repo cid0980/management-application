@@ -89,6 +89,8 @@ class StaffScreen extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const _RolesCard(),
+                const SizedBox(height: 20),
                 Text(
                   context.l10n.workingHere('${members.length}'),
                   style: Theme.of(context).textTheme.titleMedium,
@@ -237,6 +239,16 @@ class StaffScreen extends StatelessWidget {
                 selected: {role},
                 onSelectionChanged: (s) => setState(() => role = s.first),
               ),
+              const SizedBox(height: 8),
+              // What the chosen role means, in one line, so nobody has to
+              // guess before sending the invite.
+              Text(
+                key: const Key('invite-role-help'),
+                role == ShopRole.admin
+                    ? context.l10n.staffRoleAdminShort
+                    : context.l10n.staffRoleStaffShort,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
           actions: [
@@ -318,6 +330,71 @@ void _say(BuildContext context, MemberResult result, {String? okMessage}) {
       showCloseIcon: message.length > 80,
     ),
   );
+}
+
+/// Two kinds of people, what each can do, and where to change it. The page
+/// used to start with a bare list, so nobody knew what "Admin" meant.
+class _RolesCard extends StatelessWidget {
+  const _RolesCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    Widget row(IconData icon, String title, String body) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 22, color: theme.colorScheme.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 2),
+                Text(body, style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    return Container(
+      key: const Key('staff-roles-card'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.lightbulb_outline, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.staffRolesTitle,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          row(
+            Icons.admin_panel_settings_outlined,
+            l10n.roleAdmin,
+            l10n.staffRoleAdminLong,
+          ),
+          row(Icons.badge_outlined, l10n.roleStaff, l10n.staffRoleStaffLong),
+          const SizedBox(height: 10),
+          Text(l10n.staffRolesHowTo, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
 }
 
 class _MemberCard extends StatelessWidget {

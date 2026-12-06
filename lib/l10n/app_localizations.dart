@@ -14138,6 +14138,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Example: a salary of ₹{salary} ÷ {days} = ₹{perDay} for one day.'**
   String attPayExample(String salary, String days, String perDay);
+
+  /// No description provided for @staffRolesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can do what'**
+  String get staffRolesTitle;
+
+  /// No description provided for @staffRoleAdminLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner and people you trust. They see costs, profit, reports and salary, and can change settings and staff.'**
+  String get staffRoleAdminLong;
+
+  /// No description provided for @staffRoleStaffLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Your team. They punch in, make bills, take repairs and sell. They cannot see costs, profit, reports or salary, and cannot change settings.'**
+  String get staffRoleStaffLong;
+
+  /// No description provided for @staffRolesHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To add a person, tap Invite and type their email. They sign in with that email and join. To change a role or remove a person, tap the ⋯ next to their name.'**
+  String get staffRolesHowTo;
+
+  /// No description provided for @staffRoleAdminShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin: sees costs, profit, reports and salary, and can change settings and staff.'**
+  String get staffRoleAdminShort;
+
+  /// No description provided for @staffRoleStaffShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff: can bill, sell and take repairs. Cannot see costs, profit, reports or salary, and cannot change settings.'**
+  String get staffRoleStaffShort;
+
+  /// No description provided for @salStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay this salary'**
+  String get salStepsTitle;
+
+  /// No description provided for @salSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Check the days and amounts above.\n2. Add any advance already given, and any bonus or cut.\n3. Tap Save the month to keep it.\n4. Tap Mark paid when you hand over the money. It is added to Money out.'**
+  String get salSteps;
+
+  /// No description provided for @salBasisMonthlyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly: the same salary every month. Money is cut for absent days and half days.'**
+  String get salBasisMonthlyHelp;
+
+  /// No description provided for @salBasisDailyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily: a rate for each day the person worked.'**
+  String get salBasisDailyHelp;
+
+  /// No description provided for @salBasisHourlyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly: a rate for each hour the person worked.'**
+  String get salBasisHourlyHelp;
 }
 
 class _AppLocalizationsDelegate

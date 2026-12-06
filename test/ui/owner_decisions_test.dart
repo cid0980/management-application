@@ -281,6 +281,8 @@ void main() {
         ], const StaffScreen()),
       );
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('staff-roles-card')), findsOneWidget);
+      expect(find.text('Who can do what'), findsOneWidget);
       expect(find.byKey(const Key('former-staff-title')), findsOneWidget);
       expect(find.byKey(const Key('former-ravi')), findsOneWidget);
       expect(find.text('Left on 20/11/2026'), findsOneWidget);

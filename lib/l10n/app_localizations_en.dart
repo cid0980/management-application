@@ -8399,4 +8399,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String attPayExample(String salary, String days, String perDay) {
     return 'Example: a salary of ₹$salary ÷ $days = ₹$perDay for one day.';
   }
+
+  @override
+  String get staffRolesTitle => 'Who can do what';
+
+  @override
+  String get staffRoleAdminLong =>
+      'The owner and people you trust. They see costs, profit, reports and salary, and can change settings and staff.';
+
+  @override
+  String get staffRoleStaffLong =>
+      'Your team. They punch in, make bills, take repairs and sell. They cannot see costs, profit, reports or salary, and cannot change settings.';
+
+  @override
+  String get staffRolesHowTo =>
+      'To add a person, tap Invite and type their email. They sign in with that email and join. To change a role or remove a person, tap the ⋯ next to their name.';
+
+  @override
+  String get staffRoleAdminShort =>
+      'Admin: sees costs, profit, reports and salary, and can change settings and staff.';
+
+  @override
+  String get staffRoleStaffShort =>
+      'Staff: can bill, sell and take repairs. Cannot see costs, profit, reports or salary, and cannot change settings.';
+
+  @override
+  String get salStepsTitle => 'How to pay this salary';
+
+  @override
+  String get salSteps =>
+      '1. Check the days and amounts above.\n2. Add any advance already given, and any bonus or cut.\n3. Tap Save the month to keep it.\n4. Tap Mark paid when you hand over the money. It is added to Money out.';
+
+  @override
+  String get salBasisMonthlyHelp =>
+      'Monthly: the same salary every month. Money is cut for absent days and half days.';
+
+  @override
+  String get salBasisDailyHelp =>
+      'Daily: a rate for each day the person worked.';
+
+  @override
+  String get salBasisHourlyHelp =>
+      'Hourly: a rate for each hour the person worked.';
 }

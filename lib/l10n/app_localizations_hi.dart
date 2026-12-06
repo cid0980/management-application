@@ -8102,7 +8102,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get attHow3 =>
-      'उसी पेज पर वेतन तय करें, एडवांस, बोनस या कटौती जोड़ें, फिर ‘दिया’ दबाएँ। वह रकम खर्च में जुड़ जाती है।';
+      'उसी पेज पर वेतन तय करें, एडवांस, बोनस या कटौती जोड़ें, फिर ‘भुगतान हुआ’ दबाएँ। वह रकम खर्च में जुड़ जाती है।';
 
   @override
   String get attSetupTitle => 'सेटअप की प्रगति';
@@ -8179,4 +8179,45 @@ class AppLocalizationsHi extends AppLocalizations {
   String attPayExample(String salary, String days, String perDay) {
     return 'उदाहरण: ₹$salary वेतन ÷ $days = एक दिन के ₹$perDay।';
   }
+
+  @override
+  String get staffRolesTitle => 'कौन क्या कर सकता है';
+
+  @override
+  String get staffRoleAdminLong =>
+      'मालिक और वे लोग जिन पर आप भरोसा करते हैं। वे खर्च, मुनाफा, रिपोर्ट और वेतन देख सकते हैं, और सेटिंग व स्टाफ बदल सकते हैं।';
+
+  @override
+  String get staffRoleStaffLong =>
+      'आपकी टीम। वे पंच करते हैं, बिल बनाते हैं, रिपेयर लेते हैं और बेचते हैं। वे खर्च, मुनाफा, रिपोर्ट या वेतन नहीं देख सकते और सेटिंग नहीं बदल सकते।';
+
+  @override
+  String get staffRolesHowTo =>
+      'किसी को जोड़ने के लिए ‘आमंत्रित करें’ दबाकर उसका ईमेल लिखें। उसी ईमेल से साइन इन करते ही वह जुड़ जाएगा। भूमिका बदलने या हटाने के लिए नाम के पास ⋯ दबाएँ।';
+
+  @override
+  String get staffRoleAdminShort =>
+      'एडमिन: खर्च, मुनाफा, रिपोर्ट और वेतन देख सकता है, सेटिंग व स्टाफ बदल सकता है।';
+
+  @override
+  String get staffRoleStaffShort =>
+      'स्टाफ: बिल, बिक्री और रिपेयर ले सकता है। खर्च, मुनाफा, रिपोर्ट या वेतन नहीं देख सकता और सेटिंग नहीं बदल सकता।';
+
+  @override
+  String get salStepsTitle => 'वेतन कैसे दें';
+
+  @override
+  String get salSteps =>
+      '1. ऊपर के दिन और रकम जाँचें।\n2. पहले दिया गया एडवांस, बोनस या कटौती हो तो जोड़ें।\n3. रखने के लिए ‘महीना सेव करें’ दबाएँ।\n4. पैसे देते समय ‘भुगतान हुआ’ दबाएँ। यह रकम खर्च में जुड़ जाती है।';
+
+  @override
+  String get salBasisMonthlyHelp =>
+      'मासिक: हर महीने एक ही वेतन। गैर-हाज़िर और आधे दिन के पैसे कटते हैं।';
+
+  @override
+  String get salBasisDailyHelp => 'दैनिक: काम किए हर दिन के लिए एक रकम।';
+
+  @override
+  String get salBasisHourlyHelp =>
+      'घंटे के हिसाब से: काम किए हर घंटे के लिए एक रकम।';
 }
