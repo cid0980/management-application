@@ -940,6 +940,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         c.clear();
       }
       _answers.clear();
+      _gradeOverride = null;
       _repairs.clear();
       _photos.fillRange(0, _photos.length, '');
       _idCards.fillRange(0, _idCards.length, '');
@@ -1332,7 +1333,7 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// "Change": back to an empty search box. What came with a picked customer
   /// goes with them, so the next seller does not inherit their ID.
-  /// A scanned Aadhaar card: the seller's name and address are filled where
+  /// A scanned ID card: the seller's name and address are filled where
   /// they are empty, and the card's words are kept on their customer record.
   Future<void> _idCardRead(AadhaarDetails d) async {
     if (_c['sellerName']!.text.trim().isEmpty) _c['sellerName']!.text = d.name;
@@ -1347,7 +1348,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         context,
         () => book.save(
           who.copyWith(
-            idType: kAadhaar,
+            idType: d.type,
             idNumber: d.number,
             idDetails: d.toText(),
           ),
@@ -1681,7 +1682,14 @@ class _PurchaseFormState extends State<PurchaseForm>
                   label: checklistLabel(context, item.key, item.label),
                   passed: passed(item, _answers),
                   onChanged: (ok) {
-                    setState(() => _answers[item.key] = ok);
+                    // A check was changed, so the letter follows the checks
+                    // again. A grade picked by hand used to stay put and the
+                    // checks seemed to do nothing; pick the letter again
+                    // after the checks if it should be different.
+                    setState(() {
+                      _answers[item.key] = ok;
+                      _gradeOverride = null;
+                    });
                     _recompute();
                   },
                 ),

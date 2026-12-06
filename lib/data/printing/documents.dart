@@ -1249,6 +1249,15 @@ Future<Uint8List> buildFinalBillPdf({
               _totalRow('Service charge', rupees(total)),
               if (order.advancePaid > 0)
                 _totalRow('Advance paid', '- ${rupees(order.advancePaid)}'),
+              // Paid at the counter that day, and since: both are out of the
+              // balance, so both are on the bill (else it asks for them twice).
+              if (paidAtPickup(order) > 0)
+                _totalRow('Paid at pickup', '- ${rupees(paidAtPickup(order))}'),
+              if (paidAfterPickup(order) > 0)
+                _totalRow(
+                  'Paid since pickup',
+                  '- ${rupees(paidAfterPickup(order))}',
+                ),
               ..._gstRows(
                 shop.chargesGst ? gstInclusive(total, shop.gstRate) : null,
               ),
@@ -1263,13 +1272,13 @@ Future<Uint8List> buildFinalBillPdf({
                   rupees(order.advancePaid - total),
                   bold: true,
                 )
-              else if (order.toCollect > 0)
+              else if (billBalanceDue(order) > 0)
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
                     pw.Text('Balance Due', style: _bold8),
                     pw.Text(
-                      rupees(order.toCollect),
+                      rupees(billBalanceDue(order)),
                       style: pw.TextStyle(
                         fontSize: 10,
                         fontWeight: pw.FontWeight.bold,
@@ -1336,7 +1345,9 @@ Future<Uint8List> buildVisitFinalBillPdf({
   num charge(ServiceOrder o) => o.finalPrice ?? o.estimatedPrice;
   final total = orders.fold<num>(0, (t, o) => t + charge(o));
   final advance = orders.fold<num>(0, (t, o) => t + o.advancePaid);
-  final balance = orders.fold<num>(0, (t, o) => t + o.toCollect);
+  final atPickup = orders.fold<num>(0, (t, o) => t + paidAtPickup(o));
+  final since = orders.fold<num>(0, (t, o) => t + paidAfterPickup(o));
+  final balance = orders.fold<num>(0, (t, o) => t + billBalanceDue(o));
   doc.addPage(
     pw.MultiPage(
       pageTheme: _pageTheme(shop),
@@ -1396,6 +1407,10 @@ Future<Uint8List> buildVisitFinalBillPdf({
               children: [
                 if (advance > 0)
                   _totalRow('Less advance', '- ${rupees(advance)}'),
+                if (atPickup > 0)
+                  _totalRow('Paid at pickup', '- ${rupees(atPickup)}'),
+                if (since > 0)
+                  _totalRow('Paid since pickup', '- ${rupees(since)}'),
                 ..._gstRows(
                   shop.chargesGst ? gstInclusive(total, shop.gstRate) : null,
                 ),
@@ -1455,7 +1470,8 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
   _look = shop.look;
   // Several phones from this seller: each one's details, and the total.
   final phones = batch.length > 1 ? batch : [device];
-  final paid = phones.fold<num>(0, (t, d) => t + d.purchasePrice);
+  final paid = phones.fold<num>(0, (t, d) => t + d.paidToSeller);
+  final stillOwed = phones.fold<num>(0, (t, d) => t + d.owedToSeller);
   final lines = terms.isNotEmpty ? terms : shop.details.purchaseLines;
   final doc = pw.Document(theme: _theme, title: 'Declaration ${device.title}');
 
@@ -1594,6 +1610,18 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
                         pw.Text('Amount paid to seller', style: _bold8),
+                        // Part-paid purchases say what is still owed, so the
+                        // paper never claims the seller was paid in full.
+                        if (stillOwed > 0)
+                          pw.Text(
+                            'Balance still to be paid to seller: '
+                            '${rupees(stillOwed)}',
+                            style: pw.TextStyle(
+                              fontSize: 7,
+                              fontWeight: pw.FontWeight.bold,
+                              color: _owed,
+                            ),
+                          ),
                         pw.Text(
                           amountInWords(paid),
                           style: const pw.TextStyle(

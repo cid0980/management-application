@@ -451,6 +451,22 @@ void main() {
       expect(saved.gradeDetails['description'], 'Scratches on the back');
     });
 
+    testWidgets('a hand-picked grade gives way when a check changes', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await fill(tester, 'brand', 'Samsung');
+      await step(tester, 2);
+      await tapKey(tester, 'grade-D');
+      expect(find.text('Chosen by hand'), findsOneWidget);
+
+      // Marking something as not working puts the checks back in charge.
+      await tapKey(tester, 'check-wifi-no');
+      expect(find.text('Chosen by hand'), findsNothing);
+      expect(find.text('Worked out from the checks'), findsOneWidget);
+      expect(find.text('Faults: Wi-Fi'), findsOneWidget);
+    });
+
     testWidgets('an iPhone gets the iCloud check', (tester) async {
       await pumpForm(tester);
       await fill(tester, 'brand', 'Apple');

@@ -124,6 +124,42 @@ void main() {
     });
   });
 
+  group('what the final bill says is due', () {
+    test('₹1,000 job, ₹250 paid at pickup: ₹750 is due, not ₹1,000', () {
+      final j = _job(
+        'a',
+        status: 'Completed',
+        creditLeft: 750,
+        pickup: Collection(amount: 250, method: 'Cash', at: _d(7)),
+      );
+      expect(j.toCollect, 1000, reason: 'the old number the bill printed');
+      expect(billBalanceDue(j), 750);
+      expect(paidAtPickup(j), 250);
+      expect(paidAfterPickup(j), 0);
+    });
+
+    test('money collected later comes off the bill too', () {
+      final j = _job(
+        'a',
+        status: 'Completed',
+        creditLeft: 750,
+        pickup: Collection(amount: 250, method: 'Cash', at: _d(7)),
+        duePayments: [Collection(amount: 100, method: 'UPI', at: _d(9))],
+      );
+      expect(billBalanceDue(j), 650);
+      expect(paidAfterPickup(j), 100);
+    });
+
+    test('handed back in full: nothing due, even with an advance', () {
+      final j = _job('a', status: 'Completed', advance: 400);
+      expect(billBalanceDue(j), 0);
+    });
+
+    test('still open: the charge less the advance', () {
+      expect(billBalanceDue(_job('a', advance: 300)), 700);
+    });
+  });
+
   group('the repository', () {
     Future<InMemoryServiceStore> store(ServiceOrder o) async {
       final s = InMemoryServiceStore(

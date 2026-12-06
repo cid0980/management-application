@@ -584,6 +584,27 @@ num repairBalanceDue(ServiceOrder o) {
   return left > 0 ? left : 0;
 }
 
+/// What the customer still owes on a job, as the bill must say it.
+///
+/// Once the phone is handed back, what is owed is what was left on their
+/// account at hand-over less what has come in since ([repairBalanceDue]) — the
+/// money paid at the counter that day is already out of it. Before hand-over
+/// it is the charge less the advance ([ServiceOrder.toCollect]). The repair
+/// page and every print use this one number, so they cannot disagree.
+num billBalanceDue(ServiceOrder o) =>
+    o.closed ? repairBalanceDue(o) : o.toCollect;
+
+/// What the customer paid at the counter when they took the phone back.
+num paidAtPickup(ServiceOrder o) {
+  final p = o.pickupPayment?.amount ?? 0;
+  return p > 0 ? p : 0;
+}
+
+/// What the customer has paid since taking the phone, against what was left.
+num paidAfterPickup(ServiceOrder o) => roundMoney(
+  o.duePayments.fold<num>(0, (t, p) => t + (p.amount > 0 ? p.amount : 0)),
+);
+
 /// The job's advance payments as dated entries: [ServiceOrder.payments], or
 /// for a job written before them, its advance on the day it came in.
 List<Collection> advanceLedger(ServiceOrder o) => o.payments.isNotEmpty
