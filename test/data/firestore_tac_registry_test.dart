@@ -77,4 +77,55 @@ void main() {
     expect(a.entry, isNull);
     expect(reads, 0);
   });
+
+  group("the phone's saved copy is asked before the server", () {
+    test('a saved model costs no server read', () async {
+      var server = 0;
+      final row = await savedCopyThenServer(
+        fromPhone: () async => {'brand': 'APPLE', 'specs': 'iPhone 11'},
+        fromServer: () async {
+          server++;
+          return null;
+        },
+      );
+      expect(row!['brand'], 'APPLE');
+      expect(server, 0);
+    });
+
+    test('nothing saved: the server answers', () async {
+      var server = 0;
+      final row = await savedCopyThenServer(
+        fromPhone: () async => null,
+        fromServer: () async {
+          server++;
+          return {'brand': 'VIVO', 'specs': 'Y28'};
+        },
+      );
+      expect(row!['specs'], 'Y28');
+      expect(server, 1);
+    });
+
+    test('the phone cannot say (it throws): the server answers', () async {
+      var server = 0;
+      final row = await savedCopyThenServer(
+        fromPhone: () async => throw Exception('not in cache'),
+        fromServer: () async {
+          server++;
+          return {'brand': 'VIVO', 'specs': 'Y28'};
+        },
+      );
+      expect(row!['brand'], 'VIVO');
+      expect(server, 1);
+    });
+
+    test('the server being down is still an error for the caller', () async {
+      await expectLater(
+        savedCopyThenServer(
+          fromPhone: () async => null,
+          fromServer: () async => throw Exception('offline'),
+        ),
+        throwsException,
+      );
+    });
+  });
 }

@@ -12,8 +12,9 @@ import '../domain/devices/tac_registry.dart';
 ///
 /// Anything that goes wrong (no signal, no permission, a document in a shape
 /// we do not know) is "could not check", not an error shown to a person: the
-/// form is filled in by hand either way. The ten built-in models still answer
-/// instantly, before any read.
+/// form is filled in by hand either way. [lookup] answers at once from what is
+/// already known (the ten built-in models and anything asked this session);
+/// [find] is the one that may go to Firestore.
 class FirestoreTacRegistry implements TacRegistry {
   FirestoreTacRegistry({
     FirebaseFirestore? firestore,
@@ -30,14 +31,24 @@ class FirestoreTacRegistry implements TacRegistry {
   /// remembered so a second scan of the same model costs nothing.
   final Map<String, TacEntry?> _seen = {};
 
-  /// How many reads went to the server. For tests and the diagnostic card.
+  /// How many times the table was asked (the phone's saved copy first, then
+  /// the server). For tests.
   int reads = 0;
 
+  /// The phone's saved copy first, the server only when the phone has none.
+  /// The table hardly ever changes, so a model read once is free from then on,
+  /// even after the app is closed and opened again.
   static Future<Map<String, Object?>?> Function(String) _firestoreFetch(
     FirebaseFirestore db,
-  ) => (tac) async {
-    final snap = await db.collection('tacs').doc(tac).get();
-    return snap.data();
+  ) => (tac) {
+    final doc = db.collection('tacs').doc(tac);
+    return savedCopyThenServer(
+      fromPhone: () async {
+        final snap = await doc.get(const GetOptions(source: Source.cache));
+        return snap.exists ? snap.data() : null;
+      },
+      fromServer: () async => (await doc.get()).data(),
+    );
   };
 
   @override
@@ -66,4 +77,20 @@ class FirestoreTacRegistry implements TacRegistry {
       return TacAnswer(local, checked: local != null);
     }
   }
+}
+
+/// Answer from [fromPhone] when it has the model; otherwise (nothing saved, or
+/// the phone cannot say) ask [fromServer]. A model the server says is missing
+/// is returned as null like any other.
+Future<Map<String, Object?>?> savedCopyThenServer({
+  required Future<Map<String, Object?>?> Function() fromPhone,
+  required Future<Map<String, Object?>?> Function() fromServer,
+}) async {
+  try {
+    final saved = await fromPhone();
+    if (saved != null) return saved;
+  } catch (_) {
+    // Not saved on this phone yet: the server is asked below.
+  }
+  return fromServer();
 }
