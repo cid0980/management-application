@@ -13542,7 +13542,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'What you change is kept on this phone only.'**
+  /// **'Everyone in this shop prints with what you choose here.'**
   String get designThisPhone;
 
   /// UI text
@@ -14160,7 +14160,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffRolesHowTo.
   ///
   /// In en, this message translates to:
-  /// **'To add a person, tap Invite and type their email. They sign in with that email and join. To change a role or remove a person, tap the ⋯ next to their name.'**
+  /// **'To add a person, tap Invite and type their email. They sign in with that email and join. To change a role or remove a person, tap the three-dot (more) button next to their name.'**
   String get staffRolesHowTo;
 
   /// No description provided for @staffRoleAdminShort.
@@ -14204,6 +14204,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hourly: a rate for each hour the person worked.'**
   String get salBasisHourlyHelp;
+
+  /// No description provided for @setWhatIsThis.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this for?'**
+  String get setWhatIsThis;
+
+  /// No description provided for @setDiscountsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: a ₹1,000 bill with Family (10%) means the customer pays ₹900.'**
+  String get setDiscountsExample;
+
+  /// No description provided for @repairWarrantyExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: 30 days. A phone handed back on 1 March is in warranty until 31 March.'**
+  String get repairWarrantyExample;
+
+  /// No description provided for @checklistExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: Display, Touch, Charging, Speaker. Staff tick each one on the repair page before handing the phone back.'**
+  String get checklistExample;
+
+  /// No description provided for @shopDetailsExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill these once. Every staff phone uses the same details.'**
+  String get shopDetailsExtra;
+
+  /// No description provided for @setPapersSubLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick how each paper looks: bills, job sheets, purchase forms and payslips. Tap a design to see a sample, then choose it.'**
+  String get setPapersSubLong;
+
+  /// No description provided for @setLabelDesignSubLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what is printed on the small sticker for phones and products (name, price, IMEI, barcode) and where it goes.'**
+  String get setLabelDesignSubLong;
 }
 
 class _AppLocalizationsDelegate

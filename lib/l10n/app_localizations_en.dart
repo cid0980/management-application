@@ -8048,7 +8048,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designSample => 'See a sample';
 
   @override
-  String get designThisPhone => 'What you change is kept on this phone only.';
+  String get designThisPhone =>
+      'Everyone in this shop prints with what you choose here.';
 
   @override
   String get designNoPreview => 'No preview';
@@ -8413,7 +8414,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffRolesHowTo =>
-      'To add a person, tap Invite and type their email. They sign in with that email and join. To change a role or remove a person, tap the ⋯ next to their name.';
+      'To add a person, tap Invite and type their email. They sign in with that email and join. To change a role or remove a person, tap the three-dot (more) button next to their name.';
 
   @override
   String get staffRoleAdminShort =>
@@ -8441,4 +8442,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get salBasisHourlyHelp =>
       'Hourly: a rate for each hour the person worked.';
+
+  @override
+  String get setWhatIsThis => 'What is this for?';
+
+  @override
+  String get setDiscountsExample =>
+      'Example: a ₹1,000 bill with Family (10%) means the customer pays ₹900.';
+
+  @override
+  String get repairWarrantyExample =>
+      'Example: 30 days. A phone handed back on 1 March is in warranty until 31 March.';
+
+  @override
+  String get checklistExample =>
+      'Example: Display, Touch, Charging, Speaker. Staff tick each one on the repair page before handing the phone back.';
+
+  @override
+  String get shopDetailsExtra =>
+      'Fill these once. Every staff phone uses the same details.';
+
+  @override
+  String get setPapersSubLong =>
+      'Pick how each paper looks: bills, job sheets, purchase forms and payslips. Tap a design to see a sample, then choose it.';
+
+  @override
+  String get setLabelDesignSubLong =>
+      'Pick what is printed on the small sticker for phones and products (name, price, IMEI, barcode) and where it goes.';
 }

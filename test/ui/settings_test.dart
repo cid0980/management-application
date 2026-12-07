@@ -488,4 +488,36 @@ void main() {
       expect(find.text('Test label sent to the printer'), findsOneWidget);
     });
   });
+
+  group('every Settings page says what it is for', () {
+    // Shop details needs the shop's record, which these tests do not have.
+    for (final page in [
+      SettingsPage.brands,
+      SettingsPage.memory,
+      SettingsPage.colours,
+      SettingsPage.suppliers,
+      SettingsPage.checklist,
+      SettingsPage.warranty,
+      SettingsPage.discounts,
+      SettingsPage.rewards,
+      SettingsPage.web,
+    ]) {
+      testWidgets('${page.name}: a "What is this for?" box, and it fits a '
+          'small phone', (tester) async {
+        await pumpSettings(tester, screen: SettingsPageScreen(page: page));
+        expect(find.text('What is this for?'), findsWidgets);
+        tester.view.physicalSize = const Size(320, 6000);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the examples are on the pages they explain', (tester) async {
+      await pumpSettings(
+        tester,
+        screen: const SettingsPageScreen(page: SettingsPage.warranty),
+      );
+      expect(find.textContaining('in warranty until 31 March'), findsOneWidget);
+    });
+  });
 }

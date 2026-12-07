@@ -11,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/shop_ui.dart';
+import '../../theme/app_theme.dart';
 
 /// SETTINGS > ATTENDANCE
 ///
@@ -351,7 +352,7 @@ class _HowItWorks extends StatelessWidget {
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.07),
+        color: AppTheme.surfaceSubtle,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

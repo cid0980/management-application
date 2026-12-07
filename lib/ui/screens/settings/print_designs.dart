@@ -15,6 +15,7 @@ import '../../../l10n/l10n.dart';
 import '../../printing/pdf_preview.dart';
 import '../../printing/print_sheet.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/info_box.dart';
 import '../../widgets/shop_ui.dart';
 
 /// PAPER DESIGNS (Settings > Printing)
@@ -189,13 +190,13 @@ class _PapersSectionState extends State<PapersSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.setPapersSub),
-        const SizedBox(height: 4),
-        Text(
-          l10n.designThisPhone,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
         const SizedBox(height: 12),
+        InfoBox(
+          title: l10n.setWhatIsThis,
+          body: l10n.setPapersSubLong,
+          extra: l10n.designThisPhone,
+        ),
+        const SizedBox(height: 16),
         Card(
           child: Column(
             children: [
@@ -594,13 +595,13 @@ class _LabelDesignSectionState extends State<LabelDesignSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.setLabelDesignSub),
-        const SizedBox(height: 4),
-        Text(
-          l10n.designThisPhone,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
         const SizedBox(height: 12),
+        InfoBox(
+          title: l10n.setWhatIsThis,
+          body: l10n.setLabelDesignSubLong,
+          extra: l10n.designThisPhone,
+        ),
+        const SizedBox(height: 16),
         ChoiceRow<int>(
           values: const [0, 1, 2, 3],
           selected: chosen,

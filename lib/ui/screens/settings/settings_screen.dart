@@ -49,6 +49,7 @@ import 'print_details_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
 import '../../../data/push/push_messaging.dart';
+import '../../widgets/info_box.dart';
 
 /// THE SHOP'S OWN VOCABULARY
 ///
@@ -592,6 +593,7 @@ class _DiscountsSection extends StatelessWidget {
     return _Section(
       title: l10n.setDiscounts,
       hint: l10n.setDiscountsHint,
+      example: l10n.setDiscountsExample,
       children: [
         Card(
           clipBehavior: Clip.antiAlias,
@@ -840,6 +842,7 @@ class _WarrantySection extends StatelessWidget {
     return _Section(
       title: l10n.repairWarranty,
       hint: l10n.repairWarrantyHint,
+      example: l10n.repairWarrantyExample,
       children: [
         Card(
           clipBehavior: Clip.antiAlias,
@@ -1461,6 +1464,7 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
     return _Section(
       title: l10n.shopDetailsTitle,
       hint: l10n.shopDetailsHint,
+      extra: l10n.shopDetailsExtra,
       children: [
         field(_name, l10n.shopName, 'name'),
         field(_phone, l10n.shopPhone, 'phone', keyboard: TextInputType.phone),
@@ -1513,6 +1517,7 @@ class _OptionSection extends StatelessWidget {
     return _Section(
       title: optionKindLabel(context, kind),
       hint: optionKindHint(context, kind),
+      extra: l10n.listsGrowExplainer,
       showTitle: showTitle,
       children: [
         _ListEditor(
@@ -1565,6 +1570,7 @@ class _ChecklistSection extends StatelessWidget {
     return _Section(
       title: context.l10n.preDeliveryChecklist,
       hint: context.l10n.checklistHint,
+      example: context.l10n.checklistExample,
       children: [
         if (values.isEmpty)
           Text(
@@ -2043,11 +2049,19 @@ class _Section extends StatelessWidget {
     required this.hint,
     required this.children,
     this.showTitle = false,
+    this.extra,
+    this.example,
   });
 
   final String title;
   final String hint;
   final List<Widget> children;
+
+  /// A second paragraph for the "What is this for?" box.
+  final String? extra;
+
+  /// A worked example for the "What is this for?" box.
+  final String? example;
 
   /// The page's top bar already names a single setting; a page holding two
   /// shows each one's name.
@@ -2071,13 +2085,13 @@ class _Section extends StatelessWidget {
                 ),
               ),
             ),
-          Text(
-            hint,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
+          InfoBox(
+            title: context.l10n.setWhatIsThis,
+            body: hint,
+            extra: extra,
+            example: example,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           ...children,
         ],
       ),
@@ -2163,6 +2177,9 @@ class _RemindersSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: 12),
+        InfoBox(title: l10n.setWhatIsThis, body: l10n.remindersHelp),
+        const SizedBox(height: 8),
         SwitchListTile(
           key: const Key('reminders-on'),
           contentPadding: EdgeInsets.zero,
@@ -2170,7 +2187,6 @@ class _RemindersSection extends StatelessWidget {
           value: p.on,
           onChanged: p.setOn,
         ),
-        Text(l10n.remindersHelp, style: Theme.of(context).textTheme.bodySmall),
         if (p.on) ...[
           const SizedBox(height: 16),
           Text(l10n.remindersAt, style: Theme.of(context).textTheme.titleSmall),

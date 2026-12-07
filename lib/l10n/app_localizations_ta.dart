@@ -7967,7 +7967,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get designThisPhone =>
-      'நீங்கள் செய்யும் மாற்றங்கள் இந்த போனில் மட்டுமே இருக்கும்.';
+      'இங்கே நீங்கள் தேர்ந்தெடுப்பதையே இந்தக் கடையில் எல்லோரும் அச்சிடுவார்கள்.';
 
   @override
   String get designNoPreview => 'முன்னோட்டம் இல்லை';
@@ -8328,7 +8328,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get staffRolesHowTo =>
-      'ஒருவரைச் சேர்க்க ‘அழை’ தட்டி அவர் மின்னஞ்சலை உள்ளிடுங்கள். அந்த மின்னஞ்சலால் உள்நுழைந்தால் அவர் சேர்ந்துவிடுவார். பங்கை மாற்ற அல்லது நீக்க, பெயருக்கு அருகில் உள்ள ⋯ தட்டுங்கள்.';
+      'ஒருவரைச் சேர்க்க ‘அழை’ தட்டி அவர் மின்னஞ்சலை உள்ளிடுங்கள். அந்த மின்னஞ்சலால் உள்நுழைந்தால் அவர் சேர்ந்துவிடுவார். பங்கை மாற்ற அல்லது நீக்க, பெயருக்கு அருகில் உள்ள மூன்று-புள்ளி பொத்தானைத் தட்டுங்கள்.';
 
   @override
   String get staffRoleAdminShort =>
@@ -8356,4 +8356,31 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get salBasisHourlyHelp =>
       'மணி: வேலை செய்த ஒவ்வொரு மணி நேரத்துக்கும் ஒரு தொகை.';
+
+  @override
+  String get setWhatIsThis => 'இது எதற்கு?';
+
+  @override
+  String get setDiscountsExample =>
+      'எடுத்துக்காட்டு: ₹1,000 பில்லில் குடும்பம் (10%) என்றால் வாடிக்கையாளர் ₹900 செலுத்துவார்.';
+
+  @override
+  String get repairWarrantyExample =>
+      'எடுத்துக்காட்டு: 30 நாட்கள். மார்ச் 1 அன்று திருப்பிக் கொடுத்த போனுக்கு மார்ச் 31 வரை வாரண்டி.';
+
+  @override
+  String get checklistExample =>
+      'எடுத்துக்காட்டு: டிஸ்ப்ளே, டச், சார்ஜிங், ஸ்பீக்கர். போனைத் திருப்பிக் கொடுக்கும் முன் பழுது பக்கத்தில் ஒவ்வொன்றையும் டிக் செய்ய வேண்டும்.';
+
+  @override
+  String get shopDetailsExtra =>
+      'இவற்றை ஒருமுறை நிரப்புங்கள். எல்லா ஊழியர் போன்களும் இதையே பயன்படுத்தும்.';
+
+  @override
+  String get setPapersSubLong =>
+      'ஒவ்வொரு தாளும் எப்படி இருக்க வேண்டும் என்று தேர்ந்தெடுங்கள்: பில், வேலைத் தாள், வாங்கும் படிவம், சம்பளச் சீட்டு. மாதிரியைப் பார்க்க ஒரு வடிவைத் தட்டுங்கள்.';
+
+  @override
+  String get setLabelDesignSubLong =>
+      'போன்கள், பொருட்களுக்கான சிறிய ஸ்டிக்கரில் என்ன அச்சிட வேண்டும் (பெயர், விலை, IMEI, பார்கோடு), எங்கே என்று தேர்ந்தெடுங்கள்.';
 }

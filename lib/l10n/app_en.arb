@@ -9549,7 +9549,7 @@
   "@designSample": {
     "description": "UI text"
   },
-  "designThisPhone": "What you change is kept on this phone only.",
+  "designThisPhone": "Everyone in this shop prints with what you choose here.",
   "@designThisPhone": {
     "description": "UI text"
   },
@@ -9910,12 +9910,19 @@
   "staffRolesTitle": "Who can do what",
   "staffRoleAdminLong": "The owner and people you trust. They see costs, profit, reports and salary, and can change settings and staff.",
   "staffRoleStaffLong": "Your team. They punch in, make bills, take repairs and sell. They cannot see costs, profit, reports or salary, and cannot change settings.",
-  "staffRolesHowTo": "To add a person, tap Invite and type their email. They sign in with that email and join. To change a role or remove a person, tap the ⋯ next to their name.",
+  "staffRolesHowTo": "To add a person, tap Invite and type their email. They sign in with that email and join. To change a role or remove a person, tap the three-dot (more) button next to their name.",
   "staffRoleAdminShort": "Admin: sees costs, profit, reports and salary, and can change settings and staff.",
   "staffRoleStaffShort": "Staff: can bill, sell and take repairs. Cannot see costs, profit, reports or salary, and cannot change settings.",
   "salStepsTitle": "How to pay this salary",
   "salSteps": "1. Check the days and amounts above.\n2. Add any advance already given, and any bonus or cut.\n3. Tap Save the month to keep it.\n4. Tap Mark paid when you hand over the money. It is added to Money out.",
   "salBasisMonthlyHelp": "Monthly: the same salary every month. Money is cut for absent days and half days.",
   "salBasisDailyHelp": "Daily: a rate for each day the person worked.",
-  "salBasisHourlyHelp": "Hourly: a rate for each hour the person worked."
+  "salBasisHourlyHelp": "Hourly: a rate for each hour the person worked.",
+  "setWhatIsThis": "What is this for?",
+  "setDiscountsExample": "Example: a ₹1,000 bill with Family (10%) means the customer pays ₹900.",
+  "repairWarrantyExample": "Example: 30 days. A phone handed back on 1 March is in warranty until 31 March.",
+  "checklistExample": "Example: Display, Touch, Charging, Speaker. Staff tick each one on the repair page before handing the phone back.",
+  "shopDetailsExtra": "Fill these once. Every staff phone uses the same details.",
+  "setPapersSubLong": "Pick how each paper looks: bills, job sheets, purchase forms and payslips. Tap a design to see a sample, then choose it.",
+  "setLabelDesignSubLong": "Pick what is printed on the small sticker for phones and products (name, price, IMEI, barcode) and where it goes."
 }

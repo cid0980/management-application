@@ -24,6 +24,7 @@ import '../../printing/print_sheet.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
+import '../../theme/app_theme.dart';
 
 /// THE MONTH'S PAY, under a person's month sheet.
 ///
@@ -325,7 +326,7 @@ class _SalaryCardState extends State<SalaryCard> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.07),
+                    color: AppTheme.surfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(

@@ -12,6 +12,7 @@
 library;
 
 import '../../../domain/printing/print_look.dart';
+import '../../widgets/info_box.dart';
 
 import 'dart:typed_data';
 
@@ -254,10 +255,12 @@ class _PrintDetailsSectionState extends State<PrintDetailsSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.printDetailsHint, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 4),
-          Text(l10n.printEnglishNote, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 14),
+          InfoBox(
+            title: l10n.setWhatIsThis,
+            body: l10n.printDetailsHint,
+            extra: l10n.printEnglishNote,
+          ),
+          const SizedBox(height: 16),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),

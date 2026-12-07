@@ -62,7 +62,7 @@ void main() {
       expect(find.byKey(Key(key)), findsOneWidget);
     }
     expect(find.text('Classic'), findsNWidgets(5));
-    expect(find.textContaining('this phone only'), findsOneWidget);
+    expect(find.textContaining('Everyone in this shop prints'), findsOneWidget);
   });
 
   testWidgets('pick a design, change it, go back to the original', (

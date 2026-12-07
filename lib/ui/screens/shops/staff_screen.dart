@@ -16,6 +16,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
+import '../../theme/app_theme.dart';
 
 /// STAFF
 ///
@@ -365,7 +366,7 @@ class _RolesCard extends StatelessWidget {
       key: const Key('staff-roles-card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.07),
+        color: AppTheme.surfaceSubtle,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

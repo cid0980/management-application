@@ -7833,7 +7833,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get designSample => 'नमूना देखें';
 
   @override
-  String get designThisPhone => 'आप जो बदलेंगे वह सिर्फ़ इसी फ़ोन में रहेगा।';
+  String get designThisPhone =>
+      'यहाँ आप जो चुनेंगे, दुकान में सभी उसी से प्रिंट करेंगे।';
 
   @override
   String get designNoPreview => 'पूर्वावलोकन नहीं';
@@ -8193,7 +8194,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get staffRolesHowTo =>
-      'किसी को जोड़ने के लिए ‘आमंत्रित करें’ दबाकर उसका ईमेल लिखें। उसी ईमेल से साइन इन करते ही वह जुड़ जाएगा। भूमिका बदलने या हटाने के लिए नाम के पास ⋯ दबाएँ।';
+      'किसी को जोड़ने के लिए ‘आमंत्रित करें’ दबाकर उसका ईमेल लिखें। उसी ईमेल से साइन इन करते ही वह जुड़ जाएगा। भूमिका बदलने या हटाने के लिए नाम के पास तीन-बिंदु वाला बटन दबाएँ।';
 
   @override
   String get staffRoleAdminShort =>
@@ -8220,4 +8221,31 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get salBasisHourlyHelp =>
       'घंटे के हिसाब से: काम किए हर घंटे के लिए एक रकम।';
+
+  @override
+  String get setWhatIsThis => 'यह किसलिए है?';
+
+  @override
+  String get setDiscountsExample =>
+      'उदाहरण: ₹1,000 के बिल पर परिवार (10%) पर ग्राहक ₹900 देगा।';
+
+  @override
+  String get repairWarrantyExample =>
+      'उदाहरण: 30 दिन। 1 मार्च को लौटाए गए फोन की वारंटी 31 मार्च तक।';
+
+  @override
+  String get checklistExample =>
+      'उदाहरण: डिस्प्ले, टच, चार्जिंग, स्पीकर। फोन लौटाने से पहले रिपेयर पेज पर हर एक पर टिक करना होगा।';
+
+  @override
+  String get shopDetailsExtra =>
+      'इन्हें एक बार भरें। स्टाफ के सभी फोन यही जानकारी इस्तेमाल करते हैं।';
+
+  @override
+  String get setPapersSubLong =>
+      'हर कागज़ कैसा दिखे, चुनें: बिल, जॉब शीट, खरीद फ़ॉर्म और वेतन पर्ची। नमूना देखने के लिए किसी डिज़ाइन पर टैप करें।';
+
+  @override
+  String get setLabelDesignSubLong =>
+      'फोन और सामान के छोटे स्टिकर पर क्या छपे (नाम, कीमत, IMEI, बारकोड) और कहाँ, यह चुनें।';
 }
