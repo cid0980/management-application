@@ -23,6 +23,7 @@ import '../tour/app_tour.dart';
 import 'app_shortcuts.dart';
 import 'reminder_scheduler.dart';
 import 'shop_widget_sync.dart';
+import 'page_intro.dart';
 
 /// The frame every signed-in screen sits in: a title bar, and a bottom bar of
 /// five. Scan is the button inside the search boxes, not a tab.
@@ -131,6 +132,8 @@ class AppShell extends StatelessWidget {
                 title: Text(title),
                 // The tour for this page, on practice data.
                 actions: [
+                  // Brings back the "What is this for?" box once closed.
+                  PageIntroButton(location: location),
                   IconButton(
                     key: const Key('page-tour'),
                     tooltip: context.l10n.tourThisPage,
@@ -163,6 +166,8 @@ class AppShell extends StatelessWidget {
             const ShopWidgetSync(),
             // An account with no name is asked for one, once per session.
             const _AskName(),
+            // What a page under More is for, until "Got it".
+            PageIntro(location: location),
             Expanded(
               child: location == '/dashboard'
                   ? MediaQuery(

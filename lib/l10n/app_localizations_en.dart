@@ -8469,4 +8469,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setLabelDesignSubLong =>
       'Pick what is printed on the small sticker for phones and products (name, price, IMEI, barcode) and where it goes.';
+
+  @override
+  String get introGotIt => 'Got it';
+
+  @override
+  String get introCustomers =>
+      'Everyone who bought, sold or repaired a phone with you. Tap a person to see their bills, repairs, wallet and what they owe. You can add a person here, or with Add new while making a bill or taking a repair.';
+
+  @override
+  String get introDuePayments =>
+      'Money customers still owe the shop, from bills and repairs, one row per customer. Tap a customer to collect. Bills paid by finance are not here, because the finance company pays you.';
+
+  @override
+  String get introEnquiries =>
+      'Customers who asked for a phone or part you did not have. Save what they want and their number, set a call-back day, and tap Call when it is due.';
+
+  @override
+  String get introScanner =>
+      'Point the camera at an IMEI or a barcode to find the phone, product or repair it belongs to.';
+
+  @override
+  String get introLabels =>
+      'Print price stickers for phones and products on your label printer. What the sticker shows is set in Settings > Label design.';
+
+  @override
+  String get introExpenses =>
+      'Money going out of the shop: rent, tea, parts, salary and more. Every entry is counted in Reports.';
+
+  @override
+  String get introSuppliers =>
+      'The shops you buy stock from. Record what you bought, what you paid and what you still owe, and pay the rest later.';
+
+  @override
+  String get introReports =>
+      'How the shop is doing: money in, money out and profit for a day, week, month or any dates you pick. Only admins see this page.';
+
+  @override
+  String get introRatings =>
+      'Stars customers gave after a repair, with how many people answered the rating link.';
+
+  @override
+  String get introTasksAdmin =>
+      'Jobs you give to staff, one-time or every day. Staff see their jobs in My Tasks and tick them when done.';
+
+  @override
+  String get introTasksStaff =>
+      'Jobs the owner gave you. Tick each one when it is done.';
+
+  @override
+  String get introImportContacts =>
+      'Bring customers in from this phone\'s contacts, so nobody has to type them again.';
 }

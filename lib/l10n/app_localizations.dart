@@ -14246,6 +14246,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick what is printed on the small sticker for phones and products (name, price, IMEI, barcode) and where it goes.'**
   String get setLabelDesignSubLong;
+
+  /// No description provided for @introGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get introGotIt;
+
+  /// No description provided for @introCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who bought, sold or repaired a phone with you. Tap a person to see their bills, repairs, wallet and what they owe. You can add a person here, or with Add new while making a bill or taking a repair.'**
+  String get introCustomers;
+
+  /// No description provided for @introDuePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Money customers still owe the shop, from bills and repairs, one row per customer. Tap a customer to collect. Bills paid by finance are not here, because the finance company pays you.'**
+  String get introDuePayments;
+
+  /// No description provided for @introEnquiries.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who asked for a phone or part you did not have. Save what they want and their number, set a call-back day, and tap Call when it is due.'**
+  String get introEnquiries;
+
+  /// No description provided for @introScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at an IMEI or a barcode to find the phone, product or repair it belongs to.'**
+  String get introScanner;
+
+  /// No description provided for @introLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Print price stickers for phones and products on your label printer. What the sticker shows is set in Settings > Label design.'**
+  String get introLabels;
+
+  /// No description provided for @introExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Money going out of the shop: rent, tea, parts, salary and more. Every entry is counted in Reports.'**
+  String get introExpenses;
+
+  /// No description provided for @introSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'The shops you buy stock from. Record what you bought, what you paid and what you still owe, and pay the rest later.'**
+  String get introSuppliers;
+
+  /// No description provided for @introReports.
+  ///
+  /// In en, this message translates to:
+  /// **'How the shop is doing: money in, money out and profit for a day, week, month or any dates you pick. Only admins see this page.'**
+  String get introReports;
+
+  /// No description provided for @introRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars customers gave after a repair, with how many people answered the rating link.'**
+  String get introRatings;
+
+  /// No description provided for @introTasksAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs you give to staff, one-time or every day. Staff see their jobs in My Tasks and tick them when done.'**
+  String get introTasksAdmin;
+
+  /// No description provided for @introTasksStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs the owner gave you. Tick each one when it is done.'**
+  String get introTasksStaff;
+
+  /// No description provided for @introImportContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring customers in from this phone\'s contacts, so nobody has to type them again.'**
+  String get introImportContacts;
 }
 
 class _AppLocalizationsDelegate

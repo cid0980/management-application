@@ -32,7 +32,21 @@ class EmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    // In a fixed space (a page's lower half) it centres when there is room
+    // and scrolls when there is not, so a short phone or an open help box
+    // never cuts it off. Inside a list it is just its own height.
+    builder: (context, box) => box.hasBoundedHeight
+        ? SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: _content(context),
+            ),
+          )
+        : _content(context),
+  );
+
+  Widget _content(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
       child: Padding(

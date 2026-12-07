@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/ui/shell/page_intro.dart';
 import 'package:fm_shop/ui/widgets/shop_sound.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 
@@ -11,6 +12,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   setUp(() {
     SearchMemory.clear();
     ShopSound.enabled = true;
+    PageIntroMemory.reset();
   });
   await testMain();
 }
