@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
+import 'floating_art.dart';
 import 'loading.dart';
 
 /// What a list shows when there is nothing in it.
@@ -16,9 +17,14 @@ class EmptyState extends StatelessWidget {
     required this.title,
     this.detail,
     this.action,
+    this.around,
   });
 
   final IconData icon;
+
+  /// Small icons that float around [icon]. When given, the empty screen
+  /// shows the moving picture instead of a plain grey icon.
+  final List<IconData>? around;
   final String title;
   final String? detail;
 
@@ -34,7 +40,10 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: theme.colorScheme.outline),
+            if (around != null)
+              FloatingArt(icon: icon, around: around!)
+            else
+              Icon(icon, size: 48, color: theme.colorScheme.outline),
             const SizedBox(height: 12),
             Text(
               title,
