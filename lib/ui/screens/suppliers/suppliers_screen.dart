@@ -351,7 +351,7 @@ class _PaySheetState extends State<_PaySheet> {
             inputFormatters: moneyInput(),
             decoration: InputDecoration(
               label: FieldLabel(l10n.supplierPayAmount, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _error,
             ),
             onChanged: (_) {
@@ -720,7 +720,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                       l10n.purchaseSellingPrice,
                       required: true,
                     ),
-                    prefixText: '₹ ',
+                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                     errorText: _sellingError,
                   ),
                   onChanged: (_) {
@@ -740,7 +740,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             inputFormatters: moneyInput(),
             decoration: InputDecoration(
               label: FieldLabel(l10n.purchaseAmount, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _amountError,
             ),
             onChanged: (_) {
@@ -757,7 +757,7 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
               labelText: l10n.purchasePaidNow,
               helperText: l10n.purchasePaidNowHelp,
               helperMaxLines: 3,
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _paidError,
             ),
             onChanged: (_) {

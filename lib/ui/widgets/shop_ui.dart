@@ -417,7 +417,9 @@ List<Widget> _rows(BuildContext context, List<FactRow> rows) {
   bool short(FactRow r) =>
       r.child == null &&
       r.label.trim().isNotEmpty &&
-      r.value!.trim().length <= 14 &&
+      // Two to a line only when both fit on one line each (a model like
+      // "Redmi Note 13" broke in two at 14).
+      r.value!.trim().length <= 10 &&
       !r.value!.contains(RegExp(r'\d{9,}'));
   final out = <Widget>[];
   for (var i = 0; i < rows.length; i++) {

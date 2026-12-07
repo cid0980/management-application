@@ -300,7 +300,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             style: theme.textTheme.headlineSmall,
             decoration: InputDecoration(
               label: FieldLabel(l10n.amount, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               border: const OutlineInputBorder(),
               errorText: switch (_block) {
                 ExpenseBlock.noAmount => l10n.expenseNeedAmount,

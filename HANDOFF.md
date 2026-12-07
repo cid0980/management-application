@@ -1,0 +1,178 @@
+# Handoff — start here
+
+Written 7 December 2026 for whoever takes this repo over and works on it from
+their own computer. `README.md` is the longer background (languages,
+multi-tenant design, the rule table). Where the two disagree, **this file is
+newer**.
+
+## 1. What this is
+
+**Shop Manager** (`fm_shop`): a Flutter app for mobile-phone shops — repairs,
+second-hand phones, sales and bills, products and stock, customers, enquiries,
+due payments, expenses, suppliers, attendance and salary, staff, tasks,
+ratings, labels and scanner, reports, settings. English, Tamil and Hindi.
+Data is in Firebase (Firestore + Auth + Storage + Cloud Functions), one shop
+per `shops/{shopId}`.
+
+- Repo: `https://github.com/cid0980/management-application`
+- Main branch: `main`. Every push to `main` builds the Android app.
+- Latest APK (always the newest build of `main`, no login needed):
+  `https://github.com/cid0980/management-application/releases/download/latest/shop-manager.apk`
+
+## 2. Set up your computer (once)
+
+You need:
+
+| Tool | Version | Why |
+|---|---|---|
+| Flutter | **3.47.x stable** (CI uses 3.47.9) | the app |
+| JDK | 17 (Temurin) | Android build |
+| Android SDK | platform 36, build-tools 36 | Android build |
+| Node.js | 22 | Cloud Functions + rules tests |
+| Firebase CLI | latest (`npm i -g firebase-tools`) | rules/functions deploy, emulator |
+| Git | any | |
+
+```bash
+git clone https://github.com/cid0980/management-application.git
+cd management-application
+flutter pub get
+flutter doctor -v          # Android toolchain must be green
+```
+
+Android Studio is the easiest way to get the SDK and an emulator. A real phone
+over USB with "USB debugging" on works too (`flutter devices` lists it).
+
+## 3. Run, check, build
+
+```bash
+flutter run                      # on the connected phone / emulator
+flutter run -d linux             # desktop, no phone needed (Linux only)
+
+flutter analyze                  # must say "No issues found!"
+flutter test                     # 2,213 tests, all pass at handoff
+flutter build apk --release      # local APK in build/app/outputs/flutter-apk/
+```
+
+**CI does the same**: `.github/workflows/build-apk.yml` runs analyze + test +
+build on every push to `main`, and puts the APK on the `latest` release. If
+analyze or any test fails, no new APK is published — so run both before you
+push.
+
+## 4. Firebase
+
+- Project: **`fm-shop-dev-71842`** (config in `lib/firebase_options.dart` and
+  `android/app/google-services.json`, both committed — these are client keys,
+  not secrets; security is in the rules).
+- You need to be added to that Firebase project (Firebase console → Project
+  settings → Users and permissions) by the owner to deploy anything.
+- Deploy after changing rules or functions:
+
+```bash
+firebase login
+firebase use fm-shop-dev-71842
+firebase deploy --only firestore:rules,storage      # after editing firestore.rules / storage.rules
+cd functions && npm install && cd ..
+firebase deploy --only functions                     # after editing functions/
+```
+
+- **Not yet confirmed deployed:** the latest `firestore.rules` (the shop
+  settings allow-list includes `printLooks`, line ~297). Deploy the rules once
+  so the server matches the code.
+- Rules tests (need Java + Firebase CLI, run against the emulator):
+
+```bash
+cd test/rules && npm install && cd ../..
+firebase emulators:exec --only firestore,storage --project fm-shop-rules-test "cd test/rules && npm test"
+# exact commands: test/rules/README.md
+```
+
+- Functions tests: `cd functions && npm install && npm test`.
+
+## 5. Signing (important before real users)
+
+Without the four GitHub secrets `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, each
+CI build is signed with a throw-away key, so a new APK **cannot install over
+the old one** (uninstall first). See `docs/SIGNING.md`. Never commit the
+`.jks` file or `android/key.properties` (both are created only inside CI).
+
+## 6. Where things are
+
+```
+lib/app/       sign-in state, router (every route), nav menu
+lib/domain/    business rules, no Flutter — each has tests in test/domain
+lib/data/      repositories: Firestore…Store (real) + InMemory…Store (tests)
+lib/ui/
+  shell/       app frame, drawer, bottom bar, page intro boxes
+  screens/     one folder per area (service, sales, second_hand, …)
+  widgets/     shared parts: shop_ui.dart (cards, fact grid), fact_icons.dart,
+               empty_state.dart, floating_art.dart, loading.dart, info_box.dart
+  theme/       app_theme.dart — all colours come from here
+lib/l10n/      app_en.arb, app_ta.arb, app_hi.arb (all screen text)
+functions/     Cloud Functions (push notifications, ratings)
+firestore.rules, storage.rules
+docs/          FLOW.md, SIGNING.md, PUSH_SETUP.md, PHOTOS_SETUP.md,
+               PLAY_STORE.md, ATTENDANCE_DESIGN.md, ai/AVOID_THESE_BUGS.md
+```
+
+## 7. Rules the tests enforce (they will fail your build)
+
+1. **All screen text goes in the .arb files**, never typed in Dart. Add the key
+   to `app_en.arb`, `app_ta.arb` **and** `app_hi.arb` (before the final `}`),
+   then run `flutter gen-l10n`. The Tamil/Hindi text must not be the English
+   text copied. (`test/ui/language_test.dart`)
+2. **No symbols as words on screen** (`⋯`, `→` and similar) — write the word.
+   (`no_symbol_icons_test`)
+3. Salary text must not say "this month" (`salary_words_test`).
+4. Colours only from `AppTheme` — don't hard-code new colours.
+5. Screens talk to a repository in `lib/data/`, never to Firestore directly.
+6. Animations must stop when the phone has "remove animations" on
+   (`MediaQuery.disableAnimations`) and must finish, so `pumpAndSettle` works in
+   tests.
+7. `dart format lib` may change `lib/data/logo_picker.dart`; undo that one with
+   `git checkout lib/data/logo_picker.dart`.
+
+Read `docs/ai/AVOID_THESE_BUGS.md` before adding forms — it lists bugs that
+were already found and fixed once.
+
+## 8. How the owner likes changes
+
+- Show a sample (screenshot) before big UI changes.
+- **Don't change the structure of existing forms/pages** unless asked —
+  polish alignment, spacing and labels only.
+- Simple words, nothing broken, every page easy to use.
+- Searching a customer is **by name** (phone-number lookup was rejected).
+
+## 9. State at handoff
+
+Done and pushed (newest first):
+
+- Forms & details polish: ₹ sign always shown in every money box (was hidden
+  until you typed), short facts like "Redmi Note 13" no longer wrap in the
+  2-column grid, the repair page's technician card now has a "Technician"
+  label.
+- Moving pictures on every empty screen; a different turning-ring picture on
+  every loading screen.
+- "What is this for?" box on every Settings page and on 12 More-menu pages
+  (Got it hides it, the ⓘ button brings it back).
+- Staff page explains Admin vs Staff; salary card step-by-step help;
+  attendance settings explained with worked examples.
+
+Open / not started:
+
+1. Carry the same no-structure-change polish to the other detail pages and
+   forms (bill, second-hand phone, customer, product, enquiry, supplier).
+2. Owner hasn't decided: should the payment method remember the last one used?
+   Today it always starts at Cash (`service_form_sheet.dart` `_advanceMethod`,
+   `sale_form_sheet.dart` `_method`).
+3. Ratings: design for Firebase Hosting of the rating page, technician wallet,
+   admin-set reward amount — not built.
+4. Deploy the current `firestore.rules` (section 4).
+5. Signing secrets for a stable install key (section 5).
+
+## 10. Git habits used so far
+
+- Work on a branch, push it, then merge/push to `main` when tests pass
+  (pushing `main` = new APK for the shop).
+- One commit per finished change, message says what the shop owner will see.
+- Never commit: `.jks`, `key.properties`, `.env`, `build/`, `node_modules/`.

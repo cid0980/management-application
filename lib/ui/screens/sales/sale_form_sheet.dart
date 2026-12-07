@@ -896,7 +896,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                         keyboardType: moneyKeyboard,
                         decoration: InputDecoration(
                           labelText: m,
-                          prefixText: '₹ ',
+                          prefixIcon: const Icon(
+                            Icons.currency_rupee,
+                            size: 20,
+                          ),
                           border: const OutlineInputBorder(),
                           isDense: true,
                           errorText: i == 0 ? errors['amountPaid'] : null,
@@ -1702,7 +1705,7 @@ class _EditLineSheetState extends State<_EditLineSheet> {
             onChanged: (_) => setState(() => _priceError = null),
             decoration: InputDecoration(
               label: FieldLabel(l10n.priceEach, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _priceError,
             ),
           ),
@@ -1714,7 +1717,7 @@ class _EditLineSheetState extends State<_EditLineSheet> {
             onChanged: (_) => setState(() => _discountError = null),
             decoration: InputDecoration(
               labelText: l10n.discount,
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _discountError,
             ),
           ),
@@ -2019,7 +2022,7 @@ class _BillDiscountSheetState extends State<_BillDiscountSheet> {
             inputFormatters: moneyInput(),
             decoration: InputDecoration(
               label: FieldLabel(l10n.billDiscountAmount, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _amountError,
             ),
             onChanged: (_) {

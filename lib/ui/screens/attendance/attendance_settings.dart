@@ -592,7 +592,7 @@ class _MoneyBoxState extends State<_MoneyBox> {
       inputFormatters: moneyInput(),
       decoration: InputDecoration(
         labelText: widget.label,
-        prefixText: '₹ ',
+        prefixIcon: const Icon(Icons.currency_rupee, size: 20),
         border: const OutlineInputBorder(),
         isDense: true,
       ),

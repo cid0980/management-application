@@ -77,8 +77,8 @@ class FactIcon extends StatelessWidget {
 }
 
 /// The icon at the left of a form's box, by the box's name: the same as on
-/// the record page, so the form and the page look alike. Money boxes show ₹
-/// instead, and free-text boxes nothing.
+/// the record page, so the form and the page look alike. Money boxes show ₹,
+/// and free-text boxes nothing.
 IconData? fieldIcon(String key) => switch (key) {
   'customerPhone' ||
   'sellerPhone' ||
@@ -109,6 +109,26 @@ IconData? fieldIcon(String key) => switch (key) {
   'reorderLevel' => Icons.low_priority,
   'reorderQuantity' => Icons.shopping_cart_outlined,
   'handledBy' => Icons.support_agent,
+  // Money: the ₹ shows even before anything is typed, so an empty box
+  // still says it wants an amount.
+  'estimatedPrice' ||
+  'advancePaid' ||
+  'rawMaterialCost' ||
+  'outsideLabourCost' ||
+  'finalPrice' ||
+  'amountCharged' ||
+  'price' ||
+  'costPrice' ||
+  'sellingPrice' ||
+  'mrp' ||
+  'purchasePrice' ||
+  'askingPrice' ||
+  'amount' ||
+  'budget' ||
+  'maxBudget' ||
+  'otherCost' ||
+  'paidNow' ||
+  'quotedPrice' => Icons.currency_rupee,
   'question' => Icons.help_outline,
   'complaintNotes' || 'notes' => Icons.sticky_note_2_outlined,
   _ => null,

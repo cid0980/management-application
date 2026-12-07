@@ -1,5 +1,8 @@
 # fm_shop
 
+> **New here? Read [HANDOFF.md](HANDOFF.md) first** — setup on your own computer,
+> how to run/test/build/deploy, the rules the tests enforce, and what is open.
+
 The French Mobiles shop management app, in Flutter.
 
 A port of the **flow** of [French-Mobiles-2026](https://github.com/Pugazhendii22/French-Mobiles-2026),
@@ -17,7 +20,7 @@ sets the paths, so a new shell has them:
 
 | | |
 |---|---|
-| Flutter | 3.47.7 stable · `~/development/flutter` |
+| Flutter | 3.47.x stable (CI: 3.47.9) · `~/development/flutter` |
 | Dart | 3.13.5 (bundled) |
 | JDK | Temurin 17 · `~/development/jdk` |
 | Android SDK | platform 36, build-tools 36.0.0, platform-tools 37.0.1 · `~/Android/Sdk` |
@@ -208,11 +211,9 @@ There are no placeholder screens left. `/setup` redirects to `/login`: signing
 up **is** first-run setup here — the first person to sign up creates the shop
 and becomes its owner.
 
-Tasks, Ratings and Import Contacts were built and then **taken out again** on
-2026-10-26: the shop does not want them. Their screens, domain modules, stores,
-rules and tests are gone rather than hidden, so nothing half-wired is left
-behind. `docs/FLOW.md` still describes them as part of the React app's flow,
-which is what that document is for.
+Tasks, Ratings, Import Contacts, Attendance & salary, Expenses, Suppliers and
+Owed-to-sellers were added later and are live; see `lib/app/router.dart` for
+every route.
 
 The rules each area turns on, and where they live:
 
@@ -249,7 +250,7 @@ stated in a test rather than discovered in the shop.
 
 ```bash
 flutter analyze   # 0 issues
-flutter test      # 931 pass
+flutter test      # 2,213 pass (7 Dec 2026)
 flutter build apk --debug
 flutter build linux --debug
 ```

@@ -521,7 +521,7 @@ class _CancelDialogState extends State<_CancelDialog> {
             onChanged: (_) => setState(() => _amountError = null),
             decoration: InputDecoration(
               label: FieldLabel(context.l10n.refundGivenBack, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _amountError,
               helperText: _back < widget.toRefund
                   ? context.l10n.refundShopKeeps(

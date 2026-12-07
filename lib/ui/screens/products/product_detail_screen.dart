@@ -682,7 +682,7 @@ class _MovementDialogState extends State<_MovementDialog> {
               decoration: InputDecoration(
                 labelText: context.l10n.receiveCostTitle,
                 helperText: context.l10n.receiveCostHelp,
-                prefixText: '₹ ',
+                prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                 errorText: _costError,
               ),
               onChanged: (_) => setState(() => _costError = null),
@@ -697,7 +697,7 @@ class _MovementDialogState extends State<_MovementDialog> {
                   labelText: context.l10n.purchasePaidNow,
                   helperText: context.l10n.purchasePaidNowHelp,
                   helperMaxLines: 3,
-                  prefixText: '₹ ',
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                 ),
               ),
               ChoiceRow<String>(

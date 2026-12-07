@@ -1251,7 +1251,7 @@ class _PaySellerSheetState extends State<_PaySellerSheet> {
             onChanged: (_) => setState(() => _error = null),
             decoration: InputDecoration(
               label: FieldLabel(l10n.amount, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _error,
               helperText: l10n.owedToSellerLine(rupees(widget.owed)),
             ),

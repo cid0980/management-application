@@ -4297,7 +4297,7 @@ class _RepairDialogState extends State<_RepairDialog> {
             onChanged: (_) => setState(() => _amountError = null),
             decoration: InputDecoration(
               label: FieldLabel(l10n.cost, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _amountError,
             ),
           ),

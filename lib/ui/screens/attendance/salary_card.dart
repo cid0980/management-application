@@ -474,7 +474,7 @@ class _SalaryCardState extends State<SalaryCard> {
                 inputFormatters: moneyInput(),
                 decoration: InputDecoration(
                   label: FieldLabel(sheet.l10n.salRate, required: true),
-                  prefixText: '₹ ',
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                   errorText: err,
                 ),
                 onChanged: (_) => set(() => err = null),
@@ -489,7 +489,7 @@ class _SalaryCardState extends State<SalaryCard> {
                   labelText: sheet.l10n.salOvertimeRate,
                   helperText: sheet.l10n.salOvertimeHelp,
                   helperMaxLines: 3,
-                  prefixText: '₹ ',
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                 ),
               ),
             ],
@@ -547,7 +547,7 @@ class _SalaryCardState extends State<SalaryCard> {
                 inputFormatters: moneyInput(),
                 decoration: InputDecoration(
                   label: FieldLabel(sheet.l10n.amount, required: true),
-                  prefixText: '₹ ',
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                   errorText: err,
                 ),
                 onChanged: (_) => set(() => err = null),
@@ -634,7 +634,7 @@ class _SalaryCardState extends State<SalaryCard> {
                 inputFormatters: moneyInput(),
                 decoration: InputDecoration(
                   label: FieldLabel(sheet.l10n.amount, required: true),
-                  prefixText: '₹ ',
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                 ),
               ),
             ],

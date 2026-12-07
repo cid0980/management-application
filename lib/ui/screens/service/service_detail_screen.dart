@@ -1256,7 +1256,7 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
             onChanged: (_) => setState(() => _error = null),
             decoration: InputDecoration(
               label: FieldLabel(l10n.collectDueAmount, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _error,
               helperText: l10n.handOverLeftDue(rupees(widget.owed)),
             ),
@@ -1644,7 +1644,7 @@ class _CostsSheetState extends State<_CostsSheet> {
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               labelText: l10n.rawMaterial,
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
             ),
           ),
           const SizedBox(height: 10),
@@ -1655,7 +1655,7 @@ class _CostsSheetState extends State<_CostsSheet> {
             inputFormatters: moneyInput(),
             decoration: InputDecoration(
               labelText: l10n.outsideLabour,
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _outsideError,
             ),
             onChanged: (_) {
@@ -1796,7 +1796,7 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
             inputFormatters: moneyInput(),
             decoration: InputDecoration(
               label: FieldLabel(l10n.outsideLabourPayAmount, required: true),
-              prefixText: '₹ ',
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _amountError,
             ),
             onChanged: (_) {
@@ -2265,13 +2265,24 @@ class _TechnicianCard extends StatelessWidget {
       child: ListTile(
         // The icon says "technician"; the name is what matters.
         leading: FactIcon(Icons.engineering_outlined, meaning: l10n.technician),
+        // Named, like every other fact: "nobody yet" alone did not say
+        // what nobody was.
         title: Text(
+          l10n.technician,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: AppTheme.textSecondary, fontSize: 12.5),
+        ),
+        subtitle: Text(
           name.isEmpty
               ? l10n.nobodyYet
               : order.technicianUid.isEmpty
               ? l10n.technicianNotLinked(name)
               : name,
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+            color: AppTheme.text,
+          ),
         ),
         trailing: canChange
             ? TextButton(
