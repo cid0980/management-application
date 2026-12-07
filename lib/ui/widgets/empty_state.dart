@@ -22,9 +22,78 @@ class EmptyState extends StatelessWidget {
 
   final IconData icon;
 
-  /// Small icons that float around [icon]. When given, the empty screen
-  /// shows the moving picture instead of a plain grey icon.
+  /// Small icons that float around [icon]. Left out, they are picked to
+  /// suit [icon], so every empty screen gets its own moving picture.
   final List<IconData>? around;
+
+  /// The small icons that go with each big one.
+  static List<IconData> companionsFor(IconData icon) => switch (icon) {
+    Icons.build_outlined => const [
+      Icons.smartphone,
+      Icons.schedule,
+      Icons.check_circle_outline,
+    ],
+    Icons.smartphone_outlined => const [
+      Icons.currency_rupee,
+      Icons.battery_charging_full,
+      Icons.qr_code_2,
+    ],
+    Icons.receipt_long_outlined => const [
+      Icons.currency_rupee,
+      Icons.shopping_bag_outlined,
+      Icons.print_outlined,
+    ],
+    Icons.people_outline => const [
+      Icons.call_outlined,
+      Icons.favorite_border,
+      Icons.chat_outlined,
+    ],
+    Icons.chat_bubble_outline => const [
+      Icons.call_outlined,
+      Icons.smartphone,
+      Icons.schedule,
+    ],
+    Icons.payments_outlined => const [
+      Icons.currency_rupee,
+      Icons.storefront_outlined,
+      Icons.receipt_outlined,
+    ],
+    Icons.sell_outlined => const [
+      Icons.print_outlined,
+      Icons.qr_code_2,
+      Icons.currency_rupee,
+    ],
+    Icons.checklist => const [
+      Icons.check,
+      Icons.schedule,
+      Icons.person_outline,
+    ],
+    Icons.check_circle_outline => const [
+      Icons.currency_rupee,
+      Icons.thumb_up_outlined,
+      Icons.celebration_outlined,
+    ],
+    Icons.star_outline => const [
+      Icons.favorite_border,
+      Icons.thumb_up_outlined,
+      Icons.chat_outlined,
+    ],
+    Icons.local_shipping_outlined => const [
+      Icons.inventory_2_outlined,
+      Icons.currency_rupee,
+      Icons.storefront_outlined,
+    ],
+    Icons.search_off || Icons.search => const [
+      Icons.text_fields,
+      Icons.qr_code_scanner,
+      Icons.filter_alt_outlined,
+    ],
+    _ => const [
+      Icons.inventory_2_outlined,
+      Icons.add_circle_outline,
+      Icons.auto_awesome_outlined,
+    ],
+  };
   final String title;
   final String? detail;
 
@@ -54,10 +123,7 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (around != null)
-              FloatingArt(icon: icon, around: around!)
-            else
-              Icon(icon, size: 48, color: theme.colorScheme.outline),
+            FloatingArt(icon: icon, around: around ?? companionsFor(icon)),
             const SizedBox(height: 12),
             Text(
               title,

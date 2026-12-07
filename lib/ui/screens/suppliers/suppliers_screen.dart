@@ -20,6 +20,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/empty_state.dart';
 
 /// SUPPLIERS: WHAT WAS BOUGHT, WHAT WAS PAID, WHAT IS STILL OWED
 ///
@@ -67,14 +68,10 @@ class SuppliersScreen extends StatelessWidget {
                   ),
                 ),
                 if (balances.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 32, 8, 0),
-                    child: Text(
-                      l10n.suppliersNone,
-                      key: const Key('suppliers-none'),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium,
-                    ),
+                  EmptyState(
+                    key: const Key('suppliers-none'),
+                    icon: Icons.local_shipping_outlined,
+                    title: l10n.suppliersNone,
                   ),
                 for (final b in balances) _SupplierCard(balance: b),
               ],

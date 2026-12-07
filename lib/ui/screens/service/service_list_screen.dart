@@ -152,15 +152,6 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
             if (rows.isEmpty)
               EmptyState(
                 icon: _query.isEmpty ? Icons.build_outlined : Icons.search_off,
-                // The moving picture for an empty tab; a search that found
-                // nothing keeps the plain icon.
-                around: _query.isEmpty
-                    ? const [
-                        Icons.smartphone,
-                        Icons.schedule,
-                        Icons.check_circle_outline,
-                      ]
-                    : null,
                 title: _query.isEmpty
                     ? l10n.nothingInTab(tabLabel(_tab))
                     : l10n.noMatchFor(_query),

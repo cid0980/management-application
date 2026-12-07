@@ -5,6 +5,7 @@ import '../../../data/rating_repository.dart';
 import '../../../domain/ratings/rating.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/loading.dart';
+import '../../widgets/empty_state.dart';
 
 /// WHAT CUSTOMERS SAID — admin only
 ///
@@ -32,19 +33,7 @@ class RatingsScreen extends StatelessWidget {
     }
     final all = sortedForAdmin(repo.ratings);
     if (all.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.star_outline, size: 48),
-              const SizedBox(height: 12),
-              Text(l10n.ratingsEmpty, textAlign: TextAlign.center),
-            ],
-          ),
-        ),
-      );
+      return EmptyState(icon: Icons.star_outline, title: l10n.ratingsEmpty);
     }
     final s = summarize(all);
     return ListView(

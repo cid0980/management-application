@@ -15,6 +15,7 @@ import '../../../domain/service/service_order.dart' show repairBalanceDue;
 import '../../../l10n/l10n.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../widgets/contact_buttons.dart';
+import '../../widgets/empty_state.dart';
 
 /// DUE PAYMENTS
 ///
@@ -49,24 +50,10 @@ class DuePaymentsScreen extends StatelessWidget {
     final now = DateTime.now();
 
     if (accounts.isEmpty && repairs.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.check_circle_outline, size: 40),
-              const SizedBox(height: 12),
-              Text(context.l10n.nothingOutstanding),
-              const SizedBox(height: 6),
-              Text(
-                context.l10n.financedNotCountedHere,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ),
-        ),
+      return EmptyState(
+        icon: Icons.check_circle_outline,
+        title: context.l10n.nothingOutstanding,
+        detail: context.l10n.financedNotCountedHere,
       );
     }
 

@@ -14,6 +14,7 @@ import 'task_form_sheet.dart';
 import '../../widgets/fading_scroll.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/empty_state.dart';
 
 /// THE TASK LIST — one screen behind two doors
 ///
@@ -123,20 +124,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
           child: repo.loading
               ? LoadingWords(first: context.l10n.loadingTasks)
               : rows.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.checklist,
-                        size: 48,
-                        color: Theme.of(context).disabledColor,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(l10n.taskNoTasks),
-                    ],
-                  ),
-                )
+              ? EmptyState(icon: Icons.checklist, title: l10n.taskNoTasks)
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
                   itemCount: rows.length,

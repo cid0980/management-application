@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
+import 'floating_art.dart';
 
 /// GETTING THE DATA: SAY SO, AND KEEP SAYING SOMETHING
 ///
@@ -119,20 +120,13 @@ class _LoadingWordsState extends State<LoadingWords> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Align(alignment: Alignment.centerLeft, child: words),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
+          // The loading picture: a ring turning round the shop, with dots
+          // circling it (different from the empty screens' picture).
+          const SizedBox(height: 8),
+          const Center(child: LoadingArt()),
+          const SizedBox(height: 8),
+          Center(child: words),
+          const SizedBox(height: 16),
           Shimmer(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
