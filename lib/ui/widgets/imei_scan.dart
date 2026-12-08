@@ -2,6 +2,7 @@ import 'shop_sound.dart';
 import '../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../domain/inventory/imei.dart';
@@ -12,6 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
 import 'busy.dart';
 import 'input_sheet.dart';
+import '../theme/app_theme.dart';
 
 /// SCANNING AN IMEI
 ///
@@ -53,14 +55,23 @@ class ImeiScanButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      key: const Key('imei-scan'),
-      tooltip: context.l10n.imeiScanTitle,
-      icon: Icon(
-        Icons.qr_code_scanner,
-        color: Theme.of(context).colorScheme.primary,
+    // A round forest button inside the box, the mark in lime (the boards).
+    return Padding(
+      padding: const EdgeInsets.only(right: 5),
+      child: IconButton.filled(
+        key: const Key('imei-scan'),
+        tooltip: context.l10n.imeiScanTitle,
+        style: IconButton.styleFrom(
+          backgroundColor: const Color(0xFF102418),
+          foregroundColor: const Color(0xFF9FE870),
+          fixedSize: const Size(36, 36),
+          minimumSize: const Size(36, 36),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        icon: const Icon(SolarIconsOutline.qrCode, size: 20),
+        onPressed: () => _scan(context),
       ),
-      onPressed: () => _scan(context),
     );
   }
 }
@@ -159,117 +170,290 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
         ? l10n.imeiScanSecond
         : l10n.imeiScanBoth;
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.imeiScanTitle,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.cancel,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: SizedBox(
-                height: 240,
-                child: MobileScanner(
-                  controller: _controller,
-                  onDetect: _onDetect,
-                  errorBuilder: (context, error) => ColoredBox(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          l10n.imeiScanNoCamera,
-                          textAlign: TextAlign.center,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SheetTitle(title: Text(l10n.imeiScanTitle)),
+          const SizedBox(height: 14),
+          // Scan B (owner's pick, 2026-12-08): the camera framed in lime
+          // corners with a line across, the torch in its corner.
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: SizedBox(
+              height: 240,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  MobileScanner(
+                    controller: _controller,
+                    onDetect: _onDetect,
+                    errorBuilder: (context, error) => ColoredBox(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(
+                            l10n.imeiScanNoCamera,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                  const IgnorePointer(child: _ScanFrame()),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: IconButton.filled(
+                      key: const Key('imei-torch'),
+                      tooltip: l10n.scanTorch,
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black54,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () => _controller.toggleTorch(),
+                      icon: const Icon(Icons.flashlight_on_outlined),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            Text(message, style: theme.textTheme.bodyMedium),
-            for (final c in _choices)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: OutlinedButton(
-                  key: Key('imei-choice-$c'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(44),
+          ),
+          const SizedBox(height: 12),
+          // The two numbers a phone can have: green when read, dashed while
+          // still to come.
+          Row(
+            children: [
+              Expanded(
+                child: _ImeiSlot(
+                  key: const Key('imei-slot-1'),
+                  label: 'IMEI 1',
+                  value: _first,
+                  waiting: l10n.imeiScanWaiting,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _ImeiSlot(
+                  key: const Key('imei-slot-2'),
+                  label: 'IMEI 2',
+                  value: _second,
+                  waiting: l10n.imeiScanNextOrSkip,
+                ),
+              ),
+            ],
+          ),
+          for (final c in _choices)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: OutlinedButton(
+                key: Key('imei-choice-$c'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(44),
+                ),
+                onPressed: () => setState(() {
+                  if (_first == null || _first == c) {
+                    _first = c;
+                  } else {
+                    _second = c;
+                  }
+                  _choices = [
+                    for (final x in _choices)
+                      if (x != _first && x != _second) x,
+                  ];
+                  if (_second != null) _choices = const [];
+                }),
+                child: Text(c, style: theme.textTheme.titleSmall),
+              ),
+            ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLowest,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 13),
                   ),
-                  onPressed: () => setState(() {
-                    if (_first == null || _first == c) {
-                      _first = c;
-                    } else {
-                      _second = c;
-                    }
-                    _choices = [
-                      for (final x in _choices)
-                        if (x != _first && x != _second) x,
-                    ];
-                    if (_second != null) _choices = const [];
-                  }),
-                  child: Text(c, style: theme.textTheme.titleSmall),
                 ),
-              ),
-            if (_first != null) ...[
-              const SizedBox(height: 8),
-              Text('IMEI 1   $_first', style: theme.textTheme.titleSmall),
-              if (_second != null)
-                Text('IMEI 2   $_second', style: theme.textTheme.titleSmall),
-            ],
-            if (_note != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _note!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
-              ),
-            ],
-            if (canReadText)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: const Key('read-text'),
-                  onPressed: _readText,
-                  icon: const Icon(Icons.text_fields),
-                  label: Text(l10n.readNumbersButton),
-                ),
-              ),
+              ],
+            ),
+          ),
+          if (_note != null) ...[
             const SizedBox(height: 8),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                shape: const StadiumBorder(),
+            Text(
+              _note!,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
               ),
-              onPressed: _first == null
-                  ? null
-                  : () => Navigator.of(context).pop((_first!, _second)),
-              icon: const Icon(Icons.check),
-              label: Text(l10n.imeiScanDone),
             ),
           ],
-        ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              if (canReadText) ...[
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('read-text'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      shape: const StadiumBorder(),
+                    ),
+                    onPressed: _readText,
+                    icon: const Icon(Icons.text_fields),
+                    label: Text(l10n.readNumbersButton),
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: _first == null
+                      ? null
+                      : () => Navigator.of(context).pop((_first!, _second)),
+                  child: Text(l10n.imeiScanDone),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
+}
+
+/// One IMEI box under the camera.
+class _ImeiSlot extends StatelessWidget {
+  const _ImeiSlot({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.waiting,
+  });
+
+  final String label;
+  final String? value;
+  final String waiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = context.shopColors;
+    final v = value;
+    final filled = v != null;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: filled ? c.goodSoft : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        border: filled
+            ? null
+            : Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            filled ? Icons.check_circle_outline : Icons.qr_code_2,
+            size: 20,
+            color: filled ? c.good : theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: filled ? c.good : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    v ?? waiting,
+                    maxLines: 1,
+                    style: filled
+                        ? const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          )
+                        : TextStyle(
+                            fontSize: 13,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lime corners round the middle of the camera, and the line across.
+class _ScanFrame extends StatelessWidget {
+  const _ScanFrame();
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _ScanFramePainter());
+}
+
+class _ScanFramePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    const lime = Color(0xFF9FE870);
+    final r = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: size.width * 0.82,
+      height: size.height * 0.56,
+    );
+    final p = Paint()
+      ..color = lime
+      ..strokeWidth = 4
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    const k = 24.0;
+    for (final (corner, dx, dy) in [
+      (r.topLeft, 1.0, 1.0),
+      (r.topRight, -1.0, 1.0),
+      (r.bottomLeft, 1.0, -1.0),
+      (r.bottomRight, -1.0, -1.0),
+    ]) {
+      canvas.drawLine(corner, corner + Offset(k * dx, 0), p);
+      canvas.drawLine(corner, corner + Offset(0, k * dy), p);
+    }
+    canvas.drawLine(
+      Offset(r.left - 8, r.center.dy),
+      Offset(r.right + 8, r.center.dy),
+      Paint()
+        ..color = lime
+        ..strokeWidth = 2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ScanFramePainter old) => false;
 }
 
 /// SCANNING A SERIAL NUMBER

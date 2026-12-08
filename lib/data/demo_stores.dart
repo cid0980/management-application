@@ -4,6 +4,7 @@ import '../domain/common/form_draft.dart';
 import '../domain/labels/label_target.dart';
 import '../domain/ratings/rating.dart';
 import '../domain/sales/sale.dart';
+import '../domain/service/service_order.dart';
 import '../domain/sales/sale_item.dart';
 import 'customer_repository.dart';
 import 'enquiry_repository.dart';
@@ -45,13 +46,17 @@ class DemoStores {
     required this.ratings,
   });
 
-  factory DemoStores.create() {
+  /// [sampleHome] adds what Home's design needs to be seen full: phones ready
+  /// for pickup (swipe them to call), a repair already paid up, and a late
+  /// one with a technician. Only the `SAMPLE_HOME` build uses it.
+  factory DemoStores.create({bool sampleHome = false}) {
     final settings = InMemorySettingsStore();
     final secondHand = InMemorySecondHandStore();
     final customers = InMemoryCustomerStore();
     final service = InMemoryServiceStore(settings: settings);
     final products = InMemoryProductStore();
     final now = DateTime.now();
+    if (sampleHome) _sampleHomeRepairs(service, now);
     DateTime at(int h) => DateTime(now.year, now.month, now.day, h);
     Sale bill(
       String id,
@@ -243,9 +248,9 @@ class TourSandbox extends ChangeNotifier {
   bool get active => _demo != null;
 
   /// Fresh practice data, so every tour starts from the same records.
-  void enter() {
+  void enter({bool sampleHome = false}) {
     if (_demo != null) return;
-    _demo = DemoStores.create();
+    _demo = DemoStores.create(sampleHome: sampleHome);
     notifyListeners();
   }
 
@@ -257,5 +262,77 @@ class TourSandbox extends ChangeNotifier {
     _demo = null;
     notifyListeners();
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+}
+
+/// Extra practice repairs for a look at the whole Home page.
+void _sampleHomeRepairs(InMemoryServiceStore service, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  ServiceOrder job(
+    String id,
+    String brand,
+    String model,
+    String who,
+    String phone,
+    String status, {
+    String complaint = 'Display broken',
+    num price = 1800,
+    num advance = 0,
+    String tech = 'Mani',
+    DateTime? due,
+    DateTime? done,
+  }) => ServiceOrder(
+    id: id,
+    customerName: who,
+    customerPhone: phone,
+    brand: brand,
+    model: model,
+    complaints: [complaint],
+    estimatedPrice: price,
+    advancePaid: advance,
+    status: status,
+    technician: tech,
+    receivedAt: today.subtract(const Duration(days: 3)),
+    expectedCompletionAt: due,
+    completedAt: done,
+    createdAt: today.subtract(const Duration(days: 3)),
+  );
+  for (final o in [
+    job(
+      'demo-r1',
+      'Vivo',
+      'Y20',
+      'Karthik',
+      '9876501234',
+      'Ready',
+      price: 1200,
+      advance: 1200,
+      done: now.subtract(const Duration(hours: 2)),
+    ),
+    job(
+      'demo-r2',
+      'Apple',
+      'iPhone 11',
+      'Meena',
+      '9876505678',
+      'Ready',
+      complaint: 'Battery draining',
+      price: 3200,
+      advance: 1000,
+      done: today.subtract(const Duration(days: 1)),
+    ),
+    job(
+      'demo-r3',
+      'Realme',
+      'C55',
+      'Suresh P',
+      '9876509999',
+      'In Progress',
+      price: 900,
+      advance: 900,
+      due: today.add(const Duration(hours: 19)),
+    ),
+  ]) {
+    service.save(o);
   }
 }

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/customer_repository.dart';
 import '../../domain/customers/customer.dart';
 import '../../l10n/l10n.dart';
 import 'smart_autocomplete.dart';
+import '../theme/label_above_border.dart' show boxIcon;
 
 /// FIND A CUSTOMER BY NAME OR NUMBER — THE SAME BOX ON EVERY FORM
 ///
@@ -69,7 +71,7 @@ class _CustomerSearchFieldState extends State<CustomerSearchField> {
       decoration: InputDecoration(
         label: Text(l10n.customerSearchLabel),
         hintText: l10n.customerSearchHint,
-        prefixIcon: const Icon(Icons.search),
+        prefixIcon: boxIcon(const Icon(SolarIconsOutline.magnifier, size: 20)),
       ),
     );
   }

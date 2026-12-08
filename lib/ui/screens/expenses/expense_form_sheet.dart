@@ -301,7 +301,6 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             decoration: InputDecoration(
               label: FieldLabel(l10n.amount, required: true),
               prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              border: const OutlineInputBorder(),
               errorText: switch (_block) {
                 ExpenseBlock.noAmount => l10n.expenseNeedAmount,
                 ExpenseBlock.tooMuch => l10n.expenseTooMuch,
@@ -392,7 +391,6 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             decoration: InputDecoration(
               labelText: l10n.expenseNote,
               hintText: l10n.expenseNoteHint,
-              border: const OutlineInputBorder(),
             ),
           ),
           if (_block == ExpenseBlock.adminOnly)

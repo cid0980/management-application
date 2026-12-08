@@ -22,7 +22,10 @@ Future<T?> showInputSheet<T>({
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: builder,
+  // The sheet ends above the phone's own back / home buttons: without this
+  // Done and Add sat behind them on gesture-less phones (seen on the
+  // owner's Samsung, 2026-12-07). SafeArea drops to 0 when the keyboard is up.
+  builder: (context) => SafeArea(top: false, child: builder(context)),
 );
 
 /// The inside of an input sheet: a title, the fields, the buttons.
@@ -34,11 +37,19 @@ class InputSheet extends StatelessWidget {
   const InputSheet({
     super.key,
     this.title,
+    this.subtitle,
+    this.closable = false,
     this.content,
     this.actions = const [],
   });
 
   final Widget? title;
+
+  /// One grey line under the title: what the sheet asks.
+  final String? subtitle;
+
+  /// A round × at the title's end (the Sheet 1 style): closes with nothing.
+  final bool closable;
   final Widget? content;
   final List<Widget> actions;
 
@@ -54,13 +65,15 @@ class InputSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (title != null) ...[
-              DefaultTextStyle.merge(
-                style: theme.textTheme.titleLarge,
-                child: title!,
+            if (title != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: SheetTitle(
+                  title: title!,
+                  subtitle: subtitle,
+                  closable: closable,
+                ),
               ),
-              const SizedBox(height: 16),
-            ],
             ?content,
             if (actions.isNotEmpty) ...[
               const SizedBox(height: 24),
@@ -202,3 +215,129 @@ Future<void> showMessageSheet(
     );
   },
 );
+
+/// A sheet's title, its question under it in grey, and the round × that
+/// closes it (Sheet 1 style, owner's pick 2026-12-08).
+class SheetTitle extends StatelessWidget {
+  const SheetTitle({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.closable = true,
+    this.onClose,
+  });
+
+  final Widget title;
+  final String? subtitle;
+  final bool closable;
+
+  /// What × does; closes the sheet with nothing when not given.
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DefaultTextStyle.merge(
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                child: title,
+              ),
+              if (subtitle != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  subtitle!,
+                  style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (closable) ...[
+          const SizedBox(width: 12),
+          SheetCloseButton(onPressed: onClose),
+        ],
+      ],
+    );
+  }
+}
+
+/// The round white × at the top right of a sheet.
+class SheetCloseButton extends StatelessWidget {
+  const SheetCloseButton({super.key, this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: MaterialLocalizations.of(context).closeButtonTooltip,
+    child: Material(
+      color: Theme.of(context).colorScheme.surfaceContainerLowest,
+      shape: const CircleBorder(),
+      child: InkWell(
+        key: const Key('sheet-close'),
+        customBorder: const CircleBorder(),
+        onTap: onPressed ?? () => Navigator.of(context).maybePop(),
+        child: const SizedBox(
+          width: 40,
+          height: 40,
+          child: Icon(Icons.close, size: 22),
+        ),
+      ),
+    ),
+  );
+}
+
+/// One of the usual answers at the top of a sheet, as a pill; dark when it
+/// is what is picked now.
+class QuickPill extends StatelessWidget {
+  const QuickPill({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? scheme.primary : scheme.surfaceContainerLowest,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+          ),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: selected ? scheme.onPrimary : scheme.onSurface,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

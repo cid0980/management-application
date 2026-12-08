@@ -1052,7 +1052,7 @@
       }
     }
   },
-  "takeAHandsetIn": "Take a handset in with the button below.",
+  "takeAHandsetIn": "Take a handset in with Buy phone at the top.",
   "@takeAHandsetIn": {
     "description": "Empty stock list"
   },
@@ -1563,7 +1563,7 @@
   "@serviceOrdersCouldNotLoad": {
     "description": "Service list: the read failed"
   },
-  "searchServiceOrders": "Search repairs",
+  "searchServiceOrders": "Job no., name, phone or IMEI",
   "@searchServiceOrders": {
     "description": "Search box in the service list"
   },
@@ -9787,7 +9787,7 @@
   "@imeiTopTitle": {
     "description": "Scan the IMEI first, at the top of a form"
   },
-  "imeiTopBody": "Point the camera at the phone's IMEI. The brand and model fill in below.",
+  "imeiTopBody": "Brand, model and IMEI fill in",
   "@imeiTopBody": {
     "description": "Scan the IMEI first, at the top of a form"
   },
@@ -9937,5 +9937,269 @@
   "introRatings": "Stars customers gave after a repair, with how many people answered the rating link.",
   "introTasksAdmin": "Jobs you give to staff, one-time or every day. Staff see their jobs in My Tasks and tick them when done.",
   "introTasksStaff": "Jobs the owner gave you. Tick each one when it is done.",
-  "introImportContacts": "Bring customers in from this phone's contacts, so nobody has to type them again."
+  "introImportContacts": "Bring customers in from this phone's contacts, so nobody has to type them again.",
+  "homeAttendance": "Attendance",
+  "homeLateCount": "Late · {count}",
+  "@homeLateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDueTodayCount": "Due today · {count}",
+  "@homeDueTodayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReadyCount": "Ready for pickup · {count}",
+  "@homeReadyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCallBacksCount": "Call-backs today · {count}",
+  "@homeCallBacksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReadySince": "ready since {when}",
+  "@homeReadySince": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeReadyMessage": "Hello, your {device} is ready. Please come and collect it.",
+  "@homeReadyMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWants": "Wants {model}",
+  "@homeWants": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCallAt": "call at {time}",
+  "@homeCallAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCallSince": "call back since {when}",
+  "@homeCallSince": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeYesterday": "yesterday",
+  "homeCall": "Call",
+  "homeWhatsApp": "WhatsApp",
+  "homeSwipeHint": "Swipe right to call, left for WhatsApp",
+  "homeNoNumber": "No phone number saved for this customer",
+  "homeCouldNotOpen": "Could not open the dialler or WhatsApp",
+  "homeMostAsked": "Most asked: {models}",
+  "@homeMostAsked": {
+    "placeholders": {
+      "models": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOwnerOnly": "owner only",
+  "homeBillsNotPaid": "Bills not paid yet",
+  "homeStartNew": "New sale, repair, phone buy or enquiry",
+  "homeCloseMenu": "Close",
+  "homeWorkedToday": "{time} today",
+  "@homeWorkedToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeClock": "{h} h {m} min {s} s",
+  "@homeClock": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      },
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "tabHeaderOpen": "{count} open",
+  "@tabHeaderOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabHeaderLate": "{count} late",
+  "@tabHeaderLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabHeaderDueToday": "{count} due today",
+  "@tabHeaderDueToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabHeaderToday": "Today ₹{amount}",
+  "@tabHeaderToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tabHeaderOwed": "₹{amount} owed",
+  "@tabHeaderOwed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tabHeaderOnHand": "{count} on hand",
+  "@tabHeaderOnHand": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tabHeaderPaid": "paid ₹{amount}",
+  "@tabHeaderPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chipLate": "Late",
+  "chipReady": "Ready",
+  "chipWaitingOk": "Waiting for OK",
+  "chipPartsAwaiting": "Waiting for parts",
+  "helpRepairTabsTitle": "What the tabs mean",
+  "helpRepairTabs": "Open = every job still in the shop. My jobs = the ones given to you. Due today = promised for today. Late = the promised day has passed. Ready = fixed, waiting for the customer. Waiting for OK = the customer has to agree to the price. The rest are the job's step. A search looks through every job, finished ones too.",
+  "helpSaleTabsTitle": "What the tabs mean",
+  "helpSaleTabs": "Completed = bills that are done; the stock has gone out. Drafts = bills started and not finished: nothing has moved yet, so finish them or throw them away. Cancelled = bills that were undone. All = every bill.",
+  "swipeToContactHint": "Slide right to call, left for WhatsApp",
+  "pickDateTitle": "Pick a day",
+  "timeNowAt": "Now · {time}",
+  "@timeNowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "patternSheetSub": "Draw it the way the customer unlocks the phone",
+  "patternOrder": "Order",
+  "patternSheetHint": "The ringed dot is where the customer starts. Draw it while they watch, then ask them to check.",
+  "imeiScanWaiting": "Point at the barcode",
+  "imeiScanNextOrSkip": "Scan next, or skip",
+  "formDraftSaved": "draft saved",
+  "repStepCustomer": "Customer and phone",
+  "repStepLock": "Lock and issues",
+  "repStepMoney": "Money and dates",
+  "repStepCustomerQ": "Whose phone is it?",
+  "repStepLockQ": "How is it locked, and what is wrong?",
+  "wizNextTo": "Next: {step}",
+  "@wizNextTo": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerOnly": "Owner only",
+  "saleStepBill": "Bill",
+  "saleStepPayment": "Payment",
+  "saleStepBillQ": "Who is buying, and what?",
+  "saleStepPaymentQ": "How are they paying?",
+  "saleScanTitle": "Scan a phone or product",
+  "saleScanBody": "It goes straight onto the bill",
+  "saleScanAlready": "{name} is already on this bill",
+  "@saleScanAlready": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saleScanNothing": "Nothing in the shop has the code {code}",
+  "@saleScanNothing": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "saleLinesPieces": "{lines, plural, =1{1 line} other{{lines} lines}} · {pieces, plural, =1{1 piece} other{{pieces} pieces}}",
+  "@saleLinesPieces": {
+    "placeholders": {
+      "lines": {
+        "type": "int"
+      },
+      "pieces": {
+        "type": "int"
+      }
+    }
+  },
+  "billDiscountRupees": "₹ amount",
+  "billDiscountPercent": "% of the bill",
+  "billDiscountNewTotal": "{off} off · new total {total}",
+  "@billDiscountNewTotal": {
+    "placeholders": {
+      "off": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pickSearchBrand": "Search or type a brand",
+  "pickSearchModels": "Search {brand} models",
+  "@pickSearchModels": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "salePaidBy": "Paid by"
+  ,"@salePaidBy": {"description": "Label over the payment method chips on the sale form (board Sale-B2)."}
 }

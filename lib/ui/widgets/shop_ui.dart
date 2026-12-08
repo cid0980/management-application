@@ -1,6 +1,7 @@
 import 'new_option.dart';
 
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../l10n/value_labels.dart';
 
@@ -197,8 +198,9 @@ class StatusPill extends StatelessWidget {
   final IconData? icon;
 
   @override
+  // The boards' pill: 11/600, a little air either side.
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
       color: soft,
       borderRadius: BorderRadius.circular(20),
@@ -207,7 +209,7 @@ class StatusPill extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 13, color: color),
+          Icon(icon, size: 12, color: color),
           const SizedBox(width: 3),
         ],
         Flexible(
@@ -217,8 +219,8 @@ class StatusPill extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: color,
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              fontSize: 11,
             ),
           ),
         ),
@@ -254,55 +256,51 @@ class CountChip extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? c : AppTheme.surface,
+        // The picked tab is dark forest whatever it means (the design,
+        // 2026-12-08); its dot keeps the meaning colour.
+        color: selected ? AppTheme.primary : AppTheme.surface,
         shape: StadiumBorder(
-          side: BorderSide(color: selected ? c : AppTheme.borderSubtle),
+          side: BorderSide(
+            color: selected ? AppTheme.primary : AppTheme.fieldBorder,
+          ),
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(10, 5, count == null ? 12 : 5, 5),
+          // Board Repairs-page-A / Sales-A: 34 high, the count plain and
+          // lighter after the name; the meaning dot only on a tab not picked.
+          child: Container(
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: selected ? Colors.white : c,
-                    shape: BoxShape.circle,
+                if (color != null && !selected) ...[
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(color: c, shape: BoxShape.circle),
                   ),
-                ),
-                const SizedBox(width: 6),
+                  const SizedBox(width: 7),
+                ],
                 Text(
                   label,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: selected ? Colors.white : AppTheme.text,
+                    color: selected ? const Color(0xFFF4F7F2) : AppTheme.text,
                   ),
                 ),
                 if (count != null) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
+                  const SizedBox(width: 6),
+                  Text(
+                    '$count',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
                       color: selected
-                          ? Colors.white.withValues(alpha: 0.25)
-                          : c.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '$count',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: selected ? Colors.white : c,
-                      ),
+                          ? const Color(0xFFB8C4BB)
+                          : AppTheme.textSecondary,
                     ),
                   ),
                 ],
@@ -788,7 +786,8 @@ class AddAnotherButton extends StatelessWidget {
   );
 }
 
-/// A bold section heading inside a form, with a thin line after it.
+/// A group's name inside a form: small and bold like a field's name, with
+/// no line after it (the boards, 2026-12-08).
 class FormSection extends StatelessWidget {
   const FormSection(this.title, {super.key, this.required = false});
 
@@ -799,39 +798,25 @@ class FormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12, bottom: 12),
-    child: Row(
-      children: [
-        Flexible(
-          // Most of the row is the title's; the line only fills what is
-          // left, so "Estimate & schedule" stays on one line (#21).
-          flex: 6,
-          // The * is part of the title, so when a long title wraps (Tamil,
-          // Hindi) it stays after the last word instead of drifting off to
-          // the edge (FM #58).
-          child: Text.rich(
+    padding: const EdgeInsets.only(top: 10, bottom: 6),
+    // The * is part of the title, so when a long title wraps (Tamil,
+    // Hindi) it stays after the last word (FM #58).
+    child: Text.rich(
+      TextSpan(
+        text: title,
+        children: [
+          if (required)
             TextSpan(
-              text: title,
-              children: [
-                if (required)
-                  TextSpan(
-                    text: ' *',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-              ],
+              text: ' *',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-              color: AppTheme.primary,
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        const Expanded(child: Divider()),
-      ],
+        ],
+      ),
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: AppTheme.text,
+      ),
     ),
   );
 }
@@ -983,7 +968,12 @@ class PickRow extends StatelessWidget {
     this.addLabel,
     this.onAdd,
     this.similarWords = false,
+    this.wrap = false,
   });
+
+  /// Every choice in sight, on as many lines as it takes, "New" last (the
+  /// boards' short lists: lock, accessories). Long lists scroll sideways.
+  final bool wrap;
 
   /// In the order they are offered: most used, or by name/size.
   final List<String> values;
@@ -1051,10 +1041,54 @@ class PickRow extends StatelessWidget {
     if (shown.isEmpty && !canAdd && !canNew) return const SizedBox(height: 4);
     final prefix = keyPrefix;
     final scheme = Theme.of(context).colorScheme;
+    final newChip = canNew
+        ? NewChip(
+            key: prefix == null ? null : Key('new-$prefix'),
+            label: context.l10n.pickNew,
+            onPressed: () => _add(context, null),
+          )
+        : null;
+    final addChip = canAdd
+        ? NewChip(
+            key: prefix == null ? null : Key('create-$prefix'),
+            label: addLabel!(typed.trim()),
+            onPressed: () => _add(context, typed.trim()),
+          )
+        : null;
+    final chips = [
+      for (final v in shown)
+        ChoiceChip(
+          key: prefix == null ? null : Key('option-$prefix-$v'),
+          // Built-in values in the phone's language (FM #24).
+          label: Text(shopValue(context, v)),
+          avatar: leadingOf?.call(v),
+          showCheckmark: false,
+          selected: v == picked,
+          // The picked one in forest, as a filled button reads.
+          selectedColor: scheme.primary,
+          side: v == picked ? BorderSide(color: scheme.primary) : null,
+          labelStyle: v == picked
+              ? TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w600)
+              : null,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onSelected: (_) => onPicked(v),
+        ),
+    ];
+    if (wrap) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [...chips, ?addChip, ?newChip],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SizedBox(
-        height: 40,
+        height: 36,
         // A faded right edge while more is hidden (#23).
         child: EdgeFade(
           child: SingleChildScrollView(
@@ -1065,51 +1099,10 @@ class PickRow extends StatelessWidget {
               children: [
                 // At the front, where it is seen: at the end of a long row it
                 // was off the screen.
-                if (canNew) ...[
-                  ActionChip(
-                    key: prefix == null ? null : Key('new-$prefix'),
-                    avatar: const Icon(Icons.add, size: 18),
-                    label: Text(context.l10n.pickNew),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _add(context, null),
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                for (final v in shown)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
-                      key: prefix == null ? null : Key('option-$prefix-$v'),
-                      // Built-in values in the phone's language (FM #24).
-                      label: Text(shopValue(context, v)),
-                      avatar: leadingOf?.call(v),
-                      showCheckmark: false,
-                      selected: v == picked,
-                      // The picked one in navy, as a filled button reads.
-                      selectedColor: scheme.primary,
-                      side: v == picked
-                          ? BorderSide(color: scheme.primary)
-                          : null,
-                      labelStyle: v == picked
-                          ? TextStyle(
-                              color: scheme.onPrimary,
-                              fontWeight: FontWeight.w600,
-                            )
-                          : null,
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) => onPicked(v),
-                    ),
-                  ),
-                if (canAdd) ...[
-                  ActionChip(
-                    key: prefix == null ? null : Key('create-$prefix'),
-                    avatar: const Icon(Icons.add, size: 18),
-                    label: Text(addLabel!(typed.trim())),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _add(context, typed.trim()),
-                  ),
-                  const SizedBox(width: 6),
-                ],
+                if (newChip != null) ...[newChip, const SizedBox(width: 6)],
+                for (final c in chips)
+                  Padding(padding: const EdgeInsets.only(right: 6), child: c),
+                if (addChip != null) ...[addChip, const SizedBox(width: 6)],
               ],
             ),
           ),
@@ -1135,7 +1128,12 @@ class ToggleRow extends StatelessWidget {
     this.keyPrefix,
     this.onAdd,
     this.similarWords = true,
+    this.wrap = false,
   });
+
+  /// Every choice in sight on as many lines as it takes, "New" last (the
+  /// boards: what was left with the phone, the issues).
+  final bool wrap;
 
   final List<String> values;
   final Set<String> picked;
@@ -1192,10 +1190,54 @@ class ToggleRow extends StatelessWidget {
       return const SizedBox(height: 4);
     }
     final prefix = keyPrefix;
+    final newChip = canNew
+        ? NewChip(
+            key: prefix == null ? null : Key('new-$prefix'),
+            label: context.l10n.pickNew,
+            onPressed: () => _add(context, null),
+          )
+        : null;
+    // What is typed and not on the list: after the matches, so finding an
+    // issue is not pushed aside by "+ Add …".
+    final addChip = typedNew
+        ? NewChip(
+            key: prefix == null ? null : Key('create-$prefix'),
+            label: context.l10n.addOptionNamed(typed.trim()),
+            onPressed: () => _add(context, typed.trim()),
+          )
+        : null;
+    final chips = [
+      for (final v in shown)
+        FilterChip(
+          key: prefix == null ? null : Key('option-$prefix-$v'),
+          // Built-in values in the phone's language (FM #24).
+          label: Text(shopValue(context, v)),
+          selected: picked.contains(v),
+          selectedColor: scheme.primary,
+          checkmarkColor: scheme.onPrimary,
+          side: picked.contains(v) ? BorderSide(color: scheme.primary) : null,
+          labelStyle: picked.contains(v)
+              ? TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w600)
+              : null,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onSelected: (on) => onToggle(v, on),
+        ),
+    ];
+    if (wrap) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [...chips, ?addChip, ?newChip],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SizedBox(
-        height: 40,
+        height: 36,
         // A faded right edge while more is hidden (#23).
         child: EdgeFade(
           child: SingleChildScrollView(
@@ -1204,53 +1246,12 @@ class ToggleRow extends StatelessWidget {
             // findable and tappable, and a row is dozens of chips.
             child: Row(
               children: [
-                // "+ New" / "+ Add …" right after what is picked, before the rest:
-                // at the end of a long row they were off the screen.
-                if (canNew) ...[
-                  ActionChip(
-                    key: prefix == null ? null : Key('new-$prefix'),
-                    avatar: const Icon(Icons.add, size: 18),
-                    label: Text(context.l10n.pickNew),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _add(context, null),
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                for (final v in shown)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: FilterChip(
-                      key: prefix == null ? null : Key('option-$prefix-$v'),
-                      // Built-in values in the phone's language (FM #24).
-                      label: Text(shopValue(context, v)),
-                      selected: picked.contains(v),
-                      selectedColor: scheme.primary,
-                      checkmarkColor: scheme.onPrimary,
-                      side: picked.contains(v)
-                          ? BorderSide(color: scheme.primary)
-                          : null,
-                      labelStyle: picked.contains(v)
-                          ? TextStyle(
-                              color: scheme.onPrimary,
-                              fontWeight: FontWeight.w600,
-                            )
-                          : null,
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (on) => onToggle(v, on),
-                    ),
-                  ),
-                // What is typed and not on the list: after the matches, so
-                // finding an issue is not pushed aside by "+ Add …".
-                if (typedNew) ...[
-                  ActionChip(
-                    key: prefix == null ? null : Key('create-$prefix'),
-                    avatar: const Icon(Icons.add, size: 18),
-                    label: Text(context.l10n.addOptionNamed(typed.trim())),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _add(context, typed.trim()),
-                  ),
-                  const SizedBox(width: 6),
-                ],
+                // "New" right after what is picked, before the rest: at the
+                // end of a long row it was off the screen.
+                if (newChip != null) ...[newChip, const SizedBox(width: 6)],
+                for (final c in chips)
+                  Padding(padding: const EdgeInsets.only(right: 6), child: c),
+                if (addChip != null) ...[addChip, const SizedBox(width: 6)],
               ],
             ),
           ),
@@ -1286,13 +1287,27 @@ class FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!required) return Text(text);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
-        const RequiredMark(),
-      ],
+    final label = !required
+        ? Text(text)
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
+              const RequiredMark(),
+            ],
+          );
+    // In a field the theme sizes it; on its own, above a picker, it is the
+    // boards' small bold name.
+    if (context.findAncestorWidgetOfExactType<InputDecorator>() != null) {
+      return label;
+    }
+    return DefaultTextStyle.merge(
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: AppTheme.text,
+      ),
+      child: label,
     );
   }
 }
@@ -1605,29 +1620,26 @@ class ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // White, no edge, the mark over a short name (the boards, 2026-12-08).
     return Material(
-      color: emphasis
-          ? scheme.primary.withValues(alpha: 0.08)
-          : AppTheme.surface,
+      color: AppTheme.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: emphasis
-              ? scheme.primary.withValues(alpha: 0.5)
-              : AppTheme.border,
-        ),
+        borderRadius: BorderRadius.circular(16),
+        side: emphasis
+            ? BorderSide(color: scheme.primary.withValues(alpha: 0.35))
+            : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
+          constraints: const BoxConstraints(minHeight: 76),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 24, color: scheme.primary),
+                Icon(icon, size: 22, color: scheme.primary),
                 const SizedBox(height: 6),
                 // Whole words only: "Declaration" was broken mid-word (#14).
                 FitWordsText(
@@ -1639,8 +1651,8 @@ class ActionTile extends StatelessWidget {
                   },
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                     height: 1.15,
                   ),
                 ),
@@ -1813,4 +1825,86 @@ class _EdgeFadeState extends State<EdgeFade> {
           ),
         ),
       );
+}
+
+/// "⊕ New" at the end of a row of choices: dashed, grey, as on the boards
+/// (2026-12-08). A new value for the list; [label] for "+ Add …" too.
+class NewChip extends StatelessWidget {
+  const NewChip({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon = SolarIconsOutline.addCircle,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: InkWell(
+      onTap: onPressed,
+      customBorder: const StadiumBorder(),
+      child: CustomPaint(
+        painter: const DashedOutline(Color(0xFF9AA79E)),
+        child: Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: AppTheme.textSecondary),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A dashed rounded outline: the boards' mark for "nothing here yet, tap to
+/// add" (the "+ New" chip, an empty photo slot). With no [radius] the ends
+/// are fully round, a pill.
+class DashedOutline extends CustomPainter {
+  const DashedOutline(this.color, {this.radius, this.width = 1});
+
+  final Color color;
+  final double? radius;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(width / 2),
+      Radius.circular(radius ?? size.height / 2),
+    );
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width;
+    for (final m in (Path()..addRRect(r)).computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 7) {
+        canvas.drawPath(m.extractPath(d, d + 4), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(DashedOutline old) =>
+      old.color != color || old.radius != radius || old.width != width;
 }

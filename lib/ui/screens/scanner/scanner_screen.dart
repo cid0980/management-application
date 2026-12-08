@@ -134,8 +134,6 @@ class _ScannerScreenState extends State<ScannerScreen> {
           autofocus: true,
           decoration: InputDecoration(
             labelText: context.l10n.labelNumberOrImei,
-            border: const OutlineInputBorder(),
-            isDense: true,
             helperText: context.l10n.labelIsFiveDigits,
           ),
           onSubmitted: (_) => _scan(),

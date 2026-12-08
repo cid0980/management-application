@@ -100,7 +100,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.text('1 to pay')),
+      find.descendant(of: card, matching: find.textContaining('1 to pay')),
       findsOneWidget,
     );
   });

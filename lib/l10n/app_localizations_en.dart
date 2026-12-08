@@ -986,7 +986,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get takeAHandsetIn => 'Take a handset in with the button below.';
+  String get takeAHandsetIn => 'Take a handset in with Buy phone at the top.';
 
   @override
   String get stockSearchCovers =>
@@ -1341,7 +1341,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serviceOrdersCouldNotLoad => 'Service orders could not be loaded';
 
   @override
-  String get searchServiceOrders => 'Search repairs';
+  String get searchServiceOrders => 'Job no., name, phone or IMEI';
 
   @override
   String get noComplaintRecorded => 'No complaint recorded';
@@ -8229,8 +8229,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imeiTopTitle => 'Scan the IMEI first';
 
   @override
-  String get imeiTopBody =>
-      'Point the camera at the phone\'s IMEI. The brand and model fill in below.';
+  String get imeiTopBody => 'Brand, model and IMEI fill in';
 
   @override
   String get imeiTopButton => 'Scan IMEI';
@@ -8520,4 +8519,279 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get introImportContacts =>
       'Bring customers in from this phone\'s contacts, so nobody has to type them again.';
+
+  @override
+  String get homeAttendance => 'Attendance';
+
+  @override
+  String homeLateCount(int count) {
+    return 'Late · $count';
+  }
+
+  @override
+  String homeDueTodayCount(int count) {
+    return 'Due today · $count';
+  }
+
+  @override
+  String homeReadyCount(int count) {
+    return 'Ready for pickup · $count';
+  }
+
+  @override
+  String homeCallBacksCount(int count) {
+    return 'Call-backs today · $count';
+  }
+
+  @override
+  String homeReadySince(String when) {
+    return 'ready since $when';
+  }
+
+  @override
+  String homeReadyMessage(String device) {
+    return 'Hello, your $device is ready. Please come and collect it.';
+  }
+
+  @override
+  String homeWants(String model) {
+    return 'Wants $model';
+  }
+
+  @override
+  String homeCallAt(String time) {
+    return 'call at $time';
+  }
+
+  @override
+  String homeCallSince(String when) {
+    return 'call back since $when';
+  }
+
+  @override
+  String get homeYesterday => 'yesterday';
+
+  @override
+  String get homeCall => 'Call';
+
+  @override
+  String get homeWhatsApp => 'WhatsApp';
+
+  @override
+  String get homeSwipeHint => 'Swipe right to call, left for WhatsApp';
+
+  @override
+  String get homeNoNumber => 'No phone number saved for this customer';
+
+  @override
+  String get homeCouldNotOpen => 'Could not open the dialler or WhatsApp';
+
+  @override
+  String homeMostAsked(String models) {
+    return 'Most asked: $models';
+  }
+
+  @override
+  String get homeOwnerOnly => 'owner only';
+
+  @override
+  String get homeBillsNotPaid => 'Bills not paid yet';
+
+  @override
+  String get homeStartNew => 'New sale, repair, phone buy or enquiry';
+
+  @override
+  String get homeCloseMenu => 'Close';
+
+  @override
+  String homeWorkedToday(String time) {
+    return '$time today';
+  }
+
+  @override
+  String homeClock(String h, String m, String s) {
+    return '$h h $m min $s s';
+  }
+
+  @override
+  String tabHeaderOpen(int count) {
+    return '$count open';
+  }
+
+  @override
+  String tabHeaderLate(int count) {
+    return '$count late';
+  }
+
+  @override
+  String tabHeaderDueToday(int count) {
+    return '$count due today';
+  }
+
+  @override
+  String tabHeaderToday(String amount) {
+    return 'Today ₹$amount';
+  }
+
+  @override
+  String tabHeaderOwed(String amount) {
+    return '₹$amount owed';
+  }
+
+  @override
+  String tabHeaderOnHand(int count) {
+    return '$count on hand';
+  }
+
+  @override
+  String tabHeaderPaid(String amount) {
+    return 'paid ₹$amount';
+  }
+
+  @override
+  String get chipLate => 'Late';
+
+  @override
+  String get chipReady => 'Ready';
+
+  @override
+  String get chipWaitingOk => 'Waiting for OK';
+
+  @override
+  String get chipPartsAwaiting => 'Waiting for parts';
+
+  @override
+  String get helpRepairTabsTitle => 'What the tabs mean';
+
+  @override
+  String get helpRepairTabs =>
+      'Open = every job still in the shop. My jobs = the ones given to you. Due today = promised for today. Late = the promised day has passed. Ready = fixed, waiting for the customer. Waiting for OK = the customer has to agree to the price. The rest are the job\'s step. A search looks through every job, finished ones too.';
+
+  @override
+  String get helpSaleTabsTitle => 'What the tabs mean';
+
+  @override
+  String get helpSaleTabs =>
+      'Completed = bills that are done; the stock has gone out. Drafts = bills started and not finished: nothing has moved yet, so finish them or throw them away. Cancelled = bills that were undone. All = every bill.';
+
+  @override
+  String get swipeToContactHint => 'Slide right to call, left for WhatsApp';
+
+  @override
+  String get pickDateTitle => 'Pick a day';
+
+  @override
+  String timeNowAt(String time) {
+    return 'Now · $time';
+  }
+
+  @override
+  String get patternSheetSub =>
+      'Draw it the way the customer unlocks the phone';
+
+  @override
+  String get patternOrder => 'Order';
+
+  @override
+  String get patternSheetHint =>
+      'The ringed dot is where the customer starts. Draw it while they watch, then ask them to check.';
+
+  @override
+  String get imeiScanWaiting => 'Point at the barcode';
+
+  @override
+  String get imeiScanNextOrSkip => 'Scan next, or skip';
+
+  @override
+  String get formDraftSaved => 'draft saved';
+
+  @override
+  String get repStepCustomer => 'Customer and phone';
+
+  @override
+  String get repStepLock => 'Lock and issues';
+
+  @override
+  String get repStepMoney => 'Money and dates';
+
+  @override
+  String get repStepCustomerQ => 'Whose phone is it?';
+
+  @override
+  String get repStepLockQ => 'How is it locked, and what is wrong?';
+
+  @override
+  String wizNextTo(String step) {
+    return 'Next: $step';
+  }
+
+  @override
+  String get ownerOnly => 'Owner only';
+
+  @override
+  String get saleStepBill => 'Bill';
+
+  @override
+  String get saleStepPayment => 'Payment';
+
+  @override
+  String get saleStepBillQ => 'Who is buying, and what?';
+
+  @override
+  String get saleStepPaymentQ => 'How are they paying?';
+
+  @override
+  String get saleScanTitle => 'Scan a phone or product';
+
+  @override
+  String get saleScanBody => 'It goes straight onto the bill';
+
+  @override
+  String saleScanAlready(String name) {
+    return '$name is already on this bill';
+  }
+
+  @override
+  String saleScanNothing(String code) {
+    return 'Nothing in the shop has the code $code';
+  }
+
+  @override
+  String saleLinesPieces(int lines, int pieces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines lines',
+      one: '1 line',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pieces,
+      locale: localeName,
+      other: '$pieces pieces',
+      one: '1 piece',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get billDiscountRupees => '₹ amount';
+
+  @override
+  String get billDiscountPercent => '% of the bill';
+
+  @override
+  String billDiscountNewTotal(String off, String total) {
+    return '$off off · new total $total';
+  }
+
+  @override
+  String get pickSearchBrand => 'Search or type a brand';
+
+  @override
+  String pickSearchModels(String brand) {
+    return 'Search $brand models';
+  }
+
+  @override
+  String get salePaidBy => 'Paid by';
 }

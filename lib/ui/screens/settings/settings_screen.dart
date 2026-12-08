@@ -3,6 +3,7 @@ import '../../widgets/busy_button.dart';
 import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../../domain/settings/similar_options.dart';
 import '../../widgets/new_option.dart';
@@ -50,6 +51,7 @@ import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
 import '../../../data/push/push_messaging.dart';
 import '../../widgets/info_box.dart';
+import '../../theme/label_above_border.dart' show boxIcon;
 
 /// THE SHOP'S OWN VOCABULARY
 ///
@@ -1184,8 +1186,9 @@ class _ListEditorState extends State<_ListEditor> {
             key: Key('search-${widget.kindKey}'),
             decoration: InputDecoration(
               hintText: l10n.setSearchList,
-              prefixIcon: const Icon(Icons.search),
-              isDense: true,
+              prefixIcon: boxIcon(
+                const Icon(SolarIconsOutline.magnifier, size: 20),
+              ),
             ),
             onChanged: (v) => setState(() => _query = v),
           ),
@@ -1705,30 +1708,78 @@ class _LabelPrinterSection extends StatelessWidget {
           segments: [
             ButtonSegment(
               value: LabelPrintMode.bluetooth,
-              icon: const Icon(Icons.bluetooth),
-              label: Text(l10n.lpBluetooth),
+              icon: const Icon(SolarIconsOutline.bluetooth, size: 18),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.lpBluetooth, maxLines: 1),
+              ),
             ),
             ButtonSegment(
               value: LabelPrintMode.phoneMenu,
-              icon: const Icon(Icons.print_outlined),
-              label: Text(l10n.lpPhoneMenu),
+              icon: const Icon(SolarIconsOutline.printer, size: 18),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.lpPhoneMenu, maxLines: 1),
+              ),
             ),
           ],
+          // The tick took the room the words need; the dark fill says which.
+          showSelectedIcon: false,
           selected: {p.mode},
           onSelectionChanged: (s) => p.setMode(s.first),
         ),
         if (bluetooth) ...[
           const SizedBox(height: 12),
+          // The name and address get the whole width (they wrapped onto
+          // four lines beside the button); the button goes under them.
           Card(
-            child: ListTile(
-              leading: const Icon(Icons.print),
-              title: Text(p.name.isEmpty ? l10n.lpNone : p.name),
-              subtitle: p.address.isEmpty ? null : Text(p.address),
-              trailing: OutlinedButton(
-                key: const Key('choose-printer'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                onPressed: () => _choosePrinter(context, p),
-                child: Text(l10n.lpChoose),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(SolarIconsOutline.printer, size: 22),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p.name.isEmpty ? l10n.lpNone : p.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (p.address.isNotEmpty)
+                              Text(
+                                p.address,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    key: const Key('choose-printer'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: () => _choosePrinter(context, p),
+                    child: Text(l10n.lpChoose),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1774,19 +1825,22 @@ class _LabelPrinterSection extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
-      builder: (sheetContext) => _PrinterPicker(
-        load: () async {
-          if (!await link.hasPermission) {
-            throw BluetoothPrintError.permission;
-          }
-          if (!await link.isOn) throw BluetoothPrintError.off;
-          return link.paired();
-        },
-        onPicked: (printer) {
-          p.setPrinter(address: printer.address, name: printer.name);
-          Navigator.of(sheetContext).pop();
-        },
-        l10n: l10n,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: _PrinterPicker(
+          load: () async {
+            if (!await link.hasPermission) {
+              throw BluetoothPrintError.permission;
+            }
+            if (!await link.isOn) throw BluetoothPrintError.off;
+            return link.paired();
+          },
+          onPicked: (printer) {
+            p.setPrinter(address: printer.address, name: printer.name);
+            Navigator.of(sheetContext).pop();
+          },
+          l10n: l10n,
+        ),
       ),
     );
   }
@@ -1937,8 +1991,6 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
           decoration: InputDecoration(
             labelText: l10n.publicWebAddress,
             hintText: 'https://your-shop.web.app',
-            border: const OutlineInputBorder(),
-            isDense: true,
             errorText: _error,
           ),
           onChanged: (_) {

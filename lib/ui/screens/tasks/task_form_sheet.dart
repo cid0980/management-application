@@ -19,6 +19,7 @@ import '../../widgets/busy.dart';
 import '../../widgets/input_sheet.dart';
 import '../../../domain/common/form_draft.dart';
 import '../../widgets/date_sheet.dart';
+import '../../theme/label_above_border.dart' show boxIcon;
 
 /// Open the add / edit task form over the whole screen, bottom bar included.
 Future<void> openTaskSheet(BuildContext context, {ShopTask? editing}) async {
@@ -283,13 +284,14 @@ class _TaskFormSheetState extends State<TaskFormSheet>
             style: theme.textTheme.titleMedium,
             decoration: InputDecoration(
               label: FieldLabel(l10n.taskTitleLabel, required: true),
-              border: const OutlineInputBorder(),
               errorText: _block == TaskBlock.noTitle
                   ? l10n.taskBlockNoTitle
                   : null,
-              suffixIcon: HelpButton(
-                title: l10n.taskTitleLabel,
-                body: l10n.helpTaskTitle,
+              suffixIcon: boxIcon(
+                HelpButton(
+                  title: l10n.taskTitleLabel,
+                  body: l10n.helpTaskTitle,
+                ),
               ),
             ),
           ),
@@ -300,10 +302,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
             textCapitalization: TextCapitalization.sentences,
             minLines: 2,
             maxLines: 4,
-            decoration: InputDecoration(
-              labelText: l10n.taskDescriptionLabel,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: l10n.taskDescriptionLabel),
           ),
           const SizedBox(height: 20),
           HelpTitle(

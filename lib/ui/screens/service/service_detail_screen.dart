@@ -4,6 +4,7 @@ import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/money_ledger.dart';
 
@@ -57,6 +58,7 @@ import '../../../domain/common/contact_links.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
+import '../../theme/label_above_border.dart' show boxIcon;
 
 /// ONE JOB ON THE BENCH
 ///
@@ -1900,9 +1902,10 @@ class _PartPickerState extends State<_PartPicker> {
               key: const Key('part-search'),
               autofocus: true,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: boxIcon(
+                  const Icon(SolarIconsOutline.magnifier, size: 20),
+                ),
                 hintText: context.l10n.usePartFromStock,
-                isDense: true,
               ),
               onChanged: (v) => setState(() => _query = v),
             ),

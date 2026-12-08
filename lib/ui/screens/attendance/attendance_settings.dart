@@ -593,8 +593,6 @@ class _MoneyBoxState extends State<_MoneyBox> {
       decoration: InputDecoration(
         labelText: widget.label,
         prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-        border: const OutlineInputBorder(),
-        isDense: true,
       ),
       // Saved when the box is left or Done is pressed.
       onSubmitted: (v) => widget.onSaved(asAmount(v)),

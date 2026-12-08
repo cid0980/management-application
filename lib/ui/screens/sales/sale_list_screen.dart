@@ -1,10 +1,14 @@
 import '../../../domain/common/dates.dart';
 
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../../l10n/value_labels.dart';
 
 import 'package:go_router/go_router.dart';
+
+import '../../../app/nav.dart' show openPage;
+
 import 'package:provider/provider.dart';
 
 import '../../../data/sales_repository.dart';
@@ -18,6 +22,10 @@ import '../../theme/app_theme.dart';
 import '../../../domain/common/money.dart';
 
 import '../../widgets/loading.dart';
+import '../../widgets/field_help.dart';
+import '../../widgets/tab_header.dart';
+import '../../theme/forest.dart';
+import '../../../domain/dashboard/board.dart' show takingsOn, billsOn;
 
 /// BILLS RAISED AT THE COUNTER
 ///
@@ -93,45 +101,83 @@ class _SaleListScreenState extends State<SaleListScreen> {
     } else {
       body = FadeIn(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+          // The page runs on under the floating dock.
+          padding: EdgeInsets.fromLTRB(
+            16,
+            14,
+            16,
+            MediaQuery.paddingOf(context).bottom + 120,
+          ),
           children: [
-            ChipRow(
-              key: const Key('sales-tabs'),
-              children: [
-                for (final (label, tab, colour)
-                    in <(String, SaleStatus?, Color?)>[
-                      (l10n.completedStatus, SaleStatus.completed, c.good),
-                      (l10n.drafts, SaleStatus.draft, c.wait),
-                      (l10n.cancelledStatus, SaleStatus.cancelled, c.done),
-                      (l10n.all, null, null),
-                    ])
-                  CountChip(
-                    label: label,
-                    count: countOf(tab),
-                    color: colour,
-                    selected: _tab == tab,
-                    onTap: () => setState(() => _tab = tab),
-                  ),
-              ],
+            ChipsWithHelp(
+              help: HelpButton(
+                title: l10n.helpSaleTabsTitle,
+                body: l10n.helpSaleTabs,
+                icon: SolarIconsOutline.infoCircle,
+              ),
+              chips: ChipRow(
+                key: const Key('sales-tabs'),
+                children: [
+                  for (final (label, tab, colour)
+                      in <(String, SaleStatus?, Color?)>[
+                        (l10n.completedStatus, SaleStatus.completed, c.good),
+                        (l10n.drafts, SaleStatus.draft, c.wait),
+                        (l10n.cancelledStatus, SaleStatus.cancelled, c.done),
+                        (l10n.all, null, null),
+                      ])
+                    CountChip(
+                      label: label,
+                      count: countOf(tab),
+                      color: colour,
+                      selected: _tab == tab,
+                      onTap: () => setState(() => _tab = tab),
+                    ),
+                ],
+              ),
             ),
             if (outstanding > 0) ...[
               const SizedBox(height: 12),
               // Customers only. A financed sale is never counted here: the
               // customer owes nothing.
-              Card(
+              Material(
+                key: const Key('sales-owed'),
                 color: c.stopSoft,
-                child: ListTile(
-                  leading: Icon(Icons.currency_rupee, color: c.stop),
-                  title: Text(
-                    l10n.owedByCustomersShort(formatIndianNumber(outstanding)),
-                    style: TextStyle(
-                      color: c.stop,
-                      fontWeight: FontWeight.w700,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  // On top of Sales, so Back comes here again.
+                  onTap: () => openPage(context, '/due-payments'),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.account_balance_wallet_outlined,
+                          size: 20,
+                          color: c.stop,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            l10n.owedByCustomersShort(
+                              formatIndianNumber(outstanding),
+                            ),
+                            style: TextStyle(
+                              color: c.stop,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          l10n.navDuePayments,
+                          style: TextStyle(
+                            color: c.stop,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, size: 20, color: c.stop),
+                      ],
                     ),
-                  ),
-                  trailing: TextButton(
-                    onPressed: () => context.go('/due-payments'),
-                    child: Text(l10n.navDuePayments),
                   ),
                 ),
               ),
@@ -156,25 +202,41 @@ class _SaleListScreenState extends State<SaleListScreen> {
       );
     }
 
+    final now = DateTime.now();
+    final today = takingsOn(all, now);
     return Scaffold(
+      backgroundColor: Forest.canvas,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NavySearchBlock(
+          TabHeader(
+            title: l10n.navSales,
+            location: '/sales',
             fieldKey: const Key('sale-search'),
             memoryKey: 'sales',
             hint: l10n.searchSales,
             onChanged: (v) => setState(() => _query = v),
+            summary: Text.rich(
+              TextSpan(
+                children: [
+                  headerFigure(l10n.tabHeaderToday(formatIndianNumber(today))),
+                  TextSpan(text: ' · ${l10n.billsCount(billsOn(all, now))}'),
+                  if (outstanding > 0) ...[
+                    const TextSpan(text: ' · '),
+                    headerFigure(
+                      l10n.tabHeaderOwed(formatIndianNumber(outstanding)),
+                      color: const Color(0xFFFCA5A5),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actionKey: const Key('sales-new'),
+            actionLabel: l10n.newSale,
+            onAction: () => openSaleSheet(context),
           ),
           Expanded(child: body),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('sales-new'),
-        heroTag: 'sale-new',
-        onPressed: () => openSaleSheet(context),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.newSale),
       ),
     );
   }
@@ -198,16 +260,24 @@ class _SaleRow extends StatelessWidget {
       SaleStatus.cancelled => (l10n.cancelledStatus, c.done, c.doneSoft),
     };
     final when = sale.completedAt ?? sale.updatedAt ?? sale.createdAt;
+    // Board Sales-A: lines under the title at 12.
     final secondary = theme.textTheme.bodySmall?.copyWith(
       color: AppTheme.textSecondary,
-      fontSize: 14,
+      fontSize: 12,
     );
+    final today = DateTime.now();
+    // A bill from today shows its time; an older one its day.
+    final isToday =
+        when != null &&
+        when.year == today.year &&
+        when.month == today.month &&
+        when.day == today.day;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.go('/sales/${sale.id}'),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -222,8 +292,10 @@ class _SaleRow extends StatelessWidget {
                         if (sale.invoiceNumber.isNotEmpty)
                           Text(
                             sale.invoiceNumber,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.textSecondary,
                             ),
                           ),
                         StatusPill(status, color: fg, soft: soft),
@@ -241,8 +313,9 @@ class _SaleRow extends StatelessWidget {
                       sale.headline,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
@@ -289,12 +362,16 @@ class _SaleRow extends StatelessWidget {
                 children: [
                   Text(
                     rupees(sale.total),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   if (when != null)
-                    Text(formatDay(when), style: theme.textTheme.bodySmall),
+                    Text(
+                      isToday ? formatTime12(when) : formatDay(when),
+                      style: secondary,
+                    ),
                 ],
               ),
             ],

@@ -297,3 +297,26 @@ bool isInNow(Iterable<Punch> punches, DateTime now) {
     ..sort((a, b) => a.at.compareTo(b.at));
   return todays.isNotEmpty && todays.last.isIn;
 }
+
+/// Time worked so far today: each "in" to the "out" after it, and the open
+/// stretch up to [now] while still in. The stopwatch on Home counts from this.
+///
+/// An "out" with no "in" before it is skipped, and so is a second "in" in a
+/// row: only the first "in" of a stretch starts it.
+Duration workedToday(Iterable<Punch> punches, DateTime now) {
+  final today = _day(now);
+  final todays = punches.where((p) => !p.voided && _day(p.at) == today).toList()
+    ..sort((a, b) => a.at.compareTo(b.at));
+  var total = Duration.zero;
+  DateTime? start;
+  for (final p in todays) {
+    if (p.isIn) {
+      start ??= p.at;
+    } else if (start != null) {
+      total += p.at.difference(start);
+      start = null;
+    }
+  }
+  if (start != null && now.isAfter(start)) total += now.difference(start);
+  return total;
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +12,7 @@ import '../../../l10n/display_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/busy.dart';
+import '../../theme/label_above_border.dart' show boxIcon;
 
 /// THE LABEL REGISTRY
 ///
@@ -89,10 +91,10 @@ class _LabelRegistryScreenState extends State<LabelRegistryScreen> {
             textInputAction: TextInputAction.search,
             key: const Key('label-search'),
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: boxIcon(
+                const Icon(SolarIconsOutline.magnifier, size: 20),
+              ),
               hintText: context.l10n.searchLabels,
-              border: const OutlineInputBorder(),
-              isDense: true,
             ),
             onChanged: (v) {
               setState(() => _query = v);

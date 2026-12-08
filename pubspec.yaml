@@ -73,6 +73,7 @@ dependencies:
   path_provider: ^2.1.6
   geolocator: ^14.0.1
   firebase_messaging: ^17.1.0
+  solar_icons: ^0.2.0
 
 dev_dependencies:
   flutter_test:
@@ -104,6 +105,20 @@ flutter:
   assets:
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
+
+  # The app's one font, for every word and number (owner's pick, 2026-12-07:
+  # Inter). Inter has no Tamil or Hindi letters, so those fall back to the
+  # phone's own Noto, which matches it. Licence: assets/fonts/Inter-LICENSE.txt.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.otf
+        - asset: assets/fonts/Inter-Medium.otf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.otf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.otf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

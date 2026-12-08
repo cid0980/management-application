@@ -49,6 +49,7 @@ import '../sales/sale_form_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
+import '../../theme/label_above_border.dart' show boxIcon;
 
 /// ONE PURCHASE RECORD
 ///
@@ -1140,7 +1141,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
             onChanged: _costChanged,
             decoration: InputDecoration(
               labelText: l10n.repairDoneCost,
-              prefixIcon: const Icon(Icons.receipt_outlined),
+              prefixIcon: boxIcon(const Icon(Icons.receipt_outlined)),
               prefixText: '₹ ',
             ),
           ),
@@ -1164,7 +1165,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
             onChanged: (_) => setState(() => _priceTouched = true),
             decoration: InputDecoration(
               labelText: l10n.repairDonePrice,
-              prefixIcon: const Icon(Icons.sell_outlined),
+              prefixIcon: boxIcon(const Icon(Icons.sell_outlined)),
               prefixText: '₹ ',
               helperText: _priceTouched ? null : l10n.repairDonePriceHint,
               helperMaxLines: 2,

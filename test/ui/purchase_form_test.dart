@@ -211,7 +211,7 @@ void main() {
   group('the steps', () {
     testWidgets('the steps are the counter app order', (tester) async {
       await pumpForm(tester);
-      expect(find.text('Step 1 of 6'), findsOneWidget);
+      expect(find.text('Step 1 of 6 · draft saved'), findsOneWidget);
       expect(find.text('Who sold it to you?'), findsOneWidget);
     });
 
@@ -264,12 +264,12 @@ void main() {
       await tester.tap(find.byKey(const Key('wizard-next')));
       await tester.pumpAndSettle();
       expect(find.textContaining("seller's name is needed"), findsOneWidget);
-      expect(find.text('Step 1 of 6'), findsOneWidget);
+      expect(find.text('Step 1 of 6 · draft saved'), findsOneWidget);
 
       await addSeller(tester, typed: 'Priya S', phone: '9000012345');
       await tester.tap(find.byKey(const Key('wizard-next')));
       await tester.pumpAndSettle();
-      expect(find.text('Step 2 of 6'), findsOneWidget);
+      expect(find.text('Step 2 of 6 · draft saved'), findsOneWidget);
       // The phone step has not been tried yet, so no "Brand is needed".
       expect(find.text('Brand is needed'), findsNothing);
     });
@@ -877,16 +877,18 @@ void main() {
       expect(saved.sellerIdVerified, isTrue);
     });
 
-    testWidgets('an ID tile keeps its name under the picture, never written '
-        'over it, and a taken one can be retaken or removed', (tester) async {
+    testWidgets('an empty ID tile carries its name inside the dashed box '
+        '(board Buy-1), and a taken one can be retaken or removed', (
+      tester,
+    ) async {
       await pumpForm(tester);
       await fillValid(tester);
       await tapKey(tester, 'declaration-id-checked');
       final tile = tester.getRect(find.byKey(const Key('idcard-front')));
       final name = tester.getRect(find.text('ID card — front'));
-      expect(name.top, greaterThanOrEqualTo(tile.bottom - 0.5));
-      // Taken (no uploader here: recorded as taken): the tick sits by the
-      // name, the buttons on the picture.
+      expect(tile.contains(name.center), isTrue);
+      // Taken (no uploader here: recorded as taken): the buttons sit on the
+      // tile.
       await tapKey(tester, 'idcard-front');
       expect(find.byKey(const Key('idcard-front-remove')), findsOneWidget);
       await tapKey(tester, 'idcard-front-remove');
@@ -922,11 +924,8 @@ void main() {
       expect(find.byKey(const Key('idcard-front')), findsOneWidget);
       expect(find.byKey(const Key('idcard-back')), findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byKey(const Key('declaration-id-checked')),
-          matching: find.byIcon(Icons.check_box_outline_blank),
-        ),
-        findsOneWidget,
+        tester.getSemantics(find.byKey(const Key('declaration-id-checked'))),
+        isSemantics(isChecked: false),
       );
     });
 
@@ -981,7 +980,7 @@ void main() {
       await tapKey(tester, 'signature-clear');
       await tapText(tester, 'Save');
       expect(store.devices, isEmpty);
-      expect(find.text('Step 6 of 6'), findsOneWidget);
+      expect(find.text('Step 6 of 6 · draft saved'), findsOneWidget);
       expect(
         find.text('The seller has to sign before the phone is bought'),
         findsOneWidget,

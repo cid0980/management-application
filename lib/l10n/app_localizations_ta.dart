@@ -962,7 +962,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get takeAHandsetIn => 'கீழே உள்ள பொத்தானால் மொபைலை வாங்குங்கள்.';
+  String get takeAHandsetIn =>
+      'மேலே உள்ள \"போன் வாங்க\" மூலம் மொபைலை வாங்குங்கள்.';
 
   @override
   String get stockSearchCovers =>
@@ -1311,7 +1312,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get serviceOrdersCouldNotLoad => 'சர்வீஸ் ஆர்டர்களை ஏற்ற முடியவில்லை';
 
   @override
-  String get searchServiceOrders => 'பழுதுகளைத் தேடு';
+  String get searchServiceOrders => 'வேலை எண், பெயர், போன் அல்லது IMEI';
 
   @override
   String get noComplaintRecorded => 'புகார் எதுவும் பதிவாகவில்லை';
@@ -8148,8 +8149,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get imeiTopTitle => 'முதலில் IMEI-ஐ ஸ்கேன் செய்யவும்';
 
   @override
-  String get imeiTopBody =>
-      'போனின் IMEI மீது கேமராவைக் காட்டவும். பிராண்டும் மாடலும் கீழே தானாக நிரம்பும்.';
+  String get imeiTopBody => 'பிராண்ட், மாடல், IMEI தானாக நிரம்பும்';
 
   @override
   String get imeiTopButton => 'IMEI ஸ்கேன்';
@@ -8434,4 +8434,271 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get introImportContacts =>
       'இந்த போனின் தொடர்புகளிலிருந்து வாடிக்கையாளர்களைக் கொண்டு வாருங்கள்; மீண்டும் தட்டச்சு செய்ய வேண்டாம்.';
+
+  @override
+  String get homeAttendance => 'வருகை';
+
+  @override
+  String homeLateCount(int count) {
+    return 'தாமதம் · $count';
+  }
+
+  @override
+  String homeDueTodayCount(int count) {
+    return 'இன்று தர வேண்டியது · $count';
+  }
+
+  @override
+  String homeReadyCount(int count) {
+    return 'எடுக்கத் தயார் · $count';
+  }
+
+  @override
+  String homeCallBacksCount(int count) {
+    return 'இன்று திரும்ப அழைக்க · $count';
+  }
+
+  @override
+  String homeReadySince(String when) {
+    return '$when முதல் தயார்';
+  }
+
+  @override
+  String homeReadyMessage(String device) {
+    return 'வணக்கம், உங்கள் $device தயார். வந்து வாங்கிக்கொள்ளுங்கள்.';
+  }
+
+  @override
+  String homeWants(String model) {
+    return '$model வேண்டும்';
+  }
+
+  @override
+  String homeCallAt(String time) {
+    return '$timeக்கு அழைக்கவும்';
+  }
+
+  @override
+  String homeCallSince(String when) {
+    return '$when முதல் அழைக்க வேண்டியது';
+  }
+
+  @override
+  String get homeYesterday => 'நேற்று';
+
+  @override
+  String get homeCall => 'அழை';
+
+  @override
+  String get homeWhatsApp => 'WhatsApp';
+
+  @override
+  String get homeSwipeHint =>
+      'அழைக்க வலப்பக்கம், WhatsApp-க்கு இடப்பக்கம் தள்ளவும்';
+
+  @override
+  String get homeNoNumber => 'இந்த வாடிக்கையாளருக்கு எண் இல்லை';
+
+  @override
+  String get homeCouldNotOpen => 'அழைப்பு அல்லது WhatsApp திறக்கவில்லை';
+
+  @override
+  String homeMostAsked(String models) {
+    return 'அதிகம் கேட்டது: $models';
+  }
+
+  @override
+  String get homeOwnerOnly => 'உரிமையாளருக்கு மட்டும்';
+
+  @override
+  String get homeBillsNotPaid => 'இன்னும் செலுத்தாத பில்கள்';
+
+  @override
+  String get homeStartNew =>
+      'புதிய விற்பனை, பழுது, போன் வாங்குதல் அல்லது விசாரணை';
+
+  @override
+  String get homeCloseMenu => 'மூடு';
+
+  @override
+  String homeWorkedToday(String time) {
+    return 'இன்று $time';
+  }
+
+  @override
+  String homeClock(String h, String m, String s) {
+    return '$h ம $m நி $s வி';
+  }
+
+  @override
+  String tabHeaderOpen(int count) {
+    return '$count திறந்தவை';
+  }
+
+  @override
+  String tabHeaderLate(int count) {
+    return '$count தாமதம்';
+  }
+
+  @override
+  String tabHeaderDueToday(int count) {
+    return 'இன்று $count';
+  }
+
+  @override
+  String tabHeaderToday(String amount) {
+    return 'இன்று ₹$amount';
+  }
+
+  @override
+  String tabHeaderOwed(String amount) {
+    return '₹$amount பாக்கி';
+  }
+
+  @override
+  String tabHeaderOnHand(int count) {
+    return 'கையில் $count';
+  }
+
+  @override
+  String tabHeaderPaid(String amount) {
+    return 'கொடுத்தது ₹$amount';
+  }
+
+  @override
+  String get chipLate => 'தாமதம்';
+
+  @override
+  String get chipReady => 'தயார்';
+
+  @override
+  String get chipWaitingOk => 'ஒப்புதலுக்காக';
+
+  @override
+  String get chipPartsAwaiting => 'பாகங்களுக்காக';
+
+  @override
+  String get helpRepairTabsTitle => 'தாவல்களின் பொருள்';
+
+  @override
+  String get helpRepairTabs =>
+      'திறந்தவை = கடையில் இன்னும் உள்ள எல்லா வேலைகளும். என் வேலைகள் = உங்களுக்குக் கொடுத்தவை. இன்று = இன்று தருவதாகச் சொன்னவை. தாமதம் = சொன்ன நாள் கடந்துவிட்டது. தயார் = சரிசெய்தாகிவிட்டது, வாடிக்கையாளருக்காகக் காத்திருக்கிறது. ஒப்புதலுக்காக = விலைக்கு வாடிக்கையாளர் ஒப்புக்கொள்ள வேண்டும். மற்றவை வேலையின் நிலை. தேடல் முடிந்த வேலைகள் உட்பட எல்லாவற்றிலும் தேடும்.';
+
+  @override
+  String get helpSaleTabsTitle => 'தாவல்களின் பொருள்';
+
+  @override
+  String get helpSaleTabs =>
+      'முடிந்தவை = முடிந்த பில்கள்; சரக்கு வெளியே போய்விட்டது. வரைவுகள் = தொடங்கி முடிக்காத பில்கள்: இன்னும் எதுவும் நகரவில்லை, முடியுங்கள் அல்லது நீக்குங்கள். ரத்து = திரும்பப் பெற்ற பில்கள். எல்லாம் = எல்லா பில்களும்.';
+
+  @override
+  String get swipeToContactHint =>
+      'அழைக்க வலதுபுறம், WhatsApp-க்கு இடதுபுறம் இழுக்கவும்';
+
+  @override
+  String get pickDateTitle => 'நாளைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String timeNowAt(String time) {
+    return 'இப்போது · $time';
+  }
+
+  @override
+  String get patternSheetSub =>
+      'வாடிக்கையாளர் போனைத் திறப்பது போலவே வரையுங்கள்';
+
+  @override
+  String get patternOrder => 'வரிசை';
+
+  @override
+  String get patternSheetHint =>
+      'வட்டமிட்ட புள்ளியில்தான் வாடிக்கையாளர் தொடங்குகிறார். அவர் பார்க்கும்போதே வரைந்து, சரிபார்க்கச் சொல்லுங்கள்.';
+
+  @override
+  String get imeiScanWaiting => 'பார்கோடைக் காட்டுங்கள்';
+
+  @override
+  String get imeiScanNextOrSkip =>
+      'அடுத்ததை ஸ்கேன் செய்யுங்கள், அல்லது விடுங்கள்';
+
+  @override
+  String get formDraftSaved => 'வரைவு சேமிக்கப்பட்டது';
+
+  @override
+  String get repStepCustomer => 'வாடிக்கையாளர், போன்';
+
+  @override
+  String get repStepLock => 'லாக், பிரச்சனைகள்';
+
+  @override
+  String get repStepMoney => 'பணம், தேதிகள்';
+
+  @override
+  String get repStepCustomerQ => 'யாருடைய போன்?';
+
+  @override
+  String get repStepLockQ => 'எப்படி லாக் செய்யப்பட்டுள்ளது, என்ன பிரச்சனை?';
+
+  @override
+  String wizNextTo(String step) {
+    return 'அடுத்து: $step';
+  }
+
+  @override
+  String get ownerOnly => 'உரிமையாளருக்கு மட்டும்';
+
+  @override
+  String get saleStepBill => 'பில்';
+
+  @override
+  String get saleStepPayment => 'கட்டணம்';
+
+  @override
+  String get saleStepBillQ => 'யார் வாங்குகிறார், என்ன?';
+
+  @override
+  String get saleStepPaymentQ => 'எப்படிச் செலுத்துகிறார்?';
+
+  @override
+  String get saleScanTitle => 'போன் அல்லது பொருளை ஸ்கேன் செய்யுங்கள்';
+
+  @override
+  String get saleScanBody => 'நேராக பில்லில் சேரும்';
+
+  @override
+  String saleScanAlready(String name) {
+    return '$name ஏற்கனவே இந்த பில்லில் உள்ளது';
+  }
+
+  @override
+  String saleScanNothing(String code) {
+    return '$code குறியீடுள்ள எதுவும் கடையில் இல்லை';
+  }
+
+  @override
+  String saleLinesPieces(int lines, int pieces) {
+    return '$lines வரிகள் · $pieces எண்ணிக்கை';
+  }
+
+  @override
+  String get billDiscountRupees => '₹ தொகை';
+
+  @override
+  String get billDiscountPercent => 'பில்லில் %';
+
+  @override
+  String billDiscountNewTotal(String off, String total) {
+    return '$off குறைவு · புதிய மொத்தம் $total';
+  }
+
+  @override
+  String get pickSearchBrand => 'பிராண்டைத் தேடவும் அல்லது தட்டச்சு செய்யவும்';
+
+  @override
+  String pickSearchModels(String brand) {
+    return '$brand மாடல்களைத் தேடுங்கள்';
+  }
+
+  @override
+  String get salePaidBy => 'பணம் செலுத்திய விதம்';
 }

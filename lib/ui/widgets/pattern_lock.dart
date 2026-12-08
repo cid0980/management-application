@@ -114,14 +114,52 @@ class _PatternLockState extends State<PatternLock> {
           ),
         ),
         const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              _dots.isEmpty ? l10n.patternDraw : PatternLock.format(_dots),
-              style: theme.textTheme.titleSmall,
-            ),
-            if (_dots.isNotEmpty) ...[
+        if (_dots.isEmpty)
+          Text(l10n.patternDraw, style: theme.textTheme.titleSmall)
+        else
+          Row(
+            children: [
+              // The dots in the order drawn, as the job card prints them.
+              Flexible(
+                child: Container(
+                  key: const Key('pattern-order'),
+                  padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surface,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.patternOrder,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        for (final d in _dots) ...[
+                          const SizedBox(width: 6),
+                          CircleAvatar(
+                            radius: 11,
+                            backgroundColor: theme.colorScheme.primary,
+                            child: Text(
+                              '${d + 1}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(width: 8),
               TextButton.icon(
                 key: const Key('pattern-clear'),
@@ -130,8 +168,7 @@ class _PatternLockState extends State<PatternLock> {
                 label: Text(l10n.patternClear),
               ),
             ],
-          ],
-        ),
+          ),
       ],
     );
   }
@@ -183,6 +220,17 @@ class _Painter extends CustomPainter {
     for (var i = 0; i < 9; i++) {
       final on = dots.contains(i);
       canvas.drawCircle(_c(i), on ? 16 : 10, Paint()..color = on ? line : idle);
+      // Where the customer starts: ringed in lime (the design).
+      if (on && dots.first == i) {
+        canvas.drawCircle(
+          _c(i),
+          22,
+          Paint()
+            ..color = AppTheme.lime
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3,
+        );
+      }
       if (on) {
         // The order it was drawn in, so a start point is never ambiguous.
         final text = TextPainter(
@@ -289,19 +337,28 @@ class _PatternSheetState extends State<_PatternSheet> {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.patternTitle),
+      subtitle: l10n.patternSheetSub,
+      closable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // The pad says "Draw the pattern with a finger" under itself; once
           // is enough (report 2 #29).
           Center(
             child: PatternLock(
+              size: 276,
               value: _value,
               onChanged: (v) => setState(() {
                 _value = v;
                 _error = null;
               }),
             ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.patternSheetHint,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           if (_error != null)
             Padding(

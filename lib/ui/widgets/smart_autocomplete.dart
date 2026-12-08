@@ -285,33 +285,37 @@ class _ResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        // Tall rows: a thumb, not a mouse pointer.
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Row(
-            children: [
-              if (leading != null) ...[leading!, const SizedBox(width: 12)],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(title, style: theme.textTheme.bodyLarge),
-                    if (subtitle != null && subtitle!.isNotEmpty)
-                      Text(subtitle!, style: theme.textTheme.bodySmall),
-                  ],
+    // Read out as a button, so a screen reader says it can be tapped.
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          // Tall rows: a thumb, not a mouse pointer.
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 12)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: theme.textTheme.bodyLarge),
+                      if (subtitle != null && subtitle!.isNotEmpty)
+                        Text(subtitle!, style: theme.textTheme.bodySmall),
+                    ],
+                  ),
                 ),
-              ),
-              Icon(
-                Icons.north_west,
-                size: 18,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ],
+                Icon(
+                  Icons.north_west,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -335,35 +339,38 @@ class _CreateRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colour = theme.colorScheme.primary;
-    return InkWell(
-      onTap: busy ? null : onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Row(
-          children: [
-            busy
-                ? SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: colour,
-                    ),
-                  )
-                : Icon(Icons.add_circle, color: colour),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: colour,
-                  fontWeight: FontWeight.w700,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: busy ? null : onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            children: [
+              busy
+                  ? SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: colour,
+                      ),
+                    )
+                  : Icon(Icons.add_circle, color: colour),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: colour,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

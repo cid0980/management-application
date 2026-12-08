@@ -134,9 +134,11 @@ class StepBar extends StatelessWidget {
     final showMore = more.isNotEmpty || extra.isNotEmpty;
     if (main == null && !showMore) return const SizedBox.shrink();
     final colours = context.shopColors;
+    // The page's own colour: inside the app the bar sits over a band of
+    // page colour that keeps it clear of the dock's +, and a white bar over
+    // a grey band read as a gap (seen on the phone, 2026-12-08).
     return Material(
-      color: AppTheme.surface,
-      shape: const Border(top: BorderSide(color: AppTheme.borderSubtle)),
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),

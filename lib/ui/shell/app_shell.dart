@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/auth_state.dart';
@@ -23,6 +24,7 @@ import '../tour/app_tour.dart';
 import 'app_shortcuts.dart';
 import 'reminder_scheduler.dart';
 import 'shop_widget_sync.dart';
+import 'action_dial.dart';
 import 'page_intro.dart';
 
 /// The frame every signed-in screen sits in: a title bar, and a bottom bar of
@@ -54,6 +56,14 @@ class AppShell extends StatelessWidget {
       context.go(up);
     }
   }
+
+  /// Home and the three tabs after it draw their own forest top (search
+  /// inside it), so they have no title bar.
+  static bool _ownTop(String location) =>
+      location == '/dashboard' ||
+      location == '/inventory/second-hand' ||
+      location == '/service' ||
+      location == '/sales';
 
   static bool _isActive(String location, String path) =>
       location == path || location.startsWith('$path/');
@@ -119,7 +129,7 @@ class AppShell extends StatelessWidget {
       },
       child: Scaffold(
         // Home draws its own navy top block, with the search inside it.
-        appBar: location == '/dashboard'
+        appBar: _ownTop(location)
             ? null
             : AppBar(
                 // A page below a tab (a record, an area opened from More, a
@@ -132,6 +142,14 @@ class AppShell extends StatelessWidget {
                 title: Text(title),
                 // The tour for this page, on practice data.
                 actions: [
+                  // More left the dock for the +: each tab keeps a way in.
+                  if (_isTabRoot(location) && location != kMorePath)
+                    IconButton(
+                      key: const Key('nav-more'),
+                      tooltip: context.l10n.tabMore,
+                      icon: const Icon(SolarIconsOutline.hamburgerMenu),
+                      onPressed: () => context.go(kMorePath),
+                    ),
                   // Brings back the "What is this for?" box once closed.
                   PageIntroButton(location: location),
                   IconButton(
@@ -147,10 +165,11 @@ class AppShell extends StatelessWidget {
             // Home has no app bar, so the space under the clock and battery
             // is a solid strip here, and nothing below it can scroll into
             // it (report 2 #18; SafeArea alone did not hold on the phone).
-            if (location == '/dashboard')
+            if (_ownTop(location))
               Container(
                 key: const Key('status-bar-strip'),
-                color: Forest.canvas,
+                // Home's forest header starts here, under the clock.
+                color: Forest.forest900,
                 height: math.max(
                   MediaQuery.viewPaddingOf(context).top,
                   MediaQuery.paddingOf(context).top,
@@ -169,20 +188,53 @@ class AppShell extends StatelessWidget {
             // What a page under More is for, until "Got it".
             PageIntro(location: location),
             Expanded(
-              child: location == '/dashboard'
+              child: _ownTop(location)
                   ? MediaQuery(
                       data: MediaQuery.of(context)
                           .removePadding(removeTop: true)
                           .removeViewPadding(removeTop: true),
                       child: child,
                     )
-                  : child,
+                  // The + stands about half its height out of the dock. A
+                  // page with buttons of its own at the bottom (a job's
+                  // "Start the repair", Search) kept them under it; this
+                  // band lifts the page clear of it (seen on the phone,
+                  // 2026-12-08). The tab pages scroll on under the dock.
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: _kPlusOverhang),
+                      child: child,
+                    ),
             ),
           ],
         ),
+        // On Home the dock floats over the page, which scrolls on under it
+        // with no band behind the dock (the design, 2026-12-07).
+        extendBody: _ownTop(location),
         bottomNavigationBar: _BottomBar(location: location),
+        // The + sits in the dock's empty middle slot, half above it.
+        floatingActionButton: const ActionDial(),
+        floatingActionButtonLocation: const _DockCentre(),
       ),
     );
+  }
+}
+
+/// How far the + (58 across, a 5 ring round it) stands above the dock's
+/// top edge, with a little air.
+const double _kPlusOverhang = 36;
+
+/// Where the + goes: the middle of the dock, its centre a little above the
+/// dock's own middle so it stands out of the bar.
+class _DockCentre extends FloatingActionButtonLocation {
+  const _DockCentre();
+
+  @override
+  Offset getOffset(ScaffoldPrelayoutGeometry g) {
+    final x = (g.scaffoldSize.width - g.floatingActionButtonSize.width) / 2;
+    // contentBottom is the top of the bottom bar; the dock starts 6 below
+    // it. The +'s centre sits 4 above the dock's top edge.
+    final y = g.contentBottom + 6 - 4 - g.floatingActionButtonSize.height / 2;
+    return Offset(x, y);
   }
 }
 
@@ -191,57 +243,71 @@ class _BottomBar extends StatelessWidget {
 
   final String location;
 
+  /// The dock's tabs, in order: More is not one of them any more — it is
+  /// reached from the avatar on Home and the menu button on each tab.
+  static final _tabs = [
+    for (final d in kBottomNav)
+      if (d.path != kMorePath) d,
+  ];
+
   @override
   Widget build(BuildContext context) {
-    // An area with no tab of its own (Customers, Settings…) was reached
-    // through More, so More stays lit there — the bar never goes blank.
-    final own = kBottomNav.indexWhere(
-      (d) => d.path != kMorePath && AppShell._isActive(location, d.path),
-    );
-    final selected = own >= 0
-        ? own
-        : kBottomNav.indexWhere((d) => d.path == kMorePath);
-    // The floating pill (Forest & Lime, the owner's 2026-11-25 design): the
-    // open tab is a lime capsule with its name; the others keep a small name
-    // under the icon, so nobody has to guess what an icon means.
+    final own = _tabs.indexWhere((d) => AppShell._isActive(location, d.path));
+    // The floating pill, icons only (the owner's call, 2026-12-07): the open
+    // tab is a lime capsule round its icon. Names stay for screen readers
+    // and as a long-press tooltip. The middle slot is left empty for the +.
     return ColoredBox(
-      color: location == '/dashboard'
-          ? Forest.canvas
+      color: AppShell._ownTop(location)
+          ? Colors.transparent
           : Theme.of(context).scaffoldBackgroundColor,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-          child: Material(
-            key: const Key('nav-bar'),
-            color: Forest.dock,
-            elevation: 8,
-            shadowColor: Colors.black45,
-            shape: const StadiumBorder(),
-            child: SizedBox(
-              height: 62,
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, dest) in kBottomNav.indexed)
-                      Expanded(
-                        child: _DockItem(
-                          icon: i == selected
-                              ? (dest.selectedIcon ?? dest.icon)
-                              : dest.icon,
-                          label: dest.labelIn(context.l10n),
-                          active: i == selected,
-                          onTap: () => context.go(dest.path),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+            child: Material(
+              key: const Key('nav-bar'),
+              color: Forest.dock,
+              shape: const StadiumBorder(),
+              child: SizedBox(
+                // 58: the design, ~10% smaller (owner's pick, 2026-12-07).
+                height: 58,
+                child: Padding(
+                  padding: const EdgeInsets.all(7),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, dest) in _tabs.indexed) ...[
+                        if (i == 2) const Spacer(),
+                        Expanded(
+                          child: _DockItem(
+                            key: Key('nav-${dest.path}'),
+                            icon: dest.icon,
+                            label: dest.labelIn(context.l10n),
+                            active: i == own,
+                            onTap: () => context.go(dest.path),
+                          ),
                         ),
-                      ),
-                  ],
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+          // Behind the phone's own buttons: a plain strip in the page's
+          // colour, so on Home the page shows round the dock but not under
+          // the system buttons.
+          SizedBox(
+            width: double.infinity,
+            height: MediaQuery.paddingOf(context).bottom,
+            child: ColoredBox(
+              color: AppShell._ownTop(location)
+                  ? Forest.canvas
+                  : Colors.transparent,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -249,6 +315,7 @@ class _BottomBar extends StatelessWidget {
 
 class _DockItem extends StatelessWidget {
   const _DockItem({
+    super.key,
     required this.icon,
     required this.label,
     required this.active,
@@ -262,47 +329,26 @@ class _DockItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const dim = Color(0xB3FFFFFF);
-    final ink = active ? Forest.forest900 : dim;
-    // Every tab the same width; the open one gets a small lime pill around
-    // its own icon and name — not a bar stretched across the dock.
+    const dim = Color(0xB8F4F7F2);
     return Semantics(
       selected: active,
       button: true,
       label: label,
       excludeSemantics: true,
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Center(
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             decoration: ShapeDecoration(
               color: active ? Forest.lime : Colors.transparent,
               shape: const StadiumBorder(),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 20, color: ink),
-                const SizedBox(height: 1),
-                // Shrunk to fit, never cut: Tamil names are long (report #12).
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                      color: ink,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 24, color: active ? Forest.forest900 : dim),
           ),
         ),
       ),

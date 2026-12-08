@@ -243,7 +243,6 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
           maxLines: 12,
           decoration: InputDecoration(
             hintText: 'Ramesh Kumar, 98765 43210\nPriya S  9123456780',
-            border: const OutlineInputBorder(),
           ),
           onChanged: (_) => setState(() => _read = false),
         ),

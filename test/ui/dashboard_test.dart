@@ -9,6 +9,7 @@ import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/domain/enquiries/enquiry.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/ui/screens/dashboard/dashboard_screen.dart';
 import 'package:fm_shop/ui/theme/app_theme.dart';
@@ -222,42 +223,40 @@ void main() {
       ],
     );
 
-    // Late is picked first, because something is late.
+    // Late repairs are on the Repairs card, under "Late · 1".
     expect(find.byKey(const Key('home-job-so-late')), findsOneWidget);
+    expect(find.text('Late · 1'), findsOneWidget);
     expect(find.text('2 days late'), findsOneWidget);
     expect(find.text('Samsung Galaxy M14'), findsOneWidget);
-    // Who is on it, on the card.
+    // Who is on it, on the row.
     expect(find.byKey(const Key('home-job-tech-so-late')), findsOneWidget);
     expect(find.text('Suresh'), findsOneWidget);
+    // A ready phone is not a repair to work on: it has its own block, to
+    // swipe and call the customer.
     expect(find.byKey(const Key('home-job-so-ready')), findsNothing);
-
-    await tester.tap(find.byKey(const Key('home-queue-ready')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('home-job-so-ready')), findsOneWidget);
-    expect(find.byKey(const Key('home-job-so-late')), findsNothing);
+    expect(find.text('Ready for pickup · 1'), findsOneWidget);
+    expect(find.byKey(const Key('home-ready-so-ready')), findsOneWidget);
+    expect(find.text('Vivo Y21'), findsOneWidget);
   });
 
   testWidgets('a ticket shows what is left to collect, or Paid', (
     tester,
   ) async {
     final now = DateTime.now();
-    ServiceOrder ready(String id, num price, num advance) => ServiceOrder(
+    final later = DateTime(now.year, now.month, now.day, 23, 30);
+    ServiceOrder due(String id, num price, num advance) => ServiceOrder(
       id: id,
       orderNumber: id,
       brand: 'Vivo',
       model: 'Y21',
-      status: 'Ready',
+      status: 'In Progress',
       estimatedPrice: price,
       advancePaid: advance,
       receivedAt: now.subtract(const Duration(days: 1)),
+      expectedCompletionAt: later,
     );
-    await _pump(
-      tester,
-      orders: [ready('J-1', 900, 900), ready('J-2', 900, 300)],
-    );
-    await tester.tap(find.byKey(const Key('home-queue-ready')));
-    await tester.pumpAndSettle();
+    await _pump(tester, orders: [due('J-1', 900, 900), due('J-2', 900, 300)]);
+    expect(find.text('Due today · 2'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const Key('home-job-J-1')),
@@ -280,71 +279,60 @@ void main() {
     expect(find.text('Nothing here right now'), findsOneWidget);
   });
 
-  group('the Today card turns over like a bank card', () {
-    testWidgets('a tap turns it: the owner sees this month, then it turns '
-        'back', (tester) async {
-      await _pump(tester);
-      expect(find.byKey(const Key('home-today-back')), findsNothing);
-      await tester.tap(find.byKey(const Key('home-today-open')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('home-today-back')), findsOneWidget);
-      expect(find.text('This month'), findsOneWidget);
-      for (final label in [
-        'Bills',
-        'Repairs delivered',
-        'Money out',
-        'Owed by customers',
-      ]) {
-        expect(find.text(label), findsOneWidget, reason: label);
-      }
-      expect(find.byKey(const Key('home-back-reports')), findsOneWidget);
-      // Turning it back.
-      await tester.tap(find.byKey(const Key('home-flip-back')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('home-today-back')), findsNothing);
-    });
+  testWidgets('the eye hides every amount on the sales card', (tester) async {
+    await _pump(tester);
+    expect(find.text('₹ •••••'), findsNothing);
+    await tester.tap(find.byKey(const Key('home-hide-money')));
+    await tester.pumpAndSettle();
+    // The amount, UPI, Cash and Card (Card always shows, ₹0 or not).
+    expect(find.text('₹ •••••'), findsNWidgets(4));
+  });
 
-    testWidgets('the flip icon does the same', (tester) async {
-      await _pump(tester);
-      await tester.tap(find.byKey(const Key('home-flip')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('home-today-back')), findsOneWidget);
-    });
+  testWidgets('the sales card turns over to this month and back', (
+    tester,
+  ) async {
+    await _pump(tester);
+    // The owner's Daybook sits on the card's top row.
+    expect(find.byKey(const Key('home-today-daybook')), findsOneWidget);
+    expect(find.byKey(const Key('home-today-back')), findsNothing);
+    await tester.tap(find.byKey(const Key('home-flip')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-today-back')), findsOneWidget);
+    expect(find.byKey(const Key('home-back-reports')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-flip-back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-today-back')), findsNothing);
+  });
 
-    testWidgets('staff get today\'s work, with no money on it', (tester) async {
-      await _pump(tester, isAdmin: false);
-      await tester.tap(find.byKey(const Key('home-flip')));
-      await tester.pumpAndSettle();
-      final back = find.byKey(const Key('home-today-back'));
-      expect(back, findsOneWidget);
-      expect(find.text("Today's work"), findsOneWidget);
-      expect(find.text('This month'), findsNothing);
-      expect(
-        find.descendant(of: back, matching: find.textContaining('₹')),
-        findsNothing,
-      );
-      expect(find.byKey(const Key('home-back-reports')), findsNothing);
-    });
-
-    testWidgets('the hide-amounts eye hides the back too', (tester) async {
-      await _pump(tester);
-      await tester.tap(find.byKey(const Key('home-hide-money')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('home-flip')));
-      await tester.pumpAndSettle();
-      final back = find.byKey(const Key('home-today-back'));
-      expect(
-        find.descendant(of: back, matching: find.text('₹ •••••')),
-        findsNWidgets(4),
-      );
-    });
-
-    testWidgets('the card keeps its height on both sides', (tester) async {
-      await _pump(tester);
-      final before = tester.getSize(find.byKey(const Key('home-today')));
-      await tester.tap(find.byKey(const Key('home-flip')));
-      await tester.pumpAndSettle();
-      expect(tester.getSize(find.byKey(const Key('home-today'))), before);
-    });
+  testWidgets('people to ring back today are on Home, earliest first', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day, 23, 0);
+    await _pump(
+      tester,
+      enquiries: InMemoryEnquiryStore(
+        seed: [
+          Enquiry(
+            id: 'e-1',
+            customerName: 'Arun',
+            customerPhone: '9876543210',
+            brand: 'Redmi',
+            model: '13C',
+            followUpAt: today,
+          ),
+          Enquiry(
+            id: 'e-2',
+            customerName: 'Later',
+            customerPhone: '9876500000',
+            followUpAt: today.add(const Duration(days: 2)),
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Call-backs today · 1'), findsOneWidget);
+    expect(find.byKey(const Key('home-callback-e-1')), findsOneWidget);
+    expect(find.byKey(const Key('home-callback-e-2')), findsNothing);
+    expect(find.textContaining('Wants Redmi 13C'), findsOneWidget);
   });
 }

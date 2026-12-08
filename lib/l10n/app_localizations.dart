@@ -1747,7 +1747,7 @@ abstract class AppLocalizations {
   /// Empty stock list
   ///
   /// In en, this message translates to:
-  /// **'Take a handset in with the button below.'**
+  /// **'Take a handset in with Buy phone at the top.'**
   String get takeAHandsetIn;
 
   /// When a stock search finds nothing
@@ -2341,7 +2341,7 @@ abstract class AppLocalizations {
   /// Search box in the service list
   ///
   /// In en, this message translates to:
-  /// **'Search repairs'**
+  /// **'Job no., name, phone or IMEI'**
   String get searchServiceOrders;
 
   /// Subtitle on an order with no complaint
@@ -13866,7 +13866,7 @@ abstract class AppLocalizations {
   /// Scan the IMEI first, at the top of a form
   ///
   /// In en, this message translates to:
-  /// **'Point the camera at the phone\'s IMEI. The brand and model fill in below.'**
+  /// **'Brand, model and IMEI fill in'**
   String get imeiTopBody;
 
   /// Scan the IMEI first, at the top of a form
@@ -14324,6 +14324,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bring customers in from this phone\'s contacts, so nobody has to type them again.'**
   String get introImportContacts;
+
+  /// No description provided for @homeAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get homeAttendance;
+
+  /// No description provided for @homeLateCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Late · {count}'**
+  String homeLateCount(int count);
+
+  /// No description provided for @homeDueTodayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today · {count}'**
+  String homeDueTodayCount(int count);
+
+  /// No description provided for @homeReadyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup · {count}'**
+  String homeReadyCount(int count);
+
+  /// No description provided for @homeCallBacksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Call-backs today · {count}'**
+  String homeCallBacksCount(int count);
+
+  /// No description provided for @homeReadySince.
+  ///
+  /// In en, this message translates to:
+  /// **'ready since {when}'**
+  String homeReadySince(String when);
+
+  /// No description provided for @homeReadyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, your {device} is ready. Please come and collect it.'**
+  String homeReadyMessage(String device);
+
+  /// No description provided for @homeWants.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants {model}'**
+  String homeWants(String model);
+
+  /// No description provided for @homeCallAt.
+  ///
+  /// In en, this message translates to:
+  /// **'call at {time}'**
+  String homeCallAt(String time);
+
+  /// No description provided for @homeCallSince.
+  ///
+  /// In en, this message translates to:
+  /// **'call back since {when}'**
+  String homeCallSince(String when);
+
+  /// No description provided for @homeYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get homeYesterday;
+
+  /// No description provided for @homeCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get homeCall;
+
+  /// No description provided for @homeWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get homeWhatsApp;
+
+  /// No description provided for @homeSwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right to call, left for WhatsApp'**
+  String get homeSwipeHint;
+
+  /// No description provided for @homeNoNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone number saved for this customer'**
+  String get homeNoNumber;
+
+  /// No description provided for @homeCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the dialler or WhatsApp'**
+  String get homeCouldNotOpen;
+
+  /// No description provided for @homeMostAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Most asked: {models}'**
+  String homeMostAsked(String models);
+
+  /// No description provided for @homeOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'owner only'**
+  String get homeOwnerOnly;
+
+  /// No description provided for @homeBillsNotPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills not paid yet'**
+  String get homeBillsNotPaid;
+
+  /// No description provided for @homeStartNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale, repair, phone buy or enquiry'**
+  String get homeStartNew;
+
+  /// No description provided for @homeCloseMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get homeCloseMenu;
+
+  /// No description provided for @homeWorkedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} today'**
+  String homeWorkedToday(String time);
+
+  /// No description provided for @homeClock.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h {m} min {s} s'**
+  String homeClock(String h, String m, String s);
+
+  /// No description provided for @tabHeaderOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String tabHeaderOpen(int count);
+
+  /// No description provided for @tabHeaderLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} late'**
+  String tabHeaderLate(int count);
+
+  /// No description provided for @tabHeaderDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} due today'**
+  String tabHeaderDueToday(int count);
+
+  /// No description provided for @tabHeaderToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today ₹{amount}'**
+  String tabHeaderToday(String amount);
+
+  /// No description provided for @tabHeaderOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'₹{amount} owed'**
+  String tabHeaderOwed(String amount);
+
+  /// No description provided for @tabHeaderOnHand.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on hand'**
+  String tabHeaderOnHand(int count);
+
+  /// No description provided for @tabHeaderPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'paid ₹{amount}'**
+  String tabHeaderPaid(String amount);
+
+  /// No description provided for @chipLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get chipLate;
+
+  /// No description provided for @chipReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get chipReady;
+
+  /// No description provided for @chipWaitingOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for OK'**
+  String get chipWaitingOk;
+
+  /// No description provided for @chipPartsAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for parts'**
+  String get chipPartsAwaiting;
+
+  /// No description provided for @helpRepairTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the tabs mean'**
+  String get helpRepairTabsTitle;
+
+  /// No description provided for @helpRepairTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open = every job still in the shop. My jobs = the ones given to you. Due today = promised for today. Late = the promised day has passed. Ready = fixed, waiting for the customer. Waiting for OK = the customer has to agree to the price. The rest are the job\'s step. A search looks through every job, finished ones too.'**
+  String get helpRepairTabs;
+
+  /// No description provided for @helpSaleTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the tabs mean'**
+  String get helpSaleTabsTitle;
+
+  /// No description provided for @helpSaleTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed = bills that are done; the stock has gone out. Drafts = bills started and not finished: nothing has moved yet, so finish them or throw them away. Cancelled = bills that were undone. All = every bill.'**
+  String get helpSaleTabs;
+
+  /// No description provided for @swipeToContactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide right to call, left for WhatsApp'**
+  String get swipeToContactHint;
+
+  /// No description provided for @pickDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get pickDateTitle;
+
+  /// No description provided for @timeNowAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Now · {time}'**
+  String timeNowAt(String time);
+
+  /// No description provided for @patternSheetSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw it the way the customer unlocks the phone'**
+  String get patternSheetSub;
+
+  /// No description provided for @patternOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get patternOrder;
+
+  /// No description provided for @patternSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The ringed dot is where the customer starts. Draw it while they watch, then ask them to check.'**
+  String get patternSheetHint;
+
+  /// No description provided for @imeiScanWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at the barcode'**
+  String get imeiScanWaiting;
+
+  /// No description provided for @imeiScanNextOrSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan next, or skip'**
+  String get imeiScanNextOrSkip;
+
+  /// No description provided for @formDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'draft saved'**
+  String get formDraftSaved;
+
+  /// No description provided for @repStepCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer and phone'**
+  String get repStepCustomer;
+
+  /// No description provided for @repStepLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock and issues'**
+  String get repStepLock;
+
+  /// No description provided for @repStepMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money and dates'**
+  String get repStepMoney;
+
+  /// No description provided for @repStepCustomerQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose phone is it?'**
+  String get repStepCustomerQ;
+
+  /// No description provided for @repStepLockQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How is it locked, and what is wrong?'**
+  String get repStepLockQ;
+
+  /// No description provided for @wizNextTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {step}'**
+  String wizNextTo(String step);
+
+  /// No description provided for @ownerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner only'**
+  String get ownerOnly;
+
+  /// No description provided for @saleStepBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get saleStepBill;
+
+  /// No description provided for @saleStepPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get saleStepPayment;
+
+  /// No description provided for @saleStepBillQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is buying, and what?'**
+  String get saleStepBillQ;
+
+  /// No description provided for @saleStepPaymentQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How are they paying?'**
+  String get saleStepPaymentQ;
+
+  /// No description provided for @saleScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a phone or product'**
+  String get saleScanTitle;
+
+  /// No description provided for @saleScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes straight onto the bill'**
+  String get saleScanBody;
+
+  /// No description provided for @saleScanAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already on this bill'**
+  String saleScanAlready(String name);
+
+  /// No description provided for @saleScanNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the shop has the code {code}'**
+  String saleScanNothing(String code);
+
+  /// No description provided for @saleLinesPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'{lines, plural, =1{1 line} other{{lines} lines}} · {pieces, plural, =1{1 piece} other{{pieces} pieces}}'**
+  String saleLinesPieces(int lines, int pieces);
+
+  /// No description provided for @billDiscountRupees.
+  ///
+  /// In en, this message translates to:
+  /// **'₹ amount'**
+  String get billDiscountRupees;
+
+  /// No description provided for @billDiscountPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'% of the bill'**
+  String get billDiscountPercent;
+
+  /// No description provided for @billDiscountNewTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{off} off · new total {total}'**
+  String billDiscountNewTotal(String off, String total);
+
+  /// No description provided for @pickSearchBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or type a brand'**
+  String get pickSearchBrand;
+
+  /// No description provided for @pickSearchModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {brand} models'**
+  String pickSearchModels(String brand);
+
+  /// Label over the payment method chips on the sale form (board Sale-B2).
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get salePaidBy;
 }
 
 class _AppLocalizationsDelegate

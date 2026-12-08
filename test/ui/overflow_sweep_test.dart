@@ -213,6 +213,11 @@ void main() {
         for (var i = 0; i < 4; i++) {
           await tester.pump(const Duration(milliseconds: 300));
         }
+        // The four jobs live in the + in the dock: open it first.
+        await tester.tap(find.byKey(const Key('home-actions')));
+        for (var i = 0; i < 3; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
         final f = find.byKey(Key(k));
         if (f.evaluate().isEmpty) continue;
         await tester.tap(f);

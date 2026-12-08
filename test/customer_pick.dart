@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'form_steps.dart';
+
 /// Fills the one customer box of a form the way a person does: types the
 /// number; a customer already in the book is tapped, a new one is added with
 /// a name and saved.
@@ -13,6 +15,7 @@ Future<void> addCustomer(
   String name = 'Test Customer',
 }) async {
   final search = find.byKey(Key('$prefix-customerSearch'));
+  await reveal(tester, search);
   await tester.ensureVisible(search);
   await tester.enterText(search, phone);
   await tester.pumpAndSettle();
@@ -45,6 +48,7 @@ Future<void> pickCustomer(
   String customerId,
 ) async {
   final search = find.byKey(Key('$prefix-customerSearch'));
+  await reveal(tester, search);
   await tester.ensureVisible(search);
   await tester.enterText(search, query);
   await tester.pumpAndSettle();

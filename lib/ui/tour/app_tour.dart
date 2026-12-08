@@ -179,6 +179,8 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourRepair8T,
         l.tourRepair8B,
         act: (d) async {
+          // The form's second step: lock and issues.
+          await d.tap('step-1');
           await d.tap('option-lock-PIN');
           await d.type('service-lockValue', '4417');
         },
@@ -196,6 +198,8 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourRepair10T,
         l.tourRepair10B,
         act: (d) async {
+          // The third step: money and dates.
+          await d.tap('step-2');
           await d.type('service-estimatedPrice', '1500');
         },
       ),
@@ -365,6 +369,8 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourBill4T,
         l.tourBill4B,
         act: (d) async {
+          // The bill's second step: the payment.
+          await d.tap('step-1');
           await d.tap('sale-method-UPI');
         },
       ),

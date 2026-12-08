@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../../app/auth_state.dart';
 import '../widgets/form_jump.dart';
 import '../widgets/shop_ui.dart';
+import '../theme/label_above_border.dart' show boxIcon;
 
 /// THE GATE
 ///
@@ -186,11 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
         key: const Key('login-name'),
         controller: _name,
         textCapitalization: TextCapitalization.words,
-        decoration: InputDecoration(
-          labelText: context.l10n.yourName,
-          border: const OutlineInputBorder(),
-          isDense: true,
-        ),
+        decoration: InputDecoration(labelText: context.l10n.yourName),
       ),
       const SizedBox(height: 12),
     ],
@@ -202,8 +199,6 @@ class _LoginScreenState extends State<LoginScreen> {
       autocorrect: false,
       decoration: InputDecoration(
         label: FieldLabel(context.l10n.email, required: true),
-        border: const OutlineInputBorder(),
-        isDense: true,
         errorText: _missing['email'],
       ),
       onChanged: (_) {
@@ -220,20 +215,20 @@ class _LoginScreenState extends State<LoginScreen> {
       autocorrect: false,
       decoration: InputDecoration(
         label: FieldLabel(context.l10n.password, required: true),
-        suffixIcon: IconButton(
-          key: const Key('login-password-show'),
-          tooltip: _showPassword
-              ? context.l10n.hidePassword
-              : context.l10n.showPassword,
-          icon: Icon(
-            _showPassword
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined,
+        suffixIcon: boxIcon(
+          IconButton(
+            key: const Key('login-password-show'),
+            tooltip: _showPassword
+                ? context.l10n.hidePassword
+                : context.l10n.showPassword,
+            icon: Icon(
+              _showPassword
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+            ),
+            onPressed: () => setState(() => _showPassword = !_showPassword),
           ),
-          onPressed: () => setState(() => _showPassword = !_showPassword),
         ),
-        border: const OutlineInputBorder(),
-        isDense: true,
         helperText: _signingUp ? context.l10n.atLeastSixChars : null,
         errorText: _missing['password'],
       ),
@@ -335,11 +330,7 @@ class _LoginScreenState extends State<LoginScreen> {
       key: const Key('login-email'),
       controller: _email,
       keyboardType: TextInputType.emailAddress,
-      decoration: InputDecoration(
-        labelText: context.l10n.email,
-        border: const OutlineInputBorder(),
-        isDense: true,
-      ),
+      decoration: InputDecoration(labelText: context.l10n.email, isDense: true),
     ),
     const SizedBox(height: 16),
     SegmentedButton<Role>(

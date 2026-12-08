@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:solar_icons/solar_icons.dart';
+
 import '../l10n/app_localizations.dart';
 
 import 'package:go_router/go_router.dart';
@@ -153,31 +155,15 @@ class BottomDestination {
 const String kMorePath = '/more';
 
 const List<BottomDestination> kBottomNav = [
-  BottomDestination(
-    'Home',
-    '/dashboard',
-    Icons.home_outlined,
-    selectedIcon: Icons.home,
-  ),
+  BottomDestination('Home', '/dashboard', SolarIconsOutline.home2),
   BottomDestination(
     'Mobiles',
     '/inventory/second-hand',
-    Icons.smartphone_outlined,
-    selectedIcon: Icons.smartphone,
+    SolarIconsOutline.smartphone,
   ),
-  BottomDestination(
-    'Repairs',
-    '/service',
-    Icons.build_outlined,
-    selectedIcon: Icons.build,
-  ),
-  BottomDestination(
-    'Sales',
-    '/sales',
-    Icons.receipt_long_outlined,
-    selectedIcon: Icons.receipt_long,
-  ),
-  BottomDestination('More', kMorePath, Icons.menu),
+  BottomDestination('Repairs', '/service', SolarIconsOutline.sledgehammer),
+  BottomDestination('Sales', '/sales', SolarIconsOutline.billList),
+  BottomDestination('More', kMorePath, SolarIconsOutline.hamburgerMenu),
 ];
 
 /// Where Android Back goes from [location]: **one level up, and only Home

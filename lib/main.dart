@@ -414,6 +414,16 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   void initState() {
     super.initState();
 
+    // A look at Home with plenty on it: `flutter build apk --dart-define=
+    // SAMPLE_HOME=true` starts in practice data (made-up repairs, bills and
+    // call-backs held in memory; nothing reaches the shop). Normal and CI
+    // builds do not set it.
+    if (const bool.fromEnvironment('SAMPLE_HOME')) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _sandbox.enter(sampleHome: true),
+      );
+    }
+
     final shopId = widget.shopId;
     // This shop's data, and no other shop's. Null when there is no shop to
     // scope to — see the class note.

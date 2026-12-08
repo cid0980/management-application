@@ -153,10 +153,7 @@ class _RateScreenState extends State<RateScreen> {
                 controller: _comment,
                 maxLines: 4,
                 maxLength: kRatingCommentMax,
-                decoration: InputDecoration(
-                  hintText: l10n.rateCommentHint,
-                  border: const OutlineInputBorder(),
-                ),
+                decoration: InputDecoration(hintText: l10n.rateCommentHint),
               ),
               if (_problem != null) ...[
                 const SizedBox(height: 8),

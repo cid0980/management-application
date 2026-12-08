@@ -6,12 +6,12 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/new_option.dart';
 
 import '../../../domain/common/money.dart';
 
-import '../../widgets/fact_icons.dart';
 import '../../widgets/input_rules.dart';
 
 import 'package:provider/provider.dart';
@@ -23,6 +23,8 @@ import '../../widgets/form_jump.dart';
 import '../../widgets/imei_scan.dart';
 import '../../widgets/imei_scan_card.dart';
 import 'technician_picker.dart';
+import '../../widgets/form_steps.dart';
+import '../../theme/app_theme.dart';
 import '../../../app/auth_state.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../data/service_repository.dart';
@@ -44,6 +46,7 @@ import '../../widgets/model_records.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/photo_strip.dart';
 import '../../../data/photo_uploader.dart';
+import '../../theme/label_above_border.dart' show boxIcon;
 
 /// SERVICE INTAKE
 ///
@@ -81,10 +84,9 @@ Future<ServiceOrder?> openServiceSheet(
   Future<Object?> open(ServiceOrder? visit) => showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
-    // The grab bar: the same top as every other sheet, and a swipe down
-    // that always closes it (the form's own scrolling cannot swallow it).
-    // The half-typed form is kept as a draft, so closing is never a loss.
-    showDragHandle: true,
+    // The grab bar is the form header's own, small as on the boards
+    // (FormSheetHeader); a swipe down on the header still closes the sheet.
+    showDragHandle: false,
     useSafeArea: true,
     // Over the whole app, not inside the tab, so the bottom bar does not
     // sit under the form's own buttons.
@@ -171,6 +173,42 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   OrderValidation _result = const OrderValidation({}, {});
   bool _submitted = false;
 
+  /// The step on screen: 0 whose phone, 1 lock and issues, 2 money and dates.
+  int _step = 0;
+
+  void _goTo(int step) {
+    FocusScope.of(context).unfocus();
+    setState(() => _step = step);
+  }
+
+  /// The step a rule's field is on, so a save that is refused opens the step
+  /// with the problem.
+  static int _stepOf(String rule) => switch (rule) {
+    'customer' ||
+    'customerPhone' ||
+    'customerName' ||
+    'customerAddress' ||
+    'brand' ||
+    'model' ||
+    'imei' => 0,
+    'lockType' ||
+    'lockValue' ||
+    'accessories' ||
+    'complaints' ||
+    'complaintNotes' => 1,
+    _ => 2,
+  };
+
+  /// Two boxes side by side (Quoted · Advance, Parts · Labour).
+  Widget _pair(Widget a, Widget b) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: a),
+      const SizedBox(width: 10),
+      Expanded(child: b),
+    ],
+  );
+
   String get _draftKey => draftKey('service', id: widget.existing?.id);
 
   @override
@@ -180,6 +218,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _c[f] = TextEditingController()..addListener(_recompute);
     }
     final e = widget.existing;
+    // An edit has no draft to wait for.
+    _draftLoaded = e != null;
     if (e != null) {
       _c['customerPhone']!.text = e.customerPhone;
       _c['customerName']!.text = e.customerName;
@@ -268,7 +308,22 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     }
   }
 
+  /// Nothing is written until the saved draft has been read: the form's own
+  /// first change (the technician filled in at the start) used to save the
+  /// near-empty new form over the draft before it was read, so a closed form
+  /// came back empty.
+  bool _draftLoaded = false;
+
   Future<void> _restoreDraft() async {
+    try {
+      await _readDraft();
+    } finally {
+      _draftLoaded = true;
+    }
+    if (mounted) _saveDraft();
+  }
+
+  Future<void> _readDraft() async {
     final draft = await context.read<DraftStore>().read(_draftKey);
     if (draft == null || draft.isEmpty || !mounted) return;
     setState(() {
@@ -307,6 +362,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   }
 
   void _saveDraft() {
+    if (!_draftLoaded) return;
     context.read<DraftStore>().write(_draftKey, {
       for (final e in _c.entries) e.key: e.value.text,
       'complaints': _complaints,
@@ -429,10 +485,16 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _result = result;
     });
     if (!result.isValid) {
-      // Take them to the first field that needs something; its error is
-      // already under it.
+      // Take them to the step, then the field, that needs something; its
+      // error is already under it.
       final firstError = ruleText(context, result.errors.values.first);
       final messenger = ScaffoldMessenger.of(context);
+      final step = _stepOf(result.errors.keys.first);
+      if (step != _step) {
+        _goTo(step);
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted) return;
+      }
       final jumped = await jumpToFirstError(
         context,
         result.errors.keys.map(_errorKey),
@@ -555,339 +617,357 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         ? ruleTexts(context, _result.errors)
         : <String, String>{};
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.existing == null
-              ? context.l10n.takeInARepair
-              : context.l10n.editNamed(widget.existing!.orderNumber),
+    final labels = [
+      context.l10n.repStepCustomer,
+      context.l10n.repStepLock,
+      context.l10n.repStepMoney,
+    ];
+    final titles = [
+      context.l10n.repStepCustomerQ,
+      context.l10n.repStepLockQ,
+      context.l10n.repStepMoney,
+    ];
+    final problems = {
+      if (_submitted)
+        for (final k in _result.errors.keys) _stepOf(k),
+    };
+    final steps = <List<Widget>>[
+      [
+        // Scan first: the IMEI, brand and model below fill in from it.
+        ImeiScanCard(
+          status: _imeiScan,
+          // The phone is in the hand. If it switches on, *#06# puts the
+          // IMEI barcode on its own screen.
+          hint: context.l10n.imeiScanPointPhone,
+          onImei: (first, _) {
+            _c['imei']!.text = first;
+            _recompute();
+          },
+          onFill: (brand, model) {
+            if (brand != null) _c['brand']!.text = brand;
+            if (model != null) _c['model']!.text = model;
+            _recompute();
+          },
+          brand: () => _c['brand']!.text,
+          model: () => _c['model']!.text,
+          shopBrands: () => _shopSettings.list(OptionKind.brands).values,
         ),
-        leading: IconButton(
-          key: const Key('form-close'),
-          icon: const Icon(Icons.close),
-          tooltip: context.l10n.discardThisDraft,
-          onPressed: _discard,
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          // Scan first: the IMEI, brand and model below fill in from it.
-          ImeiScanCard(
-            status: _imeiScan,
+        if (widget.sameVisitAs case final v?)
+          Card(
+            key: const Key('service-visit-banner'),
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            child: ListTile(
+              leading: const Icon(Icons.add_to_photos_outlined),
+              title: Text(
+                context.l10n.visitAnotherPhoneFor(
+                  v.customerName.isEmpty ? v.customerPhone : v.customerName,
+                ),
+              ),
+              subtitle: Text(context.l10n.visitSameAs(v.orderNumber)),
+            ),
+          ),
+        _Section(null, [
+          CustomerPicker(
+            keyPrefix: 'service',
+            nameController: _c['customerName']!,
+            phoneController: _c['customerPhone']!,
+            addressController: _c['customerAddress']!,
+            errorText: errors['customerPhone'] ?? errors['customer'],
+            onPicked: _pickCustomer,
+            onCleared: () {
+              setState(() => _customer = null);
+              _recompute();
+            },
+          ),
+        ]),
+        _Section(null, [
+          _field(
+            'brand',
+            'Brand',
+            errors,
+            required: true,
+            search: context.l10n.pickSearchBrand,
+          ),
+          // Suggestions, not a dropdown: a brand the shop has never seen is
+          // typed in and joins the list on save.
+          PickRow(
+            typed: _c['brand']!.text,
+            keyPrefix: 'brand',
+            values: byUse(
+              _shopSettings.list(OptionKind.brands).values,
+              context.read<ServiceRepository>().orders.map((o) => o.brand),
+            ),
+            onPicked: (v) {
+              _c['brand']!.text = v;
+              _recompute();
+            },
+            // A brand the shop has not got: "+ New", filed on the list.
+            addLabel: context.l10n.addOptionNamed,
+            onAdd: (v) {
+              fileOption(context, OptionKind.brands, v);
+              _c['brand']!.text = v;
+              _recompute();
+            },
+          ),
+          _field(
+            'model',
+            'Model',
+            errors,
+            help: _noModelsHint(context),
+            required: true,
+            search: _c['brand']!.text.trim().isEmpty
+                ? null
+                : context.l10n.pickSearchModels(_c['brand']!.text.trim()),
+          ),
+          PickRow(
+            typed: _c['model']!.text,
+            keyPrefix: 'model',
+            // Only this brand's models. A flat list of four hundred is
+            // unusable, and "Galaxy A54" under Apple is a mistake nobody
+            // catches.
+            values: _modelChoices(context),
+            onPicked: (v) {
+              _c['model']!.text = v;
+              _recompute();
+            },
+            // Under the brand picked: a model the shop has not got.
+            addLabel: context.l10n.addOptionNamed,
+            onAdd: _c['brand']!.text.trim().isEmpty
+                ? null
+                : (v) {
+                    context.read<SettingsRepository>().addModel(
+                      _c['brand']!.text.trim(),
+                      v,
+                    );
+                    _c['model']!.text = v;
+                    _recompute();
+                  },
+          ),
+          _field(
+            'imei',
+            'IMEI',
+            errors,
+            keyboard: TextInputType.number,
+            // Short label, the advice under the box (#21).
+            help: context.l10n.imeiOffPhoneHint,
             // The phone is in the hand. If it switches on, *#06# puts the
             // IMEI barcode on its own screen.
-            hint: context.l10n.imeiScanPointPhone,
-            onImei: (first, _) {
-              _c['imei']!.text = first;
-              _recompute();
-            },
-            onFill: (brand, model) {
-              if (brand != null) _c['brand']!.text = brand;
-              if (model != null) _c['model']!.text = model;
-              _recompute();
-            },
-            brand: () => _c['brand']!.text,
-            model: () => _c['model']!.text,
-            shopBrands: () => _shopSettings.list(OptionKind.brands).values,
+            suffix: ImeiScanButton(
+              hint: context.l10n.imeiScanPointPhone,
+              onScanned: (first, _) {
+                _c['imei']!.text = first;
+                _recompute();
+              },
+            ),
           ),
-          if (widget.sameVisitAs case final v?)
-            Card(
-              key: const Key('service-visit-banner'),
-              color: Theme.of(context).colorScheme.secondaryContainer,
-              child: ListTile(
-                leading: const Icon(Icons.add_to_photos_outlined),
-                title: Text(
-                  context.l10n.visitAnotherPhoneFor(
-                    v.customerName.isEmpty ? v.customerPhone : v.customerName,
-                  ),
-                ),
-                subtitle: Text(context.l10n.visitSameAs(v.orderNumber)),
-              ),
-            ),
-          _Section(context.l10n.customer, [
-            CustomerPicker(
-              keyPrefix: 'service',
-              nameController: _c['customerName']!,
-              phoneController: _c['customerPhone']!,
-              addressController: _c['customerAddress']!,
-              errorText: errors['customerPhone'] ?? errors['customer'],
-              onPicked: _pickCustomer,
-              onCleared: () {
-                setState(() => _customer = null);
-                _recompute();
-              },
-            ),
-          ]),
-          _Section(context.l10n.device, [
-            _field('brand', 'Brand', errors, required: true),
-            // Suggestions, not a dropdown: a brand the shop has never seen is
-            // typed in and joins the list on save.
-            PickRow(
-              typed: _c['brand']!.text,
-              keyPrefix: 'brand',
-              values: byUse(
-                _shopSettings.list(OptionKind.brands).values,
-                context.read<ServiceRepository>().orders.map((o) => o.brand),
-              ),
-              onPicked: (v) {
-                _c['brand']!.text = v;
-                _recompute();
-              },
-              // A brand the shop has not got: "+ New", filed on the list.
-              addLabel: context.l10n.addOptionNamed,
-              onAdd: (v) {
-                fileOption(context, OptionKind.brands, v);
-                _c['brand']!.text = v;
-                _recompute();
-              },
-            ),
-            _field(
-              'model',
-              'Model',
-              errors,
-              help: _noModelsHint(context),
-              required: true,
-            ),
-            PickRow(
-              typed: _c['model']!.text,
-              keyPrefix: 'model',
-              // Only this brand's models. A flat list of four hundred is
-              // unusable, and "Galaxy A54" under Apple is a mistake nobody
-              // catches.
-              values: _modelChoices(context),
-              onPicked: (v) {
-                _c['model']!.text = v;
-                _recompute();
-              },
-              // Under the brand picked: a model the shop has not got.
-              addLabel: context.l10n.addOptionNamed,
-              onAdd: _c['brand']!.text.trim().isEmpty
-                  ? null
-                  : (v) {
-                      context.read<SettingsRepository>().addModel(
-                        _c['brand']!.text.trim(),
-                        v,
-                      );
-                      _c['model']!.text = v;
-                      _recompute();
-                    },
-            ),
-            _field(
-              'imei',
-              'IMEI',
-              errors,
-              keyboard: TextInputType.number,
-              // Short label, the advice under the box (#21).
-              help: context.l10n.imeiOffPhoneHint,
-              // The phone is in the hand. If it switches on, *#06# puts the
-              // IMEI barcode on its own screen.
-              suffix: ImeiScanButton(
-                hint: context.l10n.imeiScanPointPhone,
-                onScanned: (first, _) {
-                  _c['imei']!.text = first;
-                  _recompute();
-                },
-              ),
-            ),
-            // A phone this shop fixed before, still under its warranty: said
-            // at the counter, so a warranty claim is not charged again.
-            Builder(
-              builder: (context) {
-                final hit = warrantyMatch(
-                  context.read<ServiceRepository>().orders,
-                  _c['imei']!.text,
-                  now: DateTime.now(),
-                  excludeId: widget.existing?.id,
-                );
-                if (hit == null) return const SizedBox.shrink();
-                String d(DateTime t) =>
-                    '${t.day.toString().padLeft(2, '0')}/'
-                    '${t.month.toString().padLeft(2, '0')}/${t.year}';
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Card(
-                    key: const Key('warranty-hit'),
-                    margin: EdgeInsets.zero,
-                    color: Theme.of(context).colorScheme.tertiaryContainer,
-                    child: ListTile(
-                      leading: const Icon(Icons.verified_user_outlined),
-                      title: Text(
-                        context.l10n.warrantyReturning(
-                          d(hit.completedAt!),
-                          hit.orderNumber,
-                          d(hit.warrantyUntil!),
-                        ),
+          // A phone this shop fixed before, still under its warranty: said
+          // at the counter, so a warranty claim is not charged again.
+          Builder(
+            builder: (context) {
+              final hit = warrantyMatch(
+                context.read<ServiceRepository>().orders,
+                _c['imei']!.text,
+                now: DateTime.now(),
+                excludeId: widget.existing?.id,
+              );
+              if (hit == null) return const SizedBox.shrink();
+              String d(DateTime t) =>
+                  '${t.day.toString().padLeft(2, '0')}/'
+                  '${t.month.toString().padLeft(2, '0')}/${t.year}';
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Card(
+                  key: const Key('warranty-hit'),
+                  margin: EdgeInsets.zero,
+                  color: Theme.of(context).colorScheme.tertiaryContainer,
+                  child: ListTile(
+                    leading: const Icon(Icons.verified_user_outlined),
+                    title: Text(
+                      context.l10n.warrantyReturning(
+                        d(hit.completedAt!),
+                        hit.orderNumber,
+                        d(hit.warrantyUntil!),
                       ),
                     ),
                   ),
-                );
-              },
-            ),
-            // Four or five answers: one tap each, no menu to open.
-            Text(
-              context.l10n.lock,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 6),
-            PickRow(
-              key: const Key('service-lockType'),
-              values: _lockTypeOptions,
-              typed: _lockType,
-              keyPrefix: 'lock',
-              onPicked: (t) {
-                setState(() => _lockType = t);
-                _recompute();
-              },
-              addLabel: context.l10n.addOptionNamed,
-              onAdd: (t) {
-                fileOption(context, OptionKind.lockTypes, t);
-                setState(() => _lockType = t);
-                _recompute();
-              },
-            ),
-            // A phone that cannot be unlocked cannot be tested, and an
-            // untested job comes straight back.
-            // A pattern is drawn, not typed: the person at the counter is
-            // copying a shape off the phone in front of them.
-            if (_lockType == 'Pattern') ...[
-              Text(
-                context.l10n.patternTitle,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 8),
-              // Drawn in its own sheet, behind a button: a pad in the middle
-              // of a scrolling form caught ordinary scrolls as patterns (#3).
-              Row(
-                children: [
-                  if (_c['lockValue']!.text.trim().isNotEmpty) ...[
-                    PatternView(value: _c['lockValue']!.text, size: 90),
-                    const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('pattern-open'),
-                      onPressed: () async {
-                        final drawn = await drawPatternSheet(
-                          context,
-                          initial: _c['lockValue']!.text,
-                        );
-                        if (drawn == null) return;
-                        setState(() => _c['lockValue']!.text = drawn);
-                        _recompute();
-                      },
-                      icon: const Icon(Icons.gesture),
-                      label: Text(
-                        _c['lockValue']!.text.trim().isEmpty
-                            ? context.l10n.patternDrawButton
-                            : context.l10n.patternRedraw,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (errors['lockValue'] != null)
-                Text(
-                  errors['lockValue']!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-              const SizedBox(height: 12),
-            ] else if (_lockType != 'None')
-              _field('lockValue', context.l10n.code, errors),
+              );
+            },
+          ),
+        ]),
+      ],
+      [
+        _Section(null, [
+          // Four or five answers: one tap each, no menu to open.
+          Text(
+            context.l10n.lock,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          PickRow(
+            key: const Key('service-lockType'),
+            values: _lockTypeOptions,
+            typed: _lockType,
+            keyPrefix: 'lock',
+            wrap: true,
+            onPicked: (t) {
+              setState(() => _lockType = t);
+              _recompute();
+            },
+            addLabel: context.l10n.addOptionNamed,
+            onAdd: (t) {
+              fileOption(context, OptionKind.lockTypes, t);
+              setState(() => _lockType = t);
+              _recompute();
+            },
+          ),
+          // A phone that cannot be unlocked cannot be tested, and an
+          // untested job comes straight back.
+          // A pattern is drawn, not typed: the person at the counter is
+          // copying a shape off the phone in front of them.
+          if (_lockType == 'Pattern') ...[
             Text(
-              context.l10n.leftWithTheDevice,
+              context.l10n.patternTitle,
               style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 6),
-            ToggleRow(
-              values: _accessoryOptions,
-              picked: _accessories.toSet(),
-              keyPrefix: 'accessory',
-              onToggle: (a, on) {
-                setState(
-                  () => on ? _accessories.add(a) : _accessories.remove(a),
-                );
-                _recompute();
-              },
-              onAdd: (a) {
-                fileOption(context, OptionKind.accessories, a);
-                setState(() => _accessories.add(a));
-                _recompute();
-              },
-            ),
-          ]),
-          _Section(context.l10n.issuesAndComplaints, required: true, [
-            // The job card and the final bill are both built from these, which
-            // is why they come off one shared list rather than being typed.
-            // One row, the shop's most common first; typing finds the rest.
-            TextField(
-              textInputAction: TextInputAction.search,
-              key: const Key('service-complaintFind'),
-              controller: _complaintFind,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: context.l10n.findAnIssue,
-                prefixIcon: const Icon(Icons.search),
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
             ),
             const SizedBox(height: 8),
-            ToggleRow(
-              values: byUse(
-                _complaintOptions,
-                context.read<ServiceRepository>().orders.expand(
-                  (o) => o.complaints,
+            // Drawn in its own sheet, behind a button: a pad in the middle
+            // of a scrolling form caught ordinary scrolls as patterns (#3).
+            Row(
+              children: [
+                if (_c['lockValue']!.text.trim().isNotEmpty) ...[
+                  PatternView(value: _c['lockValue']!.text, size: 90),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('pattern-open'),
+                    onPressed: () async {
+                      final drawn = await drawPatternSheet(
+                        context,
+                        initial: _c['lockValue']!.text,
+                      );
+                      if (drawn == null) return;
+                      setState(() => _c['lockValue']!.text = drawn);
+                      _recompute();
+                    },
+                    icon: const Icon(Icons.gesture),
+                    label: Text(
+                      _c['lockValue']!.text.trim().isEmpty
+                          ? context.l10n.patternDrawButton
+                          : context.l10n.patternRedraw,
+                    ),
+                  ),
                 ),
+              ],
+            ),
+            if (errors['lockValue'] != null)
+              Text(
+                errors['lockValue']!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-              picked: _complaints.toSet(),
-              typed: _complaintFind.text,
-              keyPrefix: 'complaint',
-              onToggle: (c, on) {
-                setState(() {
-                  on ? _complaints.add(c) : _complaints.remove(c);
-                  // Picked: back to the whole row for the next one.
-                  if (on) _complaintFind.clear();
-                });
-                _recompute();
-              },
-              // An issue the list does not have: "+ New", or "+ Add …" for
-              // what is typed in the find box. Close to one it has (battery
-              // dropping ~ battery drain): asked first.
-              onAdd: (c) {
-                fileOption(context, OptionKind.complaintTypes, c);
-                setState(() {
-                  _complaints.add(c);
-                  _complaintFind.clear();
-                });
-                _recompute();
-              },
-            ),
-            if (errors.containsKey('complaints'))
-              _ErrorText(errors['complaints']!),
-            const SizedBox(height: 10),
-            _field(
-              'complaintNotes',
-              context.l10n.whatTheCustomerSaid,
-              errors,
-              lines: 3,
-            ),
-          ]),
-          // What it looked like when it came in: scratches, a cracked back.
-          PhotoStrip(
-            keyPrefix: 'intake-photo',
-            photos: _photos,
-            onAdd: (url) async {
-              setState(() => _photos.add(url));
-              _saveDraft();
+            const SizedBox(height: 12),
+          ] else if (_lockType != 'None')
+            _field('lockValue', context.l10n.code, errors),
+          Text(
+            context.l10n.leftWithTheDevice,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          ToggleRow(
+            values: _accessoryOptions,
+            picked: _accessories.toSet(),
+            keyPrefix: 'accessory',
+            wrap: true,
+            onToggle: (a, on) {
+              setState(() => on ? _accessories.add(a) : _accessories.remove(a));
+              _recompute();
             },
-            onRemove: (url) {
-              setState(() => _photos.remove(url));
-              _saveDraft();
+            onAdd: (a) {
+              fileOption(context, OptionKind.accessories, a);
+              setState(() => _accessories.add(a));
+              _recompute();
             },
           ),
-          const SizedBox(height: 12),
-          _Section(context.l10n.estimateAndSchedule, [
+        ]),
+        _Section(context.l10n.issuesAndComplaints, required: true, [
+          // The job card and the final bill are both built from these, which
+          // is why they come off one shared list rather than being typed.
+          // One row, the shop's most common first; typing finds the rest.
+          TextField(
+            textInputAction: TextInputAction.search,
+            key: const Key('service-complaintFind'),
+            controller: _complaintFind,
+            onChanged: (_) => setState(() {}),
+            // A search over the chips under it, no name over it (the
+            // boards): the section's name is above.
+            decoration: InputDecoration(
+              hintText: context.l10n.findAnIssue,
+              prefixIcon: boxIcon(
+                const Icon(SolarIconsOutline.magnifier, size: 20),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          ToggleRow(
+            values: byUse(
+              _complaintOptions,
+              context.read<ServiceRepository>().orders.expand(
+                (o) => o.complaints,
+              ),
+            ),
+            picked: _complaints.toSet(),
+            typed: _complaintFind.text,
+            keyPrefix: 'complaint',
+            wrap: true,
+            onToggle: (c, on) {
+              setState(() {
+                on ? _complaints.add(c) : _complaints.remove(c);
+                // Picked: back to the whole row for the next one.
+                if (on) _complaintFind.clear();
+              });
+              _recompute();
+            },
+            // An issue the list does not have: "+ New", or "+ Add …" for
+            // what is typed in the find box. Close to one it has (battery
+            // dropping ~ battery drain): asked first.
+            onAdd: (c) {
+              fileOption(context, OptionKind.complaintTypes, c);
+              setState(() {
+                _complaints.add(c);
+                _complaintFind.clear();
+              });
+              _recompute();
+            },
+          ),
+          if (errors.containsKey('complaints'))
+            _ErrorText(errors['complaints']!),
+          const SizedBox(height: 10),
+          _field(
+            'complaintNotes',
+            context.l10n.whatTheCustomerSaid,
+            errors,
+            lines: 3,
+          ),
+        ]),
+        // What it looked like when it came in: scratches, a cracked back.
+        PhotoStrip(
+          keyPrefix: 'intake-photo',
+          photos: _photos,
+          onAdd: (url) async {
+            setState(() => _photos.add(url));
+            _saveDraft();
+          },
+          onRemove: (url) {
+            setState(() => _photos.remove(url));
+            _saveDraft();
+          },
+        ),
+        const SizedBox(height: 12),
+      ],
+      [
+        _Section(null, [
+          _pair(
             _field(
               'estimatedPrice',
               context.l10n.estimateQuoted,
@@ -901,25 +981,27 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               errors,
               keyboard: TextInputType.number,
             ),
-            // How the advance came in, for the day's report.
-            if (asAmount(_c['advancePaid']!.text) > 0)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: ChoiceRow(
-                  values: const ['Cash', 'UPI', 'Card'],
-                  selected: _advanceMethod,
-                  labelOf: (m) => shopValue(context, m),
-                  keyOf: (m) => Key('advance-$m'),
-                  onPicked: (m) {
-                    setState(() => _advanceMethod = m);
-                    _saveDraft();
-                  },
-                ),
+          ),
+          // How the advance came in, for the day's report.
+          if (asAmount(_c['advancePaid']!.text) > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ChoiceRow(
+                values: const ['Cash', 'UPI', 'Card'],
+                selected: _advanceMethod,
+                labelOf: (m) => shopValue(context, m),
+                keyOf: (m) => Key('advance-$m'),
+                onPicked: (m) {
+                  setState(() => _advanceMethod = m);
+                  _saveDraft();
+                },
               ),
-            // Staff without "see cost and profit" type the costs on a new
-            // job only, and never see the profit (report 2 #1, the same rule
-            // as the handset form).
-            if (canSeeMargins(context) || widget.existing == null) ...[
+            ),
+          // Staff without "see cost and profit" type the costs on a new
+          // job only, and never see the profit (report 2 #1, the same rule
+          // as the handset form).
+          if (canSeeMargins(context) || widget.existing == null) ...[
+            _pair(
               _field(
                 'rawMaterialCost',
                 context.l10n.rawMaterial,
@@ -932,118 +1014,249 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 errors,
                 keyboard: TextInputType.number,
               ),
-              if (errors.containsKey('costs')) _ErrorText(errors['costs']!),
-            ],
-            if (canSeeMargins(context)) ...[
-              // Live, so a quote below cost is visible before it is given.
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    context.l10n.costsProfitNamed(
-                      formatIndianNumber(order.costs),
-                      formatIndianNumber(order.estimatedProfit),
-                    ),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: order.quotedAtALoss
-                          ? Theme.of(context).colorScheme.error
-                          : null,
-                    ),
-                  ),
-                ),
+            ),
+            if (errors.containsKey('costs')) _ErrorText(errors['costs']!),
+          ],
+          if (canSeeMargins(context)) ...[
+            // Live, so a quote below cost is visible before it is given.
+            Container(
+              key: const Key('service-profit'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: order.quotedAtALoss
+                    ? context.shopColors.stopSoft
+                    : context.shopColors.goodSoft,
+                borderRadius: BorderRadius.circular(12),
               ),
-            ],
-            const SizedBox(height: 10),
-            FieldLabel(context.l10n.technician),
-            const SizedBox(height: 6),
-            TechnicianPicker(
-              key: const Key('service-technician'),
-              uid: _technicianUid,
-              name: _c['technician']!.text,
-              onPicked: (uid, name) {
-                setState(() {
-                  _technicianUid = uid;
-                  _c['technician']!.text = name;
-                });
-                _saveDraft();
-              },
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(2, 4, 2, 10),
-              child: Text(
-                context.l10n.technicianPickHint,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-            _DateRow(
-              label: context.l10n.deviceCameIn,
-              fieldKey: 'service-receivedAt',
-              value: _receivedAt,
-              error: errors['receivedAt'],
-              onPicked: (d) {
-                setState(() => _receivedAt = d);
-                _recompute();
-              },
-            ),
-            _DateRow(
-              label: context.l10n.promisedToCustomer,
-              fieldKey: 'service-expectedAt',
-              value: _expectedAt,
-              error: errors['expectedCompletionAt'],
-              onPicked: (d) {
-                setState(() => _expectedAt = d);
-                _recompute();
-              },
-            ),
-            _PromiseQuickPicks(
-              value: _expectedAt,
-              onPicked: (d) {
-                setState(() => _expectedAt = d);
-                _recompute();
-              },
-            ),
-          ]),
-          if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The same customer brought more than one phone.
-              if (widget.existing == null) ...[
-                TextButton.icon(
-                  key: const Key('service-save-another'),
-                  onPressed: () => _save(print: false, another: true),
-                  icon: const Icon(Icons.add_circle_outline),
-                  label: Text(context.l10n.saveAddAnotherPhone),
-                ),
-                const SizedBox(height: 4),
-              ],
-              Row(
+              child: Row(
                 children: [
+                  Icon(
+                    Icons.account_balance_wallet_outlined,
+                    size: 18,
+                    color: order.quotedAtALoss
+                        ? context.shopColors.stop
+                        : context.shopColors.good,
+                  ),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: OutlinedButton(
-                      key: const Key('service-save-print'),
-                      onPressed: () => _save(print: true),
-                      child: Text(context.l10n.saveAndPrint),
+                    child: Text(
+                      context.l10n.costsProfitNamed(
+                        formatIndianNumber(order.costs),
+                        formatIndianNumber(order.estimatedProfit),
+                      ),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: order.quotedAtALoss
+                            ? context.shopColors.stop
+                            : context.shopColors.good,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      key: const Key('service-save'),
-                      onPressed: () => _save(print: false),
-                      child: Text(context.l10n.save),
+                  Text(
+                    context.l10n.ownerOnly,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: context.shopColors.good,
                     ),
                   ),
                 ],
               ),
-            ],
+            ),
+          ],
+          const SizedBox(height: 10),
+          FieldLabel(context.l10n.technician),
+          const SizedBox(height: 6),
+          TechnicianPicker(
+            key: const Key('service-technician'),
+            uid: _technicianUid,
+            name: _c['technician']!.text,
+            onPicked: (uid, name) {
+              setState(() {
+                _technicianUid = uid;
+                _c['technician']!.text = name;
+              });
+              _saveDraft();
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 4, 2, 10),
+            child: Text(
+              context.l10n.technicianPickHint,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          _DateRow(
+            label: context.l10n.deviceCameIn,
+            fieldKey: 'service-receivedAt',
+            value: _receivedAt,
+            error: errors['receivedAt'],
+            onPicked: (d) {
+              setState(() => _receivedAt = d);
+              _recompute();
+            },
+          ),
+          _DateRow(
+            label: context.l10n.promisedToCustomer,
+            fieldKey: 'service-expectedAt',
+            value: _expectedAt,
+            error: errors['expectedCompletionAt'],
+            onPicked: (d) {
+              setState(() => _expectedAt = d);
+              _recompute();
+            },
+          ),
+          _PromiseQuickPicks(
+            value: _expectedAt,
+            onPicked: (d) {
+              setState(() => _expectedAt = d);
+              _recompute();
+            },
+          ),
+        ]),
+        if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
+      ],
+    ];
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // THREE STEPS (owner's pick, 2026-12-08): whose phone, how it is
+            // locked and what is wrong, then money and dates. Every field of
+            // the one long form is still here, just on its step.
+            FormSheetHeader(
+              title: widget.existing == null
+                  ? context.l10n.takeInARepair
+                  : context.l10n.editNamed(widget.existing!.orderNumber),
+              step: _step,
+              steps: steps.length,
+              onClose: _discard,
+              bar: FormStepBar(
+                step: _step,
+                labels: labels,
+                problems: problems,
+                onTap: _goTo,
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                // A fresh scroll position per step: Next lands at the top.
+                key: ValueKey('repair-step-$_step'),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                children: [
+                  // The scan row, where a step has one, comes first; then
+                  // the step's question (the boards, 2026-12-08).
+                  if (_step == 0) steps[0].first,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 12),
+                    child: Text(
+                      titles[_step],
+                      key: Key('repair-step-title-$_step'),
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  ...(_step == 0 ? steps[0].skip(1) : steps[_step]),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      // A white bar under the form, as on the boards.
+      bottomNavigationBar: ColoredBox(
+        color: AppTheme.surface,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: _step < steps.length - 1
+                ? Row(
+                    children: [
+                      if (_step > 0) ...[
+                        FormBackCircle(onPressed: () => _goTo(_step - 1)),
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: FilledButton(
+                          key: const Key('repair-next'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(46),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: () => _goTo(_step + 1),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  context.l10n.wizNextTo(labels[_step + 1]),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.chevron_right),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          FormBackCircle(onPressed: () => _goTo(_step - 1)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              key: const Key('service-save-print'),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(46),
+                                shape: const StadiumBorder(),
+                              ),
+                              onPressed: () => _save(print: true),
+                              icon: const Icon(Icons.print_outlined, size: 20),
+                              label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  context.l10n.saveAndPrint,
+                                  maxLines: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FilledButton(
+                              key: const Key('service-save'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size.fromHeight(46),
+                                shape: const StadiumBorder(),
+                              ),
+                              onPressed: () => _save(print: false),
+                              child: Text(context.l10n.save),
+                            ),
+                          ),
+                        ],
+                      ),
+                      // The same customer brought more than one phone.
+                      if (widget.existing == null)
+                        TextButton.icon(
+                          key: const Key('service-save-another'),
+                          onPressed: () => _save(print: false, another: true),
+                          icon: const Icon(Icons.add_circle_outline),
+                          label: Text(context.l10n.saveAddAnotherPhone),
+                        ),
+                    ],
+                  ),
           ),
         ),
       ),
@@ -1105,6 +1318,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     String? help,
     Widget? suffix,
     bool required = false,
+    String? search,
   }) => Semantics(
     // Each box its own node, reported where it is drawn (report 2 #14).
     container: true,
@@ -1123,14 +1337,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         inputFormatters: inputRuleFor(key),
         maxLength: maxDigitsFor(key),
         decoration: InputDecoration(
-          // The same icon as on the record page.
-          prefixIcon: fieldIcon(key) == null ? null : Icon(fieldIcon(key)),
           label: FieldLabel(label, required: required),
-          border: const OutlineInputBorder(),
-          isDense: true,
+          // A search over the chips under it (the boards, 2026-12-08).
+          hintText: search,
+          prefixIcon: boxIcon(
+            search == null
+                ? null
+                : const Icon(SolarIconsOutline.magnifier, size: 20),
+          ),
           errorText: errors[key],
           helperText: help,
-          suffixIcon: suffix,
+          suffixIcon: boxIcon(suffix),
         ),
       ),
     ),
@@ -1242,7 +1459,9 @@ class _DateRow extends StatelessWidget {
 class _Section extends StatelessWidget {
   const _Section(this.title, this.children, {this.required = false});
 
-  final String title;
+  /// No name: the fields carry their own (the boards have no heading
+  /// over them).
+  final String? title;
   final List<Widget> children;
   final bool required;
 
@@ -1250,7 +1469,10 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      FormSection(title, required: required),
+      if (title case final t?)
+        FormSection(t, required: required)
+      else
+        const SizedBox(height: 8),
       ...children,
     ],
   );

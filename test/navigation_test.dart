@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'form_steps.dart';
+
 import 'customer_pick.dart';
 
 import 'more.dart';
@@ -265,8 +267,10 @@ void main() {
     expect(find.byType(BackButton), findsOneWidget);
 
     // The menu has grown past one screen: scroll to the row first.
+    await reveal(tester, find.byKey(const Key('settings-brands')));
     await tester.ensureVisible(find.byKey(const Key('settings-brands')));
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('settings-brands')));
     await tester.tap(find.byKey(const Key('settings-brands')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/admin/settings/brands');
@@ -274,15 +278,19 @@ void main() {
 
     // A brand opens its models, titled by the brand.
     final samsung = find.byKey(const Key('option-brands-Samsung'));
+    await reveal(tester, samsung);
     await tester.ensureVisible(samsung);
     await tester.pumpAndSettle();
+    await reveal(tester, samsung);
     await tester.tap(samsung);
     await tester.pumpAndSettle();
     expect(locationOf(router), '/admin/settings/models/Samsung');
 
+    await reveal(tester, find.byType(BackButton));
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/admin/settings/brands');
+    await reveal(tester, find.byType(BackButton));
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/admin/settings');
@@ -398,14 +406,17 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.staff);
     final router = await pumpApp(tester, auth, size: const Size(400, 1800));
-    await tester.tap(find.text('More'));
+    // More left the dock (2026-12-07): Home's avatar opens it.
+    await reveal(tester, find.byTooltip('More'));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/more');
     expect(find.text('Settings'), findsNothing);
     expect(find.text('Reports'), findsNothing);
     expect(find.text('Staff'), findsNothing);
-    // The areas staff do work in are still there.
-    expect(find.text('Sales'), findsOneWidget);
+    // The areas staff do work in are still there (Sales is a dock icon,
+    // named for screen readers and on a long press).
+    expect(find.byTooltip('Sales'), findsOneWidget);
     expect(find.text('Customers'), findsOneWidget);
     expect(find.text('Logout'), findsOneWidget);
   });
@@ -414,7 +425,9 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     await pumpApp(tester, auth, size: const Size(400, 1800));
-    await tester.tap(find.text('More'));
+    // More left the dock (2026-12-07): Home's avatar opens it.
+    await reveal(tester, find.byTooltip('More'));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Reports'), findsOneWidget);
@@ -500,12 +513,16 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.staff);
     final router = await pumpApp(tester, auth, size: const Size(400, 1800));
-    await tester.tap(find.text('More'));
+    // More left the dock (2026-12-07): Home's avatar opens it.
+    await reveal(tester, find.byTooltip('More'));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('Logout'));
     await tester.tap(find.text('Logout'));
     await tester.pumpAndSettle();
     // Asked first (report 2): "Stay" keeps them in, the second Logout leaves.
     expect(find.text('Log out of this phone?'), findsOneWidget);
+    await reveal(tester, find.byKey(const Key('logout-confirm')));
     await tester.tap(find.byKey(const Key('logout-confirm')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/login');
@@ -522,6 +539,8 @@ void main() {
 
     testWidgets('New sale', (tester) async {
       final router = await home(tester);
+      await openActions(tester);
+      await reveal(tester, find.byKey(const Key('home-new-sale')));
       await tester.tap(find.byKey(const Key('home-new-sale')));
       await tester.pumpAndSettle();
       expect(find.byType(SaleForm), findsOneWidget);
@@ -530,6 +549,8 @@ void main() {
 
     testWidgets('New repair', (tester) async {
       final router = await home(tester);
+      await openActions(tester);
+      await reveal(tester, find.byKey(const Key('home-new-repair')));
       await tester.tap(find.byKey(const Key('home-new-repair')));
       await tester.pumpAndSettle();
       expect(find.byType(ServiceIntakeForm), findsOneWidget);
@@ -542,31 +563,42 @@ void main() {
       final auth = AuthState();
       await auth.signInLocally(email: 'a@b.c', role: Role.admin);
       final router = await pumpApp(tester, auth, size: const Size(400, 3200));
+      await openActions(tester);
+      await reveal(tester, find.byKey(const Key('home-new-repair')));
       await tester.tap(find.byKey(const Key('home-new-repair')));
       await tester.pumpAndSettle();
       await addCustomer(tester, 'service', phone: '9876543210');
+      await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
+      await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
+      await reveal(tester, find.byKey(const Key('service-complaintFind')));
       await tester.enterText(
         find.byKey(const Key('service-complaintFind')),
         'charging',
       );
       await tester.pumpAndSettle();
       final complaint = find.widgetWithText(FilterChip, 'Not charging');
+      await reveal(tester, complaint);
       await tester.ensureVisible(complaint);
       await tester.pumpAndSettle();
+      await reveal(tester, complaint);
       await tester.tap(complaint);
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
       );
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.ensureVisible(save);
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(find.byType(ServiceIntakeForm), findsNothing);
+      await reveal(tester, find.byKey(const Key('saved-open')));
       await tester.tap(find.byKey(const Key('saved-open')));
       await tester.pumpAndSettle();
       expect(locationOf(router), startsWith('/service/'));
@@ -575,6 +607,8 @@ void main() {
 
     testWidgets('New purchase', (tester) async {
       final router = await home(tester);
+      await openActions(tester);
+      await reveal(tester, find.byKey(const Key('home-buy-phone')));
       await tester.tap(find.byKey(const Key('home-buy-phone')));
       await tester.pumpAndSettle();
       expect(find.byType(PurchaseForm), findsOneWidget);
@@ -583,6 +617,8 @@ void main() {
 
     testWidgets('Enquiry', (tester) async {
       final router = await home(tester);
+      await openActions(tester);
+      await reveal(tester, find.byKey(const Key('home-enquiry')));
       await tester.tap(find.byKey(const Key('home-enquiry')));
       await tester.pumpAndSettle();
       expect(find.byType(EnquiryForm), findsOneWidget);
@@ -653,6 +689,7 @@ void main() {
     final router = await pumpApp(tester, auth);
     router.go('/more');
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('more-/customers')));
     await tester.tap(find.byKey(const Key('more-/customers')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/customers');
@@ -663,6 +700,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    await reveal(tester, find.byType(BackButton));
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/more');
@@ -677,6 +715,7 @@ void main() {
     final router = await pumpApp(tester, auth, theme: AppTheme.light());
     router.go('/more');
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('more-/customers')));
     await tester.tap(find.byKey(const Key('more-/customers')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
@@ -722,8 +761,10 @@ void main() {
     await wait();
     expect(find.text('Repairs, by where they are'), findsOneWidget);
 
+    await reveal(tester, find.byKey(const Key('tour-next')));
     await tester.tap(find.byKey(const Key('tour-next')));
     await wait();
+    await reveal(tester, find.byKey(const Key('tour-next')));
     await tester.tap(find.byKey(const Key('tour-next')));
     await wait();
 
@@ -738,6 +779,7 @@ void main() {
     expect(phone.controller.text, '9876500001');
     expect(find.text('Find the customer'), findsOneWidget);
 
+    await reveal(tester, find.byKey(const Key('tour-skip')));
     await tester.tap(find.byKey(const Key('tour-skip')));
     await wait();
     // The form it opened is closed, and nothing was saved.
@@ -753,9 +795,11 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     final router = await pumpApp(tester, auth);
+    await reveal(tester, find.byKey(const Key('home-scan')));
     await tester.tap(find.byKey(const Key('home-scan')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/scanner');
+    await reveal(tester, find.byType(BackButton));
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/dashboard');
@@ -767,6 +811,7 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     final router = await pumpApp(tester, auth);
+    await reveal(tester, find.byKey(const Key('home-scan')));
     await tester.tap(find.byKey(const Key('home-scan')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/scanner');
@@ -776,9 +821,10 @@ void main() {
     String selectedChip(WidgetTester tester) => selectedChipLabel(tester);
 
     for (final (tile, starts) in [
-      (BoardTile.overdue, 'Overdue'),
+      // The chips use the short names (Late, Ready).
+      (BoardTile.overdue, 'Late'),
       (BoardTile.dueToday, 'Due Today'),
-      (BoardTile.readyForPickup, 'Ready for pickup'),
+      (BoardTile.readyForPickup, 'Ready'),
       (BoardTile.lowStock, 'To order'),
       (BoardTile.pendingBills, 'Drafts'),
     ]) {
@@ -810,15 +856,18 @@ void main() {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     final router = await pumpApp(tester, auth);
+    await reveal(tester, find.byKey(const Key('home-search')));
     await tester.tap(find.byKey(const Key('home-search')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/search');
 
     // The seeded customer book has Ramesh K on 9876543210.
+    await reveal(tester, find.byKey(const Key('global-search')));
     await tester.enterText(find.byKey(const Key('global-search')), 'ramesh');
     await tester.pumpAndSettle();
     final hit = find.byKey(const Key('hit-customer-c-1'));
     expect(hit, findsOneWidget);
+    await reveal(tester, hit);
     await tester.tap(hit);
     await tester.pumpAndSettle();
     expect(locationOf(router), '/customers/c-1');
@@ -832,19 +881,23 @@ void main() {
     final router = await pumpApp(tester, auth);
     router.go('/search');
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('global-search')));
     await tester.enterText(find.byKey(const Key('global-search')), 'exp');
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('page-/expenses')));
     await tester.tap(find.byKey(const Key('page-/expenses')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/expenses');
     router.pop();
     await tester.pumpAndSettle();
 
+    await reveal(tester, find.byKey(const Key('global-search')));
     await tester.enterText(find.byKey(const Key('global-search')), 'gst');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('page-/admin/settings/shop')), findsOneWidget);
 
     // A name is not a page.
+    await reveal(tester, find.byKey(const Key('global-search')));
     await tester.enterText(find.byKey(const Key('global-search')), 'ramesh');
     await tester.pumpAndSettle();
     expect(find.textContaining('Pages'), findsNothing);
@@ -856,9 +909,11 @@ void main() {
     final router = await pumpApp(tester, auth);
     router.go('/search');
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('global-search')));
     await tester.enterText(find.byKey(const Key('global-search')), 'report');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('page-/reports')), findsNothing);
+    await reveal(tester, find.byKey(const Key('global-search')));
     await tester.enterText(find.byKey(const Key('global-search')), 'gst');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('page-/admin/settings/shop')), findsNothing);
@@ -890,6 +945,7 @@ void main() {
     expect(tester.getTopLeft(phone).dy, lessThan(tester.getTopLeft(person).dy));
 
     // A tap opens it over Search; Back comes back to the list.
+    await reveal(tester, person);
     await tester.tap(person);
     await tester.pumpAndSettle();
     expect(locationOf(router), '/customers/c-1');
@@ -898,6 +954,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(locationOf(router), '/search');
 
+    await reveal(tester, find.byKey(const Key('recent-clear')));
     await tester.tap(find.byKey(const Key('recent-clear')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('recent-list')), findsNothing);
@@ -914,6 +971,7 @@ void main() {
     expect(spent, findsOneWidget);
     // The seed has tea (₹60) and parts (₹1,800) today.
     expect(find.text('₹1,860 spent today'), findsOneWidget);
+    await reveal(tester, spent);
     await tester.tap(spent);
     await tester.pumpAndSettle();
     expect(locationOf(router), '/expenses');
@@ -949,9 +1007,11 @@ void main() {
     await settings.removeOption(OptionKind.expenseKinds, 'Rent');
     router.go('/expenses');
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('expenses-new')));
     await tester.tap(find.byKey(const Key('expenses-new')));
     await tester.pumpAndSettle();
     final internet = find.byKey(const Key('expense-kind-Internet'));
+    await reveal(tester, internet);
     await tester.ensureVisible(internet);
     expect(internet, findsOneWidget);
     expect(find.byKey(const Key('expense-kind-Rent')), findsNothing);
@@ -964,6 +1024,7 @@ void main() {
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     final router = await pumpApp(tester, auth);
     // The Daybook button is its own; the rest of the card turns it over.
+    await reveal(tester, find.byKey(const Key('home-today-daybook')));
     await tester.tap(find.byKey(const Key('home-today-daybook')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/reports');
@@ -976,14 +1037,12 @@ void main() {
     expect(locationOf(router), '/dashboard');
   });
 
-  testWidgets("staff tapping the Today card stay on Home (it just turns)", (
-    tester,
-  ) async {
+  testWidgets("staff get no Daybook on Home's sales card", (tester) async {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.staff);
     final router = await pumpApp(tester, auth);
-    await tester.tap(find.byKey(const Key('home-today-open')));
-    await tester.pumpAndSettle();
+    // The Daybook is the owner's: staff have no Reports to open.
+    expect(find.byKey(const Key('home-today-daybook')), findsNothing);
     expect(locationOf(router), '/dashboard');
   });
 
@@ -1000,6 +1059,7 @@ void main() {
           w.key is ValueKey<String> &&
           (w.key as ValueKey<String>).value.startsWith('history-'),
     );
+    await reveal(tester, row.first);
     await tester.tap(row.first);
     await tester.pumpAndSettle();
     expect(locationOf(router), isNot('/customers/c-1'));
@@ -1083,6 +1143,7 @@ void main() {
           )
           .first,
     );
+    await reveal(tester, find.byKey(const Key('stock-send')));
     await tester.tap(find.byKey(const Key('stock-send')));
     await tester.pumpAndSettle();
     ScaffoldMessenger.of(tester.element(find.byKey(const Key('phone-actions'))))
@@ -1092,12 +1153,16 @@ void main() {
     // The phone says where its job is, with one button to it.
     expect(find.byKey(const Key('bench-card')), findsOneWidget);
     expect(find.text('On the bench in Repairs'), findsOneWidget);
+    await reveal(tester, find.byKey(const Key('open-repair-job')));
     await tester.ensureVisible(find.byKey(const Key('open-repair-job')));
+    await reveal(tester, find.byKey(const Key('open-repair-job')));
     await tester.tap(find.byKey(const Key('open-repair-job')));
     await tester.pumpAndSettle();
     // The job says it is the shop's own phone, with one button back.
     expect(find.byKey(const Key('stock-phone-card')), findsOneWidget);
+    await reveal(tester, find.byKey(const Key('open-stock-phone-card')));
     await tester.ensureVisible(find.byKey(const Key('open-stock-phone-card')));
+    await reveal(tester, find.byKey(const Key('open-stock-phone-card')));
     await tester.tap(find.byKey(const Key('open-stock-phone-card')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('phone-actions')), findsOneWidget);
@@ -1123,7 +1188,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('open-repair-job')), findsNothing);
+    await reveal(tester, find.byKey(const Key('make-repair-job')));
     await tester.ensureVisible(find.byKey(const Key('make-repair-job')));
+    await reveal(tester, find.byKey(const Key('make-repair-job')));
     await tester.tap(find.byKey(const Key('make-repair-job')));
     await tester.pumpAndSettle();
     // The same step as everywhere: what is wrong, who, by when.
@@ -1149,6 +1216,7 @@ void main() {
     // Real buttons with names that fit: no 'Send to the b...'.
     await tapMoreRow(tester, 'phone-more', 'tile-repair');
     // Taps only: a fault from the shop's list, then send.
+    await reveal(tester, find.byKey(const Key('stock-send')));
     await tester.tap(find.byKey(const Key('stock-send')));
     await tester.pumpAndSettle();
     expect(find.text('Pick at least one fault'), findsOneWidget);
@@ -1163,6 +1231,7 @@ void main() {
           )
           .first,
     );
+    await reveal(tester, find.byKey(const Key('stock-send')));
     await tester.tap(find.byKey(const Key('stock-send')));
     await tester.pumpAndSettle();
     expect(
@@ -1180,6 +1249,7 @@ void main() {
         .clearSnackBars();
     await tester.pumpAndSettle();
     // Not done before its checklist is ticked.
+    await reveal(tester, find.byKey(const Key('phone-repair-done')));
     await tester.tap(find.byKey(const Key('phone-repair-done')));
     await tester.pumpAndSettle();
     expect(find.text('Tick the checklist on its repair first'), findsOneWidget);
@@ -1190,13 +1260,19 @@ void main() {
     ScaffoldMessenger.of(tester.element(find.byKey(const Key('phone-actions'))))
         .clearSnackBars();
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('phone-repair-done')));
     await tester.tap(find.byKey(const Key('phone-repair-done')));
     await tester.pumpAndSettle();
     // Tapped from the shop's issues list, not typed.
+    await reveal(
+      tester,
+      find.byKey(const Key('option-repair-work-Display broken')),
+    );
     await tester.tap(
       find.byKey(const Key('option-repair-work-Display broken')),
     );
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('repair-done-cost')));
     await tester.enterText(find.byKey(const Key('repair-done-cost')), '1000');
     await tester.pumpAndSettle();
     // The price follows: old price + the repair, so the profit stays.
@@ -1210,6 +1286,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    await reveal(tester, find.byKey(const Key('repair-done-save')));
     await tester.tap(find.byKey(const Key('repair-done-save')));
     await tester.pumpAndSettle();
     final after = repo.devices.firstWhere((d) => d.id == 'sh-1');
@@ -1242,8 +1319,10 @@ void main() {
           .first,
     );
     // All of it above the floating menu, not just its top edge.
+    await reveal(tester, add);
     await tester.ensureVisible(add);
     await tester.pumpAndSettle();
+    await reveal(tester, add);
     await tester.tap(add);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('purchase-batch-banner')), findsOneWidget);
@@ -1315,7 +1394,9 @@ void main() {
     router.go('/inventory/second-hand/sh-1');
     await tester.pumpAndSettle();
     final sell = find.byKey(const Key('sell-make-bill'));
+    await reveal(tester, sell);
     await tester.ensureVisible(sell);
+    await reveal(tester, sell);
     await tester.tap(sell);
     await tester.pumpAndSettle();
     expect(find.byType(SaleForm), findsOneWidget);
@@ -1349,10 +1430,13 @@ void main() {
     router.go('/service/so-1');
     await tester.pumpAndSettle();
     // "Use a part from stock" is in the repair's More sheet.
+    await reveal(tester, find.byKey(const Key('repair-more')));
     await tester.tap(find.byKey(const Key('repair-more')));
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('use-part')));
     await tester.tap(find.byKey(const Key('use-part')));
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('part-p-2')));
     await tester.tap(find.byKey(const Key('part-p-2')));
     await tester.pumpAndSettle();
 
@@ -1378,6 +1462,7 @@ void main() {
     // enquiry offers a bill instead, checked below).
     router.go('/enquiries/enq-2');
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('enquiry-start-repair')));
     await tester.tap(find.byKey(const Key('enquiry-start-repair')));
     await tester.pumpAndSettle();
     expect(find.byType(ServiceIntakeForm), findsOneWidget);
@@ -1385,6 +1470,7 @@ void main() {
     expect(find.text('9123456780'), findsWidgets);
 
     final findBox = find.byKey(const Key('service-complaintFind'));
+    await reveal(tester, findBox);
     await tester.scrollUntilVisible(
       findBox,
       300,
@@ -1395,6 +1481,7 @@ void main() {
           )
           .first,
     );
+    await reveal(tester, findBox);
     await tester.enterText(findBox, 'Not charging');
     await tester.pumpAndSettle();
     final complaint = find.widgetWithText(FilterChip, 'Not charging');
@@ -1402,11 +1489,13 @@ void main() {
     // chip can sit under the sheet's button bar.
     tester.widget<FilterChip>(complaint).onSelected!(true);
     await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
     await tester.enterText(
       find.byKey(const Key('service-estimatedPrice')),
       '1500',
     );
     await tester.pumpAndSettle();
+    await reveal(tester, find.widgetWithText(FilledButton, 'Save'));
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
@@ -1435,4 +1524,12 @@ void main() {
     // The address is cleaned, so Back to the list does not reopen it.
     expect(router.routeInformationProvider.value.uri.query, isEmpty);
   });
+}
+
+/// Opens the + in the middle of the dock, where Home's four "New …" jobs
+/// live since the 2026-12-07 redesign.
+Future<void> openActions(WidgetTester tester) async {
+  await reveal(tester, find.byKey(const Key('home-actions')));
+  await tester.tap(find.byKey(const Key('home-actions')));
+  await tester.pumpAndSettle();
 }

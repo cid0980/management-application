@@ -930,7 +930,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get takeAHandsetIn => 'नीचे के बटन से मोबाइल ख़रीदें।';
+  String get takeAHandsetIn => 'ऊपर \"फ़ोन खरीदें\" से मोबाइल ख़रीदें।';
 
   @override
   String get stockSearchCovers =>
@@ -1277,7 +1277,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get serviceOrdersCouldNotLoad => 'सर्विस ऑर्डर लोड नहीं हो सके';
 
   @override
-  String get searchServiceOrders => 'रिपेयर खोजें';
+  String get searchServiceOrders => 'जॉब नं., नाम, फ़ोन या IMEI';
 
   @override
   String get noComplaintRecorded => 'कोई शिकायत दर्ज नहीं';
@@ -8015,8 +8015,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get imeiTopTitle => 'पहले IMEI स्कैन करें';
 
   @override
-  String get imeiTopBody =>
-      'फ़ोन के IMEI की ओर कैमरा करें। ब्रांड और मॉडल नीचे अपने आप भर जाएंगे।';
+  String get imeiTopBody => 'ब्रांड, मॉडल और IMEI अपने आप भर जाते हैं';
 
   @override
   String get imeiTopButton => 'IMEI स्कैन';
@@ -8299,4 +8298,267 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get introImportContacts =>
       'इस फोन के कॉन्टैक्ट्स से ग्राहक लाएँ, ताकि किसी को दोबारा टाइप न करना पड़े।';
+
+  @override
+  String get homeAttendance => 'हाज़िरी';
+
+  @override
+  String homeLateCount(int count) {
+    return 'देर · $count';
+  }
+
+  @override
+  String homeDueTodayCount(int count) {
+    return 'आज देना है · $count';
+  }
+
+  @override
+  String homeReadyCount(int count) {
+    return 'ले जाने को तैयार · $count';
+  }
+
+  @override
+  String homeCallBacksCount(int count) {
+    return 'आज वापस कॉल · $count';
+  }
+
+  @override
+  String homeReadySince(String when) {
+    return '$when से तैयार';
+  }
+
+  @override
+  String homeReadyMessage(String device) {
+    return 'नमस्ते, आपका $device तैयार है। कृपया आकर ले जाएँ।';
+  }
+
+  @override
+  String homeWants(String model) {
+    return '$model चाहिए';
+  }
+
+  @override
+  String homeCallAt(String time) {
+    return '$time बजे कॉल करें';
+  }
+
+  @override
+  String homeCallSince(String when) {
+    return '$when से कॉल बाकी';
+  }
+
+  @override
+  String get homeYesterday => 'कल';
+
+  @override
+  String get homeCall => 'कॉल';
+
+  @override
+  String get homeWhatsApp => 'WhatsApp';
+
+  @override
+  String get homeSwipeHint => 'कॉल के लिए दाएँ, WhatsApp के लिए बाएँ खिसकाएँ';
+
+  @override
+  String get homeNoNumber => 'इस ग्राहक का नंबर सेव नहीं है';
+
+  @override
+  String get homeCouldNotOpen => 'डायलर या WhatsApp नहीं खुला';
+
+  @override
+  String homeMostAsked(String models) {
+    return 'सबसे ज़्यादा पूछा: $models';
+  }
+
+  @override
+  String get homeOwnerOnly => 'सिर्फ़ मालिक';
+
+  @override
+  String get homeBillsNotPaid => 'बिल जिनका भुगतान बाकी है';
+
+  @override
+  String get homeStartNew => 'नई बिक्री, मरम्मत, फ़ोन ख़रीद या पूछताछ';
+
+  @override
+  String get homeCloseMenu => 'बंद करें';
+
+  @override
+  String homeWorkedToday(String time) {
+    return 'आज $time';
+  }
+
+  @override
+  String homeClock(String h, String m, String s) {
+    return '$h घं $m मि $s से';
+  }
+
+  @override
+  String tabHeaderOpen(int count) {
+    return '$count खुले';
+  }
+
+  @override
+  String tabHeaderLate(int count) {
+    return '$count देरी से';
+  }
+
+  @override
+  String tabHeaderDueToday(int count) {
+    return 'आज $count';
+  }
+
+  @override
+  String tabHeaderToday(String amount) {
+    return 'आज ₹$amount';
+  }
+
+  @override
+  String tabHeaderOwed(String amount) {
+    return '₹$amount बाकी';
+  }
+
+  @override
+  String tabHeaderOnHand(int count) {
+    return '$count हाथ में';
+  }
+
+  @override
+  String tabHeaderPaid(String amount) {
+    return 'दिए ₹$amount';
+  }
+
+  @override
+  String get chipLate => 'देरी';
+
+  @override
+  String get chipReady => 'तैयार';
+
+  @override
+  String get chipWaitingOk => 'मंज़ूरी बाकी';
+
+  @override
+  String get chipPartsAwaiting => 'पार्ट्स बाकी';
+
+  @override
+  String get helpRepairTabsTitle => 'टैब का मतलब';
+
+  @override
+  String get helpRepairTabs =>
+      'खुले = दुकान में अभी पड़े सभी काम। मेरे काम = जो आपको दिए गए। आज = जिनका आज देने का वादा है। देरी = वादे का दिन निकल गया। तैयार = ठीक हो गया, ग्राहक का इंतज़ार। मंज़ूरी बाकी = ग्राहक को कीमत माननी है। बाकी टैब काम का चरण बताते हैं। खोज हर काम में देखती है, पूरे हुए कामों में भी।';
+
+  @override
+  String get helpSaleTabsTitle => 'टैब का मतलब';
+
+  @override
+  String get helpSaleTabs =>
+      'पूरे = जो बिल बन चुके; सामान जा चुका। ड्राफ़्ट = शुरू किए पर पूरे नहीं हुए बिल: अभी कुछ नहीं हिला, इन्हें पूरा करें या हटा दें। रद्द = जो बिल वापस लिए गए। सभी = हर बिल।';
+
+  @override
+  String get swipeToContactHint =>
+      'कॉल के लिए दाएँ, WhatsApp के लिए बाएँ खिसकाएँ';
+
+  @override
+  String get pickDateTitle => 'दिन चुनें';
+
+  @override
+  String timeNowAt(String time) {
+    return 'अभी · $time';
+  }
+
+  @override
+  String get patternSheetSub => 'वैसे ही बनाएँ जैसे ग्राहक फ़ोन खोलता है';
+
+  @override
+  String get patternOrder => 'क्रम';
+
+  @override
+  String get patternSheetHint =>
+      'घेरे वाला बिंदु वह है जहाँ से ग्राहक शुरू करता है। उनके सामने बनाएँ, फिर उनसे जाँचने को कहें।';
+
+  @override
+  String get imeiScanWaiting => 'बारकोड की ओर करें';
+
+  @override
+  String get imeiScanNextOrSkip => 'अगला स्कैन करें, या छोड़ें';
+
+  @override
+  String get formDraftSaved => 'ड्राफ़्ट सहेजा गया';
+
+  @override
+  String get repStepCustomer => 'ग्राहक और फ़ोन';
+
+  @override
+  String get repStepLock => 'लॉक और खराबी';
+
+  @override
+  String get repStepMoney => 'पैसे और तारीख़ें';
+
+  @override
+  String get repStepCustomerQ => 'किसका फ़ोन है?';
+
+  @override
+  String get repStepLockQ => 'लॉक कैसा है, और खराबी क्या है?';
+
+  @override
+  String wizNextTo(String step) {
+    return 'आगे: $step';
+  }
+
+  @override
+  String get ownerOnly => 'सिर्फ़ मालिक';
+
+  @override
+  String get saleStepBill => 'बिल';
+
+  @override
+  String get saleStepPayment => 'भुगतान';
+
+  @override
+  String get saleStepBillQ => 'कौन खरीद रहा है, और क्या?';
+
+  @override
+  String get saleStepPaymentQ => 'भुगतान कैसे कर रहे हैं?';
+
+  @override
+  String get saleScanTitle => 'फ़ोन या सामान स्कैन करें';
+
+  @override
+  String get saleScanBody => 'सीधे बिल में जुड़ जाएगा';
+
+  @override
+  String saleScanAlready(String name) {
+    return '$name पहले से इस बिल में है';
+  }
+
+  @override
+  String saleScanNothing(String code) {
+    return 'दुकान में $code कोड वाला कुछ नहीं है';
+  }
+
+  @override
+  String saleLinesPieces(int lines, int pieces) {
+    return '$lines लाइन · $pieces नग';
+  }
+
+  @override
+  String get billDiscountRupees => '₹ रकम';
+
+  @override
+  String get billDiscountPercent => 'बिल का %';
+
+  @override
+  String billDiscountNewTotal(String off, String total) {
+    return '$off छूट · नया कुल $total';
+  }
+
+  @override
+  String get pickSearchBrand => 'ब्रांड खोजें या लिखें';
+
+  @override
+  String pickSearchModels(String brand) {
+    return '$brand के मॉडल खोजें';
+  }
+
+  @override
+  String get salePaidBy => 'भुगतान का तरीका';
 }

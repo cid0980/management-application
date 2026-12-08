@@ -166,8 +166,6 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   label: FieldLabel(context.l10n.shopName, required: true),
-                  border: const OutlineInputBorder(),
-                  isDense: true,
                   helperText: context.l10n.goesOnEveryBill,
                   errorText: _fieldErrors['name'],
                 ),
@@ -186,8 +184,6 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 maxLength: kPhoneDigits,
                 decoration: InputDecoration(
                   labelText: context.l10n.shopPhone,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
                   errorText: _fieldErrors['phone'],
                 ),
                 onChanged: (_) => setState(() {}),
@@ -202,8 +198,6 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 textCapitalization: TextCapitalization.characters,
                 decoration: InputDecoration(
                   labelText: context.l10n.shopGstin,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
                   helperText: context.l10n.gstinOptional,
                   errorText: _fieldErrors['gstin'],
                 ),

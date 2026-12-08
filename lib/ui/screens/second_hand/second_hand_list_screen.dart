@@ -1,6 +1,7 @@
 import '../../../data/shop_photos.dart';
 
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/shop_photo_image.dart';
 
@@ -22,6 +23,8 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../domain/common/money.dart';
 import '../../widgets/loading.dart';
+import '../../widgets/tab_header.dart';
+import '../../theme/forest.dart';
 
 /// THE STOCK LIST
 ///
@@ -96,25 +99,25 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
       body = FadeIn(
         child: ListView(
           // Clear of the Buy phone button, so the last phone can be tapped.
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          // The page runs on under the floating dock.
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            MediaQuery.paddingOf(context).bottom + 120,
+          ),
           children: [
-            KeyedSubtree(
-              key: const Key('mobiles-summary'),
-              child: _SummaryCard(value: value),
-            ),
-            const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
-                  child: ChipRow(
+                  child: _Segments(
                     key: const Key('mobiles-tabs'),
                     children: [
                       for (final t in StockTab.values)
-                        CountChip(
+                        _Segment(
                           key: Key('stock-tab-${t.name}'),
                           label: stockTabLabel(context, t),
-                          count: counts[t],
-                          color: _tabColour(context, t),
+                          count: counts[t] ?? 0,
                           selected: t == _tab,
                           onTap: () => setState(() => _tab = t),
                         ),
@@ -124,6 +127,7 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
                 HelpButton(
                   title: l10n.helpStockTabsTitle,
                   body: l10n.helpStockTabs,
+                  icon: SolarIconsOutline.infoCircle,
                 ),
               ],
             ),
@@ -150,99 +154,140 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
       );
     }
 
+    final margins = canSeeMargins(context);
     return Scaffold(
+      backgroundColor: Forest.canvas,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NavySearchBlock(
+          TabHeader(
             key: const Key('mobiles-search'),
+            title: l10n.tabMobiles,
+            location: '/inventory/second-hand',
             memoryKey: 'mobiles',
             hint: l10n.searchStock,
             onChanged: (v) => setState(() => _query = v),
-            onScan: () => context.go('/scanner'),
+            // What the shop's money is in: everything on the shelf and on
+            // the bench — not the same number as the In stock tab, so it
+            // says "on hand". Cost and profit are the owner's.
+            summaryKey: const Key('mobiles-summary'),
+            // One line, never two: the header has no room for a second.
+            summary: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '${l10n.tabHeaderOnHand(value.count)} · '),
+                  // The asking total says what it is (it read as a bare
+                  // "₹0" after the restyle).
+                  headerFigure(
+                    l10n.stockSellingFor(formatIndianNumber(value.asking)),
+                  ),
+                  if (margins) ...[
+                    TextSpan(
+                      text:
+                          ' · ${l10n.tabHeaderPaid(formatIndianNumber(value.cost))}',
+                    ),
+                    if (value.count > 0) ...[
+                      const TextSpan(text: ' · '),
+                      headerFigure(
+                        '${value.expectedProfit < 0 ? '−' : '+'}'
+                        '${rupees(value.expectedProfit.abs())}',
+                        color: value.expectedProfit < 0
+                            ? const Color(0xFFFCA5A5)
+                            : Forest.lime,
+                      ),
+                    ],
+                  ],
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            actionKey: const Key('mobiles-buy'),
+            actionLabel: l10n.homeBuyPhone,
+            onAction: () => openPurchaseSheet(context),
           ),
           Expanded(child: body),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('mobiles-buy'),
-        heroTag: 'second-hand-new',
-        onPressed: () => openPurchaseSheet(context),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.homeBuyPhone),
-      ),
     );
-  }
-
-  Color? _tabColour(BuildContext context, StockTab tab) {
-    final c = context.shopColors;
-    return switch (tab) {
-      StockTab.available => c.good,
-      StockTab.sold => c.done,
-      StockTab.all => null,
-    };
   }
 }
 
-/// What the shop's money is in: everything on the shelf and on the bench.
-///
-/// That is a different number from the "In stock" tab, and the card says
-/// "on hand" so the two are not read as the same thing.
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.value});
+/// In stock / Sold / All as one white bar, the open one dark.
+class _Segments extends StatelessWidget {
+  const _Segments({super.key, required this.children});
 
-  final StockValue value;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: Forest.surface,
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: Row(
+      children: [
+        for (final (i, c) in children.indexed) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Expanded(child: c),
+        ],
+      ],
+    ),
+  );
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    final margins = canSeeMargins(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppTheme.page,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.inventory_2_outlined,
-                color: AppTheme.primary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.stockOnHand('${value.count}'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+    final ink = selected ? Forest.onForest : Forest.ink900;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? Forest.forest900 : Forest.surfaceMuted,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: label,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.stockSellingFor(formatIndianNumber(value.asking)),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  if (margins)
-                    Text(
-                      l10n.stockPaidFor(formatIndianNumber(value.cost)),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppTheme.textSecondary,
+                    TextSpan(
+                      text: '  $count',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: selected ? Forest.onForestMuted : Forest.ink600,
                       ),
                     ),
-                ],
+                  ],
+                ),
+                maxLines: 1,
+                style: TextStyle(fontSize: 14, color: ink),
               ),
             ),
-            if (margins && value.count > 0)
-              ProfitPill(profit: value.expectedProfit),
-          ],
+          ),
         ),
       ),
     );
@@ -295,17 +340,18 @@ class _StockCard extends StatelessWidget {
       child: InkWell(
         onTap: () => context.go('/inventory/second-hand/${device.id}'),
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
           child: Row(
             children: [
+              // Board Mobiles: a 64 x 72 picture, the grade on its corner.
               SizedBox(
-                width: 56,
-                height: 64,
+                width: 64,
+                height: 72,
                 child: Stack(
                   children: [
                     Positioned.fill(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                         child: ColoredBox(
                           color: AppTheme.page,
                           // The front photo, so the phone is known at a
@@ -318,8 +364,8 @@ class _StockCard extends StatelessWidget {
                                 )
                               : const Center(
                                   child: Icon(
-                                    Icons.smartphone,
-                                    size: 26,
+                                    SolarIconsOutline.smartphone,
+                                    size: 24,
                                     color: AppTheme.border,
                                   ),
                                 ),
@@ -343,8 +389,8 @@ class _StockCard extends StatelessWidget {
                             grade,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -359,8 +405,9 @@ class _StockCard extends StatelessWidget {
                   children: [
                     Text(
                       device.title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -398,18 +445,22 @@ class _StockCard extends StatelessWidget {
                           color: colours.done,
                         ),
                       )
-                    else
+                    else ...[
+                      // The price on its own line, the small facts under it
+                      // (board Mobiles).
+                      Text(
+                        rupees(costing.askingPrice),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(
-                            rupees(costing.askingPrice),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
                           if (margins)
                             ProfitPill(profit: costing.expectedProfit),
                           if (device.batteryHealth != null)
@@ -427,6 +478,7 @@ class _StockCard extends StatelessWidget {
                             ),
                         ],
                       ),
+                    ],
                   ],
                 ),
               ),

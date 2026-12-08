@@ -13,6 +13,7 @@ import '../../l10n/l10n.dart';
 import '../tour/app_tour.dart';
 import '../screens/attendance/attendance_screens.dart';
 import '../widgets/input_sheet.dart';
+import '../theme/label_above_border.dart' show boxIcon;
 
 /// The More tab: every area the bottom bar has no room for, then logout.
 ///
@@ -313,17 +314,18 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             },
             decoration: InputDecoration(
               labelText: l10n.passwordToConfirm,
-              border: const OutlineInputBorder(),
               errorText: _error,
               errorMaxLines: 4,
-              suffixIcon: IconButton(
-                tooltip: _show ? l10n.hidePassword : l10n.showPassword,
-                icon: Icon(
-                  _show
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+              suffixIcon: boxIcon(
+                IconButton(
+                  tooltip: _show ? l10n.hidePassword : l10n.showPassword,
+                  icon: Icon(
+                    _show
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                  onPressed: () => setState(() => _show = !_show),
                 ),
-                onPressed: () => setState(() => _show = !_show),
               ),
             ),
           ),

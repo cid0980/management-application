@@ -17,7 +17,7 @@ abstract final class Forest {
   static const Color lime = Color(0xFF9FE870);
   static const Color amber = Color(0xFFF59E0B);
   static const Color onForest = Color(0xFFF4F7F2);
-  static const Color onForestMuted = Color(0xA3F4F7F2);
+  static const Color onForestMuted = Color(0xB8F4F7F2);
 
   static const Color ink900 = Color(0xFF111713);
   static const Color ink600 = Color(0xFF566159);
@@ -36,4 +36,7 @@ abstract final class Forest {
 
   /// The other ways money came in, after UPI and cash, on the till bar.
   static const Color otherMethod = Color(0xFF8FB3A0);
+
+  /// The Card dot on the sales block (the design's light blue).
+  static const Color card = Color(0xFF93C5FD);
 }

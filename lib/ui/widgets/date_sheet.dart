@@ -1,6 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
+import 'package:intl/intl.dart';
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../domain/common/dates.dart';
 
 import '../../l10n/l10n.dart';
@@ -41,6 +46,7 @@ Future<DateTime?> pickDateSheet(
   required DateTime first,
   required DateTime last,
   String? title,
+  String? subtitle,
   List<int> afterMonths = const [],
 }) {
   DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -51,91 +57,119 @@ Future<DateTime?> pickDateSheet(
   var picked = clamp(initial);
   return showInputSheet<DateTime>(
     context: context,
-    builder: (sheet) {
-      final l10n = sheet.l10n;
-      final today = day(DateTime.now());
-      final quick = <(String, DateTime, String)>[
-        if (afterMonths.isNotEmpty)
-          for (final n in afterMonths)
+    builder: (outer) => StatefulBuilder(
+      builder: (sheet, setSheet) {
+        final l10n = sheet.l10n;
+        final locale = Localizations.localeOf(sheet).toLanguageTag();
+        final today = day(DateTime.now());
+        final quick = <(String, DateTime, String)>[
+          if (afterMonths.isNotEmpty)
+            for (final n in afterMonths)
+              (
+                n == 12 ? l10n.dateOneYear : l10n.dateMonthsCount(n),
+                addMonthsTo(today, n),
+                'months$n',
+              )
+          else if (hi.isAfter(today)) ...[
+            (l10n.today, today, 'today'),
+            (l10n.dateTomorrow, today.add(const Duration(days: 1)), 'tomorrow'),
+            (l10n.dateInDays(3), today.add(const Duration(days: 3)), 'in3'),
+            (l10n.dateNextWeek, today.add(const Duration(days: 7)), 'week'),
+          ] else ...[
+            (l10n.today, today, 'today'),
             (
-              n == 12 ? l10n.dateOneYear : l10n.dateMonthsCount(n),
-              addMonthsTo(today, n),
-              'months$n',
-            )
-        else if (hi.isAfter(today)) ...[
-          (l10n.today, today, 'today'),
-          (l10n.dateTomorrow, today.add(const Duration(days: 1)), 'tomorrow'),
-          (l10n.dateInDays(3), today.add(const Duration(days: 3)), 'in3'),
-          (l10n.dateNextWeek, today.add(const Duration(days: 7)), 'week'),
-        ] else ...[
-          (l10n.today, today, 'today'),
-          (
-            l10n.dateYesterday,
-            today.subtract(const Duration(days: 1)),
-            'yesterday',
-          ),
-          (
-            l10n.dateDaysAgo(2),
-            today.subtract(const Duration(days: 2)),
-            'ago2',
-          ),
-        ],
-      ];
-      final offered = [
-        for (final q in quick)
-          if (!q.$2.isBefore(lo) && !q.$2.isAfter(hi)) q,
-      ];
-      return InputSheet(
-        title: title == null ? null : Text(title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (offered.isNotEmpty)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final (label, d, key) in offered) ...[
-                      OutlinedButton(
-                        key: Key('date-$key'),
-                        onPressed: () => Navigator.of(sheet).pop(d),
-                        child: Text(label),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                  ],
-                ),
-              ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 180,
-              child: CupertinoDatePicker(
-                key: const Key('date-calendar'),
-                mode: CupertinoDatePickerMode.date,
-                dateOrder: DatePickerDateOrder.dmy,
-                initialDateTime: picked,
-                minimumDate: lo,
-                maximumDate: hi,
-                minimumYear: lo.year,
-                maximumYear: hi.year,
-                onDateTimeChanged: (d) {
-                  picked = day(d);
-                  wheelTick();
-                },
-              ),
+              l10n.dateYesterday,
+              today.subtract(const Duration(days: 1)),
+              'yesterday',
+            ),
+            (
+              l10n.dateDaysAgo(2),
+              today.subtract(const Duration(days: 2)),
+              'ago2',
             ),
           ],
-        ),
-        actions: [
-          FilledButton(
-            key: const Key('date-done'),
-            onPressed: () => Navigator.of(sheet).pop(clamp(picked)),
-            child: Text(l10n.pickTimeDone),
+        ];
+        final offered = [
+          for (final q in quick)
+            if (!q.$2.isBefore(lo) && !q.$2.isAfter(hi)) q,
+        ];
+        return InputSheet(
+          title: Text(title ?? l10n.pickDateTitle),
+          subtitle: subtitle,
+          closable: true,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (offered.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final (label, d, key) in offered) ...[
+                        QuickPill(
+                          key: Key('date-$key'),
+                          label: label,
+                          selected: d == picked,
+                          onTap: () => Navigator.of(sheet).pop(d),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 180,
+                child: CupertinoDatePicker(
+                  key: const Key('date-calendar'),
+                  mode: CupertinoDatePickerMode.date,
+                  dateOrder: DatePickerDateOrder.dmy,
+                  initialDateTime: picked,
+                  minimumDate: lo,
+                  maximumDate: hi,
+                  minimumYear: lo.year,
+                  maximumYear: hi.year,
+                  onDateTimeChanged: (d) {
+                    wheelTick();
+                    setSheet(() => picked = day(d));
+                  },
+                ),
+              ),
+              const SizedBox(height: 10),
+              // The day in words, weekday first, so "10 Dec" is never read as
+              // the wrong week.
+              Row(
+                children: [
+                  const Icon(SolarIconsOutline.calendar, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      DateFormat(
+                        'EEEE, d MMMM y',
+                        locale,
+                      ).format(clamp(picked)),
+                      key: const Key('date-words'),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
-      );
-    },
+          actions: [
+            FilledButton(
+              key: const Key('date-done'),
+              onPressed: () => Navigator.of(sheet).pop(clamp(picked)),
+              child: Text(l10n.pickTimeDone),
+            ),
+          ],
+        );
+      },
+    ),
   );
 }
 
@@ -148,6 +182,7 @@ Future<TimeOfDay?> pickTimeSheet(
   BuildContext context, {
   required TimeOfDay initial,
   String? title,
+  String? subtitle,
   TimeOfDay? latest,
 }) {
   int mins(TimeOfDay t) => t.hour * 60 + t.minute;
@@ -176,30 +211,44 @@ Future<TimeOfDay?> pickTimeSheet(
     builder: (sheet) => StatefulBuilder(
       builder: (sheet, setSheet) {
         final l10n = sheet.l10n;
+        final now = TimeOfDay.now();
+        String words(TimeOfDay t) =>
+            formatTime12(DateTime(2000, 1, 1, t.hour, t.minute));
         return InputSheet(
           title: Text(title ?? l10n.pickTimeTitle),
+          subtitle: subtitle,
+          closable: true,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (quick.isNotEmpty)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final h in quick) ...[
-                        OutlinedButton(
-                          key: Key('time-$h'),
-                          onPressed: () =>
-                              Navigator.of(sheet)
-                                  .pop(TimeOfDay(hour: h, minute: 0)),
-                          child: Text(formatTime12(DateTime(2000, 1, 1, h))),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    // Now first: most times typed in are "just now".
+                    if (latest == null || mins(now) <= mins(latest)) ...[
+                      QuickPill(
+                        key: const Key('time-now'),
+                        label: l10n.timeNowAt(words(now)),
+                        selected: true,
+                        onTap: () => Navigator.of(sheet).pop(now),
+                      ),
+                      const SizedBox(width: 8),
                     ],
-                  ),
+                    for (final h in quick) ...[
+                      QuickPill(
+                        key: Key('time-$h'),
+                        label: formatTime12(DateTime(2000, 1, 1, h)),
+                        onTap: () =>
+                            Navigator.of(sheet)
+                                .pop(TimeOfDay(hour: h, minute: 0)),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ],
                 ),
+              ),
               const SizedBox(height: 8),
               SizedBox(
                 height: 180,
@@ -217,10 +266,27 @@ Future<TimeOfDay?> pickTimeSheet(
                   ),
                   onDateTimeChanged: (d) {
                     wheelTick();
-                    picked = TimeOfDay(hour: d.hour, minute: d.minute);
-                    if (error != null) setSheet(() => error = null);
+                    setSheet(() {
+                      picked = TimeOfDay(hour: d.hour, minute: d.minute);
+                      error = null;
+                    });
                   },
                 ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Icon(SolarIconsOutline.clockCircle, size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    words(picked),
+                    key: const Key('time-words'),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
               if (error != null)
                 Padding(
@@ -328,7 +394,7 @@ class DayTimeField extends StatelessWidget {
             children: [
               Expanded(
                 flex: 3,
-                child: OutlinedButton.icon(
+                child: OutlinedButton(
                   key: Key('$fieldKey-day'),
                   onPressed: () async {
                     final now = DateTime.now();
@@ -363,14 +429,18 @@ class DayTimeField extends StatelessWidget {
                     if (at.isAfter(last)) at = last;
                     onPicked(at);
                   },
-                  icon: const Icon(Icons.event, size: 18),
-                  label: Text(v == null ? l10n.notSetTitle : formatDay(v)),
+                  style: _boxStyle,
+                  child: Text(
+                    v == null ? l10n.notSetTitle : formatDay(v),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 flex: 2,
-                child: OutlinedButton.icon(
+                child: OutlinedButton(
                   key: Key('$fieldKey-time'),
                   onPressed: () async {
                     final base = v ?? DateTime.now();
@@ -398,9 +468,11 @@ class DayTimeField extends StatelessWidget {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.schedule, size: 18),
-                  label: Text(
+                  style: _boxStyle,
+                  child: Text(
                     v == null ? l10n.pickTimeButton : formatTime12(v),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -421,3 +493,15 @@ class DayTimeField extends StatelessWidget {
     );
   }
 }
+
+/// A day or a time as a white box like a typed field's (the boards).
+final ButtonStyle _boxStyle = OutlinedButton.styleFrom(
+  backgroundColor: Colors.white,
+  foregroundColor: AppTheme.text,
+  side: const BorderSide(color: AppTheme.fieldBorder),
+  minimumSize: const Size.fromHeight(46),
+  alignment: Alignment.centerLeft,
+  padding: const EdgeInsets.symmetric(horizontal: 14),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+);

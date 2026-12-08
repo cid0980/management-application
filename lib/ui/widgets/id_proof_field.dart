@@ -11,6 +11,7 @@ import '../../l10n/rule_messages.dart';
 import '../../l10n/value_labels.dart';
 import 'field_help.dart';
 import 'shop_ui.dart';
+import '../theme/label_above_border.dart' show boxIcon;
 
 /// AN ID PROOF: WHICH CARD, THEN ITS NUMBER
 ///
@@ -236,9 +237,8 @@ class _IdProofFieldState extends State<IdProofField> {
           decoration: InputDecoration(
             labelText: l10n.idNumberLabel,
             errorText: shownError,
-            suffixIcon: HelpButton(
-              title: l10n.idNumberLabel,
-              body: l10n.helpIdNumber,
+            suffixIcon: boxIcon(
+              HelpButton(title: l10n.idNumberLabel, body: l10n.helpIdNumber),
             ),
           ),
         ),

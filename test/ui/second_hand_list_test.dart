@@ -10,7 +10,6 @@ import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/inventory/stock_state.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_list_screen.dart';
-import 'package:fm_shop/ui/widgets/shop_ui.dart';
 
 /// Scrolling the tab into view first: the tab track scrolls sideways on a
 /// phone, so the later tabs are off-screen and a tap on one lands nowhere.
@@ -19,10 +18,14 @@ Finder tab(String label) {
   final parts = label.split(' ');
   final count = parts.removeLast();
   final name = parts.join(' ');
+  // One segment of the In stock / Sold / All bar: its words read
+  // "In stock  2".
   return find.ancestor(
-    of: find.text(name),
+    of: find.text('$name  $count', findRichText: true),
     matching: find.byWidgetPredicate(
-      (w) => w is CountChip && w.label == name && '${w.count}' == count,
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('stock-tab-'),
     ),
   );
 }

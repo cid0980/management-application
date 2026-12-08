@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/customer_repository.dart';
@@ -13,6 +14,7 @@ import 'input_rules.dart';
 import 'save_guard.dart';
 import 'shop_ui.dart' show FieldLabel;
 import 'smart_autocomplete.dart';
+import '../theme/label_above_border.dart' show boxIcon;
 
 /// THE CUSTOMER BOX: ONE FIELD, THE SAME ON EVERY FORM
 ///
@@ -165,7 +167,9 @@ class _CustomerPickerState extends State<CustomerPicker> {
           decoration: InputDecoration(
             label: FieldLabel(l10n.customer, required: widget.required),
             hintText: l10n.customerSearchHint,
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: boxIcon(
+              const Icon(SolarIconsOutline.magnifier, size: 20),
+            ),
             errorText: widget.errorText,
             helperText: widget.helper,
           ),

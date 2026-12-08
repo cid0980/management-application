@@ -333,7 +333,6 @@ class _HandOverPageState extends State<HandOverPage>
               decoration: InputDecoration(
                 label: FieldLabel(l10n.finalPrice, required: true),
                 prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                border: const OutlineInputBorder(),
                 helperText: l10n.zeroIsAllowed,
                 errorText: _priceMissing ? l10n.handOverNeedPrice : null,
               ),
@@ -355,7 +354,6 @@ class _HandOverPageState extends State<HandOverPage>
                 decoration: InputDecoration(
                   labelText: l10n.rawMaterial,
                   prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 10),
@@ -368,7 +366,6 @@ class _HandOverPageState extends State<HandOverPage>
                 decoration: InputDecoration(
                   labelText: l10n.outsideLabour,
                   prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -443,7 +440,6 @@ class _HandOverPageState extends State<HandOverPage>
                     labelText: l10n.handOverPayingNow,
                     hintText: '0',
                     prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                    border: const OutlineInputBorder(),
                     errorText: _paidTooMuch || paidNowValue > toCollect
                         ? l10n.handOverPaidTooMuch
                         : null,

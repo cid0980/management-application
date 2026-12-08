@@ -54,11 +54,15 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    // The points below are on a 240 pad; the sheet's pad is larger, so
+    // they are scaled to it.
     Future<void> draw(List<Offset> cells) async {
-      final grid = tester.getTopLeft(find.byKey(const Key('pattern-lock')));
-      final g = await tester.startGesture(grid + cells.first);
+      final pad = find.byKey(const Key('pattern-lock'));
+      final grid = tester.getTopLeft(pad);
+      final k = tester.getSize(pad).width / 240;
+      final g = await tester.startGesture(grid + cells.first * k);
       for (final c in cells.skip(1)) {
-        await g.moveTo(grid + c);
+        await g.moveTo(grid + c * k);
       }
       await g.up();
       await tester.pump();

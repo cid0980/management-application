@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/contact_buttons.dart';
 import '../service/technician_picker.dart';
@@ -42,6 +43,11 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/form_jump.dart';
+import '../../widgets/form_steps.dart';
+import '../../widgets/barcode_scan.dart';
+import '../../../domain/sales/scan_to_bill.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/label_above_border.dart' show boxIcon;
 
 /// RAISING A BILL
 ///
@@ -81,10 +87,9 @@ Future<Sale?> openSaleSheet(
   final done = await showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
-    // The grab bar: the same top as every other sheet, and a swipe down
-    // that always closes it (the form's own scrolling cannot swallow it).
-    // The half-typed form is kept as a draft, so closing is never a loss.
-    showDragHandle: true,
+    // The grab bar is the form header's own, small as on the boards
+    // (FormSheetHeader); a swipe down on the header still closes the sheet.
+    showDragHandle: false,
     useSafeArea: true,
     // Over the whole app, not inside the tab, so the bottom bar does not
     // sit under the form's own buttons.
@@ -237,6 +242,88 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   bool _shopChargesGst = false;
   SaleValidation _result = const SaleValidation({}, {});
   bool _submitted = false;
+
+  /// The step on screen: 0 the bill, 1 the payment.
+  int _step = 0;
+
+  void _goTo(int step) {
+    FocusScope.of(context).unfocus();
+    setState(() => _step = step);
+  }
+
+  /// The step a rule's field is on: who and what on the bill, the rest on
+  /// the payment.
+  static int _stepOf(String rule) =>
+      rule == 'customer' || rule == 'items' ? 0 : 1;
+
+  /// One barcode, and the phone or product it is goes onto the bill.
+  Future<void> _scanOntoBill() async {
+    final code = await scanOneBarcode(context);
+    if (code == null || !mounted) return;
+    final found = findForBill(
+      code,
+      devices: _readOr<SecondHandRepository, Iterable<SecondHandDevice>>(
+        (r) => r.devices,
+        const [],
+      ),
+      products: _readOr<ProductRepository, Iterable<Product>>(
+        (r) => r.products,
+        const [],
+      ),
+    );
+    final said = ScaffoldMessenger.of(context);
+    switch (found) {
+      case BillScanHandset(:final device):
+        final already = _items.any(
+          (i) => i.source == LineSource.secondHand && i.recordId == device.id,
+        );
+        if (already) {
+          said.showSnackBar(
+            SnackBar(content: Text(context.l10n.saleScanAlready(device.title))),
+          );
+          return;
+        }
+        setState(() => _addLine(handsetLine(device)));
+        _recompute();
+      case BillScanProduct(:final product):
+        final onBill = productQuantities(Sale(id: 'x', items: _items));
+        final quantity = await showInputSheet<int>(
+          context: context,
+          builder: (_) => _QuantityDialog(
+            product: product,
+            available: product.stockCount - (onBill[product.id] ?? 0),
+          ),
+        );
+        if (quantity == null || !mounted) return;
+        setState(
+          () => _addLine(
+            SaleItem(
+              description: product.title,
+              unitPrice: product.sellingPrice,
+              quantity: quantity,
+              source: LineSource.product,
+              recordId: product.id,
+              labelNumber: product.labelNumber,
+            ),
+          ),
+        );
+        _recompute();
+      case BillScanNothing(:final code):
+        said.showSnackBar(
+          SnackBar(content: Text(context.l10n.saleScanNothing(code))),
+        );
+    }
+  }
+
+  /// A repository from above the form, or [fallback] when there is none (a
+  /// test pumping the form bare).
+  T _readOr<R, T>(T Function(R) read, T fallback) {
+    try {
+      return read(context.read<R>());
+    } on ProviderNotFoundException {
+      return fallback;
+    }
+  }
 
   String get _draftKey => draftKey('sale', id: widget.existing?.id);
 
@@ -519,9 +606,16 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final result = _result;
     setState(() => _submitted = true);
     if (!result.isValid) {
-      // To the first thing that needs something; its error is under it.
+      // To the step, then the thing, that needs something; its error is
+      // under it.
       final firstError = _worded(ruleText(context, result.errors.values.first));
       final said = ScaffoldMessenger.of(context);
+      final step = _stepOf(result.errors.keys.first);
+      if (step != _step) {
+        _goTo(step);
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted) return;
+      }
       final jumped = await jumpToFirstError(
         context,
         result.errors.keys.map(
@@ -664,450 +758,688 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final walletBalance = _bookMatch?.walletBalance ?? 0;
     final payment = _payment;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.existing == null
-              ? context.l10n.newSaleTitle
-              : context.l10n.editBill,
-        ),
-        leading: IconButton(
-          key: const Key('form-close'),
-          icon: const Icon(Icons.close),
-          tooltip: context.l10n.closeWithoutSaving,
-          onPressed: _discard,
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          _Section(context.l10n.customer, [
-            CustomerPicker(
-              keyPrefix: 'sale',
-              nameController: _name,
-              phoneController: _phone,
-              addressController: _address,
-              errorText: errors['customer'],
-              onPicked: _pickCustomer,
-              onCleared: () {
-                setState(() => _customer = null);
-                _recompute();
-              },
-            ),
-          ]),
-          _Section(context.l10n.items, required: true, [
-            for (var i = 0; i < _items.length; i++)
-              _LineTile(
-                item: _items[i],
-                belowCost: _belowCost(_items[i]),
-                // Bargained at the counter: the price or a discount on this
-                // line, in a sheet (report #8).
-                onEdit: () async {
-                  final edited = await showInputSheet<SaleItem>(
-                    context: context,
-                    builder: (_) => _EditLineSheet(item: _items[i]),
-                  );
-                  if (edited == null || !mounted) return;
-                  setState(() {
-                    _items[i] = edited;
-                    // Typed by hand on the line: that is its own discount.
-                    while (_ownDiscount.length <= i) {
-                      _ownDiscount.add(0);
-                    }
-                    _ownDiscount[i] = edited.discount;
-                  });
-                  _recompute();
-                },
-                onRemove: () {
-                  setState(() {
-                    _items.removeAt(i);
-                    if (i < _ownDiscount.length) _ownDiscount.removeAt(i);
-                  });
-                  _recompute();
-                },
-              ),
-            // Family, Friends, Regular: the shop's percent off every line.
-            Builder(
-              builder: (context) {
-                Map<String, num> types;
-                try {
-                  types = context
-                      .watch<SettingsRepository>()
-                      .settings
-                      .discountTypes;
-                } on ProviderNotFoundException {
-                  types = const {};
-                }
-                if (types.isEmpty ||
-                    (_billDiscount > 0 && _discountType == null)) {
-                  return const SizedBox.shrink();
-                }
-                const none = '';
-                return Padding(
-                  padding: const EdgeInsets.only(top: 6, bottom: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.discountFor,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 6),
-                      ChoiceRow<String>(
-                        key: const Key('sale-discount-type'),
-                        values: [none, ...types.keys],
-                        selected: _discountType ?? none,
-                        labelOf: (t) => t == none
-                            ? context.l10n.discountNone
-                            : '$t ${types[t]}%',
-                        keyOf: (t) => Key('discount-type-$t'),
-                        onPicked: (t) => _pickDiscount(t == none ? null : t),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            // A discount on the whole bill, in rupees, with why (B8).
-            if (_items.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: _billDiscount > 0
-                    ? Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              context.l10n.billDiscountLine(
-                                rupees(_billDiscount),
-                                _billDiscountReason,
-                              ),
-                              key: const Key('sale-bill-discount-line'),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            key: const Key('sale-bill-discount-remove'),
-                            tooltip: context.l10n.billDiscountRemove,
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              setState(() {
-                                _billDiscount = 0;
-                                _billDiscountReason = '';
-                                _billDiscountBy = '';
-                              });
-                              _recompute();
-                            },
-                          ),
-                        ],
-                      )
-                    : Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          key: const Key('sale-bill-discount'),
-                          onPressed: _askBillDiscount,
-                          icon: const Icon(Icons.sell_outlined, size: 18),
-                          label: Text(context.l10n.billDiscountButton),
-                        ),
-                      ),
-              ),
-            if (errors.containsKey('items'))
-              KeyedSubtree(
-                key: const Key('sale-items'),
-                child: _ErrorText(errors['items']!),
-              ),
-            // What goes on the bill: three real buttons, not links.
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 4),
-              child: ActionTileRow(
-                tiles: [
-                  ActionTile(
-                    key: const Key('sale-add-stock'),
-                    icon: Icons.smartphone_outlined,
-                    label: context.l10n.tileFromStock,
-                    onTap: _addFromStock,
-                    emphasis: true,
-                  ),
-                  ActionTile(
-                    key: const Key('sale-add-product'),
-                    icon: Icons.inventory_2_outlined,
-                    label: context.l10n.tileProduct,
-                    onTap: _addProduct,
-                  ),
-                  ActionTile(
-                    key: const Key('sale-add-line'),
-                    icon: Icons.add_box_outlined,
-                    label: context.l10n.tileOtherItem,
-                    onTap: _addManual,
-                  ),
-                ],
-              ),
-            ),
-          ]),
-          _Section(context.l10n.takenBy, [
-            TechnicianPicker(
-              key: const Key('sale-sold-by'),
-              uid: _soldByUid,
-              name: _soldBy,
-              onPicked: (uid, name) => setState(() {
-                _soldByUid = uid;
-                _soldBy = name;
-              }),
-            ),
-          ]),
-          _Section(context.l10n.payment, [
-            // Cash, UPI, Card… in one row: a tap, not a pop-up list.
-            Text(
-              context.l10n.method,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 6),
-            ChoiceRow<String>(
-              key: const Key('sale-method'),
-              values: kPaymentMethods,
-              selected: _method,
-              labelOf: (m) => shopValue(context, m),
-              keyOf: (m) => Key('sale-method-$m'),
-              onPicked: (m) {
-                setState(() => _method = m);
-                _recompute();
-              },
-            ),
-            const SizedBox(height: 10),
-            if (_method == 'Split')
-              // How much came in by each way: each goes to its own row in
-              // Reports, cash into the drawer figure.
-              Row(
-                key: const Key('sale-split'),
-                children: [
-                  for (final (i, m) in const [
-                    'Cash',
-                    'UPI',
-                    'Card',
-                  ].indexed) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        textInputAction: TextInputAction.next,
-                        key: Key('sale-split-$m'),
-                        controller: _split[m],
-                        inputFormatters: moneyInput(),
-                        keyboardType: moneyKeyboard,
-                        decoration: InputDecoration(
-                          labelText: m,
-                          prefixIcon: const Icon(
-                            Icons.currency_rupee,
-                            size: 20,
-                          ),
-                          border: const OutlineInputBorder(),
-                          isDense: true,
-                          errorText: i == 0 ? errors['amountPaid'] : null,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              )
-            else ...[
-              TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('sale-paid'),
-                inputFormatters: moneyInput(),
-                controller: _paid,
-                keyboardType: moneyKeyboard,
-                decoration: InputDecoration(
-                  labelText: isFinanceMethod(_method)
-                      ? context.l10n.downPaymentAtCounter
-                      : context.l10n.paidAtTheCounter,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                  errorText: errors['amountPaid'],
-                  hintText: isFinanceMethod(_method)
-                      ? rupees(0)
-                      : rupees(
-                          billTotals(
-                                _items,
-                                billDiscount: _billDiscount,
-                              ).total -
-                              asAmount(_wallet.text),
-                        ),
-                  helperText: isFinanceMethod(_method)
-                      ? context.l10n.downPaymentEmptyMeansNone
-                      : context.l10n.paidEmptyMeansFull,
-                ),
-              ),
-              // Financed (B10): what the company pays, while typing, and its
-              // loan / application number.
-              if (isFinanceMethod(_method)) ...[
-                const SizedBox(height: 6),
-                Text(
-                  context.l10n.financedAmount(
-                    _method,
-                    rupees(
-                      (billTotals(_items, billDiscount: _billDiscount).total -
-                              asAmount(_paid.text))
-                          .clamp(0, double.infinity),
-                    ),
-                  ),
-                  key: const Key('sale-financed'),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  key: const Key('sale-finance-ref'),
-                  controller: _financeRef,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.financeRefLabel,
-                    border: const OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-              ],
-              // A down payment is money in the drawer or the bank: say which.
-              if (isFinanceMethod(_method) && asAmount(_paid.text) > 0) ...[
-                const SizedBox(height: 8),
-                Text(
-                  context.l10n.downPaymentPaidBy,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 4),
-                ChoiceRow<String>(
-                  key: const Key('sale-down-method'),
-                  values: const ['Cash', 'UPI', 'Card'],
-                  selected: _downMethod,
-                  labelOf: (m) => shopValue(context, m),
-                  keyOf: (m) => Key('sale-down-$m'),
-                  onPicked: (m) {
-                    setState(() => _downMethod = m);
-                    _recompute();
-                  },
-                ),
-              ],
-            ],
-            const SizedBox(height: 10),
-            if (walletBalance > 0) ...[
-              TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('sale-wallet'),
-                inputFormatters: moneyInput(),
-                controller: _wallet,
-                keyboardType: moneyKeyboard,
-                decoration: InputDecoration(
-                  labelText: context.l10n.ofWhichFromWallet,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                  errorText: errors['walletUsed'],
-                  // A wallet with 300 against a 500 bill covers 300, and the
-                  // rest is taken another way. All-or-nothing is how staff
-                  // stopped using the wallet at all.
-                  helperText: context.l10n.walletCovers(
-                    formatIndianNumber(walletBalance),
-                    formatIndianNumber(
-                      walletCoverage(walletBalance, totals.total),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-            // Wallet points, always in sight: what this bill puts on the
-            // customer's wallet, or that points are off (Settings > Money).
-            Builder(
-              builder: (context) {
-                final rules = _settings;
-                if (rules == null) return const SizedBox.shrink();
-                // On what is paid now, as the points themselves are.
-                final earn = rules.rewardFor(
-                  _payment.paidBy.values.fold<num>(0, (a, b) => a + b),
-                );
-                final text = rules.rewardEvery <= 0
-                    ? context.l10n.pointsOffHint
-                    : (_bookMatch == null
-                          ? context.l10n.pointsNeedCustomer
-                          : context.l10n.pointsThisBill(rupees(earn)));
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.account_balance_wallet_outlined,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          text,
-                          key: const Key('sale-points'),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            if (_shopChargesGst)
-              SwitchListTile(
-                key: const Key('sale-inter-state'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.l10n.igstTitle),
-                subtitle: Text(context.l10n.igstHint),
-                value: _interState,
-                onChanged: (v) {
-                  setState(() => _interState = v);
-                  _recompute();
-                },
-              ),
-          ]),
-          _Section(context.l10n.billSummary, [
-            _SummaryRow(context.l10n.items, '${totals.lineCount}'),
-            _SummaryRow(context.l10n.gross, rupees(totals.gross)),
-            _SummaryRow(context.l10n.discount, rupees(totals.discount)),
-            _SummaryRow(context.l10n.total, rupees(totals.total), bold: true),
-            _SummaryRow(context.l10n.paid, rupees(sale.amountPaid)),
-            if (sale.walletUsed > 0)
-              _SummaryRow(context.l10n.fromTheWallet, rupees(sale.walletUsed)),
-            // More handed over than the bill: the difference goes back and
-            // is not counted as takings.
-            if (payment.change > 0)
-              _SummaryRow(
-                context.l10n.changeToGiveBack,
-                rupees(payment.change),
-                bold: true,
-              ),
-            _SummaryRow(
-              sale.isFinanced
-                  ? context.l10n.customerOwes
-                  : context.l10n.balance,
-              rupees(sale.balanceDue),
-              bold: sale.balanceDue > 0,
-            ),
-          ]),
-          if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
+    final labels = [context.l10n.saleStepBill, context.l10n.saleStepPayment];
+    final titles = [context.l10n.saleStepBillQ, context.l10n.saleStepPaymentQ];
+    final problems = {
+      if (_submitted)
+        for (final k in _result.errors.keys) _stepOf(k),
+    };
+    final steps = <List<Widget>>[
+      [
+        // Scan a phone or product: it goes straight onto the bill (B).
+        Container(
+          key: const Key('sale-scan-row'),
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          decoration: BoxDecoration(
+            color: AppTheme.primary,
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Row(
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _saveDraft,
-                  child: Text(context.l10n.keepAsDraft),
-                ),
+              const Icon(
+                SolarIconsOutline.qrCode,
+                size: 24,
+                color: AppTheme.lime,
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(
-                  key: const Key('sale-complete'),
-                  onPressed: _complete,
-                  child: Text(context.l10n.completeSale),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.saleScanTitle,
+                      style: const TextStyle(
+                        color: Color(0xFFF4F7F2),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      context.l10n.saleScanBody,
+                      style: const TextStyle(
+                        color: Color(0xB8F4F7F2),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                key: const Key('sale-scan'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.lime,
+                  foregroundColor: AppTheme.primary,
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  minimumSize: const Size(0, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(fontSize: 13),
+                ),
+                onPressed: _scanOntoBill,
+                child: Text(context.l10n.tabScan),
+              ),
+            ],
+          ),
+        ),
+        _Section(null, [
+          CustomerPicker(
+            keyPrefix: 'sale',
+            nameController: _name,
+            phoneController: _phone,
+            addressController: _address,
+            errorText: errors['customer'],
+            onPicked: _pickCustomer,
+            onCleared: () {
+              setState(() => _customer = null);
+              _recompute();
+            },
+          ),
+        ]),
+        _Section(context.l10n.items, required: true, [
+          if (_items.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Material(
+                key: const Key('sale-lines'),
+                color: AppTheme.surface,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: AppTheme.borderSubtle),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+                      child: Text(
+                        context.l10n.saleLinesPieces(
+                          _items.length,
+                          _items.fold<int>(0, (a, i) => a + i.quantity),
+                        ),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                    for (var i = 0; i < _items.length; i++)
+                      _LineTile(
+                        item: _items[i],
+                        belowCost: _belowCost(_items[i]),
+                        // Bargained at the counter: the price or a discount on this
+                        // line, in a sheet (report #8).
+                        onEdit: () async {
+                          final edited = await showInputSheet<SaleItem>(
+                            context: context,
+                            builder: (_) => _EditLineSheet(item: _items[i]),
+                          );
+                          if (edited == null || !mounted) return;
+                          setState(() {
+                            _items[i] = edited;
+                            // Typed by hand on the line: that is its own discount.
+                            while (_ownDiscount.length <= i) {
+                              _ownDiscount.add(0);
+                            }
+                            _ownDiscount[i] = edited.discount;
+                          });
+                          _recompute();
+                        },
+                        onRemove: () {
+                          setState(() {
+                            _items.removeAt(i);
+                            if (i < _ownDiscount.length) {
+                              _ownDiscount.removeAt(i);
+                            }
+                          });
+                          _recompute();
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          // Family, Friends, Regular: the shop's percent off every line.
+          // What goes on the bill: three real buttons, not links.
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 4),
+            child: ActionTileRow(
+              tiles: [
+                ActionTile(
+                  key: const Key('sale-add-stock'),
+                  icon: SolarIconsOutline.smartphone,
+                  label: context.l10n.tileFromStock,
+                  onTap: _addFromStock,
+                ),
+                ActionTile(
+                  key: const Key('sale-add-product'),
+                  icon: SolarIconsOutline.boxMinimalistic,
+                  label: context.l10n.tileProduct,
+                  onTap: _addProduct,
+                ),
+                ActionTile(
+                  key: const Key('sale-add-line'),
+                  icon: SolarIconsOutline.addCircle,
+                  label: context.l10n.tileOtherItem,
+                  onTap: _addManual,
+                ),
+              ],
+            ),
+          ),
+          Builder(
+            builder: (context) {
+              Map<String, num> types;
+              try {
+                types = context
+                    .watch<SettingsRepository>()
+                    .settings
+                    .discountTypes;
+              } on ProviderNotFoundException {
+                types = const {};
+              }
+              if (types.isEmpty ||
+                  (_billDiscount > 0 && _discountType == null)) {
+                return const SizedBox.shrink();
+              }
+              const none = '';
+              return Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.discountFor,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 6),
+                    ChoiceRow<String>(
+                      key: const Key('sale-discount-type'),
+                      values: [none, ...types.keys],
+                      selected: _discountType ?? none,
+                      labelOf: (t) => t == none
+                          ? context.l10n.discountNone
+                          : '$t ${types[t]}%',
+                      keyOf: (t) => Key('discount-type-$t'),
+                      onPicked: (t) => _pickDiscount(t == none ? null : t),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          // A discount on the whole bill, in rupees, with why (B8).
+          if (_items.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: _billDiscount > 0
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.l10n.billDiscountLine(
+                              rupees(_billDiscount),
+                              _billDiscountReason,
+                            ),
+                            key: const Key('sale-bill-discount-line'),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        IconButton(
+                          key: const Key('sale-bill-discount-remove'),
+                          tooltip: context.l10n.billDiscountRemove,
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            setState(() {
+                              _billDiscount = 0;
+                              _billDiscountReason = '';
+                              _billDiscountBy = '';
+                            });
+                            _recompute();
+                          },
+                        ),
+                      ],
+                    )
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: NewChip(
+                        key: const Key('sale-bill-discount'),
+                        icon: SolarIconsOutline.tagPrice,
+                        label: context.l10n.billDiscountButton,
+                        onPressed: _askBillDiscount,
+                      ),
+                    ),
+            ),
+          if (errors.containsKey('items'))
+            KeyedSubtree(
+              key: const Key('sale-items'),
+              child: _ErrorText(errors['items']!),
+            ),
+        ]),
+      ],
+      [
+        _Section(context.l10n.takenBy, [
+          TechnicianPicker(
+            key: const Key('sale-sold-by'),
+            uid: _soldByUid,
+            name: _soldBy,
+            onPicked: (uid, name) => setState(() {
+              _soldByUid = uid;
+              _soldBy = name;
+            }),
+          ),
+        ]),
+        _Section(null, [
+          // Cash, UPI, Card… in one row: a tap, not a pop-up list.
+          Text(
+            context.l10n.salePaidBy,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          ChoiceRow<String>(
+            key: const Key('sale-method'),
+            values: kPaymentMethods,
+            selected: _method,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('sale-method-$m'),
+            onPicked: (m) {
+              setState(() => _method = m);
+              _recompute();
+            },
+          ),
+          const SizedBox(height: 10),
+          if (_method == 'Split')
+            // How much came in by each way: each goes to its own row in
+            // Reports, cash into the drawer figure.
+            Row(
+              key: const Key('sale-split'),
+              children: [
+                for (final (i, m) in const ['Cash', 'UPI', 'Card'].indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      textInputAction: TextInputAction.next,
+                      key: Key('sale-split-$m'),
+                      controller: _split[m],
+                      inputFormatters: moneyInput(),
+                      keyboardType: moneyKeyboard,
+                      decoration: InputDecoration(
+                        labelText: m,
+                        prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                        errorText: i == 0 ? errors['amountPaid'] : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            )
+          else ...[
+            TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('sale-paid'),
+              inputFormatters: moneyInput(),
+              controller: _paid,
+              keyboardType: moneyKeyboard,
+              decoration: InputDecoration(
+                labelText: isFinanceMethod(_method)
+                    ? context.l10n.downPaymentAtCounter
+                    : context.l10n.paidAtTheCounter,
+                errorText: errors['amountPaid'],
+                hintText: isFinanceMethod(_method)
+                    ? rupees(0)
+                    : rupees(
+                        billTotals(_items, billDiscount: _billDiscount).total -
+                            asAmount(_wallet.text),
+                      ),
+                helperText: isFinanceMethod(_method)
+                    ? context.l10n.downPaymentEmptyMeansNone
+                    : context.l10n.paidEmptyMeansFull,
+              ),
+            ),
+            // Financed (B10): what the company pays, while typing, and its
+            // loan / application number.
+            if (isFinanceMethod(_method)) ...[
+              const SizedBox(height: 6),
+              Text(
+                context.l10n.financedAmount(
+                  _method,
+                  rupees(
+                    (billTotals(_items, billDiscount: _billDiscount).total -
+                            asAmount(_paid.text))
+                        .clamp(0, double.infinity),
+                  ),
+                ),
+                key: const Key('sale-financed'),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                key: const Key('sale-finance-ref'),
+                controller: _financeRef,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  labelText: context.l10n.financeRefLabel,
                 ),
               ),
             ],
+            // A down payment is money in the drawer or the bank: say which.
+            if (isFinanceMethod(_method) && asAmount(_paid.text) > 0) ...[
+              const SizedBox(height: 8),
+              Text(
+                context.l10n.downPaymentPaidBy,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 4),
+              ChoiceRow<String>(
+                key: const Key('sale-down-method'),
+                values: const ['Cash', 'UPI', 'Card'],
+                selected: _downMethod,
+                labelOf: (m) => shopValue(context, m),
+                keyOf: (m) => Key('sale-down-$m'),
+                onPicked: (m) {
+                  setState(() => _downMethod = m);
+                  _recompute();
+                },
+              ),
+            ],
+          ],
+          const SizedBox(height: 10),
+          if (walletBalance > 0) ...[
+            TextField(
+              textInputAction: TextInputAction.next,
+              key: const Key('sale-wallet'),
+              inputFormatters: moneyInput(),
+              controller: _wallet,
+              keyboardType: moneyKeyboard,
+              decoration: InputDecoration(
+                labelText: context.l10n.ofWhichFromWallet,
+                errorText: errors['walletUsed'],
+                // A wallet with 300 against a 500 bill covers 300, and the
+                // rest is taken another way. All-or-nothing is how staff
+                // stopped using the wallet at all.
+                helperText: context.l10n.walletCovers(
+                  formatIndianNumber(walletBalance),
+                  formatIndianNumber(
+                    walletCoverage(walletBalance, totals.total),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          // Wallet points, always in sight: what this bill puts on the
+          // customer's wallet, or that points are off (Settings > Money).
+          Builder(
+            builder: (context) {
+              final rules = _settings;
+              if (rules == null) return const SizedBox.shrink();
+              // On what is paid now, as the points themselves are.
+              final earn = rules.rewardFor(
+                _payment.paidBy.values.fold<num>(0, (a, b) => a + b),
+              );
+              final text = rules.rewardEvery <= 0
+                  ? context.l10n.pointsOffHint
+                  : (_bookMatch == null
+                        ? context.l10n.pointsNeedCustomer
+                        : context.l10n.pointsThisBill(rupees(earn)));
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  children: [
+                    const Icon(Icons.account_balance_wallet_outlined, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        text,
+                        key: const Key('sale-points'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          if (_shopChargesGst)
+            SwitchListTile(
+              key: const Key('sale-inter-state'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.igstTitle),
+              subtitle: Text(context.l10n.igstHint),
+              value: _interState,
+              onChanged: (v) {
+                setState(() => _interState = v);
+                _recompute();
+              },
+            ),
+        ]),
+        // The bill in a white card, no heading over it (the boards).
+        Container(
+          key: const Key('sale-summary'),
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            children: [
+              _SummaryRow(context.l10n.items, '${totals.lineCount}'),
+              _SummaryRow(context.l10n.gross, rupees(totals.gross)),
+              _SummaryRow(context.l10n.discount, rupees(totals.discount)),
+              const Divider(height: 14),
+              _SummaryRow(context.l10n.total, rupees(totals.total), bold: true),
+              _SummaryRow(context.l10n.paid, rupees(sale.amountPaid)),
+              if (sale.walletUsed > 0)
+                _SummaryRow(
+                  context.l10n.fromTheWallet,
+                  rupees(sale.walletUsed),
+                ),
+              // More handed over than the bill: the difference goes back and
+              // is not counted as takings.
+              if (payment.change > 0)
+                _SummaryRow(
+                  context.l10n.changeToGiveBack,
+                  rupees(payment.change),
+                  bold: true,
+                ),
+              _SummaryRow(
+                sale.isFinanced
+                    ? context.l10n.customerOwes
+                    : context.l10n.balance,
+                rupees(sale.balanceDue),
+                bold: sale.balanceDue > 0,
+              ),
+            ],
+          ),
+        ),
+        if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
+      ],
+    ];
+    final pieces = _items.fold<int>(0, (a, i) => a + i.quantity);
+    final pill = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(46),
+      shape: const StadiumBorder(),
+    );
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // TWO STEPS (owner's pick B, 2026-12-08): the bill, then how it
+            // is paid. Everything of the one long form is on one of them.
+            FormSheetHeader(
+              title: widget.existing == null
+                  ? context.l10n.newSaleTitle
+                  : context.l10n.editBill,
+              step: _step,
+              steps: steps.length,
+              // Closing throws a half-made bill away (only "Keep as draft" keeps
+              // it), so the header does not say "draft saved".
+              draftSaved: false,
+              onClose: _discard,
+              bar: FormStepBar(
+                step: _step,
+                labels: labels,
+                problems: problems,
+                onTap: _goTo,
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                key: ValueKey('sale-step-$_step'),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                children: [
+                  // The scan row, where a step has one, comes first; then
+                  // the step's question (the boards, 2026-12-08).
+                  if (_step == 0) steps[0].first,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 12),
+                    child: Text(
+                      titles[_step],
+                      key: Key('sale-step-title-$_step'),
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  ...(_step == 0 ? steps[0].skip(1) : steps[_step]),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      // A white bar under the form, as on the boards.
+      bottomNavigationBar: ColoredBox(
+        color: AppTheme.surface,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: _step == 0
+                ? Row(
+                    children: [
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.l10n.itemsCount(pieces),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          Text(
+                            rupees(totals.total),
+                            key: const Key('sale-bar-total'),
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: FilledButton(
+                          key: const Key('sale-next'),
+                          style: pill,
+                          onPressed: () => _goTo(1),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  context.l10n.wizNextTo(labels[1]),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.chevron_right),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${context.l10n.itemsCount(pieces)} · '
+                                '${shopValue(context, _method)}',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                            Text(
+                              '${context.l10n.total}  ',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            Text(
+                              rupees(totals.total),
+                              key: const Key('sale-bar-total'),
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          FormBackCircle(onPressed: () => _goTo(0)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton(
+                              key: const Key('sale-keep-draft'),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(46),
+                                shape: const StadiumBorder(),
+                              ),
+                              onPressed: _saveDraft,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  context.l10n.keepAsDraft,
+                                  maxLines: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FilledButton.icon(
+                              key: const Key('sale-complete'),
+                              style: pill,
+                              onPressed: _complete,
+                              icon: const Icon(
+                                Icons.check_circle_outline,
+                                size: 20,
+                              ),
+                              label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  context.l10n.completeSale,
+                                  maxLines: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
           ),
         ),
       ),
@@ -1366,9 +1698,9 @@ class _PickerFrame extends StatelessWidget {
             onChanged: onSearch,
             decoration: InputDecoration(
               hintText: searchHint,
-              prefixIcon: const Icon(Icons.search),
-              border: const OutlineInputBorder(),
-              isDense: true,
+              prefixIcon: boxIcon(
+                const Icon(SolarIconsOutline.magnifier, size: 20),
+              ),
             ),
           ),
         ),
@@ -1380,7 +1712,13 @@ class _PickerFrame extends StatelessWidget {
         Flexible(
           child: ListView(
             shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            // Clear of the phone's own bottom bar too.
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              16 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: children,
           ),
         ),
@@ -1605,9 +1943,13 @@ class _LineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       dense: true,
-      contentPadding: EdgeInsets.zero,
+      // Clear of the card's edge (it sat on it on the phone).
+      contentPadding: const EdgeInsets.only(left: 14, right: 4),
       onTap: onEdit,
-      title: Text(item.description),
+      title: Text(
+        item.description,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1636,15 +1978,18 @@ class _LineTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(rupees(item.total)),
+          Text(
+            rupees(item.total),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
           IconButton(
             tooltip: context.l10n.changePrice,
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(SolarIconsOutline.pen, size: 20),
             onPressed: onEdit,
           ),
           IconButton(
             tooltip: context.l10n.removeLine,
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 20),
             onPressed: onRemove,
           ),
         ],
@@ -1883,7 +2228,9 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
 class _Section extends StatelessWidget {
   const _Section(this.title, this.children, {this.required = false});
 
-  final String title;
+  /// No name: the fields carry their own (the boards have no heading
+  /// over them).
+  final String? title;
   final List<Widget> children;
   final bool required;
 
@@ -1891,7 +2238,10 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      FormSection(title, required: required),
+      if (title case final t?)
+        FormSection(t, required: required)
+      else
+        const SizedBox(height: 8),
       ...children,
     ],
   );
@@ -1907,10 +2257,10 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = bold
-        ? Theme.of(context).textTheme.titleSmall
-        : Theme.of(context).textTheme.bodyMedium;
+        ? const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)
+        : const TextStyle(fontSize: 13, color: AppTheme.textSecondary);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
           Expanded(child: Text(label, style: style)),
@@ -1998,6 +2348,15 @@ class _BillDiscountSheetState extends State<_BillDiscountSheet> {
   String? _amountError;
   String? _whyError;
 
+  /// Typed as a percent of the bill rather than in rupees (the design).
+  bool _percent = false;
+
+  /// The discount in rupees, whichever way it was typed.
+  num get _rupees {
+    final typed = asAmount(_amount.text);
+    return _percent ? (widget.max * typed / 100).roundToDouble() : typed;
+  }
+
   @override
   void dispose() {
     _amount.dispose();
@@ -2010,10 +2369,26 @@ class _BillDiscountSheetState extends State<_BillDiscountSheet> {
     final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.billDiscountButton),
+      closable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // In rupees, or as a part of the bill: "10% off" is how it is
+          // often said at the counter.
+          ChoiceRow<bool>(
+            key: const Key('bill-discount-kind'),
+            values: const [false, true],
+            selected: _percent,
+            labelOf: (p) =>
+                p ? l10n.billDiscountPercent : l10n.billDiscountRupees,
+            keyOf: (p) => Key('bill-discount-${p ? 'percent' : 'rupees'}'),
+            onPicked: (p) => setState(() {
+              _percent = p;
+              _amountError = null;
+            }),
+          ),
+          const SizedBox(height: 10),
           TextField(
             key: const Key('bill-discount-amount'),
             controller: _amount,
@@ -2022,13 +2397,26 @@ class _BillDiscountSheetState extends State<_BillDiscountSheet> {
             inputFormatters: moneyInput(),
             decoration: InputDecoration(
               label: FieldLabel(l10n.billDiscountAmount, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              prefixIcon: _percent
+                  ? null
+                  : const Icon(Icons.currency_rupee, size: 20),
+              suffixText: _percent ? '%' : null,
               errorText: _amountError,
             ),
-            onChanged: (_) {
-              if (_amountError != null) setState(() => _amountError = null);
-            },
+            onChanged: (_) => setState(() => _amountError = null),
           ),
+          if (asAmount(_amount.text) > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                l10n.billDiscountNewTotal(
+                  rupees(_rupees),
+                  rupees((widget.max - _rupees).clamp(0, widget.max)),
+                ),
+                key: const Key('bill-discount-new-total'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
           const SizedBox(height: 10),
           TextField(
             key: const Key('bill-discount-why'),
@@ -2060,7 +2448,7 @@ class _BillDiscountSheetState extends State<_BillDiscountSheet> {
         FilledButton(
           key: const Key('bill-discount-save'),
           onPressed: () {
-            final a = asAmount(_amount.text);
+            final a = _rupees;
             setState(() {
               _amountError = a <= 0
                   ? l10n.amountNeeded

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 import '../../l10n/l10n.dart';
 
 /// THE "?" NEXT TO EVERY FIELD
@@ -14,10 +16,22 @@ import '../../l10n/l10n.dart';
 /// together. It stays until it is tapped away — a tooltip that fades on a
 /// timer is gone before a slow reader is done with it.
 class HelpButton extends StatefulWidget {
-  const HelpButton({super.key, required this.title, required this.body});
+  const HelpButton({
+    super.key,
+    required this.title,
+    required this.body,
+    this.icon,
+    this.onDark = false,
+  });
 
   final String title;
   final String body;
+
+  /// On a dark card: a faint light circle instead of the forest one.
+  final bool onDark;
+
+  /// In place of the "?": the (i) at the end of a tab row (the design).
+  final IconData? icon;
 
   @override
   State<HelpButton> createState() => _HelpButtonState();
@@ -60,10 +74,35 @@ class _HelpButtonState extends State<HelpButton> {
         children: [
           IconButton(
             tooltip: context.l10n.helpWhatIsThis,
-            // Teal, the supporting colour: it reads as "tap me for help" and
-            // not as part of the value typed in the field. The icon is small;
-            // the IconButton keeps the tap area at 48.
-            icon: Icon(Icons.help, color: scheme.secondary),
+            // The boards' "?": a small forest circle, light mark. 36 to tap,
+            // so a field's box stays 46 high with it inside.
+            constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+            padding: EdgeInsets.zero,
+            style: IconButton.styleFrom(
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: widget.icon != null
+                ? Icon(widget.icon, color: AppTheme.text)
+                : Container(
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: widget.onDark
+                          ? const Color(0x33FFFFFF)
+                          : scheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Text(
+                      '?',
+                      style: TextStyle(
+                        color: Color(0xFFF4F7F2),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                      ),
+                    ),
+                  ),
             onPressed: _toggle,
           ),
           OverlayPortal(

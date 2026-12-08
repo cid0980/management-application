@@ -11,6 +11,9 @@ import '../../widgets/empty_state.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:solar_icons/solar_icons.dart';
+
+import '../../theme/forest.dart';
 
 import '../../../app/auth_state.dart';
 import '../../../app/nav.dart' show openPage;
@@ -291,28 +294,39 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
   Widget _notReady(BuildContext context, List<PunchSetup> gaps) {
     final l10n = context.l10n;
     final isAdmin = context.read<AuthState>().isAdmin;
-    final theme = Theme.of(context);
     String say(PunchSetup g) => switch (g) {
       PunchSetup.location => l10n.punchGapLocation,
       PunchSetup.hours => l10n.punchGapHours,
       PunchSetup.pay => l10n.punchGapPay,
     };
-    return Card(
+    return Material(
       key: const Key('punch-card'),
+      color: Forest.surface,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Column(
           key: const Key('punch-not-ready'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Icon(Icons.info_outline, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
+                // A plain icon, no round plate behind it (owner, 2026-12-07).
+                const Icon(
+                  SolarIconsOutline.infoCircle,
+                  size: 22,
+                  color: Forest.forest900,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     l10n.punchNotReadyTitle,
-                    style: theme.textTheme.titleMedium,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Forest.ink900,
+                    ),
                   ),
                 ),
               ],
@@ -320,29 +334,69 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             const SizedBox(height: 8),
             for (final g in gaps)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: 4, left: 8),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('•  '),
+                    // A small round dot, drawn: no typed bullet character.
+                    Container(
+                      margin: const EdgeInsets.only(top: 8, right: 10),
+                      width: 5,
+                      height: 5,
+                      decoration: const BoxDecoration(
+                        color: Forest.ink400,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                     Expanded(
-                      child: Text(say(g), key: Key('punch-gap-${g.name}')),
+                      child: Text(
+                        say(g),
+                        key: Key('punch-gap-${g.name}'),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Forest.ink600,
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             if (isAdmin) ...[
-              FilledButton(
-                key: const Key('punch-setup'),
-                onPressed: () =>
-                    openPage(context, '/admin/settings/attendance'),
-                child: Text(l10n.punchOpenSetup),
+              // The design's small pill (like Punch out), not a full-width bar.
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton(
+                  key: const Key('punch-setup'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Forest.forest900,
+                    foregroundColor: Forest.onForest,
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: () =>
+                      openPage(context, '/admin/settings/attendance'),
+                  child: Text(l10n.punchOpenSetup),
+                ),
               ),
               if (gaps.contains(PunchSetup.pay))
-                Text(l10n.punchOwnerSetPay, style: theme.textTheme.bodySmall),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l10n.punchOwnerSetPay,
+                    style: const TextStyle(fontSize: 13, color: Forest.ink600),
+                  ),
+                ),
             ] else
-              Text(l10n.punchAskOwner, style: theme.textTheme.bodyMedium),
+              Text(
+                l10n.punchAskOwner,
+                style: const TextStyle(fontSize: 14, color: Forest.ink600),
+              ),
           ],
         ),
       ),
@@ -351,6 +405,29 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final card = _card(context);
+    if (card is SizedBox) return card;
+    // Home's first block, under its own heading (owner's call, 2026-12-07).
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(2, 0, 0, 10),
+          child: Text(
+            context.l10n.homeAttendance,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Forest.ink900,
+            ),
+          ),
+        ),
+        card,
+      ],
+    );
+  }
+
+  Widget _card(BuildContext context) {
     final repo = attendanceOf(context);
     final me = context.watch<AuthState>().user;
     if (repo == null || me == null) return const SizedBox.shrink();
@@ -401,11 +478,14 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         ? l10n.attInSince(formatTime12(today.last.at.toLocal()))
         : l10n.attOutAt(formatTime12(today.last.at.toLocal()));
     final pending = repo.requests.where((r) => r.uid == me.uid && r.pending);
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
+    final isAdmin = context.read<AuthState>().isAdmin;
+    return Material(
       key: const Key('punch-card'),
+      color: Forest.surface,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -414,64 +494,83 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                 // Green when they are in, quiet when not: the state at a
                 // glance, before the words are read.
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: inNow
-                        ? Colors.green.withValues(alpha: 0.15)
-                        : scheme.primary.withValues(alpha: 0.08),
+                    color: inNow ? Forest.readyBg : Forest.surfaceMuted,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    inNow ? Icons.how_to_reg : Icons.schedule,
-                    size: 21,
-                    color: inNow ? Colors.green.shade800 : AppTheme.primary,
+                    inNow
+                        ? SolarIconsOutline.userCheckRounded
+                        : SolarIconsOutline.clockCircle,
+                    size: 22,
+                    color: inNow ? Forest.readyInk : Forest.forest900,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    status,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        status,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Forest.ink900,
+                        ),
+                      ),
+                      if (today.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        // Counts up every second while they are in.
+                        _WorkedClock(punches: today, running: inNow),
+                      ],
+                      if (pending.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.attWaitingOwner(pending.length),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Forest.ink600,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
+                ),
+                const SizedBox(width: 8),
+                BusyButton(
+                  key: const Key('punch-button'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Forest.forest900,
+                    foregroundColor: Forest.onForest,
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    shape: const StadiumBorder(),
+                  ),
+                  busy: _busy,
+                  busyLabel: _stage == PunchStage.saving
+                      ? l10n.busySavingPunch
+                      : l10n.busyFindingLocation,
+                  onPressed: () =>
+                      _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
+                  label: inNow ? l10n.attPunchOut : l10n.attPunchIn,
                 ),
               ],
             ),
-            if (pending.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 6, left: 52),
-                child: Text(
-                  l10n.attWaitingOwner(pending.length),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            const SizedBox(height: 10),
-            BusyButton(
-              key: const Key('punch-button'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              busy: _busy,
-              busyLabel: _stage == PunchStage.saving
-                  ? l10n.busySavingPunch
-                  : l10n.busyFindingLocation,
-              onPressed: () =>
-                  _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
-              icon: inNow ? Icons.logout : Icons.login,
-              label: inNow ? l10n.attPunchOut : l10n.attPunchIn,
-            ),
             Align(
-              alignment: Alignment.center,
+              alignment: Alignment.centerLeft,
               // The owner does not ask the owner: they add it by hand on
               // their own month (A7).
               child: TextButton.icon(
                 key: const Key('punch-forgot'),
-                icon: const Icon(Icons.history_toggle_off, size: 18),
-                onPressed: context.read<AuthState>().isAdmin
+                style: TextButton.styleFrom(
+                  foregroundColor: Forest.ink600,
+                  padding: const EdgeInsets.only(left: 48, right: 8),
+                ),
+                icon: const Icon(SolarIconsOutline.history, size: 16),
+                onPressed: isAdmin
                     ? () => openPage(
                         context,
                         '/attendance/${context.read<AuthState>().user?.uid ?? ''}',
@@ -484,14 +583,80 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                         pickTime: true,
                       ),
                 label: Text(
-                  context.read<AuthState>().isAdmin
-                      ? l10n.attOwnerForgot
-                      : l10n.attForgot,
+                  isAdmin ? l10n.attOwnerForgot : l10n.attForgot,
+                  style: const TextStyle(fontSize: 13),
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "4 h 35 min 12 s today": the time worked so far, ticking each second
+/// while the person is in, still once they are out.
+class _WorkedClock extends StatefulWidget {
+  const _WorkedClock({required this.punches, required this.running});
+
+  final List<Punch> punches;
+  final bool running;
+
+  @override
+  State<_WorkedClock> createState() => _WorkedClockState();
+}
+
+class _WorkedClockState extends State<_WorkedClock> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_WorkedClock old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    if (widget.running && _tick == null) {
+      _tick = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => setState(() {}),
+      );
+    } else if (!widget.running) {
+      _tick?.cancel();
+      _tick = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final d = workedToday(widget.punches, DateTime.now());
+    String two(int n) => n.toString().padLeft(2, '0');
+    final clock = l10n.homeClock(
+      '${d.inHours}',
+      two(d.inMinutes % 60),
+      two(d.inSeconds % 60),
+    );
+    return Text(
+      l10n.homeWorkedToday(clock),
+      key: const Key('punch-worked'),
+      style: const TextStyle(
+        fontSize: 14,
+        color: Forest.ink600,
+        fontFeatures: [FontFeature.tabularFigures()],
       ),
     );
   }

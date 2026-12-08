@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../form_steps.dart';
+
 import '../customer_pick.dart';
 
 import '../more.dart';
@@ -135,6 +137,36 @@ Sale _completed({
 
 void main() {
   group('a whole-bill discount and the Family / Friends / Regular one', () {
+    testWidgets('the whole-bill discount can be typed as a percent of the '
+        'bill', (tester) async {
+      await pumpSales(tester, const SaleForm());
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      final open = find.byKey(const Key('sale-bill-discount'));
+      await tester.ensureVisible(open);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('bill-discount-percent')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('bill-discount-amount')),
+        '10',
+      );
+      await tester.pumpAndSettle();
+      // 10% of 18,500, and what the bill comes to after it.
+      expect(find.text('₹1,850 off · new total ₹16,650'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('bill-discount-why')),
+        'Regular buyer',
+      );
+      await tester.tap(find.byKey(const Key('bill-discount-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-bill-discount-line')), findsOneWidget);
+      expect(find.textContaining('₹1,850'), findsWidgets);
+    });
+
     testWidgets('the bill discount takes over: the percent steps aside and '
         'its picker is hidden until the bill discount is removed', (
       tester,
@@ -142,27 +174,35 @@ void main() {
       final settings = InMemorySettingsStore();
       addTearDown(settings.dispose);
       await pumpSales(tester, const SaleForm(), settings: settings);
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
       await tester.tap(find.byKey(const Key('pick-sh-1')));
       await tester.pumpAndSettle();
 
+      await reveal(tester, find.byKey(const Key('discount-type-Family')));
       await tester.tap(find.byKey(const Key('discount-type-Family')));
       await tester.pumpAndSettle();
       // 10% of 18,500.
       expect(find.textContaining('1,850'), findsWidgets);
 
+      await reveal(tester, find.byKey(const Key('sale-bill-discount')));
       await tester.ensureVisible(find.byKey(const Key('sale-bill-discount')));
+      await reveal(tester, find.byKey(const Key('sale-bill-discount')));
       await tester.tap(find.byKey(const Key('sale-bill-discount')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('bill-discount-amount')));
       await tester.enterText(
         find.byKey(const Key('bill-discount-amount')),
         '500',
       );
+      await reveal(tester, find.byKey(const Key('bill-discount-why')));
       await tester.enterText(
         find.byKey(const Key('bill-discount-why')),
         'Regular buyer',
       );
+      await reveal(tester, find.byKey(const Key('bill-discount-save')));
       await tester.tap(find.byKey(const Key('bill-discount-save')));
       await tester.pumpAndSettle();
 
@@ -170,9 +210,11 @@ void main() {
       expect(find.byKey(const Key('sale-discount-type')), findsNothing);
       expect(find.textContaining('1,850'), findsNothing);
 
+      await reveal(tester, find.byKey(const Key('sale-bill-discount-remove')));
       await tester.ensureVisible(
         find.byKey(const Key('sale-bill-discount-remove')),
       );
+      await reveal(tester, find.byKey(const Key('sale-bill-discount-remove')));
       await tester.tap(find.byKey(const Key('sale-bill-discount-remove')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('sale-discount-type')), findsOneWidget);
@@ -184,6 +226,7 @@ void main() {
       'offers only sellable handsets, and says why the rest are not',
       (tester) async {
         await pumpSales(tester, const SaleForm());
+        await reveal(tester, find.byKey(const Key('sale-add-stock')));
         await tester.tap(find.byKey(const Key('sale-add-stock')));
         await tester.pumpAndSettle();
 
@@ -202,6 +245,7 @@ void main() {
         const SaleForm(),
         devices: [_device('sh-1', status: kSold)],
       );
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
       expect(find.text('Already sold'), findsOneWidget);
@@ -216,6 +260,7 @@ void main() {
     ) async {
       await pumpSales(tester, const SaleForm());
       tester.view.padding = const FakeViewPadding(top: 48);
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(find.text('In stock')).dy, greaterThan(48));
@@ -224,6 +269,7 @@ void main() {
     testWidgets('rows look tappable: an Add button on what can be picked, '
         'none on what cannot', (tester) async {
       await pumpSales(tester, const SaleForm());
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
       expect(
@@ -235,6 +281,13 @@ void main() {
       );
       // sh-2 is on the bench: shown greyed, with no button.
       expect(find.widgetWithText(FilledButton, 'Add'), findsOneWidget);
+      await reveal(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('pick-sh-1')),
+          matching: find.text('Add'),
+        ),
+      );
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('pick-sh-1')),
@@ -255,14 +308,17 @@ void main() {
           _device('sh-4').copyWith(brand: 'Oppo', model: 'A78'),
         ],
       );
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pick-brand-all')), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('pick-brand-Oppo')));
       await tester.tap(find.byKey(const Key('pick-brand-Oppo')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pick-sh-1')), findsNothing);
       expect(find.byKey(const Key('pick-sh-3')), findsOneWidget);
       expect(find.byKey(const Key('pick-sh-4')), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('pick-brand-all')));
       await tester.tap(find.byKey(const Key('pick-brand-all')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pick-sh-1')), findsOneWidget);
@@ -277,10 +333,12 @@ void main() {
           _device('sh-3').copyWith(brand: 'Oppo', model: 'A17'),
         ],
       );
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pick-sh-1')), findsOneWidget);
       expect(find.byKey(const Key('pick-sh-3')), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('pick-stock-search')));
       await tester.enterText(
         find.byKey(const Key('pick-stock-search')),
         'oppo',
@@ -296,8 +354,10 @@ void main() {
       tester,
     ) async {
       final h = await pumpSales(tester, const SaleForm());
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
       await tester.tap(find.byKey(const Key('pick-sh-1')));
       await tester.pumpAndSettle();
 
@@ -309,10 +369,13 @@ void main() {
       final h = await pumpSales(tester, const SaleForm());
       await addCustomer(tester, 'sale', phone: '9876543210');
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
       await tester.tap(find.byKey(const Key('pick-sh-1')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.text('Keep as draft'));
       await tester.tap(find.text('Keep as draft'));
       await tester.pumpAndSettle();
 
@@ -325,12 +388,16 @@ void main() {
       final h = await pumpSales(tester, const SaleForm());
       await addCustomer(tester, 'sale', phone: '9876543210');
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
       await tester.tap(find.byKey(const Key('pick-sh-1')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
       await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
       await tester.tap(find.text('Complete sale'));
       await tester.pumpAndSettle();
 
@@ -346,6 +413,7 @@ void main() {
       expect(card, findsOneWidget);
       expect(find.text('Ramesh K'), findsOneWidget);
       // Change: the box comes back, empty, and the bill has no customer.
+      await reveal(tester, find.byKey(const Key('sale-customer-change')));
       await tester.tap(find.byKey(const Key('sale-customer-change')));
       await tester.pumpAndSettle();
       expect(card, findsNothing);
@@ -360,11 +428,13 @@ void main() {
         'with them', (tester) async {
       await pumpSales(tester, const SaleForm());
       final search = find.byKey(const Key('sale-customerSearch'));
+      await reveal(tester, search);
       await tester.enterText(search, 'ramesh');
       await tester.pumpAndSettle();
       // The row shows the name with the number under it.
       expect(find.byKey(const Key('customer-c-1')), findsOneWidget);
       expect(find.text('9876543210'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('customer-c-1')));
       await tester.tap(find.byKey(const Key('customer-c-1')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('sale-customer-card')), findsOneWidget);
@@ -373,6 +443,7 @@ void main() {
       // Somebody is picked, so the search box steps aside; Change brings it
       // back.
       expect(search, findsNothing);
+      await reveal(tester, find.byKey(const Key('sale-customer-change')));
       await tester.tap(find.byKey(const Key('sale-customer-change')));
       await tester.pumpAndSettle();
       expect(search, findsOneWidget);
@@ -382,6 +453,7 @@ void main() {
       tester,
     ) async {
       await pumpSales(tester, const SaleForm());
+      await reveal(tester, find.byKey(const Key('sale-customerSearch')));
       await tester.enterText(
         find.byKey(const Key('sale-customerSearch')),
         'Zed Newcomer',
@@ -392,6 +464,7 @@ void main() {
 
     testWidgets('an empty bill cannot be completed', (tester) async {
       final h = await pumpSales(tester, const SaleForm());
+      await reveal(tester, find.text('Complete sale'));
       await tester.tap(find.text('Complete sale'));
       await tester.pumpAndSettle();
       expect(h.sales.sales, isEmpty);
@@ -404,17 +477,23 @@ void main() {
       final h = await pumpSales(tester, const SaleForm());
       await addCustomer(tester, 'sale', phone: '9876543210');
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-line')));
       await tester.tap(find.byKey(const Key('sale-add-line')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('line-description')));
       await tester.enterText(
         find.byKey(const Key('line-description')),
         'Fitting charge',
       );
+      await reveal(tester, find.byKey(const Key('line-price')));
       await tester.enterText(find.byKey(const Key('line-price')), '200');
+      await reveal(tester, find.widgetWithText(FilledButton, 'Add'));
       await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), '200');
       await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
       await tester.tap(find.text('Complete sale'));
       await tester.pumpAndSettle();
 
@@ -449,6 +528,7 @@ void main() {
           prod(id: 'p-2', name: 'Cable', count: 0),
         ],
       );
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
       await tester.tap(find.byKey(const Key('sale-add-product')));
       await tester.pumpAndSettle();
 
@@ -468,8 +548,10 @@ void main() {
           prod(id: 'p-3', name: 'Probe Cable').copyWith(category: 'Cable'),
         ],
       );
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
       await tester.tap(find.byKey(const Key('sale-add-product')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-category-Cable')));
       await tester.tap(find.byKey(const Key('pick-category-Cable')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pick-product-p-1')), findsNothing);
@@ -485,8 +567,10 @@ void main() {
           prod(id: 'p-3', name: 'Probe Cable'),
         ],
       );
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
       await tester.tap(find.byKey(const Key('sale-add-product')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-product-search')));
       await tester.enterText(
         find.byKey(const Key('pick-product-search')),
         'probe',
@@ -504,14 +588,18 @@ void main() {
         const SaleForm(),
         productSeed: [prod()],
       );
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
       await tester.tap(find.byKey(const Key('sale-add-product')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-product-p-1')));
       await tester.tap(find.byKey(const Key('pick-product-p-1')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-product-quantity')));
       await tester.enterText(
         find.byKey(const Key('sale-product-quantity')),
         '3',
       );
+      await reveal(tester, find.byKey(const Key('sale-quantity-add')));
       await tester.tap(find.byKey(const Key('sale-quantity-add')));
       await tester.pumpAndSettle();
 
@@ -530,29 +618,36 @@ void main() {
         const SaleForm(),
         productSeed: [prod(count: 2)],
       );
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
       await tester.tap(find.byKey(const Key('sale-add-product')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-product-p-1')));
       await tester.tap(find.byKey(const Key('pick-product-p-1')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-product-quantity')));
       await tester.enterText(
         find.byKey(const Key('sale-product-quantity')),
         '99',
       );
+      await reveal(tester, find.byKey(const Key('sale-quantity-add')));
       await tester.tap(find.byKey(const Key('sale-quantity-add')));
       await tester.pumpAndSettle();
       expect(find.text('Only 2 left — that is all there is'), findsOneWidget);
       expect(find.textContaining('₹199 ×'), findsNothing);
 
+      await reveal(tester, find.byKey(const Key('sale-product-quantity')));
       await tester.enterText(
         find.byKey(const Key('sale-product-quantity')),
         '2',
       );
+      await reveal(tester, find.byKey(const Key('sale-quantity-add')));
       await tester.tap(find.byKey(const Key('sale-quantity-add')));
       await tester.pumpAndSettle();
       expect(find.textContaining('₹199 × 2'), findsOneWidget);
       expect(h.products.byId('p-1')!.stockCount, 2);
 
       // Added again, the picker counts what the bill already takes.
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
       await tester.tap(find.byKey(const Key('sale-add-product')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pick-product-p-1')), findsNothing);
@@ -567,18 +662,24 @@ void main() {
       );
       await addCustomer(tester, 'sale', phone: '9876543210');
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
       await tester.tap(find.byKey(const Key('sale-add-product')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-product-p-1')));
       await tester.tap(find.byKey(const Key('pick-product-p-1')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-product-quantity')));
       await tester.enterText(
         find.byKey(const Key('sale-product-quantity')),
         '3',
       );
+      await reveal(tester, find.byKey(const Key('sale-quantity-add')));
       await tester.tap(find.byKey(const Key('sale-quantity-add')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
       await tester.enterText(find.byKey(const Key('sale-paid')), '597');
       await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
       await tester.tap(find.text('Complete sale'));
       await tester.pumpAndSettle();
 
@@ -739,6 +840,7 @@ void main() {
       );
       // Shown, then refused with a reason: "no way to do this" and "you may
       // not do this" are different answers to give at a counter.
+      await reveal(tester, find.text('Collect ₹600'));
       await tester.tap(find.text('Collect ₹600'));
       await tester.pumpAndSettle();
       expect(find.text('Only an admin may collect a balance'), findsOneWidget);
@@ -754,9 +856,12 @@ void main() {
         seed: [_completed(total: 1000, paid: 400)],
         isAdmin: true,
       );
+      await reveal(tester, find.text('Collect ₹600'));
       await tester.tap(find.text('Collect ₹600'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('collect-amount')));
       await tester.enterText(find.byKey(const Key('collect-amount')), '200');
+      await reveal(tester, find.widgetWithText(FilledButton, 'Collect'));
       await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
       await tester.pumpAndSettle();
 
@@ -771,9 +876,12 @@ void main() {
         seed: [_completed(total: 1000, paid: 400)],
         isAdmin: true,
       );
+      await reveal(tester, find.text('Collect ₹600'));
       await tester.tap(find.text('Collect ₹600'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('collect-amount')));
       await tester.enterText(find.byKey(const Key('collect-amount')), '5000');
+      await reveal(tester, find.widgetWithText(FilledButton, 'Collect'));
       await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
       await tester.pumpAndSettle();
 

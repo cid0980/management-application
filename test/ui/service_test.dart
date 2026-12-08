@@ -3,6 +3,8 @@ import 'package:fm_shop/domain/sales/sale.dart' show Collection;
 import 'package:fm_shop/domain/service/next_step.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../form_steps.dart';
+
 import '../customer_pick.dart';
 
 import '../more.dart';
@@ -115,8 +117,10 @@ Future<InMemoryServiceStore> pumpService(
 /// The bottom bar's "More" sheet, and one row of it (the page keeps one big
 /// button, the next step; everything else is in More).
 Future<void> moreRow(WidgetTester tester, String key) async {
+  await reveal(tester, find.byKey(const Key('repair-more')));
   await tester.tap(find.byKey(const Key('repair-more')));
   await tester.pumpAndSettle();
+  await reveal(tester, find.byKey(Key(key)));
   await tester.tap(find.byKey(Key(key)));
   await tester.pumpAndSettle();
 }
@@ -141,13 +145,14 @@ void main() {
           ),
         ],
       );
-      // Closed beats overdue: the Overdue tab is empty and the row reads as
-      // finished.
-      expect(chipLabelled('Overdue 0'), findsOneWidget);
+      // Closed beats overdue: the Late tab (Overdue, shortened on its chip)
+      // is empty and the row reads as finished.
+      expect(chipLabelled('Late 0'), findsOneWidget);
       await tapTab(tester, 'Completed 1');
       // Its own status, and no "Overdue" alarm pill on the row.
       expect(find.widgetWithText(StatusPill, 'Completed'), findsOneWidget);
       expect(find.widgetWithText(StatusPill, 'Overdue'), findsNothing);
+      expect(find.textContaining('late'), findsNothing);
     });
 
     testWidgets('an overdue job is in Overdue and reads as an alarm', (
@@ -163,8 +168,9 @@ void main() {
           ),
         ],
       );
-      expect(chipLabelled('Overdue 1'), findsOneWidget);
-      expect(find.widgetWithText(StatusPill, 'Overdue'), findsOneWidget);
+      expect(chipLabelled('Late 1'), findsOneWidget);
+      // The alarm pill says how late.
+      expect(find.widgetWithText(StatusPill, '2 days late'), findsOneWidget);
     });
 
     testWidgets('a status this build has never seen shows as itself', (
@@ -214,6 +220,7 @@ void main() {
       );
       final tab = find.byKey(const Key('service-tab-Mine'));
       expect(tab, findsOneWidget);
+      await reveal(tester, tab);
       await tester.tap(tab);
       await tester.pumpAndSettle();
       expect(find.text('Samsung Mine Open'), findsOneWidget);
@@ -223,6 +230,7 @@ void main() {
 
     testWidgets('search covers the order number and the IMEI', (tester) async {
       await pumpService(tester, const ServiceListScreen(), seed: [_o('a')]);
+      await reveal(tester, find.byKey(const Key('service-search')));
       await tester.enterText(
         find.byKey(const Key('service-search')),
         '354879104523681',
@@ -230,6 +238,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Samsung Galaxy M14'), findsOneWidget);
 
+      await reveal(tester, find.byKey(const Key('service-search')));
       await tester.enterText(find.byKey(const Key('service-search')), 'iphone');
       await tester.pumpAndSettle();
       expect(find.textContaining('No match'), findsOneWidget);
@@ -238,8 +247,10 @@ void main() {
 
   group('the status sheet (More > Change status)', () {
     Future<void> openStatuses(WidgetTester tester) async {
+      await reveal(tester, find.byKey(const Key('repair-more')));
       await tester.tap(find.byKey(const Key('repair-more')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('more-status')));
       await tester.tap(find.byKey(const Key('more-status')));
       await tester.pumpAndSettle();
     }
@@ -293,6 +304,7 @@ void main() {
         seed: [_o('a')],
       );
       await openStatuses(tester);
+      await reveal(tester, find.byKey(const Key('status-Parts Awaiting')));
       await tester.tap(find.byKey(const Key('status-Parts Awaiting')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.status, 'Parts Awaiting');
@@ -350,12 +362,15 @@ void main() {
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a', status: 'Received', finalPrice: 1800)],
       );
+      await reveal(tester, find.byKey(const Key('next-step-start')));
       await tester.tap(find.byKey(const Key('next-step-start')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.status, 'In Progress');
+      await reveal(tester, find.byKey(const Key('mark-ready')));
       await tester.tap(find.byKey(const Key('mark-ready')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.status, 'Ready');
+      await reveal(tester, find.byKey(const Key('hand-back')));
       await tester.tap(find.byKey(const Key('hand-back')));
       await tester.pumpAndSettle();
       expect(find.byType(HandOverPage), findsOneWidget);
@@ -369,6 +384,7 @@ void main() {
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a', status: 'Parts Awaiting')],
       );
+      await reveal(tester, find.byKey(const Key('next-step-resume')));
       await tester.tap(find.byKey(const Key('next-step-resume')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.status, 'In Progress');
@@ -392,6 +408,7 @@ void main() {
       ]) {
         expect(find.text(label), findsNothing, reason: label);
       }
+      await reveal(tester, find.byKey(const Key('repair-more')));
       await tester.tap(find.byKey(const Key('repair-more')));
       await tester.pumpAndSettle();
       for (final key in [
@@ -415,6 +432,7 @@ void main() {
         seed: [_o('a', status: 'Completed', finalPrice: 1800)],
       );
       expect(find.byKey(const Key('print-final-bill')), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('repair-more')));
       await tester.tap(find.byKey(const Key('repair-more')));
       await tester.pumpAndSettle();
       // Nothing to change on a closed job.
@@ -446,9 +464,11 @@ void main() {
     Future<void> openHandOver(WidgetTester tester) async {
       // Two steps, as a person takes them: mark it ready, then hand it back.
       if (find.byKey(const Key('mark-ready')).evaluate().isNotEmpty) {
+        await reveal(tester, find.byKey(const Key('mark-ready')));
         await tester.tap(find.byKey(const Key('mark-ready')));
         await tester.pumpAndSettle();
       }
+      await reveal(tester, find.byKey(const Key('hand-back')));
       await tester.tap(find.byKey(const Key('hand-back')));
       await tester.pumpAndSettle();
       expect(find.byType(HandOverPage), findsOneWidget);
@@ -457,7 +477,9 @@ void main() {
     Future<void> tickAll(WidgetTester tester) async {
       for (final e in checklistEntries(_checklist)) {
         final row = find.byKey(Key('handover-${e.key}'));
+        await reveal(tester, row);
         await tester.ensureVisible(row);
+        await reveal(tester, row);
         await tester.tap(row);
         await tester.pumpAndSettle();
       }
@@ -475,6 +497,7 @@ void main() {
       expect(find.text('Display OK'), findsOneWidget);
       expect(find.text('0 of 2 ticked'), findsOneWidget);
       // Never greyed out: pressed early, it says what is left, in red.
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.closed, isFalse);
@@ -492,8 +515,10 @@ void main() {
       await openHandOver(tester);
       await tickAll(tester);
       expect(find.text('Hand over · collect ₹1,800'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('handover-pay-UPI')));
       await tester.tap(find.byKey(const Key('handover-pay-UPI')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
 
@@ -513,13 +538,17 @@ void main() {
       );
       await openHandOver(tester);
       await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-part-due')));
       await tester.ensureVisible(find.byKey(const Key('handover-part-due')));
+      await reveal(tester, find.byKey(const Key('handover-part-due')));
       await tester.tap(find.byKey(const Key('handover-part-due')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('handover-paid-now')));
       await tester.enterText(find.byKey(const Key('handover-paid-now')), '500');
       await tester.pumpAndSettle();
       expect(find.text('Left due: ₹1,300'), findsOneWidget);
       expect(find.text('Hand over · ₹1,300 left due'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
 
@@ -542,9 +571,12 @@ void main() {
       );
       await openHandOver(tester);
       await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-part-due')));
       await tester.ensureVisible(find.byKey(const Key('handover-part-due')));
+      await reveal(tester, find.byKey(const Key('handover-part-due')));
       await tester.tap(find.byKey(const Key('handover-part-due')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
       final o = store.byId('a')!;
@@ -563,14 +595,18 @@ void main() {
       );
       await openHandOver(tester);
       await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-part-due')));
       await tester.ensureVisible(find.byKey(const Key('handover-part-due')));
+      await reveal(tester, find.byKey(const Key('handover-part-due')));
       await tester.tap(find.byKey(const Key('handover-part-due')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('handover-paid-now')));
       await tester.enterText(
         find.byKey(const Key('handover-paid-now')),
         '2500',
       );
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
       expect(find.text('That is more than is owed'), findsOneWidget);
@@ -587,9 +623,11 @@ void main() {
         );
         await openHandOver(tester);
         expect(find.text('1400'), findsOneWidget);
+        await reveal(tester, find.byKey(const Key('handover-price')));
         await tester.enterText(find.byKey(const Key('handover-price')), '1600');
         await tester.pumpAndSettle();
         await tickAll(tester);
+        await reveal(tester, find.byKey(const Key('handover-confirm')));
         await tester.tap(find.byKey(const Key('handover-confirm')));
         await tester.pumpAndSettle();
         expect(store.byId('a')!.finalPrice, 1600);
@@ -607,7 +645,9 @@ void main() {
         isAdmin: true,
       );
       await openHandOver(tester);
+      await reveal(tester, find.byKey(const Key('handover-raw')));
       await tester.enterText(find.byKey(const Key('handover-raw')), '300');
+      await reveal(tester, find.byKey(const Key('handover-outside')));
       await tester.enterText(find.byKey(const Key('handover-outside')), '200');
       await tester.pumpAndSettle();
       expect(
@@ -618,6 +658,7 @@ void main() {
         findsOneWidget,
       );
       await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.rawMaterialCost, 300);
@@ -646,11 +687,16 @@ void main() {
         seed: [_o('a')],
         isAdmin: true,
       );
+      await reveal(tester, find.byKey(const Key('repair-edit-costs')));
       await tester.ensureVisible(find.byKey(const Key('repair-edit-costs')));
+      await reveal(tester, find.byKey(const Key('repair-edit-costs')));
       await tester.tap(find.byKey(const Key('repair-edit-costs')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('costs-raw')));
       await tester.enterText(find.byKey(const Key('costs-raw')), '450');
+      await reveal(tester, find.byKey(const Key('costs-outside')));
       await tester.enterText(find.byKey(const Key('costs-outside')), '150');
+      await reveal(tester, find.byKey(const Key('costs-save')));
       await tester.tap(find.byKey(const Key('costs-save')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.rawMaterialCost, 450);
@@ -667,18 +713,25 @@ void main() {
         isAdmin: true,
       );
       // The cost, and who: a new name is added to the shop's list.
+      await reveal(tester, find.byKey(const Key('repair-edit-costs')));
       await tester.ensureVisible(find.byKey(const Key('repair-edit-costs')));
+      await reveal(tester, find.byKey(const Key('repair-edit-costs')));
       await tester.tap(find.byKey(const Key('repair-edit-costs')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('costs-outside')));
       await tester.enterText(find.byKey(const Key('costs-outside')), '500');
+      await reveal(tester, find.byKey(const Key('new-outside-person')));
       await tester.tap(find.byKey(const Key('new-outside-person')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('new-value')));
       await tester.enterText(
         find.byKey(const Key('new-value')),
         'Raju Chip Works',
       );
+      await reveal(tester, find.byKey(const Key('new-value-save')));
       await tester.tap(find.byKey(const Key('new-value-save')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('costs-save')));
       await tester.tap(find.byKey(const Key('costs-save')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.outsideLabourCost, 500);
@@ -689,26 +742,33 @@ void main() {
 
       // Nothing paid yet: all of it is still owed.
       expect(store.byId('a')!.outsideLabourOwed, 500);
+      await reveal(tester, find.byKey(const Key('repair-pay-outside')));
       await tester.ensureVisible(find.byKey(const Key('repair-pay-outside')));
+      await reveal(tester, find.byKey(const Key('repair-pay-outside')));
       await tester.tap(find.byKey(const Key('repair-pay-outside')));
       await tester.pumpAndSettle();
 
       // More than is owed is refused on the sheet.
+      await reveal(tester, find.byKey(const Key('outside-pay-amount')));
       await tester.enterText(
         find.byKey(const Key('outside-pay-amount')),
         '900',
       );
+      await reveal(tester, find.byKey(const Key('outside-pay-save')));
       await tester.tap(find.byKey(const Key('outside-pay-save')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.outsideLabourPayments, isEmpty);
       expect(find.textContaining('more than is owed'), findsOneWidget);
 
       // Part now, by UPI.
+      await reveal(tester, find.byKey(const Key('outside-pay-amount')));
       await tester.enterText(
         find.byKey(const Key('outside-pay-amount')),
         '300',
       );
+      await reveal(tester, find.byKey(const Key('outside-pay-method-UPI')));
       await tester.tap(find.byKey(const Key('outside-pay-method-UPI')));
+      await reveal(tester, find.byKey(const Key('outside-pay-save')));
       await tester.tap(find.byKey(const Key('outside-pay-save')));
       await tester.pumpAndSettle();
       var o = store.byId('a')!;
@@ -719,10 +779,13 @@ void main() {
       expect(o.outsideLabourOwed, 200);
 
       // The rest, in cash: nothing left to pay, so the button goes.
+      await reveal(tester, find.byKey(const Key('repair-pay-outside')));
       await tester.ensureVisible(find.byKey(const Key('repair-pay-outside')));
+      await reveal(tester, find.byKey(const Key('repair-pay-outside')));
       await tester.tap(find.byKey(const Key('repair-pay-outside')));
       await tester.pumpAndSettle();
       expect(find.text('Raju Chip Works'), findsWidgets);
+      await reveal(tester, find.byKey(const Key('outside-pay-save')));
       await tester.tap(find.byKey(const Key('outside-pay-save')));
       await tester.pumpAndSettle();
       o = store.byId('a')!;
@@ -738,9 +801,12 @@ void main() {
         seed: [_o('a').copyWith(outsideLabourCost: 400)],
         isAdmin: true,
       );
+      await reveal(tester, find.byKey(const Key('repair-pay-outside')));
       await tester.ensureVisible(find.byKey(const Key('repair-pay-outside')));
+      await reveal(tester, find.byKey(const Key('repair-pay-outside')));
       await tester.tap(find.byKey(const Key('repair-pay-outside')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('outside-pay-save')));
       await tester.tap(find.byKey(const Key('outside-pay-save')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.outsideLabourPayments, isEmpty);
@@ -764,10 +830,14 @@ void main() {
         ],
         isAdmin: true,
       );
+      await reveal(tester, find.byKey(const Key('repair-edit-costs')));
       await tester.ensureVisible(find.byKey(const Key('repair-edit-costs')));
+      await reveal(tester, find.byKey(const Key('repair-edit-costs')));
       await tester.tap(find.byKey(const Key('repair-edit-costs')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('costs-outside')));
       await tester.enterText(find.byKey(const Key('costs-outside')), '100');
+      await reveal(tester, find.byKey(const Key('costs-save')));
       await tester.tap(find.byKey(const Key('costs-save')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.outsideLabourCost, 400);
@@ -784,7 +854,9 @@ void main() {
       );
       await openHandOver(tester);
       await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-price')));
       await tester.enterText(find.byKey(const Key('handover-price')), '');
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.closed, isFalse);
@@ -800,10 +872,12 @@ void main() {
         seed: [_o('a')],
       );
       expect(find.text('Before hand-over'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('handover-card')));
       await tester.tap(find.byKey(const Key('handover-card')));
       await tester.pumpAndSettle();
       expect(find.byType(HandOverPage), findsOneWidget);
       // Back returns to the repair, nothing changed.
+      await reveal(tester, find.byKey(const Key('form-close')));
       await tester.tap(find.byKey(const Key('form-close')));
       await tester.pumpAndSettle();
       expect(find.byType(HandOverPage), findsNothing);
@@ -822,7 +896,9 @@ void main() {
       // From the bottom, not a box in the middle.
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
+      await reveal(tester, find.byKey(const Key('charge-amount')));
       await tester.enterText(find.byKey(const Key('charge-amount')), '1800');
+      await reveal(tester, find.widgetWithText(FilledButton, 'Set'));
       await tester.tap(find.widgetWithText(FilledButton, 'Set'));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.finalPrice, 1800);
@@ -830,6 +906,7 @@ void main() {
       await openHandOver(tester);
       expect(find.text('1800'), findsOneWidget);
       await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.closed, isTrue);
@@ -868,10 +945,12 @@ void main() {
         seed: [_o('a')],
       );
       await moreRow(tester, 'more-return');
+      await reveal(tester, find.byKey(const Key('return-reason')));
       await tester.enterText(
         find.byKey(const Key('return-reason')),
         'Beyond repair',
       );
+      await reveal(tester, find.widgetWithText(FilledButton, 'Return it'));
       await tester.tap(find.widgetWithText(FilledButton, 'Return it'));
       await tester.pumpAndSettle();
 
@@ -887,10 +966,12 @@ void main() {
         seed: [_o('a')],
       );
       await moreRow(tester, 'more-return');
+      await reveal(tester, find.byKey(const Key('return-reason')));
       await tester.enterText(
         find.byKey(const Key('return-reason')),
         'Beyond repair',
       );
+      await reveal(tester, find.widgetWithText(FilledButton, 'Return it'));
       await tester.tap(find.widgetWithText(FilledButton, 'Return it'));
       await tester.pumpAndSettle();
       expect(find.text('Tell the customer on WhatsApp?'), findsOneWidget);
@@ -1046,17 +1127,22 @@ void main() {
   group('adding an option from the repair form (+ New)', () {
     Future<void> openForm(WidgetTester tester) async {
       await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
     }
 
     Future<void> addNew(WidgetTester tester, String key, String value) async {
       final chip = find.byKey(Key(key));
+      await reveal(tester, chip);
       await tester.ensureVisible(chip);
       await tester.pumpAndSettle();
+      await reveal(tester, chip);
       await tester.tap(chip);
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('new-value')));
       await tester.enterText(find.byKey(const Key('new-value')), value);
+      await reveal(tester, find.byKey(const Key('new-value-save')));
       await tester.tap(find.byKey(const Key('new-value-save')));
       await tester.pumpAndSettle();
     }
@@ -1069,6 +1155,7 @@ void main() {
       await addNew(tester, 'new-complaint', 'Battery dropping');
       expect(find.byKey(const Key('similar-title')), findsOneWidget);
       expect(find.text('Use “Battery draining”'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('similar-add-new')));
       await tester.tap(find.byKey(const Key('similar-add-new')));
       await tester.pumpAndSettle();
       expect(
@@ -1091,6 +1178,10 @@ void main() {
           .list(OptionKind.complaintTypes)
           .length;
       await addNew(tester, 'new-complaint', 'Battery dropping');
+      await reveal(
+        tester,
+        find.byKey(const Key('similar-use-Battery draining')),
+      );
       await tester.tap(find.byKey(const Key('similar-use-Battery draining')));
       await tester.pumpAndSettle();
       expect(
@@ -1145,33 +1236,42 @@ void main() {
       // The job card and the final bill are both built from these, so a
       // complaint typed once has to be findable the next time.
       final store = await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
 
       await addCustomer(tester, 'service', phone: '9876543210');
+      await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
+      await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
       await tester.pumpAndSettle();
 
       // Typed into the find box, as at the counter: the row is one line.
+      await reveal(tester, find.byKey(const Key('service-complaintFind')));
       await tester.enterText(
         find.byKey(const Key('service-complaintFind')),
         'charging',
       );
       await tester.pumpAndSettle();
       final complaint = find.widgetWithText(FilterChip, 'Not charging');
+      await reveal(tester, complaint);
       await tester.ensureVisible(complaint);
       await tester.pumpAndSettle();
+      await reveal(tester, complaint);
       await tester.tap(complaint);
       await tester.pumpAndSettle();
 
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
       );
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.ensureVisible(save);
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
 
@@ -1187,6 +1287,7 @@ void main() {
       tester,
     ) async {
       await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       bool shows(String text) => find
@@ -1204,6 +1305,7 @@ void main() {
       }
 
       // It starts at 3 days, 6 PM, and that choice is shown as picked.
+      await reveal(tester, find.byKey(const Key('service-expectedAt')));
       expect(shows(day(3)), isTrue);
       // The time has its own button, on the 12-hour clock.
       expect(shows('6:00\u00A0PM'), isTrue);
@@ -1213,15 +1315,24 @@ void main() {
         ('promise-7', 7),
       ]) {
         final chip = find.byKey(Key(key));
+        await reveal(tester, chip);
         await tester.ensureVisible(chip);
+        await reveal(tester, chip);
         await tester.tap(chip);
         await tester.pumpAndSettle();
         expect(shows(day(n)), isTrue, reason: key);
       }
       final time = find.byKey(const Key('service-expectedAt-time'));
+      await reveal(tester, time);
       await tester.ensureVisible(time);
+      await reveal(tester, time);
       await tester.tap(time);
       await tester.pumpAndSettle();
+      // Now comes first, so 2 PM may be off to the right.
+      await reveal(tester, find.byKey(const Key('time-14')));
+      await tester.ensureVisible(find.byKey(const Key('time-14')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('time-14')));
       await tester.tap(find.byKey(const Key('time-14')));
       await tester.pumpAndSettle();
       expect(shows('2:00\u00A0PM'), isTrue);
@@ -1231,8 +1342,10 @@ void main() {
 
     testWidgets("only the chosen brand's models are suggested", (tester) async {
       await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Apple');
       await tester.pumpAndSettle();
 
@@ -1258,13 +1371,16 @@ void main() {
           ),
         ],
       );
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Redmi');
       await tester.pumpAndSettle();
       expect(find.widgetWithText(ChoiceChip, 'Note 13'), findsOneWidget);
 
       // A brand with nothing at all says how the row fills.
+      await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Lava');
       await tester.pumpAndSettle();
       expect(find.textContaining('No Lava models saved yet'), findsOneWidget);
@@ -1274,19 +1390,24 @@ void main() {
       tester,
     ) async {
       final store = await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       await addCustomer(tester, 'service', phone: '9876543210');
+      await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
+      await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
       await tester.pumpAndSettle();
 
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
       );
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
 
@@ -1304,6 +1425,7 @@ void main() {
     testWidgets('the scan card is the first thing on the form, above the '
         'customer', (tester) async {
       await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       final card = find.byKey(const Key('imei-top-card'));
@@ -1325,6 +1447,7 @@ void main() {
       // A repair's phone is in the hand: if it switches on, *#06# shows the
       // IMEI barcode on its screen.
       await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       expect(
@@ -1360,9 +1483,11 @@ void main() {
         ),
       ],
     );
+    await reveal(tester, find.text('New repair'));
     await tester.tap(find.text('New repair'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('warranty-hit')), findsNothing);
+    await reveal(tester, find.byKey(const Key('service-imei')));
     await tester.enterText(
       find.byKey(const Key('service-imei')),
       '356789012345678',
@@ -1380,6 +1505,7 @@ void main() {
       const ServiceDetailScreen(id: 'a'),
       seed: [_o('a', finalPrice: 1800)],
     );
+    await reveal(tester, find.byKey(const Key('mark-ready')));
     await tester.tap(find.byKey(const Key('mark-ready')));
     await tester.pump();
     await tester.pump();
@@ -1395,6 +1521,7 @@ void main() {
       const ServiceDetailScreen(id: 'a'),
       seed: [_o('a', finalPrice: 1800)],
     );
+    await reveal(tester, find.byKey(const Key('mark-ready')));
     await tester.tap(find.byKey(const Key('mark-ready')));
     await tester.pumpAndSettle();
     expect(store.byId('a')!.status, 'Ready');
@@ -1422,6 +1549,7 @@ void main() {
     );
     expect(find.text('Where is it now?'), findsOneWidget);
     expect(find.byKey(const Key('track-1')), findsOneWidget);
+    await reveal(tester, find.byKey(const Key('mark-ready')));
     await tester.tap(find.byKey(const Key('mark-ready')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('track-2')), findsOneWidget);
@@ -1463,35 +1591,47 @@ void main() {
       tester,
     ) async {
       final store = await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       await addCustomer(tester, 'service', phone: '9876543210');
+      await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
+      await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
+      await reveal(tester, find.byKey(const Key('service-complaintFind')));
       await tester.enterText(
         find.byKey(const Key('service-complaintFind')),
         'charging',
       );
       await tester.pumpAndSettle();
       final complaint = find.widgetWithText(FilterChip, 'Not charging');
+      await reveal(tester, complaint);
       await tester.ensureVisible(complaint);
+      await reveal(tester, complaint);
       await tester.tap(complaint);
       await tester.pumpAndSettle();
       // No free typing: the box is gone, the people are there — the owner
       // or whoever is signed in too, marked as themselves.
+      await reveal(tester, find.byKey(const Key('service-technician')));
       expect(find.byKey(const Key('service-technician')), findsOneWidget);
       expect(find.textContaining('(me)'), findsOneWidget);
       final person = personChip().first;
+      await reveal(tester, person);
       await tester.ensureVisible(person);
+      await reveal(tester, person);
       await tester.tap(person);
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
       );
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.ensureVisible(save);
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
       final o = store.orders.single;
@@ -1501,20 +1641,27 @@ void main() {
     });
 
     Future<void> fillNewRepair(WidgetTester tester) async {
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       await addCustomer(tester, 'service', phone: '9876543210');
+      await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
+      await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), 'X9b');
+      await reveal(tester, find.byKey(const Key('service-complaintFind')));
       await tester.enterText(
         find.byKey(const Key('service-complaintFind')),
         'charging',
       );
       await tester.pumpAndSettle();
       final complaint = find.widgetWithText(FilterChip, 'Not charging');
+      await reveal(tester, complaint);
       await tester.ensureVisible(complaint);
+      await reveal(tester, complaint);
       await tester.tap(complaint);
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
@@ -1527,7 +1674,9 @@ void main() {
       final store = await pumpService(tester, const ServiceListScreen());
       await fillNewRepair(tester);
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.ensureVisible(save);
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
       final o = store.orders.single;
@@ -1539,11 +1688,15 @@ void main() {
       final store = await pumpService(tester, const ServiceListScreen());
       await fillNewRepair(tester);
       final none = find.byKey(const Key('technician-none'));
+      await reveal(tester, none);
       await tester.ensureVisible(none);
+      await reveal(tester, none);
       await tester.tap(none);
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.ensureVisible(save);
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(store.orders.single.technicianUid, isEmpty);
@@ -1558,8 +1711,10 @@ void main() {
         isAdmin: true,
       );
       expect(find.text('Suresh (not linked)'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('technician-change')));
       await tester.tap(find.byKey(const Key('technician-change')));
       await tester.pumpAndSettle();
+      await reveal(tester, personChip().first);
       await tester.tap(personChip().first);
       await tester.pumpAndSettle();
       final o = store.byId('a')!;
@@ -1589,6 +1744,7 @@ void main() {
     );
     expect(find.byKey(const Key('lock-card')), findsOneWidget);
     expect(find.byKey(const Key('lock-pattern')), findsNothing);
+    await reveal(tester, find.byKey(const Key('lock-show')));
     await tester.tap(find.byKey(const Key('lock-show')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('lock-pattern')), findsOneWidget);
@@ -1601,6 +1757,7 @@ void main() {
       seed: [_o('a').copyWith(lockType: 'PIN', lockValue: '4417')],
     );
     expect(find.text('4417'), findsNothing);
+    await reveal(tester, find.byKey(const Key('lock-show')));
     await tester.tap(find.byKey(const Key('lock-show')));
     await tester.pumpAndSettle();
     expect(find.text('4417'), findsOneWidget);
@@ -1618,9 +1775,12 @@ void main() {
         Scaffold(body: ServiceIntakeForm(existing: order)),
         seed: [order],
       );
+      await reveal(tester, find.byKey(const Key('intake-photo-strip')));
       expect(find.byKey(const Key('intake-photo-strip')), findsOneWidget);
       expect(find.byKey(const Key('intake-photo-0')), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('service-save')));
       await tester.ensureVisible(find.byKey(const Key('service-save')));
+      await reveal(tester, find.byKey(const Key('service-save')));
       await tester.tap(find.byKey(const Key('service-save')));
       await tester.pumpAndSettle();
       expect(store.byId('a')!.photos, ['fs://shops/s1/photos/202611/1.jpg']);
@@ -1676,6 +1836,26 @@ void main() {
     expect(find.text('Yesterday'), findsNothing);
   });
 
+  testWidgets('a half-typed repair comes back when the form opens again', (
+    tester,
+  ) async {
+    // The form's own first change (the technician filled in at the start)
+    // used to save the new, near-empty form over the draft before it was
+    // read: closing a half-typed repair lost it (seen on the phone).
+    final drafts = InMemoryDraftStore();
+    await drafts.write(draftKey('service'), {
+      'brand': 'Samsung',
+      'model': 'Galaxy A54',
+      'imei': '356789104523871',
+    });
+    await pumpService(tester, const ServiceIntakeForm(), drafts: drafts);
+    expect(find.text('Samsung'), findsWidgets);
+    expect(find.text('Galaxy A54'), findsWidgets);
+    expect(find.text('356789104523871'), findsOneWidget);
+    final kept = await drafts.read(draftKey('service'));
+    expect(kept?.values['brand'], 'Samsung');
+  });
+
   group('several phones in one visit', () {
     Future<void> fillPhone(
       WidgetTester tester,
@@ -1686,20 +1866,26 @@ void main() {
       if (phone) {
         await addCustomer(tester, 'service', phone: '9876543210');
       }
+      await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), brand);
+      await reveal(tester, find.byKey(const Key('service-model')));
       await tester.enterText(find.byKey(const Key('service-model')), model);
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('service-complaintFind')));
       await tester.enterText(
         find.byKey(const Key('service-complaintFind')),
         'charging',
       );
       await tester.pumpAndSettle();
       final complaint = find.widgetWithText(FilterChip, 'Not charging');
+      await reveal(tester, complaint);
       await tester.ensureVisible(complaint);
       await tester.pumpAndSettle();
+      await reveal(tester, complaint);
       await tester.tap(complaint);
       await tester.pumpAndSettle();
       // The estimate is required.
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
@@ -1710,22 +1896,27 @@ void main() {
     testWidgets('Save & add another phone: the customer is typed once and '
         'both jobs share the visit', (tester) async {
       final store = await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       await fillPhone(tester, 'Honor', 'X9b');
+      await reveal(tester, find.byKey(const Key('service-save-another')));
       await tester.tap(find.byKey(const Key('service-save-another')));
       await tester.pumpAndSettle();
 
       // A fresh form for the same customer, saying so.
       expect(find.byKey(const Key('service-visit-banner')), findsOneWidget);
       await fillPhone(tester, 'Vivo', 'Y21', phone: false);
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
       );
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.ensureVisible(save);
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
 
@@ -1741,16 +1932,20 @@ void main() {
     testWidgets("a known number fills the customer's name without tapping the "
         'match (FM #18)', (tester) async {
       final store = await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       await fillPhone(tester, 'Honor', 'X9b');
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
       );
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.ensureVisible(save);
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(store.orders.single.customerName, isNotEmpty);
@@ -1771,17 +1966,21 @@ void main() {
       await lastBook.save(
         const Customer(id: 'c-sita', name: 'Sita', phone: '9444400002'),
       );
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
 
       final search = find.byKey(const Key('service-customerSearch'));
+      await reveal(tester, search);
       await tester.ensureVisible(search);
+      await reveal(tester, search);
       await tester.enterText(search, 'rav');
       await tester.pumpAndSettle();
       // Only the matching person, with their number to tell people apart.
       expect(find.byKey(const Key('customer-c-ravi')), findsOneWidget);
       expect(find.byKey(const Key('customer-c-sita')), findsNothing);
 
+      await reveal(tester, find.byKey(const Key('customer-c-ravi')));
       await tester.tap(find.byKey(const Key('customer-c-ravi')));
       await tester.pumpAndSettle();
       // The person is on the card with their number; the box steps aside.
@@ -1790,6 +1989,7 @@ void main() {
       expect(find.text('9444400001'), findsOneWidget);
       expect(search, findsNothing);
       // Their address is under "More details", split into its boxes.
+      await reveal(tester, find.byKey(const Key('service-customer-more')));
       await tester.tap(find.byKey(const Key('service-customer-more')));
       await tester.pumpAndSettle();
       String text(String f) =>
@@ -1806,42 +2006,70 @@ void main() {
         await lastBook.save(
           const Customer(id: 'c-ravi', name: 'Ravi Kumar', phone: '9444400001'),
         );
+        await reveal(tester, find.text('New repair'));
         await tester.tap(find.text('New repair'));
         await tester.pumpAndSettle();
         final search = find.byKey(const Key('service-customerSearch'));
+        await reveal(tester, search);
         await tester.ensureVisible(search);
+        await reveal(tester, search);
         await tester.enterText(search, '94444');
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('customer-c-ravi')), findsOneWidget);
+        await reveal(tester, search);
         await tester.enterText(search, 'Zed Newcomer');
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('customer-c-ravi')), findsNothing);
         expect(find.byKey(const Key('service-add-customer')), findsOneWidget);
+        // A screen reader finds it too, as a button.
+        final handle = tester.ensureSemantics();
+        expect(
+          tester.getSemantics(find.byKey(const Key('service-add-customer'))),
+          matchesSemantics(
+            label: 'Add "Zed Newcomer" as a new customer',
+            isButton: true,
+            hasTapAction: true,
+            isFocusable: true,
+            hasFocusAction: true,
+          ),
+        );
+        handle.dispose();
       },
     );
 
     testWidgets('the address is asked of a known customer too: typed here, '
         'kept on the job and on their record', (tester) async {
       final store = await pumpService(tester, const ServiceListScreen());
+      await reveal(tester, find.text('New repair'));
       await tester.tap(find.text('New repair'));
       await tester.pumpAndSettle();
       await fillPhone(tester, 'Honor', 'X9b');
+      await reveal(tester, find.byKey(const Key('service-customer-more')));
       await tester.tap(find.byKey(const Key('service-customer-more')));
       await tester.pumpAndSettle();
       final box = find.byKey(const Key('service-customerAddress-line'));
+      await reveal(tester, box);
       await tester.ensureVisible(box);
+      await reveal(tester, box);
       await tester.enterText(box, '9 Gandhi Road');
+      await reveal(
+        tester,
+        find.byKey(const Key('service-customerAddress-city')),
+      );
       await tester.enterText(
         find.byKey(const Key('service-customerAddress-city')),
         'Erode',
       );
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
       );
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.ensureVisible(save);
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
       final job = store.orders.single;
@@ -1895,17 +2123,21 @@ void main() {
         const ServiceDetailScreen(id: 'a'),
         seed: [_o('a')],
       );
+      await reveal(tester, find.byKey(const Key('visit-add')));
       await tester.tap(find.byKey(const Key('visit-add')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('service-visit-banner')), findsOneWidget);
       await fillPhone(tester, 'Vivo', 'Y21', phone: false);
+      await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
         find.byKey(const Key('service-estimatedPrice')),
         '1500',
       );
       await tester.pumpAndSettle();
       final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
       await tester.ensureVisible(save);
+      await reveal(tester, save);
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(store.orders, hasLength(2));
@@ -1923,19 +2155,23 @@ void main() {
     );
     await moreRow(tester, 'more-edit');
     expect(find.byType(ServiceIntakeForm), findsOneWidget);
+    await reveal(tester, find.byKey(const Key('form-close')));
     await tester.tap(find.byKey(const Key('form-close')));
     await tester.pumpAndSettle();
     expect(find.text('Throw away your changes?'), findsNothing);
     expect(find.byType(ServiceIntakeForm), findsNothing);
 
     await moreRow(tester, 'more-edit');
+    await reveal(tester, find.byKey(const Key('service-complaintNotes')));
     await tester.enterText(
       find.byKey(const Key('service-complaintNotes')),
       'Also the speaker',
     );
+    await reveal(tester, find.byKey(const Key('form-close')));
     await tester.tap(find.byKey(const Key('form-close')));
     await tester.pumpAndSettle();
     expect(find.text('Throw away your changes?'), findsOneWidget);
+    await reveal(tester, find.byKey(const Key('discard-confirm')));
     await tester.tap(find.byKey(const Key('discard-confirm')));
     await tester.pumpAndSettle();
     expect(find.byType(ServiceIntakeForm), findsNothing);
@@ -1973,14 +2209,18 @@ void main() {
         isAdmin: true,
       );
       expect(find.text('Collect ₹1,300 due'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('collect-due')));
       await tester.tap(find.byKey(const Key('collect-due')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('collect-due-amount')));
       await tester.enterText(
         find.byKey(const Key('collect-due-amount')),
         '800',
       );
+      await reveal(tester, find.byKey(const Key('collect-due-UPI')));
       await tester.tap(find.byKey(const Key('collect-due-UPI')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('collect-due-save')));
       await tester.tap(find.byKey(const Key('collect-due-save')));
       await tester.pumpAndSettle();
 
@@ -1989,8 +2229,10 @@ void main() {
       expect(find.text('Collect ₹500 due'), findsOneWidget);
       expect(find.text('Due collected'), findsOneWidget);
 
+      await reveal(tester, find.byKey(const Key('collect-due')));
       await tester.tap(find.byKey(const Key('collect-due')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('collect-due-save')));
       await tester.tap(find.byKey(const Key('collect-due-save')));
       await tester.pumpAndSettle();
       expect(repairBalanceDue(store.byId('a')!), 0);
@@ -2006,12 +2248,15 @@ void main() {
         seed: [owing()],
         isAdmin: true,
       );
+      await reveal(tester, find.byKey(const Key('collect-due')));
       await tester.tap(find.byKey(const Key('collect-due')));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('collect-due-amount')));
       await tester.enterText(
         find.byKey(const Key('collect-due-amount')),
         '1301',
       );
+      await reveal(tester, find.byKey(const Key('collect-due-save')));
       await tester.tap(find.byKey(const Key('collect-due-save')));
       await tester.pumpAndSettle();
       expect(find.text('That is more than is owed'), findsOneWidget);

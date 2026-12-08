@@ -43,12 +43,15 @@ Future<void> showPrintSheet(
     context: context,
     useRootNavigator: true,
     showDragHandle: true,
-    builder: (_) => _PrintSheet(
-      title: title,
-      fileName: fileName,
-      header: header,
-      build: build,
-      offerLockChoice: offerLockChoice,
+    builder: (_) => SafeArea(
+      top: false,
+      child: _PrintSheet(
+        title: title,
+        fileName: fileName,
+        header: header,
+        build: build,
+        offerLockChoice: offerLockChoice,
+      ),
     ),
   );
 }

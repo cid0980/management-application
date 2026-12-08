@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/settings_repository.dart';
@@ -7,6 +8,7 @@ import '../../domain/settings/shop_settings.dart';
 import '../../l10n/l10n.dart';
 import 'new_option.dart';
 import 'shop_ui.dart';
+import '../theme/label_above_border.dart' show boxIcon;
 
 /// THE SHOP'S ISSUES, PICKED NOT TYPED
 ///
@@ -69,16 +71,17 @@ class _IssuePickerState extends State<IssuePicker> {
           textInputAction: TextInputAction.search,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            labelText: context.l10n.findAnIssue,
-            prefixIcon: const Icon(Icons.search),
-            border: const OutlineInputBorder(),
-            isDense: true,
+            hintText: context.l10n.findAnIssue,
+            prefixIcon: boxIcon(
+              const Icon(SolarIconsOutline.magnifier, size: 20),
+            ),
             errorText: widget.error,
           ),
         ),
         const SizedBox(height: 8),
         ToggleRow(
           keyPrefix: widget.keyPrefix,
+          wrap: true,
           values: values,
           picked: widget.picked.toSet(),
           typed: _find.text,

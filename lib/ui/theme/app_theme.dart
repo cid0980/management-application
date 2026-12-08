@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
+import 'label_above_border.dart';
 import 'page_slide.dart';
 
 /// THE SHOP'S COLOURS — Design System v5, "Forest & Lime"
@@ -63,6 +64,9 @@ abstract final class AppTheme {
 
   static const Color danger = Color(0xFFC62828);
 
+  /// A field's box and a chip's edge on the boards.
+  static const Color fieldBorder = Color(0xFFDDE3D8);
+
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(seedColor: primary).copyWith(
       primary: primary,
@@ -85,46 +89,63 @@ abstract final class AppTheme {
       onErrorContainer: danger,
     );
 
-    final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    // One font for every word and number (Inter, owner's pick 2026-12-07).
+    // Pages must not set another fontFamily of their own.
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      fontFamily: 'Inter',
+    );
     // The type scale: body 15–16, helper 13, headings 17–21. Compact enough
     // that a list shows several records at once (the owner asked for it on
     // 2026-11-22), still a size above Material's defaults for arm's length.
-    final t = base.textTheme.apply(bodyColor: text, displayColor: text);
+    // No extra letter spacing: Material 3 spreads body text by 0.25–0.5,
+    // which made Inter read wide and big next to the design (owner,
+    // 2026-12-07). The design sets none.
+    final t = _noTracking(
+      base.textTheme.apply(bodyColor: text, displayColor: text),
+    );
+    // The boards' sizes (owner, 2026-12-08: "make it exactly like we
+    // created"): body 14, help lines 12, card titles 15, page titles 20.
     final textTheme = t.copyWith(
-      bodyLarge: t.bodyLarge?.copyWith(fontSize: 16),
-      bodyMedium: t.bodyMedium?.copyWith(fontSize: 15),
-      bodySmall: t.bodySmall?.copyWith(fontSize: 13, color: textSecondary),
+      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15),
+      bodyMedium: t.bodyMedium?.copyWith(fontSize: 14),
+      bodySmall: t.bodySmall?.copyWith(fontSize: 12, color: textSecondary),
       titleLarge: t.titleLarge?.copyWith(
-        fontSize: 21,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
       ),
       titleMedium: t.titleMedium?.copyWith(
-        fontSize: 17,
+        fontSize: 15,
         fontWeight: FontWeight.w600,
       ),
       titleSmall: t.titleSmall?.copyWith(
-        fontSize: 15,
+        fontSize: 13,
         fontWeight: FontWeight.w600,
       ),
       labelLarge: t.labelLarge?.copyWith(
-        fontSize: 15,
+        fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
-      headlineSmall: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+      labelMedium: t.labelMedium?.copyWith(fontSize: 12),
+      labelSmall: t.labelSmall?.copyWith(fontSize: 11),
+      headlineSmall: t.headlineSmall?.copyWith(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ),
     );
 
     const controlRadius = 14.0;
-    const cardRadius = 18.0;
+    const cardRadius = 16.0;
     final control = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(controlRadius),
     );
     // Thumb-sized, not mouse-sized — 48 is Android's own touch target —
     // without making every screen a wall of buttons.
-    const tall = Size(64, 48);
+    const tall = Size(64, 46);
 
-    OutlineInputBorder field(Color c, [double w = 1]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(controlRadius),
+    // The name above a plain white box, as on the boards.
+    LabelAboveBorder field(Color c, [double w = 1]) => LabelAboveBorder(
       borderSide: BorderSide(color: c, width: w),
     );
 
@@ -180,19 +201,32 @@ abstract final class AppTheme {
         // are longer in Tamil and Hindi than in English.
         helperMaxLines: 3,
         errorMaxLines: 3,
-        filled: true,
-        fillColor: surface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 13,
+        // The box paints its own white (LabelAboveBorder).
+        filled: false,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        // The box is 46 high; the strips above and under it are the
+        // border's (LabelAboveBorder).
+        contentPadding: const EdgeInsets.fromLTRB(
+          14,
+          11.5 + LabelAboveBorder.labelSpace,
+          14,
+          11.5 + LabelAboveBorder.belowSpace,
         ),
-        // Field borders stay visible on white.
-        border: field(border),
-        enabledBorder: field(border),
+        border: field(fieldBorder),
+        enabledBorder: field(fieldBorder),
+        disabledBorder: field(borderSubtle),
         focusedBorder: field(action, 2),
         errorBorder: field(danger),
         focusedErrorBorder: field(danger, 2),
         labelStyle: textTheme.bodyMedium?.copyWith(color: textSecondary),
+        // Drawn at 3/4 size when floating: 13 on screen, bold, dark.
+        floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+          (s) => TextStyle(
+            fontSize: 13 / 0.75,
+            fontWeight: FontWeight.w600,
+            color: s.contains(WidgetState.error) ? danger : text,
+          ),
+        ),
         hintStyle: textTheme.bodyMedium?.copyWith(color: textSecondary),
         helperStyle: textTheme.bodySmall?.copyWith(color: action),
         errorStyle: textTheme.bodySmall?.copyWith(color: danger),
@@ -239,17 +273,25 @@ abstract final class AppTheme {
         foregroundColor: Colors.white,
         extendedTextStyle: textTheme.labelLarge,
       ),
-      // Selected filters are lime, with forest words.
+      // A picked chip is forest with light words, as on the boards.
       chipTheme: ChipThemeData(
         backgroundColor: surface,
-        selectedColor: lime,
-        side: const BorderSide(color: borderSubtle),
-        labelStyle: textTheme.bodyMedium,
-        secondaryLabelStyle: textTheme.bodyMedium?.copyWith(
-          color: primaryPressed,
+        selectedColor: primary,
+        checkmarkColor: const Color(0xFFF4F7F2),
+        side: const BorderSide(color: fieldBorder),
+        labelStyle: textTheme.bodyMedium?.copyWith(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        secondaryLabelStyle: textTheme.bodyMedium?.copyWith(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: const Color(0xFFF4F7F2),
+        ),
+        // 34 high, as on the boards.
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
@@ -355,4 +397,25 @@ extension ShopColorsX on BuildContext {
   /// the app's theme still has colours rather than a null.
   ShopColors get shopColors =>
       Theme.of(this).extension<ShopColors>() ?? ShopColors.light;
+}
+
+TextTheme _noTracking(TextTheme t) {
+  TextStyle? z(TextStyle? s) => s?.copyWith(letterSpacing: 0);
+  return t.copyWith(
+    displayLarge: z(t.displayLarge),
+    displayMedium: z(t.displayMedium),
+    displaySmall: z(t.displaySmall),
+    headlineLarge: z(t.headlineLarge),
+    headlineMedium: z(t.headlineMedium),
+    headlineSmall: z(t.headlineSmall),
+    titleLarge: z(t.titleLarge),
+    titleMedium: z(t.titleMedium),
+    titleSmall: z(t.titleSmall),
+    bodyLarge: z(t.bodyLarge),
+    bodyMedium: z(t.bodyMedium),
+    bodySmall: z(t.bodySmall),
+    labelLarge: z(t.labelLarge),
+    labelMedium: z(t.labelMedium),
+    labelSmall: z(t.labelSmall),
+  );
 }

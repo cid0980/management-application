@@ -32,6 +32,7 @@ import '../../../l10n/l10n.dart';
 import '../../../domain/settings/option_set.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/form_jump.dart';
+import '../../theme/label_above_border.dart' show boxIcon;
 
 /// ADDING A PRODUCT
 ///
@@ -610,14 +611,14 @@ class _ProductFormState extends State<ProductForm>
         decoration: InputDecoration(
           // The same icon as on the record page.
           // A product's name is a thing, not a person (report 2 #29).
-          prefixIcon: key == 'name'
-              ? const Icon(Icons.inventory_2_outlined)
-              : fieldIcon(key) == null
-              ? null
-              : Icon(fieldIcon(key)),
+          prefixIcon: boxIcon(
+            key == 'name'
+                ? const Icon(Icons.inventory_2_outlined)
+                : fieldIcon(key) == null
+                ? null
+                : Icon(fieldIcon(key)),
+          ),
           label: FieldLabel(label, required: required),
-          border: const OutlineInputBorder(),
-          isDense: true,
           errorText: errors[key],
           helperText: help,
         ),

@@ -93,7 +93,7 @@ void main() {
   ) async {
     await _pump(tester, scanned: null, tacs: table(null));
     expect(find.text('Scan the IMEI first'), findsOneWidget);
-    expect(find.text('Scan IMEI'), findsOneWidget);
+    expect(find.text('Scan'), findsOneWidget);
     expect(find.byKey(const Key('imei-top-number')), findsNothing);
   });
 

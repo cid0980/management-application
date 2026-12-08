@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/devices/tac_registry.dart';
@@ -134,7 +135,6 @@ class ImeiScanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     return ListenableBuilder(
       listenable: status,
@@ -151,7 +151,10 @@ class ImeiScanCard extends StatelessWidget {
               const SizedBox(
                 width: 16,
                 height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Color(0xFF9FE870),
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(child: Text(l10n.imeiTopLooking)),
@@ -188,6 +191,9 @@ class ImeiScanCard extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: TextButton(
                     key: const Key('imei-top-use'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF9FE870),
+                    ),
                     onPressed: _useTable,
                     child: Text(l10n.imeiTopUse),
                   ),
@@ -197,52 +203,92 @@ class ImeiScanCard extends StatelessWidget {
         }
         final badDigit =
             scanned && status.imei.length == 15 && !passesLuhn(status.imei);
-        return Card(
+        // Sheet 1 (owner's pick, 2026-12-08): a forest row at the top of
+        // the form — the scanner mark, what it does, a lime Scan pill.
+        const onForest = Color(0xFFF4F7F2);
+        const muted = Color(0xB8F4F7F2);
+        return Container(
           key: const Key('imei-top-card'),
           margin: const EdgeInsets.only(bottom: 12),
-          color: theme.colorScheme.secondaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.imeiTopTitle, style: theme.textTheme.titleMedium),
-                if (!scanned) ...[
-                  const SizedBox(height: 4),
-                  Text(l10n.imeiTopBody, style: theme.textTheme.bodyMedium),
-                ],
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  key: const Key('imei-scan-top'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    shape: const StadiumBorder(),
-                  ),
-                  onPressed: () => _scan(context),
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: Text(scanned ? l10n.imeiTopAgain : l10n.imeiTopButton),
-                ),
-                if (scanned) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    'IMEI   ${status.imei}',
-                    key: const Key('imei-top-number'),
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  result,
-                  if (badDigit) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.imeiTopCheckDigit,
-                      key: const Key('imei-top-digit'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF102418),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(color: onForest),
+            child: IconTheme.merge(
+              data: const IconThemeData(color: onForest),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        SolarIconsOutline.qrCode,
+                        size: 24,
+                        color: Color(0xFF9FE870),
                       ),
-                    ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.imeiTopTitle,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              scanned
+                                  ? 'IMEI   ${status.imei}'
+                                  : l10n.imeiTopBody,
+                              key: scanned
+                                  ? const Key('imei-top-number')
+                                  : null,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: scanned ? onForest : muted,
+                                fontWeight: scanned ? FontWeight.w600 : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        key: const Key('imei-scan-top'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF9FE870),
+                          foregroundColor: const Color(0xFF102418),
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          minimumSize: const Size(0, 36),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          textStyle: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(fontSize: 13),
+                        ),
+                        onPressed: () => _scan(context),
+                        child: Text(scanned ? l10n.imeiTopAgain : l10n.tabScan),
+                      ),
+                    ],
+                  ),
+                  if (scanned) ...[
+                    const SizedBox(height: 10),
+                    result,
+                    if (badDigit) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.imeiTopCheckDigit,
+                        key: const Key('imei-top-digit'),
+                        style: const TextStyle(color: Color(0xFFFCA5A5)),
+                      ),
+                    ],
                   ],
                 ],
-              ],
+              ),
             ),
           ),
         );

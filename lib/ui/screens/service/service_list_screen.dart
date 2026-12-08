@@ -2,6 +2,7 @@ import '../../widgets/person_label.dart';
 import '../../../domain/common/dates.dart';
 
 import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../../l10n/value_labels.dart';
 
@@ -19,13 +20,18 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/display_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
+import '../../../domain/dashboard/board.dart' show daysLate;
 import '../../theme/app_theme.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/common/money.dart';
 
+import '../../widgets/loading.dart';
+import '../../widgets/field_help.dart';
+import '../../widgets/tab_header.dart';
+import '../../theme/forest.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../widgets/loading.dart';
 import '../../widgets/contact_buttons.dart';
 import 'service_detail_screen.dart' show serviceCustomerMessage;
 
@@ -119,6 +125,16 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
     final tabs = [kTabs.first, kMineTab, ...kTabs.skip(1)];
     String tabLabel(String t) =>
         t == kMineTab ? l10n.tabMyJobs : serviceStatusLabel(context, t);
+    // The chips use shorter names, so more of them fit across (the design).
+    String chipLabel(String t) => switch (t) {
+      'Overdue' => l10n.chipLate,
+      'Ready' => l10n.chipReady,
+      'Awaiting Customer Approval' => l10n.chipWaitingOk,
+      'Parts Awaiting' => l10n.chipPartsAwaiting,
+      _ => tabLabel(t),
+    };
+    // The header line counts every job, whatever is typed in the search.
+    final whole = orderTabCounts(all, now: now, myUid: myUid);
 
     final Widget body;
     if (repo.error != null) {
@@ -132,21 +148,35 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
     } else {
       body = FadeIn(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+          // The page runs on under the floating dock.
+          padding: EdgeInsets.fromLTRB(
+            16,
+            14,
+            16,
+            MediaQuery.paddingOf(context).bottom + 120,
+          ),
           children: [
-            ChipRow(
-              key: const Key('repairs-tabs'),
-              children: [
-                for (final tab in tabs)
-                  CountChip(
-                    key: Key('service-tab-$tab'),
-                    label: tabLabel(tab),
-                    count: counts[tab],
-                    color: _tabColour(context, tab),
-                    selected: _tab == tab,
-                    onTap: () => setState(() => _tab = tab),
-                  ),
-              ],
+            ChipsWithHelp(
+              help: HelpButton(
+                key: const Key('repairs-tabs-help'),
+                title: l10n.helpRepairTabsTitle,
+                body: l10n.helpRepairTabs,
+                icon: SolarIconsOutline.infoCircle,
+              ),
+              chips: ChipRow(
+                key: const Key('repairs-tabs'),
+                children: [
+                  for (final tab in tabs)
+                    CountChip(
+                      key: Key('service-tab-$tab'),
+                      label: chipLabel(tab),
+                      count: counts[tab],
+                      color: _tabColour(context, tab),
+                      selected: _tab == tab,
+                      onTap: () => setState(() => _tab = tab),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             if (rows.isEmpty)
@@ -171,26 +201,48 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
       );
     }
 
+    final late = whole['Overdue'] ?? 0;
+    final dueToday = whole['Due Today'] ?? 0;
     return Scaffold(
+      backgroundColor: Forest.canvas,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          NavySearchBlock(
+          TabHeader(
+            title: l10n.tabRepairs,
+            location: '/service',
             fieldKey: const Key('service-search'),
             memoryKey: 'repairs',
             hint: l10n.searchServiceOrders,
             onChanged: (v) => setState(() => _query = v),
-            onScan: () => context.go('/scanner'),
+            summaryKey: const Key('repairs-summary'),
+            summary: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: l10n.tabHeaderOpen(whole['Open'] ?? 0)),
+                  if (late > 0) ...[
+                    const TextSpan(text: ' · '),
+                    headerFigure(
+                      l10n.tabHeaderLate(late),
+                      color: const Color(0xFFFCA5A5),
+                    ),
+                  ],
+                  if (dueToday > 0) ...[
+                    const TextSpan(text: ' · '),
+                    headerFigure(
+                      l10n.tabHeaderDueToday(dueToday),
+                      color: const Color(0xFFFCD34D),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actionKey: const Key('repairs-new'),
+            actionLabel: l10n.homeNewRepair,
+            onAction: () => openServiceSheet(context),
           ),
           Expanded(child: body),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('repairs-new'),
-        heroTag: 'service-new',
-        onPressed: () => openServiceSheet(context),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.homeNewRepair),
       ),
     );
   }
@@ -234,10 +286,12 @@ class _OrderRow extends StatelessWidget {
     final price = order.finalPrice ?? order.estimatedPrice;
     final due = order.expectedCompletionAt;
     final call = callUri(order.customerPhone);
+    // Board Repairs-page-A: the fault 13, the customer line 12.
     final secondary = theme.textTheme.bodySmall?.copyWith(
       color: AppTheme.textSecondary,
-      fontSize: 14,
+      fontSize: 13,
     );
+    final small = secondary?.copyWith(fontSize: 12);
 
     return Card(
       key: Key('order-${order.id}'),
@@ -245,7 +299,7 @@ class _OrderRow extends StatelessWidget {
       child: InkWell(
         onTap: () => context.go('/service/${order.id}'),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -261,8 +315,10 @@ class _OrderRow extends StatelessWidget {
                         if (order.orderNumber.isNotEmpty)
                           Text(
                             order.orderNumber,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.textSecondary,
                             ),
                           ),
                         StatusPill(
@@ -272,7 +328,7 @@ class _OrderRow extends StatelessWidget {
                         ),
                         if (lifecycle == OrderLifecycle.overdue)
                           StatusPill(
-                            orderLifecycleLabel(context, lifecycle),
+                            l10n.homeDaysLate(daysLate(order, now)),
                             color: c.stop,
                             soft: c.stopSoft,
                             icon: Icons.schedule,
@@ -282,8 +338,9 @@ class _OrderRow extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       order.device.isEmpty ? order.title : order.device,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
@@ -296,14 +353,41 @@ class _OrderRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: secondary,
                     ),
-                    Text(
-                      [
-                        if (order.customerName.isNotEmpty) order.customerName,
-                        if (order.customerPhone.isNotEmpty) order.customerPhone,
-                        if (order.technician.isNotEmpty)
-                          personLabel(context, order.technician),
-                      ].join(' · '),
-                      style: secondary,
+                    // The customer, then who is on the job after a small
+                    // person mark (the board).
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: [
+                              if (order.customerName.isNotEmpty)
+                                order.customerName,
+                              if (order.customerPhone.isNotEmpty)
+                                order.customerPhone,
+                            ].join(' · '),
+                          ),
+                          if (order.technician.isNotEmpty) ...[
+                            if (order.customerName.isNotEmpty ||
+                                order.customerPhone.isNotEmpty)
+                              const TextSpan(text: ' · '),
+                            const WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Padding(
+                                padding: EdgeInsets.only(right: 3),
+                                child: Icon(
+                                  SolarIconsOutline.user,
+                                  size: 12,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ),
+                            TextSpan(
+                              text: personLabel(context, order.technician),
+                            ),
+                          ],
+                        ],
+                      ),
+                      style: small,
                     ),
                   ],
                 ),
@@ -318,8 +402,9 @@ class _OrderRow extends StatelessWidget {
                     if (price > 0)
                       Text(
                         rupees(price),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     // One date style everywhere, with what the date is: the
@@ -329,29 +414,37 @@ class _OrderRow extends StatelessWidget {
                       Text(
                         l10n.rowHandedBack(formatDay(order.completedAt!)),
                         textAlign: TextAlign.end,
-                        style: theme.textTheme.bodySmall,
+                        style: small,
                       )
                     else if (due != null)
                       Text(
                         l10n.rowDue(formatDay(due)),
                         textAlign: TextAlign.end,
-                        style: theme.textTheme.bodySmall?.copyWith(
+                        style: small?.copyWith(
                           color: lifecycle == OrderLifecycle.overdue
                               ? c.stop
                               : null,
+                          fontWeight: lifecycle == OrderLifecycle.overdue
+                              ? FontWeight.w600
+                              : null,
                         ),
-                      ),
-                    const SizedBox(height: 4),
-                    if (call != null)
-                      IconButton.outlined(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: l10n.contactCall,
-                        onPressed: () => launchUrl(call),
-                        icon: const Icon(Icons.call_outlined),
                       ),
                   ],
                 ),
               ),
+              // The Call button is back on the card (the swipe still works
+              // too: right to call, left for WhatsApp).
+              if (call != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: IconButton.outlined(
+                    key: Key('order-call-${order.id}'),
+                    visualDensity: VisualDensity.compact,
+                    tooltip: l10n.contactCall,
+                    onPressed: () => launchUrl(call),
+                    icon: const Icon(SolarIconsOutline.phone, size: 18),
+                  ),
+                ),
             ],
           ),
         ),
