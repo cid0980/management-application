@@ -164,6 +164,8 @@ class _SwipeContactRowState extends State<SwipeContactRow>
                 offset: Offset(_dx, 0),
                 child: Material(
                   color: Forest.surface,
+                  // Keep the page's text style (Home's board line height).
+                  textStyle: DefaultTextStyle.of(context).style,
                   child: InkWell(
                     onTap: widget.onTap,
                     child: GestureDetector(
@@ -172,7 +174,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
                       onHorizontalDragEnd: _release,
                       onHorizontalDragCancel: _release,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                        padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
                         child: Row(
                           children: [
                             Expanded(
@@ -192,7 +194,8 @@ class _SwipeContactRowState extends State<SwipeContactRow>
                                   const SizedBox(height: 2),
                                   Text(
                                     widget.subtitle,
-                                    maxLines: 2,
+                                    // One line, as on the board.
+                                    maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontSize: 13,

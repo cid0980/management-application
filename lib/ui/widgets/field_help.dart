@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -176,7 +177,7 @@ class _Bubble extends StatelessWidget {
                     Row(
                       children: [
                         Icon(
-                          Icons.lightbulb_outline,
+                          SolarIconsOutline.lightbulb,
                           size: 20,
                           color: theme.colorScheme.secondary,
                         ),
@@ -190,7 +191,7 @@ class _Bubble extends StatelessWidget {
                           ),
                         ),
                         Icon(
-                          Icons.close,
+                          SolarIconsOutline.closeCircle,
                           size: 18,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

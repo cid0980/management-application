@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../widgets/discard_guard.dart';
 import '../../widgets/address_fields.dart';
 import '../../widgets/id_proof_field.dart';
@@ -256,7 +258,7 @@ class _CustomerFormState extends State<CustomerForm>
           ),
           leading: IconButton(
             key: const Key('form-close'),
-            icon: const Icon(Icons.close),
+            icon: const Icon(SolarIconsOutline.closeCircle),
             tooltip: context.l10n.discardThisDraft,
             onPressed: _discard,
           ),
@@ -317,7 +319,7 @@ class _CustomerFormState extends State<CustomerForm>
                   trailing: IconButton(
                     key: const Key('customer-id-details-remove'),
                     tooltip: context.l10n.idDetailsRemove,
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(SolarIconsOutline.closeCircle),
                     onPressed: () => setState(() => _idDetails = ''),
                   ),
                 ),

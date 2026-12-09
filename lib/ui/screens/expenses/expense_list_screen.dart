@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -48,7 +49,7 @@ class ExpenseListScreen extends StatelessWidget {
           ? LoadingWords(first: l10n.loadingExpenses)
           : all.isEmpty
           ? EmptyState(
-              icon: Icons.payments_outlined,
+              icon: SolarIconsOutline.banknote,
               title: l10n.expensesEmpty,
               detail: l10n.expensesEmptyDetail,
             )
@@ -139,7 +140,7 @@ class ExpenseListScreen extends StatelessWidget {
         key: const Key('expenses-new'),
         heroTag: 'expense-new',
         onPressed: () => openExpenseSheet(context),
-        icon: const Icon(Icons.add),
+        icon: const Icon(SolarIconsOutline.addCircle),
         label: Text(l10n.expenseNew),
       ),
     );

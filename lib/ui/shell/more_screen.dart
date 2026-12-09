@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../widgets/busy_button.dart';
 import '../../l10n/rule_messages.dart';
 import '../../domain/shops/membership.dart';
@@ -50,7 +52,7 @@ class MoreScreen extends StatelessWidget {
       key: Key('more-${item.path}'),
       leading: Icon(item.icon, color: AppTheme.primary),
       title: Text(item.labelIn(context.l10n)),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(SolarIconsOutline.altArrowRight),
       onTap: () => openPage(context, item.path),
     );
     // Under a few headings rather than one long list, so a page is found
@@ -133,9 +135,12 @@ class MoreScreen extends StatelessWidget {
         group([
           ListTile(
             key: const Key('more-tours'),
-            leading: const Icon(Icons.school_outlined, color: AppTheme.primary),
+            leading: const Icon(
+              SolarIconsOutline.squareAcademicCap,
+              color: AppTheme.primary,
+            ),
             title: Text(l10n.tourMenuTitle),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(SolarIconsOutline.altArrowRight),
             onTap: () => showTourMenu(
               context,
               canOpen: (path) {
@@ -149,7 +154,10 @@ class MoreScreen extends StatelessWidget {
         const SizedBox(height: 12),
         group([
           ListTile(
-            leading: const Icon(Icons.logout, color: AppTheme.primary),
+            leading: const Icon(
+              SolarIconsOutline.logout,
+              color: AppTheme.primary,
+            ),
             title: Text(context.l10n.navLogout),
             key: const Key('more-logout'),
             // Asked first: it sits right above "Delete my account" (report 2).
@@ -171,7 +179,7 @@ class MoreScreen extends StatelessWidget {
           // red, so it is findable without being tapped by accident.
           ListTile(
             key: const Key('delete-account'),
-            leading: Icon(Icons.person_remove_outlined, color: error),
+            leading: Icon(SolarIconsOutline.userMinus, color: error),
             title: Text(
               context.l10n.deleteMyAccount,
               style: TextStyle(color: error),
@@ -320,9 +328,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 IconButton(
                   tooltip: _show ? l10n.hidePassword : l10n.showPassword,
                   icon: Icon(
-                    _show
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
+                    _show ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
                   ),
                   onPressed: () => setState(() => _show = !_show),
                 ),

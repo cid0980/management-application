@@ -168,11 +168,11 @@ class ImeiScanCard extends StatelessWidget {
                 ? l10n.imeiTopDiffers(entry.device)
                 : l10n.imeiTopFound(entry.device);
             icon = status.differs
-                ? Icons.info_outline
-                : Icons.check_circle_outline;
+                ? SolarIconsOutline.infoCircle
+                : SolarIconsOutline.checkCircle;
           } else {
             text = status.checked ? l10n.imeiTopNotFound : l10n.imeiTopCouldNot;
-            icon = Icons.edit_outlined;
+            icon = SolarIconsOutline.pen;
           }
           result = Column(
             crossAxisAlignment: CrossAxisAlignment.start,

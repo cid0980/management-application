@@ -2435,4 +2435,10 @@
   "pickSearchBrand": "ब्रांड खोजें या लिखें",
   "pickSearchModels": "{brand} के मॉडल खोजें",
   "salePaidBy": "भुगतान का तरीका"
+  ,"homeRowEnquiries": "खुली पूछताछ"
+  ,"homeRowLowStock": "कम स्टॉक"
+  ,"homeRowPendingBills": "अधूरे बिल"
+  ,"homeRowCreditDue": "बकाया भुगतान"
+  ,"homeSpentShort": "{amount} खर्च",
+  "rowTodayAt": "आज {time}"
 }

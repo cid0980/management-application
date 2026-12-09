@@ -215,7 +215,7 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () => _controller.toggleTorch(),
-                      icon: const Icon(Icons.flashlight_on_outlined),
+                      icon: const Icon(SolarIconsOutline.flashlightOn),
                     ),
                   ),
                 ],
@@ -279,7 +279,7 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline, size: 18),
+                const Icon(SolarIconsOutline.infoCircle, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -311,7 +311,7 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
                       shape: const StadiumBorder(),
                     ),
                     onPressed: _readText,
-                    icon: const Icon(Icons.text_fields),
+                    icon: const Icon(SolarIconsOutline.text),
                     label: Text(l10n.readNumbersButton),
                   ),
                 ),
@@ -368,7 +368,7 @@ class _ImeiSlot extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            filled ? Icons.check_circle_outline : Icons.qr_code_2,
+            filled ? SolarIconsOutline.checkCircle : SolarIconsOutline.qrCode,
             size: 20,
             color: filled ? c.good : theme.colorScheme.onSurfaceVariant,
           ),
@@ -488,7 +488,7 @@ class SerialScanButton extends StatelessWidget {
       key: const Key('serial-scan'),
       tooltip: context.l10n.serialScanTitle,
       icon: Icon(
-        Icons.qr_code_scanner,
+        SolarIconsOutline.scanner,
         color: Theme.of(context).colorScheme.primary,
       ),
       onPressed: () => _scan(context),
@@ -593,7 +593,7 @@ class _SerialScanDialogState extends State<_SerialScanDialog> {
                 ),
                 IconButton(
                   tooltip: l10n.cancel,
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(SolarIconsOutline.closeCircle),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -669,7 +669,7 @@ class _SerialScanDialogState extends State<_SerialScanDialog> {
                 child: TextButton.icon(
                   key: const Key('read-text'),
                   onPressed: _readText,
-                  icon: const Icon(Icons.text_fields),
+                  icon: const Icon(SolarIconsOutline.text),
                   label: Text(l10n.readNumbersButton),
                 ),
               ),
@@ -682,7 +682,7 @@ class _SerialScanDialogState extends State<_SerialScanDialog> {
               onPressed: _serial == null
                   ? null
                   : () => Navigator.of(context).pop(_serial),
-              icon: const Icon(Icons.check),
+              icon: const Icon(SolarIconsOutline.checkCircle),
               label: Text(l10n.imeiScanDone),
             ),
           ],

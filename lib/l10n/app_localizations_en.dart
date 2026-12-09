@@ -2236,7 +2236,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabOpen => 'Open';
 
   @override
-  String get tabDueToday => 'Due Today';
+  String get tabDueToday => 'Due today';
 
   @override
   String get tabOverdue => 'Overdue';
@@ -2245,13 +2245,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusReceived => 'Received';
 
   @override
-  String get statusInProgress => 'In Progress';
+  String get statusInProgress => 'In progress';
 
   @override
-  String get statusPartsAwaiting => 'Parts Awaiting';
+  String get statusPartsAwaiting => 'Parts awaiting';
 
   @override
-  String get statusAwaitingApproval => 'Awaiting Customer Approval';
+  String get statusAwaitingApproval => 'Awaiting customer approval';
 
   @override
   String get statusCompleted => 'Completed';
@@ -8794,4 +8794,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salePaidBy => 'Paid by';
+
+  @override
+  String get homeRowEnquiries => 'Open enquiries';
+
+  @override
+  String get homeRowLowStock => 'Low stock';
+
+  @override
+  String get homeRowPendingBills => 'Pending bills';
+
+  @override
+  String get homeRowCreditDue => 'Credit due';
+
+  @override
+  String homeSpentShort(String amount) {
+    return '$amount spent';
+  }
+
+  @override
+  String rowTodayAt(String time) {
+    return 'Today $time';
+  }
 }

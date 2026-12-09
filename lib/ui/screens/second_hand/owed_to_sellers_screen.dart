@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -29,7 +30,7 @@ class OwedToSellersScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.check_circle_outline, size: 40),
+              const Icon(SolarIconsOutline.checkCircle, size: 40),
               const SizedBox(height: 12),
               Text(
                 l10n.owedToSellersNone,
@@ -107,7 +108,7 @@ class OwedToSellersScreen extends StatelessWidget {
                             formatDay((d.purchasedAt ?? d.createdAt)!),
                         ].join(' · '),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(SolarIconsOutline.altArrowRight),
                       onTap: () =>
                           context.push('/inventory/second-hand/${d.id}'),
                     ),

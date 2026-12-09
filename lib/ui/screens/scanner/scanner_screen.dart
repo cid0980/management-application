@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/common/money.dart';
@@ -121,7 +122,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
             _code.text = code;
             _scan();
           },
-          icon: const Icon(Icons.qr_code_scanner, size: 28),
+          icon: const Icon(SolarIconsOutline.scanner, size: 28),
           label: Text(context.l10n.scanWithCamera),
         ),
         const SizedBox(height: 16),
@@ -142,7 +143,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         FilledButton.icon(
           key: const Key('scan-go'),
           onPressed: _scan,
-          icon: const Icon(Icons.search),
+          icon: const Icon(SolarIconsOutline.magnifier),
           label: Text(context.l10n.lookItUp),
         ),
         const SizedBox(height: 16),
@@ -163,7 +164,7 @@ class _Result extends StatelessWidget {
     return switch (outcome) {
       ScanOpensRecord(:final view) => _LabelResult(view: view),
       ScanUnknownLabel(:final number) => _Message(
-        icon: Icons.help_outline,
+        icon: SolarIconsOutline.questionCircle,
         title: context.l10n.labelNotInRegistry('$number'),
         // The number is on the sticker and is what someone will quote down
         // the phone, so it is said back plainly.
@@ -175,7 +176,7 @@ class _Result extends StatelessWidget {
       ),
       ScanIsImei() => _ImeiResult(result: outcome as ScanIsImei, mode: mode),
       ScanUnreadable(:final raw) => _Message(
-        icon: Icons.block,
+        icon: SolarIconsOutline.forbiddenCircle,
         title: context.l10n.notANumberShopUses,
         detail: raw.isEmpty
             ? context.l10n.nothingWasScanned
@@ -253,7 +254,7 @@ class _LabelResult extends StatelessWidget {
                 // The record itself, not a summary: staff scan a label because
                 // they are holding the phone and have something to do about it.
                 onPressed: () => context.go(view.route!),
-                icon: const Icon(Icons.open_in_new),
+                icon: const Icon(SolarIconsOutline.squareArrowRightUp),
                 label: Text(
                   context.l10n.openTheKind(
                     labelKindLabel(context, entry.kind).toLowerCase(),
@@ -325,13 +326,13 @@ class _ImeiResult extends StatelessWidget {
                   // The query is built by the module that also reads it, so
                   // the two cannot drift apart.
                   onPressed: () => context.go('/service$_query'),
-                  icon: const Icon(Icons.build_outlined),
+                  icon: const Icon(SolarIconsOutline.sledgehammer),
                   label: Text(context.l10n.startARepair),
                 ),
                 OutlinedButton.icon(
                   key: const Key('scan-intake-purchase'),
                   onPressed: () => context.go('/inventory/second-hand$_query'),
-                  icon: const Icon(Icons.smartphone_outlined),
+                  icon: const Icon(SolarIconsOutline.smartphone),
                   label: Text(context.l10n.buyThisHandset),
                 ),
               ],

@@ -90,7 +90,7 @@ class ServiceDetailScreen extends StatelessWidget {
       return FetchingRecord(
         fetch: () => repo.fetchById(id),
         notFound: EmptyState(
-          icon: Icons.search_off,
+          icon: SolarIconsOutline.magnifier,
           title: context.l10n.noServiceOrder(id),
           detail: context.l10n.deletedJobCardNote,
         ),
@@ -130,7 +130,7 @@ class ServiceDetailScreen extends StatelessWidget {
                       repo.save(order.copyWith(photos: [...order.photos, url])),
           ),
           const SizedBox(height: 8),
-          FactBlock(context.l10n.device, icon: Icons.smartphone_outlined, {
+          FactBlock(context.l10n.device, icon: SolarIconsOutline.smartphone, {
             context.l10n.brand: order.brand,
             context.l10n.model: order.model,
             'IMEI': order.imei.isEmpty ? context.l10n.notRecorded : order.imei,
@@ -142,7 +142,7 @@ class ServiceDetailScreen extends StatelessWidget {
           }),
           FactBlock(
             context.l10n.complaints,
-            icon: Icons.report_problem_outlined,
+            icon: SolarIconsOutline.dangerTriangle,
             {
               // The job card and the final bill are both built from these.
               for (final c in order.complaints) shopValue(context, c): ' ',
@@ -151,16 +151,25 @@ class ServiceDetailScreen extends StatelessWidget {
             },
           ),
           _RepairMoney(order: order),
-          FactBlock(context.l10n.schedule, icon: Icons.schedule, {
-            context.l10n.cameIn: _date(order.receivedAt),
-            context.l10n.promised: _date(order.expectedCompletionAt),
-            if (order.completedAt != null)
-              context.l10n.handedBack: _date(order.completedAt),
-            if (order.warrantyUntil != null)
-              context.l10n.repairWarranty: order.underWarrantyAt(DateTime.now())
-                  ? context.l10n.warrantyUntil(formatDay(order.warrantyUntil!))
-                  : context.l10n.warrantyEnded(formatDay(order.warrantyUntil!)),
-          }),
+          FactBlock(
+            context.l10n.schedule,
+            icon: SolarIconsOutline.clockCircle,
+            {
+              context.l10n.cameIn: _date(order.receivedAt),
+              context.l10n.promised: _date(order.expectedCompletionAt),
+              if (order.completedAt != null)
+                context.l10n.handedBack: _date(order.completedAt),
+              if (order.warrantyUntil != null)
+                context.l10n.repairWarranty:
+                    order.underWarrantyAt(DateTime.now())
+                    ? context.l10n.warrantyUntil(
+                        formatDay(order.warrantyUntil!),
+                      )
+                    : context.l10n.warrantyEnded(
+                        formatDay(order.warrantyUntil!),
+                      ),
+            },
+          ),
           if (order.history.isNotEmpty) _HistoryCard(order: order),
           const SizedBox(height: 80),
         ],
@@ -359,12 +368,12 @@ class _VisitCard extends StatelessWidget {
               ListTile(
                 key: Key('visit-${o.id}'),
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.smartphone),
+                leading: const Icon(SolarIconsOutline.smartphone),
                 title: Text(o.device.isEmpty ? o.orderNumber : o.device),
                 subtitle: Text(
                   '${o.orderNumber} · ${serviceStatusLabel(context, o.status)}',
                 ),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const Icon(SolarIconsOutline.altArrowRight),
                 onTap: () => _openOther(context, o),
               ),
             if (add != null) ...[const SizedBox(height: 8), add],
@@ -421,7 +430,9 @@ class _ChecklistCard extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                all ? Icons.verified_outlined : Icons.checklist,
+                all
+                    ? SolarIconsOutline.verifiedCheck
+                    : SolarIconsOutline.checklist,
                 color: all ? colors.good : theme.colorScheme.primary,
                 size: 30,
               ),
@@ -456,7 +467,7 @@ class _ChecklistCard extends StatelessWidget {
               ),
               if (!order.closed) ...[
                 const SizedBox(width: 8),
-                const Icon(Icons.chevron_right),
+                const Icon(SolarIconsOutline.altArrowRight),
               ],
             ],
           ),
@@ -540,7 +551,7 @@ class _Actions extends StatelessWidget {
     final main = collecting
         ? StepAction(
             key: 'collect-due',
-            icon: Icons.payments_outlined,
+            icon: SolarIconsOutline.banknote,
             label: l10n.collectDueButton(rupees(due)),
             onTap: () => _collectDue(context),
             positive: true,
@@ -548,20 +559,20 @@ class _Actions extends StatelessWidget {
         : switch (step.kind) {
             RepairStepKind.start => StepAction(
               key: 'next-step-start',
-              icon: Icons.play_arrow_outlined,
+              icon: SolarIconsOutline.play,
               label: l10n.stepStart,
               onTap: setStatus,
             ),
             RepairStepKind.ready => StepAction(
               key: 'mark-ready',
-              icon: Icons.check_circle_outline,
+              icon: SolarIconsOutline.checkCircle,
               label: l10n.markReady,
               onTap: setStatus,
               positive: true,
             ),
             RepairStepKind.resume => StepAction(
               key: 'next-step-resume',
-              icon: Icons.play_arrow_outlined,
+              icon: SolarIconsOutline.play,
               label: step.from == 'Parts Awaiting'
                   ? l10n.stepResumeParts
                   : l10n.stepResumeApproval,
@@ -571,8 +582,8 @@ class _Actions extends StatelessWidget {
               key: 'hand-back',
               // The shop's own phone has no customer to hand it to: its checks.
               icon: order.isShopStock
-                  ? Icons.checklist
-                  : Icons.check_circle_outline,
+                  ? SolarIconsOutline.checklist
+                  : SolarIconsOutline.checkCircle,
               label: order.isShopStock
                   ? l10n.stockDoChecks
                   : l10n.handThePhoneBack,
@@ -580,7 +591,7 @@ class _Actions extends StatelessWidget {
             ),
             RepairStepKind.printBill => StepAction(
               key: 'print-final-bill',
-              icon: Icons.print_outlined,
+              icon: SolarIconsOutline.printer,
               label: l10n.printFinalBill,
               onTap: () => _print(context),
             ),
@@ -595,7 +606,7 @@ class _Actions extends StatelessWidget {
           if (collecting)
             MoreAction(
               key: 'print-final-bill',
-              icon: Icons.print_outlined,
+              icon: SolarIconsOutline.printer,
               label: l10n.printFinalBill,
               onTap: () => _print(context),
             ),
@@ -615,14 +626,14 @@ class _Actions extends StatelessWidget {
       if (open)
         MoreAction(
           key: 'more-status',
-          icon: Icons.swap_horiz,
+          icon: SolarIconsOutline.transferHorizontal,
           label: l10n.moreChangeStatus,
           onTap: () => _changeStatus(context),
         ),
       if (open && !order.isShopStock)
         MoreAction(
           key: 'more-edit',
-          icon: Icons.edit_outlined,
+          icon: SolarIconsOutline.pen,
           label: l10n.edit,
           onTap: () => openServiceSheet(context, existing: order),
         ),
@@ -638,21 +649,21 @@ class _Actions extends StatelessWidget {
       if (open)
         MoreAction(
           key: 'use-part',
-          icon: Icons.memory,
+          icon: SolarIconsOutline.cpu,
           label: l10n.usePartFromStock,
           onTap: () => _usePart(context),
         ),
       if (open && order.partsUsed.isNotEmpty)
         MoreAction(
           key: 'remove-part',
-          icon: Icons.remove_circle_outline,
+          icon: SolarIconsOutline.minusCircle,
           label: l10n.removePart,
           onTap: () => _removePart(context),
         ),
       if (order.isShopStock)
         MoreAction(
           key: 'open-stock-phone',
-          icon: Icons.smartphone_outlined,
+          icon: SolarIconsOutline.smartphone,
           label: l10n.stockOpenPhone,
           onTap: () => openPage(
             context,
@@ -662,14 +673,14 @@ class _Actions extends StatelessWidget {
       if (open)
         MoreAction(
           key: 'print-job-card',
-          icon: Icons.print_outlined,
+          icon: SolarIconsOutline.printer,
           label: l10n.printJobCard,
           onTap: () => _print(context),
         ),
       if (open && !order.isShopStock)
         MoreAction(
           key: 'more-return',
-          icon: Icons.undo,
+          icon: SolarIconsOutline.undoLeft,
           label: l10n.returnedUnrepaired,
           destructive: true,
           onTap: () => _returnUnrepaired(context),
@@ -692,7 +703,7 @@ class _Actions extends StatelessWidget {
         for (final s in options)
           MoreAction(
             key: 'status-$s',
-            icon: Icons.circle_outlined,
+            icon: SolarIconsOutline.record,
             label: serviceStatusLabel(context, s),
             onTap: () => _setRepairStatus(context, order, s, isAdmin: isAdmin),
           ),
@@ -832,7 +843,7 @@ class _Actions extends StatelessWidget {
           for (final (i, p) in order.partsUsed.indexed)
             ListTile(
               key: Key('remove-part-$i'),
-              leading: const Icon(Icons.memory),
+              leading: const Icon(SolarIconsOutline.cpu),
               title: Text('${p.name} × ${p.quantity}'),
               onTap: () => Navigator.of(sheet).pop(i),
             ),
@@ -1175,7 +1186,7 @@ class _StockPhoneCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 FactIcon(
-                  Icons.smartphone_outlined,
+                  SolarIconsOutline.smartphone,
                   meaning: l10n.stockPhoneCardTitle,
                 ),
                 const SizedBox(width: 12),
@@ -1206,7 +1217,7 @@ class _StockPhoneCard extends StatelessWidget {
                 context,
                 '/inventory/second-hand/${order.stockDeviceId}',
               ),
-              icon: const Icon(Icons.open_in_new, size: 18),
+              icon: const Icon(SolarIconsOutline.squareArrowRightUp, size: 18),
               label: Text(l10n.stockOpenPhone),
             ),
           ],
@@ -1289,7 +1300,7 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
             }
             Navigator.of(context).pop((amount, _method));
           },
-          icon: const Icon(Icons.payments_outlined),
+          icon: const Icon(SolarIconsOutline.banknote),
           label: Text(l10n.collectDueTitle),
         ),
       ],
@@ -1453,7 +1464,7 @@ class _RepairMoney extends StatelessWidget {
                     child: OutlinedButton.icon(
                       key: const Key('repair-pay-outside'),
                       onPressed: () => _payOutside(context, order),
-                      icon: const Icon(Icons.handshake_outlined),
+                      icon: const Icon(SolarIconsOutline.handShake),
                       label: Text(l10n.outsideLabourPayButton),
                     ),
                   ),
@@ -1481,7 +1492,7 @@ class _RepairMoney extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            Icons.edit_outlined,
+                            SolarIconsOutline.pen,
                             size: 18,
                             color: theme.colorScheme.primary,
                           ),
@@ -1850,15 +1861,15 @@ Future<String?> askPaymentMethod(BuildContext context, num amount) =>
         title: Text(context.l10n.howPaidAmount(formatIndianNumber(amount))),
         children: [
           for (final (m, icon) in const [
-            ('Cash', Icons.payments_outlined),
-            ('UPI', Icons.qr_code_2),
-            ('Card', Icons.credit_card),
+            ('Cash', SolarIconsOutline.banknote),
+            ('UPI', SolarIconsOutline.qrCode),
+            ('Card', SolarIconsOutline.card),
           ])
             ListTile(
               key: Key('pay-$m'),
               leading: Icon(icon),
               title: Text(m, style: Theme.of(context).textTheme.titleMedium),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(SolarIconsOutline.altArrowRight),
               onTap: () => Navigator.of(context).pop(m),
             ),
         ],
@@ -1929,7 +1940,7 @@ class _PartPickerState extends State<_PartPicker> {
                 for (final p in rows)
                   PickTile(
                     key: Key('part-${p.id}'),
-                    icon: Icons.build_outlined,
+                    icon: SolarIconsOutline.sledgehammer,
                     title: p.title,
                     subtitle: [
                       context.l10n.nowOnTheShelf('${p.stockCount}'),
@@ -1977,7 +1988,7 @@ class _LockCardState extends State<_LockCard> {
           children: [
             const Padding(
               padding: EdgeInsets.only(top: 2),
-              child: Icon(Icons.lock_outline, color: AppTheme.primary),
+              child: Icon(SolarIconsOutline.lock, color: AppTheme.primary),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -2018,9 +2029,7 @@ class _LockCardState extends State<_LockCard> {
                 key: const Key('lock-show'),
                 onPressed: () => setState(() => _shown = !_shown),
                 icon: Icon(
-                  _shown
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+                  _shown ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
                 ),
                 label: Text(_shown ? l10n.lockHide : l10n.lockShow),
               ),
@@ -2079,7 +2088,7 @@ class _Header extends StatelessWidget {
                     orderLifecycleLabel(context, lifecycle),
                     color: c.stop,
                     soft: c.stopSoft,
-                    icon: Icons.schedule,
+                    icon: SolarIconsOutline.clockCircle,
                   ),
               ],
             ),
@@ -2187,7 +2196,11 @@ class _Track extends StatelessWidget {
           ),
         ),
         child: done
-            ? const Icon(Icons.check, size: 14, color: Colors.white)
+            ? const Icon(
+                SolarIconsOutline.checkCircle,
+                size: 14,
+                color: Colors.white,
+              )
             : here
             ? Center(
                 child: Container(
@@ -2267,7 +2280,10 @@ class _TechnicianCard extends StatelessWidget {
       key: const Key('technician-card'),
       child: ListTile(
         // The icon says "technician"; the name is what matters.
-        leading: FactIcon(Icons.engineering_outlined, meaning: l10n.technician),
+        leading: FactIcon(
+          SolarIconsOutline.userHands,
+          meaning: l10n.technician,
+        ),
         // Named, like every other fact: "nobody yet" alone did not say
         // what nobody was.
         title: Text(
@@ -2406,7 +2422,7 @@ class _HistoryCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 5, right: 10),
                       child: Icon(
-                        Icons.circle,
+                        SolarIconsBold.record,
                         size: 8,
                         color: i == 0 ? AppTheme.action : AppTheme.border,
                       ),

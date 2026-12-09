@@ -106,7 +106,7 @@ void main() {
       final g = await tester.startGesture(
         tester.getCenter(find.text('Galaxy A54')),
       );
-      await g.moveBy(const Offset(150, 0));
+      await g.moveBy(const Offset(80, 0));
       await tester.pump();
       await g.up();
       await tester.pumpAndSettle();
@@ -126,6 +126,6 @@ void main() {
 
   testWidgets('no usable number: the row does not slide', (tester) async {
     await pump(tester, '');
-    expect(find.byType(Dismissible), findsNothing);
+    expect(find.byKey(const ValueKey('swipe-o1')), findsNothing);
   });
 }

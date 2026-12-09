@@ -2832,7 +2832,7 @@
   "@tabOpen": {
     "description": "Service and enquiry tab"
   },
-  "tabDueToday": "Due Today",
+  "tabDueToday": "Due today",
   "@tabDueToday": {
     "description": "Service tab"
   },
@@ -2844,15 +2844,15 @@
   "@statusReceived": {
     "description": "Service status: just taken in"
   },
-  "statusInProgress": "In Progress",
+  "statusInProgress": "In progress",
   "@statusInProgress": {
     "description": "Service status"
   },
-  "statusPartsAwaiting": "Parts Awaiting",
+  "statusPartsAwaiting": "Parts awaiting",
   "@statusPartsAwaiting": {
     "description": "Service status"
   },
-  "statusAwaitingApproval": "Awaiting Customer Approval",
+  "statusAwaitingApproval": "Awaiting customer approval",
   "@statusAwaitingApproval": {
     "description": "Service status"
   },
@@ -10202,4 +10202,22 @@
   },
   "salePaidBy": "Paid by"
   ,"@salePaidBy": {"description": "Label over the payment method chips on the sale form (board Sale-B2)."}
+  ,"homeRowEnquiries": "Open enquiries"
+  ,"@homeRowEnquiries": {"description": "Home row name (board C-Home): sentence case."}
+  ,"homeRowLowStock": "Low stock"
+  ,"@homeRowLowStock": {"description": "Home row name (board C-Home)."}
+  ,"homeRowPendingBills": "Pending bills"
+  ,"@homeRowPendingBills": {"description": "Home row name (board C-Home)."}
+  ,"homeRowCreditDue": "Credit due"
+  ,"@homeRowCreditDue": {"description": "Home row for money customers owe (board C-Home calls it Credit due)."}
+  ,"homeSpentShort": "{amount} spent"
+  ,"@homeSpentShort": {"description": "Home forest top: what went out today, short (board C-Home).", "placeholders": {"amount": {"type": "String"}}},
+  "rowTodayAt": "Today {time}",
+  "@rowTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

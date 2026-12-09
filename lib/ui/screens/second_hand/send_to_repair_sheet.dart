@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../widgets/new_option.dart';
@@ -128,7 +129,7 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
               ),
             );
           },
-          icon: const Icon(Icons.build_outlined),
+          icon: const Icon(SolarIconsOutline.sledgehammer),
           label: Text(l10n.sendToRepairSave),
         ),
       ],

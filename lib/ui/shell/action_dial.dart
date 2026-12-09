@@ -344,7 +344,11 @@ class _FabFace extends StatelessWidget {
         angle: Curves.easeOutBack.transform(turn) * math.pi / 4,
         // Not Solar's `plus`: in solar_icons 0.2.0 that name draws a
         // plus-minus square (seen on the phone, 2026-12-07).
-        child: const Icon(Icons.add_rounded, size: 30, color: Forest.forest900),
+        child: const Icon(
+          SolarIconsOutline.addCircle,
+          size: 30,
+          color: Forest.forest900,
+        ),
       ),
     );
     return Tooltip(

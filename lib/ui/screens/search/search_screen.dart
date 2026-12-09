@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -165,12 +166,12 @@ class _SearchScreenState extends State<SearchScreen> {
           style: Theme.of(context).textTheme.bodyLarge,
           decoration: InputDecoration(
             hintText: l10n.searchEverythingHint,
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: const Icon(SolarIconsOutline.magnifier),
             suffixIcon: q.isEmpty
                 ? null
                 : IconButton(
                     tooltip: l10n.clear,
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(SolarIconsOutline.closeCircle),
                     onPressed: () => setState(_query.clear),
                   ),
             border: OutlineInputBorder(
@@ -211,7 +212,10 @@ class _SearchScreenState extends State<SearchScreen> {
           : groups.isEmpty && pages.isEmpty && _asking
           ? LoadingWords(first: context.l10n.loadingSearch)
           : groups.isEmpty && pages.isEmpty
-          ? EmptyState(icon: Icons.search_off, title: l10n.noMatchFor(q))
+          ? EmptyState(
+              icon: SolarIconsOutline.magnifier,
+              title: l10n.noMatchFor(q),
+            )
           : ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
@@ -228,7 +232,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       key: Key('page-$route'),
                       leading: Icon(icon),
                       title: Text(title),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const Icon(SolarIconsOutline.altArrowRight),
                       onTap: () => openPage(context, route),
                     ),
                 ],
@@ -285,7 +289,7 @@ class _SearchScreenState extends State<SearchScreen> {
             (
               settingsTitleFor(context, '/admin/settings/${page.name}') ??
                   page.name,
-              Icons.settings_outlined,
+              SolarIconsOutline.settings,
               '/admin/settings/${page.name}',
             ),
     ];
@@ -329,12 +333,12 @@ class _SearchScreenState extends State<SearchScreen> {
   };
 
   static IconData kindIcon(HitKind k) => switch (k) {
-    HitKind.repair => Icons.build_outlined,
-    HitKind.phone => Icons.smartphone_outlined,
-    HitKind.bill => Icons.receipt_long_outlined,
-    HitKind.customer => Icons.person_outline,
-    HitKind.product => Icons.inventory_2_outlined,
-    HitKind.enquiry => Icons.chat_bubble_outline,
+    HitKind.repair => SolarIconsOutline.sledgehammer,
+    HitKind.phone => SolarIconsOutline.smartphone,
+    HitKind.bill => SolarIconsOutline.billList,
+    HitKind.customer => SolarIconsOutline.user,
+    HitKind.product => SolarIconsOutline.boxMinimalistic,
+    HitKind.enquiry => SolarIconsOutline.chatRoundDots,
   };
 }
 
@@ -350,7 +354,9 @@ class _HitTile extends StatelessWidget {
     leading: Icon(_SearchScreenState.kindIcon(hit.kind)),
     title: Text(hit.title),
     subtitle: Text(hit.subtitle),
-    trailing: hit.exact ? const Icon(Icons.check_circle, size: 18) : null,
+    trailing: hit.exact
+        ? const Icon(SolarIconsBold.checkCircle, size: 18)
+        : null,
     // Opened over Search, so Back comes back to the list.
     onTap: () => openPage(context, hit.route),
   );
@@ -369,7 +375,7 @@ class _Recent extends StatelessWidget {
     final l10n = context.l10n;
     if (hits.isEmpty) {
       return EmptyState(
-        icon: Icons.search,
+        icon: SolarIconsOutline.magnifier,
         title: l10n.searchEverythingTitle,
         detail: l10n.searchEverythingDetail,
       );
@@ -383,7 +389,7 @@ class _Recent extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.history,
+                SolarIconsOutline.history,
                 size: 18,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),

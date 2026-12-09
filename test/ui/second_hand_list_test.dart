@@ -190,6 +190,6 @@ void main() {
 
     // Under In stock, with its badge saying it is being repaired.
     expect(find.text(kStockLabels[kRepairing]!), findsOneWidget);
-    expect(find.text('Xiaomi Redmi Note 12 6/128'), findsOneWidget);
+    expect(find.text('Xiaomi Redmi Note 12 · 6/128'), findsOneWidget);
   });
 }

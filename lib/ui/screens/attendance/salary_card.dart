@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../l10n/app_localizations.dart';
 import '../../../domain/printing/print_look.dart';
 import '../../../l10n/value_labels.dart';
@@ -103,7 +105,7 @@ class _SalaryCardState extends State<SalaryCard> {
                 child: OutlinedButton.icon(
                   key: const Key('salary-error-retry'),
                   onPressed: repo.reload,
-                  icon: const Icon(Icons.refresh),
+                  icon: const Icon(SolarIconsOutline.refresh),
                   label: Text(l10n.tryAgain),
                 ),
               ),
@@ -255,7 +257,7 @@ class _SalaryCardState extends State<SalaryCard> {
                       slips: [Payslip(name: widget.name, month: shown)],
                     ),
                   ),
-                  icon: const Icon(Icons.print_outlined),
+                  icon: const Icon(SolarIconsOutline.printer),
                   label: Text(l10n.salPrintSlip),
                 ),
               ),
@@ -287,7 +289,7 @@ class _SalaryCardState extends State<SalaryCard> {
                   child: TextButton.icon(
                     key: const Key('salary-reopen'),
                     onPressed: () => _reopen(repo, saved),
-                    icon: const Icon(Icons.lock_open_outlined),
+                    icon: const Icon(SolarIconsOutline.lockUnlocked),
                     label: Text(l10n.salReopen),
                   ),
                 ),
@@ -315,7 +317,9 @@ class _SalaryCardState extends State<SalaryCard> {
                         // Says what the button does, not the question of
                         // the dialog it opens (A5.6).
                         tooltip: l10n.salRemoveAdvanceOf(rupees(a.amount)),
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(
+                          SolarIconsOutline.trashBinMinimalistic,
+                        ),
                         onPressed: () => _removeAdvance(repo, a),
                       ),
                   ],
@@ -349,13 +353,13 @@ class _SalaryCardState extends State<SalaryCard> {
                     TextButton.icon(
                       key: const Key('salary-advance'),
                       onPressed: rate == null ? null : () => _advance(repo),
-                      icon: const Icon(Icons.payments_outlined),
+                      icon: const Icon(SolarIconsOutline.banknote),
                       label: Text(l10n.salGiveAdvance),
                     ),
                     TextButton.icon(
                       key: const Key('salary-line'),
                       onPressed: rate == null ? null : _addLine,
-                      icon: const Icon(Icons.add),
+                      icon: const Icon(SolarIconsOutline.addCircle),
                       label: Text(l10n.salAddLine),
                     ),
                   ],
@@ -365,7 +369,7 @@ class _SalaryCardState extends State<SalaryCard> {
                   ActionTileRow(
                     tiles: [
                       ActionTile(
-                        icon: Icons.save_outlined,
+                        icon: SolarIconsOutline.diskette,
                         label: l10n.salSave,
                         onTap: () async {
                           final messenger = ScaffoldMessenger.of(context);
@@ -375,7 +379,7 @@ class _SalaryCardState extends State<SalaryCard> {
                         },
                       ),
                       ActionTile(
-                        icon: Icons.check_circle_outline,
+                        icon: SolarIconsOutline.checkCircle,
                         label: l10n.salMarkPaid,
                         onTap: () => _markPaid(repo, live),
                       ),

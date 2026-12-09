@@ -3751,7 +3751,7 @@ abstract class AppLocalizations {
   /// Service tab
   ///
   /// In en, this message translates to:
-  /// **'Due Today'**
+  /// **'Due today'**
   String get tabDueToday;
 
   /// Service tab
@@ -3769,19 +3769,19 @@ abstract class AppLocalizations {
   /// Service status
   ///
   /// In en, this message translates to:
-  /// **'In Progress'**
+  /// **'In progress'**
   String get statusInProgress;
 
   /// Service status
   ///
   /// In en, this message translates to:
-  /// **'Parts Awaiting'**
+  /// **'Parts awaiting'**
   String get statusPartsAwaiting;
 
   /// Service status
   ///
   /// In en, this message translates to:
-  /// **'Awaiting Customer Approval'**
+  /// **'Awaiting customer approval'**
   String get statusAwaitingApproval;
 
   /// Service status: handed back
@@ -14738,6 +14738,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid by'**
   String get salePaidBy;
+
+  /// Home row name (board C-Home): sentence case.
+  ///
+  /// In en, this message translates to:
+  /// **'Open enquiries'**
+  String get homeRowEnquiries;
+
+  /// Home row name (board C-Home).
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get homeRowLowStock;
+
+  /// Home row name (board C-Home).
+  ///
+  /// In en, this message translates to:
+  /// **'Pending bills'**
+  String get homeRowPendingBills;
+
+  /// Home row for money customers owe (board C-Home calls it Credit due).
+  ///
+  /// In en, this message translates to:
+  /// **'Credit due'**
+  String get homeRowCreditDue;
+
+  /// Home forest top: what went out today, short (board C-Home).
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent'**
+  String homeSpentShort(String amount);
+
+  /// No description provided for @rowTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {time}'**
+  String rowTodayAt(String time);
 }
 
 class _AppLocalizationsDelegate

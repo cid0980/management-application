@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../widgets/busy_button.dart';
 
 import 'package:flutter/material.dart';
@@ -244,7 +246,7 @@ class _HandOverPageState extends State<HandOverPage>
       appBar: AppBar(
         leading: IconButton(
           key: const Key('form-close'),
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(SolarIconsOutline.arrowLeft),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: closeForm,
         ),
@@ -256,7 +258,7 @@ class _HandOverPageState extends State<HandOverPage>
           // Which phone, and whose.
           Card(
             child: ListTile(
-              leading: const Icon(Icons.smartphone),
+              leading: const Icon(SolarIconsOutline.smartphone),
               title: Text(
                 order.device.isEmpty ? order.orderNumber : order.device,
                 style: theme.textTheme.titleMedium,
@@ -487,7 +489,7 @@ class _HandOverPageState extends State<HandOverPage>
               busy: _busy,
               busyLabel: l10n.savingNow,
               onPressed: () => _handOver(order, entries),
-              icon: Icons.check_circle_outline,
+              icon: SolarIconsOutline.checkCircle,
               label: allTicked
                   ? order.isShopStock
                         ? l10n.stockChecksDone

@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../data/task_repository.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../domain/common/initials.dart';
@@ -123,7 +125,7 @@ class StaffScreen extends StatelessWidget {
                         me: me,
                         members: members,
                       ),
-                      icon: const Icon(Icons.person_add_alt),
+                      icon: const Icon(SolarIconsOutline.userPlus),
                       label: Text(context.l10n.invite),
                     ),
                   ],
@@ -146,7 +148,7 @@ class StaffScreen extends StatelessWidget {
                     Card(
                       margin: const EdgeInsets.only(bottom: 8),
                       child: ListTile(
-                        leading: const Icon(Icons.mail_outline),
+                        leading: const Icon(SolarIconsOutline.letter),
                         // One line, smaller if need be: it broke inside
                         // ".com" (report 3 #6).
                         title: FittedBox(
@@ -161,7 +163,7 @@ class StaffScreen extends StatelessWidget {
                         ),
                         trailing: IconButton(
                           tooltip: context.l10n.withdraw,
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(SolarIconsOutline.closeCircle),
                           onPressed: () async {
                             // Asked first, like every change to who works
                             // here (report 2 #7).
@@ -374,7 +376,10 @@ class _RolesCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.lightbulb_outline, color: theme.colorScheme.primary),
+              Icon(
+                SolarIconsOutline.lightbulb,
+                color: theme.colorScheme.primary,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -385,11 +390,15 @@ class _RolesCard extends StatelessWidget {
             ],
           ),
           row(
-            Icons.admin_panel_settings_outlined,
+            SolarIconsOutline.shieldUser,
             l10n.roleAdmin,
             l10n.staffRoleAdminLong,
           ),
-          row(Icons.badge_outlined, l10n.roleStaff, l10n.staffRoleStaffLong),
+          row(
+            SolarIconsOutline.userId,
+            l10n.roleStaff,
+            l10n.staffRoleStaffLong,
+          ),
           const SizedBox(height: 10),
           Text(l10n.staffRolesHowTo, style: theme.textTheme.bodySmall),
         ],
@@ -449,7 +458,7 @@ class _MemberCard extends StatelessWidget {
         trailing: IconButton(
           key: Key('member-actions-${member.uid}'),
           tooltip: context.l10n.memberActionsFor(member.label),
-          icon: const Icon(Icons.more_horiz),
+          icon: const Icon(SolarIconsOutline.menuDots),
           // A sheet from the bottom, like the rest of the app, not a pop-up
           // menu.
           onPressed: () async {
@@ -474,7 +483,7 @@ class _MemberCard extends StatelessWidget {
                           return ListTile(
                             key: Key('member-role-${role.name}'),
                             enabled: block == null,
-                            leading: const Icon(Icons.badge_outlined),
+                            leading: const Icon(SolarIconsOutline.userId),
                             title: Text(
                               context.l10n.makeRole(
                                 roleLabel(context, role).toLowerCase(),
@@ -505,7 +514,7 @@ class _MemberCard extends StatelessWidget {
                         key: const Key('member-remove'),
                         enabled: block == null,
                         leading: Icon(
-                          Icons.person_remove_outlined,
+                          SolarIconsOutline.userMinus,
                           color: block == null ? red : null,
                         ),
                         title: Text(
@@ -624,7 +633,10 @@ class _Problem extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Row(
         children: [
-          Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
+          Icon(
+            SolarIconsOutline.dangerCircle,
+            color: Theme.of(context).colorScheme.error,
+          ),
           const SizedBox(width: 12),
           Expanded(child: Text(message)),
         ],
@@ -699,7 +711,7 @@ class _FormerStaff extends StatelessWidget {
                         ? l10n.formerLeftUnknown
                         : l10n.formerLeftOn(formatDay(f.leftAt!)),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(SolarIconsOutline.altArrowRight),
                   onTap: () => context.push(
                     '/attendance/${f.uid}'
                     '?name=${Uri.encodeQueryComponent(f.label)}',

@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/printing/print_look.dart';
@@ -60,7 +61,7 @@ class SaleDetailScreen extends StatelessWidget {
       return FetchingRecord(
         fetch: () => repo.fetchById(id),
         notFound: EmptyState(
-          icon: Icons.search_off,
+          icon: SolarIconsOutline.magnifier,
           title: context.l10n.noSale(id),
         ),
       );
@@ -173,7 +174,7 @@ class _Actions extends StatelessWidget {
     final StepAction? main = sale.status == SaleStatus.draft
         ? StepAction(
             key: 'bill-finish',
-            icon: Icons.edit_outlined,
+            icon: SolarIconsOutline.pen,
             label: l10n.finishThisBill,
             onTap: () => openSaleSheet(context, existing: sale),
           )
@@ -188,7 +189,7 @@ class _Actions extends StatelessWidget {
         : sale.completed
         ? StepAction(
             key: 'bill-print',
-            icon: Icons.print_outlined,
+            icon: SolarIconsOutline.printer,
             label: l10n.printInvoice,
             onTap: print,
           )
@@ -207,14 +208,14 @@ class _Actions extends StatelessWidget {
           if (sale.completed && main?.key != 'bill-print')
             MoreAction(
               key: 'more-print-invoice',
-              icon: Icons.print_outlined,
+              icon: SolarIconsOutline.printer,
               label: l10n.printInvoice,
               onTap: print,
             ),
           if (sale.status != SaleStatus.cancelled)
             MoreAction(
               key: 'more-cancel-bill',
-              icon: Icons.undo,
+              icon: SolarIconsOutline.undoLeft,
               label: l10n.cancelThisBill,
               destructive: true,
               onTap: () => _cancel(context),
@@ -714,7 +715,7 @@ class _SaleHeader extends StatelessWidget {
                     l10n.pendingInternet,
                     color: c.wait,
                     soft: c.waitSoft,
-                    icon: Icons.cloud_off,
+                    icon: SolarIconsOutline.cloudCross,
                   ),
                 if (sale.paymentMethod.isNotEmpty)
                   StatusPill(

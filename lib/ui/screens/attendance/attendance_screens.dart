@@ -226,7 +226,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
           title: Row(
             children: [
               Icon(
-                Icons.location_off_outlined,
+                SolarIconsOutline.mapPointRemove,
                 color: Theme.of(sheet).colorScheme.error,
               ),
               const SizedBox(width: 10),
@@ -254,7 +254,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
               FilledButton.icon(
                 key: const Key('loc-open-settings'),
                 onPressed: () => Navigator.of(sheet).pop('settings'),
-                icon: const Icon(Icons.location_on_outlined),
+                icon: const Icon(SolarIconsOutline.mapPoint),
                 label: Text(
                   problem == FixProblem.denied
                       ? l10n.locAllow
@@ -412,11 +412,11 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(2, 0, 0, 10),
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, 11),
           child: Text(
             context.l10n.homeAttendance,
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.w600,
               color: Forest.ink900,
             ),
@@ -444,7 +444,10 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.schedule, color: AppTheme.primary),
+                  const Icon(
+                    SolarIconsOutline.clockCircle,
+                    color: AppTheme.primary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -479,36 +482,47 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         : l10n.attOutAt(formatTime12(today.last.at.toLocal()));
     final pending = repo.requests.where((r) => r.uid == me.uid && r.pending);
     final isAdmin = context.read<AuthState>().isAdmin;
+    // The state at a glance, before the words are read: green when in,
+    // amber while the owner has a punch to approve, a tick once out for
+    // the day, quiet before the first punch.
+    final waiting = pending.isNotEmpty && !inNow;
+    final (IconData icon, Color iconBg, Color iconInk) = inNow
+        ? (SolarIconsOutline.userCheckRounded, Forest.readyBg, Forest.readyInk)
+        : waiting
+        ? (SolarIconsOutline.clockCircle, Forest.dueBg, Forest.dueInk)
+        : today.isNotEmpty
+        ? (SolarIconsOutline.checkCircle, Forest.surfaceMuted, Forest.forest900)
+        : (
+            SolarIconsOutline.clockCircle,
+            Forest.surfaceMuted,
+            Forest.forest900,
+          );
+    // Option C (owner's pick, 2026-12-09): the card, and "Forgot to punch?"
+    // as a full row with an arrow at its foot (board Attendance-states).
     return Material(
       key: const Key('punch-card'),
       color: Forest.surface,
-      borderRadius: BorderRadius.circular(20),
+      // Keep Home's text style (the board's line height).
+      textStyle: DefaultTextStyle.of(context).style,
+      borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
               children: [
-                // Green when they are in, quiet when not: the state at a
-                // glance, before the words are read.
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: inNow ? Forest.readyBg : Forest.surfaceMuted,
+                    color: iconBg,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    inNow
-                        ? SolarIconsOutline.userCheckRounded
-                        : SolarIconsOutline.clockCircle,
-                    size: 22,
-                    color: inNow ? Forest.readyInk : Forest.forest900,
-                  ),
+                  child: Icon(icon, size: 20, color: iconInk),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -516,7 +530,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                       Text(
                         status,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Forest.ink900,
                         ),
@@ -532,7 +546,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                           l10n.attWaitingOwner(pending.length),
                           style: const TextStyle(
                             fontSize: 13,
-                            color: Forest.ink600,
+                            color: Forest.dueInk,
                           ),
                         ),
                       ],
@@ -545,8 +559,12 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                   style: FilledButton.styleFrom(
                     backgroundColor: Forest.forest900,
                     foregroundColor: Forest.onForest,
-                    minimumSize: const Size(0, 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                     shape: const StadiumBorder(),
                   ),
                   busy: _busy,
@@ -559,37 +577,53 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                 ),
               ],
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              // The owner does not ask the owner: they add it by hand on
-              // their own month (A7).
-              child: TextButton.icon(
-                key: const Key('punch-forgot'),
-                style: TextButton.styleFrom(
-                  foregroundColor: Forest.ink600,
-                  padding: const EdgeInsets.only(left: 48, right: 8),
-                ),
-                icon: const Icon(SolarIconsOutline.history, size: 16),
-                onPressed: isAdmin
-                    ? () => openPage(
-                        context,
-                        '/attendance/${context.read<AuthState>().user?.uid ?? ''}',
-                      )
-                    : () => askOwner(
-                        context,
-                        repo,
-                        kind: inNow ? PunchKind.pout : PunchKind.pin,
-                        reason: RequestReason.forgot,
-                        pickTime: true,
+          ),
+          const Divider(height: 1, thickness: 1, color: Forest.canvas),
+          InkWell(
+            key: const Key('punch-forgot'),
+            // The owner does not ask the owner: they add it by hand on
+            // their own month (A7).
+            onTap: isAdmin
+                ? () => openPage(
+                    context,
+                    '/attendance/${context.read<AuthState>().user?.uid ?? ''}',
+                  )
+                : () => askOwner(
+                    context,
+                    repo,
+                    kind: inNow ? PunchKind.pout : PunchKind.pin,
+                    reason: RequestReason.forgot,
+                    pickTime: true,
+                  ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              child: Row(
+                children: [
+                  const Icon(
+                    SolarIconsOutline.history,
+                    size: 15,
+                    color: Forest.ink600,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      isAdmin ? l10n.attOwnerForgot : l10n.attForgot,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Forest.ink900,
                       ),
-                label: Text(
-                  isAdmin ? l10n.attOwnerForgot : l10n.attForgot,
-                  style: const TextStyle(fontSize: 13),
-                ),
+                    ),
+                  ),
+                  const Icon(
+                    SolarIconsOutline.altArrowRight,
+                    size: 14,
+                    color: Forest.ink600,
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -654,7 +688,7 @@ class _WorkedClockState extends State<_WorkedClock> {
       l10n.homeWorkedToday(clock),
       key: const Key('punch-worked'),
       style: const TextStyle(
-        fontSize: 14,
+        fontSize: 13,
         color: Forest.ink600,
         fontFeatures: [FontFeature.tabularFigures()],
       ),
@@ -949,7 +983,9 @@ class AttendanceScreen extends StatelessWidget {
                       return ListTile(
                         key: Key('att-member-${m.uid}'),
                         leading: Icon(
-                          inNow ? Icons.how_to_reg : Icons.person_outline,
+                          inNow
+                              ? SolarIconsBold.userCheckRounded
+                              : SolarIconsOutline.user,
                           color: inNow ? AppTheme.primary : null,
                         ),
                         title: Text(m.label),
@@ -960,7 +996,7 @@ class AttendanceScreen extends StatelessWidget {
                               l10n.attLateBy(day!.lateByMin),
                           ].join(' · '),
                         ),
-                        trailing: const Icon(Icons.chevron_right),
+                        trailing: const Icon(SolarIconsOutline.altArrowRight),
                         onTap: () => context.push(
                           '/attendance/${m.uid}'
                           '?name=${Uri.encodeComponent(m.label)}',
@@ -977,7 +1013,7 @@ class AttendanceScreen extends StatelessWidget {
               child: TextButton.icon(
                 key: const Key('payslips-all'),
                 onPressed: () => _printAllPayslips(context, repo, members),
-                icon: const Icon(Icons.print_outlined),
+                icon: const Icon(SolarIconsOutline.printer),
                 label: Text(l10n.salPrintAllSlips),
               ),
             ),
@@ -1098,7 +1134,7 @@ class _RequestTile extends StatelessWidget {
             ActionTileRow(
               tiles: [
                 ActionTile(
-                  icon: Icons.close,
+                  icon: SolarIconsOutline.closeCircle,
                   label: l10n.attRefuse,
                   onTap: () => _guardPunch(
                     context,
@@ -1106,7 +1142,7 @@ class _RequestTile extends StatelessWidget {
                   ),
                 ),
                 ActionTile(
-                  icon: Icons.schedule,
+                  icon: SolarIconsOutline.clockCircle,
                   label: l10n.attOtherTime,
                   onTap: () async {
                     final c = r.claimedAt.toLocal();
@@ -1134,7 +1170,7 @@ class _RequestTile extends StatelessWidget {
                   },
                 ),
                 ActionTile(
-                  icon: Icons.check,
+                  icon: SolarIconsOutline.checkCircle,
                   label: l10n.attApprove,
                   onTap: () async {
                     final done = await _guardPunch(
@@ -1311,7 +1347,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                 key: const Key('month-prev'),
                 tooltip: l10n.attPrevMonth,
                 onPressed: () => _move(-1),
-                icon: const Icon(Icons.chevron_left),
+                icon: const Icon(SolarIconsOutline.altArrowLeft),
               ),
               Expanded(
                 child: Text(
@@ -1324,7 +1360,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                 key: const Key('month-next'),
                 tooltip: l10n.attNextMonth,
                 onPressed: () => _move(1),
-                icon: const Icon(Icons.chevron_right),
+                icon: const Icon(SolarIconsOutline.altArrowRight),
               ),
             ],
           ),
@@ -1364,7 +1400,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
             OutlinedButton.icon(
               key: const Key('att-add-punch'),
               onPressed: () => _addByHand(repo, me),
-              icon: const Icon(Icons.add),
+              icon: const Icon(SolarIconsOutline.addCircle),
               label: Text(l10n.attAddPunch),
             ),
           const SizedBox(height: 8),
@@ -1584,7 +1620,7 @@ Future<void> _printAllPayslips(
           for (final m in months)
             ListTile(
               key: Key('payslips-month-${m.year}-${m.month}'),
-              leading: const Icon(Icons.calendar_month_outlined),
+              leading: const Icon(SolarIconsOutline.calendar),
               title: Text('${m.month.toString().padLeft(2, '0')}/${m.year}'),
               onTap: () => Navigator.pop(ctx, m),
             ),

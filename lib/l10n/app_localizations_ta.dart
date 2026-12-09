@@ -8701,4 +8701,26 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get salePaidBy => 'பணம் செலுத்திய விதம்';
+
+  @override
+  String get homeRowEnquiries => 'திறந்த விசாரணைகள்';
+
+  @override
+  String get homeRowLowStock => 'குறைந்த இருப்பு';
+
+  @override
+  String get homeRowPendingBills => 'முடிக்காத பில்கள்';
+
+  @override
+  String get homeRowCreditDue => 'நிலுவைத் தொகை';
+
+  @override
+  String homeSpentShort(String amount) {
+    return 'செலவு $amount';
+  }
+
+  @override
+  String rowTodayAt(String time) {
+    return 'இன்று $time';
+  }
 }

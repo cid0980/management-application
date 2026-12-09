@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:provider/provider.dart';
@@ -50,7 +51,7 @@ class SuppliersScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        const Icon(Icons.local_shipping_outlined),
+                        const Icon(SolarIconsOutline.delivery),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -70,7 +71,7 @@ class SuppliersScreen extends StatelessWidget {
                 if (balances.isEmpty)
                   EmptyState(
                     key: const Key('suppliers-none'),
-                    icon: Icons.local_shipping_outlined,
+                    icon: SolarIconsOutline.delivery,
                     title: l10n.suppliersNone,
                   ),
                 for (final b in balances) _SupplierCard(balance: b),
@@ -80,7 +81,7 @@ class SuppliersScreen extends StatelessWidget {
         key: const Key('suppliers-new'),
         heroTag: 'supplier-new',
         onPressed: () => addSupplierPurchase(context),
-        icon: const Icon(Icons.add),
+        icon: const Icon(SolarIconsOutline.addCircle),
         label: Text(l10n.newPurchase),
       ),
     );

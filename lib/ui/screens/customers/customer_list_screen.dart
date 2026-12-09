@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -80,7 +81,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
         key: const Key('customers-new'),
         heroTag: 'customer-new',
         onPressed: () => openCustomerSheet(context),
-        icon: const Icon(Icons.person_add_alt),
+        icon: const Icon(SolarIconsOutline.userPlus),
         label: Text(context.l10n.add),
       ),
     );
@@ -103,7 +104,7 @@ class _CustomerRow extends StatelessWidget {
           foregroundColor: AppTheme.primary,
           // No name: a person, not the first digit of their number.
           child: customer.name.trim().isEmpty
-              ? const Icon(Icons.person_outline, size: 20)
+              ? const Icon(SolarIconsOutline.user, size: 20)
               : Text(
                   customer.initials,
                   style: const TextStyle(fontWeight: FontWeight.w700),
@@ -125,9 +126,9 @@ class _CustomerRow extends StatelessWidget {
                 rupees(customer.walletBalance),
                 color: context.shopColors.good,
                 soft: context.shopColors.goodSoft,
-                icon: Icons.account_balance_wallet_outlined,
+                icon: SolarIconsOutline.wallet,
               )
-            : const Icon(Icons.chevron_right),
+            : const Icon(SolarIconsOutline.altArrowRight),
       ),
     );
   }
@@ -142,7 +143,9 @@ class _NoMatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final looksLikeANumber = isDiallablePhone(query);
     return EmptyState(
-      icon: query.isEmpty ? Icons.people_outline : Icons.search_off,
+      icon: query.isEmpty
+          ? SolarIconsOutline.usersGroupRounded
+          : SolarIconsOutline.magnifier,
       title: query.isEmpty
           ? context.l10n.nobodyInBookYet
           : context.l10n.noMatchFor(query),
@@ -152,7 +155,7 @@ class _NoMatch extends StatelessWidget {
       action: looksLikeANumber
           ? FilledButton.icon(
               onPressed: () => openCustomerSheet(context, phone: query),
-              icon: const Icon(Icons.person_add_alt),
+              icon: const Icon(SolarIconsOutline.userPlus),
               label: Text(context.l10n.addNamed(formatPhone(query))),
             )
           : null,

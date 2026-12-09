@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -135,7 +136,7 @@ class PageIntroButton extends StatelessWidget {
     return IconButton(
       key: const Key('page-intro-open'),
       tooltip: context.l10n.setWhatIsThis,
-      icon: const Icon(Icons.info_outline),
+      icon: const Icon(SolarIconsOutline.infoCircle),
       onPressed: () async {
         await PageIntroMemory.setClosed(location, false);
       },

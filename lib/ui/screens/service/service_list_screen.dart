@@ -22,15 +22,12 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../domain/dashboard/board.dart' show daysLate;
 import '../../theme/app_theme.dart';
-import '../../../domain/common/contact_links.dart';
 import '../../../domain/common/money.dart';
 
 import '../../widgets/loading.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/tab_header.dart';
 import '../../theme/forest.dart';
-
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../widgets/contact_buttons.dart';
 import 'service_detail_screen.dart' show serviceCustomerMessage;
@@ -181,7 +178,9 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
             const SizedBox(height: 12),
             if (rows.isEmpty)
               EmptyState(
-                icon: _query.isEmpty ? Icons.build_outlined : Icons.search_off,
+                icon: _query.isEmpty
+                    ? SolarIconsOutline.sledgehammer
+                    : SolarIconsOutline.magnifier,
                 title: _query.isEmpty
                     ? l10n.nothingInTab(tabLabel(_tab))
                     : l10n.noMatchFor(_query),
@@ -277,178 +276,266 @@ class _OrderRow extends StatelessWidget {
     // The raw status is shown, coloured by the derived state: the tabs read
     // the derived state, but the person working the bench needs the actual
     // step, and an unrecognised one has to show as itself.
-    final (Color fg, Color soft) = switch (lifecycle) {
-      OrderLifecycle.overdue => (c.stop, c.stopSoft),
-      OrderLifecycle.closed => (c.done, c.doneSoft),
-      OrderLifecycle.open when ready => (c.good, c.goodSoft),
-      OrderLifecycle.open => (AppTheme.primary, AppTheme.surfaceSubtle),
+    // Board Repairs-page-A: the pill takes its colour from the job's own
+    // step (blue at work, amber held up, green ready); lateness has its own
+    // red pill beside it.
+    final (Color fg, Color soft) = switch (order.status) {
+      _ when lifecycle == OrderLifecycle.closed => (c.done, c.doneSoft),
+      _ when ready => (Forest.readyInk, Forest.readyBg),
+      'Parts Awaiting' || 'Awaiting Customer Approval' => (c.wait, c.waitSoft),
+      _ => (const Color(0xFF1E3A8A), c.infoSoft),
     };
     final price = order.finalPrice ?? order.estimatedPrice;
     final due = order.expectedCompletionAt;
-    final call = callUri(order.customerPhone);
-    // Board Repairs-page-A: the fault 13, the customer line 12.
-    final secondary = theme.textTheme.bodySmall?.copyWith(
-      color: AppTheme.textSecondary,
+    // A job the advance already covers says Paid (as on Home).
+    final paidUp = price > 0 && order.toCollect <= 0 && order.advancePaid > 0;
+    final secondary = const TextStyle(
       fontSize: 13,
+      color: AppTheme.textSecondary,
     );
-    final small = secondary?.copyWith(fontSize: 12);
+    final small = secondary.copyWith(fontSize: 12);
+    final dueLabel = order.closed && order.completedAt != null
+        ? l10n.rowHandedBack(formatDay(order.completedAt!))
+        : due == null
+        ? null
+        : isSameDay(due, now)
+        ? l10n.rowTodayAt(formatTime12(due))
+        : l10n.rowDue(formatDay(due));
+    final late = lifecycle == OrderLifecycle.overdue;
 
-    return Card(
+    return Material(
       key: Key('order-${order.id}'),
-      clipBehavior: Clip.antiAlias,
+      color: Forest.surface,
+      // Square: the swipe around it gives the card its round corners, so
+      // the colour slides out of the same card (owner, 2026-12-09).
+      // The board's line height (Inter's own), not Material's roomier one.
+      textStyle: theme.textTheme.bodyMedium?.copyWith(height: 1.21),
       child: InkWell(
         onTap: () => context.go('/service/${order.id}'),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (order.orderNumber.isNotEmpty)
-                          Text(
-                            order.orderNumber,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                        StatusPill(
-                          serviceStatusLabel(context, order.status),
-                          color: fg,
-                          soft: soft,
-                        ),
-                        if (lifecycle == OrderLifecycle.overdue)
-                          StatusPill(
-                            l10n.homeDaysLate(daysLate(order, now)),
-                            color: c.stop,
-                            soft: c.stopSoft,
-                            icon: Icons.schedule,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      order.device.isEmpty ? order.title : order.device,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      order.complaints.isEmpty
-                          ? l10n.noComplaintRecorded
-                          : order.complaints
-                                .map((c) => shopValue(context, c))
-                                .join(', '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: secondary,
-                    ),
-                    // The customer, then who is on the job after a small
-                    // person mark (the board).
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: [
-                              if (order.customerName.isNotEmpty)
-                                order.customerName,
-                              if (order.customerPhone.isNotEmpty)
-                                order.customerPhone,
-                            ].join(' · '),
-                          ),
-                          if (order.technician.isNotEmpty) ...[
-                            if (order.customerName.isNotEmpty ||
-                                order.customerPhone.isNotEmpty)
-                              const TextSpan(text: ' · '),
-                            const WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: Padding(
-                                padding: EdgeInsets.only(right: 3),
-                                child: Icon(
-                                  SolarIconsOutline.user,
-                                  size: 12,
-                                  color: AppTheme.textSecondary,
+                        // Four lines, each on one row (owner, 2026-12-09):
+                        // job no. and status / phone / problem / customer and
+                        // technician. A row too long shrinks a little rather
+                        // than wrap or lose words.
+                        _OneLine(
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (order.orderNumber.isNotEmpty) ...[
+                                Text(
+                                  order.orderNumber,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              // A bound for the pill's own Flexible text.
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 400,
+                                ),
+                                child: StatusPill(
+                                  serviceStatusLabel(context, order.status),
+                                  color: fg,
+                                  soft: soft,
                                 ),
                               ),
-                            ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          order.device.isEmpty ? order.title : order.device,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          order.complaints.isEmpty
+                              ? l10n.noComplaintRecorded
+                              : order.complaints
+                                    .map((c) => shopValue(context, c))
+                                    .join(', '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: secondary,
+                        ),
+                        const SizedBox(height: 3),
+                        // The customer, then who is on the job after a small
+                        // person mark (the board).
+                        _OneLine(
+                          Text.rich(
                             TextSpan(
-                              text: personLabel(context, order.technician),
+                              children: [
+                                TextSpan(
+                                  text: [
+                                    if (order.customerName.isNotEmpty)
+                                      order.customerName,
+                                    if (order.customerPhone.isNotEmpty)
+                                      spacedPhone(order.customerPhone),
+                                  ].join(' · '),
+                                ),
+                                if (order.technician.isNotEmpty) ...[
+                                  if (order.customerName.isNotEmpty ||
+                                      order.customerPhone.isNotEmpty)
+                                    const TextSpan(text: ' · '),
+                                  const WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding: EdgeInsets.only(right: 4),
+                                      child: Icon(
+                                        SolarIconsOutline.user,
+                                        size: 13,
+                                        color: AppTheme.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: personLabel(
+                                      context,
+                                      order.technician,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                          ],
-                        ],
-                      ),
-                      style: small,
+                            maxLines: 1,
+                            style: small,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 10),
+                  // At most 120 wide, so "Due 03/12/2026" in Tamil cannot squeeze
+                  // the status pill out of its row (overflow sweep).
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 120),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (paidUp)
+                          StatusPill(
+                            l10n.paid,
+                            color: Forest.readyInk,
+                            soft: Forest.readyBg,
+                          )
+                        else if (price > 0)
+                          Text(
+                            rupees(price),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        if (dueLabel != null) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            dueLabel,
+                            textAlign: TextAlign.end,
+                            style: small.copyWith(
+                              color: late ? c.stop : null,
+                              fontWeight: late ? FontWeight.w600 : null,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  // Board Repairs-page-A: a grip, not a button. Swipe right to
+                  // call, left for WhatsApp (owner, 2026-12-09: B).
+                  const SizedBox(width: 10),
+                  Container(
+                    key: Key('order-grip-${order.id}'),
+                    width: 5,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD5DBD3),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                ],
               ),
-              // At most 120 wide, so "Due 03/12/2026" in Tamil cannot squeeze
-              // the status pill out of its row (overflow sweep).
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 120),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    if (price > 0)
+            ),
+            // Late sits as a tag in the card's own top-right corner (owner,
+            // 2026-12-09); price and date are centred, so it never covers them.
+            if (late)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  key: Key('order-late-${order.id}'),
+                  padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
+                  decoration: BoxDecoration(
+                    color: c.stopSoft,
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(10),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        SolarIconsOutline.clockCircle,
+                        size: 12,
+                        color: c.stop,
+                      ),
+                      const SizedBox(width: 4),
                       Text(
-                        rupees(price),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                        l10n.homeDaysLate(daysLate(order, now)),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: c.stop,
                         ),
                       ),
-                    // One date style everywhere, with what the date is: the
-                    // day it went back for a closed job, the promised day
-                    // otherwise (report 2 #19).
-                    if (order.closed && order.completedAt != null)
-                      Text(
-                        l10n.rowHandedBack(formatDay(order.completedAt!)),
-                        textAlign: TextAlign.end,
-                        style: small,
-                      )
-                    else if (due != null)
-                      Text(
-                        l10n.rowDue(formatDay(due)),
-                        textAlign: TextAlign.end,
-                        style: small?.copyWith(
-                          color: lifecycle == OrderLifecycle.overdue
-                              ? c.stop
-                              : null,
-                          fontWeight: lifecycle == OrderLifecycle.overdue
-                              ? FontWeight.w600
-                              : null,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              // The Call button is back on the card (the swipe still works
-              // too: right to call, left for WhatsApp).
-              if (call != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: IconButton.outlined(
-                    key: Key('order-call-${order.id}'),
-                    visualDensity: VisualDensity.compact,
-                    tooltip: l10n.contactCall,
-                    onPressed: () => launchUrl(call),
-                    icon: const Icon(SolarIconsOutline.phone, size: 18),
+                    ],
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// One row that never wraps: shrinks a little to fit instead.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: child,
+  );
+}
+
+/// "98410 23456": an Indian mobile in two fives, as the board writes it.
+/// Anything else is shown as typed.
+String spacedPhone(String phone) {
+  final p = phone.trim();
+  final m = RegExp(r'^(\+91[ -]?)?(\d{5})(\d{5})$').firstMatch(p);
+  if (m == null) return p;
+  return '${m.group(1) == null ? '' : '+91 '}${m.group(2)} ${m.group(3)}';
 }

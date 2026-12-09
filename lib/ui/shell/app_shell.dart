@@ -155,7 +155,7 @@ class AppShell extends StatelessWidget {
                   IconButton(
                     key: const Key('page-tour'),
                     tooltip: context.l10n.tourThisPage,
-                    icon: const Icon(Icons.help_outline),
+                    icon: const Icon(SolarIconsOutline.questionCircle),
                     onPressed: () => runTourHere(context, location),
                   ),
                 ],
@@ -410,7 +410,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
             children: [
-              const Icon(Icons.cloud_off, size: 18),
+              const Icon(SolarIconsOutline.cloudCross, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

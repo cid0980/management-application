@@ -11,6 +11,8 @@
 /// stores "standard", not a copy that would stop following the app.
 library;
 
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../domain/printing/print_look.dart';
 import '../../widgets/info_box.dart';
 
@@ -313,7 +315,7 @@ class _PrintDetailsSectionState extends State<PrintDetailsSection> {
                               onPressed: _logoBusy
                                   ? null
                                   : () => _pickLogo(false),
-                              icon: const Icon(Icons.photo_library_outlined),
+                              icon: const Icon(SolarIconsOutline.gallery),
                               label: Text(l10n.printLogoGallery),
                             ),
                             OutlinedButton.icon(
@@ -321,14 +323,16 @@ class _PrintDetailsSectionState extends State<PrintDetailsSection> {
                               onPressed: _logoBusy
                                   ? null
                                   : () => _pickLogo(true),
-                              icon: const Icon(Icons.photo_camera_outlined),
+                              icon: const Icon(SolarIconsOutline.camera),
                               label: Text(l10n.printLogoCamera),
                             ),
                             if (_logo != null)
                               TextButton.icon(
                                 key: const Key('print-logo-remove'),
                                 onPressed: _logoBusy ? null : _removeLogo,
-                                icon: const Icon(Icons.delete_outline),
+                                icon: const Icon(
+                                  SolarIconsOutline.trashBinMinimalistic,
+                                ),
                                 label: Text(l10n.printLogoRemove),
                               ),
                           ],
@@ -393,14 +397,14 @@ class _PrintDetailsSectionState extends State<PrintDetailsSection> {
             busy: _saving,
             busyLabel: l10n.savingNow,
             onPressed: _save,
-            icon: Icons.check,
+            icon: SolarIconsOutline.checkCircle,
             label: l10n.printSave,
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             key: const Key('print-preview'),
             onPressed: _preview,
-            icon: const Icon(Icons.print_outlined),
+            icon: const Icon(SolarIconsOutline.printer),
             label: Text(l10n.printPreview),
           ),
         ],

@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../widgets/busy_button.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/form_draft.dart';
@@ -262,7 +264,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
         leading: IconButton(
           key: const Key('form-close'),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          icon: const Icon(Icons.close),
+          icon: const Icon(SolarIconsOutline.closeCircle),
           onPressed: closeForm,
         ),
         title: Text(editing == null ? l10n.expenseNew : l10n.expenseEdit),
@@ -271,7 +273,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             IconButton(
               key: const Key('expense-delete'),
               tooltip: l10n.taskDelete,
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(SolarIconsOutline.trashBinMinimalistic),
               onPressed: _delete,
             ),
         ],
@@ -360,7 +362,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             key: const Key('expense-day'),
             enabled: !locked,
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.event_outlined),
+            leading: const Icon(SolarIconsOutline.calendar),
             title: Text(l10n.expenseDay),
             subtitle: Text(
               _block == ExpenseBlock.futureDay
@@ -370,7 +372,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
                   ? TextStyle(color: theme.colorScheme.error)
                   : null,
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(SolarIconsOutline.altArrowRight),
             onTap: () async {
               final picked = await pickDateSheet(
                 context,
@@ -415,7 +417,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
                     busy: _saving,
                     busyLabel: l10n.savingNow,
                     onPressed: _save,
-                    icon: Icons.check,
+                    icon: SolarIconsOutline.checkCircle,
                     label: l10n.save,
                   ),
                 ),

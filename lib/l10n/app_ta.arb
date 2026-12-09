@@ -2435,4 +2435,10 @@
   "pickSearchBrand": "பிராண்டைத் தேடவும் அல்லது தட்டச்சு செய்யவும்",
   "pickSearchModels": "{brand} மாடல்களைத் தேடுங்கள்",
   "salePaidBy": "பணம் செலுத்திய விதம்"
+  ,"homeRowEnquiries": "திறந்த விசாரணைகள்"
+  ,"homeRowLowStock": "குறைந்த இருப்பு"
+  ,"homeRowPendingBills": "முடிக்காத பில்கள்"
+  ,"homeRowCreditDue": "நிலுவைத் தொகை"
+  ,"homeSpentShort": "செலவு {amount}",
+  "rowTodayAt": "இன்று {time}"
 }

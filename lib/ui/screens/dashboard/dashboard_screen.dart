@@ -28,8 +28,6 @@ import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/dashboard/board.dart';
 import '../../../domain/reports/sales_breakdown.dart';
-import '../../../domain/reports/shop_report.dart';
-import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/expense_repository.dart';
@@ -74,7 +72,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _hideMoney = false;
 
   /// Home's sales card turned over to this month (staff: today's work).
-  bool _month = false;
 
   /// How many job cards Home shows before "see all" takes over.
   static const _cards = 5;
@@ -147,11 +144,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final supplierOwed = auth.isAdmin
         ? _supplierDues(context)
         : const <SupplierBalance>[];
-    // Each model once, the most asked-for first.
-    final asked = groupsByCount([
+    // Each model once, the most asked-for first, "×2" when asked more than
+    // once ("Galaxy A54 ×2, Redmi 13C", as on the board).
+    final askedNames = [
       for (final e in enquiries.enquiries)
-        if (!e.closed) '${e.brand} ${e.model}'.trim(),
-    ]);
+        if (!e.closed) _shortModel(e.brand, e.model),
+    ].where((n) => n.isNotEmpty).toList();
+    final asked = [
+      for (final n in groupsByCount(askedNames))
+        switch (askedNames.where((x) => x == n).length) {
+          1 => n,
+          final c => '$n ×$c',
+        },
+    ];
     final extra = [
       for (final tile in const [BoardTile.lowStock, BoardTile.pendingBills])
         if (board.tiles.containsKey(tile) &&
@@ -177,220 +182,222 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: ColoredBox(
         color: Forest.canvas,
-        // Below the clock and battery: scrolled content used to slide under
-        // them (#15).
-        child: SafeArea(
-          bottom: false,
-          child: ListView(
-            // The page runs on under the floating dock: room under the last
-            // row for the dock and the + that stands above it.
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.paddingOf(context).bottom + 120,
-            ),
-            children: [
-              // FOREST TOP (owner's pick C, 2026-12-07): one dark block with
-              // the shop, the search box and today's sales; the rest of Home
-              // sits on the light page under it.
-              Container(
-                key: const Key('home-header'),
-                decoration: const BoxDecoration(
-                  color: Forest.forest900,
-                  borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(28),
+        // Lines as tall as the board's (Inter's own 1.21), not Material's
+        // roomier 1.43: each repair row was ~11 dp taller than drawn.
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(height: 1.21),
+          child: SafeArea(
+            bottom: false,
+            child: ListView(
+              // The page runs on under the floating dock: room under the last
+              // row for the dock and the + that stands above it.
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom + 120,
+              ),
+              children: [
+                // FOREST TOP (owner's pick C, 2026-12-07): one dark block with
+                // the shop, the search box and today's sales; the rest of Home
+                // sits on the light page under it.
+                Container(
+                  key: const Key('home-header'),
+                  decoration: const BoxDecoration(
+                    color: Forest.forest900,
+                    borderRadius: BorderRadius.vertical(
+                      bottom: Radius.circular(25),
+                    ),
+                  ),
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _TopBar(
+                        shopName: auth.shopName ?? l10n.appTitle,
+                        initials: auth.user?.initials ?? '?',
+                        now: now,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        child: KeyedSubtree(
+                          key: const Key('home-today'),
+                          child: _TillCard(
+                            key: const Key('home-today-front'),
+                            takings: board.takings,
+                            bills: board.bills,
+                            repairs: repairTakingsOn(orders.orders, now),
+                            split: split,
+                            spent: _spentToday(context, now),
+                            hidden: _hideMoney,
+                            onToggleHidden: () =>
+                                setState(() => _hideMoney = !_hideMoney),
+                            // The owner's way into today's full figures.
+                            onOpen: auth.isAdmin
+                                ? () =>
+                                      openPage(context, '/reports?period=today')
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                padding: const EdgeInsets.only(bottom: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _TopBar(
-                      shopName: auth.shopName ?? l10n.appTitle,
-                      initials: auth.user?.initials ?? '?',
-                      now: now,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: KeyedSubtree(
-                        key: const Key('home-today'),
-                        child: AnimatedSwitcher(
-                          duration: MediaQuery.of(context).disableAnimations
-                              ? Duration.zero
-                              : const Duration(milliseconds: 260),
-                          child: _month
-                              ? _MonthBack(
-                                  key: const Key('home-today-back'),
-                                  isAdmin: auth.isAdmin,
-                                  hidden: _hideMoney,
-                                  board: board,
-                                  onFlip: () => setState(() => _month = false),
-                                )
-                              : _TillCard(
-                                  key: const Key('home-today-front'),
-                                  onFlip: () => setState(() => _month = true),
-                                  takings: board.takings,
-                                  bills: board.bills,
-                                  repairs: repairTakingsOn(orders.orders, now),
-                                  split: split,
-                                  spent: _spentToday(context, now),
-                                  hidden: _hideMoney,
-                                  onToggleHidden: () =>
-                                      setState(() => _hideMoney = !_hideMoney),
-                                  // The owner's way into today's full figures.
-                                  onOpen: auth.isAdmin
-                                      ? () => openPage(
-                                          context,
-                                          '/reports?period=today',
-                                        )
-                                      : null,
-                                ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Punch in / out first, under its own heading, when the
-                    // shop has attendance on (draws nothing otherwise).
-                    const PunchCard(),
-                    _Heading(
-                      l10n.tabRepairs,
-                      action: _AllLink(
-                        key: const Key('home-all-repairs'),
-                        label: l10n.homeAllCount(
-                          (board.tile(BoardTile.pendingOrders).value ?? 0)
-                              .toInt(),
-                        ),
-                        onTap: () => context.go('/service'),
-                      ),
-                    ),
-                    if (orders.error != null)
-                      _Unreadable(message: orders.error!)
-                    else
-                      KeyedSubtree(
-                        key: const Key('home-queue'),
-                        child: _RepairsCard(
-                          late: queues[BenchKind.late]!,
-                          due: queues[BenchKind.dueToday]!,
-                          now: now,
-                          shown: _cards,
-                        ),
-                      ),
-                    if (queues[BenchKind.ready]!.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Punch in / out first, under its own heading, when the
+                      // shop has attendance on (draws nothing otherwise).
+                      const PunchCard(),
                       _Heading(
-                        l10n.homeReadyCount(queues[BenchKind.ready]!.length),
+                        l10n.tabRepairs,
                         action: _AllLink(
-                          key: const Key('home-all-ready'),
+                          key: const Key('home-all-repairs'),
                           label: l10n.homeAllCount(
-                            queues[BenchKind.ready]!.length,
+                            (board.tile(BoardTile.pendingOrders).value ?? 0)
+                                .toInt(),
                           ),
-                          onTap: () => context.go(
-                            kBoardTileRoutes[BoardTile.readyForPickup]!,
-                          ),
+                          onTap: () => context.go('/service'),
                         ),
                       ),
-                      _WhiteCard(
-                        key: const Key('home-ready'),
-                        children: [
-                          for (final (i, o)
-                              in queues[BenchKind.ready]!.take(_cards).indexed)
-                            SwipeContactRow(
-                              key: Key('home-ready-${o.id}'),
-                              title: o.device.isEmpty ? o.title : o.device,
-                              subtitle: _whoAndWhen(
-                                context,
-                                o.customerName.trim().isEmpty
-                                    ? o.customerPhone
-                                    : o.customerName.trim(),
-                                l10n.homeReadySince(
-                                  _when(context, o.completedAt ?? o.updatedAt),
+                      if (orders.error != null)
+                        _Unreadable(message: orders.error!)
+                      else
+                        KeyedSubtree(
+                          key: const Key('home-queue'),
+                          child: _RepairsCard(
+                            late: queues[BenchKind.late]!,
+                            due: queues[BenchKind.dueToday]!,
+                            now: now,
+                            shown: _cards,
+                          ),
+                        ),
+                      if (queues[BenchKind.ready]!.isNotEmpty) ...[
+                        _Heading(
+                          l10n.homeReadyCount(queues[BenchKind.ready]!.length),
+                          action: _AllLink(
+                            key: const Key('home-all-ready'),
+                            // The count is in the heading already (board).
+                            label: l10n.all,
+                            onTap: () => context.go(
+                              kBoardTileRoutes[BoardTile.readyForPickup]!,
+                            ),
+                          ),
+                        ),
+                        _WhiteCard(
+                          key: const Key('home-ready'),
+                          children: [
+                            for (final (i, o)
+                                in queues[BenchKind.ready]!
+                                    .take(_cards)
+                                    .indexed)
+                              SwipeContactRow(
+                                key: Key('home-ready-${o.id}'),
+                                title: o.device.isEmpty ? o.title : o.device,
+                                subtitle: _whoAndWhen(
+                                  context,
+                                  o.customerName.trim().isEmpty
+                                      ? o.customerPhone
+                                      : o.customerName.trim(),
+                                  l10n.homeReadySince(
+                                    _when(
+                                      context,
+                                      o.completedAt ?? o.updatedAt,
+                                    ),
+                                  ),
                                 ),
+                                phone: o.customerPhone,
+                                message: l10n.homeReadyMessage(
+                                  o.device.isEmpty ? o.title : o.device,
+                                ),
+                                divider:
+                                    i <
+                                    math.min(
+                                          _cards,
+                                          queues[BenchKind.ready]!.length,
+                                        ) -
+                                        1,
+                                onTap: () =>
+                                    openPage(context, '/service/${o.id}'),
                               ),
-                              phone: o.customerPhone,
-                              message: l10n.homeReadyMessage(
-                                o.device.isEmpty ? o.title : o.device,
-                              ),
-                              divider:
-                                  i <
-                                  math.min(
-                                        _cards,
-                                        queues[BenchKind.ready]!.length,
-                                      ) -
-                                      1,
-                              onTap: () =>
-                                  openPage(context, '/service/${o.id}'),
+                          ],
+                        ),
+                      ],
+                      if (callBacks.isNotEmpty) ...[
+                        _Heading(
+                          l10n.homeCallBacksCount(callBacks.length),
+                          action: _AllLink(
+                            key: const Key('home-all-callbacks'),
+                            label: l10n.all,
+                            onTap: () => context.go(
+                              kBoardTileRoutes[BoardTile.openEnquiries]!,
                             ),
-                        ],
-                      ),
-                    ],
-                    if (callBacks.isNotEmpty) ...[
-                      _Heading(
-                        l10n.homeCallBacksCount(callBacks.length),
-                        action: _AllLink(
-                          key: const Key('home-all-callbacks'),
-                          label: l10n.homeAllCount(callBacks.length),
-                          onTap: () => context.go(
-                            kBoardTileRoutes[BoardTile.openEnquiries]!,
                           ),
                         ),
-                      ),
-                      _WhiteCard(
-                        key: const Key('home-callbacks'),
-                        children: [
-                          for (final (i, e) in callBacks.take(_cards).indexed)
-                            SwipeContactRow(
-                              key: Key('home-callback-${e.id}'),
-                              title: e.customerName.trim().isEmpty
-                                  ? e.customerPhone
-                                  : e.customerName.trim(),
-                              subtitle: _whoAndWhen(
-                                context,
-                                '${e.brand} ${e.model}'.trim().isEmpty
-                                    ? e.question.trim()
-                                    : l10n.homeWants(
-                                        '${e.brand} ${e.model}'.trim(),
-                                      ),
-                                isSameDay(e.followUpAt!, now)
-                                    ? l10n.homeCallAt(
-                                        formatTime12(e.followUpAt!),
-                                      )
-                                    : l10n.homeCallSince(
-                                        _when(context, e.followUpAt),
-                                      ),
+                        _WhiteCard(
+                          key: const Key('home-callbacks'),
+                          children: [
+                            for (final (i, e) in callBacks.take(_cards).indexed)
+                              SwipeContactRow(
+                                key: Key('home-callback-${e.id}'),
+                                title: e.customerName.trim().isEmpty
+                                    ? e.customerPhone
+                                    : e.customerName.trim(),
+                                subtitle: _whoAndWhen(
+                                  context,
+                                  _shortModel(e.brand, e.model).isEmpty
+                                      ? e.question.trim()
+                                      : l10n.homeWants(
+                                          _shortModel(e.brand, e.model),
+                                        ),
+                                  isSameDay(e.followUpAt!, now)
+                                      ? l10n.homeCallAt(
+                                          formatTime12(e.followUpAt!),
+                                        )
+                                      : l10n.homeCallSince(
+                                          _when(context, e.followUpAt),
+                                        ),
+                                ),
+                                phone: e.customerPhone,
+                                divider:
+                                    i < math.min(_cards, callBacks.length) - 1,
+                                onTap: () =>
+                                    openPage(context, '/enquiries/${e.id}'),
                               ),
-                              phone: e.customerPhone,
-                              divider:
-                                  i < math.min(_cards, callBacks.length) - 1,
-                              onTap: () =>
-                                  openPage(context, '/enquiries/${e.id}'),
-                            ),
-                        ],
+                          ],
+                        ),
+                      ],
+                      _Heading(l10n.homeAlsoToday),
+                      _BoardRows(
+                        board: board,
+                        dues: dues,
+                        repairDues: repairDues,
+                        sellerOwed: sellerOwed,
+                        supplierOwed: supplierOwed,
+                        asked: asked,
+                        extra: extra,
+                        hidden: _hideMoney,
                       ),
                     ],
-                    _Heading(l10n.homeAlsoToday),
-                    _BoardRows(
-                      board: board,
-                      dues: dues,
-                      repairDues: repairDues,
-                      sellerOwed: sellerOwed,
-                      supplierOwed: supplierOwed,
-                      asked: asked,
-                      extra: extra,
-                      hidden: _hideMoney,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// A phone's name short enough for one Home line: the model alone when it
+/// is already a full name ("Galaxy A54", "Redmi Note 12"), the brand in
+/// front of a bare code ("Redmi 13C", never just "13C").
+String _shortModel(String brand, String model) {
+  final b = brand.trim();
+  final m = model.trim();
+  if (m.isEmpty) return b;
+  if (m.contains(' ') || b.isEmpty) return m;
+  return '$b $m';
 }
 
 /// "Karthik · ready since 2:10 PM": the two halves, either left out when
@@ -443,7 +450,7 @@ class _TopBar extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
         child: Column(
           children: [
             Row(
@@ -483,7 +490,7 @@ class _TopBar extends StatelessWidget {
                   ink: Forest.onForest,
                   child: const Icon(SolarIconsOutline.questionCircle, size: 22),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 11),
                 _RoundButton(
                   tooltip: l10n.tabMore,
                   onTap: () => context.go('/more'),
@@ -499,7 +506,7 @@ class _TopBar extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             // The search box, with the scanner at its end (C: white on
             // forest, the scan button forest on white).
             Material(
@@ -510,16 +517,16 @@ class _TopBar extends StatelessWidget {
                 key: const Key('home-search'),
                 onTap: () => openPage(context, '/search'),
                 child: SizedBox(
-                  height: 48,
+                  height: 43,
                   child: Row(
                     children: [
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 14),
                       const Icon(
                         SolarIconsOutline.magnifier,
-                        size: 22,
+                        size: 18,
                         color: Forest.ink600,
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 9),
                       Expanded(
                         child: Text(
                           l10n.searchEverythingHint,
@@ -534,7 +541,7 @@ class _TopBar extends StatelessWidget {
                       Tooltip(
                         message: l10n.tabScan,
                         child: Padding(
-                          padding: const EdgeInsets.all(6),
+                          padding: const EdgeInsets.fromLTRB(5, 5.5, 5.5, 5.5),
                           child: Material(
                             color: Forest.forest900,
                             shape: const CircleBorder(),
@@ -546,11 +553,11 @@ class _TopBar extends StatelessWidget {
                                 kQuickActionRoutes[QuickAction.scan]!,
                               ),
                               child: const SizedBox(
-                                width: 36,
-                                height: 36,
+                                width: 32,
+                                height: 32,
                                 child: Icon(
                                   SolarIconsOutline.qrCode,
-                                  size: 20,
+                                  size: 18,
                                   color: Forest.lime,
                                 ),
                               ),
@@ -563,8 +570,8 @@ class _TopBar extends StatelessWidget {
                 ),
               ),
             ),
-            // 16 under the search box and 4 more above the sales line.
-            const SizedBox(height: 20),
+            // 14 under the search box and 4 more above the sales line.
+            const SizedBox(height: 18),
           ],
         ),
       ),
@@ -580,7 +587,7 @@ class _RoundButton extends StatelessWidget {
     required this.child,
     this.color = Forest.surface,
     this.ink = Forest.ink900,
-    this.size = 44,
+    this.size = 40,
   });
 
   final double size;
@@ -657,7 +664,7 @@ class _CountText extends StatelessWidget {
     }
     if (count.unavailable != null) {
       return Icon(
-        Icons.error_outline,
+        SolarIconsOutline.dangerCircle,
         size: 20,
         color: Theme.of(context).colorScheme.error,
       );
@@ -681,7 +688,7 @@ class _Unreadable extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              Icons.error_outline,
+              SolarIconsOutline.dangerCircle,
               color: theme.colorScheme.onErrorContainer,
             ),
             const SizedBox(width: 12),
@@ -736,7 +743,6 @@ Future<void> startQuickAction(BuildContext context, QuickAction action) =>
 class _TillCard extends StatelessWidget {
   const _TillCard({
     super.key,
-    required this.onFlip,
     required this.takings,
     required this.bills,
     required this.repairs,
@@ -760,7 +766,6 @@ class _TillCard extends StatelessWidget {
   final VoidCallback onToggleHidden;
 
   /// Turns the card over to this month (staff: today's work).
-  final VoidCallback onFlip;
 
   /// Opens today's report (the Daybook); null for staff, who have no Reports.
   final VoidCallback? onOpen;
@@ -797,7 +802,7 @@ class _TillCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: 36,
+          height: 32,
           child: Row(
             children: [
               Expanded(
@@ -814,12 +819,12 @@ class _TillCard extends StatelessWidget {
                 key: const Key('home-hide-money'),
                 tooltip: hidden ? l10n.homeShowAmounts : l10n.homeHideAmounts,
                 onTap: onToggleHidden,
-                size: 36,
+                size: 32,
                 color: Colors.white.withValues(alpha: 0.1),
                 ink: Forest.onForest,
                 child: Icon(
                   hidden ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
-                  size: 20,
+                  size: 18,
                 ),
               ),
               if (onOpen != null) ...[
@@ -829,7 +834,7 @@ class _TillCard extends StatelessWidget {
                   onTap: onOpen,
                   borderRadius: BorderRadius.circular(8),
                   child: SizedBox(
-                    height: 36,
+                    height: 32,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -854,7 +859,7 @@ class _TillCard extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 11),
         if (takings.unavailable != null)
           Text(
             takings.unavailable!,
@@ -873,9 +878,7 @@ class _TillCard extends StatelessWidget {
             ),
           )
         else
-          // "This month" turns the card over (owner: the month's figures
-          // and Reports; staff: today's work), by the amount so the top
-          // row keeps room for Daybook in Tamil at 320 wide.
+          // Today only: no flip to the month (owner, 2026-12-09).
           Row(
             children: [
               Expanded(
@@ -895,17 +898,11 @@ class _TillCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              _FlipLink(
-                key: const Key('home-flip'),
-                label: context.l10n.homeBackMonth,
-                onTap: onFlip,
-              ),
             ],
           ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 13),
         Wrap(
-          spacing: 20,
+          spacing: 18,
           runSpacing: 6,
           children: [
             _Legend(
@@ -935,9 +932,9 @@ class _TillCard extends StatelessWidget {
         // Repairs money and what went out today: always shown, ₹0 included,
         // as in the design (the owner missed them on 2026-12-07).
         ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: 13),
           Container(
-            padding: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: 11),
             decoration: const BoxDecoration(
               border: Border(top: BorderSide(color: Color(0x1FF4F7F2))),
             ),
@@ -952,33 +949,37 @@ class _TillCard extends StatelessWidget {
                     style: muted,
                   ),
                 ),
+                // At the right edge, as on the board.
                 Flexible(
-                  child: InkWell(
-                    key: const Key('today-spent'),
-                    onTap: () => openPage(context, '/expenses'),
-                    borderRadius: BorderRadius.circular(8),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              l10n.homeSpentToday(_money(spent)),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Forest.onForest,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: InkWell(
+                      key: const Key('today-spent'),
+                      onTap: () => openPage(context, '/expenses'),
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                l10n.homeSpentShort(_money(spent)),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Forest.onForest,
+                                ),
                               ),
                             ),
-                          ),
-                          const Icon(
-                            SolarIconsOutline.altArrowRight,
-                            size: 16,
-                            color: Forest.onForest,
-                          ),
-                        ],
+                            const Icon(
+                              SolarIconsOutline.altArrowRight,
+                              size: 14,
+                              color: Forest.onForest,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -1009,11 +1010,11 @@ class _Legend extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Container(
-        width: 8,
-        height: 8,
+        width: 7,
+        height: 7,
         decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       ),
-      const SizedBox(width: 6),
+      const SizedBox(width: 5),
       Text(
         '$label ',
         style: const TextStyle(fontSize: 13, color: Forest.onForestMuted),
@@ -1041,7 +1042,7 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(2, 20, 0, 10),
+    padding: const EdgeInsets.fromLTRB(0, 20, 0, 11),
     child: Row(
       children: [
         Expanded(
@@ -1071,7 +1072,7 @@ class _AllLink extends StatelessWidget {
     onTap: onTap,
     borderRadius: BorderRadius.circular(8),
     child: SizedBox(
-      height: 32,
+      height: 29,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1085,7 +1086,7 @@ class _AllLink extends StatelessWidget {
           ),
           const Icon(
             SolarIconsOutline.altArrowRight,
-            size: 16,
+            size: 14,
             color: Forest.forest900,
           ),
         ],
@@ -1103,7 +1104,9 @@ class _WhiteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Forest.surface,
-    borderRadius: BorderRadius.circular(20),
+    // Material resets the text style: keep the board's line height.
+    textStyle: DefaultTextStyle.of(context).style,
+    borderRadius: BorderRadius.circular(18),
     clipBehavior: Clip.antiAlias,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1176,11 +1179,11 @@ class _GroupTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+    padding: const EdgeInsets.fromLTRB(14, 11, 14, 4),
     child: Row(
       children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 6),
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 5),
         Flexible(
           child: Text(
             text,
@@ -1244,15 +1247,15 @@ class _RepairRow extends StatelessWidget {
       key: Key('home-job-${order.id}'),
       onTap: () => openPage(context, '/service/${order.id}'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
         child: Row(
           children: [
             Container(
-              width: 10,
-              height: 10,
+              width: 9,
+              height: 9,
               decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1286,7 +1289,7 @@ class _RepairRow extends StatelessWidget {
                       children: [
                         const Icon(
                           SolarIconsOutline.userRounded,
-                          size: 14,
+                          size: 12,
                           color: Forest.ink600,
                         ),
                         const SizedBox(width: 4),
@@ -1323,17 +1326,17 @@ class _RepairRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
+                      horizontal: 7,
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
                       color: Forest.readyBg,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
                       l10n.paid,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: Forest.readyInk,
                       ),
@@ -1370,7 +1373,7 @@ class _EmptyRepairs extends StatelessWidget {
     return _WhiteCard(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1398,7 +1401,7 @@ class _EmptyRepairs extends StatelessWidget {
                 ),
                 onPressed: () =>
                     startQuickAction(context, QuickAction.serviceOrder),
-                icon: const Icon(Icons.add_rounded, size: 18),
+                icon: const Icon(SolarIconsOutline.addCircle, size: 18),
                 label: Text(l10n.homeNewRepair),
               ),
             ],
@@ -1447,7 +1450,7 @@ class _BoardRows extends StatelessWidget {
         _BoardRow(
           key: const Key('home-enquiries'),
           icon: SolarIconsOutline.chatRoundDots,
-          title: tileLabel(l10n, BoardTile.openEnquiries),
+          title: l10n.homeRowEnquiries,
           subtitle: count.unavailable != null
               ? l10n.couldNotBeRead
               : asked.isEmpty
@@ -1470,9 +1473,11 @@ class _BoardRows extends StatelessWidget {
         _BoardRow(
           key: Key('home-tile-${tile.name}'),
           icon: tile == BoardTile.lowStock
-              ? SolarIconsOutline.box
+              ? SolarIconsOutline.boxMinimalistic
               : SolarIconsOutline.bill,
-          title: tileLabel(l10n, tile),
+          title: tile == BoardTile.lowStock
+              ? l10n.homeRowLowStock
+              : l10n.homeRowPendingBills,
           subtitle: board.tile(tile).unavailable != null
               ? l10n.couldNotBeRead
               : tile == BoardTile.pendingBills
@@ -1491,7 +1496,7 @@ class _BoardRows extends StatelessWidget {
         _BoardRow(
           key: const Key('home-dues'),
           icon: SolarIconsOutline.walletMoney,
-          title: tileLabel(l10n, BoardTile.duePayments),
+          title: l10n.homeRowCreditDue,
           subtitle: count.unavailable != null
               ? l10n.couldNotBeRead
               : owed.customers == 0
@@ -1581,11 +1586,11 @@ class _BoardRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: Forest.forest900),
-            const SizedBox(width: 12),
+            Icon(icon, size: 20, color: Forest.forest900),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1614,9 +1619,10 @@ class _BoardRow extends StatelessWidget {
               Text(value!, style: big)
             else if (count != null)
               _CountText(count: count!, style: big),
+            const SizedBox(width: 6),
             const Icon(
               SolarIconsOutline.altArrowRight,
-              size: 18,
+              size: 16,
               color: Forest.ink400,
             ),
           ],
@@ -1626,223 +1632,3 @@ class _BoardRow extends StatelessWidget {
   }
 }
 
-/// The small lime "word + arrow" link on the dark card that turns it over.
-class _FlipLink extends StatelessWidget {
-  const _FlipLink({super.key, required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: context.l10n.homeFlipTooltip,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
-        height: 36,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              SolarIconsOutline.refresh,
-              size: 16,
-              color: Forest.onForestMuted,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Forest.onForestMuted,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// The back of Home's sales card. The owner: this month, worked out by the
-/// same functions as Reports (so the two never disagree), with a way into
-/// Reports. Staff: today's work, no money.
-class _MonthBack extends StatelessWidget {
-  const _MonthBack({
-    super.key,
-    required this.isAdmin,
-    required this.hidden,
-    required this.board,
-    required this.onFlip,
-  });
-
-  final bool isAdmin;
-  final bool hidden;
-  final Board board;
-  final VoidCallback onFlip;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final now = DateTime.now();
-    String money(num v) => hidden ? '₹ •••••' : rupees(v);
-    final List<(String, String)> figures;
-    VoidCallback? open;
-    if (isAdmin) {
-      final range = DateRange.month(now);
-      final report = buildReport(
-        range: range,
-        sales: context.watch<SalesRepository>().sales,
-        orders: context.watch<ServiceRepository>().orders,
-        stock: _stockOf(context),
-        customers: context.watch<CustomerRepository>().customers,
-      );
-      figures = [
-        (l10n.homeBackSales, money(report.takings)),
-        (l10n.homeBackRepairs, money(report.serviceRevenue)),
-        (l10n.homeBackMoneyOut, money(_spentIn(context, range))),
-        (l10n.homeBackOwed, money(report.outstanding)),
-      ];
-      open = () => openPage(context, '/reports?period=thisMonth');
-    } else {
-      String count(BoardTile t) {
-        final c = board.tile(t);
-        return c.value == null ? '–' : '${c.value!.toInt()}';
-      }
-
-      figures = [
-        for (final t in const [
-          BoardTile.pendingOrders,
-          BoardTile.dueToday,
-          BoardTile.overdue,
-          BoardTile.readyForPickup,
-        ])
-          (tileLabel(l10n, t), count(t)),
-      ];
-    }
-    const muted = TextStyle(fontSize: 13, color: Forest.onForestMuted);
-    Widget cell((String, String) f) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            f.$1,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: muted,
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              f.$2,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-                color: Forest.onForest,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: 36,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  isAdmin ? l10n.homeBackMonth : l10n.homeBackWork,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: muted,
-                ),
-              ),
-              _FlipLink(
-                key: const Key('home-flip-back'),
-                label: l10n.periodToday,
-                onTap: onFlip,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            cell(figures[0]),
-            const SizedBox(width: 12),
-            cell(figures[1]),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            cell(figures[2]),
-            const SizedBox(width: 12),
-            cell(figures[3]),
-          ],
-        ),
-        if (open != null) ...[
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: InkWell(
-              key: const Key('home-back-reports'),
-              onTap: open,
-              borderRadius: BorderRadius.circular(8),
-              child: SizedBox(
-                height: 36,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.homeBackReports,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Forest.lime,
-                      ),
-                    ),
-                    const Icon(
-                      SolarIconsOutline.altArrowRight,
-                      size: 16,
-                      color: Forest.lime,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// The second-hand stock, when this screen has it (a test may not).
-List<SecondHandDevice> _stockOf(BuildContext context) {
-  try {
-    return context.watch<SecondHandRepository>().devices;
-  } on ProviderNotFoundException {
-    return const [];
-  }
-}
-
-num _spentIn(BuildContext context, DateRange range) {
-  try {
-    return summarizeExpenses(
-      context.watch<ExpenseRepository>().expenses,
-      range,
-    ).total;
-  } on ProviderNotFoundException {
-    return 0;
-  }
-}

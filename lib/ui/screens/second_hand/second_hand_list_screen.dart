@@ -135,8 +135,8 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
             if (rows.isEmpty)
               EmptyState(
                 icon: _query.isEmpty
-                    ? Icons.smartphone_outlined
-                    : Icons.search_off,
+                    ? SolarIconsOutline.smartphone
+                    : SolarIconsOutline.magnifier,
                 title: _query.isEmpty
                     ? l10n.nothingInTab(stockTabLabel(context, _tab))
                     : l10n.noMatchFor(_query),
@@ -324,24 +324,25 @@ class _StockCard extends StatelessWidget {
       _ => colours.stop,
     };
 
-    // The label first: it is what is looked for on the shelf, so a long
-    // line cuts the IMEI's end, never the label (report 2 #16).
-    // The IMEI on a line of its own: on one line with the rest it lost its
-    // last digits (report 3 #6).
-    final details = [
-      if (device.labelNumber != null) l10n.labelNamed('${device.labelNumber}'),
-      if (device.colour.isNotEmpty) device.colour,
-    ].join(' · ');
+    const small = TextStyle(fontSize: 12, color: Forest.ink600);
+    // Line 2 is colour and IMEI only; the label stays findable by search
+    // and on the phone's own page (owner, 2026-12-09).
+    final details = [if (device.colour.isNotEmpty) device.colour].join(' · ');
 
     // Three lines: what it is, how to find it, what it sells for — so a
     // phone screen shows five or six handsets at once.
-    return Card(
+    // Board Mobiles: white, no outline, radius 16, the board's line height.
+    return Material(
+      color: Forest.surface,
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
+      textStyle: theme.textTheme.bodyMedium?.copyWith(height: 1.21),
       child: InkWell(
         onTap: () => context.go('/inventory/second-hand/${device.id}'),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+          padding: const EdgeInsets.all(12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Board Mobiles: a 64 x 72 picture, the grade on its corner.
               SizedBox(
@@ -353,7 +354,7 @@ class _StockCard extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: ColoredBox(
-                          color: AppTheme.page,
+                          color: Forest.surfaceMuted,
                           // The front photo, so the phone is known at a
                           // glance. Downloaded once and kept on the phone
                           // (PhotoBytes), not again on every scroll.
@@ -366,7 +367,7 @@ class _StockCard extends StatelessWidget {
                                   child: Icon(
                                     SolarIconsOutline.smartphone,
                                     size: 24,
-                                    color: AppTheme.border,
+                                    color: Color(0xFF8A968D),
                                   ),
                                 ),
                         ),
@@ -404,7 +405,14 @@ class _StockCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      device.title,
+                      // "iPhone 13 · 128 GB": the storage after a dot.
+                      [
+                        [
+                          device.brand,
+                          device.model,
+                        ].where((p) => p.isNotEmpty).join(' '),
+                        if (device.memory.isNotEmpty) device.memory,
+                      ].where((p) => p.isNotEmpty).join(' · '),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -412,22 +420,41 @@ class _StockCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (details.isNotEmpty)
-                      Text(
-                        details,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    if (device.imei.isNotEmpty)
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          'IMEI ${device.imei}',
-                          maxLines: 1,
-                          style: theme.textTheme.bodySmall,
-                        ),
+                    const SizedBox(height: 2),
+                    // Label · colour · IMEI on one line (owner, 2026-12-09):
+                    // the whole IMEI when it fits, else its first 8 digits.
+                    if (details.isNotEmpty || device.imei.isNotEmpty)
+                      LayoutBuilder(
+                        builder: (context, box) {
+                          String line(String imei) => [
+                            if (details.isNotEmpty) details,
+                            if (imei.isNotEmpty) 'IMEI $imei',
+                          ].join(' · ');
+                          double width(String t) {
+                            final painter = TextPainter(
+                              text: TextSpan(text: t, style: small),
+                              textDirection: Directionality.of(context),
+                              textScaler: MediaQuery.textScalerOf(context),
+                              maxLines: 1,
+                            )..layout();
+                            final w = painter.width;
+                            painter.dispose();
+                            return w;
+                          }
+
+                          var text = line(device.imei);
+                          if (width(text) > box.maxWidth &&
+                              device.imei.length > 8) {
+                            text = line('${device.imei.substring(0, 8)}…');
+                          }
+                          // Still too long: shrink a little rather than cut
+                          // the 8 digits.
+                          return FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(text, maxLines: 1, style: small),
+                          );
+                        },
                       ),
                     const SizedBox(height: 4),
                     if (device.isSold)
@@ -455,9 +482,9 @@ class _StockCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Wrap(
-                        spacing: 6,
+                        spacing: 4,
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
@@ -472,9 +499,14 @@ class _StockCard extends StatelessWidget {
                           if (days != null)
                             StatusPill(
                               l10n.stockDays(days),
-                              color: stale ? colours.wait : colours.done,
-                              soft: stale ? colours.waitSoft : colours.doneSoft,
-                              icon: Icons.schedule,
+                              // Board: slate while fresh, amber once stale.
+                              color: stale
+                                  ? colours.wait
+                                  : const Color(0xFF475569),
+                              soft: stale
+                                  ? colours.waitSoft
+                                  : const Color(0xFFE2E8F0),
+                              icon: SolarIconsOutline.clockCircle,
                             ),
                         ],
                       ),
@@ -509,7 +541,7 @@ class _BatteryPill extends StatelessWidget {
       '$percent%',
       color: fg,
       soft: soft,
-      icon: Icons.battery_std,
+      icon: SolarIconsOutline.batteryHalf,
     );
   }
 }

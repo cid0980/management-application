@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -107,7 +109,7 @@ class _PdfPreviewPageState extends State<PdfPreviewPage> {
         title: Text(widget.title),
         leading: IconButton(
           key: const Key('preview-close'),
-          icon: const Icon(Icons.close),
+          icon: const Icon(SolarIconsOutline.closeCircle),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -217,7 +219,7 @@ class _PdfPreviewPageState extends State<PdfPreviewPage> {
                             key: const Key('preview-zoom-out'),
                             tooltip: l10n.previewZoomOut,
                             onPressed: () => _zoomBy(1 / 1.5),
-                            icon: const Icon(Icons.remove),
+                            icon: const Icon(SolarIconsOutline.minusCircle),
                           ),
                           const SizedBox(width: 12),
                           OutlinedButton(
@@ -233,7 +235,7 @@ class _PdfPreviewPageState extends State<PdfPreviewPage> {
                             key: const Key('preview-zoom-in'),
                             tooltip: l10n.previewZoomIn,
                             onPressed: () => _zoomBy(1.5),
-                            icon: const Icon(Icons.add),
+                            icon: const Icon(SolarIconsOutline.addCircle),
                           ),
                         ],
                       ),

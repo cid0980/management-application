@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/shop_photos.dart';
@@ -12,7 +13,7 @@ class ShopPhotoImage extends StatelessWidget {
   final BoxFit fit;
 
   static const _broken = Center(
-    child: Icon(Icons.broken_image_outlined, color: AppTheme.border),
+    child: Icon(SolarIconsOutline.galleryRemove, color: AppTheme.border),
   );
   static const _spinner = Center(
     child: SizedBox(

@@ -151,23 +151,27 @@ class _SaleListScreenState extends State<SaleListScreen> {
                     padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.account_balance_wallet_outlined,
-                          size: 20,
-                          color: c.stop,
-                        ),
+                        Icon(SolarIconsOutline.wallet, size: 20, color: c.stop),
                         const SizedBox(width: 10),
+                        // One line (owner, 2026-12-09): shrinks a little
+                        // before it would wrap.
                         Expanded(
-                          child: Text(
-                            l10n.owedByCustomersShort(
-                              formatIndianNumber(outstanding),
-                            ),
-                            style: TextStyle(
-                              color: c.stop,
-                              fontWeight: FontWeight.w700,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              l10n.owedByCustomersShort(
+                                formatIndianNumber(outstanding),
+                              ),
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: c.stop,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           l10n.navDuePayments,
                           style: TextStyle(
@@ -175,7 +179,11 @@ class _SaleListScreenState extends State<SaleListScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        Icon(Icons.chevron_right, size: 20, color: c.stop),
+                        Icon(
+                          SolarIconsOutline.altArrowRight,
+                          size: 20,
+                          color: c.stop,
+                        ),
                       ],
                     ),
                   ),
@@ -186,8 +194,8 @@ class _SaleListScreenState extends State<SaleListScreen> {
             if (rows.isEmpty)
               EmptyState(
                 icon: _query.isEmpty
-                    ? Icons.receipt_long_outlined
-                    : Icons.search_off,
+                    ? SolarIconsOutline.billList
+                    : SolarIconsOutline.magnifier,
                 title: _query.isEmpty
                     ? l10n.noBillsHereYet
                     : l10n.noMatchFor(_query),
@@ -304,7 +312,7 @@ class _SaleRow extends StatelessWidget {
                             l10n.pendingInternet,
                             color: c.wait,
                             soft: c.waitSoft,
-                            icon: Icons.cloud_off,
+                            icon: SolarIconsOutline.cloudCross,
                           ),
                       ],
                     ),

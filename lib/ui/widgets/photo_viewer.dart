@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../domain/common/dates.dart';
 
 import 'package:flutter/material.dart';
@@ -83,7 +85,7 @@ class _PhotoViewerPageState extends State<PhotoViewerPage> {
           leading: IconButton(
             key: const Key('photo-close'),
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-            icon: const Icon(Icons.close),
+            icon: const Icon(SolarIconsOutline.closeCircle),
             onPressed: _close,
           ),
           title: Text(l10n.photoTitle),
@@ -92,7 +94,9 @@ class _PhotoViewerPageState extends State<PhotoViewerPage> {
               key: const Key('photo-details-toggle'),
               tooltip: l10n.photoDetails,
               icon: Icon(
-                _showDetails ? Icons.info : Icons.info_outline,
+                _showDetails
+                    ? SolarIconsBold.infoCircle
+                    : SolarIconsOutline.infoCircle,
                 color: Colors.white,
               ),
               onPressed: () => setState(() => _showDetails = !_showDetails),
@@ -193,7 +197,7 @@ class _DetailsPanel extends StatelessWidget {
                     child: Row(
                       children: [
                         const Icon(
-                          Icons.lock_outline,
+                          SolarIconsOutline.lock,
                           size: 14,
                           color: Colors.white60,
                         ),

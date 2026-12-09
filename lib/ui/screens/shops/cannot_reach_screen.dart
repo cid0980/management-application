@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -40,7 +41,7 @@ class _CannotReachScreenState extends State<CannotReachScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.cloud_off_outlined, size: 48),
+                const Icon(SolarIconsOutline.cloudCross, size: 48),
                 const SizedBox(height: 16),
                 Text(
                   l10n.cannotReachTitle,

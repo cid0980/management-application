@@ -1041,7 +1041,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                         key: const Key('purchase-resumed'),
                         color: theme.colorScheme.secondaryContainer,
                         child: ListTile(
-                          leading: const Icon(Icons.history),
+                          leading: const Icon(SolarIconsOutline.history),
                           title: Text(context.l10n.purchaseResumed),
                           trailing: TextButton(
                             key: const Key('purchase-start-fresh'),
@@ -1087,7 +1087,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              const Icon(Icons.arrow_forward),
+                              const Icon(SolarIconsOutline.arrowRight),
                             ],
                           ),
                         ),
@@ -1121,7 +1121,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                         child: FilledButton.icon(
                           style: _pill,
                           onPressed: () => _save(printLabel: true),
-                          icon: const Icon(Icons.print_outlined),
+                          icon: const Icon(SolarIconsOutline.printer),
                           label: Text(context.l10n.saveAndPrintLabel),
                         ),
                       ),
@@ -1131,7 +1131,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                           key: const Key('purchase-save-another'),
                           onPressed: () =>
                               _save(printLabel: true, another: true),
-                          icon: const Icon(Icons.add_circle_outline),
+                          icon: const Icon(SolarIconsOutline.addCircle),
                           label: Text(context.l10n.saveBuyAnotherFromSeller),
                         ),
                     ],
@@ -1157,7 +1157,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     final picked = _sellerCustomerId != null;
     return [
       _StepTitle(
-        icon: Icons.person_outline,
+        icon: SolarIconsOutline.user,
         title: context.l10n.wizSellerTitle,
       ),
       const SizedBox(height: 12),
@@ -1452,7 +1452,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           key: const Key('purchase-batch-banner'),
           color: Theme.of(context).colorScheme.secondaryContainer,
           child: ListTile(
-            leading: const Icon(Icons.add_to_photos_outlined),
+            leading: const Icon(SolarIconsOutline.galleryAdd),
             title: Text(
               context.l10n.buyAnotherFrom(
                 seller.sellerName.isEmpty
@@ -1464,7 +1464,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         ),
       _StepTitle(
-        icon: Icons.smartphone_outlined,
+        icon: SolarIconsOutline.smartphone,
         title: context.l10n.wizPhoneTitle,
       ),
       const SizedBox(height: 12),
@@ -1727,7 +1727,7 @@ class _PurchaseFormState extends State<PurchaseForm>
 
     return [
       _StepTitle(
-        icon: Icons.fact_check_outlined,
+        icon: SolarIconsOutline.clipboardCheck,
         title: context.l10n.wizConditionTitle,
         help: context.l10n.helpChecklist,
       ),
@@ -1864,7 +1864,7 @@ class _PurchaseFormState extends State<PurchaseForm>
               margin: EdgeInsets.zero,
               color: Theme.of(context).colorScheme.secondaryContainer,
               child: ListTile(
-                leading: const Icon(Icons.history),
+                leading: const Icon(SolarIconsOutline.history),
                 title: Text(context.l10n.pricePaidBefore(h.bought, paid)),
                 subtitle: h.soldAverage == null
                     ? null
@@ -2003,7 +2003,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                   IconButton(
                     tooltip: context.l10n.remove,
                     icon: Icon(
-                      Icons.delete_outline,
+                      SolarIconsOutline.trashBinMinimalistic,
                       color: context.shopColors.stop,
                     ),
                     onPressed: () {
@@ -2020,7 +2020,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             child: OutlinedButton.icon(
               key: const Key('purchase-add-repair'),
               onPressed: _addRepair,
-              icon: const Icon(Icons.add),
+              icon: const Icon(SolarIconsOutline.addCircle),
               label: Text(context.l10n.addARepair),
             ),
           ),
@@ -2058,7 +2058,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     ];
     return [
       _StepTitle(
-        icon: Icons.photo_camera_outlined,
+        icon: SolarIconsOutline.camera,
         title: context.l10n.wizPhotosTitle,
         help: context.l10n.helpPhotos,
       ),
@@ -2208,7 +2208,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           IconButton(
             key: Key('extra-id-remove-$i'),
             tooltip: context.l10n.remove,
-            icon: const Icon(Icons.close),
+            icon: const Icon(SolarIconsOutline.closeCircle),
             onPressed: () {
               setState(() => _extraIds.removeAt(i));
               _recompute();
@@ -2700,7 +2700,11 @@ class _SellerCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Row(
                       children: [
-                        Icon(Icons.verified_user, size: 16, color: c.good),
+                        Icon(
+                          SolarIconsBold.shieldCheck,
+                          size: 16,
+                          color: c.good,
+                        ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
@@ -2812,7 +2816,7 @@ class _NewCustomerState extends State<_NewCustomer> {
             Row(
               children: [
                 Icon(
-                  Icons.person_add_alt_1_outlined,
+                  SolarIconsOutline.userPlus,
                   color: theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
@@ -2823,7 +2827,7 @@ class _NewCustomerState extends State<_NewCustomer> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(SolarIconsOutline.closeCircle),
                   tooltip: context.l10n.cancel,
                   onPressed: widget.onCancel,
                 ),
@@ -3157,7 +3161,7 @@ class _DateTile extends StatelessWidget {
         decoration: InputDecoration(
           label: FieldLabel(label, required: true),
           errorText: error,
-          prefixIcon: boxIcon(const Icon(Icons.event_outlined)),
+          prefixIcon: boxIcon(const Icon(SolarIconsOutline.calendar)),
           suffixIcon: boxIcon(HelpButton(title: label, body: help)),
         ),
         child: Text(formatDay(value), style: theme.textTheme.bodyLarge),
@@ -3192,14 +3196,14 @@ class _DateField extends StatelessWidget {
         readOnly: true,
         decoration: InputDecoration(
           labelText: label,
-          prefixIcon: boxIcon(const Icon(Icons.event_outlined)),
+          prefixIcon: boxIcon(const Icon(SolarIconsOutline.calendar)),
           suffixIcon: boxIcon(
             controller.text.isEmpty
                 ? null
                 : IconButton(
                     tooltip: MaterialLocalizations.of(context)
                         .deleteButtonTooltip,
-                    icon: const Icon(Icons.clear),
+                    icon: const Icon(SolarIconsOutline.closeCircle),
                     onPressed: controller.clear,
                   ),
           ),
@@ -3403,7 +3407,11 @@ class _PhotoGridState extends State<_PhotoGrid> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_circle, size: small ? 24 : 30, color: c.good),
+          Icon(
+            SolarIconsBold.checkCircle,
+            size: small ? 24 : 30,
+            color: c.good,
+          ),
           const SizedBox(height: 6),
           Text(
             labels[i],
@@ -3473,7 +3481,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
                   if (widget.pick != null || widget.pickAt != null) ...[
                     corner(
                       Key('$prefix-${keys[i]}-retake'),
-                      Icons.cached,
+                      SolarIconsOutline.refresh,
                       l10n.photoRetake,
                       () => _take(i),
                     ),
@@ -3481,7 +3489,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
                   ],
                   corner(
                     Key('$prefix-${keys[i]}-remove'),
-                    Icons.close,
+                    SolarIconsOutline.closeCircle,
                     l10n.remove,
                     () => widget.onChanged(i, ''),
                   ),
@@ -3508,7 +3516,11 @@ class _PhotoGridState extends State<_PhotoGrid> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.check_circle_outline, size: 13, color: c.good),
+                      Icon(
+                        SolarIconsOutline.checkCircle,
+                        size: 13,
+                        color: c.good,
+                      ),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
@@ -3657,7 +3669,8 @@ class _PickField extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (matched) Icon(Icons.check_circle, color: c.good),
+                    if (matched)
+                      Icon(SolarIconsBold.checkCircle, color: c.good),
                     HelpButton(title: label, body: help),
                   ],
                 ),
@@ -3814,8 +3827,8 @@ class _MoreDetails extends StatelessWidget {
                   children: [
                     Icon(
                       open
-                          ? Icons.remove_circle_outline
-                          : Icons.add_circle_outline,
+                          ? SolarIconsOutline.minusCircle
+                          : SolarIconsOutline.addCircle,
                       color: theme.colorScheme.secondary,
                     ),
                     const SizedBox(width: 10),
@@ -3830,7 +3843,9 @@ class _MoreDetails extends StatelessWidget {
                       ),
                     ),
                     Icon(
-                      open ? Icons.expand_less : Icons.expand_more,
+                      open
+                          ? SolarIconsOutline.altArrowUp
+                          : SolarIconsOutline.altArrowDown,
                       color: theme.colorScheme.primary,
                     ),
                   ],
@@ -4153,7 +4168,11 @@ class _TickRow extends StatelessWidget {
                   ),
                 ),
                 child: value
-                    ? const Icon(Icons.check, size: 16, color: AppTheme.lime)
+                    ? const Icon(
+                        SolarIconsOutline.checkCircle,
+                        size: 16,
+                        color: AppTheme.lime,
+                      )
                     : null,
               ),
               const SizedBox(width: 12),

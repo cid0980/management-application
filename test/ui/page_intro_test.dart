@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
@@ -77,8 +78,11 @@ void main() {
       const MaterialApp(
         home: Scaffold(
           body: EmptyState(
-            icon: Icons.build_outlined,
-            around: [Icons.smartphone, Icons.schedule],
+            icon: SolarIconsOutline.sledgehammer,
+            around: [
+              SolarIconsOutline.smartphone,
+              SolarIconsOutline.clockCircle,
+            ],
             title: 'Nothing here',
           ),
         ),
@@ -97,7 +101,9 @@ void main() {
       const MediaQuery(
         data: MediaQueryData(disableAnimations: true),
         child: MaterialApp(
-          home: Scaffold(body: FloatingArt(icon: Icons.build_outlined)),
+          home: Scaffold(
+            body: FloatingArt(icon: SolarIconsOutline.sledgehammer),
+          ),
         ),
       ),
     );

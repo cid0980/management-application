@@ -257,8 +257,8 @@ class _CustomerPickerState extends State<CustomerPicker> {
                   children: [
                     Icon(
                       _moreOpen
-                          ? Icons.remove_circle_outline
-                          : Icons.add_circle_outline,
+                          ? SolarIconsOutline.minusCircle
+                          : SolarIconsOutline.addCircle,
                       color: theme.colorScheme.secondary,
                     ),
                     const SizedBox(width: 10),
@@ -271,7 +271,9 @@ class _CustomerPickerState extends State<CustomerPicker> {
                       ),
                     ),
                     Icon(
-                      _moreOpen ? Icons.expand_less : Icons.expand_more,
+                      _moreOpen
+                          ? SolarIconsOutline.altArrowUp
+                          : SolarIconsOutline.altArrowDown,
                       color: theme.colorScheme.primary,
                     ),
                   ],
@@ -420,7 +422,7 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
             Row(
               children: [
                 Icon(
-                  Icons.person_add_alt_1_outlined,
+                  SolarIconsOutline.userPlus,
                   color: theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
@@ -432,7 +434,7 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
                 ),
                 IconButton(
                   key: Key('$k-new-cancel'),
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(SolarIconsOutline.closeCircle),
                   tooltip: l10n.cancel,
                   onPressed: widget.onCancel,
                 ),

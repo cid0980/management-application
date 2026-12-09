@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 /// FILLING SOMETHING IN: A SHEET FROM THE BOTTOM, NOT A BOX IN THE MIDDLE
@@ -189,7 +190,7 @@ Future<void> showMessageSheet(
   required String title,
   required String body,
   required String ok,
-  IconData icon = Icons.error_outline,
+  IconData icon = SolarIconsOutline.dangerCircle,
   bool error = true,
 }) => showInputSheet<void>(
   context: context,
@@ -288,7 +289,7 @@ class SheetCloseButton extends StatelessWidget {
         child: const SizedBox(
           width: 40,
           height: 40,
-          child: Icon(Icons.close, size: 22),
+          child: Icon(SolarIconsOutline.closeCircle, size: 22),
         ),
       ),
     ),

@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -20,31 +21,31 @@ import '../../l10n/app_localizations.dart';
 /// icons from this one table. A long press on an icon says what it means.
 IconData? factIcon(AppLocalizations l, String label) {
   if (label.trim().isEmpty) return null;
-  if (label == 'IMEI' || label == l.imei2) return Icons.tag;
-  if (label == 'SKU') return Icons.qr_code_2;
+  if (label == 'IMEI' || label == l.imei2) return SolarIconsOutline.hashtag;
+  if (label == 'SKU') return SolarIconsOutline.qrCode;
   final table = <String, IconData>{
     // People and how to reach them.
-    l.name: Icons.person_outline,
-    l.shopPhone: Icons.call_outlined,
-    l.phoneNumber: Icons.call_outlined,
-    l.secondNumber: Icons.phone_forwarded_outlined,
-    l.fieldAltPhone: Icons.phone_forwarded_outlined,
-    l.email: Icons.mail_outline,
-    l.address: Icons.place_outlined,
-    l.technician: Icons.engineering_outlined,
+    l.name: SolarIconsOutline.user,
+    l.shopPhone: SolarIconsOutline.phone,
+    l.phoneNumber: SolarIconsOutline.phone,
+    l.secondNumber: SolarIconsOutline.outgoingCall,
+    l.fieldAltPhone: SolarIconsOutline.outgoingCall,
+    l.email: SolarIconsOutline.letter,
+    l.address: SolarIconsOutline.mapPoint,
+    l.technician: SolarIconsOutline.userHands,
     // The phone itself.
-    l.brand: Icons.sell_outlined,
-    l.model: Icons.smartphone,
-    l.variant: Icons.memory,
-    l.fieldVariant: Icons.memory,
-    l.optionRam: Icons.memory,
-    l.optionRom: Icons.sd_storage_outlined,
-    l.colour: Icons.palette_outlined,
-    l.serial: Icons.qr_code_2,
-    l.category: Icons.category_outlined,
+    l.brand: SolarIconsOutline.tagPrice,
+    l.model: SolarIconsOutline.smartphone,
+    l.variant: SolarIconsOutline.cpu,
+    l.fieldVariant: SolarIconsOutline.cpu,
+    l.optionRam: SolarIconsOutline.cpu,
+    l.optionRom: SolarIconsOutline.sdCard,
+    l.colour: SolarIconsOutline.palette,
+    l.serial: SolarIconsOutline.qrCode,
+    l.category: SolarIconsOutline.widget,
     // What was said.
-    l.inTheirWords: Icons.format_quote,
-    l.notes: Icons.sticky_note_2_outlined,
+    l.inTheirWords: SolarIconsOutline.chatRoundLine,
+    l.notes: SolarIconsOutline.document,
   };
   return table[label];
 }
@@ -83,32 +84,32 @@ IconData? fieldIcon(String key) => switch (key) {
   'customerPhone' ||
   'sellerPhone' ||
   'supplierPhone' ||
-  'phone' => Icons.call_outlined,
+  'phone' => SolarIconsOutline.phone,
   'altPhone' ||
   'sellerAltPhone' ||
-  'secondPhone' => Icons.phone_forwarded_outlined,
-  'customerName' || 'sellerName' || 'name' => Icons.person_outline,
-  'email' => Icons.mail_outline,
-  'address' => Icons.place_outlined,
-  'brand' => Icons.sell_outlined,
-  'model' => Icons.smartphone,
-  'imei' || 'imei2' => Icons.tag,
-  'serial' || 'serialNumber' || 'sku' => Icons.qr_code_2,
-  'colour' || 'color' => Icons.palette_outlined,
-  'storage' || 'ram' || 'variant' => Icons.memory,
-  'batteryHealth' => Icons.battery_std,
-  'lockValue' => Icons.lock_outline,
-  'technician' => Icons.engineering_outlined,
-  'supplier' => Icons.local_shipping_outlined,
-  'sellerIdProof' || 'idProof' => Icons.badge_outlined,
-  'category' => Icons.category_outlined,
+  'secondPhone' => SolarIconsOutline.outgoingCall,
+  'customerName' || 'sellerName' || 'name' => SolarIconsOutline.user,
+  'email' => SolarIconsOutline.letter,
+  'address' => SolarIconsOutline.mapPoint,
+  'brand' => SolarIconsOutline.tagPrice,
+  'model' => SolarIconsOutline.smartphone,
+  'imei' || 'imei2' => SolarIconsOutline.hashtag,
+  'serial' || 'serialNumber' || 'sku' => SolarIconsOutline.qrCode,
+  'colour' || 'color' => SolarIconsOutline.palette,
+  'storage' || 'ram' || 'variant' => SolarIconsOutline.cpu,
+  'batteryHealth' => SolarIconsOutline.batteryHalf,
+  'lockValue' => SolarIconsOutline.lock,
+  'technician' => SolarIconsOutline.userHands,
+  'supplier' => SolarIconsOutline.delivery,
+  'sellerIdProof' || 'idProof' => SolarIconsOutline.userId,
+  'category' => SolarIconsOutline.widget,
   'quantity' ||
   'stockCount' ||
   'stock' ||
-  'openingStock' => Icons.inventory_2_outlined,
-  'reorderLevel' => Icons.low_priority,
-  'reorderQuantity' => Icons.shopping_cart_outlined,
-  'handledBy' => Icons.support_agent,
+  'openingStock' => SolarIconsOutline.boxMinimalistic,
+  'reorderLevel' => SolarIconsOutline.sortFromTopToBottom,
+  'reorderQuantity' => SolarIconsOutline.cartLarge2,
+  'handledBy' => SolarIconsOutline.userSpeakRounded,
   // Money: the ₹ shows even before anything is typed, so an empty box
   // still says it wants an amount.
   'estimatedPrice' ||
@@ -129,8 +130,8 @@ IconData? fieldIcon(String key) => switch (key) {
   'otherCost' ||
   'paidNow' ||
   'quotedPrice' => Icons.currency_rupee,
-  'question' => Icons.help_outline,
-  'complaintNotes' || 'notes' => Icons.sticky_note_2_outlined,
+  'question' => SolarIconsOutline.questionCircle,
+  'complaintNotes' || 'notes' => SolarIconsOutline.document,
   _ => null,
 };
 
@@ -139,55 +140,55 @@ IconData? fieldIcon(String key) => switch (key) {
 IconData? factLabelIcon(AppLocalizations l, String label) {
   final table = <String, IconData>{
     // Money.
-    l.estimateQuoted: Icons.request_quote_outlined,
-    l.quoted: Icons.request_quote_outlined,
-    l.advancePaid: Icons.savings_outlined,
-    l.toCollect: Icons.pending_actions_outlined,
-    l.rawMaterial: Icons.inventory_2_outlined,
-    l.outsideLabour: Icons.handshake_outlined,
-    l.costs: Icons.receipt_outlined,
-    l.profitAtEstimate: Icons.trending_up,
-    l.charged: Icons.point_of_sale_outlined,
-    l.profitMade: Icons.trending_up,
-    l.paidAtPickup: Icons.payments_outlined,
-    l.sellingPrice: Icons.sell_outlined,
-    l.costPrice: Icons.shopping_bag_outlined,
-    l.stockAtCost: Icons.inventory_outlined,
-    l.stockAtRetail: Icons.storefront_outlined,
-    l.profitPerUnit: Icons.trending_up,
-    l.printedMaximum: Icons.local_offer_outlined,
-    l.reorderLevel: Icons.low_priority,
-    l.suggestedOrder: Icons.add_shopping_cart,
-    l.total: Icons.functions,
-    l.gross: Icons.receipt_long_outlined,
-    l.discount: Icons.percent,
-    l.paid: Icons.payments_outlined,
-    l.balance: Icons.account_balance_wallet_outlined,
-    l.fromTheWallet: Icons.account_balance_wallet_outlined,
-    l.refundToWallet: Icons.undo,
-    l.customerOwes: Icons.hourglass_bottom,
-    l.theirBudget: Icons.account_balance_wallet_outlined,
+    l.estimateQuoted: SolarIconsOutline.documentText,
+    l.quoted: SolarIconsOutline.documentText,
+    l.advancePaid: SolarIconsOutline.safeSquare,
+    l.toCollect: SolarIconsOutline.clockSquare,
+    l.rawMaterial: SolarIconsOutline.boxMinimalistic,
+    l.outsideLabour: SolarIconsOutline.handShake,
+    l.costs: SolarIconsOutline.bill,
+    l.profitAtEstimate: SolarIconsOutline.graphUp,
+    l.charged: SolarIconsOutline.bag4,
+    l.profitMade: SolarIconsOutline.graphUp,
+    l.paidAtPickup: SolarIconsOutline.banknote,
+    l.sellingPrice: SolarIconsOutline.tagPrice,
+    l.costPrice: SolarIconsOutline.bag,
+    l.stockAtCost: SolarIconsOutline.boxMinimalistic,
+    l.stockAtRetail: SolarIconsOutline.shop_2,
+    l.profitPerUnit: SolarIconsOutline.graphUp,
+    l.printedMaximum: SolarIconsOutline.tag,
+    l.reorderLevel: SolarIconsOutline.sortFromTopToBottom,
+    l.suggestedOrder: SolarIconsOutline.cartPlus,
+    l.total: SolarIconsOutline.calculator,
+    l.gross: SolarIconsOutline.billList,
+    l.discount: SolarIconsOutline.sale,
+    l.paid: SolarIconsOutline.banknote,
+    l.balance: SolarIconsOutline.wallet,
+    l.fromTheWallet: SolarIconsOutline.wallet,
+    l.refundToWallet: SolarIconsOutline.undoLeft,
+    l.customerOwes: SolarIconsOutline.hourglass,
+    l.theirBudget: SolarIconsOutline.wallet,
     // Dates.
-    l.purchaseDate: Icons.event_outlined,
-    l.cameIn: Icons.move_to_inbox_outlined,
-    l.promised: Icons.event_available_outlined,
-    l.handedBack: Icons.outbox_outlined,
-    l.askedOn: Icons.event_outlined,
-    l.ringBack: Icons.phone_callback_outlined,
+    l.purchaseDate: SolarIconsOutline.calendar,
+    l.cameIn: SolarIconsOutline.inboxIn,
+    l.promised: SolarIconsOutline.calendarMark,
+    l.handedBack: SolarIconsOutline.inboxOut,
+    l.askedOn: SolarIconsOutline.calendar,
+    l.ringBack: SolarIconsOutline.incomingCall,
     // Other facts an icon alone would not name.
-    l.idProof: Icons.badge_outlined,
-    l.supplier: Icons.local_shipping_outlined,
-    l.fieldSupplier: Icons.local_shipping_outlined,
-    l.takenBy: Icons.support_agent,
-    l.dealtWith: Icons.support_agent,
-    l.leftWithIt: Icons.cable,
-    l.storedGrade: Icons.star_outline,
-    l.repairWarranty: Icons.verified_user_outlined,
-    l.whatItBecame: Icons.flag_outlined,
-    l.paidToSeller: Icons.handshake_outlined,
-    l.repairs: Icons.build_outlined,
-    l.otherCosts: Icons.receipt_outlined,
-    l.totalCost: Icons.functions,
+    l.idProof: SolarIconsOutline.userId,
+    l.supplier: SolarIconsOutline.delivery,
+    l.fieldSupplier: SolarIconsOutline.delivery,
+    l.takenBy: SolarIconsOutline.userSpeakRounded,
+    l.dealtWith: SolarIconsOutline.userSpeakRounded,
+    l.leftWithIt: SolarIconsOutline.plugCircle,
+    l.storedGrade: SolarIconsOutline.star,
+    l.repairWarranty: SolarIconsOutline.shieldCheck,
+    l.whatItBecame: SolarIconsOutline.flag,
+    l.paidToSeller: SolarIconsOutline.handShake,
+    l.repairs: SolarIconsOutline.sledgehammer,
+    l.otherCosts: SolarIconsOutline.bill,
+    l.totalCost: SolarIconsOutline.calculator,
   };
   return table[label];
 }

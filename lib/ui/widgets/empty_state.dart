@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -28,70 +29,70 @@ class EmptyState extends StatelessWidget {
 
   /// The small icons that go with each big one.
   static List<IconData> companionsFor(IconData icon) => switch (icon) {
-    Icons.build_outlined => const [
-      Icons.smartphone,
-      Icons.schedule,
-      Icons.check_circle_outline,
+    SolarIconsOutline.sledgehammer => const [
+      SolarIconsOutline.smartphone,
+      SolarIconsOutline.clockCircle,
+      SolarIconsOutline.checkCircle,
     ],
-    Icons.smartphone_outlined => const [
+    SolarIconsOutline.smartphone => const [
       Icons.currency_rupee,
-      Icons.battery_charging_full,
-      Icons.qr_code_2,
+      SolarIconsOutline.batteryCharge,
+      SolarIconsOutline.qrCode,
     ],
-    Icons.receipt_long_outlined => const [
+    SolarIconsOutline.billList => const [
       Icons.currency_rupee,
-      Icons.shopping_bag_outlined,
-      Icons.print_outlined,
+      SolarIconsOutline.bag,
+      SolarIconsOutline.printer,
     ],
-    Icons.people_outline => const [
-      Icons.call_outlined,
-      Icons.favorite_border,
-      Icons.chat_outlined,
+    SolarIconsOutline.usersGroupRounded => const [
+      SolarIconsOutline.phone,
+      SolarIconsOutline.heart,
+      SolarIconsOutline.chatRoundDots,
     ],
-    Icons.chat_bubble_outline => const [
-      Icons.call_outlined,
-      Icons.smartphone,
-      Icons.schedule,
+    SolarIconsOutline.chatRoundDots => const [
+      SolarIconsOutline.phone,
+      SolarIconsOutline.smartphone,
+      SolarIconsOutline.clockCircle,
     ],
-    Icons.payments_outlined => const [
+    SolarIconsOutline.banknote => const [
       Icons.currency_rupee,
-      Icons.storefront_outlined,
-      Icons.receipt_outlined,
+      SolarIconsOutline.shop_2,
+      SolarIconsOutline.bill,
     ],
-    Icons.sell_outlined => const [
-      Icons.print_outlined,
-      Icons.qr_code_2,
+    SolarIconsOutline.tagPrice => const [
+      SolarIconsOutline.printer,
+      SolarIconsOutline.qrCode,
       Icons.currency_rupee,
     ],
-    Icons.checklist => const [
-      Icons.check,
-      Icons.schedule,
-      Icons.person_outline,
+    SolarIconsOutline.checklist => const [
+      SolarIconsOutline.checkCircle,
+      SolarIconsOutline.clockCircle,
+      SolarIconsOutline.user,
     ],
-    Icons.check_circle_outline => const [
+    SolarIconsOutline.checkCircle => const [
       Icons.currency_rupee,
-      Icons.thumb_up_outlined,
-      Icons.celebration_outlined,
+      SolarIconsOutline.like,
+      SolarIconsOutline.confetti,
     ],
-    Icons.star_outline => const [
-      Icons.favorite_border,
-      Icons.thumb_up_outlined,
-      Icons.chat_outlined,
+    SolarIconsOutline.star => const [
+      SolarIconsOutline.heart,
+      SolarIconsOutline.like,
+      SolarIconsOutline.chatRoundDots,
     ],
-    Icons.local_shipping_outlined => const [
-      Icons.inventory_2_outlined,
+    SolarIconsOutline.delivery => const [
+      SolarIconsOutline.boxMinimalistic,
       Icons.currency_rupee,
-      Icons.storefront_outlined,
+      SolarIconsOutline.shop_2,
     ],
-    Icons.search_off || Icons.search => const [
-      Icons.text_fields,
-      Icons.qr_code_scanner,
-      Icons.filter_alt_outlined,
+    SolarIconsOutline.magnifier || SolarIconsOutline.magnifier => const [
+      SolarIconsOutline.text,
+      SolarIconsOutline.scanner,
+      SolarIconsOutline.filter,
     ],
     _ => const [
-      Icons.inventory_2_outlined,
-      Icons.add_circle_outline,
-      Icons.auto_awesome_outlined,
+      SolarIconsOutline.boxMinimalistic,
+      SolarIconsOutline.addCircle,
+      SolarIconsOutline.magicStick_3,
     ],
   };
   final String title;
@@ -173,7 +174,11 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: theme.colorScheme.error),
+            Icon(
+              SolarIconsOutline.cloudCross,
+              size: 48,
+              color: theme.colorScheme.error,
+            ),
             const SizedBox(height: 12),
             Text(
               title,
@@ -192,7 +197,7 @@ class ErrorState extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(SolarIconsOutline.refresh),
                 label: Text(context.l10n.tryAgain),
               ),
             ],

@@ -1,4 +1,7 @@
 import '../../../data/firestore_errors.dart' show plainError;
+
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../domain/settings/shop_settings.dart';
 import '../../../data/supplier_repository.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
@@ -72,7 +75,7 @@ class ProductDetailScreen extends StatelessWidget {
         return LoadingWords(first: context.l10n.loadingRecord, record: true);
       }
       return EmptyState(
-        icon: Icons.search_off,
+        icon: SolarIconsOutline.magnifier,
         title: context.l10n.noProduct(id),
         detail: context.l10n.deletedShelfLabelNote,
       );
@@ -103,21 +106,21 @@ class ProductDetailScreen extends StatelessWidget {
                 context.l10n.onShelfCount(product.stockCount.toInt()),
                 color: AppTheme.primary,
                 soft: AppTheme.surfaceSubtle,
-                icon: Icons.inventory_2_outlined,
+                icon: SolarIconsOutline.boxMinimalistic,
               ),
               if (product.labelNumber != null)
                 StatusPill(
                   context.l10n.labelNamed('${product.labelNumber}'),
                   color: AppTheme.textSecondary,
                   soft: AppTheme.page,
-                  icon: Icons.qr_code_2,
+                  icon: SolarIconsOutline.qrCode,
                 ),
               if (product.hidden)
                 StatusPill(
                   context.l10n.recHiddenPill,
                   color: AppTheme.textSecondary,
                   soft: AppTheme.page,
-                  icon: Icons.visibility_off_outlined,
+                  icon: SolarIconsOutline.eyeClosed,
                 ),
             ],
           ),
@@ -206,7 +209,9 @@ class ProductDetailScreen extends StatelessWidget {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
-                  move.signed > 0 ? Icons.arrow_downward : Icons.arrow_upward,
+                  move.signed > 0
+                      ? SolarIconsOutline.arrowDown
+                      : SolarIconsOutline.arrowUp,
                 ),
                 title: Text(stockMoveLabel(context, move.kind)),
                 subtitle: Text(
@@ -250,27 +255,27 @@ class _Actions extends StatelessWidget {
       moreTitle: l10n.moreProductTitle,
       main: StepAction(
         key: 'product-receive',
-        icon: Icons.add,
+        icon: SolarIconsOutline.addCircle,
         label: l10n.receive,
         onTap: () => _move(context, StockMoveKind.received),
       ),
       more: [
         MoreAction(
           key: 'product-stocktake',
-          icon: Icons.fact_check_outlined,
+          icon: SolarIconsOutline.clipboardCheck,
           label: l10n.stockTake,
           onTap: () => _stockTake(context),
         ),
         MoreAction(
           key: 'product-damaged',
-          icon: Icons.delete_outline,
+          icon: SolarIconsOutline.trashBinMinimalistic,
           label: l10n.damaged,
           onTap: () => _move(context, StockMoveKind.damaged),
         ),
         if (product.supplier.trim().isNotEmpty)
           MoreAction(
             key: 'message-supplier',
-            icon: Icons.chat_outlined,
+            icon: SolarIconsOutline.chatRoundDots,
             label: l10n.messageSupplierName(product.supplier),
             onTap: () => messageSupplier(
               context,
@@ -280,13 +285,13 @@ class _Actions extends StatelessWidget {
           ),
         MoreAction(
           key: 'product-edit',
-          icon: Icons.edit_outlined,
+          icon: SolarIconsOutline.pen,
           label: l10n.edit,
           onTap: () => openProductSheet(context, existing: product),
         ),
         MoreAction(
           key: 'product-label',
-          icon: Icons.qr_code_2,
+          icon: SolarIconsOutline.qrCode,
           label: product.labelNumber == null
               ? l10n.assignAndPrintLabel
               : l10n.reprintLabel('${product.labelNumber}'),
@@ -944,7 +949,7 @@ class _AskSupplier extends StatelessWidget {
                   supplier: supplier,
                   products: [product],
                 ),
-                icon: const Icon(Icons.chat_outlined),
+                icon: const Icon(SolarIconsOutline.chatRoundDots),
                 label: Text(l10n.messageSupplierName(supplier)),
               ),
             ],

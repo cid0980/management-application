@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../widgets/busy_button.dart';
 
 import 'package:flutter/material.dart';
@@ -98,14 +100,17 @@ class _RateScreenState extends State<RateScreen> {
           }
           final rating = snap.data;
           if (snap.hasError || rating == null) {
-            return _Message(icon: Icons.link_off, text: l10n.rateNotFound);
+            return _Message(
+              icon: SolarIconsOutline.linkBroken,
+              text: l10n.rateNotFound,
+            );
           }
           if (_sent) {
-            return _Message(icon: Icons.favorite, text: l10n.rateThanks);
+            return _Message(icon: SolarIconsBold.heart, text: l10n.rateThanks);
           }
           if (rating.answered) {
             return _Message(
-              icon: Icons.check_circle_outline,
+              icon: SolarIconsOutline.checkCircle,
               text: l10n.rateAlreadyAnswered,
             );
           }
@@ -141,7 +146,9 @@ class _RateScreenState extends State<RateScreen> {
                               _problem = null;
                             }),
                       icon: Icon(
-                        (_stars ?? 0) >= i ? Icons.star : Icons.star_border,
+                        (_stars ?? 0) >= i
+                            ? SolarIconsBold.star
+                            : SolarIconsOutline.star,
                         color: Colors.amber.shade700,
                       ),
                     ),

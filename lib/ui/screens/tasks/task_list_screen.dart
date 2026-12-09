@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -124,7 +125,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
           child: repo.loading
               ? LoadingWords(first: context.l10n.loadingTasks)
               : rows.isEmpty
-              ? EmptyState(icon: Icons.checklist, title: l10n.taskNoTasks)
+              ? EmptyState(
+                  icon: SolarIconsOutline.checklist,
+                  title: l10n.taskNoTasks,
+                )
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
                   itemCount: rows.length,
@@ -154,7 +158,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
               key: const Key('tasks-new'),
               heroTag: 'task-new',
               onPressed: () => openTaskSheet(context),
-              icon: const Icon(Icons.add),
+              icon: const Icon(SolarIconsOutline.addCircle),
               label: Text(l10n.taskAdd),
             )
           : null,
@@ -276,9 +280,21 @@ class _TaskCard extends StatelessWidget {
 
     // Every state is a word and an icon as well as a colour.
     final (Color fg, Color bg, IconData icon) = switch (task.priority) {
-      TaskPriority.high => (colors.stop, colors.stopSoft, Icons.priority_high),
-      TaskPriority.medium => (colors.wait, colors.waitSoft, Icons.remove),
-      TaskPriority.low => (colors.info, colors.infoSoft, Icons.arrow_downward),
+      TaskPriority.high => (
+        colors.stop,
+        colors.stopSoft,
+        SolarIconsOutline.danger,
+      ),
+      TaskPriority.medium => (
+        colors.wait,
+        colors.waitSoft,
+        SolarIconsOutline.minusCircle,
+      ),
+      TaskPriority.low => (
+        colors.info,
+        colors.infoSoft,
+        SolarIconsOutline.arrowDown,
+      ),
     };
 
     return Card(
@@ -298,7 +314,9 @@ class _TaskCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    done ? Icons.check_circle : Icons.radio_button_unchecked,
+                    done
+                        ? SolarIconsBold.checkCircle
+                        : SolarIconsOutline.record,
                     color: done ? colors.good : theme.disabledColor,
                     size: 28,
                   ),
@@ -330,14 +348,14 @@ class _TaskCard extends StatelessWidget {
                     bg: bg,
                   ),
                   _Badge(
-                    icon: Icons.repeat,
+                    icon: SolarIconsOutline.repeat,
                     text: taskFrequencyLabel(l10n, task.frequency),
                     fg: colors.done,
                     bg: colors.doneSoft,
                   ),
                   if (overdue)
                     _Badge(
-                      icon: Icons.warning_amber,
+                      icon: SolarIconsOutline.dangerTriangle,
                       text: l10n.taskOverdue,
                       fg: colors.stop,
                       bg: colors.stopSoft,
@@ -360,8 +378,8 @@ class _TaskCard extends StatelessWidget {
                   children: [
                     Icon(
                       task.isAssigned
-                          ? Icons.person_outline
-                          : Icons.visibility_off_outlined,
+                          ? SolarIconsOutline.user
+                          : SolarIconsOutline.eyeClosed,
                       size: 18,
                       color: task.isAssigned ? null : colors.wait,
                     ),
@@ -397,13 +415,13 @@ class _TaskCard extends StatelessWidget {
                     ? OutlinedButton.icon(
                         key: Key('task-undo-${task.id}'),
                         onPressed: () => _toggle(context, true),
-                        icon: const Icon(Icons.undo),
+                        icon: const Icon(SolarIconsOutline.undoLeft),
                         label: Text(l10n.taskUndo),
                       )
                     : FilledButton.icon(
                         key: Key('task-done-${task.id}'),
                         onPressed: () => _toggle(context, false),
-                        icon: const Icon(Icons.check),
+                        icon: const Icon(SolarIconsOutline.checkCircle),
                         label: Text(l10n.taskMarkDone),
                       ),
               ),

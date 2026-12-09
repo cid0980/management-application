@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -41,7 +42,7 @@ class InfoBox extends StatelessWidget {
           Row(
             children: [
               const Icon(
-                Icons.lightbulb_outline,
+                SolarIconsOutline.lightbulb,
                 size: 20,
                 color: AppTheme.primary,
               ),

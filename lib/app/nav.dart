@@ -68,43 +68,52 @@ class NavItem {
 }
 
 const List<NavItem> kNavItems = [
-  NavItem('Dashboard', '/dashboard', Icons.home_outlined),
-  NavItem('Customers', '/customers', Icons.people_outline),
-  NavItem('Second-Hand', '/inventory/second-hand', Icons.smartphone_outlined),
-  NavItem('Products', '/products', Icons.inventory_2_outlined),
-  NavItem('Service', '/service', Icons.build_outlined),
-  NavItem('Sales', '/sales', Icons.point_of_sale_outlined),
+  NavItem('Dashboard', '/dashboard', SolarIconsOutline.home2),
+  NavItem('Customers', '/customers', SolarIconsOutline.usersGroupRounded),
+  NavItem(
+    'Second-Hand',
+    '/inventory/second-hand',
+    SolarIconsOutline.smartphone,
+  ),
+  NavItem('Products', '/products', SolarIconsOutline.boxMinimalistic),
+  NavItem('Service', '/service', SolarIconsOutline.sledgehammer),
+  NavItem('Sales', '/sales', SolarIconsOutline.bag4),
   NavItem('Due Payments', '/due-payments', Icons.currency_rupee),
-  NavItem('Enquiries', '/enquiries', Icons.chat_bubble_outline),
-  NavItem('Scanner', '/scanner', Icons.qr_code_scanner),
-  NavItem('Labels', '/admin/labels', Icons.sell_outlined),
+  NavItem('Enquiries', '/enquiries', SolarIconsOutline.chatRoundDots),
+  NavItem('Scanner', '/scanner', SolarIconsOutline.scanner),
+  NavItem('Labels', '/admin/labels', SolarIconsOutline.tagPrice),
   NavItem(
     'Settings',
     '/admin/settings',
-    Icons.settings_outlined,
+    SolarIconsOutline.settings,
     adminOnly: true,
   ),
-  NavItem('Expenses', '/expenses', Icons.payments_outlined),
+  NavItem('Expenses', '/expenses', SolarIconsOutline.banknote),
   // What was bought from suppliers and is still owed: the owner's.
   NavItem(
     'Suppliers',
     '/suppliers',
-    Icons.local_shipping_outlined,
+    SolarIconsOutline.delivery,
     adminOnly: true,
   ),
   // Shown only when the shop has attendance switched on (More filters it).
-  NavItem('Attendance', '/attendance', Icons.how_to_reg_outlined),
-  NavItem('Reports', '/reports', Icons.bar_chart_outlined, adminOnly: true),
-  NavItem('Staff', '/admin/staff', Icons.badge_outlined, adminOnly: true),
-  NavItem('Ratings', '/admin/ratings', Icons.star_outline, adminOnly: true),
+  NavItem('Attendance', '/attendance', SolarIconsOutline.userCheckRounded),
+  NavItem('Reports', '/reports', SolarIconsOutline.chart, adminOnly: true),
+  NavItem('Staff', '/admin/staff', SolarIconsOutline.userId, adminOnly: true),
+  NavItem('Ratings', '/admin/ratings', SolarIconsOutline.star, adminOnly: true),
   // One area, two doors: the owner writes and hands out the tasks, a staff
   // member sees only their own. Each role is shown exactly one of them.
-  NavItem('Tasks', '/admin/tasks', Icons.checklist, adminOnly: true),
-  NavItem('My Tasks', '/tasks', Icons.checklist, staffOnly: true),
+  NavItem(
+    'Tasks',
+    '/admin/tasks',
+    SolarIconsOutline.checklist,
+    adminOnly: true,
+  ),
+  NavItem('My Tasks', '/tasks', SolarIconsOutline.checklist, staffOnly: true),
   NavItem(
     'Import contacts',
     '/admin/import-contacts',
-    Icons.contacts_outlined,
+    SolarIconsOutline.userRounded,
     adminOnly: true,
   ),
 ];

@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -118,8 +120,8 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
                 : rows.isEmpty
                 ? EmptyState(
                     icon: _query.isEmpty
-                        ? Icons.chat_bubble_outline
-                        : Icons.search_off,
+                        ? SolarIconsOutline.chatRoundDots
+                        : SolarIconsOutline.magnifier,
                     title: _query.isEmpty
                         ? context.l10n.nothingInTab(
                             enquiryTabLabel(context, _tab),
@@ -148,7 +150,7 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
         key: const Key('enquiries-new'),
         heroTag: 'enquiry-new',
         onPressed: () => openEnquirySheet(context),
-        icon: const Icon(Icons.add),
+        icon: const Icon(SolarIconsOutline.addCircle),
         label: Text(context.l10n.record),
       ),
     );

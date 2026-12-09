@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../data/settings_repository.dart';
 import '../../widgets/supplier_message.dart';
 
@@ -145,8 +147,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 : rows.isEmpty
                 ? EmptyState(
                     icon: _query.isEmpty
-                        ? Icons.inventory_2_outlined
-                        : Icons.search_off,
+                        ? SolarIconsOutline.boxMinimalistic
+                        : SolarIconsOutline.magnifier,
                     title: _query.isEmpty
                         ? _tab == ProductTab.all
                               ? context.l10n.nothingOnTheListYet
@@ -168,7 +170,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
         key: const Key('products-new'),
         heroTag: 'product-new',
         onPressed: () => openProductSheet(context),
-        icon: const Icon(Icons.add),
+        icon: const Icon(SolarIconsOutline.addCircle),
         label: Text(context.l10n.add),
       ),
     );
@@ -281,7 +283,7 @@ class _SupplierMessages extends StatelessWidget {
                   key: Key('supplier-row-${o.supplier}'),
                   contentPadding: EdgeInsets.zero,
                   dense: true,
-                  leading: const Icon(Icons.local_shipping_outlined),
+                  leading: const Icon(SolarIconsOutline.delivery),
                   title: Text(
                     o.supplier.isEmpty ? l10n.noSupplierGroup : o.supplier,
                   ),
@@ -298,7 +300,7 @@ class _SupplierMessages extends StatelessWidget {
                       ? IconButton(
                           key: const Key('send-order-list'),
                           tooltip: l10n.sendOrderList,
-                          icon: const Icon(Icons.send_outlined),
+                          icon: const Icon(SolarIconsOutline.plain),
                           onPressed: () => openContactLink(
                             context,
                             Uri.https('wa.me', '/', {
@@ -312,7 +314,7 @@ class _SupplierMessages extends StatelessWidget {
                       : IconButton(
                           key: Key('message-${o.supplier}'),
                           tooltip: l10n.messageSupplierName(o.supplier),
-                          icon: const Icon(Icons.chat_outlined),
+                          icon: const Icon(SolarIconsOutline.chatRoundDots),
                           onPressed: () => messageSupplier(
                             context,
                             supplier: o.supplier,

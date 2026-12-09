@@ -823,7 +823,7 @@ void main() {
     for (final (tile, starts) in [
       // The chips use the short names (Late, Ready).
       (BoardTile.overdue, 'Late'),
-      (BoardTile.dueToday, 'Due Today'),
+      (BoardTile.dueToday, 'Due today'),
       (BoardTile.readyForPickup, 'Ready'),
       (BoardTile.lowStock, 'To order'),
       (BoardTile.pendingBills, 'Drafts'),
@@ -970,7 +970,7 @@ void main() {
     final spent = find.byKey(const Key('today-spent'));
     expect(spent, findsOneWidget);
     // The seed has tea (₹60) and parts (₹1,800) today.
-    expect(find.text('₹1,860 spent today'), findsOneWidget);
+    expect(find.text('₹1,860 spent'), findsOneWidget);
     await reveal(tester, spent);
     await tester.tap(spent);
     await tester.pumpAndSettle();

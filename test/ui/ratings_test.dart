@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -147,7 +148,7 @@ void main() {
       await tester.pumpWidget(_app(const RatingsScreen(), store));
       expect(find.text('4.5'), findsOneWidget);
       // A star icon, not a star character typed into the text.
-      expect(find.byIcon(Icons.star_rounded), findsWidgets);
+      expect(find.byIcon(SolarIconsBold.star), findsWidgets);
       expect(find.textContaining('★'), findsNothing);
       expect(find.text('2 of 3 answered'), findsOneWidget);
       expect(find.text('Great'), findsOneWidget);

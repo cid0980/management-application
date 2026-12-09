@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../widgets/busy_button.dart';
 import '../../domain/shops/membership.dart';
 
@@ -125,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
-                        Icons.storefront,
+                        SolarIconsOutline.shop_2,
                         color: AppTheme.primary,
                         size: 30,
                       ),
@@ -223,8 +225,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 : context.l10n.showPassword,
             icon: Icon(
               _showPassword
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
+                  ? SolarIconsOutline.eyeClosed
+                  : SolarIconsOutline.eye,
             ),
             onPressed: () => setState(() => _showPassword = !_showPassword),
           ),

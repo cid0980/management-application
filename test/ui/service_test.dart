@@ -169,8 +169,14 @@ void main() {
         ],
       );
       expect(chipLabelled('Late 1'), findsOneWidget);
-      // The alarm pill says how late.
-      expect(find.widgetWithText(StatusPill, '2 days late'), findsOneWidget);
+      // The corner tag says how late.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('order-late-late')),
+          matching: find.text('2 days late'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a status this build has never seen shows as itself', (
@@ -1565,7 +1571,7 @@ void main() {
     );
     final track = find.byKey(const Key('track-1'));
     expect(
-      find.descendant(of: track, matching: find.text('Parts Awaiting')),
+      find.descendant(of: track, matching: find.text('Parts awaiting')),
       findsOneWidget,
     );
     expect(

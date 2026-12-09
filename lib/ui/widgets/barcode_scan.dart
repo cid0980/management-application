@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import 'shop_sound.dart';
 
 import 'package:flutter/material.dart';
@@ -80,7 +82,11 @@ class _ScanDialogState extends State<_ScanDialog> {
                 ),
                 IconButton(
                   tooltip: l10n.scanTorch,
-                  icon: Icon(_torch ? Icons.flash_on : Icons.flash_off),
+                  icon: Icon(
+                    _torch
+                        ? SolarIconsOutline.flashlightOn
+                        : SolarIconsOutline.flashlight,
+                  ),
                   onPressed: () {
                     _controller.toggleTorch();
                     setState(() => _torch = !_torch);
@@ -88,7 +94,7 @@ class _ScanDialogState extends State<_ScanDialog> {
                 ),
                 IconButton(
                   tooltip: l10n.cancel,
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(SolarIconsOutline.closeCircle),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],

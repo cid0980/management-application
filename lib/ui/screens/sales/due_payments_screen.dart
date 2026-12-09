@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/value_labels.dart';
@@ -51,7 +52,7 @@ class DuePaymentsScreen extends StatelessWidget {
 
     if (accounts.isEmpty && repairs.isEmpty) {
       return EmptyState(
-        icon: Icons.check_circle_outline,
+        icon: SolarIconsOutline.checkCircle,
         title: context.l10n.nothingOutstanding,
         detail: context.l10n.financedNotCountedHere,
       );
@@ -127,7 +128,7 @@ class _AccountCard extends StatelessWidget {
                   key: Key('remind-${account.customerPhone}'),
                   tooltip: context.l10n.contactRemind,
                   icon: const Icon(
-                    Icons.chat_outlined,
+                    SolarIconsOutline.chatRoundDots,
                     color: Color(0xFF128C4A),
                   ),
                   onPressed: () => openContactLink(
@@ -222,7 +223,7 @@ class _RepairAccountCard extends StatelessWidget {
                   key: Key('remind-repair-${account.customerPhone}'),
                   tooltip: context.l10n.contactRemind,
                   icon: const Icon(
-                    Icons.chat_outlined,
+                    SolarIconsOutline.chatRoundDots,
                     color: Color(0xFF128C4A),
                   ),
                   onPressed: () => openContactLink(

@@ -8,6 +8,7 @@ import '../../l10n/value_labels.dart';
 import '../../domain/settings/option_set.dart';
 import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
+import '../theme/forest.dart';
 import 'fact_icons.dart';
 
 /// THE SHOP'S BUILDING BLOCKS
@@ -116,7 +117,7 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
                   hintText: widget.hint,
                   hintMaxLines: 1,
                   prefixIcon: const Icon(
-                    Icons.search,
+                    SolarIconsOutline.magnifier,
                     color: AppTheme.textSecondary,
                   ),
                   // A remembered search needs an easy way to wipe it.
@@ -124,7 +125,7 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
                       ? null
                       : IconButton(
                           key: const Key('search-clear'),
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(SolarIconsOutline.closeCircle),
                           onPressed: () {
                             _text.clear();
                             _changed('');
@@ -151,7 +152,10 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
                     child: const SizedBox(
                       width: 48,
                       height: 48,
-                      child: Icon(Icons.qr_code_scanner, color: Colors.white),
+                      child: Icon(
+                        SolarIconsOutline.scanner,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -200,10 +204,10 @@ class StatusPill extends StatelessWidget {
   @override
   // The boards' pill: 11/600, a little air either side.
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
     decoration: BoxDecoration(
       color: soft,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(9),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -258,12 +262,9 @@ class CountChip extends StatelessWidget {
       child: Material(
         // The picked tab is dark forest whatever it means (the design,
         // 2026-12-08); its dot keeps the meaning colour.
-        color: selected ? AppTheme.primary : AppTheme.surface,
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: selected ? AppTheme.primary : AppTheme.fieldBorder,
-          ),
-        ),
+        // Inside the white bar (as Mobiles): a pale fill, no outline.
+        color: selected ? AppTheme.primary : Forest.surfaceMuted,
+        shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
@@ -313,7 +314,9 @@ class CountChip extends StatelessWidget {
   }
 }
 
-/// A sideways-scrolling row of [CountChip]s.
+/// A sideways-scrolling row of [CountChip]s, in one rounded white bar
+/// like the Mobiles page's tabs (owner, 2026-12-09: the house style for
+/// filters).
 class ChipRow extends StatelessWidget {
   const ChipRow({super.key, required this.children, this.padding});
 
@@ -321,16 +324,26 @@ class ChipRow extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    padding: padding,
-    child: Row(
-      children: [
-        for (final (i, c) in children.indexed) ...[
-          if (i > 0) const SizedBox(width: 8),
-          c,
-        ],
-      ],
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: Forest.surface,
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: padding,
+        child: Row(
+          children: [
+            for (final (i, c) in children.indexed) ...[
+              if (i > 0) const SizedBox(width: 4),
+              c,
+            ],
+          ],
+        ),
+      ),
     ),
   );
 }
@@ -449,7 +462,7 @@ Widget _stackedRow(BuildContext context, FactRow r) {
       r.icon ??
       factIcon(l, r.label) ??
       factLabelIcon(l, r.label) ??
-      Icons.notes;
+      SolarIconsOutline.document;
   final isCode = r.label == 'IMEI' || r.label == l.imei2 || r.label == 'SKU';
   final text = r.value == null
       ? null
@@ -678,7 +691,7 @@ class FactBlock extends StatelessWidget {
     this.rows, {
     super.key,
     this.icon,
-    this.ownLabelIcon = Icons.error_outline,
+    this.ownLabelIcon = SolarIconsOutline.dangerCircle,
   });
 
   final String title;
@@ -776,7 +789,7 @@ class AddAnotherButton extends StatelessWidget {
     width: double.infinity,
     child: OutlinedButton.icon(
       onPressed: onPressed,
-      icon: const Icon(Icons.add, size: 20),
+      icon: const Icon(SolarIconsOutline.addCircle, size: 20),
       label: Text(label, textAlign: TextAlign.center),
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(50),
@@ -1413,7 +1426,7 @@ class PickTile extends StatelessWidget {
                       visualDensity: VisualDensity.compact,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                     ),
-                    icon: const Icon(Icons.add, size: 18),
+                    icon: const Icon(SolarIconsOutline.addCircle, size: 18),
                     label: Text(context.l10n.add),
                   ),
                 ],
@@ -1557,7 +1570,7 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
                 padding: const EdgeInsets.only(right: 6),
                 child: ActionChip(
                   key: widget.addKey,
-                  avatar: const Icon(Icons.add, size: 18),
+                  avatar: const Icon(SolarIconsOutline.addCircle, size: 18),
                   label: Text(context.l10n.pickNew),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => widget._add(context),

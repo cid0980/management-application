@@ -378,7 +378,7 @@ class DayTimeField extends StatelessWidget {
               if (v != null && onCleared != null)
                 IconButton(
                   key: Key('$fieldKey-clear'),
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(SolarIconsOutline.closeCircle),
                   tooltip: clearTooltip,
                   onPressed: onCleared,
                 ),

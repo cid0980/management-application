@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
@@ -73,7 +75,7 @@ class TourChapter {
 /// Getting around: what each page is for. Offered on first sign-in.
 TourChapter gettingAround(AppLocalizations l) => TourChapter(
   id: 'around',
-  icon: Icons.explore_outlined,
+  icon: SolarIconsOutline.compass,
   title: l.tourChAroundTitle,
   blurb: l.tourChAroundBlurb,
   pages: const ['/dashboard', '/more'],
@@ -119,7 +121,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   gettingAround(l),
   TourChapter(
     id: 'repair',
-    icon: Icons.build_outlined,
+    icon: SolarIconsOutline.sledgehammer,
     title: l.tourChRepairTitle,
     blurb: l.tourChRepairBlurb,
     pages: const ['/service'],
@@ -234,7 +236,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'buy',
-    icon: Icons.add_a_photo_outlined,
+    icon: SolarIconsOutline.cameraAdd,
     title: l.tourChBuyTitle,
     blurb: l.tourChBuyBlurb,
     pages: const ['/inventory/second-hand'],
@@ -329,7 +331,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'bill',
-    icon: Icons.receipt_long_outlined,
+    icon: SolarIconsOutline.billList,
     title: l.tourChBillTitle,
     blurb: l.tourChBillBlurb,
     pages: const ['/sales'],
@@ -389,7 +391,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'customers',
-    icon: Icons.people_outline,
+    icon: SolarIconsOutline.usersGroupRounded,
     title: l.tourChCustomersTitle,
     blurb: l.tourChCustomersBlurb,
     pages: const ['/customers', '/admin/import-contacts'],
@@ -429,7 +431,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'products',
-    icon: Icons.inventory_2_outlined,
+    icon: SolarIconsOutline.boxMinimalistic,
     title: l.tourChProductsTitle,
     blurb: l.tourChProductsBlurb,
     pages: const ['/products'],
@@ -472,7 +474,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'enquiries',
-    icon: Icons.chat_bubble_outline,
+    icon: SolarIconsOutline.chatRoundDots,
     title: l.tourChEnquiriesTitle,
     blurb: l.tourChEnquiriesBlurb,
     pages: const ['/enquiries'],
@@ -510,7 +512,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'money',
-    icon: Icons.bar_chart,
+    icon: SolarIconsOutline.chart,
     title: l.tourChMoneyTitle,
     blurb: l.tourChMoneyBlurb,
     pages: const ['/reports', '/due-payments', '/expenses', '/suppliers'],
@@ -553,7 +555,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'labels',
-    icon: Icons.qr_code_scanner,
+    icon: SolarIconsOutline.scanner,
     title: l.tourChLabelsTitle,
     blurb: l.tourChLabelsBlurb,
     pages: const ['/scanner', '/admin/labels', '/search'],
@@ -580,7 +582,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'team',
-    icon: Icons.groups_outlined,
+    icon: SolarIconsOutline.usersGroupRounded,
     title: l.tourChTeamTitle,
     blurb: l.tourChTeamBlurb,
     pages: const ['/admin/staff', '/admin/tasks', '/tasks', '/admin/ratings'],
@@ -598,7 +600,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
   ),
   TourChapter(
     id: 'settings',
-    icon: Icons.settings_outlined,
+    icon: SolarIconsOutline.settings,
     title: l.tourChSettingsTitle,
     blurb: l.tourChSettingsBlurb,
     pages: const ['/admin/settings'],
@@ -697,7 +699,7 @@ Future<void> showTourMenu(
             leading: Icon(c.icon),
             title: Text(c.title),
             subtitle: Text(c.blurb),
-            trailing: const Icon(Icons.play_circle_outline),
+            trailing: const Icon(SolarIconsOutline.playCircle),
             onTap: () => Navigator.of(sheet).pop(c.id),
           ),
       ],
@@ -1330,7 +1332,7 @@ class _TourCard extends StatelessWidget {
                   Row(
                     children: [
                       Icon(
-                        Icons.science_outlined,
+                        SolarIconsOutline.testTube,
                         size: 16,
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

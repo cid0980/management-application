@@ -112,7 +112,9 @@ class _LabelRegistryScreenState extends State<LabelRegistryScreen> {
         Expanded(
           child: rows.isEmpty
               ? EmptyState(
-                  icon: _query.isEmpty ? Icons.sell_outlined : Icons.search_off,
+                  icon: _query.isEmpty
+                      ? SolarIconsOutline.tagPrice
+                      : SolarIconsOutline.magnifier,
                   title: _query.isEmpty
                       ? context.l10n.nothingPrintedYet
                       : context.l10n.noLabelMatching(_query),
@@ -201,14 +203,14 @@ class _LabelRow extends StatelessWidget {
           IconButton(
             key: Key('reprint-${entry.number}'),
             tooltip: context.l10n.printThisLabelAgain,
-            icon: const Icon(Icons.print_outlined),
+            icon: const Icon(SolarIconsOutline.printer),
             onPressed: () => _reprint(context, view),
           ),
           if (view?.canOpen == true)
             IconButton(
               key: Key('open-${entry.number}'),
               tooltip: context.l10n.openTheRecord,
-              icon: const Icon(Icons.open_in_new),
+              icon: const Icon(SolarIconsOutline.squareArrowRightUp),
               onPressed: () => context.go(view!.route!),
             ),
         ],

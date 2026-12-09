@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/common/money.dart';
@@ -69,7 +70,7 @@ class _PublicScanScreenState extends State<PublicScanScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.help_outline, size: 40),
+              const Icon(SolarIconsOutline.questionCircle, size: 40),
               const SizedBox(height: 12),
               Text(
                 context.l10n.labelNamed(labelNumber),

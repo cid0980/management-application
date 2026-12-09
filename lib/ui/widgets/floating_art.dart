@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -166,7 +167,7 @@ class _FloatingArtState extends State<FloatingArt>
 class LoadingArt extends StatefulWidget {
   const LoadingArt({
     super.key,
-    this.icon = Icons.storefront_outlined,
+    this.icon = SolarIconsOutline.shop_2,
     this.size = 110,
   });
 

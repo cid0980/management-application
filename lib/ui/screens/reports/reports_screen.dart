@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
@@ -208,7 +210,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             // The closing summary, as a PDF to print or send on WhatsApp.
             TextButton.icon(
               key: const Key('share-report'),
-              icon: const Icon(Icons.ios_share),
+              icon: const Icon(SolarIconsOutline.share),
               label: Text(context.l10n.shareReport),
               onPressed: () => showPrintSheet(
                 context,
@@ -232,7 +234,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             // The period's bills or repairs as a spreadsheet file.
             TextButton.icon(
               key: const Key('export-csv'),
-              icon: const Icon(Icons.table_view_outlined),
+              icon: const Icon(SolarIconsOutline.list),
               label: Text(context.l10n.exportCsv),
               onPressed: () => _export(
                 context,
@@ -255,7 +257,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.error_outline,
+                    SolarIconsOutline.dangerCircle,
                     color: theme.colorScheme.onErrorContainer,
                   ),
                   const SizedBox(width: 12),
@@ -278,7 +280,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         HowPaidCard(split: split),
         ActivityGrid(report: report),
         ReportCard(
-          icon: Icons.sell_outlined,
+          icon: SolarIconsOutline.tagPrice,
           title: context.l10n.reportWhatSold,
           child: Builder(
             builder: (context) {
@@ -392,32 +394,32 @@ Future<void> _export(
       children: [
         ListTile(
           key: const Key('export-bills'),
-          leading: const Icon(Icons.receipt_long_outlined),
+          leading: const Icon(SolarIconsOutline.billList),
           title: Text(l10n.exportBills),
           onTap: () => Navigator.of(sheet).pop('bills'),
         ),
         ListTile(
           key: const Key('export-repairs'),
-          leading: const Icon(Icons.build_outlined),
+          leading: const Icon(SolarIconsOutline.sledgehammer),
           title: Text(l10n.exportRepairs),
           onTap: () => Navigator.of(sheet).pop('repairs'),
         ),
         if (book != null)
           ListTile(
             key: const Key('export-ledger'),
-            leading: const Icon(Icons.swap_vert),
+            leading: const Icon(SolarIconsOutline.sortVertical),
             title: Text(l10n.exportLedger),
             onTap: () => Navigator.of(sheet).pop('ledger'),
           ),
         ListTile(
           key: const Key('export-expenses'),
-          leading: const Icon(Icons.payments_outlined),
+          leading: const Icon(SolarIconsOutline.banknote),
           title: Text(l10n.exportExpenses),
           onTap: () => Navigator.of(sheet).pop('expenses'),
         ),
         ListTile(
           key: const Key('export-stock'),
-          leading: const Icon(Icons.smartphone_outlined),
+          leading: const Icon(SolarIconsOutline.smartphone),
           title: Text(l10n.exportStock),
           onTap: () => Navigator.of(sheet).pop('stock'),
         ),

@@ -114,7 +114,7 @@ class SettingsScreen extends StatelessWidget {
       leading: Icon(icon, color: AppTheme.primary),
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(SolarIconsOutline.altArrowRight),
       onTap: () => context.go('/admin/settings/${page.name}'),
     );
 
@@ -127,10 +127,13 @@ class SettingsScreen extends StatelessWidget {
           children: [
             ListTile(
               key: const Key('settings-tour'),
-              leading: const Icon(Icons.tour_outlined, color: AppTheme.primary),
+              leading: const Icon(
+                SolarIconsOutline.signpost,
+                color: AppTheme.primary,
+              ),
               title: Text(l10n.settingsTour),
               subtitle: Text(l10n.settingsTourSub),
-              trailing: const Icon(Icons.play_circle_outline),
+              trailing: const Icon(SolarIconsOutline.playCircle),
               // Every tour, to pick one.
               onTap: () => showTourMenu(context),
             ),
@@ -139,16 +142,20 @@ class SettingsScreen extends StatelessWidget {
         _MenuGroup(
           title: l10n.setGroupShop,
           children: [
-            item(SettingsPage.shop, Icons.storefront, l10n.shopDetailsTitle),
+            item(
+              SettingsPage.shop,
+              SolarIconsOutline.shop_2,
+              l10n.shopDetailsTitle,
+            ),
             item(
               SettingsPage.printing,
-              Icons.receipt_long_outlined,
+              SolarIconsOutline.billList,
               l10n.setPrintDetails,
               l10n.printDetailsSub,
             ),
             item(
               SettingsPage.language,
-              Icons.translate,
+              SolarIconsOutline.globus,
               l10n.language,
               kLanguageNames[language],
             ),
@@ -159,7 +166,7 @@ class SettingsScreen extends StatelessWidget {
           children: [
             item(
               SettingsPage.discounts,
-              Icons.percent,
+              SolarIconsOutline.sale,
               l10n.setDiscounts,
               settings.discountTypes.isEmpty
                   ? l10n.setDiscountsNone
@@ -169,7 +176,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             item(
               SettingsPage.rewards,
-              Icons.account_balance_wallet_outlined,
+              SolarIconsOutline.wallet,
               l10n.setRewards,
               settings.rewardEvery <= 0
                   ? l10n.setRewardsOff
@@ -187,23 +194,23 @@ class SettingsScreen extends StatelessWidget {
           children: [
             item(
               SettingsPage.brands,
-              Icons.smartphone_outlined,
+              SolarIconsOutline.smartphone,
               l10n.setBrandsModels,
               l10n.setBrandsModelsCount(brands, settings.modelCount),
             ),
             item(
               SettingsPage.memory,
-              Icons.memory,
+              SolarIconsOutline.cpu,
               l10n.setMemory,
               l10n.setMemoryCount(count(OptionKind.ram), count(OptionKind.rom)),
             ),
             for (final (kind, icon) in const [
-              (OptionKind.colours, Icons.palette_outlined),
-              (OptionKind.accessories, Icons.cable),
-              (OptionKind.categories, Icons.category_outlined),
-              (OptionKind.suppliers, Icons.local_shipping_outlined),
-              (OptionKind.expenseKinds, Icons.payments_outlined),
-              (OptionKind.outsideLabour, Icons.handshake_outlined),
+              (OptionKind.colours, SolarIconsOutline.palette),
+              (OptionKind.accessories, SolarIconsOutline.plugCircle),
+              (OptionKind.categories, SolarIconsOutline.widget),
+              (OptionKind.suppliers, SolarIconsOutline.delivery),
+              (OptionKind.expenseKinds, SolarIconsOutline.banknote),
+              (OptionKind.outsideLabour, SolarIconsOutline.handShake),
             ])
               item(
                 SettingsPage.forKind(kind)!,
@@ -218,25 +225,25 @@ class SettingsScreen extends StatelessWidget {
           children: [
             item(
               SettingsPage.problems,
-              Icons.report_problem_outlined,
+              SolarIconsOutline.dangerTriangle,
               optionKindLabel(context, OptionKind.complaintTypes),
               l10n.setItemsCount(count(OptionKind.complaintTypes)),
             ),
             item(
               SettingsPage.locks,
-              Icons.lock_outline,
+              SolarIconsOutline.lock,
               optionKindLabel(context, OptionKind.lockTypes),
               l10n.setItemsCount(count(OptionKind.lockTypes)),
             ),
             item(
               SettingsPage.checklist,
-              Icons.checklist,
+              SolarIconsOutline.checklist,
               l10n.preDeliveryChecklist,
               l10n.setItemsCount(settings.preDeliveryChecklist.length),
             ),
             item(
               SettingsPage.warranty,
-              Icons.verified_outlined,
+              SolarIconsOutline.verifiedCheck,
               l10n.repairWarranty,
               settings.repairWarrantyDays == 0
                   ? l10n.warrantyNone
@@ -249,7 +256,7 @@ class SettingsScreen extends StatelessWidget {
           children: [
             item(
               SettingsPage.reminders,
-              Icons.notifications_active_outlined,
+              SolarIconsOutline.bellBing,
               l10n.settingsReminders,
               reminders == null
                   ? null
@@ -266,19 +273,19 @@ class SettingsScreen extends StatelessWidget {
           children: [
             item(
               SettingsPage.papers,
-              Icons.description_outlined,
+              SolarIconsOutline.documentText,
               l10n.setPapers,
               l10n.setPapersSub,
             ),
             item(
               SettingsPage.labelDesign,
-              Icons.label_outline,
+              SolarIconsOutline.tag,
               l10n.setLabelDesign,
               l10n.setLabelDesignSub,
             ),
             item(
               SettingsPage.printer,
-              Icons.print_outlined,
+              SolarIconsOutline.printer,
               l10n.labelPrinter,
               printer == null
                   ? null
@@ -295,7 +302,7 @@ class SettingsScreen extends StatelessWidget {
             SwitchListTile(
               key: const Key('staff-see-costs'),
               secondary: const Icon(
-                Icons.visibility_outlined,
+                SolarIconsOutline.eye,
                 color: AppTheme.primary,
               ),
               title: Text(l10n.staffSeeCostsTitle),
@@ -313,7 +320,7 @@ class SettingsScreen extends StatelessWidget {
             if (_hasAttendance(context))
               item(
                 SettingsPage.attendance,
-                Icons.how_to_reg_outlined,
+                SolarIconsOutline.userCheckRounded,
                 l10n.navAttendance,
               ),
           ],
@@ -323,7 +330,7 @@ class SettingsScreen extends StatelessWidget {
           children: [
             item(
               SettingsPage.web,
-              Icons.public,
+              SolarIconsOutline.globus,
               l10n.publicWebAddressTitle,
               settings.publicWebAddress.isEmpty
                   ? null
@@ -605,13 +612,16 @@ class _DiscountsSection extends StatelessWidget {
                 if (i > 0) const Divider(height: 1),
                 ListTile(
                   key: Key('discount-${e.key}'),
-                  leading: const Icon(Icons.percent, color: AppTheme.primary),
+                  leading: const Icon(
+                    SolarIconsOutline.sale,
+                    color: AppTheme.primary,
+                  ),
                   title: Text(e.key),
                   subtitle: Text('${e.value}%'),
                   onTap: () => _edit(context, e.key),
                   trailing: IconButton(
                     tooltip: l10n.remove,
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const Icon(SolarIconsOutline.trashBinMinimalistic),
                     onPressed: () => repo.setDiscountTypes({
                       for (final t in types.entries)
                         if (t.key != e.key) t.key: t.value,
@@ -626,7 +636,7 @@ class _DiscountsSection extends StatelessWidget {
         OutlinedButton.icon(
           key: const Key('discount-add'),
           onPressed: () => _edit(context),
-          icon: const Icon(Icons.add),
+          icon: const Icon(SolarIconsOutline.addCircle),
           label: Text(l10n.setDiscountAdd),
         ),
       ],
@@ -1233,21 +1243,21 @@ class _ListEditorState extends State<_ListEditor> {
                         IconButton(
                           key: Key('rename-${widget.kindKey}-$v'),
                           tooltip: l10n.setRename,
-                          icon: const Icon(Icons.edit_outlined, size: 20),
+                          icon: const Icon(SolarIconsOutline.pen, size: 20),
                           onPressed: () => _rename(context, v),
                         ),
                         IconButton(
                           key: Key('remove-${widget.kindKey}-$v'),
                           tooltip: l10n.remove,
                           icon: Icon(
-                            Icons.delete_outline,
+                            SolarIconsOutline.trashBinMinimalistic,
                             size: 20,
                             color: theme.colorScheme.error,
                           ),
                           onPressed: () => _confirmRemove(context, v),
                         ),
                         if (widget.onTap != null)
-                          const Icon(Icons.chevron_right),
+                          const Icon(SolarIconsOutline.altArrowRight),
                       ],
                     ),
                   ),
@@ -1492,7 +1502,7 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
           busy: _saving,
           busyLabel: l10n.savingNow,
           onPressed: _save,
-          icon: Icons.check,
+          icon: SolarIconsOutline.checkCircle,
           label: l10n.shopDetailsSave,
         ),
       ],
@@ -1596,7 +1606,7 @@ class _ChecklistSection extends StatelessWidget {
                 children: [
                   IconButton(
                     key: Key('checklist-up-${values[i]}'),
-                    icon: const Icon(Icons.arrow_upward),
+                    icon: const Icon(SolarIconsOutline.arrowUp),
                     tooltip: context.l10n.moveUp,
                     onPressed: i == 0
                         ? null
@@ -1604,7 +1614,7 @@ class _ChecklistSection extends StatelessWidget {
                   ),
                   IconButton(
                     key: Key('checklist-down-${values[i]}'),
-                    icon: const Icon(Icons.arrow_downward),
+                    icon: const Icon(SolarIconsOutline.arrowDown),
                     tooltip: context.l10n.moveDown,
                     onPressed: i == values.length - 1
                         ? null
@@ -1612,7 +1622,7 @@ class _ChecklistSection extends StatelessWidget {
                   ),
                   IconButton(
                     key: Key('checklist-remove-${values[i]}'),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(SolarIconsOutline.closeCircle),
                     tooltip: context.l10n.remove,
                     onPressed: () => _remove(context, values[i]),
                   ),
@@ -1810,7 +1820,7 @@ class _LabelPrinterSection extends StatelessWidget {
         OutlinedButton.icon(
           key: const Key('print-test-label'),
           onPressed: () => _printTest(context),
-          icon: const Icon(Icons.print_outlined),
+          icon: const Icon(SolarIconsOutline.printer),
           label: Text(l10n.lpTest),
         ),
       ],
@@ -1915,7 +1925,7 @@ class _PrinterPickerState extends State<_PrinterPicker> {
                 children: [
                   for (final printer in snap.data!)
                     ListTile(
-                      leading: const Icon(Icons.print),
+                      leading: const Icon(SolarIconsOutline.printer),
                       title: Text(
                         printer.name.isEmpty ? printer.address : printer.name,
                       ),
@@ -1940,7 +1950,7 @@ class _PrinterPickerState extends State<_PrinterPicker> {
                     TextButton.icon(
                       onPressed: () =>
                           setState(() => _printers = widget.load()),
-                      icon: const Icon(Icons.refresh),
+                      icon: const Icon(SolarIconsOutline.refresh),
                       label: Text(l10n.lpRefresh),
                     ),
                   ],
@@ -2086,7 +2096,7 @@ class _AddFieldState extends State<_AddField> {
         FilledButton.icon(
           key: Key('${widget.fieldKey}-go'),
           style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
-          icon: const Icon(Icons.add),
+          icon: const Icon(SolarIconsOutline.addCircle),
           label: Text(context.l10n.add),
           onPressed: _submit,
         ),
@@ -2341,7 +2351,9 @@ class PushCheck extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            good ? Icons.check_circle_outline : Icons.error_outline,
+            good
+                ? SolarIconsOutline.checkCircle
+                : SolarIconsOutline.dangerCircle,
             size: 20,
             color: good ? Colors.green.shade700 : Colors.orange.shade800,
           ),
@@ -2452,10 +2464,10 @@ class _NotificationCheckState extends State<NotificationCheck>
             children: [
               Icon(
                 ok == null
-                    ? Icons.hourglass_empty
+                    ? SolarIconsOutline.hourglass
                     : ok
-                    ? Icons.check_circle
-                    : Icons.error_outline,
+                    ? SolarIconsBold.checkCircle
+                    : SolarIconsOutline.dangerCircle,
                 color: ok == true ? c.good : (ok == null ? null : c.stop),
               ),
               const SizedBox(width: 10),

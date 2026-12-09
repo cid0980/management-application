@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -108,7 +110,7 @@ class SignaturePadState extends State<SignaturePad> {
               TextButton.icon(
                 key: const Key('signature-clear'),
                 onPressed: clear,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(SolarIconsOutline.refresh),
                 label: Text(l10n.signatureClear),
               ),
           ],
@@ -158,7 +160,9 @@ class SignaturePadState extends State<SignaturePad> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  _onRecord ? Icons.check_circle : Icons.draw,
+                                  _onRecord
+                                      ? SolarIconsBold.checkCircle
+                                      : SolarIconsOutline.pen2,
                                   color: _onRecord
                                       ? context.shopColors.good
                                       : theme.colorScheme.onSurfaceVariant,
@@ -302,7 +306,7 @@ class SignatureField extends StatelessWidget {
               TextButton.icon(
                 key: const Key('signature-clear'),
                 onPressed: () => onChanged(null),
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(SolarIconsOutline.refresh),
                 label: Text(l10n.signatureClear),
               ),
           ],
@@ -342,7 +346,9 @@ class SignatureField extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            signed ? Icons.check_circle : Icons.draw,
+                            signed
+                                ? SolarIconsBold.checkCircle
+                                : SolarIconsOutline.pen2,
                             color: signed
                                 ? context.shopColors.good
                                 : theme.colorScheme.onSurfaceVariant,
@@ -364,7 +370,7 @@ class SignatureField extends StatelessWidget {
         OutlinedButton.icon(
           key: const Key('signature-fullscreen'),
           onPressed: () => _sign(context),
-          icon: const Icon(Icons.fullscreen),
+          icon: const Icon(SolarIconsOutline.fullScreen),
           label: Text(signed ? l10n.signatureClear : l10n.signatureFullScreen),
         ),
         if (bad)

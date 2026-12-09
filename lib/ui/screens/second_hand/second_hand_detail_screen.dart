@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../domain/inventory/imei_reuse.dart';
 import '../../../domain/printing/print_look.dart';
 import '../../../l10n/value_labels.dart';
@@ -79,7 +81,7 @@ class SecondHandDetailScreen extends StatelessWidget {
       return FetchingRecord(
         fetch: () => repo.fetchById(id),
         notFound: EmptyState(
-          icon: Icons.search_off,
+          icon: SolarIconsOutline.magnifier,
           title: context.l10n.noSecondHandRecord(id),
           detail: context.l10n.deletedLabelNote,
         ),
@@ -123,7 +125,11 @@ class SecondHandDetailScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: device.grade == null
-                        ? Icon(Icons.smartphone, color: strong, size: 30)
+                        ? Icon(
+                            SolarIconsOutline.smartphone,
+                            color: strong,
+                            size: 30,
+                          )
                         : Text(
                             '${device.grade}',
                             style: theme.textTheme.headlineMedium?.copyWith(
@@ -161,7 +167,7 @@ class SecondHandDetailScreen extends StatelessWidget {
                                 soft: isStale(device, DateTime.now())
                                     ? context.shopColors.waitSoft
                                     : context.shopColors.doneSoft,
-                                icon: Icons.schedule,
+                                icon: SolarIconsOutline.clockCircle,
                               ),
                             if (device.labelNumber != null)
                               Text(
@@ -187,7 +193,7 @@ class SecondHandDetailScreen extends StatelessWidget {
           _SoldBefore(device: device),
           _BatchCard(device: device, batch: batchOf(device, repo.devices)),
           _MoneyCard(device: device),
-          FactBlock(context.l10n.device, icon: Icons.smartphone_outlined, {
+          FactBlock(context.l10n.device, icon: SolarIconsOutline.smartphone, {
             context.l10n.brand: device.brand,
             context.l10n.model: device.model,
             if (device.ram.isNotEmpty) context.l10n.optionRam: device.ram,
@@ -203,8 +209,8 @@ class SecondHandDetailScreen extends StatelessWidget {
           if (device.repairs.isNotEmpty)
             FactBlock(
               context.l10n.repairs,
-              icon: Icons.build_outlined,
-              ownLabelIcon: Icons.build_outlined,
+              icon: SolarIconsOutline.sledgehammer,
+              ownLabelIcon: SolarIconsOutline.sledgehammer,
               {
                 // What each cost, only for those who may see costs.
                 for (final r in device.repairs)
@@ -213,25 +219,30 @@ class SecondHandDetailScreen extends StatelessWidget {
                       : ' ',
               },
             ),
-          FactBlock(context.l10n.condition, icon: Icons.fact_check_outlined, {
-            context.l10n.storedGrade: device.grade ?? context.l10n.notGraded,
-            if (device.batteryHealth != null)
-              context.l10n.batteryHealthLabel.replaceAll(' %', ''): context.l10n
-                  .batteryHealthValue(device.batteryHealth!),
-            context.l10n.fromTheChecklist: computed.grade,
-            if (device.gradeOverridden)
-              context.l10n.setByHand: context.l10n.yes,
-            context.l10n.checklistTitle: computed.faults.isEmpty
-                ? context.l10n.noFaults
-                : context.l10n.faultsFound(computed.faults.join(', ')),
-            for (final e in device.gradeDetails.entries)
-              switch (e.key) {
-                kWarrantyExpiry => context.l10n.warrantyExpiry,
-                kAccessories => context.l10n.accessoriesIncluded,
-                _ => context.l10n.notesFeatures,
-              }: e.value,
-          }),
-          FactBlock(context.l10n.seller, icon: Icons.person_outline, {
+          FactBlock(
+            context.l10n.condition,
+            icon: SolarIconsOutline.clipboardCheck,
+            {
+              context.l10n.storedGrade: device.grade ?? context.l10n.notGraded,
+              if (device.batteryHealth != null)
+                context.l10n.batteryHealthLabel.replaceAll(' %', ''): context
+                    .l10n
+                    .batteryHealthValue(device.batteryHealth!),
+              context.l10n.fromTheChecklist: computed.grade,
+              if (device.gradeOverridden)
+                context.l10n.setByHand: context.l10n.yes,
+              context.l10n.checklistTitle: computed.faults.isEmpty
+                  ? context.l10n.noFaults
+                  : context.l10n.faultsFound(computed.faults.join(', ')),
+              for (final e in device.gradeDetails.entries)
+                switch (e.key) {
+                  kWarrantyExpiry => context.l10n.warrantyExpiry,
+                  kAccessories => context.l10n.accessoriesIncluded,
+                  _ => context.l10n.notesFeatures,
+                }: e.value,
+            },
+          ),
+          FactBlock(context.l10n.seller, icon: SolarIconsOutline.user, {
             context.l10n.name: device.sellerName,
             context.l10n.shopPhone: device.sellerPhone,
             if (device.sellerAltPhone.isNotEmpty)
@@ -251,7 +262,7 @@ class SecondHandDetailScreen extends StatelessWidget {
           // What the seller signed and showed: the proof, not a yes/no.
           _DeclarationCard(device: device),
           if (device.notes.isNotEmpty)
-            FactBlock(context.l10n.notes, icon: Icons.notes, {
+            FactBlock(context.l10n.notes, icon: SolarIconsOutline.document, {
               '': device.notes,
             }),
         ],
@@ -398,7 +409,7 @@ class _Actions extends StatelessWidget {
 
     final printDeclaration = MoreAction(
       key: 'tile-declaration',
-      icon: Icons.print_outlined,
+      icon: SolarIconsOutline.printer,
       label: l10n.tileDeclaration,
       // Printing is offered either way: the message explains what is
       // missing, which is more use than a disabled button.
@@ -411,14 +422,14 @@ class _Actions extends StatelessWidget {
     final StepAction main = device.isSold
         ? StepAction(
             key: 'phone-print-declaration',
-            icon: Icons.print_outlined,
+            icon: SolarIconsOutline.printer,
             label: l10n.tileDeclaration,
             onTap: printDeclaration.onTap,
           )
         : device.isBeingRepaired
         ? StepAction(
             key: 'phone-repair-done',
-            icon: Icons.check_circle_outline,
+            icon: SolarIconsOutline.checkCircle,
             label: l10n.tileRepairDone,
             // Done: what it cost, and the price it now sells for, in one go.
             onTap: () => _repairDone(context, repo),
@@ -426,7 +437,7 @@ class _Actions extends StatelessWidget {
           )
         : StepAction(
             key: 'sell-make-bill',
-            icon: Icons.point_of_sale_outlined,
+            icon: SolarIconsOutline.bag4,
             label: l10n.sellMakeBill,
             // Green: this is money coming in.
             positive: true,
@@ -445,7 +456,7 @@ class _Actions extends StatelessWidget {
         if (device.owedToSeller > 0)
           MoreAction(
             key: 'pay-seller',
-            icon: Icons.payments_outlined,
+            icon: SolarIconsOutline.banknote,
             label: l10n.paySeller,
             onTap: () => _paySeller(context, repo),
           ),
@@ -453,13 +464,13 @@ class _Actions extends StatelessWidget {
           if (!device.isBeingRepaired)
             MoreAction(
               key: 'tile-repair',
-              icon: Icons.build_outlined,
+              icon: SolarIconsOutline.sledgehammer,
               label: l10n.tileRepair,
               onTap: () => _sendToRepair(context, repo),
             ),
           MoreAction(
             key: 'tile-edit',
-            icon: Icons.edit_outlined,
+            icon: SolarIconsOutline.pen,
             label: l10n.edit,
             onTap: () => openPurchaseSheet(context, existing: device),
           ),
@@ -470,7 +481,7 @@ class _Actions extends StatelessWidget {
         if (!device.isSold || device.labelNumber != null)
           MoreAction(
             key: 'tile-label',
-            icon: Icons.qr_code_2,
+            icon: SolarIconsOutline.qrCode,
             label: device.labelNumber == null
                 ? l10n.tileLabel
                 : l10n.tileLabelNumber('${device.labelNumber}'),
@@ -482,7 +493,7 @@ class _Actions extends StatelessWidget {
         if (!device.isSold)
           MoreAction(
             key: 'sold-without-bill',
-            icon: Icons.storefront_outlined,
+            icon: SolarIconsOutline.shop_2,
             label: l10n.soldElsewhere,
             destructive: true,
             onTap: () => _markSold(context, repo),
@@ -783,7 +794,10 @@ class _BenchCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FactIcon(Icons.build_outlined, meaning: l10n.benchTitle),
+                FactIcon(
+                  SolarIconsOutline.sledgehammer,
+                  meaning: l10n.benchTitle,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -820,7 +834,12 @@ class _BenchCard extends StatelessWidget {
               onPressed: job == null
                   ? () => sendStockToRepair(context, device)
                   : () => context.go('/service/${job.id}'),
-              icon: Icon(job == null ? Icons.add : Icons.open_in_new, size: 18),
+              icon: Icon(
+                job == null
+                    ? SolarIconsOutline.addCircle
+                    : SolarIconsOutline.squareArrowRightUp,
+                size: 18,
+              ),
               label: Text(job == null ? l10n.benchMakeJob : l10n.benchOpenJob),
             ),
           ],
@@ -876,13 +895,13 @@ class _BatchCard extends StatelessWidget {
               ListTile(
                 key: Key('batch-${d.id}'),
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.smartphone),
+                leading: const Icon(SolarIconsOutline.smartphone),
                 title: Text(d.title),
                 // What was paid is cost: not for staff (report 2 #1).
                 subtitle: canSeeMargins(context)
                     ? Text(rupees(d.purchasePrice))
                     : null,
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const Icon(SolarIconsOutline.altArrowRight),
                 onTap: () => _open(context, d),
               ),
             const SizedBox(height: 8),
@@ -929,7 +948,7 @@ class _DeclarationCard extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            ok ? Icons.check_circle : Icons.cancel_outlined,
+            ok ? SolarIconsBold.checkCircle : SolarIconsOutline.closeCircle,
             size: 20,
             color: ok ? AppTheme.action : theme.colorScheme.error,
           ),
@@ -1141,7 +1160,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
             onChanged: _costChanged,
             decoration: InputDecoration(
               labelText: l10n.repairDoneCost,
-              prefixIcon: boxIcon(const Icon(Icons.receipt_outlined)),
+              prefixIcon: boxIcon(const Icon(SolarIconsOutline.bill)),
               prefixText: '₹ ',
             ),
           ),
@@ -1165,7 +1184,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
             onChanged: (_) => setState(() => _priceTouched = true),
             decoration: InputDecoration(
               labelText: l10n.repairDonePrice,
-              prefixIcon: boxIcon(const Icon(Icons.sell_outlined)),
+              prefixIcon: boxIcon(const Icon(SolarIconsOutline.tagPrice)),
               prefixText: '₹ ',
               helperText: _priceTouched ? null : l10n.repairDonePriceHint,
               helperMaxLines: 2,
@@ -1178,7 +1197,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.trending_up,
+                    SolarIconsOutline.graphUp,
                     size: 20,
                     color: profit < 0
                         ? theme.colorScheme.error
@@ -1204,7 +1223,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
         FilledButton.icon(
           key: const Key('repair-done-save'),
           onPressed: _save,
-          icon: const Icon(Icons.check),
+          icon: const Icon(SolarIconsOutline.checkCircle),
           label: Text(l10n.repairDoneSave),
         ),
       ],
@@ -1283,7 +1302,7 @@ class _PaySellerSheetState extends State<_PaySellerSheet> {
             }
             Navigator.of(context).pop((amount, _method));
           },
-          icon: const Icon(Icons.payments_outlined),
+          icon: const Icon(SolarIconsOutline.banknote),
           label: Text(l10n.paySeller),
         ),
       ],
@@ -1333,11 +1352,11 @@ class _SoldBeforeState extends State<_SoldBefore> {
     return Card(
       key: const Key('sold-before'),
       child: ListTile(
-        leading: const Icon(Icons.history),
+        leading: const Icon(SolarIconsOutline.history),
         title: Text(
           context.l10n.soldBeforeOn(when == null ? '' : formatDay(when)),
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(SolarIconsOutline.altArrowRight),
         onTap: () => openPage(context, '/inventory/second-hand/${before.id}'),
       ),
     );

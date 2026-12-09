@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -77,7 +78,7 @@ class FormSheetHeader extends StatelessWidget {
                   child: const SizedBox(
                     width: 38,
                     height: 38,
-                    child: Icon(Icons.close, size: 20),
+                    child: Icon(SolarIconsOutline.closeCircle, size: 20),
                   ),
                 ),
               ),
@@ -164,7 +165,11 @@ class FormStepBar extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (i != step && done.contains(i)) ...[
-                              Icon(Icons.check_circle, size: 12, color: c.good),
+                              Icon(
+                                SolarIconsBold.checkCircle,
+                                size: 12,
+                                color: c.good,
+                              ),
                               const SizedBox(width: 2),
                             ],
                             Text(
@@ -213,7 +218,10 @@ class FormBackCircle extends StatelessWidget {
         side: const BorderSide(color: AppTheme.borderSubtle),
       ),
       onPressed: onPressed,
-      child: Icon(Icons.chevron_left, semanticLabel: context.l10n.wizBack),
+      child: Icon(
+        SolarIconsOutline.altArrowLeft,
+        semanticLabel: context.l10n.wizBack,
+      ),
     ),
   );
 }

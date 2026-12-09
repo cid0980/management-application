@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
@@ -44,14 +46,14 @@ class RatingButton extends StatelessWidget {
       return OutlinedButton.icon(
         key: const Key('rating-received'),
         onPressed: null,
-        icon: const Icon(Icons.star),
+        icon: const Icon(SolarIconsBold.star),
         label: Text(l10n.ratingReceived(existing.stars!)),
       );
     }
     return OutlinedButton.icon(
       key: const Key('ask-rating'),
       onPressed: () => _ask(context, repo!),
-      icon: const Icon(Icons.star_outline),
+      icon: const Icon(SolarIconsOutline.star),
       label: Text(existing == null ? l10n.askForRating : l10n.sendRatingAgain),
     );
   }

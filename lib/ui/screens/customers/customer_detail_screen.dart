@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../widgets/remove_record.dart';
@@ -73,7 +74,7 @@ class CustomerDetailScreen extends StatelessWidget {
         return LoadingWords(first: context.l10n.loadingRecord, record: true);
       }
       return EmptyState(
-        icon: Icons.search_off,
+        icon: SolarIconsOutline.magnifier,
         title: context.l10n.noCustomer(id),
       );
     }
@@ -90,7 +91,7 @@ class CustomerDetailScreen extends StatelessWidget {
               CircleAvatar(
                 radius: 24,
                 child: customer.name.trim().isEmpty
-                    ? const Icon(Icons.person_outline)
+                    ? const Icon(SolarIconsOutline.user)
                     : Text(customer.initials),
               ),
               const SizedBox(width: 12),
@@ -161,7 +162,7 @@ class CustomerDetailScreen extends StatelessWidget {
         // The usual reason to open a customer: sell them something.
         main: StepAction(
           key: 'customer-new-bill',
-          icon: Icons.receipt_long,
+          icon: SolarIconsOutline.billList,
           label: context.l10n.makeABill,
           onTap: () => openSaleSheet(
             context,
@@ -172,19 +173,19 @@ class CustomerDetailScreen extends StatelessWidget {
         more: [
           MoreAction(
             key: 'wallet-add',
-            icon: Icons.add_card,
+            icon: SolarIconsOutline.card,
             label: context.l10n.addCredit,
             onTap: () => _Wallet.move(context, customer, WalletMoveKind.credit),
           ),
           MoreAction(
             key: 'wallet-spend',
-            icon: Icons.account_balance_wallet_outlined,
+            icon: SolarIconsOutline.wallet,
             label: context.l10n.spend,
             onTap: () => _Wallet.move(context, customer, WalletMoveKind.debit),
           ),
           MoreAction(
             key: 'customer-edit',
-            icon: Icons.edit_outlined,
+            icon: SolarIconsOutline.pen,
             label: context.l10n.edit,
             onTap: () => openCustomerSheet(context, existing: customer),
           ),
@@ -334,8 +335,8 @@ class _Wallet extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
                     m.kind == WalletMoveKind.credit
-                        ? Icons.arrow_downward
-                        : Icons.arrow_upward,
+                        ? SolarIconsOutline.arrowDown
+                        : SolarIconsOutline.arrowUp,
                   ),
                   title: Text(ruleText(context, m.reason)),
                   // The bill's invoice number, not its internal id (FM #32),
@@ -656,7 +657,7 @@ class _SoldToShopState extends State<_SoldToShop> {
                   ? '${rupees(d.purchasePrice)} · ${d.stockState}'
                   : d.stockState,
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(SolarIconsOutline.altArrowRight),
             onTap: () => openPage(context, '/inventory/second-hand/${d.id}'),
           ),
       ],
@@ -824,7 +825,7 @@ class _HistoryState extends State<_History> {
                         formatDay((o.receivedAt ?? o.createdAt)!),
                     ].join(' · '),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(SolarIconsOutline.altArrowRight),
                   onTap: () => openPage(context, '/service/${o.id}'),
                 ),
             ],
@@ -882,7 +883,7 @@ class _HistoryState extends State<_History> {
                       if (e.createdAt != null) formatDay(e.createdAt!),
                     ].join(' · '),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(SolarIconsOutline.altArrowRight),
                   onTap: () => openPage(context, '/enquiries/${e.id}'),
                 ),
             ],

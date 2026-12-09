@@ -657,7 +657,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             key: const Key('service-visit-banner'),
             color: Theme.of(context).colorScheme.secondaryContainer,
             child: ListTile(
-              leading: const Icon(Icons.add_to_photos_outlined),
+              leading: const Icon(SolarIconsOutline.galleryAdd),
               title: Text(
                 context.l10n.visitAnotherPhoneFor(
                   v.customerName.isEmpty ? v.customerPhone : v.customerName,
@@ -781,7 +781,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   margin: EdgeInsets.zero,
                   color: Theme.of(context).colorScheme.tertiaryContainer,
                   child: ListTile(
-                    leading: const Icon(Icons.verified_user_outlined),
+                    leading: const Icon(SolarIconsOutline.shieldCheck),
                     title: Text(
                       context.l10n.warrantyReturning(
                         d(hit.completedAt!),
@@ -851,7 +851,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                       setState(() => _c['lockValue']!.text = drawn);
                       _recompute();
                     },
-                    icon: const Icon(Icons.gesture),
+                    icon: const Icon(SolarIconsOutline.routing),
                     label: Text(
                       _c['lockValue']!.text.trim().isEmpty
                           ? context.l10n.patternDrawButton
@@ -1031,7 +1031,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               child: Row(
                 children: [
                   Icon(
-                    Icons.account_balance_wallet_outlined,
+                    SolarIconsOutline.wallet,
                     size: 18,
                     color: order.quotedAtALoss
                         ? context.shopColors.stop
@@ -1200,7 +1200,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(Icons.chevron_right),
+                              const Icon(SolarIconsOutline.altArrowRight),
                             ],
                           ),
                         ),
@@ -1223,7 +1223,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                                 shape: const StadiumBorder(),
                               ),
                               onPressed: () => _save(print: true),
-                              icon: const Icon(Icons.print_outlined, size: 20),
+                              icon: const Icon(
+                                SolarIconsOutline.printer,
+                                size: 20,
+                              ),
                               label: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
@@ -1252,7 +1255,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                         TextButton.icon(
                           key: const Key('service-save-another'),
                           onPressed: () => _save(print: false, another: true),
-                          icon: const Icon(Icons.add_circle_outline),
+                          icon: const Icon(SolarIconsOutline.addCircle),
                           label: Text(context.l10n.saveAddAnotherPhone),
                         ),
                     ],

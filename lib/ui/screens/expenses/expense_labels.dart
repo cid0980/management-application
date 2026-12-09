@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -16,14 +17,14 @@ String expenseKindLabel(AppLocalizations l10n, String kind) => switch (kind) {
 };
 
 IconData expenseKindIcon(String kind) => switch (kind) {
-  'Parts' => Icons.memory_outlined,
-  'Tea & food' => Icons.local_cafe_outlined,
-  'Rent' => Icons.storefront_outlined,
-  'Electricity' => Icons.bolt_outlined,
-  'Salary' => Icons.badge_outlined,
-  'Transport' => Icons.two_wheeler_outlined,
-  'Shop supplies' => Icons.shopping_bag_outlined,
-  _ => Icons.payments_outlined,
+  'Parts' => SolarIconsOutline.cpu,
+  'Tea & food' => SolarIconsOutline.cupHot,
+  'Rent' => SolarIconsOutline.shop_2,
+  'Electricity' => SolarIconsOutline.bolt,
+  'Salary' => SolarIconsOutline.userId,
+  'Transport' => SolarIconsOutline.scooter,
+  'Shop supplies' => SolarIconsOutline.bag,
+  _ => SolarIconsOutline.banknote,
 };
 
 /// Cash, UPI and Card read the same in every language the app speaks.

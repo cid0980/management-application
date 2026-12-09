@@ -991,7 +991,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                         IconButton(
                           key: const Key('sale-bill-discount-remove'),
                           tooltip: context.l10n.billDiscountRemove,
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(SolarIconsOutline.closeCircle),
                           onPressed: () {
                             setState(() {
                               _billDiscount = 0;
@@ -1189,7 +1189,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(
                   children: [
-                    const Icon(Icons.account_balance_wallet_outlined, size: 18),
+                    const Icon(SolarIconsOutline.wallet, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -1359,7 +1359,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(Icons.chevron_right),
+                              const Icon(SolarIconsOutline.altArrowRight),
                             ],
                           ),
                         ),
@@ -1424,7 +1424,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                               style: pill,
                               onPressed: _complete,
                               icon: const Icon(
-                                Icons.check_circle_outline,
+                                SolarIconsOutline.checkCircle,
                                 size: 20,
                               ),
                               label: FittedBox(
@@ -1624,7 +1624,7 @@ class _StockPickerState extends State<_StockPicker> {
           for (final d in sellable)
             PickTile(
               key: Key('pick-${d.id}'),
-              icon: Icons.smartphone,
+              icon: SolarIconsOutline.smartphone,
               title: d.title,
               price: rupees(d.askingPrice),
               subtitle: [
@@ -1642,7 +1642,7 @@ class _StockPickerState extends State<_StockPicker> {
           const Divider(),
           for (final d in rest)
             PickTile(
-              icon: Icons.smartphone,
+              icon: SolarIconsOutline.smartphone,
               title: d.title,
               // Says why, rather than being absent.
               subtitle: onBill.contains(d.id)
@@ -1802,7 +1802,7 @@ class _ProductPickerState extends State<_ProductPicker> {
           for (final p in available)
             PickTile(
               key: Key('pick-product-${p.id}'),
-              icon: Icons.inventory_2_outlined,
+              icon: SolarIconsOutline.boxMinimalistic,
               title: p.title,
               price: rupees(p.sellingPrice),
               subtitle: [
@@ -1839,7 +1839,7 @@ class _ProductPickerState extends State<_ProductPicker> {
           const Divider(),
           for (final p in rest)
             PickTile(
-              icon: Icons.inventory_2_outlined,
+              icon: SolarIconsOutline.boxMinimalistic,
               title: p.title,
               // Says why, rather than being absent.
               subtitle: p.isSellable

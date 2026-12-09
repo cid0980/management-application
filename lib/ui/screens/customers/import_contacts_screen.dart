@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -209,7 +211,7 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         HelpTitle(
-          icon: Icons.contacts_outlined,
+          icon: SolarIconsOutline.userRounded,
           text: l10n.importTitle,
           help: l10n.helpImport,
           style: theme.textTheme.titleLarge,
@@ -222,7 +224,7 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
           key: const Key('import-from-phone'),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           onPressed: _fromPhone,
-          icon: const Icon(Icons.contact_phone_outlined),
+          icon: const Icon(SolarIconsOutline.phoneCalling),
           label: Text(l10n.importFromPhone),
         ),
         const SizedBox(height: 8),
@@ -232,7 +234,7 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
             minimumSize: const Size.fromHeight(52),
           ),
           onPressed: _fromFile,
-          icon: const Icon(Icons.upload_file),
+          icon: const Icon(SolarIconsOutline.upload),
           label: Text(l10n.importFromFile),
         ),
         const SizedBox(height: 16),
@@ -256,7 +258,7 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
                   minimumSize: const Size.fromHeight(52),
                 ),
                 onPressed: _pasteClipboard,
-                icon: const Icon(Icons.content_paste),
+                icon: const Icon(SolarIconsOutline.clipboard),
                 label: Text(l10n.importPaste),
               ),
             ),
@@ -268,7 +270,7 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
                   minimumSize: const Size.fromHeight(52),
                 ),
                 onPressed: _readIt,
-                icon: const Icon(Icons.manage_search),
+                icon: const Icon(SolarIconsOutline.magnifier),
                 label: Text(l10n.importRead),
               ),
             ),
@@ -325,7 +327,7 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
                 shape: const StadiumBorder(),
               ),
               onPressed: _adding ? null : () => _add(ticked),
-              icon: const Icon(Icons.check),
+              icon: const Icon(SolarIconsOutline.checkCircle),
               label: Text(l10n.importAddAll(ticked.length)),
             ),
           ],

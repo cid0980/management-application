@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -164,7 +165,7 @@ class _PatternLockState extends State<PatternLock> {
               TextButton.icon(
                 key: const Key('pattern-clear'),
                 onPressed: _clear,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(SolarIconsOutline.refresh),
                 label: Text(l10n.patternClear),
               ),
             ],

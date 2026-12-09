@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../widgets/busy_button.dart';
 import '../../widgets/discard_guard.dart';
 
@@ -253,7 +255,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
         leading: IconButton(
           key: const Key('form-close'),
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          icon: const Icon(Icons.close),
+          icon: const Icon(SolarIconsOutline.closeCircle),
           onPressed: closeForm,
         ),
         title: Text(editing == null ? l10n.taskNew : l10n.taskEdit),
@@ -262,7 +264,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
             IconButton(
               key: const Key('task-delete'),
               tooltip: l10n.taskDelete,
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(SolarIconsOutline.trashBinMinimalistic),
               onPressed: _delete,
             ),
         ],
@@ -308,7 +310,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
           HelpTitle(
             text: l10n.taskAssignLabel,
             help: l10n.helpTaskAssign,
-            icon: Icons.person_outline,
+            icon: SolarIconsOutline.user,
           ),
           const SizedBox(height: 8),
           if (shops == null || shopId == null)
@@ -323,7 +325,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
           HelpTitle(
             text: l10n.taskFrequencyLabel,
             help: l10n.helpTaskFrequency,
-            icon: Icons.repeat,
+            icon: SolarIconsOutline.repeat,
           ),
           const SizedBox(height: 8),
           ChoiceRow<TaskFrequency>(
@@ -337,7 +339,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
           HelpTitle(
             text: l10n.taskPriorityLabel,
             help: l10n.helpTaskPriority,
-            icon: Icons.flag_outlined,
+            icon: SolarIconsOutline.flag,
           ),
           const SizedBox(height: 8),
           ChoiceRow<TaskPriority>(
@@ -354,7 +356,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
             HelpTitle(
               text: l10n.taskDueLabel,
               help: l10n.helpTaskDue,
-              icon: Icons.event,
+              icon: SolarIconsOutline.calendar,
             ),
             const SizedBox(height: 8),
             SizedBox(
@@ -362,7 +364,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
               child: OutlinedButton.icon(
                 key: const Key('task-due'),
                 onPressed: _pickDate,
-                icon: const Icon(Icons.calendar_today),
+                icon: const Icon(SolarIconsOutline.calendar),
                 label: Text(
                   _dueDate == null
                       ? l10n.taskPickDate
@@ -401,7 +403,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
               busy: _saving,
               busyLabel: l10n.savingNow,
               onPressed: _save,
-              icon: Icons.check,
+              icon: SolarIconsOutline.checkCircle,
               label: l10n.save,
             ),
           ),

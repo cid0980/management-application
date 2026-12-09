@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -80,7 +81,7 @@ class MoreButton extends StatelessWidget {
   Widget build(BuildContext context) => OutlinedButton.icon(
     onPressed: onPressed,
     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
-    icon: const Icon(Icons.more_horiz),
+    icon: const Icon(SolarIconsOutline.menuDots),
     label: Text(context.l10n.moreButton),
   );
 }

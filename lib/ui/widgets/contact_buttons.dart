@@ -1,4 +1,8 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+import '../theme/forest.dart';
 
 import 'input_sheet.dart';
 import 'shop_sound.dart';
@@ -41,7 +45,7 @@ class ContactButtons extends StatelessWidget {
             key: const Key('contact-call'),
             style: style,
             onPressed: () => openContactLink(context, callUri(phone)),
-            icon: const Icon(Icons.call_outlined),
+            icon: const Icon(SolarIconsOutline.phone),
             label: Text(l10n.contactCall),
           ),
         ),
@@ -57,7 +61,7 @@ class ContactButtons extends StatelessWidget {
             ),
             onPressed: () =>
                 openContactLink(context, whatsAppUri(phone, message)),
-            icon: const Icon(Icons.chat_outlined),
+            icon: const Icon(SolarIconsOutline.chatRoundDots),
             label: Text(l10n.contactWhatsApp),
           ),
         ),
@@ -101,90 +105,171 @@ void swipeBuzz() => ShopSound.done();
 
 /// SWIPE TO CALL OR MESSAGE
 ///
-/// A row in a list of people's records (a repair, an enquiry) slides: to the
-/// right rings the customer, to the left opens WhatsApp with [message]
-/// already written. The row springs back; nothing is removed. Green and the
-/// icon show under the row as it moves, so it is plain what letting go does.
+/// A card in a list of people's records (a repair, an enquiry, a customer)
+/// slides the way Home's rows do (owner, 2026-12-09: "like the home page"):
+/// right rings the customer on green, left opens WhatsApp with [message]
+/// already written on dark forest. The colour fills the card's own shape and
+/// fades in as it moves; the card goes at most [_max], buzzes once as it
+/// crosses the line, and springs back. Nothing is removed.
 ///
-/// With no usable number the row does not slide at all.
-class SwipeToContact extends StatelessWidget {
+/// With no usable number the card does not slide at all.
+class SwipeToContact extends StatefulWidget {
   const SwipeToContact({
     super.key,
     required this.id,
     required this.phone,
     required this.message,
     required this.child,
+    this.radius = 16,
   });
 
-  /// The record's id, so each row slides on its own.
+  /// The record's id, so each card slides on its own.
   final String id;
   final String phone;
   final String Function() message;
   final Widget child;
 
+  /// The card's corners, so the colour under it has the same shape.
+  final double radius;
+
+  @override
+  State<SwipeToContact> createState() => _SwipeToContactState();
+}
+
+class _SwipeToContactState extends State<SwipeToContact>
+    with SingleTickerProviderStateMixin {
+  /// As on Home: how far the card travels for letting go to do something,
+  /// and how far it can go at all.
+  static const _trigger = 100.0;
+  static const _max = 140.0;
+
+  late final AnimationController _back =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 320),
+      )..addListener(
+        () => setState(
+          () => _dx = _from * (1 - Curves.easeOutBack.transform(_back.value)),
+        ),
+      );
+
+  double _dx = 0;
+  double _from = 0;
+
+  @override
+  void dispose() {
+    _back.dispose();
+    super.dispose();
+  }
+
+  void _drag(DragUpdateDetails d) {
+    _back.stop();
+    final before = _dx;
+    setState(() => _dx = (_dx + d.delta.dx).clamp(-_max, _max));
+    // One buzz as the line is crossed on the way out, not on the way back.
+    if (before.abs() < _trigger && _dx.abs() >= _trigger) swipeBuzz();
+  }
+
+  void _release([DragEndDetails? _]) {
+    final dx = _dx;
+    _from = dx;
+    _back.forward(from: 0);
+    if (dx >= _trigger) {
+      _call();
+    } else if (dx <= -_trigger) {
+      _whatsApp();
+    }
+  }
+
+  void _call() => openContactLink(context, callUri(widget.phone));
+  void _whatsApp() =>
+      openContactLink(context, whatsAppUri(widget.phone, widget.message()));
+
   @override
   Widget build(BuildContext context) {
-    if (callUri(phone) == null) return child;
+    // One surface, as Home's rows are: the card's shape is this clip, and
+    // what slides inside it is a flat strip with straight edges, so the
+    // colour reads as part of the same card, not a second box under it
+    // (owner, 2026-12-09).
+    final theme = Theme.of(context);
+    final flat = Theme(
+      data: theme.copyWith(
+        cardTheme: theme.cardTheme.copyWith(
+          shape: const RoundedRectangleBorder(),
+        ),
+      ),
+      child: widget.child,
+    );
+    if (callUri(widget.phone) == null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(widget.radius),
+        child: flat,
+      );
+    }
     final l10n = context.l10n;
-    Widget under(Alignment align, IconData icon, String label, Color colour) =>
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          decoration: BoxDecoration(
-            color: colour,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          alignment: align,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: Colors.white),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
+    final right = _dx >= 0;
+    const under = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: Colors.white,
+    );
+    return Semantics(
+      key: ValueKey('swipe-${widget.id}'),
+      customSemanticsActions: {
+        CustomSemanticsAction(label: l10n.contactCall): _call,
+        CustomSemanticsAction(label: l10n.contactWhatsApp): _whatsApp,
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(widget.radius),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Opacity(
+                opacity: (_dx.abs() / 60).clamp(0.0, 1.0),
+                child: ColoredBox(
+                  color: right ? Forest.stepOk : Forest.forest900,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        if (right) ...[
+                          const Icon(
+                            SolarIconsOutline.phone,
+                            size: 22,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(l10n.contactCall, style: under),
+                        ],
+                        const Spacer(),
+                        if (!right) ...[
+                          Text(l10n.contactWhatsApp, style: under),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            SolarIconsOutline.chatRoundDots,
+                            size: 22,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
-        );
-    return Dismissible(
-      key: ValueKey('swipe-$id'),
-      // Far enough that a scroll that wanders sideways does not ring anyone.
-      dismissThresholds: const {
-        DismissDirection.startToEnd: 0.35,
-        DismissDirection.endToStart: 0.35,
-      },
-      background: under(
-        Alignment.centerLeft,
-        Icons.call,
-        l10n.contactCall,
-        const Color(0xFF1E6FD9),
+            ),
+            Transform.translate(
+              offset: Offset(_dx, 0),
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragUpdate: _drag,
+                onHorizontalDragEnd: _release,
+                onHorizontalDragCancel: _release,
+                child: flat,
+              ),
+            ),
+          ],
+        ),
       ),
-      secondaryBackground: under(
-        Alignment.centerRight,
-        Icons.chat,
-        l10n.contactWhatsApp,
-        const Color(0xFF128C4A),
-      ),
-      // A short buzz the moment the swipe goes far enough that letting go
-      // will call or open WhatsApp — the way Gmail's swipe tells you. Only on
-      // the way in: the row springing back after it lets go is not a second
-      // buzz.
-      onUpdate: (details) {
-        if (details.reached && !details.previousReached) swipeBuzz();
-      },
-      confirmDismiss: (direction) async {
-        final uri = direction == DismissDirection.startToEnd
-            ? callUri(phone)
-            : whatsAppUri(phone, message());
-        await openContactLink(context, uri);
-        // Never removed: the row comes back.
-        return false;
-      },
-      child: child,
     );
   }
 }
@@ -216,7 +301,7 @@ Future<void> offerThankYou(
         FilledButton.icon(
           key: const Key('thank-you-send'),
           onPressed: () => Navigator.of(sheet).pop(true),
-          icon: const Icon(Icons.chat_outlined),
+          icon: const Icon(SolarIconsOutline.chatRoundDots),
           label: Text(sheet.l10n.sendOnWhatsApp),
         ),
       ],

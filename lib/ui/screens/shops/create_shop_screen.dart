@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../widgets/busy_button.dart';
 import '../../widgets/address_fields.dart';
 import '../../shell/more_screen.dart' show openDeleteAccountSheet;
@@ -272,7 +274,7 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                     foregroundColor: theme.colorScheme.error,
                   ),
                   onPressed: () => openDeleteAccountSheet(context),
-                  icon: const Icon(Icons.person_remove_outlined),
+                  icon: const Icon(SolarIconsOutline.userMinus),
                   label: Text(context.l10n.deleteMyAccount),
                 ),
               ),

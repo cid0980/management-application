@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../app/auth_state.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/products/stock_movement.dart';
@@ -337,7 +339,7 @@ class _ProductFormState extends State<ProductForm>
         ),
         leading: IconButton(
           key: const Key('form-close'),
-          icon: const Icon(Icons.close),
+          icon: const Icon(SolarIconsOutline.closeCircle),
           tooltip: context.l10n.discardThisDraft,
           onPressed: _discard,
         ),
@@ -613,7 +615,7 @@ class _ProductFormState extends State<ProductForm>
           // A product's name is a thing, not a person (report 2 #29).
           prefixIcon: boxIcon(
             key == 'name'
-                ? const Icon(Icons.inventory_2_outlined)
+                ? const Icon(SolarIconsOutline.boxMinimalistic)
                 : fieldIcon(key) == null
                 ? null
                 : Icon(fieldIcon(key)),

@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -27,14 +28,14 @@ MoreAction removeRecordAction(
   if (hidden) {
     return MoreAction(
       key: 'record-unhide',
-      icon: Icons.visibility_outlined,
+      icon: SolarIconsOutline.eye,
       label: l10n.recUnhide,
       onTap: onUnhide,
     );
   }
   return MoreAction(
     key: 'record-remove',
-    icon: Icons.delete_outline,
+    icon: SolarIconsOutline.trashBinMinimalistic,
     label: '${l10n.recDelete} / ${l10n.recHide}',
     destructive: true,
     onTap: () => _removeRecord(

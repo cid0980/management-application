@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/reports/cash_book.dart';
@@ -90,11 +91,11 @@ class ReportHeadline extends StatelessWidget {
   final ShopReport report;
 
   static IconData _iconFor(String label) => switch (label) {
-    'Takings' => Icons.receipt_long_outlined,
-    'Service revenue' => Icons.build_outlined,
-    'Second-hand margin' => Icons.smartphone,
-    'Outstanding' => Icons.hourglass_bottom,
-    'Kept on returns' => Icons.assignment_return_outlined,
+    'Takings' => SolarIconsOutline.billList,
+    'Service revenue' => SolarIconsOutline.sledgehammer,
+    'Second-hand margin' => SolarIconsOutline.smartphone,
+    'Outstanding' => SolarIconsOutline.hourglass,
+    'Kept on returns' => SolarIconsOutline.undoLeftRoundSquare,
     _ => Icons.currency_rupee,
   };
 
@@ -135,7 +136,7 @@ class ReportHeadline extends StatelessWidget {
                     key: const Key('report-explain'),
                     tooltip: l10n.reportWhatTheyMean,
                     icon: const Icon(
-                      Icons.info_outline,
+                      SolarIconsOutline.infoCircle,
                       color: Forest.onForestMuted,
                     ),
                     onPressed: () => _explain(context, figures),
@@ -179,7 +180,7 @@ class ReportHeadline extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(
-                  Icons.smartphone,
+                  SolarIconsOutline.smartphone,
                   size: 16,
                   color: AppTheme.textSecondary,
                 ),
@@ -328,7 +329,7 @@ class _TakingsChartState extends State<TakingsChart> {
     final top = bars.fold<num>(0, (m, d) => d.amount > m ? d.amount : m);
     if (top == 0) {
       return ReportCard(
-        icon: Icons.bar_chart,
+        icon: SolarIconsOutline.chart,
         title: l10n.reportDayByDay,
         child: Text(l10n.reportNoSales),
       );
@@ -340,7 +341,7 @@ class _TakingsChartState extends State<TakingsChart> {
         weekly ? l10n.reportWeekOf(label(d.day)) : label(d.day);
     final p = bars[picked];
     return ReportCard(
-      icon: Icons.bar_chart,
+      icon: SolarIconsOutline.chart,
       title: l10n.reportDayByDay,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -489,7 +490,7 @@ class HowPaidCard extends StatelessWidget {
     final anyFinance = split.methods.any((m) => isFinanceMethod(m.method));
     return ReportCard(
       key: const Key('report-how-paid'),
-      icon: Icons.payments_outlined,
+      icon: SolarIconsOutline.banknote,
       title: l10n.reportHowPaid,
       child: split.isEmpty
           ? Text(l10n.reportNoSales)
@@ -534,13 +535,13 @@ class HowPaidCard extends StatelessWidget {
                   ),
                 if (split.wallet > 0)
                   _LegendRow(
-                    icon: Icons.account_balance_wallet_outlined,
+                    icon: SolarIconsOutline.wallet,
                     name: l10n.reportWalletUsed,
                     amount: rupees(split.wallet),
                   ),
                 if (split.owed > 0)
                   _LegendRow(
-                    icon: Icons.hourglass_bottom,
+                    icon: SolarIconsOutline.hourglass,
                     name: l10n.reportStillOwed,
                     amount: rupees(split.owed),
                     bad: true,
@@ -637,16 +638,16 @@ class ActivityGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final items = <(IconData, String, int)>[
-      (Icons.receipt_long_outlined, l10n.billsCompleted, report.billsCompleted),
-      (Icons.receipt_outlined, l10n.billsCancelled, report.billsCancelled),
-      (Icons.move_to_inbox_outlined, l10n.jobsTakenIn, report.jobsTakenIn),
-      (Icons.outbox_outlined, l10n.jobsCompleted, report.jobsCompleted),
-      (Icons.add_shopping_cart, l10n.handsetsBought, report.handsetsBought),
-      (Icons.sell_outlined, l10n.handsetsSold, report.handsetsSold),
-      (Icons.person_add_alt, l10n.customersAdded, report.customersAdded),
+      (SolarIconsOutline.billList, l10n.billsCompleted, report.billsCompleted),
+      (SolarIconsOutline.bill, l10n.billsCancelled, report.billsCancelled),
+      (SolarIconsOutline.inboxIn, l10n.jobsTakenIn, report.jobsTakenIn),
+      (SolarIconsOutline.inboxOut, l10n.jobsCompleted, report.jobsCompleted),
+      (SolarIconsOutline.cartPlus, l10n.handsetsBought, report.handsetsBought),
+      (SolarIconsOutline.tagPrice, l10n.handsetsSold, report.handsetsSold),
+      (SolarIconsOutline.userPlus, l10n.customersAdded, report.customersAdded),
     ];
     return ReportCard(
-      icon: Icons.insights_outlined,
+      icon: SolarIconsOutline.graphNewUp,
       title: l10n.activity,
       child: LayoutBuilder(
         builder: (context, box) {
@@ -868,7 +869,7 @@ class MoneyOutCard extends StatelessWidget {
     final changeBack = book.outOf(CashSource.repair);
     return ReportCard(
       key: const Key('report-money-out'),
-      icon: Icons.outbox_outlined,
+      icon: SolarIconsOutline.inboxOut,
       title: l10n.reportMoneyOut,
       trailing: Text(
         rupees(out),
@@ -888,19 +889,19 @@ class MoneyOutCard extends StatelessWidget {
                   RankedRow(
                     name: l10n.reportPhonesBought,
                     amount: phones,
-                    icon: Icons.phone_android,
+                    icon: SolarIconsOutline.smartphone,
                   ),
                 if (suppliers > 0)
                   RankedRow(
                     name: l10n.cashSourceSupplier,
                     amount: suppliers,
-                    icon: Icons.local_shipping_outlined,
+                    icon: SolarIconsOutline.delivery,
                   ),
                 if (outside > 0)
                   RankedRow(
                     name: l10n.cashSourceOutsideLabour,
                     amount: outside,
-                    icon: Icons.handshake_outlined,
+                    icon: SolarIconsOutline.handShake,
                   ),
                 for (final (kind, amount) in spent.byKind)
                   RankedRow(
@@ -912,7 +913,7 @@ class MoneyOutCard extends StatelessWidget {
                   RankedRow(
                     name: l10n.cashSourceBillRefund,
                     amount: refunds,
-                    icon: Icons.assignment_return_outlined,
+                    icon: SolarIconsOutline.undoLeftRoundSquare,
                   ),
                 if (changeBack > 0)
                   RankedRow(
@@ -941,7 +942,7 @@ class MoneyOutCard extends StatelessWidget {
               Expanded(
                 child: _LeftTile(
                   key: const Key('report-after-expenses'),
-                  icon: Icons.account_balance_outlined,
+                  icon: SolarIconsOutline.buildings,
                   label: l10n.reportAfterExpenses,
                   amount: book.net,
                 ),
@@ -950,7 +951,7 @@ class MoneyOutCard extends StatelessWidget {
               Expanded(
                 child: _LeftTile(
                   key: const Key('report-cash-left'),
-                  icon: Icons.point_of_sale_outlined,
+                  icon: SolarIconsOutline.bag4,
                   label: l10n.reportCashLeft,
                   hint: l10n.reportCashLeftHint,
                   amount: book.cashNet,

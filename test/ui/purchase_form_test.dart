@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -780,7 +781,7 @@ void main() {
       await tester.pumpAndSettle();
       // Already on the list in another case: ticked as known, no "+ Add".
       expect(find.byKey(const Key('create-brand')), findsNothing);
-      expect(find.byIcon(Icons.check_circle), findsWidgets);
+      expect(find.byIcon(SolarIconsBold.checkCircle), findsWidgets);
     });
 
     testWidgets('new RAM and storage sizes can be added the same way', (

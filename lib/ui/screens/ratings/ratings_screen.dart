@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -33,7 +34,7 @@ class RatingsScreen extends StatelessWidget {
     }
     final all = sortedForAdmin(repo.ratings);
     if (all.isEmpty) {
-      return EmptyState(icon: Icons.star_outline, title: l10n.ratingsEmpty);
+      return EmptyState(icon: SolarIconsOutline.star, title: l10n.ratingsEmpty);
     }
     final s = summarize(all);
     return ListView(
@@ -63,7 +64,7 @@ class RatingsScreen extends StatelessWidget {
                         ),
                         if (s.average != null)
                           Icon(
-                            Icons.star_rounded,
+                            SolarIconsBold.star,
                             size: 28,
                             color: Colors.amber.shade700,
                           ),
@@ -157,14 +158,14 @@ class _RatingTile extends StatelessWidget {
                 for (var i = 0; i < 5; i++)
                   Icon(
                     i < rating.stars!
-                        ? Icons.star_rounded
-                        : Icons.star_outline_rounded,
+                        ? SolarIconsBold.star
+                        : SolarIconsOutline.star,
                     size: 18,
                     color: Colors.amber.shade800,
                   ),
               ],
             )
-          : const Icon(Icons.hourglass_empty, size: 20),
+          : const Icon(SolarIconsOutline.hourglass, size: 20),
     );
   }
 }

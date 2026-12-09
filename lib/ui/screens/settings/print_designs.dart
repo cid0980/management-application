@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -157,7 +159,7 @@ class _Picture extends StatelessWidget {
                 tooltip: l10n.previewButton,
                 visualDensity: VisualDensity.compact,
                 onPressed: onZoom,
-                icon: const Icon(Icons.zoom_in),
+                icon: const Icon(SolarIconsOutline.magnifierZoomIn),
               ),
             ),
         ],
@@ -210,7 +212,7 @@ class _PapersSectionState extends State<PapersSection> {
                             ? ' (${l10n.designChanged})'
                             : ''),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(SolarIconsOutline.altArrowRight),
                   onTap: () => showModalBottomSheet<void>(
                     context: context,
                     isScrollControlled: true,
@@ -326,7 +328,7 @@ class _PaperDesignerState extends State<_PaperDesigner> {
                         if (selected)
                           const Padding(
                             padding: EdgeInsets.only(right: 4),
-                            child: Icon(Icons.check_circle, size: 16),
+                            child: Icon(SolarIconsBold.checkCircle, size: 16),
                           ),
                         Flexible(
                           child: Text(
@@ -369,7 +371,11 @@ class _PaperDesignerState extends State<_PaperDesigner> {
                   ),
                 ),
                 child: on
-                    ? const Icon(Icons.check, color: Colors.white, size: 18)
+                    ? const Icon(
+                        SolarIconsOutline.checkCircle,
+                        color: Colors.white,
+                        size: 18,
+                      )
                     : null,
               ),
             ),
@@ -477,7 +483,7 @@ class _PaperDesignerState extends State<_PaperDesigner> {
               OutlinedButton.icon(
                 key: const Key('design-preview'),
                 onPressed: () => _preview(chosen, look),
-                icon: const Icon(Icons.zoom_in),
+                icon: const Icon(SolarIconsOutline.magnifierZoomIn),
                 label: Text(l10n.previewButton),
               ),
               const SizedBox(height: 8),
@@ -578,7 +584,7 @@ class _LabelDesignSectionState extends State<LabelDesignSection> {
             key: Key('label-up-${p.name}'),
             tooltip: l10n.labelMoveUp,
             onPressed: index == 0 ? null : () => edit((d) => d.moved(p, -1)),
-            icon: const Icon(Icons.keyboard_arrow_up),
+            icon: const Icon(SolarIconsOutline.altArrowUp),
           ),
           IconButton(
             key: Key('label-down-${p.name}'),
@@ -586,7 +592,7 @@ class _LabelDesignSectionState extends State<LabelDesignSection> {
             onPressed: index == design.order.length - 1
                 ? null
                 : () => edit((d) => d.moved(p, 1)),
-            icon: const Icon(Icons.keyboard_arrow_down),
+            icon: const Icon(SolarIconsOutline.altArrowDown),
           ),
         ],
       );

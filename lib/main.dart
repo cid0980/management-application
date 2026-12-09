@@ -9,6 +9,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'data/attendance/attendance_repository.dart';
+import 'domain/attendance/attendance_rules.dart';
 import 'data/attendance/salary_repository.dart';
 import 'data/attendance/firestore_attendance_repository.dart';
 
@@ -491,10 +492,23 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           );
 
     // Staff attendance: on unless the shop owner switched it off in Settings
-    // (docs/ATTENDANCE_DESIGN.md). Without Firebase it stays off.
+    // (docs/ATTENDANCE_DESIGN.md). Without Firebase it stays off, except in
+    // the SAMPLE_HOME look at Home, so its Attendance card can be seen.
     final me = context.read<AuthState>();
     _attendance = scope == null
-        ? InMemoryAttendanceStore(enabled: false)
+        ? InMemoryAttendanceStore(
+            enabled: const bool.fromEnvironment('SAMPLE_HOME'),
+            // Set up, so the look at Home shows the punch card itself.
+            initialRules: const bool.fromEnvironment('SAMPLE_HOME')
+                ? const AttendanceRules(
+                    locationCheck: true,
+                    shopLat: 13.0827,
+                    shopLng: 80.2707,
+                    opensAt: '09:30',
+                    closesAt: '20:30',
+                  )
+                : const AttendanceRules(),
+          )
         : FirestoreAttendanceStore(
             scope: scope,
             uid: me.user?.uid ?? '',

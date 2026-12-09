@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../widgets/busy_button.dart';
 import '../../data/firestore_errors.dart';
 
@@ -208,7 +210,7 @@ class _PrintSheetState extends State<_PrintSheet> {
                       title: widget.title,
                       pdf: widget.build(widget.header, _includeLock),
                     ),
-              icon: const Icon(Icons.zoom_in),
+              icon: const Icon(SolarIconsOutline.magnifierZoomIn),
               label: Text(l10n.previewButton),
             ),
             const SizedBox(height: 10),
@@ -221,7 +223,7 @@ class _PrintSheetState extends State<_PrintSheet> {
               busy: _busy && !_sharing,
               busyLabel: l10n.printingNow,
               onPressed: _busy ? null : () => _go(share: false),
-              icon: Icons.print_outlined,
+              icon: SolarIconsOutline.printer,
               label: l10n.printNow,
             ),
             const SizedBox(height: 10),
@@ -235,7 +237,7 @@ class _PrintSheetState extends State<_PrintSheet> {
               busy: _busy && _sharing,
               busyLabel: l10n.printingNow,
               onPressed: _busy ? null : () => _go(share: true),
-              icon: Icons.share_outlined,
+              icon: SolarIconsOutline.share,
               label: l10n.printShare,
             ),
           ],

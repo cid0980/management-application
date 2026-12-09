@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -66,7 +67,7 @@ class AttendanceSettingsPage extends StatelessWidget {
       children: [
         // The shop's own switch: on by default (owner's choice, 1 Dec).
         _Card(
-          icon: Icons.fingerprint,
+          icon: SolarIconsOutline.faceScanSquare,
           title: l10n.attUseTitle,
           help: r.off ? l10n.attUseHint : l10n.attUseOnHint,
           trailing: Switch(
@@ -92,7 +93,7 @@ class AttendanceSettingsPage extends StatelessWidget {
           ),
           // 1 ── where
           _Card(
-            icon: Icons.place_outlined,
+            icon: SolarIconsOutline.mapPoint,
             number: 1,
             title: l10n.attCardWhere,
             help: l10n.attCardWhereHelp,
@@ -136,7 +137,7 @@ class AttendanceSettingsPage extends StatelessWidget {
                       SnackBar(content: Text(l10n.attSpotSaved)),
                     );
                   },
-                  icon: const Icon(Icons.my_location),
+                  icon: const Icon(SolarIconsOutline.gps),
                   label: Text(
                     r.hasShopSpot ? l10n.attSpotSetAgain : l10n.attSpotSet,
                   ),
@@ -168,7 +169,7 @@ class AttendanceSettingsPage extends StatelessWidget {
           ),
           // 2 ── hours
           _Card(
-            icon: Icons.schedule,
+            icon: SolarIconsOutline.clockCircle,
             number: 2,
             title: l10n.attHoursTitle,
             help: l10n.attHoursHint,
@@ -180,7 +181,7 @@ class AttendanceSettingsPage extends StatelessWidget {
               ActionTileRow(
                 tiles: [
                   ActionTile(
-                    icon: Icons.login,
+                    icon: SolarIconsOutline.login,
                     label: '${l10n.attOpens}: ${shown(r.opensAt)}',
                     onTap: () async {
                       final t = await time(r.opensAt);
@@ -188,7 +189,7 @@ class AttendanceSettingsPage extends StatelessWidget {
                     },
                   ),
                   ActionTile(
-                    icon: Icons.logout,
+                    icon: SolarIconsOutline.logout,
                     label: '${l10n.attCloses}: ${shown(r.closesAt)}',
                     onTap: () async {
                       final t = await time(r.closesAt);
@@ -224,7 +225,7 @@ class AttendanceSettingsPage extends StatelessWidget {
           ),
           // 3 ── late
           _Card(
-            icon: Icons.timer_off_outlined,
+            icon: SolarIconsOutline.alarmTurnOff,
             number: 3,
             title: l10n.attLateTitle,
             help: l10n.attLateHelp,
@@ -269,7 +270,7 @@ class AttendanceSettingsPage extends StatelessWidget {
           ),
           // 4 ── days off
           _Card(
-            icon: Icons.event_busy_outlined,
+            icon: SolarIconsOutline.calendar,
             number: 4,
             title: l10n.attWeeklyOffTitle,
             help: l10n.attWeeklyOffHelp,
@@ -293,7 +294,7 @@ class AttendanceSettingsPage extends StatelessWidget {
           ),
           // 5 ── pay
           _Card(
-            icon: Icons.payments_outlined,
+            icon: SolarIconsOutline.banknote,
             number: 5,
             title: l10n.attPayCardTitle,
             help: l10n.attPayCardHelp,
@@ -360,7 +361,10 @@ class _HowItWorks extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.lightbulb_outline, color: theme.colorScheme.primary),
+              Icon(
+                SolarIconsOutline.lightbulb,
+                color: theme.colorScheme.primary,
+              ),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
             ],
@@ -415,7 +419,7 @@ class _Checklist extends StatelessWidget {
     final theme = Theme.of(context);
     final done = items.where((i) => i.$2).length;
     return _Card(
-      icon: Icons.checklist,
+      icon: SolarIconsOutline.checklist,
       title: title,
       status: '$done / ${items.length}',
       statusOk: done == items.length,
@@ -426,7 +430,7 @@ class _Checklist extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  ok ? Icons.check_circle : Icons.radio_button_unchecked,
+                  ok ? SolarIconsBold.checkCircle : SolarIconsOutline.record,
                   size: 20,
                   color: ok
                       ? const Color(0xFF1B7F4B)
@@ -513,8 +517,8 @@ class _Card extends StatelessWidget {
                               children: [
                                 Icon(
                                   statusOk
-                                      ? Icons.check_circle
-                                      : Icons.info_outline,
+                                      ? SolarIconsBold.checkCircle
+                                      : SolarIconsOutline.infoCircle,
                                   size: 16,
                                   color: statusOk
                                       ? const Color(0xFF1B7F4B)

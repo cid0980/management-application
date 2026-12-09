@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -310,7 +312,7 @@ class _ResultRow extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.north_west,
+                  SolarIconsOutline.arrowLeftUp,
                   size: 18,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -358,7 +360,7 @@ class _CreateRow extends StatelessWidget {
                         color: colour,
                       ),
                     )
-                  : Icon(Icons.add_circle, color: colour),
+                  : Icon(SolarIconsBold.addCircle, color: colour),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(

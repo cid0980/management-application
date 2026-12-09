@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -173,7 +174,7 @@ class _IdProofFieldState extends State<IdProofField> {
               FilledButton.icon(
                 key: Key('${widget.keyPrefix}-scan-go'),
                 onPressed: () => Navigator.pop(ctx, true),
-                icon: const Icon(Icons.photo_camera_outlined),
+                icon: const Icon(SolarIconsOutline.camera),
                 label: Text(l10n.idScanButton),
               ),
               TextButton(
@@ -247,7 +248,7 @@ class _IdProofFieldState extends State<IdProofField> {
           OutlinedButton.icon(
             key: Key('$k-scan'),
             onPressed: _scan,
-            icon: const Icon(Icons.document_scanner_outlined),
+            icon: const Icon(SolarIconsOutline.scanner_2),
             label: Text(l10n.idScanButton),
           ),
         ],

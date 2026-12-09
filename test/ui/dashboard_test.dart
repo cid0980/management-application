@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -157,10 +158,10 @@ void main() {
     await _pump(tester, enquiries: _RefusingEnquiries());
 
     // The enquiries row is on Home even though it has no number…
-    expect(find.text('Open Enquiries'), findsOneWidget);
+    expect(find.text('Open enquiries'), findsOneWidget);
     // …and says it could not be read, rather than "0".
     expect(find.text('Could not be read'), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsWidgets);
+    expect(find.byIcon(SolarIconsOutline.dangerCircle), findsWidgets);
   });
 
   testWidgets('a real zero is still a number, and quiet rows stay hidden', (
@@ -174,21 +175,21 @@ void main() {
     // Nothing owed: the dues card says so (Forest & Lime design, 2026-11-25)
     // rather than vanishing; no unfinished bills: that card is not drawn.
     expect(find.text('No pending credit'), findsOneWidget);
-    expect(find.text('Pending Bills'), findsNothing);
+    expect(find.text('Pending bills'), findsNothing);
   });
 
   testWidgets('staff do not see the money rows', (tester) async {
     await _pump(tester, refuseSales: true, isAdmin: false);
 
-    expect(find.text('Due Payments'), findsNothing);
-    expect(find.text('Pending Bills'), findsNothing);
+    expect(find.text('Credit due'), findsNothing);
+    expect(find.text('Pending bills'), findsNothing);
   });
 
   testWidgets('an admin sees them', (tester) async {
     await _pump(tester, refuseSales: true);
 
-    expect(find.text('Due Payments'), findsOneWidget);
-    expect(find.text('Pending Bills'), findsOneWidget);
+    expect(find.text('Credit due'), findsOneWidget);
+    expect(find.text('Pending bills'), findsOneWidget);
   });
 
   testWidgets('a late repair is a job card; Ready shows the ready ones', (
@@ -288,20 +289,11 @@ void main() {
     expect(find.text('₹ •••••'), findsNWidgets(4));
   });
 
-  testWidgets('the sales card turns over to this month and back', (
-    tester,
-  ) async {
+  testWidgets('the sales card shows today only, with no flip', (tester) async {
     await _pump(tester);
     // The owner's Daybook sits on the card's top row.
     expect(find.byKey(const Key('home-today-daybook')), findsOneWidget);
-    expect(find.byKey(const Key('home-today-back')), findsNothing);
-    await tester.tap(find.byKey(const Key('home-flip')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('home-today-back')), findsOneWidget);
-    expect(find.byKey(const Key('home-back-reports')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('home-flip-back')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('home-today-back')), findsNothing);
+    expect(find.byKey(const Key('home-flip')), findsNothing);
   });
 
   testWidgets('people to ring back today are on Home, earliest first', (

@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/common/dates.dart';
@@ -63,7 +64,7 @@ class _CashBookCardState extends State<CashBookCard> {
     final anyFinance = book.byMethod.any((m) => isFinanceMethod(m.method));
     return ReportCard(
       key: const Key('report-cash-book'),
-      icon: Icons.swap_vert,
+      icon: SolarIconsOutline.sortVertical,
       title: l10n.reportCashBookTitle,
       child: book.isEmpty
           ? Text(l10n.cashBookNone, key: const Key('cashbook-none'))
@@ -192,7 +193,7 @@ class _CashBookCardState extends State<CashBookCard> {
                           ),
                         ),
                         Icon(
-                          Icons.chevron_right,
+                          SolarIconsOutline.altArrowRight,
                           color: theme.colorScheme.primary,
                         ),
                       ],
@@ -555,7 +556,7 @@ class NotSettledCard extends StatelessWidget {
 
     return ReportCard(
       key: const Key('report-not-settled'),
-      icon: Icons.hourglass_bottom,
+      icon: SolarIconsOutline.hourglass,
       title: l10n.notSettledTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

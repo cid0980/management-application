@@ -8561,4 +8561,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get salePaidBy => 'भुगतान का तरीका';
+
+  @override
+  String get homeRowEnquiries => 'खुली पूछताछ';
+
+  @override
+  String get homeRowLowStock => 'कम स्टॉक';
+
+  @override
+  String get homeRowPendingBills => 'अधूरे बिल';
+
+  @override
+  String get homeRowCreditDue => 'बकाया भुगतान';
+
+  @override
+  String homeSpentShort(String amount) {
+    return '$amount खर्च';
+  }
+
+  @override
+  String rowTodayAt(String time) {
+    return 'आज $time';
+  }
 }

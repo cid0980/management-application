@@ -1,3 +1,4 @@
+import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/inventory/stock_state.dart';
@@ -26,7 +27,9 @@ class ProfitPill extends StatelessWidget {
       '${loss ? '−' : '+'}${rupees(profit.abs())}',
       color: loss ? c.stop : c.good,
       soft: loss ? c.stopSoft : c.goodSoft,
-      icon: loss ? Icons.trending_down : Icons.trending_up,
+      // Board Mobiles: a gain is just the green figure; a loss keeps its
+      // arrow down so it is not missed.
+      icon: loss ? SolarIconsOutline.graphDown : null,
     );
   }
 }
@@ -53,9 +56,9 @@ class StateChip extends StatelessWidget {
     final state = stockStateOf(status);
     final (Color bg, Color fg) = stateColours(context, status);
     final icon = switch (state) {
-      kRepairing => Icons.build,
-      kSold => Icons.check_circle,
-      _ => Icons.storefront,
+      kRepairing => SolarIconsOutline.sledgehammer,
+      kSold => SolarIconsBold.checkCircle,
+      _ => SolarIconsOutline.shop_2,
     };
     return StatusPill(
       stockStateLabel(context, state),

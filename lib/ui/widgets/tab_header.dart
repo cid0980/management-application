@@ -174,7 +174,7 @@ class _TabHeaderState extends State<TabHeader> {
                         tooltip: MaterialLocalizations.of(context)
                             .deleteButtonTooltip,
                         icon: const Icon(
-                          Icons.close,
+                          SolarIconsOutline.closeCircle,
                           size: 20,
                           color: Forest.ink600,
                         ),

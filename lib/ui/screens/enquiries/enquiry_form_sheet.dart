@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../l10n/value_labels.dart';
 import '../../widgets/discard_guard.dart';
 import '../../widgets/customer_picker.dart';
@@ -324,7 +326,7 @@ class _EnquiryFormState extends State<EnquiryForm>
         ),
         leading: IconButton(
           key: const Key('form-close'),
-          icon: const Icon(Icons.close),
+          icon: const Icon(SolarIconsOutline.closeCircle),
           tooltip: context.l10n.discardThisDraft,
           onPressed: _discard,
         ),
@@ -487,7 +489,7 @@ class _EnquiryFormState extends State<EnquiryForm>
                   });
                   _recompute();
                 },
-                icon: const Icon(Icons.add),
+                icon: const Icon(SolarIconsOutline.addCircle),
                 label: Text(context.l10n.addAnotherModel),
               ),
             ),

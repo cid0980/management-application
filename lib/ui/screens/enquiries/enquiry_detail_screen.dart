@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -56,7 +58,7 @@ class EnquiryDetailScreen extends StatelessWidget {
       return FetchingRecord(
         fetch: () => repo.fetchById(id),
         notFound: EmptyState(
-          icon: Icons.search_off,
+          icon: SolarIconsOutline.magnifier,
           title: context.l10n.noEnquiry(id),
         ),
       );
@@ -83,7 +85,7 @@ class EnquiryDetailScreen extends StatelessWidget {
                   ),
                   color: AppTheme.primary,
                   soft: AppTheme.surfaceSubtle,
-                  icon: Icons.phone_callback_outlined,
+                  icon: SolarIconsOutline.incomingCall,
                 ),
               // The raw status as well: an unrecognised one shows as itself.
               StatusPill(
@@ -198,13 +200,13 @@ class EnquiryDetailScreen extends StatelessWidget {
             : (enquiry.about != 'Repair' && enquiry.about.isNotEmpty)
             ? StepAction(
                 key: 'enquiry-make-bill',
-                icon: Icons.receipt_long,
+                icon: SolarIconsOutline.billList,
                 label: context.l10n.makeABill,
                 onTap: () => _makeBill(context, enquiry),
               )
             : StepAction(
                 key: 'enquiry-start-repair',
-                icon: Icons.build_outlined,
+                icon: SolarIconsOutline.sledgehammer,
                 label: context.l10n.startARepair,
                 onTap: () => _startRepair(context, enquiry),
               ),
@@ -213,7 +215,7 @@ class EnquiryDetailScreen extends StatelessWidget {
           if (!enquiry.closed)
             MoreAction(
               key: 'enquiry-followup-set',
-              icon: Icons.event,
+              icon: SolarIconsOutline.calendar,
               label: enquiry.followUpAt == null
                   ? context.l10n.setAFollowUp
                   : context.l10n.changeTheFollowUp,
@@ -221,7 +223,7 @@ class EnquiryDetailScreen extends StatelessWidget {
             ),
           MoreAction(
             key: 'more-edit-enquiry',
-            icon: Icons.edit_outlined,
+            icon: SolarIconsOutline.pen,
             label: context.l10n.edit,
             onTap: () => openEnquirySheet(context, existing: enquiry),
           ),
@@ -505,7 +507,9 @@ class _LifecyclePill extends StatelessWidget {
       enquiryLifecycleLabel(context, lifecycle),
       color: fg,
       soft: soft,
-      icon: lifecycle == EnquiryLifecycle.overdue ? Icons.schedule : null,
+      icon: lifecycle == EnquiryLifecycle.overdue
+          ? SolarIconsOutline.clockCircle
+          : null,
     );
   }
 }

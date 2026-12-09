@@ -1,3 +1,5 @@
+import 'package:solar_icons/solar_icons.dart';
+
 import 'photo_progress.dart';
 import '../../data/firestore_errors.dart';
 import '../../l10n/rule_messages.dart';
@@ -213,7 +215,7 @@ Future<bool?> pickPhotoSource(BuildContext context) {
                 minimumSize: const Size.fromHeight(56),
               ),
               onPressed: () => Navigator.of(sheet).pop(true),
-              icon: const Icon(Icons.photo_camera_outlined),
+              icon: const Icon(SolarIconsOutline.camera),
               label: Text(l10n.photoTake),
             ),
             const SizedBox(height: 10),
@@ -223,7 +225,7 @@ Future<bool?> pickPhotoSource(BuildContext context) {
                 minimumSize: const Size.fromHeight(56),
               ),
               onPressed: () => Navigator.of(sheet).pop(false),
-              icon: const Icon(Icons.photo_library_outlined),
+              icon: const Icon(SolarIconsOutline.gallery),
               label: Text(l10n.photoChoose),
             ),
           ],
@@ -296,7 +298,7 @@ class _PhotoTileState extends State<_PhotoTile> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(
-                            Icons.image_outlined,
+                            SolarIconsOutline.gallery,
                             color: AppTheme.primary,
                           ),
                           const SizedBox(height: 6),
@@ -323,7 +325,7 @@ class _PhotoTileState extends State<_PhotoTile> {
                 tooltip: l10n.photoRemove,
                 visualDensity: VisualDensity.compact,
                 iconSize: 16,
-                icon: const Icon(Icons.close),
+                icon: const Icon(SolarIconsOutline.closeCircle),
                 onPressed: widget.onRemove,
               ),
             ),
@@ -355,7 +357,7 @@ class _EmptySlot extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                can ? Icons.add_a_photo_outlined : Icons.photo_outlined,
+                can ? SolarIconsOutline.cameraAdd : SolarIconsOutline.gallery,
                 color: can ? AppTheme.primary : AppTheme.border,
               ),
               const SizedBox(height: 6),
