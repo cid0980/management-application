@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/firestore_paths.dart';
 import '../ui/widgets/shop_ui.dart' show SearchMemory;
+import '../domain/attendance/salary.dart' show invitePayId;
 import '../domain/shops/membership.dart';
 
 /// WHO IS SIGNED IN, AND WHICH SHOP THEY ARE IN
@@ -495,6 +496,7 @@ class AuthState extends ChangeNotifier {
       'email': email,
       'joinedAt': DateTime.now().toIso8601String(),
     });
+    await _takeInvitePay(scope, firebaseUser.uid, email);
     // Both copies have done their job. Left in place, the pointer would be
     // claimed again by anybody who later signed up with the same address.
     await pending.reference.delete();
@@ -502,6 +504,33 @@ class AuthState extends ChangeNotifier {
 
     await _loadMembership(db, firebaseUser, invite.shopId);
     return true;
+  }
+
+  /// The pay and hours the owner set on the invite become this person's own,
+  /// so they can punch in on their first day (a punch needs their pay).
+  ///
+  /// Copied exactly as the owner saved it: firestore.rules lets a joining
+  /// person create their own pay only as a copy of the pay waiting for their
+  /// email, and only while they have none. Anything that goes wrong here
+  /// (rules not yet deployed, attendance switched off, no signal) does not
+  /// stop them joining: the owner's phone hands the pay over the next time
+  /// it opens the staff or pay pages (SalaryRepository.applyInvitePay).
+  static Future<void> _takeInvitePay(
+    ShopScope scope,
+    String uid,
+    String email,
+  ) async {
+    const wait = Duration(seconds: 8);
+    try {
+      final waiting = scope.payRates.doc(invitePayId(email));
+      final pay = await waiting.get().timeout(wait);
+      final data = pay.data();
+      if (!pay.exists || data == null) return;
+      await scope.payRates.doc(uid).set(data).timeout(wait);
+      await waiting.delete().timeout(wait);
+    } catch (_) {
+      // Left for the owner's phone, as above.
+    }
   }
 
   /// Create an account. The person then creates their shop.

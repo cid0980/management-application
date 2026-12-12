@@ -125,10 +125,11 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         salary != null &&
         salary.ratesLoaded &&
         salary.error == null;
+    final mine = salary?.rates[me.user?.uid];
     return punchSetupGaps(
-      repo.rules,
+      rulesForPerson(repo.rules, mine),
       needsPay: judgePay,
-      payRate: salary?.rates[me.user?.uid]?.rate ?? 0,
+      payRate: mine?.rate ?? 0,
     );
   }
 
@@ -159,6 +160,10 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       kind: kind,
       needsPay: !auth.isAdmin && (_salaryOrNull(context)?.ratesLoaded ?? false),
       payRate: _salaryOrNull(context)?.rates[me.uid]?.rate ?? 0,
+      personRules: rulesForPerson(
+        repo.rules,
+        _salaryOrNull(context)?.rates[me.uid],
+      ),
       onStage: (stage) {
         if (mounted) setState(() => _stage = stage);
       },
@@ -944,6 +949,9 @@ class AttendanceScreen extends StatelessWidget {
       );
     }
     final now = DateTime.now();
+    // Each person's own hours decide "late by" (their pay holds them).
+    final salary = _PunchCardState._salaryOrNull(context, watch: true);
+    salary?.load();
     return _Members(
       builder: (members) => ListView(
         padding: const EdgeInsets.all(16),
@@ -967,7 +975,7 @@ class AttendanceScreen extends StatelessWidget {
                             ..sort((a, b) => a.at.compareTo(b.at));
                       final day = workDays(
                         today,
-                        repo.rules,
+                        rulesForPerson(repo.rules, salary?.rates[m.uid]),
                         now: now,
                       ).firstOrNull;
                       final inNow = isInNow(theirs, now);
@@ -1210,6 +1218,9 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
   /// When this person joined the shop (their member record), read once.
   DateTime? _joined;
   String _memberName = '';
+
+  /// "Staff" or "Owner / admin", for the payslip.
+  String _role = '';
   StreamSubscription<List<ShopMember>>? _members;
 
   /// When they left, from the owner's record of former staff (null while
@@ -1236,6 +1247,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
           setState(() {
             _joined = m.addedAt;
             _memberName = m.label;
+            _role = kShopRoleLabels[m.role] ?? '';
             // Back in the shop: not "left".
             _left = null;
           });
@@ -1317,9 +1329,12 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     // Not counted against them: the days before they joined, or before
     // their first punch when the joining day is not known (A7).
     final joined = _joined ?? _firstPunch(repo.punches, widget.uid);
+    // Read with this person's own hours (their pay holds them), the same
+    // rules the salary below is worked out with.
+    final pay = _PunchCardState._salaryOrNull(context, watch: true);
     final s = monthSummary(
       source,
-      repo.rules,
+      rulesForPerson(repo.rules, pay?.rates[widget.uid]),
       year: _month.year,
       month: _month.month,
       now: now,
@@ -1389,6 +1404,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               child: SalaryCard(
                 uid: widget.uid,
                 name: widget.name.isEmpty ? widget.uid : widget.name,
+                role: _role,
                 year: _month.year,
                 month: _month.month,
                 summary: s,
@@ -1669,15 +1685,18 @@ List<Payslip> payslipsFor({
   for (final m in members) {
     final rate = salary.rates[m.uid];
     if (rate == null) continue;
+    final role = kShopRoleLabels[m.role] ?? '';
     final id = SalaryMonth.monthId(m.uid, year, month);
     final saved = salary.months.where((x) => x.id == id).firstOrNull;
     if (saved != null && saved.paid) {
-      out.add(Payslip(name: m.label, month: saved));
+      out.add(Payslip(name: m.label, role: role, month: saved));
       continue;
     }
+    // The same rules as the person's month page: their own hours in place.
+    final mine = rate.rulesFor(rules);
     final summary = monthSummary(
       punches.where((p) => p.uid == m.uid),
-      rules,
+      mine,
       year: year,
       month: month,
       now: now,
@@ -1687,12 +1706,13 @@ List<Payslip> payslipsFor({
     out.add(
       Payslip(
         name: m.label,
+        role: role,
         month: calculateSalary(
           uid: m.uid,
           year: year,
           month: month,
           rate: rate,
-          rules: rules,
+          rules: mine,
           summary: summary,
           advances: salary.advances,
           lines: saved?.lines ?? const [],

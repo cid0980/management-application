@@ -361,10 +361,28 @@ service cloud.firestore {
       }
 
       // PAY (phase 2): the owner writes; staff read only their own.
+      //
+      // Pay the owner sets while inviting somebody waits here as
+      // `invite:<their email>` (salary.dart, "Pay set on an invite"): no
+      // member's uid can ever be that, so only the owner reads it. When the
+      // invited person joins, they may read that one record, copy it as
+      // their own pay EXACTLY (never a different amount), only while they
+      // have none, and then clear it. Anything else about pay stays the
+      // owner's.
       match /payRates/{uid} {
         allow read: if isAdminOf(shopId)
-          || (isMember(shopId) && uid == request.auth.uid);
+          || (isMember(shopId) && uid == request.auth.uid)
+          || (isMember(shopId) && myEmail() != ''
+              && uid == 'invite:' + myEmail());
         allow write: if isAdminOf(shopId) && attendanceOn(shopId);
+        allow create: if attendanceOn(shopId) && isMember(shopId)
+          && uid == request.auth.uid
+          && myEmail() != ''
+          && exists(/databases/$(database)/documents/shops/$(shopId)/payRates/$('invite:' + myEmail()))
+          && request.resource.data
+               == get(/databases/$(database)/documents/shops/$(shopId)/payRates/$('invite:' + myEmail())).data;
+        allow delete: if isMember(shopId) && myEmail() != ''
+          && uid == 'invite:' + myEmail();
       }
       match /salaryAdvances/{id} {
         allow read: if isAdminOf(shopId)

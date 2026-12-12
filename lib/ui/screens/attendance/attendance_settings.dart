@@ -27,6 +27,11 @@ class AttendanceSettingsPage extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     void save(AttendanceRules next) => repo.saveRules(next);
+    // Said, and nothing saved (a closing before the opening counted every
+    // hour as overtime).
+    void refuse(String why) =>
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(why)));
     Future<String?> time(String current) async {
       final m = AttendanceRules.minutesOf(current) ?? 10 * 60;
       final t = await pickTimeSheet(
@@ -185,7 +190,12 @@ class AttendanceSettingsPage extends StatelessWidget {
                     label: '${l10n.attOpens}: ${shown(r.opensAt)}',
                     onTap: () async {
                       final t = await time(r.opensAt);
-                      if (t != null) save(r.copyWith(opensAt: t));
+                      if (t == null) return;
+                      if (!hoursInOrder(t, r.closesAt)) {
+                        refuse(l10n.attHoursOrder);
+                        return;
+                      }
+                      save(r.copyWith(opensAt: t));
                     },
                   ),
                   ActionTile(
@@ -193,7 +203,12 @@ class AttendanceSettingsPage extends StatelessWidget {
                     label: '${l10n.attCloses}: ${shown(r.closesAt)}',
                     onTap: () async {
                       final t = await time(r.closesAt);
-                      if (t != null) save(r.copyWith(closesAt: t));
+                      if (t == null) return;
+                      if (!hoursInOrder(r.opensAt, t)) {
+                        refuse(l10n.attHoursOrder);
+                        return;
+                      }
+                      save(r.copyWith(closesAt: t));
                     },
                   ),
                 ],

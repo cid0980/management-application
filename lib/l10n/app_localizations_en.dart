@@ -9039,4 +9039,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lpGapAuto => 'Gap between stickers: the printer finds it';
+
+  @override
+  String get payHoursTitle => 'Pay and work hours';
+
+  @override
+  String get payHoursOptional =>
+      'Optional. Leave the pay empty to set it later from their attendance page.';
+
+  @override
+  String get payType => 'Pay type';
+
+  @override
+  String get payAmountMonthly => 'Salary a month';
+
+  @override
+  String get payAmountDaily => 'Pay for one day';
+
+  @override
+  String get payAmountHourly => 'Pay for one hour';
+
+  @override
+  String get payWorkHoursTitle => 'Work hours';
+
+  @override
+  String get payTimesHelp =>
+      'Late is counted after the punch-in time. Work after the punch-out time is overtime.';
+
+  @override
+  String get payPunchIn => 'Punch-in time';
+
+  @override
+  String get payPunchOut => 'Punch-out time';
+
+  @override
+  String payShopTime(String time) {
+    return '$time, the shop\'s';
+  }
+
+  @override
+  String get payUseShopTime => 'Use the shop\'s time';
+
+  @override
+  String get payHalfDay => 'Half day';
+
+  @override
+  String get payHalfDayHelp =>
+      'A day worked shorter than this counts as half a day.';
+
+  @override
+  String get payHalfDayShop => 'Shop\'s rule (off)';
+
+  @override
+  String payHalfDayShopIs(String rule) {
+    return 'Shop\'s rule: $rule';
+  }
+
+  @override
+  String get payNeedAmount =>
+      'Enter the pay to keep these hours, or clear them.';
+
+  @override
+  String get payEndsBeforeStart =>
+      'The punch-out time must be after the punch-in time.';
+
+  @override
+  String get payHalfDayTooLong =>
+      'A half day must be shorter than the whole working day.';
+
+  @override
+  String payHoursFromTo(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String payInviteKept(String pay) {
+    return 'Pay from their first day: $pay';
+  }
+
+  @override
+  String get attHoursOrder =>
+      'The closing time must be after the opening time.';
+
+  @override
+  String get salLineNeeded => 'Write what it is for and the amount.';
+
+  @override
+  String get paySaved => 'Pay and work hours saved';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/attendance/salary.dart';
 import '../../domain/expenses/expense.dart';
+import '../../domain/shops/membership.dart';
 import '../expense_repository.dart';
 import '../firestore_errors.dart';
 import '../firestore_paths.dart';
@@ -23,7 +24,41 @@ abstract class SalaryRepository extends ChangeNotifier {
   /// Starts the readers again after a failure.
   Future<void> reload() async {}
 
+  /// Each person's pay and own hours, by uid. Pay still waiting on an
+  /// invite is never in here (see [invitePay]).
   Map<String, PayRate> get rates;
+
+  /// Pay set on an invite to somebody who has not joined yet, by email
+  /// (owner only; see "Pay set on an invite" in salary.dart).
+  Map<String, PayRate> get invitePay => const {};
+
+  /// Takes away the pay waiting on an invite to [email].
+  Future<void> removeInvitePay(String email) async {}
+
+  final _handedOver = <String>{};
+
+  /// Hands pay waiting on an invite to whoever in [members] has joined with
+  /// that email: it becomes theirs, unless the owner has set their pay since
+  /// (then the waiting one only goes). The joining phone normally does this
+  /// itself (auth_state.dart); this is the owner's phone catching any that
+  /// could not. Each email is tried once per sign-in, so a refused write is
+  /// not tried over and over.
+  Future<void> applyInvitePay(Iterable<ShopMember> members) async {
+    final moves = invitePayToApply(
+      rates: rates,
+      waiting: invitePay,
+      members: members,
+    );
+    for (final move in moves) {
+      if (!_handedOver.add(move.email)) continue;
+      try {
+        if (move.give != null) await setRate(move.give!);
+        await removeInvitePay(move.email);
+      } catch (_) {
+        // Tried again at the next sign-in.
+      }
+    }
+  }
 
   /// Whether the pay rates have been read (an empty map before that is not
   /// "no pay set").
@@ -111,13 +146,26 @@ Future<String> _expense(
 class InMemorySalaryStore extends SalaryRepository {
   InMemorySalaryStore({
     Map<String, PayRate> rates = const {},
+    Map<String, PayRate> invitePay = const {},
     List<SalaryAdvance> advances = const [],
     List<SalaryMonth> months = const [],
   }) : _rates = {...rates},
+       _invitePay = {...invitePay},
        _advances = [...advances],
        _months = [...months];
 
   final Map<String, PayRate> _rates;
+  final Map<String, PayRate> _invitePay;
+
+  @override
+  Map<String, PayRate> get invitePay => Map.unmodifiable(_invitePay);
+
+  @override
+  Future<void> removeInvitePay(String email) async {
+    _invitePay.remove(email);
+    notifyListeners();
+  }
+
   final List<SalaryAdvance> _advances;
   final List<SalaryMonth> _months;
   var _next = 0;
@@ -225,6 +273,8 @@ class FirestoreSalaryStore extends SalaryRepository {
   final bool isAdmin;
 
   Map<String, PayRate> _rates = const {};
+  Map<String, PayRate> _invitePay = const {};
+  List<ShopMember> _members = const [];
   List<SalaryAdvance> _advances = const [];
   List<SalaryMonth> _months = const [];
   final _subs = <StreamSubscription<Object?>>[];
@@ -265,12 +315,13 @@ class FirestoreSalaryStore extends SalaryRepository {
   @override
   Map<String, PayRate> get rates => _rates;
   @override
+  Map<String, PayRate> get invitePay => _invitePay;
+  @override
   List<SalaryAdvance> get advances => _advances;
   @override
   List<SalaryMonth> get months => _months;
 
-  CollectionReference<Map<String, dynamic>> get _rateCol =>
-      scope.collection('payRates');
+  CollectionReference<Map<String, dynamic>> get _rateCol => scope.payRates;
   CollectionReference<Map<String, dynamic>> get _advCol =>
       scope.collection('salaryAdvances');
   CollectionReference<Map<String, dynamic>> get _monthCol =>
@@ -284,12 +335,33 @@ class FirestoreSalaryStore extends SalaryRepository {
     if (isAdmin) {
       _subs.add(
         _rateCol.snapshots().listen((s) {
-          _rates = {
-            for (final d in s.docs) d.id: PayRate.fromMap(d.id, d.data()),
-          };
+          final rates = <String, PayRate>{};
+          final waiting = <String, PayRate>{};
+          for (final d in s.docs) {
+            final email = invitePayEmail(d.id);
+            if (email == null) {
+              rates[d.id] = PayRate.fromMap(d.id, d.data());
+            } else {
+              waiting[email] = PayRate.fromMap(d.id, d.data());
+            }
+          }
+          _rates = rates;
+          _invitePay = waiting;
           _ratesLoaded = true;
           _ok();
+          _handOver();
         }, onError: _fail),
+      );
+      // Who has joined, so pay waiting on their invite reaches them (the
+      // same query the staff page listens to: Firestore serves both from one
+      // listen, so this costs no second read).
+      _subs.add(
+        scope.members.snapshots().listen((s) {
+          _members = [
+            for (final d in s.docs) ShopMember.fromMap(d.id, d.data()),
+          ];
+          _handOver();
+        }, onError: (_) {}),
       );
     } else {
       _subs.add(
@@ -321,9 +393,18 @@ class FirestoreSalaryStore extends SalaryRepository {
     );
   }
 
+  void _handOver() {
+    if (_invitePay.isEmpty || _members.isEmpty) return;
+    applyInvitePay(_members);
+  }
+
   @override
   Future<void> setRate(PayRate rate) =>
       localWrite(_rateCol.doc(rate.uid).set(rate.toMap()));
+
+  @override
+  Future<void> removeInvitePay(String email) =>
+      localWrite(_rateCol.doc(invitePayId(email)).delete());
 
   @override
   Future<void> addAdvance(

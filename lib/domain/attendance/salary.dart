@@ -4,11 +4,21 @@
 /// late deduction, plus overtime, less advances in the month, plus or minus
 /// the owner's own lines. Saved with the rate and rules it used, so a rate
 /// changed later never changes a month already worked out.
+///
+/// **A person's pay carries their own hours.** Not everybody in a shop keeps
+/// the shop's hours: one comes at 9 and leaves at 6, another 11 to 9. So
+/// next to the pay the owner may set when THIS person punches in, when their
+/// day ends, and how short a day is a half day. Each one left empty is the
+/// shop's (Settings > Attendance). [PayRate.rulesFor] puts them in place, and
+/// every sum that reads a person's punches (the month sheet, the salary, the
+/// payslip, "late by" on the team list, the punch button's set-up check) asks
+/// it, so the same day is never late on one screen and on time on another.
 library;
 
 import '../common/dates.dart';
 import '../common/money.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
+import '../shops/membership.dart';
 import 'attendance_rules.dart';
 import 'day_sheet.dart';
 
@@ -21,6 +31,9 @@ class PayRate {
     required this.rate,
     this.from,
     this.overtimePerHour,
+    this.startsAt = '',
+    this.endsAt = '',
+    this.halfDayHours,
   });
 
   final String uid;
@@ -32,22 +45,73 @@ class PayRate {
   /// shop's overtime rate (Settings > Attendance) applies to them.
   final num? overtimePerHour;
 
+  /// "HH:mm" this person is due in (late after it, with the shop's grace
+  /// minutes). Empty: the shop's opening time.
+  final String startsAt;
+
+  /// "HH:mm" this person's day ends (overtime counts after it). Empty: the
+  /// shop's closing time.
+  final String endsAt;
+
+  /// A worked day shorter than this many hours is half a day for this
+  /// person; 0 = never a half day. Null: the shop's rule.
+  final num? halfDayHours;
+
   /// What an overtime hour pays this person.
   num overtimeRate(AttendanceRules shop) =>
       overtimePerHour ?? shop.overtimePerHour;
 
-  static PayRate fromMap(String uid, Map<String, Object?> m) => PayRate(
-    uid: uid,
-    basis: PayBasis.values.firstWhere(
-      (b) => b.name == m['basis'],
-      orElse: () => PayBasis.monthly,
-    ),
-    rate: asAmount(m['rate']),
-    from: normalizeDate(m['from']),
-    overtimePerHour: m['overtimePerHour'] == null
-        ? null
-        : asAmount(m['overtimePerHour']),
+  /// Whether any of the person's own hours is set (else the shop's apply).
+  bool get hasOwnHours =>
+      startsAt.isNotEmpty || endsAt.isNotEmpty || halfDayHours != null;
+
+  /// The shop's [shop] rules with this person's own hours in their place.
+  /// Grace minutes, the late rule, weekly days off and how a month is split
+  /// stay the shop's: they are how the shop is run, not one person's terms.
+  AttendanceRules rulesFor(AttendanceRules shop) => shop.copyWith(
+    opensAt: AttendanceRules.minutesOf(startsAt) == null ? null : startsAt,
+    closesAt: AttendanceRules.minutesOf(endsAt) == null ? null : endsAt,
+    halfDayHours: halfDayHours,
   );
+
+  /// The same terms for somebody else: pay set on an invite becomes the
+  /// joining person's own.
+  PayRate copyFor(String uid) => PayRate(
+    uid: uid,
+    basis: basis,
+    rate: rate,
+    from: from,
+    overtimePerHour: overtimePerHour,
+    startsAt: startsAt,
+    endsAt: endsAt,
+    halfDayHours: halfDayHours,
+  );
+
+  static PayRate fromMap(String uid, Map<String, Object?> m) {
+    // A time that cannot be read is "not set", never a wrong time.
+    String hhmm(Object? v) {
+      final t = (v ?? '').toString().trim();
+      return AttendanceRules.minutesOf(t) == null ? '' : t;
+    }
+
+    return PayRate(
+      uid: uid,
+      basis: PayBasis.values.firstWhere(
+        (b) => b.name == m['basis'],
+        orElse: () => PayBasis.monthly,
+      ),
+      rate: asAmount(m['rate']),
+      from: normalizeDate(m['from']),
+      overtimePerHour: m['overtimePerHour'] == null
+          ? null
+          : asAmount(m['overtimePerHour']),
+      startsAt: hhmm(m['startsAt']),
+      endsAt: hhmm(m['endsAt']),
+      halfDayHours: m['halfDayHours'] == null
+          ? null
+          : asAmount(m['halfDayHours']),
+    );
+  }
 
   Map<String, Object?> toMap() => {
     'basis': basis.name,
@@ -55,8 +119,98 @@ class PayRate {
     'from': from?.toIso8601String(),
     // Written always so a save can go back to the shop's rate (null).
     'overtimePerHour': overtimePerHour,
+    // The same: empty or null goes back to the shop's.
+    'startsAt': startsAt,
+    'endsAt': endsAt,
+    'halfDayHours': halfDayHours,
   };
 }
+
+/// The rules one person's punches are read with: the shop's, with their own
+/// hours from [rate] in place (the shop's alone when no pay is set).
+AttendanceRules rulesForPerson(AttendanceRules shop, PayRate? rate) =>
+    rate == null ? shop : rate.rulesFor(shop);
+
+/// Why a person's pay and hours cannot be saved as typed.
+enum PayTermsProblem {
+  /// No amount, or 0.
+  noAmount,
+
+  /// The day ends at or before it starts (the shop's times filling in what
+  /// the person's own leave empty). Overtime would then start at the punch
+  /// in, and every hour would be overtime.
+  endsBeforeStart,
+
+  /// The half day is as long as the whole day or longer: every full day
+  /// would be counted half.
+  halfDayTooLong,
+}
+
+/// What is wrong with [rate] for a shop run by [shop], or null.
+PayTermsProblem? payTermsProblem(PayRate rate, AttendanceRules shop) {
+  if (rate.rate <= 0) return PayTermsProblem.noAmount;
+  final r = rate.rulesFor(shop);
+  final opens = r.opensMinute, closes = r.closesMinute;
+  if (opens != null && closes != null) {
+    if (closes <= opens) return PayTermsProblem.endsBeforeStart;
+    if (r.halfDayHours > 0 && r.halfDayHours * 60 >= closes - opens) {
+      return PayTermsProblem.halfDayTooLong;
+    }
+  }
+  return null;
+}
+
+/// PAY SET ON AN INVITE
+///
+/// The owner sets a new person's pay and hours as they invite them, but the
+/// person has no account yet, so there is no uid to keep it under. It waits
+/// in the same collection as everybody's pay (`payRates`, which only the
+/// owner can read) under `invite:<email>`, and becomes `payRates/<uid>` the
+/// moment they join: copied by the joining phone itself where the rules
+/// allow it, otherwise by the owner's phone the next time it sees them
+/// ([invitePayToApply]). Never on the shop's copy of the invite: every
+/// member of the shop can read that one.
+const String kInvitePayPrefix = 'invite:';
+
+/// The id the pay set on an invite to [email] waits under.
+String invitePayId(String email) =>
+    '$kInvitePayPrefix${email.trim().toLowerCase()}';
+
+/// The email a waiting pay was set for, or null for a person's own pay.
+String? invitePayEmail(String id) => id.startsWith(kInvitePayPrefix)
+    ? id.substring(kInvitePayPrefix.length)
+    : null;
+
+/// One waiting pay to hand to a person who has joined.
+class InvitePayMove {
+  const InvitePayMove({required this.email, required this.give});
+
+  /// Whose invite it was set on (the waiting record to clear).
+  final String email;
+
+  /// The pay to save as theirs; null when they already have their own (set
+  /// by the owner since they joined): that one stands, the waiting one only
+  /// goes.
+  final PayRate? give;
+}
+
+/// For each member in [members] whose invite still has pay waiting in
+/// [waiting] (keyed by email), what to do with it. [rates] are the pay
+/// already set, by uid.
+List<InvitePayMove> invitePayToApply({
+  required Map<String, PayRate> rates,
+  required Map<String, PayRate> waiting,
+  required Iterable<ShopMember> members,
+}) => [
+  for (final m in members)
+    if (m.email.isNotEmpty && waiting.containsKey(m.email))
+      InvitePayMove(
+        email: m.email,
+        give: rates.containsKey(m.uid)
+            ? null
+            : waiting[m.email]!.copyFor(m.uid),
+      ),
+];
 
 /// The method of an advance that is a month's debt carried forward.
 const String kCarried = 'Carried';
@@ -311,6 +465,7 @@ SalaryMonth calculateSalary({
   List<SalaryLine> lines = const [],
 }) {
   final divisor = dayDivisor(rules.payDays, year, month);
+  final num otRate = rate.overtimeRate(rules);
   final worked = summary.daysWorked;
   final hours = summary.minutes / 60;
 
@@ -344,7 +499,12 @@ SalaryMonth calculateSalary({
                     offsWorked * dayRate)
                 .clamp(0, double.infinity),
           PayBasis.daily => dayRate * worked,
-          PayBasis.hourly => rate.rate * hours,
+          // The hours after closing are paid once: at the overtime rate when
+          // there is one, else at the normal rate. They used to be paid at
+          // both (rate × every hour, then overtime on top), so an hourly
+          // person's evening hour cost the shop twice.
+          PayBasis.hourly =>
+            rate.rate * (otRate > 0 ? hours - summary.overtimeMin / 60 : hours),
         };
   final double paidDays = switch (rate.basis) {
     PayBasis.monthly => dayRate == 0 ? 0 : gross / dayRate,
@@ -362,7 +522,7 @@ SalaryMonth calculateSalary({
           : (summary.lateMarks ~/ rules.lateCount) * dayRate / 2,
   };
   final overtimeHours = summary.overtimeMin / 60;
-  final num overtime = overtimeHours * rate.overtimeRate(rules);
+  final num overtime = overtimeHours * otRate;
   final mine = advances.where(
     (a) => a.uid == uid && a.at.year == year && a.at.month == month,
   );

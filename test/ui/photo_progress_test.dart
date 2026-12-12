@@ -85,4 +85,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Adding it to the record…'), findsNothing);
   });
+
+  testWidgets('no byte count from the upload: the ring keeps moving, '
+      'never past the step, never backwards (owner: stuck at 20%, then done)', (
+    tester,
+  ) async {
+    int percent() {
+      final t = tester.widget<Text>(find.byKey(const Key('photo-percent')));
+      return int.parse(t.data!.replaceAll('%', ''));
+    }
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: PhotoProgressBody(stage: PhotoStage.uploading)),
+      ),
+    );
+    await tester.pump();
+    final first = percent();
+    expect(first, 20);
+    var last = first;
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(seconds: 2));
+      final now = percent();
+      expect(now, greaterThanOrEqualTo(last));
+      last = now;
+    }
+    expect(last, greaterThan(40));
+    // Still below where "Adding it to the record" starts.
+    expect(last, lessThanOrEqualTo(78));
+    await tester.pumpAndSettle();
+    expect(percent(), lessThanOrEqualTo(78));
+  });
+
+  testWidgets('with animations off it shows only what is known', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: PhotoProgressBody(stage: PhotoStage.uploading),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.text('20%'), findsOneWidget);
+  });
 }

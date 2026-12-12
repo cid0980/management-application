@@ -8806,4 +8806,88 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lpGapAuto => 'स्टिकरों के बीच की जगह: प्रिंटर खुद ढूँढता है';
+
+  @override
+  String get payHoursTitle => 'वेतन और काम के घंटे';
+
+  @override
+  String get payHoursOptional =>
+      'ज़रूरी नहीं। वेतन खाली छोड़ें तो बाद में उनके हाज़िरी पेज से भर सकते हैं।';
+
+  @override
+  String get payType => 'वेतन का प्रकार';
+
+  @override
+  String get payAmountMonthly => 'महीने का वेतन';
+
+  @override
+  String get payAmountDaily => 'एक दिन का वेतन';
+
+  @override
+  String get payAmountHourly => 'एक घंटे का वेतन';
+
+  @override
+  String get payWorkHoursTitle => 'काम के घंटे';
+
+  @override
+  String get payTimesHelp =>
+      'पंच-इन के समय के बाद आने पर देरी गिनी जाती है। पंच-आउट के समय के बाद का काम ओवरटाइम है।';
+
+  @override
+  String get payPunchIn => 'पंच-इन का समय';
+
+  @override
+  String get payPunchOut => 'पंच-आउट का समय';
+
+  @override
+  String payShopTime(String time) {
+    return '$time, दुकान का समय';
+  }
+
+  @override
+  String get payUseShopTime => 'दुकान का समय रखें';
+
+  @override
+  String get payHalfDay => 'आधा दिन';
+
+  @override
+  String get payHalfDayHelp => 'इससे कम काम वाला दिन आधा दिन गिना जाता है।';
+
+  @override
+  String get payHalfDayShop => 'दुकान का नियम (बंद)';
+
+  @override
+  String payHalfDayShopIs(String rule) {
+    return 'दुकान का नियम: $rule';
+  }
+
+  @override
+  String get payNeedAmount =>
+      'ये घंटे रखने के लिए वेतन भरें, या इन्हें हटा दें।';
+
+  @override
+  String get payEndsBeforeStart =>
+      'पंच-आउट का समय पंच-इन के समय के बाद होना चाहिए।';
+
+  @override
+  String get payHalfDayTooLong => 'आधा दिन पूरे काम के दिन से छोटा होना चाहिए।';
+
+  @override
+  String payHoursFromTo(String from, String to) {
+    return '$from से $to तक';
+  }
+
+  @override
+  String payInviteKept(String pay) {
+    return 'पहले दिन से वेतन: $pay';
+  }
+
+  @override
+  String get attHoursOrder => 'बंद होने का समय खुलने के समय के बाद होना चाहिए।';
+
+  @override
+  String get salLineNeeded => 'यह किसलिए है और रकम, दोनों लिखें।';
+
+  @override
+  String get paySaved => 'वेतन और काम के घंटे सेव हो गए';
 }

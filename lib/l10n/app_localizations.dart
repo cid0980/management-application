@@ -15200,6 +15200,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gap between stickers: the printer finds it'**
   String get lpGapAuto;
+
+  /// No description provided for @payHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay and work hours'**
+  String get payHoursTitle;
+
+  /// No description provided for @payHoursOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Leave the pay empty to set it later from their attendance page.'**
+  String get payHoursOptional;
+
+  /// No description provided for @payType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay type'**
+  String get payType;
+
+  /// No description provided for @payAmountMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary a month'**
+  String get payAmountMonthly;
+
+  /// No description provided for @payAmountDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for one day'**
+  String get payAmountDaily;
+
+  /// No description provided for @payAmountHourly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for one hour'**
+  String get payAmountHourly;
+
+  /// No description provided for @payWorkHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work hours'**
+  String get payWorkHoursTitle;
+
+  /// No description provided for @payTimesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Late is counted after the punch-in time. Work after the punch-out time is overtime.'**
+  String get payTimesHelp;
+
+  /// No description provided for @payPunchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Punch-in time'**
+  String get payPunchIn;
+
+  /// No description provided for @payPunchOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Punch-out time'**
+  String get payPunchOut;
+
+  /// No description provided for @payShopTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, the shop\'s'**
+  String payShopTime(String time);
+
+  /// No description provided for @payUseShopTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the shop\'s time'**
+  String get payUseShopTime;
+
+  /// No description provided for @payHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Half day'**
+  String get payHalfDay;
+
+  /// No description provided for @payHalfDayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A day worked shorter than this counts as half a day.'**
+  String get payHalfDayHelp;
+
+  /// No description provided for @payHalfDayShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop\'s rule (off)'**
+  String get payHalfDayShop;
+
+  /// No description provided for @payHalfDayShopIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop\'s rule: {rule}'**
+  String payHalfDayShopIs(String rule);
+
+  /// No description provided for @payNeedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the pay to keep these hours, or clear them.'**
+  String get payNeedAmount;
+
+  /// No description provided for @payEndsBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The punch-out time must be after the punch-in time.'**
+  String get payEndsBeforeStart;
+
+  /// No description provided for @payHalfDayTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'A half day must be shorter than the whole working day.'**
+  String get payHalfDayTooLong;
+
+  /// No description provided for @payHoursFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String payHoursFromTo(String from, String to);
+
+  /// No description provided for @payInviteKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from their first day: {pay}'**
+  String payInviteKept(String pay);
+
+  /// No description provided for @attHoursOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The closing time must be after the opening time.'**
+  String get attHoursOrder;
+
+  /// No description provided for @salLineNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what it is for and the amount.'**
+  String get salLineNeeded;
+
+  /// No description provided for @paySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay and work hours saved'**
+  String get paySaved;
 }
 
 class _AppLocalizationsDelegate

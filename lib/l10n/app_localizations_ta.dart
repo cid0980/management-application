@@ -8949,4 +8949,91 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get lpGapAuto =>
       'ஸ்டிக்கர்களுக்கு இடையிலான இடைவெளி: பிரிண்டர் தானே கண்டுபிடிக்கும்';
+
+  @override
+  String get payHoursTitle => 'சம்பளம் மற்றும் வேலை நேரம்';
+
+  @override
+  String get payHoursOptional =>
+      'விருப்பத்தேர்வு. சம்பளத்தைக் காலியாக விட்டால், பின்னர் அவர்களின் வருகைப் பக்கத்தில் அமைக்கலாம்.';
+
+  @override
+  String get payType => 'சம்பள வகை';
+
+  @override
+  String get payAmountMonthly => 'மாதச் சம்பளம்';
+
+  @override
+  String get payAmountDaily => 'ஒரு நாள் சம்பளம்';
+
+  @override
+  String get payAmountHourly => 'ஒரு மணி நேரச் சம்பளம்';
+
+  @override
+  String get payWorkHoursTitle => 'வேலை நேரம்';
+
+  @override
+  String get payTimesHelp =>
+      'உள்நுழைவு நேரத்திற்குப் பிறகு வந்தால் தாமதம். வெளியேறும் நேரத்திற்குப் பிறகான வேலை கூடுதல் நேரம்.';
+
+  @override
+  String get payPunchIn => 'உள்நுழைவு நேரம்';
+
+  @override
+  String get payPunchOut => 'வெளியேறும் நேரம்';
+
+  @override
+  String payShopTime(String time) {
+    return '$time, கடையின் நேரம்';
+  }
+
+  @override
+  String get payUseShopTime => 'கடையின் நேரத்தைப் பயன்படுத்து';
+
+  @override
+  String get payHalfDay => 'அரை நாள்';
+
+  @override
+  String get payHalfDayHelp =>
+      'இதைவிடக் குறைவாக வேலை செய்த நாள் அரை நாளாகக் கணக்கிடப்படும்.';
+
+  @override
+  String get payHalfDayShop => 'கடையின் விதி (இல்லை)';
+
+  @override
+  String payHalfDayShopIs(String rule) {
+    return 'கடையின் விதி: $rule';
+  }
+
+  @override
+  String get payNeedAmount =>
+      'இந்த நேரங்களைச் சேமிக்க சம்பளத்தை உள்ளிடுங்கள், அல்லது அவற்றை நீக்குங்கள்.';
+
+  @override
+  String get payEndsBeforeStart =>
+      'வெளியேறும் நேரம் உள்நுழைவு நேரத்திற்குப் பிறகு இருக்க வேண்டும்.';
+
+  @override
+  String get payHalfDayTooLong =>
+      'அரை நாள் முழு வேலை நாளைவிடக் குறைவாக இருக்க வேண்டும்.';
+
+  @override
+  String payHoursFromTo(String from, String to) {
+    return '$from முதல் $to வரை';
+  }
+
+  @override
+  String payInviteKept(String pay) {
+    return 'முதல் நாளிலிருந்து சம்பளம்: $pay';
+  }
+
+  @override
+  String get attHoursOrder =>
+      'மூடும் நேரம் திறக்கும் நேரத்திற்குப் பிறகு இருக்க வேண்டும்.';
+
+  @override
+  String get salLineNeeded => 'இது எதற்கு என்றும் தொகையையும் எழுதுங்கள்.';
+
+  @override
+  String get paySaved => 'சம்பளமும் வேலை நேரமும் சேமிக்கப்பட்டன';
 }

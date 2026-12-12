@@ -47,6 +47,16 @@ List<PunchSetup> punchSetupGaps(
   if (needsPay && payRate <= 0) PunchSetup.pay,
 ];
 
+/// Whether a day from [opensAt] to [closesAt] ("HH:mm") can be counted:
+/// either is not set yet, or the closing is after the opening. Closing at or
+/// before opening would start overtime at the punch-in, so every hour of
+/// every day would be paid as overtime.
+bool hoursInOrder(String opensAt, String closesAt) {
+  final o = AttendanceRules.minutesOf(opensAt);
+  final c = AttendanceRules.minutesOf(closesAt);
+  return o == null || c == null || c > o;
+}
+
 /// How a monthly salary is split into a day's pay (Phase 2).
 enum PayDays { d26, d30, month }
 

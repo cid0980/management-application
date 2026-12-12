@@ -116,6 +116,11 @@ class FirebasePhotoUploader implements PhotoUploader {
   /// spending another.
   ({String month, int slot})? _unused;
 
+  /// The shop's monthly photo limit, read once a session rather than before
+  /// every photo (one read and one wait less each time). Read again before
+  /// saying "limit reached", in case it has been raised since.
+  int? _limit;
+
   @override
   bool get isConfigured => shopId.isNotEmpty;
 
@@ -132,6 +137,22 @@ class FirebasePhotoUploader implements PhotoUploader {
     );
     if (file == null) return null;
     onProgress?.call(PhotoStage.shrinking, null);
+    final now = DateTime.now();
+    final month = photoMonthKey(now);
+    // The photo's number is asked of the server while the photo is made
+    // smaller: two waits at the same time, not one after the other. A number
+    // taken for a photo that then fails is kept for the next one ([_unused]).
+    final kept = _unused;
+    final slotFuture =
+        (kept != null && kept.month == month
+                ? Future.value(kept.slot)
+                : _reserveSlot(month))
+            .then((slot) {
+              _unused = (month: month, slot: slot);
+              return slot;
+            });
+    // Its error is read below; not "unhandled" if the photo fails first.
+    slotFuture.ignore();
     final picked = await file.readAsBytes();
     final bytes = await shrinkToFit(
       picked,
@@ -146,13 +167,7 @@ class FirebasePhotoUploader implements PhotoUploader {
       throw const PhotoUploadError('The photo is too big. Try again.');
     }
     onProgress?.call(PhotoStage.uploading, null);
-    final now = DateTime.now();
-    final month = photoMonthKey(now);
-    final kept = _unused;
-    final slot = kept != null && kept.month == month
-        ? kept.slot
-        : await _reserveSlot(month);
-    _unused = (month: month, slot: slot);
+    final slot = await slotFuture;
     final path = 'shops/$shopId/photos/$month/$slot.jpg';
     final user = _auth.currentUser;
     final task = _storage
@@ -192,20 +207,29 @@ class FirebasePhotoUploader implements PhotoUploader {
   /// The next number in this month's counter, taken in one step so two
   /// phones never get the same one. Refused (by the rules too) past the
   /// shop's limit.
-  Future<int> _reserveSlot(String month) async {
-    final limitDoc = await _db.doc('limits/$shopId').get();
-    final limit =
-        (limitDoc.data()?['photosPerMonth'] as num?)?.toInt() ??
-        kDefaultPhotosPerMonth;
+  Future<int> _reserveSlot(String month, {bool fresh = false}) async {
+    if (fresh || _limit == null) {
+      final limitDoc = await _db.doc('limits/$shopId').get();
+      _limit =
+          (limitDoc.data()?['photosPerMonth'] as num?)?.toInt() ??
+          kDefaultPhotosPerMonth;
+    }
+    final limit = _limit!;
     final counter = _db.doc('shops/$shopId/usage/$month');
-    return _db.runTransaction((tx) async {
-      final snap = await tx.get(counter);
-      final current = (snap.data()?['photos'] as num?)?.toInt() ?? 0;
-      final next = nextPhotoSlot(current, limit);
-      if (next == null) throw const PhotoUploadError(kErrPhotoLimit);
-      tx.set(counter, {'photos': next});
-      return next;
-    });
+    try {
+      return await _db.runTransaction((tx) async {
+        final snap = await tx.get(counter);
+        final current = (snap.data()?['photos'] as num?)?.toInt() ?? 0;
+        final next = nextPhotoSlot(current, limit);
+        if (next == null) throw const PhotoUploadError(kErrPhotoLimit);
+        tx.set(counter, {'photos': next});
+        return next;
+      });
+    } on PhotoUploadError {
+      // The limit kept from earlier may be out of date: asked once more.
+      if (!fresh) return _reserveSlot(month, fresh: true);
+      rethrow;
+    }
   }
 }
 

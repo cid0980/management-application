@@ -193,6 +193,58 @@ await check('a stranger reads and writes nothing', async () => {
   await assertFails(setDoc(doc(stranger, A('punches/s1')), myPunch('x')));
 });
 
+console.log('\n--- pay set on an invite (salary.dart, "Pay set on an invite") ---');
+const pay = { basis: 'daily', rate: 700, from: null, overtimePerHour: null,
+  startsAt: '09:00', endsAt: '19:00', halfDayHours: 5 };
+await check('the owner saves pay on an invite', () =>
+  assertSucceeds(setDoc(doc(ownerDb, A('payRates/invite:nila@x.com')), pay)));
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  // Nila has just claimed her invite: she is a member now.
+  await setDoc(doc(db, 'shops/shop-a/members/nila'),
+    { role: 'staff', email: 'nila@x.com' });
+  await setDoc(doc(db, 'shops/shop-a/payRates/invite:kavi@x.com'), pay);
+});
+const nila = env.authenticatedContext('nila', { email: 'Nila@x.com' }).firestore();
+await check('other staff cannot read pay waiting on an invite', async () => {
+  await assertFails(getDoc(doc(ravi, A('payRates/invite:nila@x.com'))));
+  await assertFails(getDoc(doc(nila, A('payRates/invite:kavi@x.com'))));
+});
+await check('the person who joined reads the pay set for her', () =>
+  assertSucceeds(getDoc(doc(nila, A('payRates/invite:nila@x.com')))));
+await check('she cannot give herself a different amount', async () => {
+  await assertFails(setDoc(doc(nila, A('payRates/nila')), { ...pay, rate: 9000 }));
+  await assertFails(setDoc(doc(nila, A('payRates/nila')), { ...pay, startsAt: '11:00' }));
+});
+await check('nor copy it under somebody else', () =>
+  assertFails(setDoc(doc(nila, A('payRates/ravi')), pay)));
+await check('she copies it exactly as her own', () =>
+  assertSucceeds(setDoc(doc(nila, A('payRates/nila')), pay)));
+await check('once: never over pay already set', () =>
+  assertFails(setDoc(doc(nila, A('payRates/nila')), pay)));
+await check('she clears her own waiting pay, not anybody else\'s', async () => {
+  await assertFails(deleteDoc(doc(nila, A('payRates/invite:kavi@x.com'))));
+  await assertSucceeds(deleteDoc(doc(nila, A('payRates/invite:nila@x.com'))));
+});
+await check('staff with no invite pay cannot create their own', () =>
+  assertFails(setDoc(doc(env.authenticatedContext('suresh', { email: 's@x.com' })
+    .firestore(), A('payRates/suresh-2')), pay)));
+await check('a stranger with the invited email but not in the shop: nothing', async () => {
+  const kavi = env.authenticatedContext('kavi', { email: 'kavi@x.com' }).firestore();
+  await assertFails(getDoc(doc(kavi, A('payRates/invite:kavi@x.com'))));
+  await assertFails(setDoc(doc(kavi, A('payRates/kavi')), pay));
+});
+await check('attendance switched off: the copy is refused', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'shops/shop-off/members/nila'),
+      { role: 'staff', email: 'nila@x.com' });
+    await setDoc(doc(db, 'shops/shop-off/payRates/invite:nila@x.com'), pay);
+    await setDoc(doc(db, 'shops/shop-off/attendanceRules/current'), { off: true });
+  });
+  await assertFails(setDoc(doc(nila, 'shops/shop-off/payRates/nila'), pay));
+});
+
 console.log(`\n${passed} passed, ${failed} failed`);
 await env.cleanup();
 process.exit(failed === 0 ? 0 : 1);

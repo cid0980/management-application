@@ -82,7 +82,12 @@ Future<Uint8List> samplePaperPdf(PrintDoc doc, ShopHeader shop) {
         ),
       );
     case PrintDoc.payslip:
-      const rules = AttendanceRules(closesAt: '18:00', overtimePerHour: 60);
+      const rules = AttendanceRules(
+        opensAt: '10:00',
+        closesAt: '18:00',
+        halfDayHours: 4,
+        overtimePerHour: 60,
+      );
       final today = DateTime.now();
       final first = DateTime(today.year, today.month - 1);
       final punches = [

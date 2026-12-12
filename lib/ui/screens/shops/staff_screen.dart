@@ -10,8 +10,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
+import '../../../data/attendance/attendance_repository.dart';
 import '../../../data/attendance/salary_repository.dart';
 import '../../../data/shop_repository.dart';
+import '../../../domain/attendance/attendance_rules.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/shops/membership.dart';
 import '../../../l10n/l10n.dart';
@@ -19,6 +21,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../theme/app_theme.dart';
+import '../attendance/pay_terms_fields.dart';
 
 /// STAFF
 ///
@@ -41,6 +44,14 @@ import '../../theme/app_theme.dart';
 ///
 /// **Nothing is changed without a confirmation.** Removing somebody takes
 /// their access away mid-shift, and the undo is an invite and a sign-in.
+///
+/// **Pay is set as somebody is added.** The invite asks for their pay type
+/// and amount, punch-in and punch-out time, and what counts as a half day
+/// (the same fields as their month page, see pay_terms_fields.dart). It is
+/// kept with the invite and becomes theirs the moment they join, so their
+/// first punch already counts. Each person here shows their pay, and "Pay and
+/// work hours" changes it. Only while attendance is on: with it off the shop
+/// keeps no pay at all (firestore.rules).
 class StaffScreen extends StatelessWidget {
   const StaffScreen({super.key});
 
@@ -51,6 +62,7 @@ class StaffScreen extends StatelessWidget {
     // is no local stand-in for a shop's membership, so the page says so.
     final shops = context.watch<ShopRepository?>();
     final shopId = auth.shopId;
+    final pay = StaffPay.of(context);
 
     if (shops == null || shopId == null) {
       return Center(
@@ -106,6 +118,7 @@ class StaffScreen extends StatelessWidget {
                     members: members,
                     shopId: shopId,
                     shops: shops,
+                    pay: pay,
                   ),
                 const SizedBox(height: 24),
                 Row(
@@ -121,9 +134,11 @@ class StaffScreen extends StatelessWidget {
                         context,
                         shops: shops,
                         shopId: shopId,
-                        shopName: '',
+                        // Carried on the invite (it was always sent empty).
+                        shopName: auth.shopName ?? '',
                         me: me,
                         members: members,
+                        pay: pay,
                       ),
                       icon: const Icon(SolarIconsOutline.userPlus),
                       label: Text(context.l10n.invite),
@@ -157,9 +172,22 @@ class StaffScreen extends StatelessWidget {
                           child: Text(invite.email, maxLines: 1),
                         ),
                         subtitle: Text(
-                          context.l10n.claimedOnFirstSignIn(
-                            roleLabel(context, invite.role),
-                          ),
+                          [
+                            context.l10n.claimedOnFirstSignIn(
+                              roleLabel(context, invite.role),
+                            ),
+                            // The pay set while inviting, so the owner can
+                            // see it was kept.
+                            if (pay?.salary.invitePay[invite.email] != null)
+                              context.l10n.payInviteKept(
+                                payTermsLine(
+                                  context.l10n,
+                                  pay!.salary.invitePay[invite.email]!,
+                                  pay.rules,
+                                ),
+                              ),
+                          ].join('\n'),
+                          key: Key('invite-sub-${invite.email}'),
                         ),
                         trailing: IconButton(
                           tooltip: context.l10n.withdraw,
@@ -204,10 +232,13 @@ class StaffScreen extends StatelessWidget {
     required String shopName,
     required ShopMember? me,
     required List<ShopMember> members,
+    required StaffPay? pay,
   }) async {
     final controller = TextEditingController();
     var role = ShopRole.staff;
     String? emailError;
+    final draft = PayTermsDraft();
+    String? payError;
 
     final send = await showInputSheet<bool>(
       context: context,
@@ -252,6 +283,33 @@ class StaffScreen extends StatelessWidget {
                     : context.l10n.staffRoleStaffShort,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              if (pay != null) ...[
+                const SizedBox(height: 12),
+                const Divider(),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    context.l10n.payHoursTitle,
+                    key: const Key('invite-pay-title'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    context.l10n.payHoursOptional,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                PayTermsFields(
+                  draft: draft,
+                  shop: pay.rules,
+                  error: payError,
+                  onChanged: () => setState(() => payError = null),
+                ),
+              ],
             ],
           ),
           actions: [
@@ -280,6 +338,20 @@ class StaffScreen extends StatelessWidget {
                   );
                   return;
                 }
+                // The pay is checked too: a wrong time is said here, not
+                // found out on their first payslip.
+                if (pay != null) {
+                  final wrong = payTermsError(
+                    context.l10n,
+                    draft,
+                    pay.rules,
+                    optional: true,
+                  );
+                  if (wrong != null) {
+                    setState(() => payError = wrong);
+                    return;
+                  }
+                }
                 Navigator.pop(context, true);
               },
               child: Text(context.l10n.saveInvite),
@@ -289,6 +361,7 @@ class StaffScreen extends StatelessWidget {
       ),
     );
 
+    final rate = pay != null && !draft.isEmpty ? draft.toRate('') : null;
     if (send != true || !context.mounted) return;
 
     final result = await whileBusy(
@@ -300,6 +373,7 @@ class StaffScreen extends StatelessWidget {
         role: role,
         actor: me,
         existing: members,
+        pay: rate,
       ),
     );
     if (context.mounted) {
@@ -319,6 +393,31 @@ String roleLabel(BuildContext context, ShopRole role) => switch (role) {
   ShopRole.admin => context.l10n.roleAdmin,
   ShopRole.staff => context.l10n.roleStaff,
 };
+
+/// The pay side of the staff page: there only while attendance is on and the
+/// shop's pay is kept (the owner's phone; see the class note on StaffScreen).
+class StaffPay {
+  const StaffPay(this.salary, this.rules);
+
+  final SalaryRepository salary;
+
+  /// The shop's attendance rules: what an empty time means.
+  final AttendanceRules rules;
+
+  static StaffPay? of(BuildContext context) {
+    try {
+      final attendance = context.watch<AttendanceRepository>();
+      if (!attendance.enabled) return null;
+      final salary = context.watch<SalaryRepository>();
+      // Starts the pay readers, which also hand pay waiting on an invite to
+      // whoever has joined (SalaryRepository.applyInvitePay).
+      salary.load();
+      return StaffPay(salary, attendance.rules);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+}
 
 void _say(BuildContext context, MemberResult result, {String? okMessage}) {
   final message = result.ok
@@ -414,6 +513,7 @@ class _MemberCard extends StatelessWidget {
     required this.members,
     required this.shopId,
     required this.shops,
+    this.pay,
   });
 
   final ShopMember member;
@@ -421,10 +521,12 @@ class _MemberCard extends StatelessWidget {
   final List<ShopMember> members;
   final String shopId;
   final ShopRepository shops;
+  final StaffPay? pay;
 
   @override
   Widget build(BuildContext context) {
     final isMe = member.uid == me?.uid;
+    final rate = pay?.salary.rates[member.uid];
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -452,9 +554,21 @@ class _MemberCard extends StatelessWidget {
                 if (isMe) context.l10n.you,
               ].join(' · '),
             ),
+            // Their pay and hours (staff: "No pay set yet" until it is,
+            // since they cannot punch without it).
+            if (pay != null && (rate != null || !member.isAdmin))
+              Text(
+                rate == null
+                    ? context.l10n.salNoRate
+                    : payTermsLine(context.l10n, rate, pay!.rules),
+                key: Key('member-pay-${member.uid}'),
+                style: rate == null
+                    ? TextStyle(color: Theme.of(context).colorScheme.error)
+                    : null,
+              ),
           ],
         ),
-        isThreeLine: member.email.isNotEmpty,
+        isThreeLine: member.email.isNotEmpty || pay != null,
         trailing: IconButton(
           key: Key('member-actions-${member.uid}'),
           tooltip: context.l10n.memberActionsFor(member.label),
@@ -467,6 +581,18 @@ class _MemberCard extends StatelessWidget {
               builder: (sheet) => PickSheet(
                 title: Text(member.label),
                 children: [
+                  if (pay != null)
+                    ListTile(
+                      key: const Key('member-pay'),
+                      leading: const Icon(SolarIconsOutline.banknote),
+                      title: Text(context.l10n.payHoursTitle),
+                      subtitle: Text(
+                        rate == null
+                            ? context.l10n.salNoRate
+                            : payTermsLine(context.l10n, rate, pay!.rules),
+                      ),
+                      onTap: () => Navigator.of(sheet).pop('pay'),
+                    ),
                   // A blocked choice stays visible, greyed, with the reason
                   // under it — the only admin cannot demote or remove
                   // themselves (report 2, "for you to check").
@@ -541,6 +667,23 @@ class _MemberCard extends StatelessWidget {
   }
 
   Future<void> _choose(BuildContext context, String choice) async {
+    final staffPay = pay;
+    if (choice == 'pay' && staffPay != null) {
+      final rate = await showPayTermsSheet(
+        context,
+        uid: member.uid,
+        shop: staffPay.rules,
+        current: staffPay.salary.rates[member.uid],
+        title: context.l10n.payHoursTitle,
+      );
+      if (rate == null || !context.mounted) return;
+      await staffPay.salary.setRate(rate);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.paySaved)));
+      }
+      return;
+    }
     if (choice.startsWith('role:')) {
       final role = choice == 'role:${ShopRole.admin.name}'
           ? ShopRole.admin

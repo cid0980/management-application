@@ -20,6 +20,7 @@ import 'firestore_errors.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../domain/attendance/salary.dart';
 import '../domain/shops/membership.dart';
 import '../domain/shops/shop.dart';
 import 'firestore_paths.dart';
@@ -79,6 +80,9 @@ abstract class ShopRepository extends ChangeNotifier {
   Stream<List<FormerMember>> watchFormerMembers(String shopId) =>
       Stream.value(const <FormerMember>[]);
 
+  /// Invites [email]. [pay], when given, is the pay and hours the person
+  /// will have from the day they join (see "Pay set on an invite" in
+  /// salary.dart): saved together with the invite, or neither is.
   Future<MemberResult> invite({
     required String shopId,
     required String shopName,
@@ -86,6 +90,7 @@ abstract class ShopRepository extends ChangeNotifier {
     required ShopRole role,
     required ShopMember? actor,
     required List<ShopMember> existing,
+    PayRate? pay,
   });
 
   Future<MemberResult> withdrawInvite({
@@ -262,6 +267,7 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     required ShopRole role,
     required ShopMember? actor,
     required List<ShopMember> existing,
+    PayRate? pay,
   }) async {
     final block = inviteBlockFor(
       actor: actor,
@@ -271,6 +277,7 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     if (block != null) return MemberResult.refused(block);
 
     final key = normalizeEmail(email);
+    final waitingPay = _scope(shopId).payRates.doc(invitePayId(key));
     final invite = ShopInvite(
       email: key,
       role: role,
@@ -282,14 +289,32 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
 
     try {
       // Both copies, in one batch — see the library note on why there are two.
+      // The pay goes in the same batch: an invite saved without the pay the
+      // owner typed would look done and pay nothing.
       final batch = _db.batch();
       batch.set(_scope(shopId).invite(key), invite.toMap());
       batch.set(pendingInvite(_db, key), invite.toMap());
+      if (pay != null) {
+        batch.set(waitingPay, pay.copyFor(invitePayId(key)).toMap());
+      }
       await batch.commit();
-      return const MemberResult.ok();
     } catch (e) {
       return MemberResult.failed('Could not send the invite. ${plainError(e)}');
     }
+    // The same address invited again without pay: pay left from the first
+    // invite must not be handed to them. Not in the batch, because a shop
+    // with attendance switched off may not touch pay at all (firestore.rules)
+    // and that must not stop the invite.
+    if (pay == null) await _quietly(waitingPay.delete());
+    return const MemberResult.ok();
+  }
+
+  /// A write whose failure changes nothing for the person: tried, and
+  /// forgotten if refused or slow.
+  static Future<void> _quietly(Future<void> write) async {
+    try {
+      await write.timeout(const Duration(seconds: 5));
+    } catch (_) {}
   }
 
   @override
@@ -309,12 +334,15 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
       // join after the owner thought they had withdrawn it.
       batch.delete(pendingInvite(_db, key));
       await batch.commit();
-      return const MemberResult.ok();
     } catch (e) {
       return MemberResult.failed(
         'Could not withdraw the invite. ${plainError(e)}',
       );
     }
+    // And the pay set on it, so a later invite to the same address does not
+    // inherit it (outside the batch for the reason given in [invite]).
+    await _quietly(_scope(shopId).payRates.doc(invitePayId(key)).delete());
+    return const MemberResult.ok();
   }
 
   @override

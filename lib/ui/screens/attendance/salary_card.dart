@@ -27,6 +27,7 @@ import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
+import 'pay_terms_fields.dart';
 
 /// THE MONTH'S PAY, under a person's month sheet.
 ///
@@ -42,13 +43,23 @@ class SalaryCard extends StatefulWidget {
     required this.month,
     required this.summary,
     required this.rules,
+    this.role = '',
   });
 
   final String uid;
   final String name;
+
+  /// What they are in the shop ("Staff"), printed on the payslip.
+  final String role;
   final int year;
   final int month;
+
+  /// The month read with this person's own hours (see [rules]).
   final MonthSummary summary;
+
+  /// The SHOP's rules. The person's own punch-in, punch-out and half day
+  /// come from their pay ([PayRate.rulesFor]); the sheet that sets them
+  /// shows the shop's beside each box.
   final AttendanceRules rules;
 
   @override
@@ -124,6 +135,7 @@ class _SalaryCardState extends State<SalaryCard> {
         ..addAll(saved?.lines ?? const []);
     }
     final rate = repo.rates[widget.uid];
+    final rules = rulesForPerson(widget.rules, rate);
     final monthAdvances = repo.advances
         .where(
           (a) =>
@@ -139,7 +151,7 @@ class _SalaryCardState extends State<SalaryCard> {
             year: widget.year,
             month: widget.month,
             rate: rate,
-            rules: widget.rules,
+            rules: rules,
             summary: widget.summary,
             advances: monthAdvances,
             lines: List.of(_lines),
@@ -174,15 +186,15 @@ class _SalaryCardState extends State<SalaryCard> {
                     // the rate set since (A5.5).
                     saved != null && saved.paid
                         ? l10n.salRateIs(
-                            _basisName(context, saved.basis),
+                            basisName(l10n, saved.basis),
                             rupees(saved.rate),
                           )
                         : rate == null
                         ? l10n.salNoRate
-                        : l10n.salRateIs(
-                            _basisName(context, rate.basis),
-                            rupees(rate.rate),
-                          ),
+                        // With their own hours, so the owner sees what the
+                        // late marks and overtime below are counted from.
+                        : payTermsLine(l10n, rate, widget.rules),
+                    key: const Key('salary-rate-line'),
                   ),
                 ),
                 if (isAdmin)
@@ -254,7 +266,13 @@ class _SalaryCardState extends State<SalaryCard> {
                         'payslip-${widget.name}-${widget.year}-${widget.month}',
                     build: (shop, _) => buildPayslipsPdf(
                       shop: shop,
-                      slips: [Payslip(name: widget.name, month: shown)],
+                      slips: [
+                        Payslip(
+                          name: widget.name,
+                          role: widget.role,
+                          month: shown,
+                        ),
+                      ],
                     ),
                   ),
                   icon: const Icon(SolarIconsOutline.printer),
@@ -423,111 +441,15 @@ class _SalaryCardState extends State<SalaryCard> {
     ),
   );
 
-  static String _basisName(BuildContext context, PayBasis b) => switch (b) {
-    PayBasis.monthly => context.l10n.salMonthly,
-    PayBasis.daily => context.l10n.salDaily,
-    PayBasis.hourly => context.l10n.salHourly,
-  };
-
   Future<void> _setRate(SalaryRepository repo, PayRate? current) async {
-    var basis = current?.basis ?? PayBasis.monthly;
-    final amount = TextEditingController(
-      text: current == null ? '' : formatIndianNumber(current.rate),
+    final rate = await showPayTermsSheet(
+      context,
+      uid: widget.uid,
+      shop: widget.rules,
+      current: current,
     );
-    final overtime = TextEditingController(
-      text: current?.overtimePerHour == null
-          ? ''
-          : formatIndianNumber(current!.overtimePerHour!),
-    );
-    String? err;
-    final ok = await showInputSheet<bool>(
-      context: context,
-      builder: (sheet) => StatefulBuilder(
-        builder: (sheet, set) => InputSheet(
-          title: Text(sheet.l10n.salSetRate),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ChoiceRow<PayBasis>(
-                key: const Key('salary-basis'),
-                values: PayBasis.values,
-                selected: basis,
-                labelOf: (b) => _basisName(sheet, b),
-                onPicked: (b) => set(() => basis = b),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                switch (basis) {
-                  PayBasis.monthly => sheet.l10n.salBasisMonthlyHelp,
-                  PayBasis.daily => sheet.l10n.salBasisDailyHelp,
-                  PayBasis.hourly => sheet.l10n.salBasisHourlyHelp,
-                },
-                key: const Key('salary-basis-help'),
-                style: Theme.of(sheet).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                sheet.l10n.salBasisHint,
-                style: Theme.of(sheet).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('salary-rate'),
-                controller: amount,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                decoration: InputDecoration(
-                  label: FieldLabel(sheet.l10n.salRate, required: true),
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                  errorText: err,
-                ),
-                onChanged: (_) => set(() => err = null),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('salary-overtime'),
-                controller: overtime,
-                keyboardType: moneyKeyboard,
-                inputFormatters: moneyInput(),
-                decoration: InputDecoration(
-                  labelText: sheet.l10n.salOvertimeRate,
-                  helperText: sheet.l10n.salOvertimeHelp,
-                  helperMaxLines: 3,
-                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            FilledButton(
-              key: const Key('salary-rate-save'),
-              onPressed: () {
-                // Said, not refused in silence (sweep after report 2).
-                if (asAmount(amount.text) <= 0) {
-                  set(() => err = sheet.l10n.amountNeeded);
-                  return;
-                }
-                Navigator.of(sheet).pop(true);
-              },
-              child: Text(sheet.l10n.save),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (ok != true) return;
-    await repo.setRate(
-      PayRate(
-        uid: widget.uid,
-        basis: basis,
-        rate: asAmount(amount.text),
-        from: DateTime.now(),
-        // Empty: the shop's rate. Typed (even 0): this person's own.
-        overtimePerHour: overtime.text.trim().isEmpty
-            ? null
-            : asAmount(overtime.text),
-      ),
-    );
+    if (rate == null) return;
+    await repo.setRate(rate);
   }
 
   Future<void> _advance(SalaryRepository repo) async {
@@ -607,6 +529,7 @@ class _SalaryCardState extends State<SalaryCard> {
     final label = TextEditingController();
     final amount = TextEditingController();
     var plus = true;
+    String? err;
     final ok = await showInputSheet<bool>(
       context: context,
       builder: (sheet) => StatefulBuilder(
@@ -639,7 +562,10 @@ class _SalaryCardState extends State<SalaryCard> {
                 decoration: InputDecoration(
                   label: FieldLabel(sheet.l10n.amount, required: true),
                   prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText: err,
+                  errorMaxLines: 2,
                 ),
+                onChanged: (_) => set(() => err = null),
               ),
             ],
           ),
@@ -647,7 +573,10 @@ class _SalaryCardState extends State<SalaryCard> {
             FilledButton(
               key: const Key('line-save'),
               onPressed: () {
+                // Said, not refused in silence: the button used to do
+                // nothing at all with a box left empty.
                 if (label.text.trim().isEmpty || asAmount(amount.text) <= 0) {
+                  set(() => err = sheet.l10n.salLineNeeded);
                   return;
                 }
                 Navigator.of(sheet).pop(true);

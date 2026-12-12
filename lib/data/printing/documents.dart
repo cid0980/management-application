@@ -24,7 +24,9 @@ import 'package:barcode/barcode.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../domain/common/dates.dart' show formatTime12;
 import '../../domain/common/money.dart';
+import '../../domain/attendance/attendance_rules.dart';
 import '../../domain/attendance/salary.dart';
 import '../../domain/customers/customer.dart' show kIdTypes;
 import '../../domain/customers/id_proof.dart' show splitIdProof;
@@ -1854,6 +1856,19 @@ Future<Uint8List> buildPayslipsPdf({
       PayBasis.daily => '${rupees(m.rate)} a day',
       PayBasis.hourly => '${rupees(m.rate)} an hour',
     };
+    // The hours this month was worked out with (the person's own, where
+    // they have them: SalaryMonth keeps the rules it used).
+    final used = AttendanceRules.fromMap(m.rules);
+    String? clock(int? minute) => minute == null
+        ? null
+        : formatTime12(DateTime(2026, 1, 1, minute ~/ 60, minute % 60));
+    final starts = clock(used.opensMinute), ends = clock(used.closesMinute);
+    final hoursWord = starts != null && ends != null
+        ? '$starts to $ends'
+        : 'Not set';
+    final halfDayWord = used.halfDayHours > 0
+        ? 'Under ${_plain(used.halfDayHours)} h'
+        : 'Not counted';
     pw.Widget money(String label, num amount, {bool bold = false}) => _totalRow(
       label,
       amount < 0 ? '- ${rupees(-amount)}' : rupees(amount),
@@ -1881,6 +1896,8 @@ Future<Uint8List> buildPayslipsPdf({
                 ('Role', slip.role),
                 ('Pay type', basisWord),
                 ('Rate', rateWord),
+                ('Work hours', hoursWord),
+                ('Half day', halfDayWord),
               ]),
             ]),
             pw.SizedBox(height: 6),
@@ -1949,7 +1966,13 @@ Future<Uint8List> buildPayslipsPdf({
             ),
             pw.SizedBox(height: 4),
             pw.Text(
-              m.paid
+              // A month that ended owing is closed, not paid: what is owed
+              // comes off the next month. It used to print "Paid on ... by
+              // Carried".
+              m.paid && m.method == kCarried
+                  ? 'Closed on ${_dayOf(m.paidAt)}: ${rupees(-m.net)} owed, '
+                        "taken off next month's pay"
+                  : m.paid
                   ? 'Paid on ${_dayOf(m.paidAt)}'
                         '${m.method.isEmpty ? '' : ' by ${m.method}'}'
                   : 'Not paid yet',

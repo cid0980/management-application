@@ -1,4 +1,5 @@
 import '../../domain/attendance/attendance_rules.dart';
+import '../../domain/attendance/salary.dart' show PayRate;
 import '../../domain/attendance/punch.dart';
 import '../../domain/attendance/punch_checks.dart';
 import 'attendance_repository.dart';
@@ -66,9 +67,18 @@ Future<PunchResult> punchNow({
   /// Staff need a pay rate before they can punch; the owner does not.
   bool needsPay = false,
   num payRate = 0,
+
+  /// This person's rules (the shop's with their own hours, see
+  /// [PayRate.rulesFor]): a person with their own punch-in and punch-out
+  /// times can punch even before the shop's hours are set.
+  AttendanceRules? personRules,
 }) async {
   final AttendanceRules rules = repo.rules;
-  final gaps = punchSetupGaps(rules, needsPay: needsPay, payRate: payRate);
+  final gaps = punchSetupGaps(
+    personRules ?? rules,
+    needsPay: needsPay,
+    payRate: payRate,
+  );
   if (gaps.isNotEmpty) {
     return PunchResult(PunchOutcome.notSetUp, gaps: gaps);
   }

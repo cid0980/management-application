@@ -83,6 +83,11 @@ const String kSupplierPurchases = 'supplierPurchases';
 const String kPushTokens = 'pushTokens';
 const String kPushStatus = 'pushStatus';
 
+/// Each person's pay and own hours, by uid; pay set on an invite waits here
+/// under `invite:<email>` until the person joins (salary.dart). Only the
+/// owner reads them all; a person reads their own (firestore.rules).
+const String kPayRates = 'payRates';
+
 /// What the Salary card writes (a paid month, an advance): admin-only on the
 /// server, so staff cannot read what a colleague is paid. Everything else
 /// the shop spends stays in [kExpenses].
@@ -150,6 +155,8 @@ class ShopScope {
       collection(kExpenses);
   CollectionReference<Map<String, dynamic>> get payrollExpenses =>
       collection(kPayrollExpenses);
+  CollectionReference<Map<String, dynamic>> get payRates =>
+      collection(kPayRates);
   CollectionReference<Map<String, dynamic>> get labelRegistry =>
       collection(kLabelRegistry);
 
