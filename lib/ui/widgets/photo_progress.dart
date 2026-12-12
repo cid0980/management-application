@@ -39,10 +39,7 @@ double? photoOverall(PhotoStage stage, double? fraction) => switch (stage) {
 /// how long it takes to get most of the way there.
 ({double ceiling, Duration over}) photoCreep(PhotoStage stage) =>
     switch (stage) {
-      PhotoStage.shrinking => (
-        ceiling: 0.18,
-        over: const Duration(seconds: 6),
-      ),
+      PhotoStage.shrinking => (ceiling: 0.18, over: const Duration(seconds: 6)),
       PhotoStage.uploading => (
         ceiling: 0.78,
         over: const Duration(seconds: 20),

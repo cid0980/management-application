@@ -24,6 +24,49 @@ class _Slow implements PhotoUploader {
     onProgress(PhotoStage.shrinking, null);
     return upload.future;
   }
+
+  @override
+  Future<int> pickManyAndUpload({
+    required int limit,
+    required Future<void> Function(String url) onEach,
+    PhotoProgress? onProgress,
+    PhotoCount? onCount,
+  }) async => 0;
+}
+
+/// Hands back [count] photos chosen at once; [failAt] (from 1) fails.
+class _Batch implements PhotoUploader {
+  _Batch(this.count, {this.failAt});
+  final int count;
+  final int? failAt;
+  int? askedLimit;
+  final step = <Completer<void>>[];
+  @override
+  bool get isConfigured => true;
+  @override
+  Future<String?> pickAndUpload({
+    required bool camera,
+    PhotoProgress? onProgress,
+  }) async => null;
+  @override
+  Future<int> pickManyAndUpload({
+    required int limit,
+    required Future<void> Function(String url) onEach,
+    PhotoProgress? onProgress,
+    PhotoCount? onCount,
+  }) async {
+    askedLimit = limit;
+    for (var i = 1; i <= count; i++) {
+      onCount?.call(i, count);
+      onProgress?.call(PhotoStage.uploading, 0.5);
+      final c = Completer<void>();
+      step.add(c);
+      await c.future;
+      if (i == failAt) throw const PhotoUploadError('No internet.');
+      await onEach('fs://shops/s/photos/202612/$i.jpg');
+    }
+    return count;
+  }
 }
 
 void main() {
@@ -119,6 +162,77 @@ void main() {
     expect(percent(), lessThanOrEqualTo(78));
   });
 
+  Future<void> openGallery(
+    WidgetTester tester,
+    PhotoUploader uploader,
+    List<String> added,
+  ) async {
+    tester.view.physicalSize = const Size(540, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      Provider<PhotoUploader>.value(
+        value: uploader,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: PhotoStrip(
+              photos: const [],
+              onAdd: (u) async => added.add(u),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('photo-empty-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose photos from gallery (up to 10)'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('photo-choose')));
+    await tester.pump();
+  }
+
+  testWidgets('several photos chosen at once go up one after another, '
+      'each saved as it lands (owner: upload many at once)', (tester) async {
+    final uploader = _Batch(3);
+    final added = <String>[];
+    await openGallery(tester, uploader, added);
+    expect(uploader.askedLimit, kMaxPhotosAtOnce);
+    expect(find.text('1 of 3'), findsOneWidget);
+    uploader.step[0].complete();
+    await tester.pump();
+    await tester.pump();
+    expect(added, hasLength(1));
+    expect(find.text('2 of 3'), findsOneWidget);
+    uploader.step[1].complete();
+    await tester.pump();
+    await tester.pump();
+    uploader.step[2].complete();
+    await tester.pumpAndSettle();
+    expect(added, [
+      'fs://shops/s/photos/202612/1.jpg',
+      'fs://shops/s/photos/202612/2.jpg',
+      'fs://shops/s/photos/202612/3.jpg',
+    ]);
+    expect(find.text('3 photos saved'), findsOneWidget);
+    expect(find.byKey(const Key('photo-batch')), findsNothing);
+  });
+
+  testWidgets('one of a batch fails: the ones already up are kept and it '
+      'says how many were saved', (tester) async {
+    final uploader = _Batch(3, failAt: 2);
+    final added = <String>[];
+    await openGallery(tester, uploader, added);
+    uploader.step[0].complete();
+    await tester.pump();
+    await tester.pump();
+    uploader.step[1].complete();
+    await tester.pumpAndSettle();
+    expect(added, ['fs://shops/s/photos/202612/1.jpg']);
+    expect(find.textContaining('1 of 3 photos saved.'), findsOneWidget);
+    expect(find.byKey(const Key('photo-batch')), findsNothing);
+  });
+
   testWidgets('with animations off it shows only what is known', (
     tester,
   ) async {
@@ -128,9 +242,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: PhotoProgressBody(stage: PhotoStage.uploading),
-          ),
+          home: Scaffold(body: PhotoProgressBody(stage: PhotoStage.uploading)),
         ),
       ),
     );

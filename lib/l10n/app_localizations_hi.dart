@@ -8890,4 +8890,31 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get paySaved => 'वेतन और काम के घंटे सेव हो गए';
+
+  @override
+  String photoChooseMany(int count) {
+    return 'गैलरी से फ़ोटो चुनें ($count तक)';
+  }
+
+  @override
+  String photoBatch(int number, int count) {
+    return '$count में से $number';
+  }
+
+  @override
+  String photosSaved(int count) {
+    return '$count फ़ोटो सेव हो गईं';
+  }
+
+  @override
+  String photosSavedSome(int saved, int count, String reason) {
+    return '$count में से $saved फ़ोटो सेव हुईं। $reason';
+  }
+
+  @override
+  String get compatibleModels => 'किन मॉडलों में लगता है';
+
+  @override
+  String get compatibleModelsHelp =>
+      'हर मॉडल के बाद स्पेस दबाएँ: T12, T67. सर्च में इन्हीं से सामान मिलेगा।';
 }

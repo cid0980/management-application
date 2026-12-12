@@ -191,7 +191,8 @@ SearchHit productHit(Product p, [String query = '']) => SearchHit(
   kind: HitKind.product,
   id: p.id,
   title: p.title,
-  subtitle: '₹${p.sellingPrice}',
+  // The models it fits, when it has them: found by "t12", it says why.
+  subtitle: _join(['₹${p.sellingPrice}', p.compatibleModels.join(', ')]),
   route: '/products/${p.id}',
   exact: _same(query, [p.sku]),
 );

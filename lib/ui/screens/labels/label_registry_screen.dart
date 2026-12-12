@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/label_repository.dart';
+import '../../../app/nav.dart' show openPage;
 import '../../../data/print_server.dart';
 import '../../../domain/labels/label_entry.dart';
 import '../../../domain/common/money.dart';
@@ -12,6 +12,7 @@ import '../../../l10n/display_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/busy.dart';
+import '../../widgets/shop_ui.dart' show SearchMemory;
 import '../../theme/label_above_border.dart' show boxIcon;
 
 /// THE LABEL REGISTRY
@@ -31,7 +32,15 @@ class LabelRegistryScreen extends StatefulWidget {
 }
 
 class _LabelRegistryScreenState extends State<LabelRegistryScreen> {
-  String _query = '';
+  // Open a record from a label and come back: the number is still here.
+  String _query = SearchMemory.read('labels');
+  late final _search = TextEditingController(text: _query);
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +99,7 @@ class _LabelRegistryScreenState extends State<LabelRegistryScreen> {
           child: TextField(
             textInputAction: TextInputAction.search,
             key: const Key('label-search'),
+            controller: _search,
             decoration: InputDecoration(
               prefixIcon: boxIcon(
                 const Icon(SolarIconsOutline.magnifier, size: 20),
@@ -98,6 +108,7 @@ class _LabelRegistryScreenState extends State<LabelRegistryScreen> {
             ),
             onChanged: (v) {
               setState(() => _query = v);
+              SearchMemory.write('labels', v);
               // Only the latest labels are on the phone; a typed number is
               // looked up on the server so an old sticker is still found.
               final n = int.tryParse(v.trim());
@@ -211,7 +222,9 @@ class _LabelRow extends StatelessWidget {
               key: Key('open-${entry.number}'),
               tooltip: context.l10n.openTheRecord,
               icon: const Icon(SolarIconsOutline.squareArrowRightUp),
-              onPressed: () => context.go(view!.route!),
+              // On top of this list: Back comes back here, to the same
+              // search, not to the record's own list.
+              onPressed: () => openPage(context, view!.route!),
             ),
         ],
       ),

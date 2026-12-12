@@ -9126,4 +9126,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paySaved => 'Pay and work hours saved';
+
+  @override
+  String photoChooseMany(int count) {
+    return 'Choose photos from gallery (up to $count)';
+  }
+
+  @override
+  String photoBatch(int number, int count) {
+    return '$number of $count';
+  }
+
+  @override
+  String photosSaved(int count) {
+    return '$count photos saved';
+  }
+
+  @override
+  String photosSavedSome(int saved, int count, String reason) {
+    return '$saved of $count photos saved. $reason';
+  }
+
+  @override
+  String get compatibleModels => 'Compatible models';
+
+  @override
+  String get compatibleModelsHelp =>
+      'Press space after each model: T12, T67. Search finds the product by these.';
 }

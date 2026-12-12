@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import 'root_messenger.dart';
+import '../../domain/products/compatible_models.dart' show typeModelList;
 
 /// WHAT A NUMBER BOX ACCEPTS — ONE RULE FOR THE WHOLE APP
 ///
@@ -239,3 +240,19 @@ class _PhoneFormatter extends TextInputFormatter {
     );
   }
 }
+
+/// The phone models a product fits: a space or comma after a model becomes
+/// ", " (owner: "auto comma after entering like t12, t67"). The rules are in
+/// compatible_models.dart.
+TextInputFormatter modelListInput() =>
+    TextInputFormatter.withFunction((old, next) {
+      final cursor = next.selection.isValid
+          ? next.selection.extentOffset
+          : next.text.length;
+      final typed = typeModelList(old.text, next.text, cursor);
+      if (typed.text == next.text && typed.cursor == cursor) return next;
+      return TextEditingValue(
+        text: typed.text,
+        selection: TextSelection.collapsed(offset: typed.cursor),
+      );
+    });

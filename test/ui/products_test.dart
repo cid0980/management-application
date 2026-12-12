@@ -185,6 +185,26 @@ void main() {
       expect(find.text('Spigen Fast charger'), findsOneWidget);
       expect(find.text('Spigen Tempered glass'), findsNothing);
     });
+
+    testWidgets('search finds a product by a model it fits', (tester) async {
+      await pumpProducts(
+        tester,
+        const ProductListScreen(),
+        seed: [
+          const Product(
+            id: 'a',
+            name: 'Back cover',
+            brand: 'Spigen',
+            compatibleModels: ['T12', 'T67'],
+          ),
+          _p('b', name: 'Fast charger'),
+        ],
+      );
+      await tester.enterText(find.byKey(const Key('product-search')), 't67');
+      await tester.pumpAndSettle();
+      expect(find.text('Spigen Back cover'), findsOneWidget);
+      expect(find.text('Spigen Fast charger'), findsNothing);
+    });
   });
 
   testWidgets('the Name box starts each word with a capital, like the other '
@@ -221,6 +241,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(h.products.products.single.stockCount, 0);
       expect(h.products.products.single.sellingPrice, 249);
+    });
+
+    testWidgets('Compatible models: a space after each model makes the '
+        'comma, and the product is saved with the list (owner request)', (
+      tester,
+    ) async {
+      final h = await openForm(tester);
+      final box = find.byKey(const Key('product-compatibleModels'));
+      String shown() => tester.widget<TextField>(box).controller!.text;
+      // Key by key, as a keyboard types it.
+      for (final typed in ['T', 'T1', 'T12', 'T12 ']) {
+        await tester.enterText(box, typed);
+      }
+      expect(shown(), 'T12, ');
+      await tester.enterText(box, 'T12, T67');
+      await tester.enterText(box, 'T12, T67 ');
+      await tester.pump();
+      expect(shown(), 'T12, T67, ');
+      expect(tester.widget<TextField>(box).autocorrect, isFalse);
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(h.products.products.single.compatibleModels, ['T12', 'T67']);
     });
 
     testWidgets('an opening stock is the first delivery: the count starts '

@@ -39,6 +39,7 @@ import '../../../data/print_server.dart';
 import '../../../data/product_repository.dart';
 import '../../../domain/labels/label_target.dart';
 import '../../../domain/common/money.dart';
+import '../../../domain/products/compatible_models.dart';
 import '../../../domain/products/product.dart';
 import '../../../domain/products/stock_level.dart';
 import '../../../domain/products/stock_movement.dart';
@@ -170,6 +171,9 @@ class ProductDetailScreen extends StatelessWidget {
                 ? context.l10n.notCategorised
                 : product.category,
             context.l10n.variant: product.variant,
+            context.l10n.compatibleModels: modelListText(
+              product.compatibleModels,
+            ),
             context.l10n.colour: product.colour,
             'SKU': product.sku,
             context.l10n.supplier: product.supplier,

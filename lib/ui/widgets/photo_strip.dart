@@ -30,6 +30,11 @@ import '../theme/app_theme.dart';
 /// **An upload says what it is doing.** Taking a photo, shrinking it and
 /// sending it take a few seconds on shop wifi; the slot shows each step and
 /// how far the upload has got, then "Photo saved".
+///
+/// **Several at once from the gallery.** "Choose photos from gallery" lets
+/// the person tick up to [kMaxPhotosAtOnce]; they go up one after another,
+/// the tile saying which one ("2 of 5"), and each is on the record as soon
+/// as it is up — a dropped connection keeps the ones already sent.
 class PhotoStrip extends StatefulWidget {
   const PhotoStrip({
     super.key,
@@ -68,6 +73,10 @@ class _PhotoStripState extends State<PhotoStrip> {
   /// The upload under way, if any: its step and how far it has got.
   PhotoStage? _stage;
   double? _fraction;
+
+  /// Which photo of a batch is going up (from 1), and how many there are.
+  /// Null for a single photo.
+  (int, int)? _batch;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +139,7 @@ class _PhotoStripState extends State<PhotoStrip> {
                         key: Key('${widget.keyPrefix}-uploading'),
                         stage: _stage!,
                         fraction: _fraction,
+                        batch: _batch,
                       ),
                     ),
                   for (var i = 0; i < empty; i++)
@@ -153,8 +163,9 @@ class _PhotoStripState extends State<PhotoStrip> {
     final messenger = ScaffoldMessenger.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final l10n = context.l10n;
-    final camera = await pickPhotoSource(context);
+    final camera = await pickPhotoSource(context, many: kMaxPhotosAtOnce);
     if (camera == null || !mounted) return;
+    if (!camera) return _addMany(uploader);
     try {
       final url = await uploader.pickAndUpload(
         camera: camera,
@@ -192,10 +203,74 @@ class _PhotoStripState extends State<PhotoStrip> {
       }
     }
   }
+
+  /// Several photos from the gallery, sent one after another. Each is put
+  /// on the record as soon as it is up.
+  Future<void> _addMany(PhotoUploader uploader) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final l10n = context.l10n;
+    var saved = 0;
+    var count = 0;
+    void show(PhotoStage stage, double? fraction) {
+      if (mounted) {
+        setState(() {
+          _stage = stage;
+          _fraction = fraction;
+        });
+      }
+    }
+
+    try {
+      count = await uploader.pickManyAndUpload(
+        limit: kMaxPhotosAtOnce,
+        onCount: (number, total) {
+          count = total;
+          if (mounted) setState(() => _batch = (number, total));
+        },
+        onProgress: show,
+        onEach: (url) async {
+          show(PhotoStage.saving, null);
+          await widget.onAdd!(url);
+          saved++;
+        },
+      );
+      if (saved > 0) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              saved == 1 ? l10n.photoSaved : l10n.photosSaved(saved),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      final reason = ruleTextIn(lang, plainError(e));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            saved > 0 ? l10n.photosSavedSome(saved, count, reason) : reason,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _stage = null;
+          _fraction = null;
+          _batch = null;
+        });
+      }
+    }
+  }
 }
 
 /// Camera or gallery: true for the camera, null when the person closed it.
-Future<bool?> pickPhotoSource(BuildContext context) {
+///
+/// [many] above 1 says the gallery takes several at once ("Choose photos
+/// from gallery (up to 10)"): only pass it where the caller then picks
+/// several.
+Future<bool?> pickPhotoSource(BuildContext context, {int many = 1}) {
   final l10n = context.l10n;
   return showModalBottomSheet<bool>(
     context: context,
@@ -226,7 +301,10 @@ Future<bool?> pickPhotoSource(BuildContext context) {
               ),
               onPressed: () => Navigator.of(sheet).pop(false),
               icon: const Icon(SolarIconsOutline.gallery),
-              label: Text(l10n.photoChoose),
+              label: Text(
+                many > 1 ? l10n.photoChooseMany(many) : l10n.photoChoose,
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),
@@ -237,13 +315,22 @@ Future<bool?> pickPhotoSource(BuildContext context) {
 
 /// The slot of a photo on its way: which step, and how far.
 class _UploadingTile extends StatelessWidget {
-  const _UploadingTile({super.key, required this.stage, this.fraction});
+  const _UploadingTile({
+    super.key,
+    required this.stage,
+    this.fraction,
+    this.batch,
+  });
 
   final PhotoStage stage;
   final double? fraction;
 
+  /// Which photo of a batch, and how many: shown as "2 of 5".
+  final (int, int)? batch;
+
   @override
   Widget build(BuildContext context) {
+    final batch = this.batch;
     return Container(
       width: 96,
       height: 118,
@@ -252,8 +339,33 @@ class _UploadingTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       padding: const EdgeInsets.all(8),
-      child: Center(
-        child: PhotoProgressBody(stage: stage, fraction: fraction),
+      child: Stack(
+        children: [
+          Center(
+            // A new ring for each photo of a batch: it starts from nothing
+            // rather than sliding back from the last one's end.
+            child: PhotoProgressBody(
+              key: ValueKey(batch?.$1),
+              stage: stage,
+              fraction: fraction,
+            ),
+          ),
+          if (batch != null && batch.$2 > 1)
+            Align(
+              alignment: Alignment.topCenter,
+              child: Text(
+                context.l10n.photoBatch(batch.$1, batch.$2),
+                key: const Key('photo-batch'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.primary,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

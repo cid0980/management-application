@@ -9036,4 +9036,31 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paySaved => 'சம்பளமும் வேலை நேரமும் சேமிக்கப்பட்டன';
+
+  @override
+  String photoChooseMany(int count) {
+    return 'கேலரியிலிருந்து படங்களைத் தேர்ந்தெடு ($count வரை)';
+  }
+
+  @override
+  String photoBatch(int number, int count) {
+    return '$count-இல் $number';
+  }
+
+  @override
+  String photosSaved(int count) {
+    return '$count படங்கள் சேமிக்கப்பட்டன';
+  }
+
+  @override
+  String photosSavedSome(int saved, int count, String reason) {
+    return '$count-இல் $saved படங்கள் சேமிக்கப்பட்டன. $reason';
+  }
+
+  @override
+  String get compatibleModels => 'பொருந்தும் மாடல்கள்';
+
+  @override
+  String get compatibleModelsHelp =>
+      'ஒவ்வொரு மாடலுக்குப் பிறகும் ஸ்பேஸ் அழுத்தவும்: T12, T67. இவற்றை வைத்தே தேடலில் பொருள் கிடைக்கும்.';
 }

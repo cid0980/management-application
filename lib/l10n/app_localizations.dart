@@ -15344,6 +15344,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pay and work hours saved'**
   String get paySaved;
+
+  /// No description provided for @photoChooseMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos from gallery (up to {count})'**
+  String photoChooseMany(int count);
+
+  /// No description provided for @photoBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} of {count}'**
+  String photoBatch(int number, int count);
+
+  /// No description provided for @photosSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos saved'**
+  String photosSaved(int count);
+
+  /// No description provided for @photosSavedSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{saved} of {count} photos saved. {reason}'**
+  String photosSavedSome(int saved, int count, String reason);
+
+  /// No description provided for @compatibleModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatible models'**
+  String get compatibleModels;
+
+  /// No description provided for @compatibleModelsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Press space after each model: T12, T67. Search finds the product by these.'**
+  String get compatibleModelsHelp;
 }
 
 class _AppLocalizationsDelegate

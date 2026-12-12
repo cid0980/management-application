@@ -2535,5 +2535,11 @@
   "payInviteKept": "पहले दिन से वेतन: {pay}",
   "attHoursOrder": "बंद होने का समय खुलने के समय के बाद होना चाहिए।",
   "salLineNeeded": "यह किसलिए है और रकम, दोनों लिखें।",
-  "paySaved": "वेतन और काम के घंटे सेव हो गए"
+  "paySaved": "वेतन और काम के घंटे सेव हो गए",
+  "photoChooseMany": "गैलरी से फ़ोटो चुनें ({count} तक)",
+  "photoBatch": "{count} में से {number}",
+  "photosSaved": "{count} फ़ोटो सेव हो गईं",
+  "photosSavedSome": "{count} में से {saved} फ़ोटो सेव हुईं। {reason}",
+  "compatibleModels": "किन मॉडलों में लगता है",
+  "compatibleModelsHelp": "हर मॉडल के बाद स्पेस दबाएँ: T12, T67. सर्च में इन्हीं से सामान मिलेगा।"
 }

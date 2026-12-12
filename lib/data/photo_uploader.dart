@@ -25,6 +25,13 @@ enum PhotoStage { shrinking, uploading, saving }
 /// gone (0–1), null while that is not known yet.
 typedef PhotoProgress = void Function(PhotoStage stage, double? fraction);
 
+/// Told as each photo of a batch starts: photo [number] (from 1) of [count].
+typedef PhotoCount = void Function(int number, int count);
+
+/// The most photos chosen from the gallery in one go. Each is still shrunk
+/// and sent one after another, so a slow connection is not swamped.
+const kMaxPhotosAtOnce = 10;
+
 abstract class PhotoUploader {
   /// Whether photos can actually be uploaded from this build.
   bool get isConfigured;
@@ -34,6 +41,18 @@ abstract class PhotoUploader {
   Future<String?> pickAndUpload({
     required bool camera,
     PhotoProgress? onProgress,
+  });
+
+  /// Choose up to [limit] photos from the gallery at once and send them one
+  /// after another. Each address goes to [onEach] as soon as that photo is
+  /// up, so the photos already sent are kept on the record even when a
+  /// later one fails (that error is then thrown). Returns how many were
+  /// chosen; 0 when the person backed out.
+  Future<int> pickManyAndUpload({
+    required int limit,
+    required Future<void> Function(String url) onEach,
+    PhotoProgress? onProgress,
+    PhotoCount? onCount,
   });
 }
 
@@ -49,6 +68,14 @@ class NoPhotoUploader implements PhotoUploader {
     required bool camera,
     PhotoProgress? onProgress,
   }) async => null;
+
+  @override
+  Future<int> pickManyAndUpload({
+    required int limit,
+    required Future<void> Function(String url) onEach,
+    PhotoProgress? onProgress,
+    PhotoCount? onCount,
+  }) async => 0;
 }
 
 /// The uploader for a shop: its private Firebase Storage, or none when there

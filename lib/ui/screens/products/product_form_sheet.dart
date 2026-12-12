@@ -26,6 +26,7 @@ import '../../widgets/shop_ui.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/form_draft.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/products/compatible_models.dart';
 import '../../../domain/products/product.dart';
 import '../../../domain/products/product_validation.dart';
 import '../../../domain/settings/option_learning.dart';
@@ -119,6 +120,7 @@ class _ProductFormState extends State<ProductForm>
       _c['name']!.text = e.name;
       _c['brand']!.text = e.brand;
       _c['variant']!.text = e.variant;
+      _c['compatibleModels']!.text = modelListText(e.compatibleModels);
       _c['colour']!.text = e.colour;
       _c['sku']!.text = e.sku;
       _c['supplier']!.text = e.supplier;
@@ -182,6 +184,7 @@ class _ProductFormState extends State<ProductForm>
     brand: _c['brand']!.text.trim(),
     category: _category,
     variant: _c['variant']!.text.trim(),
+    compatibleModels: parseModelList(_c['compatibleModels']!.text),
     colour: _c['colour']!.text.trim(),
     sku: _c['sku']!.text.trim(),
     supplier: _c['supplier']!.text.trim(),
@@ -407,6 +410,7 @@ class _ProductFormState extends State<ProductForm>
               ),
             const SizedBox(height: 10),
             _field('variant', context.l10n.variantFits, errors),
+            _modelsField(),
             _field('colour', context.l10n.colour, errors),
             PickRow(
               typed: _c['colour']!.text,
@@ -585,6 +589,31 @@ class _ProductFormState extends State<ProductForm>
     ];
   }
 
+  /// The phone models it fits: a space after each one makes the comma
+  /// (compatible_models.dart). No suggestions or autocorrect: model codes
+  /// are not words, and a keyboard that "fixes" T12 into "Tie" is worse
+  /// than none.
+  Widget _modelsField() => Semantics(
+    container: true,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextField(
+        key: const Key('product-compatibleModels'),
+        controller: _c['compatibleModels'],
+        textInputAction: TextInputAction.next,
+        autocorrect: false,
+        enableSuggestions: false,
+        inputFormatters: [modelListInput()],
+        decoration: InputDecoration(
+          prefixIcon: boxIcon(const Icon(SolarIconsOutline.smartphone)),
+          label: FieldLabel(context.l10n.compatibleModels),
+          helperText: context.l10n.compatibleModelsHelp,
+          helperMaxLines: 2,
+        ),
+      ),
+    ),
+  );
+
   Widget _field(
     String key,
     String label,
@@ -633,6 +662,7 @@ const List<String> _fields = [
   'name',
   'brand',
   'variant',
+  'compatibleModels',
   'colour',
   'sku',
   'supplier',

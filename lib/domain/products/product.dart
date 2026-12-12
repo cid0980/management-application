@@ -13,6 +13,7 @@ library;
 
 import '../common/dates.dart';
 import '../common/search.dart';
+import 'compatible_models.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
 import 'stock_level.dart';
 
@@ -23,6 +24,7 @@ class Product {
     this.brand = '',
     this.category = '',
     this.variant = '',
+    this.compatibleModels = const [],
     this.colour = '',
     this.sku = '',
     this.supplier = '',
@@ -58,6 +60,11 @@ class Product {
   final String category;
 
   final String variant;
+
+  /// The phone models it fits ("T12", "T67"): searched with the rest, so
+  /// typing a customer's model finds the cases and guards for it.
+  /// See compatible_models.dart.
+  final List<String> compatibleModels;
   final String colour;
 
   /// The shop's own code, if it uses one. Not the shop label: a label is
@@ -140,6 +147,7 @@ class Product {
     brand,
     category,
     variant,
+    ...compatibleModels,
     colour,
     sku,
     supplier,
@@ -151,6 +159,7 @@ class Product {
     String? brand,
     String? category,
     String? variant,
+    List<String>? compatibleModels,
     String? colour,
     String? sku,
     String? supplier,
@@ -174,6 +183,7 @@ class Product {
     brand: brand ?? this.brand,
     category: category ?? this.category,
     variant: variant ?? this.variant,
+    compatibleModels: compatibleModels ?? this.compatibleModels,
     colour: colour ?? this.colour,
     sku: sku ?? this.sku,
     supplier: supplier ?? this.supplier,
@@ -198,6 +208,10 @@ class Product {
     brand: _str(map['brand']),
     category: _str(map['category']),
     variant: _str(map['variant']),
+    // A list, or "T12, T67" as text (a sheet imported as it was typed).
+    compatibleModels: map['compatibleModels'] is String
+        ? parseModelList(map['compatibleModels'] as String)
+        : parseModelList(_strings(map['compatibleModels']).join(',')),
     colour: _str(map['colour'] ?? map['color']),
     sku: _str(map['sku']),
     supplier: _str(map['supplier']),
@@ -226,6 +240,7 @@ class Product {
     'brand': brand,
     'category': category,
     'variant': variant,
+    'compatibleModels': compatibleModels,
     'colour': colour,
     'sku': sku,
     'supplier': supplier,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/ui/widgets/shop_ui.dart' show SearchMemory;
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/printing/label_printer_prefs.dart';
 import 'package:fm_shop/domain/printing/sticker_commands.dart';
@@ -324,6 +325,49 @@ void main() {
       expect(find.byKey(const Key('option-colours-Black')), findsOneWidget);
       expect(find.byKey(const Key('option-colours-Blue')), findsOneWidget);
       expect(find.byKey(const Key('option-colours-Gold')), findsNothing);
+
+      // Leave (a brand's models were opened) and come back: still filtered.
+      await tester.pumpWidget(const SizedBox());
+      await pumpSettings(
+        tester,
+        screen: coloursPage,
+        seed: ShopSettings(
+          lists: {
+            OptionKind.colours: OptionSet([
+              for (final c in [
+                'Black', 'White', 'Blue', 'Green', 'Red', 'Gold', //
+                'Silver', 'Grey', 'Purple', 'Pink', 'Mint',
+              ])
+                c,
+            ]),
+          },
+        ),
+      );
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('search-colours')))
+            .controller!
+            .text,
+        'bl',
+      );
+      expect(find.byKey(const Key('option-colours-Gold')), findsNothing);
+    });
+
+    testWidgets('a remembered search never hides part of a short list', (
+      tester,
+    ) async {
+      SearchMemory.write('settings-colours', 'bl');
+      await pumpSettings(
+        tester,
+        screen: coloursPage,
+        seed: ShopSettings(
+          lists: {
+            OptionKind.colours: OptionSet(['Black', 'Gold']),
+          },
+        ),
+      );
+      expect(find.byKey(const Key('search-colours')), findsNothing);
+      expect(find.byKey(const Key('option-colours-Gold')), findsOneWidget);
     });
   });
 

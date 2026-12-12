@@ -1294,8 +1294,9 @@ class _PurchaseFormState extends State<PurchaseForm>
             context.l10n.sellerLivePhoto,
           ],
           values: [..._idCards, _sellerPhoto],
-          pickAt: (i) =>
-              i == 2 ? _photoPicker(cameraOnly: true) : _photoPicker(),
+          pick: _photoPicker(),
+          pickMany: _photosPicker(),
+          cameraOnly: const {2},
           onChanged: (i, v) {
             setState(() {
               if (i == 2) {
@@ -2073,6 +2074,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         required: const {0},
         errorAt: errors.containsKey('photos') ? 0 : null,
         pick: _photoPicker(),
+        pickMany: _photosPicker(),
         onChanged: (i, v) {
           setState(() => _photos[i] = v);
           _recompute();
@@ -2172,6 +2174,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                   values: _idCards,
                   required: const {0, 1},
                   pick: _photoPicker(),
+                  pickMany: _photosPicker(),
                   onChanged: (i, v) {
                     setState(() {
                       _idCards[i] = v;
@@ -2262,17 +2265,16 @@ class _PurchaseFormState extends State<PurchaseForm>
       ),
   ];
 
-  Future<String?> Function(PhotoProgress onProgress)? _photoPicker({
-    bool cameraOnly = false,
-  }) {
+  _PhotoTaker? _photoPicker() {
     final uploader = _maybe<PhotoUploader>(context);
     if (uploader == null || !uploader.isConfigured) return null;
-    return (onProgress) async {
+    return (onProgress, {camera}) async {
       final messenger = ScaffoldMessenger.of(context);
       final lang = Localizations.localeOf(context).languageCode;
       final l10n = context.l10n;
-      // A live photo of the seller is the camera, never the gallery.
-      final camera = cameraOnly ? true : await pickPhotoSource(context);
+      // Asked here unless the grid already knows (a live photo of the
+      // seller is the camera, never the gallery).
+      camera ??= await pickPhotoSource(context);
       if (camera == null) return null;
       try {
         final url = await uploader.pickAndUpload(
@@ -2288,6 +2290,57 @@ class _PurchaseFormState extends State<PurchaseForm>
           SnackBar(content: Text(ruleTextIn(lang, plainError(e)))),
         );
         return null;
+      }
+    };
+  }
+
+  /// Several photos from the gallery for a grid's empty places, sent one
+  /// after another; says how it went.
+  _PhotosTaker? _photosPicker() {
+    final uploader = _maybe<PhotoUploader>(context);
+    if (uploader == null || !uploader.isConfigured) return null;
+    return ({
+      required int limit,
+      required PhotoCount onCount,
+      required PhotoProgress onProgress,
+      required void Function(String url) onEach,
+    }) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final lang = Localizations.localeOf(context).languageCode;
+      final l10n = context.l10n;
+      var saved = 0;
+      var count = 0;
+      try {
+        count = await uploader.pickManyAndUpload(
+          limit: limit,
+          onCount: (number, total) {
+            count = total;
+            onCount(number, total);
+          },
+          onProgress: onProgress,
+          onEach: (url) async {
+            onEach(url);
+            saved++;
+          },
+        );
+        if (saved > 0) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                saved == 1 ? l10n.photoSaved : l10n.photosSaved(saved),
+              ),
+            ),
+          );
+        }
+      } catch (e) {
+        final reason = ruleTextIn(lang, plainError(e));
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              saved > 0 ? l10n.photosSavedSome(saved, count, reason) : reason,
+            ),
+          ),
+        );
       }
     };
   }
@@ -3237,6 +3290,22 @@ class _DateField extends StatelessWidget {
 /// With a [pick] (a shop with Firebase Storage — see photo_uploader.dart) a
 /// tap takes a real photo; without one it records that the photo was taken,
 /// so a purchase can still be saved.
+/// Takes one photo and returns its address; asks camera or gallery unless
+/// [camera] is given.
+typedef _PhotoTaker = Future<String?> Function(
+  PhotoProgress onProgress, {
+  bool? camera,
+});
+
+/// Chooses up to [limit] photos from the gallery and hands each address to
+/// [onEach] as soon as it is up.
+typedef _PhotosTaker = Future<void> Function({
+  required int limit,
+  required PhotoCount onCount,
+  required PhotoProgress onProgress,
+  required void Function(String url) onEach,
+});
+
 class _PhotoGrid extends StatefulWidget {
   const _PhotoGrid({
     required this.prefix,
@@ -3247,7 +3316,8 @@ class _PhotoGrid extends StatefulWidget {
     this.required = const {},
     this.errorAt,
     this.pick,
-    this.pickAt,
+    this.pickMany,
+    this.cameraOnly = const {},
     this.across = 2,
   });
 
@@ -3255,15 +3325,18 @@ class _PhotoGrid extends StatefulWidget {
   /// seller's ID card and photo are on the board.
   final int across;
 
-  /// A taker per slot, when one slot takes differently (the seller's live
-  /// photo is the camera only); otherwise [pick].
-  final Future<String?> Function(PhotoProgress onProgress)? Function(int i)?
-  pickAt;
+  /// Slots taken with the camera only (the seller's live photo): never
+  /// from the gallery, and never filled by a batch.
+  final Set<int> cameraOnly;
 
   /// Takes a real photo and returns its address, telling [PhotoProgress]
   /// how it is getting on. Without it, a tap records that the photo was
   /// taken.
-  final Future<String?> Function(PhotoProgress onProgress)? pick;
+  final _PhotoTaker? pick;
+
+  /// Chooses several photos from the gallery at once: the tapped slot and
+  /// the empty ones after it are filled in order. Null: one at a time.
+  final _PhotosTaker? pickMany;
 
   final String prefix;
   final List<String> keys;
@@ -3282,6 +3355,9 @@ class _PhotoGridState extends State<_PhotoGrid> {
   int? _busy;
   PhotoStage? _stage;
   double? _fraction;
+
+  /// Which photo of a batch (from 1) and how many: "2 of 5".
+  (int, int)? _batch;
 
   String get prefix => widget.prefix;
   List<String> get keys => widget.keys;
@@ -3305,9 +3381,19 @@ class _PhotoGridState extends State<_PhotoGrid> {
     );
   }
 
-  /// Takes (or retakes) the photo for slot [i].
-  Future<void> _take(int i) async {
-    final take = widget.pickAt?.call(i) ?? widget.pick;
+  /// The slots a batch chosen at slot [i] fills: [i], then the empty ones
+  /// after it that may come from the gallery.
+  List<int> _roomFrom(int i) => [
+    i,
+    for (var j = i + 1; j < keys.length; j++)
+      if (values[j].isEmpty && !widget.cameraOnly.contains(j)) j,
+  ];
+
+  /// Takes (or, with [retake], takes again) the photo for slot [i]. From
+  /// an empty slot with empty ones after it, the gallery takes several at
+  /// once and fills them in order.
+  Future<void> _take(int i, {bool retake = false}) async {
+    final take = widget.pick;
     if (take == null) {
       widget.onChanged(
         i,
@@ -3315,22 +3401,58 @@ class _PhotoGridState extends State<_PhotoGrid> {
       );
       return;
     }
-    try {
-      final url = await take((stage, fraction) {
-        if (!mounted) return;
-        setState(() {
-          _busy = i;
-          _stage = stage;
-          _fraction = fraction;
-        });
+    var at = i;
+    void show(PhotoStage stage, double? fraction) {
+      if (!mounted) return;
+      setState(() {
+        _busy = at;
+        _stage = stage;
+        _fraction = fraction;
       });
-      if (url != null) widget.onChanged(i, url);
+    }
+
+    try {
+      if (widget.cameraOnly.contains(i)) {
+        final url = await take(show, camera: true);
+        if (url != null) widget.onChanged(i, url);
+        return;
+      }
+      final room = retake ? [i] : _roomFrom(i);
+      final many = widget.pickMany;
+      if (many == null || room.length < 2) {
+        final url = await take(show);
+        if (url != null) widget.onChanged(i, url);
+        return;
+      }
+      final camera = await pickPhotoSource(context, many: room.length);
+      if (camera == null || !mounted) return;
+      if (camera) {
+        final url = await take(show, camera: true);
+        if (url != null) widget.onChanged(i, url);
+        return;
+      }
+      var placed = 0;
+      await many(
+        limit: room.length,
+        onCount: (number, count) {
+          at = room[number - 1];
+          if (mounted) {
+            setState(() {
+              _busy = at;
+              _batch = count > 1 ? (number, count) : null;
+            });
+          }
+        },
+        onProgress: show,
+        onEach: (url) => widget.onChanged(room[placed++], url),
+      );
     } finally {
       if (mounted) {
         setState(() {
           _busy = null;
           _stage = null;
           _fraction = null;
+          _batch = null;
         });
       }
     }
@@ -3480,12 +3602,12 @@ class _PhotoGridState extends State<_PhotoGrid> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (widget.pick != null || widget.pickAt != null) ...[
+                  if (widget.pick != null) ...[
                     corner(
                       Key('$prefix-${keys[i]}-retake'),
                       SolarIconsOutline.refresh,
                       l10n.photoRetake,
-                      () => _take(i),
+                      () => _take(i, retake: true),
                     ),
                     const SizedBox(width: 6),
                   ],
@@ -3549,12 +3671,35 @@ class _PhotoGridState extends State<_PhotoGrid> {
                   color: theme.colorScheme.surface.withValues(alpha: 0.94),
                   borderRadius: radius,
                 ),
-                child: Center(
-                  child: PhotoProgressBody(
-                    stage: _stage ?? PhotoStage.uploading,
-                    fraction: _fraction,
-                    compact: small,
-                  ),
+                child: Stack(
+                  children: [
+                    Center(
+                      child: PhotoProgressBody(
+                        key: ValueKey(_batch?.$1),
+                        stage: _stage ?? PhotoStage.uploading,
+                        fraction: _fraction,
+                        compact: small,
+                      ),
+                    ),
+                    if (_batch != null)
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        right: 6,
+                        child: Text(
+                          l10n.photoBatch(_batch!.$1, _batch!.$2),
+                          key: Key('$prefix-batch'),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.primary,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),

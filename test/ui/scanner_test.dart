@@ -507,6 +507,41 @@ void main() {
       expect(find.textContaining('26002 ·'), findsOneWidget);
       expect(find.textContaining('26001 ·'), findsNothing);
     });
+
+    testWidgets('the search is still there after leaving the list and '
+        'coming back (owner: search text should stay everywhere)', (
+      tester,
+    ) async {
+      final h = await pumpScan(
+        tester,
+        const LabelRegistryScreen(),
+        devices: [_device('sh-1'), _device('sh-2')],
+      );
+      await h.labels.assign(LabelTargetKind.secondHand, 'sh-1');
+      await h.labels.assign(LabelTargetKind.secondHand, 'sh-2');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('label-search')), '26002');
+      await tester.pumpAndSettle();
+      // Left (a record opened) and built again on the way back.
+      await pumpScan(tester, const SizedBox());
+      final again = await pumpScan(
+        tester,
+        const LabelRegistryScreen(),
+        devices: [_device('sh-1'), _device('sh-2')],
+      );
+      await again.labels.assign(LabelTargetKind.secondHand, 'sh-1');
+      await again.labels.assign(LabelTargetKind.secondHand, 'sh-2');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('label-search')))
+            .controller!
+            .text,
+        '26002',
+      );
+      expect(find.textContaining('26002 ·'), findsOneWidget);
+      expect(find.textContaining('26001 ·'), findsNothing);
+    });
   });
 
   group('the public scan page', () {

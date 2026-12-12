@@ -1170,7 +1170,18 @@ Future<void> _renameIn({
 }
 
 class _ListEditorState extends State<_ListEditor> {
-  String _query = '';
+  /// Kept while the app is open: open a brand's models and come back, and
+  /// the brands are still filtered by what was typed.
+  late String _query = SearchMemory.read(_memory);
+  late final _search = TextEditingController(text: _query);
+
+  String get _memory => 'settings-${widget.kindKey}';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   /// From this many, the list gets a search box.
   static const _searchFrom = 10;
@@ -1179,7 +1190,11 @@ class _ListEditorState extends State<_ListEditor> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final q = _query.trim().toLowerCase();
+    // Only while the box is there: a remembered search must never hide
+    // part of a short list with no box to clear it.
+    final q = widget.values.length >= _searchFrom
+        ? _query.trim().toLowerCase()
+        : '';
     final shown = [
       for (final v in widget.values)
         if (q.isEmpty || v.toLowerCase().contains(q)) v,
@@ -1198,13 +1213,17 @@ class _ListEditorState extends State<_ListEditor> {
           TextField(
             textInputAction: TextInputAction.search,
             key: Key('search-${widget.kindKey}'),
+            controller: _search,
             decoration: InputDecoration(
               hintText: l10n.setSearchList,
               prefixIcon: boxIcon(
                 const Icon(SolarIconsOutline.magnifier, size: 20),
               ),
             ),
-            onChanged: (v) => setState(() => _query = v),
+            onChanged: (v) {
+              SearchMemory.write(_memory, v);
+              setState(() => _query = v);
+            },
           ),
           const SizedBox(height: 12),
         ],

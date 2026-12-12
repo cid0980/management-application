@@ -136,6 +136,39 @@ class FirebasePhotoUploader implements PhotoUploader {
       imageQuality: 75,
     );
     if (file == null) return null;
+    return _send(file, camera: camera, onProgress: onProgress);
+  }
+
+  @override
+  Future<int> pickManyAndUpload({
+    required int limit,
+    required Future<void> Function(String url) onEach,
+    PhotoProgress? onProgress,
+    PhotoCount? onCount,
+  }) async {
+    if (limit < 1) return 0;
+    final picked = await ImagePicker().pickMultiImage(
+      maxWidth: 1024,
+      maxHeight: 1024,
+      imageQuality: 75,
+      limit: limit,
+    );
+    // Some older phones' galleries ignore the limit: the first ones count.
+    final files = picked.take(limit).toList();
+    for (final (i, file) in files.indexed) {
+      onCount?.call(i + 1, files.length);
+      final url = await _send(file, camera: false, onProgress: onProgress);
+      await onEach(url);
+    }
+    return files.length;
+  }
+
+  /// Shrinks one chosen photo and puts it in the shop's storage.
+  Future<String> _send(
+    XFile file, {
+    required bool camera,
+    PhotoProgress? onProgress,
+  }) async {
     onProgress?.call(PhotoStage.shrinking, null);
     final now = DateTime.now();
     final month = photoMonthKey(now);

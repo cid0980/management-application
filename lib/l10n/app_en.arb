@@ -10321,5 +10321,15 @@
   "@payInviteKept": {"placeholders": {"pay": {"type": "String"}}},
   "attHoursOrder": "The closing time must be after the opening time.",
   "salLineNeeded": "Write what it is for and the amount.",
-  "paySaved": "Pay and work hours saved"
+  "paySaved": "Pay and work hours saved",
+  "photoChooseMany": "Choose photos from gallery (up to {count})",
+  "@photoChooseMany": {"placeholders": {"count": {"type": "int"}}},
+  "photoBatch": "{number} of {count}",
+  "@photoBatch": {"placeholders": {"number": {"type": "int"}, "count": {"type": "int"}}},
+  "photosSaved": "{count} photos saved",
+  "@photosSaved": {"placeholders": {"count": {"type": "int"}}},
+  "photosSavedSome": "{saved} of {count} photos saved. {reason}",
+  "@photosSavedSome": {"placeholders": {"saved": {"type": "int"}, "count": {"type": "int"}, "reason": {"type": "String"}}},
+  "compatibleModels": "Compatible models",
+  "compatibleModelsHelp": "Press space after each model: T12, T67. Search finds the product by these."
 }

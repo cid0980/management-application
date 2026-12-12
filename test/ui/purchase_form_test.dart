@@ -7,6 +7,7 @@ import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
+import 'package:fm_shop/data/photo_uploader.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
@@ -37,6 +38,7 @@ Future<InMemorySecondHandStore> pumpForm(
   DraftStore? drafts,
   Widget home = const PurchaseForm(),
   List<SecondHandDevice> seed = const [],
+  PhotoUploader? photos,
 }) async {
   // Tall enough that a whole step is laid out at once. The ListView builds
   // lazily, so scrolling between fields would only test the scroll.
@@ -90,6 +92,7 @@ Future<InMemorySecondHandStore> pumpForm(
         ChangeNotifierProvider<AuthState>.value(value: auth),
         Provider<PrintServer>.value(value: lastPrinter),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
+        if (photos != null) Provider<PhotoUploader>.value(value: photos),
       ],
       child: MaterialApp(home: home),
     ),
