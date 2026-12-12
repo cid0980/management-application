@@ -125,7 +125,7 @@ class InMemoryRatingStore extends ChangeNotifier
     String comment,
   ) async {
     final i = _ratings.indexWhere((r) => r.token == token);
-    if (i < 0) return RatingRefusal.alreadyAnswered;
+    if (i < 0) return RatingRefusal.notFound;
     final refusal = validateAnswer(_ratings[i], stars, comment);
     if (refusal != null) return refusal;
     _ratings = [..._ratings]

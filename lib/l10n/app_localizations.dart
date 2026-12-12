@@ -6625,7 +6625,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Only for customer rating links and the page a label\'s QR opens: the website where those pages live.'**
+  /// **'Optional. Rating links work without it. Only set your own website here if you have one.'**
   String get tourSettings4B;
 
   /// App tour
@@ -7365,7 +7365,7 @@ abstract class AppLocalizations {
   /// No description provided for @publicWebAddressHint.
   ///
   /// In en, this message translates to:
-  /// **'Where this app\'s public pages are served. Rating links sent to customers start with it.'**
+  /// **'Optional. Rating links work without it, on this app\'s own free web address. Set your own website here only if you have one.'**
   String get publicWebAddressHint;
 
   /// No description provided for @publicWebAddressSaved.
@@ -15380,6 +15380,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Press space after each model: T12, T67. Search finds the product by these.'**
   String get compatibleModelsHelp;
+
+  /// No description provided for @rateAskHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How should the customer rate?'**
+  String get rateAskHow;
+
+  /// No description provided for @rateHereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer rates on this phone'**
+  String get rateHereTitle;
+
+  /// No description provided for @rateHereHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand your phone to the customer. Nothing to set up.'**
+  String get rateHereHelp;
+
+  /// No description provided for @rateLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a link on WhatsApp'**
+  String get rateLinkTitle;
+
+  /// No description provided for @rateLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They rate later, from their own phone.'**
+  String get rateLinkHelp;
+
+  /// No description provided for @ratePageNotUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating links are not set up yet, so nothing was sent. Let the customer rate on this phone instead.'**
+  String get ratePageNotUp;
+
+  /// No description provided for @ratePageOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet, so the link was not sent. Try again, or let the customer rate on this phone.'**
+  String get ratePageOffline;
 }
 
 class _AppLocalizationsDelegate

@@ -4314,7 +4314,7 @@
   "@tourSettings4T": {
     "description": "App tour"
   },
-  "tourSettings4B": "Only for customer rating links and the page a label's QR opens: the website where those pages live.",
+  "tourSettings4B": "Optional. Rating links work without it. Only set your own website here if you have one.",
   "@tourSettings4B": {
     "description": "App tour"
   },
@@ -4925,7 +4925,7 @@
   "ratingWaiting": "Waiting for the customer",
   "publicWebAddress": "Public web address",
   "publicWebAddressTitle": "Customer links",
-  "publicWebAddressHint": "Where this app's public pages are served. Rating links sent to customers start with it.",
+  "publicWebAddressHint": "Optional. Rating links work without it, on this app's own free web address. Set your own website here only if you have one.",
   "publicWebAddressSaved": "Web address saved",
   "ratingsNoAnswerYet": "No answers yet",
   "ratingJob": "Job {number}",
@@ -10331,5 +10331,12 @@
   "photosSavedSome": "{saved} of {count} photos saved. {reason}",
   "@photosSavedSome": {"placeholders": {"saved": {"type": "int"}, "count": {"type": "int"}, "reason": {"type": "String"}}},
   "compatibleModels": "Compatible models",
-  "compatibleModelsHelp": "Press space after each model: T12, T67. Search finds the product by these."
+  "compatibleModelsHelp": "Press space after each model: T12, T67. Search finds the product by these.",
+  "rateAskHow": "How should the customer rate?",
+  "rateHereTitle": "Customer rates on this phone",
+  "rateHereHelp": "Hand your phone to the customer. Nothing to set up.",
+  "rateLinkTitle": "Send a link on WhatsApp",
+  "rateLinkHelp": "They rate later, from their own phone.",
+  "ratePageNotUp": "Rating links are not set up yet, so nothing was sent. Let the customer rate on this phone instead.",
+  "ratePageOffline": "No internet, so the link was not sent. Try again, or let the customer rate on this phone."
 }

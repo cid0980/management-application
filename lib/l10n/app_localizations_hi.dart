@@ -3716,7 +3716,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourSettings4B =>
-      'सिर्फ़ ग्राहक रेटिंग लिंक और लेबल के QR वाले पेज के लिए: वह वेबसाइट जहाँ ये पेज हैं।';
+      'वैकल्पिक। इसके बिना भी रेटिंग लिंक चलते हैं। अपनी वेबसाइट हो तभी यहाँ डालें।';
 
   @override
   String get tourChAroundTitle => 'ऐप में घूमना';
@@ -4170,7 +4170,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get publicWebAddressHint =>
-      'इस ऐप के सार्वजनिक पेज यहाँ चलते हैं। ग्राहकों को भेजे गए रेटिंग लिंक इसी से शुरू होते हैं।';
+      'वैकल्पिक। इसके बिना भी रेटिंग लिंक इस ऐप के अपने मुफ़्त वेब पते पर चलते हैं। अपनी वेबसाइट हो तभी यहाँ डालें।';
 
   @override
   String get publicWebAddressSaved => 'वेब पता सहेजा गया';
@@ -8917,4 +8917,28 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get compatibleModelsHelp =>
       'हर मॉडल के बाद स्पेस दबाएँ: T12, T67. सर्च में इन्हीं से सामान मिलेगा।';
+
+  @override
+  String get rateAskHow => 'ग्राहक रेटिंग कैसे देगा?';
+
+  @override
+  String get rateHereTitle => 'ग्राहक इसी फ़ोन पर रेटिंग दे';
+
+  @override
+  String get rateHereHelp =>
+      'अपना फ़ोन ग्राहक को दें। कुछ सेट करने की ज़रूरत नहीं।';
+
+  @override
+  String get rateLinkTitle => 'WhatsApp पर लिंक भेजें';
+
+  @override
+  String get rateLinkHelp => 'ग्राहक बाद में अपने फ़ोन से रेटिंग देगा।';
+
+  @override
+  String get ratePageNotUp =>
+      'रेटिंग लिंक अभी सेट नहीं है, इसलिए कुछ नहीं भेजा गया। इसके बजाय ग्राहक को इसी फ़ोन पर रेटिंग देने दें।';
+
+  @override
+  String get ratePageOffline =>
+      'इंटरनेट नहीं है, इसलिए लिंक नहीं भेजा गया। फिर कोशिश करें, या ग्राहक को इसी फ़ोन पर रेटिंग देने दें।';
 }

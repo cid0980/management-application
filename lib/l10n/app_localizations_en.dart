@@ -3843,7 +3843,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourSettings4B =>
-      'Only for customer rating links and the page a label\'s QR opens: the website where those pages live.';
+      'Optional. Rating links work without it. Only set your own website here if you have one.';
 
   @override
   String get tourChAroundTitle => 'Getting around';
@@ -4311,7 +4311,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publicWebAddressHint =>
-      'Where this app\'s public pages are served. Rating links sent to customers start with it.';
+      'Optional. Rating links work without it, on this app\'s own free web address. Set your own website here only if you have one.';
 
   @override
   String get publicWebAddressSaved => 'Web address saved';
@@ -9153,4 +9153,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get compatibleModelsHelp =>
       'Press space after each model: T12, T67. Search finds the product by these.';
+
+  @override
+  String get rateAskHow => 'How should the customer rate?';
+
+  @override
+  String get rateHereTitle => 'Customer rates on this phone';
+
+  @override
+  String get rateHereHelp =>
+      'Hand your phone to the customer. Nothing to set up.';
+
+  @override
+  String get rateLinkTitle => 'Send a link on WhatsApp';
+
+  @override
+  String get rateLinkHelp => 'They rate later, from their own phone.';
+
+  @override
+  String get ratePageNotUp =>
+      'Rating links are not set up yet, so nothing was sent. Let the customer rate on this phone instead.';
+
+  @override
+  String get ratePageOffline =>
+      'No internet, so the link was not sent. Try again, or let the customer rate on this phone.';
 }

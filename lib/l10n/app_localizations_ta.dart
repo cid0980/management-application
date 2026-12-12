@@ -3795,7 +3795,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourSettings4B =>
-      'வாடிக்கையாளர் மதிப்பீட்டு இணைப்புகளுக்கும் லேபிள் QR திறக்கும் பக்கத்துக்கும் மட்டும்: அந்தப் பக்கங்கள் உள்ள இணையதளம்.';
+      'விருப்பம். இது இல்லாமலும் மதிப்பீட்டு இணைப்புகள் வேலை செய்யும். உங்களுக்கென்று இணையதளம் இருந்தால் மட்டும் இங்கே அமைக்கவும்.';
 
   @override
   String get tourChAroundTitle => 'பக்கங்களைச் சுற்றி';
@@ -4258,7 +4258,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get publicWebAddressHint =>
-      'இந்த ஆப்பின் பொதுப் பக்கங்கள் இருக்கும் இடம். வாடிக்கையாளர்களுக்கு அனுப்பும் மதிப்பீட்டு இணைப்புகள் இதில் தொடங்கும்.';
+      'விருப்பம். இது இல்லாமலும் மதிப்பீட்டு இணைப்புகள் இந்த ஆப்பின் இலவச இணைய முகவரியில் வேலை செய்யும். உங்களுக்கென்று இணையதளம் இருந்தால் மட்டும் இங்கே அமைக்கவும்.';
 
   @override
   String get publicWebAddressSaved => 'இணைய முகவரி சேமிக்கப்பட்டது';
@@ -9063,4 +9063,29 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get compatibleModelsHelp =>
       'ஒவ்வொரு மாடலுக்குப் பிறகும் ஸ்பேஸ் அழுத்தவும்: T12, T67. இவற்றை வைத்தே தேடலில் பொருள் கிடைக்கும்.';
+
+  @override
+  String get rateAskHow => 'வாடிக்கையாளர் எப்படி மதிப்பிட வேண்டும்?';
+
+  @override
+  String get rateHereTitle => 'இந்த ஃபோனிலேயே வாடிக்கையாளர் மதிப்பிடட்டும்';
+
+  @override
+  String get rateHereHelp =>
+      'உங்கள் ஃபோனை வாடிக்கையாளரிடம் கொடுங்கள். அமைக்க எதுவும் இல்லை.';
+
+  @override
+  String get rateLinkTitle => 'WhatsApp-இல் இணைப்பை அனுப்பு';
+
+  @override
+  String get rateLinkHelp =>
+      'அவர்கள் பின்னர் தங்கள் ஃபோனிலிருந்து மதிப்பிடுவார்கள்.';
+
+  @override
+  String get ratePageNotUp =>
+      'மதிப்பீட்டு இணைப்பு இன்னும் அமைக்கப்படவில்லை, அதனால் எதுவும் அனுப்பப்படவில்லை. அதற்குப் பதிலாக இந்த ஃபோனிலேயே வாடிக்கையாளர் மதிப்பிடட்டும்.';
+
+  @override
+  String get ratePageOffline =>
+      'இணையம் இல்லை, அதனால் இணைப்பு அனுப்பப்படவில்லை. மீண்டும் முயலவும், அல்லது இந்த ஃபோனிலேயே மதிப்பிடச் சொல்லுங்கள்.';
 }

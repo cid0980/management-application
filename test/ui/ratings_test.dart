@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
+import 'package:fm_shop/data/rating_page.dart';
 import 'package:fm_shop/data/rating_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/ui/screens/ratings/rating_button.dart';
@@ -35,7 +36,45 @@ Widget _app(Widget child, InMemoryRatingStore store) => MultiProvider(
   ),
 );
 
+/// The rating page's address and whether it answers, without the internet.
+class _Host implements RatingPageHost {
+  _Host(this.state);
+  final RatingPageState state;
+  final asked = <String>[];
+  @override
+  String? get projectId => 'demo-shop';
+  @override
+  Future<RatingPageState> check(String address) async {
+    asked.add(address);
+    return state;
+  }
+}
+
 void main() {
+  group('where a rating link points', () {
+    test("the shop's own address first, else the project's free one", () {
+      expect(
+        ratingAddress(shopAddress: ' https://shop.in ', projectId: 'p1'),
+        'https://shop.in',
+      );
+      expect(
+        ratingAddress(shopAddress: '', projectId: 'p1'),
+        'https://p1.web.app/',
+      );
+      expect(ratingAddress(shopAddress: '', projectId: null), isNull);
+      expect(
+        ratingLink(defaultRatingAddress('p1'), 'tok').toString(),
+        'https://p1.web.app/rate/tok',
+      );
+    });
+
+    test('an answer to a rating that does not exist is "not found", never '
+        '"already rated"', () async {
+      final store = InMemoryRatingStore();
+      expect(await store.answer('nope', 5, ''), RatingRefusal.notFound);
+    });
+  });
+
   group('the shop asks', () {
     test('one link per job: asking twice gives the same token', () async {
       final store = InMemoryRatingStore(shopId: 's1');
@@ -161,8 +200,9 @@ void main() {
       WidgetTester tester,
       InMemoryRatingStore store,
       InMemorySettingsStore settings,
-      ServiceOrder order,
-    ) async {
+      ServiceOrder order, {
+      RatingPageHost? host,
+    }) async {
       final auth = AuthState();
       await auth.signInLocally(email: 'a@b.c', role: Role.admin);
       await tester.pumpWidget(
@@ -170,11 +210,85 @@ void main() {
           providers: [
             ChangeNotifierProvider<AuthState>.value(value: auth),
             ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+            if (host != null) Provider<RatingPageHost>.value(value: host),
           ],
           child: _app(RatingButton(order: order), store),
         ),
       );
     }
+
+    Future<void> choose(WidgetTester tester, String way) async {
+      await tester.tap(find.byKey(const Key('ask-rating')));
+      await tester.pumpAndSettle();
+      expect(find.text('How should the customer rate?'), findsOneWidget);
+      await tester.tap(find.byKey(Key(way)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the customer rates on this phone: no set-up, and "Done" '
+        'hands it back (owner: an easier way)', (tester) async {
+      final store = InMemoryRatingStore();
+      await pump(tester, store, InMemorySettingsStore(), _order('o1'));
+      await choose(tester, 'rate-here');
+      expect(find.text('How did we do?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('star-5')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('rate-send')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Thank you. Your rating has been sent.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('rate-done')));
+      await tester.pumpAndSettle();
+      expect(find.text('How did we do?'), findsNothing);
+      expect(store.ratings.single.stars, 5);
+      expect(find.text('Customer rated 5 of 5'), findsOneWidget);
+    });
+
+    testWidgets('no link goes out while the rating page is not published', (
+      tester,
+    ) async {
+      final store = InMemoryRatingStore();
+      final host = _Host(RatingPageState.notPublished);
+      await pump(
+        tester,
+        store,
+        InMemorySettingsStore(),
+        _order('o1'),
+        host: host,
+      );
+      await choose(tester, 'rate-link');
+      expect(host.asked, ['https://demo-shop.web.app/']);
+      expect(find.textContaining('not set up yet'), findsOneWidget);
+      expect(store.ratings, isEmpty);
+    });
+
+    testWidgets("the shop's own web address is used as it is: no check, "
+        'the request is made', (tester) async {
+      final store = InMemoryRatingStore();
+      final host = _Host(RatingPageState.notPublished);
+      final settings = InMemorySettingsStore();
+      await settings.setPublicWebAddress('https://shop.example');
+      await pump(tester, store, settings, _order('o1'), host: host);
+      await choose(tester, 'rate-link');
+      expect(host.asked, isEmpty);
+      expect(store.ratings, hasLength(1));
+    });
+
+    testWidgets('no internet says so, and sends nothing', (tester) async {
+      final store = InMemoryRatingStore();
+      await pump(
+        tester,
+        store,
+        InMemorySettingsStore(),
+        _order('o1'),
+        host: _Host(RatingPageState.unreachable),
+      );
+      await choose(tester, 'rate-link');
+      expect(find.textContaining('No internet'), findsOneWidget);
+      expect(store.ratings, isEmpty);
+    });
 
     testWidgets('is not offered while the phone is on the bench', (
       tester,
@@ -188,12 +302,11 @@ void main() {
       expect(find.byKey(const Key('ask-rating')), findsNothing);
     });
 
-    testWidgets('with no public web address, says what to set and asks '
-        'nothing', (tester) async {
+    testWidgets('with no web address and no Firebase project, says what to '
+        'set and asks nothing', (tester) async {
       final store = InMemoryRatingStore();
       await pump(tester, store, InMemorySettingsStore(), _order('o1'));
-      await tester.tap(find.byKey(const Key('ask-rating')));
-      await tester.pumpAndSettle();
+      await choose(tester, 'rate-link');
       expect(find.textContaining('public web address'), findsOneWidget);
       expect(store.ratings, isEmpty);
     });

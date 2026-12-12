@@ -73,7 +73,17 @@ firebase use fm-shop-dev-71842
 firebase deploy --only firestore:rules,storage      # after editing firestore.rules / storage.rules
 cd functions && npm install && cd ..
 firebase deploy --only functions                     # after editing functions/
+firebase deploy --only hosting                       # once, and after editing hosting/
 ```
+
+- **Customer rating page** (`hosting/rate.html`): a small web page, no app
+  and no sign-in, served at `https://fm-shop-dev-71842.web.app/rate/<code>`.
+  The app sends rating links there by itself when Settings has no web
+  address, but only after checking the page answers — until
+  `firebase deploy --only hosting` has been run once, "Send a link" says
+  it is not set up and points staff to "Customer rates on this phone",
+  which needs nothing. Tested against the rules in
+  `test/rules/rate_page.test.mjs`.
 
 - **Not yet confirmed deployed:** the latest `firestore.rules` (the shop
   settings allow-list includes `printLooks`, line ~297). Deploy the rules once

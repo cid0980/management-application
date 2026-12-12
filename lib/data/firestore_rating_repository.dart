@@ -124,7 +124,7 @@ class FirestorePublicRatings implements PublicRatings {
     return firestore.runTransaction((tx) async {
       final snap = await tx.get(ref);
       final data = snap.data();
-      if (data == null) return RatingRefusal.alreadyAnswered;
+      if (data == null) return RatingRefusal.notFound;
       final refusal = validateAnswer(
         Rating.fromMap(snap.id, data),
         stars,

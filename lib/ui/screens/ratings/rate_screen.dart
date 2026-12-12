@@ -20,10 +20,15 @@ import '../../widgets/loading.dart';
 ///
 /// Three ends, each said plainly: a link that leads nowhere, a job already
 /// rated (the first answer stands), and thanks.
+///
+/// [atCounter]: opened on the shop's own phone and handed to the customer
+/// ("Customer rates on this phone"). The thanks then has a "Done" button
+/// that closes the page, for the phone to be given back.
 class RateScreen extends StatefulWidget {
-  const RateScreen({super.key, required this.token});
+  const RateScreen({super.key, required this.token, this.atCounter = false});
 
   final String token;
+  final bool atCounter;
 
   @override
   State<RateScreen> createState() => _RateScreenState();
@@ -80,10 +85,16 @@ class _RateScreenState extends State<RateScreen> {
     }
   }
 
+  void _close() => Navigator.of(context).maybePop();
+
   String _messageFor(RatingRefusal r, AppLocalizations l10n) => switch (r) {
     RatingRefusal.noStars || RatingRefusal.badStars => l10n.ratePickStars,
     RatingRefusal.commentTooLong => l10n.rateCommentTooLong,
     RatingRefusal.alreadyAnswered => l10n.rateAlreadyAnswered,
+    // On the shop's phone the request may not have reached the server yet:
+    // "try again" is true there, "wrong link" is not.
+    RatingRefusal.notFound =>
+      widget.atCounter ? l10n.rateCouldNotSend : l10n.rateNotFound,
   };
 
   @override
@@ -106,12 +117,17 @@ class _RateScreenState extends State<RateScreen> {
             );
           }
           if (_sent) {
-            return _Message(icon: SolarIconsBold.heart, text: l10n.rateThanks);
+            return _Message(
+              icon: SolarIconsBold.heart,
+              text: l10n.rateThanks,
+              onDone: widget.atCounter ? _close : null,
+            );
           }
           if (rating.answered) {
             return _Message(
               icon: SolarIconsOutline.checkCircle,
               text: l10n.rateAlreadyAnswered,
+              onDone: widget.atCounter ? _close : null,
             );
           }
           return ListView(
@@ -189,10 +205,13 @@ class _RateScreenState extends State<RateScreen> {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.icon, required this.text});
+  const _Message({required this.icon, required this.text, this.onDone});
 
   final IconData icon;
   final String text;
+
+  /// "Done": closes the page (a rating taken on the shop's phone).
+  final VoidCallback? onDone;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -204,6 +223,15 @@ class _Message extends StatelessWidget {
           Icon(icon, size: 48),
           const SizedBox(height: 12),
           Text(text, textAlign: TextAlign.center),
+          if (onDone != null) ...[
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('rate-done'),
+              style: FilledButton.styleFrom(minimumSize: const Size(200, 52)),
+              onPressed: onDone,
+              child: Text(context.l10n.done),
+            ),
+          ],
         ],
       ),
     ),

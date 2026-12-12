@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="shop-rating-page" content="1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#102418">
+<title>Rate your repair</title>
+<style>
+  :root {
+    --forest: #102418; --forest-2: #1F3A2A; --page: #EFF2EC; --card: #FFFFFF;
+    --text: #111713; --muted: #5B665F; --line: #D9DFD6; --star: #E8A317;
+    --error: #B3261E;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+      "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif; }
+  header { background: var(--forest); color: #F4F7F2; padding: 20px 20px 28px;
+    border-radius: 0 0 28px 28px; }
+  header .shop { font-size: 22px; font-weight: 700; margin: 0; }
+  header .job { opacity: .85; margin: 4px 0 0; }
+  .langs { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 10px; }
+  .langs button { background: transparent; color: #F4F7F2; border: 1px solid #ffffff55;
+    border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; }
+  .langs button[aria-pressed="true"] { background: #F4F7F2; color: var(--forest); }
+  main { max-width: 520px; margin: -14px auto 0; padding: 0 16px 32px; }
+  .card { background: var(--card); border-radius: 20px; padding: 22px 18px;
+    box-shadow: 0 1px 2px #0000000f, 0 4px 18px #0000000a; }
+  h1 { font-size: 24px; margin: 0 0 14px; text-align: center; }
+  .stars { display: flex; justify-content: center; gap: 4px; margin: 6px 0 18px; }
+  .stars button { background: none; border: 0; padding: 4px; cursor: pointer;
+    width: 56px; height: 56px; border-radius: 14px; }
+  .stars button:focus-visible { outline: 3px solid var(--forest-2); }
+  .stars svg { width: 46px; height: 46px; }
+  textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--line);
+    border-radius: 14px; padding: 12px; font: inherit; resize: vertical; }
+  textarea:focus { outline: none; border-color: var(--forest); }
+  .count { text-align: right; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .problem { color: var(--error); margin: 8px 0 0; min-height: 1.2em; }
+  .send { width: 100%; margin-top: 12px; min-height: 54px; border: 0; border-radius: 16px;
+    background: var(--forest); color: #fff; font: inherit; font-weight: 700; font-size: 17px; }
+  .send[disabled] { opacity: .7; }
+  .message { text-align: center; padding: 26px 8px; }
+  .message svg { width: 56px; height: 56px; margin-bottom: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="ta">தமிழ்</button>
+    <button type="button" data-lang="hi">हिंदी</button>
+  </div>
+  <p class="shop" id="shop"></p>
+  <p class="job" id="job"></p>
+</header>
+<main>
+  <div class="card">
+    <div id="loading" class="message" data-t="loading"></div>
+    <div id="form" hidden>
+      <h1 data-t="how"></h1>
+      <div class="stars" id="stars" role="radiogroup"></div>
+      <textarea id="comment" maxlength="500" data-ph="comment"></textarea>
+      <div class="count"><span id="count">0</span>/500</div>
+      <p class="problem" id="problem" role="alert"></p>
+      <button class="send" id="send" type="button" data-t="send"></button>
+    </div>
+    <div id="done" class="message" hidden>
+      <svg viewBox="0 0 24 24" fill="#2E7D4F" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.4C.3 8.3 2.3 4 6.3 4c2.2 0 3.7 1.3 4.7 2.7C12 5.3 13.5 4 15.7 4c4 0 6 4.3 4.3 7.6C19.5 16.4 12 21 12 21z"/></svg>
+      <p id="doneText"></p>
+    </div>
+  </div>
+</main>
+<script src="/rate-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    en: {
+      title: 'Rate your repair', how: 'How did we do?',
+      comment: 'Anything to add? (optional)', send: 'Send rating',
+      sending: 'Sending…', loading: 'Loading…',
+      thanks: 'Thank you. Your rating has been sent.',
+      notFound: 'This rating link is not valid. Check the link the shop sent you.',
+      already: 'This job has already been rated. Thank you.',
+      stars: 'Tap the stars to choose a rating.',
+      long: 'Keep the comment under 500 characters.',
+      error: 'Could not send. Check your connection and try again.',
+      job: 'Job {number}'
+    },
+    ta: {
+      title: 'உங்கள் பழுதுபார்ப்பை மதிப்பிடுங்கள்', how: 'நாங்கள் எப்படிச் செய்தோம்?',
+      comment: 'ஏதாவது சொல்ல வேண்டுமா? (விருப்பம்)', send: 'மதிப்பீட்டை அனுப்பு',
+      sending: 'அனுப்புகிறது…', loading: 'ஏற்றுகிறது…',
+      thanks: 'நன்றி. உங்கள் மதிப்பீடு அனுப்பப்பட்டது.',
+      notFound: 'இந்த மதிப்பீட்டு இணைப்பு செல்லாது. கடை அனுப்பிய இணைப்பைச் சரிபார்க்கவும்.',
+      already: 'இந்த வேலை ஏற்கனவே மதிப்பிடப்பட்டது. நன்றி.',
+      stars: 'மதிப்பீட்டைத் தேர்வுசெய்ய நட்சத்திரங்களைத் தட்டவும்.',
+      long: 'கருத்தை 500 எழுத்துகளுக்குள் வைக்கவும்.',
+      error: 'அனுப்ப முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.',
+      job: 'வேலை {number}'
+    },
+    hi: {
+      title: 'अपनी मरम्मत को रेट करें', how: 'हमारा काम कैसा रहा?',
+      comment: 'कुछ और कहना है? (वैकल्पिक)', send: 'रेटिंग भेजें',
+      sending: 'भेज रहे हैं…', loading: 'लोड हो रहा है…',
+      thanks: 'धन्यवाद। आपकी रेटिंग भेज दी गई है।',
+      notFound: 'यह रेटिंग लिंक मान्य नहीं है। दुकान द्वारा भेजा गया लिंक जांचें।',
+      already: 'इस काम की रेटिंग पहले ही दी जा चुकी है। धन्यवाद।',
+      stars: 'रेटिंग चुनने के लिए सितारों पर टैप करें।',
+      long: 'टिप्पणी 500 अक्षरों से कम रखें।',
+      error: 'भेजा नहीं जा सका। कनेक्शन जांचें और फिर कोशिश करें।',
+      job: 'काम {number}'
+    }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var R = window.ShopRating;
+  var lang = (function () {
+    var asked = (navigator.languages || [navigator.language || 'en']);
+    for (var i = 0; i < asked.length; i++) {
+      var code = String(asked[i] || '').slice(0, 2).toLowerCase();
+      if (T[code]) return code;
+    }
+    return 'en';
+  })();
+  var stars = 0, rating = null, sending = false, ended = null;
+
+  function t(key) { return T[lang][key]; }
+
+  function paint() {
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-t'));
+    });
+    document.querySelectorAll('[data-ph]').forEach(function (el) {
+      el.placeholder = t(el.getAttribute('data-ph'));
+    });
+    document.querySelectorAll('.langs button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+    });
+    if (rating) {
+      $('shop').textContent = rating.shopName;
+      $('job').textContent = [rating.device,
+        rating.orderNumber ? t('job').replace('{number}', rating.orderNumber) : '']
+        .filter(Boolean).join(', ');
+    }
+    if (sending) $('send').textContent = t('sending');
+    if (ended) $('doneText').textContent = t(ended);
+    paintStars();
+  }
+
+  function starSvg(on) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="' +
+      (on ? 'var(--star)' : 'none') + '" stroke="var(--star)" stroke-width="1.6" ' +
+      'stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
+  }
+
+  function paintStars() {
+    var box = $('stars');
+    box.innerHTML = '';
+    for (var i = 1; i <= 5; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(stars === i));
+      b.setAttribute('aria-label', i + ' / 5');
+      b.innerHTML = starSvg(stars >= i);
+      b.addEventListener('click', (function (n) {
+        return function () { if (!sending) { stars = n; $('problem').textContent = ''; paintStars(); } };
+      })(i));
+      box.appendChild(b);
+    }
+  }
+
+  function end(key) {
+    ended = key;
+    $('loading').hidden = true;
+    $('form').hidden = true;
+    $('done').hidden = false;
+    $('doneText').textContent = t(key);
+  }
+
+  document.querySelectorAll('.langs button').forEach(function (b) {
+    b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); paint(); });
+  });
+  $('comment').addEventListener('input', function () {
+    $('count').textContent = Array.from($('comment').value).length;
+  });
+  $('send').addEventListener('click', function () {
+    if (sending) return;
+    var problem = R.problemWith(stars, $('comment').value);
+    if (problem) { $('problem').textContent = t(problem); return; }
+    sending = true;
+    $('send').disabled = true;
+    $('send').textContent = t('sending');
+    R.sendAnswer(token, stars, $('comment').value).then(function (result) {
+      sending = false;
+      $('send').disabled = false;
+      $('send').textContent = t('send');
+      if (result === 'sent') return end('thanks');
+      if (result === 'already') return end('already');
+      if (result === 'missing') return end('notFound');
+      $('problem').textContent = t('error');
+    });
+  });
+
+  paint();
+  var token = R.tokenFrom(location.pathname);
+  if (!token) { end('notFound'); return; }
+  R.fetchRating(token).then(function (r) {
+    if (r.status === 'missing') return end('notFound');
+    if (r.status !== 'ok') { $('loading').textContent = t('error'); return; }
+    rating = r.rating;
+    if (rating.answered) { paint(); return end('already'); }
+    $('loading').hidden = true;
+    $('form').hidden = false;
+    paint();
+  });
+})();
+</script>
+</body>
+</html>

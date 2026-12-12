@@ -169,6 +169,21 @@ String ratingPath(String token) => '/rate/$token';
 ///
 /// Null without a base: a link the customer cannot open is worse than none,
 /// and the page that shares it says what to set instead.
+/// The free web address Firebase gives this app's project. The customer's
+/// rating page (hosting/rate.html) is published there with
+/// `firebase deploy --only hosting`, once — nothing to type in Settings.
+String defaultRatingAddress(String projectId) => 'https://$projectId.web.app/';
+
+/// Where rating links point: the shop's own web address when one is set in
+/// Settings, otherwise the project's free address. Null when neither is
+/// known (Firebase did not start).
+String? ratingAddress({required String shopAddress, String? projectId}) {
+  final own = shopAddress.trim();
+  if (own.isNotEmpty) return own;
+  if (projectId == null || projectId.trim().isEmpty) return null;
+  return defaultRatingAddress(projectId.trim());
+}
+
 Uri? ratingLink(String? publicBase, String token) {
   final base = (publicBase ?? '').trim();
   if (base.isEmpty) return null;
@@ -192,7 +207,16 @@ String ratingMessage({
 }
 
 /// Why an answer was refused.
-enum RatingRefusal { noStars, badStars, commentTooLong, alreadyAnswered }
+enum RatingRefusal {
+  noStars,
+  badStars,
+  commentTooLong,
+  alreadyAnswered,
+
+  /// No such rating (a wrong link, or a request that has not reached the
+  /// server yet). Said as that, never as "already rated".
+  notFound,
+}
 
 /// Checks an answer before it is written. Null means it may be saved.
 RatingRefusal? validateAnswer(Rating current, int? stars, String comment) {

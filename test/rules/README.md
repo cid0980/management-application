@@ -41,3 +41,15 @@ lookup in the rules come back empty — every allowed case then fails as
 "unauthorized". A `JAVA_TOOL_OPTIONS` / `_JAVA_OPTIONS` banner on stderr is also
 taken for a rules error by the emulator; unset those too.
 
+## The customer's rating page (hosting/rate.html)
+
+`rate_page.test.mjs` drives the page's own logic (`hosting/rate-core.js`)
+against the emulator through the same public REST address the page uses,
+with no key and no sign-in: read one rating, answer it once, a second answer
+and a long comment refused, no listing.
+
+```bash
+firebase emulators:exec --only firestore --project fm-shop-rules-test \
+  "node test/rules/rate_page.test.mjs firestore.rules"
+```
+
