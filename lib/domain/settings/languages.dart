@@ -88,3 +88,16 @@ ShopLanguage resolveLanguage({Object? stored, Object? device}) =>
 /// The code to store for [language]. Stored as a code rather than an index, so
 /// adding a language later cannot renumber what shops already chose.
 String codeOf(ShopLanguage language) => kLanguageCodes[language]!;
+
+/// The language the app shows: the shop's own setting once it has arrived;
+/// before that (opening, signed out, no connection yet) the one this phone
+/// last showed; only then the phone's own language. Without the middle step
+/// a Tamil shop opened in English every time until its settings came in.
+ShopLanguage appLanguage({
+  required String shop,
+  required String lastOnThisPhone,
+  required String device,
+}) => resolveLanguage(
+  stored: shop.trim().isNotEmpty ? shop : lastOnThisPhone,
+  device: device,
+);

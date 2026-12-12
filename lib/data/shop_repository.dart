@@ -24,6 +24,7 @@ import '../domain/attendance/salary.dart';
 import '../domain/shops/membership.dart';
 import '../domain/shops/shop.dart';
 import 'firestore_paths.dart';
+import '../domain/settings/shop_settings.dart' show ShopSettings;
 
 class ShopResult {
   const ShopResult.ok(this.shop) : error = null, refusal = null;
@@ -57,12 +58,15 @@ class MemberResult {
 }
 
 abstract class ShopRepository extends ChangeNotifier {
-  /// Create a shop and make [ownerUid] its admin.
+  /// Create a shop and make [ownerUid] its admin. [language] (a code,
+  /// `ta`) is filed in the new shop's settings before this returns, so the
+  /// first screen of the shop is already in it.
   Future<ShopResult> createShop({
     required Shop shop,
     required String ownerUid,
     required String ownerEmail,
     String ownerName,
+    String language,
   });
 
   Future<Shop?> load(String shopId);
@@ -129,6 +133,7 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     required String ownerUid,
     required String ownerEmail,
     String ownerName = '',
+    String language = '',
   }) async {
     final validation = validateShop(shop);
     if (!validation.isValid) {
@@ -202,10 +207,26 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
         'joinedAt': now.toIso8601String(),
       });
       await batch.commit();
-      return ShopResult.ok(stored);
     } catch (e) {
       return ShopResult.failed('Could not create the shop. ${plainError(e)}');
     }
+    // The language picked on the form, with the starting lists — what the
+    // settings page would file for a new shop anyway. After the batch, not
+    // in it: the rules ask whether the writer is the shop's admin, and
+    // inside the batch the member record is not there yet. (It used to be
+    // saved from the form into the stand-in settings that exist before a
+    // shop does, and was thrown away with them: the app came back in
+    // English.) A failure here leaves a shop that works, in English.
+    if (language.trim().isNotEmpty) {
+      try {
+        await localWrite(
+          scope.settings.set(
+            ShopSettings.initial().copyWith(language: language.trim()).toMap(),
+          ),
+        );
+      } catch (_) {}
+    }
+    return ShopResult.ok(stored);
   }
 
   @override

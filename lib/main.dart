@@ -77,6 +77,7 @@ import 'data/push/push_messaging.dart';
 import 'data/reminders/phone_reminders.dart';
 import 'data/reminders/reminder_prefs.dart';
 import 'ui/widgets/root_messenger.dart';
+import 'data/language_memory.dart';
 
 /// Firebase is initialized before the app runs, and a failure to reach it does
 /// NOT stop the app starting.
@@ -116,6 +117,9 @@ void main() async {
   await _crashReports();
   // Before the first screen, so the first bill of the day has its ₹ sign.
   await loadPrintFonts();
+  // The language this phone last showed, for the first frames before the
+  // shop's settings arrive (language_memory.dart).
+  await LanguageMemory.load();
   runApp(const FmShopApp());
 }
 
@@ -283,8 +287,13 @@ class _LocalizedApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsRepository>();
     final device = WidgetsBinding.instance.platformDispatcher.locale;
-    final language = resolveLanguage(
-      stored: settings.settings.language,
+    // The shop's own setting once it is here; until then (opening, signed
+    // out, no connection yet) the one this phone last showed, not English.
+    final shopLanguage = settings.settings.language;
+    if (shopLanguage.isNotEmpty) LanguageMemory.remember(shopLanguage);
+    final language = appLanguage(
+      shop: shopLanguage,
+      lastOnThisPhone: LanguageMemory.code,
       device: device.languageCode,
     );
 

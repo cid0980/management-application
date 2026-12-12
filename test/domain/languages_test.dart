@@ -120,4 +120,33 @@ void main() {
       },
     );
   });
+
+  group('which language the app opens in (owner: chose Tamil, reopened, '
+      'still English)', () {
+    test("the shop's own setting wins once it has arrived", () {
+      expect(
+        appLanguage(shop: 'hi', lastOnThisPhone: 'ta', device: 'en'),
+        ShopLanguage.hindi,
+      );
+    });
+
+    test('before the shop\'s settings arrive, the one this phone last showed, '
+        'not English', () {
+      expect(
+        appLanguage(shop: '', lastOnThisPhone: 'ta', device: 'en'),
+        ShopLanguage.tamil,
+      );
+    });
+
+    test('nothing kept on the phone: the phone\'s own language', () {
+      expect(
+        appLanguage(shop: '', lastOnThisPhone: '', device: 'hi'),
+        ShopLanguage.hindi,
+      );
+      expect(
+        appLanguage(shop: '', lastOnThisPhone: '', device: 'fr'),
+        ShopLanguage.english,
+      );
+    });
+  });
 }

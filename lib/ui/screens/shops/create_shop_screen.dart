@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 
 import '../../widgets/input_rules.dart';
 import '../../../app/auth_state.dart';
-import '../../../data/settings_repository.dart';
+import '../../../data/language_memory.dart';
 import '../../../domain/settings/languages.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/language_picker.dart';
@@ -98,24 +98,20 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
       _error = null;
     });
 
+    // The language goes with the shop: filed in the new shop's own settings
+    // before anybody is sent into it, so the first screen they see is
+    // already in the language they just picked.
     final result = await shops.createShop(
       shop: _asShop,
       ownerUid: user.uid,
       ownerEmail: user.email,
       ownerName: user.name,
+      language: codeOf(_language),
     );
+    // On this phone too, from the very first frame of the next start.
+    LanguageMemory.remember(codeOf(_language));
 
     if (!mounted) return;
-    if (result.ok) {
-      // Filed against the new shop before anybody is sent into it, so the
-      // first screen they see is already in the language they just picked.
-      // Not awaited into the failure path: a shop that exists but whose
-      // language did not save is a settings page away from being right, and
-      // refusing to open it would be worse.
-      unawaited(
-        context.read<SettingsRepository>().setLanguage(codeOf(_language)),
-      );
-    }
     if (!result.ok) {
       setState(() {
         _busy = false;
