@@ -56,16 +56,18 @@ void main() {
     test('an outcome given at the time is accepted and kept', () async {
       final store = InMemoryEnquiryStore(seed: [_e('a')]);
       addTearDown(store.dispose);
-      final result =
-          await store.setStatus('a', 'Won', outcomeRef: 'INV-20260304-007');
+      final result = await store.setStatus(
+        'a',
+        'Won',
+        outcomeRef: 'INV-20260304-007',
+      );
       expect(result.ok, isTrue);
       expect(store.byId('a')!.outcomeRef, 'INV-20260304-007');
       expect(store.byId('a')!.won, isTrue);
     });
 
     test('an outcome already on the record is enough', () async {
-      final store =
-          InMemoryEnquiryStore(seed: [_e('a', outcomeRef: 'INV-1')]);
+      final store = InMemoryEnquiryStore(seed: [_e('a', outcomeRef: 'INV-1')]);
       addTearDown(store.dispose);
       expect((await store.setStatus('a', 'Won')).ok, isTrue);
     });
@@ -86,27 +88,35 @@ void main() {
     test('a missing enquiry is said so', () {
       final store = InMemoryEnquiryStore(seed: []);
       addTearDown(store.dispose);
-      expect(() => store.setFollowUp('nope', null),
-          throwsA(isA<NoSuchEnquiry>()));
-      expect(() => store.setStatus('nope', 'Open'),
-          throwsA(isA<NoSuchEnquiry>()));
+      expect(
+        () => store.setFollowUp('nope', null),
+        throwsA(isA<NoSuchEnquiry>()),
+      );
+      expect(
+        () => store.setStatus('nope', 'Open'),
+        throwsA(isA<NoSuchEnquiry>()),
+      );
     });
   });
 
-  test('saving an enquiry normalizes the number and stamps the dates',
-      () async {
-    final store = InMemoryEnquiryStore(seed: []);
-    addTearDown(store.dispose);
-    final saved = await store.save(Enquiry(
-      id: 'a',
-      customerPhone: '+91 98765 43210',
-      question: 'Wants an A54',
-    ));
-    expect(saved.customerPhone, '9876543210');
-    expect(saved.askedAt, isNotNull);
-    expect(saved.updatedAt, isNotNull);
-    expect(saved.closedAt, isNull);
-  });
+  test(
+    'saving an enquiry normalizes the number and stamps the dates',
+    () async {
+      final store = InMemoryEnquiryStore(seed: []);
+      addTearDown(store.dispose);
+      final saved = await store.save(
+        Enquiry(
+          id: 'a',
+          customerPhone: '+91 98765 43210',
+          question: 'Wants an A54',
+        ),
+      );
+      expect(saved.customerPhone, '9876543210');
+      expect(saved.askedAt, isNotNull);
+      expect(saved.updatedAt, isNotNull);
+      expect(saved.closedAt, isNull);
+    },
+  );
 
   test('the store notifies, so its list redraws', () async {
     final enquiries = InMemoryEnquiryStore(seed: [_e('a')]);

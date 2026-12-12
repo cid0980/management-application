@@ -39,6 +39,7 @@ import '../../widgets/shop_ui.dart';
 import '../../../data/print_server.dart';
 import '../../../data/printing/bluetooth_label_printer.dart';
 import '../../../data/printing/label_printer_prefs.dart';
+import '../../../domain/printing/sticker_commands.dart';
 import '../../../domain/printing/tspl.dart';
 import '../../../l10n/display_labels.dart';
 import '../../widgets/input_sheet.dart';
@@ -46,6 +47,7 @@ import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../tour/app_tour.dart';
 import 'print_designs.dart';
+import 'sticker_editor.dart';
 import 'print_details_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
@@ -291,7 +293,7 @@ class SettingsScreen extends StatelessWidget {
                   ? null
                   : printer.usesBluetooth
                   ? printer.name
-                  : l10n.lpPhoneMenu,
+                  : l10n.lpNone,
             ),
           ],
         ),
@@ -504,6 +506,7 @@ class SettingsPageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (page == SettingsPage.labelDesign) return const StickerEditorPage();
     if (page == SettingsPage.attendance) {
       return _hasAttendance(context)
           ? const AttendanceSettingsPage()
@@ -544,7 +547,8 @@ class SettingsPageScreen extends StatelessWidget {
       ],
       SettingsPage.printer => [const _LabelPrinterSection()],
       SettingsPage.papers => [const PapersSection()],
-      SettingsPage.labelDesign => [const LabelDesignSection()],
+      // Its own page (StickerEditorPage, above).
+      SettingsPage.labelDesign => const <Widget>[],
       SettingsPage.discounts => [
         _DiscountsSection(types: settings.discountTypes),
       ],
@@ -1707,102 +1711,111 @@ class _LabelPrinterSection extends StatelessWidget {
     }
     if (prefs == null) return const SizedBox.shrink();
     final p = prefs;
-    final bluetooth = p.mode == LabelPrintMode.bluetooth;
+    final tspl = p.language == PrinterLanguage.tspl;
 
     return _Section(
       title: l10n.labelPrinter,
       hint: l10n.lpHint,
       children: [
-        SegmentedButton<LabelPrintMode>(
-          key: const Key('label-print-mode'),
-          segments: [
-            ButtonSegment(
-              value: LabelPrintMode.bluetooth,
-              icon: const Icon(SolarIconsOutline.bluetooth, size: 18),
-              label: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(l10n.lpBluetooth, maxLines: 1),
-              ),
-            ),
-            ButtonSegment(
-              value: LabelPrintMode.phoneMenu,
-              icon: const Icon(SolarIconsOutline.printer, size: 18),
-              label: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(l10n.lpPhoneMenu, maxLines: 1),
-              ),
-            ),
-          ],
-          // The tick took the room the words need; the dark fill says which.
-          showSelectedIcon: false,
-          selected: {p.mode},
-          onSelectionChanged: (s) => p.setMode(s.first),
-        ),
-        if (bluetooth) ...[
-          const SizedBox(height: 12),
-          // The name and address get the whole width (they wrapped onto
-          // four lines beside the button); the button goes under them.
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(SolarIconsOutline.printer, size: 22),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+        // The name and address get the whole width (they wrapped onto
+        // four lines beside the button); the button goes under them.
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const Icon(SolarIconsOutline.printer, size: 22),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            p.name.isEmpty ? l10n.lpNone : p.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (p.address.isNotEmpty)
                             Text(
-                              p.name.isEmpty ? l10n.lpNone : p.name,
+                              p.address,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                                color: AppTheme.textSecondary,
                               ),
                             ),
-                            if (p.address.isNotEmpty)
-                              Text(
-                                p.address,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.textSecondary,
-                                ),
-                              ),
-                          ],
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton(
-                    key: const Key('choose-printer'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 44),
                     ),
-                    onPressed: () => _choosePrinter(context, p),
-                    child: Text(l10n.lpChoose),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  key: const Key('choose-printer'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 44),
                   ),
-                ],
-              ),
+                  onPressed: () => _choosePrinter(context, p),
+                  child: Text(l10n.lpChoose),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          Text(l10n.lpSize, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 6),
-          ChoiceRow(
-            values: LabelSize.values,
-            selected: p.size,
-            labelOf: (size) => size.label,
-            onPicked: (size) => p.setSize(size),
+        ),
+        const SizedBox(height: 12),
+        Text(l10n.lpLanguage, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 6),
+        SegmentedButton<PrinterLanguage>(
+          key: const Key('label-print-language'),
+          segments: [
+            ButtonSegment(
+              value: PrinterLanguage.escpos,
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.lpLangEscpos, maxLines: 1),
+              ),
+            ),
+            ButtonSegment(
+              value: PrinterLanguage.tspl,
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.lpLangTspl, maxLines: 1),
+              ),
+            ),
+          ],
+          showSelectedIcon: false,
+          selected: {p.language},
+          onSelectionChanged: (s) => p.setLanguage(s.first),
+        ),
+        const SizedBox(height: 6),
+        Text(l10n.lpLanguageHint, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 12),
+        // ESC/POS label printers (PSF20) find the next sticker themselves;
+        // any extra feed pushed the next print onto the following sticker.
+        if (tspl) ...[
+          Text(
+            l10n.lpGap(p.gapMm.toStringAsFixed(1)),
+            style: Theme.of(context).textTheme.titleSmall,
           ),
-          const SizedBox(height: 12),
+          Slider(
+            key: const Key('label-gap'),
+            value: p.gapMm,
+            min: 0,
+            max: 6,
+            divisions: 24,
+            label: p.gapMm.toStringAsFixed(1),
+            onChanged: (v) => p.setGap(v),
+          ),
+        ],
+        if (tspl) ...[
           Text(
             '${l10n.lpDarkness}: ${p.darkness}',
             style: Theme.of(context).textTheme.titleSmall,

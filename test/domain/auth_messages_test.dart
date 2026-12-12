@@ -5,8 +5,10 @@ void main() {
   group('what a failed sign-in says to a shop owner', () {
     test('a known code gets the shop\'s own wording', () {
       expect(kAuthMessages['wrong-password'], 'Wrong password');
-      expect(kAuthMessages['email-already-in-use'],
-          contains('already an account'));
+      expect(
+        kAuthMessages['email-already-in-use'],
+        contains('already an account'),
+      );
       expect(kAuthMessages['network-request-failed'], contains('internet'));
     });
 
@@ -25,7 +27,10 @@ void main() {
     });
 
     test('and says which thing failed', () {
-      expect(humanAuthMessage('x', signingUp: true), contains('create the account'));
+      expect(
+        humanAuthMessage('x', signingUp: true),
+        contains('create the account'),
+      );
       expect(humanAuthMessage('x', signingUp: false), contains('sign in'));
     });
 
@@ -34,8 +39,11 @@ void main() {
       // package or channel name looks like.
       final identifier = RegExp(r'[a-z]\.[a-z]');
       for (final entry in kAuthMessages.entries) {
-        expect(identifier.hasMatch(entry.value), isFalse,
-            reason: '${entry.key} reads like an identifier');
+        expect(
+          identifier.hasMatch(entry.value),
+          isFalse,
+          reason: '${entry.key} reads like an identifier',
+        );
         expect(entry.value.length, greaterThan(8), reason: entry.key);
       }
     });
@@ -82,18 +90,30 @@ void main() {
   group('initials are never blank', () {
     test('from a name, then an email', () {
       expect(
-        const ShopUser(uid: 'u', email: 'a@b.c', name: 'Ramesh Kumar',
-            role: Role.staff).initials,
+        const ShopUser(
+          uid: 'u',
+          email: 'a@b.c',
+          name: 'Ramesh Kumar',
+          role: Role.staff,
+        ).initials,
         'RK',
       );
       expect(
-        const ShopUser(uid: 'u', email: 'ramesh.kumar@shop.com', name: '',
-            role: Role.staff).initials,
+        const ShopUser(
+          uid: 'u',
+          email: 'ramesh.kumar@shop.com',
+          name: '',
+          role: Role.staff,
+        ).initials,
         'RK',
       );
       expect(
-        const ShopUser(uid: 'u', email: '', name: '', role: Role.staff)
-            .initials,
+        const ShopUser(
+          uid: 'u',
+          email: '',
+          name: '',
+          role: Role.staff,
+        ).initials,
         '?',
       );
     });

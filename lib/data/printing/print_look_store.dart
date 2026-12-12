@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/printing/print_look.dart';
 import '../../domain/printing/label_design.dart';
+import '../../domain/printing/sticker_layout.dart';
 import '../settings_repository.dart';
 
 /// WHICH DESIGN EACH PAPER USES, AND WHAT WAS CHANGED — ONE FOR THE WHOLE SHOP
@@ -196,4 +197,31 @@ class PrintLookStore extends ChangeNotifier {
       _put(_labelKey(index), jsonEncode(design.toMap()));
 
   Future<void> resetLabel(int index) => _put(_labelKey(index), null);
+
+  static const _stickerKey = 'print.sticker';
+  static const _stickerSavedKey = 'print.sticker.saved';
+
+  /// THE STICKER EVERY PHONE PRINTS: the owner's canvas layout once saved,
+  /// before that the older column design turned into one.
+  StickerLayout sticker() =>
+      StickerLayout.decode(_str(_stickerKey)) ??
+      StickerLayout.fromDesign(labelCurrent());
+
+  /// Whether the owner has saved a canvas layout.
+  bool get stickerSaved => _has(_stickerKey);
+
+  /// When the layout in force was saved (null: never).
+  DateTime? stickerSavedAt() {
+    final ms = _int(_stickerSavedKey);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  /// Saves [layout] for the whole shop.
+  Future<void> saveSticker(StickerLayout layout, {DateTime? now}) async {
+    await _put(_stickerKey, layout.encode());
+    await _put(
+      _stickerSavedKey,
+      (now ?? DateTime.now()).millisecondsSinceEpoch,
+    );
+  }
 }

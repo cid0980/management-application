@@ -46,7 +46,9 @@ void main() {
     });
 
     test('a finished repair saved as available returns to stock', () async {
-      final store = InMemorySecondHandStore(seed: [_d('a', status: kRepairing)]);
+      final store = InMemorySecondHandStore(
+        seed: [_d('a', status: kRepairing)],
+      );
       final saved = await store.save(_d('a', status: kAvailable));
       expect(saved.status, kAvailable);
     });
@@ -55,10 +57,14 @@ void main() {
   group('the bench', () {
     test('a handset goes on and comes off', () async {
       final store = InMemorySecondHandStore(seed: [_d('a')]);
-      expect((await store.setRepairing('a', repairing: true)).isBeingRepaired,
-          isTrue);
-      expect((await store.setRepairing('a', repairing: false)).isSellable,
-          isTrue);
+      expect(
+        (await store.setRepairing('a', repairing: true)).isBeingRepaired,
+        isTrue,
+      );
+      expect(
+        (await store.setRepairing('a', repairing: false)).isSellable,
+        isTrue,
+      );
     });
 
     test('a sold handset is not in the shop to repair', () async {
@@ -124,17 +130,21 @@ void main() {
 
     test('a missing device is said so, not silently ignored', () {
       final store = InMemorySecondHandStore(seed: []);
-      expect(() => store.attachLabel('nope', 1),
-          throwsA(isA<NoSuchDevice>()));
-      expect(() => store.markSold('nope', soldPrice: 1),
-          throwsA(isA<NoSuchDevice>()));
+      expect(() => store.attachLabel('nope', 1), throwsA(isA<NoSuchDevice>()));
+      expect(
+        () => store.markSold('nope', soldPrice: 1),
+        throwsA(isA<NoSuchDevice>()),
+      );
     });
   });
 
   test('the seed holds the shapes that have gone wrong before', () {
     final store = InMemorySecondHandStore();
-    expect(store.devices.any((d) => d.isBeingRepaired), isTrue,
-        reason: 'one on the bench');
+    expect(
+      store.devices.any((d) => d.isBeingRepaired),
+      isTrue,
+      reason: 'one on the bench',
+    );
     expect(store.devices.any((d) => d.isSold), isTrue, reason: 'one sold');
     // The record written with a status this build has never heard of still
     // reads as stock, rather than vanishing from every tab.

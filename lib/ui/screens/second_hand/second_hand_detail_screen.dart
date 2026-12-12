@@ -667,6 +667,8 @@ class _Actions extends StatelessWidget {
         title: view?.title ?? device.title,
         subtitle: view?.subtitle ?? '',
         price: view?.price ?? device.askingPrice,
+        imei: device.imei,
+        grade: device.grade ?? '',
       ),
     );
 

@@ -1,0 +1,179 @@
+import 'package:fm_shop/data/printing/bluetooth_label_printer.dart';
+
+import 'dart:io';
+
+import 'package:barcode/barcode.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/data/printing/sticker_render.dart';
+import 'package:fm_shop/domain/printing/sticker_commands.dart';
+import 'package:fm_shop/domain/printing/sticker_layout.dart';
+
+Future<void> _loadInter() async {
+  final loader = FontLoader(kStickerFont);
+  for (final w in ['Regular', 'Bold']) {
+    final bytes = File('assets/fonts/Inter-$w.otf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('the sticker is drawn at printer size, in black and white', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await _loadInter();
+      final layout = StickerLayout.standard(40, 30).added(
+        const StickerItem(
+          id: 'qr',
+          kind: StickerKind.qr,
+          x: 28,
+          y: 9,
+          w: 10,
+          h: 10,
+        ),
+      );
+      final bmp = await renderSticker(layout, StickerData.sample);
+      expect(bmp.widthDots, 320);
+      expect(bmp.heightDots, 240);
+      final black = bmp.bits.fold<int>(
+        0,
+        (n, b) => n + b.toRadixString(2).replaceAll('0', '').length,
+      );
+      expect(black, greaterThan(2000));
+      expect(black, lessThan(320 * 240 ~/ 2));
+
+      final out = Platform.environment['STICKER_PBM'];
+      if (out != null) {
+        // A picture to look at: plain PBM (1 = black, like ours).
+        final rows = StringBuffer('P1\n${bmp.widthDots} ${bmp.heightDots}\n');
+        for (var y = 0; y < bmp.heightDots; y++) {
+          for (var x = 0; x < bmp.widthDots; x++) {
+            rows.write(bmp.isBlack(x, y) ? '1' : '0');
+          }
+          rows.write('\n');
+        }
+        File(out).writeAsStringSync(rows.toString());
+      }
+    });
+  });
+
+  test('the barcode is on whole dots and fills its box', () {
+    final rects = codeRects(
+      Barcode.code128(),
+      '100245',
+      const Rect.fromLTWH(12, 80, 296, 90),
+      square: false,
+    );
+    expect(rects, isNotEmpty);
+    for (final r in rects) {
+      expect(r.left, r.left.roundToDouble());
+      expect(r.width, r.width.roundToDouble());
+      expect(r.width, greaterThanOrEqualTo(1));
+    }
+    expect(rects.last.right, lessThanOrEqualTo(308));
+  });
+
+  test('ESC/POS: full-width rows in bands of 24, then the gap is fed', () {
+    final bits = Uint8List(40 * 30)..fillRange(0, 40 * 30, 0xFF);
+    final b = escposSticker(
+      bits: bits,
+      widthBytes: 40,
+      heightDots: 30,
+      feedDots: 16,
+    );
+    expect(b.sublist(0, 2), [0x1B, 0x40]);
+    expect(b.sublist(2, 10), [0x1D, 0x76, 0x30, 0, 48, 0, 24, 0]);
+    // 40 mm centred on the 48 mm head: 4 blank bytes each side.
+    expect(b.sublist(10, 14), [0, 0, 0, 0]);
+    expect(b[14], 0xFF);
+    expect(b.sublist(54, 58), [0, 0, 0, 0]);
+    final second = 2 + 8 + 48 * 24;
+    expect(b.sublist(second, second + 8), [0x1D, 0x76, 0x30, 0, 48, 0, 6, 0]);
+    expect(b.sublist(b.length - 3), [0x1B, 0x4A, 16]);
+    expect(b.length, 2 + 8 + 48 * 24 + 8 + 48 * 6 + 3);
+  });
+
+  test('ESC/POS PSF20: the maker app\'s stream, byte for byte', () {
+    final b = escposSticker(
+      bits: Uint8List(40 * 224),
+      widthBytes: 40,
+      heightDots: 224,
+      psf: true,
+    );
+    expect(b.sublist(0, 12), kPsfHeader);
+    expect(b.sublist(12, 20), [0x1D, 0x76, 0x30, 0, 48, 0, 224, 0]);
+    expect(b.length, 12 + 8 + 224 * 48 + 2);
+    expect(b.sublist(b.length - 2), [0x1B, 0x69]);
+    expect(isPsfLabelPrinter('PSF-20-951c35'), isTrue);
+    expect(isPsfLabelPrinter('MPT-II'), isFalse);
+  });
+
+  test('ESC/POS: gap 0 sends nothing after the picture (no GS FF)', () {
+    final b = escposSticker(bits: Uint8List(40), widthBytes: 40, heightDots: 1);
+    expect(b.length, 2 + 8 + 48);
+  });
+
+  test('ESC/POS: a sticker wider than the head keeps its middle', () {
+    final bits = Uint8List(58);
+    for (var i = 0; i < 58; i++) {
+      bits[i] = i;
+    }
+    final b = escposSticker(bits: bits, widthBytes: 58, heightDots: 1);
+    expect(b.sublist(2, 10), [0x1D, 0x76, 0x30, 0, 48, 0, 1, 0]);
+    // 5 bytes cut off each side.
+    expect(b.sublist(10, 12), [5, 6]);
+    expect(b[10 + 47], 52);
+  });
+
+  test('TSPL: size, picture with black as 0, print', () {
+    final bits = Uint8List.fromList([0xFF, 0x00]);
+    final b = tsplSticker(
+      bits: bits,
+      widthBytes: 1,
+      heightDots: 2,
+      widthMm: 40,
+      heightMm: 30,
+      copies: 2,
+    );
+    final text = String.fromCharCodes(b);
+    expect(text, startsWith('SIZE 40 mm,30 mm\r\n'));
+    expect(text, contains('BITMAP 0,0,1,2,0,'));
+    expect(text, endsWith('PRINT 1,2\r\n'));
+    final at = text.indexOf('BITMAP 0,0,1,2,0,') + 'BITMAP 0,0,1,2,0,'.length;
+    expect(b.sublist(at, at + 2), [0x00, 0xFF]);
+  });
+
+  test('a layout survives saving and reading back', () {
+    final l = StickerLayout.standard().added(
+      const StickerItem(
+        id: 'x',
+        kind: StickerKind.line,
+        x: 1,
+        y: 20,
+        w: 38,
+        h: 1,
+        dashed: true,
+      ),
+    );
+    final back = StickerLayout.decode(l.encode())!;
+    expect(back.encode(), l.encode());
+    expect(back.byId('x')!.dashed, isTrue);
+    expect(StickerLayout.decode('nonsense'), isNull);
+  });
+
+  test('prices use Indian grouping', () {
+    expect(StickerData.amount(18500), '18,500');
+    expect(StickerData.amount(185000), '1,85,000');
+    expect(StickerData.amount(999), '999');
+  });
+
+  test('PSF-20: picture as tall as the printer measured, else 2 mm less', () {
+    expect(printableHeightMm('PSF-20-951c35', 30, 28), 28);
+    expect(printableHeightMm('PSF-20-951c35', 30, null), 28);
+    expect(printableHeightMm('MPT-II', 30, 28), 30);
+  });
+}

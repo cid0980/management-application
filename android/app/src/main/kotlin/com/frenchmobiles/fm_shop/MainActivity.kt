@@ -1,5 +1,173 @@
 package com.frenchmobiles.fm_shop
 
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothSocket
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.util.UUID
+import java.util.concurrent.Executors
 
-class MainActivity : FlutterActivity()
+/**
+ * Bluetooth label printer link of our own (channel "fm_shop/label_link").
+ *
+ * The print_bluetooth_thermal plugin puts a line break in front of every
+ * write. On an ESC/POS printer that feeds the paper one text line before
+ * the sticker, so every sticker printed lower than its label. Here the bytes
+ * go out exactly as the app made them.
+ */
+class MainActivity : FlutterActivity() {
+    private val spp = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+    private val io = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private var socket: BluetoothSocket? = null
+
+    /** The sticker height the PSF-20 measured itself (SRS20_HEIGHT), mm. */
+    @Volatile private var labelHeightMm: Double? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fm_shop/label_link")
+            .setMethodCallHandler { call, result ->
+                fun answer(value: Any?) = main.post { result.success(value) }
+                when (call.method) {
+                    "connected" -> io.execute { answer(socket?.isConnected == true) }
+                    "connect" -> {
+                        val address = call.argument<String>("address") ?: ""
+                        io.execute { answer(open(address)) }
+                    }
+                    "write" -> {
+                        val bytes = call.argument<ByteArray>("bytes") ?: ByteArray(0)
+                        val settle = call.argument<Boolean>("settle") ?: true
+                        io.execute {
+                            answer(send(bytes))
+                            if (!settle) return@execute
+                            // Let the printer finish this sticker before the
+                            // next job (same single thread) is sent: a second
+                            // label 4 s after the first got "Buffer Overflow".
+                            Thread.sleep(SETTLE_MS)
+                        }
+                    }
+                    "disconnect" -> io.execute { close(); answer(true) }
+                    "labelHeight" -> answer(labelHeightMm)
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun open(address: String): Boolean {
+        close()
+        return try {
+            val adapter = BluetoothAdapter.getDefaultAdapter() ?: return false
+            adapter.cancelDiscovery()
+            val s = adapter.getRemoteDevice(address).createRfcommSocketToServiceRecord(spp)
+            s.connect()
+            socket = s
+            val name = adapter.getRemoteDevice(address).name ?: ""
+            Log.i(TAG, "connected $address $name")
+            listen(s)
+            // A PSF-20 measures its own stickers. Ask, as its maker's app
+            // does, and wait for the answer before anything is printed: it
+            // answers "SRS20_HEIGHT:28" on a 40 x 30 mm roll (Bluetooth
+            // capture, 12 Dec), and a 30 mm picture overruns the sticker.
+            if (name.uppercase().replace("-", "").contains("PSF20")) {
+                labelHeightMm = null
+                Thread.sleep(700)
+                s.outputStream.write("GET_LABEL_HEIGHT\r\n".toByteArray(Charsets.US_ASCII))
+                s.outputStream.flush()
+                Log.i(TAG, "asked GET_LABEL_HEIGHT")
+                var waited = 0
+                while (labelHeightMm == null && waited < 2500) {
+                    Thread.sleep(50); waited += 50
+                }
+                Log.i(TAG, "label height ${labelHeightMm ?: "no answer"}")
+            }
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "connect failed: ${e.message}")
+            close()
+            false
+        }
+    }
+
+    private fun send(bytes: ByteArray): Boolean {
+        val out = socket?.outputStream ?: return false
+        return try {
+            // Paced like the printer's own app (about 8 KB a second): the
+            // PSF20's memory is small and it drops what comes in too fast
+            // ("BT_NACK: Buffer Overflow"), then prints the rest as rubbish.
+            var at = 0
+            while (at < bytes.size) {
+                val end = minOf(at + CHUNK, bytes.size)
+                out.write(bytes, at, end - at)
+                out.flush()
+                at = end
+                if (at < bytes.size) Thread.sleep(PAUSE_MS)
+            }
+            Log.i(TAG, "wrote ${bytes.size} bytes")
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "write failed: ${e.message}")
+            close()
+            false
+        }
+    }
+
+    /** Everything the printer says, line by line, into the log (tag fm_label). */
+    private fun listen(s: BluetoothSocket) {
+        Thread {
+            val line = StringBuilder()
+            try {
+                val input = s.inputStream
+                val buf = ByteArray(256)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    for (i in 0 until n) {
+                        val c = buf[i].toInt() and 0xFF
+                        if (c == 0x0A || c == 0x0D) {
+                            if (line.isNotEmpty()) heard(line.toString())
+                            line.setLength(0)
+                        } else if (c in 0x20..0x7E) {
+                            line.append(c.toChar())
+                        } else {
+                            line.append(String.format("<%02x>", c))
+                        }
+                    }
+                }
+            } catch (_: Exception) {}
+            Log.i(TAG, "printer link closed")
+        }.apply { isDaemon = true }.start()
+    }
+
+    private fun heard(text: String) {
+        Log.i(TAG, "printer: $text")
+        val at = text.indexOf("SRS20_HEIGHT:")
+        if (at >= 0) {
+            labelHeightMm = text.substring(at + 13).trim()
+                .replace(Regex("[^0-9.]"), "").toDoubleOrNull()
+        }
+    }
+
+    private fun close() {
+        try { socket?.close() } catch (_: Exception) {}
+        socket = null
+    }
+
+    override fun onDestroy() {
+        io.execute { close() }
+        super.onDestroy()
+    }
+
+    private companion object {
+        const val TAG = "fm_label"
+        const val CHUNK = 1024
+        const val PAUSE_MS = 120L
+        const val SETTLE_MS = 6000L
+    }
+}

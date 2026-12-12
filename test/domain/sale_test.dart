@@ -10,18 +10,16 @@ Sale _s({
   String? customerId = 'c-1',
   String customerPhone = '9876543210',
   SaleStatus status = SaleStatus.draft,
-}) =>
-    Sale(
-      id: 's',
-      customerId: customerId,
-      customerPhone: customerPhone,
-      items: items ??
-          const [SaleItem(description: 'Screen guard', unitPrice: 500)],
-      paymentMethod: method,
-      amountPaid: paid,
-      walletUsed: walletUsed,
-      status: status,
-    );
+}) => Sale(
+  id: 's',
+  customerId: customerId,
+  customerPhone: customerPhone,
+  items: items ?? const [SaleItem(description: 'Screen guard', unitPrice: 500)],
+  paymentMethod: method,
+  amountPaid: paid,
+  walletUsed: walletUsed,
+  status: status,
+);
 
 void main() {
   group('a financed sale leaves the customer owing nothing', () {
@@ -68,11 +66,17 @@ void main() {
   });
 
   test('the stock lines are the ones completing the sale has to write', () {
-    final sale = _s(items: const [
-      SaleItem(description: 'Handset', unitPrice: 18500,
-          source: LineSource.secondHand, recordId: 'sh-1'),
-      SaleItem(description: 'Fitting', unitPrice: 100),
-    ]);
+    final sale = _s(
+      items: const [
+        SaleItem(
+          description: 'Handset',
+          unitPrice: 18500,
+          source: LineSource.secondHand,
+          recordId: 'sh-1',
+        ),
+        SaleItem(description: 'Fitting', unitPrice: 100),
+      ],
+    );
     expect(sale.stockLines.map((l) => l.recordId), ['sh-1']);
   });
 
@@ -94,16 +98,18 @@ void main() {
 
     test('a line needs saying what it is', () {
       expect(
-        validateSale(_s(items: const [SaleItem(description: '  ', unitPrice: 1)]))
-            .errors,
+        validateSale(
+          _s(items: const [SaleItem(description: '  ', unitPrice: 1)]),
+        ).errors,
         contains('items'),
       );
     });
 
     test('a negative price is refused', () {
       expect(
-        validateSale(_s(items: const [SaleItem(description: 'x', unitPrice: -1)]))
-            .errors,
+        validateSale(
+          _s(items: const [SaleItem(description: 'x', unitPrice: -1)]),
+        ).errors,
         contains('items'),
       );
     });
@@ -136,22 +142,27 @@ void main() {
       expect(result.warnings['amountPaid'], contains('to give back'));
     });
 
-    test('a method this build has never seen is treated as a direct payment',
-        () {
-      // Not refused — the shop may have added a financier. But it cannot be
-      // KNOWN to be finance, so the safe reading is direct, and the counter
-      // is told.
-      final result = validateSale(_s(method: 'Some New Financier', paid: 0));
-      expect(result.isValid, isTrue);
-      expect(result.warnings['paymentMethod'], contains('direct payment'));
-      expect(_s(method: 'Some New Financier', paid: 0).balanceDue, 500);
-    });
+    test(
+      'a method this build has never seen is treated as a direct payment',
+      () {
+        // Not refused — the shop may have added a financier. But it cannot be
+        // KNOWN to be finance, so the safe reading is direct, and the counter
+        // is told.
+        final result = validateSale(_s(method: 'Some New Financier', paid: 0));
+        expect(result.isValid, isTrue);
+        expect(result.warnings['paymentMethod'], contains('direct payment'));
+        expect(_s(method: 'Some New Financier', paid: 0).balanceDue, 500);
+      },
+    );
 
     test('a capped discount is flagged', () {
-      final result = validateSale(_s(
-        items: const [SaleItem(description: 'Cable', unitPrice: 200,
-            discount: 500)],
-      ));
+      final result = validateSale(
+        _s(
+          items: const [
+            SaleItem(description: 'Cable', unitPrice: 200, discount: 500),
+          ],
+        ),
+      );
       expect(result.warnings['items'], contains('capped'));
     });
   });
@@ -159,16 +170,22 @@ void main() {
   group('every read normalizes', () {
     test('an unrecognised status reads as a draft — the state that moves '
         'nothing', () {
-      expect(Sale.fromMap('s', {'status': 'whatever'}).status,
-          SaleStatus.draft);
+      expect(
+        Sale.fromMap('s', {'status': 'whatever'}).status,
+        SaleStatus.draft,
+      );
       expect(Sale.fromMap('s', const {}).status, SaleStatus.draft);
-      expect(Sale.fromMap('s', {'status': 'completed'}).status,
-          SaleStatus.completed);
+      expect(
+        Sale.fromMap('s', {'status': 'completed'}).status,
+        SaleStatus.completed,
+      );
     });
 
     test('a number written with +91 reads as ten digits', () {
-      expect(Sale.fromMap('s', {'customerPhone': '+91 90000 11111'})
-          .customerPhone, '9000011111');
+      expect(
+        Sale.fromMap('s', {'customerPhone': '+91 90000 11111'}).customerPhone,
+        '9000011111',
+      );
     });
 
     test('an amount written as a string reads as a number', () {
@@ -178,8 +195,12 @@ void main() {
     test('a bill written here reads back the same', () {
       final sale = _s(
         items: const [
-          SaleItem(description: 'Handset', unitPrice: 18500,
-              source: LineSource.secondHand, recordId: 'sh-1'),
+          SaleItem(
+            description: 'Handset',
+            unitPrice: 18500,
+            source: LineSource.secondHand,
+            recordId: 'sh-1',
+          ),
         ],
         method: 'Bajaj Finance',
         paid: 2000,
@@ -202,8 +223,12 @@ void main() {
       customerPhone: '9876543210',
       paymentMethod: 'UPI',
       items: const [
-        SaleItem(description: 'Samsung A54', unitPrice: 18500,
-            source: LineSource.secondHand, imei: '354879104523681'),
+        SaleItem(
+          description: 'Samsung A54',
+          unitPrice: 18500,
+          source: LineSource.secondHand,
+          imei: '354879104523681',
+        ),
       ],
     );
 

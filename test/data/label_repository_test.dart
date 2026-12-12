@@ -19,7 +19,7 @@ SecondHandDevice _device(String id, {num asking = 18500, int? label}) =>
 
 class _Fixture {
   _Fixture({List<SecondHandDevice>? devices, List<LabelEntry>? seed})
-      : stock = InMemorySecondHandStore(seed: devices ?? [_device('sh-1')]) {
+    : stock = InMemorySecondHandStore(seed: devices ?? [_device('sh-1')]) {
     labels = InMemoryLabelStore(
       seed: seed,
       counter: InMemoryCounter(),
@@ -48,8 +48,7 @@ void main() {
       final f = _Fixture();
       addTearDown(f.dispose);
 
-      final result =
-          await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
+      final result = await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
       expect(result.ok, isTrue);
       expect(result.entry!.number, kFirstLabelNumber);
       // Both sides, from one call: the registry entry and the number on the
@@ -62,8 +61,13 @@ void main() {
       final f = _Fixture();
       addTearDown(f.dispose);
       expect(f.labels.nextNumber, 26001);
-      expect((await f.labels.assign(LabelTargetKind.secondHand, 'sh-1'))
-          .entry!.number, 26001);
+      expect(
+        (await f.labels.assign(
+          LabelTargetKind.secondHand,
+          'sh-1',
+        )).entry!.number,
+        26001,
+      );
     });
 
     test('numbers never repeat', () async {
@@ -81,20 +85,26 @@ void main() {
       expect(numbers.reduce((a, b) => a > b ? a : b), 26025);
     });
 
-    test('a seeded registry leaves the counter above what is already printed',
-        () async {
+    test('a seeded registry leaves the counter above what is already printed', () async {
       // Otherwise the next assign hands out a number already stuck to a phone.
-      final f = _Fixture(seed: [
-        LabelEntry(
-          number: 26500,
-          kind: LabelTargetKind.secondHand,
-          recordId: 'old',
-        ),
-      ]);
+      final f = _Fixture(
+        seed: [
+          LabelEntry(
+            number: 26500,
+            kind: LabelTargetKind.secondHand,
+            recordId: 'old',
+          ),
+        ],
+      );
       addTearDown(f.dispose);
       expect(f.labels.nextNumber, 26501);
-      expect((await f.labels.assign(LabelTargetKind.secondHand, 'sh-1'))
-          .entry!.number, 26501);
+      expect(
+        (await f.labels.assign(
+          LabelTargetKind.secondHand,
+          'sh-1',
+        )).entry!.number,
+        26501,
+      );
     });
   });
 
@@ -115,10 +125,8 @@ void main() {
     test('assigning again keeps the number it has', () async {
       final f = _Fixture();
       addTearDown(f.dispose);
-      final first =
-          await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
-      final second =
-          await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
+      final first = await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
+      final second = await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
 
       expect(second.alreadyLabelled, isTrue);
       expect(second.entry!.number, first.entry!.number);
@@ -127,12 +135,10 @@ void main() {
       expect(f.labels.entries, hasLength(1));
     });
 
-    test('a record that already carries a number keeps it on attach',
-        () async {
+    test('a record that already carries a number keeps it on attach', () async {
       final f = _Fixture(devices: [_device('sh-1', label: 26005)]);
       addTearDown(f.dispose);
-      final result =
-          await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
+      final result = await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
       // The registry had no entry, so it minted and attached — and the record
       // refused to change the number it already had. The registry's entry is
       // the new one; the mismatch is visible rather than silent.
@@ -145,8 +151,10 @@ void main() {
     test('because the first sticker may still be on something', () async {
       final f = _Fixture();
       addTearDown(f.dispose);
-      final assigned =
-          await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
+      final assigned = await f.labels.assign(
+        LabelTargetKind.secondHand,
+        'sh-1',
+      );
       final reprinted = await f.labels.markReprinted(assigned.entry!.number);
 
       expect(reprinted.number, assigned.entry!.number);
@@ -157,8 +165,10 @@ void main() {
     test('and does not refresh the printed copy', () async {
       final f = _Fixture();
       addTearDown(f.dispose);
-      final assigned =
-          await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
+      final assigned = await f.labels.assign(
+        LabelTargetKind.secondHand,
+        'sh-1',
+      );
 
       // The price changes, then the sticker is printed again.
       await f.stock.save(f.stock.byId('sh-1')!.copyWith(askingPrice: 16900));
@@ -175,8 +185,7 @@ void main() {
     test('reprinting a number nobody printed is said so', () {
       final f = _Fixture();
       addTearDown(f.dispose);
-      expect(() => f.labels.markReprinted(99999),
-          throwsA(isA<NoSuchLabel>()));
+      expect(() => f.labels.markReprinted(99999), throwsA(isA<NoSuchLabel>()));
     });
   });
 
@@ -184,34 +193,42 @@ void main() {
     test('what was printed is kept as it was', () async {
       final f = _Fixture();
       addTearDown(f.dispose);
-      final entry =
-          (await f.labels.assign(LabelTargetKind.secondHand, 'sh-1')).entry!;
+      final entry = (await f.labels.assign(
+        LabelTargetKind.secondHand,
+        'sh-1',
+      )).entry!;
       expect(entry.snapshot[kLabelTitle], 'Samsung Galaxy A54');
       expect(entry.snapshot[kLabelPrice], 18500);
       expect(entry.snapshot[kLabelStatus], 'In stock');
       expect(entry.printedAt, isNotNull);
     });
 
-    test('a price corrected since printing shows correctly on a scan',
-        () async {
-      final f = _Fixture();
-      addTearDown(f.dispose);
-      final entry =
-          (await f.labels.assign(LabelTargetKind.secondHand, 'sh-1')).entry!;
-      await f.stock.save(f.stock.byId('sh-1')!.copyWith(askingPrice: 16900));
+    test(
+      'a price corrected since printing shows correctly on a scan',
+      () async {
+        final f = _Fixture();
+        addTearDown(f.dispose);
+        final entry = (await f.labels.assign(
+          LabelTargetKind.secondHand,
+          'sh-1',
+        )).entry!;
+        await f.stock.save(f.stock.byId('sh-1')!.copyWith(askingPrice: 16900));
 
-      final view = f.labels.resolve(entry.number)!;
-      expect(view.price, 16900);
-      expect(view.isStale, isTrue);
-      expect(view.canOpen, isTrue);
-      expect(view.route, '/inventory/second-hand/sh-1');
-    });
+        final view = f.labels.resolve(entry.number)!;
+        expect(view.price, 16900);
+        expect(view.isStale, isTrue);
+        expect(view.canOpen, isTrue);
+        expect(view.route, '/inventory/second-hand/sh-1');
+      },
+    );
 
     test('a status changed since printing is flagged too', () async {
       final f = _Fixture();
       addTearDown(f.dispose);
-      final entry =
-          (await f.labels.assign(LabelTargetKind.secondHand, 'sh-1')).entry!;
+      final entry = (await f.labels.assign(
+        LabelTargetKind.secondHand,
+        'sh-1',
+      )).entry!;
       await f.stock.markSold('sh-1', soldPrice: 18000);
 
       final view = f.labels.resolve(entry.number)!;
@@ -252,8 +269,10 @@ void main() {
     addTearDown(f.dispose);
     expect(f.labels.forRecord(LabelTargetKind.secondHand, 'sh-1'), isNull);
     await f.labels.assign(LabelTargetKind.secondHand, 'sh-1');
-    expect(f.labels.forRecord(LabelTargetKind.secondHand, 'sh-1')!.number,
-        26001);
+    expect(
+      f.labels.forRecord(LabelTargetKind.secondHand, 'sh-1')!.number,
+      26001,
+    );
     // Same id, different kind, is a different label.
     expect(f.labels.forRecord(LabelTargetKind.service, 'sh-1'), isNull);
   });

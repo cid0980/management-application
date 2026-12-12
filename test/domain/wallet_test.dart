@@ -75,10 +75,12 @@ void main() {
   });
 
   group('a wallet covers what it can, not all or nothing', () {
-    test('a short wallet covers its balance and the rest is taken elsewhere',
-        () {
-      expect(walletCoverage(300, 500), 300);
-    });
+    test(
+      'a short wallet covers its balance and the rest is taken elsewhere',
+      () {
+        expect(walletCoverage(300, 500), 300);
+      },
+    );
 
     test('a wallet with enough covers the whole bill', () {
       expect(walletCoverage(900, 500), 500);
@@ -111,29 +113,33 @@ void main() {
       expect(back.by, 'uid-1');
     });
 
-    test('the direction is the kind, so a negative amount comes back positive',
-        () {
-      final back = WalletMove.fromMap({
-        'kind': 'debit',
-        'amount': -450,
-        'reason': 'Written by an older build',
-      });
+    test(
+      'the direction is the kind, so a negative amount comes back positive',
+      () {
+        final back = WalletMove.fromMap({
+          'kind': 'debit',
+          'amount': -450,
+          'reason': 'Written by an older build',
+        });
 
-      expect(back.amount, 450);
-      // -450 as a debit would have added to the balance.
-      expect(back.signed, -450);
-    });
+        expect(back.amount, 450);
+        // -450 as a debit would have added to the balance.
+        expect(back.signed, -450);
+      },
+    );
 
     test('an amount stored as text is still an amount', () {
-      expect(WalletMove.fromMap({
-        'kind': 'credit',
-        'amount': '1,250',
-        'reason': 'Part-exchange difference',
-      }).amount, 1250);
+      expect(
+        WalletMove.fromMap({
+          'kind': 'credit',
+          'amount': '1,250',
+          'reason': 'Part-exchange difference',
+        }).amount,
+        1250,
+      );
     });
 
-    test('a kind this build does not know reads as a credit, not an exception',
-        () {
+    test('a kind this build does not know reads as a credit, not an exception', () {
       // The stored balance is what the till reads; the history is for showing.
       // A line nobody can parse still has to appear.
       final back = WalletMove.fromMap({

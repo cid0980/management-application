@@ -57,27 +57,28 @@ void main() {
       expect(resolveLanguage(device: 'ta_IN'), ShopLanguage.tamil);
     });
 
-    test('a stored language this build does not have falls back to the device',
-        () {
-      expect(
-        resolveLanguage(stored: 'te', device: 'hi'),
-        ShopLanguage.hindi,
-      );
-    });
+    test(
+      'a stored language this build does not have falls back to the device',
+      () {
+        expect(resolveLanguage(stored: 'te', device: 'hi'), ShopLanguage.hindi);
+      },
+    );
 
     test('and to English when the device is no help either', () {
       expect(resolveLanguage(stored: 'te', device: 'fr'), kDefaultLanguage);
       expect(resolveLanguage(), kDefaultLanguage);
     });
 
-    test('falling back shows English but says nothing about what is stored',
-        () {
-      // The shop's setting is not rewritten — another build may have Telugu,
-      // and that shop must still be in Telugu when they update.
-      const stored = 'te';
-      expect(resolveLanguage(stored: stored), kDefaultLanguage);
-      expect(stored, 'te');
-    });
+    test(
+      'falling back shows English but says nothing about what is stored',
+      () {
+        // The shop's setting is not rewritten — another build may have Telugu,
+        // and that shop must still be in Telugu when they update.
+        const stored = 'te';
+        expect(resolveLanguage(stored: stored), kDefaultLanguage);
+        expect(stored, 'te');
+      },
+    );
   });
 
   group('the picker is readable by whoever needs it', () {
@@ -99,17 +100,24 @@ void main() {
       }
     });
 
-    test('codes are unique, so two languages cannot resolve to one setting',
-        () {
-      expect(kSupportedLanguageCodes.toSet().length, ShopLanguage.values.length);
-    });
+    test(
+      'codes are unique, so two languages cannot resolve to one setting',
+      () {
+        expect(
+          kSupportedLanguageCodes.toSet().length,
+          ShopLanguage.values.length,
+        );
+      },
+    );
   });
 
   group('what is stored', () {
-    test('a code, never an index — adding a language cannot renumber shops',
-        () {
-      expect(codeOf(ShopLanguage.tamil), 'ta');
-      expect(languageFrom(codeOf(ShopLanguage.hindi)), ShopLanguage.hindi);
-    });
+    test(
+      'a code, never an index — adding a language cannot renumber shops',
+      () {
+        expect(codeOf(ShopLanguage.tamil), 'ta');
+        expect(languageFrom(codeOf(ShopLanguage.hindi)), ShopLanguage.hindi);
+      },
+    );
   });
 }

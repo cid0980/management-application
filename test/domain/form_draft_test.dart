@@ -12,19 +12,25 @@ void main() {
       );
     });
 
-    test('a half-typed new purchase cannot overwrite an existing record', () async {
-      final store = InMemoryDraftStore();
-      await store.write(draftKey('second_hand'), {'brand': 'Vivo'});
-      await store.write(draftKey('second_hand', id: 'sh-2'), {'brand': 'Oppo'});
-      expect(
-        (await store.read(draftKey('second_hand')))!.values['brand'],
-        'Vivo',
-      );
-      expect(
-        (await store.read(draftKey('second_hand', id: 'sh-2')))!.values['brand'],
-        'Oppo',
-      );
-    });
+    test(
+      'a half-typed new purchase cannot overwrite an existing record',
+      () async {
+        final store = InMemoryDraftStore();
+        await store.write(draftKey('second_hand'), {'brand': 'Vivo'});
+        await store.write(draftKey('second_hand', id: 'sh-2'), {
+          'brand': 'Oppo',
+        });
+        expect(
+          (await store.read(draftKey('second_hand')))!.values['brand'],
+          'Vivo',
+        );
+        expect(
+          (await store.read(draftKey('second_hand', id: 'sh-2')))!
+              .values['brand'],
+          'Oppo',
+        );
+      },
+    );
   });
 
   group('dismissing is not discarding', () {
@@ -43,14 +49,17 @@ void main() {
 
   group('an empty draft is not a draft', () {
     test('blank strings, empty lists and zeros are all nothing typed', () {
-      const draft = FormDraft(key: 'k', values: {
-        'brand': '',
-        'model': '   ',
-        'photos': <String>[],
-        'purchasePrice': 0,
-        'stillBeingRepaired': false,
-        'conditionAnswers': <String, bool?>{},
-      });
+      const draft = FormDraft(
+        key: 'k',
+        values: {
+          'brand': '',
+          'model': '   ',
+          'photos': <String>[],
+          'purchasePrice': 0,
+          'stillBeingRepaired': false,
+          'conditionAnswers': <String, bool?>{},
+        },
+      );
       expect(draft.isEmpty, isTrue);
     });
 

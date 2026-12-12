@@ -30,8 +30,12 @@ void main() {
 
     test("somebody's second number counts as them too", () {
       const book = [
-        Customer(id: 'c1', name: 'Ravi', phone: '9000000000',
-            altPhone: '9876543210'),
+        Customer(
+          id: 'c1',
+          name: 'Ravi',
+          phone: '9000000000',
+          altPhone: '9876543210',
+        ),
       ];
       expect(
         newCustomerFor(book: book, name: '', phone: '9876543210', id: 'x'),
@@ -40,10 +44,19 @@ void main() {
     });
 
     test('no usable number, nobody to file', () {
-      expect(newCustomerFor(book: const [], name: 'Walk-in', phone: '',
-          id: 'x'), isNull);
-      expect(newCustomerFor(book: const [], name: 'Walk-in', phone: '12345',
-          id: 'x'), isNull);
+      expect(
+        newCustomerFor(book: const [], name: 'Walk-in', phone: '', id: 'x'),
+        isNull,
+      );
+      expect(
+        newCustomerFor(
+          book: const [],
+          name: 'Walk-in',
+          phone: '12345',
+          id: 'x',
+        ),
+        isNull,
+      );
     });
 
     test('fileCustomer adds them once, however many times it runs', () async {
@@ -55,13 +68,16 @@ void main() {
     });
   });
 
-  test('a customer saved without a date is stamped now, and keeps it', () async {
-    final store = InMemoryCustomerStore(seed: const []);
-    final saved = await store.save(
-      const Customer(id: 'c9', name: 'Suresh', phone: '9988776655'),
-    );
-    expect(saved.createdAt, isNotNull);
-    final edited = await store.save(saved.copyWith(name: 'Suresh K'));
-    expect(edited.createdAt, saved.createdAt);
-  });
+  test(
+    'a customer saved without a date is stamped now, and keeps it',
+    () async {
+      final store = InMemoryCustomerStore(seed: const []);
+      final saved = await store.save(
+        const Customer(id: 'c9', name: 'Suresh', phone: '9988776655'),
+      );
+      expect(saved.createdAt, isNotNull);
+      final edited = await store.save(saved.copyWith(name: 'Suresh K'));
+      expect(edited.createdAt, saved.createdAt);
+    },
+  );
 }

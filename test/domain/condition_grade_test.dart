@@ -15,8 +15,9 @@ void main() {
     });
 
     test('answers saved are the whole checklist, untouched ones passed', () {
-      final saved = answersForSave(const {'wifi': false},
-          checklist: checklistFor('Samsung'));
+      final saved = answersForSave(const {
+        'wifi': false,
+      }, checklist: checklistFor('Samsung'));
       expect(saved.length, checklistFor('Samsung').length);
       expect(saved['wifi'], isFalse);
       expect(saved['bluetooth'], isTrue);
@@ -27,9 +28,10 @@ void main() {
     test('one to three things not working is a B', () {
       expect(android(const {'wifi': false}).grade, kGradeB);
       expect(
-          android(const {'wifi': false, 'bluetooth': false, 'microphone': false})
-              .grade,
-          kGradeB);
+        android(const {'wifi': false, 'bluetooth': false, 'microphone': false})
+            .grade,
+        kGradeB,
+      );
     });
 
     test('four or more not working is a C', () {
@@ -75,7 +77,10 @@ void main() {
   group('an iPhone gets the iPhone checks', () {
     test('Apple gets iCloud and Face ID, not the SD card slot', () {
       final keys = checklistFor('apple').map((i) => i.key).toSet();
-      expect(keys, containsAll(['icloud_lock', 'face_touch_id', 'mute_switch']));
+      expect(
+        keys,
+        containsAll(['icloud_lock', 'face_touch_id', 'mute_switch']),
+      );
       expect(keys, isNot(contains('sd_card_slot')));
     });
 

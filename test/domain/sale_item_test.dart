@@ -34,15 +34,17 @@ void main() {
 
   group('a discount cannot pay the customer', () {
     test('a discount larger than the line caps at zero, and is flagged', () {
-      const line =
-          SaleItem(description: 'Cable', unitPrice: 200, discount: 500);
+      const line = SaleItem(
+        description: 'Cable',
+        unitPrice: 200,
+        discount: 500,
+      );
       expect(line.total, 0);
       expect(line.discountExceedsLine, isTrue);
     });
 
     test('an ordinary discount comes off the line', () {
-      const line =
-          SaleItem(description: 'Cable', unitPrice: 200, discount: 50);
+      const line = SaleItem(description: 'Cable', unitPrice: 200, discount: 50);
       expect(line.total, 150);
       expect(line.discountExceedsLine, isFalse);
     });
@@ -52,28 +54,42 @@ void main() {
     test('a handset and a product do; a typed line does not', () {
       expect(
         const SaleItem(
-                description: 'a', unitPrice: 1, source: LineSource.secondHand)
-            .movesStock,
+          description: 'a',
+          unitPrice: 1,
+          source: LineSource.secondHand,
+        ).movesStock,
         isTrue,
       );
       expect(
-        const SaleItem(description: 'a', unitPrice: 1, source: LineSource.product)
-            .movesStock,
+        const SaleItem(
+          description: 'a',
+          unitPrice: 1,
+          source: LineSource.product,
+        ).movesStock,
         isTrue,
       );
       // A fitting charge, a round-off, a guard out of the drawer nobody counts.
-      expect(const SaleItem(description: 'Fitting', unitPrice: 100).movesStock,
-          isFalse);
+      expect(
+        const SaleItem(description: 'Fitting', unitPrice: 100).movesStock,
+        isFalse,
+      );
     });
   });
 
   group('the bill adds up', () {
     test('gross, discount as it actually applied, and the total', () {
       final totals = billTotals(const [
-        SaleItem(description: 'Handset', unitPrice: 18500,
-            source: LineSource.secondHand),
-        SaleItem(description: 'Guard', unitPrice: 150, quantity: 2,
-            discount: 50),
+        SaleItem(
+          description: 'Handset',
+          unitPrice: 18500,
+          source: LineSource.secondHand,
+        ),
+        SaleItem(
+          description: 'Guard',
+          unitPrice: 150,
+          quantity: 2,
+          discount: 50,
+        ),
         // A discount bigger than its line must not take money off the rest of
         // the bill.
         SaleItem(description: 'Cable', unitPrice: 200, discount: 500),
@@ -100,11 +116,15 @@ void main() {
 
     test('a source this build has never seen is a manual line', () {
       // Manual is the safe reading: it moves no stock.
-      expect(SaleItem.fromMap({'source': 'whatever'}).source,
-          LineSource.manual);
+      expect(
+        SaleItem.fromMap({'source': 'whatever'}).source,
+        LineSource.manual,
+      );
       expect(SaleItem.fromMap(const {}).source, LineSource.manual);
-      expect(SaleItem.fromMap({'source': 'second_hand'}).source,
-          LineSource.secondHand);
+      expect(
+        SaleItem.fromMap({'source': 'second_hand'}).source,
+        LineSource.secondHand,
+      );
     });
 
     test('a missing quantity is one', () {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fm_shop/domain/printing/tspl.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/printing/label_printer_prefs.dart';
+import 'package:fm_shop/domain/printing/sticker_commands.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/data/settings_repository.dart';
@@ -453,27 +453,28 @@ void main() {
     ) async {
       await pumpWithPrinter(tester);
       expect(find.byKey(const Key('print-server-url')), findsNothing);
-      expect(find.byKey(const Key('label-print-mode')), findsOneWidget);
+      // Labels never go to the phone's print menu: no choice of it.
+      expect(find.byKey(const Key('label-print-mode')), findsNothing);
+      expect(find.text("Phone's print menu"), findsNothing);
     });
 
-    testWidgets('choosing Bluetooth offers the printer, size and darkness', (
+    testWidgets('the printer, its language and the gap are chosen here', (
       tester,
     ) async {
       final prefs = await pumpWithPrinter(tester);
-      final bt = find.text('Bluetooth printer');
-      await tester.ensureVisible(bt);
-      await tester.pumpAndSettle();
-      await tester.tap(bt);
-      await tester.pumpAndSettle();
-      expect(prefs.mode, LabelPrintMode.bluetooth);
       expect(find.byKey(const Key('choose-printer')), findsOneWidget);
       expect(find.text('No printer chosen'), findsOneWidget);
-      expect(find.text('50 × 25 mm'), findsOneWidget);
+      expect(prefs.language, PrinterLanguage.escpos);
+      // Darkness is a TSPL setting: shown once TSPL is picked.
+      expect(find.textContaining('Darkness'), findsNothing);
 
-      await tester.ensureVisible(find.text('40 × 30 mm'));
-      await tester.tap(find.text('40 × 30 mm'));
+      final tspl = find.text('TSPL label printer');
+      await tester.ensureVisible(tspl);
+      await tester.tap(tspl);
       await tester.pumpAndSettle();
-      expect(prefs.size, LabelSize.mm40x30);
+      expect(prefs.language, PrinterLanguage.tspl);
+      expect(find.textContaining('Darkness'), findsOneWidget);
+      expect(find.byKey(const Key('label-gap')), findsOneWidget);
     });
 
     testWidgets('the test label goes to the printer and says so', (

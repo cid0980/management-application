@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/printing/print_look_store.dart';
-import 'package:fm_shop/domain/printing/label_design.dart';
 import 'package:fm_shop/domain/printing/print_look.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/printing/pdf_preview.dart';
@@ -122,36 +121,6 @@ void main() {
     expect(find.byKey(const Key('design-terms')), findsNothing);
   });
 
-  testWidgets('the sticker: choose what shows and move it', (tester) async {
-    final store = await pump(tester, const LabelDesignSection());
-    for (var i = 0; i < 4; i++) {
-      expect(find.byKey(Key('label-design-$i')), findsOneWidget);
-    }
-    // The number switch cannot be turned off.
-    final number = tester.widget<SwitchListTile>(
-      find.byKey(const Key('label-show-number')),
-    );
-    expect(number.onChanged, isNull);
-
-    await tester.tap(find.byKey(const Key('label-show-shop')));
-    await tester.pumpAndSettle();
-    expect(store.labelCurrent().shown, contains(LabelPart.shop));
-
-    final before = store.labelCurrent().order.indexOf(LabelPart.price);
-    await tester.tap(find.byKey(const Key('label-up-price')));
-    await tester.pumpAndSettle();
-    expect(store.labelCurrent().order.indexOf(LabelPart.price), before - 1);
-
-    await tester.tap(find.byKey(const Key('label-size-1')));
-    await tester.pumpAndSettle();
-    expect(store.labelCurrent().size, 1);
-
-    await tester.tap(find.byKey(const Key('label-design-2')));
-    await tester.pumpAndSettle();
-    expect(store.labelChosen(), 2);
-    expect(store.labelEdited(2), isFalse);
-  });
-
   testWidgets('a paper prints in the design chosen for it on this phone', (
     tester,
   ) async {
@@ -219,13 +188,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PdfPreviewPage), findsOneWidget);
     expect(find.textContaining('Bill - Classic'), findsOneWidget);
-  });
-
-  testWidgets('the sticker can be opened full screen', (tester) async {
-    await pump(tester, const LabelDesignSection());
-    await tester.tap(find.byKey(const Key('label-zoom')));
-    await tester.pumpAndSettle();
-    expect(find.byType(PdfPreviewPage), findsOneWidget);
   });
 
   testWidgets('the print sheet has a Preview button before Print', (

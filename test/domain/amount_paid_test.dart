@@ -13,10 +13,12 @@ void main() {
       expect(amountPaidFrom('', total: 100, walletUsed: 200), 0);
     });
 
-    test('0 typed is a credit sale, and a part payment stays a part payment',
-        () {
-      expect(amountPaidFrom('0', total: 350), 0);
-      expect(amountPaidFrom('200', total: 350), 200);
-    });
+    test(
+      '0 typed is a credit sale, and a part payment stays a part payment',
+      () {
+        expect(amountPaidFrom('0', total: 350), 0);
+        expect(amountPaidFrom('200', total: 350), 200);
+      },
+    );
   });
 }

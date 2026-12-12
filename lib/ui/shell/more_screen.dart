@@ -63,7 +63,10 @@ class MoreScreen extends StatelessWidget {
         l10n.moreGroupMoney,
         ['/due-payments', '/expenses', '/suppliers', '/reports'],
       ),
-      (l10n.moreGroupStock, ['/products', '/admin/labels', '/scanner']),
+      (
+        l10n.moreGroupStock,
+        ['/products', '/admin/labels', '/scanner', '/label-printer'],
+      ),
       (
         l10n.moreGroupPeople,
         ['/customers', '/admin/staff', '/attendance', '/admin/import-contacts'],

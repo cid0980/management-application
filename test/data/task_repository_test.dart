@@ -10,33 +10,37 @@ ShopTask _t(String id, {String assignedTo = 'mani'}) =>
     ShopTask(id: id, title: 'Wipe the cabinet', assignedTo: assignedTo);
 
 void main() {
-  group('the repository applies the rule to the write, not just the screen',
-      () {
-    test('staff cannot tick somebody else\'s task', () async {
-      final store = InMemoryTaskStore(seed: [_t('a', assignedTo: 'suresh')]);
-      addTearDown(store.dispose);
-      final result = await store.tick('a', _mani, day: _today);
-      expect(result.block, TaskBlock.notYours);
-      expect(store.byId('a')!.completedDays, isEmpty);
-    });
+  group(
+    'the repository applies the rule to the write, not just the screen',
+    () {
+      test('staff cannot tick somebody else\'s task', () async {
+        final store = InMemoryTaskStore(seed: [_t('a', assignedTo: 'suresh')]);
+        addTearDown(store.dispose);
+        final result = await store.tick('a', _mani, day: _today);
+        expect(result.block, TaskBlock.notYours);
+        expect(store.byId('a')!.completedDays, isEmpty);
+      });
 
-    test('staff cannot add, edit or delete a task', () async {
-      final store = InMemoryTaskStore(seed: [_t('a')]);
-      addTearDown(store.dispose);
-      expect((await store.save(_t('b'), _mani)).block, TaskBlock.adminOnly);
-      expect((await store.delete('a', _mani)).block, TaskBlock.adminOnly);
-      expect(store.tasks.map((t) => t.id), ['a']);
-    });
+      test('staff cannot add, edit or delete a task', () async {
+        final store = InMemoryTaskStore(seed: [_t('a')]);
+        addTearDown(store.dispose);
+        expect((await store.save(_t('b'), _mani)).block, TaskBlock.adminOnly);
+        expect((await store.delete('a', _mani)).block, TaskBlock.adminOnly);
+        expect(store.tasks.map((t) => t.id), ['a']);
+      });
 
-    test('a task with no title is refused and nothing is stored', () async {
-      final store = InMemoryTaskStore(seed: const []);
-      addTearDown(store.dispose);
-      final result =
-          await store.save(const ShopTask(id: 'a', title: ' '), _admin);
-      expect(result.block, TaskBlock.noTitle);
-      expect(store.tasks, isEmpty);
-    });
-  });
+      test('a task with no title is refused and nothing is stored', () async {
+        final store = InMemoryTaskStore(seed: const []);
+        addTearDown(store.dispose);
+        final result = await store.save(
+          const ShopTask(id: 'a', title: ' '),
+          _admin,
+        );
+        expect(result.block, TaskBlock.noTitle);
+        expect(store.tasks, isEmpty);
+      });
+    },
+  );
 
   group('ticking', () {
     test('marks today done, and ticking twice is one tick', () async {
@@ -49,22 +53,26 @@ void main() {
     });
 
     test('undo takes today back off and leaves yesterday alone', () async {
-      final store = InMemoryTaskStore(seed: [
-        _t('a').copyWith(completedDays: ['2026-11-10', '2026-11-11']),
-      ]);
+      final store = InMemoryTaskStore(
+        seed: [
+          _t('a').copyWith(completedDays: ['2026-11-10', '2026-11-11']),
+        ],
+      );
       addTearDown(store.dispose);
       await store.untick('a', _mani, day: _today);
       expect(store.byId('a')!.completedDays, ['2026-11-10']);
     });
 
-    test('tomorrow a daily task is to do again, with nothing run overnight',
-        () async {
-      final store = InMemoryTaskStore(seed: [_t('a')]);
-      addTearDown(store.dispose);
-      await store.tick('a', _mani, day: _today);
-      final tomorrow = _today.add(const Duration(days: 1));
-      expect(store.byId('a')!.isDoneOn(tomorrow), isFalse);
-    });
+    test(
+      'tomorrow a daily task is to do again, with nothing run overnight',
+      () async {
+        final store = InMemoryTaskStore(seed: [_t('a')]);
+        addTearDown(store.dispose);
+        await store.tick('a', _mani, day: _today);
+        final tomorrow = _today.add(const Duration(days: 1));
+        expect(store.byId('a')!.isDoneOn(tomorrow), isFalse);
+      },
+    );
   });
 
   group('editing', () {

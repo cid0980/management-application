@@ -17,8 +17,10 @@ void main() {
 
     test('the message rides along, encoded', () {
       final uri = whatsAppUri('9876543210', 'Your phone is ready & paid');
-      expect(uri.toString(),
-          startsWith('https://wa.me/919876543210?text=Your'));
+      expect(
+        uri.toString(),
+        startsWith('https://wa.me/919876543210?text=Your'),
+      );
       expect(uri!.queryParameters['text'], 'Your phone is ready & paid');
     });
   });

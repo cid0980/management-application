@@ -4834,7 +4834,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get lpHint =>
-      'இந்த போனில் மட்டும். TSPL என்று குறிப்பிட்ட 2-அங்குல ப்ளூடூத் லேபிள் பிரிண்டர், 50 × 25 மிமீ ஸ்டிக்கர்களுடன் பயன்படுத்துங்கள்.';
+      'இந்த போனில் மட்டும்: ஒவ்வொரு போனும் தன் ப்ளூடூத் பிரிண்டரைத் தேர்ந்தெடுக்கும். ஸ்டிக்கர் எல்லோருக்கும் ஒன்றே.';
 
   @override
   String get lpBluetooth => 'ப்ளூடூத் பிரிண்டர்';
@@ -8723,4 +8723,230 @@ class AppLocalizationsTa extends AppLocalizations {
   String rowTodayAt(String time) {
     return 'இன்று $time';
   }
+
+  @override
+  String get stkAcross => 'குறுக்கே';
+
+  @override
+  String get stkAdd => 'ஸ்டிக்கரில் சேர்';
+
+  @override
+  String get stkAddTitle => 'ஸ்டிக்கரில் சேர்';
+
+  @override
+  String get stkAlignLeft => 'இடது';
+
+  @override
+  String get stkAlignMiddle => 'நடுவில்';
+
+  @override
+  String get stkAlignRight => 'வலது';
+
+  @override
+  String get stkBarcode => 'பார்கோடு';
+
+  @override
+  String get stkBigger => 'பெரிய எழுத்து';
+
+  @override
+  String get stkBold => 'தடிமன்';
+
+  @override
+  String get stkBox => 'பெட்டி';
+
+  @override
+  String get stkCanvasHint =>
+      'ஒரு பகுதியைத் தொட்டுத் தேர்ந்தெடுங்கள். எங்கும் இழுக்கலாம்; மூலையை இழுத்து பெரிதாக்கலாம்.';
+
+  @override
+  String get stkChangeWords => 'வார்த்தைகளை மாற்று';
+
+  @override
+  String get stkCodeType => 'கோடு வகை';
+
+  @override
+  String get stkCodesShapes => 'கோடுகளும் வடிவங்களும்';
+
+  @override
+  String get stkCopy => 'நகல்';
+
+  @override
+  String get stkDashed => 'புள்ளிக் கோடு';
+
+  @override
+  String get stkDate => 'தேதி';
+
+  @override
+  String get stkDelete => 'நீக்கு';
+
+  @override
+  String get stkDetails => 'விவரம்';
+
+  @override
+  String get stkFilledIn => 'அச்சிடும்போது நிரப்பப்படும்';
+
+  @override
+  String get stkForEveryone =>
+      'கடையின் எல்லா போனும் இந்த ஸ்டிக்கரையே அச்சிடும்';
+
+  @override
+  String get stkGrade => 'கிரேடு';
+
+  @override
+  String get stkHolds => 'கோடில் என்ன இருக்கும்';
+
+  @override
+  String get stkImei => 'IMEI';
+
+  @override
+  String get stkImeiNote =>
+      'ஸ்கேன் செய்தால் போன் லேபிள் எண்ணால் கிடைக்கும். IMEI கோடு வாடிக்கையாளர் படிப்பதற்கு.';
+
+  @override
+  String get stkKeepEditing => 'தொடர்ந்து மாற்று';
+
+  @override
+  String get stkLabelNumber => 'லேபிள் எண்';
+
+  @override
+  String get stkLarge => 'பெரியது';
+
+  @override
+  String get stkLeaveBody =>
+      'ஸ்டிக்கர் மாற்றங்கள் சேமிக்கப்படவில்லை. மற்ற போன்கள் பழையதையே அச்சிடும்.';
+
+  @override
+  String get stkLeaveTitle => 'சேமிக்காமல் வெளியேறவா?';
+
+  @override
+  String get stkLine => 'கோடு';
+
+  @override
+  String get stkMedium => 'நடுத்தரம்';
+
+  @override
+  String get stkNotSaved => 'சேமிக்கவில்லை';
+
+  @override
+  String get stkOnSticker => 'ஸ்டிக்கரில்';
+
+  @override
+  String get stkOther => 'வேறு';
+
+  @override
+  String get stkOtherSize => 'ஸ்டிக்கர் அளவு (mm)';
+
+  @override
+  String get stkOwnWords => 'உங்கள் வார்த்தைகள்';
+
+  @override
+  String get stkOwnWordsHint => 'உதா: 7 நாளுக்குப் பின் திருப்பித் தர முடியாது';
+
+  @override
+  String get stkPhoneName => 'போன் பெயர்';
+
+  @override
+  String get stkPrice => 'விலை';
+
+  @override
+  String get stkPrintTest => 'இந்த ஸ்டிக்கரை என் பிரிண்டரில் அச்சிடு';
+
+  @override
+  String get stkQr => 'QR கோடு';
+
+  @override
+  String get stkRedo => 'மீண்டும் செய்';
+
+  @override
+  String get stkSave => 'எல்லோருக்கும் சேமி';
+
+  @override
+  String get stkSaved =>
+      'சேமிக்கப்பட்டது. இனி எல்லா போனும் இந்த ஸ்டிக்கரை அச்சிடும்.';
+
+  @override
+  String get stkShopName => 'கடை பெயர்';
+
+  @override
+  String get stkShopPhone => 'கடை போன்';
+
+  @override
+  String get stkSize => 'ஸ்டிக்கர் அளவு';
+
+  @override
+  String get stkSizeRange => 'அகலம் 15 முதல் 72 mm, உயரம் 10 முதல் 150 mm.';
+
+  @override
+  String get stkSmall => 'சிறியது';
+
+  @override
+  String get stkSmaller => 'சிறிய எழுத்து';
+
+  @override
+  String get stkSolid => 'முழுக் கோடு';
+
+  @override
+  String get stkStyle => 'பாணி';
+
+  @override
+  String get stkTall => 'உயரம் (mm)';
+
+  @override
+  String get stkThick => 'தடித்த';
+
+  @override
+  String get stkThickness => 'தடிமன் அளவு';
+
+  @override
+  String get stkThin => 'மெல்லிய';
+
+  @override
+  String get stkThrowAway => 'மாற்றங்களை விடு';
+
+  @override
+  String get stkTopFirst => 'மேலே உள்ளது முதலில்';
+
+  @override
+  String get stkUndo => 'திரும்ப';
+
+  @override
+  String get stkUndoAll => 'எல்லாம் திரும்ப';
+
+  @override
+  String get stkUpDown => 'மேலும் கீழும்';
+
+  @override
+  String get stkWide => 'அகலம் (mm)';
+
+  @override
+  String stkQrSize(String mm) {
+    return 'அளவு · $mm mm';
+  }
+
+  @override
+  String stkShowOnSticker(String part) {
+    return '$part ஸ்டிக்கரில் காட்டு';
+  }
+
+  @override
+  String get lpLanguage => 'பிரிண்டர் மொழி';
+
+  @override
+  String get lpLangEscpos => 'பெரும்பாலான பிரிண்டர்கள்';
+
+  @override
+  String get lpLangTspl => 'TSPL லேபிள் பிரிண்டர்';
+
+  @override
+  String get lpLanguageHint =>
+      'ஸ்டிக்கரில் எழுத்தும் எண்ணும் வரிசையாக வந்தால், மற்றதைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String lpGap(String mm) {
+    return 'ஸ்டிக்கர்களுக்கு இடையே இடைவெளி: $mm mm';
+  }
+
+  @override
+  String get lpGapAuto =>
+      'ஸ்டிக்கர்களுக்கு இடையிலான இடைவெளி: பிரிண்டர் தானே கண்டுபிடிக்கும்';
 }

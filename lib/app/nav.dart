@@ -55,6 +55,7 @@ class NavItem {
     '/admin/ratings' => l10n.navRatings,
     '/admin/tasks' => l10n.navTasks,
     '/tasks' => l10n.navMyTasks,
+    '/label-printer' => l10n.labelPrinter,
     '/admin/import-contacts' => l10n.navImportContacts,
     // A destination added without a translation is not a blank row.
     _ => label,
@@ -110,6 +111,14 @@ const List<NavItem> kNavItems = [
     adminOnly: true,
   ),
   NavItem('My Tasks', '/tasks', SolarIconsOutline.checklist, staffOnly: true),
+  // The owner reaches it under Settings; staff phones choose their own
+  // printer here.
+  NavItem(
+    'Label printer',
+    '/label-printer',
+    SolarIconsOutline.printer,
+    staffOnly: true,
+  ),
   NavItem(
     'Import contacts',
     '/admin/import-contacts',

@@ -22,20 +22,18 @@ ScanOutcome _scan(
   Map<String, Object?>? live,
   bool recordExists = true,
   TacRegistry? tacs,
-}) =>
-    resolveScan(
-      code,
-      mode: mode,
-      lookupLabel: (n) => registry[n],
-      // Mirrors LabelRepository.liveRecordFor: an entry whose kind is
-      // unreadable has no binding to fetch through, so there is no live
-      // record to lay over the copy.
-      liveRecord: (entry) => recordExists && entry.kind != null
-          ? (live ??
-              const {kLabelTitle: 'Samsung Galaxy A54', kLabelPrice: 18500})
-          : null,
-      tacs: tacs ?? SeedTacRegistry(),
-    );
+}) => resolveScan(
+  code,
+  mode: mode,
+  lookupLabel: (n) => registry[n],
+  // Mirrors LabelRepository.liveRecordFor: an entry whose kind is
+  // unreadable has no binding to fetch through, so there is no live
+  // record to lay over the copy.
+  liveRecord: (entry) => recordExists && entry.kind != null
+      ? (live ?? const {kLabelTitle: 'Samsung Galaxy A54', kLabelPrice: 18500})
+      : null,
+  tacs: tacs ?? SeedTacRegistry(),
+);
 
 void main() {
   group('length alone tells an IMEI from a shop label', () {
@@ -61,8 +59,8 @@ void main() {
   group('scanning a phone in label mode says what it is', () {
     test('rather than failing, which is what sent staff to print a second '
         'sticker', () {
-      final outcome = _scan('354879104523681', mode: ScannerMode.label)
-          as ScanIsImei;
+      final outcome =
+          _scan('354879104523681', mode: ScannerMode.label) as ScanIsImei;
       expect(outcome.wasLookingForALabel, isTrue);
       expect(outcome.imei, '354879104523681');
       expect(outcome.tac, '35487910');
@@ -72,18 +70,25 @@ void main() {
     });
 
     test('in an intake mode the same scan is not a mistake', () {
-      final outcome =
-          _scan('354879104523681', mode: ScannerMode.intakeService)
-              as ScanIsImei;
+      final outcome = _scan(
+        '354879104523681',
+        mode: ScannerMode.intakeService,
+      ) as ScanIsImei;
       expect(outcome.wasLookingForALabel, isFalse);
     });
 
     test('the mode does not change what the code IS', () {
       for (final mode in ScannerMode.values) {
-        expect(_scan('354879104523681', mode: mode), isA<ScanIsImei>(),
-            reason: '$mode');
-        expect(_scan('26042', mode: mode, registry: {26042: _entry}),
-            isA<ScanOpensRecord>(), reason: '$mode');
+        expect(
+          _scan('354879104523681', mode: mode),
+          isA<ScanIsImei>(),
+          reason: '$mode',
+        );
+        expect(
+          _scan('26042', mode: mode, registry: {26042: _entry}),
+          isA<ScanOpensRecord>(),
+          reason: '$mode',
+        );
       }
     });
 
@@ -114,14 +119,17 @@ void main() {
     });
 
     test('a label with an unreadable kind has nowhere to open either', () {
-      final outcome = _scan('26042', registry: {
-        26042: LabelEntry(
-          number: 26042,
-          kind: null,
-          recordId: 'x',
-          snapshot: const {kLabelTitle: 'Something'},
-        ),
-      }) as ScanOpensRecord;
+      final outcome = _scan(
+        '26042',
+        registry: {
+          26042: LabelEntry(
+            number: 26042,
+            kind: null,
+            recordId: 'x',
+            snapshot: const {kLabelTitle: 'Something'},
+          ),
+        },
+      ) as ScanOpensRecord;
       expect(outcome.route, isNull);
       expect(outcome.view.title, 'Something');
     });

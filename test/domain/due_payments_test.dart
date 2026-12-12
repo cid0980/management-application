@@ -13,19 +13,18 @@ Sale _s(
   String customerName = 'Ramesh K',
   String customerPhone = '9876543210',
   DateTime? completedAt,
-}) =>
-    Sale(
-      id: id,
-      invoiceNumber: 'INV-$id',
-      customerId: customerId,
-      customerName: customerName,
-      customerPhone: customerPhone,
-      items: [SaleItem(description: 'Handset', unitPrice: total)],
-      paymentMethod: method,
-      amountPaid: paid,
-      status: status,
-      completedAt: completedAt ?? DateTime(2026, 3, 1),
-    );
+}) => Sale(
+  id: id,
+  invoiceNumber: 'INV-$id',
+  customerId: customerId,
+  customerName: customerName,
+  customerPhone: customerPhone,
+  items: [SaleItem(description: 'Handset', unitPrice: total)],
+  paymentMethod: method,
+  amountPaid: paid,
+  status: status,
+  completedAt: completedAt ?? DateTime(2026, 3, 1),
+);
 
 void main() {
   group('a financed sale is never in Due Payments', () {
@@ -82,8 +81,14 @@ void main() {
     test('most owed first', () {
       final accounts = dueAccounts([
         _s('small', customerId: 'c-1', total: 100, paid: 0),
-        _s('big', customerId: 'c-2', customerName: 'Priya S',
-            customerPhone: '9123456780', total: 5000, paid: 0),
+        _s(
+          'big',
+          customerId: 'c-2',
+          customerName: 'Priya S',
+          customerPhone: '9123456780',
+          total: 5000,
+          paid: 0,
+        ),
       ]);
       expect(accounts.map((a) => a.customerId), ['c-2', 'c-1']);
     });
@@ -113,10 +118,7 @@ void main() {
       ]);
       expect(accounts.single.sales.map((s) => s.id), ['new', 'old']);
       expect(accounts.single.oldestUnpaid, DateTime(2026, 1, 1));
-      expect(
-        accounts.single.daysOutstanding(DateTime(2026, 1, 31)),
-        30,
-      );
+      expect(accounts.single.daysOutstanding(DateTime(2026, 1, 31)), 30);
     });
   });
 
@@ -147,29 +149,45 @@ void main() {
     });
 
     test('zero and nonsense are refused', () {
-      expect(canCollect(sale, 0, isAdmin: true).refusal,
-          CollectionRefusal.notAnAmount);
-      expect(canCollect(sale, '', isAdmin: true).refusal,
-          CollectionRefusal.notAnAmount);
-      expect(canCollect(sale, -100, isAdmin: true).refusal,
-          CollectionRefusal.notAnAmount);
+      expect(
+        canCollect(sale, 0, isAdmin: true).refusal,
+        CollectionRefusal.notAnAmount,
+      );
+      expect(
+        canCollect(sale, '', isAdmin: true).refusal,
+        CollectionRefusal.notAnAmount,
+      );
+      expect(
+        canCollect(sale, -100, isAdmin: true).refusal,
+        CollectionRefusal.notAnAmount,
+      );
     });
 
     test('an amount typed with a comma is read', () {
-      expect(canCollect(_s('a', total: 5000, paid: 0), '1,500', isAdmin: true)
-          .isAllowed, isTrue);
+      expect(
+        canCollect(
+          _s('a', total: 5000, paid: 0),
+          '1,500',
+          isAdmin: true,
+        ).isAllowed,
+        isTrue,
+      );
     });
 
     test('nothing owed, nothing to collect', () {
       final settled = _s('a', total: 1000, paid: 1000);
-      expect(canCollect(settled, 100, isAdmin: true).refusal,
-          CollectionRefusal.nothingOwed);
+      expect(
+        canCollect(settled, 100, isAdmin: true).refusal,
+        CollectionRefusal.nothingOwed,
+      );
     });
 
     test('a financed bill has nothing to collect from the customer', () {
       final financed = _s('a', method: 'Bajaj Finance', paid: 0);
-      expect(canCollect(financed, 100, isAdmin: true).refusal,
-          CollectionRefusal.nothingOwed);
+      expect(
+        canCollect(financed, 100, isAdmin: true).refusal,
+        CollectionRefusal.nothingOwed,
+      );
     });
   });
 }

@@ -18,22 +18,21 @@ Product _p(
   int count = 10,
   int reorder = 4,
   List<String> photos = const ['photo://front'],
-}) =>
-    Product(
-      id: id,
-      name: name,
-      brand: brand,
-      category: category,
-      variant: variant,
-      colour: colour,
-      sku: sku,
-      costPrice: cost,
-      sellingPrice: selling,
-      mrp: mrp,
-      stockCount: count,
-      reorderLevel: reorder,
-      photos: photos,
-    );
+}) => Product(
+  id: id,
+  name: name,
+  brand: brand,
+  category: category,
+  variant: variant,
+  colour: colour,
+  sku: sku,
+  costPrice: cost,
+  sellingPrice: selling,
+  mrp: mrp,
+  stockCount: count,
+  reorderLevel: reorder,
+  photos: photos,
+);
 
 void main() {
   group('a product is a count, not a status', () {
@@ -118,8 +117,7 @@ void main() {
   });
 
   test('the title skips the parts that are not filled in', () {
-    expect(_p('a', brand: '', variant: '', colour: '').title,
-        'Tempered glass');
+    expect(_p('a', brand: '', variant: '', colour: '').title, 'Tempered glass');
     expect(
       _p('a', brand: 'Spigen', variant: 'A54', colour: 'Clear').title,
       'Spigen Tempered glass A54 Clear',
@@ -145,12 +143,9 @@ void main() {
     test('a negative price or reorder level is refused', () {
       expect(validateProduct(_p('a', cost: -1)).errors, contains('costPrice'));
       expect(
-        validateProduct(Product(
-          id: 'a',
-          name: 'X',
-          sellingPrice: 10,
-          reorderLevel: -1,
-        )).errors,
+        validateProduct(
+          Product(id: 'a', name: 'X', sellingPrice: 10, reorderLevel: -1),
+        ).errors,
         contains('reorderLevel'),
       );
     });
@@ -174,8 +169,10 @@ void main() {
       test('but a different variant is a different product', () {
         final existing = [_p('a', variant: 'A54')];
         expect(
-          validateProduct(_p('new', variant: 'A34'), existing: existing)
-              .isValid,
+          validateProduct(
+            _p('new', variant: 'A34'),
+            existing: existing,
+          ).isValid,
           isTrue,
         );
       });
@@ -183,9 +180,10 @@ void main() {
       test('and editing a record does not clash with itself', () {
         final existing = [_p('a', variant: 'A54')];
         expect(
-          validateProduct(_p('a', variant: 'A54', selling: 249),
-                  existing: existing)
-              .isValid,
+          validateProduct(
+            _p('a', variant: 'A54', selling: 249),
+            existing: existing,
+          ).isValid,
           isTrue,
         );
       });
@@ -215,15 +213,18 @@ void main() {
       });
 
       test('a loss leader is flagged; above the MRP is refused (FM #39)', () {
-        expect(validateProduct(_p('a', cost: 300, selling: 199, mrp: 0))
-            .warnings, contains('sellingPrice'));
-        expect(validateProduct(_p('a', selling: 399, mrp: 299)).errors,
-            contains('sellingPrice'));
+        expect(
+          validateProduct(_p('a', cost: 300, selling: 199, mrp: 0)).warnings,
+          contains('sellingPrice'),
+        );
+        expect(
+          validateProduct(_p('a', selling: 399, mrp: 299)).errors,
+          contains('sellingPrice'),
+        );
       });
 
       test('no photo and no category are worth saying, not refusing', () {
-        final result =
-            validateProduct(_p('a', photos: const [], category: ''));
+        final result = validateProduct(_p('a', photos: const [], category: ''));
         expect(result.isValid, isTrue);
         expect(result.warnings, contains('photos'));
         expect(result.warnings, contains('category'));
@@ -242,24 +243,25 @@ void main() {
     test('problems come first: out of stock, then low', () {
       // Then alphabetically within each level — "Spigen Glass" before
       // "Spigen Holder".
-      expect(
-        productRows(all).map((p) => p.id),
-        ['out', 'low', 'plenty', 'nolevel'],
-      );
+      expect(productRows(all).map((p) => p.id), [
+        'out',
+        'low',
+        'plenty',
+        'nolevel',
+      ]);
     });
 
     test('To order holds low and out together', () {
-      expect(
-        productRows(all, tab: ProductTab.toOrder).map((p) => p.id),
-        ['out', 'low'],
-      );
+      expect(productRows(all, tab: ProductTab.toOrder).map((p) => p.id), [
+        'out',
+        'low',
+      ]);
     });
 
     test('Out of stock is only the empty ones', () {
-      expect(
-        productRows(all, tab: ProductTab.outOfStock).map((p) => p.id),
-        ['out'],
-      );
+      expect(productRows(all, tab: ProductTab.outOfStock).map((p) => p.id), [
+        'out',
+      ]);
     });
 
     test('counts are against the same query the list is showing', () {
@@ -278,8 +280,7 @@ void main() {
 
     test('search covers name, brand, category, SKU and supplier', () {
       final rows = [
-        _p('a', name: 'Glass', sku: 'SG-A54',
-            category: 'Screen guard'),
+        _p('a', name: 'Glass', sku: 'SG-A54', category: 'Screen guard'),
       ];
       for (final q in ['glass', 'spigen', 'screen guard', 'SG-A54']) {
         expect(productRows(rows, query: q), hasLength(1), reason: q);
@@ -288,8 +289,11 @@ void main() {
     });
 
     test('only what is on the shelf reaches the sale picker', () {
-      expect(sellableProducts(all).map((p) => p.id),
-          ['plenty', 'low', 'nolevel']);
+      expect(sellableProducts(all).map((p) => p.id), [
+        'plenty',
+        'low',
+        'nolevel',
+      ]);
       // The rest is still loaded, so an out-of-stock product can say so.
       expect(all, hasLength(4));
     });

@@ -27,11 +27,13 @@ void main() {
       expect(_done('a', status: 'Returned').warrantyUntil, isNull);
     });
 
-    test('a returning IMEI under warranty is found; an expired one is not',
-        () {
+    test('a returning IMEI under warranty is found; an expired one is not', () {
       final orders = [_done('old', days: 7), _done('new')];
-      final hit = warrantyMatch(orders, '35678 90123 45678',
-          now: DateTime(2026, 11, 20));
+      final hit = warrantyMatch(
+        orders,
+        '35678 90123 45678',
+        now: DateTime(2026, 11, 20),
+      );
       expect(hit!.id, 'new');
       expect(
         warrantyMatch(orders, '356789012345678', now: DateTime(2027, 1, 1)),
@@ -41,8 +43,12 @@ void main() {
 
     test('the job being edited does not match itself', () {
       expect(
-        warrantyMatch([_done('a')], '356789012345678',
-            now: DateTime(2026, 11, 5), excludeId: 'a'),
+        warrantyMatch(
+          [_done('a')],
+          '356789012345678',
+          now: DateTime(2026, 11, 5),
+          excludeId: 'a',
+        ),
         isNull,
       );
     });

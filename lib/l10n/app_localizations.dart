@@ -8277,7 +8277,7 @@ abstract class AppLocalizations {
   /// No description provided for @lpHint.
   ///
   /// In en, this message translates to:
-  /// **'Kept on this phone. Use a 2-inch Bluetooth label printer that says TSPL, with 50 × 25 mm stickers.'**
+  /// **'Kept on this phone: each phone in the shop chooses its own Bluetooth printer. The sticker itself is the same for everyone (Sticker label design).'**
   String get lpHint;
 
   /// No description provided for @lpBluetooth.
@@ -14774,6 +14774,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today {time}'**
   String rowTodayAt(String time);
+
+  /// No description provided for @stkAcross.
+  ///
+  /// In en, this message translates to:
+  /// **'Across'**
+  String get stkAcross;
+
+  /// No description provided for @stkAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the sticker'**
+  String get stkAdd;
+
+  /// No description provided for @stkAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the sticker'**
+  String get stkAddTitle;
+
+  /// No description provided for @stkAlignLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get stkAlignLeft;
+
+  /// No description provided for @stkAlignMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle'**
+  String get stkAlignMiddle;
+
+  /// No description provided for @stkAlignRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get stkAlignRight;
+
+  /// No description provided for @stkBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get stkBarcode;
+
+  /// No description provided for @stkBigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger writing'**
+  String get stkBigger;
+
+  /// No description provided for @stkBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get stkBold;
+
+  /// No description provided for @stkBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Box'**
+  String get stkBox;
+
+  /// No description provided for @stkCanvasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a part to pick it. Drag it anywhere; drag a corner to make it bigger or smaller.'**
+  String get stkCanvasHint;
+
+  /// No description provided for @stkChangeWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Change words'**
+  String get stkChangeWords;
+
+  /// No description provided for @stkCodeType.
+  ///
+  /// In en, this message translates to:
+  /// **'Code type'**
+  String get stkCodeType;
+
+  /// No description provided for @stkCodesShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes and shapes'**
+  String get stkCodesShapes;
+
+  /// No description provided for @stkCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get stkCopy;
+
+  /// No description provided for @stkDashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed'**
+  String get stkDashed;
+
+  /// No description provided for @stkDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get stkDate;
+
+  /// No description provided for @stkDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get stkDelete;
+
+  /// No description provided for @stkDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get stkDetails;
+
+  /// No description provided for @stkFilledIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in when printing'**
+  String get stkFilledIn;
+
+  /// No description provided for @stkForEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every phone in the shop prints this sticker'**
+  String get stkForEveryone;
+
+  /// No description provided for @stkGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade'**
+  String get stkGrade;
+
+  /// No description provided for @stkHolds.
+  ///
+  /// In en, this message translates to:
+  /// **'What the code holds'**
+  String get stkHolds;
+
+  /// No description provided for @stkImei.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEI'**
+  String get stkImei;
+
+  /// No description provided for @stkImeiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning finds the phone by its label number. A code with the IMEI is for the customer or a buyer to read.'**
+  String get stkImeiNote;
+
+  /// No description provided for @stkKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get stkKeepEditing;
+
+  /// No description provided for @stkLabelNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Label number'**
+  String get stkLabelNumber;
+
+  /// No description provided for @stkLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get stkLarge;
+
+  /// No description provided for @stkLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to the sticker are not saved. Other phones still print the old one.'**
+  String get stkLeaveBody;
+
+  /// No description provided for @stkLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get stkLeaveTitle;
+
+  /// No description provided for @stkLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get stkLine;
+
+  /// No description provided for @stkMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get stkMedium;
+
+  /// No description provided for @stkNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get stkNotSaved;
+
+  /// No description provided for @stkOnSticker.
+  ///
+  /// In en, this message translates to:
+  /// **'On the sticker'**
+  String get stkOnSticker;
+
+  /// No description provided for @stkOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get stkOther;
+
+  /// No description provided for @stkOtherSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker size in mm'**
+  String get stkOtherSize;
+
+  /// No description provided for @stkOwnWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own words'**
+  String get stkOwnWords;
+
+  /// No description provided for @stkOwnWordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: No return after 7 days'**
+  String get stkOwnWordsHint;
+
+  /// No description provided for @stkPhoneName.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone name'**
+  String get stkPhoneName;
+
+  /// No description provided for @stkPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get stkPrice;
+
+  /// No description provided for @stkPrintTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Print this sticker on my printer'**
+  String get stkPrintTest;
+
+  /// No description provided for @stkQr.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get stkQr;
+
+  /// No description provided for @stkRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get stkRedo;
+
+  /// No description provided for @stkSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for everyone'**
+  String get stkSave;
+
+  /// No description provided for @stkSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Every phone now prints this sticker.'**
+  String get stkSaved;
+
+  /// No description provided for @stkShopName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name'**
+  String get stkShopName;
+
+  /// No description provided for @stkShopPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop phone'**
+  String get stkShopPhone;
+
+  /// No description provided for @stkSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker size'**
+  String get stkSize;
+
+  /// No description provided for @stkSizeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Width 15 to 72 mm, height 10 to 150 mm.'**
+  String get stkSizeRange;
+
+  /// No description provided for @stkSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get stkSmall;
+
+  /// No description provided for @stkSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller writing'**
+  String get stkSmaller;
+
+  /// No description provided for @stkSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get stkSolid;
+
+  /// No description provided for @stkStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get stkStyle;
+
+  /// No description provided for @stkTall.
+  ///
+  /// In en, this message translates to:
+  /// **'Tall (mm)'**
+  String get stkTall;
+
+  /// No description provided for @stkThick.
+  ///
+  /// In en, this message translates to:
+  /// **'Thick'**
+  String get stkThick;
+
+  /// No description provided for @stkThickness.
+  ///
+  /// In en, this message translates to:
+  /// **'Thickness'**
+  String get stkThickness;
+
+  /// No description provided for @stkThin.
+  ///
+  /// In en, this message translates to:
+  /// **'Thin'**
+  String get stkThin;
+
+  /// No description provided for @stkThrowAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Throw away changes'**
+  String get stkThrowAway;
+
+  /// No description provided for @stkTopFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'top layer first'**
+  String get stkTopFirst;
+
+  /// No description provided for @stkUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get stkUndo;
+
+  /// No description provided for @stkUndoAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo all'**
+  String get stkUndoAll;
+
+  /// No description provided for @stkUpDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Up and down'**
+  String get stkUpDown;
+
+  /// No description provided for @stkWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide (mm)'**
+  String get stkWide;
+
+  /// No description provided for @stkQrSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size · {mm} mm'**
+  String stkQrSize(String mm);
+
+  /// No description provided for @stkShowOnSticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {part} on the sticker'**
+  String stkShowOnSticker(String part);
+
+  /// No description provided for @lpLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Printer language'**
+  String get lpLanguage;
+
+  /// No description provided for @lpLangEscpos.
+  ///
+  /// In en, this message translates to:
+  /// **'Most printers'**
+  String get lpLangEscpos;
+
+  /// No description provided for @lpLangTspl.
+  ///
+  /// In en, this message translates to:
+  /// **'TSPL label printer'**
+  String get lpLangTspl;
+
+  /// No description provided for @lpLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If the sticker comes out as lines of letters and numbers, pick the other one.'**
+  String get lpLanguageHint;
+
+  /// No description provided for @lpGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap between stickers: {mm} mm'**
+  String lpGap(String mm);
+
+  /// No description provided for @lpGapAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap between stickers: the printer finds it'**
+  String get lpGapAuto;
 }
 
 class _AppLocalizationsDelegate

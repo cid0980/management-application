@@ -16,21 +16,23 @@ void main() {
     });
   });
 
-  test('repairs are in the cost, which is the whole point of costing them here',
-      () {
-    final costing = costingOf(
-      purchasePrice: 6200,
-      repairs: const [
-        RepairCost(description: 'Display', amount: 2400),
-        RepairCost(description: 'Battery', amount: 650),
-      ],
-      otherCost: 150,
-      askingPrice: 11500,
-    );
-    expect(costing.repairTotal, 3050);
-    expect(costing.totalCost, 9400);
-    expect(costing.expectedProfit, 2100);
-  });
+  test(
+    'repairs are in the cost, which is the whole point of costing them here',
+    () {
+      final costing = costingOf(
+        purchasePrice: 6200,
+        repairs: const [
+          RepairCost(description: 'Display', amount: 2400),
+          RepairCost(description: 'Battery', amount: 650),
+        ],
+        otherCost: 150,
+        askingPrice: 11500,
+      );
+      expect(costing.repairTotal, 3050);
+      expect(costing.totalCost, 9400);
+      expect(costing.expectedProfit, 2100);
+    },
+  );
 
   group('a device still in stock has no realised profit', () {
     test('null, not zero', () {

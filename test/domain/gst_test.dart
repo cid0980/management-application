@@ -39,7 +39,12 @@ void main() {
   });
 
   test("the shop's rate round-trips, and old shops read as off", () {
-    const shop = Shop(id: 's', name: 'FM', gstin: '33ABCDE1234F1Z5', gstRate: 18);
+    const shop = Shop(
+      id: 's',
+      name: 'FM',
+      gstin: '33ABCDE1234F1Z5',
+      gstRate: 18,
+    );
     expect(Shop.fromMap('s', shop.toMap()).gstRate, 18);
     expect(Shop.fromMap('s', const {'name': 'FM'}).gstRate, 0);
   });

@@ -228,6 +228,8 @@ void main() {
         // A tax code and a dual-SIM field: the same letters everywhere.
         'shopGstin',
         'imei2',
+        // The sticker part "IMEI": the same letters everywhere.
+        'stkImei',
         // Just the two placeholders and a comma.
         'greetingNamed',
         // Just three placeholders between dots (Reports: day, amount, bills).

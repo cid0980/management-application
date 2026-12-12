@@ -246,6 +246,12 @@ GoRouter buildRouter(AuthState auth) {
             path: '/scanner',
             pageBuilder: (_, s) => _page(s, const ScannerScreen()),
           ),
+          // Each phone's own printer; not under /admin, so staff can open it.
+          GoRoute(
+            path: '/label-printer',
+            pageBuilder: (_, s) =>
+                _page(s, const SettingsPageScreen(page: SettingsPage.printer)),
+          ),
           GoRoute(
             path: '/reports',
             pageBuilder: (_, s) => _page(

@@ -7,25 +7,27 @@ LabelEntry _entry({
   LabelTargetKind? kind = LabelTargetKind.secondHand,
   String recordId = 'sh-1',
   Map<String, Object?>? snapshot,
-}) =>
-    LabelEntry(
-      number: number,
-      kind: kind,
-      recordId: recordId,
-      snapshot: snapshot ??
-          const {
-            kLabelTitle: 'Samsung Galaxy A54',
-            kLabelSubtitle: 'Grade A',
-            kLabelPrice: 18500,
-            kLabelStatus: 'In stock',
-          },
-    );
+}) => LabelEntry(
+  number: number,
+  kind: kind,
+  recordId: recordId,
+  snapshot:
+      snapshot ??
+      const {
+        kLabelTitle: 'Samsung Galaxy A54',
+        kLabelSubtitle: 'Grade A',
+        kLabelPrice: 18500,
+        kLabelStatus: 'In stock',
+      },
+);
 
 void main() {
   group('a label opens the record itself', () {
     test('each kind has its own path, the same ones the web app used', () {
-      expect(routeForTarget(LabelTargetKind.secondHand, 'sh-1'),
-          '/inventory/second-hand/sh-1');
+      expect(
+        routeForTarget(LabelTargetKind.secondHand, 'sh-1'),
+        '/inventory/second-hand/sh-1',
+      );
       expect(routeForTarget(LabelTargetKind.service, 'so-1'), '/service/so-1');
       expect(routeForTarget(LabelTargetKind.sale, 's-1'), '/sales/s-1');
       expect(routeForTarget(LabelTargetKind.product, 'p-1'), '/products/p-1');

@@ -5,8 +5,7 @@ StockMovement _move(
   StockMoveKind kind, {
   int quantity = 5,
   String reason = 'Delivery from Chennai Mobile Traders',
-}) =>
-    StockMovement(kind: kind, quantity: quantity, reason: reason);
+}) => StockMovement(kind: kind, quantity: quantity, reason: reason);
 
 void main() {
   group('the amount is positive; the direction is the kind', () {
@@ -57,13 +56,14 @@ void main() {
 
   group('a movement has to be a movement', () {
     test('zero is a mistake, not a no-op', () {
-      final result =
-          applyStockMove(10, _move(StockMoveKind.received, quantity: 0));
+      final result = applyStockMove(
+        10,
+        _move(StockMoveKind.received, quantity: 0),
+      );
       expect(result.refusal, StockRefusal.notAQuantity);
     });
 
-    test('a negative quantity is refused — the kind carries the direction',
-        () {
+    test('a negative quantity is refused — the kind carries the direction', () {
       expect(
         applyStockMove(10, _move(StockMoveKind.received, quantity: -5)).allowed,
         isFalse,
@@ -72,8 +72,10 @@ void main() {
 
     test('an unexplained movement is refused', () {
       // "Why is the count three" has no answer if the lines do not say.
-      final result =
-          applyStockMove(10, _move(StockMoveKind.damaged, reason: '  '));
+      final result = applyStockMove(
+        10,
+        _move(StockMoveKind.damaged, reason: '  '),
+      );
       expect(result.refusal, StockRefusal.noReason);
     });
   });
@@ -131,8 +133,11 @@ void main() {
     });
 
     test('counting zero against a recorded five is a real adjustment', () {
-      final move =
-          stockTakeMovement(recorded: 5, counted: 0, reason: 'None left')!;
+      final move = stockTakeMovement(
+        recorded: 5,
+        counted: 0,
+        reason: 'None left',
+      )!;
       expect(move.kind, StockMoveKind.adjustedDown);
       expect(move.quantity, 5);
     });

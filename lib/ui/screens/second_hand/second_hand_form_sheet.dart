@@ -883,6 +883,8 @@ class _PurchaseFormState extends State<PurchaseForm>
               number: number,
               title: stored.title,
               price: stored.askingPrice,
+              imei: stored.imei,
+              grade: stored.grade ?? '',
             ),
           );
           // The number is assigned either way: a failed print is not a failed

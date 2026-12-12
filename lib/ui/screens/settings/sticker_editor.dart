@@ -1,0 +1,1924 @@
+/// THE STICKER EDITOR: A SMALL CANVAS FOR THE SHOP'S LABEL
+///
+/// The owner drags parts anywhere on the sticker, drags a corner to make one
+/// bigger or smaller, and lines up writing left, middle or right from the
+/// dark bar over the picked part. "+ Add" brings text filled in at printing,
+/// the owner's own words, a barcode or QR code, lines and boxes.
+///
+/// Nothing reaches the other phones until "Save for everyone". The picture
+/// here is drawn by the same code as the printed sticker
+/// (`sticker_render.dart`), so it is exactly what every printer prints.
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:solar_icons/solar_icons.dart';
+
+import '../../../app/auth_state.dart';
+import '../../../data/print_server.dart';
+import '../../../data/printing/print_look_store.dart';
+import '../../../data/printing/sticker_render.dart';
+import '../../../domain/printing/sticker_layout.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/l10n.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/busy.dart';
+import '../../widgets/input_sheet.dart';
+import '../../widgets/print_errors.dart';
+
+const _sel = Color(0xFF3D9A1F);
+const _guide = Color(0xFFE0457B);
+const _stage = Color(0xFFDFE4DA);
+const _line = Color(0xFFDDE3D8);
+
+/// How close (mm) a part must come to a line-up point to snap to it.
+const double _snapMm = 0.8;
+
+/// Finger room around a corner handle, in screen pixels.
+const double _handleHit = 22;
+
+class StickerEditorPage extends StatefulWidget {
+  const StickerEditorPage({super.key, this.store});
+
+  /// Given in tests; otherwise the app's [PrintLookStore].
+  final PrintLookStore? store;
+
+  @override
+  State<StickerEditorPage> createState() => _StickerEditorPageState();
+}
+
+enum _Drag { none, move, resize }
+
+/// Height kept free above the sticker for the dark bar.
+const double _barRoom = 42;
+
+class _StickerEditorPageState extends State<StickerEditorPage> {
+  PrintLookStore? _store;
+  late StickerLayout _saved;
+  late StickerLayout _draft;
+  final List<StickerLayout> _undo = [];
+  final List<StickerLayout> _redo = [];
+  String? _selId;
+  bool _saving = false;
+  bool _ready = false;
+
+  // A drag in progress.
+  _Drag _drag = _Drag.none;
+  StickerItem? _dragStart;
+  Offset _dragTotal = Offset.zero;
+  int _corner = 0; // 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
+  List<double> _guidesX = const [];
+  List<double> _guidesY = const [];
+
+  bool get _dirty => _ready && _draft.encode() != _saved.encode();
+
+  /// The layout being edited, for tests.
+  @visibleForTesting
+  StickerLayout get draftForTest => _draft;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    PrintLookStore? store = widget.store;
+    if (store == null) {
+      try {
+        store = context.read<PrintLookStore>();
+      } on ProviderNotFoundException {
+        store = null;
+      }
+    }
+    if (!identical(store, _store)) {
+      _store?.removeListener(_onStore);
+      _store = store?..addListener(_onStore);
+      _load();
+    }
+  }
+
+  @override
+  void dispose() {
+    _store?.removeListener(_onStore);
+    super.dispose();
+  }
+
+  void _load() {
+    final layout = _store?.sticker() ?? StickerLayout.standard();
+    _saved = layout;
+    _draft = layout;
+    _ready = true;
+  }
+
+  /// The shop's layout changed (saved from here, or by another phone):
+  /// followed unless the owner is in the middle of changes.
+  void _onStore() {
+    if (!mounted || _dirty || _saving) return;
+    setState(_load);
+  }
+
+  StickerItem? get _picked => _selId == null ? null : _draft.byId(_selId!);
+
+  void _change(StickerLayout next, {bool record = true}) {
+    setState(() {
+      if (record) {
+        _undo.add(_draft);
+        if (_undo.length > 60) _undo.removeAt(0);
+        _redo.clear();
+      }
+      _draft = next;
+    });
+  }
+
+  void _update(StickerItem item, {bool record = true}) =>
+      _change(_draft.replaced(item), record: record);
+
+  void _undoOne() {
+    if (_undo.isEmpty) return;
+    setState(() {
+      _redo.add(_draft);
+      _draft = _undo.removeLast();
+      if (_picked == null) _selId = null;
+    });
+  }
+
+  void _redoOne() {
+    if (_redo.isEmpty) return;
+    setState(() {
+      _undo.add(_draft);
+      _draft = _redo.removeLast();
+    });
+  }
+
+  void _undoAll() => setState(() {
+    _draft = _saved;
+    _undo.clear();
+    _redo.clear();
+    if (_picked == null) _selId = null;
+  });
+
+  Future<void> _save() async {
+    final store = _store;
+    if (store == null || _saving) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _saving = true);
+    try {
+      await store.saveSticker(_draft);
+      if (!mounted) return;
+      setState(() {
+        _saved = _draft;
+        _undo.clear();
+        _redo.clear();
+      });
+      messenger.showSnackBar(SnackBar(content: Text(l10n.stkSaved)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _printTest() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    PrintServer? printer;
+    try {
+      printer = context.read<PrintServer>();
+    } on ProviderNotFoundException {
+      return;
+    }
+    final result = await whileBusy(
+      context,
+      printer.printLabel(
+        LabelPrintJob(
+          number: StickerData.sample.number,
+          title: StickerData.sample.title,
+          subtitle: StickerData.sample.subtitle,
+          price: StickerData.sample.price,
+          imei: StickerData.sample.imei,
+          grade: StickerData.sample.grade,
+          shopName: _shopName(),
+          // The picture on screen, saved or not.
+          sticker: _draft,
+        ),
+      ),
+      label: l10n.printingNow,
+    );
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result.sent ? l10n.lpTestSent : printErrorText(l10n, result.error!),
+        ),
+      ),
+    );
+  }
+
+  String _shopName() {
+    try {
+      final n = context.read<AuthState>().shopName ?? '';
+      return n.isEmpty ? 'Your Shop' : n;
+    } on ProviderNotFoundException {
+      return 'Your Shop';
+    }
+  }
+
+  StickerData get _data => StickerData(
+    number: StickerData.sample.number,
+    title: StickerData.sample.title,
+    subtitle: StickerData.sample.subtitle,
+    price: StickerData.sample.price,
+    imei: StickerData.sample.imei,
+    shop: _shopName(),
+    grade: StickerData.sample.grade,
+    date: DateTime.now(),
+  );
+
+  // ---------------------------------------------------------------- canvas
+
+  /// The part under [mm] (top layer first), or null.
+  /// Whether a finger put down at [mm] takes hold of something: a corner
+  /// of the picked part, or any part.
+  bool _grabs(Offset mm, double pxPerMm) {
+    final picked = _picked;
+    if (picked != null) {
+      for (final c in _cornersOf(picked)) {
+        if ((_cornerPoint(picked, c) - mm).distance * pxPerMm <= _handleHit) {
+          return true;
+        }
+      }
+    }
+    return _hit(mm) != null;
+  }
+
+  StickerItem? _hit(Offset mm) {
+    for (final i in _draft.items.reversed) {
+      if (!i.visible) continue;
+      final r = Rect.fromLTWH(i.x, i.y, i.w, i.h).inflate(1.2);
+      if (r.contains(mm)) return i;
+    }
+    return null;
+  }
+
+  Rect _rectOf(StickerItem i) => Rect.fromLTWH(i.x, i.y, i.w, i.h);
+
+  /// Corners a part can be resized from (a line only at its two ends).
+  List<int> _cornersOf(StickerItem i) {
+    if (i.kind == StickerKind.line) return i.across ? [0, 3] : [0, 3];
+    return [0, 1, 2, 3];
+  }
+
+  Offset _cornerPoint(StickerItem i, int c) {
+    final r = _rectOf(i);
+    if (i.kind == StickerKind.line) {
+      return i.across
+          ? (c == 0 ? r.centerLeft : r.centerRight)
+          : (c == 0 ? r.topCenter : r.bottomCenter);
+    }
+    return switch (c) {
+      0 => r.topLeft,
+      1 => r.topRight,
+      2 => r.bottomLeft,
+      _ => r.bottomRight,
+    };
+  }
+
+  void _panStart(Offset mm, double pxPerMm) {
+    final picked = _picked;
+    if (picked != null) {
+      for (final c in _cornersOf(picked)) {
+        final p = _cornerPoint(picked, c);
+        if ((p - mm).distance * pxPerMm <= _handleHit) {
+          _undo.add(_draft);
+          _redo.clear();
+          _drag = _Drag.resize;
+          _corner = c;
+          _dragStart = picked;
+          _dragTotal = Offset.zero;
+          return;
+        }
+      }
+    }
+    final hit = _hit(mm);
+    if (hit == null) {
+      _drag = _Drag.none;
+      return;
+    }
+    _undo.add(_draft);
+    _redo.clear();
+    setState(() => _selId = hit.id);
+    _drag = _Drag.move;
+    _dragStart = hit;
+    _dragTotal = Offset.zero;
+  }
+
+  void _panUpdate(Offset deltaMm) {
+    final start = _dragStart;
+    if (start == null || _drag == _Drag.none) return;
+    _dragTotal += deltaMm;
+    if (_drag == _Drag.move) {
+      _moveTo(start, start.x + _dragTotal.dx, start.y + _dragTotal.dy);
+    } else {
+      _resize(start);
+    }
+  }
+
+  void _panEnd() {
+    _drag = _Drag.none;
+    _dragStart = null;
+    setState(() {
+      _guidesX = const [];
+      _guidesY = const [];
+      // A drag that changed nothing leaves no undo step behind.
+      if (_undo.isNotEmpty && _undo.last.encode() == _draft.encode()) {
+        _undo.removeLast();
+      }
+    });
+  }
+
+  /// Line-up points: the sticker's edges and middle, and every other part's
+  /// edges and middle.
+  (List<double>, List<double>) _targets(String exceptId) {
+    final xs = <double>[0, _draft.widthMm / 2, _draft.widthMm];
+    final ys = <double>[0, _draft.heightMm / 2, _draft.heightMm];
+    for (final o in _draft.drawn) {
+      if (o.id == exceptId) continue;
+      xs.addAll([o.x, o.x + o.w / 2, o.x + o.w]);
+      ys.addAll([o.y, o.y + o.h / 2, o.y + o.h]);
+    }
+    return (xs, ys);
+  }
+
+  /// The nearest snap for any of [edges] (offsets from [pos]), or null.
+  (double, double)? _snap(
+    double pos,
+    List<double> edges,
+    List<double> targets,
+  ) {
+    double? best;
+    double line = 0;
+    for (final e in edges) {
+      for (final t in targets) {
+        final d = t - (pos + e);
+        if (d.abs() <= _snapMm && (best == null || d.abs() < best.abs())) {
+          best = d;
+          line = t;
+        }
+      }
+    }
+    return best == null ? null : (best, line);
+  }
+
+  void _moveTo(StickerItem start, double x, double y) {
+    final (xs, ys) = _targets(start.id);
+    final gx = <double>[], gy = <double>[];
+    final sx = _snap(x, [0, start.w / 2, start.w], xs);
+    if (sx != null) {
+      x += sx.$1;
+      gx.add(sx.$2);
+    }
+    final sy = _snap(y, [0, start.h / 2, start.h], ys);
+    if (sy != null) {
+      y += sy.$1;
+      gy.add(sy.$2);
+    }
+    // At least a corner of it stays on the sticker.
+    x = x.clamp(-start.w + 2, _draft.widthMm - 2);
+    y = y.clamp(-start.h + 2, _draft.heightMm - 2);
+    _guidesX = gx;
+    _guidesY = gy;
+    _update(start.copyWith(x: x, y: y), record: false);
+  }
+
+  void _resize(StickerItem s) {
+    final d = _dragTotal;
+    var l = s.x, t = s.y, r = s.x + s.w, b = s.y + s.h;
+    if (s.kind == StickerKind.line) {
+      if (s.across) {
+        if (_corner == 0) {
+          l = (l + d.dx).clamp(-50, r - kMinItemMm);
+        } else {
+          r = (r + d.dx).clamp(l + kMinItemMm, 500);
+        }
+      } else {
+        if (_corner == 0) {
+          t = (t + d.dy).clamp(-50, b - kMinItemMm);
+        } else {
+          b = (b + d.dy).clamp(t + kMinItemMm, 500);
+        }
+      }
+      _update(s.copyWith(x: l, y: t, w: r - l, h: b - t), record: false);
+      return;
+    }
+    if (_corner == 0 || _corner == 2) l = (l + d.dx).clamp(-50, r - kMinItemMm);
+    if (_corner == 1 || _corner == 3) r = (r + d.dx).clamp(l + kMinItemMm, 500);
+    if (_corner == 0 || _corner == 1) t = (t + d.dy).clamp(-50, b - kMinItemMm);
+    if (_corner == 2 || _corner == 3) b = (b + d.dy).clamp(t + kMinItemMm, 500);
+    var w = r - l, h = b - t;
+    if (s.kind == StickerKind.qr) {
+      // Always square, grown from the far corner.
+      final side = w > h ? w : h;
+      if (_corner == 0 || _corner == 2) l = r - side;
+      if (_corner == 0 || _corner == 1) t = b - side;
+      w = h = side;
+    }
+    var next = s.copyWith(x: l, y: t, w: w, h: h);
+    if (s.isText) {
+      // The writing grows and shrinks with the height of its box.
+      next = next.copyWith(fontPt: (s.fontPt * h / s.h).clamp(4, 96));
+    }
+    _update(next, record: false);
+  }
+
+  // ------------------------------------------------------------- the parts
+
+  void _setFont(StickerItem i, double pt) {
+    pt = pt.clamp(4, 96).roundToDouble();
+    _update(i.copyWith(fontPt: pt, h: i.h * pt / i.fontPt));
+  }
+
+  void _copy(StickerItem i) {
+    final c = i.copyWith(id: _draft.freshId(), x: i.x + 1.5, y: i.y + 1.5);
+    _change(_draft.added(c));
+    setState(() => _selId = c.id);
+  }
+
+  void _delete(StickerItem i) {
+    _change(_draft.removed(i.id));
+    setState(() => _selId = null);
+  }
+
+  Future<void> _add() async {
+    final l10n = context.l10n;
+    final picked = await showModalBottomSheet<_AddChoice>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      backgroundColor: AppTheme.page,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _AddSheet(l10n: l10n),
+    );
+    if (picked == null || !mounted) return;
+    var words = '';
+    if (picked.kind == StickerKind.text) {
+      words = await _askWords(l10n, '') ?? '';
+      if (words.isEmpty || !mounted) return;
+    }
+    final w = _draft.widthMm, h = _draft.heightMm;
+    final id = _draft.freshId();
+    final StickerItem item;
+    switch (picked.kind) {
+      case StickerKind.field:
+      case StickerKind.text:
+        const pt = 9.0;
+        final bh = pt * kMmPerPt * 1.35;
+        item = StickerItem(
+          id: id,
+          kind: picked.kind,
+          field: picked.field ?? StickerField.title,
+          text: words,
+          x: w * 0.1,
+          y: (h - bh) / 2,
+          w: w * 0.8,
+          h: bh,
+          fontPt: pt,
+        );
+      case StickerKind.barcode:
+        item = StickerItem(
+          id: id,
+          kind: StickerKind.barcode,
+          x: w * 0.1,
+          y: h * 0.35,
+          w: w * 0.8,
+          h: h * 0.3,
+        );
+      case StickerKind.qr:
+        final side = (h * 0.45).clamp(8.0, 20.0);
+        item = StickerItem(
+          id: id,
+          kind: StickerKind.qr,
+          x: (w - side) / 2,
+          y: (h - side) / 2,
+          w: side,
+          h: side,
+        );
+      case StickerKind.line:
+        item = StickerItem(
+          id: id,
+          kind: StickerKind.line,
+          x: w * 0.1,
+          y: h / 2 - 0.5,
+          w: w * 0.8,
+          h: 1,
+          thickMm: 0.4,
+        );
+      case StickerKind.box:
+        item = StickerItem(
+          id: id,
+          kind: StickerKind.box,
+          x: w * 0.2,
+          y: h * 0.25,
+          w: w * 0.6,
+          h: h * 0.5,
+          thickMm: 0.4,
+        );
+    }
+    _change(_draft.added(item));
+    setState(() => _selId = item.id);
+  }
+
+  Future<String?> _askWords(AppLocalizations l10n, String start) {
+    final c = TextEditingController(text: start);
+    return showInputSheet<String>(
+      context: context,
+      builder: (ctx) => InputSheet(
+        title: Text(l10n.stkOwnWords),
+        content: TextField(
+          key: const Key('stk-words'),
+          controller: c,
+          autofocus: true,
+          maxLength: 40,
+          decoration: InputDecoration(hintText: l10n.stkOwnWordsHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, c.text.trim()),
+            child: Text(MaterialLocalizations.of(ctx).okButtonLabel),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _otherSize(AppLocalizations l10n) async {
+    String fmt(double v) =>
+        v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+    final wc = TextEditingController(text: fmt(_draft.widthMm));
+    final hc = TextEditingController(text: fmt(_draft.heightMm));
+    final ok = await showInputSheet<bool>(
+      context: context,
+      builder: (ctx) => InputSheet(
+        title: Text(l10n.stkOtherSize),
+        content: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                key: const Key('stk-w'),
+                controller: wc,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(labelText: l10n.stkWide),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                key: const Key('stk-h'),
+                controller: hc,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(labelText: l10n.stkTall),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(MaterialLocalizations.of(ctx).okButtonLabel),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final w = double.tryParse(wc.text.replaceAll(',', '.'));
+    final h = double.tryParse(hc.text.replaceAll(',', '.'));
+    // 48 mm is as wide as a 2-inch head prints.
+    if (w == null || h == null || w < 15 || w > 72 || h < 10 || h > 150) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.stkSizeRange)));
+      }
+      return;
+    }
+    _change(_draft.resized(w, h));
+  }
+
+  Future<bool> _confirmLeave() {
+    final l10n = context.l10n;
+    return confirmSheet(
+      context,
+      title: l10n.stkLeaveTitle,
+      body: l10n.stkLeaveBody,
+      yes: l10n.stkThrowAway,
+      no: l10n.stkKeepEditing,
+    );
+  }
+
+  // ----------------------------------------------------------------- build
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (!_ready) return const SizedBox.shrink();
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final nav = Navigator.of(context);
+        if (await _confirmLeave()) {
+          _undoAll();
+          nav.maybePop();
+        }
+      },
+      child: Column(
+        children: [
+          Expanded(
+            child: LayoutBuilder(builder: (context, box) => _tall(l10n, box)),
+          ),
+          _footer(l10n),
+        ],
+      ),
+    );
+  }
+
+  /// Dragging on the sticker must not scroll the page.
+  ScrollPhysics? get _scrollPhysics =>
+      _drag == _Drag.none ? null : const NeverScrollableScrollPhysics();
+
+  /// Everything under the sticker: the picked part's settings, the size,
+  /// the parts list, + Add and the test print.
+  List<Widget> _controls(AppLocalizations l10n) {
+    final picked = _picked;
+    return [
+      if (picked != null) ...[
+        const SizedBox(height: 10),
+        ..._details(l10n, picked),
+      ],
+      _heading(l10n.stkSize),
+      _sizes(l10n),
+      _heading(l10n.stkOnSticker, trailing: l10n.stkTopFirst),
+      _layers(l10n),
+      const SizedBox(height: 10),
+      _AddButton(label: l10n.stkAdd, onTap: _add),
+      const SizedBox(height: 10),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const Key('stk-test'),
+          onPressed: _printTest,
+          icon: const Icon(SolarIconsOutline.printer, size: 18),
+          label: Text(l10n.stkPrintTest),
+        ),
+      ),
+    ];
+  }
+
+  /// Phone upright: the sticker on top, the rest scrolling under it. The
+  /// sticker takes at most a third of the screen, so the list shows too.
+  Widget _tall(AppLocalizations l10n, BoxConstraints box) => ListView(
+    key: const Key('stk-scroll'),
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+    physics: _scrollPhysics,
+    children: [
+      _topRow(l10n),
+      const SizedBox(height: 6),
+      _canvas(l10n, maxStickerH: (box.maxHeight * 0.36).clamp(140, 320)),
+      ..._controls(l10n),
+    ],
+  );
+
+  Widget _heading(String text, {String? trailing}) => Padding(
+    padding: const EdgeInsets.fromLTRB(2, 16, 2, 6),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ),
+        if (trailing != null)
+          Text(
+            trailing,
+            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          ),
+      ],
+    ),
+  );
+
+  Widget _topRow(AppLocalizations l10n) => Row(
+    children: [
+      if (_dirty)
+        Container(
+          key: const Key('stk-unsaved'),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF3DC),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            l10n.stkNotSaved,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF9A5B00),
+            ),
+          ),
+        )
+      else
+        Expanded(
+          child: Text(
+            l10n.stkForEveryone,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          ),
+        ),
+      if (_dirty) const Spacer(),
+      IconButton(
+        key: const Key('stk-undo'),
+        tooltip: l10n.stkUndo,
+        onPressed: _undo.isEmpty ? null : _undoOne,
+        icon: const Icon(SolarIconsOutline.undoLeft, size: 20),
+      ),
+      IconButton(
+        key: const Key('stk-redo'),
+        tooltip: l10n.stkRedo,
+        onPressed: _redo.isEmpty ? null : _redoOne,
+        icon: const Icon(SolarIconsOutline.undoRight, size: 20),
+      ),
+    ],
+  );
+
+  Widget _canvas(AppLocalizations l10n, {double maxStickerH = 320}) {
+    final layout = _draft;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: _stage,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              '${_mm(layout.widthMm)} × ${_mm(layout.heightMm)} mm',
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          LayoutBuilder(
+            builder: (context, box) {
+              // Room for the handles around the sticker.
+              final maxW = box.maxWidth - 16;
+              var pxPerMm = maxW / layout.widthMm;
+              if (layout.heightMm * pxPerMm > maxStickerH) {
+                pxPerMm = maxStickerH / layout.heightMm;
+              }
+              final w = layout.widthMm * pxPerMm;
+              final h = layout.heightMm * pxPerMm;
+              return SizedBox(
+                width: box.maxWidth,
+                height: h + 16 + _barRoom,
+                child: _canvasStack(l10n, layout, pxPerMm, w, h, box.maxWidth),
+              );
+            },
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.stkCanvasHint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _canvasStack(
+    AppLocalizations l10n,
+    StickerLayout layout,
+    double pxPerMm,
+    double w,
+    double h,
+    double stageW,
+  ) {
+    const pad = 8.0;
+    // The sticker sits centred, with a band above it for the dark bar so
+    // the bar is always inside the drawing area (and so can be tapped).
+    final o = Offset((stageW - w) / 2, _barRoom + pad);
+    final picked = _picked;
+    Offset toMm(Offset local) => (local - o) / pxPerMm;
+    final children = <Widget>[
+      Positioned(
+        left: o.dx,
+        top: o.dy,
+        width: w,
+        height: h,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x26000000),
+                blurRadius: 3,
+                offset: Offset(0, 1),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: CustomPaint(
+              key: const Key('stk-canvas'),
+              painter: _StickerPainter(
+                layout: layout,
+                data: _data,
+                pxPerMm: pxPerMm,
+                guidesX: _guidesX,
+                guidesY: _guidesY,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ];
+    if (picked != null && picked.visible) {
+      final r = Rect.fromLTWH(
+        o.dx + picked.x * pxPerMm,
+        o.dy + picked.y * pxPerMm,
+        picked.w * pxPerMm,
+        picked.h * pxPerMm,
+      );
+      children.add(
+        Positioned.fromRect(
+          rect: r.inflate(3),
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: _sel, width: 2),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (final c in _cornersOf(picked)) {
+        final p = _cornerPoint(picked, c) * pxPerMm + o;
+        children.add(
+          Positioned(
+            left: p.dx - 7,
+            top: p.dy - 7,
+            width: 14,
+            height: 14,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: _sel, width: 2),
+                  borderRadius: BorderRadius.circular(
+                    picked.kind == StickerKind.line ? 7 : 3,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        ...children,
+        // One finger on the sticker: tap picks, drag moves or resizes.
+        // A touch that lands on a part (or a corner of the picked one) is
+        // the sticker's, in any direction; anywhere else scrolls the page.
+        Positioned.fill(
+          child: RawGestureDetector(
+            key: const Key('stk-gestures'),
+            behavior: HitTestBehavior.opaque,
+            gestures: {
+              TapGestureRecognizer:
+                  GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                    TapGestureRecognizer.new,
+                    (t) => t.onTapUp = (d) => setState(
+                      () => _selId = _hit(toMm(d.localPosition))?.id,
+                    ),
+                  ),
+              _PartDrag: GestureRecognizerFactoryWithHandlers<_PartDrag>(
+                _PartDrag.new,
+                (p) {
+                  p.onPart = (local) => _grabs(toMm(local), pxPerMm);
+                  p.onStart = (d) {
+                    _panStart(toMm(d.localPosition), pxPerMm);
+                    setState(() {});
+                  };
+                  p.onUpdate = (d) => _panUpdate(d.delta / pxPerMm);
+                  p.onEnd = (_) => _panEnd();
+                  p.onCancel = _panEnd;
+                },
+              ),
+            },
+          ),
+        ),
+        if (picked != null && picked.visible && _drag == _Drag.none)
+          _floatingBar(l10n, picked, pxPerMm, o, stageW),
+      ],
+    );
+  }
+
+  Widget _floatingBar(
+    AppLocalizations l10n,
+    StickerItem i,
+    double pxPerMm,
+    Offset o,
+    double stageW,
+  ) {
+    final buttons = <Widget>[
+      if (i.isText) ...[
+        _barBtn(
+          const Key('stk-left'),
+          l10n.stkAlignLeft,
+          const Icon(SolarIconsOutline.alignLeft, size: 18),
+          i.align == StickerAlign.left,
+          () => _update(i.copyWith(align: StickerAlign.left)),
+        ),
+        _barBtn(
+          const Key('stk-center'),
+          l10n.stkAlignMiddle,
+          const Icon(SolarIconsOutline.alignHorizontalCenter, size: 18),
+          i.align == StickerAlign.center,
+          () => _update(i.copyWith(align: StickerAlign.center)),
+        ),
+        _barBtn(
+          const Key('stk-right'),
+          l10n.stkAlignRight,
+          const Icon(SolarIconsOutline.alignRight, size: 18),
+          i.align == StickerAlign.right,
+          () => _update(i.copyWith(align: StickerAlign.right)),
+        ),
+        _barSep(),
+        _barBtn(
+          const Key('stk-bold'),
+          l10n.stkBold,
+          const Icon(SolarIconsOutline.textBold, size: 18),
+          i.bold,
+          () => _update(i.copyWith(bold: !i.bold)),
+        ),
+        _barBtn(
+          const Key('stk-smaller'),
+          l10n.stkSmaller,
+          const Text(
+            'A−',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          false,
+          () => _setFont(i, i.fontPt - 1),
+        ),
+        _barBtn(
+          const Key('stk-bigger'),
+          l10n.stkBigger,
+          const Text(
+            'A+',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          false,
+          () => _setFont(i, i.fontPt + 1),
+        ),
+        _barSep(),
+      ],
+      _barBtn(
+        const Key('stk-copy'),
+        l10n.stkCopy,
+        const Icon(SolarIconsOutline.copy, size: 18),
+        false,
+        () => _copy(i),
+      ),
+      _barBtn(
+        const Key('stk-delete'),
+        l10n.stkDelete,
+        const Icon(SolarIconsOutline.trashBinMinimalistic, size: 18),
+        false,
+        () => _delete(i),
+      ),
+    ];
+    final barW = buttons.length * 36.0 + 8;
+    // Just above the part, kept inside the drawing area. The band above
+    // the sticker always leaves room.
+    final y = math.max(0.0, o.dy + i.y * pxPerMm - _barRoom);
+    final fits = barW <= stageW;
+    final x = fits
+        ? (o.dx + (i.x + i.w / 2) * pxPerMm - barW / 2).clamp(
+            0.0,
+            stageW - barW,
+          )
+        : 0.0;
+    return Positioned(
+      left: x,
+      top: y,
+      width: fits ? null : stageW,
+      child: Material(
+        key: const Key('stk-bar'),
+        color: AppTheme.primary,
+        elevation: 4,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _barBtn(Key key, String tip, Widget icon, bool on, VoidCallback tap) =>
+      Tooltip(
+        message: tip,
+        child: InkWell(
+          key: key,
+          borderRadius: BorderRadius.circular(9),
+          onTap: tap,
+          child: Container(
+            width: 34,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: on ? const Color(0x409EE66E) : null,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: IconTheme(
+              data: IconThemeData(color: on ? AppTheme.lime : Colors.white),
+              child: DefaultTextStyle(
+                style: TextStyle(color: on ? AppTheme.lime : Colors.white),
+                child: icon,
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Widget _barSep() => Container(
+    width: 1,
+    height: 22,
+    margin: const EdgeInsets.symmetric(horizontal: 1),
+    color: Colors.white24,
+  );
+
+  /// The settings for the picked part, under the sticker.
+  List<Widget> _details(AppLocalizations l10n, StickerItem i) {
+    Widget card(List<Widget> children) => Container(
+      key: const Key('stk-details'),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+    Widget label(String t) => Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 6),
+      child: Text(
+        t,
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+    );
+    switch (i.kind) {
+      case StickerKind.text:
+        return [
+          card([
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '“${i.text}”',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                OutlinedButton(
+                  key: const Key('stk-edit-words'),
+                  onPressed: () async {
+                    final w = await _askWords(l10n, i.text);
+                    if (w != null && w.isNotEmpty) _update(i.copyWith(text: w));
+                  },
+                  child: Text(l10n.stkChangeWords),
+                ),
+              ],
+            ),
+          ]),
+        ];
+      case StickerKind.field:
+        return const [];
+      case StickerKind.barcode:
+      case StickerKind.qr:
+        final qr = i.kind == StickerKind.qr;
+        return [
+          card([
+            label(l10n.stkCodeType),
+            _Seg<StickerKind>(
+              keyPrefix: 'stk-code',
+              values: const [StickerKind.barcode, StickerKind.qr],
+              selected: i.kind,
+              labelOf: (k) =>
+                  k == StickerKind.qr ? l10n.stkQr : l10n.stkBarcode,
+              onPicked: (k) {
+                if (k == i.kind) return;
+                if (k == StickerKind.qr) {
+                  final side = (i.h > 8 ? i.h : 10.0).clamp(8.0, 30.0);
+                  _update(i.copyWith(kind: k, w: side, h: side));
+                } else {
+                  _update(
+                    i.copyWith(
+                      kind: k,
+                      x: 2,
+                      w: _draft.widthMm - 4,
+                      h: i.h.clamp(5.0, 15.0),
+                    ),
+                  );
+                }
+              },
+            ),
+            label(l10n.stkHolds),
+            _Seg<CodeHolds>(
+              keyPrefix: 'stk-holds',
+              values: CodeHolds.values,
+              selected: i.holds,
+              labelOf: (h) =>
+                  h == CodeHolds.imei ? l10n.stkImei : l10n.stkLabelNumber,
+              onPicked: (h) => _update(i.copyWith(holds: h)),
+            ),
+            if (qr) ...[
+              label(l10n.stkQrSize(_mm(i.w))),
+              _Seg<double>(
+                keyPrefix: 'stk-qrsize',
+                values: const [8, 12, 16],
+                selected: [8.0, 12.0, 16.0].contains(i.w.roundToDouble())
+                    ? i.w.roundToDouble()
+                    : -1,
+                labelOf: (v) => v == 8
+                    ? l10n.stkSmall
+                    : v == 12
+                    ? l10n.stkMedium
+                    : l10n.stkLarge,
+                onPicked: (v) => _update(i.copyWith(w: v, h: v)),
+              ),
+            ],
+            if (i.holds == CodeHolds.imei)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l10n.stkImeiNote,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+              ),
+          ]),
+        ];
+      case StickerKind.line:
+        return [
+          card([
+            label(l10n.stkLine),
+            _Seg<bool>(
+              keyPrefix: 'stk-dir',
+              values: const [true, false],
+              selected: i.across,
+              labelOf: (a) => a ? l10n.stkAcross : l10n.stkUpDown,
+              onPicked: (a) {
+                if (a == i.across) return;
+                final cx = i.x + i.w / 2, cy = i.y + i.h / 2;
+                final len = i.w > i.h ? i.w : i.h;
+                final len2 = a
+                    ? len.clamp(2.0, _draft.widthMm)
+                    : len.clamp(2.0, _draft.heightMm);
+                _update(
+                  a
+                      ? i.copyWith(x: cx - len2 / 2, y: cy - 0.5, w: len2, h: 1)
+                      : i.copyWith(
+                          x: cx - 0.5,
+                          y: cy - len2 / 2,
+                          w: 1,
+                          h: len2,
+                        ),
+                );
+              },
+            ),
+            ..._thickness(l10n, i, label),
+            label(l10n.stkStyle),
+            _Seg<bool>(
+              keyPrefix: 'stk-dash',
+              values: const [false, true],
+              selected: i.dashed,
+              labelOf: (d) => d ? l10n.stkDashed : l10n.stkSolid,
+              onPicked: (d) => _update(i.copyWith(dashed: d)),
+            ),
+          ]),
+        ];
+      case StickerKind.box:
+        return [card(_thickness(l10n, i, label))];
+    }
+  }
+
+  List<Widget> _thickness(
+    AppLocalizations l10n,
+    StickerItem i,
+    Widget Function(String) label,
+  ) => [
+    label(l10n.stkThickness),
+    _Seg<double>(
+      keyPrefix: 'stk-thick',
+      values: const [0.25, 0.4, 0.8],
+      selected: [0.25, 0.4, 0.8].contains(i.thickMm) ? i.thickMm : -1,
+      labelOf: (v) => v == 0.25
+          ? l10n.stkThin
+          : v == 0.4
+          ? l10n.stkMedium
+          : l10n.stkThick,
+      onPicked: (v) => _update(i.copyWith(thickMm: v)),
+    ),
+  ];
+
+  Widget _sizes(AppLocalizations l10n) {
+    bool isNow((double, double) s) =>
+        (s.$1 - _draft.widthMm).abs() < 0.01 &&
+        (s.$2 - _draft.heightMm).abs() < 0.01;
+    final known = kStickerSizes.any(isNow);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final s in kStickerSizes)
+            _Chip(
+              key: Key('stk-size-${_mm(s.$1)}x${_mm(s.$2)}'),
+              label: '${_mm(s.$1)} × ${_mm(s.$2)}',
+              on: isNow(s),
+              onTap: () {
+                if (!isNow(s)) _change(_draft.resized(s.$1, s.$2));
+              },
+            ),
+          _Chip(
+            key: const Key('stk-size-other'),
+            label: known
+                ? l10n.stkOther
+                : '${_mm(_draft.widthMm)} × ${_mm(_draft.heightMm)}',
+            on: !known,
+            onTap: () => _otherSize(l10n),
+          ),
+        ].expand((w) => [w, const SizedBox(width: 6)]).toList(),
+      ),
+    );
+  }
+
+  String _name(AppLocalizations l10n, StickerItem i) => switch (i.kind) {
+    StickerKind.text => l10n.stkOwnWords,
+    StickerKind.barcode => l10n.stkBarcode,
+    StickerKind.qr => l10n.stkQr,
+    StickerKind.line => l10n.stkLine,
+    StickerKind.box => l10n.stkBox,
+    StickerKind.field => fieldName(l10n, i.field),
+  };
+
+  String _summary(AppLocalizations l10n, StickerItem i) {
+    final align = switch (i.align) {
+      StickerAlign.left => l10n.stkAlignLeft,
+      StickerAlign.center => l10n.stkAlignMiddle,
+      StickerAlign.right => l10n.stkAlignRight,
+    };
+    return switch (i.kind) {
+      StickerKind.field || StickerKind.text => [
+        if (i.kind == StickerKind.text) '“${i.text}”',
+        '${i.fontPt.round()}',
+        if (i.bold) l10n.stkBold.toLowerCase(),
+        align.toLowerCase(),
+      ].join(' · '),
+      StickerKind.barcode || StickerKind.qr =>
+        i.holds == CodeHolds.imei ? l10n.stkImei : l10n.stkLabelNumber,
+      StickerKind.line => i.dashed ? l10n.stkDashed : l10n.stkSolid,
+      StickerKind.box => '${_mm(i.w)} × ${_mm(i.h)} mm',
+    };
+  }
+
+  Widget _layers(AppLocalizations l10n) {
+    final rows = _draft.items.reversed.toList();
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ReorderableListView.builder(
+        key: const Key('stk-layers'),
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        buildDefaultDragHandles: false,
+        itemCount: rows.length,
+        onReorderItem: (from, to) {
+          final list = [...rows];
+          final moved = list.removeAt(from);
+          list.insert(to, moved);
+          _change(_draft.copyWith(items: list.reversed.toList()));
+        },
+        itemBuilder: (context, n) {
+          final i = rows[n];
+          final on = i.id == _selId;
+          return Material(
+            key: ValueKey(i.id),
+            color: on ? const Color(0xFFEEF8E6) : Colors.white,
+            child: InkWell(
+              onTap: () => setState(() => _selId = i.id),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
+                decoration: BoxDecoration(
+                  border: n == rows.length - 1
+                      ? null
+                      : const Border(
+                          bottom: BorderSide(color: Color(0xFFEEF1EA)),
+                        ),
+                ),
+                child: Row(
+                  children: [
+                    ReorderableDragStartListener(
+                      index: n,
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(
+                          SolarIconsOutline.hamburgerMenu,
+                          size: 16,
+                          color: Color(0xFF9AA39C),
+                        ),
+                      ),
+                    ),
+                    _KindIcon(item: i),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _name(l10n, i),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: i.visible ? null : const Color(0xFFA5AEA7),
+                            ),
+                          ),
+                          Text(
+                            _summary(l10n, i),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Semantics(
+                      label: l10n.stkShowOnSticker(_name(l10n, i)),
+                      child: Switch(
+                        key: Key('stk-show-${i.id}'),
+                        value: i.visible,
+                        onChanged: (v) => _update(i.copyWith(visible: v)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _footer(AppLocalizations l10n) => Container(
+    padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+    decoration: const BoxDecoration(
+      color: AppTheme.page,
+      border: Border(top: BorderSide(color: _line)),
+    ),
+    child: SafeArea(
+      top: false,
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              key: const Key('stk-undo-all'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
+              onPressed: _dirty && !_saving ? _undoAll : null,
+              child: Text(l10n.stkUndoAll),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton(
+              key: const Key('stk-save'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                backgroundColor: AppTheme.lime,
+                foregroundColor: AppTheme.primary,
+              ),
+              onPressed: _dirty && !_saving ? _save : null,
+              child: Text(l10n.stkSave),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+String _mm(double v) {
+  final r = (v * 10).roundToDouble() / 10;
+  return r == r.roundToDouble() ? r.toInt().toString() : r.toString();
+}
+
+String fieldName(AppLocalizations l10n, StickerField f) => switch (f) {
+  StickerField.title => l10n.stkPhoneName,
+  StickerField.subtitle => l10n.stkDetails,
+  StickerField.price => l10n.stkPrice,
+  StickerField.number => l10n.stkLabelNumber,
+  StickerField.imei => l10n.stkImei,
+  StickerField.shop => l10n.stkShopName,
+  StickerField.grade => l10n.stkGrade,
+  StickerField.date => l10n.stkDate,
+  StickerField.shopPhone => l10n.stkShopPhone,
+};
+
+class _StickerPainter extends CustomPainter {
+  _StickerPainter({
+    required this.layout,
+    required this.data,
+    required this.pxPerMm,
+    required this.guidesX,
+    required this.guidesY,
+  });
+
+  final StickerLayout layout;
+  final StickerData data;
+  final double pxPerMm;
+  final List<double> guidesX;
+  final List<double> guidesY;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Dots every 2 mm, to place things by.
+    final dot = Paint()..color = const Color(0xFFD6DCD2);
+    for (var x = 2.0; x < layout.widthMm; x += 2) {
+      for (var y = 2.0; y < layout.heightMm; y += 2) {
+        canvas.drawCircle(Offset(x * pxPerMm, y * pxPerMm), 0.8, dot);
+      }
+    }
+    canvas.save();
+    canvas.scale(pxPerMm / kDot);
+    paintSticker(canvas, layout, data);
+    canvas.restore();
+    final g = Paint()
+      ..color = _guide
+      ..strokeWidth = 1.2;
+    for (final x in guidesX) {
+      _dashed(
+        canvas,
+        Offset(x * pxPerMm, 0),
+        Offset(x * pxPerMm, size.height),
+        g,
+      );
+    }
+    for (final y in guidesY) {
+      _dashed(
+        canvas,
+        Offset(0, y * pxPerMm),
+        Offset(size.width, y * pxPerMm),
+        g,
+      );
+    }
+  }
+
+  void _dashed(Canvas c, Offset a, Offset b, Paint p) {
+    final len = (b - a).distance;
+    for (var d = 0.0; d < len; d += 7) {
+      final e = (d + 4).clamp(0.0, len);
+      c.drawLine(Offset.lerp(a, b, d / len)!, Offset.lerp(a, b, e / len)!, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StickerPainter old) =>
+      old.layout != layout ||
+      old.pxPerMm != pxPerMm ||
+      old.guidesX != guidesX ||
+      old.guidesY != guidesY;
+}
+
+class _KindIcon extends StatelessWidget {
+  const _KindIcon({required this.item});
+
+  final StickerItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget glyph = switch (item.kind) {
+      StickerKind.barcode => const Text(
+        '|||',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -1,
+        ),
+      ),
+      StickerKind.qr => const Icon(SolarIconsOutline.qrCode, size: 16),
+      StickerKind.line => Container(
+        width: 14,
+        height: 2,
+        color: AppTheme.primary,
+      ),
+      StickerKind.box => Container(
+        width: 13,
+        height: 11,
+        decoration: BoxDecoration(
+          border: Border.all(color: AppTheme.primary, width: 1.6),
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+      StickerKind.text => const Icon(SolarIconsOutline.text, size: 16),
+      StickerKind.field => Icon(_fieldIcon(item.field), size: 16),
+    };
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEF1EA),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: glyph,
+    );
+  }
+}
+
+IconData _fieldIcon(StickerField f) => switch (f) {
+  StickerField.title => SolarIconsOutline.smartphone,
+  StickerField.subtitle => SolarIconsOutline.textSquare,
+  StickerField.price => SolarIconsOutline.tagPrice,
+  StickerField.number => SolarIconsOutline.hashtag,
+  StickerField.imei => SolarIconsOutline.smartphone2,
+  StickerField.shop => SolarIconsOutline.shop_2,
+  StickerField.grade => SolarIconsOutline.star,
+  StickerField.date => SolarIconsOutline.calendar,
+  StickerField.shopPhone => SolarIconsOutline.phone,
+};
+
+class _AddChoice {
+  const _AddChoice(this.kind, [this.field]);
+  final StickerKind kind;
+  final StickerField? field;
+}
+
+class _AddSheet extends StatelessWidget {
+  const _AddSheet({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(String key, String name, Widget glyph, _AddChoice c) =>
+        Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            key: Key('stk-add-$key'),
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => Navigator.pop(context, c),
+            child: SizedBox(
+              height: 78,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(height: 24, child: Center(child: glyph)),
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+    Widget grid(List<Widget> tiles) => GridView.count(
+      crossAxisCount: 3,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 1.35,
+      children: tiles,
+    );
+    Widget sub(String t) => Padding(
+      padding: const EdgeInsets.fromLTRB(2, 14, 2, 8),
+      child: Text(
+        t,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: AppTheme.textSecondary,
+        ),
+      ),
+    );
+    final fields = [
+      StickerField.title,
+      StickerField.subtitle,
+      StickerField.price,
+      StickerField.number,
+      StickerField.imei,
+      StickerField.shop,
+      StickerField.grade,
+      StickerField.date,
+    ];
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFC5CCC1),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.stkAddTitle,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context)
+                        .closeButtonTooltip,
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(SolarIconsOutline.closeCircle),
+                  ),
+                ],
+              ),
+              sub(l10n.stkFilledIn),
+              grid([
+                for (final f in fields)
+                  tile(
+                    f.name,
+                    fieldName(l10n, f),
+                    Icon(_fieldIcon(f), size: 20),
+                    _AddChoice(StickerKind.field, f),
+                  ),
+              ]),
+              sub(l10n.stkCodesShapes),
+              grid([
+                tile(
+                  'barcode',
+                  l10n.stkBarcode,
+                  const Text(
+                    '|||',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -1,
+                    ),
+                  ),
+                  const _AddChoice(StickerKind.barcode),
+                ),
+                tile(
+                  'qr',
+                  l10n.stkQr,
+                  const Icon(SolarIconsOutline.qrCode, size: 20),
+                  const _AddChoice(StickerKind.qr),
+                ),
+                tile(
+                  'text',
+                  l10n.stkOwnWords,
+                  const Icon(SolarIconsOutline.text, size: 20),
+                  const _AddChoice(StickerKind.text),
+                ),
+                tile(
+                  'line',
+                  l10n.stkLine,
+                  Container(width: 22, height: 2.5, color: AppTheme.primary),
+                  const _AddChoice(StickerKind.line),
+                ),
+                tile(
+                  'box',
+                  l10n.stkBox,
+                  Container(
+                    width: 22,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: AppTheme.primary, width: 2),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const _AddChoice(StickerKind.box),
+                ),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFFF7FAF4),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: const BorderSide(color: Color(0xFF9FB39A), width: 1.5),
+    ),
+    child: InkWell(
+      key: const Key('stk-add'),
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(SolarIconsOutline.addCircle, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({
+    super.key,
+    required this.label,
+    required this.on,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: on ? AppTheme.primary : Colors.white,
+    shape: StadiumBorder(
+      side: BorderSide(color: on ? AppTheme.primary : _line),
+    ),
+    child: InkWell(
+      customBorder: const StadiumBorder(),
+      onTap: onTap,
+      child: Container(
+        height: 34,
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+            color: on ? Colors.white : null,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Seg<T> extends StatelessWidget {
+  const _Seg({
+    required this.keyPrefix,
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onPicked,
+  });
+
+  final String keyPrefix;
+  final List<T> values;
+  final T selected;
+  final String Function(T) labelOf;
+  final ValueChanged<T> onPicked;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      border: Border.all(color: _line),
+      borderRadius: BorderRadius.circular(17),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Row(
+      children: [
+        for (var n = 0; n < values.length; n++)
+          Expanded(
+            child: Material(
+              color: values[n] == selected ? AppTheme.primary : Colors.white,
+              child: InkWell(
+                key: Key('$keyPrefix-$n'),
+                onTap: () => onPicked(values[n]),
+                child: Container(
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: n == values.length - 1
+                        ? null
+                        : const Border(right: BorderSide(color: _line)),
+                  ),
+                  child: Text(
+                    labelOf(values[n]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: values[n] == selected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
+                      color: values[n] == selected ? Colors.white : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// A drag that only starts on a part of the sticker, and wins against the
+/// page's scrolling: it takes hold after a few pixels in any direction,
+/// before an up-and-down move could become a scroll.
+class _PartDrag extends PanGestureRecognizer {
+  _PartDrag() {
+    gestureSettings = const DeviceGestureSettings(touchSlop: 3);
+  }
+
+  bool Function(Offset local) onPart = _never;
+
+  static bool _never(Offset _) => false;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      super.isPointerAllowed(event) && onPart(event.localPosition);
+}

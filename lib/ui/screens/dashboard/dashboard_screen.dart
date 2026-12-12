@@ -1631,4 +1631,3 @@ class _BoardRow extends StatelessWidget {
     );
   }
 }
-

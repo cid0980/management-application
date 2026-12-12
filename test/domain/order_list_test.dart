@@ -11,49 +11,61 @@ ServiceOrder _o(
   DateTime? completedAt,
   String customerName = '',
   num? finalPrice,
-}) =>
-    ServiceOrder(
-      id: id,
-      orderNumber: 'SO-$id',
-      customerName: customerName,
-      brand: 'Samsung',
-      model: 'Galaxy M14',
-      status: status,
-      finalPrice: finalPrice,
-      receivedAt: DateTime(2026, 3, 1),
-      expectedCompletionAt: expected,
-      completedAt: completedAt,
-    );
+}) => ServiceOrder(
+  id: id,
+  orderNumber: 'SO-$id',
+  customerName: customerName,
+  brand: 'Samsung',
+  model: 'Galaxy M14',
+  status: status,
+  finalPrice: finalPrice,
+  receivedAt: DateTime(2026, 3, 1),
+  expectedCompletionAt: expected,
+  completedAt: completedAt,
+);
 
 void main() {
   group('ordering', () {
     test('promised soonest first — that is the order the work is done in', () {
-      final rows = orderRows([
-        _o('late', expected: DateTime(2026, 3, 10)),
-        _o('soon', expected: DateTime(2026, 3, 5)),
-      ], tab: 'Open', now: _now);
+      final rows = orderRows(
+        [
+          _o('late', expected: DateTime(2026, 3, 10)),
+          _o('soon', expected: DateTime(2026, 3, 5)),
+        ],
+        tab: 'Open',
+        now: _now,
+      );
       expect(rows.map((r) => r.id), ['soon', 'late']);
     });
 
     test('an undated order sorts last: incomplete, not urgent', () {
-      final rows = orderRows([
-        _o('undated'),
-        _o('dated', expected: DateTime(2026, 3, 10)),
-      ], tab: 'Open', now: _now);
+      final rows = orderRows(
+        [_o('undated'), _o('dated', expected: DateTime(2026, 3, 10))],
+        tab: 'Open',
+        now: _now,
+      );
       expect(rows.map((r) => r.id), ['dated', 'undated']);
     });
 
     test('history reads newest first', () {
-      final rows = orderRows([
-        _o('old',
+      final rows = orderRows(
+        [
+          _o(
+            'old',
             status: 'Completed',
             expected: DateTime(2026, 1, 1),
-            completedAt: DateTime(2026, 1, 2)),
-        _o('recent',
+            completedAt: DateTime(2026, 1, 2),
+          ),
+          _o(
+            'recent',
             status: 'Completed',
             expected: DateTime(2026, 2, 1),
-            completedAt: DateTime(2026, 2, 2)),
-      ], tab: 'Completed', now: _now);
+            completedAt: DateTime(2026, 2, 2),
+          ),
+        ],
+        tab: 'Completed',
+        now: _now,
+      );
       expect(rows.map((r) => r.id), ['recent', 'old']);
     });
   });
@@ -63,41 +75,48 @@ void main() {
       _o('overdue', expected: DateTime(2026, 3, 2)),
       _o('today', expected: DateTime(2026, 3, 4, 18)),
       _o('later', expected: DateTime(2026, 3, 10)),
-      _o('done',
-          status: 'Completed',
-          expected: DateTime(2026, 1, 1),
-          completedAt: DateTime(2026, 1, 2),
-          finalPrice: 1800),
+      _o(
+        'done',
+        status: 'Completed',
+        expected: DateTime(2026, 1, 1),
+        completedAt: DateTime(2026, 1, 2),
+        finalPrice: 1800,
+      ),
       _o('returned', status: 'Returned', expected: DateTime(2026, 1, 1)),
-      _o('unknown', status: 'Waiting For Spare', expected: DateTime(2026, 3, 9)),
+      _o(
+        'unknown',
+        status: 'Waiting For Spare',
+        expected: DateTime(2026, 3, 9),
+      ),
     ];
 
     test('Open is everything still in the shop, unknown statuses included', () {
-      expect(
-        orderRows(all, tab: 'Open', now: _now).map((r) => r.id),
-        ['overdue', 'today', 'unknown', 'later'],
-      );
+      expect(orderRows(all, tab: 'Open', now: _now).map((r) => r.id), [
+        'overdue',
+        'today',
+        'unknown',
+        'later',
+      ]);
     });
 
     test('a job finished in January is not in Overdue', () {
-      expect(
-        orderRows(all, tab: 'Overdue', now: _now).map((r) => r.id),
-        ['overdue'],
-      );
+      expect(orderRows(all, tab: 'Overdue', now: _now).map((r) => r.id), [
+        'overdue',
+      ]);
     });
 
     test('Due Today is the promised day', () {
-      expect(
-        orderRows(all, tab: 'Due Today', now: _now).map((r) => r.id),
-        ['today'],
-      );
+      expect(orderRows(all, tab: 'Due Today', now: _now).map((r) => r.id), [
+        'today',
+      ]);
     });
 
     test('a status tab is an exact status, including an unrecognised one', () {
-      expect(
-        orderRows(all, tab: 'In Progress', now: _now).map((r) => r.id),
-        ['overdue', 'today', 'later'],
-      );
+      expect(orderRows(all, tab: 'In Progress', now: _now).map((r) => r.id), [
+        'overdue',
+        'today',
+        'later',
+      ]);
       // The unknown status has no tab of its own, so All is where it is found.
       expect(orderRows(all, tab: 'All', now: _now), hasLength(6));
     });

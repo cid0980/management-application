@@ -25,8 +25,10 @@ void main() {
     });
 
     test('still being repaired holds it off the shelf', () {
-      expect(statusForSave(current: kAvailable, stillBeingRepaired: true),
-          kRepairing);
+      expect(
+        statusForSave(current: kAvailable, stillBeingRepaired: true),
+        kRepairing,
+      );
     });
 
     test('a finished repair returns to stock', () {

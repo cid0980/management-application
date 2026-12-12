@@ -4730,7 +4730,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lpHint =>
-      'इसी फ़ोन पर सेव। TSPL लिखा 2-इंच ब्लूटूथ लेबल प्रिंटर, 50 × 25 मिमी स्टिकर के साथ इस्तेमाल करें।';
+      'इसी फ़ोन पर सेव: दुकान का हर फ़ोन अपना ब्लूटूथ प्रिंटर चुनता है। स्टिकर सबके लिए एक जैसा है।';
 
   @override
   String get lpBluetooth => 'ब्लूटूथ प्रिंटर';
@@ -8583,4 +8583,227 @@ class AppLocalizationsHi extends AppLocalizations {
   String rowTodayAt(String time) {
     return 'आज $time';
   }
+
+  @override
+  String get stkAcross => 'आड़ी';
+
+  @override
+  String get stkAdd => 'स्टिकर पर जोड़ें';
+
+  @override
+  String get stkAddTitle => 'स्टिकर पर जोड़ें';
+
+  @override
+  String get stkAlignLeft => 'बाएँ';
+
+  @override
+  String get stkAlignMiddle => 'बीच में';
+
+  @override
+  String get stkAlignRight => 'दाएँ';
+
+  @override
+  String get stkBarcode => 'बारकोड';
+
+  @override
+  String get stkBigger => 'बड़ा लिखें';
+
+  @override
+  String get stkBold => 'मोटा';
+
+  @override
+  String get stkBox => 'डिब्बा';
+
+  @override
+  String get stkCanvasHint =>
+      'किसी हिस्से को चुनने के लिए छुएँ। उसे कहीं भी खींचें; कोना खींचकर बड़ा या छोटा करें।';
+
+  @override
+  String get stkChangeWords => 'शब्द बदलें';
+
+  @override
+  String get stkCodeType => 'कोड का प्रकार';
+
+  @override
+  String get stkCodesShapes => 'कोड और आकार';
+
+  @override
+  String get stkCopy => 'कॉपी';
+
+  @override
+  String get stkDashed => 'टूटी लाइन';
+
+  @override
+  String get stkDate => 'तारीख';
+
+  @override
+  String get stkDelete => 'हटाएँ';
+
+  @override
+  String get stkDetails => 'विवरण';
+
+  @override
+  String get stkFilledIn => 'प्रिंट के समय भरा जाता है';
+
+  @override
+  String get stkForEveryone => 'दुकान का हर फ़ोन यही स्टिकर छापता है';
+
+  @override
+  String get stkGrade => 'ग्रेड';
+
+  @override
+  String get stkHolds => 'कोड में क्या है';
+
+  @override
+  String get stkImei => 'IMEI';
+
+  @override
+  String get stkImeiNote =>
+      'स्कैन करने पर फ़ोन लेबल नंबर से मिलता है। IMEI वाला कोड ग्राहक या खरीदार के पढ़ने के लिए है।';
+
+  @override
+  String get stkKeepEditing => 'बदलाव जारी रखें';
+
+  @override
+  String get stkLabelNumber => 'लेबल नंबर';
+
+  @override
+  String get stkLarge => 'बड़ा';
+
+  @override
+  String get stkLeaveBody =>
+      'स्टिकर के बदलाव सेव नहीं हुए। दूसरे फ़ोन अभी पुराना स्टिकर छापते हैं।';
+
+  @override
+  String get stkLeaveTitle => 'बिना सेव किए जाएँ?';
+
+  @override
+  String get stkLine => 'लाइन';
+
+  @override
+  String get stkMedium => 'मध्यम';
+
+  @override
+  String get stkNotSaved => 'सेव नहीं हुआ';
+
+  @override
+  String get stkOnSticker => 'स्टिकर पर';
+
+  @override
+  String get stkOther => 'दूसरा';
+
+  @override
+  String get stkOtherSize => 'स्टिकर का आकार (mm)';
+
+  @override
+  String get stkOwnWords => 'अपने शब्द';
+
+  @override
+  String get stkOwnWordsHint => 'जैसे: 7 दिन बाद वापसी नहीं';
+
+  @override
+  String get stkPhoneName => 'फ़ोन का नाम';
+
+  @override
+  String get stkPrice => 'दाम';
+
+  @override
+  String get stkPrintTest => 'यह स्टिकर मेरे प्रिंटर पर छापें';
+
+  @override
+  String get stkQr => 'QR कोड';
+
+  @override
+  String get stkRedo => 'फिर से करें';
+
+  @override
+  String get stkSave => 'सबके लिए सेव करें';
+
+  @override
+  String get stkSaved => 'सेव हो गया। अब हर फ़ोन यही स्टिकर छापता है।';
+
+  @override
+  String get stkShopName => 'दुकान का नाम';
+
+  @override
+  String get stkShopPhone => 'दुकान का फ़ोन';
+
+  @override
+  String get stkSize => 'स्टिकर का आकार';
+
+  @override
+  String get stkSizeRange => 'चौड़ाई 15 से 72 mm, ऊँचाई 10 से 150 mm।';
+
+  @override
+  String get stkSmall => 'छोटा';
+
+  @override
+  String get stkSmaller => 'छोटा लिखें';
+
+  @override
+  String get stkSolid => 'पूरी लाइन';
+
+  @override
+  String get stkStyle => 'तरीका';
+
+  @override
+  String get stkTall => 'ऊँचाई (mm)';
+
+  @override
+  String get stkThick => 'मोटी';
+
+  @override
+  String get stkThickness => 'मोटाई';
+
+  @override
+  String get stkThin => 'पतली';
+
+  @override
+  String get stkThrowAway => 'बदलाव छोड़ें';
+
+  @override
+  String get stkTopFirst => 'ऊपर वाला पहले';
+
+  @override
+  String get stkUndo => 'वापस';
+
+  @override
+  String get stkUndoAll => 'सब वापस';
+
+  @override
+  String get stkUpDown => 'खड़ी';
+
+  @override
+  String get stkWide => 'चौड़ाई (mm)';
+
+  @override
+  String stkQrSize(String mm) {
+    return 'आकार · $mm mm';
+  }
+
+  @override
+  String stkShowOnSticker(String part) {
+    return '$part स्टिकर पर दिखाएँ';
+  }
+
+  @override
+  String get lpLanguage => 'प्रिंटर की भाषा';
+
+  @override
+  String get lpLangEscpos => 'ज़्यादातर प्रिंटर';
+
+  @override
+  String get lpLangTspl => 'TSPL लेबल प्रिंटर';
+
+  @override
+  String get lpLanguageHint =>
+      'अगर स्टिकर पर अक्षरों और नंबरों की लाइनें छपें, तो दूसरा चुनें।';
+
+  @override
+  String lpGap(String mm) {
+    return 'स्टिकरों के बीच जगह: $mm mm';
+  }
+
+  @override
+  String get lpGapAuto => 'स्टिकरों के बीच की जगह: प्रिंटर खुद ढूँढता है';
 }

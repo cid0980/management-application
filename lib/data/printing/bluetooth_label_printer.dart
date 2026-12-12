@@ -1,8 +1,8 @@
-import 'dart:convert';
-
+import 'package:flutter/services.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 
-import '../../domain/printing/tspl.dart';
+import '../../domain/printing/sticker_commands.dart';
+import 'sticker_render.dart';
 import '../print_server.dart';
 import 'label_printer_prefs.dart';
 
@@ -22,8 +22,14 @@ abstract class BluetoothLink {
   Future<List<PairedPrinter>> paired();
   Future<bool> get isConnected;
   Future<bool> connect(String address);
-  Future<bool> write(List<int> bytes);
+
+  /// [settle]: after these bytes, give the printer time to finish the
+  /// sticker before anything else is sent.
+  Future<bool> write(List<int> bytes, {bool settle = true});
   Future<void> disconnect();
+
+  /// The sticker height the printer measured (PSF-20), or null.
+  Future<double?> labelHeightMm();
 }
 
 /// The real radio, through `print_bluetooth_thermal` (Bluetooth Classic on
@@ -42,19 +48,33 @@ class PluginBluetoothLink implements BluetoothLink {
       PairedPrinter(name: d.name, address: d.macAdress),
   ];
 
-  @override
-  Future<bool> get isConnected => PrintBluetoothThermal.connectionStatus;
+  // Connecting and sending go through the app's own Android link
+  // (MainActivity.kt): the plugin puts a line break in front of every write,
+  // which fed the paper a line before each sticker and pushed it off its
+  // label. The plugin still finds the paired printers and asks permission.
+  static const _own = MethodChannel('fm_shop/label_link');
 
   @override
-  Future<bool> connect(String address) =>
-      PrintBluetoothThermal.connect(macPrinterAddress: address);
+  Future<bool> get isConnected async =>
+      await _own.invokeMethod<bool>('connected') ?? false;
 
   @override
-  Future<bool> write(List<int> bytes) =>
-      PrintBluetoothThermal.writeBytes(bytes);
+  Future<bool> connect(String address) async =>
+      await _own.invokeMethod<bool>('connect', {'address': address}) ?? false;
 
   @override
-  Future<void> disconnect() => PrintBluetoothThermal.disconnect;
+  Future<bool> write(List<int> bytes, {bool settle = true}) async =>
+      await _own.invokeMethod<bool>('write', {
+        'bytes': Uint8List.fromList(bytes),
+        'settle': settle,
+      }) ??
+      false;
+
+  @override
+  Future<void> disconnect() => _own.invokeMethod<void>('disconnect');
+
+  @override
+  Future<double?> labelHeightMm() => _own.invokeMethod<double>('labelHeight');
 }
 
 /// What went wrong, as a code the screen turns into the shop's language.
@@ -82,17 +102,53 @@ const Duration kBluetoothPrintTimeout = Duration(seconds: 30);
 ///
 /// Never throws: a failed print is reported, and never undoes a save.
 class BluetoothLabelPrinter implements PrintServer {
-  BluetoothLabelPrinter({required this.prefs, BluetoothLink? link})
-    : link = link ?? PluginBluetoothLink();
+  BluetoothLabelPrinter({
+    required this.prefs,
+    BluetoothLink? link,
+    this.reconnectPause = const Duration(seconds: 1),
+    this.psfHeaderPause = const Duration(milliseconds: 450),
+    Future<List<int>> Function(LabelPrintJob job, LabelPrinterPrefs prefs)?
+    encode,
+  }) : link = link ?? PluginBluetoothLink(),
+       encode = encode ?? stickerBytes;
 
   final LabelPrinterPrefs prefs;
   final BluetoothLink link;
+
+  /// The wait between dropping a failed link and connecting again.
+  final Duration reconnectPause;
+
+  /// The pause after a PSF-20 job header (its maker's app: ~0.4 s).
+  final Duration psfHeaderPause;
+
+  /// The bytes for one label (a test gives its own: drawing needs a screen).
+  final Future<List<int>> Function(LabelPrintJob job, LabelPrinterPrefs prefs)
+  encode;
 
   @override
   Future<PrintResult> printLabel(LabelPrintJob job) => _print(job).timeout(
     kBluetoothPrintTimeout,
     onTimeout: () => const PrintResult.failed(BluetoothPrintError.timeout),
   );
+
+  /// The bytes to the printer. A PSF-20 job starts with its maker's header,
+  /// then the maker's app waits before the picture: done the same here.
+  Future<bool> _send(List<int> bytes) async {
+    final h = kPsfHeader.length;
+    if (bytes.length > h && _startsWith(bytes, kPsfHeader)) {
+      if (!await link.write(bytes.sublist(0, h), settle: false)) return false;
+      await Future<void>.delayed(psfHeaderPause);
+      return link.write(bytes.sublist(h));
+    }
+    return link.write(bytes);
+  }
+
+  static bool _startsWith(List<int> a, List<int> b) {
+    for (var i = 0; i < b.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 
   Future<PrintResult> _print(LabelPrintJob job) async {
     if (prefs.address.isEmpty) {
@@ -105,34 +161,74 @@ class BluetoothLabelPrinter implements PrintServer {
       if (!await link.isOn) {
         return const PrintResult.failed(BluetoothPrintError.off);
       }
-      final bytes = ascii.encode(
-        tsplLabel(
-          number: job.number,
-          title: job.title,
-          subtitle: job.subtitle,
-          price: job.price,
-          copies: job.copies,
-          size: prefs.size,
-          darkness: prefs.darkness,
-          design: job.design,
-          shopName: job.shopName,
-        ),
-      );
       if (!await link.isConnected && !await link.connect(prefs.address)) {
         return const PrintResult.failed(BluetoothPrintError.connect);
       }
-      if (await link.write(bytes)) return const PrintResult.sent();
+      prefs.measuredHeightMm = await link.labelHeightMm();
+      final bytes = await encode(job, prefs);
+      if (await _send(bytes)) return const PrintResult.sent();
       // The link said it was up but the write did not go: drop it and try
       // once more from a fresh connection.
       await link.disconnect();
+      // Printers refuse a reconnect that comes straight after a hang-up
+      // ("peer connection failed"): give it a moment.
+      await Future<void>.delayed(reconnectPause);
       if (!await link.connect(prefs.address)) {
         return const PrintResult.failed(BluetoothPrintError.connect);
       }
-      return await link.write(bytes)
+      return await _send(bytes)
           ? const PrintResult.sent()
           : const PrintResult.failed(BluetoothPrintError.write);
     } catch (_) {
       return const PrintResult.failed(BluetoothPrintError.connect);
     }
   }
+}
+
+/// How tall the picture may be on this printer. A PSF-20 measures its
+/// stickers (GET_LABEL_HEIGHT: "SRS20_HEIGHT:28" on the shop's 40 x 30 mm
+/// roll); when it has not answered, its maker's rule: 2 mm less than the
+/// sticker. Other printers: the sticker's own height.
+double printableHeightMm(String printer, double stickerMm, double? measured) {
+  if (!isPsfLabelPrinter(printer)) return stickerMm;
+  if (measured != null && measured > 5) return measured;
+  return stickerMm > 4 ? stickerMm - 2 : stickerMm;
+}
+
+/// The label drawn as a picture (`sticker_render.dart`) in the printer's
+/// language.
+Future<List<int>> stickerBytes(
+  LabelPrintJob job,
+  LabelPrinterPrefs prefs,
+) async {
+  final layout = job.layout;
+  final bmp = await renderSticker(
+    layout,
+    job.data(),
+    fitHeightMm: prefs.language == PrinterLanguage.escpos
+        ? printableHeightMm(prefs.name, layout.heightMm, prefs.measuredHeightMm)
+        : null,
+  );
+  return switch (prefs.language) {
+    PrinterLanguage.tspl => tsplSticker(
+      bits: bmp.bits,
+      widthBytes: bmp.widthBytes,
+      heightDots: bmp.heightDots,
+      widthMm: layout.widthMm,
+      heightMm: layout.heightMm,
+      darkness: prefs.darkness,
+      copies: job.copies,
+      // TSPL needs a real gap (0 there means plain, gapless paper).
+      gapMm: prefs.gapMm == 0 ? 2 : prefs.gapMm,
+    ),
+    PrinterLanguage.escpos => escposSticker(
+      bits: bmp.bits,
+      widthBytes: bmp.widthBytes,
+      heightDots: bmp.heightDots,
+      copies: job.copies,
+      // The PSF-20 gets exactly what its maker's app sends (Bluetooth
+      // capture, 12 Dec): header, pause, one picture block, ESC i.
+      psf: isPsfLabelPrinter(prefs.name),
+    ),
+  };
 }

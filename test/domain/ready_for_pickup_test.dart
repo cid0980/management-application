@@ -24,14 +24,17 @@ void main() {
 
     test('it is still open: the phone is in the shop', () {
       expect(isClosed('Ready'), isFalse);
-      expect(matchesTab(const ServiceOrderState(status: 'Ready'), 'Open'),
-          isTrue);
-      expect(matchesTab(const ServiceOrderState(status: 'Ready'), 'Ready'),
-          isTrue);
+      expect(
+        matchesTab(const ServiceOrderState(status: 'Ready'), 'Open'),
+        isTrue,
+      );
+      expect(
+        matchesTab(const ServiceOrderState(status: 'Ready'), 'Ready'),
+        isTrue,
+      );
     });
 
-    test('staff can move an order to Ready; Completed still never appears',
-        () {
+    test('staff can move an order to Ready; Completed still never appears', () {
       final options = statusOptionsFor('In Progress');
       expect(options, contains('Ready'));
       expect(options, isNot(contains('Completed')));

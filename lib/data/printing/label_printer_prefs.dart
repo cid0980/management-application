@@ -1,7 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../domain/printing/sticker_commands.dart';
 import '../../domain/printing/tspl.dart';
+
+/// The paper between two stickers on most rolls.
+/// 0: nothing is fed after the picture; the label printer moves to the next
+/// sticker by itself (PSF20, seen in its own app's Bluetooth traffic). A
+/// fixed feed made it say "Size Overflow".
+const double kDefaultGapMm = 0;
 
 /// How this phone prints labels.
 enum LabelPrintMode {
@@ -34,12 +41,20 @@ class LabelPrinterPrefs extends ChangeNotifier {
   static const _kName = 'labelPrinter.name';
   static const _kSize = 'labelPrinter.size';
   static const _kDarkness = 'labelPrinter.darkness';
+  static const _kLanguage = 'labelPrinter.language';
+  static const _kGap = 'labelPrinter.gapMm';
 
   LabelPrintMode _mode = LabelPrintMode.phoneMenu;
   String _address = '';
   String _name = '';
   LabelSize _size = LabelSize.mm50x25;
   int _darkness = kDefaultDarkness;
+  PrinterLanguage _language = PrinterLanguage.escpos;
+  double _gapMm = kDefaultGapMm;
+
+  /// The sticker height the printer measured itself (PSF-20 answers
+  /// GET_LABEL_HEIGHT), for this session; null when it has not said.
+  double? measuredHeightMm;
 
   LabelPrintMode get mode => _mode;
   String get address => _address;
@@ -47,9 +62,15 @@ class LabelPrinterPrefs extends ChangeNotifier {
   LabelSize get size => _size;
   int get darkness => _darkness;
 
-  /// Whether labels go to a Bluetooth printer that has been chosen.
-  bool get usesBluetooth =>
-      _mode == LabelPrintMode.bluetooth && _address.isNotEmpty;
+  /// The printer's own language (most portable printers: ESC/POS).
+  PrinterLanguage get language => _language;
+
+  /// The paper between two stickers, fed after each one (ESC/POS).
+  double get gapMm => _gapMm;
+
+  /// Whether a Bluetooth printer has been chosen. Labels always go to it;
+  /// none chosen is said, never the phone's print menu.
+  bool get usesBluetooth => _address.isNotEmpty;
 
   Future<void> load() async {
     try {
@@ -64,6 +85,8 @@ class LabelPrinterPrefs extends ChangeNotifier {
         kMinDarkness,
         kMaxDarkness,
       );
+      _language = PrinterLanguage.fromName(await _store.getString(_kLanguage));
+      _gapMm = ((await _store.getDouble(_kGap)) ?? kDefaultGapMm).clamp(0, 10);
     } catch (_) {
       // No stored choice (or no storage in a test): the defaults stand.
     }
@@ -101,6 +124,18 @@ class LabelPrinterPrefs extends ChangeNotifier {
     _darkness = darkness.clamp(kMinDarkness, kMaxDarkness);
     notifyListeners();
     await _save(() => _store.setInt(_kDarkness, _darkness));
+  }
+
+  Future<void> setLanguage(PrinterLanguage language) async {
+    _language = language;
+    notifyListeners();
+    await _save(() => _store.setString(_kLanguage, language.name));
+  }
+
+  Future<void> setGap(double mm) async {
+    _gapMm = mm.clamp(0, 10);
+    notifyListeners();
+    await _save(() => _store.setDouble(_kGap, _gapMm));
   }
 
   Future<void> _save(Future<void> Function() write) async {

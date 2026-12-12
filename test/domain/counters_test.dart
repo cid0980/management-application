@@ -53,8 +53,10 @@ void main() {
     });
 
     test('the sequence resets per day without anyone resetting it', () {
-      expect(dailyCounterKey('invoice', DateTime(2026, 3, 4)),
-          'invoice-20260304');
+      expect(
+        dailyCounterKey('invoice', DateTime(2026, 3, 4)),
+        'invoice-20260304',
+      );
       expect(
         dailyCounterKey('invoice', DateTime(2026, 3, 5)),
         isNot(dailyCounterKey('invoice', DateTime(2026, 3, 4))),

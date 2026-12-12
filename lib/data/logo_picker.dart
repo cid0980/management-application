@@ -18,7 +18,8 @@ const kMaxLogoBytes = 90 * 1024;
 class LogoTooBig implements Exception {
   const LogoTooBig();
   @override
-  String toString() => 'That picture is too detailed to keep as a logo. '
+  String toString() =>
+      'That picture is too detailed to keep as a logo. '
       'Try a simpler one.';
 }
 

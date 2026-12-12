@@ -57,10 +57,14 @@ void main() {
 
     test('a hand-edited URL opens an empty form rather than an error', () {
       expect(IntakePrefill.fromQuery(const {}).isEmpty, isTrue);
-      expect(IntakePrefill.fromQuery(const {'imei': 'nonsense'}).isEmpty,
-          isTrue);
-      expect(IntakePrefill.fromQuery(const {'unexpected': 'x'}).isEmpty,
-          isTrue);
+      expect(
+        IntakePrefill.fromQuery(const {'imei': 'nonsense'}).isEmpty,
+        isTrue,
+      );
+      expect(
+        IntakePrefill.fromQuery(const {'unexpected': 'x'}).isEmpty,
+        isTrue,
+      );
     });
 
     test('a brand with no IMEI is still a prefill worth having', () {

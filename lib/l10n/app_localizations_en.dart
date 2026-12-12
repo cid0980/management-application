@@ -4901,7 +4901,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lpHint =>
-      'Kept on this phone. Use a 2-inch Bluetooth label printer that says TSPL, with 50 × 25 mm stickers.';
+      'Kept on this phone: each phone in the shop chooses its own Bluetooth printer. The sticker itself is the same for everyone (Sticker label design).';
 
   @override
   String get lpBluetooth => 'Bluetooth printer';
@@ -8816,4 +8816,227 @@ class AppLocalizationsEn extends AppLocalizations {
   String rowTodayAt(String time) {
     return 'Today $time';
   }
+
+  @override
+  String get stkAcross => 'Across';
+
+  @override
+  String get stkAdd => 'Add to the sticker';
+
+  @override
+  String get stkAddTitle => 'Add to the sticker';
+
+  @override
+  String get stkAlignLeft => 'Left';
+
+  @override
+  String get stkAlignMiddle => 'Middle';
+
+  @override
+  String get stkAlignRight => 'Right';
+
+  @override
+  String get stkBarcode => 'Barcode';
+
+  @override
+  String get stkBigger => 'Bigger writing';
+
+  @override
+  String get stkBold => 'Bold';
+
+  @override
+  String get stkBox => 'Box';
+
+  @override
+  String get stkCanvasHint =>
+      'Tap a part to pick it. Drag it anywhere; drag a corner to make it bigger or smaller.';
+
+  @override
+  String get stkChangeWords => 'Change words';
+
+  @override
+  String get stkCodeType => 'Code type';
+
+  @override
+  String get stkCodesShapes => 'Codes and shapes';
+
+  @override
+  String get stkCopy => 'Copy';
+
+  @override
+  String get stkDashed => 'Dashed';
+
+  @override
+  String get stkDate => 'Date';
+
+  @override
+  String get stkDelete => 'Delete';
+
+  @override
+  String get stkDetails => 'Details';
+
+  @override
+  String get stkFilledIn => 'Filled in when printing';
+
+  @override
+  String get stkForEveryone => 'Every phone in the shop prints this sticker';
+
+  @override
+  String get stkGrade => 'Grade';
+
+  @override
+  String get stkHolds => 'What the code holds';
+
+  @override
+  String get stkImei => 'IMEI';
+
+  @override
+  String get stkImeiNote =>
+      'Scanning finds the phone by its label number. A code with the IMEI is for the customer or a buyer to read.';
+
+  @override
+  String get stkKeepEditing => 'Keep editing';
+
+  @override
+  String get stkLabelNumber => 'Label number';
+
+  @override
+  String get stkLarge => 'Large';
+
+  @override
+  String get stkLeaveBody =>
+      'Your changes to the sticker are not saved. Other phones still print the old one.';
+
+  @override
+  String get stkLeaveTitle => 'Leave without saving?';
+
+  @override
+  String get stkLine => 'Line';
+
+  @override
+  String get stkMedium => 'Medium';
+
+  @override
+  String get stkNotSaved => 'Not saved';
+
+  @override
+  String get stkOnSticker => 'On the sticker';
+
+  @override
+  String get stkOther => 'Other';
+
+  @override
+  String get stkOtherSize => 'Sticker size in mm';
+
+  @override
+  String get stkOwnWords => 'Your own words';
+
+  @override
+  String get stkOwnWordsHint => 'For example: No return after 7 days';
+
+  @override
+  String get stkPhoneName => 'Phone name';
+
+  @override
+  String get stkPrice => 'Price';
+
+  @override
+  String get stkPrintTest => 'Print this sticker on my printer';
+
+  @override
+  String get stkQr => 'QR code';
+
+  @override
+  String get stkRedo => 'Redo';
+
+  @override
+  String get stkSave => 'Save for everyone';
+
+  @override
+  String get stkSaved => 'Saved. Every phone now prints this sticker.';
+
+  @override
+  String get stkShopName => 'Shop name';
+
+  @override
+  String get stkShopPhone => 'Shop phone';
+
+  @override
+  String get stkSize => 'Sticker size';
+
+  @override
+  String get stkSizeRange => 'Width 15 to 72 mm, height 10 to 150 mm.';
+
+  @override
+  String get stkSmall => 'Small';
+
+  @override
+  String get stkSmaller => 'Smaller writing';
+
+  @override
+  String get stkSolid => 'Solid';
+
+  @override
+  String get stkStyle => 'Style';
+
+  @override
+  String get stkTall => 'Tall (mm)';
+
+  @override
+  String get stkThick => 'Thick';
+
+  @override
+  String get stkThickness => 'Thickness';
+
+  @override
+  String get stkThin => 'Thin';
+
+  @override
+  String get stkThrowAway => 'Throw away changes';
+
+  @override
+  String get stkTopFirst => 'top layer first';
+
+  @override
+  String get stkUndo => 'Undo';
+
+  @override
+  String get stkUndoAll => 'Undo all';
+
+  @override
+  String get stkUpDown => 'Up and down';
+
+  @override
+  String get stkWide => 'Wide (mm)';
+
+  @override
+  String stkQrSize(String mm) {
+    return 'Size · $mm mm';
+  }
+
+  @override
+  String stkShowOnSticker(String part) {
+    return 'Show $part on the sticker';
+  }
+
+  @override
+  String get lpLanguage => 'Printer language';
+
+  @override
+  String get lpLangEscpos => 'Most printers';
+
+  @override
+  String get lpLangTspl => 'TSPL label printer';
+
+  @override
+  String get lpLanguageHint =>
+      'If the sticker comes out as lines of letters and numbers, pick the other one.';
+
+  @override
+  String lpGap(String mm) {
+    return 'Gap between stickers: $mm mm';
+  }
+
+  @override
+  String get lpGapAuto => 'Gap between stickers: the printer finds it';
 }

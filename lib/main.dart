@@ -95,6 +95,8 @@ String? firebaseStartupError;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // One upright view: the app never turns sideways (owner's call, 2026-12-09).
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await ShopSound.load();
   // The phone's own navigation bar, in the app's colours rather than black.
   SystemChrome.setSystemUIOverlayStyle(
@@ -442,7 +444,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
 
     _printer = ShopPrintServer(
       prefs: _labelPrinter,
-      design: _looks.labelCurrent,
+      sticker: _looks.sticker,
       shopName: () => widget.shopName,
     );
 

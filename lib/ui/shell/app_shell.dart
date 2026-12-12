@@ -65,6 +65,10 @@ class AppShell extends StatelessWidget {
       location == '/service' ||
       location == '/sales';
 
+  /// Full-screen editors bring their own Save bar where the dock would be.
+  static bool _noDock(String location) =>
+      location == '/admin/settings/labelDesign';
+
   static bool _isActive(String location, String path) =>
       location == path || location.startsWith('$path/');
 
@@ -210,9 +214,11 @@ class AppShell extends StatelessWidget {
         // On Home the dock floats over the page, which scrolls on under it
         // with no band behind the dock (the design, 2026-12-07).
         extendBody: _ownTop(location),
-        bottomNavigationBar: _BottomBar(location: location),
+        bottomNavigationBar: _noDock(location)
+            ? null
+            : _BottomBar(location: location),
         // The + sits in the dock's empty middle slot, half above it.
-        floatingActionButton: const ActionDial(),
+        floatingActionButton: _noDock(location) ? null : const ActionDial(),
         floatingActionButtonLocation: const _DockCentre(),
       ),
     );

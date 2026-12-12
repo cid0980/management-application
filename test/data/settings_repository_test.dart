@@ -11,19 +11,16 @@ InMemorySettingsStore _store({
   },
   List<String> colours = const ['Black'],
   List<String> checklist = const ['Display OK', 'Charging tested'],
-}) =>
-    InMemorySettingsStore(
-      seed: ShopSettings(
-        lists: {
-          OptionKind.brands: OptionSet(brands),
-          OptionKind.colours: OptionSet(colours),
-        },
-        modelsByBrand: {
-          for (final e in models.entries) e.key: OptionSet(e.value),
-        },
-        preDeliveryChecklist: OptionSet(checklist),
-      ),
-    );
+}) => InMemorySettingsStore(
+  seed: ShopSettings(
+    lists: {
+      OptionKind.brands: OptionSet(brands),
+      OptionKind.colours: OptionSet(colours),
+    },
+    modelsByBrand: {for (final e in models.entries) e.key: OptionSet(e.value)},
+    preDeliveryChecklist: OptionSet(checklist),
+  ),
+);
 
 void main() {
   group('a value typed into a form joins the list', () {
@@ -35,8 +32,10 @@ void main() {
       );
       expect(result.ok, isTrue);
       expect(result.added, 2);
-      expect(store.settings.list(OptionKind.brands).contains('Infinix'),
-          isTrue);
+      expect(
+        store.settings.list(OptionKind.brands).contains('Infinix'),
+        isTrue,
+      );
       expect(store.settings.modelsFor('Infinix').values, ['Hot 30']);
     });
 
@@ -62,17 +61,21 @@ void main() {
     test('the same value typed twice files once', () async {
       final store = _store(colours: const []);
       addTearDown(store.dispose);
-      await store.learn(const TypedValues(values: {
-        OptionKind.colours: ['Awesome Violet', 'awesome violet'],
-      }));
-      expect(store.settings.list(OptionKind.colours).values,
-          ['Awesome Violet']);
+      await store.learn(
+        const TypedValues(
+          values: {
+            OptionKind.colours: ['Awesome Violet', 'awesome violet'],
+          },
+        ),
+      );
+      expect(store.settings.list(OptionKind.colours).values, [
+        'Awesome Violet',
+      ]);
     });
   });
 
   group('union-append, never a whole-document write', () {
-    test('two staff adding a brand in the same minute both succeed',
-        () async {
+    test('two staff adding a brand in the same minute both succeed', () async {
       // A whole-document write means the second read the list before the
       // first's brand was on it and wrote it back without — so one brand
       // silently vanished.
@@ -103,8 +106,11 @@ void main() {
       await store.append(
         pendingAdditions(before, purchaseValues(brand: 'Samsung', model: 'B')),
       );
-      expect(store.settings.modelsFor('Samsung').values,
-          ['Galaxy A54', 'A', 'B']);
+      expect(store.settings.modelsFor('Samsung').values, [
+        'Galaxy A54',
+        'A',
+        'B',
+      ]);
     });
   });
 
@@ -120,8 +126,10 @@ void main() {
       expect(result.ok, isFalse);
       expect(result.error, 'The shop network is down');
       // And the list is untouched rather than half-written.
-      expect(store.settings.list(OptionKind.brands).contains('Infinix'),
-          isFalse);
+      expect(
+        store.settings.list(OptionKind.brands).contains('Infinix'),
+        isFalse,
+      );
     });
 
     test('an empty append is a no-op, not an error', () async {
@@ -139,8 +147,10 @@ void main() {
       addTearDown(store.dispose);
       expect((await store.addOption(OptionKind.brands, 'Nokia')).added, 1);
       expect((await store.addOption(OptionKind.brands, 'nokia')).added, 0);
-      expect(store.settings.list(OptionKind.brands).values,
-          ['Samsung', 'Nokia']);
+      expect(store.settings.list(OptionKind.brands).values, [
+        'Samsung',
+        'Nokia',
+      ]);
     });
 
     test('adds a model, and the brand with it if the brand is new', () async {
@@ -171,9 +181,11 @@ void main() {
     });
 
     test('removes a model', () async {
-      final store = _store(models: const {
-        'samsung': ['Galaxy A54', 'Galaxy M14'],
-      });
+      final store = _store(
+        models: const {
+          'samsung': ['Galaxy A54', 'Galaxy M14'],
+        },
+      );
       addTearDown(store.dispose);
       await store.removeModel('Samsung', 'Galaxy M14');
       expect(store.settings.modelsFor('Samsung').values, ['Galaxy A54']);
@@ -182,16 +194,21 @@ void main() {
   });
 
   group('the pre-delivery checklist', () {
-    test('is replaced whole, because the order is the value being set',
-        () async {
-      // An append cannot express a reorder, and it is one admin on the
-      // settings page with nobody waiting.
-      final store = _store();
-      addTearDown(store.dispose);
-      await store.setChecklist(['Charging tested', 'Display OK', 'Camera']);
-      expect(store.settings.preDeliveryChecklist.values,
-          ['Charging tested', 'Display OK', 'Camera']);
-    });
+    test(
+      'is replaced whole, because the order is the value being set',
+      () async {
+        // An append cannot express a reorder, and it is one admin on the
+        // settings page with nobody waiting.
+        final store = _store();
+        addTearDown(store.dispose);
+        await store.setChecklist(['Charging tested', 'Display OK', 'Camera']);
+        expect(store.settings.preDeliveryChecklist.values, [
+          'Charging tested',
+          'Display OK',
+          'Camera',
+        ]);
+      },
+    );
 
     test('an item moves, and the rest keep their order', () async {
       final store = _store(checklist: const ['a', 'b', 'c']);
@@ -248,7 +265,9 @@ void main() {
 
   test('the seed is copied, not held', () async {
     final seed = ShopSettings(
-      lists: {OptionKind.brands: OptionSet(['Samsung'])},
+      lists: {
+        OptionKind.brands: OptionSet(['Samsung']),
+      },
     );
     final store = InMemorySettingsStore(seed: seed);
     addTearDown(store.dispose);

@@ -38,16 +38,21 @@ void main() {
   });
 
   test('never bought, or no model typed yet, says nothing', () {
-    expect(priceHistoryFor([_d('a', 9000)], brand: 'Vivo', model: 'Y21'),
-        isNull);
-    expect(priceHistoryFor([_d('a', 9000)], brand: 'Redmi', model: ''),
-        isNull);
+    expect(
+      priceHistoryFor([_d('a', 9000)], brand: 'Vivo', model: 'Y21'),
+      isNull,
+    );
+    expect(priceHistoryFor([_d('a', 9000)], brand: 'Redmi', model: ''), isNull);
   });
 
   test('the phone being edited is not its own history', () {
     expect(
-      priceHistoryFor([_d('a', 9000)],
-          brand: 'Redmi', model: 'Note 12', excludeId: 'a'),
+      priceHistoryFor(
+        [_d('a', 9000)],
+        brand: 'Redmi',
+        model: 'Note 12',
+        excludeId: 'a',
+      ),
       isNull,
     );
   });

@@ -27,16 +27,15 @@ void main() {
     num unitPrice = 1000,
     num amountPaid = 1000,
     String paymentMethod = 'Cash',
-  }) =>
-      Sale(
-        id: id,
-        items: [SaleItem(description: 'A thing', unitPrice: unitPrice)],
-        paymentMethod: paymentMethod,
-        amountPaid: amountPaid,
-        status: status,
-        completedAt: completedAt,
-        updatedAt: updatedAt,
-      );
+  }) => Sale(
+    id: id,
+    items: [SaleItem(description: 'A thing', unitPrice: unitPrice)],
+    paymentMethod: paymentMethod,
+    amountPaid: amountPaid,
+    status: status,
+    completedAt: completedAt,
+    updatedAt: updatedAt,
+  );
 
   ServiceOrder order({
     required String id,
@@ -44,18 +43,17 @@ void main() {
     num? finalPrice,
     DateTime? completedAt,
     DateTime? received,
-  }) =>
-      ServiceOrder(
-        id: id,
-        customerName: 'A customer',
-        brand: 'Samsung',
-        model: 'A54',
-        status: status,
-        estimatedPrice: 2000,
-        finalPrice: finalPrice,
-        completedAt: completedAt,
-        receivedAt: received,
-      );
+  }) => ServiceOrder(
+    id: id,
+    customerName: 'A customer',
+    brand: 'Samsung',
+    model: 'A54',
+    status: status,
+    estimatedPrice: 2000,
+    finalPrice: finalPrice,
+    completedAt: completedAt,
+    receivedAt: received,
+  );
 
   SecondHandDevice device({
     required String id,
@@ -66,20 +64,19 @@ void main() {
     num? soldPrice,
     DateTime? purchasedAt,
     DateTime? soldAt,
-  }) =>
-      SecondHandDevice(
-        id: id,
-        brand: 'Samsung',
-        model: 'Galaxy A54',
-        status: status,
-        purchasePrice: purchasePrice,
-        repairs: repairs,
-        otherCost: otherCost,
-        askingPrice: 18500,
-        soldPrice: soldPrice,
-        purchasedAt: purchasedAt,
-        soldAt: soldAt,
-      );
+  }) => SecondHandDevice(
+    id: id,
+    brand: 'Samsung',
+    model: 'Galaxy A54',
+    status: status,
+    purchasePrice: purchasePrice,
+    repairs: repairs,
+    otherCost: otherCost,
+    askingPrice: 18500,
+    soldPrice: soldPrice,
+    purchasedAt: purchasedAt,
+    soldAt: soldAt,
+  );
 
   ShopReport report({
     DateRange? range,
@@ -87,18 +84,19 @@ void main() {
     List<ServiceOrder> orders = const [],
     List<SecondHandDevice> stock = const [],
     List<Customer> customers = const [],
-  }) =>
-      buildReport(
-        range: range ?? marchRange,
-        sales: sales,
-        orders: orders,
-        stock: stock,
-        customers: customers,
-      );
+  }) => buildReport(
+    range: range ?? marchRange,
+    sales: sales,
+    orders: orders,
+    stock: stock,
+    customers: customers,
+  );
 
   group('takings are completed bills, dated on when they were settled', () {
     test('a bill settled inside the period counts', () {
-      final r = report(sales: [sale(id: 's-1', completedAt: march)]);
+      final r = report(
+        sales: [sale(id: 's-1', completedAt: march)],
+      );
 
       expect(r.takings, 1000);
       expect(r.billsCompleted, 1);
@@ -129,24 +127,26 @@ void main() {
       expect(r.billsCancelled, 1);
     });
 
-    test('a bill started in February and settled in March is March takings',
-        () {
-      final r = report(
-        sales: [
-          Sale(
-            id: 's-1',
-            items: const [SaleItem(description: 'A thing', unitPrice: 2500)],
-            paymentMethod: 'Cash',
-            amountPaid: 2500,
-            status: SaleStatus.completed,
-            createdAt: DateTime(2026, 2, 28),
-            completedAt: march,
-          ),
-        ],
-      );
+    test(
+      'a bill started in February and settled in March is March takings',
+      () {
+        final r = report(
+          sales: [
+            Sale(
+              id: 's-1',
+              items: const [SaleItem(description: 'A thing', unitPrice: 2500)],
+              paymentMethod: 'Cash',
+              amountPaid: 2500,
+              status: SaleStatus.completed,
+              createdAt: DateTime(2026, 2, 28),
+              completedAt: march,
+            ),
+          ],
+        );
 
-      expect(r.takings, 2500);
-    });
+        expect(r.takings, 2500);
+      },
+    );
 
     test('a bill settled outside the period does not count', () {
       final r = report(
@@ -169,9 +169,7 @@ void main() {
 
     test('a quote is not revenue — an open job contributes nothing', () {
       final r = report(
-        orders: [
-          order(id: 'so-1', status: 'In Progress', completedAt: march),
-        ],
+        orders: [order(id: 'so-1', status: 'In Progress', completedAt: march)],
       );
 
       expect(r.serviceRevenue, 0);
@@ -179,7 +177,9 @@ void main() {
     });
 
     test('a completed job nobody priced contributes nothing', () {
-      final r = report(orders: [order(id: 'so-1', completedAt: march)]);
+      final r = report(
+        orders: [order(id: 'so-1', completedAt: march)],
+      );
 
       expect(r.serviceRevenue, 0);
     });
@@ -264,16 +264,17 @@ void main() {
       expect(report(stock: [sh]).handsetsSold, 0);
       expect(report(stock: [sh]).handsetsBought, 1);
       expect(
-        report(range: DateRange.month(DateTime(2026, 4, 1)), stock: [sh])
-            .handsetsSold,
+        report(
+          range: DateRange.month(DateTime(2026, 4, 1)),
+          stock: [sh],
+        ).handsetsSold,
         1,
       );
     });
   });
 
   group('the figures are never added together', () {
-    test('a handset sold on a bill is in takings and in margin, as itself',
-        () {
+    test('a handset sold on a bill is in takings and in margin, as itself', () {
       final r = report(
         sales: [sale(id: 's-1', unitPrice: 18500, completedAt: march)],
         stock: [
@@ -357,8 +358,12 @@ void main() {
     });
 
     test('one bill is enough to not be empty', () {
-      expect(report(sales: [sale(id: 's-1', completedAt: march)]).isEmpty,
-          isFalse);
+      expect(
+        report(
+          sales: [sale(id: 's-1', completedAt: march)],
+        ).isEmpty,
+        isFalse,
+      );
     });
   });
 
