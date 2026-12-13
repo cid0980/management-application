@@ -52,6 +52,9 @@
 - **Every way money comes in must land in the right bucket.** If there is a
   "split" payment, ask the amount per method. A deposit/down payment is real
   money in the drawer. Credit/finance amounts are not cash.
+- **"Back the same ways" means every way it came in.** A refund split by
+  method must be split over every payment on the record, the balance
+  collected later included, not only the first payment at the counter.
 - **Store payments as dated entries (a ledger), never as one editable number.**
   Editing a ₹120 deposit to ₹20 is a −₹100 refund on today's date, not ₹100
   vanishing. Reports read the ledger by date.
@@ -663,6 +666,7 @@ For **every bug** you fixed:
 | Outside labour paid from the job (in Money out) was still listed in full as "no payment record", inviting it to be added again as an expense | §16 list only the part with no payment |
 | Editing a product's price wrote back the phone's copy of its stock count, so units sold meanwhile on another phone came back on the shelf | §1 an edit never writes a running balance |
 | Saving a customer's new address wrote back the phone's copy of their wallet balance, undoing points or wallet spending from another phone | §1 an edit never writes a running balance |
+| A bill paid ₹3,000 cash + ₹2,000 UPI, then ₹5,000 cash later, refunded "the same ways" showed ₹6,000 cash and ₹4,000 UPI going back | §1 split a refund over every payment |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |

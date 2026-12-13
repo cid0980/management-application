@@ -146,7 +146,13 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
     }
     // Left on the wallet: no money went out. "Split": each part back the way
     // it came, in proportion.
-    final parts = sale.paidBy ?? const <String, num>{};
+    // Every way it came in: at the counter and any balance collected
+    // later. Split over the counter payment alone, a bill part-paid in
+    // cash and settled by UPI went back mostly by the wrong way.
+    final parts = <String, num>{...?sale.paidBy};
+    for (final c in sale.collections) {
+      if (c.amount > 0) parts[c.method] = (parts[c.method] ?? 0) + c.amount;
+    }
     final partsTotal = parts.values.fold<num>(0, (a, b) => a + b);
     if (refund.method == 'Split' && partsTotal > 0) {
       if (range.contains(refund.at)) {

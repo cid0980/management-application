@@ -74,6 +74,54 @@ void main() {
     expect(twentieth.moneyIn, 1500);
   });
 
+  test('a split refund goes back the ways it all came in, the balance '
+      'collected later included', () {
+    // ₹10,000 bill: ₹3,000 cash + ₹2,000 UPI at the counter, the ₹5,000
+    // left paid in cash on the 12th. Cancelled on the 15th, all of it back
+    // "the same ways": ₹8,000 cash and ₹2,000 UPI went back. Split over the
+    // counter payment only, it read ₹6,000 cash and ₹4,000 UPI.
+    final sale = Sale(
+      id: 'x',
+      invoiceNumber: 'INV-x',
+      status: SaleStatus.cancelled,
+      paymentMethod: 'Split',
+      amountPaid: 10000,
+      paidBy: const {'Cash': 3000, 'UPI': 2000},
+      collections: [Collection(amount: 5000, method: 'Cash', at: _d(12))],
+      completedAt: _d(10),
+      refund: Collection(amount: 10000, method: 'Split', at: _d(15)),
+      items: const [SaleItem(description: 'x', unitPrice: 10000)],
+    );
+    final book = buildCashBook(
+      range: _range,
+      sales: [sale],
+      orders: const [],
+      stock: const [],
+    );
+    expect(book.flowOf('Cash').moneyOut, 8000);
+    expect(book.flowOf('UPI').moneyOut, 2000);
+    expect(book.net, 0);
+
+    // Half given back: half of each way.
+    final half = buildCashBook(
+      range: _range,
+      sales: [
+        Sale.fromMap('y', {
+          ...sale.toMap(),
+          'refund': Collection(
+            amount: 5000,
+            method: 'Split',
+            at: _d(15),
+          ).toMap(),
+        }),
+      ],
+      orders: const [],
+      stock: const [],
+    );
+    expect(half.flowOf('Cash').moneyOut, 4000);
+    expect(half.flowOf('UPI').moneyOut, 1000);
+  });
+
   test('wallet credit used on a bill is no money', () {
     final book = buildCashBook(
       range: _range,
