@@ -72,6 +72,25 @@ void main() {
       expect(rows[1].amount, 450);
     });
 
+    test('a discount on the whole bill comes off what each line earned', () {
+      // A ₹10,000 phone and a ₹500 charger, ₹1,050 off the whole bill: the
+      // customer paid ₹9,450, and the rows have to add up to that, not to
+      // ₹10,500.
+      final rows = topSellers([
+        Sale(
+          id: 'a',
+          status: SaleStatus.completed,
+          completedAt: DateTime(2026, 11, 9),
+          billDiscount: 1050,
+          items: const [
+            SaleItem(description: 'Galaxy A54', unitPrice: 10000),
+            SaleItem(description: 'Charger', unitPrice: 500),
+          ],
+        ),
+      ], range);
+      expect(rows.map((r) => r.amount), [9000, 450]);
+    });
+
     test('outside the range, not counted', () {
       expect(topSellers([_sale('a', DateTime(2026, 10, 1))], range), isEmpty);
     });

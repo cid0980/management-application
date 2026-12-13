@@ -63,7 +63,8 @@ class ItemSales {
 
 /// The [limit] best sellers in [range]. Lines are matched by what they are
 /// called, ignoring case and spacing, so "Tempered glass" typed twice two
-/// ways is one row.
+/// ways is one row. Each line counts what it was paid, after its share of a
+/// discount on the whole bill, so the rows add up to the bills' totals.
 List<ItemSales> topSellers(
   Iterable<Sale> sales,
   DateRange range, {
@@ -77,7 +78,11 @@ List<ItemSales> topSellers(
       if (name.isEmpty) continue;
       final key = name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
       final (shown, amount, qty) = rows[key] ?? (name, 0, 0);
-      rows[key] = (shown, amount + item.total, qty + item.effectiveQuantity);
+      rows[key] = (
+        shown,
+        amount + lineNetOfBillDiscount(sale, item),
+        qty + item.effectiveQuantity,
+      );
     }
   }
   final list = [
