@@ -412,6 +412,50 @@ void main() {
       expect(p.customersOwe.count, 2);
     });
 
+    test('outside labour paid through the job is not "no payment record"', () {
+      // ₹500 agreed with the outside person, ₹300 paid from the job (that is
+      // in Money out). Only ₹200 has no payment behind it; listing all ₹500
+      // invited adding the ₹300 again as an expense.
+      final done = ServiceOrder(
+        id: 'o',
+        customerName: 'A',
+        brand: 'B',
+        model: 'C',
+        status: 'Completed',
+        estimatedPrice: 900,
+        finalPrice: 900,
+        outsideLabourCost: 500,
+        outsideLabourPayments: [
+          Collection(amount: 300, method: 'Cash', at: _d(8)),
+        ],
+        completedAt: _d(9),
+      );
+      final p = moneyPosition(
+        range: _range,
+        sales: const [],
+        orders: [done],
+        stock: const [],
+        customers: const [],
+      );
+      expect(p.repairOutsideLabour.amount, 200);
+
+      final paidInFull = moneyPosition(
+        range: _range,
+        sales: const [],
+        orders: [
+          done.copyWith(
+            outsideLabourPayments: [
+              Collection(amount: 500, method: 'Cash', at: _d(8)),
+            ],
+          ),
+        ],
+        stock: const [],
+        customers: const [],
+      );
+      expect(paidInFull.repairOutsideLabour.amount, 0);
+      expect(paidInFull.hasCostsWithoutPayment, isFalse);
+    });
+
     test('costs with no payment behind them are listed, not added to out', () {
       final done = ServiceOrder(
         id: 'o',

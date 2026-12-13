@@ -457,7 +457,9 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   repair's raw-material and outside-labour cost has no date or method, so it
   cannot be money out without double counting an expense. Show it in its own
   "no payment record" block with the sentence saying why, so the field is
-  visible and the totals stay true.
+  visible and the totals stay true. Once part of such a cost does get
+  payments of its own (paid to the outside person from the job), list only
+  the part still without one: the rest is already in money out.
 - **A job that ends without the work clears what it was going to charge.**
   "Returned unrepaired" (cancelled, not done) must set the charge to what was
   really kept (a fee) or to nothing; a price typed earlier, while the job was
@@ -653,6 +655,7 @@ For **every bug** you fixed:
 | A phone on a bill with ₹309 off the whole bill was recorded as sold at its full line price, so its profit counted the discount | §1 share a whole-bill discount over the lines |
 | A repair charged ₹1,500 and then returned unrepaired still counted ₹1,500 as service revenue | §16 a job ended without the work keeps only what was really charged |
 | Reports' "Customers owe you" counted unpaid bills only, Home counted bills and repair balances, so the two disagreed | §1 one function for what customers owe, every page |
+| Outside labour paid from the job (in Money out) was still listed in full as "no payment record", inviting it to be added again as an expense | §16 list only the part with no payment |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |

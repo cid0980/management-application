@@ -139,8 +139,11 @@ MoneyPosition moneyPosition({
       raw += o.rawMaterialCost;
       rawN++;
     }
-    if (o.outsideLabourCost > 0) {
-      outside += o.outsideLabourCost;
+    // Only the part nobody has paid through the job: what was paid to the
+    // outside person is in Money out already, on its day.
+    final unpaidOutside = o.outsideLabourOwed;
+    if (unpaidOutside > 0) {
+      outside += unpaidOutside;
       outsideN++;
     }
   }
