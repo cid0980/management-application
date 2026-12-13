@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/domain/reports/shop_report.dart' show ReportPeriod;
+import 'package:fm_shop/data/file_out.dart';
 import 'package:fm_shop/ui/screens/reports/reports_screen.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart' show OptionKind;
 import 'package:fm_shop/app/auth_state.dart';
@@ -1383,6 +1386,62 @@ void main() {
     final settled = find.byKey(const Key('report-not-settled'));
     await tester.scrollUntilVisible(settled, 300, scrollable: scrollable);
     expect(settled, findsOneWidget);
+  });
+
+  testWidgets('Export: saved on this phone, or sent; a failure is said', (
+    tester,
+  ) async {
+    final saved = <(String, Uint8List, String)>[];
+    final sent = <String>[];
+    var saveAnswer = true;
+    saveFileOnPhone = (name, bytes, mime) async {
+      saved.add((name, bytes, mime));
+      return saveAnswer;
+    };
+    sendFileToApp = (name, bytes, mime) async => sent.add(name);
+    addTearDown(() {
+      saveFileOnPhone = (_, _, _) async => false;
+      sendFileToApp = (_, _, _) async {};
+    });
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/reports');
+    await tester.pumpAndSettle();
+
+    Future<void> export(String what, String how) async {
+      await tester.tap(find.byKey(const Key('export-csv')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('export-$what')));
+      await tester.pumpAndSettle();
+      expect(find.text('Save or send?'), findsOneWidget);
+      await tester.tap(find.byKey(Key('export-$how')));
+      await tester.pumpAndSettle();
+    }
+
+    await export('bills', 'save');
+    expect(saved.single.$1, startsWith('bills-'));
+    expect(saved.single.$1, endsWith('.csv'));
+    expect(saved.single.$3, 'text/csv');
+    // The mark that makes Excel read ₹ and Tamil, then the header row.
+    expect(saved.single.$2.take(3), [0xEF, 0xBB, 0xBF]);
+    expect(find.text('Saved: ${saved.single.$1}'), findsOneWidget);
+
+    // Backing out of the folder picker is not "saved".
+    saveAnswer = false;
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await export('stock', 'save');
+    expect(saved.length, 2);
+    expect(find.textContaining('Saved:'), findsNothing);
+
+    await export('repairs', 'send');
+    expect(sent.single, startsWith('repairs-'));
+
+    sendFileToApp = (_, _, _) async =>
+        throw StateError('No app on this phone can take this file.');
+    await export('expenses', 'send');
+    expect(find.textContaining('Could not export'), findsOneWidget);
   });
 
   testWidgets("Sell on a handset's page opens a bill with it already on it", (

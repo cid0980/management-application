@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/domain/common/text_file.dart';
 import 'package:fm_shop/ui/screens/customers/import_contacts_screen.dart';
 
 Future<InMemoryCustomerStore> _pump(WidgetTester tester) async {
@@ -79,8 +82,11 @@ void main() {
   });
 
   testWidgets('from a CSV file', (tester) async {
-    pickContactFile = () async =>
-        'First Name,Last Name,Phone 1 - Value\nBhavani,S,90031 45567\n';
+    pickContactFile = () async => readTextFile(
+      utf8.encode(
+        'First Name,Last Name,Phone 1 - Value\nBhavani,S,90031 45567\n',
+      ),
+    );
     final customers = await _pump(tester);
     await tester.tap(find.byKey(const Key('import-from-file')));
     await tester.pumpAndSettle();
@@ -95,7 +101,8 @@ void main() {
   });
 
   testWidgets('a file that cannot be read says so', (tester) async {
-    pickContactFile = () async => '';
+    pickContactFile = () async =>
+        const TextFileRead.problem(TextFileProblem.unreadable);
     await _pump(tester);
     await tester.tap(find.byKey(const Key('import-from-file')));
     await tester.pumpAndSettle();
@@ -103,5 +110,30 @@ void main() {
       find.text("That file couldn't be read. Use a .csv or .vcf file."),
       findsOneWidget,
     );
+  });
+
+  testWidgets('an Excel workbook says to save it as CSV', (tester) async {
+    pickContactFile = () async =>
+        readTextFile(const [0x50, 0x4B, 0x03, 0x04, 0, 0, 0, 0]);
+    await _pump(tester);
+    await tester.tap(find.byKey(const Key('import-from-file')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'This is an Excel file. In Excel or Google Sheets, save it as CSV, '
+        'then pick that file.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets("a file with no mobile numbers says it was the file, not "
+      "something pasted", (tester) async {
+    pickContactFile = () async => readTextFile(utf8.encode('Name,City\nA,B\n'));
+    await _pump(tester);
+    await tester.tap(find.byKey(const Key('import-from-file')));
+    await tester.pumpAndSettle();
+    expect(find.text('No mobile numbers found in that file.'), findsOneWidget);
+    expect(find.textContaining('pasted'), findsNothing);
   });
 }

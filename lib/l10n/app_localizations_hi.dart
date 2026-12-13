@@ -8956,4 +8956,32 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get ratingsTapToFilter =>
       'सिर्फ़ किसी एक की रेटिंग देखने के लिए उसके नाम पर टैप करें।';
+
+  @override
+  String get importFileIsExcel =>
+      'यह Excel फ़ाइल है। Excel या Google Sheets में इसे CSV के रूप में सेव करें, फिर वह फ़ाइल चुनें।';
+
+  @override
+  String get importNoneInFile => 'उस फ़ाइल में कोई मोबाइल नंबर नहीं मिला।';
+
+  @override
+  String get importNoneOnPhone =>
+      'इस फ़ोन के कॉन्टैक्ट में कोई मोबाइल नंबर नहीं मिला।';
+
+  @override
+  String get exportHow => 'सेव करें या भेजें?';
+
+  @override
+  String get exportSaveToPhone => 'इस फ़ोन में सेव करें';
+
+  @override
+  String get exportSaveToPhoneHelp => 'कोई फ़ोल्डर चुनें, जैसे Downloads।';
+
+  @override
+  String get exportSendHelp => 'WhatsApp, Gmail, Drive और भी।';
+
+  @override
+  String exportSaved(String name) {
+    return 'सेव हो गया: $name';
+  }
 }

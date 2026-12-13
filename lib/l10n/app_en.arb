@@ -10343,5 +10343,14 @@
   "ratingsNoTechnician": "No technician named",
   "ratingsShowingFor": "Ratings for {name}",
   "@ratingsShowingFor": {"placeholders": {"name": {"type": "String"}}},
-  "ratingsTapToFilter": "Tap a name to see only their ratings."
+  "ratingsTapToFilter": "Tap a name to see only their ratings.",
+  "importFileIsExcel": "This is an Excel file. In Excel or Google Sheets, save it as CSV, then pick that file.",
+  "importNoneInFile": "No mobile numbers found in that file.",
+  "importNoneOnPhone": "No mobile numbers found in this phone's contacts.",
+  "exportHow": "Save or send?",
+  "exportSaveToPhone": "Save on this phone",
+  "exportSaveToPhoneHelp": "Pick a folder, like Downloads.",
+  "exportSendHelp": "WhatsApp, Gmail, Drive and more.",
+  "exportSaved": "Saved: {name}",
+  "@exportSaved": {"placeholders": {"name": {"type": "String"}}}
 }

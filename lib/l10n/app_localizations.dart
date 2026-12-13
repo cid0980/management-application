@@ -15446,6 +15446,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a name to see only their ratings.'**
   String get ratingsTapToFilter;
+
+  /// No description provided for @importFileIsExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an Excel file. In Excel or Google Sheets, save it as CSV, then pick that file.'**
+  String get importFileIsExcel;
+
+  /// No description provided for @importNoneInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'No mobile numbers found in that file.'**
+  String get importNoneInFile;
+
+  /// No description provided for @importNoneOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'No mobile numbers found in this phone\'s contacts.'**
+  String get importNoneOnPhone;
+
+  /// No description provided for @exportHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or send?'**
+  String get exportHow;
+
+  /// No description provided for @exportSaveToPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save on this phone'**
+  String get exportSaveToPhone;
+
+  /// No description provided for @exportSaveToPhoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a folder, like Downloads.'**
+  String get exportSaveToPhoneHelp;
+
+  /// No description provided for @exportSendHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp, Gmail, Drive and more.'**
+  String get exportSendHelp;
+
+  /// No description provided for @exportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {name}'**
+  String exportSaved(String name);
 }
 
 class _AppLocalizationsDelegate

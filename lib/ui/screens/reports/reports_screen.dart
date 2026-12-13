@@ -36,7 +36,7 @@ import 'report_parts.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:share_plus/share_plus.dart';
+import '../../../data/file_out.dart';
 
 import '../../../domain/reports/export_csv.dart';
 import '../../widgets/input_sheet.dart';
@@ -443,24 +443,45 @@ Future<void> _export(
   final name = which == 'stock'
       ? 'phones-in-stock-${day(DateTime.now())}.csv'
       : '$which-${day(range.start)}-to-${day(range.end)}.csv';
+  // A BOM first, so Excel reads ₹ and Tamil names right.
+  final bytes = Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(csv)]);
+  if (!context.mounted) return;
+  final how = await showInputSheet<String>(
+    context: context,
+    builder: (sheet) => PickSheet(
+      title: Text(l10n.exportHow),
+      children: [
+        ListTile(
+          key: const Key('export-save'),
+          leading: const Icon(SolarIconsOutline.downloadMinimalistic),
+          title: Text(l10n.exportSaveToPhone),
+          subtitle: Text(l10n.exportSaveToPhoneHelp),
+          onTap: () => Navigator.of(sheet).pop('save'),
+        ),
+        ListTile(
+          key: const Key('export-send'),
+          leading: const Icon(SolarIconsOutline.share),
+          title: Text(l10n.printShare),
+          subtitle: Text(l10n.exportSendHelp),
+          onTap: () => Navigator.of(sheet).pop('send'),
+        ),
+      ],
+    ),
+  );
+  if (how == null || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
   try {
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [
-          // A BOM first, so Excel reads ₹ and Tamil names right.
-          XFile.fromData(
-            Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(csv)]),
-            mimeType: 'text/csv',
-          ),
-        ],
-        fileNameOverrides: [name],
-        subject: name,
-      ),
-    );
+    if (how == 'save') {
+      final saved = await saveFileOnPhone(name, bytes, 'text/csv');
+      if (saved) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.exportSaved(name))));
+      }
+    } else {
+      await sendFileToApp(name, bytes, 'text/csv');
+    }
   } catch (e) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.exportFailed(plainError(e)))));
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.exportFailed(plainError(e)))),
+    );
   }
 }

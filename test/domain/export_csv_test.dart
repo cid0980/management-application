@@ -14,6 +14,15 @@ void main() {
     expect(csvCell('Ramesh, K'), '"Ramesh, K"');
     expect(csvCell('6" screen'), '"6"" screen"');
     expect(csvCell(null), '');
+    // Read as a formula by Excel and Sheets: kept as words.
+    expect(csvCell('- display broken'), "'- display broken");
+    expect(csvCell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
+    expect(csvCell('@home'), "'@home");
+    expect(csvCell('+ charger'), "'+ charger");
+    // Numbers stay numbers.
+    expect(csvCell(-500), '-500');
+    expect(csvCell('-500'), '-500');
+    expect(csvCell(1250.5), '1250.5');
   });
 
   test('bills: completed ones in the period, oldest first', () {

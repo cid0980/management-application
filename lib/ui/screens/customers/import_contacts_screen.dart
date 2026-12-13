@@ -1,7 +1,5 @@
 import 'package:solar_icons/solar_icons.dart';
 
-import 'dart:convert';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../../data/customer_repository.dart';
 import '../../../domain/common/phone.dart';
+import '../../../domain/common/text_file.dart';
 import '../../../domain/customers/contact_import.dart';
 import '../../../domain/customers/customer.dart';
 import '../../../l10n/l10n.dart';
@@ -37,10 +36,10 @@ class PhoneBookRead {
 @visibleForTesting
 Future<PhoneBookRead> Function() readPhoneBook = _readPhoneBook;
 
-/// Lets the person pick a .csv or .vcf file; its text, or null if none was
-/// picked. Swapped in tests.
+/// Lets the person pick a .csv or .vcf file; what was read from it, or null
+/// if none was picked. Swapped in tests.
 @visibleForTesting
-Future<String?> Function() pickContactFile = _pickContactFile;
+Future<TextFileRead?> Function() pickContactFile = _pickContactFile;
 
 Future<PhoneBookRead> _readPhoneBook() async {
   final status = await fc.FlutterContacts.permissions.request(
@@ -63,16 +62,17 @@ Future<PhoneBookRead> _readPhoneBook() async {
   );
 }
 
-Future<String?> _pickContactFile() async {
-  final file = await FilePicker.pickFile(
-    type: FileType.custom,
-    allowedExtensions: const ['csv', 'vcf', 'txt'],
-  );
+Future<TextFileRead?> _pickContactFile() async {
+  // Every file is offered. Filtering by type greyed out CSV and contact
+  // files that another app (WhatsApp, a file manager, Excel) had saved under
+  // a different file type, so the person could not pick their own list.
+  // What is picked is checked here instead.
+  final file = await FilePicker.pickFile();
   if (file == null) return null;
-  final bytes = await file.readAsBytes();
-  // A phone book of thousands of people is well under this.
-  if (bytes.length > 10 * 1024 * 1024) return '';
-  return utf8.decode(bytes, allowMalformed: true);
+  if ((await file.length() ?? 0) > kMaxTextFileBytes) {
+    return const TextFileRead.problem(TextFileProblem.tooBig);
+  }
+  return readTextFile(await file.readAsBytes());
 }
 
 class ImportContactsScreen extends StatefulWidget {
@@ -87,6 +87,10 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
   List<ImportedContact> _found = const [];
   bool _read = false;
   bool _adding = false;
+
+  /// Where what was read came from, so "nothing found" names the right
+  /// place: 'paste', 'file' or 'phone'.
+  String _source = 'paste';
 
   /// Numbers the person unticked: a plumber in the phone book is not a
   /// customer.
@@ -126,29 +130,35 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
       );
       return;
     }
+    _source = 'phone';
     _show(contactsFromPhoneBook(book));
   }
 
   Future<void> _fromFile() async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
-    String? text;
+    TextFileRead? read;
     try {
-      text = await pickContactFile();
+      read = await pickContactFile();
     } catch (_) {
-      text = '';
+      read = const TextFileRead.problem(TextFileProblem.unreadable);
     }
-    if (!mounted || text == null) return;
-    final found = text.isEmpty
-        ? const <ImportedContact>[]
-        : parseContactFile(text);
-    if (text.isEmpty) {
+    if (!mounted || read == null) return;
+    final text = read.text;
+    if (text == null) {
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.importFileUnreadable)),
+        SnackBar(
+          content: Text(
+            read.problem == TextFileProblem.spreadsheet
+                ? l10n.importFileIsExcel
+                : l10n.importFileUnreadable,
+          ),
+        ),
       );
       return;
     }
-    _show(found);
+    _source = 'file';
+    _show(parseContactFile(text));
   }
 
   @override
@@ -164,7 +174,10 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
     _readIt();
   }
 
-  void _readIt() => _show(parseContacts(_paste.text));
+  void _readIt() {
+    _source = 'paste';
+    _show(parseContacts(_paste.text));
+  }
 
   Future<void> _add(List<ImportedContact> fresh) async {
     final repo = context.read<CustomerRepository>();
@@ -280,7 +293,11 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
           const SizedBox(height: 20),
           Text(
             _found.isEmpty
-                ? l10n.importNoneFound
+                ? switch (_source) {
+                    'file' => l10n.importNoneInFile,
+                    'phone' => l10n.importNoneOnPhone,
+                    _ => l10n.importNoneFound,
+                  }
                 : l10n.importSummary('${fresh.length}', '$skipped'),
             style: theme.textTheme.titleMedium,
           ),

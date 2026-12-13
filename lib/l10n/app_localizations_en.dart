@@ -9191,4 +9191,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingsTapToFilter => 'Tap a name to see only their ratings.';
+
+  @override
+  String get importFileIsExcel =>
+      'This is an Excel file. In Excel or Google Sheets, save it as CSV, then pick that file.';
+
+  @override
+  String get importNoneInFile => 'No mobile numbers found in that file.';
+
+  @override
+  String get importNoneOnPhone =>
+      'No mobile numbers found in this phone\'s contacts.';
+
+  @override
+  String get exportHow => 'Save or send?';
+
+  @override
+  String get exportSaveToPhone => 'Save on this phone';
+
+  @override
+  String get exportSaveToPhoneHelp => 'Pick a folder, like Downloads.';
+
+  @override
+  String get exportSendHelp => 'WhatsApp, Gmail, Drive and more.';
+
+  @override
+  String exportSaved(String name) {
+    return 'Saved: $name';
+  }
 }

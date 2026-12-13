@@ -13,8 +13,18 @@ import '../service/service_order.dart';
 /// 2026-11-23 so a spreadsheet sorts them.
 
 /// A cell, quoted when it holds a comma, a quote or a line break.
+///
+/// Words that start with `=`, `+`, `-` or `@` get a `'` in front. Excel and
+/// Google Sheets read such a cell as a sum to work out: a complaint typed as
+/// "- display broken" showed as an error, and a name typed as a formula could
+/// run one. Numbers (money, a refund of -500) stay numbers.
 String csvCell(Object? value) {
-  final s = value == null ? '' : '$value';
+  var s = value == null ? '' : '$value';
+  if (value is String &&
+      s.startsWith(RegExp(r'[=+\-@]')) &&
+      num.tryParse(s.trim()) == null) {
+    s = "'$s";
+  }
   if (s.contains(RegExp(r'[",\r\n]'))) return '"${s.replaceAll('"', '""')}"';
   return s;
 }

@@ -2552,5 +2552,13 @@
   "ratingsByTechnician": "टेक्नीशियन के अनुसार",
   "ratingsNoTechnician": "टेक्नीशियन का नाम नहीं",
   "ratingsShowingFor": "{name} की रेटिंग",
-  "ratingsTapToFilter": "सिर्फ़ किसी एक की रेटिंग देखने के लिए उसके नाम पर टैप करें।"
+  "ratingsTapToFilter": "सिर्फ़ किसी एक की रेटिंग देखने के लिए उसके नाम पर टैप करें।",
+  "importFileIsExcel": "यह Excel फ़ाइल है। Excel या Google Sheets में इसे CSV के रूप में सेव करें, फिर वह फ़ाइल चुनें।",
+  "importNoneInFile": "उस फ़ाइल में कोई मोबाइल नंबर नहीं मिला।",
+  "importNoneOnPhone": "इस फ़ोन के कॉन्टैक्ट में कोई मोबाइल नंबर नहीं मिला।",
+  "exportHow": "सेव करें या भेजें?",
+  "exportSaveToPhone": "इस फ़ोन में सेव करें",
+  "exportSaveToPhoneHelp": "कोई फ़ोल्डर चुनें, जैसे Downloads।",
+  "exportSendHelp": "WhatsApp, Gmail, Drive और भी।",
+  "exportSaved": "सेव हो गया: {name}"
 }

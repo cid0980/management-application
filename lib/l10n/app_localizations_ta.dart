@@ -9103,4 +9103,33 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get ratingsTapToFilter =>
       'ஒருவரின் மதிப்பீடுகளை மட்டும் பார்க்க அவர் பெயரைத் தட்டவும்.';
+
+  @override
+  String get importFileIsExcel =>
+      'இது Excel கோப்பு. Excel அல்லது Google Sheets-இல் இதை CSV ஆகச் சேமித்து, அந்தக் கோப்பைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get importNoneInFile => 'அந்தக் கோப்பில் மொபைல் எண்கள் எதுவும் இல்லை.';
+
+  @override
+  String get importNoneOnPhone =>
+      'இந்த போனின் தொடர்புகளில் மொபைல் எண்கள் எதுவும் இல்லை.';
+
+  @override
+  String get exportHow => 'சேமிக்கவா, அனுப்பவா?';
+
+  @override
+  String get exportSaveToPhone => 'இந்த போனில் சேமி';
+
+  @override
+  String get exportSaveToPhoneHelp =>
+      'Downloads போன்ற ஒரு ஃபோல்டரைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get exportSendHelp => 'WhatsApp, Gmail, Drive மற்றும் பல.';
+
+  @override
+  String exportSaved(String name) {
+    return 'சேமிக்கப்பட்டது: $name';
+  }
 }
