@@ -548,6 +548,17 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 - **Delete dead tokens when FCM says so** (`registration-token-not-registered`,
   `invalid-registration-token`), and let a phone that changes hands re-register
   under the new person.
+- **Check that phones are actually filed before blaming anything else.**
+  Count the registrations the server reads (e.g. `pushTokens`). Zero means
+  the server never had anyone to send to, whatever the code looks like. A
+  sender that skips silently when it has nobody must still log why, or
+  "nothing sent" looks the same as "sent".
+- **Ask for the push ID directly; never wait only for an event.** An app that
+  files its ID only when an "ID issued" event fires files nothing if the
+  event came before it listened, or never comes (a mode not switched on).
+  Ask for the current ID at sign-in, then follow changes. Use the ID kind
+  that is proven to deliver on the target platform today, and check the
+  library's open issues before moving to a newer one.
 - **Never claim push works until a real phone received one.** The emulator and
   unit tests prove the logic, not delivery, battery limits or the console.
 - **A guided tour card must be placed from its measured height.** A fixed
@@ -705,4 +716,5 @@ For **every bug** you fixed:
 | Release build dropped repair alarms while debug worked | §16 R8 keep rules for flutter_local_notifications and Gson |
 | A new admin-only collection was readable by staff through the catch-all rule | §16 add it to every catch-all exclusion list and test staff refusal |
 | Every event could be announced twice (phone and server) or not at all | §17 the phone goes quiet only when the server has proved it sends |
+| No phone in any shop was ever filed for push: the app waited for an Installation ID event that never fired (FID mode was off; on Android, sends to an FID came back "not registered" anyway). ~1,900 server runs, 0 sent, no error | §17 ask for the token directly; count the filed phones first |
 | A tour step could not be finished: its Next button was below the screen | §17 place overlays by measured height, test that the button is on screen |

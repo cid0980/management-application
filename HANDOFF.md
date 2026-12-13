@@ -108,11 +108,16 @@ firebase deploy --only hosting                       # once, and after editing h
 - **Push notifications when the app is closed** come only from the
   functions in `functions/`, so they must be deployed (`firebase deploy
   --only functions`); Cloud Functions need the Blaze (pay as you go) plan.
-  The phones file a Firebase Installation ID (firebase_messaging 17), which
-  the function must send as `fid`, not `token`: sent as a token, FCM refused
-  it and the old function deleted the phone as dead, so nobody heard
-  anything with the app closed. Fixed in `functions/deliver.js`; after
-  deploying it, open the app once on each phone so it files its ID again.
+  The phones file their FCM **registration token** (`getToken` /
+  `onTokenRefresh`, `lib/data/push/push_registrar.dart`), which the function
+  sends as `token` (it has a colon; an ID without one goes as `fid`). Until
+  2026-12-13 the app waited for an Installation ID (`register` /
+  `onRegistered`) that never came, so no phone in any shop was filed and the
+  server sent nothing. The ID route needs FID mode on in the manifest, and on
+  Android sends to an FID came back "not registered" (firebase-android-sdk
+  issue 8874, open in December 2026). Move to the ID only once that is
+  fixed. After installing a new APK, open the app once on each phone so it
+  files itself; then `shops/{shop}/pushTokens` should not be empty.
   The function's region (`asia-south1` in `functions/index.js`, or the
   `FM_REGION` variable) must match the Firestore database's location.
   Nobody is told about their own action: a punch request, repair, bought

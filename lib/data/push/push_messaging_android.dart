@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/common/dates.dart';
 import '../../domain/reminders/push_status.dart';
 import '../firestore_paths.dart';
+import 'push_registrar.dart';
 
 /// This phone's push registration: its token is kept in
 /// `shops/{shop}/pushTokens/{token}` while somebody is signed in, and removed
@@ -20,7 +21,7 @@ class PushMessaging extends ChangeNotifier {
   String? _token;
   DateTime? _serverLastSentAt;
 
-  StreamSubscription<String>? _refresh;
+  PushRegistrar? _registrar;
   StreamSubscription<RemoteMessage>? _foreground;
   StreamSubscription<RemoteMessage>? _opened;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _status;
@@ -61,7 +62,7 @@ class PushMessaging extends ChangeNotifier {
     show,
   }) async {
     if (!_supported || shopId.isEmpty || uid.isEmpty) return;
-    if (_shopId == shopId && _uid == uid && _refresh != null) return;
+    if (_shopId == shopId && _uid == uid && _registrar != null) return;
     await stop();
     _shopId = shopId;
     _uid = uid;
@@ -69,36 +70,29 @@ class PushMessaging extends ChangeNotifier {
       final messaging = FirebaseMessaging.instance;
       final allowed = await messaging.requestPermission();
       if (allowed.authorizationStatus == AuthorizationStatus.denied) return;
-      // The last ID this phone filed is filed again first. The server used
-      // to delete these by mistake (it sent them as old-style tokens, FCM
-      // refused, and it took that for a dead phone), and the plugin reports
-      // an ID only when it registers, which may not be on every start.
-      final known = await _lastFiled();
-      if (known.isNotEmpty) {
-        try {
-          await _save(known);
-          _token = known;
-        } catch (_) {
-          // Offline: onRegistered below files it when it comes.
-        }
-      }
-      // The phone's token arrives here — the first time, and again whenever
-      // Firebase issues a new one. Each is filed under this shop, and the one
-      // it replaces is taken off.
-      _refresh = messaging.onRegistered.listen((fresh) async {
-        if (fresh.isEmpty || fresh == _token) return;
-        final old = _token;
-        try {
-          await _save(fresh);
-          _token = fresh;
-          _remember(fresh);
-          if (old != null) await _ref(old).delete();
-        } catch (_) {
-          // Filed next time the app starts.
-        }
-        notifyListeners();
-      });
-      await messaging.register();
+      // The registration token, not the Installation ID: see
+      // push_registrar.dart for why. Not awaited, so a phone that is slow
+      // to get its token still opens tapped notifications at once.
+      final registrar = PushRegistrar(
+        // ignore: deprecated_member_use
+        currentToken: messaging.getToken,
+        // ignore: deprecated_member_use
+        tokenRefreshed: messaging.onTokenRefresh,
+        save: _save,
+        remove: (token) => _ref(token).delete(),
+        lastFiled: _lastFiled,
+        remember: _remember,
+      );
+      _registrar = registrar;
+      unawaited(
+        registrar.start(
+          changed: () {
+            if (_registrar != registrar) return;
+            _token = registrar.filed;
+            notifyListeners();
+          },
+        ),
+      );
       _foreground = FirebaseMessaging.onMessage.listen((m) {
         final n = m.notification;
         if (n == null) return;
@@ -130,7 +124,8 @@ class PushMessaging extends ChangeNotifier {
 
   static const _filedKey = 'push.filedId';
 
-  /// The installation ID this phone last filed; empty when none.
+  /// The token this phone last filed; empty when none. (Kept under its old
+  /// name: an older app kept its Installation ID here.)
   Future<String> _lastFiled() async {
     try {
       return (await SharedPreferencesAsync().getString(_filedKey)) ?? '';
@@ -163,11 +158,12 @@ class PushMessaging extends ChangeNotifier {
 
   /// Sign-out: this phone stops hearing this person's news.
   Future<void> stop() async {
-    await _refresh?.cancel();
+    await _registrar?.close();
+    _registrar = null;
     await _foreground?.cancel();
     await _opened?.cancel();
     await _status?.cancel();
-    _refresh = _foreground = _opened = _status = null;
+    _foreground = _opened = _status = null;
     final token = _token;
     final shop = _shopId;
     _token = null;
