@@ -244,7 +244,9 @@ void main() {
     tester,
   ) async {
     final now = DateTime.now();
-    final later = DateTime(now.year, now.month, now.day, 23, 30);
+    // Due later today whenever the test runs: a fixed 23:30 made both jobs
+    // late, not due today, for anyone running the tests after 23:30.
+    final later = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
     ServiceOrder due(String id, num price, num advance) => ServiceOrder(
       id: id,
       orderNumber: id,
