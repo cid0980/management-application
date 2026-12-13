@@ -107,6 +107,28 @@ jobs:
             sleep 90
           done
 
+      # GOOGLE PLAY (2026-12-13): Play takes an app bundle (.aab), not an
+      # APK. Built from main only, and only with the upload key: a bundle
+      # signed with a throw-away key would be refused by the Play Console.
+      # The same run number is its version code, so each upload is newer.
+      - name: Build app bundle for Google Play
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        if: github.ref == 'refs/heads/main' && env.KEYSTORE_BASE64 != ''
+        run: |
+          version=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')
+          for attempt in 1 2 3; do
+            if flutter build appbundle --release \
+              --build-number=${{ github.run_number }} \
+              --dart-define=BUILD_NUMBER=${{ github.run_number }} \
+              --dart-define=APP_VERSION=$version; then
+              exit 0
+            fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "Bundle attempt $attempt failed; trying again in 90 seconds."
+            sleep 90
+          done
+
       - name: Name the APK
         run: |
           version=$(grep '^version:' pubspec.yaml | sed 's/version: //')
@@ -165,3 +187,9 @@ jobs:
               --notes "$notes" --target "$GITHUB_SHA" --latest
           fi
           gh release upload latest shop-manager.apk shop-manager.zip --clobber
+          # The Play Store file, when this run made one (see above):
+          #   https://github.com/<repo>/releases/download/latest/shop-manager.aab
+          if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
+            cp build/app/outputs/bundle/release/app-release.aab shop-manager.aab
+            gh release upload latest shop-manager.aab --clobber
+          fi

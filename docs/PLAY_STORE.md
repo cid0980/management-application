@@ -16,6 +16,10 @@ help pages on the day you submit.
 | **In-app account deletion** | More → Delete my account (`AuthState.deleteAccount`) |
 | Security rules: no cross-shop reads, staff cannot make themselves admin | `firestore.rules`, 48 emulator tests in `test/rules/` |
 | Tamil, Hindi, English | `lib/l10n/*.arb` |
+| **Delete my account works for Google logins** (they have no password: they confirm by picking their Google account) | `AuthState.deleteAccount`, `test/ui/delete_account_test.dart` (13 Dec 2026) |
+| **App bundle (.aab) for Play**, signed with the upload key, built by CI on every push to main | `.github/workflows/build-apk.yml`; download: `releases/download/latest/shop-manager.aab` (13 Dec 2026) |
+| Privacy policy and delete-account **web pages** | `hosting/privacy.html`, `hosting/delete-account.html`; online after `firebase deploy --only hosting` (13 Dec 2026) |
+| Version code goes up by itself | CI uses the run number as the build number |
 | App icon (all densities + adaptive) and 512×512 store icon | `android/app/src/main/res/mipmap-*`, `docs/store/` |
 | 1024×500 feature graphic | `docs/store/feature-graphic-1024x500.png` |
 
@@ -43,17 +47,20 @@ help pages on the day you submit.
    keyAlias=upload
    storeFile=/home/you/upload-keystore.jks
    ```
-4. **Build:** photos go to Firebase Storage (docs/PHOTOS_SETUP.md), so the
-   build needs no photo settings:
-   ```bash
-   flutter build appbundle --release
-   ```
-   Upload the `.aab` from `build/app/outputs/bundle/release/`.
-5. **Host two public pages** (the privacy policy and the delete-account
-   page — Play needs a **web link** for deletion, not only the in-app
-   button). The texts are ready in `docs/privacy-policy.md` and
-   `docs/delete-account.md`; put them on Firebase Hosting, Google Sites or any
-   public page. The GitHub repo is private, so links into it will not work.
+4. **The .aab to upload:** CI builds it on every push to main, signed with
+   the upload key from the repository secrets:
+   `https://github.com/cid0980/management-application/releases/download/latest/shop-manager.aab`.
+   Turn on **Play App Signing** when you create the app (Play keeps the final
+   key; yours is the upload key). Then copy Play's **app signing SHA-1 and
+   SHA-256** into Firebase (Project settings, your Android app), or Google
+   sign-in will fail in the Play-installed app.
+5. **Put the two public pages online** (Play needs a **web link** for
+   deletion, not only the in-app button). They are ready as
+   `hosting/privacy.html` and `hosting/delete-account.html`: fill in your
+   name or company and a contact email (the bracketed parts), then
+   `firebase deploy --only hosting`. The links for the Play Console are then
+   `https://<project>.web.app/privacy.html` and
+   `https://<project>.web.app/delete-account.html`.
 6. **Closed test first.** A personal developer account made after
    13 Nov 2023 must run a closed test with at least **12 testers for 14
    continuous days** before production. Shop staff and friends with Android
@@ -86,9 +93,13 @@ Check every answer against what you actually do before submitting.
 | Photos | Collected, optional (handset photos, ID cards on purchases), for app functionality. |
 | Financial info | Purchase history (bills the shop makes), for app functionality. No card numbers are stored. |
 | Location | **Precise location: collected, optional, not shared,** for App functionality (staff attendance). Read only in the foreground at the moment of a punch, and only in shops that turn on the location check. No background location: the app does not request ACCESS_BACKGROUND_LOCATION, and the location package's tracking service is removed from the manifest. |
-| Contacts, messages, health | Not collected. (Import Contacts reads a vCard file the user picks; it is not access to the phone's contacts.) |
+| Contacts | **Collected, optional,** for App functionality: Import Contacts reads the phone's contacts (READ_CONTACTS, asked at that moment) and saves only the ones the user ticks as the shop's customers. Not shared. |
+| Messages, health | Not collected. |
+| App info and performance: crash logs, diagnostics | Collected (Firebase Crashlytics), for app stability: where the app crashed, build, phone model, Android version, account id. Not shared. |
+| Device or other IDs (the app's notification token) | Collected, for App functionality (team news and reminders). Removed on sign-out. Not shared. |
+| Name, email, profile picture from Google | Only for people who choose "Continue with Google", for account management. |
 | Financial info: salary | Pay rates, advances and salary records the shop owner enters (attendance module), for App functionality; seen only by the owner and that staff member. |
-| Device or other IDs | Not collected about the user. IMEIs belong to the customers' handsets being repaired or sold. |
+| IMEIs | Belong to the customers' handsets being repaired or sold, not to the app's user. |
 
 ## Store listing draft (English)
 

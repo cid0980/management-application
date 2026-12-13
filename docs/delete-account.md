@@ -7,7 +7,9 @@ You can delete your account at any time.
 1. Open Shop Manager and sign in.
 2. Tap **More** (bottom right).
 3. Scroll to the bottom and tap **Delete my account**.
-4. Type your password and tap **Delete for ever**.
+4. Type your password and tap **Delete for ever**. If you sign in with
+   Google, there is no password: tap **Delete for ever**, then pick your
+   Google account to confirm.
 
 If you are the only admin of a shop that still has other staff, make
 somebody else an admin first (More → Staff), so the shop is not left without

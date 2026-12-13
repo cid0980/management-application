@@ -1,6 +1,6 @@
 # Privacy policy — Shop Manager
 
-_Last updated: 22 November 2026. Replace the bracketed parts before
+_Last updated: 13 December 2026. Replace the bracketed parts before
 publishing._
 
 Shop Manager ("the app") is a management app for mobile phone shops,
@@ -15,7 +15,12 @@ separate; people in one shop cannot see another shop's records.
 ## What is stored
 
 - **Your account:** your email address, and the name and role (admin or
-  staff) your shop gives you.
+  staff) your shop gives you. If you choose "Continue with Google", Google
+  shares your name, email address and profile picture with the app to sign
+  you in; the app does not get your Google password.
+- **Notifications:** a notification token for your phone, so the shop's
+  team news and reminders can reach it. It identifies the app on that
+  phone, not you, and is removed when you sign out on that phone.
 - **Records your shop types in:** customers' names and phone numbers,
   handsets bought, sold or repaired (including IMEI numbers), bills and
   payments, enquiries, tasks, stock and the shop's settings.
