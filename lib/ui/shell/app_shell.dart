@@ -200,11 +200,19 @@ class AppShell extends StatelessWidget {
             PageIntro(location: location),
             Expanded(
               child: _ownTop(location)
-                  ? MediaQuery(
-                      data: MediaQuery.of(context)
-                          .removePadding(removeTop: true)
-                          .removeViewPadding(removeTop: true),
-                      child: child,
+                  // The body's own MediaQuery (Builder), not the shell's:
+                  // the Scaffold has already made room for the keyboard
+                  // there. Built from the shell's, the keyboard came back
+                  // and the page made room for it a second time, squeezing
+                  // Mobiles, Repairs and Sales to a sliver under the search
+                  // box (owner's phone, 2026-12-13).
+                  ? Builder(
+                      builder: (body) => MediaQuery(
+                        data: MediaQuery.of(body)
+                            .removePadding(removeTop: true)
+                            .removeViewPadding(removeTop: true),
+                        child: child,
+                      ),
                     )
                   // The + stands about half its height out of the dock. A
                   // page with buttons of its own at the bottom (a job's
