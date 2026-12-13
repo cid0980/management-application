@@ -306,7 +306,10 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     //    same reason: a bill being built must move nothing.
     for (final line in sale.stockLines) {
       if (line.source == LineSource.secondHand) {
-        await stock.markSold(line.recordId!, soldPrice: line.total);
+        await stock.markSold(
+          line.recordId!,
+          soldPrice: lineNetOfBillDiscount(sale, line),
+        );
       }
     }
     // Each product once, with every line of it on the bill together: a

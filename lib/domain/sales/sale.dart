@@ -567,6 +567,21 @@ Map<String, int> productQuantities(Sale sale) {
   return out;
 }
 
+/// WHAT A LINE WENT OUT AT, AFTER THE DISCOUNT ON THE WHOLE BILL
+///
+/// A rupee discount on the whole bill ("₹309 off, regular customer") is
+/// shared over the lines by their size, so a ₹10,000 phone on a ₹10,300
+/// bill carries ₹300 of it and went out at ₹9,700. A handset is marked sold
+/// at this, not at its line's ₹10,000: that overstated the phone's profit
+/// by the discount, which the customer never paid. The same as the line
+/// when there is no bill discount.
+num lineNetOfBillDiscount(Sale sale, SaleItem line) {
+  final linesTotal = sale.items.fold<num>(0, (t, i) => t + i.total);
+  final whole = sale.totals.discount - (sale.totals.gross - linesTotal);
+  if (whole <= 0 || linesTotal <= 0) return line.total;
+  return roundMoney(line.total - whole * line.total / linesTotal);
+}
+
 /// Handset lines that repeat an earlier line's handset: one phone cannot be
 /// sold twice on the same bill.
 List<SaleItem> repeatedHandsets(Sale sale) {

@@ -145,6 +145,38 @@ void main() {
       expect(device.soldAt, isNotNull);
     });
 
+    test('a discount on the whole bill comes off the handset\'s sold price '
+        'by its share', () async {
+      // ₹10,000 phone + ₹300 cover, ₹309 off the whole bill: the customer
+      // paid ₹9,991. The phone's share of the ₹309 is ₹300, so it went out
+      // at ₹9,700, not its line's ₹10,000 (which overstated the phone's
+      // profit on Reports by the discount).
+      final f = _Fixture();
+      addTearDown(f.dispose);
+      final outcome = await f.sales.completeSale(
+        const Sale(
+          id: 's-1',
+          customerId: 'c-1',
+          customerPhone: '9876543210',
+          items: [
+            SaleItem(
+              description: 'Samsung Galaxy A54',
+              unitPrice: 10000,
+              source: LineSource.secondHand,
+              recordId: 'sh-1',
+            ),
+            SaleItem(description: 'Back cover', unitPrice: 300),
+          ],
+          billDiscount: 309,
+          billDiscountReason: 'Regular customer',
+          amountPaid: 9991,
+        ),
+      );
+      expect(outcome.completed, isTrue);
+      expect(outcome.sale!.total, 9991);
+      expect(f.stock.byId('sh-1')!.soldPrice, 9700);
+    });
+
     test('and the invoice number is assigned then, not before', () async {
       final f = _Fixture();
       addTearDown(f.dispose);
