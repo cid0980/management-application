@@ -10524,5 +10524,90 @@
   "deleteConfirmWithGoogle": "Tap Delete for ever, then pick your Google account to confirm.",
   "@deleteConfirmWithGoogle": {
     "description": "UI text"
+  },
+  "tourChOwedTitle": "Money owed to sellers",
+  "@tourChOwedTitle": {
+    "description": "App tour"
+  },
+  "tourChOwedBlurb": "Phones bought with part paid, and paying the rest",
+  "@tourChOwedBlurb": {
+    "description": "App tour"
+  },
+  "tourOwed1T": "What the shop still owes",
+  "@tourOwed1T": {
+    "description": "App tour"
+  },
+  "tourOwed1B": "When you buy a phone and pay only part now, the rest is owed to the seller. Each seller is listed here with their phones, and the total is on top.",
+  "@tourOwed1B": {
+    "description": "App tour"
+  },
+  "tourOwed2T": "Paying a seller",
+  "@tourOwed2T": {
+    "description": "App tour"
+  },
+  "tourOwed2B": "Tap a phone to open it, then {more} › {pay}. Pay part or all; it counts as money out on the day you pay.",
+  "@tourOwed2B": {
+    "description": "App tour",
+    "placeholders": {
+      "more": {
+        "type": "String"
+      },
+      "pay": {
+        "type": "String"
+      }
+    }
+  },
+  "tourChAttTitle": "Attendance",
+  "@tourChAttTitle": {
+    "description": "App tour"
+  },
+  "tourChAttBlurb": "Who is in, punching in and out, and requests",
+  "@tourChAttBlurb": {
+    "description": "App tour"
+  },
+  "tourAtt1T": "Who is in today",
+  "@tourAtt1T": {
+    "description": "App tour"
+  },
+  "tourAtt1B": "Each person shows when they came in or left, and if they were late. Tap a person for their month and their pay.",
+  "@tourAtt1B": {
+    "description": "App tour"
+  },
+  "tourAtt2T": "Punching in and out",
+  "@tourAtt2T": {
+    "description": "App tour"
+  },
+  "tourAtt2B": "Staff punch in and out on the punch card on Home. The phone first checks they are at the shop.",
+  "@tourAtt2B": {
+    "description": "App tour"
+  },
+  "tourAtt3T": "Forgot to punch?",
+  "@tourAtt3T": {
+    "description": "App tour"
+  },
+  "tourAtt3B": "Staff can ask for a punch they missed. It waits here under “{waiting}” until you approve or refuse it.",
+  "@tourAtt3B": {
+    "description": "App tour",
+    "placeholders": {
+      "waiting": {
+        "type": "String"
+      }
+    }
+  },
+  "tourChPrinterTitle": "Label printer",
+  "@tourChPrinterTitle": {
+    "description": "App tour"
+  },
+  "tourChPrinterBlurb": "Choose this phone's Bluetooth printer",
+  "@tourChPrinterBlurb": {
+    "description": "App tour"
+  },
+  "tourPrinter1T": "Each phone, its own printer",
+  "@tourPrinter1T": {
+    "description": "App tour"
+  },
+  "tourPrinter1B": "Pick this phone's Bluetooth printer here. Other phones in the shop choose their own; the sticker design is the same for everyone.",
+  "@tourPrinter1B": {
+    "description": "App tour"
   }
 }

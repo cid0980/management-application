@@ -15716,6 +15716,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap Delete for ever, then pick your Google account to confirm.'**
   String get deleteConfirmWithGoogle;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Money owed to sellers'**
+  String get tourChOwedTitle;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Phones bought with part paid, and paying the rest'**
+  String get tourChOwedBlurb;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'What the shop still owes'**
+  String get tourOwed1T;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'When you buy a phone and pay only part now, the rest is owed to the seller. Each seller is listed here with their phones, and the total is on top.'**
+  String get tourOwed1B;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Paying a seller'**
+  String get tourOwed2T;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a phone to open it, then {more} › {pay}. Pay part or all; it counts as money out on the day you pay.'**
+  String tourOwed2B(String more, String pay);
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get tourChAttTitle;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Who is in, punching in and out, and requests'**
+  String get tourChAttBlurb;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Who is in today'**
+  String get tourAtt1T;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Each person shows when they came in or left, and if they were late. Tap a person for their month and their pay.'**
+  String get tourAtt1B;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Punching in and out'**
+  String get tourAtt2T;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Staff punch in and out on the punch card on Home. The phone first checks they are at the shop.'**
+  String get tourAtt2B;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot to punch?'**
+  String get tourAtt3T;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Staff can ask for a punch they missed. It waits here under “{waiting}” until you approve or refuse it.'**
+  String tourAtt3B(String waiting);
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Label printer'**
+  String get tourChPrinterTitle;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Choose this phone\'s Bluetooth printer'**
+  String get tourChPrinterBlurb;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Each phone, its own printer'**
+  String get tourPrinter1T;
+
+  /// App tour
+  ///
+  /// In en, this message translates to:
+  /// **'Pick this phone\'s Bluetooth printer here. Other phones in the shop choose their own; the sticker design is the same for everyone.'**
+  String get tourPrinter1B;
 }
 
 class _AppLocalizationsDelegate

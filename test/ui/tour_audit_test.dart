@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
@@ -12,6 +13,7 @@ import 'package:fm_shop/data/expense_repository.dart';
 import 'package:fm_shop/data/supplier_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/print_server.dart';
+import 'package:fm_shop/data/printing/label_printer_prefs.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/rating_repository.dart';
 import 'package:fm_shop/data/recent_records.dart';
@@ -60,36 +62,15 @@ class _DemoShops extends ShopRepository {
 void main() {
   testWidgets('every page in the app has a tour', (tester) async {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-    // Every page inside the app (router.dart), and a record page of each kind.
-    const pages = [
-      '/dashboard',
-      '/search',
-      '/customers',
-      '/customers/c-1',
-      '/inventory/second-hand',
-      '/inventory/second-hand/sh-1',
-      '/products',
-      '/products/p-1',
-      '/service',
-      '/service/so-1',
-      '/sales',
-      '/sales/s-1',
-      '/enquiries',
-      '/enquiries/e-1',
-      '/due-payments',
-      '/scanner',
-      '/reports',
-      '/expenses',
-      '/suppliers',
-      '/tasks',
-      '/admin/labels',
-      '/admin/staff',
-      '/admin/ratings',
-      '/admin/tasks',
-      '/admin/import-contacts',
-      '/admin/settings',
-      '/more',
+    // Every page inside the app, read from the router itself, so a page
+    // added later without a tour fails here. A record page of each kind
+    // gets a sample id.
+    final pages = [
+      for (final p in _appPaths(buildRouter(AuthState()).configuration.routes))
+        if (!_public.any((x) => p == x || p.startsWith('$x/'))) _sample(p),
     ];
+    expect(pages, contains('/owed-to-sellers'));
+    expect(pages, contains('/service/so-1'));
     final missing = [
       for (final p in pages)
         if (tourForPage(l10n, p) == null) p,
@@ -109,6 +90,8 @@ void main() {
     final router = buildRouter(auth);
     final recent = RecentRecords();
     final shops = _DemoShops();
+    final printer = LabelPrinterPrefs();
+    addTearDown(printer.dispose);
 
     await tester.pumpWidget(
       ListenableBuilder(
@@ -150,6 +133,8 @@ void main() {
               Provider<DraftStore>.value(value: d.drafts),
               ChangeNotifierProvider<TourSandbox>.value(value: sandbox),
               ChangeNotifierProvider<RecentRecords>.value(value: recent),
+              // As main.dart gives it: the label printer page reads it.
+              ChangeNotifierProvider<LabelPrinterPrefs>.value(value: printer),
               ChangeNotifierProvider<ShopRepository?>.value(value: shops),
             ],
             child: MaterialApp.router(
@@ -209,3 +194,45 @@ void main() {
     own.dispose();
   });
 }
+
+/// Pages anyone can open without signing in to a shop: no tour.
+const _public = [
+  '/',
+  '/login',
+  '/shop/new',
+  '/cannot-reach',
+  '/setup',
+  '/scan',
+  '/rate',
+];
+
+/// Every path the router knows, parents joined to children.
+List<String> _appPaths(List<RouteBase> routes, [String parent = '']) => [
+  for (final r in routes)
+    if (r is GoRoute) ...[
+      _join(parent, r.path),
+      ..._appPaths(r.routes, _join(parent, r.path)),
+    ] else
+      ..._appPaths(r.routes, parent),
+];
+
+String _join(String parent, String path) => path.startsWith('/')
+    ? path
+    : parent.endsWith('/')
+    ? '$parent$path'
+    : '$parent/$path';
+
+/// A path with sample ids in place of its parameters.
+String _sample(String path) => path
+    .replaceAll(RegExp(r'^/customers/:id'), '/customers/c-1')
+    .replaceAll(
+      RegExp(r'^/inventory/second-hand/:id'),
+      '/inventory/second-hand/sh-1',
+    )
+    .replaceAll(RegExp(r'^/products/:id'), '/products/p-1')
+    .replaceAll(RegExp(r'^/service/:id'), '/service/so-1')
+    .replaceAll(RegExp(r'^/sales/:id'), '/sales/s-1')
+    .replaceAll(RegExp(r'^/enquiries/:id'), '/enquiries/e-1')
+    .replaceAll(':uid', 'u-staff')
+    .replaceAll(':page', 'printer')
+    .replaceAll(':brand', 'Samsung');

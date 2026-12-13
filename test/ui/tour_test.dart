@@ -136,6 +136,42 @@ void main() {
     expect(router.routerDelegate.currentConfiguration.uri.path, '/dashboard');
   });
 
+  testWidgets('a step whose button is gone from the page is passed over', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    final context = tester.element(find.text('page home'));
+    final chapter = TourChapter(
+      id: 'test',
+      icon: Icons.tour,
+      title: 'Test',
+      blurb: 'Test',
+      steps: const [
+        TourStep('home-search', 'First', 'On the page'),
+        // Renamed or removed since the tour was written.
+        TourStep('home-gone', 'Gone', 'Not on the page any more'),
+        TourStep('home-today', 'Third', 'On the page'),
+      ],
+    );
+    runTour(context, chapter);
+    await _wait(tester);
+    expect(find.text('First'), findsOneWidget);
+
+    await _tap(tester, 'tour-next');
+    // Straight to the next step that is there, never a card pointing at
+    // nothing.
+    expect(find.text('Gone'), findsNothing);
+    expect(find.text('Third'), findsOneWidget);
+
+    // Back skips it too.
+    await _tap(tester, 'tour-back');
+    expect(find.text('Gone'), findsNothing);
+    expect(find.text('First'), findsOneWidget);
+
+    await _tap(tester, 'tour-skip');
+    expect(find.byKey(const Key('tour-card')), findsNothing);
+  });
+
   testWidgets('every tour has words in English, Tamil and Hindi', (
     tester,
   ) async {
@@ -156,6 +192,9 @@ void main() {
         'money',
         'labels',
         'team',
+        'owed',
+        'attendance',
+        'printer',
         'settings',
       ]);
       for (final c in chapters) {

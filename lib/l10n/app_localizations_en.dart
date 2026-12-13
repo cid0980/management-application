@@ -9351,4 +9351,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteConfirmWithGoogle =>
       'Tap Delete for ever, then pick your Google account to confirm.';
+
+  @override
+  String get tourChOwedTitle => 'Money owed to sellers';
+
+  @override
+  String get tourChOwedBlurb =>
+      'Phones bought with part paid, and paying the rest';
+
+  @override
+  String get tourOwed1T => 'What the shop still owes';
+
+  @override
+  String get tourOwed1B =>
+      'When you buy a phone and pay only part now, the rest is owed to the seller. Each seller is listed here with their phones, and the total is on top.';
+
+  @override
+  String get tourOwed2T => 'Paying a seller';
+
+  @override
+  String tourOwed2B(String more, String pay) {
+    return 'Tap a phone to open it, then $more › $pay. Pay part or all; it counts as money out on the day you pay.';
+  }
+
+  @override
+  String get tourChAttTitle => 'Attendance';
+
+  @override
+  String get tourChAttBlurb => 'Who is in, punching in and out, and requests';
+
+  @override
+  String get tourAtt1T => 'Who is in today';
+
+  @override
+  String get tourAtt1B =>
+      'Each person shows when they came in or left, and if they were late. Tap a person for their month and their pay.';
+
+  @override
+  String get tourAtt2T => 'Punching in and out';
+
+  @override
+  String get tourAtt2B =>
+      'Staff punch in and out on the punch card on Home. The phone first checks they are at the shop.';
+
+  @override
+  String get tourAtt3T => 'Forgot to punch?';
+
+  @override
+  String tourAtt3B(String waiting) {
+    return 'Staff can ask for a punch they missed. It waits here under “$waiting” until you approve or refuse it.';
+  }
+
+  @override
+  String get tourChPrinterTitle => 'Label printer';
+
+  @override
+  String get tourChPrinterBlurb => 'Choose this phone\'s Bluetooth printer';
+
+  @override
+  String get tourPrinter1T => 'Each phone, its own printer';
+
+  @override
+  String get tourPrinter1B =>
+      'Pick this phone\'s Bluetooth printer here. Other phones in the shop choose their own; the sticker design is the same for everyone.';
 }
