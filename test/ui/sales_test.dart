@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/ui/widgets/input_sheet.dart';
 
 import '../form_steps.dart';
 
@@ -404,6 +405,62 @@ void main() {
       expect(h.stock.byId('sh-1')!.isSold, isTrue);
       expect(h.stock.byId('sh-1')!.soldPrice, 18500);
       expect(h.sales.sales.single.invoiceNumber, 'INV-20260304-001');
+    });
+
+    testWidgets('after the sale, the thank-you sheet shows the sale-done '
+        'picture', (tester) async {
+      await pumpSales(
+        tester,
+        Builder(
+          builder: (c) => Scaffold(
+            body: TextButton(
+              onPressed: () => openSaleSheet(c),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // The message at the foot: the bill number, with the picture beside
+      // it (seen on its own when the buyer gave no number).
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byKey(const Key('picture-success')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('INV-20260304-001 — '), findsOneWidget);
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(InputSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.byKey(const Key('picture-success')),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a picked customer can be changed for another', (tester) async {

@@ -1,3 +1,4 @@
+import '../../widgets/shop_picture.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
 
@@ -125,6 +126,7 @@ Future<Sale?> openSaleSheet(
     }
     await offerThankYou(
       context,
+      picture: Picture.success,
       phone: done.customerPhone,
       message: context.l10n.thankYouSale(
         shop,
@@ -709,10 +711,19 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     navigator.pop(outcome.sale);
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
-          '${outcome.sale!.invoiceNumber} — '
-          '${rupees(outcome.sale!.total)}'
-          '${outcome.sale!.balanceDue > 0 ? context.l10n.billStillOwed(formatIndianNumber(outcome.sale!.balanceDue)) : ''}',
+        // The sale-done picture beside the bill number (owner, 2026-12-13).
+        content: Row(
+          children: [
+            const ShopPicture(Picture.success, width: 64, float: false),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                '${outcome.sale!.invoiceNumber} — '
+                '${rupees(outcome.sale!.total)}'
+                '${outcome.sale!.balanceDue > 0 ? context.l10n.billStillOwed(formatIndianNumber(outcome.sale!.balanceDue)) : ''}',
+              ),
+            ),
+          ],
         ),
         // Straight to the bill, to print it or send it while the customer
         // is still at the counter.
