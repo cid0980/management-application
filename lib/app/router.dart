@@ -62,7 +62,9 @@ bool _isPublic(String location) =>
 bool _isAdminOnly(String location) =>
     location.startsWith('/admin') ||
     location.startsWith('/reports') ||
-    location.startsWith('/suppliers');
+    location.startsWith('/suppliers') ||
+    // What the shop paid for each phone: Home says "owner only".
+    location.startsWith('/owed-to-sellers');
 
 GoRouter buildRouter(AuthState auth) {
   return GoRouter(

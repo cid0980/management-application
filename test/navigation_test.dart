@@ -253,6 +253,16 @@ void main() {
     expect(locationOf(router), '/dashboard');
   });
 
+  testWidgets('what is owed to sellers (and what each phone cost) is the '
+      "owner's page, as Home says", (tester) async {
+    final staff = AuthState();
+    await staff.signInLocally(email: 's@b.c', role: Role.staff);
+    final router = await pumpApp(tester, staff);
+    router.go('/owed-to-sellers');
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/dashboard');
+  });
+
   testWidgets('an admin reaches settings', (tester) async {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
