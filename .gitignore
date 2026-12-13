@@ -54,6 +54,7 @@ graphify-out/
 node_modules/
 **/ephemeral/
 firestore-debug.log
+.firebase/
 android/.gradle/
 android/local.properties
 

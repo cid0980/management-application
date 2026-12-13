@@ -115,10 +115,15 @@ firebase deploy --only hosting                       # once, and after editing h
   deploying it, open the app once on each phone so it files its ID again.
   The function's region (`asia-south1` in `functions/index.js`, or the
   `FM_REGION` variable) must match the Firestore database's location.
+  Nobody is told about their own action: a punch request, repair, bought
+  phone or bill goes to the *other* admins (`exceptUid` in
+  `functions/news.js`, `myUid` in `lib/domain/reminders/team_news.dart`).
+  To test, send it from a second account.
 
-- **Not yet confirmed deployed:** the latest `firestore.rules` (the shop
-  settings allow-list includes `printLooks`, line ~297). Deploy the rules once
-  so the server matches the code.
+- **Last deployed 2026-12-13** (commit bb60f30): `firestore.rules`,
+  `firestore.indexes.json`, the 4 functions (asia-south1), `storage.rules`
+  and `hosting/`. Any later change to those files is not on the server until
+  it is deployed again.
 - Rules tests (need Java + Firebase CLI, run against the emulator):
 
 ```bash
