@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
+import 'package:fm_shop/data/google_in_app.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/login_screen.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +28,13 @@ class _Auth implements FirebaseAuth {
     throw UnimplementedError('signed in (the real one returns a credential)');
   }
 
+  AuthCredential? credential;
+  @override
+  Future<UserCredential> signInWithCredential(AuthCredential c) async {
+    credential = c;
+    throw UnimplementedError('signed in (the real one returns a credential)');
+  }
+
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
@@ -37,8 +45,46 @@ void main() {
   setUp(() {
     fa = _Auth();
     auth = AuthState(auth: fa);
+    // Where the in-app sheet is not set up: the browser page, as before.
+    inAppGoogleSignIn = () async => const InAppGoogle.unavailable();
+    inAppGoogleSignOut = () async {};
   });
   tearDown(() => auth.dispose());
+
+  group('the in-app Google sheet', () {
+    test('an account picked there signs in to Firebase with its token, and '
+        'no browser page opens', () async {
+      inAppGoogleSignIn = () async => const InAppGoogle.token('id-token-1');
+      await auth.signInWithGoogle().catchError((_) => false);
+      expect(fa.credential, isA<OAuthCredential>());
+      expect((fa.credential! as OAuthCredential).idToken, 'id-token-1');
+      expect(fa.credential!.providerId, 'google.com');
+      expect(fa.asked, isNull);
+    });
+
+    test('closing the sheet is not an error and opens nothing else', () async {
+      inAppGoogleSignIn = () async => const InAppGoogle.canceled();
+      expect(await auth.signInWithGoogle(), isFalse);
+      expect(auth.error, isNull);
+      expect(auth.loading, isFalse);
+      expect(fa.asked, isNull);
+      expect(fa.credential, isNull);
+    });
+
+    test('not set up on this phone: the browser page opens instead', () async {
+      fa.failWith = 'canceled';
+      await auth.signInWithGoogle();
+      expect(fa.asked, isA<GoogleAuthProvider>());
+      expect(fa.credential, isNull);
+    });
+
+    test('signing out forgets the Google account picked', () async {
+      var forgot = 0;
+      inAppGoogleSignOut = () async => forgot++;
+      await auth.signOut().catchError((_) {});
+      expect(forgot, 1);
+    });
+  });
 
   test('it asks Firebase for Google, with the email', () async {
     fa.failWith = 'canceled';

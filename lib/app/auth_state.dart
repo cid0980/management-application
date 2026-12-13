@@ -1,5 +1,6 @@
 import '../domain/common/initials.dart';
 import '../domain/service/repair_history.dart';
+import '../data/google_in_app.dart';
 import '../data/firestore_errors.dart';
 
 import 'dart:async';
@@ -606,8 +607,9 @@ class AuthState extends ChangeNotifier {
     }
   }
 
-  /// "Continue with Google": Firebase's own sign-in page for Google, in the
-  /// phone's browser, then back here signed in. The same account the shop
+  /// "Continue with Google": on Android the phone's own Google account sheet,
+  /// over the app (google_in_app.dart); where that cannot run yet, Firebase's
+  /// sign-in page for Google in the phone's browser, then back here signed in. The same account the shop
   /// already has when the Google email matches an existing login of that
   /// email; a new person simply has no shop yet and goes on to "Set up your
   /// shop" like anyone new.
@@ -622,7 +624,19 @@ class AuthState extends ChangeNotifier {
     _loading = true;
     notifyListeners();
     try {
-      await a.signInWithProvider(GoogleAuthProvider()..addScope('email'));
+      final inApp = await inAppGoogleSignIn();
+      switch (inApp.outcome) {
+        case InAppGoogleOutcome.token:
+          await a.signInWithCredential(
+            GoogleAuthProvider.credential(idToken: inApp.idToken),
+          );
+        case InAppGoogleOutcome.canceled:
+          _loading = false;
+          notifyListeners();
+          return false;
+        case InAppGoogleOutcome.unavailable:
+          await a.signInWithProvider(GoogleAuthProvider()..addScope('email'));
+      }
       return true;
     } on FirebaseAuthException catch (e) {
       const closed = {
@@ -647,6 +661,8 @@ class AuthState extends ChangeNotifier {
 
   Future<void> signOut() async {
     _forgetSignUp();
+    // The next Google sign-in on this phone asks which account again.
+    await inAppGoogleSignOut();
     // The next person to sign in on this phone starts with empty search boxes.
     SearchMemory.clear();
     await _memberWatch?.cancel();
