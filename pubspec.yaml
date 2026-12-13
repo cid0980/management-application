@@ -75,6 +75,9 @@ dependencies:
   firebase_messaging: ^17.1.0
   solar_icons: ^0.2.0
   google_sign_in: ^7.2.0
+  # Draws the Google "G" on Continue with Google (already used by
+  # flutter_svg; pinned here because the app now uses it itself).
+  path_parsing: ^1.1.0
 
 dev_dependencies:
   flutter_test:

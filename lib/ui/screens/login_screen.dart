@@ -1,6 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 
 import '../widgets/busy_button.dart';
+import '../widgets/google_mark.dart';
 import '../../domain/shops/membership.dart';
 
 import 'package:flutter/material.dart';
@@ -100,6 +101,20 @@ class _LoginScreenState extends State<LoginScreen> {
     if (mounted) setState(() => _googleBusy = false);
   }
 
+  Future<void> _forgot(AuthState auth) async {
+    final email = _email.text.trim();
+    if (email.isEmpty) {
+      setState(() => _missing = {'email': context.l10n.forgotNeedsEmail});
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    // Read before the await: the widget may be gone by the time Firebase
+    // answers.
+    final sent = context.l10n.resetLinkSent(email);
+    await auth.sendPasswordReset(email);
+    messenger.showSnackBar(SnackBar(content: Text(sent)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
@@ -161,7 +176,10 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
           Expanded(
-            child: Center(
+            // From the top, under the name: centred, it left an empty band
+            // above the form on a tall phone.
+            child: Align(
+              alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: ListView(
@@ -240,6 +258,23 @@ class _LoginScreenState extends State<LoginScreen> {
       },
       onSubmitted: (_) => _submit(auth),
     ),
+    if (!_signingUp)
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: TextButton(
+          key: const Key('login-forgot'),
+          // Always tappable: greyed out until an email was typed, it looked
+          // broken. Without one it says what to do.
+          onPressed: () => _forgot(auth),
+          // A link, not a third big button.
+          style: TextButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            minimumSize: const Size(48, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+          child: Text(context.l10n.forgottenPassword),
+        ),
+      ),
 
     if (auth.error != null) ...[
       const SizedBox(height: 12),
@@ -282,8 +317,13 @@ class _LoginScreenState extends State<LoginScreen> {
       busyLabel: context.l10n.busyGoogle,
       onPressed: () => _google(auth),
       label: context.l10n.continueWithGoogle,
-      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-      icon: Icons.g_mobiledata,
+      // White, with Google's own "G": how Google's sign-in buttons look in
+      // every other app.
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(50),
+        backgroundColor: AppTheme.surface,
+      ),
+      mark: const GoogleMark(),
     ),
     const SizedBox(height: 8),
     TextButton(
@@ -298,20 +338,6 @@ class _LoginScreenState extends State<LoginScreen> {
         _signingUp ? context.l10n.haveAccount : context.l10n.setUpNewShop,
       ),
     ),
-    if (!_signingUp)
-      TextButton(
-        onPressed: _email.text.trim().isEmpty
-            ? null
-            : () async {
-                final messenger = ScaffoldMessenger.of(context);
-                // Both read before the await: the widget may be gone by
-                // the time Firebase answers.
-                final sent = context.l10n.resetLinkSent(_email.text.trim());
-                await auth.sendPasswordReset(_email.text);
-                messenger.showSnackBar(SnackBar(content: Text(sent)));
-              },
-        child: Text(context.l10n.forgottenPassword),
-      ),
   ];
 
   /// No Firebase behind this — tests, and a device that could not reach it.

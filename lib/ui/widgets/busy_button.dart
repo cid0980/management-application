@@ -15,6 +15,7 @@ class BusyButton extends StatelessWidget {
     this.busy = false,
     this.busyLabel,
     this.icon,
+    this.mark,
     this.style,
     this.outlined = false,
   });
@@ -26,6 +27,9 @@ class BusyButton extends StatelessWidget {
   /// What it is doing now. Falls back to [label] when not given.
   final String? busyLabel;
   final IconData? icon;
+
+  /// A drawn mark in place of [icon] (the Google "G" in its own colours).
+  final Widget? mark;
   final ButtonStyle? style;
 
   /// A secondary (outlined) button instead of the filled one.
@@ -35,13 +39,16 @@ class BusyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget leading = busy
         ? const _Spinner()
-        : (icon == null ? const SizedBox.shrink() : Icon(icon));
+        : (mark ?? (icon == null ? const SizedBox.shrink() : Icon(icon)));
     final text = busy ? (busyLabel ?? label) : label;
     final child = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (busy || icon != null) ...[leading, const SizedBox(width: 10)],
+        if (busy || icon != null || mark != null) ...[
+          leading,
+          const SizedBox(width: 10),
+        ],
         Flexible(child: Text(text, maxLines: 2, textAlign: TextAlign.center)),
       ],
     );

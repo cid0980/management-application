@@ -8996,4 +8996,8 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get notifPushOff =>
       'यह फ़ोन अभी टीम की खबरों के लिए जुड़ा नहीं है, इसलिए खबरें सिर्फ़ ऐप खुला होने पर दिखती हैं। नोटिफ़िकेशन की अनुमति दें, फिर ऐप बंद करके दोबारा खोलें।';
+
+  @override
+  String get forgotNeedsEmail =>
+      'ऊपर अपना ईमेल लिखें, फिर \"पासवर्ड भूल गए\" पर टैप करें।';
 }

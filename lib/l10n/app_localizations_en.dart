@@ -9231,4 +9231,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifPushOff =>
       'This phone is not signed up for team news yet, so news shows only while the app is open. Allow notifications, then close and open the app.';
+
+  @override
+  String get forgotNeedsEmail =>
+      'Type your email above, then tap \"Forgotten password\".';
 }

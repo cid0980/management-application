@@ -15512,6 +15512,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone is not signed up for team news yet, so news shows only while the app is open. Allow notifications, then close and open the app.'**
   String get notifPushOff;
+
+  /// No description provided for @forgotNeedsEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your email above, then tap \"Forgotten password\".'**
+  String get forgotNeedsEmail;
 }
 
 class _AppLocalizationsDelegate

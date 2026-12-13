@@ -41,6 +41,16 @@ abstract final class AppTheme {
   /// Every filled control.
   static const Color action = primary;
 
+  /// Google's own logo colours, for the "G" on Continue with Google only:
+  /// Google asks sign-in buttons to show its logo unchanged, and a one-colour
+  /// "G" made the button look like a copy.
+  static const List<Color> googleMark = [
+    Color(0xFFEA4335), // red
+    Color(0xFF4285F4), // blue
+    Color(0xFFFBBC05), // yellow
+    Color(0xFF34A853), // green
+  ];
+
   // Surfaces
   static const Color page = Color(0xFFEFF2EC);
   static const Color surface = Color(0xFFFFFFFF);

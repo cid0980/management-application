@@ -10,6 +10,7 @@ import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/google_in_app.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/login_screen.dart';
+import 'package:fm_shop/ui/widgets/google_mark.dart';
 import 'package:provider/provider.dart';
 
 class _Auth implements FirebaseAuth {
@@ -208,6 +209,34 @@ void main() {
     expect(find.text('Opening Google…'), findsOneWidget);
     gate.complete();
     await tester.pump();
+  });
+
+  testWidgets('Continue with Google shows Google\'s own four-colour G', (
+    tester,
+  ) async {
+    fa.changes.add(null);
+    await pumpLogin(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('login-google')),
+        matching: find.byType(GoogleMark),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Forgotten password is always tappable; with no email it says '
+      'what to do', (tester) async {
+    fa.changes.add(null);
+    await pumpLogin(tester);
+    final forgot = find.byKey(const Key('login-forgot'));
+    expect(tester.widget<TextButton>(forgot).onPressed, isNotNull);
+    await tester.tap(forgot);
+    await tester.pump();
+    expect(
+      find.text('Type your email above, then tap "Forgotten password".'),
+      findsOneWidget,
+    );
   });
 }
 
