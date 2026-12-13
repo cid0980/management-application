@@ -10364,5 +10364,115 @@
   "soldHowPaid": "How was it paid?",
   "@soldHowPaid": {
     "description": "UI text"
+  },
+  "setupTitle": "Get your shop ready",
+  "@setupTitle": {
+    "description": "UI text"
+  },
+  "setupProgress": "{done} of {total} done",
+  "@setupProgress": {
+    "description": "UI text",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setupHide": "Hide",
+  "@setupHide": {
+    "description": "UI text"
+  },
+  "setupSeeAll": "See all {count}",
+  "@setupSeeAll": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupShowLess": "Show less",
+  "@setupShowLess": {
+    "description": "UI text"
+  },
+  "setupHiddenNote": "Hidden. You can bring it back from Settings.",
+  "@setupHiddenNote": {
+    "description": "UI text"
+  },
+  "setupSettingsSub": "Show the setup list on Home again",
+  "@setupSettingsSub": {
+    "description": "UI text"
+  },
+  "setupShopDetails": "Add shop phone and address",
+  "@setupShopDetails": {
+    "description": "UI text"
+  },
+  "setupShopDetailsWhy": "They print on every bill",
+  "@setupShopDetailsWhy": {
+    "description": "UI text"
+  },
+  "setupLogo": "Add your shop logo",
+  "@setupLogo": {
+    "description": "UI text"
+  },
+  "setupLogoWhy": "It prints at the top of your bills",
+  "@setupLogoWhy": {
+    "description": "UI text"
+  },
+  "setupRewards": "Turn on wallet points",
+  "@setupRewards": {
+    "description": "UI text"
+  },
+  "setupRewardsWhy": "Customers earn points on each bill and spend them next time",
+  "@setupRewardsWhy": {
+    "description": "UI text"
+  },
+  "setupDiscounts": "Check your discounts",
+  "@setupDiscounts": {
+    "description": "UI text"
+  },
+  "setupDiscountsWhy": "Bills offer {list}. Make them yours.",
+  "@setupDiscountsWhy": {
+    "description": "UI text",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "setupWarranty": "Set repair warranty days",
+  "@setupWarranty": {
+    "description": "UI text"
+  },
+  "setupWarrantyWhy": "Each finished repair shows until when it is covered",
+  "@setupWarrantyWhy": {
+    "description": "UI text"
+  },
+  "setupStaff": "Invite your staff",
+  "@setupStaff": {
+    "description": "UI text"
+  },
+  "setupStaffWhy": "Each person gets their own login, punch in and pay slip",
+  "@setupStaffWhy": {
+    "description": "UI text"
+  },
+  "setupCustomers": "Bring in your customers",
+  "@setupCustomers": {
+    "description": "UI text"
+  },
+  "setupCustomersWhy": "From your phone's contacts or a file",
+  "@setupCustomersWhy": {
+    "description": "UI text"
+  },
+  "setupProducts": "Add your products",
+  "@setupProducts": {
+    "description": "UI text"
+  },
+  "setupProductsWhy": "Sell from stock and see what is running low",
+  "@setupProductsWhy": {
+    "description": "UI text"
   }
 }

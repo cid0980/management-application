@@ -9154,4 +9154,84 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get soldHowPaid => 'எப்படிப் பணம் வந்தது?';
+
+  @override
+  String get setupTitle => 'கடையைத் தயார் செய்யுங்கள்';
+
+  @override
+  String setupProgress(int done, int total) {
+    return '$total-ல் $done முடிந்தது';
+  }
+
+  @override
+  String get setupHide => 'மறை';
+
+  @override
+  String setupSeeAll(int count) {
+    return 'அனைத்தும் ($count) பார்க்க';
+  }
+
+  @override
+  String get setupShowLess => 'குறைவாகக் காட்டு';
+
+  @override
+  String get setupHiddenNote =>
+      'மறைக்கப்பட்டது. அமைப்புகளில் இருந்து மீண்டும் கொண்டு வரலாம்.';
+
+  @override
+  String get setupSettingsSub => 'அமைப்புப் பட்டியலை முகப்பில் மீண்டும் காட்டு';
+
+  @override
+  String get setupShopDetails => 'கடையின் போன் எண், முகவரி சேர்க்கவும்';
+
+  @override
+  String get setupShopDetailsWhy => 'இவை ஒவ்வொரு பில்லிலும் அச்சாகும்';
+
+  @override
+  String get setupLogo => 'கடையின் லோகோவைச் சேர்க்கவும்';
+
+  @override
+  String get setupLogoWhy => 'இது பில்லின் மேலே அச்சாகும்';
+
+  @override
+  String get setupRewards => 'வாலட் புள்ளிகளை இயக்கவும்';
+
+  @override
+  String get setupRewardsWhy =>
+      'ஒவ்வொரு பில்லுக்கும் வாடிக்கையாளர் புள்ளிகள் பெற்று அடுத்த முறை பயன்படுத்தலாம்';
+
+  @override
+  String get setupDiscounts => 'தள்ளுபடிகளைச் சரிபார்க்கவும்';
+
+  @override
+  String setupDiscountsWhy(String list) {
+    return 'இப்போது $list. மாற்றிக்கொள்ளலாம்.';
+  }
+
+  @override
+  String get setupWarranty => 'பழுது வாரண்டி நாட்களை அமைக்கவும்';
+
+  @override
+  String get setupWarrantyWhy =>
+      'முடிந்த ஒவ்வொரு பழுதுக்கும் வாரண்டி எந்த நாள் வரை என்று தெரியும்';
+
+  @override
+  String get setupStaff => 'உங்கள் ஊழியர்களை அழைக்கவும்';
+
+  @override
+  String get setupStaffWhy =>
+      'ஒவ்வொருவருக்கும் தனி லாகின், வருகைப் பதிவு, சம்பளச் சீட்டு';
+
+  @override
+  String get setupCustomers => 'உங்கள் வாடிக்கையாளர்களைச் சேர்க்கவும்';
+
+  @override
+  String get setupCustomersWhy => 'போன் தொடர்புகள் அல்லது ஒரு ஃபைலில் இருந்து';
+
+  @override
+  String get setupProducts => 'உங்கள் பொருட்களைச் சேர்க்கவும்';
+
+  @override
+  String get setupProductsWhy =>
+      'ஸ்டாக்கில் இருந்து விற்று, குறைவதைப் பார்க்கலாம்';
 }

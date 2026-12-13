@@ -136,6 +136,11 @@ abstract class SettingsRepository extends ChangeNotifier {
   /// there is none or it cannot be read.
   Future<Uint8List?> loadLogo();
 
+  /// Whether the shop has a logo: null when that cannot be read (no
+  /// internet), so a checklist never says "add a logo" to a shop that has
+  /// one.
+  Future<bool?> hasLogo();
+
   /// Save the logo ([jpeg] null removes it).
   Future<OptionWriteResult> setLogo(Uint8List? jpeg);
 }
@@ -412,6 +417,9 @@ class InMemorySettingsStore extends ChangeNotifier
 
   @override
   Future<Uint8List?> loadLogo() async => _logo;
+
+  @override
+  Future<bool?> hasLogo() async => _logo != null;
 
   @override
   Future<OptionWriteResult> setLogo(Uint8List? jpeg) async {

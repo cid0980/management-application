@@ -15530,6 +15530,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How was it paid?'**
   String get soldHowPaid;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Get your shop ready'**
+  String get setupTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String setupProgress(int done, int total);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get setupHide;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count}'**
+  String setupSeeAll(int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get setupShowLess;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden. You can bring it back from Settings.'**
+  String get setupHiddenNote;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Show the setup list on Home again'**
+  String get setupSettingsSub;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add shop phone and address'**
+  String get setupShopDetails;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'They print on every bill'**
+  String get setupShopDetailsWhy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add your shop logo'**
+  String get setupLogo;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'It prints at the top of your bills'**
+  String get setupLogoWhy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on wallet points'**
+  String get setupRewards;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Customers earn points on each bill and spend them next time'**
+  String get setupRewardsWhy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Check your discounts'**
+  String get setupDiscounts;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bills offer {list}. Make them yours.'**
+  String setupDiscountsWhy(String list);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Set repair warranty days'**
+  String get setupWarranty;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Each finished repair shows until when it is covered'**
+  String get setupWarrantyWhy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your staff'**
+  String get setupStaff;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Each person gets their own login, punch in and pay slip'**
+  String get setupStaffWhy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in your customers'**
+  String get setupCustomers;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'From your phone\'s contacts or a file'**
+  String get setupCustomersWhy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add your products'**
+  String get setupProducts;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Sell from stock and see what is running low'**
+  String get setupProductsWhy;
 }
 
 class _AppLocalizationsDelegate

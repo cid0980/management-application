@@ -9241,4 +9241,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soldHowPaid => 'How was it paid?';
+
+  @override
+  String get setupTitle => 'Get your shop ready';
+
+  @override
+  String setupProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get setupHide => 'Hide';
+
+  @override
+  String setupSeeAll(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String get setupShowLess => 'Show less';
+
+  @override
+  String get setupHiddenNote => 'Hidden. You can bring it back from Settings.';
+
+  @override
+  String get setupSettingsSub => 'Show the setup list on Home again';
+
+  @override
+  String get setupShopDetails => 'Add shop phone and address';
+
+  @override
+  String get setupShopDetailsWhy => 'They print on every bill';
+
+  @override
+  String get setupLogo => 'Add your shop logo';
+
+  @override
+  String get setupLogoWhy => 'It prints at the top of your bills';
+
+  @override
+  String get setupRewards => 'Turn on wallet points';
+
+  @override
+  String get setupRewardsWhy =>
+      'Customers earn points on each bill and spend them next time';
+
+  @override
+  String get setupDiscounts => 'Check your discounts';
+
+  @override
+  String setupDiscountsWhy(String list) {
+    return 'Bills offer $list. Make them yours.';
+  }
+
+  @override
+  String get setupWarranty => 'Set repair warranty days';
+
+  @override
+  String get setupWarrantyWhy =>
+      'Each finished repair shows until when it is covered';
+
+  @override
+  String get setupStaff => 'Invite your staff';
+
+  @override
+  String get setupStaffWhy =>
+      'Each person gets their own login, punch in and pay slip';
+
+  @override
+  String get setupCustomers => 'Bring in your customers';
+
+  @override
+  String get setupCustomersWhy => 'From your phone\'s contacts or a file';
+
+  @override
+  String get setupProducts => 'Add your products';
+
+  @override
+  String get setupProductsWhy => 'Sell from stock and see what is running low';
 }

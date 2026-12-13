@@ -9006,4 +9006,81 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get soldHowPaid => 'पैसे कैसे मिले?';
+
+  @override
+  String get setupTitle => 'अपनी दुकान तैयार करें';
+
+  @override
+  String setupProgress(int done, int total) {
+    return '$total में से $done पूरे';
+  }
+
+  @override
+  String get setupHide => 'छिपाएं';
+
+  @override
+  String setupSeeAll(int count) {
+    return 'सभी $count देखें';
+  }
+
+  @override
+  String get setupShowLess => 'कम दिखाएं';
+
+  @override
+  String get setupHiddenNote => 'छिपा दिया। सेटिंग्स से वापस ला सकते हैं।';
+
+  @override
+  String get setupSettingsSub => 'सेटअप सूची होम पर फिर दिखाएं';
+
+  @override
+  String get setupShopDetails => 'दुकान का फोन और पता जोड़ें';
+
+  @override
+  String get setupShopDetailsWhy => 'ये हर बिल पर छपते हैं';
+
+  @override
+  String get setupLogo => 'दुकान का लोगो जोड़ें';
+
+  @override
+  String get setupLogoWhy => 'यह बिल के ऊपर छपता है';
+
+  @override
+  String get setupRewards => 'वॉलेट पॉइंट चालू करें';
+
+  @override
+  String get setupRewardsWhy =>
+      'ग्राहक हर बिल पर पॉइंट कमाते हैं और अगली बार खर्च करते हैं';
+
+  @override
+  String get setupDiscounts => 'अपनी छूट जांचें';
+
+  @override
+  String setupDiscountsWhy(String list) {
+    return 'बिल में अभी $list है। अपने हिसाब से बदलें।';
+  }
+
+  @override
+  String get setupWarranty => 'रिपेयर वारंटी के दिन सेट करें';
+
+  @override
+  String get setupWarrantyWhy =>
+      'हर पूरी हुई रिपेयर पर दिखेगा कि वारंटी कब तक है';
+
+  @override
+  String get setupStaff => 'अपने स्टाफ को बुलाएं';
+
+  @override
+  String get setupStaffWhy => 'हर व्यक्ति का अपना लॉगिन, हाज़िरी और वेतन पर्ची';
+
+  @override
+  String get setupCustomers => 'अपने ग्राहक जोड़ें';
+
+  @override
+  String get setupCustomersWhy => 'फोन के कॉन्टैक्ट या किसी फाइल से';
+
+  @override
+  String get setupProducts => 'अपने प्रोडक्ट जोड़ें';
+
+  @override
+  String get setupProductsWhy => 'स्टॉक से बेचें और देखें क्या कम हो रहा है';
 }

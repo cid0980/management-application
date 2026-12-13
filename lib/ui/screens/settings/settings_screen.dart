@@ -23,6 +23,7 @@ import '../../theme/app_theme.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/auth_state.dart';
+import '../dashboard/setup_card.dart' show SetupPrefs;
 import '../../../data/settings_repository.dart';
 import '../../../data/shop_repository.dart';
 import '../../../domain/shops/shop.dart';
@@ -138,6 +139,23 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(SolarIconsOutline.playCircle),
               // Every tour, to pick one.
               onTap: () => showTourMenu(context),
+            ),
+            ListTile(
+              key: const Key('settings-setup'),
+              leading: const Icon(
+                SolarIconsOutline.checklistMinimalistic,
+                color: AppTheme.primary,
+              ),
+              title: Text(l10n.setupTitle),
+              subtitle: Text(l10n.setupSettingsSub),
+              trailing: const Icon(SolarIconsOutline.altArrowRight),
+              onTap: () async {
+                final shop = context.read<AuthState>().shopId;
+                if (shop != null && shop.isNotEmpty) {
+                  await const SetupPrefs().setHidden(shop, false);
+                }
+                if (context.mounted) context.go('/dashboard');
+              },
             ),
           ],
         ),

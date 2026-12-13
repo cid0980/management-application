@@ -479,6 +479,16 @@ class FirestoreSettingsStore extends ChangeNotifier
   }
 
   @override
+  Future<bool?> hasLogo() async {
+    try {
+      final data = (await _logoRef.get()).data()?['logoData'];
+      return data is String && data.isNotEmpty;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
   Future<OptionWriteResult> setLogo(Uint8List? jpeg) async {
     try {
       await localWrite(

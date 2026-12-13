@@ -12,6 +12,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import 'setup_card.dart';
 import 'swipe_contact_row.dart';
 
 import '../../../app/auth_state.dart';
@@ -248,6 +249,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       // Punch in / out first, under its own heading, when the
                       // shop has attendance on (draws nothing otherwise).
                       const PunchCard(),
+                      // The owner's "get your shop ready" list, until done.
+                      if (auth.isAdmin) SetupCard(shopId: auth.shopId),
                       _Heading(
                         l10n.tabRepairs,
                         action: _AllLink(

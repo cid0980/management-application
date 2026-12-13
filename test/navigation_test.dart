@@ -282,9 +282,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BackButton), findsOneWidget);
 
-    // The menu has grown past one screen: scroll to the row first.
-    await reveal(tester, find.byKey(const Key('settings-brands')));
-    await tester.ensureVisible(find.byKey(const Key('settings-brands')));
+    // The menu has grown past one screen: scroll to the row first (the
+    // list builds only the rows near the screen).
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settings-brands')),
+      200,
+      scrollable: find
+          .ancestor(
+            of: find.byKey(const Key('settings-shop')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     await reveal(tester, find.byKey(const Key('settings-brands')));
     await tester.tap(find.byKey(const Key('settings-brands')));
