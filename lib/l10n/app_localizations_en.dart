@@ -9414,4 +9414,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourPrinter1B =>
       'Pick this phone\'s Bluetooth printer here. Other phones in the shop choose their own; the sticker design is the same for everyone.';
+
+  @override
+  String get settingsSearchHint => 'Search settings';
+
+  @override
+  String settingsSearchNone(String query) {
+    return 'No setting has “$query”';
+  }
+
+  @override
+  String get settingsSearchFound => 'Found';
 }

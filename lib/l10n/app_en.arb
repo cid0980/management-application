@@ -10609,5 +10609,22 @@
   "tourPrinter1B": "Pick this phone's Bluetooth printer here. Other phones in the shop choose their own; the sticker design is the same for everyone.",
   "@tourPrinter1B": {
     "description": "App tour"
+  },
+  "settingsSearchHint": "Search settings",
+  "@settingsSearchHint": {
+    "description": "Settings search"
+  },
+  "settingsSearchNone": "No setting has “{query}”",
+  "@settingsSearchNone": {
+    "description": "Settings search",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchFound": "Found",
+  "@settingsSearchFound": {
+    "description": "Settings search"
   }
 }

@@ -70,8 +70,35 @@ import '../../theme/label_above_border.dart' show boxIcon;
 /// So every section says what the list is for and where its values come from,
 /// and removing something says plainly that records already using it are
 /// untouched.
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+/// The words a row of the menu says (its title and the line under it), for
+/// the search box.
+String _rowWords(Widget row) {
+  String text(Widget? w) => w is Text ? (w.data ?? '') : '';
+  return switch (row) {
+    ListTile(:final title, :final subtitle) =>
+      '${text(title)} ${text(subtitle)}',
+    SwitchListTile(:final title, :final subtitle) =>
+      '${text(title)} ${text(subtitle)}',
+    _ => '',
+  };
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -121,243 +148,292 @@ class SettingsScreen extends StatelessWidget {
       onTap: () => context.go('/admin/settings/${page.name}'),
     );
 
+    final groups = <_MenuGroup>[
+      // First, so it is found by the person who needs it.
+      _MenuGroup(
+        title: l10n.setGroupHelp,
+        children: [
+          ListTile(
+            key: const Key('settings-tour'),
+            leading: const Icon(
+              SolarIconsOutline.signpost,
+              color: AppTheme.primary,
+            ),
+            title: Text(l10n.settingsTour),
+            subtitle: Text(l10n.settingsTourSub),
+            trailing: const Icon(SolarIconsOutline.playCircle),
+            // Every tour, to pick one.
+            onTap: () => showTourMenu(context),
+          ),
+          ListTile(
+            key: const Key('settings-setup'),
+            leading: const Icon(
+              SolarIconsOutline.checklistMinimalistic,
+              color: AppTheme.primary,
+            ),
+            title: Text(l10n.setupTitle),
+            subtitle: Text(l10n.setupSettingsSub),
+            trailing: const Icon(SolarIconsOutline.altArrowRight),
+            onTap: () async {
+              final shop = context.read<AuthState>().shopId;
+              if (shop != null && shop.isNotEmpty) {
+                await const SetupPrefs().setHidden(shop, false);
+              }
+              if (context.mounted) context.go('/dashboard');
+            },
+          ),
+        ],
+      ),
+      _MenuGroup(
+        title: l10n.setGroupShop,
+        children: [
+          item(
+            SettingsPage.shop,
+            SolarIconsOutline.shop_2,
+            l10n.shopDetailsTitle,
+          ),
+          item(
+            SettingsPage.printing,
+            SolarIconsOutline.billList,
+            l10n.setPrintDetails,
+            l10n.printDetailsSub,
+          ),
+          item(
+            SettingsPage.language,
+            SolarIconsOutline.globus,
+            l10n.language,
+            kLanguageNames[language],
+          ),
+        ],
+      ),
+      _MenuGroup(
+        title: l10n.setGroupMoney,
+        children: [
+          item(
+            SettingsPage.discounts,
+            SolarIconsOutline.sale,
+            l10n.setDiscounts,
+            settings.discountTypes.isEmpty
+                ? l10n.setDiscountsNone
+                : settings.discountTypes.entries
+                      .map((e) => '${e.key} ${e.value}%')
+                      .join(', '),
+          ),
+          item(
+            SettingsPage.rewards,
+            SolarIconsOutline.wallet,
+            l10n.setRewards,
+            settings.rewardEvery <= 0
+                ? l10n.setRewardsOff
+                : l10n.setRewardsRule(
+                    formatIndianNumber(settings.rewardEvery),
+                    '${settings.rewardPoints}',
+                    formatIndianNumber(settings.pointValue),
+                  ),
+          ),
+        ],
+      ),
+      _MenuGroup(
+        title: l10n.setGroupLists,
+        hint: l10n.listsGrowExplainer,
+        children: [
+          item(
+            SettingsPage.brands,
+            SolarIconsOutline.smartphone,
+            l10n.setBrandsModels,
+            l10n.setBrandsModelsCount(brands, settings.modelCount),
+          ),
+          item(
+            SettingsPage.memory,
+            SolarIconsOutline.cpu,
+            l10n.setMemory,
+            l10n.setMemoryCount(count(OptionKind.ram), count(OptionKind.rom)),
+          ),
+          for (final (kind, icon) in const [
+            (OptionKind.colours, SolarIconsOutline.palette),
+            (OptionKind.accessories, SolarIconsOutline.plugCircle),
+            (OptionKind.categories, SolarIconsOutline.widget),
+            (OptionKind.suppliers, SolarIconsOutline.delivery),
+            (OptionKind.expenseKinds, SolarIconsOutline.banknote),
+            (OptionKind.outsideLabour, SolarIconsOutline.handShake),
+          ])
+            item(
+              SettingsPage.forKind(kind)!,
+              icon,
+              optionKindLabel(context, kind),
+              l10n.setItemsCount(count(kind)),
+            ),
+        ],
+      ),
+      _MenuGroup(
+        title: l10n.setGroupRepairs,
+        children: [
+          item(
+            SettingsPage.problems,
+            SolarIconsOutline.dangerTriangle,
+            optionKindLabel(context, OptionKind.complaintTypes),
+            l10n.setItemsCount(count(OptionKind.complaintTypes)),
+          ),
+          item(
+            SettingsPage.locks,
+            SolarIconsOutline.lock,
+            optionKindLabel(context, OptionKind.lockTypes),
+            l10n.setItemsCount(count(OptionKind.lockTypes)),
+          ),
+          item(
+            SettingsPage.checklist,
+            SolarIconsOutline.checklist,
+            l10n.preDeliveryChecklist,
+            l10n.setItemsCount(settings.preDeliveryChecklist.length),
+          ),
+          item(
+            SettingsPage.warranty,
+            SolarIconsOutline.verifiedCheck,
+            l10n.repairWarranty,
+            settings.repairWarrantyDays == 0
+                ? l10n.warrantyNone
+                : l10n.warrantyDaysN(settings.repairWarrantyDays),
+          ),
+        ],
+      ),
+      _MenuGroup(
+        title: l10n.setGroupReminders,
+        children: [
+          item(
+            SettingsPage.reminders,
+            SolarIconsOutline.bellBing,
+            l10n.settingsReminders,
+            reminders == null
+                ? null
+                : reminders.on
+                ? MaterialLocalizations.of(context).formatTimeOfDay(
+                    TimeOfDay(hour: reminders.hour, minute: reminders.minute),
+                  )
+                : l10n.remindersOff,
+          ),
+        ],
+      ),
+      _MenuGroup(
+        title: l10n.setGroupPrinting,
+        children: [
+          item(
+            SettingsPage.papers,
+            SolarIconsOutline.documentText,
+            l10n.setPapers,
+            l10n.setPapersSub,
+          ),
+          item(
+            SettingsPage.labelDesign,
+            SolarIconsOutline.tag,
+            l10n.setLabelDesign,
+            l10n.setLabelDesignSub,
+          ),
+          item(
+            SettingsPage.printer,
+            SolarIconsOutline.printer,
+            l10n.labelPrinter,
+            printer == null
+                ? null
+                : printer.usesBluetooth
+                ? printer.name
+                : l10n.lpNone,
+          ),
+        ],
+      ),
+      _MenuGroup(
+        title: l10n.setGroupStaff,
+        children: [
+          // Margins are the owner's unless they say otherwise.
+          SwitchListTile(
+            key: const Key('staff-see-costs'),
+            secondary: const Icon(
+              SolarIconsOutline.eye,
+              color: AppTheme.primary,
+            ),
+            title: Text(l10n.staffSeeCostsTitle),
+            subtitle: Text(
+              settings.staffSeeCosts
+                  ? l10n.staffSeeCostsOnHint
+                  : l10n.staffSeeCostsHint,
+            ),
+            value: settings.staffSeeCosts,
+            onChanged: (v) =>
+                context.read<SettingsRepository>().setStaffSeeCosts(v),
+          ),
+          // Always here: on by default, the owner switches it off or on
+          // on its own page (owner's choice, 1 Dec).
+          if (_hasAttendance(context))
+            item(
+              SettingsPage.attendance,
+              SolarIconsOutline.userCheckRounded,
+              l10n.navAttendance,
+            ),
+        ],
+      ),
+      _MenuGroup(
+        title: l10n.setGroupOnline,
+        children: [
+          item(
+            SettingsPage.web,
+            SolarIconsOutline.globus,
+            l10n.publicWebAddressTitle,
+            settings.publicWebAddress.isEmpty
+                ? null
+                : settings.publicWebAddress,
+          ),
+        ],
+      ),
+    ];
+    // Searching: every row, from every group, that has the words, each
+    // with its group's name under it; a tap opens its page as before.
+    final q = _query.trim().toLowerCase();
+    final found = [
+      for (final g in groups)
+        for (final row in g.children)
+          if ('${_rowWords(row)} ${g.title}'.toLowerCase().contains(q)) row,
+    ];
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        // First, so it is found by the person who needs it.
-        _MenuGroup(
-          title: l10n.setGroupHelp,
-          children: [
-            ListTile(
-              key: const Key('settings-tour'),
-              leading: const Icon(
-                SolarIconsOutline.signpost,
-                color: AppTheme.primary,
-              ),
-              title: Text(l10n.settingsTour),
-              subtitle: Text(l10n.settingsTourSub),
-              trailing: const Icon(SolarIconsOutline.playCircle),
-              // Every tour, to pick one.
-              onTap: () => showTourMenu(context),
-            ),
-            ListTile(
-              key: const Key('settings-setup'),
-              leading: const Icon(
-                SolarIconsOutline.checklistMinimalistic,
-                color: AppTheme.primary,
-              ),
-              title: Text(l10n.setupTitle),
-              subtitle: Text(l10n.setupSettingsSub),
-              trailing: const Icon(SolarIconsOutline.altArrowRight),
-              onTap: () async {
-                final shop = context.read<AuthState>().shopId;
-                if (shop != null && shop.isNotEmpty) {
-                  await const SetupPrefs().setHidden(shop, false);
-                }
-                if (context.mounted) context.go('/dashboard');
-              },
-            ),
-          ],
-        ),
-        _MenuGroup(
-          title: l10n.setGroupShop,
-          children: [
-            item(
-              SettingsPage.shop,
-              SolarIconsOutline.shop_2,
-              l10n.shopDetailsTitle,
-            ),
-            item(
-              SettingsPage.printing,
-              SolarIconsOutline.billList,
-              l10n.setPrintDetails,
-              l10n.printDetailsSub,
-            ),
-            item(
-              SettingsPage.language,
-              SolarIconsOutline.globus,
-              l10n.language,
-              kLanguageNames[language],
-            ),
-          ],
-        ),
-        _MenuGroup(
-          title: l10n.setGroupMoney,
-          children: [
-            item(
-              SettingsPage.discounts,
-              SolarIconsOutline.sale,
-              l10n.setDiscounts,
-              settings.discountTypes.isEmpty
-                  ? l10n.setDiscountsNone
-                  : settings.discountTypes.entries
-                        .map((e) => '${e.key} ${e.value}%')
-                        .join(', '),
-            ),
-            item(
-              SettingsPage.rewards,
-              SolarIconsOutline.wallet,
-              l10n.setRewards,
-              settings.rewardEvery <= 0
-                  ? l10n.setRewardsOff
-                  : l10n.setRewardsRule(
-                      formatIndianNumber(settings.rewardEvery),
-                      '${settings.rewardPoints}',
-                      formatIndianNumber(settings.pointValue),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: TextField(
+            key: const Key('settings-search'),
+            controller: _search,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: l10n.settingsSearchHint,
+              prefixIcon: const Icon(SolarIconsOutline.magnifier),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      key: const Key('settings-search-clear'),
+                      tooltip: MaterialLocalizations.of(context)
+                          .deleteButtonTooltip,
+                      icon: const Icon(SolarIconsOutline.closeCircle),
+                      onPressed: () => setState(() {
+                        _search.clear();
+                        _query = '';
+                      }),
                     ),
             ),
-          ],
+            onChanged: (v) => setState(() => _query = v),
+          ),
         ),
-        _MenuGroup(
-          title: l10n.setGroupLists,
-          hint: l10n.listsGrowExplainer,
-          children: [
-            item(
-              SettingsPage.brands,
-              SolarIconsOutline.smartphone,
-              l10n.setBrandsModels,
-              l10n.setBrandsModelsCount(brands, settings.modelCount),
+        if (q.isEmpty)
+          ...groups
+        else if (found.isEmpty)
+          Padding(
+            key: const Key('settings-search-none'),
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              l10n.settingsSearchNone(_query.trim()),
+              textAlign: TextAlign.center,
             ),
-            item(
-              SettingsPage.memory,
-              SolarIconsOutline.cpu,
-              l10n.setMemory,
-              l10n.setMemoryCount(count(OptionKind.ram), count(OptionKind.rom)),
-            ),
-            for (final (kind, icon) in const [
-              (OptionKind.colours, SolarIconsOutline.palette),
-              (OptionKind.accessories, SolarIconsOutline.plugCircle),
-              (OptionKind.categories, SolarIconsOutline.widget),
-              (OptionKind.suppliers, SolarIconsOutline.delivery),
-              (OptionKind.expenseKinds, SolarIconsOutline.banknote),
-              (OptionKind.outsideLabour, SolarIconsOutline.handShake),
-            ])
-              item(
-                SettingsPage.forKind(kind)!,
-                icon,
-                optionKindLabel(context, kind),
-                l10n.setItemsCount(count(kind)),
-              ),
-          ],
-        ),
-        _MenuGroup(
-          title: l10n.setGroupRepairs,
-          children: [
-            item(
-              SettingsPage.problems,
-              SolarIconsOutline.dangerTriangle,
-              optionKindLabel(context, OptionKind.complaintTypes),
-              l10n.setItemsCount(count(OptionKind.complaintTypes)),
-            ),
-            item(
-              SettingsPage.locks,
-              SolarIconsOutline.lock,
-              optionKindLabel(context, OptionKind.lockTypes),
-              l10n.setItemsCount(count(OptionKind.lockTypes)),
-            ),
-            item(
-              SettingsPage.checklist,
-              SolarIconsOutline.checklist,
-              l10n.preDeliveryChecklist,
-              l10n.setItemsCount(settings.preDeliveryChecklist.length),
-            ),
-            item(
-              SettingsPage.warranty,
-              SolarIconsOutline.verifiedCheck,
-              l10n.repairWarranty,
-              settings.repairWarrantyDays == 0
-                  ? l10n.warrantyNone
-                  : l10n.warrantyDaysN(settings.repairWarrantyDays),
-            ),
-          ],
-        ),
-        _MenuGroup(
-          title: l10n.setGroupReminders,
-          children: [
-            item(
-              SettingsPage.reminders,
-              SolarIconsOutline.bellBing,
-              l10n.settingsReminders,
-              reminders == null
-                  ? null
-                  : reminders.on
-                  ? MaterialLocalizations.of(context).formatTimeOfDay(
-                      TimeOfDay(hour: reminders.hour, minute: reminders.minute),
-                    )
-                  : l10n.remindersOff,
-            ),
-          ],
-        ),
-        _MenuGroup(
-          title: l10n.setGroupPrinting,
-          children: [
-            item(
-              SettingsPage.papers,
-              SolarIconsOutline.documentText,
-              l10n.setPapers,
-              l10n.setPapersSub,
-            ),
-            item(
-              SettingsPage.labelDesign,
-              SolarIconsOutline.tag,
-              l10n.setLabelDesign,
-              l10n.setLabelDesignSub,
-            ),
-            item(
-              SettingsPage.printer,
-              SolarIconsOutline.printer,
-              l10n.labelPrinter,
-              printer == null
-                  ? null
-                  : printer.usesBluetooth
-                  ? printer.name
-                  : l10n.lpNone,
-            ),
-          ],
-        ),
-        _MenuGroup(
-          title: l10n.setGroupStaff,
-          children: [
-            // Margins are the owner's unless they say otherwise.
-            SwitchListTile(
-              key: const Key('staff-see-costs'),
-              secondary: const Icon(
-                SolarIconsOutline.eye,
-                color: AppTheme.primary,
-              ),
-              title: Text(l10n.staffSeeCostsTitle),
-              subtitle: Text(
-                settings.staffSeeCosts
-                    ? l10n.staffSeeCostsOnHint
-                    : l10n.staffSeeCostsHint,
-              ),
-              value: settings.staffSeeCosts,
-              onChanged: (v) =>
-                  context.read<SettingsRepository>().setStaffSeeCosts(v),
-            ),
-            // Always here: on by default, the owner switches it off or on
-            // on its own page (owner's choice, 1 Dec).
-            if (_hasAttendance(context))
-              item(
-                SettingsPage.attendance,
-                SolarIconsOutline.userCheckRounded,
-                l10n.navAttendance,
-              ),
-          ],
-        ),
-        _MenuGroup(
-          title: l10n.setGroupOnline,
-          children: [
-            item(
-              SettingsPage.web,
-              SolarIconsOutline.globus,
-              l10n.publicWebAddressTitle,
-              settings.publicWebAddress.isEmpty
-                  ? null
-                  : settings.publicWebAddress,
-            ),
-          ],
-        ),
+          )
+        else
+          _MenuGroup(title: l10n.settingsSearchFound, children: found),
         // Which APK this phone has: the GitHub build number.
         Text(
           appBuildLine(l10n),

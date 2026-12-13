@@ -9177,4 +9177,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get tourPrinter1B =>
       'इस फ़ोन का ब्लूटूथ प्रिंटर यहाँ चुनें। दुकान के बाकी फ़ोन अपना चुनते हैं; स्टिकर का डिज़ाइन सबके लिए एक ही है।';
+
+  @override
+  String get settingsSearchHint => 'सेटिंग में खोजें';
+
+  @override
+  String settingsSearchNone(String query) {
+    return '“$query” वाली कोई सेटिंग नहीं';
+  }
+
+  @override
+  String get settingsSearchFound => 'मिली सेटिंग';
 }

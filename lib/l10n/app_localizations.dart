@@ -15824,6 +15824,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick this phone\'s Bluetooth printer here. Other phones in the shop choose their own; the sticker design is the same for everyone.'**
   String get tourPrinter1B;
+
+  /// Settings search
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchHint;
+
+  /// Settings search
+  ///
+  /// In en, this message translates to:
+  /// **'No setting has “{query}”'**
+  String settingsSearchNone(String query);
+
+  /// Settings search
+  ///
+  /// In en, this message translates to:
+  /// **'Found'**
+  String get settingsSearchFound;
 }
 
 class _AppLocalizationsDelegate

@@ -62,6 +62,37 @@ Future<void> addVia(WidgetTester tester, String fieldKey, String value) async {
 
 void main() {
   group('the menu', () {
+    testWidgets('a search finds a setting in any group, and says when none', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+      final box = find.byKey(const Key('settings-search'));
+      expect(box, findsOneWidget);
+
+      await tester.enterText(box, 'warranty');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('settings-warranty')), findsOneWidget);
+      expect(find.byKey(const Key('settings-brands')), findsNothing);
+
+      // A group's name finds every row in it.
+      await tester.enterText(box, 'money');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('settings-discounts')), findsOneWidget);
+      expect(find.byKey(const Key('settings-rewards')), findsOneWidget);
+      expect(find.byKey(const Key('settings-warranty')), findsNothing);
+
+      // Nothing has the words: it says so, not an empty page.
+      await tester.enterText(box, 'zzzz');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('settings-search-none')), findsOneWidget);
+
+      // Cleared: every group is back.
+      await tester.tap(find.byKey(const Key('settings-search-clear')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('settings-brands')), findsOneWidget);
+      expect(find.byKey(const Key('settings-warranty')), findsOneWidget);
+    });
+
     testWidgets('says the lists grow by themselves', (tester) async {
       await pumpSettings(tester);
       expect(find.textContaining('is added to the list'), findsOneWidget);

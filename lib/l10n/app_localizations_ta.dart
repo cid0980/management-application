@@ -9332,4 +9332,15 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get tourPrinter1B =>
       'இந்த போனின் Bluetooth அச்சுப்பொறியை இங்கே தேர்வுசெய்யுங்கள். கடையின் மற்ற போன்கள் தங்களுடையதைத் தேர்வுசெய்யும்; ஸ்டிக்கர் வடிவமைப்பு எல்லோருக்கும் ஒன்றே.';
+
+  @override
+  String get settingsSearchHint => 'அமைப்புகளில் தேடு';
+
+  @override
+  String settingsSearchNone(String query) {
+    return '“$query” உள்ள அமைப்பு இல்லை';
+  }
+
+  @override
+  String get settingsSearchFound => 'கிடைத்தவை';
 }
