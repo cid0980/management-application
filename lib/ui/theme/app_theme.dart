@@ -342,10 +342,27 @@ abstract final class AppTheme {
         ),
         clipBehavior: Clip.antiAlias,
       ),
+      // The message that slides up after a save or a refusal: a white card
+      // like the rest of the app (not a black box), curved like the cards,
+      // lifted off the page by its shadow and a thin edge, with room for a
+      // long Tamil or Hindi line. Look only: every message, its timing and
+      // its button stay as each page sets them (owner, 2026-12-14).
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: text,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
+        backgroundColor: surface,
+        elevation: 8,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(cardRadius),
+          side: const BorderSide(color: borderSubtle),
+        ),
+        insetPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: text,
+          fontWeight: FontWeight.w500,
+          height: 1.35,
+        ),
+        actionTextColor: ShopColors.light.good,
+        closeIconColor: textSecondary,
       ),
     );
   }
