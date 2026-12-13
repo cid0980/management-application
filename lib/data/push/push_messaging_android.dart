@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/common/dates.dart';
 import '../../domain/reminders/push_status.dart';
@@ -68,6 +69,19 @@ class PushMessaging extends ChangeNotifier {
       final messaging = FirebaseMessaging.instance;
       final allowed = await messaging.requestPermission();
       if (allowed.authorizationStatus == AuthorizationStatus.denied) return;
+      // The last ID this phone filed is filed again first. The server used
+      // to delete these by mistake (it sent them as old-style tokens, FCM
+      // refused, and it took that for a dead phone), and the plugin reports
+      // an ID only when it registers, which may not be on every start.
+      final known = await _lastFiled();
+      if (known.isNotEmpty) {
+        try {
+          await _save(known);
+          _token = known;
+        } catch (_) {
+          // Offline: onRegistered below files it when it comes.
+        }
+      }
       // The phone's token arrives here — the first time, and again whenever
       // Firebase issues a new one. Each is filed under this shop, and the one
       // it replaces is taken off.
@@ -77,6 +91,7 @@ class PushMessaging extends ChangeNotifier {
         try {
           await _save(fresh);
           _token = fresh;
+          _remember(fresh);
           if (old != null) await _ref(old).delete();
         } catch (_) {
           // Filed next time the app starts.
@@ -110,6 +125,25 @@ class PushMessaging extends ChangeNotifier {
       // No push on this phone: the app works, and still tells people
       // itself while it is open.
       _token = null;
+    }
+  }
+
+  static const _filedKey = 'push.filedId';
+
+  /// The installation ID this phone last filed; empty when none.
+  Future<String> _lastFiled() async {
+    try {
+      return (await SharedPreferencesAsync().getString(_filedKey)) ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  void _remember(String id) {
+    try {
+      SharedPreferencesAsync().setString(_filedKey, id).ignore();
+    } catch (_) {
+      // Filed again when the plugin next reports it.
     }
   }
 

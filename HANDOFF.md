@@ -85,6 +85,17 @@ firebase deploy --only hosting                       # once, and after editing h
   which needs nothing. Tested against the rules in
   `test/rules/rate_page.test.mjs`.
 
+- **Push notifications when the app is closed** come only from the
+  functions in `functions/`, so they must be deployed (`firebase deploy
+  --only functions`); Cloud Functions need the Blaze (pay as you go) plan.
+  The phones file a Firebase Installation ID (firebase_messaging 17), which
+  the function must send as `fid`, not `token`: sent as a token, FCM refused
+  it and the old function deleted the phone as dead, so nobody heard
+  anything with the app closed. Fixed in `functions/deliver.js`; after
+  deploying it, open the app once on each phone so it files its ID again.
+  The function's region (`asia-south1` in `functions/index.js`, or the
+  `FM_REGION` variable) must match the Firestore database's location.
+
 - **Not yet confirmed deployed:** the latest `firestore.rules` (the shop
   settings allow-list includes `printLooks`, line ~297). Deploy the rules once
   so the server matches the code.
@@ -96,7 +107,8 @@ firebase emulators:exec --only firestore,storage --project fm-shop-rules-test "c
 # exact commands: test/rules/README.md
 ```
 
-- Functions tests: `cd functions && npm install && npm test`.
+- Functions tests (need the Firestore emulator, else most are skipped):
+  `cd functions && npm install && cd .. && firebase emulators:exec --only firestore --project demo-fm-push "cd functions && npm test"`.
 
 ## 5. Signing (important before real users)
 

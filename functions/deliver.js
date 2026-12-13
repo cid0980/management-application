@@ -9,6 +9,28 @@ const news = require('./news');
 // phone_reminders_android.dart: 'repair-assigned').
 const CHANNEL = 'repair-assigned';
 
+// FCM sends at most this many messages in one call.
+const BATCH = 500;
+
+// What a phone filed in pushTokens is one of two things. The app (with
+// firebase_messaging 17) files its Firebase Installation ID: 22 letters, no
+// colon. An older app filed a registration token, which always has a colon
+// ("<installation id>:APA91b..."). Each goes in its own field: an
+// installation ID sent as a token is refused by FCM, and was then taken for a
+// dead phone and deleted, so a closed app never heard anything.
+function targetOf(value) {
+  const v = String(value);
+  return v.includes(':') ? { token: v } : { fid: v };
+}
+
+// Only these mean the phone is gone for good. A refused message
+// ("invalid-registration-token" is also what FCM says for a bad request)
+// does not delete anybody's phone.
+const GONE = new Set([
+  'messaging/registration-token-not-registered',
+  'messaging/installation-id-not-registered',
+]);
+
 function makeDeliver({ db, messaging, serverTime, logger }) {
   const dataOf = (snap) => {
     if (!snap || !snap.exists) return null;
@@ -75,24 +97,28 @@ function makeDeliver({ db, messaging, serverTime, logger }) {
       const targets = await tokensOf(shopId, uids);
       if (targets.length === 0) continue;
       const { title, body } = news.render(item, lang);
-      const res = await messaging.sendEachForMulticast({
-        tokens: targets.map((t) => t.token),
+      const base = {
         notification: { title, body },
-        data: { route: item.route, kind: item.kind },
+        data: { route: String(item.route || ''), kind: String(item.kind || '') },
         android: {
           priority: 'high',
           notification: { channelId: CHANNEL, tag: item.key },
         },
-      });
-      // A token the phone no longer answers to is dropped, so the list does
-      // not grow for ever.
+      };
+      const messages = targets.map((t) => ({ ...base, ...targetOf(t.token) }));
+      const res = { successCount: 0, failureCount: 0, responses: [] };
+      for (let i = 0; i < messages.length; i += BATCH) {
+        const part = await messaging.sendEach(messages.slice(i, i + BATCH));
+        res.successCount += part.successCount;
+        res.failureCount += part.failureCount;
+        res.responses.push(...part.responses);
+      }
+      // A phone that is gone for good is dropped, so the list does not grow
+      // for ever.
       const stale = [];
       res.responses.forEach((r, i) => {
         const code = r.error && r.error.code;
-        if (
-          code === 'messaging/registration-token-not-registered' ||
-          code === 'messaging/invalid-registration-token'
-        ) {
+        if (GONE.has(code)) {
           stale.push(targets[i].ref.delete());
         } else if (r.error) {
           logger.warn('push failed', { shopId, kind: item.kind, code });
@@ -119,4 +145,4 @@ function makeDeliver({ db, messaging, serverTime, logger }) {
   return { deliver, dataOf, recipients, tokensOf };
 }
 
-module.exports = { makeDeliver, CHANNEL };
+module.exports = { makeDeliver, CHANNEL, targetOf };
