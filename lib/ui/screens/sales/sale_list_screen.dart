@@ -120,10 +120,11 @@ class _SaleListScreenState extends State<SaleListScreen> {
                 children: [
                   for (final (label, tab, colour)
                       in <(String, SaleStatus?, Color?)>[
+                        // All first in every filter bar (owner, 2026-12-12).
+                        (l10n.all, null, null),
                         (l10n.completedStatus, SaleStatus.completed, c.good),
                         (l10n.drafts, SaleStatus.draft, c.wait),
                         (l10n.cancelledStatus, SaleStatus.cancelled, c.done),
-                        (l10n.all, null, null),
                       ])
                     CountChip(
                       label: label,

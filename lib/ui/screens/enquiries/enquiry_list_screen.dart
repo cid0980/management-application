@@ -75,7 +75,11 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
             child: ChipRow(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
-                for (final tab in EnquiryTab.values)
+                // All first in every filter bar (owner, 2026-12-12).
+                for (final tab in [
+                  EnquiryTab.all,
+                  ...EnquiryTab.values.where((t) => t != EnquiryTab.all),
+                ])
                   CountChip(
                     label: enquiryTabLabel(context, tab),
                     count: counts[tab],

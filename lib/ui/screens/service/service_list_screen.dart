@@ -119,7 +119,13 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
       myUid: myUid,
     );
     // My jobs right after Open: a technician's own list, soonest first.
-    final tabs = [kTabs.first, kMineTab, ...kTabs.skip(1)];
+    // All first in every filter bar (owner, 2026-12-12); Open still opens.
+    final tabs = [
+      'All',
+      kTabs.first,
+      kMineTab,
+      ...kTabs.skip(1).where((t) => t != 'All'),
+    ];
     String tabLabel(String t) =>
         t == kMineTab ? l10n.tabMyJobs : serviceStatusLabel(context, t);
     // The chips use shorter names, so more of them fit across (the design).

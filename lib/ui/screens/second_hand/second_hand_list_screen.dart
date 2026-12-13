@@ -113,7 +113,12 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
                   child: _Segments(
                     key: const Key('mobiles-tabs'),
                     children: [
-                      for (final t in StockTab.values)
+                      // All first in every filter bar (owner, 2026-12-12).
+                      for (final t in const [
+                        StockTab.all,
+                        StockTab.available,
+                        StockTab.sold,
+                      ])
                         _Segment(
                           key: Key('stock-tab-${t.name}'),
                           label: stockTabLabel(context, t),
