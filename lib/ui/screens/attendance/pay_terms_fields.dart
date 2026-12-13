@@ -129,6 +129,7 @@ class PayTermsFields extends StatelessWidget {
     required this.shop,
     required this.onChanged,
     this.error,
+    this.amountRequired = true,
   });
 
   final PayTermsDraft draft;
@@ -141,6 +142,10 @@ class PayTermsFields extends StatelessWidget {
 
   /// Said under the amount.
   final String? error;
+
+  /// Whether the amount must be filled. Inviting somebody, pay is optional
+  /// (set it later), so no star there.
+  final bool amountRequired;
 
   static const _halfDayShop = -1;
 
@@ -260,7 +265,7 @@ class PayTermsFields extends StatelessWidget {
               PayBasis.monthly => l10n.payAmountMonthly,
               PayBasis.daily => l10n.payAmountDaily,
               PayBasis.hourly => l10n.payAmountHourly,
-            }, required: true),
+            }, required: amountRequired),
             prefixIcon: const Icon(Icons.currency_rupee, size: 20),
             errorText: error,
             errorMaxLines: 3,

@@ -305,6 +305,8 @@ class StaffScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 PayTermsFields(
                   draft: draft,
+                  // Pay is optional here: the heading says so.
+                  amountRequired: false,
                   shop: pay.rules,
                   error: payError,
                   onChanged: () => setState(() => payError = null),
