@@ -9319,4 +9319,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupProductsWhy => 'Sell from stock and see what is running low';
+
+  @override
+  String get deleteConfirmWithGoogle =>
+      'Tap Delete for ever, then pick your Google account to confirm.';
 }

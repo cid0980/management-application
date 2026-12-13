@@ -15668,6 +15668,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sell from stock and see what is running low'**
   String get setupProductsWhy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Delete for ever, then pick your Google account to confirm.'**
+  String get deleteConfirmWithGoogle;
 }
 
 class _AppLocalizationsDelegate

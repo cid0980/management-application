@@ -9083,4 +9083,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get setupProductsWhy => 'स्टॉक से बेचें और देखें क्या कम हो रहा है';
+
+  @override
+  String get deleteConfirmWithGoogle =>
+      'हमेशा के लिए हटाएँ दबाएं, फिर पुष्टि के लिए अपना Google खाता चुनें।';
 }

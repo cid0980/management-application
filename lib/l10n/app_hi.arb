@@ -2589,5 +2589,6 @@
   "setupCustomers": "अपने ग्राहक जोड़ें",
   "setupCustomersWhy": "फोन के कॉन्टैक्ट या किसी फाइल से",
   "setupProducts": "अपने प्रोडक्ट जोड़ें",
-  "setupProductsWhy": "स्टॉक से बेचें और देखें क्या कम हो रहा है"
+  "setupProductsWhy": "स्टॉक से बेचें और देखें क्या कम हो रहा है",
+  "deleteConfirmWithGoogle": "हमेशा के लिए हटाएँ दबाएं, फिर पुष्टि के लिए अपना Google खाता चुनें।"
 }

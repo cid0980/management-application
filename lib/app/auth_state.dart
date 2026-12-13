@@ -93,6 +93,14 @@ const Map<String, String> kAuthMessages = {
   'operation-not-allowed': 'Email sign-in is not switched on for this app yet',
 };
 
+/// Deleting a Google login: the Google sheet was closed, nothing deleted.
+const kGoogleCheckClosed =
+    'The Google check was closed, so nothing was deleted';
+
+/// Deleting a Google login: another Google account was picked.
+const kGoogleWrongAccount =
+    'Pick the same Google account you sign in with to delete it';
+
 /// What to say when "Continue with Google" fails: never Firebase's wording.
 String googleErrorFor(String code) {
   debugPrint('Google sign-in refused: $code');
@@ -710,7 +718,18 @@ class AuthState extends ChangeNotifier {
     }
   }
 
-  Future<String?> deleteAccount({required String password}) async {
+  /// Whether this login has a password to confirm a deletion with. A login
+  /// made with "Continue with Google" has none: it confirms with Google.
+  /// True when there is no Firebase (the app on its own, tests).
+  bool get signsInWithPassword {
+    final current = auth?.currentUser;
+    if (current == null) return true;
+    final providers = current.providerData.map((p) => p.providerId).toSet();
+    return providers.contains('password') ||
+        !providers.contains(GoogleAuthProvider.PROVIDER_ID);
+  }
+
+  Future<String?> deleteAccount({String password = ''}) async {
     final a = auth;
     final db = firestore;
     if (a == null || db == null) {
@@ -722,12 +741,43 @@ class AuthState extends ChangeNotifier {
 
     final email = current.email;
     try {
-      if (email != null && email.isNotEmpty) {
+      if (!signsInWithPassword) {
+        // A Google login has no password: Firebase asks for a fresh Google
+        // sign-in before it deletes. Without this, a Google user typed
+        // something, was told "That password is not right", and could never
+        // delete the account (a Google Play requirement).
+        final inApp = await inAppGoogleSignIn();
+        switch (inApp.outcome) {
+          case InAppGoogleOutcome.token:
+            await current.reauthenticateWithCredential(
+              GoogleAuthProvider.credential(idToken: inApp.idToken),
+            );
+          case InAppGoogleOutcome.canceled:
+            return kGoogleCheckClosed;
+          case InAppGoogleOutcome.unavailable:
+            await current.reauthenticateWithProvider(
+              GoogleAuthProvider()..addScope('email'),
+            );
+        }
+      } else if (email != null && email.isNotEmpty) {
         await current.reauthenticateWithCredential(
           EmailAuthProvider.credential(email: email, password: password),
         );
       }
     } on FirebaseAuthException catch (e) {
+      if (!signsInWithPassword) {
+        const closed = {
+          'canceled',
+          'cancelled',
+          'web-context-canceled',
+          'web-context-cancelled',
+          'user-cancelled',
+        };
+        if (closed.contains(e.code)) return kGoogleCheckClosed;
+        // A different Google account was picked than this login's.
+        if (e.code == 'user-mismatch') return kGoogleWrongAccount;
+        return googleErrorFor(e.code);
+      }
       // Only the password was typed here: say that, not "email and
       // password" (fix prompt 108, A8).
       if (const {

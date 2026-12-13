@@ -239,7 +239,8 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
 
   Future<void> _delete() async {
     final l10n = context.l10n;
-    if (_password.text.isEmpty) {
+    final withGoogle = !widget.auth.signsInWithPassword;
+    if (!withGoogle && _password.text.isEmpty) {
       setState(() => _error = l10n.passwordNeededToDelete);
       return;
     }
@@ -314,30 +315,43 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           ),
           ..._consequence(context),
           const SizedBox(height: 16),
-          TextField(
-            key: const Key('delete-account-password'),
-            controller: _password,
-            obscureText: !_show,
-            enableSuggestions: false,
-            autocorrect: false,
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
-            decoration: InputDecoration(
-              labelText: l10n.passwordToConfirm,
-              errorText: _error,
-              errorMaxLines: 4,
-              suffixIcon: boxIcon(
-                IconButton(
-                  tooltip: _show ? l10n.hidePassword : l10n.showPassword,
-                  icon: Icon(
-                    _show ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
+          // A Google login has no password: it confirms with Google.
+          if (!widget.auth.signsInWithPassword) ...[
+            Text(
+              l10n.deleteConfirmWithGoogle,
+              key: const Key('delete-account-google'),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!, style: TextStyle(color: error)),
+            ],
+          ] else
+            TextField(
+              key: const Key('delete-account-password'),
+              controller: _password,
+              obscureText: !_show,
+              enableSuggestions: false,
+              autocorrect: false,
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+              decoration: InputDecoration(
+                labelText: l10n.passwordToConfirm,
+                errorText: _error,
+                errorMaxLines: 4,
+                suffixIcon: boxIcon(
+                  IconButton(
+                    tooltip: _show ? l10n.hidePassword : l10n.showPassword,
+                    icon: Icon(
+                      _show
+                          ? SolarIconsOutline.eyeClosed
+                          : SolarIconsOutline.eye,
+                    ),
+                    onPressed: () => setState(() => _show = !_show),
                   ),
-                  onPressed: () => setState(() => _show = !_show),
                 ),
               ),
             ),
-          ),
         ],
       ),
       actions: [

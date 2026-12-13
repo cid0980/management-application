@@ -9234,4 +9234,8 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get setupProductsWhy =>
       'ஸ்டாக்கில் இருந்து விற்று, குறைவதைப் பார்க்கலாம்';
+
+  @override
+  String get deleteConfirmWithGoogle =>
+      'நிரந்தரமாக நீக்கு என்பதைத் தட்டி, உறுதிசெய்ய உங்கள் Google கணக்கைத் தேர்வுசெய்யவும்.';
 }

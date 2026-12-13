@@ -10474,5 +10474,9 @@
   "setupProductsWhy": "Sell from stock and see what is running low",
   "@setupProductsWhy": {
     "description": "UI text"
+  },
+  "deleteConfirmWithGoogle": "Tap Delete for ever, then pick your Google account to confirm.",
+  "@deleteConfirmWithGoogle": {
+    "description": "UI text"
   }
 }

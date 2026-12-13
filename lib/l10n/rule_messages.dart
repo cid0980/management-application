@@ -652,6 +652,14 @@ const Map<String, (String, String)> kRuleTranslations = {
     'Firestore-ஐ அடைய முடியவில்லை. செயலி போனில் உள்ள நகலில் தொடர்ந்து வேலை செய்யும்.',
     'Firestore तक नहीं पहुँच पा रहे। ऐप फ़ोन की कॉपी पर काम करता रहेगा।',
   ),
+  'The Google check was closed, so nothing was deleted': (
+    'Google சரிபார்ப்பு மூடப்பட்டது, எதுவும் நீக்கப்படவில்லை',
+    'Google जांच बंद हो गई, कुछ भी नहीं हटाया गया',
+  ),
+  'Pick the same Google account you sign in with to delete it': (
+    'நீக்க, நீங்கள் உள்நுழையும் அதே Google கணக்கைத் தேர்வுசெய்யவும்',
+    'हटाने के लिए वही Google खाता चुनें जिससे आप साइन इन करते हैं',
+  ),
   'That password is not right': (
     'அந்தக் கடவுச்சொல் சரியில்லை',
     'वह पासवर्ड सही नहीं है',
