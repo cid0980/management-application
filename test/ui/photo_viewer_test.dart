@@ -35,6 +35,10 @@ void main() {
     PhotoBytes.instance.remember(_ref, _png);
     router.go('/service/$id');
     await tester.pumpAndSettle();
+    // The photos' section starts folded (layout B).
+    await tester.ensureVisible(find.byKey(const Key('fold-photos')));
+    await tester.tap(find.byKey(const Key('fold-photos')));
+    await tester.pumpAndSettle();
   }
 
   testWidgets('one tap opens a photo full screen, with its details', (

@@ -31,6 +31,9 @@ import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/service/hand_over_page.dart';
 import 'package:fm_shop/ui/screens/service/service_detail_screen.dart';
+
+import '../folds.dart';
+
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
 import 'package:fm_shop/ui/screens/service/service_list_screen.dart';
 
@@ -75,6 +78,7 @@ Future<InMemoryServiceStore> pumpService(
   bool isAdmin = false,
   DraftStore? drafts,
   List<SecondHandDevice> stock = const [],
+  bool openAll = true,
 }) async {
   tester.view.physicalSize = const Size(520, 3200);
   tester.view.devicePixelRatio = 1.0;
@@ -120,6 +124,10 @@ Future<InMemoryServiceStore> pumpService(
     ),
   );
   await tester.pumpAndSettle();
+  // The job page's sections start folded (layout B); these tests reach into
+  // them, so they open them all first. 'the job page starts folded' checks
+  // the folding itself.
+  if (screen is ServiceDetailScreen && openAll) await openFolds(tester);
   return service;
 }
 
@@ -138,6 +146,43 @@ Future<void> tapTab(WidgetTester tester, String label) =>
     tapChip(tester, label);
 
 void main() {
+  testWidgets('the job page starts folded, like the handset page', (
+    tester,
+  ) async {
+    await pumpService(
+      tester,
+      const ServiceDetailScreen(id: 'a'),
+      seed: [_o('a')],
+      openAll: false,
+    );
+    // The job's summary over the top panel; the cards that are worked
+    // from stay open.
+    expect(find.byKey(const Key('repair-summary')), findsOneWidget);
+    expect(find.text('Suresh'), findsOneWidget); // the technician's fold
+    for (final name in [
+      'lock',
+      'technician',
+      'money',
+      'device',
+      'complaints',
+      'photos',
+      'schedule',
+    ]) {
+      expect(find.byKey(Key('fold-$name')), findsOneWidget, reason: name);
+    }
+    expect(find.byKey(const Key('repair-money')), findsNothing);
+    expect(find.byKey(const Key('technician-card')), findsNothing);
+
+    // A tap opens one section; its arrow folds it again.
+    await tester.tap(find.byKey(const Key('fold-money')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('repair-money')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('fold-money-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('repair-money')), findsNothing);
+    expect(find.byKey(const Key('fold-money')), findsOneWidget);
+  });
+
   group('the list', () {
     testWidgets('a job finished last month is not shown as an alarm', (
       tester,
@@ -1120,6 +1165,8 @@ void main() {
           const ServiceDetailScreen(id: 'a'),
           seed: [_o('a', status: status)],
           isAdmin: true,
+          // As the page opens: its sections folded.
+          openAll: false,
         );
         expectButtonBudget(
           tester,
