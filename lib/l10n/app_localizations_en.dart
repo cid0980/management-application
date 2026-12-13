@@ -9177,4 +9177,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ratePageOffline =>
       'No internet, so the link was not sent. Try again, or let the customer rate on this phone.';
+
+  @override
+  String get ratingsByTechnician => 'By technician';
+
+  @override
+  String get ratingsNoTechnician => 'No technician named';
+
+  @override
+  String ratingsShowingFor(String name) {
+    return 'Ratings for $name';
+  }
+
+  @override
+  String get ratingsTapToFilter => 'Tap a name to see only their ratings.';
 }

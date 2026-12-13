@@ -9088,4 +9088,19 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get ratePageOffline =>
       'இணையம் இல்லை, அதனால் இணைப்பு அனுப்பப்படவில்லை. மீண்டும் முயலவும், அல்லது இந்த ஃபோனிலேயே மதிப்பிடச் சொல்லுங்கள்.';
+
+  @override
+  String get ratingsByTechnician => 'டெக்னீஷியன் வாரியாக';
+
+  @override
+  String get ratingsNoTechnician => 'டெக்னீஷியன் பெயர் இல்லை';
+
+  @override
+  String ratingsShowingFor(String name) {
+    return '$name பெற்ற மதிப்பீடுகள்';
+  }
+
+  @override
+  String get ratingsTapToFilter =>
+      'ஒருவரின் மதிப்பீடுகளை மட்டும் பார்க்க அவர் பெயரைத் தட்டவும்.';
 }

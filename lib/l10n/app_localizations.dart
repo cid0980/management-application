@@ -15422,6 +15422,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No internet, so the link was not sent. Try again, or let the customer rate on this phone.'**
   String get ratePageOffline;
+
+  /// No description provided for @ratingsByTechnician.
+  ///
+  /// In en, this message translates to:
+  /// **'By technician'**
+  String get ratingsByTechnician;
+
+  /// No description provided for @ratingsNoTechnician.
+  ///
+  /// In en, this message translates to:
+  /// **'No technician named'**
+  String get ratingsNoTechnician;
+
+  /// No description provided for @ratingsShowingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings for {name}'**
+  String ratingsShowingFor(String name);
+
+  /// No description provided for @ratingsTapToFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a name to see only their ratings.'**
+  String get ratingsTapToFilter;
 }
 
 class _AppLocalizationsDelegate

@@ -177,4 +177,63 @@ void main() {
     final sorted = sortedForAdmin([base, old, recent]);
     expect(sorted.map((r) => r.stars), [2, 4, null]);
   });
+
+  group('ratings by technician', () {
+    Rating r(String order, [int? stars]) => Rating(
+      token: 't-$order-${stars ?? 0}',
+      shopId: 's1',
+      orderId: order,
+      stars: stars,
+    );
+    ServiceOrder job(String id, {String tech = '', String uid = ''}) =>
+        ServiceOrder(
+          id: id,
+          orderNumber: id,
+          customerName: 'A',
+          customerPhone: '9876543210',
+          brand: 'Apple',
+          model: 'iPhone 11',
+          technician: tech,
+          technicianUid: uid,
+        );
+
+    test('the account counts, not the spelling: one person stays one', () {
+      expect(technicianKey(job('a', tech: 'Kumar', uid: 'u1')), 'uid:u1');
+      expect(technicianKey(job('a', tech: '  Kumar   S ')), 'name:kumar s');
+      expect(
+        technicianKey(job('a', tech: 'kumar s')),
+        technicianKey(job('b', tech: 'Kumar  S')),
+      );
+      expect(technicianKey(job('a')), '');
+      expect(technicianKey(null), '');
+    });
+
+    test('grouped per technician, best average first, nobody named last', () {
+      final jobs = {
+        'o1': job('o1', tech: 'Kumar', uid: 'u1'),
+        'o2': job('o2', tech: 'Kumar', uid: 'u1'),
+        'o3': job('o3', tech: 'Selvi'),
+        'o4': job('o4'),
+        'o5': job('o5', tech: 'selvi'),
+      };
+      final groups = ratingsByTechnician([
+        r('o1', 3),
+        r('o2', 4),
+        r('o3', 5),
+        r('o4', 5),
+        r('o5'),
+        r('gone', 1),
+      ], (id) => jobs[id]);
+      expect([for (final g in groups) g.key], ['name:selvi', 'uid:u1', '']);
+      expect(groups[0].name, 'Selvi');
+      expect(groups[0].summary.average, 5);
+      expect(groups[0].summary.sent, 2);
+      expect(groups[0].summary.answered, 1);
+      expect(groups[1].name, 'Kumar');
+      expect(groups[1].summary.average, 3.5);
+      // A job with nobody on it and a job that is gone: no name to give.
+      expect(groups[2].name, '');
+      expect(groups[2].ratings.length, 2);
+    });
+  });
 }

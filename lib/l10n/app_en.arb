@@ -10338,5 +10338,10 @@
   "rateLinkTitle": "Send a link on WhatsApp",
   "rateLinkHelp": "They rate later, from their own phone.",
   "ratePageNotUp": "Rating links are not set up yet, so nothing was sent. Let the customer rate on this phone instead.",
-  "ratePageOffline": "No internet, so the link was not sent. Try again, or let the customer rate on this phone."
+  "ratePageOffline": "No internet, so the link was not sent. Try again, or let the customer rate on this phone.",
+  "ratingsByTechnician": "By technician",
+  "ratingsNoTechnician": "No technician named",
+  "ratingsShowingFor": "Ratings for {name}",
+  "@ratingsShowingFor": {"placeholders": {"name": {"type": "String"}}},
+  "ratingsTapToFilter": "Tap a name to see only their ratings."
 }

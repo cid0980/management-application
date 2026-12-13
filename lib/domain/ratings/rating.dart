@@ -281,3 +281,73 @@ List<Rating> sortedForAdmin(Iterable<Rating> ratings) {
     ..sort((a, b) => byTime(a.createdAt, b.createdAt));
   return [...answered, ...waiting];
 }
+
+/// ONE TECHNICIAN'S RATINGS (owner: "rating should be on the technician who
+/// repaired it").
+///
+/// A rating belongs to the job, and the job names its technician: so the
+/// technician is read from the repair when ratings are shown, not written
+/// on the rating. The customer's page therefore never carries a staff name,
+/// and ratings asked before this existed count too.
+class TechnicianRatings {
+  const TechnicianRatings({
+    required this.key,
+    required this.name,
+    required this.ratings,
+  });
+
+  /// Who, as one key: the account when the job has one, else the name as
+  /// typed (case and spaces ignored); empty for "no technician".
+  final String key;
+
+  /// The name to show; empty for "no technician".
+  final String name;
+  final List<Rating> ratings;
+
+  RatingSummary get summary => summarize(ratings);
+}
+
+/// The key a job's technician is counted under.
+String technicianKey(ServiceOrder? order) {
+  if (order == null) return '';
+  if (order.technicianUid.trim().isNotEmpty) {
+    return 'uid:${order.technicianUid.trim()}';
+  }
+  final name = order.technician.trim().toLowerCase().replaceAll(
+    RegExp(r'\s+'),
+    ' ',
+  );
+  return name.isEmpty ? '' : 'name:$name';
+}
+
+/// [ratings] grouped by the technician of each job ([orderOf] finds the
+/// job; null when it is not known). Best average first among those with
+/// answers, then by how many answered; "no technician" last.
+List<TechnicianRatings> ratingsByTechnician(
+  Iterable<Rating> ratings,
+  ServiceOrder? Function(String orderId) orderOf,
+) {
+  final groups = <String, List<Rating>>{};
+  final names = <String, String>{};
+  for (final r in ratings) {
+    final order = orderOf(r.orderId);
+    final key = technicianKey(order);
+    groups.putIfAbsent(key, () => []).add(r);
+    final name = order?.technician.trim() ?? '';
+    if (key.isNotEmpty && name.isNotEmpty) names.putIfAbsent(key, () => name);
+  }
+  final out = [
+    for (final e in groups.entries)
+      TechnicianRatings(key: e.key, name: names[e.key] ?? '', ratings: e.value),
+  ];
+  out.sort((a, b) {
+    if (a.key.isEmpty != b.key.isEmpty) return a.key.isEmpty ? 1 : -1;
+    final x = a.summary, y = b.summary;
+    final byAvg = (y.average ?? -1).compareTo(x.average ?? -1);
+    if (byAvg != 0) return byAvg;
+    final byCount = y.answered.compareTo(x.answered);
+    if (byCount != 0) return byCount;
+    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  });
+  return out;
+}

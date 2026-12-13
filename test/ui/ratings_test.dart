@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/rating_page.dart';
 import 'package:fm_shop/data/rating_repository.dart';
+import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/ui/screens/ratings/rating_button.dart';
 import 'package:fm_shop/domain/ratings/rating.dart';
@@ -14,8 +15,15 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/ratings/rate_screen.dart';
 import 'package:fm_shop/ui/screens/ratings/ratings_screen.dart';
 
-ServiceOrder _order(String id, {String status = 'Completed'}) => ServiceOrder(
+ServiceOrder _order(
+  String id, {
+  String status = 'Completed',
+  String technician = '',
+  String technicianUid = '',
+}) => ServiceOrder(
   id: id,
+  technician: technician,
+  technicianUid: technicianUid,
   orderNumber: 'SO-$id',
   customerName: 'Ravi Kumar',
   customerPhone: '9876543210',
@@ -24,10 +32,16 @@ ServiceOrder _order(String id, {String status = 'Completed'}) => ServiceOrder(
   status: status,
 );
 
-Widget _app(Widget child, InMemoryRatingStore store) => MultiProvider(
+Widget _app(
+  Widget child,
+  InMemoryRatingStore store, {
+  ServiceRepository? jobs,
+}) => MultiProvider(
   providers: [
     ChangeNotifierProvider<RatingRepository>.value(value: store),
     Provider<PublicRatings>.value(value: store.public),
+    if (jobs != null)
+      ChangeNotifierProvider<ServiceRepository>.value(value: jobs),
   ],
   child: MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -35,6 +49,25 @@ Widget _app(Widget child, InMemoryRatingStore store) => MultiProvider(
     home: Scaffold(body: child),
   ),
 );
+
+/// Jobs where only [near] are in the live list; the rest come from
+/// [fetchById], which counts how often it is asked.
+class _FarJobs extends InMemoryServiceStore {
+  _FarJobs(List<ServiceOrder> all, this.near) : super(seed: all);
+  final Set<String> near;
+  final fetched = <String>[];
+
+  @override
+  ServiceOrder? byId(String id) =>
+      near.contains(id) || fetched.contains(id) ? super.byId(id) : null;
+
+  @override
+  Future<ServiceOrder?> fetchById(String id) async {
+    fetched.add(id);
+    notifyListeners();
+    return super.byId(id);
+  }
+}
 
 /// The rating page's address and whether it answers, without the internet.
 class _Host implements RatingPageHost {
@@ -192,6 +225,117 @@ void main() {
       expect(find.text('2 of 3 answered'), findsOneWidget);
       expect(find.text('Great'), findsOneWidget);
       expect(find.text('Waiting for the customer'), findsOneWidget);
+    });
+  });
+
+  group('ratings per technician', () {
+    Future<InMemoryRatingStore> rated() async {
+      final store = InMemoryRatingStore(shopId: 's1');
+      final a = await store.requestFor(
+        _order('o1', technician: 'Kumar', technicianUid: 'u1'),
+        shopName: 'FM',
+      );
+      final b = await store.requestFor(
+        _order('o2', technician: 'Selvi'),
+        shopName: 'FM',
+      );
+      final c = await store.requestFor(_order('o3'), shopName: 'FM');
+      await store.answer(a.token, 5, 'Kumar fixed it fast');
+      await store.answer(b.token, 3, 'Selvi took two days');
+      await store.answer(c.token, 4, 'Nobody named');
+      return store;
+    }
+
+    final jobs = [
+      _order('o1', technician: 'Kumar', technicianUid: 'u1'),
+      _order('o2', technician: 'Selvi'),
+      _order('o3'),
+    ];
+
+    testWidgets('each technician has their own average, and a tap shows '
+        'only theirs', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final store = await rated();
+      await tester.pumpWidget(
+        _app(
+          const RatingsScreen(),
+          store,
+          jobs: InMemoryServiceStore(seed: jobs),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('By technician'), findsOneWidget);
+      expect(find.byKey(const Key('tech-uid:u1')), findsOneWidget);
+      expect(find.byKey(const Key('tech-name:selvi')), findsOneWidget);
+      expect(find.byKey(const Key('tech-none')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('tech-none')),
+          matching: find.text('No technician named'),
+        ),
+        findsOneWidget,
+      );
+      // Each rating says who did the job.
+      expect(
+        find.textContaining('Technician: Kumar', findRichText: true),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('tech-name:selvi')));
+      await tester.pump();
+      expect(find.text('Ratings for Selvi'), findsOneWidget);
+      // The big average is Selvi's alone now.
+      expect(
+        tester.widget<Text>(find.byKey(const Key('ratings-average'))).data,
+        '3.0',
+      );
+      expect(find.textContaining('Selvi took two days'), findsOneWidget);
+      expect(find.textContaining('Kumar fixed it fast'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('tech-all')));
+      await tester.pump();
+      expect(find.text('Ratings for Selvi'), findsNothing);
+      expect(find.textContaining('Kumar fixed it fast'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('ratings-average'))).data,
+        '4.0',
+      );
+    });
+
+    testWidgets('an older job is fetched once, then counted under its '
+        'technician', (tester) async {
+      final store = await rated();
+      final far = _FarJobs(jobs, {'o2', 'o3'});
+      await tester.pumpWidget(_app(const RatingsScreen(), store, jobs: far));
+      await tester.pump();
+      await tester.pump();
+      expect(far.fetched, ['o1']);
+      expect(find.byKey(const Key('tech-uid:u1')), findsOneWidget);
+      // Rebuilding does not ask again.
+      await tester.tap(find.byKey(const Key('tech-uid:u1')));
+      await tester.pump();
+      await tester.pump();
+      expect(far.fetched, ['o1']);
+      expect(find.text('Ratings for Kumar'), findsOneWidget);
+    });
+
+    testWidgets('no technician on any job: no per-technician card', (
+      tester,
+    ) async {
+      final store = InMemoryRatingStore(shopId: 's1');
+      final a = await store.requestFor(_order('o3'), shopName: 'FM');
+      await store.answer(a.token, 4, '');
+      await tester.pumpWidget(
+        _app(
+          const RatingsScreen(),
+          store,
+          jobs: InMemoryServiceStore(seed: [_order('o3')]),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const Key('ratings-by-technician')), findsNothing);
     });
   });
 

@@ -8941,4 +8941,19 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get ratePageOffline =>
       'इंटरनेट नहीं है, इसलिए लिंक नहीं भेजा गया। फिर कोशिश करें, या ग्राहक को इसी फ़ोन पर रेटिंग देने दें।';
+
+  @override
+  String get ratingsByTechnician => 'टेक्नीशियन के अनुसार';
+
+  @override
+  String get ratingsNoTechnician => 'टेक्नीशियन का नाम नहीं';
+
+  @override
+  String ratingsShowingFor(String name) {
+    return '$name की रेटिंग';
+  }
+
+  @override
+  String get ratingsTapToFilter =>
+      'सिर्फ़ किसी एक की रेटिंग देखने के लिए उसके नाम पर टैप करें।';
 }
