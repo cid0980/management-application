@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/money_ledger.dart';
 
+import '../../widgets/detail_layout.dart';
 import '../../widgets/photo_strip.dart';
 import '../../widgets/shop_photo_image.dart';
 import '../../../data/signatures.dart';
@@ -109,7 +110,7 @@ class SecondHandDetailScreen extends StatelessWidget {
           // The same phone, sold before and bought again (fix prompt 108, B7).
           _SoldBefore(device: device),
           _BatchCard(device: device, batch: batchOf(device, repo.devices)),
-          _Fold(
+          FoldRow(
             keyName: 'money',
             title: context.l10n.money,
             summary: canSeeMargins(context)
@@ -121,7 +122,7 @@ class SecondHandDetailScreen extends StatelessWidget {
                   ),
             child: _MoneyCard(device: device),
           ),
-          _Fold(
+          FoldRow(
             keyName: 'device',
             title: context.l10n.device,
             summary: device.imei.length > 8
@@ -147,7 +148,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             ),
           ),
           if (device.repairs.isNotEmpty)
-            _Fold(
+            FoldRow(
               keyName: 'repairs',
               title: context.l10n.repairs,
               summary: '${device.repairs.length}',
@@ -164,7 +165,7 @@ class SecondHandDetailScreen extends StatelessWidget {
                 },
               ),
             ),
-          _Fold(
+          FoldRow(
             keyName: 'condition',
             title: context.l10n.condition,
             summary: computed.faults.isEmpty
@@ -196,7 +197,7 @@ class SecondHandDetailScreen extends StatelessWidget {
               },
             ),
           ),
-          _Fold(
+          FoldRow(
             keyName: 'seller',
             title: context.l10n.seller,
             summary: device.sellerName.isNotEmpty
@@ -225,7 +226,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             ),
           ),
           // Adding or removing a photo works as before, from here.
-          _Fold(
+          FoldRow(
             keyName: 'photos',
             title: context.l10n.photos,
             summary: '${device.photos.length}',
@@ -240,7 +241,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             ),
           ),
           // What the seller signed and showed: the proof, not a yes/no.
-          _Fold(
+          FoldRow(
             keyName: 'declaration',
             title: context.l10n.declarationTitle,
             summary: (device.sellerSignature ?? '').isEmpty
@@ -250,7 +251,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             child: _DeclarationCard(device: device),
           ),
           if (device.notes.isNotEmpty)
-            _Fold(
+            FoldRow(
               keyName: 'notes',
               title: context.l10n.notes,
               summary: device.notes.split('\n').first,
@@ -1423,25 +1424,15 @@ class _SoldBeforeState extends State<_SoldBefore> {
 
 /// The top of the page (layout B): the photos, big and swipeable, with the
 /// summary card standing over their bottom edge.
-class _Hero extends StatefulWidget {
+class _Hero extends StatelessWidget {
   const _Hero({required this.device});
 
   final SecondHandDevice device;
 
   @override
-  State<_Hero> createState() => _HeroState();
-}
-
-class _HeroState extends State<_Hero> {
-  int _page = 0;
-
-  @override
   Widget build(BuildContext context) {
-    final device = widget.device;
     final l10n = context.l10n;
     final c = context.shopColors;
-    const heroHeight = 230.0;
-    final photos = device.photos;
     final grade = device.grade;
     final gradeColour = switch (grade) {
       'A' || 'A+' => c.good,
@@ -1452,267 +1443,68 @@ class _HeroState extends State<_Hero> {
     final now = DateTime.now();
     final days = device.isSold ? null : daysInStock(device, now);
     final costing = device.costing;
-    return Stack(
-      children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: heroHeight,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: ColoredBox(
-              color: Forest.surfaceMuted,
-              child: photos.isEmpty
-                  ? const Center(
-                      child: Icon(
-                        SolarIconsOutline.smartphone,
-                        size: 64,
-                        color: Color(0xFF8A968D),
-                      ),
-                    )
-                  : Stack(
-                      children: [
-                        PageView(
-                          key: const Key('device-hero'),
-                          onPageChanged: (i) => setState(() => _page = i),
-                          children: [for (final p in photos) ShopPhotoImage(p)],
-                        ),
-                        if (photos.length > 1)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 40,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                for (var i = 0; i < photos.length; i++)
-                                  AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 2.5,
-                                    ),
-                                    width: i == _page ? 16 : 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      color: i == _page
-                                          ? Forest.forest900
-                                          : Colors.white70,
-                                      borderRadius: BorderRadius.circular(3),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, heroHeight - 28, 10, 0),
-          child: Material(
-            key: const Key('device-summary'),
-            color: Forest.surface,
-            elevation: 2,
-            shadowColor: Colors.black26,
-            borderRadius: BorderRadius.circular(20),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          device.title,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            height: 1.2,
-                          ),
-                        ),
-                      ),
-                      if (grade != null) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: gradeColour,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            grade,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      StateChip(status: device.status),
-                      // How long it has sat here; amber after 30 days.
-                      if (days != null)
-                        StatusPill(
-                          l10n.stockDays(days),
-                          color: isStale(device, now) ? c.wait : c.done,
-                          soft: isStale(device, now) ? c.waitSoft : c.doneSoft,
-                          icon: SolarIconsOutline.clockCircle,
-                        ),
-                      if (device.labelNumber != null)
-                        Text(
-                          l10n.labelNamed('${device.labelNumber}'),
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: Forest.ink600,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            rupees(
-                              device.isSold
-                                  ? device.soldPrice
-                                  : costing.askingPrice,
-                            ),
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (canSeeMargins(context)) ...[
-                        const SizedBox(width: 8),
-                        ProfitPill(
-                          profit:
-                              costing.realisedProfit ?? costing.expectedProfit,
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// One section folded to a line: its name, a short answer, and an arrow.
-/// A tap opens the section's full card; the arrow on it folds it again.
-class _Fold extends StatefulWidget {
-  const _Fold({
-    required this.keyName,
-    required this.title,
-    required this.summary,
-    required this.child,
-    this.danger = false,
-  });
-
-  final String keyName;
-  final String title;
-  final String summary;
-  final Widget child;
-
-  /// The answer in red: something is missing (not signed, faults).
-  final bool danger;
-
-  @override
-  State<_Fold> createState() => _FoldState();
-}
-
-class _FoldState extends State<_Fold> {
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.shopColors;
-    if (_open) {
-      return Stack(
+    return DetailHero(
+      photos: device.photos,
+      photosKey: const Key('device-hero'),
+      summaryKey: const Key('device-summary'),
+      summary: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          widget.child,
-          Positioned(
-            top: 4,
-            right: 4,
-            child: IconButton(
-              key: Key('fold-${widget.keyName}-close'),
-              tooltip: widget.title,
-              icon: const Icon(SolarIconsOutline.altArrowUp, size: 20),
-              onPressed: () => setState(() => _open = false),
-            ),
+          SummaryTitle(
+            device.title,
+            badge: grade == null
+                ? null
+                : Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: gradeColour,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      grade,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              StateChip(status: device.status),
+              // How long it has sat here; amber after 30 days.
+              if (days != null)
+                StatusPill(
+                  l10n.stockDays(days),
+                  color: isStale(device, now) ? c.wait : c.done,
+                  soft: isStale(device, now) ? c.waitSoft : c.doneSoft,
+                  icon: SolarIconsOutline.clockCircle,
+                ),
+              if (device.labelNumber != null)
+                Text(
+                  l10n.labelNamed('${device.labelNumber}'),
+                  style: const TextStyle(fontSize: 12.5, color: Forest.ink600),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SummaryAmount(
+            rupees(device.isSold ? device.soldPrice : costing.askingPrice),
+            pill: canSeeMargins(context)
+                ? ProfitPill(
+                    profit: costing.realisedProfit ?? costing.expectedProfit,
+                  )
+                : null,
           ),
         ],
-      );
-    }
-    // The page's own 12 gap sits between rows; none is added here.
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: Material(
-        color: Forest.surface,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          key: Key('fold-${widget.keyName}'),
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => setState(() => _open = true),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 15, 12, 15),
-            child: Row(
-              children: [
-                Text(
-                  widget.title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    widget.summary,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: widget.danger ? c.stop : Forest.ink600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  SolarIconsOutline.altArrowRight,
-                  size: 18,
-                  color: widget.danger ? c.stop : Forest.ink600,
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
