@@ -493,6 +493,10 @@ class ServiceOrder {
     if (creditLeft > 0) 'creditLeft': creditLeft,
     if (duePayments.isNotEmpty)
       'duePayments': [for (final p in duePayments) p.toMap()],
+    // Stored, not read back: what is still owed, so the live list can ask
+    // for every job with money owed on it however old it is, as it does for
+    // bills.
+    kBalanceDue: repairBalanceDue(this),
     'customerId': customerId,
     'customerName': customerName,
     'customerPhone': customerPhone,
@@ -586,6 +590,9 @@ List<Collection> repairPayments(ServiceOrder o) => [
   if (o.pickupPayment != null && o.pickupPayment!.amount > 0) o.pickupPayment!,
   ...o.duePayments,
 ];
+
+/// The stored copy of [repairBalanceDue] on a job's document.
+const String kBalanceDue = 'balanceDue';
 
 /// What the customer still owes on a job handed back with part unpaid: what
 /// was left due at hand-over less what they have paid since. Zero for a job

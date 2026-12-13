@@ -103,8 +103,9 @@ class FirestoreServiceStore extends ChangeNotifier
     _error = null;
     notifyListeners();
 
-    // Open jobs of any age, and anything touched in the last 90 days: the
-    // live window (live_window.dart). Older closed jobs come on demand.
+    // Open jobs of any age, jobs handed back with money still owed of any
+    // age, and anything touched in the last 90 days: the live window
+    // (live_window.dart). Older closed jobs come on demand.
     final since = liveWindowStart(DateTime.now());
     _since = DateTime.now().subtract(kLiveWindow);
     _window = MergedListener(
@@ -113,6 +114,7 @@ class FirestoreServiceStore extends ChangeNotifier
           'status',
           whereNotIn: const ['Completed', 'Returned'],
         ),
+        scope.serviceOrders.where(kBalanceDue, isGreaterThan: 0),
         scope.serviceOrders.where(
           'updatedAt',
           isGreaterThanOrEqualTo: since.iso,
@@ -129,6 +131,7 @@ class FirestoreServiceStore extends ChangeNotifier
         _orders = [
           for (final doc in docs) ServiceOrder.fromMap(doc.id, doc.data()),
         ];
+        _backfillBalances(docs);
         _loading = false;
         _error = null;
         notifyListeners();
@@ -143,6 +146,28 @@ class FirestoreServiceStore extends ChangeNotifier
 
   MergedListener? _window;
   DateTime? _since;
+
+  /// A job saved before the balance was stored, with money still owed,
+  /// gets it written once — while it is still in the 90-day window — so the
+  /// "still owed" query keeps it after that. Every such job is in the window
+  /// when this build first opens (the shop's data is younger than 90 days).
+  final Set<String> _backfilled = {};
+
+  void _backfillBalances(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
+    for (final doc in docs) {
+      final due = missingBalanceDue(doc.id, doc.data());
+      if (due == null || !_backfilled.add(doc.id)) continue;
+      // Only the one field: nothing else on the job changes. A phone that
+      // cannot write it now tries again on its next start.
+      unawaited(
+        doc.reference.update({kBalanceDue: due}).catchError((Object _) {
+          _backfilled.remove(doc.id);
+        }),
+      );
+    }
+  }
 
   @override
   DateTime? get liveSince => _since;
@@ -459,11 +484,11 @@ class FirestoreServiceStore extends ChangeNotifier
           ],
         'updatedAt': now.toIso8601String(),
       };
-      // So Reports for a month finds the job by the money it moved then.
-      updates[kMoneyMonths] = ServiceOrder.fromMap(id, {
-        ...snapshot.data()!,
-        ...updates,
-      }).moneyMonths;
+      // So Reports for a month finds the job by the money it moved then,
+      // and the live list by what is left owed on it.
+      final after = ServiceOrder.fromMap(id, {...snapshot.data()!, ...updates});
+      updates[kMoneyMonths] = after.moneyMonths;
+      updates[kBalanceDue] = repairBalanceDue(after);
       transaction.update(ref, updates);
       return check;
     });
@@ -583,6 +608,12 @@ class FirestoreServiceStore extends ChangeNotifier
         updates[kMoneyMonths] = months;
         merged[kMoneyMonths] = months;
       }
+      // And what is still owed, which the live list asks for.
+      final due = repairBalanceDue(ServiceOrder.fromMap(id, merged));
+      if (snapshot.data()![kBalanceDue] != due) {
+        updates[kBalanceDue] = due;
+        merged[kBalanceDue] = due;
+      }
       // Who did it and when, in the same write.
       final logged = withHistory(
         current,
@@ -625,4 +656,13 @@ class FirestoreServiceStore extends ChangeNotifier
     _window?.cancel();
     super.dispose();
   }
+}
+
+/// What a job saved before `balanceDue` was stored still needs written, so
+/// the live window's "still owed" query finds it once it is older than 90
+/// days. Null when there is nothing to write.
+num? missingBalanceDue(String id, Map<String, dynamic> data) {
+  if (data.containsKey(kBalanceDue)) return null;
+  final due = repairBalanceDue(ServiceOrder.fromMap(id, data));
+  return due > 0 ? due : null;
 }
