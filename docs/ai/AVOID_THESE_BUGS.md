@@ -682,6 +682,7 @@ For **every bug** you fixed:
 | A part taken from stock for a repair came off the shelf, then saving it on the job failed (or the page closed): one battery short, on no job | §6 undo the first write when the second fails |
 | "What sold" in Reports showed a ₹10,000 phone on a bill with ₹1,050 off the whole bill as ₹10,000 earned; the rows added up to more than the bills | §1 a whole-bill discount comes off every line's share |
 | A customer hidden with ₹500 on their wallet dropped out of "Wallet credit owed to customers", though they could still spend it | §7 hidden is off the lists, not off the books |
+| The final bill for a phone returned unrepaired, advance refunded, printed the ₹1,500 estimate as "Service charge" and "FULLY PAID", and "Service completed successfully" | §12 the bill reads the charge Reports counts |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |

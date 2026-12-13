@@ -1178,7 +1178,9 @@ Future<Uint8List> buildFinalBillPdf({
     title: 'Final bill ${order.orderNumber}',
   );
   // What was actually charged, once it is known; the estimate until then.
-  final total = order.finalPrice ?? order.estimatedPrice;
+  // A phone returned unrepaired: only what was kept of the advance.
+  final total = billCharge(order);
+  final returned = order.status == 'Returned';
   final warranty = order.warrantyUntil == null
       ? shop.details.warranty
       : 'Repair warranty: ${order.warrantyDays} days, until '
@@ -1232,7 +1234,9 @@ Future<Uint8List> buildFinalBillPdf({
               pw.Text('-', style: _small),
           ]),
           _panel('Work Done / Solution', [
-            if (order.partsUsed.isEmpty)
+            if (returned)
+              pw.Text('Returned unrepaired.', style: _small)
+            else if (order.partsUsed.isEmpty)
               pw.Text('Service completed successfully.', style: _small)
             else
               for (final part in order.partsUsed)
@@ -1267,10 +1271,11 @@ Future<Uint8List> buildFinalBillPdf({
               _netTotal('Total Amount', rupees(total)),
               pw.SizedBox(height: 4),
               // More was paid in advance than the charge: the bill says the
-              // difference went back, so it adds up.
+              // difference went back, so it adds up. On a phone returned
+              // unrepaired that is the advance refunded.
               if (order.advancePaid > total)
                 _totalRow(
-                  'Change given back',
+                  returned ? 'Advance given back' : 'Change given back',
                   rupees(order.advancePaid - total),
                   bold: true,
                 )
@@ -1344,7 +1349,7 @@ Future<Uint8List> buildVisitFinalBillPdf({
     theme: _theme,
     title: 'Final bill ${[for (final o in orders) o.orderNumber].join(' ')}',
   );
-  num charge(ServiceOrder o) => o.finalPrice ?? o.estimatedPrice;
+  num charge(ServiceOrder o) => billCharge(o);
   final total = orders.fold<num>(0, (t, o) => t + charge(o));
   final advance = orders.fold<num>(0, (t, o) => t + o.advancePaid);
   final atPickup = orders.fold<num>(0, (t, o) => t + paidAtPickup(o));
@@ -1386,6 +1391,7 @@ Future<Uint8List> buildVisitFinalBillPdf({
                 '${n + 1}',
                 [
                   '${o.orderNumber}  ${o.device}',
+                  if (o.status == 'Returned') 'Returned unrepaired',
                   if (o.imei.isNotEmpty) 'IMEI ${o.imei}',
                   // Named as what it is: the complaint, then the parts
                   // fitted (report 2 #23, the same on the one-phone bill).
@@ -1421,7 +1427,10 @@ Future<Uint8List> buildVisitFinalBillPdf({
                 pw.SizedBox(height: 4),
                 if (advance > total)
                   _totalRow(
-                    'Change given back',
+                    // A phone returned unrepaired had its advance refunded.
+                    orders.any((o) => o.status == 'Returned')
+                        ? 'Advance given back'
+                        : 'Change given back',
                     rupees(advance - total),
                     bold: true,
                   )

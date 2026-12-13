@@ -707,6 +707,14 @@ String? outsideLabourPaymentProblem(ServiceOrder o, num amount) {
   return null;
 }
 
+/// What a job's bill charges: the charge set on it, or the estimate until
+/// one is. A phone returned unrepaired had no work done, so it is charged
+/// only what the shop kept of the advance (set as its charge when it went
+/// back), never the estimate — the same figure Reports counts as earned.
+num billCharge(ServiceOrder o) => o.status == 'Returned'
+    ? (o.finalPrice ?? 0)
+    : (o.finalPrice ?? o.estimatedPrice);
+
 /// Handed back at pickup when the advance was more than the charge.
 num changeOnHandover(ServiceOrder o) {
   final c = o.advancePaid - (o.finalPrice ?? o.estimatedPrice);

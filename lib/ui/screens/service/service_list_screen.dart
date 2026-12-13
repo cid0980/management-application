@@ -285,7 +285,8 @@ class _OrderRow extends StatelessWidget {
       'Parts Awaiting' || 'Awaiting Customer Approval' => (c.wait, c.waitSoft),
       _ => (const Color(0xFF1E3A8A), c.infoSoft),
     };
-    final price = order.finalPrice ?? order.estimatedPrice;
+    // A phone returned unrepaired shows only what was kept, not the quote.
+    final price = billCharge(order);
     final due = order.expectedCompletionAt;
     // A job the advance already covers says Paid (as on Home).
     final paidUp = price > 0 && order.toCollect <= 0 && order.advancePaid > 0;
