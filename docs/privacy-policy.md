@@ -4,7 +4,7 @@ _Last updated: 13 December 2026. Replace the bracketed parts before
 publishing._
 
 Shop Manager ("the app") is a management app for mobile phone shops,
-published by **[your name or company]** ("we"). This policy says what the app
+published by **Vegrix** ([vegrix.in](https://vegrix.in)) ("we"). This policy says what the app
 stores, why, and how to have it deleted.
 
 ## Who the app is for
@@ -68,7 +68,7 @@ records about you. Ask the shop to correct or remove your details.
 ## Deleting your account
 
 - In the app: **More → Delete my account**.
-- Or on the web: **[link to the delete-account page]**.
+- Or on the web: **[delete-account page](https://fm-shop-dev-71842.web.app/delete-account.html)**.
 
 Deleting your account removes your login and your membership of the shop.
 The shop's business records (bills, stock, customers) belong to the shop and
