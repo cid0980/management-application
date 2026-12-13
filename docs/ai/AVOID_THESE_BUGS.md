@@ -60,6 +60,10 @@
 - **Every total shown in two places must be computed by the same function**
   (the record, the printed bill/PDF, the report, the dashboard tile, the export).
   If they can disagree, they will.
+- **"Owed to us" counts every place a customer can owe.** When credit can be
+  left on more than one kind of record (a bill, a repair handed back part
+  paid), every page that says what customers owe adds them all with the same
+  function; one page counting bills only says a smaller figure than Home.
 - **A printed bill/invoice must add up line by line** (charge − deposit = balance,
   or "change given back").
 - **A discount on the whole bill belongs to its lines.** Wherever one line's
@@ -648,6 +652,7 @@ For **every bug** you fixed:
 | A product scanned twice onto one bill came off the shelf once: the second line's move looked like a retry of the first | §2 add the lines of one item up, move it once |
 | A phone on a bill with ₹309 off the whole bill was recorded as sold at its full line price, so its profit counted the discount | §1 share a whole-bill discount over the lines |
 | A repair charged ₹1,500 and then returned unrepaired still counted ₹1,500 as service revenue | §16 a job ended without the work keeps only what was really charged |
+| Reports' "Customers owe you" counted unpaid bills only, Home counted bills and repair balances, so the two disagreed | §1 one function for what customers owe, every page |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |

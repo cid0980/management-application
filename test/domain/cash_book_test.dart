@@ -381,6 +381,37 @@ void main() {
       expect(p.shopOwes, 2000 + 5000 + 150);
     });
 
+    test('customers owe what is left on repairs too, as Home says', () {
+      // A phone handed back with ₹400 of ₹1,000 left on their account, ₹100
+      // of it paid since. Home and Due payments count the ₹300 with the
+      // bills; Reports' "Customers owe you" left it out.
+      final credit = ServiceOrder(
+        id: 'r',
+        customerId: 'c',
+        customerName: 'A',
+        brand: 'B',
+        model: 'C',
+        status: 'Completed',
+        estimatedPrice: 1000,
+        finalPrice: 1000,
+        creditLeft: 400,
+        pickupPayment: Collection(amount: 600, method: 'Cash', at: _d(4)),
+        duePayments: [Collection(amount: 100, method: 'UPI', at: _d(6))],
+        completedAt: _d(4),
+      );
+      final p = moneyPosition(
+        range: _range,
+        sales: [
+          _bill('a', 'Cash', 1000, paid: 400, paidBy: {'Cash': 400}),
+        ],
+        orders: [credit],
+        stock: const [],
+        customers: const [],
+      );
+      expect(p.customersOwe.amount, 600 + 300);
+      expect(p.customersOwe.count, 2);
+    });
+
     test('costs with no payment behind them are listed, not added to out', () {
       final done = ServiceOrder(
         id: 'o',

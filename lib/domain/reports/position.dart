@@ -3,7 +3,8 @@
 /// The cash book says what moved. This says what has NOT moved yet, so no
 /// money field in the app is left out of the report:
 ///
-/// **Owed to the shop** — customers' unpaid bills.
+/// **Owed to the shop** — customers' unpaid bills, and what is left on
+/// repairs handed back on credit.
 /// **Owed by the shop** — the sellers of bought phones, and suppliers.
 /// **Held for others** — advances taken on repairs still in the shop (not the
 /// shop's money until the phone goes back) and customers' wallet credit.
@@ -24,6 +25,7 @@ import '../customers/customer.dart';
 import '../inventory/second_hand_device.dart';
 import '../sales/due_payments.dart';
 import '../sales/sale.dart';
+import '../service/repair_dues.dart';
 import '../service/service_order.dart';
 import '../suppliers/supplier_purchase.dart';
 
@@ -49,7 +51,8 @@ class MoneyPosition {
     required this.phoneCosts,
   });
 
-  /// Customers' unpaid bills (financed bills are the finance company's).
+  /// Customers' unpaid bills (financed bills are the finance company's)
+  /// and what is left on repairs handed back on credit.
   final PositionLine customersOwe;
 
   /// Part-paid phone purchases.
@@ -96,6 +99,9 @@ MoneyPosition moneyPosition({
   Iterable<SupplierPurchase> suppliers = const [],
 }) {
   final unpaid = unpaidSales(sales);
+  // What is left on repairs handed back on credit: the same rule Home and
+  // Due payments count it by, so the three say the same amount.
+  final repairsOwing = [for (final a in repairDueAccounts(orders)) ...a.orders];
 
   final owingSellers = [
     for (final d in stock)
@@ -149,8 +155,11 @@ MoneyPosition moneyPosition({
 
   return MoneyPosition(
     customersOwe: PositionLine(
-      roundMoney(unpaid.fold<num>(0, (t, s) => t + s.balanceDue)),
-      unpaid.length,
+      roundMoney(
+        unpaid.fold<num>(0, (t, s) => t + s.balanceDue) +
+            repairsOwing.fold<num>(0, (t, o) => t + repairBalanceDue(o)),
+      ),
+      unpaid.length + repairsOwing.length,
     ),
     owedToSellers: PositionLine(
       roundMoney(owingSellers.fold<num>(0, (t, d) => t + d.owedToSeller)),
