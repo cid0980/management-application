@@ -1187,7 +1187,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                           key: const Key('repair-next'),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(46),
-                            shape: const StadiumBorder(),
                           ),
                           onPressed: () => _goTo(_step + 1),
                           child: Row(
@@ -1220,7 +1219,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                               key: const Key('service-save-print'),
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size.fromHeight(46),
-                                shape: const StadiumBorder(),
                               ),
                               onPressed: () => _save(print: true),
                               icon: const Icon(
@@ -1242,7 +1240,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                               key: const Key('service-save'),
                               style: FilledButton.styleFrom(
                                 minimumSize: const Size.fromHeight(46),
-                                shape: const StadiumBorder(),
                               ),
                               onPressed: () => _save(print: false),
                               child: Text(context.l10n.save),

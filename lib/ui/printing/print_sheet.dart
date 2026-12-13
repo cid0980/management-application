@@ -201,7 +201,6 @@ class _PrintSheetState extends State<_PrintSheet> {
               key: const Key('print-preview'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
-                shape: const StadiumBorder(),
               ),
               onPressed: _busy
                   ? null
@@ -218,7 +217,6 @@ class _PrintSheetState extends State<_PrintSheet> {
               key: const Key('print-now'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
-                shape: const StadiumBorder(),
               ),
               busy: _busy && !_sharing,
               busyLabel: l10n.printingNow,
@@ -232,7 +230,6 @@ class _PrintSheetState extends State<_PrintSheet> {
               outlined: true,
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
-                shape: const StadiumBorder(),
               ),
               busy: _busy && _sharing,
               busyLabel: l10n.printingNow,

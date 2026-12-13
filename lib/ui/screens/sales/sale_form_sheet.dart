@@ -811,7 +811,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 style: FilledButton.styleFrom(
                   backgroundColor: AppTheme.lime,
                   foregroundColor: AppTheme.primary,
-                  shape: const StadiumBorder(),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   minimumSize: const Size(0, 36),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1260,10 +1259,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       ],
     ];
     final pieces = _items.fold<int>(0, (a, i) => a + i.quantity);
-    final pill = FilledButton.styleFrom(
-      minimumSize: const Size.fromHeight(46),
-      shape: const StadiumBorder(),
-    );
+    final wide = FilledButton.styleFrom(minimumSize: const Size.fromHeight(46));
 
     return Scaffold(
       body: SafeArea(
@@ -1347,7 +1343,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                       Expanded(
                         child: FilledButton(
                           key: const Key('sale-next'),
-                          style: pill,
+                          style: wide,
                           onPressed: () => _goTo(1),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -1405,7 +1401,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                               key: const Key('sale-keep-draft'),
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size.fromHeight(46),
-                                shape: const StadiumBorder(),
                               ),
                               onPressed: _saveDraft,
                               child: FittedBox(
@@ -1421,7 +1416,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                           Expanded(
                             child: FilledButton.icon(
                               key: const Key('sale-complete'),
-                              style: pill,
+                              style: wide,
                               onPressed: _complete,
                               icon: const Icon(
                                 SolarIconsOutline.checkCircle,

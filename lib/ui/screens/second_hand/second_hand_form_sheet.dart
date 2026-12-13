@@ -1151,7 +1151,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                       Expanded(
                         child: FilledButton(
                           key: const Key('wizard-next'),
-                          style: _pill,
+                          style: _wide,
                           onPressed: _next,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -1182,7 +1182,6 @@ class _PurchaseFormState extends State<PurchaseForm>
                             child: OutlinedButton(
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size.fromHeight(56),
-                                shape: const StadiumBorder(),
                               ),
                               onPressed: () => _save(printLabel: false),
                               child: Text(context.l10n.save),
@@ -1196,7 +1195,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
-                          style: _pill,
+                          style: _wide,
                           onPressed: () => _save(printLabel: true),
                           icon: const Icon(SolarIconsOutline.printer),
                           label: Text(context.l10n.saveAndPrintLabel),
@@ -1219,9 +1218,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     );
   }
 
-  static final ButtonStyle _pill = FilledButton.styleFrom(
+  static final ButtonStyle _wide = FilledButton.styleFrom(
     minimumSize: const Size.fromHeight(56),
-    shape: const StadiumBorder(),
   );
 
   // ── Step 1: the seller ─────────────────────────────────────────────────
