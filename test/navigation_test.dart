@@ -14,6 +14,7 @@ import 'chips.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/ui/widgets/issue_picker.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart' show ReportPeriod;
 import 'package:fm_shop/data/file_out.dart';
 import 'package:fm_shop/ui/screens/reports/reports_screen.dart';
@@ -1336,15 +1337,14 @@ void main() {
     await tester.pumpAndSettle();
     // The job's cost is on the sheet, and goes on the phone with it.
     expect(find.byKey(const Key('repair-done-from-job')), findsOneWidget);
-    // Tapped from the shop's issues list, not typed.
-    await reveal(
-      tester,
-      find.byKey(const Key('option-repair-work-Display broken')),
+    // What was done is not asked again: the faults its job was made for are
+    // already picked (still from the shop's list, and can be changed).
+    expect(
+      tester
+          .widget<IssuePicker>(find.byKey(const Key('repair-done-what')))
+          .picked,
+      job.complaints,
     );
-    await tester.tap(
-      find.byKey(const Key('option-repair-work-Display broken')),
-    );
-    await tester.pumpAndSettle();
     await reveal(tester, find.byKey(const Key('repair-done-cost')));
     await tester.enterText(find.byKey(const Key('repair-done-cost')), '1000');
     await tester.pumpAndSettle();
@@ -1367,7 +1367,7 @@ void main() {
     expect(after.isBeingRepaired, isFalse);
     expect(after.askingPrice, before.askingPrice + 1350);
     expect(after.costing.repairTotal, before.costing.repairTotal + 1350);
-    expect(after.repairs.last.description, 'Display broken');
+    expect(after.repairs.last.description, job.complaints.join(', '));
     final fromJob = after.repairs[after.repairs.length - 2];
     expect(fromJob.amount, 350);
     expect(fromJob.job, job.id);

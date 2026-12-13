@@ -573,6 +573,7 @@ class _Actions extends StatelessWidget {
         device: device,
         showMargins: canSeeMargins(context),
         fromJob: fromJob,
+        jobWork: (job ?? costJob)?.complaints ?? const [],
       ),
     );
     if (result == null || !context.mounted) return;
@@ -1103,6 +1104,7 @@ class _RepairDoneSheet extends StatefulWidget {
     required this.device,
     required this.showMargins,
     this.fromJob,
+    this.jobWork = const [],
   });
 
   final SecondHandDevice device;
@@ -1111,13 +1113,17 @@ class _RepairDoneSheet extends StatefulWidget {
   /// The cost of the phone's own repair job, added to it on save.
   final RepairCost? fromJob;
 
+  /// The faults its repair job was made for: already the answer to "what
+  /// was done", so they start picked instead of being asked again.
+  final List<String> jobWork;
+
   @override
   State<_RepairDoneSheet> createState() => _RepairDoneSheetState();
 }
 
 class _RepairDoneSheetState extends State<_RepairDoneSheet> {
   /// What was done: picked from the shop's issues list, never typed.
-  List<String> _what = const [];
+  late List<String> _what = [...widget.jobWork];
   final _cost = TextEditingController();
 
   /// What the repair job already put on the phone.

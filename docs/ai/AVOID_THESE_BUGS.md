@@ -196,6 +196,10 @@
 
 For every action, ask **"what is the reverse, and does it put everything back?"**
 
+- **Never ask again what a linked record already knows.** When one record
+  comes back from another (a shop phone back from its repair job), the
+  closing form starts with what that record says (the job's faults, its
+  cost), shown and changeable, not blank.
 - **Cancel / refund:** ask how the money went back (method, or store credit),
   record it on its own date, give back any store credit/wallet that was used,
   return stock exactly. Never delete payments so history changes.
@@ -717,4 +721,5 @@ For **every bug** you fixed:
 | A new admin-only collection was readable by staff through the catch-all rule | §16 add it to every catch-all exclusion list and test staff refusal |
 | Every event could be announced twice (phone and server) or not at all | §17 the phone goes quiet only when the server has proved it sends |
 | No phone in any shop was ever filed for push: the app waited for an Installation ID event that never fired (FID mode was off; on Android, sends to an FID came back "not registered" anyway). ~1,900 server runs, 0 sent, no error | §17 ask for the token directly; count the filed phones first |
+| A stock phone back from its repair job asked "what was done" again, with nothing picked, though the job held its faults | §6 start the closing form from the linked record |
 | A tour step could not be finished: its Next button was below the screen | §17 place overlays by measured height, test that the button is on screen |
