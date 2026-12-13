@@ -568,7 +568,10 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
                 ),
               )
             : null,
+        // What it earned: the advance kept as the fee, or nothing. A charge
+        // set before it went back is not what was charged.
         finalPrice: advance > 0 && !refundAdvance ? advance : null,
+        clearFinalPrice: !(advance > 0 && !refundAdvance),
         updatedAt: now,
       ),
     );

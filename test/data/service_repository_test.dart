@@ -223,6 +223,43 @@ void main() {
       expect(returned.complaintNotes, contains('Beyond repair'));
     });
 
+    test('a charge set before it went back is not what it earned', () async {
+      // "Set what is charged" on the repair page, then the customer takes
+      // the phone back unrepaired: nothing was charged. The ₹1,500 stayed on
+      // the job and Reports counted it as service revenue.
+      final store = _store(
+        seed: [
+          _o('a', finalPrice: 1500),
+          _o('b', finalPrice: 1500).copyWith(
+            advancePaid: 200,
+            payments: [
+              Collection(amount: 200, method: 'Cash', at: DateTime(2026, 3, 1)),
+            ],
+          ),
+          _o('c', finalPrice: 1500).copyWith(
+            advancePaid: 200,
+            payments: [
+              Collection(amount: 200, method: 'Cash', at: DateTime(2026, 3, 1)),
+            ],
+          ),
+        ],
+      );
+      final none = await store.markReturned('a', reason: 'Too costly');
+      expect(none.finalPrice, isNull);
+      expect(none.realisedProfit, isNull);
+
+      final refunded = await store.markReturned('b', reason: 'No parts');
+      expect(refunded.finalPrice, isNull);
+
+      // The advance kept as the fee is what it earned, not the ₹1,500.
+      final kept = await store.markReturned(
+        'c',
+        reason: 'Checked, not worth it',
+        refundAdvance: false,
+      );
+      expect(kept.finalPrice, 200);
+    });
+
     test('a reason is required (FM #12)', () async {
       final store = _store(seed: [_o('a')]);
       expect(

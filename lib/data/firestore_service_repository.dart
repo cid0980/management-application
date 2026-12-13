@@ -527,7 +527,9 @@ class FirestoreServiceStore extends ChangeNotifier
             ))
               p.toMap(),
           ],
-        if (advance > 0 && !refundAdvance) 'finalPrice': advance,
+        // What it earned: the advance kept as the fee, or nothing. A charge
+        // set before it went back is not what was charged.
+        'finalPrice': advance > 0 && !refundAdvance ? advance : null,
         'updatedAt': now.toIso8601String(),
       };
     });

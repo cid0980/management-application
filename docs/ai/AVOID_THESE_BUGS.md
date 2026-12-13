@@ -454,6 +454,10 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   cannot be money out without double counting an expense. Show it in its own
   "no payment record" block with the sentence saying why, so the field is
   visible and the totals stay true.
+- **A job that ends without the work clears what it was going to charge.**
+  "Returned unrepaired" (cancelled, not done) must set the charge to what was
+  really kept (a fee) or to nothing; a price typed earlier, while the job was
+  open, otherwise stays and is counted as revenue.
 - **Say what is held and what is owed.** An advance on a repair in the shop,
   wallet credit, a finance company's share and what is owed to sellers and
   suppliers are positions, not flows. Each gets a row; none is added to money
@@ -643,6 +647,7 @@ For **every bug** you fixed:
 | Two tills completing one bill could take its stock off twice | §13.21 once per bill is enforced where the data is |
 | A product scanned twice onto one bill came off the shelf once: the second line's move looked like a retry of the first | §2 add the lines of one item up, move it once |
 | A phone on a bill with ₹309 off the whole bill was recorded as sold at its full line price, so its profit counted the discount | §1 share a whole-bill discount over the lines |
+| A repair charged ₹1,500 and then returned unrepaired still counted ₹1,500 as service revenue | §16 a job ended without the work keeps only what was really charged |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |

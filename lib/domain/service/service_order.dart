@@ -330,6 +330,10 @@ class ServiceOrder {
     String? outsideLabourBy,
     List<Collection>? outsideLabourPayments,
     num? finalPrice,
+
+    /// Takes the charge off (null [finalPrice] keeps it): a phone going back
+    /// unrepaired was charged nothing, whatever was set before.
+    bool clearFinalPrice = false,
     num? advancePaid,
     String? advanceMethod,
     Collection? pickupPayment,
@@ -377,7 +381,7 @@ class ServiceOrder {
     outsideLabourCost: outsideLabourCost ?? this.outsideLabourCost,
     outsideLabourBy: outsideLabourBy ?? this.outsideLabourBy,
     outsideLabourPayments: outsideLabourPayments ?? this.outsideLabourPayments,
-    finalPrice: finalPrice ?? this.finalPrice,
+    finalPrice: clearFinalPrice ? null : finalPrice ?? this.finalPrice,
     advancePaid: advancePaid ?? this.advancePaid,
     advanceMethod: advanceMethod ?? this.advanceMethod,
     pickupPayment: pickupPayment ?? this.pickupPayment,
