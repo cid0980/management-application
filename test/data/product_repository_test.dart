@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/data/firestore_product_repository.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/domain/labels/label_entry.dart';
 import 'package:fm_shop/domain/products/product.dart';
@@ -24,6 +25,8 @@ StockMovement _received(int quantity) => StockMovement(
 );
 
 void main() {
+  editWritesNoCount();
+
   group('a form cannot write a stock count', () {
     test('a save keeps whatever the shelf actually holds', () async {
       final store = InMemoryProductStore(seed: [_p('a', count: 10)]);
@@ -321,4 +324,24 @@ void main() {
       expect(store.products, isEmpty);
     },
   );
+}
+
+// An edit made on a phone whose copy is behind (offline, or a moment
+// before another till's sale reached it) wrote that copy's count back: the
+// units sold meanwhile came back on the shelf. Only a movement changes the
+// count, so an edit's write carries none.
+void editWritesNoCount() {
+  test('an edit to a product writes no stock count', () {
+    const product = Product(
+      id: 'p-1',
+      name: 'Tempered glass',
+      sellingPrice: 220,
+      stockCount: 10,
+    );
+    final edit = productWriteFields(product, isNew: false);
+    expect(edit.containsKey('stockCount'), isFalse);
+    expect(edit['sellingPrice'], 220);
+    // A new product starts at what it was added with.
+    expect(productWriteFields(product, isNew: true)['stockCount'], 10);
+  });
 }

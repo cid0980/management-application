@@ -122,13 +122,13 @@ class FirestoreProductStore extends ChangeNotifier
       updatedAt: DateTime.now(),
     );
 
-    final map = stored.toMap();
+    final map = productWriteFields(stored, isNew: existing == null);
     if (existing == null) {
       await localWrite(scope.products.doc(stored.id).set(map));
     } else {
       // Merged, so a field this build does not know about is not wiped by
-      // somebody editing a price. The count is in the map as it currently
-      // stands, so merging cannot stale it either.
+      // somebody editing a price, and the count (not in the map) is left as
+      // the server has it.
       await localWrite(
         scope.products.doc(stored.id).set(map, SetOptions(merge: true)),
       );
@@ -343,3 +343,13 @@ class FirestoreProductStore extends ChangeNotifier
     super.dispose();
   }
 }
+
+/// What a save of [stored] writes: everything for a new product; for an
+/// edit, everything but the count. The count this phone holds may be behind
+/// the server's (offline, or a sale on the other till a moment ago), and an
+/// edit merged with it would put the units sold meanwhile back on the shelf.
+/// Only a movement changes the count (see the class note).
+Map<String, Object?> productWriteFields(
+  Product stored, {
+  required bool isNew,
+}) => isNew ? stored.toMap() : (stored.toMap()..remove('stockCount'));

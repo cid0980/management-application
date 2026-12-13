@@ -57,6 +57,11 @@
   vanishing. Reports read the ledger by date.
 - **Stored balances must agree with their history.** If you keep a running
   balance (wallet, stock count), also keep the moves, and check they add up.
+- **An edit never writes a running balance.** A form save (name, price,
+  address) must leave a stock count or wallet balance out of what it writes,
+  even "the value it already had": the phone's copy may be behind the server
+  (offline, or another till moved it a second ago), and writing it back
+  undoes those moves. Only the move function changes the balance.
 - **Every total shown in two places must be computed by the same function**
   (the record, the printed bill/PDF, the report, the dashboard tile, the export).
   If they can disagree, they will.
@@ -656,6 +661,7 @@ For **every bug** you fixed:
 | A repair charged ₹1,500 and then returned unrepaired still counted ₹1,500 as service revenue | §16 a job ended without the work keeps only what was really charged |
 | Reports' "Customers owe you" counted unpaid bills only, Home counted bills and repair balances, so the two disagreed | §1 one function for what customers owe, every page |
 | Outside labour paid from the job (in Money out) was still listed in full as "no payment record", inviting it to be added again as an expense | §16 list only the part with no payment |
+| Editing a product's price wrote back the phone's copy of its stock count, so units sold meanwhile on another phone came back on the shelf | §1 an edit never writes a running balance |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |
