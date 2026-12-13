@@ -29,11 +29,11 @@ import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
 import '../../theme/app_theme.dart';
 import '../../../data/service_repository.dart';
-import '../../../domain/products/stock_movement.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/products/product.dart';
 import '../../../data/product_repository.dart';
+import '../../../data/repair_parts.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/service/checklist.dart';
@@ -56,7 +56,6 @@ import '../ratings/rating_button.dart';
 import '../../widgets/margins.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../widgets/input_sheet.dart';
-import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 
@@ -760,10 +759,10 @@ class _Actions extends StatelessWidget {
     );
   }
 
-  /// A part from the shop's stock fitted on this job: off the shelf with a
-  /// "used on a repair" movement that names the job, then onto the job at
-  /// today's cost price. Stock first — if the shelf is empty the job is
-  /// left as it was.
+  /// A part from the shop's stock fitted on this job ([fitPartFromStock]):
+  /// off the shelf, then onto the job at today's cost price. If the shelf is
+  /// empty the job is left as it was; if the job cannot take it, it goes
+  /// back on the shelf.
   Future<void> _usePart(BuildContext context) async {
     final products = _maybeProducts(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -787,40 +786,22 @@ class _Actions extends StatelessWidget {
     if (picked == null || !context.mounted) {
       return;
     }
-    final moved = await whileBusy(
+    // Shelf and job in one step: if the job cannot take the part it goes
+    // back on the shelf, and the failure is said like any other save.
+    final moved = await guardSave(
       context,
-      products.move(
-        picked.id,
-        StockMovement(
-          kind: StockMoveKind.usedOnRepair,
-          quantity: 1,
-          reason: 'Used on ${order.orderNumber}',
-          reference: order.id,
-          at: DateTime.now(),
-        ),
+      () => fitPartFromStock(
+        products: products,
+        repairs: repo,
+        order: order,
+        part: picked,
       ),
     );
+    if (moved == null || !context.mounted) return;
     if (!moved.allowed) {
-      if (!context.mounted) return;
       messenger.showSnackBar(
         SnackBar(content: Text(ruleText(context, moved.message!))),
       );
-      return;
-    }
-    if (!context.mounted) return;
-    if (!await guardRun(
-      context,
-      () => repo.addPart(
-        order.id,
-        PartUse(
-          productId: picked.id,
-          name: picked.title,
-          quantity: 1,
-          unitCost: picked.costPrice,
-          at: DateTime.now(),
-        ),
-      ),
-    )) {
       return;
     }
     messenger.showSnackBar(
