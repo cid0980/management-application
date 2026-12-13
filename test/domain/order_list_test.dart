@@ -11,6 +11,7 @@ ServiceOrder _o(
   DateTime? completedAt,
   String customerName = '',
   num? finalPrice,
+  DateTime? received,
 }) => ServiceOrder(
   id: id,
   orderNumber: 'SO-$id',
@@ -19,32 +20,23 @@ ServiceOrder _o(
   model: 'Galaxy M14',
   status: status,
   finalPrice: finalPrice,
-  receivedAt: DateTime(2026, 3, 1),
+  receivedAt: received ?? DateTime(2026, 3, 1),
   expectedCompletionAt: expected,
   completedAt: completedAt,
 );
 
 void main() {
   group('ordering', () {
-    test('promised soonest first — that is the order the work is done in', () {
+    test('newest job first: one just taken in is on top', () {
       final rows = orderRows(
         [
-          _o('late', expected: DateTime(2026, 3, 10)),
-          _o('soon', expected: DateTime(2026, 3, 5)),
+          _o('older', received: DateTime(2026, 3, 1)),
+          _o('new', received: DateTime(2026, 3, 4, 10)),
         ],
         tab: 'Open',
         now: _now,
       );
-      expect(rows.map((r) => r.id), ['soon', 'late']);
-    });
-
-    test('an undated order sorts last: incomplete, not urgent', () {
-      final rows = orderRows(
-        [_o('undated'), _o('dated', expected: DateTime(2026, 3, 10))],
-        tab: 'Open',
-        now: _now,
-      );
-      expect(rows.map((r) => r.id), ['dated', 'undated']);
+      expect(rows.map((r) => r.id), ['new', 'older']);
     });
 
     test('history reads newest first', () {
@@ -91,12 +83,12 @@ void main() {
     ];
 
     test('Open is everything still in the shop, unknown statuses included', () {
-      expect(orderRows(all, tab: 'Open', now: _now).map((r) => r.id), [
+      expect(orderRows(all, tab: 'Open', now: _now).map((r) => r.id).toSet(), {
         'overdue',
         'today',
         'unknown',
         'later',
-      ]);
+      });
     });
 
     test('a job finished in January is not in Overdue', () {

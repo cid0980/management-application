@@ -53,12 +53,14 @@ List<ServiceOrder> orderRows(
       final y = b.completedAt ?? b.updatedAt ?? b.receivedAt;
       return _compareDates(y, x, a.title, b.title);
     }
-    return _compareDates(
-      a.expectedCompletionAt,
-      b.expectedCompletionAt,
-      a.title,
-      b.title,
-    );
+    // Newest job first, so one just taken in is on top (owner,
+    // 2026-12-12). Late jobs still carry their red tag.
+    final x = a.createdAt ?? a.receivedAt;
+    final y = b.createdAt ?? b.receivedAt;
+    if (x == null && y == null) return a.title.compareTo(b.title);
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return y.compareTo(x);
   });
   return rows;
 }

@@ -6,6 +6,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../domain/dashboard/board.dart' show QuickAction;
+
 import '../../l10n/l10n.dart';
 
 import 'package:go_router/go_router.dart';
@@ -235,7 +237,17 @@ class AppShell extends StatelessWidget {
             ? null
             : _BottomBar(location: location),
         // The + sits in the dock's empty middle slot, half above it.
-        floatingActionButton: _noDock(location) ? null : const ActionDial(),
+        floatingActionButton: _noDock(location)
+            ? null
+            : ActionDial(
+                // Each list page's + opens its own form; elsewhere the menu.
+                direct: switch (location) {
+                  '/inventory/second-hand' => QuickAction.purchase,
+                  '/service' => QuickAction.serviceOrder,
+                  '/sales' => QuickAction.sale,
+                  _ => null,
+                },
+              ),
         floatingActionButtonLocation: const _DockCentre(),
       ),
     );

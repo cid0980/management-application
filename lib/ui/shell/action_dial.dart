@@ -17,8 +17,15 @@ import '../theme/forest.dart';
 /// and slide straight onto one: it grows, its name shows above, and letting
 /// go opens it. Letting go anywhere else closes the menu. The + turns into
 /// an x while it is open.
+///
+/// On a list page the + skips the menu and opens that page's own form
+/// straight away ([direct]): Mobiles buys a phone, Repairs starts a job,
+/// Sales starts a bill (owner, 2026-12-12). Home keeps the menu.
 class ActionDial extends StatefulWidget {
-  const ActionDial({super.key});
+  const ActionDial({super.key, this.direct});
+
+  /// What a tap opens at once; null shows the menu.
+  final QuickAction? direct;
 
   @override
   State<ActionDial> createState() => _ActionDialState();
@@ -73,6 +80,15 @@ String _label(BuildContext context, _DialAction a) {
     'home-new-repair' => l10n.homeNewRepair,
     'home-new-sale' => l10n.newSale,
     _ => l10n.homeBuyPhone,
+  };
+}
+
+String _directLabel(BuildContext context, QuickAction a) {
+  final l10n = context.l10n;
+  return switch (a) {
+    QuickAction.serviceOrder => l10n.homeNewRepair,
+    QuickAction.purchase => l10n.homeBuyPhone,
+    _ => l10n.newSale,
   };
 }
 
@@ -294,6 +310,22 @@ class _ActionDialState extends State<ActionDial>
     // floating over the keys on its own (seen on Search, 2026-12-08).
     if (MediaQuery.viewInsetsOf(context).bottom > 0 && !_open) {
       return const SizedBox.shrink();
+    }
+    final direct = widget.direct;
+    if (direct != null) {
+      return Semantics(
+        button: true,
+        label: _directLabel(context, direct),
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: Key('dock-plus-${direct.name}'),
+          onTap: () {
+            HapticFeedback.lightImpact();
+            startQuickAction(context, direct);
+          },
+          child: _FabFace(turn: 0, tooltip: _directLabel(context, direct)),
+        ),
+      );
     }
     return Listener(
       onPointerDown: _down,

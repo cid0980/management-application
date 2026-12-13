@@ -41,8 +41,10 @@ List<SecondHandDevice> stockRows(
 }) {
   final rows = all.where((d) => inTab(d, tab) && d.matches(query)).toList();
   rows.sort((a, b) {
-    final x = a.purchasedAt ?? a.createdAt;
-    final y = b.purchasedAt ?? b.createdAt;
+    // When it was added, so a phone just entered is on top even if its
+    // purchase date is earlier or has no time (owner, 2026-12-12).
+    final x = a.createdAt ?? a.purchasedAt;
+    final y = b.createdAt ?? b.purchasedAt;
     if (x == null && y == null) return a.title.compareTo(b.title);
     if (x == null) return 1;
     if (y == null) return -1;
