@@ -74,6 +74,10 @@
   function; one page counting bills only says a smaller figure than Home.
 - **A printed bill/invoice must add up line by line** (charge − deposit = balance,
   or "change given back").
+- **What a job used goes on the thing it was used on.** A repair job on the
+  shop's own stock (parts from the shelf, material, outside labour) is part
+  of that item's cost and margin. Carry it over by itself, once, linked to
+  the job, and do not list it again as an unrecorded cost.
 - **A discount on the whole bill belongs to its lines.** Wherever one line's
   price is used on its own (the price a stock item is marked sold at, its
   profit), take off the line's share of the whole-bill discount, by size.
@@ -688,6 +692,7 @@ For **every bug** you fixed:
 | A customer hidden with ₹500 on their wallet dropped out of "Wallet credit owed to customers", though they could still spend it | §7 hidden is off the lists, not off the books |
 | The final bill for a phone returned unrepaired, advance refunded, printed the ₹1,500 estimate as "Service charge" and "FULLY PAID", and "Service completed successfully" | §12 the bill reads the charge Reports counts |
 | A repair handed back with ₹500 still owed dropped out of Home's dues and "Customers owe you" 90 days after it was last touched, because the live list kept open jobs and recent ones only | §10 a live window must keep everything still owed |
+| The shop's own phone repaired as a job: the ₹1,400 display from stock and the outside labour on the job never reached the phone's cost, because "Repair done" asked for the cost in an empty box | §1 what a job used goes on the thing it was used on |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |

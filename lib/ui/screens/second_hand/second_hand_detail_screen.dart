@@ -34,6 +34,7 @@ import '../../../domain/inventory/purchase_costing.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_validation.dart';
 import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/inventory/stock_repair.dart';
 import '../../../domain/labels/label_target.dart';
 import '../../theme/app_theme.dart';
 import 'second_hand_form_sheet.dart';
@@ -568,10 +569,17 @@ class _Actions extends StatelessWidget {
         return;
       }
     }
+    // What its job in Repairs used (stock parts, material, outside labour)
+    // went into this phone: it goes on the phone's cost, once.
+    final costJob = jobNotYetCosted(device, service.orders);
+    final fromJob = costJob == null ? null : jobRepairCost(costJob);
     final result = await showInputSheet<(String, num, num)>(
       context: context,
-      builder: (_) =>
-          _RepairDoneSheet(device: device, showMargins: canSeeMargins(context)),
+      builder: (_) => _RepairDoneSheet(
+        device: device,
+        showMargins: canSeeMargins(context),
+        fromJob: fromJob,
+      ),
     );
     if (result == null || !context.mounted) return;
     final (what, cost, price) = result;
@@ -580,6 +588,7 @@ class _Actions extends StatelessWidget {
         device.copyWith(
           repairs: [
             ...device.repairs,
+            ?fromJob,
             if (cost > 0) RepairCost(description: what, amount: cost),
           ],
           askingPrice: price,
@@ -1096,10 +1105,17 @@ class _DeclarationCard extends StatelessWidget {
 }
 
 class _RepairDoneSheet extends StatefulWidget {
-  const _RepairDoneSheet({required this.device, required this.showMargins});
+  const _RepairDoneSheet({
+    required this.device,
+    required this.showMargins,
+    this.fromJob,
+  });
 
   final SecondHandDevice device;
   final bool showMargins;
+
+  /// The cost of the phone's own repair job, added to it on save.
+  final RepairCost? fromJob;
 
   @override
   State<_RepairDoneSheet> createState() => _RepairDoneSheetState();
@@ -1109,8 +1125,12 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
   /// What was done: picked from the shop's issues list, never typed.
   List<String> _what = const [];
   final _cost = TextEditingController();
+
+  /// What the repair job already put on the phone.
+  num get _jobCost => widget.fromJob?.amount ?? 0;
+
   late final _price = TextEditingController(
-    text: _money(widget.device.askingPrice),
+    text: _money(widget.device.askingPrice + _jobCost),
   );
 
   /// The price follows the cost until somebody types a price of their own.
@@ -1129,7 +1149,9 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
 
   void _costChanged(String _) {
     if (!_priceTouched) {
-      _price.text = _money(widget.device.askingPrice + asAmount(_cost.text));
+      _price.text = _money(
+        widget.device.askingPrice + _jobCost + asAmount(_cost.text),
+      );
     }
     setState(() {});
   }
@@ -1151,7 +1173,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final cost = asAmount(_cost.text);
-    final costNow = widget.device.costing.totalCost + cost;
+    final costNow = widget.device.costing.totalCost + _jobCost + cost;
     final profit = asAmount(_price.text) - costNow;
     return InputSheet(
       title: Text(l10n.repairDoneTitle),
@@ -1177,6 +1199,14 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
             }),
           ),
           const SizedBox(height: 12),
+          if (widget.showMargins && widget.fromJob != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+              child: Text(
+                l10n.repairDoneFromJob(rupees(_jobCost)),
+                key: const Key('repair-done-from-job'),
+              ),
+            ),
           TextField(
             key: const Key('repair-done-cost'),
             controller: _cost,
@@ -1185,7 +1215,9 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
             textInputAction: TextInputAction.next,
             onChanged: _costChanged,
             decoration: InputDecoration(
-              labelText: l10n.repairDoneCost,
+              labelText: widget.fromJob == null
+                  ? l10n.repairDoneCost
+                  : l10n.repairDoneOtherCost,
               prefixIcon: boxIcon(const Icon(SolarIconsOutline.bill)),
               prefixText: '₹ ',
             ),

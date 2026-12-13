@@ -1532,6 +1532,8 @@
   "repairDoneCost": "मरम्मत की लागत",
   "repairDoneWhat": "क्या किया गया",
   "repairDoneCostNow": "इस फ़ोन की लागत अब {amount}",
+  "repairDoneFromJob": "मरम्मत के काम के पुर्ज़े और काम: {amount}, इसकी लागत में जुड़ेगा",
+  "repairDoneOtherCost": "कोई और लागत",
   "repairDonePrice": "बिक्री कीमत",
   "repairDonePriceHint": "पुरानी कीमत + मरम्मत, ताकि मुनाफ़ा वही रहे",
   "repairDoneProfit": "इस कीमत पर मुनाफ़ा: {amount}",

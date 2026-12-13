@@ -9318,6 +9318,18 @@ abstract class AppLocalizations {
   /// **'The phone now costs you {amount}'**
   String repairDoneCostNow(String amount);
 
+  /// Repair done sheet: the cost of the phone's own repair job (stock parts, material, outside labour), put on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Parts and work on its repair job: {amount}, added to its cost'**
+  String repairDoneFromJob(String amount);
+
+  /// Repair done sheet: the cost box when the repair job's cost is already added
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else it cost'**
+  String get repairDoneOtherCost;
+
   /// Tiles / repair done sheet
   ///
   /// In en, this message translates to:

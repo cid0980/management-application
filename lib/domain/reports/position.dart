@@ -22,6 +22,7 @@ library;
 import '../common/dates.dart';
 import '../common/money.dart';
 import '../customers/customer.dart';
+import '../inventory/purchase_costing.dart';
 import '../inventory/second_hand_device.dart';
 import '../sales/due_payments.dart';
 import '../sales/sale.dart';
@@ -149,7 +150,11 @@ MoneyPosition moneyPosition({
   }
   for (final d in stock) {
     if (!range.contains(d.purchasedAt ?? d.createdAt)) continue;
-    final extra = d.costing.repairTotal + d.otherCost;
+    // A cost that came from the phone's own repair job is listed on that
+    // job (material, labour), and its stock parts were paid through
+    // purchases: not a second cost with no payment.
+    final extra =
+        repairTotalOf(d.repairs.where((r) => r.job.isEmpty)) + d.otherCost;
     if (extra > 0) {
       phone += extra;
       phoneN++;

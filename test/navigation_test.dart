@@ -1322,12 +1322,17 @@ void main() {
     for (final e in checklistEntries(service.checklistItems)) {
       await service.setCheck(job.id, e.key, ticked: true);
     }
+    // What the job used went into this phone: ₹50 of material and ₹300 to
+    // an outside technician.
+    await service.setCosts(job.id, rawMaterial: 50, outsideLabour: 300);
     ScaffoldMessenger.of(tester.element(find.byKey(const Key('phone-actions'))))
         .clearSnackBars();
     await tester.pumpAndSettle();
     await reveal(tester, find.byKey(const Key('phone-repair-done')));
     await tester.tap(find.byKey(const Key('phone-repair-done')));
     await tester.pumpAndSettle();
+    // The job's cost is on the sheet, and goes on the phone with it.
+    expect(find.byKey(const Key('repair-done-from-job')), findsOneWidget);
     // Tapped from the shop's issues list, not typed.
     await reveal(
       tester,
@@ -1340,11 +1345,12 @@ void main() {
     await reveal(tester, find.byKey(const Key('repair-done-cost')));
     await tester.enterText(find.byKey(const Key('repair-done-cost')), '1000');
     await tester.pumpAndSettle();
-    // The price follows: old price + the repair, so the profit stays.
+    // The price follows: old price + the repair (the job's ₹350 and the
+    // ₹1,000 typed), so the profit stays.
     final price = tester.widget<TextField>(
       find.byKey(const Key('repair-done-price')),
     );
-    expect(price.controller!.text, '${before.askingPrice + 1000}');
+    expect(price.controller!.text, '${before.askingPrice + 1350}');
     expect(
       find.text(
         'Profit at this price: ${rupees(before.costing.expectedProfit)}',
@@ -1356,9 +1362,12 @@ void main() {
     await tester.pumpAndSettle();
     final after = repo.devices.firstWhere((d) => d.id == 'sh-1');
     expect(after.isBeingRepaired, isFalse);
-    expect(after.askingPrice, before.askingPrice + 1000);
-    expect(after.costing.repairTotal, before.costing.repairTotal + 1000);
+    expect(after.askingPrice, before.askingPrice + 1350);
+    expect(after.costing.repairTotal, before.costing.repairTotal + 1350);
     expect(after.repairs.last.description, 'Display broken');
+    final fromJob = after.repairs[after.repairs.length - 2];
+    expect(fromJob.amount, 350);
+    expect(fromJob.job, job.id);
     // Its job is closed with it, and earns nothing in Reports.
     final closed = service.byId(job.id)!;
     expect(closed.closed, isTrue);

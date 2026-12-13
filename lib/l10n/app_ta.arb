@@ -1532,6 +1532,8 @@
   "repairDoneCost": "பழுதுக்கான செலவு",
   "repairDoneWhat": "என்ன செய்யப்பட்டது",
   "repairDoneCostNow": "இந்த போன் இப்போது உங்களுக்கு {amount} ஆனது",
+  "repairDoneFromJob": "பழுது வேலையின் பாகங்களும் வேலையும்: {amount}, அதன் செலவில் சேர்க்கப்படும்",
+  "repairDoneOtherCost": "வேறு ஏதேனும் செலவு",
   "repairDonePrice": "விற்கும் விலை",
   "repairDonePriceHint": "பழைய விலையுடன் பழுதுச் செலவு, லாபம் மாறாமல் இருக்க",
   "repairDoneProfit": "இந்த விலையில் லாபம்: {amount}",

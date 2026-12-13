@@ -5487,6 +5487,14 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String repairDoneFromJob(String amount) {
+    return 'பழுது வேலையின் பாகங்களும் வேலையும்: $amount, அதன் செலவில் சேர்க்கப்படும்';
+  }
+
+  @override
+  String get repairDoneOtherCost => 'வேறு ஏதேனும் செலவு';
+
+  @override
   String get repairDonePrice => 'விற்கும் விலை';
 
   @override

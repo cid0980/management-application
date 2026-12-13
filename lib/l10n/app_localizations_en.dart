@@ -5581,6 +5581,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String repairDoneFromJob(String amount) {
+    return 'Parts and work on its repair job: $amount, added to its cost';
+  }
+
+  @override
+  String get repairDoneOtherCost => 'Anything else it cost';
+
+  @override
   String get repairDonePrice => 'Selling price';
 
   @override

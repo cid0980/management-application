@@ -5380,6 +5380,14 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String repairDoneFromJob(String amount) {
+    return 'मरम्मत के काम के पुर्ज़े और काम: $amount, इसकी लागत में जुड़ेगा';
+  }
+
+  @override
+  String get repairDoneOtherCost => 'कोई और लागत';
+
+  @override
   String get repairDonePrice => 'बिक्री कीमत';
 
   @override

@@ -22,19 +22,31 @@ import '../common/money.dart';
 
 /// One repair done to a device before resale.
 class RepairCost {
-  const RepairCost({required this.description, required this.amount});
+  const RepairCost({
+    required this.description,
+    required this.amount,
+    this.job = '',
+  });
 
   final String description;
   final num amount;
 
+  /// The repair job in Repairs this cost came from (the shop's own phone,
+  /// repaired as a job), or empty for a cost typed on the phone. The job's
+  /// material and labour are listed on the job, and its stock parts were
+  /// paid for through purchases.
+  final String job;
+
   Map<String, Object?> toMap() => {
     'description': description,
     'amount': amount,
+    if (job.isNotEmpty) 'job': job,
   };
 
   static RepairCost fromMap(Map<String, Object?> map) => RepairCost(
     description: (map['description'] as String?) ?? '',
     amount: asAmount(map['amount']),
+    job: (map['job'] as String?) ?? '',
   );
 }
 

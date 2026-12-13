@@ -6207,6 +6207,19 @@
       }
     }
   },
+  "repairDoneFromJob": "Parts and work on its repair job: {amount}, added to its cost",
+  "@repairDoneFromJob": {
+    "description": "Repair done sheet: the cost of the phone's own repair job (stock parts, material, outside labour), put on the phone",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairDoneOtherCost": "Anything else it cost",
+  "@repairDoneOtherCost": {
+    "description": "Repair done sheet: the cost box when the repair job's cost is already added"
+  },
   "repairDonePrice": "Selling price",
   "@repairDonePrice": {
     "description": "Tiles / repair done sheet"
