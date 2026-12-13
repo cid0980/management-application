@@ -105,6 +105,13 @@ firebase deploy --only hosting                       # once, and after editing h
      `android/app/google-services.json` (today's has no `oauth_client`
      entries; the new one must have them). Commit it; CI builds the APK.
 
+  **Status 2026-12-13:** steps 1 to 5 are done. The release key (SHA-1
+  `6b5dceb2…`, read from the signed APK) and one other key are registered,
+  and `google-services.json` was replaced: it now has 3 `oauth_client`
+  entries (two Android, one web). The sheet should replace Chrome from the
+  next APK. When the app goes on Google Play with Play App Signing, add the
+  "App signing key" fingerprints too and download the file again.
+
 - **Push notifications when the app is closed** come only from the
   functions in `functions/`, so they must be deployed (`firebase deploy
   --only functions`); Cloud Functions need the Blaze (pay as you go) plan.
