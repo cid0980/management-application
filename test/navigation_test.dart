@@ -1152,6 +1152,9 @@ void main() {
     final router = await pumpApp(tester, auth, size: const Size(400, 3200));
     router.go('/inventory/second-hand/sh-1');
     await tester.pumpAndSettle();
+    // The declaration is folded to a line (layout B): open it first.
+    await tester.tap(find.byKey(const Key('fold-declaration')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('declaration-card')), findsOneWidget);
     expect(find.byKey(const Key('idcard-photo-strip')), findsOneWidget);
     final repo = Provider.of<SecondHandRepository>(

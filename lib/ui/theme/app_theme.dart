@@ -333,7 +333,15 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(backgroundColor: page),
+      // Every sheet's top two corners curve, as on the boards; the clip keeps a
+      // form's own background from squaring them off (owner, 2026-12-13).
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: page,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        clipBehavior: Clip.antiAlias,
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: text,

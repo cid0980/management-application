@@ -349,7 +349,7 @@ class _StockCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Board Mobiles: a 64 x 72 picture, the grade on its corner.
+              // Board Mobiles: a 64 x 72 picture, the grade as its corner tab.
               SizedBox(
                 width: 64,
                 height: 72,
@@ -379,17 +379,21 @@ class _StockCard extends StatelessWidget {
                       ),
                     ),
                     if (grade != null)
+                      // A corner tab that shares the picture's curve
+                      // (owner's pick A, 2026-12-13).
                       Positioned(
-                        left: 3,
-                        top: 3,
+                        left: 0,
+                        top: 0,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 1,
-                          ),
+                          constraints: const BoxConstraints(minWidth: 22),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.fromLTRB(6, 2, 6, 3),
                           decoration: BoxDecoration(
                             color: gradeColour,
-                            borderRadius: BorderRadius.circular(5),
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(12),
+                              bottomRight: Radius.circular(10),
+                            ),
                           ),
                           child: Text(
                             grade,

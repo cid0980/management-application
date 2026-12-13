@@ -37,6 +37,7 @@ import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/inventory/stock_repair.dart';
 import '../../../domain/labels/label_target.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/forest.dart';
 import 'second_hand_form_sheet.dart';
 import 'send_stock_to_repair.dart';
 import '../../widgets/issue_picker.dart';
@@ -92,100 +93,15 @@ class SecondHandDetailScreen extends StatelessWidget {
     final computed = device.computedGrade;
     final declaration = validateDeclaration(device);
 
-    final theme = Theme.of(context);
-    final (Color soft, Color strong) = stateColours(context, device.status);
-
     return Scaffold(
       body: DetailList(
+        // Folded rows sit closer than full cards (layout B).
+        gap: 8,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
-          // The photos first: what the phone looks like settles most
-          // questions at the counter before any number does.
-          PhotoStrip(
-            keyPrefix: 'device-photo',
-            photos: device.photos,
-            onAdd: device.isSold
-                ? null
-                : (url) => repo.save(
-                    device.copyWith(photos: [...device.photos, url]),
-                  ),
-          ),
-          const SizedBox(height: 12),
-          // Who it is and whether it can go out — before any number.
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Container(
-                    width: 60,
-                    height: 60,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: soft,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: device.grade == null
-                        ? Icon(
-                            SolarIconsOutline.smartphone,
-                            color: strong,
-                            size: 30,
-                          )
-                        : Text(
-                            '${device.grade}',
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              color: strong,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          device.title,
-                          style: theme.textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            StateChip(status: device.status),
-                            // How long it has sat here; amber after 30 days.
-                            if (!device.isSold &&
-                                daysInStock(device, DateTime.now()) != null)
-                              StatusPill(
-                                context.l10n.stockDays(
-                                  daysInStock(device, DateTime.now())!,
-                                ),
-                                color: isStale(device, DateTime.now())
-                                    ? context.shopColors.wait
-                                    : context.shopColors.done,
-                                soft: isStale(device, DateTime.now())
-                                    ? context.shopColors.waitSoft
-                                    : context.shopColors.doneSoft,
-                                icon: SolarIconsOutline.clockCircle,
-                              ),
-                            if (device.labelNumber != null)
-                              Text(
-                                context.l10n.labelNamed(
-                                  '${device.labelNumber}',
-                                ),
-                                style: theme.textTheme.bodySmall,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          // Layout B (owner's pick, 2026-12-13): the photo on top, the
+          // summary card over its edge, then each section folded to a line.
+          _Hero(device: device),
           const SizedBox(height: 12),
           _OwedLine(device: device),
           // On the bench: where the job is, and the way to it.
@@ -193,79 +109,157 @@ class SecondHandDetailScreen extends StatelessWidget {
           // The same phone, sold before and bought again (fix prompt 108, B7).
           _SoldBefore(device: device),
           _BatchCard(device: device, batch: batchOf(device, repo.devices)),
-          _MoneyCard(device: device),
-          FactBlock(context.l10n.device, icon: SolarIconsOutline.smartphone, {
-            context.l10n.brand: device.brand,
-            context.l10n.model: device.model,
-            if (device.ram.isNotEmpty) context.l10n.optionRam: device.ram,
-            if (device.rom.isNotEmpty) context.l10n.optionRom: device.rom,
-            // A record from before RAM and storage were asked apart.
-            if (device.ram.isEmpty && device.rom.isEmpty)
-              context.l10n.fieldVariant: device.variant,
-            context.l10n.colour: device.colour,
-            'IMEI': device.imei,
-            if (device.imei2.isNotEmpty) context.l10n.imei2: device.imei2,
-            if (device.serial.isNotEmpty) context.l10n.serial: device.serial,
-          }),
-          if (device.repairs.isNotEmpty)
-            FactBlock(
-              context.l10n.repairs,
-              icon: SolarIconsOutline.sledgehammer,
-              ownLabelIcon: SolarIconsOutline.sledgehammer,
+          _Fold(
+            keyName: 'money',
+            title: context.l10n.money,
+            summary: canSeeMargins(context)
+                ? '${context.l10n.totalCost} ${rupees(device.costing.totalCost)}'
+                : rupees(
+                    device.isSold
+                        ? device.soldPrice
+                        : device.costing.askingPrice,
+                  ),
+            child: _MoneyCard(device: device),
+          ),
+          _Fold(
+            keyName: 'device',
+            title: context.l10n.device,
+            summary: device.imei.length > 8
+                ? 'IMEI ${device.imei.substring(0, 8)}…'
+                : device.imei,
+            child: FactBlock(
+              context.l10n.device,
+              icon: SolarIconsOutline.smartphone,
               {
-                // What each cost, only for those who may see costs.
-                for (final r in device.repairs)
-                  r.description: canSeeMargins(context)
-                      ? rupees(r.amount)
-                      : ' ',
+                context.l10n.brand: device.brand,
+                context.l10n.model: device.model,
+                if (device.ram.isNotEmpty) context.l10n.optionRam: device.ram,
+                if (device.rom.isNotEmpty) context.l10n.optionRom: device.rom,
+                // A record from before RAM and storage were asked apart.
+                if (device.ram.isEmpty && device.rom.isEmpty)
+                  context.l10n.fieldVariant: device.variant,
+                context.l10n.colour: device.colour,
+                'IMEI': device.imei,
+                if (device.imei2.isNotEmpty) context.l10n.imei2: device.imei2,
+                if (device.serial.isNotEmpty)
+                  context.l10n.serial: device.serial,
               },
             ),
-          FactBlock(
-            context.l10n.condition,
-            icon: SolarIconsOutline.clipboardCheck,
-            {
-              context.l10n.storedGrade: device.grade ?? context.l10n.notGraded,
-              if (device.batteryHealth != null)
-                context.l10n.batteryHealthLabel.replaceAll(' %', ''): context
-                    .l10n
-                    .batteryHealthValue(device.batteryHealth!),
-              context.l10n.fromTheChecklist: computed.grade,
-              if (device.gradeOverridden)
-                context.l10n.setByHand: context.l10n.yes,
-              context.l10n.checklistTitle: computed.faults.isEmpty
-                  ? context.l10n.noFaults
-                  : context.l10n.faultsFound(computed.faults.join(', ')),
-              for (final e in device.gradeDetails.entries)
-                switch (e.key) {
-                  kWarrantyExpiry => context.l10n.warrantyExpiry,
-                  kAccessories => context.l10n.accessoriesIncluded,
-                  _ => context.l10n.notesFeatures,
-                }: e.value,
-            },
           ),
-          FactBlock(context.l10n.seller, icon: SolarIconsOutline.user, {
-            context.l10n.name: device.sellerName,
-            context.l10n.shopPhone: device.sellerPhone,
-            if (device.sellerAltPhone.isNotEmpty)
-              context.l10n.fieldAltPhone: device.sellerAltPhone,
-            if (device.sellerAddress.isNotEmpty)
-              context.l10n.address: device.sellerAddress,
-            if (device.supplier.isNotEmpty)
-              context.l10n.fieldSupplier: device.supplier,
-            if (device.purchasedAt != null)
-              context.l10n.purchaseDate: formatDay(device.purchasedAt!),
-            context.l10n.idProof: device.sellerIdProof.isNotEmpty
-                ? device.sellerIdProof
-                : device.hasIdProof
-                ? context.l10n.idProofPhotosOnly
-                : context.l10n.notRecorded,
-          }),
+          if (device.repairs.isNotEmpty)
+            _Fold(
+              keyName: 'repairs',
+              title: context.l10n.repairs,
+              summary: '${device.repairs.length}',
+              child: FactBlock(
+                context.l10n.repairs,
+                icon: SolarIconsOutline.sledgehammer,
+                ownLabelIcon: SolarIconsOutline.sledgehammer,
+                {
+                  // What each cost, only for those who may see costs.
+                  for (final r in device.repairs)
+                    r.description: canSeeMargins(context)
+                        ? rupees(r.amount)
+                        : ' ',
+                },
+              ),
+            ),
+          _Fold(
+            keyName: 'condition',
+            title: context.l10n.condition,
+            summary: computed.faults.isEmpty
+                ? context.l10n.noFaults
+                : context.l10n.faultsFound(computed.faults.join(', ')),
+            danger: computed.faults.isNotEmpty,
+            child: FactBlock(
+              context.l10n.condition,
+              icon: SolarIconsOutline.clipboardCheck,
+              {
+                context.l10n.storedGrade:
+                    device.grade ?? context.l10n.notGraded,
+                if (device.batteryHealth != null)
+                  context.l10n.batteryHealthLabel.replaceAll(' %', ''): context
+                      .l10n
+                      .batteryHealthValue(device.batteryHealth!),
+                context.l10n.fromTheChecklist: computed.grade,
+                if (device.gradeOverridden)
+                  context.l10n.setByHand: context.l10n.yes,
+                context.l10n.checklistTitle: computed.faults.isEmpty
+                    ? context.l10n.noFaults
+                    : context.l10n.faultsFound(computed.faults.join(', ')),
+                for (final e in device.gradeDetails.entries)
+                  switch (e.key) {
+                    kWarrantyExpiry => context.l10n.warrantyExpiry,
+                    kAccessories => context.l10n.accessoriesIncluded,
+                    _ => context.l10n.notesFeatures,
+                  }: e.value,
+              },
+            ),
+          ),
+          _Fold(
+            keyName: 'seller',
+            title: context.l10n.seller,
+            summary: device.sellerName.isNotEmpty
+                ? device.sellerName
+                : device.sellerPhone,
+            child: FactBlock(
+              context.l10n.seller,
+              icon: SolarIconsOutline.user,
+              {
+                context.l10n.name: device.sellerName,
+                context.l10n.shopPhone: device.sellerPhone,
+                if (device.sellerAltPhone.isNotEmpty)
+                  context.l10n.fieldAltPhone: device.sellerAltPhone,
+                if (device.sellerAddress.isNotEmpty)
+                  context.l10n.address: device.sellerAddress,
+                if (device.supplier.isNotEmpty)
+                  context.l10n.fieldSupplier: device.supplier,
+                if (device.purchasedAt != null)
+                  context.l10n.purchaseDate: formatDay(device.purchasedAt!),
+                context.l10n.idProof: device.sellerIdProof.isNotEmpty
+                    ? device.sellerIdProof
+                    : device.hasIdProof
+                    ? context.l10n.idProofPhotosOnly
+                    : context.l10n.notRecorded,
+              },
+            ),
+          ),
+          // Adding or removing a photo works as before, from here.
+          _Fold(
+            keyName: 'photos',
+            title: context.l10n.photos,
+            summary: '${device.photos.length}',
+            child: PhotoStrip(
+              keyPrefix: 'device-photo',
+              photos: device.photos,
+              onAdd: device.isSold
+                  ? null
+                  : (url) => repo.save(
+                      device.copyWith(photos: [...device.photos, url]),
+                    ),
+            ),
+          ),
           // What the seller signed and showed: the proof, not a yes/no.
-          _DeclarationCard(device: device),
+          _Fold(
+            keyName: 'declaration',
+            title: context.l10n.declarationTitle,
+            summary: (device.sellerSignature ?? '').isEmpty
+                ? context.l10n.notSigned
+                : context.l10n.signed,
+            danger: (device.sellerSignature ?? '').isEmpty,
+            child: _DeclarationCard(device: device),
+          ),
           if (device.notes.isNotEmpty)
-            FactBlock(context.l10n.notes, icon: SolarIconsOutline.document, {
-              '': device.notes,
-            }),
+            _Fold(
+              keyName: 'notes',
+              title: context.l10n.notes,
+              summary: device.notes.split('\n').first,
+              child: FactBlock(
+                context.l10n.notes,
+                icon: SolarIconsOutline.document,
+                {'': device.notes},
+              ),
+            ),
         ],
       ),
       bottomNavigationBar: _Actions(device: device, declaration: declaration),
@@ -1416,6 +1410,303 @@ class _SoldBeforeState extends State<_SoldBefore> {
         ),
         trailing: const Icon(SolarIconsOutline.altArrowRight),
         onTap: () => openPage(context, '/inventory/second-hand/${before.id}'),
+      ),
+    );
+  }
+}
+
+/// The top of the page (layout B): the photos, big and swipeable, with the
+/// summary card standing over their bottom edge.
+class _Hero extends StatefulWidget {
+  const _Hero({required this.device});
+
+  final SecondHandDevice device;
+
+  @override
+  State<_Hero> createState() => _HeroState();
+}
+
+class _HeroState extends State<_Hero> {
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final device = widget.device;
+    final l10n = context.l10n;
+    final c = context.shopColors;
+    const heroHeight = 230.0;
+    final photos = device.photos;
+    final grade = device.grade;
+    final gradeColour = switch (grade) {
+      'A' || 'A+' => c.good,
+      'B' => c.wait,
+      null => c.done,
+      _ => c.stop,
+    };
+    final now = DateTime.now();
+    final days = device.isSold ? null : daysInStock(device, now);
+    final costing = device.costing;
+    return Stack(
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: heroHeight,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: ColoredBox(
+              color: Forest.surfaceMuted,
+              child: photos.isEmpty
+                  ? const Center(
+                      child: Icon(
+                        SolarIconsOutline.smartphone,
+                        size: 64,
+                        color: Color(0xFF8A968D),
+                      ),
+                    )
+                  : Stack(
+                      children: [
+                        PageView(
+                          key: const Key('device-hero'),
+                          onPageChanged: (i) => setState(() => _page = i),
+                          children: [for (final p in photos) ShopPhotoImage(p)],
+                        ),
+                        if (photos.length > 1)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 40,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                for (var i = 0; i < photos.length; i++)
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 2.5,
+                                    ),
+                                    width: i == _page ? 16 : 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: i == _page
+                                          ? Forest.forest900
+                                          : Colors.white70,
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, heroHeight - 28, 10, 0),
+          child: Material(
+            key: const Key('device-summary'),
+            color: Forest.surface,
+            elevation: 2,
+            shadowColor: Colors.black26,
+            borderRadius: BorderRadius.circular(20),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          device.title,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                      if (grade != null) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: gradeColour,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            grade,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      StateChip(status: device.status),
+                      // How long it has sat here; amber after 30 days.
+                      if (days != null)
+                        StatusPill(
+                          l10n.stockDays(days),
+                          color: isStale(device, now) ? c.wait : c.done,
+                          soft: isStale(device, now) ? c.waitSoft : c.doneSoft,
+                          icon: SolarIconsOutline.clockCircle,
+                        ),
+                      if (device.labelNumber != null)
+                        Text(
+                          l10n.labelNamed('${device.labelNumber}'),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: Forest.ink600,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            rupees(
+                              device.isSold
+                                  ? device.soldPrice
+                                  : costing.askingPrice,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (canSeeMargins(context)) ...[
+                        const SizedBox(width: 8),
+                        ProfitPill(
+                          profit:
+                              costing.realisedProfit ?? costing.expectedProfit,
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One section folded to a line: its name, a short answer, and an arrow.
+/// A tap opens the section's full card; the arrow on it folds it again.
+class _Fold extends StatefulWidget {
+  const _Fold({
+    required this.keyName,
+    required this.title,
+    required this.summary,
+    required this.child,
+    this.danger = false,
+  });
+
+  final String keyName;
+  final String title;
+  final String summary;
+  final Widget child;
+
+  /// The answer in red: something is missing (not signed, faults).
+  final bool danger;
+
+  @override
+  State<_Fold> createState() => _FoldState();
+}
+
+class _FoldState extends State<_Fold> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.shopColors;
+    if (_open) {
+      return Stack(
+        children: [
+          widget.child,
+          Positioned(
+            top: 4,
+            right: 4,
+            child: IconButton(
+              key: Key('fold-${widget.keyName}-close'),
+              tooltip: widget.title,
+              icon: const Icon(SolarIconsOutline.altArrowUp, size: 20),
+              onPressed: () => setState(() => _open = false),
+            ),
+          ),
+        ],
+      );
+    }
+    // The page's own 12 gap sits between rows; none is added here.
+    return Padding(
+      padding: EdgeInsets.zero,
+      child: Material(
+        color: Forest.surface,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          key: Key('fold-${widget.keyName}'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => setState(() => _open = true),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 15, 12, 15),
+            child: Row(
+              children: [
+                Text(
+                  widget.title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    widget.summary,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: widget.danger ? c.stop : Forest.ink600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  SolarIconsOutline.altArrowRight,
+                  size: 18,
+                  color: widget.danger ? c.stop : Forest.ink600,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
