@@ -39,6 +39,7 @@ import '../domain/labels/label_entry.dart';
 import '../domain/products/product.dart';
 import '../domain/products/stock_level.dart';
 import '../domain/products/stock_movement.dart';
+import 'delta_sync.dart';
 import 'firestore_errors.dart';
 import 'firestore_paths.dart';
 import 'product_repository.dart';
@@ -80,12 +81,17 @@ class FirestoreProductStore extends ChangeNotifier
     _error = null;
     notifyListeners();
 
-    _subscription = scope.products.snapshots().listen(
-      (snapshot) {
+    // After one full download, the phone's own copy and only the products
+    // changed since (every write stamps updatedAt; a deleted product is
+    // only marked): 2,000 products are not 2,000 reads every morning.
+    _subscription = await listenWithCatchUp(
+      col: scope.products,
+      downloadedKey: 'productsSyncedAt:${scope.shopId}',
+      onDocs: (docs) {
         // `fromMap` normalizes: a count stored as text, a price under the key
         // an older build used, a threshold under its old name.
         _products = [
-          for (final doc in snapshot.docs) Product.fromMap(doc.id, doc.data()),
+          for (final doc in docs) Product.fromMap(doc.id, doc.data()),
         ];
         _loading = false;
         _error = null;

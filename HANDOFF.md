@@ -71,6 +71,7 @@ push.
 firebase login
 firebase use fm-shop-dev-71842
 firebase deploy --only firestore:rules,storage      # after editing firestore.rules / storage.rules
+firebase deploy --only firestore:indexes           # after editing firestore.indexes.json
 cd functions && npm install && cd ..
 firebase deploy --only functions                     # after editing functions/
 firebase deploy --only hosting                       # once, and after editing hosting/
@@ -197,6 +198,12 @@ Done and pushed (newest first):
   (`fetchBetween`). Records last saved before this update have no
   `moneyMonths`: for them a balance collected in another month than the bill
   is still only found while the bill is in the 90-day live list.
+- Fewer reads: products load like customers (one full download, then the
+  phone's own copy and only what changed; `lib/data/delta_sync.dart`), and
+  a staff phone reads its own punches of the last month and this one, not
+  every punch ever. The punch question needs the index in
+  `firestore.indexes.json` (`firebase deploy --only firestore:indexes`);
+  until it is deployed the app falls back to the old, larger read.
 - "Sold elsewhere" (a second-hand phone sold without a bill) now asks Cash
   or UPI and is money in on Reports (`soldMethod` on the phone). Phones
   marked sold elsewhere before this have no method and stay out, as before.

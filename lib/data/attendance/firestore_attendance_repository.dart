@@ -110,19 +110,40 @@ class FirestoreAttendanceStore extends AttendanceRepository {
     _listening = true;
     final now = DateTime.now();
     final since = DateTime(now.year, now.month - 1).toUtc();
-    Query<Map<String, dynamic>> q = _punchCol.where(
-      'at',
-      isGreaterThanOrEqualTo: Timestamp.fromDate(since),
-    );
-    if (!isAdmin) q = _punchCol.where('uid', isEqualTo: uid);
-    _subs.add(
-      q.snapshots().listen((s) {
-        _punches = [for (final d in s.docs) Punch.fromMap(d.id, d.data())]
-            .where((p) => isAdmin || !p.at.isBefore(since))
-            .toList();
-        _error = null;
-        notifyListeners();
-      }, onError: _fail),
+    final fromSince = Timestamp.fromDate(since);
+    // Staff read their own punches of the last month and this one, not
+    // every punch they ever made (700 a year, each time the app opens).
+    // Asked by person and time: the index in firestore.indexes.json. Until
+    // it is deployed the server refuses the question; then all of theirs
+    // are read and the older ones dropped here, as before.
+    void listen(Query<Map<String, dynamic>> q, {bool fallback = false}) {
+      _subs.add(
+        q.snapshots().listen(
+          (s) {
+            _punches = [for (final d in s.docs) Punch.fromMap(d.id, d.data())]
+                .where((p) => isAdmin || !p.at.isBefore(since))
+                .toList();
+            _error = null;
+            notifyListeners();
+          },
+          onError: (Object e) {
+            if (!fallback && _needsIndex(e)) {
+              listen(_punchCol.where('uid', isEqualTo: uid), fallback: true);
+              return;
+            }
+            _fail(e);
+          },
+        ),
+      );
+    }
+
+    listen(
+      isAdmin
+          ? _punchCol.where('at', isGreaterThanOrEqualTo: fromSince)
+          : _punchCol
+                .where('uid', isEqualTo: uid)
+                .where('at', isGreaterThanOrEqualTo: fromSince),
+      fallback: isAdmin,
     );
     final rq = isAdmin
         ? _requestCol.where('status', isEqualTo: 'pending')
@@ -254,15 +275,30 @@ class FirestoreAttendanceStore extends AttendanceRepository {
 
   @override
   Future<List<Punch>> punchesIn(String who, int year, int month) async {
-    // By person only, the month picked here: a uid + time query would need
-    // a composite index set up by hand in every project.
+    // That month's punches only, by person and time (the index in
+    // firestore.indexes.json). Until the index is deployed, all of that
+    // person's punches, and the month picked here.
     final from = DateTime(year, month);
     final to = DateTime(year, month + 1);
-    final s = await _punchCol.where('uid', isEqualTo: who).get();
+    QuerySnapshot<Map<String, dynamic>> s;
+    try {
+      s = await _punchCol
+          .where('uid', isEqualTo: who)
+          .where('at', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+          .where('at', isLessThan: Timestamp.fromDate(to))
+          .get();
+    } catch (e) {
+      if (!_needsIndex(e)) rethrow;
+      s = await _punchCol.where('uid', isEqualTo: who).get();
+    }
     return [for (final d in s.docs) Punch.fromMap(d.id, d.data())]
         .where((p) => !p.at.isBefore(from) && p.at.isBefore(to))
         .toList();
   }
+
+  /// The server's answer to a question its indexes cannot serve yet.
+  static bool _needsIndex(Object e) =>
+      e is FirebaseException && e.code == 'failed-precondition';
 
   @override
   void dispose() {
