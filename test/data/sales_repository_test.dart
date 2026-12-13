@@ -595,6 +595,49 @@ void main() {
       expect(move.reason, contains('cancelled'));
     });
 
+    test(
+      'the same product on two lines comes off the shelf for both',
+      () async {
+        // Scanning a product twice adds a second line. Each line's stock move
+        // carried the bill's id, and a second move with the same bill id is
+        // taken for a repeat of the first, so only the first line came off.
+        final f = _Fixture();
+        addTearDown(f.dispose);
+        final outcome = await f.sales.completeSale(
+          Sale(
+            id: 's-1',
+            customerId: 'c-1',
+            customerPhone: '9876543210',
+            items: const [
+              SaleItem(
+                description: 'Tempered glass',
+                unitPrice: 199,
+                quantity: 2,
+                source: LineSource.product,
+                recordId: 'p-1',
+              ),
+              SaleItem(
+                description: 'Tempered glass',
+                unitPrice: 199,
+                source: LineSource.product,
+                recordId: 'p-1',
+              ),
+            ],
+            amountPaid: 597,
+          ),
+        );
+        expect(outcome.completed, isTrue);
+        expect(f.products.byId('p-1')!.stockCount, 7);
+
+        // And cancelling puts back exactly what came off.
+        await f.sales.cancelSale(
+          outcome.sale!.id,
+          reason: 'Changed their mind',
+        );
+        expect(f.products.byId('p-1')!.stockCount, 10);
+      },
+    );
+
     test('a cancelled product line can be sold again', () async {
       final f = _Fixture();
       addTearDown(f.dispose);

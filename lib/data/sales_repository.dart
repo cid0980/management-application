@@ -372,18 +372,16 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     //    product quantities off the shelf. Both only now, and both for the
     //    same reason: a bill being built must move nothing.
     for (final line in sale.stockLines) {
-      switch (line.source) {
-        case LineSource.secondHand:
-          await stock.markSold(line.recordId!, soldPrice: line.total);
-        case LineSource.product:
-          await products.sell(
-            line.recordId!,
-            quantity: line.effectiveQuantity,
-            saleId: sale.id,
-          );
-        case LineSource.manual:
-          break;
+      if (line.source == LineSource.secondHand) {
+        await stock.markSold(line.recordId!, soldPrice: line.total);
       }
+    }
+    // Each product once, with every line of it on the bill together: a
+    // second move carrying this bill's id is taken for a repeat of the
+    // first and moves nothing, so a product scanned twice (two lines) came
+    // off the shelf once.
+    for (final e in productQuantities(sale).entries) {
+      await products.sell(e.key, quantity: e.value, saleId: sale.id);
     }
 
     // 4. Only now does the sale become a sale, and only now does it get a

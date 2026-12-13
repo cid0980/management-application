@@ -75,6 +75,11 @@
   don't offer it again, and refuse it at save.
 - **Undo exactly what was done.** Cancelling must return exactly what the sale
   took — never more.
+- **A "once per order" guard must be once per item, not per line.** If a stock
+  move is skipped when the same order already moved that item (to stop a retry
+  taking it twice), sum every line of the item first and move it once: the
+  same product scanned twice is two lines, and the second line was skipped as
+  a "repeat".
 
 ## 3. Dates and times
 
@@ -632,6 +637,7 @@ For **every bug** you fixed:
 | A seller payment saved from a stale screen overwrote another phone's payment | §13.19 add to the live record in a transaction |
 | Failed pay or attendance reads showed "No pay set yet" / "Nothing waiting" | §13.20 a failed read is said, with Try again |
 | Two tills completing one bill could take its stock off twice | §13.21 once per bill is enforced where the data is |
+| A product scanned twice onto one bill came off the shelf once: the second line's move looked like a retry of the first | §2 add the lines of one item up, move it once |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |
