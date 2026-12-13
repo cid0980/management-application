@@ -19,6 +19,7 @@ import 'package:provider/provider.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
+import '../../../data/bill_points.dart';
 import '../../../data/customer_repository.dart';
 import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
@@ -688,25 +689,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
     await drafts.clear(_draftKey);
     // Wallet points on what was paid now, for a customer with a record.
-    final done = outcome.sale!;
-    final reward = _settings?.rewardFor(done.counterPaid) ?? 0;
-    final customerId = done.customerId;
-    if (reward > 0 && customerId != null) {
-      unawaited(
-        customers
-            .moveWallet(
-              customerId,
-              WalletMove(
-                kind: WalletMoveKind.credit,
-                amount: reward,
-                reason: '$kPointsReason ${done.invoiceNumber}',
-                reference: done.id,
-                at: DateTime.now(),
-              ),
-            )
-            .then((_) {}, onError: (_) {}),
-      );
-    }
+    unawaited(
+      givePoints(
+        customers: customers,
+        settings: _settings,
+        done: outcome.sale!,
+      ).then((_) {}, onError: (_) {}),
+    );
     // A buyer who is not in the book joins it, after the bill, unawaited.
     unawaited(
       fileCustomer(

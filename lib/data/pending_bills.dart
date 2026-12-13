@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import '../domain/sales/sale.dart';
+import 'bill_points.dart';
+import 'customer_repository.dart';
 import 'sales_repository.dart';
 import 'settings_repository.dart';
 
@@ -16,8 +18,15 @@ import 'settings_repository.dart';
 /// refused as it would be at the counter: the bill stays a draft, the mark is
 /// cleared, and the reason is written into its notes for someone to sort out.
 /// Nothing is sold twice.
+///
+/// A bill completed here gets its wallet points as one completed at the
+/// counter does: the form already told the customer what it earns.
 class PendingBillCompleter {
-  PendingBillCompleter({required this.sales, required this.settings}) {
+  PendingBillCompleter({
+    required this.sales,
+    required this.settings,
+    this.customers,
+  }) {
     sales.addListener(_check);
     settings.addListener(_check);
     scheduleMicrotask(_check);
@@ -25,6 +34,9 @@ class PendingBillCompleter {
 
   final SalesRepository sales;
   final SettingsRepository settings;
+
+  /// Where the points go. Absent only in a test that gives none.
+  final CustomerRepository? customers;
   bool _running = false;
 
   /// The bills still waiting.
@@ -48,6 +60,20 @@ class PendingBillCompleter {
         } catch (_) {
           // Still cannot reach the server: try again on the next change.
           return;
+        }
+        final done = outcome.sale;
+        final book = customers;
+        if (outcome.completed && done != null && book != null) {
+          try {
+            await givePoints(
+              customers: book,
+              settings: settings.settings,
+              done: done,
+            );
+          } catch (_) {
+            // The bill is complete; points that could not be written are
+            // not a reason to stop the others.
+          }
         }
         if (!outcome.completed) {
           await sales.saveDraft(

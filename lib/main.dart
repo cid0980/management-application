@@ -548,7 +548,11 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
             products: _products,
             customers: _customers,
           );
-    _pendingBills = PendingBillCompleter(sales: _sales, settings: _settings);
+    _pendingBills = PendingBillCompleter(
+      sales: _sales,
+      settings: _settings,
+      customers: _customers,
+    );
 
     /// ONE registry per shop, because a label number is unique within a shop.
     /// Two shops both starting at 26001 is correct and expected; one counter

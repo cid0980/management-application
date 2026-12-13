@@ -5,6 +5,7 @@ import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
+import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/sales/sale_item.dart';
 
@@ -96,6 +97,54 @@ void main() {
     expect(kept.status, SaleStatus.draft);
     expect(kept.pendingCompletion, isFalse);
     expect(kept.notes, contains('Not completed automatically'));
+  });
+
+  test('a bill completed when the internet is back gets its wallet points, '
+      'as the form said it would', () async {
+    final stock = InMemorySecondHandStore();
+    final products = InMemoryProductStore(seed: const []);
+    final customers = InMemoryCustomerStore(
+      seed: const [Customer(id: 'c-1', name: 'Anand', phone: '9876543210')],
+    );
+    final sales = InMemorySalesStore(
+      seed: [
+        const Sale(
+          id: 'p-3',
+          customerId: 'c-1',
+          customerName: 'Anand',
+          items: [SaleItem(description: 'Back cover', unitPrice: 300)],
+          amountPaid: 300,
+          paidBy: {'Cash': 300},
+          pendingCompletion: true,
+        ),
+      ],
+      stock: stock,
+      products: products,
+      customers: customers,
+    );
+    final settings = _Settings();
+    // ₹1 for every ₹100 paid: ₹3 on a ₹300 bill.
+    await settings.setRewards(every: 100, points: 1, value: 1);
+    final completer = PendingBillCompleter(
+      sales: sales,
+      settings: settings,
+      customers: customers,
+    );
+    addTearDown(() {
+      completer.dispose();
+      sales.dispose();
+      stock.dispose();
+      products.dispose();
+      customers.dispose();
+      settings.dispose();
+    });
+    await pumpEventQueue();
+    expect(customers.byId('c-1')!.walletBalance, 0);
+
+    settings.online = true;
+    await pumpEventQueue();
+    expect(sales.byId('p-3')!.status, SaleStatus.completed);
+    expect(customers.byId('c-1')!.walletBalance, 3);
   });
 
   test('only drafts marked as waiting are picked up', () {
