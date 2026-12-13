@@ -85,6 +85,25 @@ firebase deploy --only hosting                       # once, and after editing h
   which needs nothing. Tested against the rules in
   `test/rules/rate_page.test.mjs`.
 
+- **Google sign-in inside the app** (the phone's own account sheet instead
+  of Chrome, `lib/data/google_in_app.dart`) needs the app registered with
+  Google. Until then the button opens the old browser page, so nothing
+  breaks. To switch it on:
+  1. The APK must be signed with the same key every time. CI signs with a
+     fresh debug key on every run when the `ANDROID_KEYSTORE_*` secrets are
+     not set (see `.github/workflows/build-apk.yml`), and its fingerprint
+     changes each build. Set those secrets.
+  2. Get the key's fingerprints: `keytool -list -v -keystore
+     upload-keystore.jks -alias <alias>` (SHA1 and SHA256 lines). If the app
+     is on Google Play with Play App Signing, also add the "App signing key"
+     fingerprints from Play Console > Test and release > App integrity.
+  3. Firebase console > Project settings > Your apps > Android app
+     `com.frenchmobiles.fm_shop` > Add fingerprint: add each SHA1 and SHA256.
+  4. Authentication > Sign-in method: Google must be on.
+  5. Download the new `google-services.json` there and replace
+     `android/app/google-services.json` (today's has no `oauth_client`
+     entries; the new one must have them). Commit it; CI builds the APK.
+
 - **Push notifications when the app is closed** come only from the
   functions in `functions/`, so they must be deployed (`firebase deploy
   --only functions`); Cloud Functions need the Blaze (pay as you go) plan.
