@@ -206,6 +206,21 @@ were already found and fixed once.
 
 Done and pushed (newest first):
 
+- Every details page in the handset page's layout B (owner, 2026-12-13:
+  "do the same design pattern for all other details page"): photos (or a
+  short panel with an icon or the person's initials) on top, a summary card
+  over their edge with the answer people came for, the cards people work
+  from left open, and every other section folded to one line with a short
+  answer (`lib/ui/widgets/detail_layout.dart`: `DetailHero`, `SummaryTitle`,
+  `SummaryAmount`, `FoldRow`). Handset, repair, bill, customer, product and
+  enquiry pages. Keys: `fold-<name>` on a folded line, `fold-<name>-close`
+  on it while open. Tests that reach into a section open them all first
+  (`test/folds.dart`, `openFolds`); each page has a "starts folded" test.
+  Photos on top follow the photo rule: "Tap to view" until opened once.
+- Pages come in row by row as they open (owner, 2026-12-13): rows on list,
+  detail and home pages rise and fade in one after another for the first
+  450 ms (`lib/ui/widgets/rise_in.dart`, `PageEntrance` in the router).
+  Rows added later just appear; less-motion turns it off.
 - The shop's own pictures (owner, 2026-12-13), only where needed: the
   sign-in page (a shop front, on a phone 720 dp tall or more and not while
   typing), the cannot-reach page, and after a sale (the sale-complete
@@ -262,15 +277,18 @@ Done and pushed (newest first):
 
 Open / not started:
 
-1. Carry the same no-structure-change polish to the other detail pages and
-   forms (bill, second-hand phone, customer, product, enquiry, supplier).
+1. Forms (and the supplier page) do not have the details layout yet; the
+   details pages do (see above).
 2. Owner hasn't decided: should the payment method remember the last one used?
    Today it always starts at Cash (`service_form_sheet.dart` `_advanceMethod`,
    `sale_form_sheet.dart` `_method`).
 3. Ratings: design for Firebase Hosting of the rating page, technician wallet,
    admin-set reward amount — not built.
-4. Deploy the current `firestore.rules` (section 4).
-5. Signing secrets for a stable install key (section 5).
+4. Done 2026-12-13: rules, indexes, the four functions, storage rules and
+   hosting deployed to fm-shop-dev-71842; none of them changed since. Deploy
+   again after any change to those files (section 4).
+5. Signing secrets for a stable install key (section 5). Only the owner can
+   do this (their own keystore; never commit it, the repo is public).
 
 ## 10. Git habits used so far
 

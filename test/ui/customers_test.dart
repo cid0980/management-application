@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../folds.dart';
 import '../more.dart';
 
 import 'package:provider/provider.dart';
@@ -27,6 +28,7 @@ Future<Stores> pumpCustomers(
   Widget screen, {
   List<Customer>? seed,
   DraftStore? drafts,
+  bool openAll = true,
 }) async {
   tester.view.physicalSize = const Size(500, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -53,10 +55,23 @@ Future<Stores> pumpCustomers(
     ),
   );
   await tester.pumpAndSettle();
+  // The customer page's sections start folded (layout B); these tests reach
+  // into them, so they open them all first.
+  if (screen is CustomerDetailScreen && openAll) await openFolds(tester);
   return Stores(customers, secondHand);
 }
 
 void main() {
+  testWidgets('the customer page puts the person on top, like the handset '
+      'page', (tester) async {
+    await pumpCustomers(
+      tester,
+      const CustomerDetailScreen(id: 'c-1'),
+      openAll: false,
+    );
+    expect(find.byKey(const Key('customer-summary')), findsOneWidget);
+  });
+
   group('the list', () {
     testWidgets('a walk-in with no name shows by number, not as a blank row', (
       tester,

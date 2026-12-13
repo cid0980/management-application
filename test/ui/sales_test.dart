@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/ui/widgets/input_sheet.dart';
 
+import '../folds.dart';
 import '../form_steps.dart';
 
 import '../customer_pick.dart';
@@ -59,6 +60,7 @@ Future<Harness> pumpSales(
   bool isAdmin = false,
   InMemorySettingsStore? settings,
   List<ServiceOrder>? repairs,
+  bool openAll = true,
 }) async {
   tester.view.physicalSize = const Size(520, 3000);
   tester.view.devicePixelRatio = 1.0;
@@ -115,6 +117,9 @@ Future<Harness> pumpSales(
     ),
   );
   await tester.pumpAndSettle();
+  // The bill page's sections start folded (layout B); these tests reach
+  // into them, so they open them all first.
+  if (screen is SaleDetailScreen && openAll) await openFolds(tester);
   return Harness(stock, customers, sales, products);
 }
 
@@ -137,6 +142,21 @@ Sale _completed({
 );
 
 void main() {
+  testWidgets('the bill page starts folded, like the handset page', (
+    tester,
+  ) async {
+    await pumpSales(
+      tester,
+      const SaleDetailScreen(id: 's-1'),
+      seed: [_completed(total: 18500, paid: 2000, method: 'Cash')],
+      openAll: false,
+    );
+    expect(find.byKey(const Key('sale-summary')), findsOneWidget);
+    // The balance is the answer on the folded line, in red while owed.
+    expect(find.byKey(const Key('fold-bill')), findsOneWidget);
+    expect(find.textContaining('16,500'), findsWidgets);
+  });
+
   group('a whole-bill discount and the Family / Friends / Regular one', () {
     testWidgets('the whole-bill discount can be typed as a percent of the '
         'bill', (tester) async {

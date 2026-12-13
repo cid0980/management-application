@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../folds.dart';
 import '../customer_pick.dart';
 
 import '../chips.dart';
@@ -53,6 +54,7 @@ Future<Harness> pumpEnquiries(
   WidgetTester tester,
   Widget screen, {
   List<Enquiry>? seed,
+  bool openAll = true,
 }) async {
   tester.view.physicalSize = const Size(540, 3200);
   tester.view.devicePixelRatio = 1.0;
@@ -77,6 +79,9 @@ Future<Harness> pumpEnquiries(
     ),
   );
   await tester.pumpAndSettle();
+  // The enquiry page's sections start folded (layout B); these tests reach
+  // into them, so they open them all first.
+  if (screen is EnquiryDetailScreen && openAll) await openFolds(tester);
   return Harness(enquiries, settings);
 }
 
@@ -84,6 +89,21 @@ Future<void> tapTab(WidgetTester tester, String label) =>
     tapChip(tester, label);
 
 void main() {
+  testWidgets('the enquiry page starts folded, like the handset page', (
+    tester,
+  ) async {
+    await pumpEnquiries(
+      tester,
+      const EnquiryDetailScreen(id: 'a'),
+      seed: [_e('a')],
+      openAll: false,
+    );
+    expect(find.byKey(const Key('enquiry-summary')), findsOneWidget);
+    for (final name in ['who', 'asked', 'money', 'followup']) {
+      expect(find.byKey(Key('fold-$name')), findsOneWidget, reason: name);
+    }
+  });
+
   group('the list is a call list', () {
     testWidgets('the question leads, because that is what is scanned for', (
       tester,

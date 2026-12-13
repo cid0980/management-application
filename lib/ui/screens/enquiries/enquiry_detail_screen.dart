@@ -19,6 +19,7 @@ import '../../../domain/enquiries/enquiry_state.dart';
 import 'enquiry_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/contact_buttons.dart';
+import '../../widgets/detail_layout.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../domain/labels/intake_prefill.dart';
@@ -72,68 +73,111 @@ class EnquiryDetailScreen extends StatelessWidget {
       body: DetailList(
         padding: const EdgeInsets.all(16),
         children: [
-          RecordTitleCard(
-            title: enquiry.headline,
-            pills: [
-              // Open and not late: when to ring, not "Open" twice (#31).
-              if (enquiry.lifecycleAt(now) != EnquiryLifecycle.open)
-                _LifecyclePill(lifecycle: enquiry.lifecycleAt(now))
-              else if (enquiry.followUpAt != null)
-                StatusPill(
-                  context.l10n.ringBackNamed(
-                    formatDayTime(enquiry.followUpAt!),
-                  ),
-                  color: AppTheme.primary,
-                  soft: AppTheme.surfaceSubtle,
-                  icon: SolarIconsOutline.incomingCall,
+          // Layout B, as on the handset page (owner, 2026-12-13): the
+          // summary over a panel on top, the status open, the rest folded.
+          DetailHero(
+            icon: SolarIconsOutline.chatRoundDots,
+            height: 150,
+            summaryKey: const Key('enquiry-summary'),
+            summary: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    // Open and not late: when to ring, not "Open" twice (#31).
+                    if (enquiry.lifecycleAt(now) != EnquiryLifecycle.open)
+                      _LifecyclePill(lifecycle: enquiry.lifecycleAt(now))
+                    else if (enquiry.followUpAt != null)
+                      StatusPill(
+                        context.l10n.ringBackNamed(
+                          formatDayTime(enquiry.followUpAt!),
+                        ),
+                        color: AppTheme.primary,
+                        soft: AppTheme.surfaceSubtle,
+                        icon: SolarIconsOutline.incomingCall,
+                      ),
+                    // The raw status as well: an unrecognised one shows as itself.
+                    StatusPill(
+                      enquiry.status,
+                      color: AppTheme.primary,
+                      soft: AppTheme.surfaceSubtle,
+                    ),
+                  ],
                 ),
-              // The raw status as well: an unrecognised one shows as itself.
-              StatusPill(
-                enquiry.status,
-                color: AppTheme.primary,
-                soft: AppTheme.surfaceSubtle,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _StatusPicker(enquiry: enquiry),
-          FactBlock(context.l10n.whoAsked, {
-            context.l10n.name: enquiry.customerName.isEmpty
-                ? context.l10n.noNameGiven
-                : enquiry.customerName,
-            context.l10n.shopPhone: formatPhone(enquiry.customerPhone),
-            if (enquiry.handledBy.isNotEmpty)
-              context.l10n.takenBy: enquiry.handledBy,
-          }),
-          const SizedBox(height: 4),
-          ContactButtons(
-            phone: enquiry.customerPhone,
-            message: context.l10n.waEnquiry(
-              enquiry.customerName,
-              shopNameOf(context),
-              enquiry.headline,
+                const SizedBox(height: 8),
+                SummaryTitle(enquiry.headline),
+                const SizedBox(height: 10),
+                ContactButtons(
+                  phone: enquiry.customerPhone,
+                  message: context.l10n.waEnquiry(
+                    enquiry.customerName,
+                    shopNameOf(context),
+                    enquiry.headline,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          FactBlock(context.l10n.whatTheyAsked, {
-            if (enquiry.about.isNotEmpty)
-              context.l10n.about: shopValue(context, enquiry.about),
-            if (enquiry.question.isNotEmpty)
-              context.l10n.inTheirWords: enquiry.question,
-            if (enquiry.devices.isNotEmpty)
-              context.l10n.device: enquiry.devices.join(', '),
-          }),
-          FactBlock(context.l10n.money, {
-            // Zero means they did not say, which is not a zero budget.
-            context.l10n.theirBudget: enquiry.hasBudget
-                ? rupees(enquiry.budget)
-                : context.l10n.theyDidNotSay,
-            if (enquiry.maxBudget > 0)
-              context.l10n.maximumBudget: rupees(enquiry.maxBudget),
-            context.l10n.quoted: enquiry.quotedPrice > 0
-                ? rupees(enquiry.quotedPrice)
+          const SizedBox(height: 4),
+          _StatusPicker(enquiry: enquiry),
+          FoldRow(
+            keyName: 'who',
+            title: context.l10n.whoAsked,
+            summary: [
+              enquiry.customerName.isEmpty
+                  ? context.l10n.noNameGiven
+                  : enquiry.customerName,
+              formatPhone(enquiry.customerPhone),
+            ].join(' · '),
+            child: FactBlock(context.l10n.whoAsked, {
+              context.l10n.name: enquiry.customerName.isEmpty
+                  ? context.l10n.noNameGiven
+                  : enquiry.customerName,
+              context.l10n.shopPhone: formatPhone(enquiry.customerPhone),
+              if (enquiry.handledBy.isNotEmpty)
+                context.l10n.takenBy: enquiry.handledBy,
+            }),
+          ),
+          FoldRow(
+            keyName: 'asked',
+            title: context.l10n.whatTheyAsked,
+            summary: enquiry.question.isNotEmpty
+                ? enquiry.question.split('\n').first
+                : enquiry.about.isNotEmpty
+                ? shopValue(context, enquiry.about)
+                : enquiry.devices.join(', '),
+            child: FactBlock(context.l10n.whatTheyAsked, {
+              if (enquiry.about.isNotEmpty)
+                context.l10n.about: shopValue(context, enquiry.about),
+              if (enquiry.question.isNotEmpty)
+                context.l10n.inTheirWords: enquiry.question,
+              if (enquiry.devices.isNotEmpty)
+                context.l10n.device: enquiry.devices.join(', '),
+            }),
+          ),
+          FoldRow(
+            keyName: 'money',
+            title: context.l10n.money,
+            summary: enquiry.quotedPrice > 0
+                ? '${context.l10n.quoted} ${rupees(enquiry.quotedPrice)}'
+                : enquiry.hasBudget
+                ? '${context.l10n.theirBudget} ${rupees(enquiry.budget)}'
                 : context.l10n.notQuoted,
-          }),
+            danger: enquiry.quotedOverBudget,
+            child: FactBlock(context.l10n.money, {
+              // Zero means they did not say, which is not a zero budget.
+              context.l10n.theirBudget: enquiry.hasBudget
+                  ? rupees(enquiry.budget)
+                  : context.l10n.theyDidNotSay,
+              if (enquiry.maxBudget > 0)
+                context.l10n.maximumBudget: rupees(enquiry.maxBudget),
+              context.l10n.quoted: enquiry.quotedPrice > 0
+                  ? rupees(enquiry.quotedPrice)
+                  : context.l10n.notQuoted,
+            }),
+          ),
           if (enquiry.quotedOverBudget)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -148,18 +192,30 @@ class EnquiryDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-          FactBlock(context.l10n.followUp, {
-            context.l10n.askedOn: _formatDate(enquiry.askedAt),
-            context.l10n.ringBack: enquiry.followUpAt == null
+          FoldRow(
+            keyName: 'followup',
+            title: context.l10n.followUp,
+            summary: enquiry.followUpAt == null
                 ? context.l10n.notSet
                 : formatDayTime(enquiry.followUpAt!),
-            if (enquiry.closedAt != null)
-              context.l10n.dealtWith: _formatDate(enquiry.closedAt),
-            if (enquiry.outcomeRef.isNotEmpty)
-              context.l10n.whatItBecame: enquiry.outcomeRef,
-          }),
+            child: FactBlock(context.l10n.followUp, {
+              context.l10n.askedOn: _formatDate(enquiry.askedAt),
+              context.l10n.ringBack: enquiry.followUpAt == null
+                  ? context.l10n.notSet
+                  : formatDayTime(enquiry.followUpAt!),
+              if (enquiry.closedAt != null)
+                context.l10n.dealtWith: _formatDate(enquiry.closedAt),
+              if (enquiry.outcomeRef.isNotEmpty)
+                context.l10n.whatItBecame: enquiry.outcomeRef,
+            }),
+          ),
           if (enquiry.notes.isNotEmpty)
-            FactBlock(context.l10n.notes, {'': enquiry.notes}),
+            FoldRow(
+              keyName: 'notes',
+              title: context.l10n.notes,
+              summary: enquiry.notes.split('\n').first,
+              child: FactBlock(context.l10n.notes, {'': enquiry.notes}),
+            ),
           if (validation.warnings.keys.any((k) => k != 'quotedPrice'))
             Padding(
               padding: EdgeInsets.zero,

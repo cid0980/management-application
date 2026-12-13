@@ -478,6 +478,15 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   stock builds one message per supplier with the quantity to order.
   WhatsApp cannot send by itself: the link opens the chat with the message
   written and the person taps Send. Say that, do not promise "sent".
+- **A new look keeps the old rules.** Moving photos into a big swipeable
+  panel at the top of a page made every photo download as the page opened,
+  against the app's rule that a photo waits for a tap (mobile data, storage
+  quota). When a redesign shows the same data in a new place, find the rules
+  the old place followed (loading, privacy, who may see costs) and carry them
+  over; test them on the new widget.
+- **Nothing is laid over a card's corner.** A close or fold-back arrow drawn
+  on top of an open card covered the card's own button there (the lock's
+  Show). Put the control in a line above or below the card, never over it.
 - **A new fixed message needs Tamil and Hindi in the same change**
   (`rule_messages.dart`); the guard test names the missing one.
 
@@ -731,3 +740,5 @@ For **every bug** you fixed:
 | A stock phone back from its repair job asked "what was done" again, with nothing picked, though the job held its faults | §6 start the closing form from the linked record |
 | Buying a repair customer's phone: with one shared draft, another seller's signature and ID would have come with it | §5 a form opened for a different person keeps its own draft |
 | A tour step could not be finished: its Next button was below the screen | §17 place overlays by measured height, test that the button is on screen |
+| A redesigned page downloaded every photo on opening, though photos wait for a tap everywhere else | §15 a new look keeps the old rules |
+| A fold-back arrow drawn over an open card covered the card's Show button | §15 nothing laid over a card's corner |

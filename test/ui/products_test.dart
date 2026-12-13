@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../folds.dart';
 import '../chips.dart';
 import '../more.dart';
 
@@ -51,6 +52,7 @@ Future<Harness> pumpProducts(
   List<Product>? seed,
   bool admin = false,
   InMemorySupplierStore? suppliers,
+  bool openAll = true,
 }) async {
   tester.view.physicalSize = const Size(520, 3000);
   tester.view.devicePixelRatio = 1.0;
@@ -93,6 +95,9 @@ Future<Harness> pumpProducts(
     ),
   );
   await tester.pumpAndSettle();
+  // The product page's sections start folded (layout B); these tests reach
+  // into them, so they open them all first.
+  if (screen is ProductDetailScreen && openAll) await openFolds(tester);
   return Harness(products, labels, printer);
 }
 
@@ -100,6 +105,24 @@ Future<void> tapTab(WidgetTester tester, String label) =>
     tapChip(tester, label);
 
 void main() {
+  testWidgets('the product page starts folded, like the handset page', (
+    tester,
+  ) async {
+    await pumpProducts(
+      tester,
+      const ProductDetailScreen(id: 'p-1'),
+      openAll: false,
+    );
+    expect(find.byKey(const Key('product-summary')), findsOneWidget);
+    for (final name in ['what', 'money', 'reorder', 'photos', 'history']) {
+      expect(find.byKey(Key('fold-$name')), findsOneWidget, reason: name);
+    }
+    await tester.ensureVisible(find.byKey(const Key('fold-history')));
+    await tester.tap(find.byKey(const Key('fold-history')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('fold-history-close')), findsOneWidget);
+  });
+
   group('the list', () {
     testWidgets('each row answers how many are left', (tester) async {
       await pumpProducts(tester, const ProductListScreen());

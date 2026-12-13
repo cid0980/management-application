@@ -15,6 +15,7 @@ import '../../widgets/save_guard.dart';
 import '../../widgets/more_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/contact_buttons.dart';
+import '../../widgets/detail_layout.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
 import '../../../data/sales_repository.dart';
@@ -72,9 +73,11 @@ class SaleDetailScreen extends StatelessWidget {
 
     return Scaffold(
       body: DetailList(
-        padding: const EdgeInsets.all(16),
+        gap: 8,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
           _SaleHeader(sale: sale),
+          const SizedBox(height: 4),
           ListSection(
             title: context.l10n.items,
             empty: context.l10n.nothingYet,
@@ -98,48 +101,62 @@ class SaleDetailScreen extends StatelessWidget {
                 ),
             ],
           ),
-          FactBlock(context.l10n.bill, {
-            context.l10n.gross: rupees(totals.gross),
-            context.l10n.discount: rupees(totals.discount),
-            context.l10n.total: rupees(totals.total),
-            if (sale.soldBy.isNotEmpty) context.l10n.takenBy: sale.soldBy,
-            // Who gave a discount on the whole bill, and why (B8).
-            if (sale.billDiscount > 0)
-              context.l10n.billDiscountBy: [
-                '− ${rupees(sale.billDiscount)}',
-                if (sale.billDiscountReason.isNotEmpty) sale.billDiscountReason,
-                if (sale.billDiscountBy.isNotEmpty) sale.billDiscountBy,
-              ].join(' · '),
-            // Financed sales show this plainly rather than a balance: the
-            // customer owes nothing, and they must never reach Due Payments.
-            // What the finance company pays, named (#33).
-            if (sale.isFinanced && sale.total - sale.amountPaid > 0)
-              context.l10n.financePays(sale.paymentMethod): rupees(
-                sale.total - sale.amountPaid,
-              ),
-            // The loan / application number, as on the printed bill (A6.4).
-            if (sale.isFinanced && sale.financeRef.isNotEmpty)
-              context.l10n.financeRefLabel: sale.financeRef,
-            if (sale.isFinanced)
-              context.l10n.customerOwes: context.l10n.nothingFinancedThrough(
-                sale.paymentMethod,
-              )
-            else
-              context.l10n.balance: rupees(sale.balanceDue),
-            // Cancelled: what went back, how, and when (#27).
-            if (sale.cancelled && sale.refund != null)
-              context.l10n.givenBackLabel: [
-                rupees(sale.refund!.amount),
-                sale.refund!.method == 'Wallet'
-                    ? context.l10n.refundToWallet
-                    : shopValue(context, sale.refund!.method),
-                if (sale.refund!.at != null) formatDayTime(sale.refund!.at!),
-              ].join(' · '),
-          }),
+          FoldRow(
+            keyName: 'bill',
+            title: context.l10n.bill,
+            summary: sale.isFinanced
+                ? context.l10n.financePays(sale.paymentMethod)
+                : '${context.l10n.balance} ${rupees(sale.balanceDue)}',
+            danger: !sale.isFinanced && sale.balanceDue > 0,
+            child: FactBlock(context.l10n.bill, {
+              context.l10n.gross: rupees(totals.gross),
+              context.l10n.discount: rupees(totals.discount),
+              context.l10n.total: rupees(totals.total),
+              if (sale.soldBy.isNotEmpty) context.l10n.takenBy: sale.soldBy,
+              // Who gave a discount on the whole bill, and why (B8).
+              if (sale.billDiscount > 0)
+                context.l10n.billDiscountBy: [
+                  '− ${rupees(sale.billDiscount)}',
+                  if (sale.billDiscountReason.isNotEmpty)
+                    sale.billDiscountReason,
+                  if (sale.billDiscountBy.isNotEmpty) sale.billDiscountBy,
+                ].join(' · '),
+              // Financed sales show this plainly rather than a balance: the
+              // customer owes nothing, and they must never reach Due Payments.
+              // What the finance company pays, named (#33).
+              if (sale.isFinanced && sale.total - sale.amountPaid > 0)
+                context.l10n.financePays(sale.paymentMethod): rupees(
+                  sale.total - sale.amountPaid,
+                ),
+              // The loan / application number, as on the printed bill (A6.4).
+              if (sale.isFinanced && sale.financeRef.isNotEmpty)
+                context.l10n.financeRefLabel: sale.financeRef,
+              if (sale.isFinanced)
+                context.l10n.customerOwes: context.l10n.nothingFinancedThrough(
+                  sale.paymentMethod,
+                )
+              else
+                context.l10n.balance: rupees(sale.balanceDue),
+              // Cancelled: what went back, how, and when (#27).
+              if (sale.cancelled && sale.refund != null)
+                context.l10n.givenBackLabel: [
+                  rupees(sale.refund!.amount),
+                  sale.refund!.method == 'Wallet'
+                      ? context.l10n.refundToWallet
+                      : shopValue(context, sale.refund!.method),
+                  if (sale.refund!.at != null) formatDayTime(sale.refund!.at!),
+                ].join(' · '),
+            }),
+          ),
           // Every payment with what it was for, how, and the day.
           _BillPayments(sale: sale),
           if (sale.notes.isNotEmpty)
-            FactBlock(context.l10n.notes, {'': sale.notes}),
+            FoldRow(
+              keyName: 'notes',
+              title: context.l10n.notes,
+              summary: sale.notes.split('\n').first,
+              child: FactBlock(context.l10n.notes, {'': sale.notes}),
+            ),
           const SizedBox(height: 80),
         ],
       ),
@@ -691,94 +708,86 @@ class _SaleHeader extends StatelessWidget {
       SaleStatus.completed => (l10n.completedStatus, c.good, c.goodSoft),
       SaleStatus.cancelled => (l10n.cancelledStatus, c.done, c.doneSoft),
     };
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (sale.invoiceNumber.isNotEmpty)
-                  Text(
-                    sale.invoiceNumber,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+    // Layout B, as on the handset page (owner, 2026-12-13): a bill has no
+    // photo, so its summary stands over a short panel.
+    return DetailHero(
+      icon: SolarIconsOutline.billList,
+      height: 150,
+      summaryKey: const Key('sale-summary'),
+      summary: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (sale.invoiceNumber.isNotEmpty)
+                Text(
+                  sale.invoiceNumber,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
-                StatusPill(status, color: fg, soft: soft),
-                if (sale.pendingCompletion)
-                  StatusPill(
-                    l10n.pendingInternet,
-                    color: c.wait,
-                    soft: c.waitSoft,
-                    icon: SolarIconsOutline.cloudCross,
-                  ),
-                if (sale.paymentMethod.isNotEmpty)
-                  StatusPill(
-                    shopValue(context, sale.paymentLabel),
-                    color: AppTheme.primary,
-                    soft: AppTheme.surfaceSubtle,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              sale.headline,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              rupees(sale.total),
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            if (!sale.isFinanced && sale.balanceDue > 0)
-              Text(
-                l10n.homeAmountDue(rupees(sale.balanceDue)),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: c.stop,
-                  fontWeight: FontWeight.w700,
                 ),
-              ),
-            const SizedBox(height: 12),
-            const Divider(height: 1),
-            const SizedBox(height: 12),
+              StatusPill(status, color: fg, soft: soft),
+              if (sale.pendingCompletion)
+                StatusPill(
+                  l10n.pendingInternet,
+                  color: c.wait,
+                  soft: c.waitSoft,
+                  icon: SolarIconsOutline.cloudCross,
+                ),
+              if (sale.paymentMethod.isNotEmpty)
+                StatusPill(
+                  shopValue(context, sale.paymentLabel),
+                  color: AppTheme.primary,
+                  soft: AppTheme.surfaceSubtle,
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SummaryTitle(sale.headline),
+          const SizedBox(height: 6),
+          SummaryAmount(rupees(sale.total)),
+          if (!sale.isFinanced && sale.balanceDue > 0)
             Text(
-              sale.customerName.isEmpty ? l10n.noNameGiven : sale.customerName,
-              style: theme.textTheme.titleMedium?.copyWith(
+              l10n.homeAmountDue(rupees(sale.balanceDue)),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: c.stop,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            if (sale.customerPhone.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Text(
+            sale.customerName.isEmpty ? l10n.noNameGiven : sale.customerName,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (sale.customerPhone.isNotEmpty) ...[
+            Text(
+              formatPhone(sale.customerPhone),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            if (sale.customerAddress.isNotEmpty)
               Text(
-                formatPhone(sale.customerPhone),
-                style: theme.textTheme.bodyLarge?.copyWith(
+                sale.customerAddress,
+                key: const Key('sale-customer-address'),
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppTheme.textSecondary,
                 ),
               ),
-              if (sale.customerAddress.isNotEmpty)
-                Text(
-                  sale.customerAddress,
-                  key: const Key('sale-customer-address'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              const SizedBox(height: 10),
-              ContactButtons(
-                phone: sale.customerPhone,
-                message: l10n.waHello(sale.customerName, shopNameOf(context)),
-              ),
-            ],
+            const SizedBox(height: 10),
+            ContactButtons(
+              phone: sale.customerPhone,
+              message: l10n.waHello(sale.customerName, shopNameOf(context)),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

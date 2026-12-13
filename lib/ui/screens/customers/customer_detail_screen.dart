@@ -44,6 +44,8 @@ import '../../../l10n/rule_messages.dart';
 import 'customer_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/contact_buttons.dart';
+import '../../widgets/detail_layout.dart';
+import '../../theme/forest.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
@@ -86,69 +88,87 @@ class CustomerDetailScreen extends StatelessWidget {
       body: DetailList(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 24,
-                child: customer.name.trim().isEmpty
-                    ? const Icon(SolarIconsOutline.user)
-                    : Text(customer.initials),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      customer.name.isEmpty
-                          ? context.l10n.noNameGiven
-                          : customer.name,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    Text(formatPhone(customer.phone)),
-                    if (customer.hidden)
-                      Text(
-                        context.l10n.recHiddenPill,
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                  ],
+          // Layout B, as on the handset page (owner, 2026-12-13): a person
+          // has no photo, so their initials on top and the summary over
+          // the panel's edge; the wallet open, the rest folded.
+          DetailHero(
+            initials: customer.name.trim().isEmpty ? null : customer.initials,
+            icon: SolarIconsOutline.user,
+            height: 150,
+            summaryKey: const Key('customer-summary'),
+            summary: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SummaryTitle(
+                  customer.name.isEmpty
+                      ? context.l10n.noNameGiven
+                      : customer.name,
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  formatPhone(customer.phone),
+                  style: const TextStyle(fontSize: 15, color: Forest.ink600),
+                ),
+                if (customer.hidden)
+                  Text(
+                    context.l10n.recHiddenPill,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                const SizedBox(height: 10),
+                ContactButtons(
+                  phone: customer.phone,
+                  message: context.l10n.waHello(
+                    customer.name,
+                    shopNameOf(context),
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          ContactButtons(
-            phone: customer.phone,
-            message: context.l10n.waHello(customer.name, shopNameOf(context)),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 4),
           _Wallet(customer: customer, history: history, ledger: ledger),
           if (customer.altPhone.isNotEmpty ||
               customer.email.isNotEmpty ||
               customer.address.isNotEmpty ||
               customer.idNumber.isNotEmpty ||
               customer.notes.isNotEmpty)
-            FactBlock(context.l10n.details, {
-              if (customer.altPhone.isNotEmpty)
-                context.l10n.secondNumber: formatPhone(customer.altPhone),
-              if (customer.email.isNotEmpty) context.l10n.email: customer.email,
-              if (customer.address.isNotEmpty)
-                context.l10n.address: customer.address,
-              if (customer.idNumber.isNotEmpty)
-                context.l10n.idProof: joinIdProof(
-                  customer.idType,
-                  customer.idNumber,
-                ),
-              if (customer.notes.isNotEmpty) context.l10n.notes: customer.notes,
-            }),
-          if (customer.idDetails.isNotEmpty)
-            FactBlock(context.l10n.idDetailsTitle, {
-              for (final line in customer.idDetails.split('\n'))
-                if (line.contains(': '))
-                  line.substring(0, line.indexOf(': ')): line.substring(
-                    line.indexOf(': ') + 2,
+            FoldRow(
+              keyName: 'details',
+              title: context.l10n.details,
+              summary: [
+                customer.address,
+                customer.email,
+                formatPhone(customer.altPhone),
+              ].firstWhere((v) => v.trim().isNotEmpty, orElse: () => ''),
+              child: FactBlock(context.l10n.details, {
+                if (customer.altPhone.isNotEmpty)
+                  context.l10n.secondNumber: formatPhone(customer.altPhone),
+                if (customer.email.isNotEmpty)
+                  context.l10n.email: customer.email,
+                if (customer.address.isNotEmpty)
+                  context.l10n.address: customer.address,
+                if (customer.idNumber.isNotEmpty)
+                  context.l10n.idProof: joinIdProof(
+                    customer.idType,
+                    customer.idNumber,
                   ),
-            }),
+                if (customer.notes.isNotEmpty)
+                  context.l10n.notes: customer.notes,
+              }),
+            ),
+          if (customer.idDetails.isNotEmpty)
+            FoldRow(
+              keyName: 'id',
+              title: context.l10n.idDetailsTitle,
+              summary: customer.idDetails.split('\n').first,
+              child: FactBlock(context.l10n.idDetailsTitle, {
+                for (final line in customer.idDetails.split('\n'))
+                  if (line.contains(': '))
+                    line.substring(0, line.indexOf(': ')): line.substring(
+                      line.indexOf(': ') + 2,
+                    ),
+              }),
+            ),
           _SoldToShop(customer: customer),
           // Repairs, bills and enquiries, matched by id or by number — see
           // customer_history.dart.
