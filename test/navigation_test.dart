@@ -17,6 +17,7 @@ import 'package:provider/provider.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart' show ReportPeriod;
 import 'package:fm_shop/data/file_out.dart';
 import 'package:fm_shop/ui/screens/reports/reports_screen.dart';
+import 'package:fm_shop/ui/shell/action_dial.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart' show OptionKind;
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/domain/common/money.dart';
@@ -496,6 +497,46 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(locationOf(router), '/dashboard');
+    });
+
+    testWidgets('a detail page hides the dock and the +; Back brings both '
+        'back on the list', (tester) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      router.go('/service');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('nav-bar')), findsOneWidget);
+      expect(find.byType(ActionDial), findsOneWidget);
+
+      for (final detail in [
+        '/service/s1',
+        '/inventory/second-hand/sh-1',
+        '/admin/settings/brands',
+      ]) {
+        router.go(detail);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('nav-bar')), findsNothing, reason: detail);
+        expect(find.byType(ActionDial), findsNothing, reason: detail);
+        // The way out is on screen.
+        expect(find.byType(BackButton), findsOneWidget, reason: detail);
+      }
+
+      router.go('/service/s1');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(locationOf(router), '/service');
+      expect(find.byKey(const Key('nav-bar')), findsOneWidget);
+      expect(find.byType(ActionDial), findsOneWidget);
+
+      // The phone's own Back does the same.
+      router.go('/service/s1');
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(locationOf(router), '/service');
+      expect(find.byKey(const Key('nav-bar')), findsOneWidget);
     });
 
     testWidgets('pressing Back from a record lands on its list', (

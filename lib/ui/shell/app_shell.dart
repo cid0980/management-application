@@ -65,9 +65,16 @@ class AppShell extends StatelessWidget {
       location == '/service' ||
       location == '/sales';
 
-  /// Full-screen editors bring their own Save bar where the dock would be.
+  /// Full-screen editors bring their own Save bar where the dock would be;
+  /// a detail page (a repair, a bill, a customer, a person's attendance, a
+  /// settings page) has its own buttons at the bottom and Back at the top,
+  /// so the dock and the + under it were one bar too many (owner: "extra
+  /// and unnecessary"). The tab pages keep the dock.
   static bool _noDock(String location) =>
-      location == '/admin/settings/labelDesign';
+      location == '/admin/settings/labelDesign' ||
+      isRecordPage(location) ||
+      RegExp(r'^/attendance/[^/]+$').hasMatch(location) ||
+      location.startsWith('/admin/settings/');
 
   static bool _isActive(String location, String path) =>
       location == path || location.startsWith('$path/');
@@ -205,7 +212,9 @@ class AppShell extends StatelessWidget {
                   // band lifts the page clear of it (seen on the phone,
                   // 2026-12-08). The tab pages scroll on under the dock.
                   : Padding(
-                      padding: const EdgeInsets.only(bottom: _kPlusOverhang),
+                      padding: EdgeInsets.only(
+                        bottom: _noDock(location) ? 0 : _kPlusOverhang,
+                      ),
                       child: child,
                     ),
             ),
