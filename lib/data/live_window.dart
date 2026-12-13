@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../domain/common/money_months.dart';
+
 /// THE LIVE WINDOW
 ///
 /// Repairs and bills grow with every day the shop is open. Listening to the
@@ -73,4 +75,19 @@ const Duration kLiveWindow = Duration(days: 90);
 ({String iso, Timestamp ts}) liveWindowStart(DateTime now) {
   final since = now.subtract(kLiveWindow);
   return (iso: since.toIso8601String(), ts: Timestamp.fromDate(since));
+}
+
+/// Every record of [col] with money in a month from [from] to [to]: one
+/// question per 30 months (money_months.dart). A record moves money in a
+/// month only if it says so, so nothing else is read.
+Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> withMoneyBetween(
+  Query<Map<String, dynamic>> col,
+  DateTime from,
+  DateTime to,
+) async {
+  final results = [
+    for (final months in monthGroups(monthsBetween(from, to)))
+      (await col.where(kMoneyMonths, arrayContainsAny: months).get()).docs,
+  ];
+  return merged(results);
 }

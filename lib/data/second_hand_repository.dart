@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/common/money.dart' show rupees;
 import '../domain/common/phone.dart';
+import '../domain/common/money_months.dart' show hasMoneyBetween;
 import '../domain/inventory/purchase_costing.dart';
 import '../domain/inventory/second_hand_device.dart';
 import '../domain/service/repair_history.dart' show HistoryActor;
@@ -60,6 +61,10 @@ abstract class SecondHandRepository extends ChangeNotifier {
   /// Phones bought or sold between [from] and [to], for a report over an
   /// older range.
   Future<List<SecondHandDevice>> fetchActiveBetween(DateTime from, DateTime to);
+
+  /// Phones whose seller was paid in the months from [from] to [to]: the
+  /// rest paid later on a phone bought before them (money_months.dart).
+  Future<List<SecondHandDevice>> fetchMoneyBetween(DateTime from, DateTime to);
 
   /// Save a new record or an existing one. Returns what was stored, which is
   /// not always what was passed: [statusForSave] may hold a sold device sold.
@@ -205,6 +210,15 @@ class InMemorySecondHandStore extends ChangeNotifier
           samePhone(d.sellerPhone, sellerPhone) ||
           (imei != null && imei.isNotEmpty && d.imei == imei))
         d,
+  ];
+
+  @override
+  Future<List<SecondHandDevice>> fetchMoneyBetween(
+    DateTime from,
+    DateTime to,
+  ) async => [
+    for (final d in _devices)
+      if (hasMoneyBetween(d.moneyMonths, from, to)) d,
   ];
 
   @override

@@ -18,6 +18,14 @@ abstract class ExpenseRepository extends ChangeNotifier {
 
   Future<void> load();
 
+  /// The live list holds every expense from this moment on; null when it
+  /// holds them all. A report reaching back past it asks [fetchBetween], so
+  /// no money out is left off an older month.
+  DateTime? get completeSince;
+
+  /// Expenses spent between [from] and [to], both included.
+  Future<List<Expense>> fetchBetween(DateTime from, DateTime to);
+
   Expense? byId(String id);
 
   /// A fresh id for one not saved yet.
@@ -80,6 +88,15 @@ class InMemoryExpenseStore extends ChangeNotifier implements ExpenseRepository {
 
   @override
   Future<void> load() async {}
+
+  @override
+  DateTime? get completeSince => null;
+
+  @override
+  Future<List<Expense>> fetchBetween(DateTime from, DateTime to) async => [
+    for (final e in expenses)
+      if (!e.spentAt.isBefore(from) && !e.spentAt.isAfter(to)) e,
+  ];
 
   @override
   Expense? byId(String id) => _all.firstWhereOrNull((e) => e.id == id);

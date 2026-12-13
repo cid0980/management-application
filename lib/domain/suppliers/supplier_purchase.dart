@@ -14,6 +14,7 @@ library;
 
 import '../common/dates.dart';
 import '../common/money.dart';
+import '../common/money_months.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
 
 /// One payment to a supplier.
@@ -78,6 +79,10 @@ class SupplierPurchase {
 
   num get paid => roundMoney(payments.fold<num>(0, (t, p) => t + p.amount));
 
+  /// The months it was paid in (money_months.dart).
+  List<String> get moneyMonths =>
+      moneyMonthsOf([for (final p in payments) p.at]);
+
   /// Still owed; never below zero.
   num get due {
     final left = roundMoney(amount - paid);
@@ -134,6 +139,7 @@ class SupplierPurchase {
     // Kept on the record so a query or an export need not recompute them.
     'paid': paid,
     'due': due,
+    kMoneyMonths: moneyMonths,
   };
 }
 

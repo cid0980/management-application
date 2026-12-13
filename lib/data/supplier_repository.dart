@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../domain/common/money_months.dart' show hasMoneyBetween;
 import '../domain/suppliers/supplier_purchase.dart';
 
 abstract class SupplierRepository extends ChangeNotifier {
@@ -16,6 +17,15 @@ abstract class SupplierRepository extends ChangeNotifier {
   String? get error;
 
   Future<void> load();
+
+  /// Whether the live list is every purchase (it keeps the newest 500). When
+  /// it is not, a report asks [fetchMoneyBetween] for what was paid in its
+  /// months, so a payment on an older purchase is not left out.
+  bool get holdsAll;
+
+  /// Purchases paid in the months from [from] to [to] (money_months.dart).
+  /// Purchases last written before this existed are not found by it.
+  Future<List<SupplierPurchase>> fetchMoneyBetween(DateTime from, DateTime to);
 
   SupplierPurchase? byId(String id);
 
@@ -56,6 +66,18 @@ class InMemorySupplierStore extends ChangeNotifier
 
   @override
   Future<void> load() async {}
+
+  @override
+  bool get holdsAll => true;
+
+  @override
+  Future<List<SupplierPurchase>> fetchMoneyBetween(
+    DateTime from,
+    DateTime to,
+  ) async => [
+    for (final p in _all)
+      if (hasMoneyBetween(p.moneyMonths, from, to)) p,
+  ];
 
   @override
   SupplierPurchase? byId(String id) {

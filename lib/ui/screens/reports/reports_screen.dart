@@ -74,35 +74,80 @@ class _ReportsScreenState extends State<ReportsScreen> {
       : widget.initialPeriod ?? ReportPeriod.thisMonth;
   DateRange? _custom;
 
-  /// Bills and jobs older than the live lists keep, fetched for a range
-  /// that reaches back past them. Keyed by the range they were fetched for.
+  /// Records the live lists do not hold, fetched for a range that reaches
+  /// back past them: bills and jobs finished in it or with money in it,
+  /// phones bought or paid for in it, its expenses and supplier payments.
+  /// Keyed by the range they were fetched for.
   List<Sale> _olderSales = const [];
   List<ServiceOrder> _olderOrders = const [];
   List<SecondHandDevice> _olderStock = const [];
+  List<Expense> _olderExpenses = const [];
+  List<SupplierPurchase> _olderSuppliers = const [];
   String? _olderFor;
   bool _fetchingOlder = false;
 
   void _fetchOlderFor(
-    DateRange range,
-    SalesRepository sales,
-    ServiceRepository orders,
-    SecondHandRepository stock,
-  ) {
-    final key = '${range.start}-${range.end}';
+    DateRange range, {
+    required bool records,
+    required SalesRepository sales,
+    required ServiceRepository orders,
+    required SecondHandRepository stock,
+    required ExpenseRepository? expenses,
+    required SupplierRepository? suppliers,
+  }) {
+    // What is asked for is part of the key: a list that comes up short
+    // after the first question is asked for again.
+    final key =
+        '${range.start}-${range.end}-$records-${expenses != null}-'
+        '${suppliers != null}';
     if (_olderFor == key) return;
     _olderFor = key;
     _fetchingOlder = true;
-    Future.wait([
-          sales.fetchCompletedBetween(range.start, range.end),
-          orders.fetchClosedBetween(range.start, range.end),
-          stock.fetchActiveBetween(range.start, range.end),
-        ])
+    final from = range.start;
+    final to = range.end;
+    // Finished in the range, or money moved in it on a record finished
+    // another month: a balance collected, an advance, a refund.
+    Future<List<T>> either<T>(
+      Future<List<T>> Function(DateTime, DateTime) finished,
+      Future<List<T>> Function(DateTime, DateTime) money,
+      String Function(T) idOf,
+    ) async {
+      if (!records) return <T>[];
+      final r = await (finished(from, to), money(from, to)).wait;
+      return mergedById([r.$1, r.$2], idOf);
+    }
+
+    (
+          either(
+            sales.fetchCompletedBetween,
+            sales.fetchMoneyBetween,
+            (b) => b.id,
+          ),
+          either(
+            orders.fetchClosedBetween,
+            orders.fetchMoneyBetween,
+            (o) => o.id,
+          ),
+          either(
+            stock.fetchActiveBetween,
+            stock.fetchMoneyBetween,
+            (d) => d.id,
+          ),
+          expenses == null
+              ? Future.value(<Expense>[])
+              : expenses.fetchBetween(from, to),
+          suppliers == null
+              ? Future.value(<SupplierPurchase>[])
+              : suppliers.fetchMoneyBetween(from, to),
+        ).wait
         .then((r) {
           if (!mounted || _olderFor != key) return;
           setState(() {
-            _olderSales = r[0] as List<Sale>;
-            _olderOrders = r[1] as List<ServiceOrder>;
-            _olderStock = r[2] as List<SecondHandDevice>;
+            _olderSales = r.$1;
+            _olderOrders = r.$2;
+            _olderStock = r.$3;
+            _olderExpenses = r.$4;
+            _olderSuppliers = r.$5;
             _fetchingOlder = false;
           });
         })
@@ -117,6 +162,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final orders = context.watch<ServiceRepository>();
     final stock = context.watch<SecondHandRepository>();
     final customers = context.watch<CustomerRepository>();
+    final expenseRepo = _expenseRepoOf(context);
+    final supplierRepo = _supplierRepoOf(context);
 
     final theme = Theme.of(context);
     final now = DateTime.now();
@@ -130,24 +177,47 @@ class _ReportsScreenState extends State<ReportsScreen> {
       stock.liveSince,
     ].whereType<DateTime>();
     final reachesBack = since.any((s) => range.start.isBefore(s));
-    if (reachesBack) {
+    // The live expenses are the newest 400, the supplier purchases the
+    // newest 500: a busy shop's older month needs the rest from the server.
+    final expensesShort =
+        expenseRepo?.completeSince != null &&
+        !range.start.isAfter(expenseRepo!.completeSince!);
+    final suppliersShort = supplierRepo != null && !supplierRepo.holdsAll;
+    final fetches = reachesBack || expensesShort || suppliersShort;
+    if (fetches) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _fetchOlderFor(range, sales, orders, stock);
+        if (!mounted) return;
+        _fetchOlderFor(
+          range,
+          records: reachesBack,
+          sales: sales,
+          orders: orders,
+          stock: stock,
+          expenses: expensesShort ? expenseRepo : null,
+          suppliers: suppliersShort ? supplierRepo : null,
+        );
       });
     }
+    // The live copy last: it is the newer one of the same record.
     final allSales = reachesBack
-        ? mergedById([sales.sales, _olderSales], (b) => b.id)
+        ? mergedById([_olderSales, sales.sales], (b) => b.id)
         : sales.sales;
     final allOrders = reachesBack
-        ? mergedById([orders.orders, _olderOrders], (o) => o.id)
+        ? mergedById([_olderOrders, orders.orders], (o) => o.id)
         : orders.orders;
     final allStock = reachesBack
-        ? mergedById([stock.devices, _olderStock], (d) => d.id)
+        ? mergedById([_olderStock, stock.devices], (d) => d.id)
         : stock.devices;
 
     // Money out. Absent only in a test that never gave the screen one.
-    final expenses = _expensesOf(context);
-    final suppliers = _suppliersOf(context);
+    final liveExpenses = expenseRepo?.expenses ?? const <Expense>[];
+    final expenses = expensesShort
+        ? newestFirst(mergedById([_olderExpenses, liveExpenses], (e) => e.id))
+        : liveExpenses;
+    final liveSuppliers = supplierRepo?.purchases ?? const <SupplierPurchase>[];
+    final suppliers = suppliersShort
+        ? mergedById([_olderSuppliers, liveSuppliers], (p) => p.id)
+        : liveSuppliers;
     final book = buildCashBook(
       range: range,
       sales: allSales,
@@ -361,19 +431,19 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 }
 
-List<SupplierPurchase> _suppliersOf(BuildContext context) {
+SupplierRepository? _supplierRepoOf(BuildContext context) {
   try {
-    return context.watch<SupplierRepository>().purchases;
+    return context.watch<SupplierRepository>();
   } on ProviderNotFoundException {
-    return const [];
+    return null;
   }
 }
 
-List<Expense> _expensesOf(BuildContext context) {
+ExpenseRepository? _expenseRepoOf(BuildContext context) {
   try {
-    return context.watch<ExpenseRepository>().expenses;
+    return context.watch<ExpenseRepository>();
   } on ProviderNotFoundException {
-    return const [];
+    return null;
   }
 }
 

@@ -188,6 +188,15 @@ were already found and fixed once.
 
 Done and pushed (newest first):
 
+- Reports leave no money out of an older period. Bills, repairs, phones
+  bought and supplier purchases now keep `moneyMonths` (e.g.
+  `['2026-03','2026-05']`, see `lib/domain/common/money_months.dart`), and
+  Reports asks the server for the records with money in the period's months
+  (`fetchMoneyBetween`; Firestore's automatic array index, nothing to
+  deploy). Expenses older than the newest 400 are asked for by date
+  (`fetchBetween`). Records last saved before this update have no
+  `moneyMonths`: for them a balance collected in another month than the bill
+  is still only found while the bill is in the 90-day live list.
 - Forms & details polish: ₹ sign always shown in every money box (was hidden
   until you typed), short facts like "Redmi Note 13" no longer wrap in the
   2-column grid, the repair page's technician card now has a "Technician"

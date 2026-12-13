@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/common/counters.dart';
 import '../domain/common/phone.dart';
 import '../domain/labels/label_entry.dart';
+import '../domain/common/money_months.dart' show hasMoneyBetween;
 import 'settings_repository.dart';
 import '../domain/common/money.dart';
 import '../domain/service/checklist.dart';
@@ -59,6 +60,12 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// Jobs handed back between [from] and [to], for a report over an older
   /// range.
   Future<List<ServiceOrder>> fetchClosedBetween(DateTime from, DateTime to);
+
+  /// Jobs that moved money in the months from [from] to [to]: an advance
+  /// taken on a job handed back later, a balance paid later, outside work
+  /// paid (money_months.dart). Jobs last written before this existed are
+  /// found by [fetchClosedBetween] only.
+  Future<List<ServiceOrder>> fetchMoneyBetween(DateTime from, DateTime to);
 
   /// Save a new order or an existing one.
   ///
@@ -285,6 +292,15 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
               normalizePhone(o.customerPhone) == normalizePhone(phone)) ||
           (number != null && number.isNotEmpty && o.orderNumber == number))
         o,
+  ];
+
+  @override
+  Future<List<ServiceOrder>> fetchMoneyBetween(
+    DateTime from,
+    DateTime to,
+  ) async => [
+    for (final o in _orders)
+      if (hasMoneyBetween(o.moneyMonths, from, to)) o,
   ];
 
   @override

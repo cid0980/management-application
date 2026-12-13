@@ -35,6 +35,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../domain/common/money_months.dart';
 import '../domain/common/money.dart';
 import '../domain/common/counters.dart';
 import '../domain/common/phone.dart';
@@ -156,6 +157,12 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       for (final doc in merged(results)) Sale.fromMap(doc.id, doc.data()),
     ];
   }
+
+  @override
+  Future<List<Sale>> fetchMoneyBetween(DateTime from, DateTime to) async => [
+    for (final doc in await withMoneyBetween(scope.sales, from, to))
+      Sale.fromMap(doc.id, doc.data()),
+  ];
 
   @override
   Future<List<Sale>> fetchCompletedBetween(DateTime from, DateTime to) async {
@@ -348,17 +355,20 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       if (!check.isAllowed) return check;
 
       final now = DateTime.now();
+      final collected = Collection(
+        amount: sale.balanceDue - check.remaining,
+        method: method,
+        at: now,
+      );
       transaction.update(ref, {
         'amountPaid': sale.total - check.remaining,
         // Appended, never rewritten: each collection keeps its own day and
         // method so the day it came in can be counted.
-        'collections': FieldValue.arrayUnion([
-          Collection(
-            amount: sale.balanceDue - check.remaining,
-            method: method,
-            at: now,
-          ).toMap(),
-        ]),
+        'collections': FieldValue.arrayUnion([collected.toMap()]),
+        // So Reports for this month finds the bill, whenever it was made.
+        kMoneyMonths: sale
+            .copyWith(collections: [...sale.collections, collected])
+            .moneyMonths,
         'updatedAt': now.toIso8601String(),
       });
       return check;

@@ -40,6 +40,7 @@ library;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../domain/common/money_months.dart';
 import '../domain/common/phone.dart';
 import '../domain/inventory/imei.dart';
 import '../domain/inventory/second_hand_device.dart';
@@ -184,6 +185,15 @@ class FirestoreSecondHandStore extends ChangeNotifier
   }
 
   @override
+  Future<List<SecondHandDevice>> fetchMoneyBetween(
+    DateTime from,
+    DateTime to,
+  ) async => [
+    for (final doc in await withMoneyBetween(_collection, from, to))
+      SecondHandDevice.fromMap(doc.id, doc.data()),
+  ];
+
+  @override
   Future<List<SecondHandDevice>> fetchActiveBetween(
     DateTime from,
     DateTime to,
@@ -315,6 +325,7 @@ class FirestoreSecondHandStore extends ChangeNotifier
       return {
         'sellerPayments': [for (final p in all) p.toMap()],
         'owedToSeller': device.copyWith(sellerPayments: all).owedToSeller,
+        kMoneyMonths: device.copyWith(sellerPayments: all).moneyMonths,
         'updatedAt': DateTime.now().toIso8601String(),
       };
     });

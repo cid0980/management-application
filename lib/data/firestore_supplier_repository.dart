@@ -11,9 +11,11 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../domain/common/money_months.dart';
 import '../domain/suppliers/supplier_purchase.dart';
 import 'firestore_errors.dart';
 import 'firestore_paths.dart';
+import 'live_window.dart' show withMoneyBetween;
 import 'supplier_repository.dart';
 
 class FirestoreSupplierStore extends ChangeNotifier
@@ -27,6 +29,9 @@ class FirestoreSupplierStore extends ChangeNotifier
   final bool isAdmin;
 
   List<SupplierPurchase> _all = const [];
+
+  /// How many are kept live, newest first.
+  static const _kept = 500;
   bool _loading = true;
   String? _error;
   bool _listening = false;
@@ -58,7 +63,7 @@ class FirestoreSupplierStore extends ChangeNotifier
     notifyListeners();
     _sub = _col
         .orderBy('boughtAt', descending: true)
-        .limit(500)
+        .limit(_kept)
         .snapshots()
         .listen(
           (snap) {
@@ -76,6 +81,21 @@ class FirestoreSupplierStore extends ChangeNotifier
             notifyListeners();
           },
         );
+  }
+
+  @override
+  bool get holdsAll => _all.length < _kept;
+
+  @override
+  Future<List<SupplierPurchase>> fetchMoneyBetween(
+    DateTime from,
+    DateTime to,
+  ) async {
+    if (!isAdmin) return const [];
+    return [
+      for (final d in await withMoneyBetween(_col, from, to))
+        SupplierPurchase.fromMap(d.id, d.data()),
+    ];
   }
 
   @override
@@ -111,6 +131,7 @@ class FirestoreSupplierStore extends ChangeNotifier
         'payments': [for (final p in next.payments) p.toMap()],
         'paid': next.paid,
         'due': next.due,
+        kMoneyMonths: next.moneyMonths,
       });
       return next;
     });

@@ -19,6 +19,7 @@ import '../common/search.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
 import 'payment_methods.dart';
 import '../common/money.dart';
+import '../common/money_months.dart';
 import 'sale_item.dart';
 
 /// Where a bill is up to.
@@ -208,6 +209,14 @@ class Sale {
   /// Part of [amountPaid] that came in later, through [collections].
   num get collectedLater => collections.fold<num>(0, (s, c) => s + c.amount);
 
+  /// The months this bill's money moved in: the day it was finished, each
+  /// balance collected later, the refund (money_months.dart).
+  List<String> get moneyMonths => moneyMonthsOf([
+    completedAt,
+    for (final c in collections) c.at,
+    refund?.at,
+  ]);
+
   Sale copyWith({
     String? invoiceNumber,
     String? customerId,
@@ -326,6 +335,7 @@ class Sale {
     'walletUsed': walletUsed,
     if (paidBy != null) 'paidBy': paidBy,
     if (refund != null) 'refund': refund!.toMap(),
+    kMoneyMonths: moneyMonths,
     'collections': [for (final c in collections) c.toMap()],
     'status': status.name,
     'notes': notes,

@@ -32,6 +32,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/common/counters.dart';
+import '../domain/common/money_months.dart';
 import '../domain/common/phone.dart';
 import '../domain/labels/label_entry.dart';
 import '../domain/service/checklist.dart';
@@ -169,6 +170,15 @@ class FirestoreServiceStore extends ChangeNotifier
         ServiceOrder.fromMap(doc.id, doc.data()),
     ];
   }
+
+  @override
+  Future<List<ServiceOrder>> fetchMoneyBetween(
+    DateTime from,
+    DateTime to,
+  ) async => [
+    for (final doc in await withMoneyBetween(scope.serviceOrders, from, to))
+      ServiceOrder.fromMap(doc.id, doc.data()),
+  ];
 
   @override
   Future<List<ServiceOrder>> fetchClosedBetween(
@@ -416,7 +426,7 @@ class FirestoreServiceStore extends ChangeNotifier
         ),
         now,
       );
-      transaction.update(ref, {
+      final updates = <String, Object?>{
         'history': [for (final e in handedBack.history) e.toMap()],
         'status': 'Completed',
         // Kept, so an order completed twice shows the first time it went out.
@@ -448,7 +458,13 @@ class FirestoreServiceStore extends ChangeNotifier
               p.toMap(),
           ],
         'updatedAt': now.toIso8601String(),
-      });
+      };
+      // So Reports for a month finds the job by the money it moved then.
+      updates[kMoneyMonths] = ServiceOrder.fromMap(id, {
+        ...snapshot.data()!,
+        ...updates,
+      }).moneyMonths;
+      transaction.update(ref, updates);
       return check;
     });
   }
@@ -556,6 +572,15 @@ class FirestoreServiceStore extends ChangeNotifier
       // landed rather than what it hoped for. Dotted keys are applied by
       // hand, since the stored map is nested.
       final merged = _apply(snapshot.data()!, updates);
+      // A change to the job's money (an advance, a payment, a refund) moves
+      // the months Reports finds it by.
+      final months = ServiceOrder.fromMap(id, merged).moneyMonths;
+      if (!listEquals([
+        ...?(snapshot.data()![kMoneyMonths] as List?),
+      ], months)) {
+        updates[kMoneyMonths] = months;
+        merged[kMoneyMonths] = months;
+      }
       // Who did it and when, in the same write.
       final logged = withHistory(
         current,

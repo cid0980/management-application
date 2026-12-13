@@ -29,6 +29,7 @@ import '../domain/sales/due_payments.dart';
 import '../domain/sales/sale.dart';
 import '../domain/sales/sale_item.dart';
 import 'customer_repository.dart';
+import '../domain/common/money_months.dart' show hasMoneyBetween;
 import 'product_repository.dart';
 import 'second_hand_repository.dart';
 
@@ -60,6 +61,12 @@ abstract class SalesRepository extends ChangeNotifier {
   /// Bills completed between [from] and [to], for a report over an older
   /// range.
   Future<List<Sale>> fetchCompletedBetween(DateTime from, DateTime to);
+
+  /// Bills that moved money in the months from [from] to [to]: a balance
+  /// collected, or a refund given, on a bill finished before them
+  /// (money_months.dart). Bills last written before this existed are found
+  /// by [fetchCompletedBetween] only.
+  Future<List<Sale>> fetchMoneyBetween(DateTime from, DateTime to);
 
   /// Save a bill as a draft. Moves nothing.
   ///
@@ -238,6 +245,12 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
               normalizePhone(s.customerPhone) == normalizePhone(phone)) ||
           (number != null && number.isNotEmpty && s.invoiceNumber == number))
         s,
+  ];
+
+  @override
+  Future<List<Sale>> fetchMoneyBetween(DateTime from, DateTime to) async => [
+    for (final s in _sales)
+      if (hasMoneyBetween(s.moneyMonths, from, to)) s,
   ];
 
   @override

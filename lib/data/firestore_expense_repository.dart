@@ -31,6 +31,14 @@ class FirestoreExpenseStore extends ChangeNotifier
 
   List<Expense> _plain = const [];
   List<Expense> _payroll = const [];
+
+  /// How many of each collection are kept live.
+  static const _kept = 400;
+
+  /// The oldest day of each live list when it was cut at [_kept]; null when
+  /// it holds every record.
+  DateTime? _plainFrom;
+  DateTime? _payrollFrom;
   List<Expense> _all = const [];
   bool _loading = true;
   bool _plainIn = false;
@@ -100,12 +108,13 @@ class FirestoreExpenseStore extends ChangeNotifier
     _subs.add(
       scope.expenses
           .orderBy('spentAt', descending: true)
-          .limit(400)
+          .limit(_kept)
           .snapshots()
           .listen((snap) {
             _plain = [
               for (final d in snap.docs) Expense.fromMap(d.id, d.data()),
             ];
+            _plainFrom = _oldestIfCut(_plain);
             _plainIn = true;
             _error = null;
             _moveLinked(_plain);
@@ -116,17 +125,65 @@ class FirestoreExpenseStore extends ChangeNotifier
       _subs.add(
         scope.payrollExpenses
             .orderBy('spentAt', descending: true)
-            .limit(400)
+            .limit(_kept)
             .snapshots()
             .listen((snap) {
               _payroll = [
                 for (final d in snap.docs) Expense.fromMap(d.id, d.data()),
               ];
+              _payrollFrom = _oldestIfCut(_payroll);
               _payrollIn = true;
               _merge();
             }, onError: fail),
       );
     }
+  }
+
+  static DateTime? _oldestIfCut(List<Expense> list) => list.length < _kept
+      ? null
+      : list.map((e) => e.spentAt).reduce((a, b) => a.isBefore(b) ? a : b);
+
+  @override
+  DateTime? get completeSince {
+    final a = _plainFrom;
+    final b = _payrollFrom;
+    if (a == null || b == null) return a ?? b;
+    return a.isAfter(b) ? a : b;
+  }
+
+  @override
+  Future<List<Expense>> fetchBetween(DateTime from, DateTime to) async {
+    // Both shapes a day was ever stored in: ISO text, and an older build's
+    // timestamps. A range question matches only its own shape.
+    Future<List<Expense>> read(
+      CollectionReference<Map<String, dynamic>> col,
+    ) async {
+      final out = <Expense>[];
+      for (final (f, t) in [
+        (from.toIso8601String(), to.toIso8601String()),
+        (Timestamp.fromDate(from), Timestamp.fromDate(to)),
+      ]) {
+        final snap = await col
+            .where('spentAt', isGreaterThanOrEqualTo: f)
+            .where('spentAt', isLessThanOrEqualTo: t)
+            .get();
+        out.addAll([
+          for (final d in snap.docs) Expense.fromMap(d.id, d.data()),
+        ]);
+      }
+      return out;
+    }
+
+    final plain = [
+      for (final e in await read(scope.expenses))
+        // Staff never see a salary an older build filed with the others.
+        if (isAdmin || !e.isLinked) e,
+    ];
+    final payroll = isAdmin ? await read(scope.payrollExpenses) : <Expense>[];
+    final byId = {
+      for (final e in [...plain, ...payroll]) e.id: e,
+    };
+    return newestFirst(byId.values.toList());
   }
 
   @override

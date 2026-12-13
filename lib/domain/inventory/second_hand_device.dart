@@ -11,6 +11,7 @@
 library;
 
 import '../common/dates.dart';
+import '../common/money_months.dart';
 import '../common/phone.dart';
 import '../common/search.dart';
 import 'condition_grade.dart';
@@ -236,6 +237,10 @@ class SecondHandDevice {
 
   num get paidToSeller =>
       paymentsToSeller.fold<num>(0, (sum, p) => sum + p.amount);
+
+  /// The months the seller was paid in (money_months.dart).
+  List<String> get moneyMonths =>
+      moneyMonthsOf([for (final p in paymentsToSeller) p.at]);
 
   /// Still to be paid to the seller.
   num get owedToSeller {
@@ -501,6 +506,7 @@ class SecondHandDevice {
     if (addedByName.isNotEmpty) 'addedByName': addedByName,
     if (sellerPayments != null)
       'sellerPayments': [for (final p in sellerPayments!) p.toMap()],
+    kMoneyMonths: moneyMonths,
     'purchasedAt': purchasedAt?.toIso8601String(),
     'soldAt': soldAt?.toIso8601String(),
     'createdAt': createdAt?.toIso8601String(),

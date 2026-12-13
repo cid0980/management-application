@@ -13,6 +13,7 @@ library;
 import 'repair_history.dart';
 import '../common/dates.dart';
 import '../common/money.dart';
+import '../common/money_months.dart';
 import '../common/phone.dart';
 import '../common/search.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
@@ -149,6 +150,14 @@ class ServiceOrder {
   /// method. The cost above is what was agreed; this is what has gone out.
   final String outsideLabourBy;
   final List<Collection> outsideLabourPayments;
+
+  /// The months this job's money moved in: each advance and refund, the
+  /// pickup payment, balances paid later, what went to the outside person
+  /// (money_months.dart).
+  List<String> get moneyMonths => moneyMonthsOf([
+    for (final p in repairPayments(this)) p.at,
+    for (final p in outsideLabourPayments) p.at,
+  ]);
 
   num get outsideLabourPaid =>
       roundMoney(outsideLabourPayments.fold<num>(0, (t, p) => t + p.amount));
@@ -505,6 +514,7 @@ class ServiceOrder {
     'advancePaid': advancePaid,
     'advanceMethod': advanceMethod,
     'pickupPayment': pickupPayment?.toMap(),
+    kMoneyMonths: moneyMonths,
     'partsUsed': [for (final p in partsUsed) p.toMap()],
     'warrantyDays': warrantyDays,
     'status': status,
