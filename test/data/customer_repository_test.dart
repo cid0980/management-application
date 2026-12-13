@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/customer_repository.dart';
+import 'package:fm_shop/data/firestore_customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/domain/customers/wallet.dart';
 
@@ -22,6 +23,8 @@ WalletMove _debit(num a) => WalletMove(
 );
 
 void main() {
+  editWritesNoBalance();
+
   group('saving', () {
     test('a number typed with spaces is stored clean', () async {
       final store = InMemoryCustomerStore(seed: []);
@@ -155,5 +158,30 @@ void main() {
     final c = const Customer(id: 'a', name: 'R').copyWith(hidden: true);
     expect(Customer.fromMap('a', c.toMap()).hidden, isTrue);
     expect(c.copyWith(hidden: false).toMap()['hidden'], isFalse);
+  });
+}
+
+// The same for the wallet: an edit (a new address after a bill, a name
+// fixed) made on a phone whose copy is behind wrote that copy's balance
+// back, undoing points given or wallet spent on another phone meanwhile.
+// Only a wallet move changes the balance.
+void editWritesNoBalance() {
+  test('an edit to a customer writes no wallet balance', () {
+    const customer = Customer(
+      id: 'c-1',
+      name: 'Ramesh K',
+      phone: '9876543210',
+      address: 'Gandhi Road',
+      walletBalance: 350,
+    );
+    final edit = customerWriteFields(customer, isNew: false);
+    expect(edit.containsKey('walletBalance'), isFalse);
+    expect(edit['address'], 'Gandhi Road');
+    // A new customer's record is written whole, balance included (the
+    // store sets it to nothing for anybody new).
+    expect(
+      customerWriteFields(customer, isNew: true).containsKey('walletBalance'),
+      isTrue,
+    );
   });
 }

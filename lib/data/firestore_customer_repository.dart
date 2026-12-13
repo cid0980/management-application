@@ -193,7 +193,7 @@ class FirestoreCustomerStore extends ChangeNotifier
       updatedAt: DateTime.now(),
     );
 
-    final map = stored.toMap();
+    final map = customerWriteFields(stored, isNew: existing == null);
     if (existing == null) {
       await localWrite(scope.customers.doc(stored.id).set(map));
     } else {
@@ -304,3 +304,13 @@ class FirestoreCustomerStore extends ChangeNotifier
     super.dispose();
   }
 }
+
+/// What a save of [stored] writes: everything for a new customer; for an
+/// edit, everything but the wallet balance. The balance this phone holds may
+/// be behind the server's (offline, or points given on the other till a
+/// moment ago), and an edit merged with it would undo those wallet moves.
+/// Only [CustomerRepository.moveWallet] changes the balance.
+Map<String, Object?> customerWriteFields(
+  Customer stored, {
+  required bool isNew,
+}) => isNew ? stored.toMap() : (stored.toMap()..remove('walletBalance'));
