@@ -83,7 +83,15 @@ abstract class SecondHandRepository extends ChangeNotifier {
 
   /// Record the handset going out. [soldPrice] is what it actually went for,
   /// which is the only figure Reports may use.
-  Future<SecondHandDevice> markSold(String id, {required num soldPrice});
+  ///
+  /// [method]: how it was paid, for a phone sold WITHOUT a bill ("Sold
+  /// elsewhere"), so Reports count the money in. A bill leaves it empty:
+  /// the bill counts its own money.
+  Future<SecondHandDevice> markSold(
+    String id, {
+    required num soldPrice,
+    String method = '',
+  });
 
   /// Put a label number that the registry has already minted onto a record.
   ///
@@ -305,7 +313,11 @@ class InMemorySecondHandStore extends ChangeNotifier
   }
 
   @override
-  Future<SecondHandDevice> markSold(String id, {required num soldPrice}) async {
+  Future<SecondHandDevice> markSold(
+    String id, {
+    required num soldPrice,
+    String method = '',
+  }) async {
     final device = byId(id);
     if (device == null) throw NoSuchDevice(id);
     final now = DateTime.now();
@@ -313,6 +325,7 @@ class InMemorySecondHandStore extends ChangeNotifier
       device.copyWith(
         status: kSold,
         soldPrice: asAmount(soldPrice),
+        soldMethod: method.trim(),
         // Kept, so a handset sold twice by mistake shows the first date rather
         // than quietly moving.
         soldAt: device.soldAt ?? now,

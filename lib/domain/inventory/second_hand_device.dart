@@ -69,6 +69,7 @@ class SecondHandDevice {
     this.otherCost = 0,
     this.askingPrice = 0,
     this.soldPrice,
+    this.soldMethod = '',
     this.photos = const [],
     this.idCardPhotos = const [],
     this.extraIds = const [],
@@ -136,6 +137,15 @@ class SecondHandDevice {
   final num otherCost;
   final num askingPrice;
   final num? soldPrice;
+
+  /// How a phone sold WITHOUT a bill ("Sold elsewhere": to a dealer, at a
+  /// mela) was paid: 'Cash' or 'UPI'. Reports count that money in on the day
+  /// it was sold. Empty for a phone sold on a bill (the bill counts the
+  /// money) and for records from before this existed.
+  final String soldMethod;
+
+  /// Sold without a bill, with how it was paid on record.
+  bool get soldWithoutBill => isSold && soldMethod.isNotEmpty;
 
   /// One per slot, in [kPhotoSlots] order, empty where none was taken. The
   /// first is the front view, which the form requires — a stock row with no
@@ -239,8 +249,10 @@ class SecondHandDevice {
       paymentsToSeller.fold<num>(0, (sum, p) => sum + p.amount);
 
   /// The months the seller was paid in (money_months.dart).
-  List<String> get moneyMonths =>
-      moneyMonthsOf([for (final p in paymentsToSeller) p.at]);
+  List<String> get moneyMonths => moneyMonthsOf([
+    for (final p in paymentsToSeller) p.at,
+    if (soldWithoutBill) soldAt,
+  ]);
 
   /// Still to be paid to the seller.
   num get owedToSeller {
@@ -322,6 +334,7 @@ class SecondHandDevice {
     num? otherCost,
     num? askingPrice,
     num? soldPrice,
+    String? soldMethod,
     List<String>? photos,
     List<String>? idCardPhotos,
     List<ExtraId>? extraIds,
@@ -367,6 +380,7 @@ class SecondHandDevice {
       otherCost: otherCost ?? this.otherCost,
       askingPrice: askingPrice ?? this.askingPrice,
       soldPrice: soldPrice ?? this.soldPrice,
+      soldMethod: soldMethod ?? this.soldMethod,
       photos: photos ?? this.photos,
       idCardPhotos: idCardPhotos ?? this.idCardPhotos,
       extraIds: extraIds ?? this.extraIds,
@@ -420,6 +434,7 @@ class SecondHandDevice {
       otherCost: asAmount(map['otherCost']),
       askingPrice: asAmount(map['askingPrice'] ?? map['sellingPrice']),
       soldPrice: map['soldPrice'] == null ? null : asAmount(map['soldPrice']),
+      soldMethod: (map['soldMethod'] ?? '').toString(),
       photos: _strings(map['photos']),
       idCardPhotos: _strings(map['idCardPhotos']),
       extraIds: [
@@ -481,6 +496,7 @@ class SecondHandDevice {
     'otherCost': otherCost,
     'askingPrice': askingPrice,
     'soldPrice': soldPrice,
+    if (soldMethod.isNotEmpty) 'soldMethod': soldMethod,
     'photos': photos,
     'idCardPhotos': idCardPhotos,
     'extraIds': [for (final e in extraIds) e.toMap()],

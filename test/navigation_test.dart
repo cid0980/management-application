@@ -34,6 +34,8 @@ import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/rating_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
+import 'package:fm_shop/domain/common/dates.dart';
+import 'package:fm_shop/domain/reports/cash_book.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/domain/service/checklist.dart';
@@ -1514,6 +1516,37 @@ void main() {
     expect(find.byKey(const Key('sold-without-bill')), findsNothing);
     await openMore(tester, 'phone-more');
     expect(find.byKey(const Key('sold-without-bill')), findsOneWidget);
+  });
+
+  testWidgets('sold without a bill: how it was paid is kept, and Reports '
+      'count it as money in', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    await openMore(tester, 'phone-more');
+    await tester.tap(find.byKey(const Key('sold-without-bill')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('sold-price')), '9500');
+    await tester.tap(find.byKey(const Key('sold-how-UPI')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Mark sold'));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(Scaffold).first);
+    final phone = context.read<SecondHandRepository>().byId('sh-1')!;
+    expect(phone.isSold, isTrue);
+    expect(phone.soldPrice, 9500);
+    expect(phone.soldMethod, 'UPI');
+    final book = buildCashBook(
+      range: DateRange.day(DateTime.now()),
+      sales: const [],
+      orders: const [],
+      stock: [phone],
+    );
+    expect(book.inOf(CashSource.phoneSold), 9500);
+    expect(book.flowOf('UPI').moneyIn, 9500);
   });
 
   testWidgets('a part used on a repair leaves stock and lands on the job', (

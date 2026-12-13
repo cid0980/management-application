@@ -9000,4 +9000,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get forgotNeedsEmail =>
       'ऊपर अपना ईमेल लिखें, फिर \"पासवर्ड भूल गए\" पर टैप करें।';
+
+  @override
+  String get cashSourcePhoneSold => 'बिना बिल बेचा फोन';
+
+  @override
+  String get soldHowPaid => 'पैसे कैसे मिले?';
 }

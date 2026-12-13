@@ -332,15 +332,28 @@ class FirestoreSecondHandStore extends ChangeNotifier
   }
 
   @override
-  Future<SecondHandDevice> markSold(String id, {required num soldPrice}) async {
+  Future<SecondHandDevice> markSold(
+    String id, {
+    required num soldPrice,
+    String method = '',
+  }) async {
     return _transact(id, (device) {
       final now = DateTime.now();
+      final sold = device.copyWith(
+        status: kSold,
+        soldMethod: method.trim(),
+        // Kept, so a handset sold twice by mistake shows the first date
+        // rather than quietly moving.
+        soldAt: device.soldAt ?? now,
+      );
       return {
         'status': kSold,
         'soldPrice': soldPrice,
-        // Kept, so a handset sold twice by mistake shows the first date
-        // rather than quietly moving.
-        'soldAt': (device.soldAt ?? now).toIso8601String(),
+        'soldAt': sold.soldAt!.toIso8601String(),
+        // Sold without a bill: how it was paid, and the month Reports
+        // finds the money in.
+        if (method.trim().isNotEmpty) 'soldMethod': method.trim(),
+        kMoneyMonths: sold.moneyMonths,
         'updatedAt': now.toIso8601String(),
       };
     });
@@ -373,6 +386,11 @@ class FirestoreSecondHandStore extends ChangeNotifier
         // at all, which is what it treats as not sold.
         'soldPrice': FieldValue.delete(),
         'soldAt': FieldValue.delete(),
+        // Not sold any more: no money in from it either.
+        'soldMethod': FieldValue.delete(),
+        kMoneyMonths: moneyMonthsOf([
+          for (final p in device.paymentsToSeller) p.at,
+        ]),
         'notes': [
           device.notes,
           if (reason.trim().isNotEmpty) 'Back in stock: ${reason.trim()}',

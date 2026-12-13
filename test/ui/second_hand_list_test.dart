@@ -81,8 +81,11 @@ class _BrokenStore extends ChangeNotifier implements SecondHandRepository {
   Future<SecondHandDevice> setRepairing(String id, {required bool repairing}) =>
       throw UnimplementedError();
   @override
-  Future<SecondHandDevice> markSold(String id, {required num soldPrice}) =>
-      throw UnimplementedError();
+  Future<SecondHandDevice> markSold(
+    String id, {
+    required num soldPrice,
+    String method = '',
+  }) => throw UnimplementedError();
   @override
   Future<SecondHandDevice> attachLabel(String id, int number) =>
       throw UnimplementedError();

@@ -427,4 +427,46 @@ void main() {
       expect(book.moneyOut, 6000);
     });
   });
+
+  test('a phone sold without a bill is money in; one sold on a bill is not '
+      'counted twice', () {
+    final elsewhere = SecondHandDevice(
+      id: 'p1',
+      brand: 'Redmi',
+      model: 'Note 13',
+      status: 'sold',
+      soldPrice: 9500,
+      soldMethod: 'UPI',
+      soldAt: _d(14),
+    );
+    // Sold on a bill: the bill carries the money; no method on the phone.
+    final onBill = SecondHandDevice(
+      id: 'p2',
+      brand: 'Vivo',
+      model: 'T2',
+      status: 'sold',
+      soldPrice: 12000,
+      soldAt: _d(14),
+    );
+    final book = buildCashBook(
+      range: _range,
+      sales: const [],
+      orders: const [],
+      stock: [elsewhere, onBill],
+    );
+    expect(elsewhere.soldWithoutBill, isTrue);
+    expect(onBill.soldWithoutBill, isFalse);
+    expect(book.inOf(CashSource.phoneSold), 9500);
+    expect(book.moneyIn, 9500);
+    expect(book.flowOf('UPI').moneyIn, 9500);
+    expect(book.entries.single.kindName, 'Phone sold, no bill');
+    // Outside the period: not counted.
+    final later = buildCashBook(
+      range: DateRange(DateTime(2026, 12, 1), DateTime(2026, 12, 31)),
+      sales: const [],
+      orders: const [],
+      stock: [elsewhere],
+    );
+    expect(later.isEmpty, isTrue);
+  });
 }

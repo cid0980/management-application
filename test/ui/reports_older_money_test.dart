@@ -145,8 +145,7 @@ Finder _inCard(String key, String text) => find.descendant(
 
 void main() {
   final now = DateTime.now();
-  DateTime daysAgo(int d) =>
-      DateTime(now.year, now.month, now.day - d, 11);
+  DateTime daysAgo(int d) => DateTime(now.year, now.month, now.day - d, 11);
 
   testWidgets('an expense older than the live list is still money out', (
     t,
@@ -207,7 +206,11 @@ void main() {
           ),
         ],
       );
-      await _pump(t, expenses: InMemoryExpenseStore(seed: const []), sales: sales);
+      await _pump(
+        t,
+        expenses: InMemoryExpenseStore(seed: const []),
+        sales: sales,
+      );
       expect(_inCard('cashbook-in', '4,000'), findsOneWidget);
     },
   );

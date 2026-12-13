@@ -15518,6 +15518,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type your email above, then tap \"Forgotten password\".'**
   String get forgotNeedsEmail;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Phone sold, no bill'**
+  String get cashSourcePhoneSold;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'How was it paid?'**
+  String get soldHowPaid;
 }
 
 class _AppLocalizationsDelegate

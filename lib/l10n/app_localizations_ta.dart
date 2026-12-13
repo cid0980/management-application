@@ -9148,4 +9148,10 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get forgotNeedsEmail =>
       'மேலே உங்கள் மின்னஞ்சலை டைப் செய்து, பிறகு \"கடவுச்சொல் மறந்துவிட்டதா\" என்பதைத் தட்டவும்.';
+
+  @override
+  String get cashSourcePhoneSold => 'பில் இல்லாமல் விற்ற போன்';
+
+  @override
+  String get soldHowPaid => 'எப்படிப் பணம் வந்தது?';
 }

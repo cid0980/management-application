@@ -70,7 +70,11 @@ void main() {
       collections: [
         Collection(amount: 500, method: 'UPI', at: DateTime(2026, 5, 2)),
       ],
-      refund: Collection(amount: 2000, method: 'Cash', at: DateTime(2026, 6, 1)),
+      refund: Collection(
+        amount: 2000,
+        method: 'Cash',
+        at: DateTime(2026, 6, 1),
+      ),
       items: const [SaleItem(description: 'x', unitPrice: 2000)],
     );
     expect(sale.moneyMonths, ['2026-03', '2026-05', '2026-06']);
@@ -78,8 +82,10 @@ void main() {
     expect(sale.toMap()[kMoneyMonths], ['2026-03', '2026-05', '2026-06']);
     // A draft moved nothing.
     expect(
-      const Sale(id: 'd', items: [SaleItem(description: 'x', unitPrice: 1)])
-          .moneyMonths,
+      const Sale(
+        id: 'd',
+        items: [SaleItem(description: 'x', unitPrice: 1)],
+      ).moneyMonths,
       isEmpty,
     );
   });

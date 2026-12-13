@@ -26,6 +26,7 @@ String cashSourceLabel(AppLocalizations l10n, CashEntry e) =>
       CashSource.billRefund => l10n.cashSourceBillRefund,
       CashSource.expense => l10n.cashSourceExpense,
       CashSource.phonePurchase => l10n.cashSourcePhone,
+      CashSource.phoneSold => l10n.cashSourcePhoneSold,
       CashSource.supplier => l10n.cashSourceSupplier,
       CashSource.outsideLabour => l10n.cashSourceOutsideLabour,
     };

@@ -615,14 +615,16 @@ class _Actions extends StatelessWidget {
     BuildContext context,
     SecondHandRepository repo,
   ) async {
-    final price = await showInputSheet<num>(
+    final sold = await showInputSheet<(num, String)>(
       context: context,
       builder: (_) => _SoldPriceDialog(askingPrice: device.askingPrice),
     );
-    if (price == null || !context.mounted) return;
+    if (sold == null || !context.mounted) return;
+    final (price, method) = sold;
+    // How it was paid goes on the record, so Reports count the money in.
     await _run(
       context,
-      () => repo.markSold(device.id, soldPrice: price),
+      () => repo.markSold(device.id, soldPrice: price, method: method),
       context.l10n.markedSold,
     );
   }
@@ -733,6 +735,9 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
     text: widget.askingPrice.toString(),
   );
 
+  /// How the money came in: it is money in on the Reports page.
+  String _method = 'Cash';
+
   @override
   void dispose() {
     _controller.dispose();
@@ -743,13 +748,32 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
   Widget build(BuildContext context) {
     return InputSheet(
       title: Text(context.l10n.whatDidItGoOutAt),
-      content: TextField(
-        textInputAction: TextInputAction.next,
-        key: const Key('sold-price'),
-        inputFormatters: moneyInput(),
-        controller: _controller,
-        keyboardType: moneyKeyboard,
-        decoration: InputDecoration(labelText: context.l10n.soldPrice),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          TextField(
+            textInputAction: TextInputAction.next,
+            key: const Key('sold-price'),
+            inputFormatters: moneyInput(),
+            controller: _controller,
+            keyboardType: moneyKeyboard,
+            decoration: InputDecoration(labelText: context.l10n.soldPrice),
+          ),
+          Text(
+            context.l10n.soldHowPaid,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          ChoiceRow<String>(
+            key: const Key('sold-how'),
+            values: const ['Cash', 'UPI'],
+            selected: _method,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('sold-how-$m'),
+            onPicked: (m) => setState(() => _method = m),
+          ),
+        ],
       ),
       actions: [
         TextButton(
@@ -760,7 +784,7 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
           // The asking price is only the default. What it actually went out at
           // is the figure Reports may use, so it is asked for every time.
           onPressed: () =>
-              Navigator.of(context).pop(asAmount(_controller.text)),
+              Navigator.of(context).pop((asAmount(_controller.text), _method)),
           child: Text(context.l10n.markSold),
         ),
       ],

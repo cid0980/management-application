@@ -5,7 +5,7 @@
 ///
 /// - **in:** the bill's payment at the counter, a balance collected later, the
 ///   finance company's share of a financed bill, a repair's advance and its
-///   payment at pickup;
+///   payment at pickup, a second-hand phone sold without a bill;
 /// - **out:** a bill refund, change handed back on a repair, an expense (a
 ///   salary, the rent, tea), a payment to the seller of a bought phone, and a
 ///   payment to a supplier, and what a repair paid to someone for outside work.
@@ -40,6 +40,7 @@ enum CashSource {
   billRefund,
   expense,
   phonePurchase,
+  phoneSold,
   supplier,
   outsideLabour,
 }
@@ -89,6 +90,7 @@ class CashEntry {
     CashSource.billRefund => 'Bill refund',
     CashSource.expense => 'Expense',
     CashSource.phonePurchase => 'Phone bought',
+    CashSource.phoneSold => 'Phone sold, no bill',
     CashSource.supplier => 'Supplier payment',
     CashSource.outsideLabour => 'Outside labour paid',
   };
@@ -421,6 +423,17 @@ CashBook buildCashBook({
             ].join(' · '),
             refId: d.id,
           ),
+    // Sold without a bill ("Sold elsewhere"): its money in, on the day.
+    for (final d in stock)
+      if (d.soldWithoutBill && range.contains(d.soldAt))
+        CashEntry(
+          at: d.soldAt!,
+          amount: d.soldPrice ?? 0,
+          method: d.soldMethod,
+          source: CashSource.phoneSold,
+          title: d.title,
+          refId: d.id,
+        ),
     for (final (purchase, pay) in supplierPaymentsIn(suppliers, range))
       if (pay.amount != 0)
         CashEntry(

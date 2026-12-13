@@ -197,6 +197,9 @@ Done and pushed (newest first):
   (`fetchBetween`). Records last saved before this update have no
   `moneyMonths`: for them a balance collected in another month than the bill
   is still only found while the bill is in the 90-day live list.
+- "Sold elsewhere" (a second-hand phone sold without a bill) now asks Cash
+  or UPI and is money in on Reports (`soldMethod` on the phone). Phones
+  marked sold elsewhere before this have no method and stay out, as before.
 - Forms & details polish: ₹ sign always shown in every money box (was hidden
   until you typed), short facts like "Redmi Note 13" no longer wrap in the
   2-column grid, the repair page's technician card now has a "Technician"

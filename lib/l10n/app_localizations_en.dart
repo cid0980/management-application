@@ -9235,4 +9235,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get forgotNeedsEmail =>
       'Type your email above, then tap \"Forgotten password\".';
+
+  @override
+  String get cashSourcePhoneSold => 'Phone sold, no bill';
+
+  @override
+  String get soldHowPaid => 'How was it paid?';
 }
