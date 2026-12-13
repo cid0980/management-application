@@ -222,6 +222,9 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 
 ## 7. Lists, reports and dashboards
 
+- **Hidden is off the lists, not off the books.** A report that totals what
+  is owed (wallet credit, dues) must read hidden records too; only the
+  pickers and lists leave them out.
 - Captions must say exactly what the number counts ("Completed bills, paid or
   still owed" — not "settled bills" if unpaid ones are included).
 - Counts next to amounts must count the same things.
@@ -678,6 +681,7 @@ For **every bug** you fixed:
 | Cancelling a bill with a refund bigger than was paid was refused, but the phone had already gone back on the shelf: sold on the bill and for sale at once | §6 check before anything moves |
 | A part taken from stock for a repair came off the shelf, then saving it on the job failed (or the page closed): one battery short, on no job | §6 undo the first write when the second fails |
 | "What sold" in Reports showed a ₹10,000 phone on a bill with ₹1,050 off the whole bill as ₹10,000 earned; the rows added up to more than the bills | §1 a whole-bill discount comes off every line's share |
+| A customer hidden with ₹500 on their wallet dropped out of "Wallet credit owed to customers", though they could still spend it | §7 hidden is off the lists, not off the books |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |

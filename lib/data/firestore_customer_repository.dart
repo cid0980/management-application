@@ -64,6 +64,10 @@ class FirestoreCustomerStore extends ChangeNotifier
       List.unmodifiable(_customers.where((c) => !c.hidden && !c.deleted));
 
   @override
+  List<Customer> get withHidden =>
+      List.unmodifiable(_customers.where((c) => !c.deleted));
+
+  @override
   bool get loading => _loading;
 
   @override

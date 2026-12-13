@@ -231,7 +231,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
       sales: allSales,
       orders: allOrders,
       stock: allStock,
-      customers: customers.customers,
+      // Hidden customers' wallet credit is still owed to them.
+      customers: customers.withHidden,
       suppliers: suppliers,
     );
     final split = paymentSplit(allSales, range, orders: allOrders);

@@ -10,6 +10,7 @@ import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/supplier_repository.dart';
+import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/domain/expenses/expense.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
@@ -98,12 +99,13 @@ Future<void> _pump(
   required ExpenseRepository expenses,
   SalesRepository? sales,
   SupplierRepository? suppliers,
+  CustomerRepository? people,
 }) async {
   t.view.physicalSize = const Size(800, 4000);
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
   final stock = InMemorySecondHandStore(seed: const []);
-  final customers = InMemoryCustomerStore(seed: const []);
+  final customers = people ?? InMemoryCustomerStore(seed: const []);
   await t.pumpWidget(
     MultiProvider(
       providers: [
@@ -214,6 +216,43 @@ void main() {
       expect(_inCard('cashbook-in', '4,000'), findsOneWidget);
     },
   );
+
+  testWidgets('a hidden customer\'s wallet credit is still owed to them', (
+    t,
+  ) async {
+    // Hiding a customer takes them off the lists, not off the shop's
+    // books: their ₹500 of credit can still be spent on a bill.
+    await _pump(
+      t,
+      expenses: InMemoryExpenseStore(seed: const []),
+      people: InMemoryCustomerStore(
+        seed: const [
+          Customer(
+            id: 'h',
+            name: 'Hidden',
+            phone: '9876543210',
+            walletBalance: 500,
+            hidden: true,
+          ),
+          Customer(
+            id: 's',
+            name: 'Shown',
+            phone: '9876543211',
+            walletBalance: 200,
+          ),
+          // Deleted is gone everywhere.
+          Customer(
+            id: 'd',
+            name: 'Deleted',
+            phone: '9876543212',
+            walletBalance: 50,
+            deleted: true,
+          ),
+        ],
+      ),
+    );
+    expect(_inCard('settle-wallet', '700'), findsOneWidget);
+  });
 
   testWidgets('a payment on an older supplier purchase is money out', (
     t,

@@ -20,6 +20,11 @@ import '../domain/customers/wallet.dart';
 
 abstract class CustomerRepository extends ChangeNotifier {
   List<Customer> get customers;
+
+  /// Every customer not deleted, the hidden ones included. Hiding takes a
+  /// customer off the lists, not off the books: credit on a hidden
+  /// customer's wallet is still owed to them, and Reports counts it.
+  List<Customer> get withHidden;
   bool get loading;
   String? get error;
 
@@ -71,6 +76,10 @@ class InMemoryCustomerStore extends ChangeNotifier
   // 1 Dec); a hidden one still opens from the bills it is on.
   List<Customer> get customers =>
       List.unmodifiable(_customers.where((c) => !c.hidden && !c.deleted));
+
+  @override
+  List<Customer> get withHidden =>
+      List.unmodifiable(_customers.where((c) => !c.deleted));
 
   @override
   bool get loading => _loading;
