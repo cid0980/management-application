@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
 import '../../../app/nav.dart';
 import '../settings/settings_screen.dart' show SettingsPage, settingsTitleFor;
@@ -218,7 +219,7 @@ class _SearchScreenState extends State<SearchScreen> {
             )
           : ListView(
               padding: const EdgeInsets.only(bottom: 24),
-              children: [
+              children: riseEach([
                 if (pages.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -254,7 +255,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     ),
                 ],
-              ],
+              ]),
             ),
     );
   }
@@ -383,7 +384,7 @@ class _Recent extends StatelessWidget {
     return ListView(
       key: const Key('recent-list'),
       padding: const EdgeInsets.only(bottom: 24),
-      children: [
+      children: riseEach([
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
           child: Row(
@@ -409,7 +410,7 @@ class _Recent extends StatelessWidget {
           ),
         ),
         for (final h in hits) _HitTile(h, prefix: 'recent'),
-      ],
+      ]),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../data/customer_repository.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
@@ -64,14 +65,16 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                     itemCount: rows.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => SwipeToContact(
-                      id: rows[i].id,
-                      phone: rows[i].phone,
-                      message: () => context.l10n.waHello(
-                        rows[i].name,
-                        shopNameOf(context),
+                    itemBuilder: (_, i) => rise(
+                      SwipeToContact(
+                        id: rows[i].id,
+                        phone: rows[i].phone,
+                        message: () => context.l10n.waHello(
+                          rows[i].name,
+                          shopNameOf(context),
+                        ),
+                        child: _CustomerRow(customer: rows[i]),
                       ),
-                      child: _CustomerRow(customer: rows[i]),
                     ),
                   ),
           ),

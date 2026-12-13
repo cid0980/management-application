@@ -1,6 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../domain/common/money.dart';
 
 import 'package:go_router/go_router.dart';
@@ -88,7 +89,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
     final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [
+      children: riseEach([
         SegmentedButton<ScannerMode>(
           segments: [
             for (final mode in ScannerMode.values)
@@ -148,7 +149,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         ),
         const SizedBox(height: 16),
         if (_outcome != null) _Result(outcome: _outcome!, mode: _mode),
-      ],
+      ]),
     );
   }
 }

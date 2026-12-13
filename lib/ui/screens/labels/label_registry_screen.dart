@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../data/label_repository.dart';
 import '../../../app/nav.dart' show openPage;
 import '../../../data/print_server.dart';
@@ -133,7 +134,7 @@ class _LabelRegistryScreenState extends State<LabelRegistryScreen> {
               : ListView.separated(
                   itemCount: rows.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (_, i) => _LabelRow(entry: rows[i]),
+                  itemBuilder: (_, i) => rise(_LabelRow(entry: rows[i])),
                 ),
         ),
       ],

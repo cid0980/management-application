@@ -1,3 +1,4 @@
+import 'rise_in.dart';
 import 'new_option.dart';
 
 import 'package:flutter/material.dart';
@@ -763,7 +764,8 @@ class DetailList extends StatelessWidget {
       children: [
         for (var i = 0; i < kept.length; i++) ...[
           if (i > 0) SizedBox(height: gap),
-          kept[i],
+          // Each card rises in as the page opens (rise_in.dart).
+          rise(kept[i]),
         ],
       ],
     );

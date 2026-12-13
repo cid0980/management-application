@@ -1,3 +1,4 @@
+import '../../widgets/rise_in.dart';
 import '../../../domain/common/dates.dart';
 
 import 'package:flutter/material.dart';
@@ -108,7 +109,7 @@ class _SaleListScreenState extends State<SaleListScreen> {
             16,
             MediaQuery.paddingOf(context).bottom + 120,
           ),
-          children: [
+          children: riseEach([
             ChipsWithHelp(
               help: HelpButton(
                 title: l10n.helpSaleTabsTitle,
@@ -206,7 +207,7 @@ class _SaleListScreenState extends State<SaleListScreen> {
                 if (i > 0) const SizedBox(height: 8),
                 _SaleRow(sale: sale),
               ],
-          ],
+          ]),
         ),
       );
     }

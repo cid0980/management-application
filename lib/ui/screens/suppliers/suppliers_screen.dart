@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:provider/provider.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/product_repository.dart';
 import '../../../data/settings_repository.dart';
@@ -44,7 +45,7 @@ class SuppliersScreen extends StatelessWidget {
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-              children: [
+              children: riseEach([
                 Card(
                   key: const Key('suppliers-total'),
                   child: Padding(
@@ -75,7 +76,7 @@ class SuppliersScreen extends StatelessWidget {
                     title: l10n.suppliersNone,
                   ),
                 for (final b in balances) _SupplierCard(balance: b),
-              ],
+              ]),
             ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('suppliers-new'),

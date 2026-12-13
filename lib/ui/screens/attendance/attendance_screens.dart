@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../widgets/rise_in.dart';
 import '../../../domain/printing/print_look.dart';
 
 import 'package:flutter/material.dart';
@@ -955,7 +956,7 @@ class AttendanceScreen extends StatelessWidget {
     return _Members(
       builder: (members) => ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: riseEach([
           Text(l10n.attWhoIsIn, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Card(
@@ -1038,7 +1039,7 @@ class AttendanceScreen extends StatelessWidget {
               requests: repo.requests.where((r) => r.pending).toList(),
               members: members,
             ),
-        ],
+        ]),
       ),
     );
   }
@@ -1345,7 +1346,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: riseEach([
           // Whose month it is (A7: the page said only "Attendance").
           if (_whose(context).isNotEmpty)
             Padding(
@@ -1479,7 +1480,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                 ),
               ),
             ),
-        ],
+        ]),
       ),
     );
   }

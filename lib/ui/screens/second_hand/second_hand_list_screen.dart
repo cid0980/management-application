@@ -1,3 +1,4 @@
+import '../../widgets/rise_in.dart';
 import '../../../data/shop_photos.dart';
 
 import 'package:flutter/material.dart';
@@ -106,7 +107,7 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
             16,
             MediaQuery.paddingOf(context).bottom + 120,
           ),
-          children: [
+          children: riseEach([
             Row(
               children: [
                 Expanded(
@@ -154,7 +155,7 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
                 if (i > 0) const SizedBox(height: 8),
                 _StockCard(device: d, now: now),
               ],
-          ],
+          ]),
         ),
       );
     }

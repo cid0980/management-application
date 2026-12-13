@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/shop_repository.dart';
 import '../../../data/task_repository.dart';
@@ -132,14 +133,16 @@ class _TaskListScreenState extends State<TaskListScreen> {
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
                   itemCount: rows.length,
-                  itemBuilder: (_, i) => _TaskCard(
-                    task: rows[i],
-                    now: now,
-                    actor: actor,
-                    manage: widget.manage,
-                    memberUids: members.isEmpty
-                        ? null
-                        : {for (final m in members) m.uid},
+                  itemBuilder: (_, i) => rise(
+                    _TaskCard(
+                      task: rows[i],
+                      now: now,
+                      actor: actor,
+                      manage: widget.manage,
+                      memberUids: members.isEmpty
+                          ? null
+                          : {for (final m in members) m.uid},
+                    ),
                   ),
                 ),
         ),

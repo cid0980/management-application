@@ -1,3 +1,4 @@
+import '../../widgets/rise_in.dart';
 import '../../widgets/person_label.dart';
 import '../../../domain/common/dates.dart';
 
@@ -158,7 +159,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
             16,
             MediaQuery.paddingOf(context).bottom + 120,
           ),
-          children: [
+          children: riseEach([
             ChipsWithHelp(
               help: HelpButton(
                 key: const Key('repairs-tabs-help'),
@@ -201,7 +202,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                   child: _OrderRow(order: o, now: now),
                 ),
               ],
-          ],
+          ]),
         ),
       );
     }

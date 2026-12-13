@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
@@ -256,7 +257,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [
+      children: riseEach([
         // Older bills and jobs on their way from the server.
         if (_fetchingOlder) ...[
           const LinearProgressIndicator(),
@@ -387,7 +388,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ),
           ),
         ],
-      ],
+      ]),
     );
   }
 

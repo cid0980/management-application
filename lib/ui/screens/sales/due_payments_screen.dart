@@ -1,6 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../l10n/value_labels.dart';
 
 import 'package:provider/provider.dart';
@@ -60,7 +61,7 @@ class DuePaymentsScreen extends StatelessWidget {
 
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [
+      children: riseEach([
         Text(
           context.l10n.owedByCustomers(
             formatIndianNumber(total),
@@ -87,7 +88,7 @@ class DuePaymentsScreen extends StatelessWidget {
           ),
           for (final account in repairs) _RepairAccountCard(account: account),
         ],
-      ],
+      ]),
     );
   }
 }
