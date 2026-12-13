@@ -206,6 +206,18 @@ were already found and fixed once.
 
 Done and pushed (newest first):
 
+- The shop's own pictures (owner, 2026-12-13), only where needed: the
+  sign-in page (a shop front, on a phone 720 dp tall or more and not while
+  typing), the cannot-reach page, and after a sale (the sale-complete
+  picture on the Say thank you sheet and beside the bill number in the
+  message). Empty pages keep their moving icons: the owner said pictures
+  there were not needed. Vector files in `assets/pictures/`, drawn by
+  `ShopPicture` (`lib/ui/widgets/shop_picture.dart`, flutter_svg). Plain
+  shapes only: no `<text>`, `<pattern>` or `url(#…)` (a test checks).
+- Buttons dip when pressed and spring back (owner, 2026-12-14): from the
+  theme for filled, outlined, text and icon buttons
+  (`AppTheme.pressDip`), and `PressDip` for the dock tabs and the + button.
+  Off when the phone asks for less motion. The tap is unchanged.
 - Buy a repair customer's phone (owner, 2026-12-13): repair page, More,
   "Buy this phone". Only on a closed customer job (handed back, or returned
   unrepaired), so the repair bill is settled first; an open job says to
