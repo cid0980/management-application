@@ -20,7 +20,10 @@ import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
+import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/service/checklist.dart';
@@ -71,6 +74,7 @@ Future<InMemoryServiceStore> pumpService(
   List<ServiceOrder>? seed,
   bool isAdmin = false,
   DraftStore? drafts,
+  List<SecondHandDevice> stock = const [],
 }) async {
   tester.view.physicalSize = const Size(520, 3200);
   tester.view.devicePixelRatio = 1.0;
@@ -97,6 +101,10 @@ Future<InMemoryServiceStore> pumpService(
 
   addTearDown(settingsStore.dispose);
   lastSettings = settingsStore;
+  // The shop's second-hand stock: where a repair customer's phone goes when
+  // the shop buys it.
+  final secondHand = InMemorySecondHandStore(seed: stock);
+  addTearDown(secondHand.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -105,6 +113,7 @@ Future<InMemoryServiceStore> pumpService(
         ChangeNotifierProvider<SettingsRepository>.value(value: settingsStore),
         ChangeNotifierProvider<ServiceRepository>.value(value: service),
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
+        ChangeNotifierProvider<SecondHandRepository>.value(value: secondHand),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
       ],
       child: MaterialApp(home: screen),
@@ -444,6 +453,116 @@ void main() {
       // Nothing to change on a closed job.
       expect(find.byKey(const Key('more-status')), findsNothing);
       expect(find.byKey(const Key('more-edit')), findsNothing);
+    });
+  });
+
+  // The owner, 2026-12-13: the shop can buy a repair customer's phone into
+  // its second-hand stock.
+  group('buying the customer\'s phone', () {
+    testWidgets('a closed repair: the purchase opens with the customer as '
+        'the seller', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Completed', finalPrice: 1800)],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      final form = find.byType(PurchaseForm);
+      expect(form, findsOneWidget);
+      // Customer c-1 in the book, as the seller.
+      for (final said in ['Ramesh K', '9876543210']) {
+        expect(
+          find.descendant(of: form, matching: find.text(said)),
+          findsOneWidget,
+          reason: said,
+        );
+      }
+    });
+
+    testWidgets('a returned (unrepaired) phone can be bought too', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Returned', finalPrice: 0)],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      expect(find.byType(PurchaseForm), findsOneWidget);
+    });
+
+    testWidgets('an open repair is closed first, so its bill is settled '
+        'before the phone is bought', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      expect(find.byType(PurchaseForm), findsNothing);
+      expect(find.textContaining('Finish this repair first'), findsOneWidget);
+    });
+
+    testWidgets('a phone already in stock is not bought twice', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Completed', finalPrice: 1800)],
+        stock: [
+          SecondHandDevice(
+            id: 'sh-7',
+            brand: 'Samsung',
+            model: 'Galaxy M14',
+            imei: '354879104523681',
+            purchasedAt: DateTime(2026, 3, 5),
+          ),
+        ],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      expect(find.byType(PurchaseForm), findsNothing);
+      expect(find.text('This phone is already in your stock'), findsOneWidget);
+    });
+
+    testWidgets('a phone the shop sold before can be bought back', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Completed', finalPrice: 1800)],
+        stock: [
+          SecondHandDevice(
+            id: 'sh-7',
+            brand: 'Samsung',
+            model: 'Galaxy M14',
+            imei: '354879104523681',
+            status: 'sold',
+            purchasedAt: DateTime(2026, 1, 5),
+          ),
+        ],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      expect(find.byType(PurchaseForm), findsOneWidget);
+    });
+
+    testWidgets('the shop\'s own phone on the bench has no Buy', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o(
+            'a',
+            status: 'Completed',
+            finalPrice: 0,
+          ).copyWith(stockDeviceId: 'sh-1'),
+        ],
+      );
+      await reveal(tester, find.byKey(const Key('repair-more')));
+      await tester.tap(find.byKey(const Key('repair-more')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('more-buy-phone')), findsNothing);
     });
   });
 

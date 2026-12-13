@@ -20,6 +20,11 @@ import 'package:provider/provider.dart';
 import '../../../app/nav.dart';
 
 import 'package:go_router/go_router.dart';
+
+import '../../../data/second_hand_repository.dart';
+import '../../../domain/inventory/imei.dart';
+import '../second_hand/second_hand_form_sheet.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/auth_state.dart';
@@ -684,7 +689,57 @@ class _Actions extends StatelessWidget {
           destructive: true,
           onTap: () => _returnUnrepaired(context),
         ),
+      // The customer sells the shop this phone (the owner, 2026-12-13).
+      if (!order.isShopStock)
+        MoreAction(
+          key: 'more-buy-phone',
+          // The same hand as Home's "Buy phone".
+          icon: SolarIconsOutline.handMoney,
+          label: l10n.buyThisPhone,
+          onTap: () => _buyPhone(context),
+        ),
     ];
+  }
+
+  /// The shop buys the customer's phone into second-hand stock, through the
+  /// usual purchase: price, money paid, every field, the seller's ID and
+  /// signature. The job fills in the phone and the customer.
+  ///
+  /// Only once the job is closed (handed back, or returned unrepaired), so
+  /// its own bill is settled first and nothing is owed twice; and never a
+  /// second record of a phone already in stock.
+  Future<void> _buyPhone(BuildContext context) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    if (!order.closed) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.buyPhoneCloseFirst)));
+      return;
+    }
+    final imei = normalizeImei(order.imei);
+    if (imei.isNotEmpty) {
+      final stock = context.read<SecondHandRepository>().devices;
+      final inStock = stock
+          .where((d) => !d.isSold && (d.imei == imei || d.imei2 == imei))
+          .firstOrNull;
+      if (inStock != null) {
+        final router = GoRouter.maybeOf(context);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.buyPhoneAlreadyInStock),
+            action: router == null
+                ? null
+                : SnackBarAction(
+                    key: const Key('buy-phone-open-stock'),
+                    label: l10n.openSaved,
+                    onPressed: () =>
+                        router.push('/inventory/second-hand/${inStock.id}'),
+                  ),
+          ),
+        );
+        return;
+      }
+    }
+    await openPurchaseSheet(context, fromRepair: order);
   }
 
   /// Any status, by name: waiting for parts, waiting for the customer's yes,

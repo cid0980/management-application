@@ -4096,6 +4096,36 @@ abstract class AppLocalizations {
   /// **'Hand the phone back'**
   String get handThePhoneBack;
 
+  /// More row on a customer's repair: the shop buys the phone into second-hand stock
+  ///
+  /// In en, this message translates to:
+  /// **'Buy this phone'**
+  String get buyThisPhone;
+
+  /// Said when Buy this phone is tapped on a repair that is still open
+  ///
+  /// In en, this message translates to:
+  /// **'Finish this repair first: hand the phone back, or mark it returned unrepaired, so its bill is settled. Then buy the phone.'**
+  String get buyPhoneCloseFirst;
+
+  /// Said when Buy this phone is tapped and a phone with the same IMEI is in stock, not sold
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is already in your stock'**
+  String get buyPhoneAlreadyInStock;
+
+  /// Notes of a phone bought from a repair customer
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from repair job {ref}'**
+  String boughtFromRepair(String ref);
+
+  /// Notes of a phone bought from a repair customer, with what it came in for
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from repair job {ref}. It came in for: {faults}'**
+  String boughtFromRepairFor(String ref, String faults);
+
   /// Button
   ///
   /// In en, this message translates to:

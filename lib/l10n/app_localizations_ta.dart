@@ -2360,6 +2360,27 @@ class AppLocalizationsTa extends AppLocalizations {
   String get handThePhoneBack => 'மொபைலைத் திருப்பிக் கொடு';
 
   @override
+  String get buyThisPhone => 'இந்த போனை வாங்கு';
+
+  @override
+  String get buyPhoneCloseFirst =>
+      'முதலில் இந்தப் பழுதை முடிக்கவும்: போனைத் திருப்பிக் கொடுக்கவும், அல்லது பழுதுபார்க்காமல் திருப்பியதாகக் குறிக்கவும், அதன் பில் முடியட்டும். பிறகு போனை வாங்கவும்.';
+
+  @override
+  String get buyPhoneAlreadyInStock =>
+      'இந்த போன் ஏற்கனவே உங்கள் ஸ்டாக்கில் உள்ளது';
+
+  @override
+  String boughtFromRepair(String ref) {
+    return 'பழுது வேலை $ref இலிருந்து வாங்கப்பட்டது';
+  }
+
+  @override
+  String boughtFromRepairFor(String ref, String faults) {
+    return 'பழுது வேலை $ref இலிருந்து வாங்கப்பட்டது. வந்த காரணம்: $faults';
+  }
+
+  @override
   String get returnedUnrepaired => 'பழுதுபார்க்காமல் திருப்பியது';
 
   @override

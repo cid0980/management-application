@@ -3074,6 +3074,39 @@
   "@handThePhoneBack": {
     "description": "Button that completes a repair"
   },
+  "buyThisPhone": "Buy this phone",
+  "@buyThisPhone": {
+    "description": "More row on a customer's repair: the shop buys the phone into second-hand stock"
+  },
+  "buyPhoneCloseFirst": "Finish this repair first: hand the phone back, or mark it returned unrepaired, so its bill is settled. Then buy the phone.",
+  "@buyPhoneCloseFirst": {
+    "description": "Said when Buy this phone is tapped on a repair that is still open"
+  },
+  "buyPhoneAlreadyInStock": "This phone is already in your stock",
+  "@buyPhoneAlreadyInStock": {
+    "description": "Said when Buy this phone is tapped and a phone with the same IMEI is in stock, not sold"
+  },
+  "boughtFromRepair": "Bought from repair job {ref}",
+  "@boughtFromRepair": {
+    "description": "Notes of a phone bought from a repair customer",
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "boughtFromRepairFor": "Bought from repair job {ref}. It came in for: {faults}",
+  "@boughtFromRepairFor": {
+    "description": "Notes of a phone bought from a repair customer, with what it came in for",
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      },
+      "faults": {
+        "type": "String"
+      }
+    }
+  },
   "returnedUnrepaired": "Returned unrepaired",
   "@returnedUnrepaired": {
     "description": "Button"

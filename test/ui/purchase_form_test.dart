@@ -16,6 +16,7 @@ import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/labels/intake_prefill.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
+import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
@@ -1380,6 +1381,186 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.devices, hasLength(1));
       expect(lastCustomers.byId('c-ramesh')!.address, '5 Temple Street, Erode');
+    });
+  });
+
+  // The owner, 2026-12-13: a repair customer's phone can be bought into
+  // stock, with the money, every field, the seller's signature and ID.
+  group('buying a repair customer\'s phone', () {
+    ServiceOrder job({String? customerId}) => ServiceOrder(
+      id: 'so-9',
+      orderNumber: 'SO-20261210-009',
+      customerId: customerId,
+      customerName: 'Selvi P',
+      customerPhone: '9012345678',
+      customerAddress: '12 Gandhi Road, Madurai',
+      brand: 'Honor',
+      model: 'Hot 30',
+      imei: '490154203237518',
+      complaints: const ['Display broken'],
+      estimatedPrice: 2000,
+      status: 'Completed',
+    );
+    const note = 'Bought from repair job SO-20261210-009';
+
+    String box(WidgetTester tester, String key) => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byKey(Key('purchase-$key')),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+
+    /// What the repair cannot say: the rest of the phone, the price, a photo.
+    Future<void> finish(WidgetTester tester) async {
+      await fill(tester, 'ram', '8GB');
+      await fill(tester, 'rom', '128GB');
+      await fill(tester, 'purchasePrice', '6000');
+      await fill(tester, 'paidNow', '4000');
+      await fill(tester, 'askingPrice', '9000');
+      await tapKey(tester, 'photo-front');
+    }
+
+    testWidgets('the phone and the customer come filled in; the seller '
+        'still signs, and is paid as for any purchase', (tester) async {
+      final store = await pumpForm(
+        tester,
+        home: PurchaseForm(fromRepair: job(), repairNote: note),
+      );
+      // The seller is the repair's customer, not an empty search.
+      expect(find.text('Selvi P'), findsOneWidget);
+      expect(find.text('9012345678'), findsOneWidget);
+      expect(find.byKey(const Key('purchase-sellerSearch')), findsNothing);
+      expect(_addressBoxes(tester), ('12 Gandhi Road', 'Madurai', ''));
+      await step(tester, 1);
+      expect(box(tester, 'brand'), 'Honor');
+      expect(box(tester, 'model'), 'Hot 30');
+      expect(box(tester, 'imei'), '490154203237518');
+      await finish(tester);
+
+      // Not signed, not bought.
+      await tapText(tester, 'Save');
+      expect(store.devices, isEmpty);
+
+      await sign(tester);
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+      expect(saved.brand, 'Honor');
+      expect(saved.imei, '490154203237518');
+      expect(saved.sellerName, 'Selvi P');
+      expect(saved.sellerPhone, '9012345678');
+      expect(saved.sellerAddress, '12 Gandhi Road, Madurai');
+      expect(saved.sellerSignature, isNotEmpty);
+      expect(saved.notes, note);
+      expect(saved.purchasePrice, 6000);
+      expect(saved.paidToSeller, 4000);
+      expect(saved.isSold, isFalse);
+    });
+
+    testWidgets('a customer on the books comes with their other number and '
+        'ID, and the phone is filed under them', (tester) async {
+      final store = await pumpForm(
+        tester,
+        home: PurchaseForm(
+          fromRepair: job(customerId: 'c-ramesh'),
+          repairNote: note,
+        ),
+      );
+      expect(find.text('Ramesh Kumar'), findsOneWidget);
+      await finish(tester);
+      await sign(tester);
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+      expect(saved.sellerCustomerId, 'c-ramesh');
+      expect(saved.sellerPhone, '9876543210');
+      expect(saved.sellerAltPhone, '9123456780');
+      expect(saved.sellerIdProof, 'Aadhaar 4412');
+      // The book has no address for them: the one on the job is used.
+      expect(saved.sellerAddress, '12 Gandhi Road, Madurai');
+    });
+
+    testWidgets('a customer who sold here before: their ID photos come from '
+        'that sale', (tester) async {
+      await pumpForm(
+        tester,
+        seed: [
+          SecondHandDevice(
+            id: 'old',
+            brand: 'Vivo',
+            model: 'Y21',
+            status: 'Sold',
+            sellerCustomerId: 'c-ramesh',
+            sellerName: 'Ramesh Kumar',
+            sellerPhone: '9876543210',
+            idCardPhotos: const ['photo://id-front', 'photo://id-back'],
+            purchasedAt: DateTime(2026, 10, 2),
+          ),
+        ],
+        home: PurchaseForm(
+          fromRepair: job(customerId: 'c-ramesh'),
+          repairNote: note,
+        ),
+      );
+      await step(tester, 5);
+      expect(find.byKey(const Key('idcard-from-earlier')), findsOneWidget);
+    });
+
+    testWidgets('a half-typed purchase from someone else is neither carried '
+        'in nor lost', (tester) async {
+      final drafts = InMemoryDraftStore();
+      await pumpForm(tester, drafts: drafts);
+      await pickSeller(tester, 'rames', 'c-ramesh');
+      await sign(tester);
+      await pumpForm(
+        tester,
+        drafts: drafts,
+        home: PurchaseForm(
+          key: const Key('from-repair'),
+          fromRepair: job(),
+          repairNote: note,
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Not Ramesh, and not Ramesh's signature.
+      expect(find.text('Selvi P'), findsOneWidget);
+      expect(find.text('Ramesh Kumar'), findsNothing);
+      final mine = await drafts.read(
+        draftKey('second_hand', id: 'repair-so-9'),
+      );
+      expect(mine!.values['sellerName'], 'Selvi P');
+      expect(mine.values['sellerSignature'], '');
+      // Ramesh's purchase is still there for later.
+      final his = await drafts.read(draftKey('second_hand'));
+      expect(his!.values['sellerName'], 'Ramesh Kumar');
+      expect(his.values['sellerSignature'], isNotEmpty);
+    });
+
+    testWidgets('the repair\'s own unfinished purchase is picked up again', (
+      tester,
+    ) async {
+      final drafts = InMemoryDraftStore();
+      await pumpForm(
+        tester,
+        drafts: drafts,
+        home: PurchaseForm(fromRepair: job(), repairNote: note),
+      );
+      await fill(tester, 'purchasePrice', '5500');
+      await tester.pumpAndSettle();
+      await pumpForm(
+        tester,
+        drafts: drafts,
+        home: PurchaseForm(
+          key: const Key('again'),
+          fromRepair: job(),
+          repairNote: note,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Selvi P'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('purchase-purchasePrice')));
+      expect(box(tester, 'purchasePrice'), '5500');
     });
   });
 }

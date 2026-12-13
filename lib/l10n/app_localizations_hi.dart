@@ -2305,6 +2305,26 @@ class AppLocalizationsHi extends AppLocalizations {
   String get handThePhoneBack => 'फ़ोन वापस दें';
 
   @override
+  String get buyThisPhone => 'यह फ़ोन ख़रीदें';
+
+  @override
+  String get buyPhoneCloseFirst =>
+      'पहले यह मरम्मत पूरी करें: फ़ोन वापस दें, या बिना मरम्मत वापस चिह्नित करें, ताकि उसका बिल निपट जाए। फिर फ़ोन ख़रीदें।';
+
+  @override
+  String get buyPhoneAlreadyInStock => 'यह फ़ोन पहले से आपके स्टॉक में है';
+
+  @override
+  String boughtFromRepair(String ref) {
+    return 'मरम्मत जॉब $ref से ख़रीदा गया';
+  }
+
+  @override
+  String boughtFromRepairFor(String ref, String faults) {
+    return 'मरम्मत जॉब $ref से ख़रीदा गया। यह आया था: $faults';
+  }
+
+  @override
   String get returnedUnrepaired => 'बिना मरम्मत वापस';
 
   @override

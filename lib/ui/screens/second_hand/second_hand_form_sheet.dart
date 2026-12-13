@@ -53,6 +53,7 @@ import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/inventory/stock_state.dart';
 import '../../../l10n/display_labels.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/field_help.dart';
@@ -103,8 +104,14 @@ Future<void> openPurchaseSheet(
   SecondHandDevice? existing,
   IntakePrefill? prefill,
   SecondHandDevice? sameSellerAs,
+  ServiceOrder? fromRepair,
 }) async {
   final repo = context.read<SecondHandRepository>();
+  // Said in the shop's language, so it is worked out here, where the
+  // language is known.
+  final repairNote = fromRepair == null
+      ? ''
+      : boughtFromRepairNote(context.l10n, fromRepair);
   final settings = context.read<SettingsRepository>();
   final drafts = context.read<DraftStore>();
   // Optional: the form works without them (a test may pump it bare), it just
@@ -146,6 +153,8 @@ Future<void> openPurchaseSheet(
           existing: existing,
           prefill: seller == null ? prefill : null,
           sameSellerAs: seller,
+          fromRepair: seller == null ? fromRepair : null,
+          repairNote: repairNote,
         ),
       ),
     ),
@@ -184,6 +193,15 @@ Future<void> openPurchaseSheet(
   }
 }
 
+/// What a phone bought from a repair job says about where it came from: the
+/// job, and what it came in for.
+String boughtFromRepairNote(AppLocalizations l10n, ServiceOrder job) {
+  final ref = job.orderNumber.isEmpty ? job.id : job.orderNumber;
+  return job.complaints.isEmpty
+      ? l10n.boughtFromRepair(ref)
+      : l10n.boughtFromRepairFor(ref, job.complaints.join(', '));
+}
+
 /// What the purchase form answers with when another phone is coming from
 /// the same seller.
 class AnotherPurchase {
@@ -206,9 +224,20 @@ class PurchaseForm extends StatefulWidget {
     this.existing,
     this.prefill,
     this.sameSellerAs,
+    this.fromRepair,
+    this.repairNote = '',
   });
 
   final SecondHandDevice? existing;
+
+  /// A repair customer's phone, being bought into stock: the phone and the
+  /// customer (as the seller) come from the job, and the purchase keeps a
+  /// draft of its own, apart from any other half-typed purchase.
+  final ServiceOrder? fromRepair;
+
+  /// Put in the notes of a phone bought from [fromRepair]: which job it came
+  /// from (see [boughtFromRepairNote]).
+  final String repairNote;
 
   /// Another phone from the seller of this one: the seller step is filled in
   /// (name, numbers, ID, ID photos, signature) and the form opens on the
@@ -385,7 +414,15 @@ class _PurchaseFormState extends State<PurchaseForm>
     _goTo(_step + 1);
   }
 
-  String get _draftKey => draftKey('second_hand', id: widget.existing?.id);
+  String get _draftKey => draftKey(
+    'second_hand',
+    id:
+        widget.existing?.id ??
+        switch (widget.fromRepair) {
+          final job? => 'repair-${job.id}',
+          null => null,
+        },
+  );
 
   /// The boxes an error belongs to, by their widget keys.
   static List<Key> _errorKeys(String rule) => switch (rule) {
@@ -445,7 +482,10 @@ class _PurchaseFormState extends State<PurchaseForm>
       _sellerCustomerId = e.sellerCustomerId;
       _purchasedAt = e.purchasedAt ?? _today();
     } else {
+      // The draft is asked for first: it is read as it was before the job
+      // fills the form in, and (this job's own) wins when it comes.
       _restoreDraft();
+      _applyRepair();
       _applyIncoming();
     }
     // What this form looks like before anyone types: a draft that matches it
@@ -487,6 +527,39 @@ class _PurchaseFormState extends State<PurchaseForm>
         _step = _kPhone;
       }
     }
+  }
+
+  /// A repair customer's phone, being bought (the owner, 2026-12-13): the
+  /// phone and the customer, as the seller, come from the job. A customer on
+  /// the books comes as if picked: other number, ID, and the ID photos of an
+  /// earlier sale. Prefilled only; everything stays editable, the seller
+  /// still signs, and the money is the purchase's own.
+  void _applyRepair() {
+    final job = widget.fromRepair;
+    if (job == null) return;
+    _c['brand']!.text = job.brand;
+    _c['model']!.text = job.model;
+    _c['imei']!.text = normalizeImei(job.imei);
+    final id = job.customerId;
+    final customer = id == null || id.isEmpty
+        ? null
+        : _maybe<CustomerRepository>(context)?.byId(id);
+    String either(String? a, String b) =>
+        (a ?? '').trim().isNotEmpty ? a!.trim() : b.trim();
+    _c['sellerName']!.text = either(customer?.name, job.customerName);
+    _c['sellerPhone']!.text = either(customer?.phone, job.customerPhone);
+    _c['sellerAddress']!.text = either(customer?.address, job.customerAddress);
+    _c['notes']!.text = widget.repairNote;
+    if (customer == null) return;
+    _sellerCustomerId = customer.id;
+    _c['sellerAltPhone']!.text = customer.altPhone;
+    if (customer.idType.isNotEmpty || customer.idNumber.isNotEmpty) {
+      _c['sellerIdProof']!.text = [
+        customer.idType,
+        customer.idNumber,
+      ].where((p) => p.isNotEmpty).join(' ');
+    }
+    _fillIdFromEarlier(customer);
   }
 
   late Map<String, Object?> _fresh;
@@ -963,6 +1036,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       _purchasedAt = _today();
       _step = _kSeller;
       _resumed = false;
+      // From a repair: fresh is what the job says, not an empty form.
+      _applyRepair();
     });
     _recompute();
   }

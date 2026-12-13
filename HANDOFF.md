@@ -206,6 +206,19 @@ were already found and fixed once.
 
 Done and pushed (newest first):
 
+- Buy a repair customer's phone (owner, 2026-12-13): repair page, More,
+  "Buy this phone". Only on a closed customer job (handed back, or returned
+  unrepaired), so the repair bill is settled first; an open job says to
+  finish it first. Refused at once if a phone with that IMEI is already in
+  stock (not sold); a phone the shop sold before can come back as a new
+  record. It opens the normal purchase form with the brand, model, IMEI and
+  the customer as the seller (a customer on the books comes linked, with
+  their other number, ID and earlier ID photos) and "Bought from repair job
+  …" in the notes. Price, paid now and method, the seller's signature
+  (required) and ID photos are the purchase form's own, unchanged. The ID
+  stays optional at save, as for every purchase. Its draft is kept per job
+  (`draft:second_hand:repair-<job id>`), apart from the normal purchase
+  draft. Nothing new is stored on the server and no rules changed.
 - Reports leave no money out of an older period. Bills, repairs, phones
   bought and supplier purchases now keep `moneyMonths` (e.g.
   `['2026-03','2026-05']`, see `lib/domain/common/money_months.dart`), and

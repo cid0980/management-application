@@ -2415,6 +2415,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get handThePhoneBack => 'Hand the phone back';
 
   @override
+  String get buyThisPhone => 'Buy this phone';
+
+  @override
+  String get buyPhoneCloseFirst =>
+      'Finish this repair first: hand the phone back, or mark it returned unrepaired, so its bill is settled. Then buy the phone.';
+
+  @override
+  String get buyPhoneAlreadyInStock => 'This phone is already in your stock';
+
+  @override
+  String boughtFromRepair(String ref) {
+    return 'Bought from repair job $ref';
+  }
+
+  @override
+  String boughtFromRepairFor(String ref, String faults) {
+    return 'Bought from repair job $ref. It came in for: $faults';
+  }
+
+  @override
   String get returnedUnrepaired => 'Returned unrepaired';
 
   @override

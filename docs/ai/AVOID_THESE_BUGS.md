@@ -164,6 +164,13 @@
   a job). And "you have an unfinished draft" must compare against a blank
   form: a form that saves today's date and empty lists on opening is not
   "unfinished".
+- **A form opened for a different person keeps its own draft.** When a
+  form is opened from another record with a person already in it (buying a
+  repair customer's phone), give it its own draft key (per source record).
+  Sharing the form's one "new" draft either loads another person's
+  half-typed purchase, signature and ID photos into it, or overwrites that
+  half-typed purchase. Test both: nothing of the other draft comes in, and
+  the other draft is still there afterwards.
 - **A tick that claims a check was done needs its proof.** "ID checked",
   "customer agreed", "tested OK": if the record keeps proof (a photo, a
   signature), ticking without it must not pass. On tap, don't just fail at
@@ -722,4 +729,5 @@ For **every bug** you fixed:
 | Every event could be announced twice (phone and server) or not at all | §17 the phone goes quiet only when the server has proved it sends |
 | No phone in any shop was ever filed for push: the app waited for an Installation ID event that never fired (FID mode was off; on Android, sends to an FID came back "not registered" anyway). ~1,900 server runs, 0 sent, no error | §17 ask for the token directly; count the filed phones first |
 | A stock phone back from its repair job asked "what was done" again, with nothing picked, though the job held its faults | §6 start the closing form from the linked record |
+| Buying a repair customer's phone: with one shared draft, another seller's signature and ID would have come with it | §5 a form opened for a different person keeps its own draft |
 | A tour step could not be finished: its Next button was below the screen | §17 place overlays by measured height, test that the button is on screen |
