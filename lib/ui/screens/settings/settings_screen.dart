@@ -2577,6 +2577,17 @@ class _NotificationCheckState extends State<NotificationCheck>
                     : null,
               ),
               if (_exact == false) where(l10n.notifWhereExact),
+              // The phone test below shows a notification made on this phone;
+              // it says nothing about the server. This line does.
+              if (_push(context) case final push?)
+                row(
+                  push.active ? true : (push.registered ? null : false),
+                  push.active
+                      ? l10n.notifPushOn
+                      : (push.registered
+                            ? l10n.notifPushWaiting
+                            : l10n.notifPushOff),
+                ),
               const SizedBox(height: 4),
               Text(l10n.notifBatteryNote, style: theme.textTheme.bodySmall),
               const SizedBox(height: 6),
@@ -2624,6 +2635,15 @@ class _NotificationCheckState extends State<NotificationCheck>
         ),
       ),
     );
+  }
+}
+
+/// This phone's push registration; null where none is provided (tests).
+PushMessaging? _push(BuildContext context) {
+  try {
+    return context.watch<PushMessaging>();
+  } on ProviderNotFoundException {
+    return null;
   }
 }
 

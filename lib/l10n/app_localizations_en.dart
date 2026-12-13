@@ -9219,4 +9219,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String exportSaved(String name) {
     return 'Saved: $name';
   }
+
+  @override
+  String get notifPushOn =>
+      'Team news (new repairs, jobs given to you) comes even when the app is closed.';
+
+  @override
+  String get notifPushWaiting =>
+      'This phone is ready for team news, but the shop has not sent any from the server yet. Until it does, news shows only while the app is open.';
+
+  @override
+  String get notifPushOff =>
+      'This phone is not signed up for team news yet, so news shows only while the app is open. Allow notifications, then close and open the app.';
 }

@@ -15494,6 +15494,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved: {name}'**
   String exportSaved(String name);
+
+  /// No description provided for @notifPushOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Team news (new repairs, jobs given to you) comes even when the app is closed.'**
+  String get notifPushOn;
+
+  /// No description provided for @notifPushWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is ready for team news, but the shop has not sent any from the server yet. Until it does, news shows only while the app is open.'**
+  String get notifPushWaiting;
+
+  /// No description provided for @notifPushOff.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is not signed up for team news yet, so news shows only while the app is open. Allow notifications, then close and open the app.'**
+  String get notifPushOff;
 }
 
 class _AppLocalizationsDelegate

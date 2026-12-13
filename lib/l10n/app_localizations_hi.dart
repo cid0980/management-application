@@ -8984,4 +8984,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String exportSaved(String name) {
     return 'सेव हो गया: $name';
   }
+
+  @override
+  String get notifPushOn =>
+      'टीम की खबरें (नई रिपेयर, आपको दिए गए काम) ऐप बंद होने पर भी आती हैं।';
+
+  @override
+  String get notifPushWaiting =>
+      'यह फ़ोन टीम की खबरों के लिए तैयार है, पर दुकान के सर्वर से अभी तक कोई खबर नहीं भेजी गई। तब तक खबरें सिर्फ़ ऐप खुला होने पर दिखेंगी।';
+
+  @override
+  String get notifPushOff =>
+      'यह फ़ोन अभी टीम की खबरों के लिए जुड़ा नहीं है, इसलिए खबरें सिर्फ़ ऐप खुला होने पर दिखती हैं। नोटिफ़िकेशन की अनुमति दें, फिर ऐप बंद करके दोबारा खोलें।';
 }
