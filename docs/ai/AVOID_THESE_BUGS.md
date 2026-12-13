@@ -195,6 +195,10 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 - **Cancel / refund:** ask how the money went back (method, or store credit),
   record it on its own date, give back any store credit/wallet that was used,
   return stock exactly. Never delete payments so history changes.
+- **Check everything before anything moves.** A step that can still be
+  refused (a refund too big, a missing reason) is checked first; stock or
+  money moved before a refusal stays moved while the record says it did not
+  happen.
 - **Reopen:** clear what belonged to the closed state (e.g. "won with order X").
 - **Close without completing** (returned unrepaired, abandoned order): ask what
   happens to any deposit (refunded or kept as a fee).
@@ -667,6 +671,7 @@ For **every bug** you fixed:
 | Editing a product's price wrote back the phone's copy of its stock count, so units sold meanwhile on another phone came back on the shelf | §1 an edit never writes a running balance |
 | Saving a customer's new address wrote back the phone's copy of their wallet balance, undoing points or wallet spending from another phone | §1 an edit never writes a running balance |
 | A bill paid ₹3,000 cash + ₹2,000 UPI, then ₹5,000 cash later, refunded "the same ways" showed ₹6,000 cash and ₹4,000 UPI going back | §1 split a refund over every payment |
+| Cancelling a bill with a refund bigger than was paid was refused, but the phone had already gone back on the shelf: sold on the bill and for sale at once | §6 check before anything moves |
 | Any staff member could delete bills, customers and repairs through the database | §13.22 rules enforce what the app never does |
 | The same complaint ("too many buttons", "no address", "no add option", "money only on the print") came back on page after page | §14 fix the class with one shared widget and a guard that scans every screen |
 | A new brand or issue could be added twice as "battery drain" and "battery draining" | §14 check a typed new value against the list and ask |

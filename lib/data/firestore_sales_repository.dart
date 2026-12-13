@@ -401,6 +401,14 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       return cancelled;
     }
 
+    // A sold phone brought back: the shop may keep some of what was paid
+    // (a deduction for wear or a missing box). Never more than was paid.
+    // Checked before anything moves, so a refused cancel leaves the stock
+    // where it was.
+    if (refundAmount != null && refundAmount > sale.counterPaid) {
+      throw 'The refund cannot be more than was paid (${sale.counterPaid})';
+    }
+
     // Put the stock back. Handsets go through the one door that can un-sell
     // them — an ordinary save cannot, because `statusForSave` leaves a sold
     // device sold, which is the whole point of it. Product quantities go back
@@ -430,11 +438,6 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     // goes back the way the counter says (or onto the wallet).
     final now = DateTime.now();
     final customerId = sale.customerId;
-    // A sold phone brought back: the shop may keep some of what was paid
-    // (a deduction for wear or a missing box). Never more than was paid.
-    if (refundAmount != null && refundAmount > sale.counterPaid) {
-      throw 'The refund cannot be more than was paid (${sale.counterPaid})';
-    }
     final paidBack = roundMoney(refundAmount ?? sale.counterPaid);
     final kept = roundMoney(sale.counterPaid - paidBack);
     if (customerId != null) {

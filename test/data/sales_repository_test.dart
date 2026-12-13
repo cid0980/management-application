@@ -461,6 +461,26 @@ void main() {
       expect(report.keptOnReturns, 500);
     });
 
+    test('a refused refund leaves the stock where it was', () async {
+      // The refund was checked after the stock had gone back, so a cancel
+      // that was refused still put the phone back on the shelf while the
+      // bill stayed completed: one phone, sold and for sale at once.
+      final f = _Fixture();
+      addTearDown(f.dispose);
+      final outcome = await f.sales.completeSale(_bill());
+      final paid = outcome.sale!.counterPaid;
+      await expectLater(
+        f.sales.cancelSale(
+          outcome.sale!.id,
+          reason: 'Returned',
+          refundAmount: paid + 1,
+        ),
+        throwsA(anything),
+      );
+      expect(f.stock.byId('sh-1')!.isSold, isTrue);
+      expect(f.sales.byId(outcome.sale!.id)!.completed, isTrue);
+    });
+
     test('a draft has nothing to put back', () async {
       final f = _Fixture();
       addTearDown(f.dispose);
