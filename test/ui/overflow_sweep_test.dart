@@ -314,6 +314,87 @@ void main() {
       expect(problems, isEmpty, reason: problems.join('\n'));
     });
   }
+
+  // The sweep above sees each form's first step only; the rest are reached
+  // by the step buttons (`step-0`, `step-1`, ...), and each is scrolled down.
+  for (final lang in ['ta', 'hi']) {
+    testWidgets('every step of the Home forms, $lang, 360 wide', (
+      tester,
+    ) async {
+      final problems = <String>[];
+      final old = FlutterError.onError;
+      FlutterError.onError = (d) {
+        final text = d.exceptionAsString().split('\n').first;
+        final at = RegExp(r'lib/[\w/]+\.dart:\d+')
+            .firstMatch(d.toString())
+            ?.group(0);
+        final line = '${_where.last}: $text ${at ?? ''}';
+        if (!problems.contains(line)) problems.add(line);
+      };
+      var steps = 0;
+      try {
+        final (router, _) = await _pump(tester, lang);
+        for (final k in [
+          'home-new-sale',
+          'home-new-repair',
+          'home-buy-phone',
+          'home-enquiry',
+        ]) {
+          _where.add('form $k');
+          router.go('/dashboard');
+          for (var i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+          await tester.tap(find.byKey(const Key('home-actions')));
+          for (var i = 0; i < 3; i++) {
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+          final f = find.byKey(Key(k));
+          if (f.evaluate().isEmpty) continue;
+          await tester.tap(f);
+          for (var i = 0; i < 6; i++) {
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+          for (var step = 0; step < 6; step++) {
+            final b = find.byKey(Key('step-$step')).hitTestable();
+            if (b.evaluate().isEmpty) continue;
+            _where.add('form $k step $step');
+            await tester.tap(b.first, warnIfMissed: false);
+            for (var i = 0; i < 5; i++) {
+              await tester.pump(const Duration(milliseconds: 300));
+            }
+            steps++;
+            for (var down = 0; down < 6; down++) {
+              final scroll = find.byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              );
+              if (scroll.evaluate().isEmpty) break;
+              await tester.drag(
+                scroll.last,
+                const Offset(0, -300),
+                warnIfMissed: false,
+              );
+              for (var i = 0; i < 2; i++) {
+                await tester.pump(const Duration(milliseconds: 200));
+              }
+            }
+          }
+          final close = find.byKey(const Key('form-close'));
+          if (close.evaluate().isNotEmpty) {
+            await tester.tap(close.first, warnIfMissed: false);
+            for (var i = 0; i < 4; i++) {
+              await tester.pump(const Duration(milliseconds: 300));
+            }
+          }
+        }
+      } finally {
+        FlutterError.onError = old;
+      }
+      // The forms do have steps: a sweep that reached none tested nothing.
+      expect(steps, greaterThan(8));
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    });
+  }
 }
 
 /// A section's fold row (`fold-<name>`), not its close arrow.

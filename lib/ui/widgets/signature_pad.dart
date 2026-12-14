@@ -342,25 +342,32 @@ class SignatureField extends StatelessWidget {
                       child: ShopPhotoImage(v, fit: BoxFit.contain),
                     )
                   : Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            signed
-                                ? SolarIconsBold.checkCircle
-                                : SolarIconsOutline.pen2,
-                            color: signed
-                                ? context.shopColors.good
-                                : theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            signed
-                                ? l10n.signatureOnRecord
-                                : l10n.signatureTapToSign,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ],
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              signed
+                                  ? SolarIconsBold.checkCircle
+                                  : SolarIconsOutline.pen2,
+                              color: signed
+                                  ? context.shopColors.good
+                                  : theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 8),
+                            // Wraps in a narrow box: Hindi's words are long.
+                            Flexible(
+                              child: Text(
+                                signed
+                                    ? l10n.signatureOnRecord
+                                    : l10n.signatureTapToSign,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
             ),

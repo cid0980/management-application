@@ -3091,33 +3091,73 @@ class _CheckTile extends StatelessWidget {
       );
     }
 
+    final question = Text(
+      label,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: passed ? null : c.stop,
+      ),
+    );
+    final track = Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFF2EC),
+        borderRadius: BorderRadius.circular(17),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [answer(good, true), answer(bad, false)],
+      ),
+    );
+
+    // The two answers sit beside the question when they leave it room. In a
+    // longer language ("வேலை செய்யவில்லை") they go under it, at the right,
+    // instead of running past the edge of the phone.
+    double wordsWidth(String text) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(
+            const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: passed ? null : c.stop,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Each answer has 10 a side; the grey track 3 all round.
+          final trackWidth = wordsWidth(good) + wordsWidth(bad) + 4 * 10 + 6;
+          if (box.maxWidth - trackWidth - 8 >= 120) {
+            return Row(
+              children: [
+                Expanded(child: question),
+                const SizedBox(width: 8),
+                track,
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              question,
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(fit: BoxFit.scaleDown, child: track),
               ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEFF2EC),
-              borderRadius: BorderRadius.circular(17),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [answer(good, true), answer(bad, false)],
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

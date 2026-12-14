@@ -1053,12 +1053,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                       ),
                     ),
                   ),
-                  Text(
-                    context.l10n.ownerOnly,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: context.shopColors.good,
+                  const SizedBox(width: 8),
+                  // At most a third of the line: a longer language wraps to
+                  // two lines here instead of running past the edge.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 110),
+                    child: Text(
+                      context.l10n.ownerOnly,
+                      maxLines: 2,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: context.shopColors.good,
+                      ),
                     ),
                   ),
                 ],
