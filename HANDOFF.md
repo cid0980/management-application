@@ -1,5 +1,9 @@
 # Handoff — start here
 
+> **Read `NEXT_STEPS.md` first.** It lists what is not built yet (ratings
+> wallet, forms in the details layout, signing key) and is newer than the
+> rest of this file.
+
 Written 7 December 2026 for whoever takes this repo over and works on it from
 their own computer. `README.md` is the longer background (languages,
 multi-tenant design, the rule table). Where the two disagree, **this file is

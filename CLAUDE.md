@@ -9,3 +9,6 @@
 
 The project's notes are in `.claude/memory/`. Read
 `.claude/memory/MEMORY.md` first.
+
+Read `NEXT_STEPS.md` first: it is what is left to build, and the
+rules to follow while building it.
