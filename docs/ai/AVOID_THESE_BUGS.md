@@ -114,6 +114,8 @@
   "before 23:59": the latter refuses everything done in the last minute of
   the day. Compare with `DateTime(y, m, d + 1)` (exclusive), never a
   23:59 time. A test that runs near midnight is how this shows up.
+  The same for the end of a range ("to" a day, the end of a month): end it
+  at the next midnight, exclusive, not at 23:59:59.
 
 ## 4. Identifiers (phone, email, IMEI/serial, codes)
 
@@ -390,7 +392,8 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   trimmed and lower-cased first, or a sold item is back on sale and blocks
   its own serial number from being bought again. The same for every word
   that decides money: a payment method stored as "cash" must still count
-  as Cash.
+  as Cash. A number stored as text ("2", " 30 ") is read as that number,
+  not as the default: every reader of a count uses the same helper.
 
 ## 11. Background work, widgets and notifications
 
@@ -805,3 +808,5 @@ For **every bug** you fixed:
 | A repair taken in at 23:59 could not be saved: "came in on a day still to come" was checked against 23:59:00 | §3 the day ends at the start of tomorrow |
 | A phone stored as "Sold" (capital S, from an older app) read as in stock: for sale again, and its IMEI refused when the shop bought it back | §10 read a stored state without case or spaces |
 | A bill paid "bajaj finance" (lower case) was not seen as finance, so the customer showed as owing the whole balance; "cash" fell outside the Cash figure | §10 read a stored state without case or spaces (methods too) |
+| A part used twice, stored as the text "2", read as used once, and a "30"-day warranty as none | §10 read a number stored as text as that number |
+| A month was called over from 23:59 on its last day, so the "month not over" warning was missing for that minute | §3 end a range at the next midnight |

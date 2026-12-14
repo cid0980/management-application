@@ -76,4 +76,18 @@ void main() {
       RequestStatus.pending,
     );
   });
+
+  test(
+    'a repair part used "2" times and a "30"-day warranty, stored as text',
+    () {
+      final o = ServiceOrder.fromMap('o', {
+        'warrantyDays': ' 30 ',
+        'partsUsed': [
+          {'productId': 'p-1', 'name': 'Battery', 'quantity': '2'},
+        ],
+      });
+      expect(o.warrantyDays, 30);
+      expect(o.partsUsed.single.quantity, 2);
+    },
+  );
 }

@@ -228,6 +228,15 @@ Done and pushed (newest first):
   expenses, payments to sellers and suppliers, salary advances and months
   ("carried" stays Carried). A method the shop added is kept as written.
   Tests: `test/domain/stored_method_test.dart`.
+- A repair part stored as quantity "2" and a warranty stored as "30"
+  (text, not a number) read as 2 and 30 (2026-12-14); they read as 1 and
+  no warranty, so the job's parts cost and its warranty end were wrong.
+  `_whole` in `lib/domain/service/service_order.dart`, as a bill's line
+  already did. Test in `test/domain/stored_status_test.dart`.
+- A day ends at the next midnight (2026-12-14): report ranges stopped at
+  23:59:59.999, and the pay card called a month over from 23:59 on its last
+  day (`monthIsOver` in `lib/domain/attendance/salary.dart`). Test:
+  `test/domain/end_of_day_test.dart`.
 - A salary month stored as "Paid" reads as paid (it read as unpaid, so
   it could be paid again), and a punch request stored as "Approved" reads
   as approved (2026-12-14). Tests in `test/domain/stored_status_test.dart`.
