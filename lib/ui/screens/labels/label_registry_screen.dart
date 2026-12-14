@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../../data/label_repository.dart';
 import '../../../app/nav.dart' show openPage;
+import '../../../domain/printing/sticker_layout.dart';
+import '../../../domain/labels/label_target.dart';
 import '../../../data/print_server.dart';
 import '../../../domain/labels/label_entry.dart';
 import '../../../domain/common/money.dart';
@@ -256,6 +258,11 @@ class _LabelRow extends StatelessWidget {
         title: view?.title ?? '',
         subtitle: view?.subtitle ?? '',
         price: view?.price,
+        use: switch (entry.kind) {
+          LabelTargetKind.secondHand => StickerUse.secondHand,
+          LabelTargetKind.service => StickerUse.repair,
+          _ => StickerUse.product,
+        },
       ),
     );
     if (!context.mounted) return;

@@ -9,6 +9,7 @@
 /// what comes out of the printer scans.
 library;
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -24,8 +25,15 @@ const String kStickerFont = 'Inter';
 const double kDot = kDotsPerMm * 1.0;
 
 /// Paints [layout] filled with [data] onto [canvas], whose units are printer
-/// dots (scale the canvas first to draw it bigger or smaller).
-void paintSticker(Canvas canvas, StickerLayout layout, StickerData data) {
+/// dots (scale the canvas first to draw it bigger or smaller). [logo] is the
+/// shop's logo already decoded ([decodeStickerLogo]); without it a logo part
+/// draws nothing.
+void paintSticker(
+  Canvas canvas,
+  StickerLayout layout,
+  StickerData data, {
+  ui.Image? logo,
+}) {
   final black = Paint()..color = const Color(0xFF000000);
   for (final i in layout.drawn) {
     final r = Rect.fromLTWH(i.x * kDot, i.y * kDot, i.w * kDot, i.h * kDot);
@@ -41,6 +49,8 @@ void paintSticker(Canvas canvas, StickerLayout layout, StickerData data) {
         _line(canvas, i, r, black);
       case StickerKind.box:
         _box(canvas, i, r, black);
+      case StickerKind.logo:
+        if (logo != null) _logo(canvas, i, logo, r);
     }
   }
 }
@@ -169,6 +179,59 @@ void _box(Canvas c, StickerItem i, Rect r, Paint p) {
   c.drawRRect(RRect.fromRectAndRadius(r.deflate(t / 2), Radius.circular(t)), s);
 }
 
+/// The shop's logo as a picture the sticker can draw; null when there is
+/// none or it cannot be read.
+Future<ui.Image?> decodeStickerLogo(Uint8List? bytes) async {
+  if (bytes == null || bytes.isEmpty) return null;
+  try {
+    final codec = await ui.instantiateImageCodec(bytes);
+    return (await codec.getNextFrame()).image;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// The logo fitted inside its box (never stretched), in greys the printer
+/// turns into black and white dots: lighter or darker as chosen, and white
+/// on black when [StickerItem.invert].
+void _logo(Canvas c, StickerItem i, ui.Image img, Rect r) {
+  final iw = img.width.toDouble(), ih = img.height.toDouble();
+  if (iw <= 0 || ih <= 0) return;
+  final s = math.min(r.width / iw, r.height / ih);
+  final dst = Rect.fromCenter(center: r.center, width: iw * s, height: ih * s);
+  // A see-through logo sits on white, so its clear parts print as paper.
+  c.drawRect(dst, Paint()..color = const Color(0xFFFFFFFF));
+  final shift = i.shade * 60.0;
+  final sign = i.invert ? -1.0 : 1.0;
+  final base = i.invert ? 255.0 : 0.0;
+  // Grey = weighted mix of red, green and blue, moved lighter or darker,
+  // turned over for white on black.
+  final m = <double>[
+    for (var row = 0; row < 3; row++) ...[
+      0.299 * sign,
+      0.587 * sign,
+      0.114 * sign,
+      0,
+      base - shift * sign,
+    ],
+    0,
+    0,
+    0,
+    1,
+    0,
+  ];
+  if (i.invert) c.drawRect(dst, Paint()..color = const Color(0xFF000000));
+  c.saveLayer(dst, Paint()..colorFilter = ColorFilter.matrix(m));
+  if (i.invert) c.drawRect(dst, Paint()..color = const Color(0xFFFFFFFF));
+  c.drawImageRect(
+    img,
+    Rect.fromLTWH(0, 0, iw, ih),
+    dst,
+    Paint()..filterQuality = FilterQuality.medium,
+  );
+  c.restore();
+}
+
 /// The sticker as printer dots, one bit each, rows top to bottom; a row is
 /// [widthBytes] bytes, most significant bit leftmost, 1 = black.
 class StickerBitmap {
@@ -212,7 +275,11 @@ Future<StickerBitmap> renderSticker(
     canvas.translate(w * (1 - fit) / 2, 0);
     canvas.scale(fit);
   }
-  paintSticker(canvas, layout, data);
+  final logo = layout.drawn.any((i) => i.isLogo)
+      ? await decodeStickerLogo(data.logo)
+      : null;
+  paintSticker(canvas, layout, data, logo: logo);
+  logo?.dispose();
   final image = await rec.endRecording().toImage(w, h);
   final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
   image.dispose();

@@ -47,6 +47,12 @@ import 'service_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../l10n/display_labels.dart';
+import '../../../data/label_repository.dart';
+import '../../../data/print_server.dart';
+import '../../../domain/labels/label_target.dart';
+import '../../../domain/printing/sticker_layout.dart';
+import '../../widgets/busy.dart';
+import '../../widgets/print_errors.dart';
 import '../../../data/printing/documents.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/settings/shop_settings.dart' show OptionKind;
@@ -669,6 +675,15 @@ class _Actions extends StatelessWidget {
             '/inventory/second-hand/${order.stockDeviceId}',
           ),
         ),
+      // The repair sticker (Settings › Sticker label design), to stick on
+      // the phone while it is in the shop.
+      if (open)
+        MoreAction(
+          key: 'print-sticker',
+          icon: SolarIconsOutline.tag,
+          label: l10n.printRepairSticker,
+          onTap: () => _sticker(context),
+        ),
       if (open)
         MoreAction(
           key: 'print-job-card',
@@ -707,6 +722,60 @@ class _Actions extends StatelessWidget {
             onTap: () => _setRepairStatus(context, order, s, isAdmin: isAdmin),
           ),
       ],
+    );
+  }
+
+  /// The repair sticker: the job keeps one label number, so printing again
+  /// reprints the same sticker rather than taking a new number.
+  Future<void> _sticker(BuildContext context) => whileBusy(
+    context,
+    _sendSticker(context),
+    label: context.l10n.printingNow,
+    onCancel: () {},
+  );
+
+  Future<void> _sendSticker(BuildContext context) async {
+    final labels = context.read<LabelRepository>();
+    final printer = context.read<PrintServer>();
+    final messenger = ScaffoldMessenger.of(context);
+    final assignment = await labels.assign(LabelTargetKind.service, order.id);
+    if (!assignment.ok) {
+      messenger.showSnackBar(SnackBar(content: Text(assignment.error!)));
+      return;
+    }
+    final entry = assignment.entry!;
+    if (assignment.alreadyLabelled) await labels.markReprinted(entry.number);
+    if (!context.mounted) return;
+    final l10n = context.l10n;
+    final result = await printer.printLabel(
+      LabelPrintJob(
+        number: entry.number,
+        title: order.device,
+        imei: order.imei,
+        use: StickerUse.repair,
+        jobNumber: order.orderNumber,
+        customer: order.customerName,
+        customerPhone: order.customerPhone,
+        device: order.device,
+        problem: order.complaints.join(', '),
+        due: order.expectedCompletionAt,
+      ),
+    );
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result.sent
+              ? assignment.alreadyLabelled
+                    ? l10n.labelSentAgain('${entry.number}')
+                    : l10n.labelAssignedSent('${entry.number}')
+              // The number is kept either way; the sticker can be printed
+              // again from here.
+              : l10n.labelStillIs(
+                  printErrorText(l10n, result.error!),
+                  '${entry.number}',
+                ),
+        ),
+      ),
     );
   }
 

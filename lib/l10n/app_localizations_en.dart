@@ -9331,4 +9331,144 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteConfirmWithGoogle =>
       'Tap Delete for ever, then pick your Google account to confirm.';
+
+  @override
+  String get wizIdDetails => 'ID details (optional)';
+
+  @override
+  String get wizMoreMoney => 'More: repair cost, other cost';
+
+  @override
+  String get photoIdFront => 'ID front';
+
+  @override
+  String get photoIdBack => 'ID back';
+
+  @override
+  String get photoSeller => 'Seller';
+
+  @override
+  String get wizSign => 'Sign';
+
+  @override
+  String get wizPhotosHeading => 'Photos of the phone';
+
+  @override
+  String wizPhotosTaken(int taken, int total) {
+    return '$taken of $total taken · the front is needed, the rest help if the phone comes back.';
+  }
+
+  @override
+  String get wizHow => 'How';
+
+  @override
+  String get wizSaveBuyAnother => 'Save, print & buy another';
+
+  @override
+  String get wizBuyAnother => 'Buy another';
+
+  @override
+  String get stkNoLogoTitle => 'No shop logo yet';
+
+  @override
+  String get stkNoLogoBody =>
+      'Add your logo once in Settings › Bill and print details. It prints on bills and can go on every sticker.';
+
+  @override
+  String get stkAddLogo => 'Add the logo';
+
+  @override
+  String get stkNotNow => 'Not now';
+
+  @override
+  String get stkFromShopDetails =>
+      'Filled in from the shop\'s details when the sticker prints.';
+
+  @override
+  String get stkShowAs => 'Show as';
+
+  @override
+  String get stkShopLogo => 'Shop logo';
+
+  @override
+  String get stkLogoFrom =>
+      'The logo from Settings › Bill and print details, printed in black and white.';
+
+  @override
+  String get stkHowDark => 'How dark';
+
+  @override
+  String get stkLighter => 'Lighter';
+
+  @override
+  String get stkDarker => 'Darker';
+
+  @override
+  String get stkNormal => 'Normal';
+
+  @override
+  String get stkColours => 'Colours';
+
+  @override
+  String get stkWhiteOnBlack => 'White on black';
+
+  @override
+  String get stkBlackOnWhite => 'Black on white';
+
+  @override
+  String get stkDragCorner => 'Or drag a corner on the sticker.';
+
+  @override
+  String get stkProductName => 'Product name';
+
+  @override
+  String get stkJobNumber => 'Job number';
+
+  @override
+  String get stkCustomer => 'Customer name';
+
+  @override
+  String get stkCustomerPhone => 'Customer phone';
+
+  @override
+  String get stkPhoneModel => 'Phone model';
+
+  @override
+  String get stkProblem => 'Problem';
+
+  @override
+  String get stkDueDate => 'Due date';
+
+  @override
+  String get stkKindsHint =>
+      'Each sticker has its own design. Tap one to change it.';
+
+  @override
+  String get stkUseProduct => 'Product sticker';
+
+  @override
+  String get stkUseProductSub => 'Accessories and products';
+
+  @override
+  String get stkUseSecondHand => 'Second-hand phone sticker';
+
+  @override
+  String get stkUseSecondHandSub => 'Phones you buy and sell';
+
+  @override
+  String get stkUseRepair => 'Repair sticker';
+
+  @override
+  String get stkUseRepairSub => 'Stuck on the phone left for repair';
+
+  @override
+  String stkSavedOn(String date) {
+    return 'Saved $date';
+  }
+
+  @override
+  String get stkReadyDesign => 'Ready design, not changed yet';
+
+  @override
+  String get printRepairSticker => 'Print sticker';
 }

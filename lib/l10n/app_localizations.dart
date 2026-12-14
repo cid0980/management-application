@@ -15686,6 +15686,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap Delete for ever, then pick your Google account to confirm.'**
   String get deleteConfirmWithGoogle;
+
+  /// No description provided for @wizIdDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'ID details (optional)'**
+  String get wizIdDetails;
+
+  /// No description provided for @wizMoreMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'More: repair cost, other cost'**
+  String get wizMoreMoney;
+
+  /// No description provided for @photoIdFront.
+  ///
+  /// In en, this message translates to:
+  /// **'ID front'**
+  String get photoIdFront;
+
+  /// No description provided for @photoIdBack.
+  ///
+  /// In en, this message translates to:
+  /// **'ID back'**
+  String get photoIdBack;
+
+  /// No description provided for @photoSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get photoSeller;
+
+  /// No description provided for @wizSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get wizSign;
+
+  /// No description provided for @wizPhotosHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of the phone'**
+  String get wizPhotosHeading;
+
+  /// No description provided for @wizPhotosTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'{taken} of {total} taken · the front is needed, the rest help if the phone comes back.'**
+  String wizPhotosTaken(int taken, int total);
+
+  /// No description provided for @wizHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How'**
+  String get wizHow;
+
+  /// No description provided for @wizSaveBuyAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Save, print & buy another'**
+  String get wizSaveBuyAnother;
+
+  /// No description provided for @wizBuyAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy another'**
+  String get wizBuyAnother;
+
+  /// No description provided for @stkNoLogoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No shop logo yet'**
+  String get stkNoLogoTitle;
+
+  /// No description provided for @stkNoLogoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your logo once in Settings › Bill and print details. It prints on bills and can go on every sticker.'**
+  String get stkNoLogoBody;
+
+  /// No description provided for @stkAddLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the logo'**
+  String get stkAddLogo;
+
+  /// No description provided for @stkNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get stkNotNow;
+
+  /// No description provided for @stkFromShopDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in from the shop\'s details when the sticker prints.'**
+  String get stkFromShopDetails;
+
+  /// No description provided for @stkShowAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as'**
+  String get stkShowAs;
+
+  /// No description provided for @stkShopLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop logo'**
+  String get stkShopLogo;
+
+  /// No description provided for @stkLogoFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'The logo from Settings › Bill and print details, printed in black and white.'**
+  String get stkLogoFrom;
+
+  /// No description provided for @stkHowDark.
+  ///
+  /// In en, this message translates to:
+  /// **'How dark'**
+  String get stkHowDark;
+
+  /// No description provided for @stkLighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter'**
+  String get stkLighter;
+
+  /// No description provided for @stkDarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Darker'**
+  String get stkDarker;
+
+  /// No description provided for @stkNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get stkNormal;
+
+  /// No description provided for @stkColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get stkColours;
+
+  /// No description provided for @stkWhiteOnBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'White on black'**
+  String get stkWhiteOnBlack;
+
+  /// No description provided for @stkBlackOnWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Black on white'**
+  String get stkBlackOnWhite;
+
+  /// No description provided for @stkDragCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Or drag a corner on the sticker.'**
+  String get stkDragCorner;
+
+  /// No description provided for @stkProductName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get stkProductName;
+
+  /// No description provided for @stkJobNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Job number'**
+  String get stkJobNumber;
+
+  /// No description provided for @stkCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer name'**
+  String get stkCustomer;
+
+  /// No description provided for @stkCustomerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer phone'**
+  String get stkCustomerPhone;
+
+  /// No description provided for @stkPhoneModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone model'**
+  String get stkPhoneModel;
+
+  /// No description provided for @stkProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get stkProblem;
+
+  /// No description provided for @stkDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get stkDueDate;
+
+  /// No description provided for @stkKindsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each sticker has its own design. Tap one to change it.'**
+  String get stkKindsHint;
+
+  /// No description provided for @stkUseProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product sticker'**
+  String get stkUseProduct;
+
+  /// No description provided for @stkUseProductSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories and products'**
+  String get stkUseProductSub;
+
+  /// No description provided for @stkUseSecondHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Second-hand phone sticker'**
+  String get stkUseSecondHand;
+
+  /// No description provided for @stkUseSecondHandSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones you buy and sell'**
+  String get stkUseSecondHandSub;
+
+  /// No description provided for @stkUseRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair sticker'**
+  String get stkUseRepair;
+
+  /// No description provided for @stkUseRepairSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Stuck on the phone left for repair'**
+  String get stkUseRepairSub;
+
+  /// No description provided for @stkSavedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {date}'**
+  String stkSavedOn(String date);
+
+  /// No description provided for @stkReadyDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready design, not changed yet'**
+  String get stkReadyDesign;
+
+  /// No description provided for @printRepairSticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Print sticker'**
+  String get printRepairSticker;
 }
 
 class _AppLocalizationsDelegate

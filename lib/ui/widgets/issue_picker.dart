@@ -81,7 +81,8 @@ class _IssuePickerState extends State<IssuePicker> {
         const SizedBox(height: 8),
         ToggleRow(
           keyPrefix: widget.keyPrefix,
-          wrap: true,
+          // One sideways row, as Brand and Model have: the list grows with
+          // the shop, the sheet does not (owner, 2026-12-14).
           values: values,
           picked: widget.picked.toSet(),
           typed: _find.text,

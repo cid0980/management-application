@@ -455,6 +455,19 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
       prefs: _labelPrinter,
       sticker: _looks.sticker,
       shopName: () => widget.shopName,
+      // The shop's own phone number and logo, for stickers that show them.
+      loadShopPhone: () async {
+        final id = widget.shopId;
+        if (id == null) return '';
+        ShopRepository? shops;
+        try {
+          shops = context.read<ShopRepository>();
+        } on ProviderNotFoundException {
+          return '';
+        }
+        return (await shops.load(id))?.phone ?? '';
+      },
+      loadLogo: () => _settings.loadLogo(),
     );
 
     _secondHand = scope == null

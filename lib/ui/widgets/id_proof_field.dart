@@ -193,7 +193,6 @@ class _IdProofFieldState extends State<IdProofField> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     final k = widget.keyPrefix;
     final numeric = idIsNumeric(_type);
@@ -208,7 +207,8 @@ class _IdProofFieldState extends State<IdProofField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.idTypeLabel, style: theme.textTheme.bodyMedium),
+        // The boards' small bold name, like every other field's.
+        FieldLabel(l10n.idTypeLabel),
         const SizedBox(height: 6),
         ChoiceRow<String>(
           values: kIdTypes,
@@ -236,7 +236,7 @@ class _IdProofFieldState extends State<IdProofField> {
             _write();
           },
           decoration: InputDecoration(
-            labelText: l10n.idNumberLabel,
+            label: FieldLabel(l10n.idNumberLabel),
             errorText: shownError,
             suffixIcon: boxIcon(
               HelpButton(title: l10n.idNumberLabel, body: l10n.helpIdNumber),

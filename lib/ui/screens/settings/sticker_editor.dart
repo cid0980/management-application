@@ -11,9 +11,12 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -21,6 +24,8 @@ import '../../../app/auth_state.dart';
 import '../../../data/print_server.dart';
 import '../../../data/printing/print_look_store.dart';
 import '../../../data/printing/sticker_render.dart';
+import '../../../data/settings_repository.dart';
+import '../../../data/shop_repository.dart';
 import '../../../domain/printing/sticker_layout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
@@ -41,10 +46,17 @@ const double _snapMm = 0.8;
 const double _handleHit = 22;
 
 class StickerEditorPage extends StatefulWidget {
-  const StickerEditorPage({super.key, this.store});
+  const StickerEditorPage({
+    super.key,
+    this.store,
+    this.use = StickerUse.product,
+  });
 
   /// Given in tests; otherwise the app's [PrintLookStore].
   final PrintLookStore? store;
+
+  /// Which of the shop's stickers this edits.
+  final StickerUse use;
 
   @override
   State<StickerEditorPage> createState() => _StickerEditorPageState();
@@ -75,6 +87,13 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
 
   bool get _dirty => _ready && _draft.encode() != _saved.encode();
 
+  /// The shop's logo and phone, for the picture (loaded once).
+  Uint8List? _logoBytes;
+  ui.Image? _logoImage;
+  bool _logoAsked = false;
+  bool? _hasLogo;
+  String _shopPhone = '';
+
   /// The layout being edited, for tests.
   @visibleForTesting
   StickerLayout get draftForTest => _draft;
@@ -95,16 +114,70 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       _store = store?..addListener(_onStore);
       _load();
     }
+    if (!_logoAsked) {
+      _logoAsked = true;
+      _loadShopBits();
+    }
+  }
+
+  /// The shop's logo and phone number, so the picture shows them as they
+  /// will print. Offline, the picture shows the sample number and no logo.
+  Future<void> _loadShopBits() async {
+    SettingsRepository? settings;
+    ShopRepository? shops;
+    String? shopId;
+    try {
+      settings = context.read<SettingsRepository>();
+    } on ProviderNotFoundException {
+      settings = null;
+    }
+    try {
+      shops = context.read<ShopRepository>();
+      shopId = context.read<AuthState>().shopId;
+    } on ProviderNotFoundException {
+      shops = null;
+    }
+    Uint8List? bytes;
+    try {
+      bytes = await settings?.loadLogo();
+    } catch (_) {
+      bytes = null;
+    }
+    final image = await decodeStickerLogo(bytes);
+    var phone = '';
+    if (shops != null && shopId != null && shopId.isNotEmpty) {
+      try {
+        phone = (await shops.load(shopId))?.phone ?? '';
+      } catch (_) {
+        phone = '';
+      }
+    }
+    if (!mounted) {
+      image?.dispose();
+      return;
+    }
+    setState(() {
+      _logoImage?.dispose();
+      _logoBytes = bytes;
+      _logoImage = image;
+      _hasLogo = settings == null ? null : image != null;
+      _shopPhone = phone;
+    });
   }
 
   @override
   void dispose() {
     _store?.removeListener(_onStore);
+    _logoImage?.dispose();
     super.dispose();
   }
 
   void _load() {
-    final layout = _store?.sticker() ?? StickerLayout.standard();
+    final layout =
+        _store?.sticker(widget.use) ??
+        (widget.use == StickerUse.repair
+            ? StickerLayout.standardRepair()
+            : StickerLayout.standard());
     _saved = layout;
     _draft = layout;
     _ready = true;
@@ -164,7 +237,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     try {
-      await store.saveSticker(_draft);
+      await store.saveSticker(_draft, use: widget.use);
       if (!mounted) return;
       setState(() {
         _saved = _draft;
@@ -186,17 +259,26 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     } on ProviderNotFoundException {
       return;
     }
+    final d = _data;
     final result = await whileBusy(
       context,
       printer.printLabel(
         LabelPrintJob(
-          number: StickerData.sample.number,
-          title: StickerData.sample.title,
-          subtitle: StickerData.sample.subtitle,
-          price: StickerData.sample.price,
-          imei: StickerData.sample.imei,
-          grade: StickerData.sample.grade,
-          shopName: _shopName(),
+          number: d.number,
+          title: d.title,
+          subtitle: d.subtitle,
+          price: d.price,
+          imei: d.imei,
+          grade: d.grade,
+          shopName: d.shop,
+          shopPhone: d.shopPhone,
+          customer: d.customer,
+          customerPhone: d.customerPhone,
+          device: d.device,
+          problem: d.problem,
+          due: d.due,
+          logo: _logoBytes,
+          use: widget.use,
           // The picture on screen, saved or not.
           sticker: _draft,
         ),
@@ -221,16 +303,25 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     }
   }
 
-  StickerData get _data => StickerData(
-    number: StickerData.sample.number,
-    title: StickerData.sample.title,
-    subtitle: StickerData.sample.subtitle,
-    price: StickerData.sample.price,
-    imei: StickerData.sample.imei,
-    shop: _shopName(),
-    grade: StickerData.sample.grade,
-    date: DateTime.now(),
-  );
+  StickerData get _data {
+    final s = StickerData.sampleFor(widget.use);
+    return StickerData(
+      number: s.number,
+      title: s.title,
+      subtitle: s.subtitle,
+      price: s.price,
+      imei: s.imei,
+      shop: _shopName(),
+      grade: s.grade,
+      date: DateTime.now(),
+      shopPhone: _shopPhone.isEmpty ? s.shopPhone : _shopPhone,
+      customer: s.customer,
+      customerPhone: s.customerPhone,
+      device: s.device,
+      problem: s.problem,
+      due: s.due,
+    );
+  }
 
   // ---------------------------------------------------------------- canvas
 
@@ -456,9 +547,13 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => _AddSheet(l10n: l10n),
+      builder: (_) => _AddSheet(l10n: l10n, use: widget.use),
     );
     if (picked == null || !mounted) return;
+    if (picked.kind == StickerKind.logo && _hasLogo == false) {
+      await _noLogo(l10n);
+      return;
+    }
     var words = '';
     if (picked.kind == StickerKind.text) {
       words = await _askWords(l10n, '') ?? '';
@@ -522,9 +617,33 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           h: h * 0.5,
           thickMm: 0.4,
         );
+      case StickerKind.logo:
+        final side = (h * 0.4).clamp(6.0, 16.0);
+        item = StickerItem(
+          id: id,
+          kind: StickerKind.logo,
+          x: (w - side) / 2,
+          y: (h - side) / 2,
+          w: side,
+          h: side,
+        );
     }
     _change(_draft.added(item));
     setState(() => _selId = item.id);
+  }
+
+  /// The shop has no logo yet: say where it is added, and go there.
+  Future<void> _noLogo(AppLocalizations l10n) async {
+    final add = await confirmSheet(
+      context,
+      title: l10n.stkNoLogoTitle,
+      body: l10n.stkNoLogoBody,
+      yes: l10n.stkAddLogo,
+      no: l10n.stkNotNow,
+      destructive: false,
+    );
+    if (!add || !mounted) return;
+    GoRouter.of(context).push('/admin/settings/printing');
   }
 
   Future<String?> _askWords(AppLocalizations l10n, String start) {
@@ -849,6 +968,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
               painter: _StickerPainter(
                 layout: layout,
                 data: _data,
+                logo: _logoImage,
                 pxPerMm: pxPerMm,
                 guidesX: _guidesX,
                 guidesY: _guidesY,
@@ -1130,7 +1250,71 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           ]),
         ];
       case StickerKind.field:
-        return const [];
+        if (i.field != StickerField.shopPhone) return const [];
+        final phone = _data.shopPhone;
+        return [
+          card([
+            label(l10n.stkShopPhone),
+            Text(
+              l10n.stkFromShopDetails,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            label(l10n.stkShowAs),
+            _Seg<String>(
+              keyPrefix: 'stk-phone-as',
+              values: kShopPhoneLeads,
+              selected: kShopPhoneLeads.contains(i.text) ? i.text : '',
+              labelOf: (lead) => '$lead$phone',
+              onPicked: (lead) => _update(i.copyWith(text: lead)),
+            ),
+          ]),
+        ];
+      case StickerKind.logo:
+        return [
+          card([
+            label(l10n.stkShopLogo),
+            Text(
+              _hasLogo == false ? l10n.stkNoLogoBody : l10n.stkLogoFrom,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            label(l10n.stkHowDark),
+            _Seg<int>(
+              keyPrefix: 'stk-shade',
+              values: const [-1, 0, 1],
+              selected: i.shade,
+              labelOf: (v) => v < 0
+                  ? l10n.stkLighter
+                  : v > 0
+                  ? l10n.stkDarker
+                  : l10n.stkNormal,
+              onPicked: (v) => _update(i.copyWith(shade: v)),
+            ),
+            label(l10n.stkColours),
+            _Seg<bool>(
+              keyPrefix: 'stk-invert',
+              values: const [false, true],
+              selected: i.invert,
+              labelOf: (v) => v ? l10n.stkWhiteOnBlack : l10n.stkBlackOnWhite,
+              onPicked: (v) => _update(i.copyWith(invert: v)),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l10n.stkDragCorner,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+            ),
+          ]),
+        ];
       case StickerKind.barcode:
       case StickerKind.qr:
         final qr = i.kind == StickerKind.qr;
@@ -1165,8 +1349,9 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
               keyPrefix: 'stk-holds',
               values: CodeHolds.values,
               selected: i.holds,
-              labelOf: (h) =>
-                  h == CodeHolds.imei ? l10n.stkImei : l10n.stkLabelNumber,
+              labelOf: (h) => h == CodeHolds.imei
+                  ? l10n.stkImei
+                  : fieldName(l10n, StickerField.number, widget.use),
               onPicked: (h) => _update(i.copyWith(holds: h)),
             ),
             if (qr) ...[
@@ -1298,7 +1483,8 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     StickerKind.qr => l10n.stkQr,
     StickerKind.line => l10n.stkLine,
     StickerKind.box => l10n.stkBox,
-    StickerKind.field => fieldName(l10n, i.field),
+    StickerKind.logo => l10n.stkShopLogo,
+    StickerKind.field => fieldName(l10n, i.field, widget.use),
   };
 
   String _summary(AppLocalizations l10n, StickerItem i) {
@@ -1315,9 +1501,15 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         align.toLowerCase(),
       ].join(' · '),
       StickerKind.barcode || StickerKind.qr =>
-        i.holds == CodeHolds.imei ? l10n.stkImei : l10n.stkLabelNumber,
+        i.holds == CodeHolds.imei
+            ? l10n.stkImei
+            : fieldName(l10n, StickerField.number, widget.use),
       StickerKind.line => i.dashed ? l10n.stkDashed : l10n.stkSolid,
       StickerKind.box => '${_mm(i.w)} × ${_mm(i.h)} mm',
+      StickerKind.logo => [
+        i.invert ? l10n.stkWhiteOnBlack : l10n.stkBlackOnWhite,
+        if (i.shade != 0) i.shade < 0 ? l10n.stkLighter : l10n.stkDarker,
+      ].join(' · '),
     };
   }
 
@@ -1459,16 +1651,28 @@ String _mm(double v) {
   return r == r.roundToDouble() ? r.toInt().toString() : r.toString();
 }
 
-String fieldName(AppLocalizations l10n, StickerField f) => switch (f) {
-  StickerField.title => l10n.stkPhoneName,
+/// What a part filled in at printing is called, on [use]'s sticker.
+String fieldName(
+  AppLocalizations l10n,
+  StickerField f, [
+  StickerUse use = StickerUse.secondHand,
+]) => switch (f) {
+  StickerField.title =>
+    use == StickerUse.product ? l10n.stkProductName : l10n.stkPhoneName,
   StickerField.subtitle => l10n.stkDetails,
   StickerField.price => l10n.stkPrice,
-  StickerField.number => l10n.stkLabelNumber,
+  StickerField.number =>
+    use == StickerUse.repair ? l10n.stkJobNumber : l10n.stkLabelNumber,
   StickerField.imei => l10n.stkImei,
   StickerField.shop => l10n.stkShopName,
   StickerField.grade => l10n.stkGrade,
   StickerField.date => l10n.stkDate,
   StickerField.shopPhone => l10n.stkShopPhone,
+  StickerField.customer => l10n.stkCustomer,
+  StickerField.customerPhone => l10n.stkCustomerPhone,
+  StickerField.device => l10n.stkPhoneModel,
+  StickerField.problem => l10n.stkProblem,
+  StickerField.due => l10n.stkDueDate,
 };
 
 class _StickerPainter extends CustomPainter {
@@ -1478,10 +1682,12 @@ class _StickerPainter extends CustomPainter {
     required this.pxPerMm,
     required this.guidesX,
     required this.guidesY,
+    this.logo,
   });
 
   final StickerLayout layout;
   final StickerData data;
+  final ui.Image? logo;
   final double pxPerMm;
   final List<double> guidesX;
   final List<double> guidesY;
@@ -1497,7 +1703,7 @@ class _StickerPainter extends CustomPainter {
     }
     canvas.save();
     canvas.scale(pxPerMm / kDot);
-    paintSticker(canvas, layout, data);
+    paintSticker(canvas, layout, data, logo: logo);
     canvas.restore();
     final g = Paint()
       ..color = _guide
@@ -1531,6 +1737,8 @@ class _StickerPainter extends CustomPainter {
   @override
   bool shouldRepaint(_StickerPainter old) =>
       old.layout != layout ||
+      old.logo != logo ||
+      old.data.shopPhone != data.shopPhone ||
       old.pxPerMm != pxPerMm ||
       old.guidesX != guidesX ||
       old.guidesY != guidesY;
@@ -1567,6 +1775,7 @@ class _KindIcon extends StatelessWidget {
         ),
       ),
       StickerKind.text => const Icon(SolarIconsOutline.text, size: 16),
+      StickerKind.logo => const Icon(SolarIconsOutline.gallery, size: 16),
       StickerKind.field => Icon(_fieldIcon(item.field), size: 16),
     };
     return Container(
@@ -1592,6 +1801,11 @@ IconData _fieldIcon(StickerField f) => switch (f) {
   StickerField.grade => SolarIconsOutline.star,
   StickerField.date => SolarIconsOutline.calendar,
   StickerField.shopPhone => SolarIconsOutline.phone,
+  StickerField.customer => SolarIconsOutline.user,
+  StickerField.customerPhone => SolarIconsOutline.phoneCalling,
+  StickerField.device => SolarIconsOutline.smartphone,
+  StickerField.problem => SolarIconsOutline.sledgehammer,
+  StickerField.due => SolarIconsOutline.clockCircle,
 };
 
 class _AddChoice {
@@ -1601,9 +1815,10 @@ class _AddChoice {
 }
 
 class _AddSheet extends StatelessWidget {
-  const _AddSheet({required this.l10n});
+  const _AddSheet({required this.l10n, required this.use});
 
   final AppLocalizations l10n;
+  final StickerUse use;
 
   @override
   Widget build(BuildContext context) {
@@ -1659,16 +1874,7 @@ class _AddSheet extends StatelessWidget {
         ),
       ),
     );
-    final fields = [
-      StickerField.title,
-      StickerField.subtitle,
-      StickerField.price,
-      StickerField.number,
-      StickerField.imei,
-      StickerField.shop,
-      StickerField.grade,
-      StickerField.date,
-    ];
+    final fields = stickerFieldsFor(use);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
@@ -1712,7 +1918,7 @@ class _AddSheet extends StatelessWidget {
                 for (final f in fields)
                   tile(
                     f.name,
-                    fieldName(l10n, f),
+                    fieldName(l10n, f, use),
                     Icon(_fieldIcon(f), size: 20),
                     _AddChoice(StickerKind.field, f),
                   ),
@@ -1762,6 +1968,12 @@ class _AddSheet extends StatelessWidget {
                     ),
                   ),
                   const _AddChoice(StickerKind.box),
+                ),
+                tile(
+                  'logo',
+                  l10n.stkShopLogo,
+                  const Icon(SolarIconsOutline.gallery, size: 20),
+                  const _AddChoice(StickerKind.logo),
                 ),
               ]),
             ],

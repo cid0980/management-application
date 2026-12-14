@@ -9095,4 +9095,144 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get deleteConfirmWithGoogle =>
       'हमेशा के लिए हटाएँ दबाएं, फिर पुष्टि के लिए अपना Google खाता चुनें।';
+
+  @override
+  String get wizIdDetails => 'पहचान विवरण (वैकल्पिक)';
+
+  @override
+  String get wizMoreMoney => 'और: मरम्मत खर्च, अन्य खर्च';
+
+  @override
+  String get photoIdFront => 'पहचान आगे';
+
+  @override
+  String get photoIdBack => 'पहचान पीछे';
+
+  @override
+  String get photoSeller => 'बेचने वाला';
+
+  @override
+  String get wizSign => 'हस्ताक्षर';
+
+  @override
+  String get wizPhotosHeading => 'फ़ोन की फ़ोटो';
+
+  @override
+  String wizPhotosTaken(int taken, int total) {
+    return '$total में से $taken ली गईं · आगे की फ़ोटो ज़रूरी है, बाकी फ़ोन लौटने पर काम आती हैं।';
+  }
+
+  @override
+  String get wizHow => 'कैसे';
+
+  @override
+  String get wizSaveBuyAnother => 'सेव, प्रिंट और एक और खरीदें';
+
+  @override
+  String get wizBuyAnother => 'एक और खरीदें';
+
+  @override
+  String get stkNoLogoTitle => 'दुकान का लोगो अभी नहीं है';
+
+  @override
+  String get stkNoLogoBody =>
+      'सेटिंग्स › बिल और प्रिंट विवरण में अपना लोगो एक बार जोड़ें। यह बिलों पर छपता है और हर स्टिकर पर लग सकता है।';
+
+  @override
+  String get stkAddLogo => 'लोगो जोड़ें';
+
+  @override
+  String get stkNotNow => 'अभी नहीं';
+
+  @override
+  String get stkFromShopDetails =>
+      'स्टिकर छपते समय दुकान के विवरण से भरा जाता है।';
+
+  @override
+  String get stkShowAs => 'ऐसे दिखाएँ';
+
+  @override
+  String get stkShopLogo => 'दुकान का लोगो';
+
+  @override
+  String get stkLogoFrom =>
+      'सेटिंग्स › बिल और प्रिंट विवरण वाला लोगो, काले-सफ़ेद में छपता है।';
+
+  @override
+  String get stkHowDark => 'कितना गहरा';
+
+  @override
+  String get stkLighter => 'हल्का';
+
+  @override
+  String get stkDarker => 'गहरा';
+
+  @override
+  String get stkNormal => 'सामान्य';
+
+  @override
+  String get stkColours => 'रंग';
+
+  @override
+  String get stkWhiteOnBlack => 'काले पर सफ़ेद';
+
+  @override
+  String get stkBlackOnWhite => 'सफ़ेद पर काला';
+
+  @override
+  String get stkDragCorner => 'या स्टिकर पर एक कोना खींचें।';
+
+  @override
+  String get stkProductName => 'सामान का नाम';
+
+  @override
+  String get stkJobNumber => 'जॉब नंबर';
+
+  @override
+  String get stkCustomer => 'ग्राहक का नाम';
+
+  @override
+  String get stkCustomerPhone => 'ग्राहक का फ़ोन';
+
+  @override
+  String get stkPhoneModel => 'फ़ोन मॉडल';
+
+  @override
+  String get stkProblem => 'समस्या';
+
+  @override
+  String get stkDueDate => 'देने की तारीख़';
+
+  @override
+  String get stkKindsHint =>
+      'हर स्टिकर का अपना डिज़ाइन है। बदलने के लिए एक पर टैप करें।';
+
+  @override
+  String get stkUseProduct => 'सामान का स्टिकर';
+
+  @override
+  String get stkUseProductSub => 'एक्सेसरी और सामान';
+
+  @override
+  String get stkUseSecondHand => 'सेकंड-हैंड फ़ोन का स्टिकर';
+
+  @override
+  String get stkUseSecondHandSub => 'जो फ़ोन आप ख़रीदते और बेचते हैं';
+
+  @override
+  String get stkUseRepair => 'रिपेयर स्टिकर';
+
+  @override
+  String get stkUseRepairSub => 'रिपेयर के लिए छोड़े फ़ोन पर लगता है';
+
+  @override
+  String stkSavedOn(String date) {
+    return '$date को सेव किया';
+  }
+
+  @override
+  String get stkReadyDesign => 'तैयार डिज़ाइन, अभी बदला नहीं';
+
+  @override
+  String get printRepairSticker => 'स्टिकर प्रिंट करें';
 }

@@ -2,19 +2,24 @@
 ///
 /// The owner places parts anywhere on the sticker: text filled in when the
 /// label prints (phone name, price, IMEI…), their own words, a barcode or QR
-/// code, lines and boxes. One layout for the whole shop; every phone draws it
-/// the same way (`sticker_render.dart`), so what the owner sees is what every
-/// printer prints.
+/// code, lines, boxes and the shop's logo. The shop has one layout for each
+/// kind of sticker ([StickerUse]); every phone draws it the same way
+/// (`sticker_render.dart`), so what the owner sees is what every printer
+/// prints.
 ///
 /// Everything is in millimetres on the sticker, top-left at 0,0. Items are
 /// kept bottom layer first: the last one is drawn on top.
 library;
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'label_design.dart';
 
-enum StickerKind { field, text, barcode, qr, line, box }
+enum StickerKind { field, text, barcode, qr, line, box, logo }
+
+/// WHICH STICKER: each kind of record has its own design, made apart.
+enum StickerUse { product, secondHand, repair }
 
 /// What a [StickerKind.field] is filled with when the label prints.
 enum StickerField {
@@ -27,12 +32,57 @@ enum StickerField {
   grade,
   date,
   shopPhone,
+  // A repair job's sticker.
+  customer,
+  customerPhone,
+  device,
+  problem,
+  due,
 }
+
+/// What a [StickerUse]'s sticker can be filled with, in the order "+ Add"
+/// offers them. The shop's own name, phone and the date fit every sticker.
+List<StickerField> stickerFieldsFor(StickerUse use) => switch (use) {
+  StickerUse.product => const [
+    StickerField.title,
+    StickerField.subtitle,
+    StickerField.price,
+    StickerField.number,
+    StickerField.shop,
+    StickerField.shopPhone,
+    StickerField.date,
+  ],
+  StickerUse.secondHand => const [
+    StickerField.title,
+    StickerField.subtitle,
+    StickerField.price,
+    StickerField.number,
+    StickerField.imei,
+    StickerField.grade,
+    StickerField.shop,
+    StickerField.shopPhone,
+    StickerField.date,
+  ],
+  StickerUse.repair => const [
+    StickerField.number,
+    StickerField.customer,
+    StickerField.customerPhone,
+    StickerField.device,
+    StickerField.problem,
+    StickerField.due,
+    StickerField.shop,
+    StickerField.shopPhone,
+    StickerField.date,
+  ],
+};
 
 enum StickerAlign { left, center, right }
 
 /// What a barcode or QR code holds.
 enum CodeHolds { number, imei }
+
+/// What may go before the shop's phone number on a sticker.
+const List<String> kShopPhoneLeads = ['', 'Ph ', 'Call '];
 
 /// Points to millimetres (1 pt = 1/72 inch).
 const double kMmPerPt = 25.4 / 72;
@@ -77,6 +127,8 @@ class StickerItem {
     this.thickMm = 0.4,
     this.dashed = false,
     this.visible = true,
+    this.shade = 0,
+    this.invert = false,
   });
 
   final String id;
@@ -102,6 +154,11 @@ class StickerItem {
 
   final bool visible;
 
+  /// The logo ([StickerKind.logo]): -1 lighter, 0 as it is, 1 darker; and
+  /// white on black instead of black on white.
+  final int shade;
+  final bool invert;
+
   bool get isText => kind == StickerKind.field || kind == StickerKind.text;
   bool get isCode => kind == StickerKind.barcode || kind == StickerKind.qr;
 
@@ -124,6 +181,8 @@ class StickerItem {
     bool? dashed,
     bool? visible,
     StickerKind? kind,
+    int? shade,
+    bool? invert,
   }) => StickerItem(
     id: id ?? this.id,
     kind: kind ?? this.kind,
@@ -140,13 +199,17 @@ class StickerItem {
     thickMm: thickMm ?? this.thickMm,
     dashed: dashed ?? this.dashed,
     visible: visible ?? this.visible,
+    shade: shade ?? this.shade,
+    invert: invert ?? this.invert,
   );
+
+  bool get isLogo => kind == StickerKind.logo;
 
   Map<String, Object?> toMap() => {
     'id': id,
     'kind': kind.name,
     if (kind == StickerKind.field) 'field': field.name,
-    if (kind == StickerKind.text) 'text': text,
+    if (kind == StickerKind.text || text.isNotEmpty) 'text': text,
     'x': _r(x),
     'y': _r(y),
     'w': _r(w),
@@ -155,8 +218,10 @@ class StickerItem {
     if (isText) 'bold': bold,
     if (isText) 'align': align.name,
     if (isCode) 'holds': holds.name,
-    if (!isText && !isCode) 'thick': _r(thickMm),
-    if (!isText && !isCode) 'dashed': dashed,
+    if (!isText && !isCode && !isLogo) 'thick': _r(thickMm),
+    if (!isText && !isCode && !isLogo) 'dashed': dashed,
+    if (isLogo) 'shade': shade,
+    if (isLogo) 'invert': invert,
     'visible': visible,
   };
 
@@ -184,6 +249,8 @@ class StickerItem {
       thickMm: _num(m['thick'], 0.4).clamp(0.125, 5),
       dashed: m['dashed'] == true,
       visible: m['visible'] != false,
+      shade: m['shade'] is num ? (m['shade'] as num).toInt().clamp(-1, 1) : 0,
+      invert: m['invert'] == true,
     );
   }
 }
@@ -383,6 +450,48 @@ class StickerLayout {
         StickerField.number,
         StickerField.price,
       ]);
+
+  /// The ready layout for a repair job's sticker: the job number big, who
+  /// it belongs to, the phone and fault, the barcode, and when it is due.
+  static StickerLayout standardRepair([double w = 48, double h = 28]) {
+    final sx = w / 48, sy = h / 28, s = sx < sy ? sx : sy;
+    StickerItem text(
+      String id,
+      StickerField f,
+      double y,
+      double tall,
+      double pt, {
+      bool bold = false,
+    }) => StickerItem(
+      id: id,
+      kind: StickerKind.field,
+      field: f,
+      x: 1.5 * sx,
+      y: y * sy,
+      w: 45 * sx,
+      h: tall * sy,
+      fontPt: pt * s,
+      bold: bold,
+    );
+    return StickerLayout(
+      widthMm: w,
+      heightMm: h,
+      items: [
+        text('i1', StickerField.number, 0.8, 6, 14, bold: true),
+        text('i2', StickerField.customer, 6.8, 4, 9, bold: true),
+        text('i3', StickerField.device, 10.8, 3.6, 8),
+        StickerItem(
+          id: 'i4',
+          kind: StickerKind.barcode,
+          x: 1.5 * sx,
+          y: 14.8 * sy,
+          w: 45 * sx,
+          h: 8 * sy,
+        ),
+        text('i5', StickerField.due, 23.4, 3.8, 8),
+      ],
+    );
+  }
 }
 
 /// What one label is filled with.
@@ -397,6 +506,13 @@ class StickerData {
     this.grade = '',
     this.date,
     this.shopPhone = '',
+    this.customer = '',
+    this.customerPhone = '',
+    this.device = '',
+    this.problem = '',
+    this.due,
+    this.logo,
+    this.jobNumber = '',
   });
 
   final int number;
@@ -408,6 +524,38 @@ class StickerData {
   final String grade;
   final DateTime? date;
   final String shopPhone;
+
+  /// A repair job: its own number (shown in place of the label number; the
+  /// code still holds the label number), whose phone, which phone, what is
+  /// wrong, when it is due.
+  final String jobNumber;
+  final String customer;
+  final String customerPhone;
+  final String device;
+  final String problem;
+  final DateTime? due;
+
+  /// The shop's logo picture (PNG or JPEG), drawn by a logo part.
+  final Uint8List? logo;
+
+  StickerData withLogo(Uint8List? logo) => StickerData(
+    number: number,
+    title: title,
+    subtitle: subtitle,
+    price: price,
+    imei: imei,
+    shop: shop,
+    grade: grade,
+    date: date,
+    shopPhone: shopPhone,
+    customer: customer,
+    customerPhone: customerPhone,
+    device: device,
+    problem: problem,
+    due: due,
+    logo: logo,
+    jobNumber: jobNumber,
+  );
 
   /// An example, for the editor and the test sticker.
   static final sample = StickerData(
@@ -422,6 +570,31 @@ class StickerData {
     shopPhone: '98765 43210',
   );
 
+  /// An example for each kind of sticker, for the editor and its test print.
+  static StickerData sampleFor(StickerUse use) => switch (use) {
+    StickerUse.secondHand => sample,
+    StickerUse.product => StickerData(
+      number: 100311,
+      title: 'Wireless earbuds',
+      subtitle: 'Black',
+      price: 1299,
+      shop: sample.shop,
+      date: sample.date,
+      shopPhone: sample.shopPhone,
+    ),
+    StickerUse.repair => StickerData(
+      number: 4521,
+      shop: sample.shop,
+      date: sample.date,
+      shopPhone: sample.shopPhone,
+      customer: 'Ravi K',
+      customerPhone: '98400 12345',
+      device: 'Redmi Note 12',
+      problem: 'Screen broken',
+      due: DateTime(2026, 12, 17),
+    ),
+  };
+
   String textOf(StickerItem i) {
     if (i.kind == StickerKind.text) return i.text;
     return switch (i.field) {
@@ -429,7 +602,7 @@ class StickerData {
       StickerField.subtitle => subtitle,
       StickerField.price =>
         price == null || price! <= 0 ? '' : '₹${amount(price!)}',
-      StickerField.number => '$number',
+      StickerField.number => jobNumber.isEmpty ? '$number' : jobNumber,
       StickerField.imei => imei,
       StickerField.shop => shop,
       StickerField.grade => grade.isEmpty ? '' : 'Grade $grade',
@@ -437,7 +610,13 @@ class StickerData {
         date == null
             ? ''
             : '${_two(date!.day)}/${_two(date!.month)}/${date!.year}',
-      StickerField.shopPhone => shopPhone,
+      StickerField.shopPhone => shopPhone.isEmpty ? '' : '${i.text}$shopPhone',
+      StickerField.customer => customer,
+      StickerField.customerPhone => customerPhone,
+      StickerField.device => device,
+      StickerField.problem => problem,
+      StickerField.due =>
+        due == null ? '' : '${_two(due!.day)}/${_two(due!.month)}/${due!.year}',
     };
   }
 

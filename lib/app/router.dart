@@ -29,6 +29,8 @@ import '../ui/screens/second_hand/owed_to_sellers_screen.dart';
 import '../ui/screens/second_hand/second_hand_detail_screen.dart';
 import '../ui/screens/second_hand/second_hand_list_screen.dart';
 import '../ui/screens/settings/settings_screen.dart';
+import '../ui/screens/settings/sticker_editor.dart';
+import '../ui/screens/settings/sticker_kinds.dart';
 import '../ui/screens/shops/cannot_reach_screen.dart';
 import '../ui/screens/shops/create_shop_screen.dart';
 import '../ui/screens/service/service_detail_screen.dart';
@@ -327,6 +329,21 @@ GoRouter buildRouter(AuthState auth) {
                   state,
                   BrandModelsScreen(brand: state.pathParameters['brand']!),
                 ),
+              ),
+              // One of the shop's stickers, opened from Sticker label design.
+              GoRoute(
+                path: 'sticker/:use',
+                pageBuilder: (_, state) {
+                  final use = stickerUseFromName(state.pathParameters['use']);
+                  return _page(
+                    state,
+                    use == null
+                        ? const SettingsPageScreen(
+                            page: SettingsPage.labelDesign,
+                          )
+                        : StickerEditorPage(use: use),
+                  );
+                },
               ),
               GoRoute(
                 path: ':page',

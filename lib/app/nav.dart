@@ -211,6 +211,10 @@ String? backTarget(String location) {
   if (location.startsWith('/admin/settings/models/')) {
     return '/admin/settings/brands';
   }
+  // A sticker's editor was opened from the list of stickers.
+  if (location.startsWith('/admin/settings/sticker/')) {
+    return '/admin/settings/labelDesign';
+  }
   for (final item in kNavItems) {
     if (location.startsWith('${item.path}/')) return item.path;
   }

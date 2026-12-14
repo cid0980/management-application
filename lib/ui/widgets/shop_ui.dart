@@ -1312,7 +1312,10 @@ class FieldLabel extends StatelessWidget {
     // In a field the theme sizes it; on its own, above a picker, it is the
     // boards' small bold name.
     if (context.findAncestorWidgetOfExactType<InputDecorator>() != null) {
-      return label;
+      // The boards start the name at the box's left edge, not at the typed
+      // words' (owner, 2026-12-14). Drawn at 3/4 size, so 15 on screen is
+      // 20 here.
+      return Transform.translate(offset: const Offset(-20, 0), child: label);
     }
     return DefaultTextStyle.merge(
       style: const TextStyle(

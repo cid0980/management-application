@@ -14,6 +14,8 @@
 /// save path.
 library;
 
+import 'dart:typed_data';
+
 import '../domain/printing/label_design.dart';
 import '../domain/printing/sticker_layout.dart';
 
@@ -43,6 +45,14 @@ class LabelPrintJob {
     this.grade = '',
     this.shopPhone = '',
     this.sticker,
+    this.use = StickerUse.product,
+    this.customer = '',
+    this.customerPhone = '',
+    this.device = '',
+    this.problem = '',
+    this.due,
+    this.logo,
+    this.jobNumber = '',
   });
 
   final int number;
@@ -64,6 +74,20 @@ class LabelPrintJob {
   /// The shop's canvas layout (null: [design], or the standard one).
   final StickerLayout? sticker;
 
+  /// Which of the shop's stickers this label prints with.
+  final StickerUse use;
+
+  /// A repair job's sticker parts.
+  final String jobNumber;
+  final String customer;
+  final String customerPhone;
+  final String device;
+  final String problem;
+  final DateTime? due;
+
+  /// The shop's logo, for a sticker with a logo part.
+  final Uint8List? logo;
+
   /// The layout this label prints with.
   StickerLayout get layout =>
       sticker ??
@@ -82,6 +106,13 @@ class LabelPrintJob {
     grade: grade,
     date: today ?? DateTime.now(),
     shopPhone: shopPhone,
+    customer: customer,
+    customerPhone: customerPhone,
+    device: device,
+    problem: problem,
+    due: due,
+    logo: logo,
+    jobNumber: jobNumber,
   );
 
   LabelPrintJob _with({
@@ -89,6 +120,7 @@ class LabelPrintJob {
     String? shopName,
     StickerLayout? sticker,
     String? shopPhone,
+    Uint8List? logo,
   }) => LabelPrintJob(
     number: number,
     title: title,
@@ -101,20 +133,32 @@ class LabelPrintJob {
     grade: grade,
     shopPhone: shopPhone ?? this.shopPhone,
     sticker: sticker ?? this.sticker,
+    use: use,
+    customer: customer,
+    customerPhone: customerPhone,
+    device: device,
+    problem: problem,
+    due: due,
+    logo: logo ?? this.logo,
+    jobNumber: jobNumber,
   );
 
   LabelPrintJob withDesign(LabelDesign design, String shopName) =>
       _with(design: design, shopName: shopName);
 
-  /// The shop's canvas layout and details, for printing.
+  /// The shop's canvas layout and details, for printing. A layout the job
+  /// already carries (the editor's test print of a design not yet saved)
+  /// is the one printed.
   LabelPrintJob withSticker(
     StickerLayout sticker, {
     String shopName = '',
     String shopPhone = '',
+    Uint8List? logo,
   }) => _with(
-    sticker: sticker,
+    sticker: this.sticker ?? sticker,
     shopName: this.shopName.isEmpty ? shopName : this.shopName,
     shopPhone: this.shopPhone.isEmpty ? shopPhone : this.shopPhone,
+    logo: this.logo ?? logo,
   );
 
   Map<String, Object?> toJson() => {

@@ -48,7 +48,7 @@ import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../tour/app_tour.dart';
 import 'print_designs.dart';
-import 'sticker_editor.dart';
+import 'sticker_kinds.dart';
 import 'print_details_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
@@ -442,6 +442,10 @@ String? settingsTitleFor(BuildContext context, String location) {
   if (!location.startsWith(root)) return null;
   final rest = Uri.decodeComponent(location.substring(root.length));
   if (rest.startsWith('models/')) return rest.substring('models/'.length);
+  if (rest.startsWith('sticker/')) {
+    final use = stickerUseFromName(rest.substring('sticker/'.length));
+    return use == null ? null : stickerUseName(context.l10n, use);
+  }
   final page = SettingsPage.fromName(rest);
   if (page == null) return null;
   final l10n = context.l10n;
@@ -524,7 +528,7 @@ class SettingsPageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (page == SettingsPage.labelDesign) return const StickerEditorPage();
+    if (page == SettingsPage.labelDesign) return const StickerKindsPage();
     if (page == SettingsPage.attendance) {
       return _hasAttendance(context)
           ? const AttendanceSettingsPage()

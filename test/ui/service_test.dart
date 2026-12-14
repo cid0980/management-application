@@ -21,6 +21,10 @@ import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/data/label_repository.dart';
+import 'package:fm_shop/data/print_server.dart';
+import 'package:fm_shop/domain/labels/label_target.dart';
+import 'package:fm_shop/domain/printing/sticker_layout.dart';
 import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/service/checklist.dart';
@@ -65,6 +69,9 @@ ServiceOrder _o(
 
 late InMemoryCustomerStore lastBook;
 
+/// What the last pumped screen sent to the label printer.
+late RecordingPrintServer lastPrinter;
+
 Future<InMemoryServiceStore> pumpService(
   WidgetTester tester,
   Widget screen, {
@@ -106,6 +113,19 @@ Future<InMemoryServiceStore> pumpService(
         ChangeNotifierProvider<ServiceRepository>.value(value: service),
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
+        ChangeNotifierProvider<LabelRepository>.value(
+          value: InMemoryLabelStore(
+            targets: {
+              LabelTargetKind.service: LabelTargetBinding(
+                snapshot: service.labelSnapshot,
+                attach: (_, _) async {},
+              ),
+            },
+          ),
+        ),
+        Provider<PrintServer>.value(
+          value: lastPrinter = RecordingPrintServer(),
+        ),
       ],
       child: MaterialApp(home: screen),
     ),
@@ -422,11 +442,42 @@ void main() {
         'more-edit',
         'more-charge',
         'use-part',
+        'print-sticker',
         'print-job-card',
         'more-return',
       ]) {
         expect(find.byKey(Key(key)), findsOneWidget, reason: key);
       }
+    });
+
+    testWidgets('Print sticker sends the repair sticker, same number again', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      Future<void> printIt() async {
+        await reveal(tester, find.byKey(const Key('repair-more')));
+        await tester.tap(find.byKey(const Key('repair-more')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('print-sticker')));
+        await tester.pumpAndSettle();
+      }
+
+      await printIt();
+      final job = lastPrinter.jobs.single;
+      expect(job.use, StickerUse.repair);
+      expect(job.jobNumber, 'SO-20260304-001');
+      expect(job.customer, 'Ramesh K');
+      expect(job.device, 'Samsung Galaxy M14');
+      expect(job.problem, 'Not charging');
+      expect(job.due, isNotNull);
+
+      await printIt();
+      expect(lastPrinter.jobs, hasLength(2));
+      expect(lastPrinter.jobs.last.number, job.number);
     });
 
     testWidgets('a handed-back repair: print the final bill, rating in More', (

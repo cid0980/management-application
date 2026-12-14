@@ -16,6 +16,9 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show DateFormat;
+
+import '../../theme/forest.dart';
 
 import '../../widgets/margins.dart';
 
@@ -35,6 +38,7 @@ import '../../widgets/photo_strip.dart' show pickPhotoSource;
 import '../../../data/shop_photos.dart';
 import '../../widgets/shop_photo_image.dart';
 import '../../widgets/photo_viewer.dart';
+import '../../../domain/printing/sticker_layout.dart';
 import '../../../data/print_server.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../data/settings_repository.dart';
@@ -885,6 +889,7 @@ class _PurchaseFormState extends State<PurchaseForm>
               price: stored.askingPrice,
               imei: stored.imei,
               grade: stored.grade ?? '',
+              use: StickerUse.secondHand,
             ),
           );
           // The number is assigned either way: a failed print is not a failed
@@ -992,7 +997,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       context.l10n.wizCondition,
       context.l10n.wizMoney,
       context.l10n.photos,
-      context.l10n.wizDeclaration,
+      // "Sign" on the boards: what happens on this step.
+      context.l10n.wizSign,
     ];
     // The fields take the app's own look (name above a white box), so the
     // form needs no field theme of its own.
@@ -1089,7 +1095,11 @@ class _PurchaseFormState extends State<PurchaseForm>
                                 ),
                               ),
                               const SizedBox(width: 6),
-                              const Icon(SolarIconsOutline.arrowRight),
+                              // A chevron, as on the boards.
+                              const Icon(
+                                SolarIconsOutline.altArrowRight,
+                                size: 18,
+                              ),
                             ],
                           ),
                         ),
@@ -1099,43 +1109,64 @@ class _PurchaseFormState extends State<PurchaseForm>
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        children: [
-                          FormBackCircle(onPressed: () => _goTo(_step - 1)),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(56),
-                                shape: const StadiumBorder(),
-                              ),
-                              onPressed: () => _save(printLabel: false),
-                              child: Text(context.l10n.save),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      // The main one: it puts the phone on the shelf with its
-                      // sticker.
+                      // Option B on the design canvas (owner, 2026-12-14):
+                      // the main one across the width, the rest in one
+                      // even row under it. Every button kept.
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
                           style: _pill,
                           onPressed: () => _save(printLabel: true),
-                          icon: const Icon(SolarIconsOutline.printer),
+                          icon: const Icon(SolarIconsOutline.printer, size: 20),
                           label: Text(context.l10n.saveAndPrintLabel),
                         ),
                       ),
-                      // The same person is selling more than one phone.
-                      if (widget.existing == null)
-                        TextButton.icon(
-                          key: const Key('purchase-save-another'),
-                          onPressed: () =>
-                              _save(printLabel: true, another: true),
-                          icon: const Icon(SolarIconsOutline.addCircle),
-                          label: Text(context.l10n.saveBuyAnotherFromSeller),
-                        ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          FormBackCircle(onPressed: () => _goTo(_step - 1)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton(
+                              style: _outlinePill,
+                              onPressed: () => _save(printLabel: false),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(context.l10n.save),
+                              ),
+                            ),
+                          ),
+                          // The same person is selling more than one phone.
+                          if (widget.existing == null) ...[
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Tooltip(
+                                message: context.l10n.wizSaveBuyAnother,
+                                child: OutlinedButton(
+                                  key: const Key('purchase-save-another'),
+                                  style: _outlinePill,
+                                  onPressed: () =>
+                                      _save(printLabel: true, another: true),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          SolarIconsOutline.addCircle,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(context.l10n.wizBuyAnother),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ],
                   ),
           ),
@@ -1143,6 +1174,12 @@ class _PurchaseFormState extends State<PurchaseForm>
       ),
     );
   }
+
+  static final ButtonStyle _outlinePill = OutlinedButton.styleFrom(
+    minimumSize: const Size.fromHeight(52),
+    shape: const StadiumBorder(),
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+  );
 
   static final ButtonStyle _pill = FilledButton.styleFrom(
     minimumSize: const Size.fromHeight(56),
@@ -1263,6 +1300,8 @@ class _PurchaseFormState extends State<PurchaseForm>
         ]),
       _MoreDetails(
         step: _kSeller,
+        title: context.l10n.wizIdDetails,
+        icon: SolarIconsOutline.userId,
         open: _open.contains(_kSeller),
         onToggle: () => _toggleMore(_kSeller),
         children: [
@@ -1288,10 +1327,11 @@ class _PurchaseFormState extends State<PurchaseForm>
           across: 3,
           prefix: 'step1-idcard',
           keys: const ['front', 'back', 'face'],
+          // The board's short names: three small boxes in a row.
           labels: [
-            context.l10n.idCardFront,
-            context.l10n.idCardBack,
-            context.l10n.sellerLivePhoto,
+            context.l10n.photoIdFront,
+            context.l10n.photoIdBack,
+            context.l10n.photoSeller,
           ],
           values: [..._idCards, _sellerPhoto],
           pick: _photoPicker(),
@@ -1731,8 +1771,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     return [
       _StepTitle(
         icon: SolarIconsOutline.clipboardCheck,
+        showIcon: true,
         title: context.l10n.wizConditionTitle,
-        help: context.l10n.helpChecklist,
       ),
       const SizedBox(height: 12),
       KeyedSubtree(
@@ -1791,10 +1831,14 @@ class _PurchaseFormState extends State<PurchaseForm>
       ),
       const SizedBox(height: 16),
       _Panel([
-        HelpTitle(
-          text: context.l10n.notesFeatures,
-          help: context.l10n.helpGradeDetails,
-          style: theme.textTheme.titleSmall,
+        // A plain heading: the field under it already has this "?", the
+        // same words, so a second one here was a repeat.
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            context.l10n.notesFeatures,
+            style: theme.textTheme.titleSmall,
+          ),
         ),
         if (shown == kGradeA) ...[
           _DateField(
@@ -1835,7 +1879,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   // ── Step 4: the money ──────────────────────────────────────────────────
   List<Widget> _priceStep(Map<String, String> errors, SecondHandDevice device) {
     return [
-      _StepTitle(icon: Icons.currency_rupee, title: context.l10n.wizMoneyTitle),
+      _StepTitle(
+        icon: SolarIconsOutline.wallet,
+        showIcon: true,
+        title: context.l10n.money,
+      ),
       const SizedBox(height: 12),
       // Live, with the repairs in it — the reason to cost repairs here. At
       // the top, so the figure moves under the thumb as the prices are typed
@@ -1906,6 +1954,9 @@ class _PurchaseFormState extends State<PurchaseForm>
             keyboard: TextInputType.number,
             money: true,
           ),
+          // "How" names the Cash / UPI row, as on the board.
+          FieldLabel(context.l10n.wizHow),
+          const SizedBox(height: 6),
           ChoiceRow(
             key: const Key('purchase-pay-method'),
             values: const ['Cash', 'UPI'],
@@ -1971,6 +2022,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       ]),
       _MoreDetails(
         step: _kPrice,
+        title: context.l10n.wizMoreMoney,
         open: _open.contains(_kPrice),
         onToggle: () => _toggleMore(_kPrice),
         children: [
@@ -2018,8 +2070,8 @@ class _PurchaseFormState extends State<PurchaseForm>
               ),
             ),
           if (errors.containsKey('repairs')) _ErrorText(errors['repairs']!),
-          Align(
-            alignment: Alignment.centerLeft,
+          SizedBox(
+            width: double.infinity,
             child: OutlinedButton.icon(
               key: const Key('purchase-add-repair'),
               onPressed: _addRepair,
@@ -2033,7 +2085,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             _HelpSwitch(
               value: _sendToBench,
               title: context.l10n.stillOnTheBench,
-              subtitle: context.l10n.stillOnTheBenchHint,
+              // No line under it (design canvas): its "?" says the same.
               help: context.l10n.helpBench,
               onChanged: (v) {
                 setState(() => _sendToBench = v);
@@ -2062,8 +2114,17 @@ class _PurchaseFormState extends State<PurchaseForm>
     return [
       _StepTitle(
         icon: SolarIconsOutline.camera,
-        title: context.l10n.wizPhotosTitle,
+        showIcon: true,
+        title: context.l10n.wizPhotosHeading,
         help: context.l10n.helpPhotos,
+      ),
+      // How far along, and which one is a must (board Buy-5).
+      Text(
+        context.l10n.wizPhotosTaken(
+          _photos.where((p) => p.isNotEmpty).length,
+          _photos.length,
+        ),
+        style: const TextStyle(fontSize: 12.5, color: Forest.ink600),
       ),
       const SizedBox(height: 12),
       _PhotoGrid(
@@ -3066,116 +3127,131 @@ class _GradePicker extends StatelessWidget {
 
     // Board Buy-3: the letter big on lime, "Grade B" beside it, and the
     // four letters in one grey track to choose another by hand.
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.fieldBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: shown == kGradeA || shown == kGradeB
-                      ? AppTheme.lime
-                      : colourOf(shown),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  shown,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: shown == kGradeA || shown == kGradeB
-                        ? AppTheme.text
-                        : Colors.white,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${context.l10n.gradeTitle} $shown',
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      manual
-                          ? context.l10n.gradeManual
-                          : context.l10n.gradeAuto,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    Text(
-                      faults.isEmpty
-                          ? context.l10n.noFaults
-                          : context.l10n.faultsFound(faults.join(', ')),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: faults.isEmpty ? c.good : c.stop,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              HelpButton(
-                title: context.l10n.gradeTitle,
-                body: context.l10n.helpGrade,
-              ),
-            ],
+    // One "?" for the step, pinned in the card's top-right corner (design
+    // canvas, owner 2026-12-14). It says what the grade is and how the checks
+    // below make it, so the heading needs none of its own.
+    return Stack(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppTheme.fieldBorder),
           ),
-          const SizedBox(height: 12),
-          // To choose a different grade by hand.
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEFF2EC),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Row(
-              children: [
-                for (final g in kGradeOrder)
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: shown == kGradeA || shown == kGradeB
+                          ? AppTheme.lime
+                          : colourOf(shown),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      shown,
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: shown == kGradeA || shown == kGradeB
+                            ? AppTheme.text
+                            : Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Material(
-                      color: shown == g ? AppTheme.text : Colors.transparent,
-                      borderRadius: BorderRadius.circular(19),
-                      child: InkWell(
-                        key: Key('grade-$g'),
-                        borderRadius: BorderRadius.circular(19),
-                        onTap: () => onPick(g),
-                        child: Container(
-                          height: 38,
-                          alignment: Alignment.center,
-                          child: Text(
-                            g,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: shown == g
-                                  ? const Color(0xFFF4F7F2)
-                                  : AppTheme.textSecondary,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${context.l10n.gradeTitle} $shown',
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          manual
+                              ? context.l10n.gradeManual
+                              : context.l10n.gradeAuto,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        Text(
+                          faults.isEmpty
+                              ? context.l10n.noFaults
+                              : context.l10n.faultsFound(faults.join(', ')),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: faults.isEmpty ? c.good : c.stop,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Room for the "?" in the corner.
+                  const SizedBox(width: 26),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // To choose a different grade by hand.
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF2EC),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Row(
+                  children: [
+                    for (final g in kGradeOrder)
+                      Expanded(
+                        child: Material(
+                          color: shown == g
+                              ? AppTheme.text
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(19),
+                          child: InkWell(
+                            key: Key('grade-$g'),
+                            borderRadius: BorderRadius.circular(19),
+                            onTap: () => onPick(g),
+                            child: Container(
+                              height: 38,
+                              alignment: Alignment.center,
+                              child: Text(
+                                g,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: shown == g
+                                      ? const Color(0xFFF4F7F2)
+                                      : AppTheme.textSecondary,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        Positioned(
+          top: 6,
+          right: 6,
+          child: HelpButton(
+            title: context.l10n.gradeTitle,
+            body: '${context.l10n.helpGrade}\n\n${context.l10n.helpChecklist}',
+          ),
+        ),
+      ],
     );
   }
 }
@@ -3219,7 +3295,14 @@ class _DateTile extends StatelessWidget {
           prefixIcon: boxIcon(const Icon(SolarIconsOutline.calendar)),
           suffixIcon: boxIcon(HelpButton(title: label, body: help)),
         ),
-        child: Text(formatDay(value), style: theme.textTheme.bodyLarge),
+        // "Mon 7 Dec 2026" on the board: the day of the week helps.
+        child: Text(
+          DateFormat(
+            'EEE d MMM y',
+            Localizations.localeOf(context).toLanguageTag(),
+          ).format(value),
+          style: theme.textTheme.bodyLarge,
+        ),
       ),
     );
   }
@@ -3250,7 +3333,7 @@ class _DateField extends StatelessWidget {
         controller: controller,
         readOnly: true,
         decoration: InputDecoration(
-          labelText: label,
+          label: FieldLabel(label),
           prefixIcon: boxIcon(const Icon(SolarIconsOutline.calendar)),
           suffixIcon: boxIcon(
             controller.text.isEmpty
@@ -3890,18 +3973,30 @@ class _Swatch extends StatelessWidget {
 
 /// The step's one question, in plain words, big.
 class _StepTitle extends StatelessWidget {
-  const _StepTitle({required this.icon, required this.title, this.help});
+  const _StepTitle({
+    required this.icon,
+    required this.title,
+    this.help,
+    this.showIcon = false,
+  });
 
-  /// Kept for the call sites; the boards show no mark before the question.
   final IconData icon;
   final String title;
   final String? help;
+
+  /// The boards put a small mark before the title from step 3 on; steps 1
+  /// and 2 ask a question with none.
+  final bool showIcon;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 4, bottom: 4),
     child: Row(
       children: [
+        if (showIcon) ...[
+          Icon(icon, size: 20, color: Forest.ink900),
+          const SizedBox(width: 8),
+        ],
         Expanded(
           child: Text(
             title,
@@ -3943,6 +4038,8 @@ class _MoreDetails extends StatelessWidget {
     required this.open,
     required this.onToggle,
     required this.children,
+    this.title,
+    this.icon,
   });
 
   final int step;
@@ -3950,42 +4047,53 @@ class _MoreDetails extends StatelessWidget {
   final VoidCallback onToggle;
   final List<Widget> children;
 
+  /// The board's name for what is folded here ("ID details (optional)").
+  /// Null keeps the general "Add more details" / "Hide extra details".
+  final String? title;
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final words =
+        title ??
+        (open ? context.l10n.wizHideDetails : context.l10n.wizMoreDetails);
+    // One white card: the row on top, the fields inside it when open
+    // (boards, owner 2026-12-14).
     return Padding(
       padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Material(
-            color: theme.colorScheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(
+      child: Material(
+        color: Forest.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0xFFDDE3D8)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
               key: Key('more-$step'),
-              borderRadius: BorderRadius.circular(16),
               onTap: onToggle,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+                padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
                 child: Row(
                   children: [
                     Icon(
-                      open
-                          ? SolarIconsOutline.minusCircle
-                          : SolarIconsOutline.addCircle,
-                      color: theme.colorScheme.secondary,
+                      icon ??
+                          (open
+                              ? SolarIconsOutline.minusCircle
+                              : SolarIconsOutline.addCircle),
+                      size: 20,
+                      color: Forest.ink900,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        open
-                            ? context.l10n.wizHideDetails
-                            : context.l10n.wizMoreDetails,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: theme.colorScheme.primary,
+                        words,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Forest.ink900,
                         ),
                       ),
                     ),
@@ -3993,19 +4101,20 @@ class _MoreDetails extends StatelessWidget {
                       open
                           ? SolarIconsOutline.altArrowUp
                           : SolarIconsOutline.altArrowDown,
-                      color: theme.colorScheme.primary,
+                      size: 20,
+                      color: Forest.ink900,
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-          if (open)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: _Panel(children),
-            ),
-        ],
+            if (open)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
+                child: _Panel(children),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -4017,14 +4126,12 @@ class _HelpSwitch extends StatelessWidget {
   const _HelpSwitch({
     required this.value,
     required this.title,
-    required this.subtitle,
     required this.help,
     required this.onChanged,
   });
 
   final bool value;
   final String title;
-  final String subtitle;
   final String help;
   final ValueChanged<bool> onChanged;
 
@@ -4037,7 +4144,6 @@ class _HelpSwitch extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             value: value,
             title: Text(title),
-            subtitle: Text(subtitle),
             onChanged: onChanged,
           ),
         ),

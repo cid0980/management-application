@@ -90,7 +90,7 @@ void main() {
       final printer = ShopPrintServer(
         prefs: await _bluetoothPrefs(),
         bluetooth: bluetooth,
-        sticker: () => layout,
+        sticker: (_) => layout,
         shopName: () => 'French Mobiles',
       );
       await printer.printLabel(job);

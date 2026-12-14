@@ -201,26 +201,57 @@ class PrintLookStore extends ChangeNotifier {
   static const _stickerKey = 'print.sticker';
   static const _stickerSavedKey = 'print.sticker.saved';
 
-  /// THE STICKER EVERY PHONE PRINTS: the owner's canvas layout once saved,
-  /// before that the older column design turned into one.
-  StickerLayout sticker() =>
-      StickerLayout.decode(_str(_stickerKey)) ??
-      StickerLayout.fromDesign(labelCurrent());
+  /// Where each kind's layout is kept. The product sticker keeps the key the
+  /// shop's one sticker always had, so a shop's saved design stays put.
+  static String _keyFor(StickerUse use) => switch (use) {
+    StickerUse.product => _stickerKey,
+    StickerUse.secondHand => 'print.sticker.secondHand',
+    StickerUse.repair => 'print.sticker.repair',
+  };
 
-  /// Whether the owner has saved a canvas layout.
-  bool get stickerSaved => _has(_stickerKey);
+  static String _savedKeyFor(StickerUse use) =>
+      use == StickerUse.product ? _stickerSavedKey : '${_keyFor(use)}.saved';
 
-  /// When the layout in force was saved (null: never).
-  DateTime? stickerSavedAt() {
-    final ms = _int(_stickerSavedKey);
+  /// THE STICKER EVERY PHONE PRINTS for [use]: the owner's layout for it
+  /// once saved. Before that a second-hand phone prints what the shop's one
+  /// sticker was (so nothing changes until the owner changes it), a repair
+  /// its ready layout, and a product the older column design.
+  StickerLayout sticker([StickerUse use = StickerUse.product]) {
+    final own = StickerLayout.decode(_str(_keyFor(use)));
+    if (own != null) return own;
+    return switch (use) {
+      StickerUse.repair => StickerLayout.standardRepair(),
+      StickerUse.secondHand => sticker(),
+      StickerUse.product => StickerLayout.fromDesign(labelCurrent()),
+    };
+  }
+
+  /// Whether the owner has saved a layout for [use].
+  bool stickerSavedFor(StickerUse use) => _has(_keyFor(use));
+
+  /// Whether the owner has saved a canvas layout (the product sticker).
+  bool get stickerSaved => stickerSavedFor(StickerUse.product);
+
+  /// When the layout in force for [use] was saved (null: never).
+  DateTime? stickerSavedAt([StickerUse use = StickerUse.product]) {
+    final ms = _int(_savedKeyFor(use));
     return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
   }
 
-  /// Saves [layout] for the whole shop.
-  Future<void> saveSticker(StickerLayout layout, {DateTime? now}) async {
-    await _put(_stickerKey, layout.encode());
+  /// Saves [layout] for the whole shop, as the [use] sticker.
+  Future<void> saveSticker(
+    StickerLayout layout, {
+    StickerUse use = StickerUse.product,
+    DateTime? now,
+  }) async {
+    // The second-hand sticker follows the product one only until either is
+    // changed: it keeps today's design when the product one moves on.
+    if (use == StickerUse.product && !stickerSavedFor(StickerUse.secondHand)) {
+      await _put(_keyFor(StickerUse.secondHand), sticker().encode());
+    }
+    await _put(_keyFor(use), layout.encode());
     await _put(
-      _stickerSavedKey,
+      _savedKeyFor(use),
       (now ?? DateTime.now()).millisecondsSinceEpoch,
     );
   }

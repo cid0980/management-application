@@ -4,12 +4,14 @@ import 'package:fm_shop/data/printing/print_look_store.dart';
 import 'package:fm_shop/domain/printing/sticker_layout.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/settings/sticker_editor.dart';
+import 'package:fm_shop/ui/screens/settings/sticker_kinds.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<PrintLookStore> _pump(
   WidgetTester tester, {
   Size screen = const Size(420, 1800),
+  Widget page = const StickerEditorPage(),
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = screen;
@@ -19,10 +21,10 @@ Future<PrintLookStore> _pump(
   await tester.pumpWidget(
     ChangeNotifierProvider<PrintLookStore>.value(
       value: store,
-      child: const MaterialApp(
+      child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: StickerEditorPage()),
+        home: Scaffold(body: page),
       ),
     ),
   );
@@ -38,6 +40,61 @@ Future<void> _tap(WidgetTester tester, Key key) async {
 }
 
 void main() {
+  testWidgets('the page lists the three stickers', (tester) async {
+    await _pump(tester, page: const StickerKindsPage());
+    for (final u in StickerUse.values) {
+      expect(find.byKey(Key('stk-kind-${u.name}')), findsOneWidget);
+    }
+    expect(find.text('Repair sticker'), findsOneWidget);
+    expect(find.text('Ready design, not changed yet'), findsNWidgets(3));
+  });
+
+  testWidgets('the repair sticker offers the job\'s parts and saves apart', (
+    tester,
+  ) async {
+    final store = await _pump(
+      tester,
+      page: const StickerEditorPage(use: StickerUse.repair),
+    );
+    await _tap(tester, const Key('stk-add'));
+    expect(find.byKey(const Key('stk-add-customer')), findsOneWidget);
+    expect(find.byKey(const Key('stk-add-due')), findsOneWidget);
+    expect(find.byKey(const Key('stk-add-imei')), findsNothing);
+    await _tap(tester, const Key('stk-add-customerPhone'));
+    await _tap(tester, const Key('stk-save'));
+    expect(store.stickerSavedFor(StickerUse.repair), isTrue);
+    expect(store.stickerSaved, isFalse);
+    expect(
+      store.sticker(StickerUse.repair).items.map((i) => i.field),
+      contains(StickerField.customerPhone),
+    );
+  });
+
+  testWidgets('a logo part: how dark and which colours', (tester) async {
+    await _pump(tester);
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-logo'));
+    expect(find.byKey(const Key('stk-details')), findsOneWidget);
+    await _tap(tester, const Key('stk-shade-2'));
+    await _tap(tester, const Key('stk-invert-1'));
+    final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
+    final logo = (state.draftForTest as StickerLayout).items.last;
+    expect(logo.kind, StickerKind.logo);
+    expect(logo.shade, 1);
+    expect(logo.invert, isTrue);
+  });
+
+  testWidgets('the shop phone can have words before it', (tester) async {
+    await _pump(tester);
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-shopPhone'));
+    await _tap(tester, const Key('stk-phone-as-1'));
+    final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
+    final phone = (state.draftForTest as StickerLayout).items.last;
+    expect(phone.field, StickerField.shopPhone);
+    expect(phone.text, 'Ph ');
+  });
+
   testWidgets('nothing changes for others until Save for everyone', (
     tester,
   ) async {

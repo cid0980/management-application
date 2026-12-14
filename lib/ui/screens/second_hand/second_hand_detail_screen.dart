@@ -28,6 +28,7 @@ import '../../widgets/shop_ui.dart';
 import '../../../domain/inventory/stock_list.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/empty_state.dart';
+import '../../../domain/printing/sticker_layout.dart';
 import '../../../data/print_server.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/purchase_costing.dart';
@@ -674,6 +675,7 @@ class _Actions extends StatelessWidget {
         price: view?.price ?? device.askingPrice,
         imei: device.imei,
         grade: device.grade ?? '',
+        use: StickerUse.secondHand,
       ),
     );
 

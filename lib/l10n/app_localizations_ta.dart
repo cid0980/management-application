@@ -2375,7 +2375,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get helpWhatIsThis => 'இது என்ன?';
 
   @override
-  String get helpGotIt => 'புரிந்தது';
+  String get helpGotIt => 'சரி, புரிந்தது';
 
   @override
   String get fieldVariant => 'சேமிப்பு / RAM';
@@ -9246,4 +9246,144 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get deleteConfirmWithGoogle =>
       'நிரந்தரமாக நீக்கு என்பதைத் தட்டி, உறுதிசெய்ய உங்கள் Google கணக்கைத் தேர்வுசெய்யவும்.';
+
+  @override
+  String get wizIdDetails => 'அடையாள விவரங்கள் (விருப்பம்)';
+
+  @override
+  String get wizMoreMoney => 'மேலும்: பழுது செலவு, மற்ற செலவு';
+
+  @override
+  String get photoIdFront => 'அடையாளம் முன்';
+
+  @override
+  String get photoIdBack => 'அடையாளம் பின்';
+
+  @override
+  String get photoSeller => 'விற்பவர்';
+
+  @override
+  String get wizSign => 'கையொப்பம்';
+
+  @override
+  String get wizPhotosHeading => 'போனின் படங்கள்';
+
+  @override
+  String wizPhotosTaken(int taken, int total) {
+    return '$total இல் $taken எடுக்கப்பட்டது · முன் பக்கம் தேவை, மற்றவை போன் திரும்பி வந்தால் உதவும்.';
+  }
+
+  @override
+  String get wizHow => 'எப்படி';
+
+  @override
+  String get wizSaveBuyAnother => 'சேமி, அச்சிடு & இன்னொன்று வாங்கு';
+
+  @override
+  String get wizBuyAnother => 'இன்னொன்று வாங்கு';
+
+  @override
+  String get stkNoLogoTitle => 'கடை லோகோ இன்னும் இல்லை';
+
+  @override
+  String get stkNoLogoBody =>
+      'அமைப்புகள் › பில் மற்றும் அச்சு விவரங்களில் உங்கள் லோகோவை ஒருமுறை சேர்க்கவும். அது பில்களில் அச்சாகும், ஒவ்வொரு ஸ்டிக்கரிலும் போடலாம்.';
+
+  @override
+  String get stkAddLogo => 'லோகோ சேர்';
+
+  @override
+  String get stkNotNow => 'இப்போது வேண்டாம்';
+
+  @override
+  String get stkFromShopDetails =>
+      'ஸ்டிக்கர் அச்சாகும்போது கடை விவரங்களிலிருந்து நிரப்பப்படும்.';
+
+  @override
+  String get stkShowAs => 'இப்படிக் காட்டு';
+
+  @override
+  String get stkShopLogo => 'கடை லோகோ';
+
+  @override
+  String get stkLogoFrom =>
+      'அமைப்புகள் › பில் மற்றும் அச்சு விவரங்களில் உள்ள லோகோ, கருப்பு வெள்ளையில் அச்சாகும்.';
+
+  @override
+  String get stkHowDark => 'எவ்வளவு கருமை';
+
+  @override
+  String get stkLighter => 'வெளிர்';
+
+  @override
+  String get stkDarker => 'கருமை';
+
+  @override
+  String get stkNormal => 'வழக்கம்';
+
+  @override
+  String get stkColours => 'நிறங்கள்';
+
+  @override
+  String get stkWhiteOnBlack => 'கருப்பில் வெள்ளை';
+
+  @override
+  String get stkBlackOnWhite => 'வெள்ளையில் கருப்பு';
+
+  @override
+  String get stkDragCorner => 'அல்லது ஸ்டிக்கரில் ஒரு மூலையை இழுக்கவும்.';
+
+  @override
+  String get stkProductName => 'பொருள் பெயர்';
+
+  @override
+  String get stkJobNumber => 'வேலை எண்';
+
+  @override
+  String get stkCustomer => 'வாடிக்கையாளர் பெயர்';
+
+  @override
+  String get stkCustomerPhone => 'வாடிக்கையாளர் தொலைபேசி';
+
+  @override
+  String get stkPhoneModel => 'போன் மாடல்';
+
+  @override
+  String get stkProblem => 'பிரச்சனை';
+
+  @override
+  String get stkDueDate => 'தர வேண்டிய தேதி';
+
+  @override
+  String get stkKindsHint =>
+      'ஒவ்வொரு ஸ்டிக்கருக்கும் தனி வடிவம். மாற்ற ஒன்றைத் தட்டவும்.';
+
+  @override
+  String get stkUseProduct => 'பொருள் ஸ்டிக்கர்';
+
+  @override
+  String get stkUseProductSub => 'உபகரணங்கள் மற்றும் பொருட்கள்';
+
+  @override
+  String get stkUseSecondHand => 'பழைய போன் ஸ்டிக்கர்';
+
+  @override
+  String get stkUseSecondHandSub => 'நீங்கள் வாங்கி விற்கும் போன்கள்';
+
+  @override
+  String get stkUseRepair => 'பழுது ஸ்டிக்கர்';
+
+  @override
+  String get stkUseRepairSub => 'பழுதுக்கு விட்ட போனில் ஒட்டப்படும்';
+
+  @override
+  String stkSavedOn(String date) {
+    return '$date அன்று சேமித்தது';
+  }
+
+  @override
+  String get stkReadyDesign => 'தயார் வடிவம், இன்னும் மாற்றவில்லை';
+
+  @override
+  String get printRepairSticker => 'ஸ்டிக்கர் அச்சிடு';
 }

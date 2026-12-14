@@ -55,23 +55,16 @@ class ImeiScanButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A round forest button inside the box, the mark in lime (the boards).
-    return Padding(
-      padding: const EdgeInsets.only(right: 5),
-      child: IconButton.filled(
-        key: const Key('imei-scan'),
-        tooltip: context.l10n.imeiScanTitle,
-        style: IconButton.styleFrom(
-          backgroundColor: const Color(0xFF102418),
-          foregroundColor: const Color(0xFF9FE870),
-          fixedSize: const Size(36, 36),
-          minimumSize: const Size(36, 36),
-          padding: EdgeInsets.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        icon: const Icon(SolarIconsOutline.qrCode, size: 20),
-        onPressed: () => _scan(context),
+    // The same plain scanner mark as the Serial box: one look for every
+    // scan button inside a field (owner, 2026-12-14).
+    return IconButton(
+      key: const Key('imei-scan'),
+      tooltip: context.l10n.imeiScanTitle,
+      icon: Icon(
+        SolarIconsOutline.scanner,
+        color: Theme.of(context).colorScheme.primary,
       ),
+      onPressed: () => _scan(context),
     );
   }
 }

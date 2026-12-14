@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/forest.dart';
 
 import '../../l10n/l10n.dart';
 
@@ -46,6 +47,10 @@ class _HelpButtonState extends State<HelpButton> {
   /// bubble never runs off the bottom or under the keyboard.
   bool _above = false;
 
+  /// How far the "?" stands in from the screen's right margin: the bubble
+  /// keeps to the screen and its pointer moves over to the "?" instead.
+  double _shift = 0;
+
   void _toggle() {
     if (_portal.isShowing) {
       _portal.hide();
@@ -54,8 +59,10 @@ class _HelpButtonState extends State<HelpButton> {
     final box = context.findRenderObject() as RenderBox?;
     final screen = MediaQuery.sizeOf(context).height;
     if (box != null && box.hasSize) {
-      final y = box.localToGlobal(Offset.zero).dy;
-      _above = y > screen / 2;
+      final at = box.localToGlobal(Offset.zero);
+      _above = at.dy > screen / 2;
+      final width = MediaQuery.sizeOf(context).width;
+      _shift = ((width - 16) - (at.dx + box.size.width)).clamp(0.0, width);
     }
     _portal.show();
     setState(() {});
@@ -111,6 +118,7 @@ class _HelpButtonState extends State<HelpButton> {
             overlayChildBuilder: (overlay) => _Bubble(
               link: _link,
               above: _above,
+              shift: _shift,
               title: widget.title,
               body: widget.body,
               onClose: _portal.hide,
@@ -127,6 +135,7 @@ class _Bubble extends StatelessWidget {
   const _Bubble({
     required this.link,
     required this.above,
+    required this.shift,
     required this.title,
     required this.body,
     required this.onClose,
@@ -134,14 +143,90 @@ class _Bubble extends StatelessWidget {
 
   final LayerLink link;
   final bool above;
+  final double shift;
   final String title;
   final String body;
   final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final width = (MediaQuery.sizeOf(context).width - 32).clamp(0.0, 320.0);
+    final width = (MediaQuery.sizeOf(context).width - 32).clamp(0.0, 360.0);
+    // The pointer sits under the "?": its centre is 18 from the button's
+    // right edge, and the bubble lines up with that edge.
+    final pointer = Padding(
+      padding: EdgeInsets.only(right: 11 + shift),
+      child: const CustomPaint(size: Size(14, 7), painter: _Pointer()),
+    );
+    final card = Container(
+      width: width,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: Forest.forest900,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                SolarIconsOutline.lightbulb,
+                size: 18,
+                color: Forest.lime,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: Forest.onForest,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            body,
+            style: const TextStyle(
+              color: Forest.onForestMuted,
+              fontSize: 13.5,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Closes it, as a tap anywhere does: the button says so.
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: Forest.lime,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                context.l10n.helpGotIt,
+                style: const TextStyle(
+                  color: Forest.forest900,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
     return Stack(
       children: [
         // Any tap outside the bubble closes it, and is swallowed: a tap meant
@@ -156,57 +241,20 @@ class _Bubble extends StatelessWidget {
           link: link,
           showWhenUnlinked: false,
           targetAnchor: above ? Alignment.topRight : Alignment.bottomRight,
+          offset: Offset(shift, 0),
           followerAnchor: above ? Alignment.bottomRight : Alignment.topRight,
           child: GestureDetector(
             onTap: onClose,
-            // Soft teal with dark blue text: the system's colour for a tip.
+            // The boards' tip: forest card, light words, a lime "Got it",
+            // and a small point up to the "?" it belongs to.
             child: Material(
-              color: theme.colorScheme.secondaryContainer,
-              elevation: 6,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: BorderSide(color: theme.colorScheme.secondary),
-              ),
-              child: Container(
-                width: width,
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          SolarIconsOutline.lightbulb,
-                          size: 20,
-                          color: theme.colorScheme.secondary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          SolarIconsOutline.closeCircle,
-                          size: 18,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      body,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
+              type: MaterialType.transparency,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: above
+                    ? [card, RotatedBox(quarterTurns: 2, child: pointer)]
+                    : [pointer, card],
               ),
             ),
           ),
@@ -214,6 +262,24 @@ class _Bubble extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The little triangle from the bubble up to its "?".
+class _Pointer extends CustomPainter {
+  const _Pointer();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, size.height)
+      ..lineTo(size.width / 2, 0)
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = Forest.forest900);
+  }
+
+  @override
+  bool shouldRepaint(_Pointer old) => false;
 }
 
 /// A section or row title with its "?" beside it, for the things that are not
