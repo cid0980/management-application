@@ -400,5 +400,25 @@ void main() {
       );
       expect(validateOrder(order).errors, contains('receivedAt'));
     });
+
+    test('a job taken in during the last minute of today still saves', () {
+      final now = DateTime.now();
+      final lastMinute = DateTime(now.year, now.month, now.day, 23, 59, 30);
+      final order = _o('n').copyWith(
+        receivedAt: lastMinute,
+        expectedCompletionAt: lastMinute.add(const Duration(days: 2)),
+      );
+      expect(validateOrder(order).errors, isNot(contains('receivedAt')));
+    });
+
+    test('midnight tonight is already a day still to come', () {
+      final now = DateTime.now();
+      final midnight = DateTime(now.year, now.month, now.day + 1);
+      final order = _o('n').copyWith(
+        receivedAt: midnight,
+        expectedCompletionAt: midnight.add(const Duration(days: 2)),
+      );
+      expect(validateOrder(order).errors, contains('receivedAt'));
+    });
   });
 }

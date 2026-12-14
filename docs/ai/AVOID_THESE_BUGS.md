@@ -110,6 +110,10 @@
 - Money is reported on the day it actually moved, not on a date field the user
   can edit later.
 - Show and compare dates in the user's local time.
+- "Not on a day still to come" means **before the start of tomorrow**, not
+  "before 23:59": the latter refuses everything done in the last minute of
+  the day. Compare with `DateTime(y, m, d + 1)` (exclusive), never a
+  23:59 time. A test that runs near midnight is how this shows up.
 
 ## 4. Identifiers (phone, email, IMEI/serial, codes)
 
@@ -742,3 +746,4 @@ For **every bug** you fixed:
 | A tour step could not be finished: its Next button was below the screen | §17 place overlays by measured height, test that the button is on screen |
 | A redesigned page downloaded every photo on opening, though photos wait for a tap everywhere else | §15 a new look keeps the old rules |
 | A fold-back arrow drawn over an open card covered the card's Show button | §15 nothing laid over a card's corner |
+| A repair taken in at 23:59 could not be saved: "came in on a day still to come" was checked against 23:59:00 | §3 the day ends at the start of tomorrow |
