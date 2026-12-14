@@ -18,6 +18,7 @@ import '../common/phone.dart';
 import '../common/search.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
 import '../sales/sale.dart' show Collection;
+import '../sales/payment_methods.dart';
 import 'order_state.dart';
 
 class ServiceOrder {
@@ -432,9 +433,7 @@ class ServiceOrder {
         : const [],
     finalPrice: map['finalPrice'] == null ? null : asAmount(map['finalPrice']),
     advancePaid: asAmount(map['advancePaid']),
-    advanceMethod: _str(map['advanceMethod']).isEmpty
-        ? 'Cash'
-        : _str(map['advanceMethod']),
+    advanceMethod: canonicalMethod(map['advanceMethod']),
     pickupPayment: map['pickupPayment'] is Map
         ? Collection.fromMap(
             Map<String, Object?>.from(map['pickupPayment'] as Map),

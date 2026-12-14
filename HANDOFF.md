@@ -220,6 +220,14 @@ Done and pushed (newest first):
   again). Each now reads its status without case or spaces and keeps this
   build's spelling; a status nobody knows stays as written (a bill: draft).
   Tests: `test/domain/stored_status_test.dart`.
+- Payment methods too (2026-12-14): a method stored as "cash", " UPI " or
+  "bajaj finance" fell outside the Cash/UPI figures, and a financed bill
+  read as owed by the customer (Due Payments). `canonicalMethod`
+  (`lib/domain/sales/payment_methods.dart`) reads every stored method in
+  this build's spelling: bills and their payments, repair advances,
+  expenses, payments to sellers and suppliers, salary advances and months
+  ("carried" stays Carried). A method the shop added is kept as written.
+  Tests: `test/domain/stored_method_test.dart`.
 - "Returned" has one door (2026-12-14): the repair store refuses
   `setStatus(…, 'Returned')`, and a save cannot turn an open job Returned,
   in both the phone store and the Firestore store. Only `markReturned`

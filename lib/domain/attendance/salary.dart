@@ -21,6 +21,7 @@ import '../inventory/purchase_costing.dart' show asAmount;
 import '../shops/membership.dart';
 import 'attendance_rules.dart';
 import 'day_sheet.dart';
+import '../sales/payment_methods.dart';
 
 enum PayBasis { monthly, daily, hourly }
 
@@ -250,7 +251,7 @@ class SalaryAdvance {
         uid: (m['uid'] ?? '').toString(),
         amount: asAmount(m['amount']),
         at: normalizeDate(m['at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
-        method: (m['method'] ?? 'Cash').toString(),
+        method: canonicalMethod(m['method']),
         note: (m['note'] ?? '').toString(),
         by: (m['by'] ?? '').toString(),
         expenseId: (m['expenseId'] ?? '').toString(),
@@ -414,7 +415,7 @@ class SalaryMonth {
       net: asAmount(m['net']),
       status: m['status'] == 'paid' ? SalaryStatus.paid : SalaryStatus.draft,
       paidAt: normalizeDate(m['paidAt']),
-      method: (m['method'] ?? '').toString(),
+      method: canonicalMethod(m['method'], empty: '', also: const [kCarried]),
       expenseId: (m['expenseId'] ?? '').toString(),
     );
   }

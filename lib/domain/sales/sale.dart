@@ -284,7 +284,7 @@ class Sale {
               if (e is Map) SaleItem.fromMap(Map<String, Object?>.from(e)),
           ]
         : const [],
-    paymentMethod: (map['paymentMethod'] ?? 'Cash').toString().trim(),
+    paymentMethod: canonicalMethod(map['paymentMethod']),
     amountPaid: asAmount(map['amountPaid']),
     walletUsed: asAmount(map['walletUsed']),
     paidBy: map['paidBy'] is Map
@@ -544,7 +544,7 @@ class Collection {
 
   factory Collection.fromMap(Map<String, Object?> m) => Collection(
     amount: asAmount(m['amount']),
-    method: (m['method'] ?? 'Cash').toString(),
+    method: canonicalMethod(m['method']),
     at: normalizeDate(m['at']),
   );
 

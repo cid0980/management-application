@@ -18,6 +18,7 @@ import 'condition_grade.dart';
 import 'imei.dart';
 import 'purchase_costing.dart';
 import 'stock_state.dart' as stock;
+import '../sales/payment_methods.dart';
 
 /// How the device was locked when it came in — the same vocabulary the service
 /// intake uses, because it is the same question.
@@ -434,7 +435,7 @@ class SecondHandDevice {
       otherCost: asAmount(map['otherCost']),
       askingPrice: asAmount(map['askingPrice'] ?? map['sellingPrice']),
       soldPrice: map['soldPrice'] == null ? null : asAmount(map['soldPrice']),
-      soldMethod: (map['soldMethod'] ?? '').toString(),
+      soldMethod: canonicalMethod(map['soldMethod'], empty: ''),
       photos: _strings(map['photos']),
       idCardPhotos: _strings(map['idCardPhotos']),
       extraIds: [
@@ -540,7 +541,7 @@ class SellerPayment {
 
   factory SellerPayment.fromMap(Map<String, Object?> m) => SellerPayment(
     amount: asAmount(m['amount']),
-    method: (m['method'] ?? 'Cash').toString(),
+    method: canonicalMethod(m['method']),
     at: normalizeDate(m['at']),
   );
 
