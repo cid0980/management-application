@@ -5377,6 +5377,10 @@
   "btPermission": "Allow Bluetooth for this app, then print again.",
   "btConnect": "Could not reach the printer. Is it on and near the phone?",
   "btWrite": "The printer did not take the label. Check the sticker roll and try again.",
+  "btNiimbotChip": "This printer prints only on NIIMBOT rolls with a chip. Put in a NIIMBOT or NIIMBOT-compatible roll and try again.",
+  "@btNiimbotChip": {
+    "description": "Label printer error"
+  },
   "setGroupShop": "Shop",
   "setGroupLists": "Phones & stock lists",
   "setGroupRepairs": "Repairs",

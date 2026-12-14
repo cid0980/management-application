@@ -253,16 +253,25 @@ class StickerBitmap {
 /// its stickers, e.g. 28 mm on a 30 mm roll). A taller design is shrunk evenly
 /// to that height and centred across, as the printer maker's app does, so
 /// nothing runs over the gap onto the next sticker.
+///
+/// [fitWidthMm]: the width of the sticker on the roll (a NIIMBOT B1 reads it
+/// off the roll's chip). A wider design is shrunk evenly to it, the same way.
 Future<StickerBitmap> renderSticker(
   StickerLayout layout,
   StickerData data, {
   double? fitHeightMm,
+  double? fitWidthMm,
 }) async {
   final w = (layout.widthMm * kDot).round();
-  final fit =
-      fitHeightMm != null && fitHeightMm > 0 && fitHeightMm < layout.heightMm
-      ? fitHeightMm / layout.heightMm
-      : 1.0;
+  var fit = 1.0;
+  if (fitHeightMm != null && fitHeightMm > 0 && fitHeightMm < layout.heightMm) {
+    fit = fitHeightMm / layout.heightMm;
+  }
+  if (fitWidthMm != null &&
+      fitWidthMm > 0 &&
+      fitWidthMm / layout.widthMm < fit) {
+    fit = fitWidthMm / layout.widthMm;
+  }
   final h = (layout.heightMm * fit * kDot).round();
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec);

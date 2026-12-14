@@ -4909,6 +4909,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'பிரிண்டர் லேபிளை ஏற்கவில்லை. ஸ்டிக்கர் ரோலைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
+  String get btNiimbotChip =>
+      'இந்த பிரிண்டர் சிப் உள்ள NIIMBOT ரோலில் மட்டுமே அச்சிடும். NIIMBOT அல்லது NIIMBOT-க்கு ஏற்ற ரோலைப் போட்டு மீண்டும் முயற்சிக்கவும்.';
+
+  @override
   String get setGroupShop => 'கடை';
 
   @override

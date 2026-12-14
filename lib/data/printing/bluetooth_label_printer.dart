@@ -123,6 +123,9 @@ abstract final class BluetoothPrintError {
   static const connect = 'bt-connect';
   static const write = 'bt-write';
 
+  /// A NIIMBOT B1 with a roll that has no NIIMBOT chip: it prints on no other.
+  static const niimbotNoChip = 'bt-niimbot-chip';
+
   /// No answer in [kBluetoothPrintTimeout]: said, never a box left spinning.
   static const timeout = 'bt-timeout';
 }
@@ -149,7 +152,7 @@ class BluetoothLabelPrinter implements PrintServer {
     this.psfHeaderPause = const Duration(milliseconds: 450),
     Future<List<int>> Function(LabelPrintJob job, LabelPrinterPrefs prefs)?
     encode,
-    Future<List<NiimbotStep>> Function(LabelPrintJob job, LabelPrinterPrefs p)?
+    Future<List<NiimbotStep>> Function(LabelPrintJob job, NiimbotRoll? roll)?
     niimbotEncode,
   }) : link = link ?? PluginBluetoothLink(),
        niimbot = niimbot ?? PluginNiimbotLink(),
@@ -174,11 +177,12 @@ class BluetoothLabelPrinter implements PrintServer {
   encode;
 
   /// The packets for one label on a NIIMBOT (a test gives its own).
-  final Future<List<NiimbotStep>> Function(
-    LabelPrintJob job,
-    LabelPrinterPrefs p,
-  )
+  final Future<List<NiimbotStep>> Function(LabelPrintJob job, NiimbotRoll? roll)
   niimbotEncode;
+
+  /// The roll in the NIIMBOT printer, as it last reported it (null: not
+  /// asked yet, or the printer did not say).
+  NiimbotRoll? niimbotRollNow;
 
   @override
   Future<PrintResult> printLabel(LabelPrintJob job) => _print(job).timeout(
@@ -246,7 +250,24 @@ class BluetoothLabelPrinter implements PrintServer {
     if (!await niimbot.isConnected && !await niimbot.connect(prefs.address)) {
       return const PrintResult.failed(BluetoothPrintError.connect);
     }
-    final steps = await niimbotEncode(job, prefs);
+    if (await niimbot.send(niimbotConnect()) == null) {
+      await niimbot.disconnect();
+      return const PrintResult.failed(BluetoothPrintError.connect);
+    }
+    // The roll's chip first: without one the B1 refuses the job ("RFID
+    // write failed", 0x14), so say so before anything is sent. No answer at
+    // all: carry on, the printer decides.
+    final chip = await niimbot.send(
+      niimbotRfidInfo(),
+      timeout: const Duration(seconds: 6),
+    );
+    if (chip != null && !niimbotHasChip(chip)) {
+      return const PrintResult.failed(BluetoothPrintError.niimbotNoChip);
+    }
+    // The sticker size, off the chip: the design is fitted to it.
+    final paper = await niimbot.send(niimbotPaperInfo());
+    niimbotRollNow = paper == null ? null : niimbotRoll(paper);
+    final steps = await niimbotEncode(job, niimbotRollNow);
     for (final step in steps) {
       if (await niimbot.send(step) == null) {
         // A refusal or no answer: end the job so the printer is not left
@@ -316,13 +337,22 @@ Future<List<int>> stickerBytes(
   };
 }
 
-/// The label as NIIMBOT B1 packets: the design at the B1's head width
-/// (48 mm), the sticker's own height.
+/// The label as NIIMBOT B1 packets. The design keeps its shape and is
+/// shrunk evenly to fit the roll's sticker, when the roll said its size (a
+/// 48 mm head prints at most 48 mm of it); centred across.
 Future<List<NiimbotStep>> niimbotSteps(
   LabelPrintJob job,
-  LabelPrinterPrefs prefs,
+  NiimbotRoll? roll,
 ) async {
-  final bmp = await renderSticker(job.layout, job.data());
+  const headMm = kNiimbotHeadDots / 8;
+  final bmp = await renderSticker(
+    job.layout,
+    job.data(),
+    fitHeightMm: roll?.heightMm,
+    fitWidthMm: roll == null
+        ? null
+        : (roll.widthMm < headMm ? roll.widthMm : headMm),
+  );
   return niimbotSticker(
     bits: bmp.bits,
     widthBytes: bmp.widthBytes,

@@ -8400,6 +8400,12 @@ abstract class AppLocalizations {
   /// **'The printer did not take the label. Check the sticker roll and try again.'**
   String get btWrite;
 
+  /// Label printer error
+  ///
+  /// In en, this message translates to:
+  /// **'This printer prints only on NIIMBOT rolls with a chip. Put in a NIIMBOT or NIIMBOT-compatible roll and try again.'**
+  String get btNiimbotChip;
+
   /// No description provided for @setGroupShop.
   ///
   /// In en, this message translates to:

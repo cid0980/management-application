@@ -46,6 +46,16 @@ void main() {
       expect(black, greaterThan(2000));
       expect(black, lessThan(320 * 240 ~/ 2));
 
+      // A roll narrower than the design (NIIMBOT says 30 mm): shrunk evenly,
+      // so the height comes down with it; the width stays for centring.
+      final fitted = await renderSticker(
+        layout,
+        StickerData.sample,
+        fitWidthMm: 30,
+      );
+      expect(fitted.widthDots, 320);
+      expect(fitted.heightDots, 180);
+
       final out = Platform.environment['STICKER_PBM'];
       if (out != null) {
         // A picture to look at: plain PBM (1 = black, like ours).

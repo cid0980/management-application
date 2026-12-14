@@ -4972,6 +4972,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The printer did not take the label. Check the sticker roll and try again.';
 
   @override
+  String get btNiimbotChip =>
+      'This printer prints only on NIIMBOT rolls with a chip. Put in a NIIMBOT or NIIMBOT-compatible roll and try again.';
+
+  @override
   String get setGroupShop => 'Shop';
 
   @override

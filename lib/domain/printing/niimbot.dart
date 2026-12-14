@@ -26,6 +26,8 @@ bool isNiimbotPrinter(String name) =>
 /// Commands sent to the printer.
 abstract final class NiimbotCmd {
   static const connect = 0xC1;
+  static const paperInfo = 0x59;
+  static const rfidInfo = 0x1A;
   static const setDensity = 0x21;
   static const setLabelType = 0x23;
   static const printStart = 0x01;
@@ -41,6 +43,8 @@ abstract final class NiimbotCmd {
 /// The printer's answer to each command (its id + 1 for most).
 abstract final class NiimbotReply {
   static const connect = 0xC2;
+  static const paperInfo = 0x69;
+  static const rfidInfo = 0x1B;
   static const setDensity = 0x31;
   static const setLabelType = 0x33;
   static const printStart = 0x02;
@@ -89,6 +93,43 @@ NiimbotStep _ask(int cmd, List<int> data, int reply) =>
 NiimbotStep niimbotConnect() =>
     _ask(NiimbotCmd.connect, [1], NiimbotReply.connect);
 
+/// Asks for the loaded roll's sticker size (the B1 reads it off the roll's
+/// chip).
+NiimbotStep niimbotPaperInfo() =>
+    _ask(NiimbotCmd.paperInfo, [1], NiimbotReply.paperInfo);
+
+/// Asks whether the roll has NIIMBOT's chip (the B1 prints on no other).
+NiimbotStep niimbotRfidInfo() =>
+    _ask(NiimbotCmd.rfidInfo, [1], NiimbotReply.rfidInfo);
+
+/// The roll's chip, from a [niimbotRfidInfo] answer: one byte means none.
+bool niimbotHasChip(List<int> data) => data.length > 1;
+
+/// A roll's sticker, as the B1 reports it.
+class NiimbotRoll {
+  const NiimbotRoll(this.widthMm, this.heightMm, this.gapMm);
+
+  final double widthMm;
+  final double heightMm;
+  final double gapMm;
+
+  @override
+  String toString() => '$widthMm x $heightMm mm (gap $gapMm)';
+}
+
+/// The sticker size from a [niimbotPaperInfo] answer (niimbluelib
+/// parsePaperInfoResponse: only the 18-byte answer holds sizes), or null.
+NiimbotRoll? niimbotRoll(List<int> d) {
+  if (d.length != 18) return null;
+  int u16(int at) => (d[at] << 8) | d[at + 1];
+  // gap px, total px, type, gap/10, total/10, width px, width/10, ...
+  final gap = u16(5) / 10;
+  final height = u16(7) / 10;
+  final width = u16(11) / 10;
+  if (width < 5 || height < 5) return null;
+  return NiimbotRoll(width, height, gap);
+}
+
 /// Asks how far the job is: the answer's first two bytes are the pages done.
 NiimbotStep niimbotStatus() =>
     _ask(NiimbotCmd.printStatus, [1], NiimbotReply.printStatus);
@@ -121,8 +162,9 @@ List<int> _counts(List<int> row) {
   return split ? parts : [0, _lo(total), _hi(total)];
 }
 
-/// One sticker for a NIIMBOT B1, as the packets for one job: hello, the
-/// job's settings, the page (picture rows), and the end of the page. After
+/// One sticker for a NIIMBOT B1, as the packets for one job (after
+/// [niimbotConnect]): the job's settings, the page (picture rows), and the
+/// end of the page. After
 /// these, ask [niimbotStatus] until [copies] pages are done, then send
 /// [niimbotEnd].
 ///
@@ -187,7 +229,6 @@ List<NiimbotStep> niimbotSticker({
   flush();
 
   return [
-    niimbotConnect(),
     _ask(NiimbotCmd.setDensity, [density], NiimbotReply.setDensity),
     _ask(NiimbotCmd.setLabelType, [labelType], NiimbotReply.setLabelType),
     // printStart7b: total pages, four zeros, one colour.

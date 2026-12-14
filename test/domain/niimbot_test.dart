@@ -11,6 +11,12 @@ class FakeNiimbot implements NiimbotLink {
   bool connected = false;
   int pagesDone = 0;
   int refuseCmd = -1;
+  bool chip = true;
+
+  /// The 18-byte paper answer: 50 x 30 mm, gap 3 mm.
+  List<int> paper = [
+    0, 24, 0, 240, 1, 0, 30, 1, 44, 1, 144, 1, 244, 0, 0, 0, 0, 0, //
+  ];
   final List<int> sent = [];
 
   @override
@@ -29,6 +35,10 @@ class FakeNiimbot implements NiimbotLink {
     final cmd = b[0] == 0x03 ? b[3] : b[2];
     sent.add(cmd);
     if (cmd == refuseCmd) return null;
+    if (cmd == NiimbotCmd.rfidInfo) {
+      return Uint8List.fromList(chip ? List.filled(30, 1) : [0]);
+    }
+    if (cmd == NiimbotCmd.paperInfo) return Uint8List.fromList(paper);
     if (cmd == NiimbotCmd.printStatus) {
       pagesDone++;
       return Uint8List.fromList([0, pagesDone, 100, 100]);
@@ -83,7 +93,6 @@ void main() {
     );
     final cmds = [for (final s in steps) s.bytes[s.bytes[0] == 3 ? 3 : 2]];
     expect(cmds, [
-      NiimbotCmd.connect,
       NiimbotCmd.setDensity,
       NiimbotCmd.setLabelType,
       NiimbotCmd.printStart,
@@ -95,17 +104,17 @@ void main() {
       NiimbotCmd.pageEnd,
     ]);
     // printStart: 2 pages, four zeros, one colour.
-    expect(steps[3].bytes.sublist(4, 11), [0, 2, 0, 0, 0, 0, 0]);
+    expect(steps[2].bytes.sublist(4, 11), [0, 2, 0, 0, 0, 0, 0]);
     // Page size: 4 rows, 384 columns, 2 copies.
-    expect(steps[5].bytes.sublist(4, 10), [0, 4, 1, 128, 0, 2]);
+    expect(steps[4].bytes.sublist(4, 10), [0, 4, 1, 128, 0, 2]);
     // Rows 0-1: row 0, 128 black dots in each third, repeated twice.
-    expect(steps[6].bytes.sublist(4, 10), [0, 0, 128, 128, 128, 2]);
-    expect(steps[6].bytes.length, 4 + 6 + 48 + 3);
-    expect(steps[6].reply, isNull);
+    expect(steps[5].bytes.sublist(4, 10), [0, 0, 128, 128, 128, 2]);
+    expect(steps[5].bytes.length, 4 + 6 + 48 + 3);
+    expect(steps[5].reply, isNull);
     // Row 2 blank: position 2, once.
-    expect(steps[7].bytes.sublist(4, 7), [0, 2, 1]);
+    expect(steps[6].bytes.sublist(4, 7), [0, 2, 1]);
     // Row 3: one dot in the first third.
-    expect(steps[8].bytes.sublist(4, 10), [0, 3, 1, 0, 0, 1]);
+    expect(steps[7].bytes.sublist(4, 10), [0, 3, 1, 0, 0, 1]);
   });
 
   test('a picture wider than the head keeps its middle 48 mm', () {
@@ -113,11 +122,24 @@ void main() {
     bits[0] = 0xFF; // cut away
     bits[1] = 0x01; // first byte kept
     final steps = niimbotSticker(bits: bits, widthBytes: 50, heightDots: 1);
-    expect(steps[5].bytes.sublist(6, 8), [1, 128]); // 384 columns
-    expect(steps[6].bytes[10], 0x01);
+    expect(steps[4].bytes.sublist(6, 8), [1, 128]); // 384 columns
+    expect(steps[5].bytes[10], 0x01);
+  });
+
+  test('the roll size, from the 18-byte paper answer only', () {
+    final roll = niimbotRoll([
+      0, 24, 0, 240, 1, 0, 30, 1, 44, 1, 144, 1, 244, 0, 0, 0, 0, 0, //
+    ])!;
+    expect(roll.widthMm, 50);
+    expect(roll.heightMm, 30);
+    expect(roll.gapMm, 3);
+    expect(niimbotRoll([0, 0, 0, 0]), isNull);
+    expect(niimbotHasChip([0]), isFalse);
+    expect(niimbotHasChip(List.filled(30, 1)), isTrue);
   });
 
   group('printing to a B1', () {
+    NiimbotRoll? given;
     Future<(BluetoothLabelPrinter, FakeNiimbot)> make() async {
       final prefs = LabelPrinterPrefs();
       await prefs.setPrinter(address: 'B1:AD', name: 'B1-H1234');
@@ -128,12 +150,15 @@ void main() {
           link: _Radio(),
           niimbot: b1,
           niimbotPoll: Duration.zero,
-          niimbotEncode: (job, _) async => niimbotSticker(
-            bits: Uint8List(48),
-            widthBytes: 48,
-            heightDots: 1,
-            copies: job.copies,
-          ),
+          niimbotEncode: (job, roll) async {
+            given = roll;
+            return niimbotSticker(
+              bits: Uint8List(48),
+              widthBytes: 48,
+              heightDots: 1,
+              copies: job.copies,
+            );
+          },
         ),
         b1,
       );
@@ -145,9 +170,39 @@ void main() {
         const LabelPrintJob(number: 1, title: 'A54', copies: 2),
       );
       expect(r.sent, isTrue);
+      expect(b1.sent.take(3), [
+        NiimbotCmd.connect,
+        NiimbotCmd.rfidInfo,
+        NiimbotCmd.paperInfo,
+      ]);
+      expect(given?.widthMm, 50);
+      expect(given?.heightMm, 30);
       expect(b1.sent.where((c) => c == NiimbotCmd.printStatus).length, 2);
       expect(b1.sent.last, NiimbotCmd.printEnd);
     });
+
+    test('a roll with no chip is said before anything prints', () async {
+      final (printer, b1) = await make();
+      b1.chip = false;
+      final r = await printer.printLabel(
+        const LabelPrintJob(number: 1, title: 'A54'),
+      );
+      expect(r.error, BluetoothPrintError.niimbotNoChip);
+      expect(b1.sent, [NiimbotCmd.connect, NiimbotCmd.rfidInfo]);
+    });
+
+    test(
+      'a printer that does not say the size prints the design as is',
+      () async {
+        final (printer, b1) = await make();
+        b1.paper = [0, 0, 0, 0];
+        final r = await printer.printLabel(
+          const LabelPrintJob(number: 1, title: 'A54'),
+        );
+        expect(r.sent, isTrue);
+        expect(given, isNull);
+      },
+    );
 
     test('a refusal ends the job and says so', () async {
       final (printer, b1) = await make();

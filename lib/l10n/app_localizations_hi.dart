@@ -4801,6 +4801,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'प्रिंटर ने लेबल नहीं लिया। स्टिकर रोल देखें और फिर कोशिश करें।';
 
   @override
+  String get btNiimbotChip =>
+      'यह प्रिंटर सिर्फ़ चिप वाले NIIMBOT रोल पर प्रिंट करता है। NIIMBOT या NIIMBOT के लायक रोल लगाएँ और फिर कोशिश करें।';
+
+  @override
   String get setGroupShop => 'दुकान';
 
   @override
