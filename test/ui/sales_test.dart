@@ -30,6 +30,8 @@ import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/ui/screens/sales/due_payments_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_detail_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
+import 'package:fm_shop/data/last_payment_method.dart';
+import 'package:fm_shop/ui/widgets/shop_ui.dart' show ChoiceRow;
 
 SecondHandDevice _device(String id, {String status = kAvailable}) =>
     SecondHandDevice(
@@ -367,6 +369,69 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pick-sh-1')), findsNothing);
       expect(find.byKey(const Key('pick-sh-3')), findsOneWidget);
+    });
+  });
+
+  // The owner, 2026-12-14: a new bill starts at the method used last time
+  // on this phone, not always at Cash.
+  group('the payment method is remembered', () {
+    testWidgets('a bill paid by UPI makes the next new bill start at UPI', (
+      tester,
+    ) async {
+      final h = await pumpSales(tester, const SaleForm());
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-method-UPI')));
+      await tester.ensureVisible(find.byKey(const Key('sale-method-UPI')));
+      await tester.tap(find.byKey(const Key('sale-method-UPI')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.single.paymentMethod, 'UPI');
+      expect(LastPaymentMethod.of(LastPaymentMethod.sale), 'UPI');
+    });
+
+    testWidgets('a new bill starts at the method remembered', (tester) async {
+      await LastPaymentMethod.remember(LastPaymentMethod.sale, 'UPI');
+      await pumpSales(tester, const SaleForm());
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(
+        tester
+            .widget<ChoiceRow<String>>(find.byKey(const Key('sale-method')))
+            .selected,
+        'UPI',
+      );
+    });
+
+    test('Split and the finance companies are never the starting point', () {
+      LastPaymentMethod.remember(LastPaymentMethod.sale, 'Card');
+      LastPaymentMethod.remember(LastPaymentMethod.sale, 'Split');
+      LastPaymentMethod.remember(LastPaymentMethod.sale, 'Bajaj Finance');
+      expect(LastPaymentMethod.of(LastPaymentMethod.sale), 'Card');
+      // Each form keeps its own.
+      expect(LastPaymentMethod.of(LastPaymentMethod.advance), 'Cash');
+    });
+
+    testWidgets('a new bill starts at Cash when nothing was used yet', (
+      tester,
+    ) async {
+      await pumpSales(tester, const SaleForm());
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(
+        tester
+            .widget<ChoiceRow<String>>(find.byKey(const Key('sale-method')))
+            .selected,
+        'Cash',
+      );
     });
   });
 
