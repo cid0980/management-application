@@ -228,6 +228,9 @@ Done and pushed (newest first):
   expenses, payments to sellers and suppliers, salary advances and months
   ("carried" stays Carried). A method the shop added is kept as written.
   Tests: `test/domain/stored_method_test.dart`.
+- A salary month stored as "Paid" reads as paid (it read as unpaid, so
+  it could be paid again), and a punch request stored as "Approved" reads
+  as approved (2026-12-14). Tests in `test/domain/stored_status_test.dart`.
 - "Returned" has one door (2026-12-14): the repair store refuses
   `setStatus(…, 'Returned')`, and a save cannot turn an open job Returned,
   in both the phone store and the Firestore store. Only `markReturned`

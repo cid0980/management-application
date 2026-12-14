@@ -168,8 +168,9 @@ class PunchRequest {
         ),
         note: (m['note'] ?? '').toString(),
         createdAt: normalizeDate(m['createdAt']),
+        // Without case or spaces: "Approved" is approved, not waiting again.
         status: RequestStatus.values.firstWhere(
-          (s) => s.name == m['status'],
+          (s) => s.name == (m['status'] ?? '').toString().trim().toLowerCase(),
           orElse: () => RequestStatus.pending,
         ),
         decidedBy: (m['decidedBy'] ?? '').toString(),

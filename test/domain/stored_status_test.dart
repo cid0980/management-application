@@ -1,6 +1,8 @@
 // A status stored in another spelling (another app, an older build) is read
 // as the status it names, not as something else (bug list §10).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/attendance/punch.dart';
+import 'package:fm_shop/domain/attendance/salary.dart';
 import 'package:fm_shop/domain/enquiries/enquiry.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
@@ -57,5 +59,21 @@ void main() {
       expect(Enquiry.fromMap('e', {'status': 'Called'}).status, 'Called');
       expect(Enquiry.fromMap('e', const {}).status, 'Open');
     });
+  });
+
+  test('a salary month stored as "Paid" is paid, so it is not paid twice', () {
+    expect(SalaryMonth.fromMap({'status': 'Paid'}).status, SalaryStatus.paid);
+    expect(SalaryMonth.fromMap({'status': 'draft'}).status, SalaryStatus.draft);
+  });
+
+  test('a punch request stored as "Approved" is approved', () {
+    expect(
+      PunchRequest.fromMap('r', {'status': 'Approved'}).status,
+      RequestStatus.approved,
+    );
+    expect(
+      PunchRequest.fromMap('r', {'status': 'odd'}).status,
+      RequestStatus.pending,
+    );
   });
 }

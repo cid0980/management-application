@@ -413,7 +413,11 @@ class SalaryMonth {
             ]
           : const [],
       net: asAmount(m['net']),
-      status: m['status'] == 'paid' ? SalaryStatus.paid : SalaryStatus.draft,
+      // Read without case or spaces: a month stored as "Paid" read as
+      // unpaid could be paid a second time.
+      status: (m['status'] ?? '').toString().trim().toLowerCase() == 'paid'
+          ? SalaryStatus.paid
+          : SalaryStatus.draft,
       paidAt: normalizeDate(m['paidAt']),
       method: canonicalMethod(m['method'], empty: '', also: const [kCarried]),
       expenseId: (m['expenseId'] ?? '').toString(),
