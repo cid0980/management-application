@@ -140,7 +140,7 @@ void main() {
       expect(back.kind, LabelTargetKind.service);
       expect(back.recordId, 'so-1');
       expect(back.snapshot[kLabelTitle], 'Samsung M14');
-      expect(back.printedAt, DateTime.utc(2026, 3, 4, 10));
+      expect(back.printedAt?.toUtc(), DateTime.utc(2026, 3, 4, 10));
       expect(back.reprints, 2);
     });
 

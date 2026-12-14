@@ -244,7 +244,7 @@ void main() {
       expect(back.role, ShopRole.admin);
       expect(back.isOwner, isTrue);
       expect(back.email, 'a@b.com');
-      expect(back.addedAt, DateTime.utc(2026, 3, 4));
+      expect(back.addedAt?.toUtc(), DateTime.utc(2026, 3, 4));
     });
 
     test('an invite carries its shop, so it can be found without a search', () {

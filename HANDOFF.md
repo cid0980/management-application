@@ -233,6 +233,12 @@ Done and pushed (newest first):
   no warranty, so the job's parts cost and its warranty end were wrong.
   `_whole` in `lib/domain/service/service_order.dart`, as a bill's line
   already did. Test in `test/domain/stored_status_test.dart`.
+- A date stored as text with a zone ("2026-12-13T20:30:00Z", as
+  JavaScript writes it, e.g. from the web app) is read in local time
+  (2026-12-14, owner said yes). It was read as UTC, so a record from
+  0:00–5:30 a.m. in India counted on the day before. `normalizeDate` in
+  `lib/domain/common/dates.dart`. Round-trip tests compare the moment
+  (`?.toUtc()`), not the UTC flag. Test in `test/domain/end_of_day_test.dart`.
 - A day ends at the next midnight (2026-12-14): report ranges stopped at
   23:59:59.999, and the pay card called a month over from 23:59 on its last
   day (`monthIsOver` in `lib/domain/attendance/salary.dart`). Test:
@@ -337,14 +343,6 @@ Open / not started:
    again after any change to those files (section 4).
 5. Signing secrets for a stable install key (section 5). Only the owner can
    do this (their own keystore; never commit it, the repo is public).
-6. Check with the web app: does it store dates as text ending in "Z"
-   (JavaScript's `toISOString()`)? This app stores timestamps, but
-   `normalizeDate` (`lib/domain/common/dates.dart`) reads such text as UTC,
-   so a record from 0:00–5:30 a.m. in India would count on the day before.
-   The fix is `DateTime.tryParse(value)?.toLocal()`; it was tried on
-   2026-12-14 and left out, because nine round-trip tests compare dates
-   with `==`, which also compares the UTC flag. Doing it means changing
-   those tests to compare the moment (`isAtSameMomentAs`).
 
 ## 10. Git habits used so far
 

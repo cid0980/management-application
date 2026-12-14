@@ -157,7 +157,8 @@ void main() {
     expect(back.name, c.name);
     expect(back.phone, c.phone);
     expect(back.walletBalance, 350);
-    expect(back.createdAt, c.createdAt);
+    // The same moment; read back in local time (bug list §3).
+    expect(back.createdAt?.toUtc(), c.createdAt);
   });
 
   test('a balance written as a string reads as a number', () {

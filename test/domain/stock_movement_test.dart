@@ -156,7 +156,7 @@ void main() {
       expect(back.kind, StockMoveKind.sold);
       expect(back.quantity, 3);
       expect(back.reference, 's-1');
-      expect(back.at, DateTime.utc(2026, 3, 4, 10));
+      expect(back.at?.toUtc(), DateTime.utc(2026, 3, 4, 10));
     });
 
     test('a quantity written as a string reads as a number', () {

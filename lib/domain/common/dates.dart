@@ -12,7 +12,10 @@ DateTime? normalizeDate(Object? value) {
   if (value == null) return null;
   if (value is DateTime) return value;
   if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
-  if (value is String) return DateTime.tryParse(value);
+  // Text with a zone ("…Z", as JavaScript writes it) is turned to local
+  // time: read as UTC, its day and hour were UTC's, so 2 a.m. in Chennai was
+  // the day before. Text without a zone is local already and stays as is.
+  if (value is String) return DateTime.tryParse(value)?.toLocal();
   try {
     final dynamic d = (value as dynamic).toDate();
     return d is DateTime ? d : null;

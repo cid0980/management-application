@@ -231,7 +231,7 @@ void main() {
       final back = Enquiry.fromMap('a', enquiry.toMap());
       expect(back.status, 'Won');
       expect(back.outcomeRef, 'INV-1');
-      expect(back.followUpAt, DateTime.utc(2026, 3, 6));
+      expect(back.followUpAt?.toUtc(), DateTime.utc(2026, 3, 6));
     });
   });
 

@@ -10,7 +10,7 @@ void main() {
         final iso = SecondHandDevice.fromMap('a', {
           'purchasedAt': '2026-03-04T10:00:00.000Z',
         });
-        expect(iso.purchasedAt, DateTime.utc(2026, 3, 4, 10));
+        expect(iso.purchasedAt?.toUtc(), DateTime.utc(2026, 3, 4, 10));
 
         final stamp = SecondHandDevice.fromMap('b', {
           'purchasedAt': _FakeTimestamp(DateTime.utc(2026, 3, 4, 10)),
@@ -130,7 +130,10 @@ void main() {
     );
     final map = device.toMap();
     expect(map['purchasedAt'], '2026-03-04T10:00:00.000Z');
-    expect(SecondHandDevice.fromMap('a', map).purchasedAt, device.purchasedAt);
+    expect(
+      SecondHandDevice.fromMap('a', map).purchasedAt?.toUtc(),
+      device.purchasedAt,
+    );
   });
 
   test('the title skips the parts that are not filled in', () {
