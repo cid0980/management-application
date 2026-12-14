@@ -400,6 +400,11 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   that decides money: a payment method stored as "cash" must still count
   as Cash. A number stored as text ("2", " 30 ") is read as that number,
   not as the default: every reader of a count uses the same helper.
+- **Change a data or translation file by adding the lines, never by
+  loading and saving it whole.** A JSON (or YAML) load-and-save rewrites the
+  file in the tool's own layout: hundreds of changed lines hide the one real
+  change from review, and order, comments or escapes can be lost. Insert the
+  new entry as text, then check that the diff shows only it.
 
 ## 11. Background work, widgets and notifications
 
@@ -818,3 +823,4 @@ For **every bug** you fixed:
 | A month was called over from 23:59 on its last day, so the "month not over" warning was missing for that minute | §3 end a range at the next midnight |
 | A date stored as UTC text ("…Z") was read as UTC, so a sale at 2 a.m. local time counted on the day before | §3 turn dates read from text to local time |
 | Three form steps after the first ran past the edge in Tamil/Hindi on a 360-wide phone ("Works / Not working" beside a check, "Owner only", "Tap to sign"); the sweep saw only first steps | §8 sweep every step and every opened section |
+| Adding one word to a translation file through a JSON load-and-save rewrote about 430 lines of it (caught in the diff, undone) | §10 add lines, never load-and-save the whole file |
