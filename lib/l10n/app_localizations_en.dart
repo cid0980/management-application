@@ -9425,4 +9425,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSearchFound => 'Found';
+
+  @override
+  String get supplierPurchasesTitle => 'Purchases';
 }

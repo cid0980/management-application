@@ -10626,5 +10626,9 @@
   "settingsSearchFound": "Found",
   "@settingsSearchFound": {
     "description": "Settings search"
+  },
+  "supplierPurchasesTitle": "Purchases",
+  "@supplierPurchasesTitle": {
+    "description": "Heading over every purchase on a supplier's own page."
   }
 }

@@ -58,6 +58,7 @@ import 'dart:async';
 import 'package:fm_shop/ui/tour/app_tour.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/service/service_list_screen.dart';
+import 'package:fm_shop/ui/screens/suppliers/supplier_detail_screen.dart';
 
 Future<GoRouter> pumpApp(
   WidgetTester tester,
@@ -241,6 +242,27 @@ void main() {
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     await tester.pumpAndSettle();
     expect(locationOf(router), '/dashboard');
+  });
+
+  testWidgets("a supplier's own page opens by name; staff are sent home", (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/suppliers/${Uri.encodeComponent('Kumar Traders')}');
+    await tester.pumpAndSettle();
+    final page = tester.widget<SupplierDetailScreen>(
+      find.byType(SupplierDetailScreen),
+    );
+    expect(page.name, 'Kumar Traders');
+
+    final staff = AuthState();
+    await staff.signInLocally(email: 's@b.c', role: Role.staff);
+    final staffRouter = await pumpApp(tester, staff);
+    staffRouter.go('/suppliers/Kumar%20Traders');
+    await tester.pumpAndSettle();
+    expect(locationOf(staffRouter), '/dashboard');
   });
 
   testWidgets('staff following an admin link are put back on the dashboard', (

@@ -9188,4 +9188,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSearchFound => 'मिली सेटिंग';
+
+  @override
+  String get supplierPurchasesTitle => 'खरीदारी';
 }

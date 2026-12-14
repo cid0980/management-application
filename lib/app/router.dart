@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../ui/widgets/rise_in.dart';
+import '../ui/screens/suppliers/supplier_detail_screen.dart';
 import '../ui/screens/suppliers/suppliers_screen.dart';
 import '../ui/screens/attendance/attendance_screens.dart';
 
@@ -282,6 +283,15 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/suppliers',
             pageBuilder: (_, s) => _page(s, const SuppliersScreen()),
+            routes: [
+              GoRoute(
+                path: ':name',
+                pageBuilder: (_, s) => _page(
+                  s,
+                  SupplierDetailScreen(name: s.pathParameters['name'] ?? ''),
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: '/expenses',

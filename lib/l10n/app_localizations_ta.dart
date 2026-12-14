@@ -9343,4 +9343,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get settingsSearchFound => 'கிடைத்தவை';
+
+  @override
+  String get supplierPurchasesTitle => 'கொள்முதல்கள்';
 }

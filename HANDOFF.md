@@ -331,16 +331,21 @@ Done and pushed (newest first):
 
 Open / not started:
 
-1. Forms (and the supplier page) do not have the details layout yet; the
-   details pages do (see above).
+1. Forms do not have the details layout yet; the details pages do (see
+   above). The owner said yes on 2026-12-14; look only (CLAUDE.md rule).
+   Done 2026-12-14: each supplier has a page of their own (tap the name on
+   the Suppliers list, route `/suppliers/<name>`,
+   `lib/ui/screens/suppliers/supplier_detail_screen.dart`): what is owed,
+   call/WhatsApp when a number is saved in Settings, bought/paid/owed, every
+   purchase (tap to pay, as on the list) and New purchase for that supplier.
 - Decided 2026-12-14 (owner said yes): hourly staff pay the fixed late fine
   per late mark, as the app already did; the half-day-per-N-marks rule skips
   them. Locked by a test in `test/domain/salary_test.dart`.
 2. Done 2026-12-14 (owner said yes): a new bill and a new repair's advance
    start at the method this phone used last (`lib/data/last_payment_method.dart`).
    Only Cash, UPI and Card are remembered; Split and finance never are.
-3. Ratings: design for Firebase Hosting of the rating page, technician wallet,
-   admin-set reward amount — not built.
+3. Ratings: technician wallet and admin-set reward amount — not built. The
+   owner said yes on 2026-12-14; next session builds it test-first.
 4. Done 2026-12-13: rules, indexes, the four functions, storage rules and
    hosting deployed to fm-shop-dev-71842; none of them changed since. Deploy
    again after any change to those files (section 4).

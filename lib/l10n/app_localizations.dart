@@ -15842,6 +15842,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Found'**
   String get settingsSearchFound;
+
+  /// Heading over every purchase on a supplier's own page.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get supplierPurchasesTitle;
 }
 
 class _AppLocalizationsDelegate
