@@ -17,7 +17,7 @@ anyone who can manage it.
 
 ## Without the app
 
-Email **[email address]** from the address you sign in with, with the subject
+Email **support.vegrix@gmail.com** from the address you sign in with, with the subject
 "Delete my account". We delete it within 30 days and reply to confirm.
 
 ## What is deleted, and what is kept

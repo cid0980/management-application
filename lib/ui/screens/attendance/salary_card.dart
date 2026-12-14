@@ -600,9 +600,7 @@ class _SalaryCardState extends State<SalaryCard> {
     final actor = _actor();
     final monthName = _monthName(month.year, month.month);
     final now = DateTime.now();
-    final notOver = !now.isAfter(
-      DateTime(month.year, month.month + 1, 0, 23, 59),
-    );
+    final notOver = !monthIsOver(month.year, month.month, now);
     final owes = month.net < 0;
     final ok = await showInputSheet<bool>(
       context: context,

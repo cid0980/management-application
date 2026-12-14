@@ -33,9 +33,15 @@ const Map<String, String> kStockLabels = {
 };
 
 /// The state of a device, treating anything unrecognised as plain stock.
+///
+/// Read loosely: the web app and older builds wrote "Sold", " sold " or the
+/// label itself ("Being repaired"). Read as plain stock, a phone that had left
+/// the shop showed as for sale again, and its IMEI refused the same phone when
+/// the shop bought it back.
 String stockStateOf(String? status) {
-  if (status == kSold) return kSold;
-  if (status == kRepairing) return kRepairing;
+  final s = status?.trim().toLowerCase() ?? '';
+  if (s == kSold) return kSold;
+  if (s == kRepairing || s == 'being repaired') return kRepairing;
   return kAvailable;
 }
 
@@ -51,6 +57,6 @@ bool isBeingRepaired(String? status) => stockStateOf(status) == kRepairing;
 /// sold device ignores it: editing the record of something already out of the
 /// shop must not put it back on the shelf, or into repair.
 String statusForSave({String? current, bool stillBeingRepaired = false}) {
-  if (current == kSold) return kSold;
+  if (stockStateOf(current) == kSold) return kSold;
   return stillBeingRepaired ? kRepairing : kAvailable;
 }

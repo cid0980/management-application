@@ -57,6 +57,7 @@ import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/inventory/stock_state.dart';
 import '../../../l10n/display_labels.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/field_help.dart';
@@ -107,8 +108,14 @@ Future<void> openPurchaseSheet(
   SecondHandDevice? existing,
   IntakePrefill? prefill,
   SecondHandDevice? sameSellerAs,
+  ServiceOrder? fromRepair,
 }) async {
   final repo = context.read<SecondHandRepository>();
+  // Said in the shop's language, so it is worked out here, where the
+  // language is known.
+  final repairNote = fromRepair == null
+      ? ''
+      : boughtFromRepairNote(context.l10n, fromRepair);
   final settings = context.read<SettingsRepository>();
   final drafts = context.read<DraftStore>();
   // Optional: the form works without them (a test may pump it bare), it just
@@ -150,6 +157,8 @@ Future<void> openPurchaseSheet(
           existing: existing,
           prefill: seller == null ? prefill : null,
           sameSellerAs: seller,
+          fromRepair: seller == null ? fromRepair : null,
+          repairNote: repairNote,
         ),
       ),
     ),
@@ -188,6 +197,15 @@ Future<void> openPurchaseSheet(
   }
 }
 
+/// What a phone bought from a repair job says about where it came from: the
+/// job, and what it came in for.
+String boughtFromRepairNote(AppLocalizations l10n, ServiceOrder job) {
+  final ref = job.orderNumber.isEmpty ? job.id : job.orderNumber;
+  return job.complaints.isEmpty
+      ? l10n.boughtFromRepair(ref)
+      : l10n.boughtFromRepairFor(ref, job.complaints.join(', '));
+}
+
 /// What the purchase form answers with when another phone is coming from
 /// the same seller.
 class AnotherPurchase {
@@ -210,9 +228,20 @@ class PurchaseForm extends StatefulWidget {
     this.existing,
     this.prefill,
     this.sameSellerAs,
+    this.fromRepair,
+    this.repairNote = '',
   });
 
   final SecondHandDevice? existing;
+
+  /// A repair customer's phone, being bought into stock: the phone and the
+  /// customer (as the seller) come from the job, and the purchase keeps a
+  /// draft of its own, apart from any other half-typed purchase.
+  final ServiceOrder? fromRepair;
+
+  /// Put in the notes of a phone bought from [fromRepair]: which job it came
+  /// from (see [boughtFromRepairNote]).
+  final String repairNote;
 
   /// Another phone from the seller of this one: the seller step is filled in
   /// (name, numbers, ID, ID photos, signature) and the form opens on the
@@ -389,7 +418,15 @@ class _PurchaseFormState extends State<PurchaseForm>
     _goTo(_step + 1);
   }
 
-  String get _draftKey => draftKey('second_hand', id: widget.existing?.id);
+  String get _draftKey => draftKey(
+    'second_hand',
+    id:
+        widget.existing?.id ??
+        switch (widget.fromRepair) {
+          final job? => 'repair-${job.id}',
+          null => null,
+        },
+  );
 
   /// The boxes an error belongs to, by their widget keys.
   static List<Key> _errorKeys(String rule) => switch (rule) {
@@ -449,7 +486,10 @@ class _PurchaseFormState extends State<PurchaseForm>
       _sellerCustomerId = e.sellerCustomerId;
       _purchasedAt = e.purchasedAt ?? _today();
     } else {
+      // The draft is asked for first: it is read as it was before the job
+      // fills the form in, and (this job's own) wins when it comes.
       _restoreDraft();
+      _applyRepair();
       _applyIncoming();
     }
     // What this form looks like before anyone types: a draft that matches it
@@ -491,6 +531,39 @@ class _PurchaseFormState extends State<PurchaseForm>
         _step = _kPhone;
       }
     }
+  }
+
+  /// A repair customer's phone, being bought (the owner, 2026-12-13): the
+  /// phone and the customer, as the seller, come from the job. A customer on
+  /// the books comes as if picked: other number, ID, and the ID photos of an
+  /// earlier sale. Prefilled only; everything stays editable, the seller
+  /// still signs, and the money is the purchase's own.
+  void _applyRepair() {
+    final job = widget.fromRepair;
+    if (job == null) return;
+    _c['brand']!.text = job.brand;
+    _c['model']!.text = job.model;
+    _c['imei']!.text = normalizeImei(job.imei);
+    final id = job.customerId;
+    final customer = id == null || id.isEmpty
+        ? null
+        : _maybe<CustomerRepository>(context)?.byId(id);
+    String either(String? a, String b) =>
+        (a ?? '').trim().isNotEmpty ? a!.trim() : b.trim();
+    _c['sellerName']!.text = either(customer?.name, job.customerName);
+    _c['sellerPhone']!.text = either(customer?.phone, job.customerPhone);
+    _c['sellerAddress']!.text = either(customer?.address, job.customerAddress);
+    _c['notes']!.text = widget.repairNote;
+    if (customer == null) return;
+    _sellerCustomerId = customer.id;
+    _c['sellerAltPhone']!.text = customer.altPhone;
+    if (customer.idType.isNotEmpty || customer.idNumber.isNotEmpty) {
+      _c['sellerIdProof']!.text = [
+        customer.idType,
+        customer.idNumber,
+      ].where((p) => p.isNotEmpty).join(' ');
+    }
+    _fillIdFromEarlier(customer);
   }
 
   late Map<String, Object?> _fresh;
@@ -741,17 +814,30 @@ class _PurchaseFormState extends State<PurchaseForm>
                 'The seller has to sign before the phone is bought',
           }, paidCheck.warnings)
         : paidCheck;
+    // Bought from a repair customer (Buy this phone; owner, 2026-12-13):
+    // their ID is needed before the phone is bought, its number or photos
+    // of both sides. Other purchases keep it optional at save, as before.
+    final idNeeded =
+        widget.existing == null &&
+            widget.fromRepair != null &&
+            !device.hasIdProof
+        ? ValidationResult({
+            ...base.errors,
+            'sellerIdProof':
+                'Add the seller\'s ID: its number, or photos of both sides',
+          }, base.warnings)
+        : base;
     final withId = _idVerified && !_idPhotosComplete
-        ? _withIdError(base)
+        ? _withIdError(idNeeded)
         : _extraIds.any((e) => !e.complete)
         // An extra ID is its type and its photo; half of one proves
         // nothing (B5).
         ? ValidationResult({
-            ...base.errors,
+            ...idNeeded.errors,
             'sellerExtraIds':
                 'Each extra ID needs its type and a photo, or remove it',
-          }, base.warnings)
-        : base;
+          }, idNeeded.warnings)
+        : idNeeded;
     return _withImeiClash(device, withId);
   }
 
@@ -968,6 +1054,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       _purchasedAt = _today();
       _step = _kSeller;
       _resumed = false;
+      // From a repair: fresh is what the job says, not an empty form.
+      _applyRepair();
     });
     _recompute();
   }
@@ -1082,7 +1170,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                       Expanded(
                         child: FilledButton(
                           key: const Key('wizard-next'),
-                          style: _pill,
+                          style: _wide,
                           onPressed: _next,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -1115,7 +1203,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
-                          style: _pill,
+                          style: _wide,
                           onPressed: () => _save(printLabel: true),
                           icon: const Icon(SolarIconsOutline.printer, size: 20),
                           label: Text(context.l10n.saveAndPrintLabel),
@@ -1181,9 +1269,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     padding: const EdgeInsets.symmetric(horizontal: 12),
   );
 
-  static final ButtonStyle _pill = FilledButton.styleFrom(
+  static final ButtonStyle _wide = FilledButton.styleFrom(
     minimumSize: const Size.fromHeight(56),
-    shape: const StadiumBorder(),
   );
 
   // ── Step 1: the seller ─────────────────────────────────────────────────
@@ -3066,33 +3153,73 @@ class _CheckTile extends StatelessWidget {
       );
     }
 
+    final question = Text(
+      label,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: passed ? null : c.stop,
+      ),
+    );
+    final track = Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFF2EC),
+        borderRadius: BorderRadius.circular(17),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [answer(good, true), answer(bad, false)],
+      ),
+    );
+
+    // The two answers sit beside the question when they leave it room. In a
+    // longer language ("வேலை செய்யவில்லை") they go under it, at the right,
+    // instead of running past the edge of the phone.
+    double wordsWidth(String text) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(
+            const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: passed ? null : c.stop,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Each answer has 10 a side; the grey track 3 all round.
+          final trackWidth = wordsWidth(good) + wordsWidth(bad) + 4 * 10 + 6;
+          if (box.maxWidth - trackWidth - 8 >= 120) {
+            return Row(
+              children: [
+                Expanded(child: question),
+                const SizedBox(width: 8),
+                track,
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              question,
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(fit: BoxFit.scaleDown, child: track),
               ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEFF2EC),
-              borderRadius: BorderRadius.circular(17),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [answer(good, true), answer(bad, false)],
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

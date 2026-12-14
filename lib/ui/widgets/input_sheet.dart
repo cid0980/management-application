@@ -42,9 +42,14 @@ class InputSheet extends StatelessWidget {
     this.closable = false,
     this.content,
     this.actions = const [],
+    this.picture,
   });
 
   final Widget? title;
+
+  /// A picture above the title, centred: the sale-done drawing on the
+  /// thank-you sheet. Left out, the sheet starts with its title as before.
+  final Widget? picture;
 
   /// One grey line under the title: what the sheet asks.
   final String? subtitle;
@@ -66,6 +71,11 @@ class InputSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (picture case final picture?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Center(child: picture),
+              ),
             if (title != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),

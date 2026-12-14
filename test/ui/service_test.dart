@@ -20,11 +20,14 @@ import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/domain/printing/sticker_layout.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
+import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/service/checklist.dart';
@@ -32,7 +35,11 @@ import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/service/hand_over_page.dart';
 import 'package:fm_shop/ui/screens/service/service_detail_screen.dart';
+
+import '../folds.dart';
+
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
+import 'package:fm_shop/data/last_payment_method.dart';
 import 'package:fm_shop/ui/screens/service/service_list_screen.dart';
 
 const _checklist = ['Display OK', 'Charging tested'];
@@ -78,6 +85,8 @@ Future<InMemoryServiceStore> pumpService(
   List<ServiceOrder>? seed,
   bool isAdmin = false,
   DraftStore? drafts,
+  List<SecondHandDevice> stock = const [],
+  bool openAll = true,
 }) async {
   tester.view.physicalSize = const Size(520, 3200);
   tester.view.devicePixelRatio = 1.0;
@@ -104,6 +113,10 @@ Future<InMemoryServiceStore> pumpService(
 
   addTearDown(settingsStore.dispose);
   lastSettings = settingsStore;
+  // The shop's second-hand stock: where a repair customer's phone goes when
+  // the shop buys it.
+  final secondHand = InMemorySecondHandStore(seed: stock);
+  addTearDown(secondHand.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -112,6 +125,7 @@ Future<InMemoryServiceStore> pumpService(
         ChangeNotifierProvider<SettingsRepository>.value(value: settingsStore),
         ChangeNotifierProvider<ServiceRepository>.value(value: service),
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
+        ChangeNotifierProvider<SecondHandRepository>.value(value: secondHand),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
         ChangeNotifierProvider<LabelRepository>.value(
           value: InMemoryLabelStore(
@@ -131,6 +145,10 @@ Future<InMemoryServiceStore> pumpService(
     ),
   );
   await tester.pumpAndSettle();
+  // The job page's sections start folded (layout B); these tests reach into
+  // them, so they open them all first. 'the job page starts folded' checks
+  // the folding itself.
+  if (screen is ServiceDetailScreen && openAll) await openFolds(tester);
   return service;
 }
 
@@ -149,6 +167,43 @@ Future<void> tapTab(WidgetTester tester, String label) =>
     tapChip(tester, label);
 
 void main() {
+  testWidgets('the job page starts folded, like the handset page', (
+    tester,
+  ) async {
+    await pumpService(
+      tester,
+      const ServiceDetailScreen(id: 'a'),
+      seed: [_o('a')],
+      openAll: false,
+    );
+    // The job's summary over the top panel; the cards that are worked
+    // from stay open.
+    expect(find.byKey(const Key('repair-summary')), findsOneWidget);
+    expect(find.text('Suresh'), findsOneWidget); // the technician's fold
+    for (final name in [
+      'lock',
+      'technician',
+      'money',
+      'device',
+      'complaints',
+      'photos',
+      'schedule',
+    ]) {
+      expect(find.byKey(Key('fold-$name')), findsOneWidget, reason: name);
+    }
+    expect(find.byKey(const Key('repair-money')), findsNothing);
+    expect(find.byKey(const Key('technician-card')), findsNothing);
+
+    // A tap opens one section; its arrow folds it again.
+    await tester.tap(find.byKey(const Key('fold-money')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('repair-money')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('fold-money-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('repair-money')), findsNothing);
+    expect(find.byKey(const Key('fold-money')), findsOneWidget);
+  });
+
   group('the list', () {
     testWidgets('a job finished last month is not shown as an alarm', (
       tester,
@@ -495,6 +550,116 @@ void main() {
       // Nothing to change on a closed job.
       expect(find.byKey(const Key('more-status')), findsNothing);
       expect(find.byKey(const Key('more-edit')), findsNothing);
+    });
+  });
+
+  // The owner, 2026-12-13: the shop can buy a repair customer's phone into
+  // its second-hand stock.
+  group('buying the customer\'s phone', () {
+    testWidgets('a closed repair: the purchase opens with the customer as '
+        'the seller', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Completed', finalPrice: 1800)],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      final form = find.byType(PurchaseForm);
+      expect(form, findsOneWidget);
+      // Customer c-1 in the book, as the seller.
+      for (final said in ['Ramesh K', '9876543210']) {
+        expect(
+          find.descendant(of: form, matching: find.text(said)),
+          findsOneWidget,
+          reason: said,
+        );
+      }
+    });
+
+    testWidgets('a returned (unrepaired) phone can be bought too', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Returned', finalPrice: 0)],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      expect(find.byType(PurchaseForm), findsOneWidget);
+    });
+
+    testWidgets('an open repair is closed first, so its bill is settled '
+        'before the phone is bought', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      expect(find.byType(PurchaseForm), findsNothing);
+      expect(find.textContaining('Finish this repair first'), findsOneWidget);
+    });
+
+    testWidgets('a phone already in stock is not bought twice', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Completed', finalPrice: 1800)],
+        stock: [
+          SecondHandDevice(
+            id: 'sh-7',
+            brand: 'Samsung',
+            model: 'Galaxy M14',
+            imei: '354879104523681',
+            purchasedAt: DateTime(2026, 3, 5),
+          ),
+        ],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      expect(find.byType(PurchaseForm), findsNothing);
+      expect(find.text('This phone is already in your stock'), findsOneWidget);
+    });
+
+    testWidgets('a phone the shop sold before can be bought back', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Completed', finalPrice: 1800)],
+        stock: [
+          SecondHandDevice(
+            id: 'sh-7',
+            brand: 'Samsung',
+            model: 'Galaxy M14',
+            imei: '354879104523681',
+            status: 'sold',
+            purchasedAt: DateTime(2026, 1, 5),
+          ),
+        ],
+      );
+      await moreRow(tester, 'more-buy-phone');
+      expect(find.byType(PurchaseForm), findsOneWidget);
+    });
+
+    testWidgets('the shop\'s own phone on the bench has no Buy', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o(
+            'a',
+            status: 'Completed',
+            finalPrice: 0,
+          ).copyWith(stockDeviceId: 'sh-1'),
+        ],
+      );
+      await reveal(tester, find.byKey(const Key('repair-more')));
+      await tester.tap(find.byKey(const Key('repair-more')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('more-buy-phone')), findsNothing);
     });
   });
 
@@ -1052,6 +1217,8 @@ void main() {
           const ServiceDetailScreen(id: 'a'),
           seed: [_o('a', status: status)],
           isAdmin: true,
+          // As the page opens: its sections folded.
+          openAll: false,
         );
         expectButtonBudget(
           tester,
@@ -1911,6 +2078,25 @@ void main() {
     expect(find.text('356789104523871'), findsOneWidget);
     final kept = await drafts.read(draftKey('service'));
     expect(kept?.values['brand'], 'Samsung');
+  });
+
+  // The owner, 2026-12-14: a new repair's advance starts at the method used
+  // last time on this phone, not always at Cash.
+  testWidgets('a new repair\'s advance starts at the method remembered', (
+    tester,
+  ) async {
+    // Not awaited: the phone's store does not answer in a widget test;
+    // the method is remembered at once, the store only keeps it.
+    LastPaymentMethod.remember(LastPaymentMethod.advance, 'UPI').ignore();
+    await pumpService(tester, const ServiceIntakeForm());
+    await reveal(tester, find.byKey(const Key('service-advancePaid')));
+    await tester.enterText(find.byKey(const Key('service-advancePaid')), '500');
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+      of: find.byKey(const Key('advance-UPI')),
+      matching: find.byWidgetPredicate((w) => w is ChoiceRow),
+    );
+    expect((tester.widget(row.first) as ChoiceRow).selected, 'UPI');
   });
 
   group('several phones in one visit', () {

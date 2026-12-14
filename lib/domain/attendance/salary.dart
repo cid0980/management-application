@@ -21,6 +21,7 @@ import '../inventory/purchase_costing.dart' show asAmount;
 import '../shops/membership.dart';
 import 'attendance_rules.dart';
 import 'day_sheet.dart';
+import '../sales/payment_methods.dart';
 
 enum PayBasis { monthly, daily, hourly }
 
@@ -215,6 +216,12 @@ List<InvitePayMove> invitePayToApply({
 /// The method of an advance that is a month's debt carried forward.
 const String kCarried = 'Carried';
 
+/// Whether the calendar month is over at [now]: from the next month's
+/// first midnight, not from 23:59 on its last day (which said "over" for the
+/// month's last minute).
+bool monthIsOver(int year, int month, DateTime now) =>
+    !now.isBefore(DateTime(year, month + 1));
+
 /// Money given ahead of the salary, taken off that month's pay.
 class SalaryAdvance {
   const SalaryAdvance({
@@ -250,7 +257,7 @@ class SalaryAdvance {
         uid: (m['uid'] ?? '').toString(),
         amount: asAmount(m['amount']),
         at: normalizeDate(m['at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
-        method: (m['method'] ?? 'Cash').toString(),
+        method: canonicalMethod(m['method']),
         note: (m['note'] ?? '').toString(),
         by: (m['by'] ?? '').toString(),
         expenseId: (m['expenseId'] ?? '').toString(),
@@ -412,9 +419,13 @@ class SalaryMonth {
             ]
           : const [],
       net: asAmount(m['net']),
-      status: m['status'] == 'paid' ? SalaryStatus.paid : SalaryStatus.draft,
+      // Read without case or spaces: a month stored as "Paid" read as
+      // unpaid could be paid a second time.
+      status: (m['status'] ?? '').toString().trim().toLowerCase() == 'paid'
+          ? SalaryStatus.paid
+          : SalaryStatus.draft,
       paidAt: normalizeDate(m['paidAt']),
-      method: (m['method'] ?? '').toString(),
+      method: canonicalMethod(m['method'], empty: '', also: const [kCarried]),
       expenseId: (m['expenseId'] ?? '').toString(),
     );
   }
@@ -512,7 +523,9 @@ SalaryMonth calculateSalary({
     PayBasis.hourly => 0,
   };
 
-  // Late marks cost what the shop says. Hourly pay already loses the minutes.
+  // Late marks cost what the shop says. Hourly pay already loses the minutes,
+  // and hourly staff still pay the fixed fine per mark (owner, 2026-12-14);
+  // the half-day rule skips them, as they have no day rate.
   final num late = switch (rules.lateRule) {
     LateRule.none => 0,
     LateRule.amount => summary.lateMarks * rules.lateAmount,

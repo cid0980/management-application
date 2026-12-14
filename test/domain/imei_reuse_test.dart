@@ -25,6 +25,13 @@ void main() {
   const n = '490154203237518';
   final newOne = _d('new', imei: n, at: DateTime(2026, 12, 1));
 
+  test('a phone stored as "Sold" (another spelling) does not block it', () {
+    final old = _d('old', imei: n, status: 'Sold', at: DateTime(2026, 6, 1));
+    expect(old.isSold, isTrue);
+    expect(imeiStillInShop(newOne, [old]), isNull);
+    expect(soldBefore(newOne, [old])?.id, 'old');
+  });
+
   test('every earlier record sold: accepted, and the old one is linked', () {
     final old = _d(
       'old',

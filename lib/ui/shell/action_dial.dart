@@ -9,6 +9,7 @@ import '../screens/dashboard/dashboard_screen.dart' show startQuickAction;
 import '../screens/enquiries/enquiry_form_sheet.dart';
 import '../../domain/dashboard/board.dart' show QuickAction;
 import '../theme/forest.dart';
+import '../widgets/press_dip.dart';
 
 /// THE + IN THE MIDDLE OF THE BAR (owner's pick, 2026-12-07)
 ///
@@ -383,9 +384,13 @@ class _FabFace extends StatelessWidget {
         ),
       ),
     );
+    // The press every button has (owner, 2026-12-14).
+    final pressed = PressDip(child: face);
     return Tooltip(
       message: tooltip,
-      child: onTap == null ? face : GestureDetector(onTap: onTap, child: face),
+      child: onTap == null
+          ? pressed
+          : GestureDetector(onTap: onTap, child: pressed),
     );
   }
 }

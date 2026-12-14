@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import '../theme/forest.dart';
 
 import 'input_sheet.dart';
+import 'shop_picture.dart';
 import 'shop_sound.dart';
 
 import 'package:provider/provider.dart';
@@ -283,6 +284,9 @@ Future<void> offerThankYou(
   // A sheet used for a second case gets its own heading: a phone that was
   // not repaired is not "thank you" (fix prompt 113, A6).
   String? title,
+  // A drawing above the heading: the sale-done picture after a sale or a
+  // purchase (owner, 2026-12-13).
+  Picture? picture,
   @visibleForTesting
   Future<void> Function(BuildContext context, Uri uri) open = openContactLink,
 }) async {
@@ -291,6 +295,7 @@ Future<void> offerThankYou(
   final send = await showInputSheet<bool>(
     context: context,
     builder: (sheet) => InputSheet(
+      picture: picture == null ? null : ShopPicture(picture, width: 180),
       title: Text(title ?? sheet.l10n.thankYouTitle),
       content: Text(message),
       actions: [

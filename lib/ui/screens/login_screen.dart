@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../widgets/busy_button.dart';
 import '../widgets/google_mark.dart';
+import '../widgets/shop_picture.dart';
 import '../../domain/shops/membership.dart';
 
 import 'package:flutter/material.dart';
@@ -186,6 +187,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   shrinkWrap: true,
                   padding: const EdgeInsets.all(24),
                   children: [
+                    // The shop's welcome picture, on a phone tall enough to
+                    // keep the form in view under it, and not while typing,
+                    // when the keyboard needs the room.
+                    if (MediaQuery.sizeOf(context).height >= 720 &&
+                        MediaQuery.viewInsetsOf(context).bottom == 0) ...[
+                      const Center(child: ShopPicture(Picture.welcome)),
+                      const SizedBox(height: 8),
+                    ],
                     if (auth.isLocal)
                       ..._localFields(auth, theme)
                     else

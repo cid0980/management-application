@@ -31,7 +31,9 @@ jobs:
       # write: to put each build on the "latest" release (fixed download links)
       contents: write
       actions: write
-    timeout-minutes: 45
+    # A build takes 15-20 minutes; 60 leaves room for a slow runner or a
+    # cold cache without letting a stuck job run for hours (owner, 2026-12-13).
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 

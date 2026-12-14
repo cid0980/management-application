@@ -1,4 +1,5 @@
 import '../../../l10n/value_labels.dart';
+import '../../../data/last_payment_method.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
 
@@ -254,6 +255,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       final now = DateTime.now();
       _receivedAt = now;
       _expectedAt = DateTime(now.year, now.month, now.day + 3, 18);
+      // Where the last advance on this phone was paid (owner, 2026-12-14).
+      _advanceMethod = LastPaymentMethod.of(LastPaymentMethod.advance);
       _restoreDraft();
       _applyIncoming();
     }
@@ -353,7 +356,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _lockType = (draft.values['lockType'] ?? 'None').toString();
       // How the advance was paid comes back too: UPI must not turn into
       // Cash (it put UPI money in the cash figure).
-      _advanceMethod = (draft.values['advanceMethod'] ?? 'Cash').toString();
+      _advanceMethod = (draft.values['advanceMethod'] ?? _advanceMethod)
+          .toString();
       _technicianUid = (draft.values['technicianUid'] ?? '').toString();
       // The scan, the enquiry or the visit still wins over the draft.
       _applyIncoming();
@@ -538,6 +542,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       return;
     }
     await drafts.clear(_draftKey);
+    if (order.advancePaid > 0) {
+      unawaited(
+        LastPaymentMethod.remember(LastPaymentMethod.advance, _advanceMethod),
+      );
+    }
 
     // The customer joins the book if they are new — after the save, unawaited.
     unawaited(
@@ -1053,12 +1062,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                       ),
                     ),
                   ),
-                  Text(
-                    context.l10n.ownerOnly,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: context.shopColors.good,
+                  const SizedBox(width: 8),
+                  // At most a third of the line: a longer language wraps to
+                  // two lines here instead of running past the edge.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 110),
+                    child: Text(
+                      context.l10n.ownerOnly,
+                      maxLines: 2,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: context.shopColors.good,
+                      ),
                     ),
                   ),
                 ],
@@ -1187,7 +1204,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                           key: const Key('repair-next'),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(46),
-                            shape: const StadiumBorder(),
                           ),
                           onPressed: () => _goTo(_step + 1),
                           child: Row(
@@ -1220,7 +1236,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                               key: const Key('service-save-print'),
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size.fromHeight(46),
-                                shape: const StadiumBorder(),
                               ),
                               onPressed: () => _save(print: true),
                               icon: const Icon(
@@ -1242,7 +1257,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                               key: const Key('service-save'),
                               style: FilledButton.styleFrom(
                                 minimumSize: const Size.fromHeight(46),
-                                shape: const StadiumBorder(),
                               ),
                               onPressed: () => _save(print: false),
                               child: Text(context.l10n.save),

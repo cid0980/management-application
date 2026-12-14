@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/common/dates.dart';
 import '../../../app/auth_state.dart';
 
+import '../../widgets/detail_layout.dart';
 import '../../widgets/photo_strip.dart';
 import '../../widgets/input_rules.dart';
 
@@ -91,40 +92,53 @@ class ProductDetailScreen extends StatelessWidget {
       body: DetailList(
         padding: const EdgeInsets.all(16),
         children: [
-          PhotoStrip(
-            keyPrefix: 'product-photo',
+          // Layout B, as on the handset page (owner, 2026-12-13): the
+          // photos on top, the summary over their edge, the rest folded.
+          DetailHero(
             photos: product.photos,
-            slots: 2,
-            onAdd: (url) =>
-                repo.save(product.copyWith(photos: [...product.photos, url])),
-          ),
-          const SizedBox(height: 12),
-          RecordTitleCard(
-            title: product.title,
-            pills: [
-              _LevelPill(level: product.level),
-              StatusPill(
-                context.l10n.onShelfCount(product.stockCount.toInt()),
-                color: AppTheme.primary,
-                soft: AppTheme.surfaceSubtle,
-                icon: SolarIconsOutline.boxMinimalistic,
-              ),
-              if (product.labelNumber != null)
-                StatusPill(
-                  context.l10n.labelNamed('${product.labelNumber}'),
-                  color: AppTheme.textSecondary,
-                  soft: AppTheme.page,
-                  icon: SolarIconsOutline.qrCode,
+            icon: SolarIconsOutline.boxMinimalistic,
+            // No photo: a shorter panel, so the facts stay in view.
+            height: product.photos.isEmpty ? 150 : 230,
+            photosKey: const Key('product-hero'),
+            summaryKey: const Key('product-summary'),
+            summary: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SummaryTitle(product.title),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _LevelPill(level: product.level),
+                    StatusPill(
+                      context.l10n.onShelfCount(product.stockCount.toInt()),
+                      color: AppTheme.primary,
+                      soft: AppTheme.surfaceSubtle,
+                      icon: SolarIconsOutline.boxMinimalistic,
+                    ),
+                    if (product.labelNumber != null)
+                      StatusPill(
+                        context.l10n.labelNamed('${product.labelNumber}'),
+                        color: AppTheme.textSecondary,
+                        soft: AppTheme.page,
+                        icon: SolarIconsOutline.qrCode,
+                      ),
+                    if (product.hidden)
+                      StatusPill(
+                        context.l10n.recHiddenPill,
+                        color: AppTheme.textSecondary,
+                        soft: AppTheme.page,
+                        icon: SolarIconsOutline.eyeClosed,
+                      ),
+                  ],
                 ),
-              if (product.hidden)
-                StatusPill(
-                  context.l10n.recHiddenPill,
-                  color: AppTheme.textSecondary,
-                  soft: AppTheme.page,
-                  icon: SolarIconsOutline.eyeClosed,
-                ),
-            ],
+                const SizedBox(height: 8),
+                SummaryAmount(rupees(product.sellingPrice)),
+              ],
+            ),
           ),
+          const SizedBox(height: 4),
           if (product.needsOrdering)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -164,79 +178,146 @@ class ProductDetailScreen extends StatelessWidget {
           // for. WhatsApp opens with the message written; the last tap is
           // the shop's own.
           if (product.needsOrdering) _AskSupplier(product: product),
-          FactBlock(context.l10n.whatItIs, {
-            context.l10n.name: product.name,
-            context.l10n.brand: product.brand,
-            context.l10n.category: product.category.isEmpty
-                ? context.l10n.notCategorised
-                : product.category,
-            context.l10n.variant: product.variant,
-            context.l10n.compatibleModels: modelListText(
-              product.compatibleModels,
-            ),
-            context.l10n.colour: product.colour,
-            'SKU': product.sku,
-            context.l10n.supplier: product.supplier,
-          }),
-          FactBlock(context.l10n.money, {
-            if (canSeeMargins(context))
-              context.l10n.costPrice: rupees(product.costPrice),
-            context.l10n.sellingPrice: rupees(product.sellingPrice),
-            if (product.mrp > 0)
-              context.l10n.printedMaximum: rupees(product.mrp),
-            if (canSeeMargins(context))
-              context.l10n.profitPerUnit: rupees(product.unitProfit),
-            if (canSeeMargins(context))
-              context.l10n.stockAtCost: rupees(product.stockCost),
-            context.l10n.stockAtRetail: rupees(product.stockValue),
-          }),
-          FactBlock(context.l10n.reordering, {
-            context.l10n.reorderLevel: product.reorderLevel > 0
+          FoldRow(
+            keyName: 'what',
+            title: context.l10n.whatItIs,
+            summary: [
+              product.brand,
+              product.category,
+            ].where((p) => p.isNotEmpty).join(' · '),
+            child: FactBlock(context.l10n.whatItIs, {
+              context.l10n.name: product.name,
+              context.l10n.brand: product.brand,
+              context.l10n.category: product.category.isEmpty
+                  ? context.l10n.notCategorised
+                  : product.category,
+              context.l10n.variant: product.variant,
+              context.l10n.compatibleModels: modelListText(
+                product.compatibleModels,
+              ),
+              context.l10n.colour: product.colour,
+              'SKU': product.sku,
+              context.l10n.supplier: product.supplier,
+            }),
+          ),
+          FoldRow(
+            keyName: 'money',
+            title: context.l10n.money,
+            summary: canSeeMargins(context)
+                ? '${context.l10n.costPrice} ${rupees(product.costPrice)}'
+                : '${context.l10n.stockAtRetail} ${rupees(product.stockValue)}',
+            child: FactBlock(context.l10n.money, {
+              if (canSeeMargins(context))
+                context.l10n.costPrice: rupees(product.costPrice),
+              context.l10n.sellingPrice: rupees(product.sellingPrice),
+              if (product.mrp > 0)
+                context.l10n.printedMaximum: rupees(product.mrp),
+              if (canSeeMargins(context))
+                context.l10n.profitPerUnit: rupees(product.unitProfit),
+              if (canSeeMargins(context))
+                context.l10n.stockAtCost: rupees(product.stockCost),
+              context.l10n.stockAtRetail: rupees(product.stockValue),
+            }),
+          ),
+          FoldRow(
+            keyName: 'reorder',
+            title: context.l10n.reordering,
+            summary: product.reorderLevel > 0
                 ? '${product.reorderLevel}'
-                // Nothing invents one, so the page says plainly what that
-                // means.
                 : context.l10n.noReorderLevelSet,
-            if (product.reorderQuantity > 0)
-              context.l10n.reorderQuantityLabel: '${product.reorderQuantity}',
-            if (suggested != null) context.l10n.suggestedOrder: '$suggested',
-          }),
+            child: FactBlock(context.l10n.reordering, {
+              context.l10n.reorderLevel: product.reorderLevel > 0
+                  ? '${product.reorderLevel}'
+                  // Nothing invents one, so the page says plainly what that
+                  // means.
+                  : context.l10n.noReorderLevelSet,
+              if (product.reorderQuantity > 0)
+                context.l10n.reorderQuantityLabel: '${product.reorderQuantity}',
+              if (suggested != null) context.l10n.suggestedOrder: '$suggested',
+            }),
+          ),
           if (product.notes.isNotEmpty)
-            FactBlock(context.l10n.notes, {'': product.notes}),
-          const SizedBox(height: 16),
-          Text(context.l10n.stockHistory, style: theme.textTheme.titleSmall),
-          const Divider(),
-          if (history.isEmpty)
-            Text(context.l10n.noStockHistory, style: theme.textTheme.bodySmall)
-          else
-            for (final move in history)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  move.signed > 0
-                      ? SolarIconsOutline.arrowDown
-                      : SolarIconsOutline.arrowUp,
-                ),
-                title: Text(stockMoveLabel(context, move.kind)),
-                subtitle: Text(
-                  [
-                    // "Sold on INV-…", not the bill's internal id (FM #32).
-                    ruleText(
-                      context,
-                      withRecordNumber(context, move.reason, move.reference),
+            FoldRow(
+              keyName: 'notes',
+              title: context.l10n.notes,
+              summary: product.notes.split('\n').first,
+              child: FactBlock(context.l10n.notes, {'': product.notes}),
+            ),
+          // Adding a photo works as before, from here; the photos
+          // themselves are on top.
+          FoldRow(
+            keyName: 'photos',
+            title: context.l10n.photos,
+            summary: '${product.photos.length}',
+            child: PhotoStrip(
+              keyPrefix: 'product-photo',
+              photos: product.photos,
+              slots: 2,
+              onAdd: (url) =>
+                  repo.save(product.copyWith(photos: [...product.photos, url])),
+            ),
+          ),
+          FoldRow(
+            keyName: 'history',
+            title: context.l10n.stockHistory,
+            summary: history.isEmpty
+                ? context.l10n.noStockHistory
+                : '${history.length}',
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      context.l10n.stockHistory,
+                      style: theme.textTheme.titleSmall,
                     ),
-                    // When, and by whom (#41).
-                    [
-                      if (move.at != null) formatDayTime(move.at!),
-                      if ((move.by ?? '').isNotEmpty)
-                        context.l10n.historyBy(move.by!),
-                    ].join(' · '),
-                  ].where((p) => p.isNotEmpty).join('\n'),
-                ),
-                trailing: Text(
-                  '${move.signed > 0 ? '+' : '−'}${move.quantity}',
+                    const Divider(),
+                    if (history.isEmpty)
+                      Text(
+                        context.l10n.noStockHistory,
+                        style: theme.textTheme.bodySmall,
+                      )
+                    else
+                      for (final move in history)
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            move.signed > 0
+                                ? SolarIconsOutline.arrowDown
+                                : SolarIconsOutline.arrowUp,
+                          ),
+                          title: Text(stockMoveLabel(context, move.kind)),
+                          subtitle: Text(
+                            [
+                              // "Sold on INV-…", not the bill's internal id (FM #32).
+                              ruleText(
+                                context,
+                                withRecordNumber(
+                                  context,
+                                  move.reason,
+                                  move.reference,
+                                ),
+                              ),
+                              // When, and by whom (#41).
+                              [
+                                if (move.at != null) formatDayTime(move.at!),
+                                if ((move.by ?? '').isNotEmpty)
+                                  context.l10n.historyBy(move.by!),
+                              ].join(' · '),
+                            ].where((p) => p.isNotEmpty).join('\n'),
+                          ),
+                          trailing: Text(
+                            '${move.signed > 0 ? '+' : '−'}${move.quantity}',
+                          ),
+                        ),
+                  ],
                 ),
               ),
+            ),
+          ),
           const SizedBox(height: 90),
         ],
       ),

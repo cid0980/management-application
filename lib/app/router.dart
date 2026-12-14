@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/widgets/rise_in.dart';
+import '../ui/screens/suppliers/supplier_detail_screen.dart';
 import '../ui/screens/suppliers/suppliers_screen.dart';
 import '../ui/screens/attendance/attendance_screens.dart';
 
@@ -283,6 +285,15 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/suppliers',
             pageBuilder: (_, s) => _page(s, const SuppliersScreen()),
+            routes: [
+              GoRoute(
+                path: ':name',
+                pageBuilder: (_, s) => _page(
+                  s,
+                  SupplierDetailScreen(name: s.pathParameters['name'] ?? ''),
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: '/expenses',
@@ -393,7 +404,8 @@ Page<void> _tab(GoRouterState state, int index, Widget child) {
   final from = _tabFrom;
   return CustomTransitionPage<void>(
     key: state.pageKey,
-    child: child,
+    // Its rows rise in as it opens (rise_in.dart).
+    child: PageEntrance(child: child),
     transitionDuration: const Duration(milliseconds: 300),
     reverseTransitionDuration: const Duration(milliseconds: 260),
     transitionsBuilder: (context, animation, secondary, child) =>
@@ -414,5 +426,6 @@ Page<void> _page(GoRouterState state, Widget child) => MaterialPage<void>(
     ...state.uri.queryParameters,
   },
   restorationId: state.pageKey.value,
-  child: child,
+  // Its cards and rows rise in as it slides in (rise_in.dart).
+  child: PageEntrance(child: child),
 );

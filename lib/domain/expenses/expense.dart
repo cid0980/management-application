@@ -14,6 +14,7 @@ library;
 import '../common/money.dart';
 import '../common/dates.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
+import '../sales/payment_methods.dart';
 
 /// What it was for. Stored in English, shown in the phone's language.
 const List<String> kExpenseKinds = [
@@ -103,7 +104,7 @@ class Expense {
         normalizeDate(map['spentAt']) ??
         normalizeDate(map['createdAt']) ??
         DateTime.fromMillisecondsSinceEpoch(0),
-    method: (map['method'] as String?) ?? 'Cash',
+    method: canonicalMethod(map['method']),
     note: (map['note'] as String?) ?? '',
     paidBy: (map['paidBy'] as String?) ?? '',
     paidByName: (map['paidByName'] as String?) ?? '',

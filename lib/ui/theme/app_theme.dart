@@ -25,6 +25,35 @@ import 'page_slide.dart';
 ///   information, grey is finished. Each always comes with a word and, where
 ///   it helps, an icon.
 abstract final class AppTheme {
+  /// THE PRESS (owner, 2026-12-14: "add animations to buttons"). Pressed, a
+  /// button's words and icon dip in a little; let go, they spring back with
+  /// a small bounce. The theme gives it to every kind of button (filled,
+  /// outlined, text and icon), so a button that sets its own colours has it
+  /// too and none is missed. Only how it looks: the button does what it did,
+  /// and the place to tap stays the same size. Off when the phone asks for
+  /// less motion.
+  static Widget pressDip(
+    BuildContext context,
+    Set<WidgetState> states,
+    Widget? child,
+  ) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return child ?? const SizedBox.shrink();
+    }
+    return dipped(states.contains(WidgetState.pressed), child);
+  }
+
+  /// The dip itself, for [pressDip] and for what is tapped but is not a
+  /// Material button (PressDip in widgets/press_dip.dart): one look.
+  static Widget dipped(bool pressed, Widget? child) => AnimatedScale(
+    scale: pressed ? 0.92 : 1,
+    // In quickly, so even a short tap is seen; back slower, past 1 and home,
+    // so it feels like a spring.
+    duration: Duration(milliseconds: pressed ? 90 : 300),
+    curve: pressed ? Curves.easeOut : Curves.easeOutBack,
+    child: child,
+  );
+
   // Brand
   /// Forest: the main button, selection, the search block's scan tile.
   static const Color primary = Color(0xFF102418);
@@ -251,6 +280,7 @@ abstract final class AppTheme {
           minimumSize: tall,
           shape: control,
           textStyle: textTheme.labelLarge,
+          foregroundBuilder: pressDip,
         ),
       ),
       // Outlined: white, navy text, grey border — secondary and cancel.
@@ -262,6 +292,7 @@ abstract final class AppTheme {
           minimumSize: tall,
           shape: control,
           textStyle: textTheme.labelLarge,
+          foregroundBuilder: pressDip,
         ),
       ),
       // Text buttons are buttons too: a soft tinted box and bold words, so
@@ -276,7 +307,12 @@ abstract final class AppTheme {
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
+          foregroundBuilder: pressDip,
         ),
+      ),
+      // Icon buttons (the back arrow, ?, ⓘ, the scan tile): the same press.
+      iconButtonTheme: const IconButtonThemeData(
+        style: ButtonStyle(foregroundBuilder: pressDip),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: action,
@@ -342,10 +378,27 @@ abstract final class AppTheme {
         ),
         clipBehavior: Clip.antiAlias,
       ),
+      // The message that slides up after a save or a refusal: a white card
+      // like the rest of the app (not a black box), curved like the cards,
+      // lifted off the page by its shadow and a thin edge, with room for a
+      // long Tamil or Hindi line. Look only: every message, its timing and
+      // its button stay as each page sets them (owner, 2026-12-14).
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: text,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
+        backgroundColor: surface,
+        elevation: 8,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(cardRadius),
+          side: const BorderSide(color: borderSubtle),
+        ),
+        insetPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: text,
+          fontWeight: FontWeight.w500,
+          height: 1.35,
+        ),
+        actionTextColor: ShopColors.light.good,
+        closeIconColor: textSecondary,
       ),
     );
   }

@@ -8,6 +8,18 @@ void main() {
     expect(stockStateOf('whatever'), kAvailable);
   });
 
+  test(
+    'a status written another way is still read (web app, older builds)',
+    () {
+      expect(stockStateOf('Sold'), kSold);
+      expect(stockStateOf(' SOLD '), kSold);
+      expect(isSellable('Sold'), isFalse);
+      expect(stockStateOf('Repairing'), kRepairing);
+      expect(stockStateOf('Being repaired'), kRepairing);
+      expect(stockStateOf('Available'), kAvailable);
+    },
+  );
+
   test('a device on the bench is not sellable', () {
     expect(isSellable(kRepairing), isFalse);
     expect(isBeingRepaired(kRepairing), isTrue);
@@ -22,6 +34,7 @@ void main() {
     test('sold always wins — an edit cannot put it back on the shelf', () {
       expect(statusForSave(current: kSold, stillBeingRepaired: true), kSold);
       expect(statusForSave(current: kSold), kSold);
+      expect(statusForSave(current: 'Sold'), kSold);
     });
 
     test('still being repaired holds it off the shelf', () {

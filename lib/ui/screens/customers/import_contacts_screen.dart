@@ -341,7 +341,6 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
               key: const Key('import-add'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
-                shape: const StadiumBorder(),
               ),
               onPressed: _adding ? null : () => _add(ticked),
               icon: const Icon(SolarIconsOutline.checkCircle),

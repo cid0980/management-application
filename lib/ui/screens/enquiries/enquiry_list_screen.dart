@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -136,15 +137,17 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                     itemCount: rows.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => SwipeToContact(
-                      id: rows[i].id,
-                      phone: rows[i].customerPhone,
-                      message: () => context.l10n.waEnquiry(
-                        rows[i].customerName,
-                        shopNameOf(context),
-                        rows[i].headline,
+                    itemBuilder: (_, i) => rise(
+                      SwipeToContact(
+                        id: rows[i].id,
+                        phone: rows[i].customerPhone,
+                        message: () => context.l10n.waEnquiry(
+                          rows[i].customerName,
+                          shopNameOf(context),
+                          rows[i].headline,
+                        ),
+                        child: _EnquiryRow(enquiry: rows[i], now: now),
                       ),
-                      child: _EnquiryRow(enquiry: rows[i], now: now),
                     ),
                   ),
           ),

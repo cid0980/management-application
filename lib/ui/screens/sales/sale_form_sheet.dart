@@ -1,3 +1,4 @@
+import '../../widgets/shop_picture.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
 
@@ -38,6 +39,7 @@ import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/products/product.dart';
 import '../../../domain/products/product_list.dart';
 import '../../../domain/sales/payment_methods.dart';
+import '../../../data/last_payment_method.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../../../l10n/l10n.dart';
@@ -125,6 +127,7 @@ Future<Sale?> openSaleSheet(
     }
     await offerThankYou(
       context,
+      picture: Picture.success,
       phone: done.customerPhone,
       message: context.l10n.thankYouSale(
         shop,
@@ -386,6 +389,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _ownDiscount.addAll(widget.initialItems.map((i) => i.discount));
       _phone.text = widget.initialPhone;
       _name.text = widget.initialName;
+      // Where the last bill on this phone was paid (owner, 2026-12-14).
+      _method = LastPaymentMethod.of(LastPaymentMethod.sale);
     }
     _recompute();
     _loadShopGst();
@@ -665,6 +670,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       );
       if (kept == null) return;
       await drafts.clear(_draftKey);
+      unawaited(LastPaymentMethod.remember(LastPaymentMethod.sale, _method));
       if (!mounted) return;
       navigator.pop();
       messenger.showSnackBar(
@@ -688,6 +694,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       return;
     }
     await drafts.clear(_draftKey);
+    unawaited(LastPaymentMethod.remember(LastPaymentMethod.sale, _method));
     // Wallet points on what was paid now, for a customer with a record.
     unawaited(
       givePoints(
@@ -709,10 +716,19 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     navigator.pop(outcome.sale);
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
-          '${outcome.sale!.invoiceNumber} — '
-          '${rupees(outcome.sale!.total)}'
-          '${outcome.sale!.balanceDue > 0 ? context.l10n.billStillOwed(formatIndianNumber(outcome.sale!.balanceDue)) : ''}',
+        // The sale-done picture beside the bill number (owner, 2026-12-13).
+        content: Row(
+          children: [
+            const ShopPicture(Picture.success, width: 64, float: false),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                '${outcome.sale!.invoiceNumber} — '
+                '${rupees(outcome.sale!.total)}'
+                '${outcome.sale!.balanceDue > 0 ? context.l10n.billStillOwed(formatIndianNumber(outcome.sale!.balanceDue)) : ''}',
+              ),
+            ),
+          ],
         ),
         // Straight to the bill, to print it or send it while the customer
         // is still at the counter.
@@ -800,7 +816,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 style: FilledButton.styleFrom(
                   backgroundColor: AppTheme.lime,
                   foregroundColor: AppTheme.primary,
-                  shape: const StadiumBorder(),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   minimumSize: const Size(0, 36),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1249,10 +1264,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       ],
     ];
     final pieces = _items.fold<int>(0, (a, i) => a + i.quantity);
-    final pill = FilledButton.styleFrom(
-      minimumSize: const Size.fromHeight(46),
-      shape: const StadiumBorder(),
-    );
+    final wide = FilledButton.styleFrom(minimumSize: const Size.fromHeight(46));
 
     return Scaffold(
       body: SafeArea(
@@ -1336,7 +1348,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                       Expanded(
                         child: FilledButton(
                           key: const Key('sale-next'),
-                          style: pill,
+                          style: wide,
                           onPressed: () => _goTo(1),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -1394,7 +1406,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                               key: const Key('sale-keep-draft'),
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size.fromHeight(46),
-                                shape: const StadiumBorder(),
                               ),
                               onPressed: _saveDraft,
                               child: FittedBox(
@@ -1410,7 +1421,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                           Expanded(
                             child: FilledButton.icon(
                               key: const Key('sale-complete'),
-                              style: pill,
+                              style: wide,
                               onPressed: _complete,
                               icon: const Icon(
                                 SolarIconsOutline.checkCircle,

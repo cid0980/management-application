@@ -56,9 +56,9 @@ help pages on the day you submit.
    sign-in will fail in the Play-installed app.
 5. **Put the two public pages online** (Play needs a **web link** for
    deletion, not only the in-app button). They are ready as
-   `hosting/privacy.html` and `hosting/delete-account.html`: fill in your
-   name or company and a contact email (the bracketed parts), then
-   `firebase deploy --only hosting`. The links for the Play Console are then
+   `hosting/privacy.html` and `hosting/delete-account.html` (publisher
+   Vegrix, contact support.vegrix@gmail.com, filled in 13 Dec 2026); after
+   any edit, `firebase deploy --only hosting`. The links for the Play Console are then
    `https://<project>.web.app/privacy.html` and
    `https://<project>.web.app/delete-account.html`.
 6. **Closed test first.** A personal developer account made after

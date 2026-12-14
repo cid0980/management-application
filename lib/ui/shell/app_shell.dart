@@ -28,6 +28,7 @@ import 'reminder_scheduler.dart';
 import 'shop_widget_sync.dart';
 import 'action_dial.dart';
 import 'page_intro.dart';
+import '../widgets/press_dip.dart';
 
 /// The frame every signed-in screen sits in: a title bar, and a bottom bar of
 /// five. Scan is the button inside the search boxes, not a tab.
@@ -375,15 +376,22 @@ class _DockItem extends StatelessWidget {
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            decoration: ShapeDecoration(
-              color: active ? Forest.lime : Colors.transparent,
-              shape: const StadiumBorder(),
+          // The press every button has (owner, 2026-12-14).
+          child: PressDip(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              decoration: ShapeDecoration(
+                color: active ? Forest.lime : Colors.transparent,
+                shape: const StadiumBorder(),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                icon,
+                size: 24,
+                color: active ? Forest.forest900 : dim,
+              ),
             ),
-            alignment: Alignment.center,
-            child: Icon(icon, size: 24, color: active ? Forest.forest900 : dim),
           ),
         ),
       ),

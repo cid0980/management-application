@@ -37,7 +37,14 @@ typedef TourAct = Future<void> Function(TourDriver d);
 
 /// One thing to point at, and what to say about it.
 class TourStep {
-  const TourStep(this.target, this.title, this.body, {this.route, this.act});
+  const TourStep(
+    this.target,
+    this.title,
+    this.body, {
+    this.route,
+    this.act,
+    this.showWhenMissing = false,
+  });
 
   /// The key of the widget to light up; null for a card in the middle.
   final String? target;
@@ -49,6 +56,11 @@ class TourStep {
 
   /// Done before the step is shown, while the screen is not dimmed.
   final TourAct? act;
+
+  /// Shown as a card in the middle when [target] is not on the page, rather
+  /// than passed over: for a step that still has something to say there
+  /// (Settings, to staff, who have no Settings row).
+  final bool showWhenMissing;
 }
 
 /// One tour: a part of the shop, start to end.
@@ -111,6 +123,8 @@ TourChapter gettingAround(AppLocalizations l) => TourChapter(
       l.tourSettingsTitle,
       l.tourSettingsBody,
       route: '/more',
+      // Staff have no Settings row: they are still told it is there.
+      showWhenMissing: true,
     ),
     TourStep(null, l.tourDoneTitle, l.tourDoneBody),
   ],
@@ -599,6 +613,44 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
     ],
   ),
   TourChapter(
+    id: 'owed',
+    icon: SolarIconsOutline.banknote,
+    title: l.tourChOwedTitle,
+    blurb: l.tourChOwedBlurb,
+    pages: const ['/owed-to-sellers'],
+    steps: [
+      TourStep(null, l.tourOwed1T, l.tourOwed1B, route: '/owed-to-sellers'),
+      TourStep(null, l.tourOwed2T, l.tourOwed2B(l.moreButton, l.paySeller)),
+    ],
+  ),
+  TourChapter(
+    id: 'attendance',
+    icon: SolarIconsOutline.calendarMark,
+    title: l.tourChAttTitle,
+    blurb: l.tourChAttBlurb,
+    pages: const ['/attendance'],
+    steps: [
+      TourStep(null, l.tourAtt1T, l.tourAtt1B, route: '/attendance'),
+      TourStep(null, l.tourAtt2T, l.tourAtt2B),
+      TourStep(null, l.tourAtt3T, l.tourAtt3B(l.attRequests)),
+    ],
+  ),
+  TourChapter(
+    id: 'printer',
+    icon: SolarIconsOutline.printer,
+    title: l.tourChPrinterTitle,
+    blurb: l.tourChPrinterBlurb,
+    pages: const ['/label-printer'],
+    steps: [
+      TourStep(
+        'choose-printer',
+        l.tourPrinter1T,
+        l.tourPrinter1B,
+        route: '/label-printer',
+      ),
+    ],
+  ),
+  TourChapter(
     id: 'settings',
     icon: SolarIconsOutline.settings,
     title: l.tourChSettingsTitle,
@@ -795,6 +847,7 @@ Future<void> runTour(BuildContext context, TourChapter chapter) async {
   await _settle(const Duration(milliseconds: 200));
   var i = 0;
   var cameBack = false;
+  var goingBack = false;
   try {
     while (i < steps.length) {
       final step = steps[i];
@@ -841,6 +894,20 @@ Future<void> runTour(BuildContext context, TourChapter chapter) async {
         );
         driving.value = false;
       }
+      // What this step points at is not on the page (the page changed: a
+      // button moved, renamed or folded away). The step is passed over in
+      // the direction the person was going, never shown as a card pointing
+      // at nothing. The tour audit test still names it, so it gets fixed.
+      if (step.target != null && hole == null && !step.showWhenMissing) {
+        if (goingBack && i > 0) {
+          i -= 1;
+          cameBack = true;
+        } else {
+          goingBack = false;
+          i += 1;
+        }
+        continue;
+      }
       waiting = Completer<_Move>();
       view.value = _View(
         step: step,
@@ -851,7 +918,8 @@ Future<void> runTour(BuildContext context, TourChapter chapter) async {
       );
       final m = await waiting.future;
       if (m == _Move.skip) break;
-      if (m == _Move.back) {
+      goingBack = m == _Move.back;
+      if (goingBack) {
         i -= 1;
         cameBack = true;
       } else {

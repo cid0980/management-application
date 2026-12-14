@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../data/task_repository.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../domain/common/initials.dart';
@@ -103,7 +104,7 @@ class StaffScreen extends StatelessWidget {
 
             return ListView(
               padding: const EdgeInsets.all(16),
-              children: [
+              children: riseEach([
                 const _RolesCard(),
                 const SizedBox(height: 20),
                 Text(
@@ -217,7 +218,7 @@ class StaffScreen extends StatelessWidget {
                     ),
                 if (auth.isAdmin)
                   _FormerStaff(shopId: shopId, shops: shops, members: members),
-              ],
+              ]),
             );
           },
         );

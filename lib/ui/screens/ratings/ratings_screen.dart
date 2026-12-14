@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../data/rating_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/ratings/rating.dart';
@@ -96,7 +97,7 @@ class _RatingsScreenState extends State<RatingsScreen> {
     final s = summarize(all);
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [
+      children: riseEach([
         if (chosen != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -224,7 +225,7 @@ class _RatingsScreenState extends State<RatingsScreen> {
                 ? ''
                 : (jobOf(r.orderId)?.technician.trim() ?? ''),
           ),
-      ],
+      ]),
     );
   }
 }

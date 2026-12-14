@@ -78,6 +78,10 @@ dependencies:
   # Draws the Google "G" on Continue with Google (already used by
   # flutter_svg; pinned here because the app now uses it itself).
   path_parsing: ^1.1.0
+  # Draws the shop's own pictures (assets/pictures) on empty pages, the
+  # sign-in page and after a sale. Already pulled in by another package;
+  # named here because the app now uses it itself.
+  flutter_svg: ^2.3.3
 
 dev_dependencies:
   flutter_test:
@@ -109,6 +113,8 @@ flutter:
   assets:
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
+    # The shop's own drawings, in the app's colours (owner, 2026-12-13).
+    - assets/pictures/
 
   # The app's one font, for every word and number (owner's pick, 2026-12-07:
   # Inter). Inter has no Tamil or Hindi letters, so those fall back to the

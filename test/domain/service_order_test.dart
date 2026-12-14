@@ -117,7 +117,7 @@ void main() {
         expect(
           ServiceOrder.fromMap('o', {
             'receivedAt': '2026-03-04T10:00:00.000Z',
-          }).receivedAt,
+          }).receivedAt?.toUtc(),
           DateTime.utc(2026, 3, 4, 10),
         );
         expect(
@@ -193,7 +193,7 @@ void main() {
       expect(back.orderNumber, 'SO-20260304-007');
       expect(back.complaints, ['Not charging']);
       expect(back.checklist['display_ok'], isTrue);
-      expect(back.expectedCompletionAt, o.expectedCompletionAt);
+      expect(back.expectedCompletionAt?.toUtc(), o.expectedCompletionAt);
     });
   });
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/ui/widgets/input_sheet.dart';
 
+import '../folds.dart';
 import '../form_steps.dart';
 
 import '../customer_pick.dart';
@@ -28,6 +30,8 @@ import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/ui/screens/sales/due_payments_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_detail_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
+import 'package:fm_shop/data/last_payment_method.dart';
+import 'package:fm_shop/ui/widgets/shop_ui.dart' show ChoiceRow;
 
 SecondHandDevice _device(String id, {String status = kAvailable}) =>
     SecondHandDevice(
@@ -58,6 +62,7 @@ Future<Harness> pumpSales(
   bool isAdmin = false,
   InMemorySettingsStore? settings,
   List<ServiceOrder>? repairs,
+  bool openAll = true,
 }) async {
   tester.view.physicalSize = const Size(520, 3000);
   tester.view.devicePixelRatio = 1.0;
@@ -114,6 +119,9 @@ Future<Harness> pumpSales(
     ),
   );
   await tester.pumpAndSettle();
+  // The bill page's sections start folded (layout B); these tests reach
+  // into them, so they open them all first.
+  if (screen is SaleDetailScreen && openAll) await openFolds(tester);
   return Harness(stock, customers, sales, products);
 }
 
@@ -136,6 +144,21 @@ Sale _completed({
 );
 
 void main() {
+  testWidgets('the bill page starts folded, like the handset page', (
+    tester,
+  ) async {
+    await pumpSales(
+      tester,
+      const SaleDetailScreen(id: 's-1'),
+      seed: [_completed(total: 18500, paid: 2000, method: 'Cash')],
+      openAll: false,
+    );
+    expect(find.byKey(const Key('sale-summary')), findsOneWidget);
+    // The balance is the answer on the folded line, in red while owed.
+    expect(find.byKey(const Key('fold-bill')), findsOneWidget);
+    expect(find.textContaining('16,500'), findsWidgets);
+  });
+
   group('a whole-bill discount and the Family / Friends / Regular one', () {
     testWidgets('the whole-bill discount can be typed as a percent of the '
         'bill', (tester) async {
@@ -349,6 +372,71 @@ void main() {
     });
   });
 
+  // The owner, 2026-12-14: a new bill starts at the method used last time
+  // on this phone, not always at Cash.
+  group('the payment method is remembered', () {
+    testWidgets('a bill paid by UPI makes the next new bill start at UPI', (
+      tester,
+    ) async {
+      final h = await pumpSales(tester, const SaleForm());
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-method-UPI')));
+      await tester.ensureVisible(find.byKey(const Key('sale-method-UPI')));
+      await tester.tap(find.byKey(const Key('sale-method-UPI')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.single.paymentMethod, 'UPI');
+      expect(LastPaymentMethod.of(LastPaymentMethod.sale), 'UPI');
+    });
+
+    testWidgets('a new bill starts at the method remembered', (tester) async {
+      // Not awaited: the phone's store does not answer in a widget test;
+      // the method is remembered at once, the store only keeps it.
+      LastPaymentMethod.remember(LastPaymentMethod.sale, 'UPI').ignore();
+      await pumpSales(tester, const SaleForm());
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(
+        tester
+            .widget<ChoiceRow<String>>(find.byKey(const Key('sale-method')))
+            .selected,
+        'UPI',
+      );
+    });
+
+    test('Split and the finance companies are never the starting point', () {
+      LastPaymentMethod.remember(LastPaymentMethod.sale, 'Card');
+      LastPaymentMethod.remember(LastPaymentMethod.sale, 'Split');
+      LastPaymentMethod.remember(LastPaymentMethod.sale, 'Bajaj Finance');
+      expect(LastPaymentMethod.of(LastPaymentMethod.sale), 'Card');
+      // Each form keeps its own.
+      expect(LastPaymentMethod.of(LastPaymentMethod.advance), 'Cash');
+    });
+
+    testWidgets('a new bill starts at Cash when nothing was used yet', (
+      tester,
+    ) async {
+      await pumpSales(tester, const SaleForm());
+      await reveal(tester, find.byKey(const Key('sale-method')));
+      expect(
+        tester
+            .widget<ChoiceRow<String>>(find.byKey(const Key('sale-method')))
+            .selected,
+        'Cash',
+      );
+    });
+  });
+
   group('nothing moves until Complete', () {
     testWidgets('adding a handset to the bill does not sell it', (
       tester,
@@ -404,6 +492,62 @@ void main() {
       expect(h.stock.byId('sh-1')!.isSold, isTrue);
       expect(h.stock.byId('sh-1')!.soldPrice, 18500);
       expect(h.sales.sales.single.invoiceNumber, 'INV-20260304-001');
+    });
+
+    testWidgets('after the sale, the thank-you sheet shows the sale-done '
+        'picture', (tester) async {
+      await pumpSales(
+        tester,
+        Builder(
+          builder: (c) => Scaffold(
+            body: TextButton(
+              onPressed: () => openSaleSheet(c),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // The message at the foot: the bill number, with the picture beside
+      // it (seen on its own when the buyer gave no number).
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byKey(const Key('picture-success')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('INV-20260304-001 — '), findsOneWidget);
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(InputSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.byKey(const Key('picture-success')),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a picked customer can be changed for another', (tester) async {

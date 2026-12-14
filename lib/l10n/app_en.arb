@@ -3074,6 +3074,39 @@
   "@handThePhoneBack": {
     "description": "Button that completes a repair"
   },
+  "buyThisPhone": "Buy this phone",
+  "@buyThisPhone": {
+    "description": "More row on a customer's repair: the shop buys the phone into second-hand stock"
+  },
+  "buyPhoneCloseFirst": "Finish this repair first: hand the phone back, or mark it returned unrepaired, so its bill is settled. Then buy the phone.",
+  "@buyPhoneCloseFirst": {
+    "description": "Said when Buy this phone is tapped on a repair that is still open"
+  },
+  "buyPhoneAlreadyInStock": "This phone is already in your stock",
+  "@buyPhoneAlreadyInStock": {
+    "description": "Said when Buy this phone is tapped and a phone with the same IMEI is in stock, not sold"
+  },
+  "boughtFromRepair": "Bought from repair job {ref}",
+  "@boughtFromRepair": {
+    "description": "Notes of a phone bought from a repair customer",
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "boughtFromRepairFor": "Bought from repair job {ref}. It came in for: {faults}",
+  "@boughtFromRepairFor": {
+    "description": "Notes of a phone bought from a repair customer, with what it came in for",
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      },
+      "faults": {
+        "type": "String"
+      }
+    }
+  },
   "returnedUnrepaired": "Returned unrepaired",
   "@returnedUnrepaired": {
     "description": "Button"
@@ -10538,5 +10571,111 @@
   "stkSavedOn": "Saved {date}",
   "@stkSavedOn": {"placeholders": {"date": {"type": "String"}}},
   "stkReadyDesign": "Ready design, not changed yet",
-  "printRepairSticker": "Print sticker"
+  "printRepairSticker": "Print sticker",
+  "tourChOwedTitle": "Money owed to sellers",
+  "@tourChOwedTitle": {
+    "description": "App tour"
+  },
+  "tourChOwedBlurb": "Phones bought with part paid, and paying the rest",
+  "@tourChOwedBlurb": {
+    "description": "App tour"
+  },
+  "tourOwed1T": "What the shop still owes",
+  "@tourOwed1T": {
+    "description": "App tour"
+  },
+  "tourOwed1B": "When you buy a phone and pay only part now, the rest is owed to the seller. Each seller is listed here with their phones, and the total is on top.",
+  "@tourOwed1B": {
+    "description": "App tour"
+  },
+  "tourOwed2T": "Paying a seller",
+  "@tourOwed2T": {
+    "description": "App tour"
+  },
+  "tourOwed2B": "Tap a phone to open it, then {more} › {pay}. Pay part or all; it counts as money out on the day you pay.",
+  "@tourOwed2B": {
+    "description": "App tour",
+    "placeholders": {
+      "more": {
+        "type": "String"
+      },
+      "pay": {
+        "type": "String"
+      }
+    }
+  },
+  "tourChAttTitle": "Attendance",
+  "@tourChAttTitle": {
+    "description": "App tour"
+  },
+  "tourChAttBlurb": "Who is in, punching in and out, and requests",
+  "@tourChAttBlurb": {
+    "description": "App tour"
+  },
+  "tourAtt1T": "Who is in today",
+  "@tourAtt1T": {
+    "description": "App tour"
+  },
+  "tourAtt1B": "Each person shows when they came in or left, and if they were late. Tap a person for their month and their pay.",
+  "@tourAtt1B": {
+    "description": "App tour"
+  },
+  "tourAtt2T": "Punching in and out",
+  "@tourAtt2T": {
+    "description": "App tour"
+  },
+  "tourAtt2B": "Staff punch in and out on the punch card on Home. The phone first checks they are at the shop.",
+  "@tourAtt2B": {
+    "description": "App tour"
+  },
+  "tourAtt3T": "Forgot to punch?",
+  "@tourAtt3T": {
+    "description": "App tour"
+  },
+  "tourAtt3B": "Staff can ask for a punch they missed. It waits here under “{waiting}” until you approve or refuse it.",
+  "@tourAtt3B": {
+    "description": "App tour",
+    "placeholders": {
+      "waiting": {
+        "type": "String"
+      }
+    }
+  },
+  "tourChPrinterTitle": "Label printer",
+  "@tourChPrinterTitle": {
+    "description": "App tour"
+  },
+  "tourChPrinterBlurb": "Choose this phone's Bluetooth printer",
+  "@tourChPrinterBlurb": {
+    "description": "App tour"
+  },
+  "tourPrinter1T": "Each phone, its own printer",
+  "@tourPrinter1T": {
+    "description": "App tour"
+  },
+  "tourPrinter1B": "Pick this phone's Bluetooth printer here. Other phones in the shop choose their own; the sticker design is the same for everyone.",
+  "@tourPrinter1B": {
+    "description": "App tour"
+  },
+  "settingsSearchHint": "Search settings",
+  "@settingsSearchHint": {
+    "description": "Settings search"
+  },
+  "settingsSearchNone": "No setting has “{query}”",
+  "@settingsSearchNone": {
+    "description": "Settings search",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchFound": "Found",
+  "@settingsSearchFound": {
+    "description": "Settings search"
+  },
+  "supplierPurchasesTitle": "Purchases",
+  "@supplierPurchasesTitle": {
+    "description": "Heading over every purchase on a supplier's own page."
+  }
 }

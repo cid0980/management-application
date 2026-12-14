@@ -172,6 +172,27 @@ void main() {
       expect(s.lateDeduction, 150);
     });
 
+    // The owner, 2026-12-14: hourly staff pay the fixed fine per late mark
+    // too (on top of the late minutes they are not paid for). Under "half a
+    // day per N late marks" they lose nothing more: they have no day rate.
+    test('hourly staff pay the fixed fine; not the half-day rule', () {
+      const hourly = PayRate(uid: 'u', basis: PayBasis.hourly, rate: 80);
+      const fixed = AttendanceRules(
+        opensAt: '10:00',
+        lateRule: LateRule.amount,
+        lateAmount: 50,
+        payDays: PayDays.month,
+      );
+      expect(calc(threeLate, fixed, hourly).lateDeduction, 150);
+      const halfDay = AttendanceRules(
+        opensAt: '10:00',
+        lateRule: LateRule.halfDayAfter,
+        lateCount: 3,
+        payDays: PayDays.month,
+      );
+      expect(calc(threeLate, halfDay, hourly).lateDeduction, 0);
+    });
+
     test('every N late marks is half a day', () {
       const r = AttendanceRules(
         opensAt: '10:00',

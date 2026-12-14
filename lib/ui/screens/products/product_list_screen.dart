@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../data/settings_repository.dart';
 import '../../widgets/supplier_message.dart';
 
@@ -161,7 +162,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                     itemCount: rows.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => _ProductRow(product: rows[i]),
+                    itemBuilder: (_, i) => rise(_ProductRow(product: rows[i])),
                   ),
           ),
         ],

@@ -14,6 +14,7 @@ import 'chips.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/ui/widgets/issue_picker.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart' show ReportPeriod;
 import 'package:fm_shop/data/file_out.dart';
 import 'package:fm_shop/ui/screens/reports/reports_screen.dart';
@@ -57,6 +58,7 @@ import 'dart:async';
 import 'package:fm_shop/ui/tour/app_tour.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/service/service_list_screen.dart';
+import 'package:fm_shop/ui/screens/suppliers/supplier_detail_screen.dart';
 
 Future<GoRouter> pumpApp(
   WidgetTester tester,
@@ -240,6 +242,27 @@ void main() {
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     await tester.pumpAndSettle();
     expect(locationOf(router), '/dashboard');
+  });
+
+  testWidgets("a supplier's own page opens by name; staff are sent home", (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/suppliers/${Uri.encodeComponent('Kumar Traders')}');
+    await tester.pumpAndSettle();
+    final page = tester.widget<SupplierDetailScreen>(
+      find.byType(SupplierDetailScreen),
+    );
+    expect(page.name, 'Kumar Traders');
+
+    final staff = AuthState();
+    await staff.signInLocally(email: 's@b.c', role: Role.staff);
+    final staffRouter = await pumpApp(tester, staff);
+    staffRouter.go('/suppliers/Kumar%20Traders');
+    await tester.pumpAndSettle();
+    expect(locationOf(staffRouter), '/dashboard');
   });
 
   testWidgets('staff following an admin link are put back on the dashboard', (
@@ -1140,6 +1163,10 @@ void main() {
     final router = await pumpApp(tester, auth, size: const Size(400, 3200));
     router.go('/customers/c-1');
     await tester.pumpAndSettle();
+    // Folded to a line (layout B): open it first.
+    expect(find.byKey(const Key('customer-id-on-file')), findsNothing);
+    await tester.tap(find.byKey(const Key('fold-id-on-file')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('customer-id-on-file')), findsOneWidget);
     expect(find.text('ID proof on file'), findsOneWidget);
     expect(find.byKey(const Key('customer-idcard-strip')), findsOneWidget);
@@ -1336,15 +1363,14 @@ void main() {
     await tester.pumpAndSettle();
     // The job's cost is on the sheet, and goes on the phone with it.
     expect(find.byKey(const Key('repair-done-from-job')), findsOneWidget);
-    // Tapped from the shop's issues list, not typed.
-    await reveal(
-      tester,
-      find.byKey(const Key('option-repair-work-Display broken')),
+    // What was done is not asked again: the faults its job was made for are
+    // already picked (still from the shop's list, and can be changed).
+    expect(
+      tester
+          .widget<IssuePicker>(find.byKey(const Key('repair-done-what')))
+          .picked,
+      job.complaints,
     );
-    await tester.tap(
-      find.byKey(const Key('option-repair-work-Display broken')),
-    );
-    await tester.pumpAndSettle();
     await reveal(tester, find.byKey(const Key('repair-done-cost')));
     await tester.enterText(find.byKey(const Key('repair-done-cost')), '1000');
     await tester.pumpAndSettle();
@@ -1367,7 +1393,7 @@ void main() {
     expect(after.isBeingRepaired, isFalse);
     expect(after.askingPrice, before.askingPrice + 1350);
     expect(after.costing.repairTotal, before.costing.repairTotal + 1350);
-    expect(after.repairs.last.description, 'Display broken');
+    expect(after.repairs.last.description, job.complaints.join(', '));
     final fromJob = after.repairs[after.repairs.length - 2];
     expect(fromJob.amount, 350);
     expect(fromJob.job, job.id);

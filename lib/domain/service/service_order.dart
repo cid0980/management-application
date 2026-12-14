@@ -18,6 +18,7 @@ import '../common/phone.dart';
 import '../common/search.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
 import '../sales/sale.dart' show Collection;
+import '../sales/payment_methods.dart';
 import 'order_state.dart';
 
 class ServiceOrder {
@@ -432,9 +433,7 @@ class ServiceOrder {
         : const [],
     finalPrice: map['finalPrice'] == null ? null : asAmount(map['finalPrice']),
     advancePaid: asAmount(map['advancePaid']),
-    advanceMethod: _str(map['advanceMethod']).isEmpty
-        ? 'Cash'
-        : _str(map['advanceMethod']),
+    advanceMethod: canonicalMethod(map['advanceMethod']),
     pickupPayment: map['pickupPayment'] is Map
         ? Collection.fromMap(
             Map<String, Object?>.from(map['pickupPayment'] as Map),
@@ -446,12 +445,10 @@ class ServiceOrder {
               if (e is Map) PartUse.fromMap(Map<String, Object?>.from(e)),
           ]
         : const [],
-    warrantyDays: map['warrantyDays'] is num
-        ? (map['warrantyDays'] as num).toInt()
-        : 0,
+    warrantyDays: _whole(map['warrantyDays']) ?? 0,
     // An order carrying a status this build has never seen keeps it: the
     // list shows it rather than dropping the row.
-    status: _str(map['status']).isEmpty ? 'Received' : _str(map['status']),
+    status: _status(_str(map['status'])),
     technician: _str(map['technician']),
     technicianUid: _str(map['technicianUid']),
     assignedAt: normalizeDate(map['assignedAt']),
@@ -541,6 +538,29 @@ class ServiceOrder {
 }
 
 String _str(Object? v) => v == null ? '' : v.toString().trim();
+
+/// A whole number, also when it was stored as text ("2", " 30 "), as a
+/// bill's line reads it. Read as a number only, a part used twice came back
+/// as one and a 30-day warranty as none.
+int? _whole(Object? v) {
+  if (v is int) return v;
+  if (v is num) return v.toInt();
+  if (v is String) return int.tryParse(v.trim());
+  return null;
+}
+
+/// The stored status in this build's spelling: "completed" or "READY" from
+/// another app or an older build is "Completed" / "Ready". Read exactly, a
+/// handed-back job stayed open and went overdue. One this build does not
+/// know is kept as written.
+String _status(String raw) {
+  if (raw.isEmpty) return 'Received';
+  final key = raw.toLowerCase();
+  for (final s in kStatuses) {
+    if (s.toLowerCase() == key) return s;
+  }
+  return raw;
+}
 
 List<String> _strings(Object? v) => v is Iterable
     ? [
@@ -750,7 +770,7 @@ class PartUse {
   factory PartUse.fromMap(Map<String, Object?> m) => PartUse(
     productId: (m['productId'] ?? '').toString(),
     name: (m['name'] ?? '').toString(),
-    quantity: m['quantity'] is num ? (m['quantity'] as num).toInt() : 1,
+    quantity: _whole(m['quantity']) ?? 1,
     unitCost: asAmount(m['unitCost']),
     at: normalizeDate(m['at']),
   );

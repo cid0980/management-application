@@ -279,8 +279,11 @@ class FirestoreServiceStore extends ChangeNotifier
     var stored = order.copyWith(
       orderNumber: number,
       customerPhone: normalizePhone(order.customerPhone),
-      // Completion is not a write. See the class note.
-      status: order.status == 'Completed'
+      // Completion is not a write. See the class note. Nor is 'Returned',
+      // unless it already was: that is markReturned's.
+      status:
+          order.status == 'Completed' ||
+              (order.status == 'Returned' && existing?.status != 'Returned')
           ? (existing?.status ?? 'Received')
           : order.status,
       // The list from settings may have changed since this order was taken
@@ -311,6 +314,9 @@ class FirestoreServiceStore extends ChangeNotifier
     if (status == 'Completed') {
       throw const StatusNotAllowed('Completed', becauseCompletion: true);
     }
+    // Returned has its own door too (markReturned): it asks why, and gives
+    // the advance back or keeps it as the fee.
+    if (status == 'Returned') throw const StatusNotAllowed('Returned');
     return _transact(id, (order) {
       // What a status may move to depends on the status it is on NOW, which
       // is why this is read inside the transaction.

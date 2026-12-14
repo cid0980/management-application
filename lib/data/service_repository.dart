@@ -336,8 +336,12 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       orderNumber: number,
       customerPhone: normalizePhone(order.customerPhone),
       // Completion is not a write. An edit carrying 'Completed' keeps whatever
-      // the order actually is.
-      status: order.status == 'Completed'
+      // the order actually is. Nor is 'Returned', unless it already was:
+      // that goes through markReturned, which asks why and settles the
+      // advance.
+      status:
+          order.status == 'Completed' ||
+              (order.status == 'Returned' && existing?.status != 'Returned')
           ? (existing?.status ?? 'Received')
           : order.status,
       // The list from settings may have changed since this order was taken in.
@@ -368,6 +372,9 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     if (status == 'Completed') {
       throw const StatusNotAllowed('Completed', becauseCompletion: true);
     }
+    // Returned has its own door too (markReturned): it asks why, and gives
+    // the advance back or keeps it as the fee.
+    if (status == 'Returned') throw const StatusNotAllowed('Returned');
     if (!statusOptionsFor(order.status, isAdmin: isAdmin).contains(status)) {
       throw StatusNotAllowed(status);
     }

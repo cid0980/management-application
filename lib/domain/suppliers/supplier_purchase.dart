@@ -16,6 +16,7 @@ import '../common/dates.dart';
 import '../common/money.dart';
 import '../common/money_months.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
+import '../sales/payment_methods.dart';
 
 /// One payment to a supplier.
 class SupplierPayment {
@@ -33,7 +34,7 @@ class SupplierPayment {
 
   factory SupplierPayment.fromMap(Map<String, Object?> m) => SupplierPayment(
     amount: asAmount(m['amount']),
-    method: (m['method'] ?? 'Cash').toString(),
+    method: canonicalMethod(m['method']),
     at: normalizeDate(m['at']) ?? DateTime.now(),
     byName: (m['byName'] ?? '').toString(),
   );

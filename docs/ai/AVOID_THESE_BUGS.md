@@ -109,7 +109,16 @@
 - Follow-up/reminder dates: **not in the past**, and not on a closed/settled record.
 - Money is reported on the day it actually moved, not on a date field the user
   can edit later.
-- Show and compare dates in the user's local time.
+- Show and compare dates in the user's local time. A date read from text
+  with a zone ("…Z") is turned to local time first, or its day and hour are
+  UTC's and an early-morning record lands on the day before. Tests compare
+  the moment, not `==` (which also compares the UTC flag).
+- "Not on a day still to come" means **before the start of tomorrow**, not
+  "before 23:59": the latter refuses everything done in the last minute of
+  the day. Compare with `DateTime(y, m, d + 1)` (exclusive), never a
+  23:59 time. A test that runs near midnight is how this shows up.
+  The same for the end of a range ("to" a day, the end of a month): end it
+  at the next midnight, exclusive, not at 23:59:59.
 
 ## 4. Identifiers (phone, email, IMEI/serial, codes)
 
@@ -164,6 +173,23 @@
   a job). And "you have an unfinished draft" must compare against a blank
   form: a form that saves today's date and empty lists on opening is not
   "unfinished".
+- **A draft saves the choices too, not just the typed text.** Chips, toggles,
+  pickers, and anything that only appears after another box is filled (a
+  payment method that shows once an amount is typed) are part of the draft.
+  A draft that brings back the 2,000 advance but resets "UPI" to the default
+  "Cash" puts the money in the wrong drawer. Test: set every control to a
+  non-default value, close, reopen, compare.
+- **A drawing pad (unlock pattern, signature) inside a scrolling form catches
+  the scroll.** A swipe that starts on the pad draws on it. Open the pad on
+  purpose (a "Draw" button or a dialog), and refuse a result that cannot be
+  real: an unlock pattern has at least 4 dots, a signature is more than a tap.
+- **A form opened for a different person keeps its own draft.** When a
+  form is opened from another record with a person already in it (buying a
+  repair customer's phone), give it its own draft key (per source record).
+  Sharing the form's one "new" draft either loads another person's
+  half-typed purchase, signature and ID photos into it, or overwrites that
+  half-typed purchase. Test both: nothing of the other draft comes in, and
+  the other draft is still there afterwards.
 - **A tick that claims a check was done needs its proof.** "ID checked",
   "customer agreed", "tested OK": if the record keeps proof (a photo, a
   signature), ticking without it must not pass. On tap, don't just fail at
@@ -196,6 +222,10 @@
 
 For every action, ask **"what is the reverse, and does it put everything back?"**
 
+- **Never ask again what a linked record already knows.** When one record
+  comes back from another (a shop phone back from its repair job), the
+  closing form starts with what that record says (the job's faults, its
+  cost), shown and changeable, not blank.
 - **Cancel / refund:** ask how the money went back (method, or store credit),
   record it on its own date, give back any store credit/wallet that was used,
   return stock exactly. Never delete payments so history changes.
@@ -238,6 +268,11 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 - Don't print the same value twice in one row (title and subtitle both the
   invoice number; status pill and status text both "Open").
 
+- **Search looks everywhere, or says where it looked.** A search box above
+  filter chips must not answer "No match" when the record sits under another
+  chip (a finished job while "Open" is selected). Search every status, or
+  show "1 match in Completed".
+
 ## 8. Text, languages and layout
 
 - Every visible string goes through translation — including validation messages,
@@ -245,7 +280,10 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   as typed.
 - Test every screen in the longest language you support and on a 360-px-wide
   phone: no overflow, no text cut to "Cond…", required * stays next to its label
-  when the label wraps.
+  when the label wraps. "Every screen" means every step of a stepped form and
+  every folded section opened, not only what shows first.
+- Two answer buttons beside a question: measure them, and put them under the
+  question when they leave it too little room, instead of shrinking the font.
 - Long values (a 20-character name, a maximum-size amount) must not break rows.
 - Buttons never share a line with something that can grow (a balance, a name)
   unless it can wrap.
@@ -321,10 +359,28 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 - **Private documents (ID cards) are never public links.** Store them
   where only the tenant's signed-in people can read them.
 
+- **Scrolling pages stay below the status bar too**, not only sheets. A page
+  whose header scrolls away must still keep its content out from under the
+  clock and icons.
+- **A label never breaks inside a word** ("Declarati / on" on a tile, an
+  email split as "name@gmail. / com"). Shorten the name, give it room, or cut
+  it at the end with an ellipsis. Check tiles in a row of four on a narrow
+  phone.
+- **Permission prompts wait for the moment they are needed.** Not on first
+  launch over the login page: ask for notifications after login when the
+  first reminder is set, for the camera when the camera is opened, with one
+  line saying why.
+
 ## 9. Accessibility
 
 - Every icon-only button has a label/tooltip.
 - Tap targets ≥ 48 px. Don't rely on colour alone (red = error must also have text).
+
+- **Custom tiles need a name and a button role.** A tile built from a tap
+  detector around an icon and text can be missing from the accessibility
+  tree while the standard button beside it is there. Read each page once
+  with the accessibility inspector or TalkBack: everything you can tap must
+  be in the list.
 
 ## 10. Data and storage
 
@@ -336,6 +392,19 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   Listen also for every record with a balance, of any age, and store that
   balance on the record so it can be asked for; give records written before
   the field existed their value while they are still in the window.
+- **A stored state is read without case or spaces.** Records written by an
+  older version or another app say "Sold", " sold " or the label itself.
+  When anything unknown falls back to the default ("in stock"), compare
+  trimmed and lower-cased first, or a sold item is back on sale and blocks
+  its own serial number from being bought again. The same for every word
+  that decides money: a payment method stored as "cash" must still count
+  as Cash. A number stored as text ("2", " 30 ") is read as that number,
+  not as the default: every reader of a count uses the same helper.
+- **Change a data or translation file by adding the lines, never by
+  loading and saving it whole.** A JSON (or YAML) load-and-save rewrites the
+  file in the tool's own layout: hundreds of changed lines hide the one real
+  change from review, and order, comments or escapes can be lost. Insert the
+  new entry as text, then check that the diff shows only it.
 
 ## 11. Background work, widgets and notifications
 
@@ -363,6 +432,9 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   track, a status picker), all of them must come from the same value and use
   the same words. "Working" on the track and "Parts awaiting" in the chips is
   two answers to one question.
+
+- **One person, one name.** The same member must not be an email address on
+  one card and a first name in the history of the same record.
 
 ---
 
@@ -467,6 +539,15 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   stock builds one message per supplier with the quantity to order.
   WhatsApp cannot send by itself: the link opens the chat with the message
   written and the person taps Send. Say that, do not promise "sent".
+- **A new look keeps the old rules.** Moving photos into a big swipeable
+  panel at the top of a page made every photo download as the page opened,
+  against the app's rule that a photo waits for a tap (mobile data, storage
+  quota). When a redesign shows the same data in a new place, find the rules
+  the old place followed (loading, privacy, who may see costs) and carry them
+  over; test them on the new widget.
+- **Nothing is laid over a card's corner.** A close or fold-back arrow drawn
+  on top of an open card covered the card's own button there (the lock's
+  Show). Put the control in a line above or below the card, never over it.
 - **A new fixed message needs Tamil and Hindi in the same change**
   (`rule_messages.dart`); the guard test names the missing one.
 
@@ -574,6 +655,8 @@ For **every input** you added:
 - [ ] Opens the right keyboard: number pad, decimal pad for money, dial pad, email.
 - [ ] Same rule on every screen that has this kind of field (search the code).
 - [ ] Also enforced at save/store, not only in the box.
+- [ ] In a form with drafts: every control set to a non-default value (chips
+      and toggles too) survives close and reopen.
 
 For **every action** you added:
 - [ ] What undoes it? Does the undo put back money, stock, wallet and status exactly?
@@ -583,6 +666,9 @@ For **every action** you added:
 
 For **every screen** you added:
 - [ ] Loading, empty and error states all show something (never a blank page).
+- [ ] Scrolled to the bottom: nothing slides under the status bar; no label
+      breaks inside a word.
+- [ ] No permission prompt before login or before the feature that needs it.
 - [ ] Longest language + 360-px phone: no overflow or truncation.
 - [ ] Every icon button has a label.
 - [ ] Every sheet/picker opens below the status bar and fits its content.
@@ -636,6 +722,14 @@ For **every bug** you fixed:
 | Repair track said "Working" while the status said "Parts awaiting" | §12 one fact, one answer |
 | "Add 1 customers" | §7 plurals |
 | "Take the tour?" appeared before login and was then used up | §8 onboarding after login |
+| A repair draft reopened with the advance back on "Cash" (it was UPI); 2,000 went into the cash figure | §5 drafts save choices |
+| A scroll over the unlock-pattern pad drew a one-dot pattern, and it was saved | §5 drawing pads |
+| Search said "No match" for a finished job because the "Open" chip was selected | §7 search looks everywhere |
+| The home page scrolled up under the phone's clock | §8 below the status bar |
+| A tile read "Declarati / on"; a technician's email was split as "...@gmail. / com" | §8 never break a word |
+| Notification permission was asked over the login page on first launch | §8 permission prompts |
+| Five action tiles on a detail page were missing from the accessibility tree | §9 custom tiles |
+| The technician was an email address on the job and "Asen" in its history | §12 one person, one name |
 | A draft kept every box but the advance's payment method: it came back as Cash | §5 drafts keep every field |
 | Battery "150" saved: the parser dropped >100 to "none" before the check ran — check what was typed | §3 validate the typed text |
 | Phone alarms never asked for permission: the ask ran while sign-in was still loading, and never again | §11 ask after login, re-ask when off |
@@ -717,4 +811,16 @@ For **every bug** you fixed:
 | A new admin-only collection was readable by staff through the catch-all rule | §16 add it to every catch-all exclusion list and test staff refusal |
 | Every event could be announced twice (phone and server) or not at all | §17 the phone goes quiet only when the server has proved it sends |
 | No phone in any shop was ever filed for push: the app waited for an Installation ID event that never fired (FID mode was off; on Android, sends to an FID came back "not registered" anyway). ~1,900 server runs, 0 sent, no error | §17 ask for the token directly; count the filed phones first |
+| A stock phone back from its repair job asked "what was done" again, with nothing picked, though the job held its faults | §6 start the closing form from the linked record |
+| Buying a repair customer's phone: with one shared draft, another seller's signature and ID would have come with it | §5 a form opened for a different person keeps its own draft |
 | A tour step could not be finished: its Next button was below the screen | §17 place overlays by measured height, test that the button is on screen |
+| A redesigned page downloaded every photo on opening, though photos wait for a tap everywhere else | §15 a new look keeps the old rules |
+| A fold-back arrow drawn over an open card covered the card's Show button | §15 nothing laid over a card's corner |
+| A repair taken in at 23:59 could not be saved: "came in on a day still to come" was checked against 23:59:00 | §3 the day ends at the start of tomorrow |
+| A phone stored as "Sold" (capital S, from an older app) read as in stock: for sale again, and its IMEI refused when the shop bought it back | §10 read a stored state without case or spaces |
+| A bill paid "bajaj finance" (lower case) was not seen as finance, so the customer showed as owing the whole balance; "cash" fell outside the Cash figure | §10 read a stored state without case or spaces (methods too) |
+| A part used twice, stored as the text "2", read as used once, and a "30"-day warranty as none | §10 read a number stored as text as that number |
+| A month was called over from 23:59 on its last day, so the "month not over" warning was missing for that minute | §3 end a range at the next midnight |
+| A date stored as UTC text ("…Z") was read as UTC, so a sale at 2 a.m. local time counted on the day before | §3 turn dates read from text to local time |
+| Three form steps after the first ran past the edge in Tamil/Hindi on a 360-wide phone ("Works / Not working" beside a check, "Owner only", "Tap to sign"); the sweep saw only first steps | §8 sweep every step and every opened section |
+| Adding one word to a translation file through a JSON load-and-save rewrote about 430 lines of it (caught in the diff, undone) | §10 add lines, never load-and-save the whole file |

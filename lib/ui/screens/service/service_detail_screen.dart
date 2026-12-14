@@ -12,6 +12,7 @@ import '../../widgets/more_sheet.dart';
 import '../../../domain/service/next_step.dart';
 
 import '../../widgets/pattern_lock.dart' show PatternView;
+import '../../widgets/detail_layout.dart';
 import '../../widgets/photo_strip.dart';
 import '../../widgets/input_rules.dart';
 
@@ -20,6 +21,11 @@ import 'package:provider/provider.dart';
 import '../../../app/nav.dart';
 
 import 'package:go_router/go_router.dart';
+
+import '../../../data/second_hand_repository.dart';
+import '../../../domain/inventory/imei.dart';
+import '../second_hand/second_hand_form_sheet.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/auth_state.dart';
@@ -107,75 +113,137 @@ class ServiceDetailScreen extends StatelessWidget {
     final items = repo.checklistItems;
     final check = canComplete(order, checklistItems: items);
 
+    final l10n = context.l10n;
+    final lockNone = order.lockType.isEmpty || order.lockType == 'None';
+    final technician = personLabel(context, order.technician);
+
     return Scaffold(
       body: DetailList(
-        padding: const EdgeInsets.all(16),
+        // Folded rows sit closer than full cards (layout B).
+        gap: 8,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
+          // Layout B, as on the handset page (owner, 2026-12-13): the
+          // photos on top, the job's summary over their edge, the cards
+          // that are worked from open, the rest folded to a line.
           _Header(order: order, now: now),
+          const SizedBox(height: 4),
           // The shop's own phone: the way back to it, in view.
           if (order.isShopStock) _StockPhoneCard(order: order),
-          const SizedBox(height: 12),
           _WhereCard(order: order),
           // Near the top, where it is seen: how far the checks are, and the
           // way into the hand-over page.
           _ChecklistCard(order: order, items: items, check: check),
           _VisitCard(order: order, visit: visitOf(order, repo.orders)),
-          // How to get into the phone: the first thing the technician needs,
-          // on its own card — the pattern drawn, a PIN hidden until shown.
-          _LockCard(order: order),
-          _TechnicianCard(order: order, canChange: isAdmin && !order.closed),
-          const SizedBox(height: 8),
-          // What it looked like when it came in; photos load when tapped.
-          PhotoStrip(
-            keyPrefix: 'repair-photo',
-            photos: order.photos,
-            onAdd: order.closed
-                ? null
-                : (url) =>
-                      repo.save(order.copyWith(photos: [...order.photos, url])),
+          // How to get into the phone: the first fold, as the technician
+          // needs it first — the pattern drawn, a PIN hidden until shown.
+          FoldRow(
+            keyName: 'lock',
+            title: l10n.lock,
+            summary: lockNone
+                ? l10n.lockNone
+                : shopValue(context, order.lockType),
+            child: _LockCard(order: order),
           ),
-          const SizedBox(height: 8),
-          FactBlock(context.l10n.device, icon: SolarIconsOutline.smartphone, {
-            context.l10n.brand: order.brand,
-            context.l10n.model: order.model,
-            'IMEI': order.imei.isEmpty ? context.l10n.notRecorded : order.imei,
-            context.l10n.leftWithIt: order.accessories.isEmpty
-                ? context.l10n.nothingValue
-                : order.accessories
-                      .map((a) => shopValue(context, a))
-                      .join(', '),
-          }),
-          FactBlock(
-            context.l10n.complaints,
-            icon: SolarIconsOutline.dangerTriangle,
-            {
-              // The job card and the final bill are both built from these.
-              for (final c in order.complaints) shopValue(context, c): ' ',
-              if (order.complaintNotes.isNotEmpty)
-                context.l10n.notes: order.complaintNotes,
-            },
+          FoldRow(
+            keyName: 'technician',
+            title: l10n.technician,
+            summary: technician.isEmpty ? l10n.nobodyYet : technician,
+            child: _TechnicianCard(
+              order: order,
+              canChange: isAdmin && !order.closed,
+            ),
           ),
-          _RepairMoney(order: order),
-          FactBlock(
-            context.l10n.schedule,
-            icon: SolarIconsOutline.clockCircle,
-            {
-              context.l10n.cameIn: _date(order.receivedAt),
-              context.l10n.promised: _date(order.expectedCompletionAt),
-              if (order.completedAt != null)
-                context.l10n.handedBack: _date(order.completedAt),
-              if (order.warrantyUntil != null)
-                context.l10n.repairWarranty:
-                    order.underWarrantyAt(DateTime.now())
-                    ? context.l10n.warrantyUntil(
-                        formatDay(order.warrantyUntil!),
-                      )
-                    : context.l10n.warrantyEnded(
-                        formatDay(order.warrantyUntil!),
-                      ),
-            },
+          FoldRow(
+            keyName: 'money',
+            title: l10n.money,
+            summary: order.finalPrice == null
+                ? '${l10n.estimateQuoted} ${rupees(order.estimatedPrice)}'
+                : '${l10n.charged} ${rupees(order.finalPrice)}',
+            child: _RepairMoney(order: order),
           ),
-          if (order.history.isNotEmpty) _HistoryCard(order: order),
+          FoldRow(
+            keyName: 'device',
+            title: l10n.device,
+            summary: order.imei.isEmpty
+                ? l10n.notRecorded
+                : order.imei.length > 8
+                ? 'IMEI ${order.imei.substring(0, 8)}…'
+                : 'IMEI ${order.imei}',
+            child: FactBlock(l10n.device, icon: SolarIconsOutline.smartphone, {
+              l10n.brand: order.brand,
+              l10n.model: order.model,
+              'IMEI': order.imei.isEmpty ? l10n.notRecorded : order.imei,
+              l10n.leftWithIt: order.accessories.isEmpty
+                  ? l10n.nothingValue
+                  : order.accessories
+                        .map((a) => shopValue(context, a))
+                        .join(', '),
+            }),
+          ),
+          FoldRow(
+            keyName: 'complaints',
+            title: l10n.complaints,
+            summary: order.complaints.isEmpty
+                ? l10n.nothingValue
+                : order.complaints.map((c) => shopValue(context, c)).join(', '),
+            child: FactBlock(
+              l10n.complaints,
+              icon: SolarIconsOutline.dangerTriangle,
+              {
+                // The job card and the final bill are both built from these.
+                for (final c in order.complaints) shopValue(context, c): ' ',
+                if (order.complaintNotes.isNotEmpty)
+                  l10n.notes: order.complaintNotes,
+              },
+            ),
+          ),
+          // Adding a photo works as before, from here; the photos
+          // themselves are on top.
+          FoldRow(
+            keyName: 'photos',
+            title: l10n.photos,
+            summary: '${order.photos.length}',
+            child: PhotoStrip(
+              keyPrefix: 'repair-photo',
+              photos: order.photos,
+              onAdd: order.closed
+                  ? null
+                  : (url) => repo.save(
+                      order.copyWith(photos: [...order.photos, url]),
+                    ),
+            ),
+          ),
+          FoldRow(
+            keyName: 'schedule',
+            title: l10n.schedule,
+            summary: order.completedAt != null
+                ? '${l10n.handedBack} ${formatDay(order.completedAt!)}'
+                : order.expectedCompletionAt != null
+                ? '${l10n.promised} ${formatDay(order.expectedCompletionAt!)}'
+                : l10n.promised,
+            child: FactBlock(
+              l10n.schedule,
+              icon: SolarIconsOutline.clockCircle,
+              {
+                l10n.cameIn: _date(order.receivedAt),
+                l10n.promised: _date(order.expectedCompletionAt),
+                if (order.completedAt != null)
+                  l10n.handedBack: _date(order.completedAt),
+                if (order.warrantyUntil != null)
+                  l10n.repairWarranty: order.underWarrantyAt(DateTime.now())
+                      ? l10n.warrantyUntil(formatDay(order.warrantyUntil!))
+                      : l10n.warrantyEnded(formatDay(order.warrantyUntil!)),
+              },
+            ),
+          ),
+          if (order.history.isNotEmpty)
+            FoldRow(
+              keyName: 'history',
+              title: l10n.historyTitle,
+              summary: '${order.history.length}',
+              child: _HistoryCard(order: order),
+            ),
           const SizedBox(height: 80),
         ],
       ),
@@ -699,7 +767,57 @@ class _Actions extends StatelessWidget {
           destructive: true,
           onTap: () => _returnUnrepaired(context),
         ),
+      // The customer sells the shop this phone (the owner, 2026-12-13).
+      if (!order.isShopStock)
+        MoreAction(
+          key: 'more-buy-phone',
+          // The same hand as Home's "Buy phone".
+          icon: SolarIconsOutline.handMoney,
+          label: l10n.buyThisPhone,
+          onTap: () => _buyPhone(context),
+        ),
     ];
+  }
+
+  /// The shop buys the customer's phone into second-hand stock, through the
+  /// usual purchase: price, money paid, every field, the seller's ID and
+  /// signature. The job fills in the phone and the customer.
+  ///
+  /// Only once the job is closed (handed back, or returned unrepaired), so
+  /// its own bill is settled first and nothing is owed twice; and never a
+  /// second record of a phone already in stock.
+  Future<void> _buyPhone(BuildContext context) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    if (!order.closed) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.buyPhoneCloseFirst)));
+      return;
+    }
+    final imei = normalizeImei(order.imei);
+    if (imei.isNotEmpty) {
+      final stock = context.read<SecondHandRepository>().devices;
+      final inStock = stock
+          .where((d) => !d.isSold && (d.imei == imei || d.imei2 == imei))
+          .firstOrNull;
+      if (inStock != null) {
+        final router = GoRouter.maybeOf(context);
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.buyPhoneAlreadyInStock),
+            action: router == null
+                ? null
+                : SnackBarAction(
+                    key: const Key('buy-phone-open-stock'),
+                    label: l10n.openSaved,
+                    onPressed: () =>
+                        router.push('/inventory/second-hand/${inStock.id}'),
+                  ),
+          ),
+        );
+        return;
+      }
+    }
+    await openPurchaseSheet(context, fromRepair: order);
   }
 
   /// Any status, by name: waiting for parts, waiting for the customer's yes,
@@ -2090,8 +2208,9 @@ class _LockCardState extends State<_LockCard> {
   }
 }
 
-/// The top of the job: where it stands, the phone, what is wrong with it,
-/// and the customer with Call and WhatsApp.
+/// The top of the job (layout B): its photos, big and swipeable, and over
+/// their edge where it stands, the phone, what is wrong with it, and the
+/// customer with Call and WhatsApp.
 class _Header extends StatelessWidget {
   const _Header({required this.order, required this.now});
 
@@ -2110,85 +2229,83 @@ class _Header extends StatelessWidget {
       OrderLifecycle.open when isReady(order.status) => (c.good, c.goodSoft),
       OrderLifecycle.open => (AppTheme.primary, AppTheme.surfaceSubtle),
     };
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (order.orderNumber.isNotEmpty)
-                  Text(
-                    order.orderNumber,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+    return DetailHero(
+      photos: order.photos,
+      photosKey: const Key('repair-hero'),
+      summaryKey: const Key('repair-summary'),
+      // No photo yet: a shorter panel, so the job's facts stay in view.
+      height: order.photos.isEmpty ? 150 : 230,
+      summary: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (order.orderNumber.isNotEmpty)
+                Text(
+                  order.orderNumber,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
-                StatusPill(
-                  serviceStatusLabel(context, order.status),
-                  color: fg,
-                  soft: soft,
                 ),
-                if (lifecycle == OrderLifecycle.overdue)
-                  StatusPill(
-                    orderLifecycleLabel(context, lifecycle),
-                    color: c.stop,
-                    soft: c.stopSoft,
-                    icon: SolarIconsOutline.clockCircle,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              order.device.isEmpty ? order.title : order.device,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+              StatusPill(
+                serviceStatusLabel(context, order.status),
+                color: fg,
+                soft: soft,
               ),
-            ),
-            if (order.complaints.isNotEmpty)
-              Text(
+              if (lifecycle == OrderLifecycle.overdue)
+                StatusPill(
+                  orderLifecycleLabel(context, lifecycle),
+                  color: c.stop,
+                  soft: c.stopSoft,
+                  icon: SolarIconsOutline.clockCircle,
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SummaryTitle(order.device.isEmpty ? order.title : order.device),
+          if (order.complaints.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
                 order.complaints.map((c) => shopValue(context, c)).join(', '),
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: AppTheme.textSecondary,
                 ),
               ),
-            const SizedBox(height: 12),
-            const Divider(height: 1),
-            const SizedBox(height: 12),
+            ),
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Text(
+            order.customerName.isEmpty ? l10n.noNameGiven : order.customerName,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (order.customerPhone.isNotEmpty)
             Text(
-              order.customerName.isEmpty
-                  ? l10n.noNameGiven
-                  : order.customerName,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+              formatPhone(order.customerPhone),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: AppTheme.textSecondary,
               ),
             ),
-            if (order.customerPhone.isNotEmpty)
-              Text(
-                formatPhone(order.customerPhone),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: AppTheme.textSecondary,
-                ),
+          if (order.customerAddress.isNotEmpty)
+            Text(
+              order.customerAddress,
+              key: const Key('repair-customer-address'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppTheme.textSecondary,
               ),
-            if (order.customerAddress.isNotEmpty)
-              Text(
-                order.customerAddress,
-                key: const Key('repair-customer-address'),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-            const SizedBox(height: 10),
-            ContactButtons(
-              phone: order.customerPhone,
-              message: serviceCustomerMessage(context, order),
             ),
-          ],
-        ),
+          const SizedBox(height: 10),
+          ContactButtons(
+            phone: order.customerPhone,
+            message: serviceCustomerMessage(context, order),
+          ),
+        ],
       ),
     );
   }

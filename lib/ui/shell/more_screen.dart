@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../widgets/rise_in.dart';
 import '../widgets/busy_button.dart';
 import '../../l10n/rule_messages.dart';
 import '../../domain/shops/membership.dart';
@@ -96,7 +97,7 @@ class MoreScreen extends StatelessWidget {
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      children: [
+      children: riseEach([
         // Who is signed in, and as what.
         Card(
           child: ListTile(
@@ -190,7 +191,7 @@ class MoreScreen extends StatelessWidget {
             onTap: () => _confirmDelete(context),
           ),
         ]),
-      ],
+      ]),
     );
   }
 

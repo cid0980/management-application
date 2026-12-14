@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../data/expense_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
@@ -56,7 +57,7 @@ class ExpenseListScreen extends StatelessWidget {
           : FadeIn(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
-                children: [
+                children: riseEach([
                   Card(
                     key: const Key('expenses-totals'),
                     child: Padding(
@@ -133,7 +134,7 @@ class ExpenseListScreen extends StatelessWidget {
                         ),
                       ),
                   ],
-                ],
+                ]),
               ),
             ),
       floatingActionButton: FloatingActionButton.extended(

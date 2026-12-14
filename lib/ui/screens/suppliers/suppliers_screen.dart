@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:provider/provider.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/product_repository.dart';
 import '../../../data/settings_repository.dart';
@@ -22,6 +23,7 @@ import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
+import 'supplier_detail_screen.dart' show openSupplier;
 
 /// SUPPLIERS: WHAT WAS BOUGHT, WHAT WAS PAID, WHAT IS STILL OWED
 ///
@@ -44,7 +46,7 @@ class SuppliersScreen extends StatelessWidget {
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-              children: [
+              children: riseEach([
                 Card(
                   key: const Key('suppliers-total'),
                   child: Padding(
@@ -75,7 +77,7 @@ class SuppliersScreen extends StatelessWidget {
                     title: l10n.suppliersNone,
                   ),
                 for (final b in balances) _SupplierCard(balance: b),
-              ],
+              ]),
             ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('suppliers-new'),
@@ -122,10 +124,24 @@ class _SupplierCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              balance.name,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+            // The name opens the supplier's own page (their number, every
+            // purchase); the purchases below still open on a tap here too.
+            InkWell(
+              key: Key('supplier-open-${balance.name}'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => openSupplier(context, balance.name),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      balance.name,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const Icon(SolarIconsOutline.altArrowRight, size: 20),
+                ],
               ),
             ),
             const SizedBox(height: 10),
@@ -146,38 +162,9 @@ class _SupplierCard extends StatelessWidget {
               ),
             const SizedBox(height: 6),
             for (final p in balance.purchases)
-              ListTile(
-                key: Key('purchase-${p.id}'),
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  [
-                    if (p.productName.isNotEmpty) p.productName,
-                    if (p.invoiceNo.isNotEmpty) p.invoiceNo,
-                    if (p.productName.isEmpty && p.invoiceNo.isEmpty)
-                      l10n.supplierPurchaseWord,
-                  ].join(' · '),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(
-                  '${formatDay(p.boughtAt)} · ${rupees(p.amount)}',
-                ),
-                trailing: p.settled
-                    ? Text(
-                        l10n.supplierSettled,
-                        style: TextStyle(
-                          color: context.shopColors.good,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      )
-                    : Text(
-                        rupees(p.due),
-                        style: TextStyle(
-                          color: theme.colorScheme.error,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+              supplierPurchaseTile(
+                context,
+                p,
                 onTap: () => openPurchase(context, p.id),
               ),
           ],
@@ -833,4 +820,48 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
       ],
     );
   }
+}
+
+/// One purchase in a supplier's list: what it was, its day and amount, and
+/// what is still due on it (or Settled). The Suppliers list and a supplier's
+/// own page show the same row.
+Widget supplierPurchaseTile(
+  BuildContext context,
+  SupplierPurchase p, {
+  required VoidCallback onTap,
+}) {
+  final l10n = context.l10n;
+  final theme = Theme.of(context);
+  return ListTile(
+    key: Key('purchase-${p.id}'),
+    dense: true,
+    contentPadding: EdgeInsets.zero,
+    title: Text(
+      [
+        if (p.productName.isNotEmpty) p.productName,
+        if (p.invoiceNo.isNotEmpty) p.invoiceNo,
+        if (p.productName.isEmpty && p.invoiceNo.isEmpty)
+          l10n.supplierPurchaseWord,
+      ].join(' · '),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    ),
+    subtitle: Text('${formatDay(p.boughtAt)} · ${rupees(p.amount)}'),
+    trailing: p.settled
+        ? Text(
+            l10n.supplierSettled,
+            style: TextStyle(
+              color: context.shopColors.good,
+              fontWeight: FontWeight.w700,
+            ),
+          )
+        : Text(
+            rupees(p.due),
+            style: TextStyle(
+              color: theme.colorScheme.error,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+    onTap: onTap,
+  );
 }

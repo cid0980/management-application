@@ -25,6 +25,25 @@ const List<String> kPaymentMethods = [
 
 bool isFinanceMethod(String? method) => kFinanceProviders.contains(method);
 
+/// A stored method in this build's spelling. "cash", " UPI " or "bajaj
+/// finance" (another app, an older build) is "Cash", "UPI", "Bajaj
+/// Finance": read exactly, cash fell outside the Cash figure and a financed
+/// bill read as owed by the customer. A method this build does not list
+/// (one the shop added) is kept as written, trimmed; none is [empty].
+String canonicalMethod(
+  Object? raw, {
+  String empty = 'Cash',
+  List<String> also = const [],
+}) {
+  final s = (raw ?? '').toString().trim();
+  if (s.isEmpty) return empty;
+  final key = s.toLowerCase();
+  for (final m in [...kPaymentMethods, ...also]) {
+    if (m.toLowerCase() == key) return m;
+  }
+  return s;
+}
+
 /// What the customer still owes the shop after this sale.
 ///
 /// A financed sale leaves nothing on the customer: the financier owes the

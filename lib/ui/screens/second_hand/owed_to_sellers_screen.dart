@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/rise_in.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
@@ -45,7 +46,7 @@ class OwedToSellersScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [
+      children: riseEach([
         Text(
           l10n.owedToSellersTotal(
             formatIndianNumber(totalOwedToSellers(dues)),
@@ -116,7 +117,7 @@ class OwedToSellersScreen extends StatelessWidget {
               ),
             ),
           ),
-      ],
+      ]),
     );
   }
 }

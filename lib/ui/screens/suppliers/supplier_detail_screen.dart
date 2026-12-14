@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:solar_icons/solar_icons.dart';
+
+import '../../../app/nav.dart' show openPage;
+import '../../../data/settings_repository.dart';
+import '../../../data/supplier_repository.dart';
+import '../../../domain/common/dates.dart';
+import '../../../domain/common/money.dart';
+import '../../../domain/suppliers/supplier_purchase.dart';
+import '../../../l10n/l10n.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/contact_buttons.dart';
+import '../../widgets/detail_layout.dart';
+import '../../widgets/shop_ui.dart' show DetailList;
+import 'suppliers_screen.dart'
+    show addSupplierPurchase, openPurchase, supplierPurchaseTile;
+
+/// Opens one supplier's page. Inside the app it is the `/suppliers/<name>`
+/// route, so Back and the page title work as on every details page; without
+/// a router (a test) it is pushed on the navigator.
+void openSupplier(BuildContext context, String name) {
+  if (GoRouter.maybeOf(context) != null) {
+    openPage(context, '/suppliers/${Uri.encodeComponent(name)}');
+    return;
+  }
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => SupplierDetailScreen(name: name)),
+  );
+}
+
+/// ONE SUPPLIER: WHAT IS OWED, HOW TO REACH THEM, EVERY PURCHASE
+///
+/// Layout B, as on the other details pages: the name and what is still owed
+/// on top, their number to call or message (when one was saved in Settings),
+/// the three numbers, then every purchase. A supplier has no record of its
+/// own: the page reads the same purchases the Suppliers list groups by name.
+/// A tap on a purchase opens it to pay, exactly as on the list.
+class SupplierDetailScreen extends StatelessWidget {
+  const SupplierDetailScreen({super.key, required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final repo = context.watch<SupplierRepository>();
+    SupplierBalance? balance;
+    for (final b in supplierBalances(repo.purchases)) {
+      if (b.name == name) balance = b;
+    }
+    String phone = '';
+    try {
+      phone = context.watch<SettingsRepository>().settings.supplierPhone(name);
+    } on ProviderNotFoundException {
+      phone = '';
+    }
+    final purchases = balance?.purchases ?? const <SupplierPurchase>[];
+    final due = balance?.due ?? 0;
+    final since = balance?.owedSince;
+    Widget stat(String label, num v, {bool bad = false}) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 2),
+          Text(
+            rupees(v),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: bad ? theme.colorScheme.error : null,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Scaffold(
+      body: DetailList(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        children: [
+          DetailHero(
+            icon: SolarIconsOutline.delivery,
+            height: 150,
+            summaryKey: const Key('supplier-summary'),
+            summary: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SummaryTitle(name),
+                const SizedBox(height: 4),
+                Text(l10n.supplierOwed, style: theme.textTheme.bodySmall),
+                SummaryAmount(
+                  rupees(due),
+                  pill: due > 0
+                      ? null
+                      : Text(
+                          l10n.supplierSettled,
+                          style: TextStyle(
+                            color: context.shopColors.good,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                ),
+                if (since != null)
+                  Text(
+                    l10n.supplierOwedSince(formatDay(since)),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                if (phone.trim().isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  ContactButtons(
+                    phone: phone,
+                    message: l10n.waHello(name, shopNameOf(context)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Card(
+            key: const Key('supplier-numbers'),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  stat(l10n.supplierBought, balance?.bought ?? 0),
+                  stat(l10n.supplierPaid, balance?.paid ?? 0),
+                  stat(l10n.supplierOwed, due, bad: due > 0),
+                ],
+              ),
+            ),
+          ),
+          Card(
+            key: const Key('supplier-purchases'),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.supplierPurchasesTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final p in purchases)
+                    supplierPurchaseTile(
+                      context,
+                      p,
+                      onTap: () => openPurchase(context, p.id),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('supplier-new-purchase'),
+        heroTag: 'supplier-detail-new',
+        onPressed: () => addSupplierPurchase(context, supplier: name),
+        icon: const Icon(SolarIconsOutline.addCircle),
+        label: Text(l10n.newPurchase),
+      ),
+    );
+  }
+}

@@ -1,3 +1,4 @@
+import '../../widgets/rise_in.dart';
 import '../../widgets/person_label.dart';
 
 import 'dart:math' as math;
@@ -245,7 +246,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+                    children: riseEach([
                       // Punch in / out first, under its own heading, when the
                       // shop has attendance on (draws nothing otherwise).
                       const PunchCard(),
@@ -380,7 +381,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         extra: extra,
                         hidden: _hideMoney,
                       ),
-                    ],
+                    ]),
                   ),
                 ),
               ],

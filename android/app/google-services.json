@@ -12,7 +12,28 @@
           "package_name": "com.frenchmobiles.fm_shop"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "28114157369-5aojsnfi62c94k2get94uqqba24att2p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.frenchmobiles.fm_shop",
+            "certificate_hash": "6b5dceb20a29b574d27a2cb410f68a43c1366a5b"
+          }
+        },
+        {
+          "client_id": "28114157369-qbnfb9ce00qheidpo5siki34os1dgsdr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.frenchmobiles.fm_shop",
+            "certificate_hash": "0b30d99b9c18bcd057e2e4028e66b9b4d769f4e6"
+          }
+        },
+        {
+          "client_id": "28114157369-qnqo7ue3ji37r3s4bch6bedbtgmqtlcn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyB7e2g0qYjibyufpnyE58m9HuOkwrlNRkg"
@@ -20,7 +41,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "28114157369-qnqo7ue3ji37r3s4bch6bedbtgmqtlcn.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

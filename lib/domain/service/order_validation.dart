@@ -69,11 +69,11 @@ OrderValidation validateOrder(ServiceOrder order) {
     }
     // A day still to come would push today's advance out of today's
     // figures. A new job only: an old one keeps the day it was given.
+    // "Still to come" starts at midnight: a cut at 23:59 refused a phone
+    // taken in during the day's last minute.
     final now = DateTime.now();
     if (order.createdAt == null &&
-        dates.received.isAfter(
-          DateTime(now.year, now.month, now.day, 23, 59),
-        )) {
+        !dates.received.isBefore(DateTime(now.year, now.month, now.day + 1))) {
       errors['receivedAt'] = 'A phone cannot come in on a day still to come';
     }
   } on ArgumentError {

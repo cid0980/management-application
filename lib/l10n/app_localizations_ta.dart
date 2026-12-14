@@ -2360,6 +2360,27 @@ class AppLocalizationsTa extends AppLocalizations {
   String get handThePhoneBack => 'மொபைலைத் திருப்பிக் கொடு';
 
   @override
+  String get buyThisPhone => 'இந்த போனை வாங்கு';
+
+  @override
+  String get buyPhoneCloseFirst =>
+      'முதலில் இந்தப் பழுதை முடிக்கவும்: போனைத் திருப்பிக் கொடுக்கவும், அல்லது பழுதுபார்க்காமல் திருப்பியதாகக் குறிக்கவும், அதன் பில் முடியட்டும். பிறகு போனை வாங்கவும்.';
+
+  @override
+  String get buyPhoneAlreadyInStock =>
+      'இந்த போன் ஏற்கனவே உங்கள் ஸ்டாக்கில் உள்ளது';
+
+  @override
+  String boughtFromRepair(String ref) {
+    return 'பழுது வேலை $ref இலிருந்து வாங்கப்பட்டது';
+  }
+
+  @override
+  String boughtFromRepairFor(String ref, String faults) {
+    return 'பழுது வேலை $ref இலிருந்து வாங்கப்பட்டது. வந்த காரணம்: $faults';
+  }
+
+  @override
   String get returnedUnrepaired => 'பழுதுபார்க்காமல் திருப்பியது';
 
   @override
@@ -9386,4 +9407,83 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get printRepairSticker => 'ஸ்டிக்கர் அச்சிடு';
+
+  @override
+  String get tourChOwedTitle => 'விற்றவர்களுக்குத் தர வேண்டியது';
+
+  @override
+  String get tourChOwedBlurb =>
+      'பகுதி பணம் கொடுத்து வாங்கிய போன்கள், மீதியைக் கொடுப்பது';
+
+  @override
+  String get tourOwed1T => 'கடை இன்னும் தர வேண்டியது';
+
+  @override
+  String get tourOwed1B =>
+      'ஒரு போனை வாங்கி இப்போது ஒரு பகுதி மட்டும் கொடுத்தால், மீதி விற்றவருக்குத் தர வேண்டியது. ஒவ்வொரு விற்றவரும் அவர்களின் போன்களுடன் இங்கே இருப்பார்கள்; மொத்தம் மேலே.';
+
+  @override
+  String get tourOwed2T => 'விற்றவருக்குப் பணம் கொடுத்தல்';
+
+  @override
+  String tourOwed2B(String more, String pay) {
+    return 'ஒரு போனைத் தட்டித் திறந்து, $more › $pay என்பதைத் தட்டுங்கள். ஒரு பகுதியோ முழுவதுமோ கொடுக்கலாம்; கொடுத்த நாளில் வெளியே போன பணமாகக் கணக்கிடப்படும்.';
+  }
+
+  @override
+  String get tourChAttTitle => 'வருகைப் பதிவு';
+
+  @override
+  String get tourChAttBlurb =>
+      'யார் வந்துள்ளனர், வருகை/வெளியேற்றப் பதிவு, கோரிக்கைகள்';
+
+  @override
+  String get tourAtt1T => 'இன்று யார் வந்துள்ளனர்';
+
+  @override
+  String get tourAtt1B =>
+      'ஒவ்வொருவரும் எப்போது வந்தார்கள் அல்லது போனார்கள், தாமதமா என்று இங்கே தெரியும். ஒருவரைத் தட்டினால் அவரின் மாதமும் சம்பளமும்.';
+
+  @override
+  String get tourAtt2T => 'வருகை, வெளியேற்றப் பதிவு';
+
+  @override
+  String get tourAtt2B =>
+      'பணியாளர்கள் முகப்பில் உள்ள பதிவு அட்டையில் வருகையும் வெளியேற்றமும் பதிவார்கள். அவர்கள் கடையில் இருக்கிறார்களா என்று போன் முதலில் பார்க்கும்.';
+
+  @override
+  String get tourAtt3T => 'பதிவு செய்ய மறந்தீர்களா?';
+
+  @override
+  String tourAtt3B(String waiting) {
+    return 'தவறிய பதிவைப் பணியாளர்கள் கேட்கலாம். நீங்கள் ஏற்கும் வரை அல்லது மறுக்கும் வரை அது “$waiting” என்பதில் காத்திருக்கும்.';
+  }
+
+  @override
+  String get tourChPrinterTitle => 'லேபிள் அச்சுப்பொறி';
+
+  @override
+  String get tourChPrinterBlurb =>
+      'இந்த போனின் Bluetooth அச்சுப்பொறியைத் தேர்வுசெய்க';
+
+  @override
+  String get tourPrinter1T => 'ஒவ்வொரு போனுக்கும் அதன் அச்சுப்பொறி';
+
+  @override
+  String get tourPrinter1B =>
+      'இந்த போனின் Bluetooth அச்சுப்பொறியை இங்கே தேர்வுசெய்யுங்கள். கடையின் மற்ற போன்கள் தங்களுடையதைத் தேர்வுசெய்யும்; ஸ்டிக்கர் வடிவமைப்பு எல்லோருக்கும் ஒன்றே.';
+
+  @override
+  String get settingsSearchHint => 'அமைப்புகளில் தேடு';
+
+  @override
+  String settingsSearchNone(String query) {
+    return '“$query” உள்ள அமைப்பு இல்லை';
+  }
+
+  @override
+  String get settingsSearchFound => 'கிடைத்தவை';
+
+  @override
+  String get supplierPurchasesTitle => 'கொள்முதல்கள்';
 }

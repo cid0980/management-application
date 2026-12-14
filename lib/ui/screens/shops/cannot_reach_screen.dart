@@ -1,9 +1,9 @@
-import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/shop_picture.dart';
 
 /// CANNOT REACH THE SERVER
 ///
@@ -35,13 +35,15 @@ class _CannotReachScreenState extends State<CannotReachScreen> {
     return Scaffold(
       body: SafeArea(
         child: Center(
-          child: Padding(
+          // Scrolls on a short screen (phone on its side), now the picture
+          // is taller than the old icon.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(SolarIconsOutline.cloudCross, size: 48),
+                const Center(child: ShopPicture(Picture.offline)),
                 const SizedBox(height: 16),
                 Text(
                   l10n.cannotReachTitle,
