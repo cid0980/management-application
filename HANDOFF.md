@@ -206,6 +206,14 @@ were already found and fixed once.
 
 Done and pushed (newest first):
 
+- A phone stored as "Sold", "SOLD" or " sold " reads as sold
+  (2026-12-14). The status was compared exactly, so any other spelling (the
+  web app wrote ones this build did not know) read as "In stock": for sale
+  again, and its IMEI refused the same phone when bought back. Read trimmed
+  and lower-cased in `stockStateOf` (`lib/domain/inventory/stock_state.dart`);
+  "Being repaired" reads as repairing. This was the one way found that a
+  sold phone still counts as in stock; the live list, the IMEI check and the
+  "Buy this phone" check all go through it.
 - "Returned" has one door (2026-12-14): the repair store refuses
   `setStatus(…, 'Returned')`, and a save cannot turn an open job Returned,
   in both the phone store and the Firestore store. Only `markReturned`

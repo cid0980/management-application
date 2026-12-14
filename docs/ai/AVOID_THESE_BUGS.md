@@ -384,6 +384,11 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   Listen also for every record with a balance, of any age, and store that
   balance on the record so it can be asked for; give records written before
   the field existed their value while they are still in the window.
+- **A stored state is read without case or spaces.** Records written by an
+  older version or another app say "Sold", " sold " or the label itself.
+  When anything unknown falls back to the default ("in stock"), compare
+  trimmed and lower-cased first, or a sold item is back on sale and blocks
+  its own serial number from being bought again.
 
 ## 11. Background work, widgets and notifications
 
@@ -796,3 +801,4 @@ For **every bug** you fixed:
 | A redesigned page downloaded every photo on opening, though photos wait for a tap everywhere else | §15 a new look keeps the old rules |
 | A fold-back arrow drawn over an open card covered the card's Show button | §15 nothing laid over a card's corner |
 | A repair taken in at 23:59 could not be saved: "came in on a day still to come" was checked against 23:59:00 | §3 the day ends at the start of tomorrow |
+| A phone stored as "Sold" (capital S, from an older app) read as in stock: for sale again, and its IMEI refused when the shop bought it back | §10 read a stored state without case or spaces |
