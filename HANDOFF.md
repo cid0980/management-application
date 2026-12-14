@@ -331,9 +331,7 @@ Done and pushed (newest first):
 
 Open / not started:
 
-1. Forms do not have the details layout yet; the details pages do (see
-   above). The owner said yes on 2026-12-14; look only (CLAUDE.md rule).
-   Done 2026-12-14: each supplier has a page of their own (tap the name on
+1. Done 2026-12-14 (owner said yes): each supplier has a page of their own (tap the name on
    the Suppliers list, route `/suppliers/<name>`,
    `lib/ui/screens/suppliers/supplier_detail_screen.dart`): what is owed,
    call/WhatsApp when a number is saved in Settings, bought/paid/owed, every
@@ -345,11 +343,32 @@ Open / not started:
    start at the method this phone used last (`lib/data/last_payment_method.dart`).
    Only Cash, UPI and Card are remembered; Split and finance never are.
 3. Ratings: technician wallet and admin-set reward amount — not built. The
-   owner said yes on 2026-12-14; next session builds it test-first.
-4. Done 2026-12-13: rules, indexes, the four functions, storage rules and
+   owner said yes on 2026-12-14; next session builds it test-first. Plan:
+   - A rating (`lib/domain/ratings/rating.dart`) has no technician yet. When
+     the link is made, copy the job's `technician` and `technicianUid`
+     (`ServiceOrder`) onto it, so a later reassignment does not move it.
+     Old ratings without them count for nobody (no guessing by name).
+   - Settings (owner only): reward per rating, by stars (e.g. ₹0 for 1–3,
+     ₹20 for 4, ₹50 for 5); whole rupees, 0 allowed, no minus (§1).
+   - The wallet is worked out from the answered ratings, not stored as a
+     running sum: earned = sum of rewards for that technician's answered
+     ratings; paid = rewards paid out (a record like a salary advance:
+     amount, day, method, who paid); due = earned − paid. Paying out is
+     money out on its day (Reports counts it, like supplier payments).
+   - Staff see their own wallet on their Tasks/More page; the owner sees
+     every technician's on the Ratings page with "Pay". Update
+     `firestore.rules` for any new collection (owner writes, staff read
+     own) and deploy to fm-shop-dev-71842 only.
+4. Forms in the details layout (owner said yes 2026-12-14), look only: the
+   eight `*_form_sheet.dart` files (customer, enquiry, expense, product,
+   sale, second_hand, service, task). Keep every field key, check, save and
+   step as it is; change only the frame (title block on top, sections as
+   cards like `FoldRow`). Check each one with the overflow sweep in ta/hi at
+   360 wide (`test/ui/overflow_sweep_test.dart` already walks every step).
+5. Done 2026-12-13: rules, indexes, the four functions, storage rules and
    hosting deployed to fm-shop-dev-71842; none of them changed since. Deploy
    again after any change to those files (section 4).
-5. Signing secrets for a stable install key (section 5). Only the owner can
+6. Signing secrets for a stable install key (section 5). Only the owner can
    do this (their own keystore; never commit it, the repo is public).
 
 ## 10. Git habits used so far
