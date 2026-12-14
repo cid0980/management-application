@@ -1141,6 +1141,10 @@ void main() {
     final router = await pumpApp(tester, auth, size: const Size(400, 3200));
     router.go('/customers/c-1');
     await tester.pumpAndSettle();
+    // Folded to a line (layout B): open it first.
+    expect(find.byKey(const Key('customer-id-on-file')), findsNothing);
+    await tester.tap(find.byKey(const Key('fold-id-on-file')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('customer-id-on-file')), findsOneWidget);
     expect(find.text('ID proof on file'), findsOneWidget);
     expect(find.byKey(const Key('customer-idcard-strip')), findsOneWidget);

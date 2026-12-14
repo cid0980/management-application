@@ -655,7 +655,18 @@ class _SoldToShopState extends State<_SoldToShop> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (withId.isNotEmpty) _IdOnFile(device: withId.first),
+        // Folded like the handset page's ID (layout B): one line until
+        // it is opened.
+        if (withId.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: FoldRow(
+              keyName: 'id-on-file',
+              title: context.l10n.idProofOnFile,
+              summary: _IdOnFile.summaryOf(context, withId.first),
+              child: _IdOnFile(device: withId.first),
+            ),
+          ),
         _soldList(context, soldToShop),
       ],
     );
@@ -692,20 +703,28 @@ class _IdOnFile extends StatelessWidget {
 
   final SecondHandDevice device;
 
+  static String _day(SecondHandDevice d) {
+    final when = d.purchasedAt ?? d.createdAt;
+    return when == null ? '' : formatDay(when);
+  }
+
+  /// The folded line: the ID's number (shown masked), or where it came from.
+  static String summaryOf(BuildContext context, SecondHandDevice d) =>
+      d.sellerIdProof.isEmpty
+      ? context.l10n.idProofFrom(_day(d))
+      : d.sellerIdProof;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final when = device.purchasedAt ?? device.createdAt;
-    final day = when == null ? '' : formatDay(when);
+    final day = _day(device);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Column(
         key: const Key('customer-id-on-file'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.idProofOnFile, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 2),
           Text(
             device.sellerIdProof.isEmpty
                 ? l10n.idProofFrom(day)

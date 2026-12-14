@@ -324,37 +324,46 @@ class _FoldRowState extends State<FoldRow> {
           onTap: () => setState(() => _open = !open),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 15, 12, 15),
-            child: Row(
-              children: [
-                Text(
-                  widget.title,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+            // A long title (Tamil, Hindi) takes up to 62% of the line and
+            // wraps to two lines, so it never pushes past the edge.
+            child: LayoutBuilder(
+              builder: (context, box) => Row(
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.62),
+                    child: Text(
+                      widget.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  // Open, the card below says it all.
-                  child: open
-                      ? const SizedBox.shrink()
-                      : Text(
-                          widget.summary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.end,
-                          style: TextStyle(fontSize: 13, color: tone),
-                        ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  open
-                      ? SolarIconsOutline.altArrowUp
-                      : SolarIconsOutline.altArrowRight,
-                  size: 18,
-                  color: tone,
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    // Open, the card below says it all.
+                    child: open
+                        ? const SizedBox.shrink()
+                        : Text(
+                            widget.summary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: TextStyle(fontSize: 13, color: tone),
+                          ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    open
+                        ? SolarIconsOutline.altArrowUp
+                        : SolarIconsOutline.altArrowRight,
+                    size: 18,
+                    color: tone,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
