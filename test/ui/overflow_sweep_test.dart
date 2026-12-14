@@ -236,6 +236,92 @@ void main() {
       expect(problems, isEmpty, reason: problems.join('\n'));
     });
   }
+
+  // A folded section's title sits beside its summary, and the open section
+  // holds more: both are checked, every section opened in turn.
+  for (final lang in ['ta', 'hi']) {
+    testWidgets('details pages with every section opened, $lang, 360 wide', (
+      tester,
+    ) async {
+      final problems = <String>[];
+      final old = FlutterError.onError;
+      FlutterError.onError = (d) {
+        final text = d.exceptionAsString().split('\n').first;
+        final at = RegExp(r'lib/[\w/]+\.dart:\d+')
+            .firstMatch(d.toString())
+            ?.group(0);
+        final line = '${_where.last}: $text ${at ?? ''}';
+        if (!problems.contains(line)) problems.add(line);
+      };
+      var opened = 0;
+      try {
+        final (router, s) = await _pump(tester, lang);
+        final routes = [
+          for (final o in s.service.orders.take(4)) '/service/${o.id}',
+          for (final x in s.sales.sales.take(4)) '/sales/${x.id}',
+          for (final d in s.stock.devices.take(4))
+            '/inventory/second-hand/${d.id}',
+          for (final c in s.customers.customers.take(4)) '/customers/${c.id}',
+          for (final p in s.products.products.take(4)) '/products/${p.id}',
+          for (final e in s.enquiries.enquiries.take(4)) '/enquiries/${e.id}',
+        ];
+        for (final r in routes) {
+          _where.add(r);
+          router.go(r);
+          for (var i = 0; i < 6; i++) {
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+          final done = <String>{};
+          // Down the page a screen at a time, opening each section met.
+          for (var step = 0; step < 12; step++) {
+            final names = [
+              for (final el in find.byWidgetPredicate(_isFold).evaluate())
+                (el.widget.key! as ValueKey<String>).value,
+            ];
+            for (final name in names) {
+              if (!done.add(name)) continue;
+              final f = find.byKey(Key(name)).hitTestable();
+              if (f.evaluate().isEmpty) {
+                done.remove(name);
+                continue;
+              }
+              _where.add('$r $name');
+              await tester.tap(f.first, warnIfMissed: false);
+              for (var i = 0; i < 4; i++) {
+                await tester.pump(const Duration(milliseconds: 200));
+              }
+              opened++;
+            }
+            final scroll = find.byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            );
+            if (scroll.evaluate().isEmpty) break;
+            await tester.drag(
+              scroll.last,
+              const Offset(0, -300),
+              warnIfMissed: false,
+            );
+            for (var i = 0; i < 3; i++) {
+              await tester.pump(const Duration(milliseconds: 200));
+            }
+          }
+        }
+      } finally {
+        FlutterError.onError = old;
+      }
+      // The pages do have sections: a sweep that opened none tested nothing.
+      expect(opened, greaterThan(10));
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    });
+  }
+}
+
+/// A section's fold row (`fold-<name>`), not its close arrow.
+bool _isFold(Widget w) {
+  final k = w.key;
+  return k is ValueKey<String> &&
+      k.value.startsWith('fold-') &&
+      !k.value.endsWith('-close');
 }
 
 final _where = <String>['start'];
