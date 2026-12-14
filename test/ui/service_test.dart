@@ -35,6 +35,7 @@ import 'package:fm_shop/ui/screens/service/service_detail_screen.dart';
 import '../folds.dart';
 
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
+import 'package:fm_shop/data/last_payment_method.dart';
 import 'package:fm_shop/ui/screens/service/service_list_screen.dart';
 
 const _checklist = ['Display OK', 'Charging tested'];
@@ -2026,6 +2027,25 @@ void main() {
     expect(find.text('356789104523871'), findsOneWidget);
     final kept = await drafts.read(draftKey('service'));
     expect(kept?.values['brand'], 'Samsung');
+  });
+
+  // The owner, 2026-12-14: a new repair's advance starts at the method used
+  // last time on this phone, not always at Cash.
+  testWidgets('a new repair\'s advance starts at the method remembered', (
+    tester,
+  ) async {
+    // Not awaited: the phone's store does not answer in a widget test;
+    // the method is remembered at once, the store only keeps it.
+    LastPaymentMethod.remember(LastPaymentMethod.advance, 'UPI').ignore();
+    await pumpService(tester, const ServiceIntakeForm());
+    await reveal(tester, find.byKey(const Key('service-advancePaid')));
+    await tester.enterText(find.byKey(const Key('service-advancePaid')), '500');
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+      of: find.byKey(const Key('advance-UPI')),
+      matching: find.byWidgetPredicate((w) => w is ChoiceRow),
+    );
+    expect((tester.widget(row.first) as ChoiceRow).selected, 'UPI');
   });
 
   group('several phones in one visit', () {

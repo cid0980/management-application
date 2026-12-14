@@ -401,7 +401,9 @@ void main() {
     });
 
     testWidgets('a new bill starts at the method remembered', (tester) async {
-      await LastPaymentMethod.remember(LastPaymentMethod.sale, 'UPI');
+      // Not awaited: the phone's store does not answer in a widget test;
+      // the method is remembered at once, the store only keeps it.
+      LastPaymentMethod.remember(LastPaymentMethod.sale, 'UPI').ignore();
       await pumpSales(tester, const SaleForm());
       await reveal(tester, find.byKey(const Key('sale-method')));
       expect(

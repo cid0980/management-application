@@ -39,6 +39,7 @@ import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/products/product.dart';
 import '../../../domain/products/product_list.dart';
 import '../../../domain/sales/payment_methods.dart';
+import '../../../data/last_payment_method.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../../../l10n/l10n.dart';
@@ -388,6 +389,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _ownDiscount.addAll(widget.initialItems.map((i) => i.discount));
       _phone.text = widget.initialPhone;
       _name.text = widget.initialName;
+      // Where the last bill on this phone was paid (owner, 2026-12-14).
+      _method = LastPaymentMethod.of(LastPaymentMethod.sale);
     }
     _recompute();
     _loadShopGst();
@@ -667,6 +670,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       );
       if (kept == null) return;
       await drafts.clear(_draftKey);
+      unawaited(LastPaymentMethod.remember(LastPaymentMethod.sale, _method));
       if (!mounted) return;
       navigator.pop();
       messenger.showSnackBar(
@@ -690,6 +694,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       return;
     }
     await drafts.clear(_draftKey);
+    unawaited(LastPaymentMethod.remember(LastPaymentMethod.sale, _method));
     // Wallet points on what was paid now, for a customer with a record.
     unawaited(
       givePoints(

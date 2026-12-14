@@ -333,9 +333,9 @@ Open / not started:
 
 1. Forms (and the supplier page) do not have the details layout yet; the
    details pages do (see above).
-2. Owner hasn't decided: should the payment method remember the last one used?
-   Today it always starts at Cash (`service_form_sheet.dart` `_advanceMethod`,
-   `sale_form_sheet.dart` `_method`).
+2. Done 2026-12-14 (owner said yes): a new bill and a new repair's advance
+   start at the method this phone used last (`lib/data/last_payment_method.dart`).
+   Only Cash, UPI and Card are remembered; Split and finance never are.
 3. Ratings: design for Firebase Hosting of the rating page, technician wallet,
    admin-set reward amount — not built.
 4. Done 2026-12-13: rules, indexes, the four functions, storage rules and

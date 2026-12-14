@@ -1,4 +1,5 @@
 import '../../../l10n/value_labels.dart';
+import '../../../data/last_payment_method.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
 
@@ -254,6 +255,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       final now = DateTime.now();
       _receivedAt = now;
       _expectedAt = DateTime(now.year, now.month, now.day + 3, 18);
+      // Where the last advance on this phone was paid (owner, 2026-12-14).
+      _advanceMethod = LastPaymentMethod.of(LastPaymentMethod.advance);
       _restoreDraft();
       _applyIncoming();
     }
@@ -353,7 +356,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _lockType = (draft.values['lockType'] ?? 'None').toString();
       // How the advance was paid comes back too: UPI must not turn into
       // Cash (it put UPI money in the cash figure).
-      _advanceMethod = (draft.values['advanceMethod'] ?? 'Cash').toString();
+      _advanceMethod = (draft.values['advanceMethod'] ?? _advanceMethod)
+          .toString();
       _technicianUid = (draft.values['technicianUid'] ?? '').toString();
       // The scan, the enquiry or the visit still wins over the draft.
       _applyIncoming();
@@ -538,6 +542,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       return;
     }
     await drafts.clear(_draftKey);
+    if (order.advancePaid > 0) {
+      unawaited(
+        LastPaymentMethod.remember(LastPaymentMethod.advance, _advanceMethod),
+      );
+    }
 
     // The customer joins the book if they are new — after the save, unawaited.
     unawaited(
