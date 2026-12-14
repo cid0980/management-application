@@ -242,8 +242,11 @@ Done and pushed (newest first):
   the customer as the seller (a customer on the books comes linked, with
   their other number, ID and earlier ID photos) and "Bought from repair job
   …" in the notes. Price, paid now and method, the seller's signature
-  (required) and ID photos are the purchase form's own, unchanged. The ID
-  stays optional at save, as for every purchase. Its draft is kept per job
+  (required) and ID photos are the purchase form's own, unchanged. The
+  seller's ID is required at save for this kind of purchase only (owner,
+  2026-12-13): its number, or photos of both sides (the same rule as
+  printing the declaration). A normal purchase keeps the ID optional at
+  save. Its draft is kept per job
   (`draft:second_hand:repair-<job id>`), apart from the normal purchase
   draft. Nothing new is stored on the server and no rules changed.
 - Reports leave no money out of an older period. Bills, repairs, phones

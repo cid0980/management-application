@@ -810,17 +810,30 @@ class _PurchaseFormState extends State<PurchaseForm>
                 'The seller has to sign before the phone is bought',
           }, paidCheck.warnings)
         : paidCheck;
+    // Bought from a repair customer (Buy this phone; owner, 2026-12-13):
+    // their ID is needed before the phone is bought, its number or photos
+    // of both sides. Other purchases keep it optional at save, as before.
+    final idNeeded =
+        widget.existing == null &&
+            widget.fromRepair != null &&
+            !device.hasIdProof
+        ? ValidationResult({
+            ...base.errors,
+            'sellerIdProof':
+                'Add the seller\'s ID: its number, or photos of both sides',
+          }, base.warnings)
+        : base;
     final withId = _idVerified && !_idPhotosComplete
-        ? _withIdError(base)
+        ? _withIdError(idNeeded)
         : _extraIds.any((e) => !e.complete)
         // An extra ID is its type and its photo; half of one proves
         // nothing (B5).
         ? ValidationResult({
-            ...base.errors,
+            ...idNeeded.errors,
             'sellerExtraIds':
                 'Each extra ID needs its type and a photo, or remove it',
-          }, base.warnings)
-        : base;
+          }, idNeeded.warnings)
+        : idNeeded;
     return _withImeiClash(device, withId);
   }
 

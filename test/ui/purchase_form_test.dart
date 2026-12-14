@@ -1445,8 +1445,22 @@ void main() {
       expect(store.devices, isEmpty);
 
       await sign(tester);
+      // Signed, but no ID yet: a repair customer's phone is not bought
+      // without it (owner, 2026-12-13).
+      await tapText(tester, 'Save');
+      expect(store.devices, isEmpty);
+      expect(
+        find.text("Add the seller's ID: its number, or photos of both sides"),
+        findsWidgets,
+      );
+
+      // The failed save went back to the seller's step: the ID card's two
+      // sides, taken there, are enough.
+      await tapKey(tester, 'step1-idcard-front');
+      await tapKey(tester, 'step1-idcard-back');
       await tapText(tester, 'Save');
       final saved = store.devices.single;
+      expect(saved.hasIdCardPhotos, isTrue);
       expect(saved.brand, 'Honor');
       expect(saved.imei, '490154203237518');
       expect(saved.sellerName, 'Selvi P');
