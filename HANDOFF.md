@@ -206,6 +206,17 @@ were already found and fixed once.
 
 Done and pushed (newest first):
 
+- "Returned" has one door (2026-12-14): the repair store refuses
+  `setStatus(…, 'Returned')`, and a save cannot turn an open job Returned,
+  in both the phone store and the Firestore store. Only `markReturned`
+  (asks why, gives the advance back or keeps it as the fee, sets the
+  closing date) closes a job that way. An edit of a job already Returned
+  keeps it Returned. The screen already hid the option; this locks it.
+- A repair taken in at 23:59 can be saved (2026-12-14): "came in on a day
+  still to come" was checked against 23:59:00, so the day's last minute
+  refused every new repair. It is now "before the start of tomorrow".
+- "Buy this phone" needs the seller's ID at save (owner, 2026-12-13): see
+  the Buy-a-repair-customer's-phone entry below.
 - Every details page in the handset page's layout B (owner, 2026-12-13:
   "do the same design pattern for all other details page"): photos (or a
   short panel with an icon or the person's initials) on top, a summary card

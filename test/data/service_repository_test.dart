@@ -131,6 +131,36 @@ void main() {
       );
     });
 
+    test('Returned is refused: it has its own door, which asks why', () async {
+      final store = _store(seed: [_o('a')]);
+      await expectLater(
+        () => store.setStatus('a', 'Returned', isAdmin: true),
+        throwsA(isA<StatusNotAllowed>()),
+      );
+      expect(store.byId('a')!.status, 'In Progress');
+      expect(store.byId('a')!.closed, isFalse);
+    });
+
+    test('a save cannot make an open job Returned', () async {
+      final store = _store(seed: [_o('a')]);
+      expect(
+        (await store.save(_o('a', status: 'Returned'))).status,
+        'In Progress',
+      );
+      expect(
+        (await store.save(_o('new-1', status: 'Returned'))).status,
+        'Received',
+      );
+    });
+
+    test('an edit of a returned job keeps it returned', () async {
+      final store = _store(seed: [_o('a', status: 'Returned')]);
+      expect(
+        (await store.save(_o('a', status: 'Returned'))).status,
+        'Returned',
+      );
+    });
+
     test('a status nobody offers is refused', () async {
       final store = _store(seed: [_o('a')]);
       expect(
