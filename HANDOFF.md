@@ -337,6 +337,14 @@ Open / not started:
    again after any change to those files (section 4).
 5. Signing secrets for a stable install key (section 5). Only the owner can
    do this (their own keystore; never commit it, the repo is public).
+6. Check with the web app: does it store dates as text ending in "Z"
+   (JavaScript's `toISOString()`)? This app stores timestamps, but
+   `normalizeDate` (`lib/domain/common/dates.dart`) reads such text as UTC,
+   so a record from 0:00–5:30 a.m. in India would count on the day before.
+   The fix is `DateTime.tryParse(value)?.toLocal()`; it was tried on
+   2026-12-14 and left out, because nine round-trip tests compare dates
+   with `==`, which also compares the UTC flag. Doing it means changing
+   those tests to compare the moment (`isAtSameMomentAs`).
 
 ## 10. Git habits used so far
 
