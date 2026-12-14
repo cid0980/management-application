@@ -523,7 +523,9 @@ SalaryMonth calculateSalary({
     PayBasis.hourly => 0,
   };
 
-  // Late marks cost what the shop says. Hourly pay already loses the minutes.
+  // Late marks cost what the shop says. Hourly pay already loses the minutes,
+  // and hourly staff still pay the fixed fine per mark (owner, 2026-12-14);
+  // the half-day rule skips them, as they have no day rate.
   final num late = switch (rules.lateRule) {
     LateRule.none => 0,
     LateRule.amount => summary.lateMarks * rules.lateAmount,

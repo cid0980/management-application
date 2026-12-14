@@ -333,6 +333,9 @@ Open / not started:
 
 1. Forms (and the supplier page) do not have the details layout yet; the
    details pages do (see above).
+- Decided 2026-12-14 (owner said yes): hourly staff pay the fixed late fine
+  per late mark, as the app already did; the half-day-per-N-marks rule skips
+  them. Locked by a test in `test/domain/salary_test.dart`.
 2. Done 2026-12-14 (owner said yes): a new bill and a new repair's advance
    start at the method this phone used last (`lib/data/last_payment_method.dart`).
    Only Cash, UPI and Card are remembered; Split and finance never are.
