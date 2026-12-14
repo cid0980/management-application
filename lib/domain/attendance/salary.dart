@@ -216,6 +216,12 @@ List<InvitePayMove> invitePayToApply({
 /// The method of an advance that is a month's debt carried forward.
 const String kCarried = 'Carried';
 
+/// Whether the calendar month is over at [now]: from the next month's
+/// first midnight, not from 23:59 on its last day (which said "over" for the
+/// month's last minute).
+bool monthIsOver(int year, int month, DateTime now) =>
+    !now.isBefore(DateTime(year, month + 1));
+
 /// Money given ahead of the salary, taken off that month's pay.
 class SalaryAdvance {
   const SalaryAdvance({

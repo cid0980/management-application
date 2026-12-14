@@ -74,8 +74,10 @@ class DateRange {
 
   static DateTime _startOfDay(DateTime d) => DateTime(d.year, d.month, d.day);
 
+  // To the last microsecond: a clock counts them, and anything after
+  // 23:59:59.999000 was in neither this day nor the next.
   static DateTime _endOfDay(DateTime d) =>
-      DateTime(d.year, d.month, d.day, 23, 59, 59, 999);
+      DateTime(d.year, d.month, d.day, 23, 59, 59, 999, 999);
 
   @override
   String toString() =>
