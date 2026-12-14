@@ -304,7 +304,10 @@ class Sale {
         : const [],
     // An unrecognised status reads as a draft, which is the state that
     // moves nothing. Guessing "completed" would take stock down twice.
-    status: switch ((map['status'] ?? '').toString()) {
+    // "Completed" or " CANCELLED " is not a guess: read without case or
+    // spaces, or a finished bill reads as a draft, is left out of the day's
+    // takings, and can be completed again.
+    status: switch ((map['status'] ?? '').toString().trim().toLowerCase()) {
       'completed' => SaleStatus.completed,
       'cancelled' => SaleStatus.cancelled,
       _ => SaleStatus.draft,

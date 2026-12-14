@@ -215,7 +215,13 @@ class Enquiry {
     quotedPrice: asAmount(map['quotedPrice']),
     // An unrecognised status is kept rather than guessed at: the list
     // shows it and `enquiryStatusOptions` offers it back.
-    status: _str(map['status']).isEmpty ? 'Open' : _str(map['status']),
+    // In this build's spelling ("won" is "Won"); an unknown one as written.
+    status: _str(map['status']).isEmpty
+        ? 'Open'
+        : kEnquiryStatuses.firstWhere(
+            (s) => s.toLowerCase() == _str(map['status']).toLowerCase(),
+            orElse: () => _str(map['status']),
+          ),
     outcomeRef: _str(map['outcomeRef']),
     notes: _str(map['notes']),
     handledBy: _str(map['handledBy']),

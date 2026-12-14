@@ -214,6 +214,12 @@ Done and pushed (newest first):
   "Being repaired" reads as repairing. This was the one way found that a
   sold phone still counts as in stock; the live list, the IMEI check and the
   "Buy this phone" check all go through it.
+- The same for repairs, bills and enquiries (2026-12-14): a repair stored
+  as "completed" read as open (and went overdue), a bill stored as
+  "Completed" read as a draft (out of the takings, and could be completed
+  again). Each now reads its status without case or spaces and keeps this
+  build's spelling; a status nobody knows stays as written (a bill: draft).
+  Tests: `test/domain/stored_status_test.dart`.
 - "Returned" has one door (2026-12-14): the repair store refuses
   `setStatus(…, 'Returned')`, and a save cannot turn an open job Returned,
   in both the phone store and the Firestore store. Only `markReturned`

@@ -451,7 +451,7 @@ class ServiceOrder {
         : 0,
     // An order carrying a status this build has never seen keeps it: the
     // list shows it rather than dropping the row.
-    status: _str(map['status']).isEmpty ? 'Received' : _str(map['status']),
+    status: _status(_str(map['status'])),
     technician: _str(map['technician']),
     technicianUid: _str(map['technicianUid']),
     assignedAt: normalizeDate(map['assignedAt']),
@@ -541,6 +541,19 @@ class ServiceOrder {
 }
 
 String _str(Object? v) => v == null ? '' : v.toString().trim();
+
+/// The stored status in this build's spelling: "completed" or "READY" from
+/// another app or an older build is "Completed" / "Ready". Read exactly, a
+/// handed-back job stayed open and went overdue. One this build does not
+/// know is kept as written.
+String _status(String raw) {
+  if (raw.isEmpty) return 'Received';
+  final key = raw.toLowerCase();
+  for (final s in kStatuses) {
+    if (s.toLowerCase() == key) return s;
+  }
+  return raw;
+}
 
 List<String> _strings(Object? v) => v is Iterable
     ? [
