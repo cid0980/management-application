@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 
+import '../../domain/printing/niimbot.dart';
 import '../../domain/printing/sticker_commands.dart';
 import 'sticker_render.dart';
 import '../print_server.dart';
@@ -77,6 +78,43 @@ class PluginBluetoothLink implements BluetoothLink {
   Future<double?> labelHeightMm() => _own.invokeMethod<double>('labelHeight');
 }
 
+/// A NIIMBOT printer (B1) over Bluetooth Low Energy: packets out, the
+/// printer's answers back.
+abstract class NiimbotLink {
+  Future<bool> get isConnected;
+  Future<bool> connect(String address);
+
+  /// Sends [step]; gives back the answer's data when it waits for one, an
+  /// empty list when it does not, and null when it failed or got no answer.
+  Future<Uint8List?> send(NiimbotStep step, {Duration timeout});
+  Future<void> disconnect();
+}
+
+class PluginNiimbotLink implements NiimbotLink {
+  static const _ch = MethodChannel('fm_shop/niimbot');
+
+  @override
+  Future<bool> get isConnected async =>
+      await _ch.invokeMethod<bool>('connected') ?? false;
+
+  @override
+  Future<bool> connect(String address) async =>
+      await _ch.invokeMethod<bool>('connect', {'address': address}) ?? false;
+
+  @override
+  Future<Uint8List?> send(
+    NiimbotStep step, {
+    Duration timeout = const Duration(seconds: 3),
+  }) => _ch.invokeMethod<Uint8List>('send', {
+    'bytes': step.bytes,
+    'reply': step.reply,
+    'timeoutMs': timeout.inMilliseconds,
+  });
+
+  @override
+  Future<void> disconnect() => _ch.invokeMethod<void>('disconnect');
+}
+
 /// What went wrong, as a code the screen turns into the shop's language.
 abstract final class BluetoothPrintError {
   static const noPrinter = 'bt-no-printer';
@@ -105,15 +143,25 @@ class BluetoothLabelPrinter implements PrintServer {
   BluetoothLabelPrinter({
     required this.prefs,
     BluetoothLink? link,
+    NiimbotLink? niimbot,
+    this.niimbotPoll = const Duration(milliseconds: 300),
     this.reconnectPause = const Duration(seconds: 1),
     this.psfHeaderPause = const Duration(milliseconds: 450),
     Future<List<int>> Function(LabelPrintJob job, LabelPrinterPrefs prefs)?
     encode,
+    Future<List<NiimbotStep>> Function(LabelPrintJob job, LabelPrinterPrefs p)?
+    niimbotEncode,
   }) : link = link ?? PluginBluetoothLink(),
-       encode = encode ?? stickerBytes;
+       niimbot = niimbot ?? PluginNiimbotLink(),
+       encode = encode ?? stickerBytes,
+       niimbotEncode = niimbotEncode ?? niimbotSteps;
 
   final LabelPrinterPrefs prefs;
   final BluetoothLink link;
+  final NiimbotLink niimbot;
+
+  /// How often a NIIMBOT is asked whether the sticker is done.
+  final Duration niimbotPoll;
 
   /// The wait between dropping a failed link and connecting again.
   final Duration reconnectPause;
@@ -124,6 +172,13 @@ class BluetoothLabelPrinter implements PrintServer {
   /// The bytes for one label (a test gives its own: drawing needs a screen).
   final Future<List<int>> Function(LabelPrintJob job, LabelPrinterPrefs prefs)
   encode;
+
+  /// The packets for one label on a NIIMBOT (a test gives its own).
+  final Future<List<NiimbotStep>> Function(
+    LabelPrintJob job,
+    LabelPrinterPrefs p,
+  )
+  niimbotEncode;
 
   @override
   Future<PrintResult> printLabel(LabelPrintJob job) => _print(job).timeout(
@@ -161,6 +216,7 @@ class BluetoothLabelPrinter implements PrintServer {
       if (!await link.isOn) {
         return const PrintResult.failed(BluetoothPrintError.off);
       }
+      if (isNiimbotPrinter(prefs.name)) return await _printNiimbot(job);
       if (!await link.isConnected && !await link.connect(prefs.address)) {
         return const PrintResult.failed(BluetoothPrintError.connect);
       }
@@ -182,6 +238,33 @@ class BluetoothLabelPrinter implements PrintServer {
     } catch (_) {
       return const PrintResult.failed(BluetoothPrintError.connect);
     }
+  }
+
+  /// A NIIMBOT B1: the packets one by one, each answered; then asks until
+  /// the stickers are out, and ends the job (niimbluelib's B1PrintTask).
+  Future<PrintResult> _printNiimbot(LabelPrintJob job) async {
+    if (!await niimbot.isConnected && !await niimbot.connect(prefs.address)) {
+      return const PrintResult.failed(BluetoothPrintError.connect);
+    }
+    final steps = await niimbotEncode(job, prefs);
+    for (final step in steps) {
+      if (await niimbot.send(step) == null) {
+        // A refusal or no answer: end the job so the printer is not left
+        // half way, and start clean next time.
+        await niimbot.send(niimbotEnd());
+        await niimbot.disconnect();
+        return const PrintResult.failed(BluetoothPrintError.write);
+      }
+    }
+    final copies = job.copies < 1 ? 1 : job.copies;
+    final until = DateTime.now().add(const Duration(seconds: 20));
+    while (DateTime.now().isBefore(until)) {
+      final status = await niimbot.send(niimbotStatus());
+      if (status != null && niimbotPagesDone(status) >= copies) break;
+      await Future<void>.delayed(niimbotPoll);
+    }
+    await niimbot.send(niimbotEnd());
+    return const PrintResult.sent();
   }
 }
 
@@ -231,4 +314,19 @@ Future<List<int>> stickerBytes(
       psf: isPsfLabelPrinter(prefs.name),
     ),
   };
+}
+
+/// The label as NIIMBOT B1 packets: the design at the B1's head width
+/// (48 mm), the sticker's own height.
+Future<List<NiimbotStep>> niimbotSteps(
+  LabelPrintJob job,
+  LabelPrinterPrefs prefs,
+) async {
+  final bmp = await renderSticker(job.layout, job.data());
+  return niimbotSticker(
+    bits: bmp.bits,
+    widthBytes: bmp.widthBytes,
+    heightDots: bmp.heightDots,
+    copies: job.copies,
+  );
 }

@@ -25,6 +25,7 @@ class MainActivity : FlutterActivity() {
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private var socket: BluetoothSocket? = null
+    private val niimbot by lazy { NiimbotLink(applicationContext) }
 
     /** The sticker height the PSF-20 measured itself (SRS20_HEIGHT), mm. */
     @Volatile private var labelHeightMm: Double? = null
@@ -54,6 +55,35 @@ class MainActivity : FlutterActivity() {
                     }
                     "disconnect" -> io.execute { close(); answer(true) }
                     "labelHeight" -> answer(labelHeightMm)
+                    else -> result.notImplemented()
+                }
+            }
+        // NIIMBOT printers (B1): Bluetooth Low Energy packets, each answered.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fm_shop/niimbot")
+            .setMethodCallHandler { call, result ->
+                fun answer(value: Any?) = main.post { result.success(value) }
+                when (call.method) {
+                    "connected" -> io.execute { answer(niimbot.connected) }
+                    "connect" -> {
+                        val address = call.argument<String>("address") ?: ""
+                        io.execute {
+                            close() // the ESC/POS link, if it held the radio
+                            answer(try { niimbot.open(address) } catch (e: Exception) {
+                                Log.e(TAG, "niimbot connect: ${e.message}"); false
+                            })
+                        }
+                    }
+                    "send" -> {
+                        val bytes = call.argument<ByteArray>("bytes") ?: ByteArray(0)
+                        val reply = call.argument<Int>("reply")
+                        val timeout = (call.argument<Int>("timeoutMs") ?: 3000).toLong()
+                        io.execute {
+                            answer(try { niimbot.send(bytes, reply, timeout) } catch (e: Exception) {
+                                Log.e(TAG, "niimbot send: ${e.message}"); null
+                            })
+                        }
+                    }
+                    "disconnect" -> io.execute { niimbot.close(); answer(true) }
                     else -> result.notImplemented()
                 }
             }
@@ -160,7 +190,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
-        io.execute { close() }
+        io.execute { close(); niimbot.close() }
         super.onDestroy()
     }
 
