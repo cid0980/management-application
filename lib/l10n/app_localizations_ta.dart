@@ -4409,10 +4409,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get paidEmptyMeansFull =>
-      'முழுமையாகச் செலுத்தியிருந்தால் காலியாக விடவும். கடன் விற்பனைக்கு 0 என்று உள்ளிடவும்.';
-
-  @override
   String get staffSeeCostsTitle =>
       'பணியாளர்கள் அடக்க விலையையும் லாபத்தையும் பார்க்கலாம்';
 
@@ -9553,4 +9549,29 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get supplierPurchasesTitle => 'கொள்முதல்கள்';
+
+  @override
+  String get lockBackupCode => 'மாற்று PIN அல்லது கடவுச்சொல்';
+
+  @override
+  String get fillExactAmount => 'முழுத் தொகையை நிரப்பு';
+
+  @override
+  String staysOwed(String amount) {
+    return '$amount வாடிக்கையாளர் இன்னும் செலுத்த வேண்டும்';
+  }
+
+  @override
+  String get nothingPaidTitle => 'இன்னும் எதுவும் செலுத்தவில்லை';
+
+  @override
+  String nothingPaidBody(String amount) {
+    return '$amount வாடிக்கையாளரின் பாக்கியாகச் சேமிக்கவா?';
+  }
+
+  @override
+  String get nothingPaidYes => 'ஆம், பாக்கி';
+
+  @override
+  String get nothingPaidNo => 'திரும்பிச் செல்';
 }

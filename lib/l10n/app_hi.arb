@@ -1247,7 +1247,6 @@
   "statusReady": "लेने के लिए तैयार",
   "tileReadyForPickup": "लेने के लिए तैयार",
   "waServiceReadyPay": "नमस्ते {name}, आपका {device} (ऑर्डर {order}) तैयार है। देय राशि: ₹{amount}। कृपया आकर ले जाएँ। - {shop}",
-  "paidEmptyMeansFull": "पूरा भुगतान हुआ हो तो खाली छोड़ें। उधार बिक्री के लिए 0 लिखें।",
   "staffSeeCostsTitle": "स्टाफ़ लागत और मुनाफ़ा देख सकता है",
   "staffSeeCostsHint": "बंद: स्टाफ़ के फ़ोन पर दुकान की लागत और मुनाफ़ा छिपा रहता है। एडमिन हमेशा देखते हैं।",
   "productSummaryRetail": "{lines} उत्पाद · {units} यूनिट · बिक्री ₹{retail}",
@@ -2687,5 +2686,12 @@
   "settingsSearchHint": "सेटिंग में खोजें",
   "settingsSearchNone": "“{query}” वाली कोई सेटिंग नहीं",
   "settingsSearchFound": "मिली सेटिंग",
-  "supplierPurchasesTitle": "खरीदारी"
+  "supplierPurchasesTitle": "खरीदारी",
+  "lockBackupCode": "बैकअप PIN या पासवर्ड",
+  "fillExactAmount": "पूरी रकम भरें",
+  "staysOwed": "ग्राहक को {amount} और देने हैं",
+  "nothingPaidTitle": "अभी कुछ नहीं चुकाया",
+  "nothingPaidBody": "{amount} ग्राहक के बकाया में सेव करें?",
+  "nothingPaidYes": "बकाया में सेव करें",
+  "nothingPaidNo": "वापस जाएँ"
 }

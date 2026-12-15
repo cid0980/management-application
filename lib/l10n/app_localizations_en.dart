@@ -4461,10 +4461,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get paidEmptyMeansFull =>
-      'Leave empty if paid in full. Type 0 for a credit sale.';
-
-  @override
   String get staffSeeCostsTitle => 'Staff can see cost and profit';
 
   @override
@@ -9635,4 +9631,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supplierPurchasesTitle => 'Purchases';
+
+  @override
+  String get lockBackupCode => 'Backup PIN or password';
+
+  @override
+  String get fillExactAmount => 'Fill exact amount';
+
+  @override
+  String staysOwed(String amount) {
+    return '$amount stays to be paid by the customer';
+  }
+
+  @override
+  String get nothingPaidTitle => 'Nothing paid yet';
+
+  @override
+  String nothingPaidBody(String amount) {
+    return 'Save $amount as owed by the customer?';
+  }
+
+  @override
+  String get nothingPaidYes => 'Save as owed';
+
+  @override
+  String get nothingPaidNo => 'Go back';
 }

@@ -4321,10 +4321,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get paidEmptyMeansFull =>
-      'पूरा भुगतान हुआ हो तो खाली छोड़ें। उधार बिक्री के लिए 0 लिखें।';
-
-  @override
   String get staffSeeCostsTitle => 'स्टाफ़ लागत और मुनाफ़ा देख सकता है';
 
   @override
@@ -9398,4 +9394,29 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get supplierPurchasesTitle => 'खरीदारी';
+
+  @override
+  String get lockBackupCode => 'बैकअप PIN या पासवर्ड';
+
+  @override
+  String get fillExactAmount => 'पूरी रकम भरें';
+
+  @override
+  String staysOwed(String amount) {
+    return 'ग्राहक को $amount और देने हैं';
+  }
+
+  @override
+  String get nothingPaidTitle => 'अभी कुछ नहीं चुकाया';
+
+  @override
+  String nothingPaidBody(String amount) {
+    return '$amount ग्राहक के बकाया में सेव करें?';
+  }
+
+  @override
+  String get nothingPaidYes => 'बकाया में सेव करें';
+
+  @override
+  String get nothingPaidNo => 'वापस जाएँ';
 }

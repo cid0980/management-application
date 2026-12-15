@@ -524,6 +524,124 @@ void main() {
       expect(h.sales.sales.single.invoiceNumber, 'INV-20260304-001');
     });
 
+    testWidgets('paid starts at 0; completing asks before the bill is owed', (
+      tester,
+    ) async {
+      final h = await pumpSales(tester, const SaleForm());
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      final box = find.byKey(const Key('sale-paid'));
+      String typed() => tester.widget<TextField>(box).controller!.text;
+      expect(typed(), '0');
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-owed-yes')), findsOneWidget);
+      expect(h.stock.byId('sh-1')!.isSold, isFalse);
+      await tester.tap(find.text('Go back'));
+      await tester.pumpAndSettle();
+      expect(h.stock.byId('sh-1')!.isSold, isFalse);
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('sale-owed-yes')));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.single.balanceDue, 18500);
+    });
+
+    testWidgets('Fill exact amount pays the bill in full, no question', (
+      tester,
+    ) async {
+      final h = await pumpSales(tester, const SaleForm());
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      final box = find.byKey(const Key('sale-paid'));
+      String typed() => tester.widget<TextField>(box).controller!.text;
+      expect(typed(), '0');
+      await tester.tap(find.byKey(const Key('sale-fill-exact')));
+      await tester.pumpAndSettle();
+      expect(typed(), '18500');
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-owed-yes')), findsNothing);
+      expect(h.sales.sales.single.balanceDue, 0);
+    });
+
+    testWidgets('a part payment typed over the filled amount stays', (
+      tester,
+    ) async {
+      final h = await pumpSales(tester, const SaleForm());
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      final box = find.byKey(const Key('sale-paid'));
+      String typed() => tester.widget<TextField>(box).controller!.text;
+      expect(typed(), '0');
+      await tester.tap(find.byKey(const Key('sale-fill-exact')));
+      await tester.pumpAndSettle();
+      expect(typed(), '18500');
+      await tester.enterText(box, '9000');
+      await tester.pumpAndSettle();
+      expect(typed(), '9000');
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.single.balanceDue, 9500);
+    });
+
+    testWidgets('a filled amount does not become a down payment', (
+      tester,
+    ) async {
+      await pumpSales(tester, const SaleForm());
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      final box = find.byKey(const Key('sale-paid'));
+      String typed() => tester.widget<TextField>(box).controller!.text;
+      expect(typed(), '0');
+      await tester.tap(find.byKey(const Key('sale-fill-exact')));
+      await tester.pumpAndSettle();
+      expect(typed(), '18500');
+      final finance = find.byKey(const Key('sale-method-Bajaj Finance'));
+      await tester.ensureVisible(finance);
+      await tester.tap(finance);
+      await tester.pumpAndSettle();
+      expect(typed(), '');
+      expect(find.byKey(const Key('sale-fill-exact')), findsNothing);
+      final cash = find.byKey(const Key('sale-method-Cash'));
+      await tester.ensureVisible(cash);
+      await tester.tap(cash);
+      await tester.pumpAndSettle();
+      expect(typed(), '0');
+    });
+
     testWidgets('after the sale, the thank-you sheet shows the sale-done '
         'picture', (tester) async {
       await pumpSales(

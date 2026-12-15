@@ -7608,12 +7608,6 @@ abstract class AppLocalizations {
     String shop,
   );
 
-  /// No description provided for @paidEmptyMeansFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave empty if paid in full. Type 0 for a credit sale.'**
-  String get paidEmptyMeansFull;
-
   /// No description provided for @staffSeeCostsTitle.
   ///
   /// In en, this message translates to:
@@ -16250,6 +16244,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Purchases'**
   String get supplierPurchasesTitle;
+
+  /// No description provided for @lockBackupCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup PIN or password'**
+  String get lockBackupCode;
+
+  /// No description provided for @fillExactAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill exact amount'**
+  String get fillExactAmount;
+
+  /// No description provided for @staysOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} stays to be paid by the customer'**
+  String staysOwed(String amount);
+
+  /// No description provided for @nothingPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing paid yet'**
+  String get nothingPaidTitle;
+
+  /// No description provided for @nothingPaidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount} as owed by the customer?'**
+  String nothingPaidBody(String amount);
+
+  /// No description provided for @nothingPaidYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as owed'**
+  String get nothingPaidYes;
+
+  /// No description provided for @nothingPaidNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get nothingPaidNo;
 }
 
 class _AppLocalizationsDelegate

@@ -5048,7 +5048,6 @@
       }
     }
   },
-  "paidEmptyMeansFull": "Leave empty if paid in full. Type 0 for a credit sale.",
   "staffSeeCostsTitle": "Staff can see cost and profit",
   "staffSeeCostsHint": "Off: staff phones hide what the shop paid and what it makes. Admins always see them.",
   "productSummaryRetail": "{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}} · retail ₹{retail}",
@@ -10684,5 +10683,26 @@
   "supplierPurchasesTitle": "Purchases",
   "@supplierPurchasesTitle": {
     "description": "Heading over every purchase on a supplier's own page."
-  }
+  },
+  "lockBackupCode": "Backup PIN or password",
+  "fillExactAmount": "Fill exact amount",
+  "staysOwed": "{amount} stays to be paid by the customer",
+  "@staysOwed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingPaidTitle": "Nothing paid yet",
+  "nothingPaidBody": "Save {amount} as owed by the customer?",
+  "@nothingPaidBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingPaidYes": "Save as owed",
+  "nothingPaidNo": "Go back"
 }
