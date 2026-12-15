@@ -7,7 +7,10 @@ import '../theme/forest.dart';
 import '../../l10n/l10n.dart';
 import '../theme/form_look.dart';
 
-/// THE "?" NEXT TO EVERY FIELD
+/// THE (i) NEXT TO EVERY FIELD
+///
+/// It was a "?" until 2026-12-15; the "?" now only starts a page's tour, and
+/// the notes below and in the forms that say "?" mean this mark.
 ///
 /// Many of the people at the counter did not go far in school, and a label
 /// like "IMEI" or "Asking price" means nothing on its own. Every field gets a
@@ -92,35 +95,16 @@ class _HelpButtonState extends State<HelpButton> {
             ),
             icon: widget.icon != null
                 ? Icon(widget.icon, color: AppTheme.text)
-                // On the green and white forms: one thin line, no fill
-                // (owner, 2026-12-15).
-                : context.look.greenWhite
-                ? Icon(
-                    SolarIconsOutline.questionCircle,
+                // An (i), one thin line: the "?" is the tour's (owner,
+                // 2026-12-15).
+                : Icon(
+                    SolarIconsOutline.infoCircle,
                     size: 22,
                     color: widget.onDark
                         ? context.look.onBrand
-                        : context.look.ink,
-                  )
-                : Container(
-                    width: 24,
-                    height: 24,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: widget.onDark
-                          ? const Color(0x33FFFFFF)
-                          : scheme.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Text(
-                      '?',
-                      style: TextStyle(
-                        color: Color(0xFFF4F7F2),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        height: 1,
-                      ),
-                    ),
+                        : context.look.greenWhite
+                        ? context.look.ink
+                        : scheme.primary,
                   ),
             onPressed: _toggle,
           ),

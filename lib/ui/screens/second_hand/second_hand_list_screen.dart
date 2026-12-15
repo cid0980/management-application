@@ -179,37 +179,59 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
             // the bench — not the same number as the In stock tab, so it
             // says "on hand". Cost and profit are the owner's.
             summaryKey: const Key('mobiles-summary'),
-            // One line, never two: the header has no room for a second.
-            summary: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: '${l10n.tabHeaderOnHand(value.count)} · '),
-                  // The asking total says what it is (it read as a bare
-                  // "₹0" after the restyle).
-                  headerFigure(
-                    l10n.stockSellingFor(formatIndianNumber(value.asking)),
-                    color: GreenWhite.ink,
-                  ),
-                  if (margins) ...[
+            // Two lines, each made smaller before it is ever cut: on one the
+            // profit at the end was lost (owner, 2026-12-15).
+            summary: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text.rich(
                     TextSpan(
-                      text:
-                          ' · ${l10n.tabHeaderPaid(formatIndianNumber(value.cost))}',
+                      children: [
+                        TextSpan(
+                          text: '${l10n.tabHeaderOnHand(value.count)} · ',
+                        ),
+                        // The asking total says what it is (it read as a bare
+                        // "₹0" after the restyle).
+                        headerFigure(
+                          l10n.stockSellingFor(
+                            formatIndianNumber(value.asking),
+                          ),
+                          color: GreenWhite.ink,
+                        ),
+                      ],
                     ),
-                    if (value.count > 0) ...[
-                      const TextSpan(text: ' · '),
-                      headerFigure(
-                        '${value.expectedProfit < 0 ? '−' : '+'}'
-                        '${rupees(value.expectedProfit.abs())}',
-                        color: value.expectedProfit < 0
-                            ? GreenWhite.lossInk
-                            : GreenWhite.greenInk,
+                    maxLines: 1,
+                  ),
+                ),
+                if (margins)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: l10n.tabHeaderPaid(
+                              formatIndianNumber(value.cost),
+                            ),
+                          ),
+                          if (value.count > 0) ...[
+                            const TextSpan(text: ' · '),
+                            headerFigure(
+                              '${value.expectedProfit < 0 ? '−' : '+'}'
+                              '${rupees(value.expectedProfit.abs())}',
+                              color: value.expectedProfit < 0
+                                  ? GreenWhite.lossInk
+                                  : GreenWhite.greenInk,
+                            ),
+                          ],
+                        ],
                       ),
-                    ],
-                  ],
-                ],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ),
+              ],
             ),
             // Buy phone is the + above the bottom bar (see ActionDial).
           ),
