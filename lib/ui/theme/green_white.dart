@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// GREEN AND WHITE — the owner's pick D on the Colour options canvas
 /// (2026-12-15): a white page, one bright green with white words on it,
-/// black words everywhere else. Mobiles and Repairs wear it for now; the
+/// black words everywhere else. Mobiles, Repairs and Sales wear it; the
 /// other pages keep [Forest] until the owner says otherwise.
 abstract final class GreenWhite {
   /// The green from the picture the owner shared.

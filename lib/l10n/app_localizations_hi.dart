@@ -1519,16 +1519,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String totalStillOwed(String total, String balance) {
-    return '₹$total · ₹$balance बाकी';
-  }
-
-  @override
-  String totalPaid(String total) {
-    return '₹$total · चुकाया';
-  }
-
-  @override
   String keptAsDraftItems(int count) {
     return 'ड्राफ़्ट में रखा — शेल्फ़ से कुछ नहीं निकला ($count आइटम)';
   }

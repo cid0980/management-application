@@ -178,7 +178,6 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                       greenWhite: true,
                       label: chipLabel(tab),
                       count: counts[tab],
-                      color: _tabColour(context, tab),
                       selected: _tab == tab,
                       onTap: () => setState(() => _tab = tab),
                     ),
@@ -255,17 +254,6 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
         ],
       ),
     );
-  }
-
-  Color? _tabColour(BuildContext context, String tab) {
-    final c = context.shopColors;
-    return switch (tab) {
-      'Overdue' => c.stop,
-      'Due Today' => c.wait,
-      'Ready' => c.good,
-      'Open' || 'In Progress' || 'All' => null,
-      _ => c.done,
-    };
   }
 }
 

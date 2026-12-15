@@ -2752,18 +2752,6 @@ abstract class AppLocalizations {
   /// **'₹{total} · financed, customer owes nothing'**
   String financedOwesNothing(String total);
 
-  /// Subtitle on an unpaid bill
-  ///
-  /// In en, this message translates to:
-  /// **'₹{total} · ₹{balance} still owed'**
-  String totalStillOwed(String total, String balance);
-
-  /// Subtitle on a settled bill
-  ///
-  /// In en, this message translates to:
-  /// **'₹{total} · paid'**
-  String totalPaid(String total);
-
   /// Snack bar after saving a draft bill
   ///
   /// In en, this message translates to:

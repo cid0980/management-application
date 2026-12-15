@@ -588,6 +588,25 @@ void main() {
       expect(find.byKey(const Key('service-customerSearch')), findsOneWidget);
     });
 
+    testWidgets('Sales has one New sale button, above the bar, and it '
+        'opens the form', (tester) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      router.go('/sales');
+      await tester.pumpAndSettle();
+      final add = find.byKey(const Key('sales-new'));
+      expect(add, findsOneWidget);
+      expect(find.byTooltip('New sale'), findsOneWidget);
+      expect(
+        tester.getRect(add).bottom,
+        lessThan(tester.getRect(find.byKey(const Key('nav-bar'))).top),
+      );
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.byType(SaleForm), findsOneWidget);
+    });
+
     testWidgets('scrolling down slides the bar away and the button off the '
         'right side; scrolling up, or its tab, brings both back', (
       tester,

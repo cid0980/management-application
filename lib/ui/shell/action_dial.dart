@@ -339,6 +339,7 @@ class _ActionDialState extends State<ActionDial>
             key: switch (direct) {
               QuickAction.purchase => const Key('mobiles-buy'),
               QuickAction.serviceOrder => const Key('repairs-new'),
+              QuickAction.sale => const Key('sales-new'),
               _ => null,
             },
             child: _FabFace(turn: 0, tooltip: _directLabel(context, direct)),

@@ -1939,27 +1939,6 @@
       }
     }
   },
-  "totalStillOwed": "₹{total} · ₹{balance} still owed",
-  "@totalStillOwed": {
-    "description": "Subtitle on an unpaid bill",
-    "placeholders": {
-      "total": {
-        "type": "String"
-      },
-      "balance": {
-        "type": "String"
-      }
-    }
-  },
-  "totalPaid": "₹{total} · paid",
-  "@totalPaid": {
-    "description": "Subtitle on a settled bill",
-    "placeholders": {
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "keptAsDraftItems": "Kept as a draft — nothing has come off the shelf ({count, plural, =1{1 item} other{{count} items}})",
   "@keptAsDraftItems": {
     "description": "Snack bar after saving a draft bill",

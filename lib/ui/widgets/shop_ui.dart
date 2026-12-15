@@ -248,7 +248,7 @@ class CountChip extends StatelessWidget {
     this.greenWhite = false,
   });
 
-  /// The green and white look (Mobiles, Repairs); forest otherwise.
+  /// The green and white look (Mobiles, Repairs, Sales); forest otherwise.
   final bool greenWhite;
 
   final String label;

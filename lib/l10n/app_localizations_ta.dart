@@ -1563,16 +1563,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String totalStillOwed(String total, String balance) {
-    return '₹$total · ₹$balance நிலுவை';
-  }
-
-  @override
-  String totalPaid(String total) {
-    return '₹$total · செலுத்தப்பட்டது';
-  }
-
-  @override
   String keptAsDraftItems(int count) {
     return 'வரைவாகச் சேமிக்கப்பட்டது — இருப்பிலிருந்து எதுவும் எடுக்கப்படவில்லை ($count பொருட்கள்)';
   }

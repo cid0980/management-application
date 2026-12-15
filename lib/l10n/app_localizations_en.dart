@@ -1608,16 +1608,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String totalStillOwed(String total, String balance) {
-    return '₹$total · ₹$balance still owed';
-  }
-
-  @override
-  String totalPaid(String total) {
-    return '₹$total · paid';
-  }
-
-  @override
   String keptAsDraftItems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

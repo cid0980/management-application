@@ -442,8 +442,6 @@
   "owedByCustomersShort": "வாடிக்கையாளர்களிடம் ₹{amount} நிலுவை",
   "noBillsHereYet": "இங்கு இன்னும் பில்கள் இல்லை",
   "financedOwesNothing": "₹{total} · தவணை, வாடிக்கையாளர் நிலுவை இல்லை",
-  "totalStillOwed": "₹{total} · ₹{balance} நிலுவை",
-  "totalPaid": "₹{total} · செலுத்தப்பட்டது",
   "keptAsDraftItems": "வரைவாகச் சேமிக்கப்பட்டது — இருப்பிலிருந்து எதுவும் எடுக்கப்படவில்லை ({count} பொருட்கள்)",
   "billStillOwed": ", ₹{balance} நிலுவை",
   "addAProductLine": "பொருளைச் சேர்",

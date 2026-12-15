@@ -15,7 +15,6 @@ import 'package:provider/provider.dart';
 import '../../../data/sales_repository.dart';
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/sales/sale.dart';
-import 'sale_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
@@ -25,7 +24,7 @@ import '../../../domain/common/money.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/tab_header.dart';
-import '../../theme/forest.dart';
+import '../../theme/green_white.dart';
 import '../../../domain/dashboard/board.dart' show takingsOn, billsOn;
 
 /// BILLS RAISED AT THE COUNTER
@@ -118,19 +117,19 @@ class _SaleListScreenState extends State<SaleListScreen> {
               ),
               chips: ChipRow(
                 key: const Key('sales-tabs'),
+                greenWhite: true,
                 children: [
-                  for (final (label, tab, colour)
-                      in <(String, SaleStatus?, Color?)>[
-                        // All first in every filter bar (owner, 2026-12-12).
-                        (l10n.all, null, null),
-                        (l10n.completedStatus, SaleStatus.completed, c.good),
-                        (l10n.drafts, SaleStatus.draft, c.wait),
-                        (l10n.cancelledStatus, SaleStatus.cancelled, c.done),
-                      ])
+                  for (final (label, tab) in <(String, SaleStatus?)>[
+                    // All first in every filter bar (owner, 2026-12-12).
+                    (l10n.all, null),
+                    (l10n.completedStatus, SaleStatus.completed),
+                    (l10n.drafts, SaleStatus.draft),
+                    (l10n.cancelledStatus, SaleStatus.cancelled),
+                  ])
                     CountChip(
                       label: label,
                       count: countOf(tab),
-                      color: colour,
+                      greenWhite: true,
                       selected: _tab == tab,
                       onTap: () => setState(() => _tab = tab),
                     ),
@@ -143,8 +142,11 @@ class _SaleListScreenState extends State<SaleListScreen> {
               // customer owes nothing.
               Material(
                 key: const Key('sales-owed'),
-                color: c.stopSoft,
-                borderRadius: BorderRadius.circular(14),
+                color: GreenWhite.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: GreenWhite.line),
+                ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
                   // On top of Sales, so Back comes here again.
@@ -176,15 +178,15 @@ class _SaleListScreenState extends State<SaleListScreen> {
                         const SizedBox(width: 8),
                         Text(
                           l10n.navDuePayments,
-                          style: TextStyle(
-                            color: c.stop,
+                          style: const TextStyle(
+                            color: GreenWhite.ink,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        Icon(
+                        const Icon(
                           SolarIconsOutline.altArrowRight,
                           size: 20,
-                          color: c.stop,
+                          color: GreenWhite.ink,
                         ),
                       ],
                     ),
@@ -214,13 +216,16 @@ class _SaleListScreenState extends State<SaleListScreen> {
 
     final now = DateTime.now();
     final today = takingsOn(all, now);
+    // Green and white, as Mobiles and Repairs (the owner's board Sales-2,
+    // 2026-12-15).
     return Scaffold(
-      backgroundColor: Forest.canvas,
+      backgroundColor: GreenWhite.page,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TabHeader(
             title: l10n.navSales,
+            look: TabHeaderLook.greenWhite,
             location: '/sales',
             fieldKey: const Key('sale-search'),
             memoryKey: 'sales',
@@ -229,21 +234,22 @@ class _SaleListScreenState extends State<SaleListScreen> {
             summary: Text.rich(
               TextSpan(
                 children: [
-                  headerFigure(l10n.tabHeaderToday(formatIndianNumber(today))),
+                  headerFigure(
+                    l10n.tabHeaderToday(formatIndianNumber(today)),
+                    color: GreenWhite.ink,
+                  ),
                   TextSpan(text: ' · ${l10n.billsCount(billsOn(all, now))}'),
                   if (outstanding > 0) ...[
                     const TextSpan(text: ' · '),
                     headerFigure(
                       l10n.tabHeaderOwed(formatIndianNumber(outstanding)),
-                      color: const Color(0xFFFCA5A5),
+                      color: GreenWhite.lossInk,
                     ),
                   ],
                 ],
               ),
             ),
-            actionKey: const Key('sales-new'),
-            actionLabel: l10n.newSale,
-            onAction: () => openSaleSheet(context),
+            // New sale is the + above the bottom bar (see ActionDial).
           ),
           Expanded(child: body),
         ],
@@ -253,7 +259,8 @@ class _SaleListScreenState extends State<SaleListScreen> {
 }
 
 /// One bill as a card: its number and state, what was sold, who to, how it
-/// was paid; on the right the total and the day.
+/// was paid and when; on the right the total, and under it whether it is
+/// paid or how much is still owed.
 class _SaleRow extends StatelessWidget {
   const _SaleRow({required this.sale});
 
@@ -272,7 +279,7 @@ class _SaleRow extends StatelessWidget {
     final when = sale.completedAt ?? sale.updatedAt ?? sale.createdAt;
     // Board Sales-A: lines under the title at 12.
     final secondary = theme.textTheme.bodySmall?.copyWith(
-      color: AppTheme.textSecondary,
+      color: GreenWhite.inkMuted,
       fontSize: 12,
     );
     final today = DateTime.now();
@@ -282,109 +289,116 @@ class _SaleRow extends StatelessWidget {
         when.year == today.year &&
         when.month == today.month &&
         when.day == today.day;
-    return Card(
+    // Said in words under the bill, never as Paid: nothing is paid on a
+    // draft, nothing is due on a cancelled bill, and a financed one is
+    // settled only as far as the customer is concerned.
+    final note = switch (sale.status) {
+      SaleStatus.draft => l10n.draftTotal(formatIndianNumber(sale.total)),
+      SaleStatus.cancelled => l10n.cancelledTotal(
+        formatIndianNumber(sale.total),
+      ),
+      SaleStatus.completed when sale.isFinanced => l10n.financedOwesNothing(
+        formatIndianNumber(sale.total),
+      ),
+      SaleStatus.completed => null,
+    };
+    return Material(
+      color: GreenWhite.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: GreenWhite.line),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.go('/sales/${sale.id}'),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (sale.invoiceNumber.isNotEmpty)
-                          Text(
-                            sale.invoiceNumber,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.textSecondary,
+          // As tall as the bill's lines, so the tag sits on the last one.
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (sale.invoiceNumber.isNotEmpty)
+                            Text(
+                              sale.invoiceNumber,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: GreenWhite.inkMuted,
+                              ),
                             ),
-                          ),
-                        StatusPill(status, color: fg, soft: soft),
-                        if (sale.pendingCompletion)
-                          StatusPill(
-                            l10n.pendingInternet,
-                            color: c.wait,
-                            soft: c.waitSoft,
-                            icon: SolarIconsOutline.cloudCross,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
+                          StatusPill(status, color: fg, soft: soft),
+                          if (sale.pendingCompletion)
+                            StatusPill(
+                              l10n.pendingInternet,
+                              color: c.wait,
+                              soft: c.waitSoft,
+                              icon: SolarIconsOutline.cloudCross,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        sale.headline,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        [
+                          if (sale.customerName.isNotEmpty) sale.customerName,
+                          context.l10n.itemsCount(sale.totals.lineCount),
+                          shopValue(context, sale.paymentLabel),
+                          if (when != null)
+                            isToday ? formatTime12(when) : formatDay(when),
+                        ].join(' · '),
+                        style: secondary,
+                      ),
+                      if (note != null) Text(note, style: secondary),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
                     Text(
-                      sale.headline,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      rupees(sale.total),
                       style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(
-                      [
-                        if (sale.customerName.isNotEmpty) sale.customerName,
-                        context.l10n.itemsCount(sale.totals.lineCount),
-                        shopValue(context, sale.paymentLabel),
-                      ].join(' · '),
-                      style: secondary,
-                    ),
-                    Text(
-                      sale.status == SaleStatus.draft
-                          // Nothing has been paid on a draft.
-                          ? l10n.draftTotal(formatIndianNumber(sale.total))
-                          : sale.cancelled
-                          // Nothing is due on a cancelled bill.
-                          ? l10n.cancelledTotal(formatIndianNumber(sale.total))
-                          : sale.isFinanced
-                          // Fully paid as far as the customer is concerned.
-                          ? l10n.financedOwesNothing(
-                              formatIndianNumber(sale.total),
+                    if (note == null)
+                      sale.balanceDue > 0
+                          ? StatusPill(
+                              l10n.tabHeaderOwed(
+                                formatIndianNumber(sale.balanceDue),
+                              ),
+                              color: c.stop,
+                              soft: c.stopSoft,
                             )
-                          : sale.balanceDue > 0
-                          ? l10n.totalStillOwed(
-                              formatIndianNumber(sale.total),
-                              formatIndianNumber(sale.balanceDue),
-                            )
-                          : l10n.totalPaid(formatIndianNumber(sale.total)),
-                      style: secondary?.copyWith(
-                        color: sale.balanceDue > 0 && sale.completed
-                            ? c.stop
-                            : null,
-                        fontWeight: sale.balanceDue > 0 && sale.completed
-                            ? FontWeight.w700
-                            : null,
-                      ),
-                    ),
+                          : StatusPill(
+                              l10n.paid,
+                              color: c.good,
+                              soft: c.goodSoft,
+                            ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    rupees(sale.total),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (when != null)
-                    Text(
-                      isToday ? formatTime12(when) : formatDay(when),
-                      style: secondary,
-                    ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

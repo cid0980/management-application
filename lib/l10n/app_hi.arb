@@ -442,8 +442,6 @@
   "owedByCustomersShort": "ग्राहकों पर ₹{amount} बकाया",
   "noBillsHereYet": "यहाँ अभी कोई बिल नहीं",
   "financedOwesNothing": "₹{total} · फ़ाइनेंस, ग्राहक पर कुछ नहीं",
-  "totalStillOwed": "₹{total} · ₹{balance} बाकी",
-  "totalPaid": "₹{total} · चुकाया",
   "keptAsDraftItems": "ड्राफ़्ट में रखा — शेल्फ़ से कुछ नहीं निकला ({count} आइटम)",
   "billStillOwed": ", ₹{balance} बाकी",
   "addAProductLine": "सामान जोड़ें",

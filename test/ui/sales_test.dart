@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/ui/screens/sales/sale_list_screen.dart';
 import 'package:fm_shop/ui/widgets/input_sheet.dart';
 
 import '../folds.dart';
@@ -31,7 +32,7 @@ import 'package:fm_shop/ui/screens/sales/due_payments_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_detail_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
 import 'package:fm_shop/data/last_payment_method.dart';
-import 'package:fm_shop/ui/widgets/shop_ui.dart' show ChoiceRow;
+import 'package:fm_shop/ui/widgets/shop_ui.dart';
 
 SecondHandDevice _device(String id, {String status = kAvailable}) =>
     SecondHandDevice(
@@ -144,6 +145,35 @@ Sale _completed({
 );
 
 void main() {
+  testWidgets('a bill in the list says Paid, or what is still owed; a financed '
+      'one, a draft and a cancelled one keep their own words', (tester) async {
+    Sale other(String id, SaleStatus status) => Sale(
+      id: id,
+      items: [SaleItem(description: 'Cable', unitPrice: 300)],
+      status: status,
+      createdAt: DateTime(2026, 3, 1),
+    );
+    await pumpSales(
+      tester,
+      const SaleListScreen(initialTab: 'all'),
+      seed: [
+        _completed(id: 's-paid', total: 1000, paid: 1000),
+        _completed(id: 's-owed', total: 900, paid: 400),
+        _completed(id: 's-fin', total: 800, method: 'Bajaj Finance'),
+        other('s-draft', SaleStatus.draft),
+        other('s-gone', SaleStatus.cancelled),
+      ],
+    );
+    // One Paid tag: not on the financed bill, the draft or the cancelled one.
+    expect(find.widgetWithText(StatusPill, 'Paid'), findsOneWidget);
+    expect(find.widgetWithText(StatusPill, '₹500 owed'), findsOneWidget);
+    expect(find.textContaining('customer owes nothing'), findsOneWidget);
+    expect(find.textContaining('nothing paid yet'), findsOneWidget);
+    expect(find.text('₹300 · cancelled'), findsOneWidget);
+    // The day comes after the payment method.
+    expect(find.textContaining('Cash · 01/03/2026'), findsWidgets);
+  });
+
   testWidgets('the bill page starts folded, like the handset page', (
     tester,
   ) async {
