@@ -388,6 +388,7 @@ class InMemorySecondHandStore extends ChangeNotifier
       repairs: device.repairs,
       purchasePrice: device.purchasePrice,
       otherCost: device.otherCost,
+      otherCosts: device.otherCosts,
       askingPrice: device.askingPrice,
       soldPrice: null,
       photos: device.photos,

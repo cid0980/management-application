@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../theme/forest.dart';
+import '../../theme/green_white.dart';
 
 import '../../widgets/margins.dart';
 
@@ -27,6 +28,7 @@ import '../../widgets/issue_picker.dart';
 import '../../../app/auth_state.dart';
 import '../../widgets/contact_buttons.dart';
 
+import '../../widgets/next_when_full.dart';
 import '../../widgets/input_rules.dart';
 
 import 'package:provider/provider.dart';
@@ -275,6 +277,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   final _answers = <String, bool?>{};
   final _repairs = <RepairCost>[];
 
+  /// Money spent on the phone that is not a repair, each with what it was
+  /// for (owner, 2026-12-15).
+  final _otherCosts = <RepairCost>[];
+
   /// One per slot of [kPhotoSlots]; empty where none was taken.
   final _photos = List<String>.filled(kPhotoSlots.length, '');
 
@@ -303,6 +309,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   DateTime? _idFromEarlier;
 
   bool get _idPhotosComplete => _idCards.every((p) => p.trim().isNotEmpty);
+
+  /// "ID checked" cannot stay ticked once a photo it stands on is gone.
+  void _untickIdWithoutPhotos() {
+    if (!_idPhotosComplete) _idVerified = false;
+  }
 
   /// More ID proofs, after the first (fix prompt 108, B5).
   final _extraIds = <ExtraId>[];
@@ -462,7 +473,6 @@ class _PurchaseFormState extends State<PurchaseForm>
       _c['serial']!.text = e.serial;
       _c['batteryHealth']!.text = e.batteryHealth?.toString() ?? '';
       _c['purchasePrice']!.text = _money(e.purchasePrice);
-      _c['otherCost']!.text = _money(e.otherCost);
       _c['askingPrice']!.text = _money(e.askingPrice);
       _c['supplier']!.text = e.supplier;
       _c['sellerName']!.text = e.sellerName;
@@ -477,6 +487,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           e.gradeDetails[kConditionDescription] ?? '';
       _answers.addAll(e.conditionAnswers);
       _repairs.addAll(e.repairs);
+      _otherCosts.addAll(e.otherCostLines);
       _fill(_photos, e.photos);
       _fill(_idCards, e.idCardPhotos);
       _extraIds.addAll(e.extraIds);
@@ -617,6 +628,19 @@ class _PurchaseFormState extends State<PurchaseForm>
         answers.forEach((k, v) => _answers['$k'] = v as bool?);
       }
       _sendToBench = draft.values['sendToBench'] == true;
+      final costs = draft.values['otherCosts'];
+      _otherCosts
+        ..clear()
+        ..addAll([
+          if (costs is Iterable)
+            for (final c in costs)
+              if (c is Map) RepairCost.fromMap(Map<String, Object?>.from(c)),
+        ]);
+      // A draft from when there was one box with no name.
+      final single = asAmount(draft.values['otherCost']);
+      if (_otherCosts.isEmpty && single > 0) {
+        _otherCosts.add(RepairCost(description: '', amount: single));
+      }
       final photos = draft.values['photos'];
       if (photos is Iterable) _fill(_photos, photos);
       final cards = draft.values['idCardPhotos'];
@@ -658,6 +682,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     for (final entry in _c.entries) entry.key: entry.value.text,
     'conditionAnswers': _answers,
     'sendToBench': _sendToBench,
+    'otherCosts': [for (final c in _otherCosts) c.toMap()],
     'photos': _photos,
     'idCardPhotos': _idCards,
     'extraIds': [for (final e in _extraIds) e.toMap()],
@@ -722,7 +747,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       },
       repairs: List.of(_repairs),
       purchasePrice: asAmount(_c['purchasePrice']!.text),
-      otherCost: asAmount(_c['otherCost']!.text),
+      otherCost: repairTotalOf(_otherCosts),
+      otherCosts: List.of(_otherCosts),
       askingPrice: asAmount(_c['askingPrice']!.text),
       soldPrice: widget.existing?.soldPrice,
       photos: List.of(_photos),
@@ -1037,6 +1063,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _answers.clear();
       _gradeOverride = null;
       _repairs.clear();
+      _otherCosts.clear();
       _photos.fillRange(0, _photos.length, '');
       _idCards.fillRange(0, _idCards.length, '');
       _extraIds.clear();
@@ -1060,7 +1087,11 @@ class _PurchaseFormState extends State<PurchaseForm>
     final device = _asDevice();
     final errors = <String, String>{
       for (final e in _result.errors.entries)
-        if (_submitted || _tried.contains(_stepOf(e.key)))
+        // "Paid now" over the price is said while it is typed, not only at
+        // Next (owner, 2026-12-15).
+        if (_submitted ||
+            _tried.contains(_stepOf(e.key)) ||
+            (e.key == 'paidNow' && device.purchasePrice > 0))
           e.key: ruleText(context, e.value),
     };
     final steps = [
@@ -1152,35 +1183,44 @@ class _PurchaseFormState extends State<PurchaseForm>
       // A white bar under the form, as on the boards.
       bottomNavigationBar: FormFooter(
         child: !last
-            ? Row(
-                children: [
-                  if (_step > 0) ...[
-                    FormBackCircle(size: 56, onPressed: () => _goTo(_step - 1)),
-                    const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    child: FilledButton(
-                      key: const Key('wizard-next'),
-                      style: _wide,
-                      onPressed: _next,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              context.l10n.wizNextTo(labels[_step + 1]),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+            ? _withTotalCost(
+                device,
+                Row(
+                  children: [
+                    if (_step > 0) ...[
+                      FormBackCircle(
+                        size: 56,
+                        onPressed: () => _goTo(_step - 1),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('wizard-next'),
+                        style: _wide,
+                        onPressed: _next,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                context.l10n.wizNextTo(labels[_step + 1]),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          // A chevron, as on the boards.
-                          const Icon(SolarIconsOutline.altArrowRight, size: 18),
-                        ],
+                            const SizedBox(width: 6),
+                            // A chevron, as on the boards.
+                            const Icon(
+                              SolarIconsOutline.altArrowRight,
+                              size: 18,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               )
             : Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1253,6 +1293,32 @@ class _PurchaseFormState extends State<PurchaseForm>
       ),
     );
   }
+
+  /// On the Money step, what the phone has cost so far, above Next; a tap
+  /// opens what it is made of (design canvas, owner 2026-12-15). Not for
+  /// staff who may not see the cost.
+  Widget _withTotalCost(SecondHandDevice device, Widget buttons) =>
+      _step != _kPrice || !_seeCost(context)
+      ? buttons
+      : Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TotalCost(
+              device: device,
+              open: _costOpen,
+              onToggle: () => setState(() => _costOpen = !_costOpen),
+            ),
+            const SizedBox(height: 6),
+            buttons,
+          ],
+        );
+
+  /// The list behind the total cost is open.
+  bool _costOpen = false;
+
+  /// Every point of the declaration is shown, not only the first three.
+  bool _allTerms = false;
 
   static final ButtonStyle _outlinePill = OutlinedButton.styleFrom(
     minimumSize: const Size.fromHeight(52),
@@ -1422,6 +1488,7 @@ class _PurchaseFormState extends State<PurchaseForm>
               } else {
                 _idCards[i] = v;
                 _idFromEarlier = null;
+                _untickIdWithoutPhotos();
               }
             });
             _recompute();
@@ -1911,7 +1978,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         // A plain heading: the field under it already has this "?", the
         // same words, so a second one here was a repeat.
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(bottom: 18),
           child: Text(
             context.l10n.notesFeatures,
             style: theme.textTheme.titleSmall,
@@ -2127,15 +2194,31 @@ class _PurchaseFormState extends State<PurchaseForm>
         open: _open.contains(_kPrice),
         onToggle: () => _toggleMore(_kPrice),
         children: [
-          if (_seeCost(context))
-            _field(
-              'otherCost',
-              context.l10n.otherCosts,
-              context.l10n.helpOtherCost,
-              errors,
-              keyboard: TextInputType.number,
-              money: true,
+          if (_seeCost(context)) ...[
+            HelpTitle(
+              text: context.l10n.otherCosts,
+              help: context.l10n.helpOtherCost,
+              style: Theme.of(context).textTheme.titleSmall,
             ),
+            for (final c in _otherCosts)
+              _costRow(
+                c,
+                name: c.description.isEmpty
+                    ? context.l10n.otherCosts
+                    : c.description,
+                onRemove: () => _otherCosts.remove(c),
+              ),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                key: const Key('purchase-add-cost'),
+                onPressed: _addOtherCost,
+                icon: const Icon(SolarIconsOutline.addCircle),
+                label: Text(context.l10n.addACost),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           // Costed here, not as a service order: a service order assumes a
           // customer owes money, which lands this in Due Payments as a debt
           // and in Reports as revenue nobody paid.
@@ -2144,40 +2227,11 @@ class _PurchaseFormState extends State<PurchaseForm>
             help: context.l10n.helpRepairs,
             style: Theme.of(context).textTheme.titleSmall,
           ),
-          for (var i = 0; i < _repairs.length; i++)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(_repairs[i].description),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_seeCost(context))
-                    Text(
-                      rupees(_repairs[i].amount),
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  Tooltip(
-                    message: context.l10n.remove,
-                    child: TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: context.shopColors.stop,
-                        backgroundColor: Colors.transparent,
-                        side: BorderSide.none,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                      ),
-                      icon: const Icon(
-                        SolarIconsOutline.trashBinMinimalistic,
-                        size: 18,
-                      ),
-                      label: Text(context.l10n.remove),
-                      onPressed: () {
-                        setState(() => _repairs.removeAt(i));
-                        _recompute();
-                      },
-                    ),
-                  ),
-                ],
-              ),
+          for (final r in _repairs)
+            _costRow(
+              r,
+              name: r.description,
+              onRemove: () => _repairs.remove(r),
             ),
           if (errors.containsKey('repairs')) _ErrorText(errors['repairs']!),
           SizedBox(
@@ -2195,7 +2249,8 @@ class _PurchaseFormState extends State<PurchaseForm>
             _HelpSwitch(
               value: _sendToBench,
               title: context.l10n.stillOnTheBench,
-              // No line under it (design canvas): its "?" says the same.
+              // Turned on, it says what comes next (owner, 2026-12-15).
+              note: _sendToBench ? context.l10n.benchNext : null,
               help: context.l10n.helpBench,
               onChanged: (v) {
                 setState(() => _sendToBench = v);
@@ -2293,6 +2348,8 @@ class _PurchaseFormState extends State<PurchaseForm>
             context.l10n.purchaseTerm8,
             context.l10n.purchaseTerm9,
           ],
+      showAll: _allTerms,
+      onShowAll: () => setState(() => _allTerms = !_allTerms),
       agreed: _agreedAt != null,
       idVerified: _idVerified,
       signature: _signature,
@@ -2350,6 +2407,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                     setState(() {
                       _idCards[i] = v;
                       _idFromEarlier = null;
+                      _untickIdWithoutPhotos();
                     });
                     _recompute();
                   },
@@ -2638,6 +2696,53 @@ class _PurchaseFormState extends State<PurchaseForm>
   bool _seeCost(BuildContext context) =>
       canSeeMargins(context) || widget.existing == null;
 
+  /// One thing spent on the phone: what it was, how much, and Remove.
+  Widget _costRow(
+    RepairCost cost, {
+    required String name,
+    required VoidCallback onRemove,
+  }) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(name),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_seeCost(context))
+          Text(
+            rupees(cost.amount),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        Tooltip(
+          message: context.l10n.remove,
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: context.shopColors.stop,
+              backgroundColor: Colors.transparent,
+              side: BorderSide.none,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            icon: const Icon(SolarIconsOutline.trashBinMinimalistic, size: 18),
+            label: Text(context.l10n.remove),
+            onPressed: () {
+              setState(onRemove);
+              _recompute();
+            },
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _addOtherCost() async {
+    final cost = await showInputSheet<RepairCost>(
+      context: context,
+      builder: (_) => const _OtherCostDialog(),
+    );
+    if (cost == null || !mounted) return;
+    setState(() => _otherCosts.add(cost));
+    _recompute();
+  }
+
   Future<void> _addRepair() async {
     final repair = await showInputSheet<RepairCost>(
       context: context,
@@ -2671,45 +2776,51 @@ class _PurchaseFormState extends State<PurchaseForm>
       container: true,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(
-          textInputAction: lines == 1
-              ? TextInputAction.next
-              : TextInputAction.newline,
-          // Keyed so a test can drive the field by name. The label alone is not
-          // enough: Material renders it in more than one place.
-          key: Key('purchase-$key'),
-          controller: _c[key],
-          keyboardType: keyboardFor(key) ?? keyboard,
-          textCapitalization: capitalizationFor(key),
-          maxLines: lines,
-          // The app-wide typing rule for this kind of box (input_rules.dart).
-          inputFormatters: inputRuleFor(key),
-          maxLength: maxDigitsFor(key),
-          // Money is the number people check twice, so it is written big.
-          style: money
-              ? Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800)
-              : null,
-          decoration: InputDecoration(
-            label: FieldLabel(label, required: required),
-            floatingLabelBehavior: money ? FloatingLabelBehavior.always : null,
-            // The ₹ in front says "money" before the label is read.
-            prefixText: money ? '₹ ' : null,
-            errorText: errors[key],
-            helperText: hint,
-            hintText: example,
-            prefixIcon: boxIcon(icon == null ? null : Icon(icon, size: 20)),
-            suffixText: suffix,
-            suffixIcon: boxIcon(
-              action == null
-                  ? HelpButton(title: label, body: help)
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        action,
-                        HelpButton(title: label, body: help),
-                      ],
-                    ),
+        child: NextWhenFull(
+          digits: maxDigitsFor(key),
+          controller: _c[key]!,
+          child: TextField(
+            textInputAction: lines == 1
+                ? TextInputAction.next
+                : TextInputAction.newline,
+            // Keyed so a test can drive the field by name. The label alone is not
+            // enough: Material renders it in more than one place.
+            key: Key('purchase-$key'),
+            controller: _c[key],
+            keyboardType: keyboardFor(key) ?? keyboard,
+            textCapitalization: capitalizationFor(key),
+            maxLines: lines,
+            // The app-wide typing rule for this kind of box (input_rules.dart).
+            inputFormatters: inputRuleFor(key),
+            maxLength: maxDigitsFor(key),
+            // Money is the number people check twice, so it is written big.
+            style: money
+                ? Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w800)
+                : null,
+            decoration: InputDecoration(
+              label: FieldLabel(label, required: required),
+              floatingLabelBehavior: money
+                  ? FloatingLabelBehavior.always
+                  : null,
+              // The ₹ in front says "money" before the label is read.
+              prefixText: money ? '₹ ' : null,
+              errorText: errors[key],
+              helperText: hint,
+              hintText: example,
+              prefixIcon: boxIcon(icon == null ? null : Icon(icon, size: 20)),
+              suffixText: suffix,
+              suffixIcon: boxIcon(
+                action == null
+                    ? HelpButton(title: label, body: help)
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          action,
+                          HelpButton(title: label, body: help),
+                        ],
+                      ),
+              ),
             ),
           ),
         ),
@@ -2729,7 +2840,6 @@ const List<String> _fields = [
   'serial',
   'purchasePrice',
   'paidNow',
-  'otherCost',
   'askingPrice',
   'supplier',
   'sellerName',
@@ -2787,14 +2897,18 @@ class _SellerFieldState extends State<_SellerField> {
     super.dispose();
   }
 
+  /// Customers like what is typed, listed while the box has the cursor.
+  List<Customer> get _matches {
+    final typed = widget.controller.text.trim();
+    return widget.customers == null || typed.isEmpty || !_focus.hasFocus
+        ? const <Customer>[]
+        : suggestCustomers(widget.customers!.customers, typed, limit: 5);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final typed = widget.controller.text.trim();
-    final matches =
-        widget.customers == null || typed.isEmpty || !_focus.hasFocus
-        ? const <Customer>[]
-        : suggestCustomers(widget.customers!.customers, typed, limit: 5);
+    final matches = _matches;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -2802,24 +2916,29 @@ class _SellerFieldState extends State<_SellerField> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-              textInputAction: TextInputAction.search,
-              key: Key('purchase-${widget.fieldKey}'),
+            NextWhenFull(
+              digits: maxDigitsFor(widget.fieldKey),
               controller: widget.controller,
-              focusNode: _focus,
-              keyboardType: keyboardFor(widget.fieldKey) ?? widget.keyboard,
-              textCapitalization: TextCapitalization.words,
-              inputFormatters: inputRuleFor(widget.fieldKey),
-              maxLength: maxDigitsFor(widget.fieldKey),
-              decoration: InputDecoration(
-                label: FieldLabel(widget.label, required: true),
-                hintText: context.l10n.sellerSearch,
-                prefixIcon: boxIcon(
-                  const Icon(SolarIconsOutline.magnifier, size: 20),
-                ),
-                errorText: widget.error,
-                suffixIcon: boxIcon(
-                  HelpButton(title: widget.label, body: widget.help),
+              stay: () => _matches.isNotEmpty,
+              child: TextField(
+                textInputAction: TextInputAction.search,
+                key: Key('purchase-${widget.fieldKey}'),
+                controller: widget.controller,
+                focusNode: _focus,
+                keyboardType: keyboardFor(widget.fieldKey) ?? widget.keyboard,
+                textCapitalization: TextCapitalization.words,
+                inputFormatters: inputRuleFor(widget.fieldKey),
+                maxLength: maxDigitsFor(widget.fieldKey),
+                decoration: InputDecoration(
+                  label: FieldLabel(widget.label, required: true),
+                  hintText: context.l10n.sellerSearch,
+                  prefixIcon: boxIcon(
+                    const Icon(SolarIconsOutline.magnifier, size: 20),
+                  ),
+                  errorText: widget.error,
+                  suffixIcon: boxIcon(
+                    HelpButton(title: widget.label, body: widget.help),
+                  ),
                 ),
               ),
             ),
@@ -3082,16 +3201,20 @@ class _NewCustomerState extends State<_NewCustomer> {
               ),
             ),
             const SizedBox(height: 10),
-            TextField(
-              textInputAction: TextInputAction.next,
-              key: const Key('new-customer-phone'),
+            NextWhenFull(
+              digits: kPhoneDigits,
               controller: _phone,
-              keyboardType: TextInputType.phone,
-              inputFormatters: phoneInput(),
-              maxLength: kPhoneDigits,
-              decoration: InputDecoration(
-                labelText: context.l10n.fieldSellerPhone,
-                errorText: _errors['phone'],
+              child: TextField(
+                textInputAction: TextInputAction.next,
+                key: const Key('new-customer-phone'),
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                inputFormatters: phoneInput(),
+                maxLength: kPhoneDigits,
+                decoration: InputDecoration(
+                  labelText: context.l10n.fieldSellerPhone,
+                  errorText: _errors['phone'],
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -4113,7 +4236,9 @@ class _PickField extends StatelessWidget {
               helperText:
                   waiting ??
                   (values.isEmpty && typed.isEmpty ? emptyHint : null) ??
-                  (anyMatch ? null : newHint),
+                  // The "+ Add" button under the box already says it is new:
+                  // one message, not two (owner, 2026-12-15).
+                  (anyMatch || create != null ? null : newHint),
               helperMaxLines: 2,
               helperStyle: waiting != null
                   ? theme.textTheme.bodySmall?.copyWith(
@@ -4353,11 +4478,15 @@ class _HelpSwitch extends StatelessWidget {
     required this.title,
     required this.help,
     required this.onChanged,
+    this.note,
   });
 
   final bool value;
   final String title;
   final String help;
+
+  /// A line under the title.
+  final String? note;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -4369,6 +4498,9 @@ class _HelpSwitch extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             value: value,
             title: Text(title),
+            subtitle: note == null
+                ? null
+                : Text(note!, key: const Key('switch-note')),
             onChanged: onChanged,
           ),
         ),
@@ -4515,6 +4647,8 @@ class _Warnings extends StatelessWidget {
 class _Declaration extends StatelessWidget {
   const _Declaration({
     required this.terms,
+    required this.showAll,
+    required this.onShowAll,
     required this.agreed,
     required this.idVerified,
     required this.signature,
@@ -4529,6 +4663,12 @@ class _Declaration extends StatelessWidget {
   final Widget? idPhotos;
 
   final List<String> terms;
+
+  /// Three points first, the rest behind "See more details" (owner,
+  /// 2026-12-15).
+  final bool showAll;
+  final VoidCallback onShowAll;
+  static const _first = 3;
   final bool agreed;
   final bool idVerified;
   final String? signature;
@@ -4553,6 +4693,45 @@ class _Declaration extends StatelessWidget {
         children: children,
       ),
     );
+    // One point over is shown, not hidden behind a button as tall as it.
+    final folds = terms.length > _first + 1;
+    Widget point(int i) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Board Buy-6: the number in a small grey circle.
+          Container(
+            width: 22,
+            height: 22,
+            margin: const EdgeInsets.only(right: 10, top: 1),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: context.look.track,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              '${i + 1}',
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.text,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              terms[i],
+              style: const TextStyle(
+                fontSize: 14,
+                height: 1.4,
+                color: AppTheme.text,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
     // The boards: the lines to read in one card, the two answers and the ID
     // photos in the next, the signature under them.
     return Column(
@@ -4567,44 +4746,61 @@ class _Declaration extends StatelessWidget {
           const SizedBox(height: 4),
           Text(l10n.declarationHint, style: theme.textTheme.bodySmall),
           const SizedBox(height: 12),
-          for (var i = 0; i < terms.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Board Buy-6: the number in a small grey circle.
-                  Container(
-                    width: 22,
-                    height: 22,
-                    margin: const EdgeInsets.only(right: 10, top: 1),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: context.look.track,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      '${i + 1}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.text,
+          for (var i = 0; i < (showAll || !folds ? terms.length : _first); i++)
+            point(i),
+          if (folds) ...[
+            // The next point fades out, so it is plain there are more.
+            if (!showAll)
+              ExcludeSemantics(
+                child: ShaderMask(
+                  shaderCallback: (box) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xB3000000), Color(0x00000000)],
+                  ).createShader(box),
+                  blendMode: BlendMode.dstIn,
+                  child: SizedBox(
+                    height: 40,
+                    child: ClipRect(
+                      child: OverflowBox(
+                        alignment: Alignment.topCenter,
+                        maxHeight: double.infinity,
+                        child: point(_first),
                       ),
                     ),
                   ),
-                  Expanded(
+                ),
+              ),
+            TextButton(
+              key: const Key('declaration-more'),
+              style: TextButton.styleFrom(
+                foregroundColor: GreenWhite.greenInk,
+                backgroundColor: Colors.transparent,
+                side: BorderSide.none,
+                minimumSize: const Size.fromHeight(46),
+              ),
+              onPressed: onShowAll,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
                     child: Text(
-                      terms[i],
-                      style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.4,
-                        color: AppTheme.text,
-                      ),
+                      showAll
+                          ? l10n.showLess
+                          : l10n.seeMoreDetails(terms.length - _first),
                     ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    showAll
+                        ? SolarIconsOutline.altArrowUp
+                        : SolarIconsOutline.altArrowDown,
+                    size: 18,
                   ),
                 ],
               ),
             ),
+          ],
         ]),
         const SizedBox(height: 12),
         card([
@@ -4640,7 +4836,7 @@ class _Declaration extends StatelessWidget {
   }
 }
 
-/// A question with a switch at its end; the whole row is the target.
+/// A question with a tick box before it; the whole row is the target.
 class _TickRow extends StatelessWidget {
   const _TickRow({
     super.key,
@@ -4668,6 +4864,17 @@ class _TickRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // A tick box, not a switch (owner, 2026-12-15). The row does
+              // the work, so the box only shows the answer.
+              IgnorePointer(
+                child: ExcludeSemantics(
+                  child: SizedBox.square(
+                    dimension: 24,
+                    child: Checkbox(value: value, onChanged: (_) {}),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -4685,17 +4892,6 @@ class _TickRow extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              // The boards' switch. The row does the work, so the switch
-              // only shows the answer.
-              IgnorePointer(
-                child: ExcludeSemantics(
-                  child: SizedBox(
-                    height: 28,
-                    child: Switch(value: value, onChanged: (_) {}),
-                  ),
                 ),
               ),
             ],
@@ -4809,6 +5005,199 @@ class _RepairDialogState extends State<_RepairDialog> {
             );
           },
           child: Text(l10n.add),
+        ),
+      ],
+    );
+  }
+}
+
+/// One other cost: what it was for, and how much.
+class _OtherCostDialog extends StatefulWidget {
+  const _OtherCostDialog();
+
+  @override
+  State<_OtherCostDialog> createState() => _OtherCostDialogState();
+}
+
+class _OtherCostDialogState extends State<_OtherCostDialog> {
+  final _what = TextEditingController();
+  final _amount = TextEditingController();
+  String? _whatError;
+  String? _amountError;
+
+  @override
+  void dispose() {
+    _what.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final l10n = context.l10n;
+    setState(() {
+      _whatError = _what.text.trim().isEmpty ? l10n.costWhatNeeded : null;
+      _amountError = asAmount(_amount.text) <= 0 ? l10n.amountNeeded : null;
+    });
+    if (_whatError != null || _amountError != null) return;
+    Navigator.of(context).pop(
+      RepairCost(
+        description: _what.text.trim(),
+        amount: asAmount(_amount.text),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.otherCosts),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          TextField(
+            key: const Key('cost-what'),
+            controller: _what,
+            autofocus: true,
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() => _whatError = null),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.costWhatFor, required: true),
+              hintText: l10n.costWhatExample,
+              errorText: _whatError,
+            ),
+          ),
+          TextField(
+            key: const Key('cost-amount'),
+            inputFormatters: moneyInput(),
+            controller: _amount,
+            keyboardType: moneyKeyboard,
+            onChanged: (_) => setState(() => _amountError = null),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.cost, required: true),
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              errorText: _amountError,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('cost-add'),
+          onPressed: _add,
+          child: Text(l10n.add),
+        ),
+      ],
+    );
+  }
+}
+
+/// What the phone has cost: the total, and on a tap the price, each repair
+/// and each other cost it is made of.
+class _TotalCost extends StatelessWidget {
+  const _TotalCost({
+    required this.device,
+    required this.open,
+    required this.onToggle,
+  });
+
+  final SecondHandDevice device;
+  final bool open;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final muted = context.look.inkMuted;
+    Widget line(String what, num amount) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(what, style: TextStyle(fontSize: 14, color: muted)),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            rupees(amount),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (open) ...[
+          // A long list scrolls inside itself: Next stays in reach.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+            ),
+            child: SingleChildScrollView(
+              key: const Key('cost-list'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.phoneCostTitle,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  line(l10n.paidToSeller, device.purchasePrice),
+                  for (final r in device.repairs)
+                    line(l10n.repairNamed(r.description), r.amount),
+                  for (final c in device.otherCostLines)
+                    line(
+                      c.description.isEmpty ? l10n.otherCosts : c.description,
+                      c.amount,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Divider(height: 1, color: context.look.line),
+        ],
+        InkWell(
+          key: const Key('cost-total'),
+          onTap: onToggle,
+          child: SizedBox(
+            height: 46,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.totalCost,
+                    style: TextStyle(fontSize: 14, color: muted),
+                  ),
+                ),
+                Text(
+                  rupees(device.costing.totalCost),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  open
+                      ? SolarIconsOutline.altArrowDown
+                      : SolarIconsOutline.altArrowUp,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

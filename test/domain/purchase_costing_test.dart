@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/domain/inventory/purchase_costing.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 
 void main() {
   group('amounts off a form', () {
@@ -75,6 +76,41 @@ void main() {
     test('a healthy margin is a fraction of the asking price', () {
       final costing = costingOf(purchasePrice: 7500, askingPrice: 10000);
       expect(costing.expectedMargin, 0.25);
+    });
+  });
+
+  group('other costs with names', () {
+    const named = SecondHandDevice(
+      id: 'x',
+      brand: 'Vivo',
+      model: 'X100',
+      otherCost: 200,
+      otherCosts: [
+        RepairCost(description: 'Auto fare', amount: 120),
+        RepairCost(description: 'Cleaning', amount: 80),
+      ],
+    );
+
+    test('are kept on the record, with their total', () {
+      final back = SecondHandDevice.fromMap('x', named.toMap());
+      expect(back.otherCost, 200);
+      expect(back.otherCostLines.map((c) => c.description), [
+        'Auto fare',
+        'Cleaning',
+      ]);
+    });
+
+    test('an old record shows its one amount', () {
+      final old = SecondHandDevice.fromMap('x', {'otherCost': 150});
+      expect(old.costing.otherCost, 150);
+      expect(old.otherCostLines.single.amount, 150);
+      expect(SecondHandDevice.fromMap('x', const {}).otherCostLines, isEmpty);
+    });
+
+    test('a total changed by an older copy of the app wins', () {
+      final map = {...named.toMap(), 'otherCost': 500};
+      final lines = SecondHandDevice.fromMap('x', map).otherCostLines;
+      expect(lines.single.amount, 500);
     });
   });
 }

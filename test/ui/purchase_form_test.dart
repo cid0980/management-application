@@ -416,6 +416,113 @@ void main() {
       expect(lastService.orders, isEmpty);
     });
 
+    testWidgets('the repair switch says what comes next, once on', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await reveal(tester, find.text('Send to repair after saving'));
+      expect(find.byKey(const Key('switch-note')), findsNothing);
+      await tapText(tester, 'Send to repair after saving');
+      expect(
+        find.text(
+          'After you save, choose the fault, the technician and the '
+          'day.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('"Paid now" over the price is said while it is typed', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      const words = 'Paid now cannot be more than the price';
+      await fill(tester, 'paidNow', '5000');
+      // No price yet: nothing to compare it with.
+      expect(find.text(words), findsNothing);
+      await fill(tester, 'purchasePrice', '1000');
+      expect(find.text(words), findsOneWidget);
+      await fill(tester, 'paidNow', '1000');
+      expect(find.text(words), findsNothing);
+    });
+
+    Future<void> addCost(WidgetTester tester, String what, String much) async {
+      await tapKey(tester, 'purchase-add-cost');
+      await tester.enterText(find.byKey(const Key('cost-what')), what);
+      await tester.enterText(find.byKey(const Key('cost-amount')), much);
+      await tester.tap(find.byKey(const Key('cost-add')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('other costs: several, each with its name, saved with their '
+        'total', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await addCost(tester, 'Auto fare', '120');
+      await addCost(tester, 'Cleaning', '80');
+      await addCost(tester, 'New cover', '50');
+      expect(find.text('Auto fare'), findsOneWidget);
+      final row = find.widgetWithText(ListTile, 'New cover');
+      await tester.ensureVisible(row);
+      await tester.tap(find.descendant(of: row, matching: find.text('Remove')));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+      expect(saved.otherCost, 200);
+      expect(
+        [for (final c in saved.otherCosts) '${c.description} ${c.amount}'],
+        ['Auto fare 120', 'Cleaning 80'],
+      );
+      expect(saved.costing.totalCost, 6200);
+    });
+
+    testWidgets('the total above Next opens what the phone cost', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      expect(find.byKey(const Key('cost-total')), findsNothing);
+      await fill(tester, 'purchasePrice', '6000');
+      await addCost(tester, 'Auto fare', '120');
+      final total = find.byKey(const Key('cost-total'));
+      expect(
+        find.descendant(of: total, matching: find.text('₹6,120')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('cost-list')), findsNothing);
+      await tester.tap(total);
+      await tester.pumpAndSettle();
+      final list = find.byKey(const Key('cost-list'));
+      for (final words in ['Paid to seller', '₹6,000', 'Auto fare', '₹120']) {
+        expect(
+          find.descendant(of: list, matching: find.text(words)),
+          findsOneWidget,
+        );
+      }
+      await tester.tap(total);
+      await tester.pumpAndSettle();
+      expect(list, findsNothing);
+    });
+
+    testWidgets('an other cost with no name or no amount is not added', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await addCost(tester, '', '');
+      expect(find.text('Say what it was for'), findsOneWidget);
+      expect(find.text('Type the amount'), findsOneWidget);
+    });
+
+    testWidgets('a full IMEI goes on to the next box', (tester) async {
+      await pumpForm(tester);
+      await fill(tester, 'imei', '490154203237518');
+      await tester.pumpAndSettle();
+      final next = find.descendant(
+        of: find.byKey(const Key('purchase-imei2')),
+        matching: find.byType(EditableText),
+      );
+      expect(tester.widget<EditableText>(next).focusNode.hasFocus, isTrue);
+    });
+
     testWidgets('without the switch, nothing goes to repair', (tester) async {
       final store = await pumpForm(tester);
       await fillValid(tester);
@@ -757,10 +864,10 @@ void main() {
       await tester.pumpAndSettle();
       // While typing, the list offers to add it…
       expect(find.text('Add "Galaxy Z Fold 9" as a new model'), findsOneWidget);
-      // …and once the box is left, the note says it will be filed on save.
+      // …and that is the only message about it (owner, 2026-12-15).
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
-      expect(find.textContaining('New —'), findsOneWidget);
+      expect(find.textContaining('New —'), findsNothing);
     });
 
     testWidgets('"+ Add" puts a new brand on the list straight away', (
@@ -922,6 +1029,39 @@ void main() {
       expect(find.byKey(const Key('idcard-front-remove')), findsOneWidget);
       await tapKey(tester, 'idcard-front-remove');
       expect(find.byKey(const Key('idcard-front-remove')), findsNothing);
+    });
+
+    testWidgets('three points show first; the button opens all of them', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await step(tester, 5);
+      const last = 'I have shown valid government photo ID';
+      expect(find.textContaining(last), findsNothing);
+      await tapKey(tester, 'declaration-more');
+      expect(find.textContaining(last), findsOneWidget);
+      expect(find.text('Show less'), findsOneWidget);
+      await tapKey(tester, 'declaration-more');
+      expect(find.textContaining(last), findsNothing);
+    });
+
+    testWidgets('removing an ID photo takes the ID tick off', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await tapKey(tester, 'declaration-id-checked');
+      await tapKey(tester, 'idcard-front');
+      await tapKey(tester, 'idcard-back');
+      await tapKey(tester, 'declaration-id-checked');
+      final tick = find.byKey(const Key('declaration-id-checked'));
+      expect(
+        find.descendant(of: tick, matching: find.byType(Checkbox)),
+        findsOneWidget,
+      );
+      expect(tester.getSemantics(tick), isSemantics(isChecked: true));
+      await tapKey(tester, 'idcard-front-remove');
+      expect(tester.getSemantics(tick), isSemantics(isChecked: false));
+      await tapText(tester, 'Save');
+      expect(store.devices.single.sellerIdVerified, isFalse);
     });
 
     testWidgets('"Add another ID proof" is a full-width button', (

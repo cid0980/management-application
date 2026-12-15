@@ -68,6 +68,7 @@ class SecondHandDevice {
     this.repairs = const [],
     this.purchasePrice = 0,
     this.otherCost = 0,
+    this.otherCosts = const [],
     this.askingPrice = 0,
     this.soldPrice,
     this.soldMethod = '',
@@ -135,7 +136,21 @@ class SecondHandDevice {
   final List<RepairCost> repairs;
 
   final num purchasePrice;
+
+  /// Everything in [otherCosts] together: what every sum reads.
   final num otherCost;
+
+  /// What [otherCost] was spent on, one by one. Empty on a record from
+  /// before costs had names.
+  final List<RepairCost> otherCosts;
+
+  /// The other costs to show. One with no name stands for an amount nobody
+  /// named: an old record, or one changed by an older copy of the app, which
+  /// writes only the total. The total is what counts.
+  List<RepairCost> get otherCostLines =>
+      otherCosts.isNotEmpty && repairTotalOf(otherCosts) == otherCost
+      ? otherCosts
+      : [if (otherCost != 0) RepairCost(description: '', amount: otherCost)];
   final num askingPrice;
   final num? soldPrice;
 
@@ -333,6 +348,7 @@ class SecondHandDevice {
     List<RepairCost>? repairs,
     num? purchasePrice,
     num? otherCost,
+    List<RepairCost>? otherCosts,
     num? askingPrice,
     num? soldPrice,
     String? soldMethod,
@@ -379,6 +395,7 @@ class SecondHandDevice {
       repairs: repairs ?? this.repairs,
       purchasePrice: purchasePrice ?? this.purchasePrice,
       otherCost: otherCost ?? this.otherCost,
+      otherCosts: otherCosts ?? this.otherCosts,
       askingPrice: askingPrice ?? this.askingPrice,
       soldPrice: soldPrice ?? this.soldPrice,
       soldMethod: soldMethod ?? this.soldMethod,
@@ -433,6 +450,7 @@ class SecondHandDevice {
       repairs: _repairs(map['repairs']),
       purchasePrice: asAmount(map['purchasePrice']),
       otherCost: asAmount(map['otherCost']),
+      otherCosts: _repairs(map['otherCosts']),
       askingPrice: asAmount(map['askingPrice'] ?? map['sellingPrice']),
       soldPrice: map['soldPrice'] == null ? null : asAmount(map['soldPrice']),
       soldMethod: canonicalMethod(map['soldMethod'], empty: ''),
@@ -495,6 +513,7 @@ class SecondHandDevice {
     'repairs': [for (final r in repairs) r.toMap()],
     'purchasePrice': purchasePrice,
     'otherCost': otherCost,
+    'otherCosts': [for (final c in otherCosts) c.toMap()],
     'askingPrice': askingPrice,
     'soldPrice': soldPrice,
     if (soldMethod.isNotEmpty) 'soldMethod': soldMethod,

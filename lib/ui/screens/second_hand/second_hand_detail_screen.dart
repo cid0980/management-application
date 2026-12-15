@@ -351,6 +351,14 @@ class _MoneyCard extends StatelessWidget {
               const Divider(height: 24),
               line(context.l10n.repairs, rupees(costing.repairTotal)),
               line(context.l10n.otherCosts, rupees(costing.otherCost)),
+              // What each was for, when it was said.
+              for (final c in device.otherCostLines)
+                if (c.description.isNotEmpty)
+                  line(
+                    '  ${c.description}',
+                    rupees(c.amount),
+                    style: theme.textTheme.bodySmall,
+                  ),
               line(
                 context.l10n.totalCost,
                 rupees(costing.totalCost),
