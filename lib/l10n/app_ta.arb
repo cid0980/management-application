@@ -274,7 +274,7 @@
   "searchStock": "மாடல், IMEI, லேபிள்",
   "askingTotal": "கேட்கும் விலை ₹{amount}",
   "nothingInTab": "{tab} இல் எதுவும் இல்லை",
-  "takeAHandsetIn": "மேலே உள்ள \"போன் வாங்க\" மூலம் மொபைலை வாங்குங்கள்.",
+  "takeAHandsetIn": "கீழே உள்ள + மூலம் மொபைலை வாங்குங்கள்.",
   "stockSearchCovers": "தேடல் பிராண்ட், மாடல், IMEI, லேபிள் எண், விற்றவர் அனைத்தையும் பார்க்கும்.",
   "takeIn": "வாங்கு",
   "soldMade": "விற்றது ₹{price} · லாபம் ₹{profit}",

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -462,9 +463,15 @@ void main() {
     expect(find.text('Settings'), findsNothing);
     expect(find.text('Reports'), findsNothing);
     expect(find.text('Staff'), findsNothing);
-    // The areas staff do work in are still there (Sales is a dock icon,
-    // named for screen readers and on a long press).
-    expect(find.byTooltip('Sales'), findsOneWidget);
+    // The areas staff do work in are still there (Sales is in the bar,
+    // its name under its icon).
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('nav-bar')),
+        matching: find.text('Sales'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Customers'), findsOneWidget);
     expect(find.text('Logout'), findsOneWidget);
   });
@@ -541,6 +548,90 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(locationOf(router), '/dashboard');
+    });
+
+    testWidgets('Mobiles has one Buy phone button, above the bar, and it '
+        'opens the form', (tester) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      router.go('/inventory/second-hand');
+      await tester.pumpAndSettle();
+      final buy = find.byKey(const Key('mobiles-buy'));
+      expect(buy, findsOneWidget);
+      expect(find.byTooltip('Buy phone'), findsOneWidget);
+      expect(
+        tester.getRect(buy).bottom,
+        lessThan(tester.getRect(find.byKey(const Key('nav-bar'))).top),
+      );
+      await tester.tap(buy);
+      await tester.pumpAndSettle();
+      expect(find.byType(PurchaseForm), findsOneWidget);
+    });
+
+    testWidgets('scrolling down slides the bar away and the button off the '
+        'right side; scrolling up, or its tab, brings both back', (
+      tester,
+    ) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      // A phone short enough for the list to scroll.
+      tester.view.physicalSize =
+          const Size(400, 480) * tester.view.devicePixelRatio;
+      router.go('/service');
+      await tester.pumpAndSettle();
+      final bar = find.byKey(const Key('nav-bar'));
+      final plus = find.byType(ActionDial);
+      final list = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
+      final up = tester.getRect(plus);
+      expect(tester.getRect(bar).bottom, 480);
+
+      await tester.drag(list.first, const Offset(0, -150));
+      await tester.pumpAndSettle();
+      expect(bar.hitTestable(), findsNothing);
+      expect(tester.getRect(plus).left, greaterThanOrEqualTo(400));
+      final tab = find.byKey(const Key('side-tab'));
+      expect(tester.getRect(tab).right, 400);
+      expect(tester.getRect(tab).bottom, lessThan(480));
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(plus), up);
+      expect(tester.getRect(bar).bottom, 480);
+      expect(tab, findsNothing);
+
+      await tester.drag(list.first, const Offset(0, -100));
+      await tester.pumpAndSettle();
+      expect(bar.hitTestable(), findsNothing);
+
+      await tester.drag(list.first, const Offset(0, 60));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(bar).bottom, 480);
+      expect(tester.getRect(plus), up);
+
+      // A mouse wheel or trackpad does the same as a finger.
+      Future<void> wheel(double dy) async {
+        final mouse = TestPointer(9, PointerDeviceKind.mouse)
+          ..hover(tester.getCenter(list.first));
+        for (var i = 0; i < 4; i++) {
+          await tester.sendEventToBinding(mouse.scroll(Offset(0, dy)));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      await wheel(8);
+      expect(bar.hitTestable(), findsNothing);
+      await wheel(-8);
+      expect(tester.getRect(bar).bottom, 480);
+
+      // Another page always starts with the bar up.
+      await tester.drag(list.first, const Offset(0, -150));
+      await tester.pumpAndSettle();
+      router.go('/sales');
+      await tester.pumpAndSettle();
+      expect(tester.getRect(bar).bottom, 480);
     });
 
     testWidgets('a detail page hides the dock and the +; Back brings both '

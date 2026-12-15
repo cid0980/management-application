@@ -930,7 +930,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get takeAHandsetIn => 'ऊपर \"फ़ोन खरीदें\" से मोबाइल ख़रीदें।';
+  String get takeAHandsetIn => 'नीचे दिए + से मोबाइल ख़रीदें।';
 
   @override
   String get stockSearchCovers =>

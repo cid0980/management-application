@@ -1052,7 +1052,7 @@
       }
     }
   },
-  "takeAHandsetIn": "Take a handset in with Buy phone at the top.",
+  "takeAHandsetIn": "Take a handset in with the + at the bottom.",
   "@takeAHandsetIn": {
     "description": "Empty stock list"
   },

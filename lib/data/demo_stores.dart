@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../domain/common/form_draft.dart';
+import '../domain/inventory/second_hand_device.dart';
+import '../domain/inventory/stock_state.dart';
 import '../domain/labels/label_target.dart';
 import '../domain/ratings/rating.dart';
 import '../domain/sales/sale.dart';
@@ -51,7 +53,14 @@ class DemoStores {
   /// one with a technician. Only the `SAMPLE_HOME` build uses it.
   factory DemoStores.create({bool sampleHome = false}) {
     final settings = InMemorySettingsStore();
-    final secondHand = InMemorySecondHandStore();
+    final secondHand = InMemorySecondHandStore(
+      seed: sampleHome
+          ? [
+              ...InMemorySecondHandStore().devices,
+              ..._samplePhones(DateTime.now()),
+            ]
+          : null,
+    );
     final customers = InMemoryCustomerStore();
     final service = InMemoryServiceStore(settings: settings);
     final products = InMemoryProductStore();
@@ -264,6 +273,34 @@ class TourSandbox extends ChangeNotifier {
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
 }
+
+/// Enough phones for Mobiles to scroll, one of every grade.
+List<SecondHandDevice> _samplePhones(DateTime now) => [
+  for (final (i, (brand, model, variant, colour, grade, paid, asking))
+      in const [
+        ('Apple', 'iPhone 12', '128GB', 'Blue', 'A', 24000, 29500),
+        ('OnePlus', 'Nord CE 3', '8/128', 'Grey', 'B', 12500, 15500),
+        ('Realme', 'C55', '6/128', 'Sunshower', 'B', 6000, 8200),
+        ('Samsung', 'Galaxy M14', '4/128', 'Silver', 'C', 5200, 7500),
+        ('Oppo', 'A17', '4/64', 'Lake Blue', 'D', 2800, 4500),
+        ('Vivo', 'T2x', '6/128', 'Black', 'A', 8000, 10800),
+      ].indexed)
+    SecondHandDevice(
+      id: 'sample-phone-$i',
+      brand: brand,
+      model: model,
+      variant: variant,
+      colour: colour,
+      status: kAvailable,
+      grade: grade,
+      purchasePrice: paid,
+      askingPrice: asking,
+      sellerName: 'Ramesh K',
+      sellerPhone: '9876543210',
+      purchasedAt: now.subtract(Duration(days: 2 + i * 3)),
+      createdAt: now.subtract(Duration(days: 2 + i * 3)),
+    ),
+];
 
 /// Extra practice repairs for a look at the whole Home page.
 void _sampleHomeRepairs(InMemoryServiceStore service, DateTime now) {

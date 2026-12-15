@@ -6,6 +6,7 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../app/nav.dart';
 import '../../l10n/l10n.dart';
 import '../theme/forest.dart';
+import '../theme/green_white.dart';
 import '../tour/app_tour.dart';
 import 'shop_ui.dart' show SearchMemory;
 
@@ -16,6 +17,70 @@ import 'shop_ui.dart' show SearchMemory;
 /// with the scanner inside it, then one line of the figures that matter on
 /// this page and the page's main action as a lime pill. The pill replaces
 /// the floating button the page used to have; the dock's + is still there.
+/// The colours of a [TabHeader]. [forest] is every tab's look; [greenWhite]
+/// is the owner's pick D, on the Mobiles page only for now (2026-12-15).
+class TabHeaderLook {
+  const TabHeaderLook({
+    required this.background,
+    required this.title,
+    required this.round,
+    required this.roundIcon,
+    required this.searchBorder,
+    required this.scan,
+    required this.scanIcon,
+    required this.summary,
+    required this.figure,
+    required this.action,
+    required this.actionInk,
+    required this.lightStatusBar,
+  });
+
+  final Color background;
+  final Color title;
+  final Color round;
+  final Color roundIcon;
+  final Color? searchBorder;
+  final Color scan;
+  final Color scanIcon;
+  final Color summary;
+  final Color figure;
+  final Color action;
+  final Color actionInk;
+
+  /// Light status-bar icons, for a dark header.
+  final bool lightStatusBar;
+
+  static const forest = TabHeaderLook(
+    background: Forest.forest900,
+    title: Forest.onForest,
+    round: Color(0x1AFFFFFF),
+    roundIcon: Forest.onForest,
+    searchBorder: null,
+    scan: Forest.forest900,
+    scanIcon: Forest.lime,
+    summary: Forest.onForestMuted,
+    figure: Forest.onForest,
+    action: Forest.lime,
+    actionInk: Forest.forest900,
+    lightStatusBar: true,
+  );
+
+  static const greenWhite = TabHeaderLook(
+    background: GreenWhite.page,
+    title: GreenWhite.ink,
+    round: GreenWhite.surfaceMuted,
+    roundIcon: GreenWhite.ink,
+    searchBorder: GreenWhite.line,
+    scan: GreenWhite.green,
+    scanIcon: GreenWhite.onGreen,
+    summary: GreenWhite.inkMuted,
+    figure: GreenWhite.ink,
+    action: GreenWhite.green,
+    actionInk: GreenWhite.onGreen,
+    lightStatusBar: false,
+  );
+}
+
 class TabHeader extends StatefulWidget {
   const TabHeader({
     super.key,
@@ -24,14 +89,18 @@ class TabHeader extends StatefulWidget {
     required this.hint,
     required this.onChanged,
     required this.summary,
-    required this.actionLabel,
-    required this.onAction,
+    this.actionLabel,
+    this.onAction,
     this.actionKey,
     this.summaryKey,
     this.fieldKey,
     this.memoryKey,
     this.onScan,
+    this.look = TabHeaderLook.forest,
   });
+
+  /// The header's colours; the forest look unless a page picks another.
+  final TabHeaderLook look;
 
   final String title;
 
@@ -47,8 +116,10 @@ class TabHeader extends StatefulWidget {
   final Widget summary;
   final Key? summaryKey;
 
-  final String actionLabel;
-  final VoidCallback onAction;
+  /// The page's main action; left out on Mobiles, whose Buy phone stands
+  /// above the bottom bar (owner, 2026-12-15).
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final Key? actionKey;
   final Key? fieldKey;
 
@@ -79,13 +150,16 @@ class _TabHeaderState extends State<TabHeader> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final look = widget.look;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
-        statusBarColor: Colors.transparent,
-      ),
+      value:
+          (look.lightStatusBar
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark)
+              .copyWith(statusBarColor: Colors.transparent),
       child: Container(
-        decoration: const BoxDecoration(
-          color: Forest.forest900,
+        decoration: BoxDecoration(
+          color: look.background,
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
         ),
         padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
@@ -99,15 +173,16 @@ class _TabHeaderState extends State<TabHeader> {
                     widget.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: Forest.onForest,
+                      color: look.title,
                     ),
                   ),
                 ),
                 _Round(
                   key: const Key('page-tour'),
+                  look: look,
                   tooltip: l10n.tourThisPage,
                   icon: SolarIconsOutline.questionCircle,
                   onTap: () => runTourHere(context, widget.location),
@@ -116,6 +191,7 @@ class _TabHeaderState extends State<TabHeader> {
                 // More left the dock for the +: each tab keeps a way in.
                 _Round(
                   key: const Key('nav-more'),
+                  look: look,
                   tooltip: l10n.tabMore,
                   icon: SolarIconsOutline.hamburgerMenu,
                   onTap: () => context.go(kMorePath),
@@ -125,7 +201,11 @@ class _TabHeaderState extends State<TabHeader> {
             const SizedBox(height: 14),
             Material(
               color: Forest.surface,
-              shape: const StadiumBorder(),
+              shape: StadiumBorder(
+                side: look.searchBorder == null
+                    ? BorderSide.none
+                    : BorderSide(color: look.searchBorder!),
+              ),
               clipBehavior: Clip.antiAlias,
               child: SizedBox(
                 height: 46,
@@ -188,20 +268,20 @@ class _TabHeaderState extends State<TabHeader> {
                       child: Padding(
                         padding: const EdgeInsets.all(5),
                         child: Material(
-                          color: Forest.forest900,
+                          color: look.scan,
                           shape: const CircleBorder(),
                           child: InkWell(
                             key: const Key('tab-scan'),
                             customBorder: const CircleBorder(),
                             onTap:
                                 widget.onScan ?? () => context.go('/scanner'),
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 36,
                               height: 36,
                               child: Icon(
                                 SolarIconsOutline.qrCode,
                                 size: 20,
-                                color: Forest.lime,
+                                color: look.scanIcon,
                               ),
                             ),
                           ),
@@ -219,47 +299,49 @@ class _TabHeaderState extends State<TabHeader> {
                   child: KeyedSubtree(
                     key: widget.summaryKey,
                     child: DefaultTextStyle.merge(
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 1.35,
-                        color: Forest.onForestMuted,
+                        color: look.summary,
                       ),
                       child: widget.summary,
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Material(
-                  color: Forest.lime,
-                  shape: const StadiumBorder(),
-                  child: InkWell(
-                    key: widget.actionKey,
-                    customBorder: const StadiumBorder(),
-                    onTap: widget.onAction,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            SolarIconsOutline.addCircle,
-                            size: 20,
-                            color: Forest.forest900,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            widget.actionLabel,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: Forest.forest900,
+                if (widget.actionLabel case final label?) ...[
+                  const SizedBox(width: 10),
+                  Material(
+                    color: look.action,
+                    shape: const StadiumBorder(),
+                    child: InkWell(
+                      key: widget.actionKey,
+                      customBorder: const StadiumBorder(),
+                      onTap: widget.onAction,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              SolarIconsOutline.addCircle,
+                              size: 20,
+                              color: look.actionInk,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: look.actionInk,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ],
@@ -275,8 +357,10 @@ class _Round extends StatelessWidget {
     required this.tooltip,
     required this.icon,
     required this.onTap,
+    required this.look,
   });
 
+  final TabHeaderLook look;
   final String tooltip;
   final IconData icon;
   final VoidCallback onTap;
@@ -285,7 +369,7 @@ class _Round extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
     message: tooltip,
     child: Material(
-      color: Colors.white.withValues(alpha: 0.1),
+      color: look.round,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -293,7 +377,7 @@ class _Round extends StatelessWidget {
         child: SizedBox(
           width: 42,
           height: 42,
-          child: Icon(icon, size: 22, color: Forest.onForest),
+          child: Icon(icon, size: 22, color: look.roundIcon),
         ),
       ),
     ),

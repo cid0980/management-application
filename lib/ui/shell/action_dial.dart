@@ -9,11 +9,13 @@ import '../screens/dashboard/dashboard_screen.dart' show startQuickAction;
 import '../screens/enquiries/enquiry_form_sheet.dart';
 import '../../domain/dashboard/board.dart' show QuickAction;
 import '../theme/forest.dart';
+import '../theme/green_white.dart';
 import '../widgets/press_dip.dart';
 
-/// THE + IN THE MIDDLE OF THE BAR (owner's pick, 2026-12-07)
+/// THE + ABOVE THE BAR, AT THE RIGHT (owner's own drawing, 2026-12-15)
 ///
-/// Tap it and the four counter jobs spring out on a half circle round it:
+/// Tap it and the four counter jobs spring out on a quarter circle, up and
+/// to the left:
 /// Enquiry, New repair, New sale (lime, the main one) and Buy phone. Or press
 /// and slide straight onto one: it grows, its name shows above, and letting
 /// go opens it. Letting go anywhere else closes the menu. The + turns into
@@ -44,7 +46,7 @@ class _DialAction {
   final String key;
   final IconData icon;
 
-  /// Where on the half circle, 0 = right, 180 = left.
+  /// Where on the quarter circle, 90 = straight up, 180 = left.
   final double deg;
   final void Function(BuildContext) run;
   final bool main;
@@ -55,21 +57,28 @@ class _DialAction {
   }
 }
 
-const double _radius = 108;
+const double _radius = 132;
 const double _button = 50;
-const double _fab = 58;
+
+/// The + is this big, and the shell leaves this much room for it.
+const double kActionButtonSize = 56;
+const double _fab = kActionButtonSize;
+const _fabShape = BorderRadius.all(Radius.circular(16));
+const _fabShadow = [
+  BoxShadow(color: Color(0x24000000), blurRadius: 16, offset: Offset(0, 6)),
+];
 
 final List<_DialAction> _actions = [
-  _DialAction('home-enquiry', SolarIconsOutline.chatRoundDots, 170, (c) {
+  _DialAction('home-enquiry', SolarIconsOutline.chatRoundDots, 180, (c) {
     openEnquirySheet(c);
   }),
-  _DialAction('home-new-repair', SolarIconsOutline.sledgehammer, 123, (c) {
+  _DialAction('home-new-repair', SolarIconsOutline.sledgehammer, 150, (c) {
     startQuickAction(c, QuickAction.serviceOrder);
   }),
-  _DialAction('home-new-sale', SolarIconsOutline.bag4, 57, (c) {
+  _DialAction('home-new-sale', SolarIconsOutline.bag4, 120, (c) {
     startQuickAction(c, QuickAction.sale);
   }, main: true),
-  _DialAction('home-buy-phone', SolarIconsOutline.handMoney, 10, (c) {
+  _DialAction('home-buy-phone', SolarIconsOutline.handMoney, 90, (c) {
     startQuickAction(c, QuickAction.purchase);
   }),
 ];
@@ -153,8 +162,9 @@ class _ActionDialState extends State<ActionDial>
 
   int? _hit(Offset global) {
     final c = _centre();
+    // Nothing overlaps: the buttons stand 68 apart on the arc.
     for (final (i, a) in _actions.indexed) {
-      if ((global - (c + a.offset)).distance < 36) return i;
+      if ((global - (c + a.offset)).distance < 34) return i;
     }
     return null;
   }
@@ -324,7 +334,13 @@ class _ActionDialState extends State<ActionDial>
             HapticFeedback.lightImpact();
             startQuickAction(context, direct);
           },
-          child: _FabFace(turn: 0, tooltip: _directLabel(context, direct)),
+          child: KeyedSubtree(
+            // The guided tour points at this one by name.
+            key: direct == QuickAction.purchase
+                ? const Key('mobiles-buy')
+                : null,
+            child: _FabFace(turn: 0, tooltip: _directLabel(context, direct)),
+          ),
         ),
       );
     }
@@ -348,7 +364,7 @@ class _ActionDialState extends State<ActionDial>
   }
 }
 
-/// The lime round button with a + that turns into an x.
+/// The green button with a + that turns into an x.
 class _FabFace extends StatelessWidget {
   const _FabFace({required this.turn, required this.tooltip, this.onTap});
 
@@ -361,17 +377,11 @@ class _FabFace extends StatelessWidget {
     final face = Container(
       width: _fab,
       height: _fab,
-      decoration: BoxDecoration(
-        color: Forest.lime,
-        shape: BoxShape.circle,
-        border: Border.all(color: Forest.canvas, width: 5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x400C1D13),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+      decoration: const BoxDecoration(
+        // The owner's green (pick D, 2026-12-15) on every page.
+        color: GreenWhite.green,
+        borderRadius: _fabShape,
+        boxShadow: _fabShadow,
       ),
       child: Transform.rotate(
         angle: Curves.easeOutBack.transform(turn) * math.pi / 4,
@@ -379,8 +389,8 @@ class _FabFace extends StatelessWidget {
         // plus-minus square (seen on the phone, 2026-12-07).
         child: const Icon(
           SolarIconsOutline.addCircle,
-          size: 30,
-          color: Forest.forest900,
+          size: 26,
+          color: GreenWhite.onGreen,
         ),
       ),
     );
@@ -407,10 +417,10 @@ class _ArcPainter extends CustomPainter {
       center: Offset(size.width / 2, _radius + 10),
       radius: _radius,
     );
-    // Dots along the half circle.
-    const steps = 48;
+    // Dots along the quarter circle, from the left up to the top.
+    const steps = 30;
     for (var i = 0; i <= steps; i++) {
-      final a = math.pi + math.pi * i / steps;
+      final a = math.pi + math.pi / 2 * i / steps;
       final p = rect.center + Offset(math.cos(a), math.sin(a)) * _radius;
       canvas.drawCircle(p, 0.9, paint..style = PaintingStyle.fill);
     }

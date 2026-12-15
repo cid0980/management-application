@@ -25,7 +25,7 @@ import '../../widgets/shop_ui.dart';
 import '../../../domain/common/money.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/tab_header.dart';
-import '../../theme/forest.dart';
+import '../../theme/green_white.dart';
 
 /// THE STOCK LIST
 ///
@@ -161,14 +161,16 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
     }
 
     final margins = canSeeMargins(context);
+    // Green and white: the owner's pick D (2026-12-15), this page only.
     return Scaffold(
-      backgroundColor: Forest.canvas,
+      backgroundColor: GreenWhite.page,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TabHeader(
             key: const Key('mobiles-search'),
             title: l10n.tabMobiles,
+            look: TabHeaderLook.greenWhite,
             location: '/inventory/second-hand',
             memoryKey: 'mobiles',
             hint: l10n.searchStock,
@@ -186,6 +188,7 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
                   // "₹0" after the restyle).
                   headerFigure(
                     l10n.stockSellingFor(formatIndianNumber(value.asking)),
+                    color: GreenWhite.ink,
                   ),
                   if (margins) ...[
                     TextSpan(
@@ -198,8 +201,8 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
                         '${value.expectedProfit < 0 ? '−' : '+'}'
                         '${rupees(value.expectedProfit.abs())}',
                         color: value.expectedProfit < 0
-                            ? const Color(0xFFFCA5A5)
-                            : Forest.lime,
+                            ? GreenWhite.lossInk
+                            : GreenWhite.greenInk,
                       ),
                     ],
                   ],
@@ -208,9 +211,7 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            actionKey: const Key('mobiles-buy'),
-            actionLabel: l10n.homeBuyPhone,
-            onAction: () => openPurchaseSheet(context),
+            // Buy phone is the + above the bottom bar (see ActionDial).
           ),
           Expanded(child: body),
         ],
@@ -229,7 +230,8 @@ class _Segments extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
-      color: Forest.surface,
+      color: GreenWhite.surface,
+      border: Border.all(color: GreenWhite.line),
       borderRadius: BorderRadius.circular(22),
     ),
     child: Row(
@@ -259,12 +261,12 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? Forest.onForest : Forest.ink900;
+    final ink = selected ? GreenWhite.onGreen : GreenWhite.ink;
     return Semantics(
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? Forest.forest900 : Forest.surfaceMuted,
+        color: selected ? GreenWhite.green : GreenWhite.surfaceMuted,
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -284,7 +286,9 @@ class _Segment extends StatelessWidget {
                       text: '  $count',
                       style: TextStyle(
                         fontSize: 12,
-                        color: selected ? Forest.onForestMuted : Forest.ink600,
+                        color: selected
+                            ? GreenWhite.onGreen.withValues(alpha: 0.85)
+                            : GreenWhite.inkMuted,
                       ),
                     ),
                   ],
@@ -323,209 +327,214 @@ class _StockCard extends StatelessWidget {
     final margins = canSeeMargins(context);
     final days = daysInStock(device, now);
     final stale = isStale(device, now);
+    // The canvas's A and C (owner, 2026-12-15); B a deeper green, D red.
     final gradeColour = switch (grade) {
-      'A' || 'A+' => colours.good,
-      'B' => colours.wait,
-      null => colours.done,
+      'A' || 'A+' => GreenWhite.green,
+      'B' => GreenWhite.greenInk,
+      'C' => GreenWhite.gradeC,
       _ => colours.stop,
     };
 
-    const small = TextStyle(fontSize: 12, color: Forest.ink600);
+    const small = TextStyle(fontSize: 12, color: GreenWhite.inkMuted);
     // Line 2 is colour and IMEI only; the label stays findable by search
     // and on the phone's own page (owner, 2026-12-09).
     final details = [if (device.colour.isNotEmpty) device.colour].join(' · ');
 
     // Three lines: what it is, how to find it, what it sells for — so a
     // phone screen shows five or six handsets at once.
-    // Board Mobiles: white, no outline, radius 16, the board's line height.
+    // Board Mobiles: white, radius 16, the board's line height; a thin
+    // outline now the page is white too (pick D).
     return Material(
-      color: Forest.surface,
-      borderRadius: BorderRadius.circular(16),
+      color: GreenWhite.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: GreenWhite.line),
+      ),
       clipBehavior: Clip.antiAlias,
       textStyle: theme.textTheme.bodyMedium?.copyWith(height: 1.21),
       child: InkWell(
         onTap: () => context.go('/inventory/second-hand/${device.id}'),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Board Mobiles: a 64 x 72 picture, the grade as its corner tab.
-              SizedBox(
-                width: 64,
-                height: 72,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: ColoredBox(
-                          color: Forest.surfaceMuted,
-                          // The front photo, so the phone is known at a
-                          // glance. Downloaded once and kept on the phone
-                          // (PhotoBytes), not again on every scroll.
-                          child: hasPicture
-                              ? ShopPhotoImage(
-                                  photo,
-                                  key: Key('stock-thumb-${device.id}'),
-                                )
-                              : const Center(
-                                  child: Icon(
-                                    SolarIconsOutline.smartphone,
-                                    size: 24,
-                                    color: Color(0xFF8A968D),
-                                  ),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Board Mobiles: a 64 x 72 picture.
+                  SizedBox(
+                    width: 64,
+                    height: 72,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: ColoredBox(
+                        color: GreenWhite.surfaceMuted,
+                        // The front photo, so the phone is known at a
+                        // glance. Downloaded once and kept on the phone
+                        // (PhotoBytes), not again on every scroll.
+                        child: hasPicture
+                            ? ShopPhotoImage(
+                                photo,
+                                key: Key('stock-thumb-${device.id}'),
+                              )
+                            : const Center(
+                                child: Icon(
+                                  SolarIconsOutline.smartphone,
+                                  size: 24,
+                                  color: Color(0xFF8A968D),
                                 ),
-                        ),
+                              ),
                       ),
                     ),
-                    if (grade != null)
-                      // A corner tab that shares the picture's curve
-                      // (owner's pick A, 2026-12-13).
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 22),
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.fromLTRB(6, 2, 6, 3),
-                          decoration: BoxDecoration(
-                            color: gradeColour,
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(12),
-                              bottomRight: Radius.circular(10),
-                            ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          // "iPhone 13 · 128 GB": the storage after a dot.
+                          [
+                            [
+                              device.brand,
+                              device.model,
+                            ].where((p) => p.isNotEmpty).join(' '),
+                            if (device.memory.isNotEmpty) device.memory,
+                          ].where((p) => p.isNotEmpty).join(' · '),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
-                          child: Text(
-                            grade,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        // Label · colour · IMEI on one line (owner, 2026-12-09):
+                        // the whole IMEI when it fits, else its first 8 digits.
+                        if (details.isNotEmpty || device.imei.isNotEmpty)
+                          LayoutBuilder(
+                            builder: (context, box) {
+                              String line(String imei) => [
+                                if (details.isNotEmpty) details,
+                                if (imei.isNotEmpty) 'IMEI $imei',
+                              ].join(' · ');
+                              double width(String t) {
+                                final painter = TextPainter(
+                                  text: TextSpan(text: t, style: small),
+                                  textDirection: Directionality.of(context),
+                                  textScaler: MediaQuery.textScalerOf(context),
+                                  maxLines: 1,
+                                )..layout();
+                                final w = painter.width;
+                                painter.dispose();
+                                return w;
+                              }
+
+                              var text = line(device.imei);
+                              if (width(text) > box.maxWidth &&
+                                  device.imei.length > 8) {
+                                text = line('${device.imei.substring(0, 8)}…');
+                              }
+                              // Still too long: shrink a little rather than cut
+                              // the 8 digits.
+                              return FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(text, maxLines: 1, style: small),
+                              );
+                            },
+                          ),
+                        const SizedBox(height: 4),
+                        if (device.isSold)
+                          // Realised, not expected: what it actually went out at.
+                          Text(
+                            margins
+                                ? l10n.soldMade(
+                                    formatIndianNumber(device.soldPrice ?? 0),
+                                    formatIndianNumber(
+                                      costing.realisedProfit ?? 0,
+                                    ),
+                                  )
+                                : l10n.soldFor(
+                                    formatIndianNumber(device.soldPrice ?? 0),
+                                  ),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colours.done,
+                            ),
+                          )
+                        else ...[
+                          // The price on its own line, the small facts under it
+                          // (board Mobiles).
+                          Text(
+                            rupees(costing.askingPrice),
                             style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
+                              fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      // "iPhone 13 · 128 GB": the storage after a dot.
-                      [
-                        [
-                          device.brand,
-                          device.model,
-                        ].where((p) => p.isNotEmpty).join(' '),
-                        if (device.memory.isNotEmpty) device.memory,
-                      ].where((p) => p.isNotEmpty).join(' · '),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    // Label · colour · IMEI on one line (owner, 2026-12-09):
-                    // the whole IMEI when it fits, else its first 8 digits.
-                    if (details.isNotEmpty || device.imei.isNotEmpty)
-                      LayoutBuilder(
-                        builder: (context, box) {
-                          String line(String imei) => [
-                            if (details.isNotEmpty) details,
-                            if (imei.isNotEmpty) 'IMEI $imei',
-                          ].join(' · ');
-                          double width(String t) {
-                            final painter = TextPainter(
-                              text: TextSpan(text: t, style: small),
-                              textDirection: Directionality.of(context),
-                              textScaler: MediaQuery.textScalerOf(context),
-                              maxLines: 1,
-                            )..layout();
-                            final w = painter.width;
-                            painter.dispose();
-                            return w;
-                          }
-
-                          var text = line(device.imei);
-                          if (width(text) > box.maxWidth &&
-                              device.imei.length > 8) {
-                            text = line('${device.imei.substring(0, 8)}…');
-                          }
-                          // Still too long: shrink a little rather than cut
-                          // the 8 digits.
-                          return FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(text, maxLines: 1, style: small),
-                          );
-                        },
-                      ),
-                    const SizedBox(height: 4),
-                    if (device.isSold)
-                      // Realised, not expected: what it actually went out at.
-                      Text(
-                        margins
-                            ? l10n.soldMade(
-                                formatIndianNumber(device.soldPrice ?? 0),
-                                formatIndianNumber(costing.realisedProfit ?? 0),
-                              )
-                            : l10n.soldFor(
-                                formatIndianNumber(device.soldPrice ?? 0),
-                              ),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colours.done,
-                        ),
-                      )
-                    else ...[
-                      // The price on its own line, the small facts under it
-                      // (board Mobiles).
-                      Text(
-                        rupees(costing.askingPrice),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Wrap(
-                        spacing: 4,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (margins)
-                            ProfitPill(profit: costing.expectedProfit),
-                          if (device.batteryHealth != null)
-                            _BatteryPill(percent: device.batteryHealth!),
-                          // On the shelf it goes without saying; any other
-                          // state is said in words.
-                          if (!device.isSellable)
-                            StateChip(status: device.status),
-                          if (days != null)
-                            StatusPill(
-                              l10n.stockDays(days),
-                              // Board: slate while fresh, amber once stale.
-                              color: stale
-                                  ? colours.wait
-                                  : const Color(0xFF475569),
-                              soft: stale
-                                  ? colours.waitSoft
-                                  : const Color(0xFFE2E8F0),
-                              icon: SolarIconsOutline.clockCircle,
-                            ),
+                          const SizedBox(height: 2),
+                          Wrap(
+                            spacing: 4,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (margins)
+                                ProfitPill(profit: costing.expectedProfit),
+                              if (device.batteryHealth != null)
+                                _BatteryPill(percent: device.batteryHealth!),
+                              // On the shelf it goes without saying; any other
+                              // state is said in words.
+                              if (!device.isSellable)
+                                StateChip(status: device.status),
+                              if (days != null)
+                                StatusPill(
+                                  l10n.stockDays(days),
+                                  // Board: slate while fresh, amber once stale.
+                                  color: stale
+                                      ? colours.wait
+                                      : const Color(0xFF475569),
+                                  soft: stale
+                                      ? colours.waitSoft
+                                      : const Color(0xFFE2E8F0),
+                                  icon: SolarIconsOutline.clockCircle,
+                                ),
+                            ],
+                          ),
                         ],
-                      ),
-                    ],
-                  ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // The grade fills the card's own corner, over the picture's
+            // edge; the card's clip gives it the curve, so they always fit.
+            if (grade != null)
+              Positioned(
+                left: 0,
+                top: 0,
+                child: Container(
+                  key: Key('stock-grade-${device.id}'),
+                  constraints: const BoxConstraints(minWidth: 26),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
+                  decoration: BoxDecoration(
+                    color: gradeColour,
+                    borderRadius: const BorderRadius.only(
+                      bottomRight: Radius.circular(10),
+                    ),
+                  ),
+                  child: Text(
+                    grade,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

@@ -962,8 +962,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get takeAHandsetIn =>
-      'மேலே உள்ள \"போன் வாங்க\" மூலம் மொபைலை வாங்குங்கள்.';
+  String get takeAHandsetIn => 'கீழே உள்ள + மூலம் மொபைலை வாங்குங்கள்.';
 
   @override
   String get stockSearchCovers =>

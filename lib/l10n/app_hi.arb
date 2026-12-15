@@ -274,7 +274,7 @@
   "searchStock": "मॉडल, IMEI या लेबल",
   "askingTotal": "माँग ₹{amount}",
   "nothingInTab": "{tab} में कुछ नहीं",
-  "takeAHandsetIn": "ऊपर \"फ़ोन खरीदें\" से मोबाइल ख़रीदें।",
+  "takeAHandsetIn": "नीचे दिए + से मोबाइल ख़रीदें।",
   "stockSearchCovers": "खोज में ब्रांड, मॉडल, IMEI, लेबल नंबर और बेचने वाला शामिल है।",
   "takeIn": "ख़रीदें",
   "soldMade": "बिका ₹{price} · मुनाफ़ा ₹{profit}",

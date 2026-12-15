@@ -1747,7 +1747,7 @@ abstract class AppLocalizations {
   /// Empty stock list
   ///
   /// In en, this message translates to:
-  /// **'Take a handset in with Buy phone at the top.'**
+  /// **'Take a handset in with the + at the bottom.'**
   String get takeAHandsetIn;
 
   /// When a stock search finds nothing

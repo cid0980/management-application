@@ -151,7 +151,8 @@ void main() {
     await pumpList(tester, repo);
 
     expect(find.textContaining('Nothing in'), findsOneWidget);
-    expect(find.text('Buy phone'), findsOneWidget);
+    // The button itself stands above the bottom bar (navigation_test).
+    expect(find.textContaining('with the + at the bottom'), findsOneWidget);
   });
 
   testWidgets('the tabs count what the current search holds', (tester) async {

@@ -986,7 +986,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get takeAHandsetIn => 'Take a handset in with Buy phone at the top.';
+  String get takeAHandsetIn => 'Take a handset in with the + at the bottom.';
 
   @override
   String get stockSearchCovers =>

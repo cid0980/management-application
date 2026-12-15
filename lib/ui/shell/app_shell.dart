@@ -22,11 +22,13 @@ import '../../data/settings_repository.dart';
 import '../../domain/search/global_search.dart' show isRecordPage;
 import '../screens/settings/settings_screen.dart' show settingsTitleFor;
 import '../theme/forest.dart';
+import '../theme/green_white.dart';
 import '../tour/app_tour.dart';
 import 'app_shortcuts.dart';
 import 'reminder_scheduler.dart';
 import 'shop_widget_sync.dart';
 import 'action_dial.dart';
+import 'bar_hider.dart';
 import 'page_intro.dart';
 import '../widgets/press_dip.dart';
 
@@ -141,136 +143,215 @@ class AppShell extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && up != null) _back(context, up);
       },
-      child: Scaffold(
-        // Home draws its own navy top block, with the search inside it.
-        appBar: _ownTop(location)
-            ? null
-            : AppBar(
-                // A page below a tab (a record, an area opened from More, a
-                // setting) gets a back arrow, so the way out is on screen
-                // and not only on the phone's own Back.
-                automaticallyImplyLeading: false,
-                leading: up == null || _isTabRoot(location)
-                    ? null
-                    : BackButton(onPressed: () => _back(context, up)),
-                title: Text(title),
-                // The tour for this page, on practice data.
-                actions: [
-                  // More left the dock for the +: each tab keeps a way in.
-                  if (_isTabRoot(location) && location != kMorePath)
+      child: BarHider(
+        // The four tab pages, whose lists run on under the bar.
+        enabled: _ownTop(location),
+        location: location,
+        builder: (context, shown, bringBack) => Scaffold(
+          // Home draws its own navy top block, with the search inside it.
+          appBar: _ownTop(location)
+              ? null
+              : AppBar(
+                  // A page below a tab (a record, an area opened from More, a
+                  // setting) gets a back arrow, so the way out is on screen
+                  // and not only on the phone's own Back.
+                  automaticallyImplyLeading: false,
+                  leading: up == null || _isTabRoot(location)
+                      ? null
+                      : BackButton(onPressed: () => _back(context, up)),
+                  title: Text(title),
+                  // The tour for this page, on practice data.
+                  actions: [
+                    // More left the dock for the +: each tab keeps a way in.
+                    if (_isTabRoot(location) && location != kMorePath)
+                      IconButton(
+                        key: const Key('nav-more'),
+                        tooltip: context.l10n.tabMore,
+                        icon: const Icon(SolarIconsOutline.hamburgerMenu),
+                        onPressed: () => context.go(kMorePath),
+                      ),
+                    // Brings back the "What is this for?" box once closed.
+                    PageIntroButton(location: location),
                     IconButton(
-                      key: const Key('nav-more'),
-                      tooltip: context.l10n.tabMore,
-                      icon: const Icon(SolarIconsOutline.hamburgerMenu),
-                      onPressed: () => context.go(kMorePath),
+                      key: const Key('page-tour'),
+                      tooltip: context.l10n.tourThisPage,
+                      icon: const Icon(SolarIconsOutline.questionCircle),
+                      onPressed: () => runTourHere(context, location),
                     ),
-                  // Brings back the "What is this for?" box once closed.
-                  PageIntroButton(location: location),
-                  IconButton(
-                    key: const Key('page-tour'),
-                    tooltip: context.l10n.tourThisPage,
-                    icon: const Icon(SolarIconsOutline.questionCircle),
-                    onPressed: () => runTourHere(context, location),
-                  ),
-                ],
-              ),
-        body: Column(
-          children: [
-            // Home has no app bar, so the space under the clock and battery
-            // is a solid strip here, and nothing below it can scroll into
-            // it (report 2 #18; SafeArea alone did not hold on the phone).
-            if (_ownTop(location))
-              Container(
-                key: const Key('status-bar-strip'),
-                // Home's forest header starts here, under the clock.
-                color: Forest.forest900,
-                height: math.max(
-                  MediaQuery.viewPaddingOf(context).top,
-                  MediaQuery.paddingOf(context).top,
+                  ],
                 ),
-              ),
-            const OfflineBanner(),
-            const _TourOffer(),
-            // Long-press the app icon: New repair, Buy phone, New bill, Scan.
-            const AppShortcuts(),
-            // The morning reminder and call-backs, kept up to date.
-            const ReminderScheduler(),
-            // The phone's home-screen widget, kept in step with Home.
-            const ShopWidgetSync(),
-            // An account with no name is asked for one, once per session.
-            const _AskName(),
-            // What a page under More is for, until "Got it".
-            PageIntro(location: location),
-            Expanded(
-              child: _ownTop(location)
-                  // The body's own MediaQuery (Builder), not the shell's:
-                  // the Scaffold has already made room for the keyboard
-                  // there. Built from the shell's, the keyboard came back
-                  // and the page made room for it a second time, squeezing
-                  // Mobiles, Repairs and Sales to a sliver under the search
-                  // box (owner's phone, 2026-12-13).
-                  ? Builder(
-                      builder: (body) => MediaQuery(
-                        data: MediaQuery.of(body)
-                            .removePadding(removeTop: true)
-                            .removeViewPadding(removeTop: true),
+          body: Column(
+            children: [
+              // Home has no app bar, so the space under the clock and battery
+              // is a solid strip here, and nothing below it can scroll into
+              // it (report 2 #18; SafeArea alone did not hold on the phone).
+              if (_ownTop(location))
+                Container(
+                  key: const Key('status-bar-strip'),
+                  // The page's header starts here, under the clock: white on
+                  // Mobiles (the owner's pick D), forest on the others.
+                  color: location == '/inventory/second-hand'
+                      ? GreenWhite.page
+                      : Forest.forest900,
+                  height: math.max(
+                    MediaQuery.viewPaddingOf(context).top,
+                    MediaQuery.paddingOf(context).top,
+                  ),
+                ),
+              const OfflineBanner(),
+              const _TourOffer(),
+              // Long-press the app icon: New repair, Buy phone, New bill, Scan.
+              const AppShortcuts(),
+              // The morning reminder and call-backs, kept up to date.
+              const ReminderScheduler(),
+              // The phone's home-screen widget, kept in step with Home.
+              const ShopWidgetSync(),
+              // An account with no name is asked for one, once per session.
+              const _AskName(),
+              // What a page under More is for, until "Got it".
+              PageIntro(location: location),
+              Expanded(
+                child: _ownTop(location)
+                    // The body's own MediaQuery (Builder), not the shell's:
+                    // the Scaffold has already made room for the keyboard
+                    // there. Built from the shell's, the keyboard came back
+                    // and the page made room for it a second time, squeezing
+                    // Mobiles, Repairs and Sales to a sliver under the search
+                    // box (owner's phone, 2026-12-13).
+                    ? Builder(
+                        builder: (body) {
+                          final data = MediaQuery.of(body)
+                              .removePadding(removeTop: true)
+                              .removeViewPadding(removeTop: true);
+                          // The room under a list stays the same while the
+                          // bar slides away, so the list never jumps.
+                          final room =
+                              data.padding.bottom +
+                              _kBarHeight * (1 - shown.value);
+                          return MediaQuery(
+                            data: data.copyWith(
+                              padding: data.padding.copyWith(
+                                bottom: room.roundToDouble(),
+                              ),
+                            ),
+                            child: child,
+                          );
+                        },
+                      )
+                    // The + stands above the bar at the right, where a page
+                    // with buttons of its own at the bottom (Customers' Add,
+                    // Search) would keep them under it; this band lifts the
+                    // page clear of it. The tab pages scroll on under the dock.
+                    : Padding(
+                        padding: EdgeInsets.only(
+                          // No + while the keyboard is up, so no room for it.
+                          bottom:
+                              _noDock(location) ||
+                                  MediaQuery.viewInsetsOf(context).bottom > 0
+                              ? 0
+                              : _kPlusOverhang,
+                        ),
                         child: child,
                       ),
-                    )
-                  // The + stands about half its height out of the dock. A
-                  // page with buttons of its own at the bottom (a job's
-                  // "Start the repair", Search) kept them under it; this
-                  // band lifts the page clear of it (seen on the phone,
-                  // 2026-12-08). The tab pages scroll on under the dock.
-                  : Padding(
-                      padding: EdgeInsets.only(
-                        bottom: _noDock(location) ? 0 : _kPlusOverhang,
-                      ),
-                      child: child,
-                    ),
-            ),
-          ],
-        ),
-        // On Home the dock floats over the page, which scrolls on under it
-        // with no band behind the dock (the design, 2026-12-07).
-        extendBody: _ownTop(location),
-        bottomNavigationBar: _noDock(location)
-            ? null
-            : _BottomBar(location: location),
-        // The + sits in the dock's empty middle slot, half above it.
-        floatingActionButton: _noDock(location)
-            ? null
-            : ActionDial(
-                // Each list page's + opens its own form; elsewhere the menu.
-                direct: switch (location) {
-                  '/inventory/second-hand' => QuickAction.purchase,
-                  '/service' => QuickAction.serviceOrder,
-                  '/sales' => QuickAction.sale,
-                  _ => null,
-                },
               ),
-        floatingActionButtonLocation: const _DockCentre(),
+            ],
+          ),
+          // The tab pages run on under the bar, so their lists' own bottom
+          // room (bar + 120) keeps the last row clear of the +.
+          extendBody: _ownTop(location),
+          bottomNavigationBar: _noDock(location)
+              ? null
+              : _SlidingBar(
+                  shown: shown,
+                  child: _BottomBar(location: location),
+                ),
+          // The + stands above the bar at the right (owner, 2026-12-15).
+          floatingActionButton: _noDock(location)
+              ? null
+              : SideButton(
+                  shown: shown,
+                  onBringBack: bringBack,
+                  child: ActionDial(
+                    // Each list page's + opens its own form; elsewhere the menu.
+                    direct: switch (location) {
+                      '/inventory/second-hand' => QuickAction.purchase,
+                      '/service' => QuickAction.serviceOrder,
+                      '/sales' => QuickAction.sale,
+                      _ => null,
+                    },
+                  ),
+                ),
+          floatingActionButtonLocation: const _AboveBarEnd(),
+        ),
       ),
     );
   }
 }
 
-/// How far the + (58 across, a 5 ring round it) stands above the dock's
-/// top edge, with a little air.
-const double _kPlusOverhang = 36;
+/// The gap between the + and the bar under it.
+const double _kPlusGap = 12;
 
-/// Where the + goes: the middle of the dock, its centre a little above the
-/// dock's own middle so it stands out of the bar.
-class _DockCentre extends FloatingActionButtonLocation {
-  const _DockCentre();
+/// The room the + takes above the bar.
+const double _kPlusOverhang = kActionButtonSize + _kPlusGap;
+
+/// Where the + goes: above the bar, at the right edge of the page.
+class _AboveBarEnd extends FloatingActionButtonLocation {
+  const _AboveBarEnd();
 
   @override
-  Offset getOffset(ScaffoldPrelayoutGeometry g) {
-    final x = (g.scaffoldSize.width - g.floatingActionButtonSize.width) / 2;
-    // contentBottom is the top of the bottom bar; the dock starts 6 below
-    // it. The +'s centre sits 4 above the dock's top edge.
-    final y = g.contentBottom + 6 - 4 - g.floatingActionButtonSize.height / 2;
-    return Offset(x, y);
+  Offset getOffset(ScaffoldPrelayoutGeometry g) => Offset(
+    // To the very edge: the button keeps its own margin, its tab has none.
+    g.scaffoldSize.width - g.floatingActionButtonSize.width,
+    // Up over a message fixed to the bar ("Saved · Open"), so its button
+    // can be tapped. A floating message already sits above the +.
+    g.contentBottom -
+        g.snackBarSize.height -
+        g.floatingActionButtonSize.height -
+        _kPlusGap,
+  );
+}
+
+/// The bar without the phone's own buttons under it: 68 and its top line.
+const double _kBarHeight = 69;
+
+/// The bar on its way off the bottom edge. Its room shrinks with it, which
+/// is what carries the +'s tab (and any message) down into its place.
+class _SlidingBar extends StatelessWidget {
+  const _SlidingBar({required this.shown, required this.child});
+
+  final Animation<double> shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final system = MediaQuery.paddingOf(context).bottom;
+    final full = _kBarHeight + system;
+    return AnimatedBuilder(
+      animation: shown,
+      child: child,
+      builder: (context, child) {
+        final t = shown.value;
+        return IgnorePointer(
+          ignoring: t < 0.5,
+          child: ExcludeSemantics(
+            excluding: t < 0.5,
+            child: SizedBox(
+              height: system + _kBarHeight * t,
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                minHeight: full,
+                maxHeight: full,
+                // Past the phone's own buttons too, and its shadow with it.
+                child: Transform.translate(
+                  offset: Offset(0, system * (1 - t)),
+                  child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -289,61 +370,42 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final own = _tabs.indexWhere((d) => AppShell._isActive(location, d.path));
-    // The floating pill, icons only (the owner's call, 2026-12-07): the open
-    // tab is a lime capsule round its icon. Names stay for screen readers
-    // and as a long-press tooltip. The middle slot is left empty for the +.
-    return ColoredBox(
-      color: AppShell._ownTop(location)
-          ? Colors.transparent
-          : Theme.of(context).scaffoldBackgroundColor,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-            child: Material(
-              key: const Key('nav-bar'),
-              color: Forest.dock,
-              shape: const StadiumBorder(),
-              child: SizedBox(
-                // 58: the design, ~10% smaller (owner's pick, 2026-12-07).
-                height: 58,
-                child: Padding(
-                  padding: const EdgeInsets.all(7),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, dest) in _tabs.indexed) ...[
-                        if (i == 2) const Spacer(),
-                        Expanded(
-                          child: _DockItem(
-                            key: Key('nav-${dest.path}'),
-                            icon: dest.icon,
-                            label: dest.labelIn(context.l10n),
-                            active: i == own,
-                            onTap: () => context.go(dest.path),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Behind the phone's own buttons: a plain strip in the page's
-          // colour, so on Home the page shows round the dock but not under
-          // the system buttons.
-          SizedBox(
-            width: double.infinity,
-            height: MediaQuery.paddingOf(context).bottom,
-            child: ColoredBox(
-              color: AppShell._ownTop(location)
-                  ? Forest.canvas
-                  : Colors.transparent,
-            ),
+    // A white bar joined to the bottom edge, each icon with its name under
+    // it (the owner's own drawing, 2026-12-15): the open tab's are green.
+    return Container(
+      key: const Key('nav-bar'),
+      decoration: const BoxDecoration(
+        color: GreenWhite.surface,
+        border: Border(top: BorderSide(color: GreenWhite.line)),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x0F000000),
+            blurRadius: 16,
+            offset: Offset(0, -4),
           ),
         ],
+      ),
+      // White on down behind the phone's own buttons.
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SizedBox(
+          height: 68,
+          child: Row(
+            children: [
+              for (final (i, dest) in _tabs.indexed)
+                Expanded(
+                  child: _DockItem(
+                    key: Key('nav-${dest.path}'),
+                    icon: dest.icon,
+                    label: dest.labelIn(context.l10n),
+                    active: i == own,
+                    onTap: () => context.go(dest.path),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -365,33 +427,51 @@ class _DockItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const dim = Color(0xB8F4F7F2);
     return Semantics(
       selected: active,
       button: true,
       label: label,
       excludeSemantics: true,
-      child: Tooltip(
-        message: label,
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          // The press every button has (owner, 2026-12-14).
-          child: PressDip(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              decoration: ShapeDecoration(
-                color: active ? Forest.lime : Colors.transparent,
-                shape: const StadiumBorder(),
+      child: InkWell(
+        onTap: onTap,
+        // The press every button has (owner, 2026-12-14). The whole quarter
+        // of the bar takes the tap.
+        child: PressDip(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                height: 30,
+                child: Icon(
+                  icon,
+                  size: 24,
+                  color: active ? GreenWhite.green : GreenWhite.inkMuted,
+                ),
               ),
-              alignment: Alignment.center,
-              child: Icon(
-                icon,
-                size: 24,
-                color: active ? Forest.forest900 : dim,
+              const SizedBox(height: 2),
+              // A long name, or big letters on the phone, shrinks to fit.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: SizedBox(
+                  height: 18,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        // The bright green is too light to read as words.
+                        color: active
+                            ? GreenWhite.greenInk
+                            : GreenWhite.inkMuted,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
