@@ -16,6 +16,7 @@ import '../../widgets/photo_strip.dart';
 import '../../../domain/common/money.dart';
 
 import '../../widgets/fact_icons.dart';
+import '../../widgets/next_when_full.dart';
 import '../../widgets/input_rules.dart';
 
 import 'package:provider/provider.dart';
@@ -627,31 +628,35 @@ class _ProductFormState extends State<ProductForm>
     container: true,
     child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextField(
-        textInputAction: lines == 1
-            ? TextInputAction.next
-            : TextInputAction.newline,
-        key: Key('product-$key'),
-        controller: _c[key],
-        keyboardType: keyboardFor(key) ?? keyboard,
-        textCapitalization: capitalizationFor(key),
-        maxLines: lines,
-        // The app-wide typing rule for this kind of box (input_rules.dart).
-        inputFormatters: inputRuleFor(key),
-        maxLength: maxDigitsFor(key),
-        decoration: InputDecoration(
-          // The same icon as on the record page.
-          // A product's name is a thing, not a person (report 2 #29).
-          prefixIcon: boxIcon(
-            key == 'name'
-                ? const Icon(SolarIconsOutline.boxMinimalistic)
-                : fieldIcon(key) == null
-                ? null
-                : Icon(fieldIcon(key)),
+      child: NextWhenFull(
+        digits: maxDigitsFor(key),
+        controller: _c[key]!,
+        child: TextField(
+          textInputAction: lines == 1
+              ? TextInputAction.next
+              : TextInputAction.newline,
+          key: Key('product-$key'),
+          controller: _c[key],
+          keyboardType: keyboardFor(key) ?? keyboard,
+          textCapitalization: capitalizationFor(key),
+          maxLines: lines,
+          // The app-wide typing rule for this kind of box (input_rules.dart).
+          inputFormatters: inputRuleFor(key),
+          maxLength: maxDigitsFor(key),
+          decoration: InputDecoration(
+            // The same icon as on the record page.
+            // A product's name is a thing, not a person (report 2 #29).
+            prefixIcon: boxIcon(
+              key == 'name'
+                  ? const Icon(SolarIconsOutline.boxMinimalistic)
+                  : fieldIcon(key) == null
+                  ? null
+                  : Icon(fieldIcon(key)),
+            ),
+            label: FieldLabel(label, required: required),
+            errorText: errors[key],
+            helperText: help,
           ),
-          label: FieldLabel(label, required: required),
-          errorText: errors[key],
-          helperText: help,
         ),
       ),
     ),

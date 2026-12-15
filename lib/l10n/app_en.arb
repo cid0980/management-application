@@ -3718,7 +3718,7 @@
   "@tourDoneTitle": {
     "description": "App tour"
   },
-  "tourDoneBody": "The ? buttons next to boxes explain each one. Start with the button you need most.",
+  "tourDoneBody": "The (i) buttons inside boxes explain each one. Start with the button you need most.",
   "@tourDoneBody": {
     "description": "App tour"
   },
@@ -3926,7 +3926,7 @@
   "@tourBuy1T": {
     "description": "App tour"
   },
-  "tourBuy1B": "Five short steps. Watch: the tour fills one in with practice data.",
+  "tourBuy1B": "Six short steps. Watch: the tour fills one in with practice data.",
   "@tourBuy1B": {
     "description": "App tour"
   },
@@ -10704,5 +10704,28 @@
     }
   },
   "nothingPaidYes": "Save as owed",
-  "nothingPaidNo": "Go back"
+  "nothingPaidNo": "Go back",
+  "benchNext": "After you save, choose the fault, the technician and the day.",
+  "addACost": "Add a cost",
+  "costWhatFor": "What it was for",
+  "costWhatExample": "e.g. Auto fare, cleaning",
+  "costWhatNeeded": "Say what it was for",
+  "phoneCostTitle": "What this phone cost",
+  "repairNamed": "Repair: {name}",
+  "@repairNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seeMoreDetails": "See more details ({count} more)",
+  "@seeMoreDetails": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "Show less"
 }

@@ -16,6 +16,7 @@ import '../../../domain/inventory/purchase_costing.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../widgets/next_when_full.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/empty_state.dart';
 import '../../theme/app_theme.dart';
@@ -1581,18 +1582,25 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
       int lines = 1,
     }) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: TextField(
-        textInputAction: lines == 1
-            ? TextInputAction.next
-            : TextInputAction.newline,
-        key: Key('shop-$key'),
+      child: NextWhenFull(
+        digits: maxDigitsFor(key),
         controller: c,
-        keyboardType: keyboardFor(key) ?? keyboard,
-        textCapitalization: capitalizationFor(key),
-        maxLines: lines,
-        inputFormatters: inputRuleFor(key),
-        maxLength: maxDigitsFor(key),
-        decoration: InputDecoration(labelText: label, errorText: _errors[key]),
+        child: TextField(
+          textInputAction: lines == 1
+              ? TextInputAction.next
+              : TextInputAction.newline,
+          key: Key('shop-$key'),
+          controller: c,
+          keyboardType: keyboardFor(key) ?? keyboard,
+          textCapitalization: capitalizationFor(key),
+          maxLines: lines,
+          inputFormatters: inputRuleFor(key),
+          maxLength: maxDigitsFor(key),
+          decoration: InputDecoration(
+            labelText: label,
+            errorText: _errors[key],
+          ),
+        ),
       ),
     );
     return _Section(

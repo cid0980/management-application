@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/next_when_full.dart';
 import '../../widgets/input_rules.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/language_memory.dart';
@@ -173,18 +174,22 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
                 }),
               ),
               const SizedBox(height: 12),
-              TextField(
-                textInputAction: TextInputAction.next,
-                key: const Key('shop-phone'),
+              NextWhenFull(
+                digits: kPhoneDigits,
                 controller: _phone,
-                keyboardType: TextInputType.phone,
-                inputFormatters: phoneInput(),
-                maxLength: kPhoneDigits,
-                decoration: InputDecoration(
-                  labelText: context.l10n.shopPhone,
-                  errorText: _fieldErrors['phone'],
+                child: TextField(
+                  textInputAction: TextInputAction.next,
+                  key: const Key('shop-phone'),
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: phoneInput(),
+                  maxLength: kPhoneDigits,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.shopPhone,
+                    errorText: _fieldErrors['phone'],
+                  ),
+                  onChanged: (_) => setState(() {}),
                 ),
-                onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 12),
               AddressFields(controller: _address, keyPrefix: 'shop-address'),

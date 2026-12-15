@@ -3225,7 +3225,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourDoneBody =>
-      'बॉक्स के पास वाले ? बटन हर चीज़ समझाते हैं। जो बटन सबसे ज़्यादा चाहिए, वहीं से शुरू करें।';
+      'बॉक्स के अंदर वाले (i) बटन हर चीज़ समझाते हैं। जो बटन सबसे ज़्यादा चाहिए, वहीं से शुरू करें।';
 
   @override
   String get tourSkip => 'छोड़ें';
@@ -3393,7 +3393,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tourBuy1T => 'फ़ोन ख़रीदना';
 
   @override
-  String get tourBuy1B => 'पाँच छोटे क़दम। देखिए: टूर अभ्यास डेटा से एक भरेगा।';
+  String get tourBuy1B => 'छह छोटे क़दम। देखिए: टूर अभ्यास डेटा से एक भरेगा।';
 
   @override
   String get tourBuy2T => '1 · बेचने वाला';
@@ -9419,4 +9419,35 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get nothingPaidNo => 'वापस जाएँ';
+
+  @override
+  String get benchNext => 'सेव के बाद ख़राबी, टेक्नीशियन और दिन चुनें।';
+
+  @override
+  String get addACost => 'ख़र्च जोड़ें';
+
+  @override
+  String get costWhatFor => 'किस चीज़ का ख़र्च';
+
+  @override
+  String get costWhatExample => 'जैसे ऑटो किराया, सफ़ाई';
+
+  @override
+  String get costWhatNeeded => 'बताएँ कि ख़र्च किस चीज़ का था';
+
+  @override
+  String get phoneCostTitle => 'इस फ़ोन की लागत';
+
+  @override
+  String repairNamed(String name) {
+    return 'मरम्मत: $name';
+  }
+
+  @override
+  String seeMoreDetails(int count) {
+    return 'और देखें ($count और)';
+  }
+
+  @override
+  String get showLess => 'कम दिखाएँ';
 }

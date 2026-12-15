@@ -5743,7 +5743,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'The ? buttons next to boxes explain each one. Start with the button you need most.'**
+  /// **'The (i) buttons inside boxes explain each one. Start with the button you need most.'**
   String get tourDoneBody;
 
   /// App tour
@@ -6043,7 +6043,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Five short steps. Watch: the tour fills one in with practice data.'**
+  /// **'Six short steps. Watch: the tour fills one in with practice data.'**
   String get tourBuy1B;
 
   /// App tour
@@ -16286,6 +16286,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go back'**
   String get nothingPaidNo;
+
+  /// No description provided for @benchNext.
+  ///
+  /// In en, this message translates to:
+  /// **'After you save, choose the fault, the technician and the day.'**
+  String get benchNext;
+
+  /// No description provided for @addACost.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cost'**
+  String get addACost;
+
+  /// No description provided for @costWhatFor.
+  ///
+  /// In en, this message translates to:
+  /// **'What it was for'**
+  String get costWhatFor;
+
+  /// No description provided for @costWhatExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Auto fare, cleaning'**
+  String get costWhatExample;
+
+  /// No description provided for @costWhatNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what it was for'**
+  String get costWhatNeeded;
+
+  /// No description provided for @phoneCostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What this phone cost'**
+  String get phoneCostTitle;
+
+  /// No description provided for @repairNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair: {name}'**
+  String repairNamed(String name);
+
+  /// No description provided for @seeMoreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See more details ({count} more)'**
+  String seeMoreDetails(int count);
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
 }
 
 class _AppLocalizationsDelegate

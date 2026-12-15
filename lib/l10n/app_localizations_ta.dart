@@ -3287,7 +3287,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourDoneBody =>
-      'பெட்டிகளுக்கு அருகிலுள்ள ? பொத்தான்கள் ஒவ்வொன்றையும் விளக்கும். உங்களுக்கு அதிகம் தேவையான பொத்தானிலிருந்து தொடங்குங்கள்.';
+      'பெட்டிகளுக்குள் உள்ள (i) பொத்தான்கள் ஒவ்வொன்றையும் விளக்கும். உங்களுக்கு அதிகம் தேவையான பொத்தானிலிருந்து தொடங்குங்கள்.';
 
   @override
   String get tourSkip => 'தவிர்';
@@ -3459,7 +3459,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourBuy1B =>
-      'ஐந்து சிறிய படிகள். பாருங்கள்: பயிற்சித் தகவலுடன் ஒன்று நிரப்பப்படும்.';
+      'ஆறு சிறிய படிகள். பாருங்கள்: பயிற்சித் தகவலுடன் ஒன்று நிரப்பப்படும்.';
 
   @override
   String get tourBuy2T => '1 · விற்பவர்';
@@ -9574,4 +9574,36 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get nothingPaidNo => 'திரும்பிச் செல்';
+
+  @override
+  String get benchNext =>
+      'சேமித்த பின் பழுது, தொழில்நுட்பர், நாளைத் தேர்வு செய்யுங்கள்.';
+
+  @override
+  String get addACost => 'செலவைச் சேர்';
+
+  @override
+  String get costWhatFor => 'எதற்கான செலவு';
+
+  @override
+  String get costWhatExample => 'எ.கா. ஆட்டோ கட்டணம், சுத்தம்';
+
+  @override
+  String get costWhatNeeded => 'எதற்கான செலவு என்று சொல்லுங்கள்';
+
+  @override
+  String get phoneCostTitle => 'இந்த போனுக்கான செலவு';
+
+  @override
+  String repairNamed(String name) {
+    return 'பழுது: $name';
+  }
+
+  @override
+  String seeMoreDetails(int count) {
+    return 'மேலும் பார்க்க (இன்னும் $count)';
+  }
+
+  @override
+  String get showLess => 'குறைவாகக் காட்டு';
 }

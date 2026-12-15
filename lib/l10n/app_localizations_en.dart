@@ -3337,7 +3337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourDoneBody =>
-      'The ? buttons next to boxes explain each one. Start with the button you need most.';
+      'The (i) buttons inside boxes explain each one. Start with the button you need most.';
 
   @override
   String get tourSkip => 'Skip';
@@ -3508,7 +3508,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourBuy1B =>
-      'Five short steps. Watch: the tour fills one in with practice data.';
+      'Six short steps. Watch: the tour fills one in with practice data.';
 
   @override
   String get tourBuy2T => '1 · Seller';
@@ -9656,4 +9656,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nothingPaidNo => 'Go back';
+
+  @override
+  String get benchNext =>
+      'After you save, choose the fault, the technician and the day.';
+
+  @override
+  String get addACost => 'Add a cost';
+
+  @override
+  String get costWhatFor => 'What it was for';
+
+  @override
+  String get costWhatExample => 'e.g. Auto fare, cleaning';
+
+  @override
+  String get costWhatNeeded => 'Say what it was for';
+
+  @override
+  String get phoneCostTitle => 'What this phone cost';
+
+  @override
+  String repairNamed(String name) {
+    return 'Repair: $name';
+  }
+
+  @override
+  String seeMoreDetails(int count) {
+    return 'See more details ($count more)';
+  }
+
+  @override
+  String get showLess => 'Show less';
 }

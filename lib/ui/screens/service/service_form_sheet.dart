@@ -13,6 +13,7 @@ import '../../widgets/new_option.dart';
 
 import '../../../domain/common/money.dart';
 
+import '../../widgets/next_when_full.dart';
 import '../../widgets/input_rules.dart';
 
 import 'package:provider/provider.dart';
@@ -1342,30 +1343,34 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     container: true,
     child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextField(
-        textInputAction: lines == 1
-            ? TextInputAction.next
-            : TextInputAction.newline,
-        key: Key('service-$key'),
-        controller: _c[key],
-        keyboardType: keyboardFor(key) ?? keyboard,
-        textCapitalization: capitalizationFor(key),
-        maxLines: lines,
-        // The app-wide typing rule for this kind of box (input_rules.dart).
-        inputFormatters: inputRuleFor(key),
-        maxLength: maxDigitsFor(key),
-        decoration: InputDecoration(
-          label: FieldLabel(label, required: required),
-          // A search over the chips under it (the boards, 2026-12-08).
-          hintText: search,
-          prefixIcon: boxIcon(
-            search == null
-                ? null
-                : const Icon(SolarIconsOutline.magnifier, size: 20),
+      child: NextWhenFull(
+        digits: maxDigitsFor(key),
+        controller: _c[key]!,
+        child: TextField(
+          textInputAction: lines == 1
+              ? TextInputAction.next
+              : TextInputAction.newline,
+          key: Key('service-$key'),
+          controller: _c[key],
+          keyboardType: keyboardFor(key) ?? keyboard,
+          textCapitalization: capitalizationFor(key),
+          maxLines: lines,
+          // The app-wide typing rule for this kind of box (input_rules.dart).
+          inputFormatters: inputRuleFor(key),
+          maxLength: maxDigitsFor(key),
+          decoration: InputDecoration(
+            label: FieldLabel(label, required: required),
+            // A search over the chips under it (the boards, 2026-12-08).
+            hintText: search,
+            prefixIcon: boxIcon(
+              search == null
+                  ? null
+                  : const Icon(SolarIconsOutline.magnifier, size: 20),
+            ),
+            errorText: errors[key],
+            helperText: help,
+            suffixIcon: boxIcon(suffix),
           ),
-          errorText: errors[key],
-          helperText: help,
-          suffixIcon: boxIcon(suffix),
         ),
       ),
     ),

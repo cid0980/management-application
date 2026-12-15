@@ -8,6 +8,7 @@ import '../../../domain/customers/id_proof.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/next_when_full.dart';
 import '../../widgets/input_rules.dart';
 import '../../../domain/common/phone.dart';
 import '../../../data/customer_repository.dart';
@@ -355,22 +356,26 @@ class _CustomerFormState extends State<CustomerForm>
     container: true,
     child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextField(
-        textInputAction: lines == 1
-            ? TextInputAction.next
-            : TextInputAction.newline,
-        key: Key('customer-$key'),
-        controller: _c[key],
-        keyboardType: keyboardFor(key) ?? keyboard,
-        textCapitalization: capitalizationFor(key),
-        maxLines: lines,
-        // The app-wide typing rule for this kind of box (input_rules.dart).
-        inputFormatters: inputRuleFor(key),
-        maxLength: maxDigitsFor(key),
-        decoration: InputDecoration(
-          label: FieldLabel(label, required: required),
-          errorText: errors[key],
-          helperText: help,
+      child: NextWhenFull(
+        digits: maxDigitsFor(key),
+        controller: _c[key]!,
+        child: TextField(
+          textInputAction: lines == 1
+              ? TextInputAction.next
+              : TextInputAction.newline,
+          key: Key('customer-$key'),
+          controller: _c[key],
+          keyboardType: keyboardFor(key) ?? keyboard,
+          textCapitalization: capitalizationFor(key),
+          maxLines: lines,
+          // The app-wide typing rule for this kind of box (input_rules.dart).
+          inputFormatters: inputRuleFor(key),
+          maxLength: maxDigitsFor(key),
+          decoration: InputDecoration(
+            label: FieldLabel(label, required: required),
+            errorText: errors[key],
+            helperText: help,
+          ),
         ),
       ),
     ),

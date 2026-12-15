@@ -10,6 +10,7 @@ import '../../l10n/rule_messages.dart';
 import '../theme/app_theme.dart';
 import 'address_fields.dart';
 import 'busy_button.dart';
+import 'next_when_full.dart';
 import 'input_rules.dart';
 import 'save_guard.dart';
 import 'shop_ui.dart' show FieldLabel;
@@ -310,15 +311,19 @@ class _CustomerPickerState extends State<CustomerPicker> {
           decoration: InputDecoration(labelText: l10n.name),
         ),
         const SizedBox(height: 10),
-        TextField(
-          key: Key('$k-customerPhone'),
+        NextWhenFull(
+          digits: kPhoneDigits,
           controller: widget.phoneController,
-          keyboardType: TextInputType.phone,
-          inputFormatters: phoneInput(),
-          maxLength: kPhoneDigits,
-          decoration: InputDecoration(
-            label: FieldLabel(l10n.phoneNumber, required: widget.required),
-            errorText: widget.errorText,
+          child: TextField(
+            key: Key('$k-customerPhone'),
+            controller: widget.phoneController,
+            keyboardType: TextInputType.phone,
+            inputFormatters: phoneInput(),
+            maxLength: kPhoneDigits,
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.phoneNumber, required: widget.required),
+              errorText: widget.errorText,
+            ),
           ),
         ),
         if (widget.addressController != null)
@@ -453,16 +458,20 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
               ),
             ),
             const SizedBox(height: 10),
-            TextField(
-              key: Key('$k-new-phone'),
+            NextWhenFull(
+              digits: kPhoneDigits,
               controller: _phone,
-              textInputAction: TextInputAction.next,
-              keyboardType: TextInputType.phone,
-              inputFormatters: phoneInput(),
-              maxLength: kPhoneDigits,
-              decoration: InputDecoration(
-                labelText: l10n.phoneNumber,
-                errorText: _errors['phone'],
+              child: TextField(
+                key: Key('$k-new-phone'),
+                controller: _phone,
+                textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.phone,
+                inputFormatters: phoneInput(),
+                maxLength: kPhoneDigits,
+                decoration: InputDecoration(
+                  labelText: l10n.phoneNumber,
+                  errorText: _errors['phone'],
+                ),
               ),
             ),
             const SizedBox(height: 4),
