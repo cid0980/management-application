@@ -1930,6 +1930,30 @@ class _PurchaseFormState extends State<PurchaseForm>
             context.l10n.helpGradeDetails,
             errors,
           ),
+          // The shop's own list under the box, as RAM and storage have: a tap
+          // puts one in the box, another tap takes it out. More than one.
+          ToggleRow(
+            values: _accessoryList.values,
+            picked: {
+              for (final v in _accessoryList.values)
+                if (_accessoryParts.any(
+                  (p) => normalizeOption(p) == normalizeOption(v),
+                ))
+                  v,
+            },
+            keyPrefix: 'purchase-accessory',
+            onToggle: (v, on) => _pick(kAccessories, _accessoriesWith(v, on)),
+            onAdd: (v) {
+              // Commas part one accessory from the next in the box.
+              final name = v.replaceAll(',', ' ').trim();
+              if (name.isEmpty) return;
+              _addToList(
+                kAccessories,
+                _accessoriesWith(name, true),
+                () => _settings.addOption(OptionKind.accessories, name),
+              );
+            },
+          ),
         ] else
           _field(
             kConditionDescription,
@@ -2509,6 +2533,22 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// first save files one.
   OptionSet get _ram => _orDefault(OptionKind.ram, kDefaultRam);
   OptionSet get _rom => _orDefault(OptionKind.rom, kDefaultRom);
+
+  OptionSet get _accessoryList => _shopSettings.list(OptionKind.accessories);
+
+  /// What the accessories box holds, one by one.
+  List<String> get _accessoryParts => [
+    for (final p in _c[kAccessories]!.text.split(','))
+      if (p.trim().isNotEmpty) p.trim(),
+  ];
+
+  /// The box's words with [value] in or out; anything typed by hand stays.
+  String _accessoriesWith(String value, bool on) {
+    final rest = _accessoryParts.where(
+      (p) => normalizeOption(p) != normalizeOption(value),
+    );
+    return [...rest, if (on) value].join(', ');
+  }
 
   OptionSet _orDefault(OptionKind kind, List<String> fallback) {
     final list = _shopSettings.list(kind);

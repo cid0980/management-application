@@ -472,6 +472,30 @@ void main() {
       expect(find.text('Faults: Wi-Fi'), findsOneWidget);
     });
 
+    testWidgets('accessories: a tap puts one in the box, another takes it out, '
+        'and what was typed stays', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await fill(tester, 'accessories', 'Pouch, box');
+      await tester.pumpAndSettle();
+      final box = find.byKey(const Key('purchase-accessories'));
+      String typed() => tester.widget<TextField>(box).controller!.text;
+      FilterChip chip(String v) => tester.widget<FilterChip>(
+        find.byKey(Key('option-purchase-accessory-$v')),
+      );
+      // Typed in any case, it is still the one on the list.
+      expect(chip('Box').selected, isTrue);
+      expect(chip('Charger').selected, isFalse);
+
+      await tapKey(tester, 'option-purchase-accessory-Charger');
+      expect(typed(), 'Pouch, box, Charger');
+      await tapKey(tester, 'option-purchase-accessory-Box');
+      expect(typed(), 'Pouch, Charger');
+
+      await tapText(tester, 'Save');
+      expect(store.devices.single.gradeDetails[kAccessories], 'Pouch, Charger');
+    });
+
     testWidgets('an iPhone gets the iCloud check', (tester) async {
       await pumpForm(tester);
       await fill(tester, 'brand', 'Apple');
