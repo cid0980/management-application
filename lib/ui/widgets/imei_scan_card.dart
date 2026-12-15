@@ -6,6 +6,7 @@ import '../../domain/devices/tac_registry.dart';
 import '../../domain/inventory/imei.dart';
 import '../../l10n/l10n.dart';
 import 'imei_scan.dart';
+import '../theme/form_look.dart';
 
 /// WHAT THE SCAN AT THE TOP OF A FORM FOUND
 ///
@@ -136,6 +137,7 @@ class ImeiScanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final look = context.look;
     return ListenableBuilder(
       listenable: status,
       builder: (context, _) {
@@ -148,12 +150,12 @@ class ImeiScanCard extends StatelessWidget {
           result = Row(
             key: const Key('imei-top-result'),
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Color(0xFF9FE870),
+                  color: look.brandMark,
                 ),
               ),
               const SizedBox(width: 8),
@@ -192,7 +194,9 @@ class ImeiScanCard extends StatelessWidget {
                   child: TextButton(
                     key: const Key('imei-top-use'),
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF9FE870),
+                      foregroundColor: look.greenWhite
+                          ? look.onBrandPill
+                          : look.brandMark,
                     ),
                     onPressed: _useTable,
                     child: Text(l10n.imeiTopUse),
@@ -205,29 +209,29 @@ class ImeiScanCard extends StatelessWidget {
             scanned && status.imei.length == 15 && !passesLuhn(status.imei);
         // Sheet 1 (owner's pick, 2026-12-08): a forest row at the top of
         // the form — the scanner mark, what it does, a lime Scan pill.
-        const onForest = Color(0xFFF4F7F2);
-        const muted = Color(0xB8F4F7F2);
+        final onForest = look.onBrand;
+        final muted = look.onBrandMuted;
         return Container(
           key: const Key('imei-top-card'),
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           decoration: BoxDecoration(
-            color: const Color(0xFF102418),
+            color: look.brand,
             borderRadius: BorderRadius.circular(16),
           ),
           child: DefaultTextStyle.merge(
-            style: const TextStyle(color: onForest),
+            style: TextStyle(color: onForest),
             child: IconTheme.merge(
-              data: const IconThemeData(color: onForest),
+              data: IconThemeData(color: onForest),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         SolarIconsOutline.qrCode,
                         size: 24,
-                        color: Color(0xFF9FE870),
+                        color: look.brandMark,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -261,8 +265,8 @@ class ImeiScanCard extends StatelessWidget {
                       FilledButton(
                         key: const Key('imei-scan-top'),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF9FE870),
-                          foregroundColor: const Color(0xFF102418),
+                          backgroundColor: look.brandPill,
+                          foregroundColor: look.onBrandPill,
                           shape: const StadiumBorder(),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           minimumSize: const Size(0, 36),
@@ -283,7 +287,13 @@ class ImeiScanCard extends StatelessWidget {
                       Text(
                         l10n.imeiTopCheckDigit,
                         key: const Key('imei-top-digit'),
-                        style: const TextStyle(color: Color(0xFFFCA5A5)),
+                        style: TextStyle(
+                          // Pale red cannot be read on the bright green.
+                          color: look.greenWhite
+                              ? look.onBrand
+                              : const Color(0xFFFCA5A5),
+                          fontWeight: look.greenWhite ? FontWeight.w700 : null,
+                        ),
                       ),
                     ],
                   ],

@@ -83,6 +83,7 @@ import '../../widgets/busy.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/date_sheet.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../theme/form_look.dart';
 
 /// THE PURCHASE FORM
 ///
@@ -153,12 +154,14 @@ Future<void> openPurchaseSheet(
       ],
       child: FractionallySizedBox(
         heightFactor: 0.95,
-        child: PurchaseForm(
-          existing: existing,
-          prefill: seller == null ? prefill : null,
-          sameSellerAs: seller,
-          fromRepair: seller == null ? fromRepair : null,
-          repairNote: repairNote,
+        child: GreenWhiteForm(
+          child: PurchaseForm(
+            existing: existing,
+            prefill: seller == null ? prefill : null,
+            sameSellerAs: seller,
+            fromRepair: seller == null ? fromRepair : null,
+            repairNote: repairNote,
+          ),
         ),
       ),
     ),
@@ -1155,110 +1158,106 @@ class _PurchaseFormState extends State<PurchaseForm>
         ),
       ),
       // A white bar under the form, as on the boards.
-      bottomNavigationBar: ColoredBox(
-        color: AppTheme.surface,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: !last
-                ? Row(
-                    children: [
-                      if (_step > 0) ...[
-                        FormBackCircle(onPressed: () => _goTo(_step - 1)),
-                        const SizedBox(width: 12),
-                      ],
-                      Expanded(
-                        child: FilledButton(
-                          key: const Key('wizard-next'),
-                          style: _wide,
-                          onPressed: _next,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  context.l10n.wizNextTo(labels[_step + 1]),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              // A chevron, as on the boards.
-                              const Icon(
-                                SolarIconsOutline.altArrowRight,
-                                size: 18,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Option B on the design canvas (owner, 2026-12-14):
-                      // the main one across the width, the rest in one
-                      // even row under it. Every button kept.
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          style: _wide,
-                          onPressed: () => _save(printLabel: true),
-                          icon: const Icon(SolarIconsOutline.printer, size: 20),
-                          label: Text(context.l10n.saveAndPrintLabel),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
+      bottomNavigationBar: FormFooter(
+        child: !last
+            ? Row(
+                children: [
+                  if (_step > 0) ...[
+                    FormBackCircle(size: 56, onPressed: () => _goTo(_step - 1)),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: FilledButton(
+                      key: const Key('wizard-next'),
+                      style: _wide,
+                      onPressed: _next,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          FormBackCircle(onPressed: () => _goTo(_step - 1)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton(
-                              style: _outlinePill,
-                              onPressed: () => _save(printLabel: false),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(context.l10n.save),
-                              ),
+                          Flexible(
+                            child: Text(
+                              context.l10n.wizNextTo(labels[_step + 1]),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          // The same person is selling more than one phone.
-                          if (widget.existing == null) ...[
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Tooltip(
-                                message: context.l10n.wizSaveBuyAnother,
-                                child: OutlinedButton(
-                                  key: const Key('purchase-save-another'),
-                                  style: _outlinePill,
-                                  onPressed: () =>
-                                      _save(printLabel: true, another: true),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          SolarIconsOutline.addCircle,
-                                          size: 18,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Text(context.l10n.wizBuyAnother),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                          const SizedBox(width: 6),
+                          // A chevron, as on the boards.
+                          const Icon(SolarIconsOutline.altArrowRight, size: 18),
                         ],
                       ),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Option B on the design canvas (owner, 2026-12-14):
+                  // the main one across the width, the rest in one
+                  // even row under it. Every button kept.
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      style: _wide,
+                      onPressed: () => _save(printLabel: true),
+                      icon: const Icon(SolarIconsOutline.printer, size: 20),
+                      label: Text(context.l10n.saveAndPrintLabel),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      FormBackCircle(onPressed: () => _goTo(_step - 1)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton(
+                          style: _outlinePill,
+                          onPressed: () => _save(printLabel: false),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(context.l10n.save),
+                          ),
+                        ),
+                      ),
+                      // The same person is selling more than one phone.
+                      if (widget.existing == null) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 2,
+                          child: Tooltip(
+                            message: context.l10n.wizSaveBuyAnother,
+                            child: OutlinedButton(
+                              key: const Key('purchase-save-another'),
+                              style: _outlinePill.copyWith(
+                                padding: const WidgetStatePropertyAll(
+                                  EdgeInsets.symmetric(horizontal: 8),
+                                ),
+                              ),
+                              onPressed: () =>
+                                  _save(printLabel: true, another: true),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      SolarIconsOutline.addCircle,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(context.l10n.wizBuyAnother),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-          ),
-        ),
+                ],
+              ),
       ),
     );
   }
@@ -1812,7 +1811,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             decoration: BoxDecoration(
               color: AppTheme.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppTheme.fieldBorder),
+              border: Border.all(color: context.look.line),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1830,8 +1829,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                   ),
                 ),
                 for (final (n, item) in entry.value.indexed) ...[
-                  if (n > 0)
-                    const Divider(height: 1, color: AppTheme.fieldBorder),
+                  if (n > 0) Divider(height: 1, color: context.look.line),
                   _CheckTile(
                     item: item,
                     label: checklistLabel(context, item.key, item.label),
@@ -1997,21 +1995,21 @@ class _PurchaseFormState extends State<PurchaseForm>
               : '${rupees(h.paidLow)}–${rupees(h.paidHigh)}';
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Card(
+            child: DefaultTextStyle.merge(
               key: const Key('price-history'),
-              margin: EdgeInsets.zero,
-              color: Theme.of(context).colorScheme.secondaryContainer,
-              child: ListTile(
-                leading: const Icon(SolarIconsOutline.history),
-                title: Text(context.l10n.pricePaidBefore(h.bought, paid)),
-                subtitle: h.soldAverage == null
-                    ? null
-                    : Text(
-                        context.l10n.priceSoldBefore(
-                          h.sold,
-                          rupees(h.soldAverage),
-                        ),
+              style: TextStyle(fontSize: 12.5, color: context.look.inkMuted),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.l10n.pricePaidBefore(h.bought, paid)),
+                  if (h.soldAverage != null)
+                    Text(
+                      context.l10n.priceSoldBefore(
+                        h.sold,
+                        rupees(h.soldAverage),
                       ),
+                    ),
+                ],
               ),
             ),
           );
@@ -2060,7 +2058,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                 ),
                 key: const Key('purchase-balance'),
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
+                  color: context.shopColors.wait,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -2142,16 +2140,25 @@ class _PurchaseFormState extends State<PurchaseForm>
                       rupees(_repairs[i].amount),
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
-                  IconButton(
-                    tooltip: context.l10n.remove,
-                    icon: Icon(
-                      SolarIconsOutline.trashBinMinimalistic,
-                      color: context.shopColors.stop,
+                  Tooltip(
+                    message: context.l10n.remove,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: context.shopColors.stop,
+                        backgroundColor: Colors.transparent,
+                        side: BorderSide.none,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      icon: const Icon(
+                        SolarIconsOutline.trashBinMinimalistic,
+                        size: 18,
+                      ),
+                      label: Text(context.l10n.remove),
+                      onPressed: () {
+                        setState(() => _repairs.removeAt(i));
+                        _recompute();
+                      },
                     ),
-                    onPressed: () {
-                      setState(() => _repairs.removeAt(i));
-                      _recompute();
-                    },
                   ),
                 ],
               ),
@@ -2811,9 +2818,7 @@ class _SellerFieldState extends State<_SellerField> {
                                 theme.colorScheme.secondaryContainer,
                             child: Text(
                               matches[i].initials,
-                              style: TextStyle(
-                                color: theme.colorScheme.primary,
-                              ),
+                              style: TextStyle(color: context.look.accentInk),
                             ),
                           ),
                           title: Text(
@@ -2868,7 +2873,7 @@ class _SellerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.borderSubtle),
+        border: Border.all(color: context.look.stepOff),
       ),
       child: Row(
         children: [
@@ -2894,7 +2899,7 @@ class _SellerCard extends StatelessWidget {
                     context.l10n.sellerSoldBefore(soldBefore),
                     key: const Key('seller-sold-before'),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppTheme.primary,
+                      color: context.look.accentInk,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -3018,10 +3023,7 @@ class _NewCustomerState extends State<_NewCustomer> {
           children: [
             Row(
               children: [
-                Icon(
-                  SolarIconsOutline.userPlus,
-                  color: theme.colorScheme.primary,
-                ),
+                Icon(SolarIconsOutline.userPlus, color: context.look.accentInk),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -3130,7 +3132,9 @@ class _CheckTile extends StatelessWidget {
     Widget answer(String text, bool forGood) {
       final on = passed == forGood;
       return Material(
-        color: on ? (forGood ? AppTheme.text : c.stop) : Colors.transparent,
+        color: on
+            ? (forGood ? context.look.picked : c.stop)
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           key: on ? null : Key('check-${item.key}-${passed ? 'no' : 'yes'}'),
@@ -3164,7 +3168,7 @@ class _CheckTile extends StatelessWidget {
     final track = Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFF2EC),
+        color: context.look.track,
         borderRadius: BorderRadius.circular(17),
       ),
       child: Row(
@@ -3264,7 +3268,7 @@ class _GradePicker extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppTheme.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.fieldBorder),
+            border: Border.all(color: context.look.line),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -3277,7 +3281,9 @@ class _GradePicker extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: shown == kGradeA || shown == kGradeB
-                          ? AppTheme.lime
+                          ? (context.look.greenWhite
+                                ? context.look.brand
+                                : AppTheme.lime)
                           : colourOf(shown),
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -3287,7 +3293,9 @@ class _GradePicker extends StatelessWidget {
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
                         color: shown == kGradeA || shown == kGradeB
-                            ? AppTheme.text
+                            ? (context.look.greenWhite
+                                  ? context.look.onBrand
+                                  : AppTheme.text)
                             : Colors.white,
                       ),
                     ),
@@ -3331,7 +3339,7 @@ class _GradePicker extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF2EC),
+                  color: context.look.track,
                   borderRadius: BorderRadius.circular(22),
                 ),
                 child: Row(
@@ -3340,7 +3348,7 @@ class _GradePicker extends StatelessWidget {
                       Expanded(
                         child: Material(
                           color: shown == g
-                              ? AppTheme.text
+                              ? context.look.picked
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(19),
                           child: InkWell(
@@ -3700,6 +3708,33 @@ class _PhotoGridState extends State<_PhotoGrid> {
             ),
           ),
         );
+    Widget worded(Key k, String words, Color color, VoidCallback onTap) =>
+        Material(
+          color: Colors.white.withValues(alpha: 0.94),
+          shape: StadiumBorder(side: BorderSide(color: context.look.line)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: k,
+            onTap: onTap,
+            child: Container(
+              height: 34,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  words,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
     final radius = BorderRadius.circular(16);
     // The empty slot: its name in the middle, under a camera.
     final empty = Center(
@@ -3776,7 +3811,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
                           ? theme.colorScheme.error
                           : isRequired
                           ? AppTheme.text
-                          : const Color(0xFF9AA79E),
+                          : context.look.dash,
                       radius: 16,
                       width: wrong || isRequired ? 2 : 1.5,
                     ),
@@ -3805,7 +3840,37 @@ class _PhotoGridState extends State<_PhotoGrid> {
               ),
             ),
           ),
-          if (has && !busy)
+          // A big tile has room for the two buttons' names (the boards).
+          if (has && !busy && !small)
+            Positioned(
+              left: 6,
+              right: 6,
+              bottom: 6,
+              child: Row(
+                children: [
+                  if (widget.pick != null) ...[
+                    Expanded(
+                      child: worded(
+                        Key('$prefix-${keys[i]}-retake'),
+                        l10n.photoRetake,
+                        AppTheme.text,
+                        () => _take(i, retake: true),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Expanded(
+                    child: worded(
+                      Key('$prefix-${keys[i]}-remove'),
+                      l10n.remove,
+                      c.stop,
+                      () => widget.onChanged(i, ''),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (has && !busy && small)
             Positioned(
               top: 6,
               right: 6,
@@ -3834,10 +3899,11 @@ class _PhotoGridState extends State<_PhotoGrid> {
           if (real && !busy)
             Positioned(
               left: 6,
-              bottom: 6,
+              top: small ? null : 6,
+              bottom: small ? 6 : null,
               right: 6,
               child: Align(
-                alignment: Alignment.bottomLeft,
+                alignment: small ? Alignment.bottomLeft : Alignment.topLeft,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -4192,7 +4258,7 @@ class _MoreDetails extends StatelessWidget {
         color: Forest.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFDDE3D8)),
+          side: BorderSide(color: context.look.line),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -4293,12 +4359,23 @@ class _ProfitLine extends StatelessWidget {
     final margin = costing.expectedMargin;
     // Board Buy-4: a dark card, the profit big in lime (a loss in soft red)
     // and the sum behind it small underneath.
-    const soft = Color(0xFFC9D3CB);
-    final figure = loss ? const Color(0xFFFF9A8F) : AppTheme.lime;
+    // On the green and white form: a green card, or a red one for a loss,
+    // with white words.
+    final look = context.look;
+    final soft = look.greenWhite ? look.onBrand : const Color(0xFFC9D3CB);
+    final figure = look.greenWhite
+        ? look.onBrand
+        : loss
+        ? const Color(0xFFFF9A8F)
+        : AppTheme.lime;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 14),
       decoration: BoxDecoration(
-        color: AppTheme.text,
+        color: !look.greenWhite
+            ? AppTheme.text
+            : loss
+            ? context.shopColors.stop
+            : look.brand,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -4315,7 +4392,7 @@ class _ProfitLine extends StatelessWidget {
               Expanded(
                 child: Text(
                   loss ? context.l10n.lossTitle : context.l10n.profitTitle,
-                  style: const TextStyle(fontSize: 13, color: soft),
+                  style: TextStyle(fontSize: 13, color: soft),
                 ),
               ),
               HelpButton(
@@ -4345,12 +4422,26 @@ class _ProfitLine extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
+          // The profit as a share of the price, drawn (the boards).
+          if (margin != null && !loss && costing.askingPrice > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 4, 8, 8),
+              child: ExcludeSemantics(
+                child: LinearProgressIndicator(
+                  value: margin.clamp(0, 1).toDouble(),
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(3),
+                  color: figure,
+                  backgroundColor: const Color(0x33FFFFFF),
+                ),
+              ),
+            ),
           Text(
             '${context.l10n.costNamed(formatIndianNumber(costing.totalCost))}'
             ' (${rupees(costing.purchasePrice)}'
             ' + ${rupees(costing.repairTotal)}'
             ' + ${rupees(costing.otherCost)})',
-            style: const TextStyle(fontSize: 13, color: soft),
+            style: TextStyle(fontSize: 13, color: soft),
           ),
         ],
       ),
@@ -4418,16 +4509,24 @@ class _Declaration extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+    Widget card(List<Widget> children) => Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.fieldBorder),
+        border: Border.all(color: context.look.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+        children: children,
+      ),
+    );
+    // The boards: the lines to read in one card, the two answers and the ID
+    // photos in the next, the signature under them.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card([
           HelpTitle(
             text: l10n.declarationTitle,
             help: l10n.helpDeclaration,
@@ -4448,8 +4547,8 @@ class _Declaration extends StatelessWidget {
                     height: 22,
                     margin: const EdgeInsets.only(right: 10, top: 1),
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFEFF2EC),
+                    decoration: BoxDecoration(
+                      color: context.look.track,
                       shape: BoxShape.circle,
                     ),
                     child: Text(
@@ -4474,13 +4573,16 @@ class _Declaration extends StatelessWidget {
                 ],
               ),
             ),
-          const Divider(height: 20),
+        ]),
+        const SizedBox(height: 12),
+        card([
           _TickRow(
             key: const Key('declaration-agreed'),
             value: agreed,
             title: l10n.declarationAgreed,
             onChanged: onAgreed,
           ),
+          const Divider(height: 8),
           _TickRow(
             key: const Key('declaration-id-checked'),
             value: idVerified,
@@ -4490,23 +4592,23 @@ class _Declaration extends StatelessWidget {
           ),
           if (idPhotos != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 0, 8),
+              padding: const EdgeInsets.fromLTRB(0, 4, 0, 4),
               child: idPhotos!,
             ),
-          const SizedBox(height: 12),
-          SignatureField(
-            value: signature,
-            onChanged: onSigned,
-            required: true,
-            error: signatureError,
-          ),
-        ],
-      ),
+        ]),
+        const SizedBox(height: 12),
+        SignatureField(
+          value: signature,
+          onChanged: onSigned,
+          required: true,
+          error: signatureError,
+        ),
+      ],
     );
   }
 }
 
-/// A big tick box with its words; the whole row is the target.
+/// A question with a switch at its end; the whole row is the target.
 class _TickRow extends StatelessWidget {
   const _TickRow({
     super.key,
@@ -4534,28 +4636,6 @@ class _TickRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Board Buy-6: a forest square with a light tick.
-              Container(
-                width: 24,
-                height: 24,
-                margin: const EdgeInsets.only(top: 1),
-                decoration: BoxDecoration(
-                  color: value ? AppTheme.text : AppTheme.surface,
-                  borderRadius: BorderRadius.circular(7),
-                  border: Border.all(
-                    color: value ? AppTheme.text : const Color(0xFF9AA79E),
-                    width: 1.5,
-                  ),
-                ),
-                child: value
-                    ? const Icon(
-                        SolarIconsOutline.checkCircle,
-                        size: 16,
-                        color: AppTheme.lime,
-                      )
-                    : null,
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -4573,6 +4653,17 @@ class _TickRow extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                   ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              // The boards' switch. The row does the work, so the switch
+              // only shows the answer.
+              IgnorePointer(
+                child: ExcludeSemantics(
+                  child: SizedBox(
+                    height: 28,
+                    child: Switch(value: value, onChanged: (_) {}),
+                  ),
                 ),
               ),
             ],

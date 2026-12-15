@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../theme/forest.dart';
 import '../theme/green_white.dart';
 import 'fact_icons.dart';
+import '../theme/form_look.dart';
 
 /// THE SHOP'S BUILDING BLOCKS
 ///
@@ -1429,7 +1430,7 @@ class PickTile extends StatelessWidget {
                           price!,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: enabled ? scheme.primary : faded,
+                            color: enabled ? context.look.accentInk : faded,
                           ),
                         ),
                       Text(
@@ -1665,6 +1666,8 @@ class ActionTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: emphasis
             ? BorderSide(color: scheme.primary.withValues(alpha: 0.35))
+            : context.look.greenWhite
+            ? BorderSide(color: context.look.line)
             : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
@@ -1677,7 +1680,7 @@ class ActionTile extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 22, color: scheme.primary),
+                Icon(icon, size: 22, color: context.look.accentInk),
                 const SizedBox(height: 6),
                 // Whole words only: "Declaration" was broken mid-word (#14).
                 FitWordsText(

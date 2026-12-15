@@ -48,6 +48,7 @@ import '../../widgets/date_sheet.dart';
 import '../../widgets/photo_strip.dart';
 import '../../../data/photo_uploader.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../theme/form_look.dart';
 
 /// SERVICE INTAKE
 ///
@@ -102,10 +103,12 @@ Future<ServiceOrder?> openServiceSheet(
       ],
       child: FractionallySizedBox(
         heightFactor: 0.95,
-        child: ServiceIntakeForm(
-          existing: existing,
-          prefill: visit == null ? prefill : null,
-          sameVisitAs: visit,
+        child: GreenWhiteForm(
+          child: ServiceIntakeForm(
+            existing: existing,
+            prefill: visit == null ? prefill : null,
+            sameVisitAs: visit,
+          ),
         ),
       ),
     ),
@@ -1187,95 +1190,89 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         ),
       ),
       // A white bar under the form, as on the boards.
-      bottomNavigationBar: ColoredBox(
-        color: AppTheme.surface,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: _step < steps.length - 1
-                ? Row(
-                    children: [
-                      if (_step > 0) ...[
-                        FormBackCircle(onPressed: () => _goTo(_step - 1)),
-                        const SizedBox(width: 12),
-                      ],
-                      Expanded(
-                        child: FilledButton(
-                          key: const Key('repair-next'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(46),
-                          ),
-                          onPressed: () => _goTo(_step + 1),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  context.l10n.wizNextTo(labels[_step + 1]),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              const Icon(SolarIconsOutline.altArrowRight),
-                            ],
-                          ),
-                        ),
+      bottomNavigationBar: FormFooter(
+        child: _step < steps.length - 1
+            ? Row(
+                children: [
+                  if (_step > 0) ...[
+                    FormBackCircle(size: 56, onPressed: () => _goTo(_step - 1)),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: FilledButton(
+                      key: const Key('repair-next'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(56),
                       ),
-                    ],
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
+                      onPressed: () => _goTo(_step + 1),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          FormBackCircle(onPressed: () => _goTo(_step - 1)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              key: const Key('service-save-print'),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(46),
-                              ),
-                              onPressed: () => _save(print: true),
-                              icon: const Icon(
-                                SolarIconsOutline.printer,
-                                size: 20,
-                              ),
-                              label: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  context.l10n.saveAndPrint,
-                                  maxLines: 1,
-                                ),
-                              ),
+                          Flexible(
+                            child: Text(
+                              context.l10n.wizNextTo(labels[_step + 1]),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: FilledButton(
-                              key: const Key('service-save'),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(46),
-                              ),
-                              onPressed: () => _save(print: false),
-                              child: Text(context.l10n.save),
-                            ),
-                          ),
+                          const SizedBox(width: 4),
+                          const Icon(SolarIconsOutline.altArrowRight),
                         ],
                       ),
-                      // The same customer brought more than one phone.
-                      if (widget.existing == null)
-                        TextButton.icon(
-                          key: const Key('service-save-another'),
-                          onPressed: () => _save(print: false, another: true),
-                          icon: const Icon(SolarIconsOutline.addCircle),
-                          label: Text(context.l10n.saveAddAnotherPhone),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      FormBackCircle(
+                        size: 56,
+                        onPressed: () => _goTo(_step - 1),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          key: const Key('service-save-print'),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            minimumSize: const Size.fromHeight(56),
+                          ),
+                          onPressed: () => _save(print: true),
+                          icon: const Icon(SolarIconsOutline.printer, size: 20),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(context.l10n.saveAndPrint, maxLines: 1),
+                          ),
                         ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton(
+                          key: const Key('service-save'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(56),
+                          ),
+                          onPressed: () => _save(print: false),
+                          child: Text(context.l10n.save),
+                        ),
+                      ),
                     ],
                   ),
-          ),
-        ),
+                  // The same customer brought more than one phone.
+                  if (widget.existing == null) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      key: const Key('service-save-another'),
+                      onPressed: () => _save(print: false, another: true),
+                      icon: const Icon(SolarIconsOutline.addCircle),
+                      label: Text(context.l10n.saveAddAnotherPhone),
+                    ),
+                  ],
+                ],
+              ),
       ),
     );
   }

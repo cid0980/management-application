@@ -51,6 +51,7 @@ import '../../widgets/barcode_scan.dart';
 import '../../../domain/sales/scan_to_bill.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../theme/form_look.dart';
 
 /// RAISING A BILL
 ///
@@ -109,11 +110,13 @@ Future<Sale?> openSaleSheet(
       ],
       child: FractionallySizedBox(
         heightFactor: 0.95,
-        child: SaleForm(
-          existing: existing,
-          initialItems: initialItems,
-          initialPhone: initialPhone,
-          initialName: initialName,
+        child: GreenWhiteForm(
+          child: SaleForm(
+            existing: existing,
+            initialItems: initialItems,
+            initialPhone: initialPhone,
+            initialName: initialName,
+          ),
         ),
       ),
     ),
@@ -777,15 +780,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           decoration: BoxDecoration(
-            color: AppTheme.primary,
+            color: context.look.brand,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 SolarIconsOutline.qrCode,
                 size: 24,
-                color: AppTheme.lime,
+                color: context.look.brandMark,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -794,16 +797,16 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   children: [
                     Text(
                       context.l10n.saleScanTitle,
-                      style: const TextStyle(
-                        color: Color(0xFFF4F7F2),
+                      style: TextStyle(
+                        color: context.look.onBrand,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
                       context.l10n.saleScanBody,
-                      style: const TextStyle(
-                        color: Color(0xB8F4F7F2),
+                      style: TextStyle(
+                        color: context.look.onBrandMuted,
                         fontSize: 12,
                       ),
                     ),
@@ -814,8 +817,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               FilledButton(
                 key: const Key('sale-scan'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.lime,
-                  foregroundColor: AppTheme.primary,
+                  backgroundColor: context.look.brandPill,
+                  foregroundColor: context.look.onBrandPill,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   minimumSize: const Size(0, 36),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -852,7 +855,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: AppTheme.borderSubtle),
+                  side: BorderSide(color: context.look.stepOff),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1071,7 +1074,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                       inputFormatters: moneyInput(),
                       keyboardType: moneyKeyboard,
                       decoration: InputDecoration(
-                        labelText: m,
+                        label: FieldLabel(m),
                         prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                         errorText: i == 0 ? errors['amountPaid'] : null,
                       ),
@@ -1088,9 +1091,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               controller: _paid,
               keyboardType: moneyKeyboard,
               decoration: InputDecoration(
-                labelText: isFinanceMethod(_method)
-                    ? context.l10n.downPaymentAtCounter
-                    : context.l10n.paidAtTheCounter,
+                label: FieldLabel(
+                  isFinanceMethod(_method)
+                      ? context.l10n.downPaymentAtCounter
+                      : context.l10n.paidAtTheCounter,
+                ),
                 errorText: errors['amountPaid'],
                 hintText: isFinanceMethod(_method)
                     ? rupees(0)
@@ -1228,6 +1233,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           decoration: BoxDecoration(
             color: AppTheme.surface,
             borderRadius: BorderRadius.circular(16),
+            border: context.look.greenWhite
+                ? Border.all(color: context.look.line)
+                : null,
           ),
           child: Column(
             children: [
@@ -1264,7 +1272,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       ],
     ];
     final pieces = _items.fold<int>(0, (a, i) => a + i.quantity);
-    final wide = FilledButton.styleFrom(minimumSize: const Size.fromHeight(46));
+    final wide = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(56),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -1318,130 +1329,121 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         ),
       ),
       // A white bar under the form, as on the boards.
-      bottomNavigationBar: ColoredBox(
-        color: AppTheme.surface,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: _step == 0
-                ? Row(
-                    children: [
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.l10n.itemsCount(pieces),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          Text(
-                            rupees(totals.total),
-                            key: const Key('sale-bar-total'),
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: FilledButton(
-                          key: const Key('sale-next'),
-                          style: wide,
-                          onPressed: () => _goTo(1),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  context.l10n.wizNextTo(labels[1]),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              const Icon(SolarIconsOutline.altArrowRight),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
-                : Column(
+      bottomNavigationBar: FormFooter(
+        child: _step == 0
+            ? Row(
+                children: [
+                  Column(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '${context.l10n.itemsCount(pieces)} · '
-                                '${shopValue(context, _method)}',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ),
-                            Text(
-                              '${context.l10n.total}  ',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            Text(
-                              rupees(totals.total),
-                              key: const Key('sale-bar-total'),
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
+                      Text(
+                        context.l10n.itemsCount(pieces),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      Row(
-                        children: [
-                          FormBackCircle(onPressed: () => _goTo(0)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton(
-                              key: const Key('sale-keep-draft'),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(46),
-                              ),
-                              onPressed: _saveDraft,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  context.l10n.keepAsDraft,
-                                  maxLines: 1,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: FilledButton.icon(
-                              key: const Key('sale-complete'),
-                              style: wide,
-                              onPressed: _complete,
-                              icon: const Icon(
-                                SolarIconsOutline.checkCircle,
-                                size: 20,
-                              ),
-                              label: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  context.l10n.completeSale,
-                                  maxLines: 1,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        rupees(totals.total),
+                        key: const Key('sale-bar-total'),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ],
                   ),
-          ),
-        ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: FilledButton(
+                      key: const Key('sale-next'),
+                      style: wide,
+                      onPressed: () => _goTo(1),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              context.l10n.wizNextTo(labels[1]),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(SolarIconsOutline.altArrowRight),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${context.l10n.itemsCount(pieces)} · '
+                            '${shopValue(context, _method)}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                        Text(
+                          '${context.l10n.total}  ',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        Text(
+                          rupees(totals.total),
+                          key: const Key('sale-bar-total'),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      FormBackCircle(size: 56, onPressed: () => _goTo(0)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 5,
+                        child: OutlinedButton(
+                          key: const Key('sale-keep-draft'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(56),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                          ),
+                          onPressed: _saveDraft,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(context.l10n.keepAsDraft, maxLines: 1),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 6,
+                        child: FilledButton.icon(
+                          key: const Key('sale-complete'),
+                          style: wide,
+                          onPressed: _complete,
+                          icon: const Icon(
+                            SolarIconsOutline.checkCircle,
+                            size: 20,
+                          ),
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(context.l10n.completeSale, maxLines: 1),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
       ),
     );
   }

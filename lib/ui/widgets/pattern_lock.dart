@@ -6,6 +6,7 @@ import 'input_sheet.dart';
 
 import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
+import '../theme/form_look.dart';
 
 /// THE UNLOCK PATTERN
 ///
@@ -109,7 +110,10 @@ class _PatternLockState extends State<PatternLock> {
                 finger: _finger,
                 cell: cell,
                 line: theme.colorScheme.primary,
-                idle: AppTheme.borderSubtle,
+                idle: context.look.stepOff,
+                ring: context.look.greenWhite
+                    ? context.look.ink
+                    : AppTheme.lime,
               ),
             ),
           ),
@@ -190,6 +194,7 @@ class _Painter extends CustomPainter {
     required this.cell,
     required this.line,
     required this.idle,
+    required this.ring,
   });
 
   final List<int> dots;
@@ -197,6 +202,9 @@ class _Painter extends CustomPainter {
   final double cell;
   final Color line;
   final Color idle;
+
+  /// Round the first dot.
+  final Color ring;
 
   Offset _c(int i) => Offset(cell * (i % 3 + 0.5), cell * (i ~/ 3 + 0.5));
 
@@ -227,7 +235,7 @@ class _Painter extends CustomPainter {
           _c(i),
           22,
           Paint()
-            ..color = AppTheme.lime
+            ..color = ring
             ..style = PaintingStyle.stroke
             ..strokeWidth = 3,
         );
@@ -266,21 +274,24 @@ class PatternView extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: size,
     height: size,
-    child: CustomPaint(painter: _PatternViewPainter(PatternLock.parse(value))),
+    child: CustomPaint(
+      painter: _PatternViewPainter(PatternLock.parse(value), context.look),
+    ),
   );
 }
 
 class _PatternViewPainter extends CustomPainter {
-  _PatternViewPainter(this.dots);
+  _PatternViewPainter(this.dots, this.look);
 
   final List<int> dots;
+  final FormLook look;
 
   @override
   void paint(Canvas canvas, Size size) {
     final cell = size.width / 3;
     Offset at(int i) => Offset(cell * (i % 3 + 0.5), cell * (i ~/ 3 + 0.5));
     final line = Paint()
-      ..color = AppTheme.primary
+      ..color = look.brand
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
@@ -292,7 +303,7 @@ class _PatternViewPainter extends CustomPainter {
       canvas.drawCircle(
         at(i),
         used ? 7 : 5,
-        Paint()..color = used ? AppTheme.primary : AppTheme.borderSubtle,
+        Paint()..color = used ? look.brand : look.stepOff,
       );
     }
     if (dots.isNotEmpty) {
@@ -300,7 +311,7 @@ class _PatternViewPainter extends CustomPainter {
         at(dots.first),
         12,
         Paint()
-          ..color = AppTheme.lime
+          ..color = look.greenWhite ? look.ink : AppTheme.lime
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3,
       );

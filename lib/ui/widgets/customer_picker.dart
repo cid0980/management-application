@@ -15,6 +15,7 @@ import 'save_guard.dart';
 import 'shop_ui.dart' show FieldLabel;
 import 'smart_autocomplete.dart';
 import '../theme/label_above_border.dart' show boxIcon;
+import '../theme/form_look.dart';
 
 /// THE CUSTOMER BOX: ONE FIELD, THE SAME ON EVERY FORM
 ///
@@ -197,7 +198,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: widget.errorText == null
-                  ? AppTheme.borderSubtle
+                  ? context.look.stepOff
                   : theme.colorScheme.error,
             ),
           ),
@@ -266,7 +267,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
                       child: Text(
                         _moreOpen ? l10n.wizHideDetails : l10n.wizMoreDetails,
                         style: theme.textTheme.titleSmall?.copyWith(
-                          color: theme.colorScheme.primary,
+                          color: context.look.accentInk,
                         ),
                       ),
                     ),
@@ -274,7 +275,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
                       _moreOpen
                           ? SolarIconsOutline.altArrowUp
                           : SolarIconsOutline.altArrowDown,
-                      color: theme.colorScheme.primary,
+                      color: context.look.accentInk,
                     ),
                   ],
                 ),

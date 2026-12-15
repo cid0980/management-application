@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'input_sheet.dart';
+import '../theme/form_look.dart';
 
 /// THE TOP OF A FORM IN STEPS (Sheet 1 style, owner's pick 2026-12-08)
 ///
@@ -70,7 +71,11 @@ class FormSheetHeader extends StatelessWidget {
               message: l10n.discardThisDraft,
               child: Material(
                 color: AppTheme.surface,
-                shape: const CircleBorder(),
+                shape: CircleBorder(
+                  side: context.look.greenWhite
+                      ? BorderSide(color: context.look.line)
+                      : BorderSide.none,
+                ),
                 child: InkWell(
                   key: const Key('form-close'),
                   customBorder: const CircleBorder(),
@@ -128,6 +133,7 @@ class FormStepBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.shopColors;
+    final look = context.look;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -152,8 +158,8 @@ class FormStepBar extends StatelessWidget {
                           color: problems.contains(i)
                               ? c.stop
                               : i <= step || done.contains(i)
-                              ? AppTheme.primary
-                              : AppTheme.borderSubtle,
+                              ? (look.greenWhite ? look.ink : look.brand)
+                              : look.stepOff,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -180,9 +186,7 @@ class FormStepBar extends StatelessWidget {
                                 fontWeight: i == step
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                color: i == step
-                                    ? AppTheme.text
-                                    : AppTheme.textSecondary,
+                                color: i == step ? look.ink : look.inkMuted,
                               ),
                             ),
                           ],
@@ -202,25 +206,52 @@ class FormStepBar extends StatelessWidget {
 
 /// Back, as a round button beside the big Next.
 class FormBackCircle extends StatelessWidget {
-  const FormBackCircle({super.key, required this.onPressed});
+  const FormBackCircle({super.key, required this.onPressed, this.size = 52});
 
   final VoidCallback onPressed;
 
+  /// As high as the button beside it.
+  final double size;
+
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 52,
-    height: 52,
+    width: size,
+    height: size,
     child: OutlinedButton(
       style: OutlinedButton.styleFrom(
         padding: EdgeInsets.zero,
         shape: const CircleBorder(),
         backgroundColor: AppTheme.surface,
-        side: const BorderSide(color: AppTheme.borderSubtle),
+        side: BorderSide(color: context.look.stepOff),
       ),
       onPressed: onPressed,
       child: Icon(
         SolarIconsOutline.altArrowLeft,
         semanticLabel: context.l10n.wizBack,
+      ),
+    ),
+  );
+}
+
+/// The white bar under a form that holds its buttons, with a thin line over
+/// it where the form is white too.
+class FormFooter extends StatelessWidget {
+  const FormFooter({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: AppTheme.surface,
+      border: context.look.greenWhite
+          ? Border(top: BorderSide(color: context.look.line))
+          : null,
+    ),
+    child: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        child: child,
       ),
     ),
   );

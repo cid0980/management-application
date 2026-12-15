@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/form_look.dart';
 
 /// SEARCH FIRST, SELECT IF IT IS THERE, CREATE IF IT IS NOT
 ///
@@ -255,7 +256,7 @@ class _Dropdown extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppTheme.borderSubtle),
+          side: BorderSide(color: context.look.stepOff),
         ),
         child: Column(
           children: [
@@ -340,7 +341,7 @@ class _CreateRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colour = theme.colorScheme.primary;
+    final colour = context.look.accentInk;
     return Semantics(
       button: true,
       child: InkWell(

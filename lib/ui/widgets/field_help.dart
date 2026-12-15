@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../theme/forest.dart';
 
 import '../../l10n/l10n.dart';
+import '../theme/form_look.dart';
 
 /// THE "?" NEXT TO EVERY FIELD
 ///
@@ -91,6 +92,16 @@ class _HelpButtonState extends State<HelpButton> {
             ),
             icon: widget.icon != null
                 ? Icon(widget.icon, color: AppTheme.text)
+                // On the green and white forms: one thin line, no fill
+                // (owner, 2026-12-15).
+                : context.look.greenWhite
+                ? Icon(
+                    SolarIconsOutline.questionCircle,
+                    size: 22,
+                    color: widget.onDark
+                        ? context.look.onBrand
+                        : context.look.ink,
+                  )
                 : Container(
                     width: 24,
                     height: 24,
@@ -151,17 +162,21 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = (MediaQuery.sizeOf(context).width - 32).clamp(0.0, 360.0);
+    final look = context.look;
+    // Black on the green and white forms: long words on the bright green
+    // would be hard to read.
+    final ground = look.greenWhite ? look.ink : Forest.forest900;
     // The pointer sits under the "?": its centre is 18 from the button's
     // right edge, and the bubble lines up with that edge.
     final pointer = Padding(
       padding: EdgeInsets.only(right: 11 + shift),
-      child: const CustomPaint(size: Size(14, 7), painter: _Pointer()),
+      child: CustomPaint(size: const Size(14, 7), painter: _Pointer(ground)),
     );
     final card = Container(
       width: width,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: Forest.forest900,
+        color: ground,
         borderRadius: BorderRadius.circular(14),
         boxShadow: const [
           BoxShadow(
@@ -177,10 +192,10 @@ class _Bubble extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 SolarIconsOutline.lightbulb,
                 size: 18,
-                color: Forest.lime,
+                color: look.brandMark,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -211,13 +226,13 @@ class _Bubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: Forest.lime,
+                color: look.brandPill,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 context.l10n.helpGotIt,
-                style: const TextStyle(
-                  color: Forest.forest900,
+                style: TextStyle(
+                  color: ground,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
@@ -266,7 +281,9 @@ class _Bubble extends StatelessWidget {
 
 /// The little triangle from the bubble up to its "?".
 class _Pointer extends CustomPainter {
-  const _Pointer();
+  const _Pointer(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -275,11 +292,11 @@ class _Pointer extends CustomPainter {
       ..lineTo(size.width / 2, 0)
       ..lineTo(size.width, size.height)
       ..close();
-    canvas.drawPath(path, Paint()..color = Forest.forest900);
+    canvas.drawPath(path, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_Pointer old) => false;
+  bool shouldRepaint(_Pointer old) => old.color != color;
 }
 
 /// A section or row title with its "?" beside it, for the things that are not

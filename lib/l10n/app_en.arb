@@ -8573,7 +8573,7 @@
   "@photoTaken": {
     "description": "UI text"
   },
-  "photoRetake": "Retake photo",
+  "photoRetake": "Retake",
   "@photoRetake": {
     "description": "UI text"
   },

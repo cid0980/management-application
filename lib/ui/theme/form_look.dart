@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+
+import 'app_theme.dart';
+import 'forest.dart';
+import 'green_white.dart';
+
+/// THE COLOURS A FORM AND ITS PARTS ARE DRAWN IN
+///
+/// The shared parts (the step bar, the "?", the scan card...) are used on
+/// pages that are still forest and lime and on the three forms that are green
+/// and white (Buy phone, Repair and Sale: boards approved by the owner,
+/// 2026-12-15). A part asks `context.look` and gets the right set; with no
+/// [GreenWhiteForm] above it that is the forest one, as before.
+@immutable
+class FormLook extends ThemeExtension<FormLook> {
+  const FormLook({
+    required this.greenWhite,
+    required this.brand,
+    required this.onBrand,
+    required this.onBrandMuted,
+    required this.brandMark,
+    required this.brandPill,
+    required this.onBrandPill,
+    required this.ink,
+    required this.inkMuted,
+    required this.picked,
+    required this.accentInk,
+    required this.line,
+    required this.stepOff,
+    required this.track,
+    required this.dash,
+  });
+
+  final bool greenWhite;
+
+  /// The scan card, the profit card and what is chosen; words on it.
+  final Color brand, onBrand, onBrandMuted;
+
+  /// The mark on a [brand] card, and the button on it.
+  final Color brandMark, brandPill, onBrandPill;
+
+  final Color ink, inkMuted;
+
+  /// A chosen answer in a grey [track].
+  final Color picked;
+
+  /// Coloured words and marks on white.
+  final Color accentInk;
+
+  final Color line, stepOff, track, dash;
+
+  static const forest = FormLook(
+    greenWhite: false,
+    brand: AppTheme.primary,
+    onBrand: Forest.onForest,
+    onBrandMuted: Forest.onForestMuted,
+    brandMark: AppTheme.lime,
+    brandPill: AppTheme.lime,
+    onBrandPill: AppTheme.primary,
+    ink: AppTheme.text,
+    inkMuted: AppTheme.textSecondary,
+    picked: AppTheme.text,
+    accentInk: AppTheme.primary,
+    line: AppTheme.fieldBorder,
+    stepOff: AppTheme.borderSubtle,
+    track: AppTheme.page,
+    dash: Color(0xFF9AA79E),
+  );
+
+  static const green = FormLook(
+    greenWhite: true,
+    brand: GreenWhite.green,
+    onBrand: GreenWhite.onGreen,
+    onBrandMuted: GreenWhite.onGreen,
+    brandMark: GreenWhite.onGreen,
+    brandPill: GreenWhite.surface,
+    onBrandPill: GreenWhite.greenInk,
+    ink: GreenWhite.ink,
+    inkMuted: GreenWhite.inkMuted,
+    picked: GreenWhite.green,
+    accentInk: GreenWhite.greenInk,
+    line: GreenWhite.line,
+    stepOff: GreenWhite.line,
+    track: GreenWhite.surfaceMuted,
+    dash: Color(0xFF8B908D),
+  );
+
+  @override
+  FormLook copyWith() => this;
+
+  @override
+  FormLook lerp(FormLook? other, double t) => other ?? this;
+}
+
+extension FormLookX on BuildContext {
+  FormLook get look => Theme.of(this).extension<FormLook>() ?? FormLook.forest;
+}
+
+/// Draws the form under it in green and white. Sheets the form opens (the
+/// stock list, a price, "Are you sure?") take the same colours, because
+/// Flutter carries the theme into them. Colours only: nothing the form does
+/// is in here.
+class GreenWhiteForm extends StatelessWidget {
+  const GreenWhiteForm({super.key, required this.child});
+
+  final Widget child;
+
+  static final ThemeData theme = _build();
+
+  @override
+  Widget build(BuildContext context) => Theme(data: theme, child: child);
+
+  static const _edge = Color(0xFFC4C8C5);
+
+  static ThemeData _build() {
+    const g = GreenWhite.green;
+    const ink = GreenWhite.ink;
+    const muted = GreenWhite.inkMuted;
+    const line = GreenWhite.line;
+    const calm = GreenWhite.surfaceMuted;
+    const pale = Color(0xFFE9F9E4);
+    final base = AppTheme.light();
+    final words = base.textTheme.apply(bodyColor: ink, displayColor: ink);
+    final text = words.copyWith(
+      bodySmall: words.bodySmall?.copyWith(color: muted),
+    );
+    final fields = base.inputDecorationTheme;
+    // Same boxes, other edges.
+    InputBorder? edge(InputBorder? b, Color c) =>
+        b?.copyWith(borderSide: b.borderSide.copyWith(color: c));
+    return base.copyWith(
+      colorScheme: base.colorScheme.copyWith(
+        primary: g,
+        onPrimary: GreenWhite.onGreen,
+        primaryContainer: pale,
+        onPrimaryContainer: GreenWhite.greenInk,
+        secondary: ink,
+        secondaryContainer: calm,
+        onSecondaryContainer: ink,
+        tertiaryContainer: pale,
+        onTertiaryContainer: ink,
+        surface: GreenWhite.surface,
+        onSurface: ink,
+        onSurfaceVariant: muted,
+        surfaceContainerHighest: calm,
+        outline: _edge,
+        outlineVariant: line,
+        error: GreenWhite.lossInk,
+        onErrorContainer: GreenWhite.lossInk,
+      ),
+      scaffoldBackgroundColor: GreenWhite.page,
+      textTheme: text,
+      extensions: const [_meanings, FormLook.green],
+      cardTheme: base.cardTheme.copyWith(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: line),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(color: line),
+      inputDecorationTheme: fields.copyWith(
+        border: edge(fields.border, line),
+        enabledBorder: edge(fields.enabledBorder, line),
+        disabledBorder: edge(fields.disabledBorder, line),
+        focusedBorder: edge(fields.focusedBorder, g),
+        errorBorder: edge(fields.errorBorder, GreenWhite.lossInk),
+        focusedErrorBorder: edge(fields.focusedErrorBorder, GreenWhite.lossInk),
+        labelStyle: fields.labelStyle?.copyWith(color: muted),
+        hintStyle: fields.hintStyle?.copyWith(color: muted),
+        helperStyle: fields.helperStyle?.copyWith(color: muted),
+        errorStyle: fields.errorStyle?.copyWith(color: GreenWhite.lossInk),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: g,
+          foregroundColor: GreenWhite.onGreen,
+          disabledBackgroundColor: line,
+          disabledForegroundColor: muted,
+          shape: const StadiumBorder(),
+        ).merge(base.filledButtonTheme.style),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: ink,
+          side: const BorderSide(color: _edge),
+          shape: const StadiumBorder(),
+        ).merge(base.outlinedButtonTheme.style),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: ink,
+          backgroundColor: GreenWhite.surface,
+          disabledBackgroundColor: calm,
+          side: const BorderSide(color: _edge),
+          shape: const StadiumBorder(),
+        ).merge(base.textButtonTheme.style),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: GreenWhite.greenInk,
+        selectionColor: g.withValues(alpha: 0.25),
+        selectionHandleColor: g,
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        selectedColor: g,
+        checkmarkColor: GreenWhite.onGreen,
+        side: const BorderSide(color: line),
+        labelStyle: base.chipTheme.labelStyle?.copyWith(color: ink),
+        secondaryLabelStyle: base.chipTheme.secondaryLabelStyle?.copyWith(
+          color: GreenWhite.onGreen,
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: const WidgetStatePropertyAll(Colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? g : const Color(0xFFC9CDC9),
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(
+        backgroundColor: GreenWhite.page,
+      ),
+    );
+  }
+
+  static const _meanings = ShopColors(
+    good: GreenWhite.greenInk,
+    onGood: Colors.white,
+    goodSoft: Color(0xFFE9F9E4),
+    wait: GreenWhite.waitInk,
+    onWait: Colors.white,
+    waitSoft: Color(0xFFFEF3C7),
+    stop: GreenWhite.lossInk,
+    stopSoft: Color(0xFFFEE2E2),
+    info: Color(0xFF1D4ED8),
+    infoSoft: Color(0xFFDBEAFE),
+    done: GreenWhite.inkMuted,
+    doneSoft: GreenWhite.surfaceMuted,
+  );
+}

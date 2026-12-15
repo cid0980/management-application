@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../../data/signatures.dart';
 import 'shop_photo_image.dart';
+import '../theme/form_look.dart';
 
 /// A SIGNATURE
 ///
@@ -128,7 +129,7 @@ class SignaturePadState extends State<SignaturePad> {
                   color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: signed ? AppTheme.action : AppTheme.borderSubtle,
+                    color: signed ? context.look.brand : context.look.stepOff,
                     width: signed ? 2 : 1,
                   ),
                 ),
@@ -320,7 +321,9 @@ class SignatureField extends StatelessWidget {
               color: bad
                   ? theme.colorScheme.error
                   : signed
-                  ? AppTheme.action
+                  ? context.look.brand
+                  : context.look.greenWhite
+                  ? context.look.line
                   : AppTheme.border,
               width: bad || signed ? 2 : 1,
             ),

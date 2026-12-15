@@ -7254,7 +7254,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoTaken => 'Photo taken';
 
   @override
-  String get photoRetake => 'Retake photo';
+  String get photoRetake => 'Retake';
 
   @override
   String get idProofOnFile => 'ID proof on file';

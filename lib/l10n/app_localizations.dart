@@ -12115,7 +12115,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Retake photo'**
+  /// **'Retake'**
   String get photoRetake;
 
   /// UI text
