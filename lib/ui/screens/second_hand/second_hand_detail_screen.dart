@@ -233,6 +233,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             child: PhotoStrip(
               keyPrefix: 'device-photo',
               photos: device.photos,
+              slots: 2,
               onAdd: device.isSold
                   ? null
                   : (url) => repo.save(

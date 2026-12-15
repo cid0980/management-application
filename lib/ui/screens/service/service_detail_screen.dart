@@ -206,6 +206,7 @@ class ServiceDetailScreen extends StatelessWidget {
             child: PhotoStrip(
               keyPrefix: 'repair-photo',
               photos: order.photos,
+              slots: 2,
               onAdd: order.closed
                   ? null
                   : (url) => repo.save(

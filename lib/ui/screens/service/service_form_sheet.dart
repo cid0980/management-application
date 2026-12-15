@@ -27,6 +27,7 @@ import 'technician_picker.dart';
 import '../../widgets/form_steps.dart';
 import '../../theme/app_theme.dart';
 import '../../../app/auth_state.dart';
+import '../../widgets/field_help.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../data/service_repository.dart';
 import '../../../data/settings_repository.dart';
@@ -821,7 +822,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             values: _lockTypeOptions,
             typed: _lockType,
             keyPrefix: 'lock',
-            wrap: true,
             onPicked: (t) {
               setState(() => _lockType = t);
               _recompute();
@@ -880,7 +880,15 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ),
             const SizedBox(height: 12),
           ] else if (_lockType != 'None')
-            _field('lockValue', context.l10n.code, errors),
+            // A finger or a face goes home with the customer: what opens the
+            // phone after a restart is the code behind it.
+            _field(
+              'lockValue',
+              _lockType == 'Fingerprint' || _lockType == 'Face Unlock'
+                  ? context.l10n.lockBackupCode
+                  : context.l10n.code,
+              errors,
+            ),
           Text(
             context.l10n.leftWithTheDevice,
             style: Theme.of(context).textTheme.titleSmall,
@@ -890,7 +898,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             values: _accessoryOptions,
             picked: _accessories.toSet(),
             keyPrefix: 'accessory',
-            wrap: true,
             onToggle: (a, on) {
               setState(() => on ? _accessories.add(a) : _accessories.remove(a));
               _recompute();
@@ -931,7 +938,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             picked: _complaints.toSet(),
             typed: _complaintFind.text,
             keyPrefix: 'complaint',
-            wrap: true,
             onToggle: (c, on) {
               setState(() {
                 on ? _complaints.add(c) : _complaints.remove(c);
@@ -1086,8 +1092,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             ),
           ],
           const SizedBox(height: 10),
-          FieldLabel(context.l10n.technician),
-          const SizedBox(height: 6),
+          // No box to put the "?" in: the answers are buttons.
+          HelpTitle(
+            text: context.l10n.technician,
+            help: context.l10n.technicianPickHint,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           TechnicianPicker(
             key: const Key('service-technician'),
             uid: _technicianUid,
@@ -1100,13 +1110,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               _saveDraft();
             },
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(2, 4, 2, 10),
-            child: Text(
-              context.l10n.technicianPickHint,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
+          const SizedBox(height: 10),
           _DateRow(
             label: context.l10n.deviceCameIn,
             fieldKey: 'service-receivedAt',

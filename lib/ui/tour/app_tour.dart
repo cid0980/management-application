@@ -868,6 +868,10 @@ Future<void> runTour(BuildContext context, TourChapter chapter) async {
             // A step that could not be acted out is still explained.
           }
         }
+        // Typing opened the keyboard: closed before anything is measured,
+        // or it covers the card's buttons and the lit part ends up where
+        // the box used to be.
+        await _closeKeyboard();
         driving.value = false;
       }
       cameBack = false;
@@ -949,6 +953,19 @@ Future<void> runTour(BuildContext context, TourChapter chapter) async {
 Future<void> _settle(Duration d) async {
   await Future<void>.delayed(d);
   await WidgetsBinding.instance.endOfFrame;
+}
+
+/// The keyboard put away, and waited for until it is gone from the screen.
+Future<void> _closeKeyboard() async {
+  KeyboardRelease.release();
+  bool open() {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    return views.isNotEmpty && views.first.viewInsets.bottom > 0;
+  }
+
+  for (var i = 0; i < 30 && open(); i++) {
+    await _settle(const Duration(milliseconds: 50));
+  }
 }
 
 /// The last widget with [key] in the app — the one on top, when a form
@@ -1249,7 +1266,13 @@ class _TourLayer extends StatelessWidget {
         valueListenable: view,
         builder: (context, v, _) {
           final size = MediaQuery.sizeOf(context);
-          final pad = MediaQuery.paddingOf(context);
+          // A keyboard still up counts as the bottom edge: the card's
+          // buttons stay above it.
+          final keys = MediaQuery.viewInsetsOf(context).bottom;
+          final edges = MediaQuery.paddingOf(context);
+          final pad = edges.copyWith(
+            bottom: keys > edges.bottom ? keys : edges.bottom,
+          );
           final hole = v?.hole;
           final Widget card = v == null
               ? const SizedBox.shrink()

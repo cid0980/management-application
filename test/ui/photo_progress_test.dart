@@ -84,6 +84,41 @@ void main() {
     expect(values.last, lessThan(1));
   });
 
+  testWidgets('photos sit two to a row, and Remove takes off the right one', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    const urls = [
+      'fs://shops/s/photos/202612/1.jpg',
+      'fs://shops/s/photos/202612/2.jpg',
+      'fs://shops/s/photos/202612/3.jpg',
+    ];
+    final removed = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: PhotoStrip(
+            photos: urls,
+            onAdd: (_) async {},
+            onRemove: removed.add,
+          ),
+        ),
+      ),
+    );
+    Rect at(String k) => tester.getRect(find.byKey(Key(k)));
+    expect(at('photo-0').top, at('photo-1').top);
+    expect(at('photo-2').top, greaterThan(at('photo-0').bottom));
+    // Three taken, one place left.
+    expect(at('photo-empty-0').top, at('photo-2').top);
+    expect(find.byKey(const Key('photo-empty-1')), findsNothing);
+    await tester.tap(find.byKey(const Key('photo-1-remove')));
+    expect(removed, [urls[1]]);
+  });
+
   testWidgets('smaller, then uploading with its percent, then adding it to '
       'the record: each said with its step', (tester) async {
     tester.view.physicalSize = const Size(540, 1200);

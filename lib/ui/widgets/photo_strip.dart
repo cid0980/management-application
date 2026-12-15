@@ -13,13 +13,16 @@ import 'photo_viewer.dart';
 import 'shop_photo_image.dart';
 import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
+import '../theme/form_look.dart';
+import 'shop_ui.dart' show DashedOutline;
 
 /// A RECORD'S PHOTOS, LOADED ONLY WHEN ASKED FOR
 ///
 /// The same strip on every record page (a phone in stock, a product, a
 /// repair) and on the repair form: the photos it has, and empty dashed slots
 /// for the ones it does not have yet — so the page shows where pictures go,
-/// and one can be added there and then.
+/// and one can be added there and then. Two big boxes to a row, as the Buy
+/// phone form has them (owner, 2026-12-15: every photo section the same).
 ///
 /// **A photo is not downloaded until someone taps it.** A record page is
 /// opened many times a day on shop data; pulling every picture each time
@@ -41,7 +44,7 @@ class PhotoStrip extends StatefulWidget {
     required this.photos,
     this.onAdd,
     this.onRemove,
-    this.slots = 3,
+    this.slots = 4,
     this.keyPrefix = 'photo',
     this.title,
   });
@@ -104,57 +107,78 @@ class _PhotoStripState extends State<PhotoStrip> {
         !uploading;
     final title = widget.title ?? l10n.photos;
 
-    return Card(
-      key: Key('${widget.keyPrefix}-strip'),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final tiles = <Widget>[
+      for (final (i, url) in shown.indexed)
+        _PhotoTile(
+          key: Key('${widget.keyPrefix}-$i'),
+          url: url,
+          onRemove: widget.onRemove == null
+              ? null
+              : () => widget.onRemove!(url),
+        ),
+      if (uploading)
+        _UploadingTile(
+          key: Key('${widget.keyPrefix}-uploading'),
+          stage: _stage!,
+          fraction: _fraction,
+          batch: _batch,
+        ),
+      for (var i = 0; i < empty; i++)
+        _EmptySlot(
+          key: Key('${widget.keyPrefix}-empty-$i'),
+          onTap: canUpload ? () => _add(uploader!) : null,
+        ),
+    ];
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Text(
-              shown.isEmpty ? title : '$title · ${shown.length}',
-              style: theme.textTheme.titleSmall,
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 118,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final (i, url) in shown.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: _PhotoTile(
-                        key: Key('${widget.keyPrefix}-$i'),
-                        url: url,
-                        onRemove: widget.onRemove == null
-                            ? null
-                            : () => widget.onRemove!(url),
-                      ),
-                    ),
-                  if (uploading)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: _UploadingTile(
-                        key: Key('${widget.keyPrefix}-uploading'),
-                        stage: _stage!,
-                        fraction: _fraction,
-                        batch: _batch,
-                      ),
-                    ),
-                  for (var i = 0; i < empty; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: _EmptySlot(
-                        key: Key('${widget.keyPrefix}-empty-$i'),
-                        onTap: canUpload ? () => _add(uploader!) : null,
-                      ),
-                    ),
-                ],
+            Icon(SolarIconsOutline.camera, size: 20, color: context.look.ink),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                shown.isEmpty ? title : '$title · ${shown.length}',
+                style: theme.textTheme.titleSmall,
               ),
             ),
           ],
         ),
+        const SizedBox(height: 10),
+        for (var i = 0; i < tiles.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 10),
+          SizedBox(
+            height: 150,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: tiles[i]),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: i + 1 < tiles.length
+                      ? tiles[i + 1]
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+    final stripKey = Key('${widget.keyPrefix}-strip');
+    // The green and white forms have no card behind their photos.
+    if (context.look.greenWhite) {
+      return Padding(
+        key: stripKey,
+        padding: const EdgeInsets.only(top: 4, bottom: 14),
+        child: body,
+      );
+    }
+    return Card(
+      key: stripKey,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+        child: body,
       ),
     );
   }
@@ -332,11 +356,11 @@ class _UploadingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final batch = this.batch;
     return Container(
-      width: 96,
-      height: 118,
       decoration: BoxDecoration(
-        color: AppTheme.surfaceCalm,
-        borderRadius: BorderRadius.circular(14),
+        color: context.look.greenWhite
+            ? context.look.track
+            : AppTheme.surfaceCalm,
+        borderRadius: BorderRadius.circular(16),
       ),
       padding: const EdgeInsets.all(8),
       child: Stack(
@@ -358,10 +382,10 @@ class _UploadingTile extends StatelessWidget {
                 key: const Key('photo-batch'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.primary,
+                  color: context.look.accentInk,
                 ),
               ),
             ),
@@ -389,60 +413,83 @@ class _PhotoTileState extends State<_PhotoTile> {
     final l10n = context.l10n;
     // Shown as a picture once it is on the phone (opened, or just taken).
     final here = PhotoBytes.instance.cached(widget.url) != null;
-    return SizedBox(
-      width: 96,
-      height: 118,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Material(
-              color: AppTheme.surfaceCalm,
-              borderRadius: BorderRadius.circular(14),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () async {
-                  await openPhotoViewer(context, widget.url);
-                  if (mounted) setState(() {});
-                },
-                child: here
-                    ? ShopPhotoImage(widget.url)
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            SolarIconsOutline.gallery,
-                            color: AppTheme.primary,
+    final stop = Theme.of(context).colorScheme.error;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Material(
+            color: context.look.greenWhite
+                ? context.look.track
+                : AppTheme.surfaceCalm,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () async {
+                await openPhotoViewer(context, widget.url);
+                if (mounted) setState(() {});
+              },
+              child: here
+                  ? ShopPhotoImage(widget.url)
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          SolarIconsOutline.gallery,
+                          size: 26,
+                          color: context.look.accentInk,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.photoTapToView,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: context.look.inkMuted,
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.photoTapToView,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                        ],
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+        if (widget.onRemove != null)
+          Positioned(
+            left: 6,
+            right: 6,
+            bottom: 6,
+            child: Tooltip(
+              message: l10n.photoRemove,
+              child: Material(
+                color: Colors.white.withValues(alpha: 0.94),
+                shape: StadiumBorder(
+                  side: BorderSide(color: context.look.line),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: Key(
+                    '${(widget.key as ValueKey<String>?)?.value}-remove',
+                  ),
+                  onTap: widget.onRemove,
+                  child: SizedBox(
+                    height: 34,
+                    child: Center(
+                      child: Text(
+                        l10n.remove,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: stop,
+                        ),
                       ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-          if (widget.onRemove != null)
-            Positioned(
-              top: 2,
-              right: 2,
-              child: IconButton.filledTonal(
-                key: Key('${(widget.key as ValueKey<String>?)?.value}-remove'),
-                tooltip: l10n.photoRemove,
-                visualDensity: VisualDensity.compact,
-                iconSize: 16,
-                icon: const Icon(SolarIconsOutline.closeCircle),
-                onPressed: widget.onRemove,
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -458,19 +505,18 @@ class _EmptySlot extends StatelessWidget {
     final l10n = context.l10n;
     final can = onTap != null;
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: CustomPaint(
-        painter: _Dashes(),
-        child: SizedBox(
-          width: 96,
-          height: 118,
+        painter: DashedOutline(context.look.dash, radius: 16, width: 1.5),
+        child: Center(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 can ? SolarIconsOutline.cameraAdd : SolarIconsOutline.gallery,
-                color: can ? AppTheme.primary : AppTheme.border,
+                size: 26,
+                color: can ? context.look.ink : context.look.dash,
               ),
               const SizedBox(height: 6),
               Padding(
@@ -478,10 +524,10 @@ class _EmptySlot extends StatelessWidget {
                 child: Text(
                   can ? l10n.photoAdd : l10n.photoNoneYet,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: TextStyle(
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
+                    color: can ? context.look.ink : context.look.inkMuted,
                   ),
                 ),
               ),
@@ -491,26 +537,4 @@ class _EmptySlot extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Dashes extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppTheme.border
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(14)),
-      );
-    for (final metric in path.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 9) {
-        canvas.drawPath(metric.extractPath(d, d + 5), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Dashes oldDelegate) => false;
 }
