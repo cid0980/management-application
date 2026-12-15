@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/domain/printing/sticker_layout.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/app/router.dart';
 import 'package:fm_shop/data/settings_repository.dart';
@@ -446,6 +447,11 @@ void main() {
       // The barcode encodes the number alone, or the scanner's length rule
       // stops working.
       expect(h.printer.jobs.single.toJson()['barcode'], '26001');
+      // The whole sticker, as from the phone's own page.
+      final job = h.printer.jobs.single;
+      expect(job.imei, h.stock.byId('sh-1')!.imei);
+      expect(job.imei, isNotEmpty);
+      expect(job.more[StickerField.brand], 'Samsung');
       expect(find.textContaining('sent to the printer'), findsOneWidget);
     });
 

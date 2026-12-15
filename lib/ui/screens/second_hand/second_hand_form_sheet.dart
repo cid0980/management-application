@@ -38,7 +38,6 @@ import '../../widgets/photo_strip.dart' show pickPhotoSource;
 import '../../../data/shop_photos.dart';
 import '../../widgets/shop_photo_image.dart';
 import '../../widgets/photo_viewer.dart';
-import '../../../domain/printing/sticker_layout.dart';
 import '../../../data/print_server.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../data/settings_repository.dart';
@@ -972,14 +971,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           if (!assignment.ok) return assignment.error!;
           final number = assignment.entry!.number;
           final sent = await printer?.printLabel(
-            LabelPrintJob(
-              number: number,
-              title: stored.title,
-              price: stored.askingPrice,
-              imei: stored.imei,
-              grade: stored.grade ?? '',
-              use: StickerUse.secondHand,
-            ),
+            LabelPrintJob.phone(stored, number: number),
           );
           // The number is assigned either way: a failed print is not a failed
           // assignment, and the label can be reprinted from the phone's page.

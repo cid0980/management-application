@@ -11,7 +11,7 @@ import 'package:fm_shop/domain/printing/sticker_layout.dart';
 
 Future<void> _loadInter() async {
   final loader = FontLoader(kStickerFont);
-  for (final w in ['Regular', 'Bold']) {
+  for (final w in ['Regular', 'Medium', 'Bold']) {
     final bytes = File('assets/fonts/Inter-$w.otf').readAsBytesSync();
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
@@ -185,5 +185,75 @@ void main() {
     expect(printableHeightMm('PSF-20-951c35', 30, 28), 28);
     expect(printableHeightMm('PSF-20-951c35', 30, null), 28);
     expect(printableHeightMm('MPT-II', 30, 28), 30);
+  });
+
+  test('a code on a slightly shorter sticker keeps even, whole-dot bars', () {
+    // A 30 mm design on the PSF-20's 28 mm.
+    const fit = 28 / 30;
+    for (final square in [false, true]) {
+      final rects = codeRects(
+        square ? Barcode.qrCode() : Barcode.code128(),
+        '100245',
+        const Rect.fromLTWH(20, 20, 80 * fit * 3, 80 * fit),
+        square: square,
+        fit: fit,
+      );
+      final unit = rects.map((r) => r.width).reduce((a, b) => a < b ? a : b);
+      for (final r in rects) {
+        expect(r.left, r.left.roundToDouble());
+        expect(r.width % unit, 0, reason: 'bars are whole multiples');
+      }
+    }
+  });
+
+  testWidgets('small writing prints in strokes of two dots, not one', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await _loadInter();
+      // Capital I's: nothing but upright strokes, at different places
+      // between the printer's dots.
+      for (final x in [2.0, 2.03, 2.06, 2.09]) {
+        final bmp = await renderSticker(
+          StickerLayout(
+            widthMm: 40,
+            heightMm: 10,
+            items: [
+              StickerItem(
+                id: 'a',
+                kind: StickerKind.text,
+                text: 'I I I I',
+                x: x,
+                y: 2,
+                w: 36,
+                h: 5,
+                fontPt: 7,
+              ),
+            ],
+          ),
+          StickerData.sample,
+        );
+        // The row through the middle of the letters.
+        final rows = [
+          for (var y = 0; y < bmp.heightDots; y++)
+            if ([for (var x = 0; x < bmp.widthDots; x++) bmp.isBlack(x, y)]
+                .contains(true))
+              y,
+        ];
+        final mid = rows[rows.length ~/ 2];
+        final runs = <int>[];
+        var run = 0;
+        for (var x = 0; x < bmp.widthDots; x++) {
+          if (bmp.isBlack(x, mid)) {
+            run++;
+          } else if (run > 0) {
+            runs.add(run);
+            run = 0;
+          }
+        }
+        expect(runs, hasLength(4));
+        expect(runs.every((r) => r >= 2), isTrue, reason: '$x: $runs');
+      }
+    });
   });
 }

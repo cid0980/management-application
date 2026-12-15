@@ -17,7 +17,10 @@ library;
 import 'dart:typed_data';
 
 import '../domain/printing/label_design.dart';
+import '../domain/inventory/second_hand_device.dart';
+import '../domain/printing/sticker_details.dart';
 import '../domain/printing/sticker_layout.dart';
+import '../domain/service/service_order.dart';
 
 class PrintResult {
   const PrintResult.sent() : error = null;
@@ -53,7 +56,43 @@ class LabelPrintJob {
     this.due,
     this.logo,
     this.jobNumber = '',
+    this.more = const {},
   });
+
+  /// A second-hand phone's label, with everything its page shows. [title],
+  /// [subtitle] and [price] are the label's own when it has them.
+  LabelPrintJob.phone(
+    SecondHandDevice d, {
+    required int number,
+    String? title,
+    String subtitle = '',
+    num? price,
+  }) : this(
+         number: number,
+         title: title ?? d.title,
+         subtitle: subtitle,
+         price: price ?? d.askingPrice,
+         imei: d.imei,
+         grade: d.grade ?? '',
+         use: StickerUse.secondHand,
+         more: phoneStickerDetails(d),
+       );
+
+  /// A repair job's label, with everything its page shows.
+  LabelPrintJob.repair(ServiceOrder o, {required int number})
+    : this(
+        number: number,
+        title: o.device,
+        imei: o.imei,
+        use: StickerUse.repair,
+        jobNumber: o.orderNumber,
+        customer: o.customerName,
+        customerPhone: o.customerPhone,
+        device: o.device,
+        problem: o.complaints.join(', '),
+        due: o.expectedCompletionAt,
+        more: repairStickerDetails(o),
+      );
 
   final int number;
   final String title;
@@ -85,6 +124,9 @@ class LabelPrintJob {
   final String problem;
   final DateTime? due;
 
+  /// Every other detail of the phone or the job, ready to print.
+  final Map<StickerField, String> more;
+
   /// The shop's logo, for a sticker with a logo part.
   final Uint8List? logo;
 
@@ -113,6 +155,7 @@ class LabelPrintJob {
     due: due,
     logo: logo,
     jobNumber: jobNumber,
+    more: more,
   );
 
   LabelPrintJob _with({
@@ -141,6 +184,7 @@ class LabelPrintJob {
     due: due,
     logo: logo ?? this.logo,
     jobNumber: jobNumber,
+    more: more,
   );
 
   LabelPrintJob withDesign(LabelDesign design, String shopName) =>

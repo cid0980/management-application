@@ -29,7 +29,6 @@ import '../../widgets/shop_ui.dart';
 import '../../../domain/inventory/stock_list.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/empty_state.dart';
-import '../../../domain/printing/sticker_layout.dart';
 import '../../../data/print_server.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/purchase_costing.dart';
@@ -670,14 +669,12 @@ class _Actions extends StatelessWidget {
     if (!context.mounted) return;
     final printL10n = context.l10n;
     final result = await printer.printLabel(
-      LabelPrintJob(
+      LabelPrintJob.phone(
+        device,
         number: entry.number,
-        title: view?.title ?? device.title,
+        title: view?.title,
         subtitle: view?.subtitle ?? '',
-        price: view?.price ?? device.askingPrice,
-        imei: device.imei,
-        grade: device.grade ?? '',
-        use: StickerUse.secondHand,
+        price: view?.price,
       ),
     );
 

@@ -56,7 +56,6 @@ import '../../../l10n/display_labels.dart';
 import '../../../data/label_repository.dart';
 import '../../../data/print_server.dart';
 import '../../../domain/labels/label_target.dart';
-import '../../../domain/printing/sticker_layout.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/print_errors.dart';
 import '../../../data/printing/documents.dart';
@@ -866,18 +865,7 @@ class _Actions extends StatelessWidget {
     if (!context.mounted) return;
     final l10n = context.l10n;
     final result = await printer.printLabel(
-      LabelPrintJob(
-        number: entry.number,
-        title: order.device,
-        imei: order.imei,
-        use: StickerUse.repair,
-        jobNumber: order.orderNumber,
-        customer: order.customerName,
-        customerPhone: order.customerPhone,
-        device: order.device,
-        problem: order.complaints.join(', '),
-        due: order.expectedCompletionAt,
-      ),
+      LabelPrintJob.repair(order, number: entry.number),
     );
     messenger.showSnackBar(
       SnackBar(

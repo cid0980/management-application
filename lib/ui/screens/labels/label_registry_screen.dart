@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../widgets/rise_in.dart';
 import '../../../data/label_repository.dart';
+import '../../../data/second_hand_repository.dart';
+import '../../../data/service_repository.dart';
 import '../../../app/nav.dart' show openPage;
 import '../../../domain/printing/sticker_layout.dart';
 import '../../../domain/labels/label_target.dart';
@@ -250,22 +252,28 @@ class _LabelRow extends StatelessWidget {
 
     // The number is kept. A new number for the same record is a second sticker
     // that resolves somewhere the first one did not.
+    final phones = context.read<SecondHandRepository?>();
+    final repairs = context.read<ServiceRepository?>();
     final updated = await repo.markReprinted(entry.number);
+    // The same sticker as from the record's own page, with its IMEI, RAM,
+    // customer and the rest; a record that cannot be read prints what the
+    // label itself kept.
+    final job =
+        await _fullJob(updated.number, view, phones, repairs) ??
+        LabelPrintJob(
+          number: updated.number,
+          title: view?.title ?? '',
+          subtitle: view?.subtitle ?? '',
+          price: view?.price,
+          use: switch (entry.kind) {
+            LabelTargetKind.secondHand => StickerUse.secondHand,
+            LabelTargetKind.service => StickerUse.repair,
+            _ => StickerUse.product,
+          },
+        );
     if (!context.mounted) return;
     final printL10n = context.l10n;
-    final result = await printer.printLabel(
-      LabelPrintJob(
-        number: updated.number,
-        title: view?.title ?? '',
-        subtitle: view?.subtitle ?? '',
-        price: view?.price,
-        use: switch (entry.kind) {
-          LabelTargetKind.secondHand => StickerUse.secondHand,
-          LabelTargetKind.service => StickerUse.repair,
-          _ => StickerUse.product,
-        },
-      ),
-    );
+    final result = await printer.printLabel(job);
     if (!context.mounted) return;
     messenger.showSnackBar(
       SnackBar(
@@ -277,5 +285,39 @@ class _LabelRow extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<LabelPrintJob?> _fullJob(
+    int number,
+    LabelView? view,
+    SecondHandRepository? phones,
+    ServiceRepository? repairs,
+  ) async {
+    try {
+      switch (entry.kind) {
+        case LabelTargetKind.secondHand:
+          final d = await phones
+              ?.fetchById(entry.recordId)
+              .timeout(const Duration(seconds: 5));
+          return d == null
+              ? null
+              : LabelPrintJob.phone(
+                  d,
+                  number: number,
+                  title: view?.title,
+                  subtitle: view?.subtitle ?? '',
+                  price: view?.price,
+                );
+        case LabelTargetKind.service:
+          final o = await repairs
+              ?.fetchById(entry.recordId)
+              .timeout(const Duration(seconds: 5));
+          return o == null ? null : LabelPrintJob.repair(o, number: number);
+        case _:
+          return null;
+      }
+    } catch (_) {
+      return null;
+    }
   }
 }

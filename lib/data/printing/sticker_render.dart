@@ -7,6 +7,11 @@
 ///
 /// Bars of a barcode and squares of a QR code are snapped to whole dots, so
 /// what comes out of the printer scans.
+///
+/// The head has 8 dots a millimetre and no more, so small letters are only as
+/// good as the choice of dots. Words are drawn finer than the head prints and
+/// each dot decided from how much ink falls on it ([kInkShare]), so a thin
+/// stroke keeps its width instead of dropping to one faint dot.
 library;
 
 import 'dart:math' as math;
@@ -24,33 +29,68 @@ const String kStickerFont = 'Inter';
 /// Dots per millimetre, as a double.
 const double kDot = kDotsPerMm * 1.0;
 
+/// How much of a dot a letter must cover for the dot to print. Less than half:
+/// paper printed by heat comes out lighter than the picture.
+const double kInkShare = 0.36;
+
+/// Text this size (points) and smaller is drawn a little heavier, so its
+/// strokes are two dots wide, not one.
+const double kSmallTextPt = 9;
+
+/// Which parts to paint: all (the screen), or words and the rest apart (the
+/// printer, which decides their dots differently).
+enum StickerInk { all, words, shapes }
+
 /// Paints [layout] filled with [data] onto [canvas], whose units are printer
 /// dots (scale the canvas first to draw it bigger or smaller). [logo] is the
 /// shop's logo already decoded ([decodeStickerLogo]); without it a logo part
-/// draws nothing.
+/// draws nothing. [codeFit]: how much the design was shrunk to this size, so a
+/// code keeps the dots it had (see [codeRects]).
 void paintSticker(
   Canvas canvas,
   StickerLayout layout,
   StickerData data, {
   ui.Image? logo,
+  StickerInk ink = StickerInk.all,
+  double codeFit = 1,
 }) {
+  final words = ink != StickerInk.shapes, shapes = ink != StickerInk.words;
   final black = Paint()..color = const Color(0xFF000000);
   for (final i in layout.drawn) {
     final r = Rect.fromLTWH(i.x * kDot, i.y * kDot, i.w * kDot, i.h * kDot);
     switch (i.kind) {
       case StickerKind.field:
       case StickerKind.text:
-        _text(canvas, i, data.textOf(i), r);
+        if (words) _text(canvas, i, data.textOf(i), r);
       case StickerKind.barcode:
-        _code(canvas, Barcode.code128(), data.codeOf(i), r, black, false);
+        if (shapes) {
+          _code(canvas, Barcode.code128(), data.codeOf(i), r, black, codeFit);
+        }
       case StickerKind.qr:
-        _code(canvas, Barcode.qrCode(), data.codeOf(i), r, black, true);
+        if (shapes) {
+          _code(
+            canvas,
+            Barcode.qrCode(),
+            data.codeOf(i),
+            r,
+            black,
+            codeFit,
+            square: true,
+          );
+        }
       case StickerKind.line:
-        _line(canvas, i, r, black);
+        if (shapes) _line(canvas, i, r, black);
       case StickerKind.box:
-        _box(canvas, i, r, black);
+        if (shapes) _box(canvas, i, r, black);
       case StickerKind.logo:
-        if (logo != null) _logo(canvas, i, logo, r);
+        if (logo == null) break;
+        // Words under a logo stay hidden by it.
+        shapes
+            ? _logo(canvas, i, logo, r)
+            : canvas.drawRect(
+                _logoRect(logo, r),
+                Paint()..color = const Color(0xFFFFFFFF),
+              );
     }
   }
 }
@@ -66,7 +106,11 @@ TextPainter stickerText(StickerItem i, String text) {
         fontFamily: kStickerFont,
         fontSize: s,
         height: 1.15,
-        fontWeight: i.bold ? FontWeight.w700 : FontWeight.w400,
+        fontWeight: i.bold
+            ? FontWeight.w700
+            : i.fontPt <= kSmallTextPt
+            ? FontWeight.w500
+            : FontWeight.w400,
         color: const Color(0xFF000000),
       ),
     ),
@@ -87,12 +131,26 @@ void _text(Canvas c, StickerItem i, String text, Rect r) {
     StickerAlign.center => r.left + (r.width - tp.width) / 2,
     StickerAlign.right => r.right - tp.width,
   };
-  final dy = r.top + (r.height - tp.height) / 2;
+  // The foot of the letters on a whole dot: flat strokes print clean.
+  final foot = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+  final dy = (r.top + (r.height - tp.height) / 2 + foot).roundToDouble() - foot;
   tp.paint(c, Offset(dx, dy));
 }
 
 /// The bars or squares of a code, each on whole dots, centred in [r].
-List<Rect> codeRects(Barcode bc, String data, Rect r, {required bool square}) {
+///
+/// [fit]: [r] is the design's box shrunk this much for the printer's sticker.
+/// Whole dots a bar are kept when that is within a tenth of the shrunk size (a
+/// 30 mm design on a 28 mm sticker), so every bar is as wide as it should be;
+/// the code is then a hair wider than its box. Shrunk more than that, the bars
+/// take their nearest dots.
+List<Rect> codeRects(
+  Barcode bc,
+  String data,
+  Rect r, {
+  required bool square,
+  double fit = 1,
+}) {
   if (data.isEmpty) return const [];
   const big = 10000.0;
   final List<BarcodeElement> els;
@@ -113,26 +171,43 @@ List<Rect> codeRects(Barcode bc, String data, Rect r, {required bool square}) {
   final rowsUnit = square ? unit : big;
   final rows = square ? (big / rowsUnit).round() : 1;
   final avail = square ? (r.width < r.height ? r.width : r.height) : r.width;
-  final dot = (avail / modules).floorToDouble().clamp(1.0, 64.0);
+  // A part's size in dots has rounding dust in it: 8.0 must not floor to 7.
+  final designed = (avail / fit / modules + 1e-6).floorToDouble().clamp(
+    1.0,
+    64.0,
+  );
+  final shrunk = designed * fit;
+  final whole = shrunk.roundToDouble().clamp(1.0, 64.0);
+  final dot = (whole - shrunk).abs() <= shrunk * 0.1 ? whole : shrunk;
   final w = modules * dot;
   final left = (r.left + (r.width - w) / 2).roundToDouble();
   final top = square
       ? (r.top + (r.height - rows * dot) / 2).roundToDouble()
       : r.top.roundToDouble();
   final height = square ? 0.0 : r.height.roundToDouble();
+  double at(double from, double size, double unit) =>
+      (from + (size / unit).round() * dot).roundToDouble();
   return [
     for (final e in els)
-      Rect.fromLTWH(
-        left + (e.left / unit).round() * dot,
-        square ? top + (e.top / rowsUnit).round() * dot : top,
-        (e.width / unit).round() * dot,
-        square ? (e.height / rowsUnit).round() * dot : height,
+      Rect.fromLTRB(
+        at(left, e.left, unit),
+        square ? at(top, e.top, rowsUnit) : top,
+        at(left, e.left + e.width, unit),
+        square ? at(top, e.top + e.height, rowsUnit) : top + height,
       ),
   ];
 }
 
-void _code(Canvas c, Barcode bc, String data, Rect r, Paint p, bool square) {
-  for (final rect in codeRects(bc, data, r, square: square)) {
+void _code(
+  Canvas c,
+  Barcode bc,
+  String data,
+  Rect r,
+  Paint p,
+  double fit, {
+  bool square = false,
+}) {
+  for (final rect in codeRects(bc, data, r, square: square, fit: fit)) {
     c.drawRect(rect, p);
   }
 }
@@ -191,14 +266,22 @@ Future<ui.Image?> decodeStickerLogo(Uint8List? bytes) async {
   }
 }
 
+Rect _logoRect(ui.Image img, Rect r) {
+  final s = math.min(r.width / img.width, r.height / img.height);
+  return Rect.fromCenter(
+    center: r.center,
+    width: img.width * s,
+    height: img.height * s,
+  );
+}
+
 /// The logo fitted inside its box (never stretched), in greys the printer
 /// turns into black and white dots: lighter or darker as chosen, and white
 /// on black when [StickerItem.invert].
 void _logo(Canvas c, StickerItem i, ui.Image img, Rect r) {
   final iw = img.width.toDouble(), ih = img.height.toDouble();
   if (iw <= 0 || ih <= 0) return;
-  final s = math.min(r.width / iw, r.height / ih);
-  final dst = Rect.fromCenter(center: r.center, width: iw * s, height: ih * s);
+  final dst = _logoRect(img, r);
   // A see-through logo sits on white, so its clear parts print as paper.
   c.drawRect(dst, Paint()..color = const Color(0xFFFFFFFF));
   final shift = i.shade * 60.0;
@@ -273,35 +356,80 @@ Future<StickerBitmap> renderSticker(
     fit = fitWidthMm / layout.widthMm;
   }
   final h = (layout.heightMm * fit * kDot).round();
-  final rec = ui.PictureRecorder();
-  final canvas = Canvas(rec);
-  canvas.drawRect(
-    Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-    Paint()..color = const Color(0xFFFFFFFF),
-  );
-  canvas.clipRect(Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()));
-  if (fit < 1) {
-    canvas.translate(w * (1 - fit) / 2, 0);
-    canvas.scale(fit);
-  }
+  // The design at the size it prints, centred across; the parts are worked
+  // out in whole dots from there, never drawn big and then shrunk.
+  final shown = fit < 1 ? _shrunk(layout, fit) : layout;
   final logo = layout.drawn.any((i) => i.isLogo)
       ? await decodeStickerLogo(data.logo)
       : null;
-  paintSticker(canvas, layout, data, logo: logo);
-  logo?.dispose();
-  final image = await rec.endRecording().toImage(w, h);
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-  image.dispose();
-  final rgba = bytes!.buffer.asUint8List();
+  Future<Uint8List> draw(StickerInk ink, int fine) async {
+    final size = Rect.fromLTWH(0, 0, w * fine * 1.0, h * fine * 1.0);
+    final rec = ui.PictureRecorder();
+    final canvas = Canvas(rec)
+      ..drawRect(size, Paint()..color = const Color(0xFFFFFFFF))
+      ..clipRect(size)
+      ..scale(fine * 1.0);
+    paintSticker(canvas, shown, data, logo: logo, ink: ink, codeFit: fit);
+    final picture = rec.endRecording();
+    final image = await picture.toImage(w * fine, h * fine);
+    picture.dispose();
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    image.dispose();
+    return bytes!.buffer.asUint8List();
+  }
+
   final wb = (w + 7) ~/ 8;
   final bits = Uint8List(wb * h);
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      final o = (y * w + x) * 4;
-      // Luminance, weighted; anything darker than mid-grey prints.
-      final lum = rgba[o] * 299 + rgba[o + 1] * 587 + rgba[o + 2] * 114;
-      if (lum < 128000) bits[y * wb + (x >> 3)] |= 0x80 >> (x & 7);
+  try {
+    final shapes = await draw(StickerInk.shapes, 1);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final o = (y * w + x) * 4;
+        // Luminance, weighted; anything darker than mid-grey prints.
+        final lum = shapes[o] * 299 + shapes[o + 1] * 587 + shapes[o + 2] * 114;
+        if (lum < 128000) bits[y * wb + (x >> 3)] |= 0x80 >> (x & 7);
+      }
     }
+    // Words are black on white, so one colour tells how much ink there is. A
+    // very big sticker is drawn less fine, to spare the phone's memory.
+    final fine = w * h <= 400000 ? 4 : 2;
+    final words = await draw(StickerInk.words, fine);
+    final row = w * fine * 4;
+    final enough = kInkShare * 255 * fine * fine;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var ink = 0;
+        for (var v = 0; v < fine; v++) {
+          var o = (y * fine + v) * row + x * fine * 4;
+          for (var u = 0; u < fine; u++, o += 4) {
+            ink += 255 - words[o];
+          }
+        }
+        if (ink >= enough) bits[y * wb + (x >> 3)] |= 0x80 >> (x & 7);
+      }
+    }
+  } finally {
+    logo?.dispose();
   }
   return StickerBitmap(w, h, bits);
+}
+
+/// [layout] with every part shrunk evenly by [fit], centred across the same
+/// width; the height is the printer's.
+StickerLayout _shrunk(StickerLayout layout, double fit) {
+  final left = layout.widthMm * (1 - fit) / 2;
+  return layout.copyWith(
+    heightMm: layout.heightMm * fit,
+    items: [
+      for (final i in layout.items)
+        i.copyWith(
+          x: left + i.x * fit,
+          y: i.y * fit,
+          w: i.w * fit,
+          h: i.h * fit,
+          fontPt: i.fontPt * fit,
+          thickMm: i.thickMm * fit,
+        ),
+    ],
+  );
 }

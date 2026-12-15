@@ -15969,6 +15969,150 @@ abstract class AppLocalizations {
   /// **'Ready design, not changed yet'**
   String get stkReadyDesign;
 
+  /// No description provided for @stkMoreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get stkMoreDetails;
+
+  /// No description provided for @stkFromRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in from the phone or the repair when the sticker prints. Prints nothing when it is not recorded.'**
+  String get stkFromRecord;
+
+  /// No description provided for @stkPrivateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who sees the sticker can read this.'**
+  String get stkPrivateNote;
+
+  /// No description provided for @stkStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get stkStorage;
+
+  /// No description provided for @stkMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'RAM + storage'**
+  String get stkMemory;
+
+  /// No description provided for @stkBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery health'**
+  String get stkBattery;
+
+  /// No description provided for @stkFaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Faults found'**
+  String get stkFaults;
+
+  /// No description provided for @stkRepairsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs done'**
+  String get stkRepairsDone;
+
+  /// No description provided for @stkWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty until'**
+  String get stkWarranty;
+
+  /// No description provided for @stkAccessories.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories'**
+  String get stkAccessories;
+
+  /// No description provided for @stkFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Special features'**
+  String get stkFeatures;
+
+  /// No description provided for @stkSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller name'**
+  String get stkSeller;
+
+  /// No description provided for @stkSellerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller phone'**
+  String get stkSellerPhone;
+
+  /// No description provided for @stkSellerAltPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller phone 2'**
+  String get stkSellerAltPhone;
+
+  /// No description provided for @stkSellerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller address'**
+  String get stkSellerAddress;
+
+  /// No description provided for @stkSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get stkSupplier;
+
+  /// No description provided for @stkBoughtOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought on'**
+  String get stkBoughtOn;
+
+  /// No description provided for @stkCustomerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer address'**
+  String get stkCustomerAddress;
+
+  /// No description provided for @stkLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock code'**
+  String get stkLock;
+
+  /// No description provided for @stkProblemNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem notes'**
+  String get stkProblemNotes;
+
+  /// No description provided for @stkEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get stkEstimate;
+
+  /// No description provided for @stkBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay'**
+  String get stkBalance;
+
+  /// No description provided for @stkTurnLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn this line'**
+  String get stkTurnLine;
+
+  /// No description provided for @stkAnotherLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another line'**
+  String get stkAnotherLine;
+
   /// No description provided for @printRepairSticker.
   ///
   /// In en, this message translates to:

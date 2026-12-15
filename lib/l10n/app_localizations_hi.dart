@@ -9248,6 +9248,79 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stkReadyDesign => 'तैयार डिज़ाइन, अभी बदला नहीं';
 
   @override
+  String get stkMoreDetails => 'और विवरण';
+
+  @override
+  String get stkFromRecord =>
+      'स्टिकर प्रिंट होते समय फ़ोन या रिपेयर से भरा जाता है। दर्ज न हो तो कुछ नहीं छपता।';
+
+  @override
+  String get stkPrivateNote => 'स्टिकर देखने वाला कोई भी इसे पढ़ सकता है।';
+
+  @override
+  String get stkStorage => 'स्टोरेज';
+
+  @override
+  String get stkMemory => 'RAM + स्टोरेज';
+
+  @override
+  String get stkBattery => 'बैटरी हेल्थ';
+
+  @override
+  String get stkFaults => 'मिली कमियाँ';
+
+  @override
+  String get stkRepairsDone => 'हुई रिपेयर';
+
+  @override
+  String get stkWarranty => 'वारंटी कब तक';
+
+  @override
+  String get stkAccessories => 'एक्सेसरी';
+
+  @override
+  String get stkFeatures => 'खास बातें';
+
+  @override
+  String get stkSeller => 'विक्रेता का नाम';
+
+  @override
+  String get stkSellerPhone => 'विक्रेता का फ़ोन';
+
+  @override
+  String get stkSellerAltPhone => 'विक्रेता का फ़ोन 2';
+
+  @override
+  String get stkSellerAddress => 'विक्रेता का पता';
+
+  @override
+  String get stkSupplier => 'सप्लायर';
+
+  @override
+  String get stkBoughtOn => 'खरीद की तारीख़';
+
+  @override
+  String get stkCustomerAddress => 'ग्राहक का पता';
+
+  @override
+  String get stkLock => 'लॉक कोड';
+
+  @override
+  String get stkProblemNotes => 'समस्या के नोट';
+
+  @override
+  String get stkEstimate => 'अनुमान';
+
+  @override
+  String get stkBalance => 'बाकी रकम';
+
+  @override
+  String get stkTurnLine => 'यह लाइन घुमाएँ';
+
+  @override
+  String get stkAnotherLine => 'एक और लाइन जोड़ें';
+
+  @override
   String get printRepairSticker => 'स्टिकर प्रिंट करें';
 
   @override

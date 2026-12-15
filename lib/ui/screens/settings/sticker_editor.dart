@@ -98,6 +98,10 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   @visibleForTesting
   StickerLayout get draftForTest => _draft;
 
+  /// The id of the picked part, for tests.
+  @visibleForTesting
+  String? get pickedForTest => _selId;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -277,6 +281,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           device: d.device,
           problem: d.problem,
           due: d.due,
+          more: d.more,
           logo: _logoBytes,
           use: widget.use,
           // The picture on screen, saved or not.
@@ -304,28 +309,13 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   }
 
   StickerData get _data {
-    final s = StickerData.sampleFor(widget.use);
-    return StickerData(
-      number: s.number,
-      title: s.title,
-      subtitle: s.subtitle,
-      price: s.price,
-      imei: s.imei,
-      shop: _shopName(),
-      grade: s.grade,
-      date: DateTime.now(),
-      shopPhone: _shopPhone.isEmpty ? s.shopPhone : _shopPhone,
-      customer: s.customer,
-      customerPhone: s.customerPhone,
-      device: s.device,
-      problem: s.problem,
-      due: s.due,
-    );
+    return StickerData.sampleFor(
+      widget.use,
+    ).forShop(shop: _shopName(), date: DateTime.now(), shopPhone: _shopPhone);
   }
 
   // ---------------------------------------------------------------- canvas
 
-  /// The part under [mm] (top layer first), or null.
   /// Whether a finger put down at [mm] takes hold of something: a corner
   /// of the picked part, or any part.
   bool _grabs(Offset mm, double pxPerMm) {
@@ -340,13 +330,44 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     return _hit(mm) != null;
   }
 
-  StickerItem? _hit(Offset mm) {
-    for (final i in _draft.items.reversed) {
-      if (!i.visible) continue;
-      final r = Rect.fromLTWH(i.x, i.y, i.w, i.h).inflate(1.2);
-      if (r.contains(mm)) return i;
+  /// The part under [mm] (top layer first), or null.
+  ///
+  /// A border is only its line: a finger inside it reaches the parts it
+  /// goes round, whichever was added last. Its empty inside picks it on a
+  /// tap ([inside]), and drags it only when it is already the picked part.
+  StickerItem? _hit(Offset mm, {bool inside = false}) {
+    const reach = 1.2;
+    final shown = _draft.items.reversed.where((i) => i.visible).toList();
+    final parts = shown.where((i) => i.kind != StickerKind.box);
+    final boxes = shown.where((i) => i.kind == StickerKind.box);
+    bool onLine(StickerItem i, double near) {
+      final r = _rectOf(i);
+      final hole = r.deflate(i.thickMm + near);
+      return r.inflate(near).contains(mm) &&
+          !(hole.width > 0 && hole.height > 0 && hole.contains(mm));
     }
-    return null;
+
+    // Right on a border's line, then a part, then close to either.
+    for (final i in boxes) {
+      if (onLine(i, 0.5)) return i;
+    }
+    for (final i in parts) {
+      if (_rectOf(i).contains(mm)) return i;
+    }
+    for (final i in boxes) {
+      if (onLine(i, reach)) return i;
+    }
+    for (final i in parts) {
+      if (_rectOf(i).inflate(reach).contains(mm)) return i;
+    }
+    // The smallest border round the finger.
+    StickerItem? around;
+    for (final i in boxes) {
+      if (!_rectOf(i).contains(mm)) continue;
+      if (!inside && i.id != _selId) continue;
+      if (around == null || i.w * i.h < around.w * around.h) around = i;
+    }
+    return around;
   }
 
   Rect _rectOf(StickerItem i) => Rect.fromLTWH(i.x, i.y, i.w, i.h);
@@ -537,12 +558,57 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     setState(() => _selId = null);
   }
 
+  /// A line where there is none yet: the middle, then the thirds, so a second
+  /// one never lands on the first and looks lost.
+  StickerItem _newLine(String id, {required bool across, StickerItem? like}) {
+    final w = _draft.widthMm, h = _draft.heightMm;
+    final span = across ? h : w;
+    final taken = [
+      for (final i in _draft.items)
+        if (i.kind == StickerKind.line && i.across == across)
+          across ? i.y + i.h / 2 : i.x + i.w / 2,
+    ];
+    double room(double at) => taken.fold(
+      double.infinity,
+      (near, t) => (t - at).abs() < near ? (t - at).abs() : near,
+    );
+    const places = [1 / 2, 1 / 3, 2 / 3, 1 / 4, 3 / 4, 1 / 6, 5 / 6];
+    var at = span * places.first;
+    for (final p in places) {
+      if (room(span * p) >= 1.5) {
+        at = span * p;
+        break;
+      }
+      // Every place has a line: the roomiest of them.
+      if (room(span * p) > room(at)) at = span * p;
+    }
+    return StickerItem(
+      id: id,
+      kind: StickerKind.line,
+      x: across ? w * 0.1 : at - 0.5,
+      y: across ? at - 0.5 : h * 0.1,
+      w: across ? w * 0.8 : 1,
+      h: across ? 1 : h * 0.8,
+      thickMm: like?.thickMm ?? 0.4,
+      dashed: like?.dashed ?? false,
+    );
+  }
+
+  /// Another line beside [like], as thick and as dashed; [like] stays.
+  void _addLine(StickerItem like, {required bool across}) {
+    final line = _newLine(_draft.freshId(), across: across, like: like);
+    _change(_draft.added(line));
+    setState(() => _selId = line.id);
+  }
+
   Future<void> _add() async {
     final l10n = context.l10n;
     final picked = await showModalBottomSheet<_AddChoice>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      // As tall as the phone now: below the clock, not under it.
+      useSafeArea: true,
       backgroundColor: AppTheme.page,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -558,6 +624,12 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     if (picked.kind == StickerKind.text) {
       words = await _askWords(l10n, '') ?? '';
       if (words.isEmpty || !mounted) return;
+    }
+    final field = picked.field;
+    // "RAM 8GB" says what it is; "Show as" turns the word off. The IMEI is
+    // added bare, as it always was.
+    if (field != null && field != StickerField.imei) {
+      words = stickerLeadOf(field);
     }
     final w = _draft.widthMm, h = _draft.heightMm;
     final id = _draft.freshId();
@@ -598,15 +670,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           h: side,
         );
       case StickerKind.line:
-        item = StickerItem(
-          id: id,
-          kind: StickerKind.line,
-          x: w * 0.1,
-          y: h / 2 - 0.5,
-          w: w * 0.8,
-          h: 1,
-          thickMm: 0.4,
-        );
+        item = _newLine(id, across: true);
       case StickerKind.box:
         item = StickerItem(
           id: id,
@@ -1037,7 +1101,10 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                   GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
                     TapGestureRecognizer.new,
                     (t) => t.onTapUp = (d) => setState(
-                      () => _selId = _hit(toMm(d.localPosition))?.id,
+                      () => _selId = _hit(
+                        toMm(d.localPosition),
+                        inside: true,
+                      )?.id,
                     ),
                   ),
               _PartDrag: GestureRecognizerFactoryWithHandlers<_PartDrag>(
@@ -1250,7 +1317,36 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
           ]),
         ];
       case StickerKind.field:
-        if (i.field != StickerField.shopPhone) return const [];
+        if (i.field != StickerField.shopPhone) {
+          final lead = stickerLeadOf(i.field);
+          final private = stickerFieldIsPrivate(i.field);
+          if (lead.isEmpty && !private) return const [];
+          final bare = _data.textOf(i.copyWith(text: ''));
+          return [
+            card([
+              label(fieldName(l10n, i.field, widget.use)),
+              Text(
+                private
+                    ? '${l10n.stkPrivateNote} ${l10n.stkFromRecord}'
+                    : l10n.stkFromRecord,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+              if (lead.isNotEmpty) ...[
+                label(l10n.stkShowAs),
+                _Seg<String>(
+                  keyPrefix: 'stk-lead',
+                  values: ['', lead],
+                  selected: i.text == lead ? lead : '',
+                  labelOf: (v) => '$v$bare',
+                  onPicked: (v) => _update(i.copyWith(text: v)),
+                ),
+              ],
+            ]),
+          ];
+        }
         final phone = _data.shopPhone;
         return [
           card([
@@ -1386,7 +1482,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       case StickerKind.line:
         return [
           card([
-            label(l10n.stkLine),
+            label(l10n.stkTurnLine),
             _Seg<bool>(
               keyPrefix: 'stk-dir',
               values: const [true, false],
@@ -1419,6 +1515,26 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
               selected: i.dashed,
               labelOf: (d) => d ? l10n.stkDashed : l10n.stkSolid,
               onPicked: (d) => _update(i.copyWith(dashed: d)),
+            ),
+            label(l10n.stkAnotherLine),
+            Row(
+              children: [
+                for (final across in [true, false]) ...[
+                  if (!across) const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: Key('stk-line-${across ? 'across' : 'down'}'),
+                      onPressed: () => _addLine(i, across: across),
+                      icon: const Icon(SolarIconsOutline.addCircle, size: 18),
+                      label: Text(
+                        across ? l10n.stkAcross : l10n.stkUpDown,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ]),
         ];
@@ -1504,7 +1620,10 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         i.holds == CodeHolds.imei
             ? l10n.stkImei
             : fieldName(l10n, StickerField.number, widget.use),
-      StickerKind.line => i.dashed ? l10n.stkDashed : l10n.stkSolid,
+      StickerKind.line => [
+        i.across ? l10n.stkAcross : l10n.stkUpDown,
+        i.dashed ? l10n.stkDashed : l10n.stkSolid,
+      ].join(' · '),
       StickerKind.box => '${_mm(i.w)} × ${_mm(i.h)} mm',
       StickerKind.logo => [
         i.invert ? l10n.stkWhiteOnBlack : l10n.stkBlackOnWhite,
@@ -1673,6 +1792,38 @@ String fieldName(
   StickerField.device => l10n.stkPhoneModel,
   StickerField.problem => l10n.stkProblem,
   StickerField.due => l10n.stkDueDate,
+  StickerField.ram => l10n.optionRam,
+  StickerField.storage => l10n.stkStorage,
+  StickerField.memory => l10n.stkMemory,
+  StickerField.brand => l10n.brand,
+  StickerField.model => l10n.model,
+  StickerField.colour => l10n.colour,
+  StickerField.imei2 => l10n.imei2,
+  StickerField.serial => l10n.serial,
+  StickerField.battery => l10n.stkBattery,
+  StickerField.faults => l10n.stkFaults,
+  StickerField.repairsDone => l10n.stkRepairsDone,
+  StickerField.warranty => l10n.stkWarranty,
+  StickerField.accessories => l10n.stkAccessories,
+  StickerField.features => l10n.stkFeatures,
+  StickerField.notes => l10n.notes,
+  StickerField.seller => l10n.stkSeller,
+  StickerField.sellerPhone => l10n.stkSellerPhone,
+  StickerField.sellerAltPhone => l10n.stkSellerAltPhone,
+  StickerField.sellerAddress => l10n.stkSellerAddress,
+  StickerField.supplier => l10n.stkSupplier,
+  StickerField.boughtOn => l10n.stkBoughtOn,
+  StickerField.customerAddress => l10n.stkCustomerAddress,
+  StickerField.lock => l10n.stkLock,
+  StickerField.problemNotes => l10n.stkProblemNotes,
+  StickerField.technician => l10n.technician,
+  StickerField.status => l10n.status,
+  StickerField.estimate => l10n.stkEstimate,
+  StickerField.advance => l10n.advancePaid,
+  StickerField.charged => l10n.charged,
+  StickerField.balance => l10n.stkBalance,
+  StickerField.cameIn => l10n.cameIn,
+  StickerField.handedBack => l10n.handedBack,
 };
 
 class _StickerPainter extends CustomPainter {
@@ -1806,6 +1957,38 @@ IconData _fieldIcon(StickerField f) => switch (f) {
   StickerField.device => SolarIconsOutline.smartphone,
   StickerField.problem => SolarIconsOutline.sledgehammer,
   StickerField.due => SolarIconsOutline.clockCircle,
+  StickerField.ram => SolarIconsOutline.cpu,
+  StickerField.storage => SolarIconsOutline.sdCard,
+  StickerField.memory => SolarIconsOutline.sdCard,
+  StickerField.brand => SolarIconsOutline.tag,
+  StickerField.model => SolarIconsOutline.smartphone,
+  StickerField.colour => SolarIconsOutline.palette,
+  StickerField.imei2 => SolarIconsOutline.smartphone2,
+  StickerField.serial => SolarIconsOutline.hashtag,
+  StickerField.battery => SolarIconsOutline.batteryHalf,
+  StickerField.faults => SolarIconsOutline.dangerTriangle,
+  StickerField.repairsDone => SolarIconsOutline.sledgehammer,
+  StickerField.warranty => SolarIconsOutline.shieldCheck,
+  StickerField.accessories => SolarIconsOutline.headphonesRound,
+  StickerField.features => SolarIconsOutline.stars,
+  StickerField.notes => SolarIconsOutline.document,
+  StickerField.seller => SolarIconsOutline.user,
+  StickerField.sellerPhone => SolarIconsOutline.phone,
+  StickerField.sellerAltPhone => SolarIconsOutline.phone,
+  StickerField.sellerAddress => SolarIconsOutline.mapPoint,
+  StickerField.supplier => SolarIconsOutline.shop_2,
+  StickerField.boughtOn => SolarIconsOutline.calendar,
+  StickerField.customerAddress => SolarIconsOutline.mapPoint,
+  StickerField.lock => SolarIconsOutline.lock,
+  StickerField.problemNotes => SolarIconsOutline.document,
+  StickerField.technician => SolarIconsOutline.userCircle,
+  StickerField.status => SolarIconsOutline.infoCircle,
+  StickerField.estimate => SolarIconsOutline.calculator,
+  StickerField.advance => SolarIconsOutline.banknote,
+  StickerField.charged => SolarIconsOutline.banknote,
+  StickerField.balance => SolarIconsOutline.wallet,
+  StickerField.cameIn => SolarIconsOutline.calendar,
+  StickerField.handedBack => SolarIconsOutline.checkCircle,
 };
 
 class _AddChoice {
@@ -1875,6 +2058,13 @@ class _AddSheet extends StatelessWidget {
       ),
     );
     final fields = stickerFieldsFor(use);
+    final more = stickerMoreFieldsFor(use);
+    Widget field(StickerField f) => tile(
+      f.name,
+      fieldName(l10n, f, use),
+      Icon(_fieldIcon(f), size: 20),
+      _AddChoice(StickerKind.field, f),
+    );
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
@@ -1914,15 +2104,7 @@ class _AddSheet extends StatelessWidget {
                 ],
               ),
               sub(l10n.stkFilledIn),
-              grid([
-                for (final f in fields)
-                  tile(
-                    f.name,
-                    fieldName(l10n, f, use),
-                    Icon(_fieldIcon(f), size: 20),
-                    _AddChoice(StickerKind.field, f),
-                  ),
-              ]),
+              grid([for (final f in fields) field(f)]),
               sub(l10n.stkCodesShapes),
               grid([
                 tile(
@@ -1976,6 +2158,10 @@ class _AddSheet extends StatelessWidget {
                   const _AddChoice(StickerKind.logo),
                 ),
               ]),
+              if (more.isNotEmpty) ...[
+                sub(l10n.stkMoreDetails),
+                grid([for (final f in more) field(f)]),
+              ],
             ],
           ),
         ),

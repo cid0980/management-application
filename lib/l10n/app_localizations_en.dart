@@ -9484,6 +9484,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stkReadyDesign => 'Ready design, not changed yet';
 
   @override
+  String get stkMoreDetails => 'More details';
+
+  @override
+  String get stkFromRecord =>
+      'Filled in from the phone or the repair when the sticker prints. Prints nothing when it is not recorded.';
+
+  @override
+  String get stkPrivateNote => 'Anyone who sees the sticker can read this.';
+
+  @override
+  String get stkStorage => 'Storage';
+
+  @override
+  String get stkMemory => 'RAM + storage';
+
+  @override
+  String get stkBattery => 'Battery health';
+
+  @override
+  String get stkFaults => 'Faults found';
+
+  @override
+  String get stkRepairsDone => 'Repairs done';
+
+  @override
+  String get stkWarranty => 'Warranty until';
+
+  @override
+  String get stkAccessories => 'Accessories';
+
+  @override
+  String get stkFeatures => 'Special features';
+
+  @override
+  String get stkSeller => 'Seller name';
+
+  @override
+  String get stkSellerPhone => 'Seller phone';
+
+  @override
+  String get stkSellerAltPhone => 'Seller phone 2';
+
+  @override
+  String get stkSellerAddress => 'Seller address';
+
+  @override
+  String get stkSupplier => 'Supplier';
+
+  @override
+  String get stkBoughtOn => 'Bought on';
+
+  @override
+  String get stkCustomerAddress => 'Customer address';
+
+  @override
+  String get stkLock => 'Lock code';
+
+  @override
+  String get stkProblemNotes => 'Problem notes';
+
+  @override
+  String get stkEstimate => 'Estimate';
+
+  @override
+  String get stkBalance => 'Still to pay';
+
+  @override
+  String get stkTurnLine => 'Turn this line';
+
+  @override
+  String get stkAnotherLine => 'Add another line';
+
+  @override
   String get printRepairSticker => 'Print sticker';
 
   @override

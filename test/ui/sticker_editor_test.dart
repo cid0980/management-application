@@ -12,6 +12,7 @@ Future<PrintLookStore> _pump(
   WidgetTester tester, {
   Size screen = const Size(420, 1800),
   Widget page = const StickerEditorPage(),
+  Locale? locale,
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = screen;
@@ -24,6 +25,7 @@ Future<PrintLookStore> _pump(
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        locale: locale,
         home: Scaffold(body: page),
       ),
     ),
@@ -59,7 +61,11 @@ void main() {
     await _tap(tester, const Key('stk-add'));
     expect(find.byKey(const Key('stk-add-customer')), findsOneWidget);
     expect(find.byKey(const Key('stk-add-due')), findsOneWidget);
-    expect(find.byKey(const Key('stk-add-imei')), findsNothing);
+    // Everything the job's page shows can go on, and nothing of a phone
+    // the shop is selling.
+    expect(find.byKey(const Key('stk-add-imei')), findsOneWidget);
+    expect(find.byKey(const Key('stk-add-estimate')), findsOneWidget);
+    expect(find.byKey(const Key('stk-add-ram')), findsNothing);
     await _tap(tester, const Key('stk-add-customerPhone'));
     await _tap(tester, const Key('stk-save'));
     expect(store.stickerSavedFor(StickerUse.repair), isTrue);
@@ -222,4 +228,134 @@ void main() {
     // The page did not scroll under the finger.
     expect(tester.getRect(find.byKey(const Key('stk-gestures'))), page);
   });
+
+  testWidgets('a part inside a border is picked and dragged, not the border', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-qr'));
+    // The border goes on last, so it is the top layer, all round the QR.
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-box'));
+    final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
+    StickerItem part(StickerKind k) => (state.draftForTest as StickerLayout)
+        .items
+        .lastWhere((i) => i.kind == k);
+    final canvas = tester.getRect(find.byKey(const Key('stk-canvas')));
+    final layout = state.draftForTest as StickerLayout;
+    Offset at(double x, double y) =>
+        canvas.topLeft +
+        Offset(
+          x * canvas.width / layout.widthMm,
+          y * canvas.height / layout.heightMm,
+        );
+
+    // The border was just added, so it is the picked part.
+    final box = part(StickerKind.box), qr = part(StickerKind.qr);
+    final g = await tester.startGesture(canvas.center);
+    for (var n = 0; n < 6; n++) {
+      await g.moveBy(const Offset(-10, 0));
+      await tester.pump();
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(part(StickerKind.qr).x, lessThan(qr.x));
+    expect(part(StickerKind.box).x, box.x);
+    expect(state.pickedForTest, part(StickerKind.qr).id);
+
+    // Its line still picks the border (the bottom one: the dark bar of the
+    // picked part floats over the top).
+    await tester.tapAt(at(box.x + box.w * 0.6, box.y + box.h));
+    await tester.pumpAndSettle();
+    expect(state.pickedForTest, box.id);
+    // And a tap on the part inside picks that part again.
+    final q = part(StickerKind.qr);
+    await tester.tapAt(at(q.x + q.w / 2, q.y + q.h / 2));
+    await tester.pumpAndSettle();
+    expect(state.pickedForTest, q.id);
+  });
+
+  testWidgets('RAM and storage go on the second-hand sticker, with or '
+      'without their names', (tester) async {
+    final store = await _pump(
+      tester,
+      page: const StickerEditorPage(use: StickerUse.secondHand),
+    );
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-storage'));
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-ram'));
+    final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
+    StickerItem last() => (state.draftForTest as StickerLayout).items.last;
+    expect(last().field, StickerField.ram);
+    expect(last().text, 'RAM ');
+    await _tap(tester, const Key('stk-lead-0'));
+    expect(last().text, '');
+    await _tap(tester, const Key('stk-save'));
+    expect(
+      store.sticker(StickerUse.secondHand).items.map((i) => i.field),
+      containsAll([StickerField.storage, StickerField.ram]),
+    );
+  });
+
+  testWidgets('a lock code says that anyone can read it', (tester) async {
+    await _pump(tester, page: const StickerEditorPage(use: StickerUse.repair));
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-lock'));
+    expect(find.textContaining('Anyone who sees the sticker'), findsOneWidget);
+  });
+
+  for (final lang in ['ta', 'hi']) {
+    for (final use in [StickerUse.secondHand, StickerUse.repair]) {
+      testWidgets('every part fits a 360 wide phone: $lang ${use.name}', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          screen: const Size(360, 2600),
+          page: StickerEditorPage(use: use),
+          locale: Locale(lang),
+        );
+        for (final f in stickerMoreFieldsFor(use)) {
+          await _tap(tester, const Key('stk-add'));
+          await _tap(tester, Key('stk-add-${f.name}'));
+          expect(tester.takeException(), isNull, reason: f.name);
+        }
+      });
+    }
+  }
+
+  testWidgets('several lines, across and up and down, stay together', (
+    tester,
+  ) async {
+    final store = await _pump(tester);
+    final had = store.sticker().items.length;
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-line'));
+    await _tap(tester, const Key('stk-thick-2'));
+    await _tap(tester, const Key('stk-line-down'));
+    await _tap(tester, const Key('stk-line-across'));
+    // From the sheet too: not on top of the lines already there.
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-line'));
+    await _tap(tester, const Key('stk-save'));
+    final all = store.sticker().items;
+    final lines = all.where((i) => i.kind == StickerKind.line).toList();
+    expect(all, hasLength(had + 4));
+    expect(lines.map((l) => l.across), [true, false, true, true]);
+    expect(lines.where((l) => l.across).map((l) => l.y).toSet(), hasLength(3));
+    // Another line looks like the one it was added beside.
+    expect(lines[1].thickMm, 0.8);
+  });
+
+  for (final lang in ['ta', 'hi']) {
+    testWidgets('the line buttons fit a 360 wide phone: $lang', (tester) async {
+      await _pump(tester, screen: const Size(360, 2600), locale: Locale(lang));
+      await _tap(tester, const Key('stk-add'));
+      await _tap(tester, const Key('stk-add-line'));
+      expect(find.byKey(const Key('stk-line-down')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

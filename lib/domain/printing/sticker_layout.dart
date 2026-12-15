@@ -38,7 +38,124 @@ enum StickerField {
   device,
   problem,
   due,
+  // More of a second-hand phone's page (see `sticker_details.dart`).
+  ram,
+  storage,
+  memory,
+  brand,
+  model,
+  colour,
+  imei2,
+  serial,
+  battery,
+  faults,
+  repairsDone,
+  warranty,
+  accessories,
+  features,
+  notes,
+  seller,
+  sellerPhone,
+  sellerAltPhone,
+  sellerAddress,
+  supplier,
+  boughtOn,
+  // More of a repair job's page.
+  customerAddress,
+  lock,
+  problemNotes,
+  technician,
+  status,
+  estimate,
+  advance,
+  charged,
+  balance,
+  cameIn,
+  handedBack,
 }
+
+/// The rest of what the phone's page and the repair's page show, offered
+/// under the main parts. What the shop paid and the seller's ID proof are
+/// left out: those pages keep them from some staff, and a sticker cannot.
+List<StickerField> stickerMoreFieldsFor(StickerUse use) => switch (use) {
+  StickerUse.product => const [],
+  StickerUse.secondHand => const [
+    StickerField.brand,
+    StickerField.model,
+    StickerField.colour,
+    StickerField.battery,
+    StickerField.imei2,
+    StickerField.serial,
+    StickerField.faults,
+    StickerField.repairsDone,
+    StickerField.warranty,
+    StickerField.accessories,
+    StickerField.features,
+    StickerField.notes,
+    StickerField.boughtOn,
+    StickerField.supplier,
+    StickerField.seller,
+    StickerField.sellerPhone,
+    StickerField.sellerAltPhone,
+    StickerField.sellerAddress,
+  ],
+  StickerUse.repair => const [
+    StickerField.brand,
+    StickerField.model,
+    StickerField.imei,
+    StickerField.accessories,
+    StickerField.problemNotes,
+    StickerField.estimate,
+    StickerField.advance,
+    StickerField.balance,
+    StickerField.charged,
+    StickerField.status,
+    StickerField.technician,
+    StickerField.cameIn,
+    StickerField.handedBack,
+    StickerField.warranty,
+    StickerField.lock,
+    StickerField.customerAddress,
+  ],
+};
+
+/// Words a part can print before what is filled in ("RAM 8GB"), kept in
+/// [StickerItem.text] like the shop phone's. The sticker's font has no Tamil
+/// or Hindi letters, so these are English on every sticker.
+String stickerLeadOf(StickerField f) => switch (f) {
+  StickerField.ram => 'RAM ',
+  StickerField.storage => 'Storage ',
+  StickerField.imei => 'IMEI ',
+  StickerField.imei2 => 'IMEI 2 ',
+  StickerField.serial => 'S/N ',
+  StickerField.battery => 'Battery ',
+  StickerField.faults => 'Faults: ',
+  StickerField.repairsDone => 'Repaired: ',
+  StickerField.warranty => 'Warranty till ',
+  StickerField.accessories => 'With: ',
+  StickerField.boughtOn => 'Bought ',
+  StickerField.seller => 'From ',
+  StickerField.sellerPhone || StickerField.sellerAltPhone => 'Ph ',
+  StickerField.lock => 'Lock: ',
+  StickerField.technician => 'Tech: ',
+  StickerField.estimate => 'Estimate ',
+  StickerField.advance => 'Advance ',
+  StickerField.charged => 'Charged ',
+  StickerField.balance => 'To pay ',
+  StickerField.cameIn => 'In ',
+  StickerField.handedBack => 'Returned ',
+  _ => '',
+};
+
+/// Private to the customer or seller: the editor says so when one is added.
+bool stickerFieldIsPrivate(StickerField f) => const {
+  StickerField.lock,
+  StickerField.customerAddress,
+  StickerField.seller,
+  StickerField.sellerPhone,
+  StickerField.sellerAltPhone,
+  StickerField.sellerAddress,
+}.contains(f);
 
 /// What a [StickerUse]'s sticker can be filled with, in the order "+ Add"
 /// offers them. The shop's own name, phone and the date fit every sticker.
@@ -54,6 +171,9 @@ List<StickerField> stickerFieldsFor(StickerUse use) => switch (use) {
   ],
   StickerUse.secondHand => const [
     StickerField.title,
+    StickerField.ram,
+    StickerField.storage,
+    StickerField.memory,
     StickerField.subtitle,
     StickerField.price,
     StickerField.number,
@@ -513,6 +633,7 @@ class StickerData {
     this.due,
     this.logo,
     this.jobNumber = '',
+    this.more = const {},
   });
 
   final int number;
@@ -535,8 +656,37 @@ class StickerData {
   final String problem;
   final DateTime? due;
 
+  /// Everything else from the record's page, ready to print; what the record
+  /// does not have is left out (see `sticker_details.dart`).
+  final Map<StickerField, String> more;
+
   /// The shop's logo picture (PNG or JPEG), drawn by a logo part.
   final Uint8List? logo;
+
+  /// This example with the shop's own name, phone and today's date.
+  StickerData forShop({
+    required String shop,
+    required DateTime date,
+    String shopPhone = '',
+  }) => StickerData(
+    number: number,
+    title: title,
+    subtitle: subtitle,
+    price: price,
+    imei: imei,
+    shop: shop,
+    grade: grade,
+    date: date,
+    shopPhone: shopPhone.isEmpty ? this.shopPhone : shopPhone,
+    customer: customer,
+    customerPhone: customerPhone,
+    device: device,
+    problem: problem,
+    due: due,
+    logo: logo,
+    jobNumber: jobNumber,
+    more: more,
+  );
 
   StickerData withLogo(Uint8List? logo) => StickerData(
     number: number,
@@ -555,6 +705,7 @@ class StickerData {
     due: due,
     logo: logo,
     jobNumber: jobNumber,
+    more: more,
   );
 
   /// An example, for the editor and the test sticker.
@@ -568,6 +719,29 @@ class StickerData {
     grade: 'A',
     date: DateTime(2026, 12, 9),
     shopPhone: '98765 43210',
+    more: const {
+      StickerField.ram: '6GB',
+      StickerField.storage: '128GB',
+      StickerField.memory: '6GB/128GB',
+      StickerField.brand: 'Samsung',
+      StickerField.model: 'A54',
+      StickerField.colour: 'Black',
+      StickerField.imei2: '352345678901242',
+      StickerField.serial: 'R58T30ABCDE',
+      StickerField.battery: '87%',
+      StickerField.faults: 'Scratch on back',
+      StickerField.repairsDone: 'New battery',
+      StickerField.warranty: '09/03/2027',
+      StickerField.accessories: 'Charger, box',
+      StickerField.features: '5G, dual SIM',
+      StickerField.notes: 'One owner',
+      StickerField.seller: 'Kumar S',
+      StickerField.sellerPhone: '98410 11223',
+      StickerField.sellerAltPhone: '98410 44556',
+      StickerField.sellerAddress: '12 Main Road',
+      StickerField.supplier: 'City Mobiles',
+      StickerField.boughtOn: '01/12/2026',
+    },
   );
 
   /// An example for each kind of sticker, for the editor and its test print.
@@ -592,6 +766,24 @@ class StickerData {
       device: 'Redmi Note 12',
       problem: 'Screen broken',
       due: DateTime(2026, 12, 17),
+      imei: '861234567890123',
+      more: const {
+        StickerField.brand: 'Redmi',
+        StickerField.model: 'Note 12',
+        StickerField.accessories: 'SIM, cover',
+        StickerField.problemNotes: 'Fell in water',
+        StickerField.estimate: '₹2,500',
+        StickerField.advance: '₹500',
+        StickerField.balance: '₹2,000',
+        StickerField.charged: '₹2,500',
+        StickerField.status: 'In Progress',
+        StickerField.technician: 'Arun',
+        StickerField.cameIn: '15/12/2026',
+        StickerField.handedBack: '17/12/2026',
+        StickerField.warranty: '17/01/2027',
+        StickerField.lock: '1234',
+        StickerField.customerAddress: '4 Temple Street',
+      },
     ),
   };
 
@@ -603,20 +795,20 @@ class StickerData {
       StickerField.price =>
         price == null || price! <= 0 ? '' : '₹${amount(price!)}',
       StickerField.number => jobNumber.isEmpty ? '$number' : jobNumber,
-      StickerField.imei => imei,
+      StickerField.imei => imei.isEmpty ? '' : '${i.text}$imei',
       StickerField.shop => shop,
       StickerField.grade => grade.isEmpty ? '' : 'Grade $grade',
-      StickerField.date =>
-        date == null
-            ? ''
-            : '${_two(date!.day)}/${_two(date!.month)}/${date!.year}',
+      StickerField.date => stickerDay(date),
       StickerField.shopPhone => shopPhone.isEmpty ? '' : '${i.text}$shopPhone',
       StickerField.customer => customer,
       StickerField.customerPhone => customerPhone,
       StickerField.device => device,
       StickerField.problem => problem,
-      StickerField.due =>
-        due == null ? '' : '${_two(due!.day)}/${_two(due!.month)}/${due!.year}',
+      StickerField.due => stickerDay(due),
+      _ => switch (more[i.field]) {
+        null || '' => '',
+        final v => '${i.text}$v',
+      },
     };
   }
 
@@ -624,6 +816,10 @@ class StickerData {
   String codeOf(StickerItem i) => i.holds == CodeHolds.imei ? imei : '$number';
 
   static String _two(int v) => v.toString().padLeft(2, '0');
+
+  /// A day as stickers print it, 09/12/2026; empty when there is none.
+  static String stickerDay(DateTime? d) =>
+      d == null ? '' : '${_two(d.day)}/${_two(d.month)}/${d.year}';
 
   /// 18500 -> 18,500 (Indian grouping: 1,85,000).
   static String amount(num v) {

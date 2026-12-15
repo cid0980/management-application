@@ -157,23 +157,8 @@ class _StickerKindsPageState extends State<StickerKindsPage> {
             ? StickerLayout.standardRepair()
             : StickerLayout.standard());
     final saved = store?.stickerSavedAt(use);
-    final s = StickerData.sampleFor(use);
-    final data = StickerData(
-      number: s.number,
-      title: s.title,
-      subtitle: s.subtitle,
-      price: s.price,
-      imei: s.imei,
-      shop: _shopName(context),
-      grade: s.grade,
-      date: DateTime.now(),
-      shopPhone: s.shopPhone,
-      customer: s.customer,
-      customerPhone: s.customerPhone,
-      device: s.device,
-      problem: s.problem,
-      due: s.due,
-    );
+    final data = StickerData.sampleFor(use)
+        .forShop(shop: _shopName(context), date: DateTime.now());
     final size = '${_mm(layout.widthMm)} × ${_mm(layout.heightMm)} mm';
     final when = saved == null
         ? l10n.stkReadyDesign

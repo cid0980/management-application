@@ -9399,6 +9399,80 @@ class AppLocalizationsTa extends AppLocalizations {
   String get stkReadyDesign => 'தயார் வடிவம், இன்னும் மாற்றவில்லை';
 
   @override
+  String get stkMoreDetails => 'மேலும் விவரங்கள்';
+
+  @override
+  String get stkFromRecord =>
+      'ஸ்டிக்கர் அச்சிடும்போது போன் அல்லது ரிப்பேர் விவரத்திலிருந்து நிரப்பப்படும். பதிவு இல்லை என்றால் எதுவும் அச்சாகாது.';
+
+  @override
+  String get stkPrivateNote =>
+      'ஸ்டிக்கரைப் பார்க்கும் யாரும் இதைப் படிக்கலாம்.';
+
+  @override
+  String get stkStorage => 'சேமிப்பகம்';
+
+  @override
+  String get stkMemory => 'RAM + சேமிப்பகம்';
+
+  @override
+  String get stkBattery => 'பேட்டரி நிலை';
+
+  @override
+  String get stkFaults => 'குறைகள்';
+
+  @override
+  String get stkRepairsDone => 'செய்த ரிப்பேர்';
+
+  @override
+  String get stkWarranty => 'வாரண்டி முடிவு';
+
+  @override
+  String get stkAccessories => 'துணைப்பொருட்கள்';
+
+  @override
+  String get stkFeatures => 'சிறப்பு அம்சங்கள்';
+
+  @override
+  String get stkSeller => 'விற்றவர் பெயர்';
+
+  @override
+  String get stkSellerPhone => 'விற்றவர் போன்';
+
+  @override
+  String get stkSellerAltPhone => 'விற்றவர் போன் 2';
+
+  @override
+  String get stkSellerAddress => 'விற்றவர் முகவரி';
+
+  @override
+  String get stkSupplier => 'சப்ளையர்';
+
+  @override
+  String get stkBoughtOn => 'வாங்கிய தேதி';
+
+  @override
+  String get stkCustomerAddress => 'வாடிக்கையாளர் முகவரி';
+
+  @override
+  String get stkLock => 'லாக் கோடு';
+
+  @override
+  String get stkProblemNotes => 'பிரச்சனை குறிப்பு';
+
+  @override
+  String get stkEstimate => 'மதிப்பீடு';
+
+  @override
+  String get stkBalance => 'மீதி பணம்';
+
+  @override
+  String get stkTurnLine => 'இந்தக் கோட்டைத் திருப்பு';
+
+  @override
+  String get stkAnotherLine => 'இன்னொரு கோடு சேர்';
+
+  @override
   String get printRepairSticker => 'ஸ்டிக்கர் அச்சிடு';
 
   @override
