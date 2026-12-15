@@ -79,6 +79,13 @@ late InMemoryCustomerStore lastBook;
 /// What the last pumped screen sent to the label printer.
 late RecordingPrintServer lastPrinter;
 
+/// Opens the form as the + above the bottom bar does. The + belongs to the
+/// app's shell, not to this page (navigation_test taps the real one).
+Future<void> openNewRepair(WidgetTester tester) async {
+  openServiceSheet(tester.element(find.byType(ServiceListScreen)));
+  await tester.pumpAndSettle();
+}
+
 Future<InMemoryServiceStore> pumpService(
   WidgetTester tester,
   Widget screen, {
@@ -1351,9 +1358,7 @@ void main() {
   group('adding an option from the repair form (+ New)', () {
     Future<void> openForm(WidgetTester tester) async {
       await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
     }
 
     Future<void> addNew(WidgetTester tester, String key, String value) async {
@@ -1460,9 +1465,7 @@ void main() {
       // The job card and the final bill are both built from these, so a
       // complaint typed once has to be findable the next time.
       final store = await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
 
       await addCustomer(tester, 'service', phone: '9876543210');
       await reveal(tester, find.byKey(const Key('service-brand')));
@@ -1511,9 +1514,7 @@ void main() {
       tester,
     ) async {
       await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       bool shows(String text) => find
           .descendant(
             of: find.byKey(const Key('service-expectedAt')),
@@ -1566,9 +1567,7 @@ void main() {
 
     testWidgets("only the chosen brand's models are suggested", (tester) async {
       await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Apple');
       await tester.pumpAndSettle();
@@ -1595,9 +1594,7 @@ void main() {
           ),
         ],
       );
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Redmi');
       await tester.pumpAndSettle();
@@ -1614,9 +1611,7 @@ void main() {
       tester,
     ) async {
       final store = await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       await addCustomer(tester, 'service', phone: '9876543210');
       await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
@@ -1649,9 +1644,7 @@ void main() {
     testWidgets('the scan card is the first thing on the form, above the '
         'customer', (tester) async {
       await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       final card = find.byKey(const Key('imei-top-card'));
       expect(card, findsOneWidget);
       expect(find.byKey(const Key('imei-scan-top')), findsOneWidget);
@@ -1671,9 +1664,7 @@ void main() {
       // A repair's phone is in the hand: if it switches on, *#06# shows the
       // IMEI barcode on its screen.
       await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       expect(
         find.descendant(
           of: find.byKey(const Key('service-imei')),
@@ -1707,9 +1698,7 @@ void main() {
         ),
       ],
     );
-    await reveal(tester, find.text('New repair'));
-    await tester.tap(find.text('New repair'));
-    await tester.pumpAndSettle();
+    await openNewRepair(tester);
     expect(find.byKey(const Key('warranty-hit')), findsNothing);
     await reveal(tester, find.byKey(const Key('service-imei')));
     await tester.enterText(
@@ -1815,9 +1804,7 @@ void main() {
       tester,
     ) async {
       final store = await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       await addCustomer(tester, 'service', phone: '9876543210');
       await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
@@ -1865,9 +1852,7 @@ void main() {
     });
 
     Future<void> fillNewRepair(WidgetTester tester) async {
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       await addCustomer(tester, 'service', phone: '9876543210');
       await reveal(tester, find.byKey(const Key('service-brand')));
       await tester.enterText(find.byKey(const Key('service-brand')), 'Honor');
@@ -2139,9 +2124,7 @@ void main() {
     testWidgets('Save & add another phone: the customer is typed once and '
         'both jobs share the visit', (tester) async {
       final store = await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       await fillPhone(tester, 'Honor', 'X9b');
       await reveal(tester, find.byKey(const Key('service-save-another')));
       await tester.tap(find.byKey(const Key('service-save-another')));
@@ -2175,9 +2158,7 @@ void main() {
     testWidgets("a known number fills the customer's name without tapping the "
         'match (FM #18)', (tester) async {
       final store = await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       await fillPhone(tester, 'Honor', 'X9b');
       await reveal(tester, find.byKey(const Key('service-estimatedPrice')));
       await tester.enterText(
@@ -2209,9 +2190,7 @@ void main() {
       await lastBook.save(
         const Customer(id: 'c-sita', name: 'Sita', phone: '9444400002'),
       );
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
 
       final search = find.byKey(const Key('service-customerSearch'));
       await reveal(tester, search);
@@ -2249,9 +2228,7 @@ void main() {
         await lastBook.save(
           const Customer(id: 'c-ravi', name: 'Ravi Kumar', phone: '9444400001'),
         );
-        await reveal(tester, find.text('New repair'));
-        await tester.tap(find.text('New repair'));
-        await tester.pumpAndSettle();
+        await openNewRepair(tester);
         final search = find.byKey(const Key('service-customerSearch'));
         await reveal(tester, search);
         await tester.ensureVisible(search);
@@ -2283,9 +2260,7 @@ void main() {
     testWidgets('the address is asked of a known customer too: typed here, '
         'kept on the job and on their record', (tester) async {
       final store = await pumpService(tester, const ServiceListScreen());
-      await reveal(tester, find.text('New repair'));
-      await tester.tap(find.text('New repair'));
-      await tester.pumpAndSettle();
+      await openNewRepair(tester);
       await fillPhone(tester, 'Honor', 'X9b');
       await reveal(tester, find.byKey(const Key('service-customer-more')));
       await tester.tap(find.byKey(const Key('service-customer-more')));

@@ -336,9 +336,11 @@ class _ActionDialState extends State<ActionDial>
           },
           child: KeyedSubtree(
             // The guided tour points at this one by name.
-            key: direct == QuickAction.purchase
-                ? const Key('mobiles-buy')
-                : null,
+            key: switch (direct) {
+              QuickAction.purchase => const Key('mobiles-buy'),
+              QuickAction.serviceOrder => const Key('repairs-new'),
+              _ => null,
+            },
             child: _FabFace(turn: 0, tooltip: _directLabel(context, direct)),
           ),
         ),

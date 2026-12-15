@@ -29,6 +29,7 @@ import '../../widgets/loading.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/tab_header.dart';
 import '../../theme/forest.dart';
+import '../../theme/green_white.dart';
 
 import '../../widgets/contact_buttons.dart';
 import 'service_detail_screen.dart' show serviceCustomerMessage;
@@ -169,10 +170,12 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
               ),
               chips: ChipRow(
                 key: const Key('repairs-tabs'),
+                greenWhite: true,
                 children: [
                   for (final tab in tabs)
                     CountChip(
                       key: Key('service-tab-$tab'),
+                      greenWhite: true,
                       label: chipLabel(tab),
                       count: counts[tab],
                       color: _tabColour(context, tab),
@@ -198,6 +201,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                 SwipeToContact(
                   id: o.id,
                   phone: o.customerPhone,
+                  outline: GreenWhite.line,
                   message: () => serviceCustomerMessage(context, o),
                   child: _OrderRow(order: o, now: now),
                 ),
@@ -209,13 +213,15 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
 
     final late = whole['Overdue'] ?? 0;
     final dueToday = whole['Due Today'] ?? 0;
+    // Green and white, as Mobiles (the owner's pick D, 2026-12-15).
     return Scaffold(
-      backgroundColor: Forest.canvas,
+      backgroundColor: GreenWhite.page,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TabHeader(
             title: l10n.tabRepairs,
+            look: TabHeaderLook.greenWhite,
             location: '/service',
             fieldKey: const Key('service-search'),
             memoryKey: 'repairs',
@@ -230,22 +236,20 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                     const TextSpan(text: ' · '),
                     headerFigure(
                       l10n.tabHeaderLate(late),
-                      color: const Color(0xFFFCA5A5),
+                      color: GreenWhite.lossInk,
                     ),
                   ],
                   if (dueToday > 0) ...[
                     const TextSpan(text: ' · '),
                     headerFigure(
                       l10n.tabHeaderDueToday(dueToday),
-                      color: const Color(0xFFFCD34D),
+                      color: GreenWhite.waitInk,
                     ),
                   ],
                 ],
               ),
             ),
-            actionKey: const Key('repairs-new'),
-            actionLabel: l10n.homeNewRepair,
-            onAction: () => openServiceSheet(context),
+            // New repair is the + above the bottom bar (see ActionDial).
           ),
           Expanded(child: body),
         ],
@@ -297,10 +301,7 @@ class _OrderRow extends StatelessWidget {
     final due = order.expectedCompletionAt;
     // A job the advance already covers says Paid (as on Home).
     final paidUp = price > 0 && order.toCollect <= 0 && order.advancePaid > 0;
-    final secondary = const TextStyle(
-      fontSize: 13,
-      color: AppTheme.textSecondary,
-    );
+    final secondary = const TextStyle(fontSize: 13, color: GreenWhite.inkMuted);
     final small = secondary.copyWith(fontSize: 12);
     final dueLabel = order.closed && order.completedAt != null
         ? l10n.rowHandedBack(formatDay(order.completedAt!))
@@ -313,7 +314,7 @@ class _OrderRow extends StatelessWidget {
 
     return Material(
       key: Key('order-${order.id}'),
-      color: Forest.surface,
+      color: GreenWhite.surface,
       // Square: the swipe around it gives the card its round corners, so
       // the colour slides out of the same card (owner, 2026-12-09).
       // The board's line height (Inter's own), not Material's roomier one.
@@ -344,7 +345,7 @@ class _OrderRow extends StatelessWidget {
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    color: AppTheme.textSecondary,
+                                    color: GreenWhite.inkMuted,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -410,7 +411,7 @@ class _OrderRow extends StatelessWidget {
                                       child: Icon(
                                         SolarIconsOutline.user,
                                         size: 13,
-                                        color: AppTheme.textSecondary,
+                                        color: GreenWhite.inkMuted,
                                       ),
                                     ),
                                   ),

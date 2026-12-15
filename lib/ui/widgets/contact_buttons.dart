@@ -122,7 +122,12 @@ class SwipeToContact extends StatefulWidget {
     required this.message,
     required this.child,
     this.radius = 16,
+    this.outline,
   });
+
+  /// A thin line round the card, for a page as white as the card. It stays
+  /// put while the card slides.
+  final Color? outline;
 
   /// The record's id, so each card slides on its own.
   final String id;
@@ -188,6 +193,19 @@ class _SwipeToContactState extends State<SwipeToContact>
 
   @override
   Widget build(BuildContext context) {
+    final line = widget.outline;
+    if (line == null) return _card(context);
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.all(color: line),
+        borderRadius: BorderRadius.circular(widget.radius),
+      ),
+      child: _card(context),
+    );
+  }
+
+  Widget _card(BuildContext context) {
     // One surface, as Home's rows are: the card's shape is this clip, and
     // what slides inside it is a flat strip with straight edges, so the
     // colour reads as part of the same card, not a second box under it

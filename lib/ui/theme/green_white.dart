@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// GREEN AND WHITE — the owner's pick D on the Colour options canvas
 /// (2026-12-15): a white page, one bright green with white words on it,
-/// black words everywhere else. Only the Mobiles page wears it for now; the
+/// black words everywhere else. Mobiles and Repairs wear it for now; the
 /// other pages keep [Forest] until the owner says otherwise.
 abstract final class GreenWhite {
   /// The green from the picture the owner shared.
@@ -24,6 +24,9 @@ abstract final class GreenWhite {
   /// The grade C corner, as drawn on the canvas.
   static const Color gradeC = Color(0xFFB45309);
 
-  /// A loss in the header line, red that reads on white.
+  /// Amber that reads on white (due today in the Repairs header).
+  static const Color waitInk = Color(0xFFB45309);
+
+  /// A loss, or late jobs, in the header line: red that reads on white.
   static const Color lossInk = Color(0xFFB91C1C);
 }

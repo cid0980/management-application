@@ -189,8 +189,11 @@ class AppShell extends StatelessWidget {
                 Container(
                   key: const Key('status-bar-strip'),
                   // The page's header starts here, under the clock: white on
-                  // Mobiles (the owner's pick D), forest on the others.
-                  color: location == '/inventory/second-hand'
+                  // Mobiles and Repairs (the owner's pick D), forest on the
+                  // others.
+                  color:
+                      location == '/inventory/second-hand' ||
+                          location == '/service'
                       ? GreenWhite.page
                       : Forest.forest900,
                   height: math.max(

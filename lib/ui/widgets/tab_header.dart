@@ -18,7 +18,7 @@ import 'shop_ui.dart' show SearchMemory;
 /// this page and the page's main action as a lime pill. The pill replaces
 /// the floating button the page used to have; the dock's + is still there.
 /// The colours of a [TabHeader]. [forest] is every tab's look; [greenWhite]
-/// is the owner's pick D, on the Mobiles page only for now (2026-12-15).
+/// is the owner's pick D, on Mobiles and Repairs for now (2026-12-15).
 class TabHeaderLook {
   const TabHeaderLook({
     required this.background,
@@ -116,8 +116,8 @@ class TabHeader extends StatefulWidget {
   final Widget summary;
   final Key? summaryKey;
 
-  /// The page's main action; left out on Mobiles, whose Buy phone stands
-  /// above the bottom bar (owner, 2026-12-15).
+  /// The page's main action; left out on Mobiles and Repairs, where it is
+  /// the + above the bottom bar (owner, 2026-12-15).
   final String? actionLabel;
   final VoidCallback? onAction;
   final Key? actionKey;

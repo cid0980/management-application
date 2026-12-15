@@ -10,6 +10,7 @@ import '../../domain/settings/option_set.dart';
 import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../theme/forest.dart';
+import '../theme/green_white.dart';
 import 'fact_icons.dart';
 
 /// THE SHOP'S BUILDING BLOCKS
@@ -244,7 +245,11 @@ class CountChip extends StatelessWidget {
     required this.onTap,
     this.count,
     this.color,
+    this.greenWhite = false,
   });
+
+  /// The green and white look (Mobiles, Repairs); forest otherwise.
+  final bool greenWhite;
 
   final String label;
   final int? count;
@@ -264,7 +269,9 @@ class CountChip extends StatelessWidget {
         // The picked tab is dark forest whatever it means (the design,
         // 2026-12-08); its dot keeps the meaning colour.
         // Inside the white bar (as Mobiles): a pale fill, no outline.
-        color: selected ? AppTheme.primary : Forest.surfaceMuted,
+        color: greenWhite
+            ? (selected ? GreenWhite.green : GreenWhite.surfaceMuted)
+            : (selected ? AppTheme.primary : Forest.surfaceMuted),
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -289,8 +296,10 @@ class CountChip extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: selected ? const Color(0xFFF4F7F2) : AppTheme.text,
+                    fontWeight: greenWhite ? FontWeight.w700 : FontWeight.w600,
+                    color: greenWhite
+                        ? (selected ? GreenWhite.onGreen : GreenWhite.ink)
+                        : (selected ? const Color(0xFFF4F7F2) : AppTheme.text),
                   ),
                 ),
                 if (count != null) ...[
@@ -301,7 +310,9 @@ class CountChip extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: selected
-                          ? const Color(0xFFB8C4BB)
+                          ? (greenWhite
+                                ? GreenWhite.onGreen.withValues(alpha: 0.85)
+                                : const Color(0xFFB8C4BB))
                           : AppTheme.textSecondary,
                     ),
                   ),
@@ -319,7 +330,15 @@ class CountChip extends StatelessWidget {
 /// like the Mobiles page's tabs (owner, 2026-12-09: the house style for
 /// filters).
 class ChipRow extends StatelessWidget {
-  const ChipRow({super.key, required this.children, this.padding});
+  const ChipRow({
+    super.key,
+    required this.children,
+    this.padding,
+    this.greenWhite = false,
+  });
+
+  /// A thin outline, for a page that is white too.
+  final bool greenWhite;
 
   final List<Widget> children;
   final EdgeInsetsGeometry? padding;
@@ -329,6 +348,7 @@ class ChipRow extends StatelessWidget {
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
       color: Forest.surface,
+      border: greenWhite ? Border.all(color: GreenWhite.line) : null,
       borderRadius: BorderRadius.circular(22),
     ),
     child: ClipRRect(
