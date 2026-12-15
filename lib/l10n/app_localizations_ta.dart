@@ -9469,6 +9469,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get stkAnotherLine => 'இன்னொரு கோடு சேர்';
 
   @override
+  String get stkRows => 'எழுத்து வரிகள்';
+
+  @override
+  String get stkRowsNote =>
+      'நீளமான எழுத்து அடுத்த வரிக்குச் செல்லும். ஒரே வரி என்றால், இடத்துக்கு ஏற்ப சிறியதாகும்.';
+
+  @override
   String get printRepairSticker => 'ஸ்டிக்கர் அச்சிடு';
 
   @override

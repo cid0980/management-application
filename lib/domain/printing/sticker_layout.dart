@@ -207,6 +207,38 @@ const List<String> kShopPhoneLeads = ['', 'Ph ', 'Call '];
 /// Points to millimetres (1 pt = 1/72 inch).
 const double kMmPerPt = 25.4 / 72;
 
+/// From one line of writing to the next, as a share of its size.
+const double kStickerLineHeight = 1.15;
+
+/// The most lines of writing a part can have.
+const int kStickerMaxLines = 4;
+
+/// How many lines of its own size [i]'s box has room for, 1 to
+/// [kStickerMaxLines].
+int stickerLinesOf(StickerItem i) =>
+    (i.h / (i.fontPt * kMmPerPt * kStickerLineHeight) + 0.02).floor().clamp(
+      1,
+      kStickerMaxLines,
+    );
+
+/// The height a box needs for [lines] lines of [pt] writing, with a little air.
+double stickerLinesMm(double pt, int lines) =>
+    pt * kMmPerPt * (kStickerLineHeight * lines + 0.2);
+
+/// Details people write in sentences: they start with room for two lines.
+bool stickerFieldIsLong(StickerField f) => switch (f) {
+  StickerField.problem ||
+  StickerField.problemNotes ||
+  StickerField.faults ||
+  StickerField.repairsDone ||
+  StickerField.accessories ||
+  StickerField.features ||
+  StickerField.notes ||
+  StickerField.sellerAddress ||
+  StickerField.customerAddress => true,
+  _ => false,
+};
+
 /// The smallest a part may be dragged to, in millimetres.
 const double kMinItemMm = 2;
 
@@ -764,7 +796,7 @@ class StickerData {
       customer: 'Ravi K',
       customerPhone: '98400 12345',
       device: 'Redmi Note 12',
-      problem: 'Screen broken',
+      problem: 'Screen broken, not charging, speaker low',
       due: DateTime(2026, 12, 17),
       imei: '861234567890123',
       more: const {

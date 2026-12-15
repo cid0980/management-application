@@ -256,4 +256,74 @@ void main() {
       }
     });
   });
+
+  testWidgets('long writing goes onto more lines when its box has room', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await _loadInter();
+      const long =
+          'Screen broken, not charging, battery drains fast, speaker low';
+      // How many rows of letters print, and how tall the first one is.
+      Future<(int, int)> rows(double h, String text, {double? fit}) async {
+        final bmp = await renderSticker(
+          StickerLayout(
+            widthMm: 48,
+            heightMm: 28,
+            items: [
+              StickerItem(
+                id: 'a',
+                kind: StickerKind.field,
+                field: StickerField.problem,
+                x: 1.5,
+                y: 2,
+                w: 45,
+                h: h,
+                fontPt: 8,
+              ),
+            ],
+          ),
+          StickerData(number: 1, problem: text),
+          fitHeightMm: fit,
+        );
+        bool ink(int y) =>
+            [for (var x = 0; x < bmp.widthDots; x++) bmp.isBlack(x, y)]
+                .contains(true);
+        // Nothing outside its box.
+        final f = (fit ?? 28) / 28;
+        for (var y = 0; y < bmp.heightDots; y++) {
+          if (y < 2 * f * 8 - 1 || y > (2 + h) * f * 8 + 1) {
+            expect(ink(y), isFalse, reason: 'row $y');
+          }
+        }
+        final sizes = <int>[];
+        var run = 0;
+        for (var y = 0; y < bmp.heightDots; y++) {
+          if (ink(y)) {
+            run++;
+          } else if (run > 0) {
+            sizes.add(run);
+            run = 0;
+          }
+        }
+        // The dot of an i is never a row of its own here: capitals and tall
+        // letters are beside it.
+        return (sizes.length, sizes.first);
+      }
+
+      final short = await rows(7, 'Screen broken');
+      expect(short.$1, 1);
+      final two = await rows(7, long);
+      expect(two.$1, 2);
+      // As big as a short one, not shrunk to squeeze on one line.
+      expect(two.$2, greaterThanOrEqualTo(short.$2));
+      expect((await rows(7, long, fit: 26)).$1, 2);
+      // No room for another line: still one, as before.
+      expect((await rows(3.6, long)).$1, 1);
+      // One long word is never cut in the middle.
+      expect((await rows(7, 'W' * 60)).$1, 1);
+      // A line break typed in the record does not lose what follows it.
+      expect((await rows(7, 'Screen\nbroken')).$2, short.$2);
+    });
+  });
 }

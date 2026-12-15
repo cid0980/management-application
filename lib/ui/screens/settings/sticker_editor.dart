@@ -547,6 +547,13 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
     _update(i.copyWith(fontPt: pt, h: i.h * pt / i.fontPt));
   }
 
+  /// Room for [lines] lines at the same size of writing, kept on the sticker.
+  void _setLines(StickerItem i, int lines) {
+    final h = stickerLinesMm(i.fontPt, lines);
+    final lowest = math.max(0.0, _draft.heightMm - h);
+    _update(i.copyWith(h: h, y: math.min(i.y, lowest)));
+  }
+
   void _copy(StickerItem i) {
     final c = i.copyWith(id: _draft.freshId(), x: i.x + 1.5, y: i.y + 1.5);
     _change(_draft.added(c));
@@ -638,7 +645,10 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       case StickerKind.field:
       case StickerKind.text:
         const pt = 9.0;
-        final bh = pt * kMmPerPt * 1.35;
+        final bh = stickerLinesMm(
+          pt,
+          field != null && stickerFieldIsLong(field) ? 2 : 1,
+        );
         item = StickerItem(
           id: id,
           kind: picked.kind,
@@ -1289,6 +1299,23 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       ),
     );
+    List<Widget> lines() => [
+      label(l10n.stkRows),
+      _Seg<int>(
+        keyPrefix: 'stk-lines',
+        values: [for (var n = 1; n <= kStickerMaxLines; n++) n],
+        selected: stickerLinesOf(i),
+        labelOf: (n) => '$n',
+        onPicked: (n) => _setLines(i, n),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(
+          l10n.stkRowsNote,
+          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+        ),
+      ),
+    ];
     switch (i.kind) {
       case StickerKind.text:
         return [
@@ -1314,13 +1341,13 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                 ),
               ],
             ),
+            ...lines(),
           ]),
         ];
       case StickerKind.field:
         if (i.field != StickerField.shopPhone) {
           final lead = stickerLeadOf(i.field);
           final private = stickerFieldIsPrivate(i.field);
-          if (lead.isEmpty && !private) return const [];
           final bare = _data.textOf(i.copyWith(text: ''));
           return [
             card([
@@ -1344,6 +1371,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                   onPicked: (v) => _update(i.copyWith(text: v)),
                 ),
               ],
+              ...lines(),
             ]),
           ];
         }
@@ -1366,6 +1394,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
               labelOf: (lead) => '$lead$phone',
               onPicked: (lead) => _update(i.copyWith(text: lead)),
             ),
+            ...lines(),
           ]),
         ];
       case StickerKind.logo:

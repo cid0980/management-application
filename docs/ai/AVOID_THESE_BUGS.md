@@ -552,6 +552,9 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   of everything, so every tap inside it picked the border and the parts in it
   could not be touched. Test a tap by what is drawn there: the line picks the
   frame, its empty inside lets the parts below be reached.
+- **Shrinking to fit is not enough for sentences.** A long fault squeezed onto
+  one line prints too small to read. Let it wrap, let the owner say how many
+  lines, and try it with the longest real text, not a two-word sample.
 - **A new fixed message needs Tamil and Hindi in the same change**
   (`rule_messages.dart`); the guard test names the missing one.
 
@@ -829,3 +832,4 @@ For **every bug** you fixed:
 | Three form steps after the first ran past the edge in Tamil/Hindi on a 360-wide phone ("Works / Not working" beside a check, "Owner only", "Tap to sign"); the sweep saw only first steps | §8 sweep every step and every opened section |
 | Adding one word to a translation file through a JSON load-and-save rewrote about 430 lines of it (caught in the diff, undone) | §10 add lines, never load-and-save the whole file |
 | A border drawn round a sticker's parts took every tap, so nothing inside it could be edited | §15 a frame is only its line |
+| A repair's problem printed on one line however tall its box, shrunk until nobody could read it | §15 let sentences wrap |

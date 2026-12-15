@@ -16107,6 +16107,18 @@ abstract class AppLocalizations {
   /// **'Add another line'**
   String get stkAnotherLine;
 
+  /// No description provided for @stkRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows of writing'**
+  String get stkRows;
+
+  /// No description provided for @stkRowsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Long words go onto the next row. With one row they are made smaller to fit.'**
+  String get stkRowsNote;
+
   /// No description provided for @printRepairSticker.
   ///
   /// In en, this message translates to:

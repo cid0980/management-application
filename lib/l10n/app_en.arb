@@ -10577,6 +10577,8 @@
   "stkBalance": "Still to pay",
   "stkTurnLine": "Turn this line",
   "stkAnotherLine": "Add another line",
+  "stkRows": "Rows of writing",
+  "stkRowsNote": "Long words go onto the next row. With one row they are made smaller to fit.",
   "printRepairSticker": "Print sticker",
   "tourChOwedTitle": "Money owed to sellers",
   "@tourChOwedTitle": {

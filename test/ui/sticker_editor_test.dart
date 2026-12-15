@@ -76,6 +76,28 @@ void main() {
     );
   });
 
+  testWidgets('writing can take more lines without getting bigger', (
+    tester,
+  ) async {
+    await _pump(tester, page: const StickerEditorPage(use: StickerUse.repair));
+    await _tap(tester, const Key('stk-add'));
+    await _tap(tester, const Key('stk-add-problem'));
+    final state = tester.state(find.byType(StickerEditorPage)) as dynamic;
+    StickerItem part() => (state.draftForTest as StickerLayout).items.last;
+    // A fault is often long: it starts with room for two.
+    expect(stickerLinesOf(part()), 2);
+    expect(part().fontPt, 9);
+    await _tap(tester, const Key('stk-lines-2'));
+    expect(stickerLinesOf(part()), 3);
+    expect(part().fontPt, 9);
+    // All of it stays on the sticker.
+    final layout = state.draftForTest as StickerLayout;
+    expect(part().y + part().h, lessThanOrEqualTo(layout.heightMm + 0.01));
+    await _tap(tester, const Key('stk-lines-0'));
+    expect(stickerLinesOf(part()), 1);
+    expect(part().fontPt, 9);
+  });
+
   testWidgets('a logo part: how dark and which colours', (tester) async {
     await _pump(tester);
     await _tap(tester, const Key('stk-add'));

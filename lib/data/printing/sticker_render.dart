@@ -95,17 +95,25 @@ void paintSticker(
   }
 }
 
-/// The text laid out for item [i]: one line, shrunk to fit its box when the
-/// words are longer than the box (a long phone name never runs off).
+/// The text laid out for item [i]: one line when it fits. Words longer than
+/// the box go onto as many lines as the box has room for at the size asked
+/// ([stickerLinesOf]), shrinking only when they still do not fit. A box with
+/// room for one line keeps one. Nothing is ever cut off.
 TextPainter stickerText(StickerItem i, String text) {
   final size = i.fontPt * kMmPerPt * kDot;
-  TextPainter make(double s) => TextPainter(
+  final room = i.w * kDot;
+  // A line break typed in the record is only a space here.
+  final words = text.replaceAll(RegExp(r'\s*[\r\n]+\s*'), ' ');
+  TextPainter make(double s, {bool wrap = false, String? only}) => TextPainter(
     text: TextSpan(
-      text: text,
+      text: only ?? words,
       style: TextStyle(
         fontFamily: kStickerFont,
         fontSize: s,
-        height: 1.15,
+        // Lines whole dots apart, so each one's letters print alike.
+        height: wrap
+            ? (s * kStickerLineHeight).roundToDouble() / s
+            : kStickerLineHeight,
         fontWeight: i.bold
             ? FontWeight.w700
             : i.fontPt <= kSmallTextPt
@@ -114,18 +122,56 @@ TextPainter stickerText(StickerItem i, String text) {
         color: const Color(0xFF000000),
       ),
     ),
+    textAlign: !wrap
+        ? TextAlign.left
+        : switch (i.align) {
+            StickerAlign.left => TextAlign.left,
+            StickerAlign.center => TextAlign.center,
+            StickerAlign.right => TextAlign.right,
+          },
     textDirection: TextDirection.ltr,
-    maxLines: 1,
-  )..layout();
+    maxLines: wrap ? null : 1,
+  )..layout(minWidth: wrap ? room : 0, maxWidth: wrap ? room : double.infinity);
   final tp = make(size);
-  final room = i.w * kDot;
   if (tp.width <= room || tp.width == 0) return tp;
-  return make(size * room / tp.width * 0.99);
+  final one = size * room / tp.width * 0.99;
+  final lines = stickerLinesOf(i);
+  if (lines == 1) return make(one);
+  // Half a dot over is rounding, not a line too many.
+  final tall = i.h * kDot + 0.5;
+  TextPainter? wrapped(double s) {
+    final t = make(s, wrap: true);
+    final fits = t.height <= tall && t.computeLineMetrics().length <= lines;
+    return fits ? t : null;
+  }
+
+  // The longest word fits across the box, so none is broken in the middle.
+  final longest = words
+      .split(' ')
+      .fold<double>(0, (w, word) => math.max(w, make(size, only: word).width));
+  final most = longest <= room ? size : size * room / longest * 0.99;
+  var best = wrapped(most);
+  if (best != null && most > one) return best;
+  best = null;
+  var low = one, high = most;
+  for (var n = 0; n < 8; n++) {
+    final mid = (low + high) / 2;
+    final t = wrapped(mid);
+    if (t == null) {
+      high = mid;
+    } else {
+      best = t;
+      low = mid;
+    }
+  }
+  return best ?? make(one);
 }
 
 void _text(Canvas c, StickerItem i, String text, Rect r) {
   if (text.isEmpty) return;
   final tp = stickerText(i, text);
+  // Words on several lines are as wide as the box, so these are all the same
+  // place and each line keeps its own side.
   final dx = switch (i.align) {
     StickerAlign.left => r.left,
     StickerAlign.center => r.left + (r.width - tp.width) / 2,

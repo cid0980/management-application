@@ -9553,6 +9553,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stkAnotherLine => 'Add another line';
 
   @override
+  String get stkRows => 'Rows of writing';
+
+  @override
+  String get stkRowsNote =>
+      'Long words go onto the next row. With one row they are made smaller to fit.';
+
+  @override
   String get printRepairSticker => 'Print sticker';
 
   @override

@@ -9317,6 +9317,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stkAnotherLine => 'एक और लाइन जोड़ें';
 
   @override
+  String get stkRows => 'लिखाई की पंक्तियाँ';
+
+  @override
+  String get stkRowsNote =>
+      'लंबी लिखाई अगली पंक्ति में जाती है। एक ही पंक्ति हो तो जगह के हिसाब से छोटी हो जाती है।';
+
+  @override
   String get printRepairSticker => 'स्टिकर प्रिंट करें';
 
   @override
