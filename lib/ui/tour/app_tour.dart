@@ -12,6 +12,7 @@ import '../../app/nav.dart';
 import '../../data/demo_stores.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
+import '../shell/keyboard_release.dart';
 import '../widgets/input_sheet.dart';
 
 /// THE APP TOURS
@@ -161,6 +162,9 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourRepair4T,
         l.tourRepair4B,
         act: (d) async {
+          // The list under the search closed with the keyboard, after the
+          // step before: typed again to bring back its "+ Add".
+          await d.type('service-customerSearch', '9876500001');
           await d.tap('service-add-customer');
           await d.type('service-new-name', 'Karthik');
         },

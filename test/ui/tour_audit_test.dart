@@ -27,6 +27,7 @@ import 'package:fm_shop/data/task_repository.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/devices/tac_registry.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/ui/shell/keyboard_release.dart';
 import 'package:fm_shop/ui/theme/app_theme.dart';
 import 'package:fm_shop/ui/tour/app_tour.dart';
 
@@ -156,6 +157,10 @@ void main() {
     var shown = 0;
     debugOnTourStep = (chapter, i, step, lit) {
       shown++;
+      // The keyboard covered the card's Skip and Next (owner, 2026-12-15).
+      if (KeyboardRelease.typing()) {
+        misses.add('${chapter.id} step ${i + 1}: the keyboard is still open');
+      }
       if (!lit) {
         misses.add(
           '${chapter.id} step ${i + 1}: "${step.title}" '
