@@ -1393,6 +1393,56 @@ void main() {
     expect(find.byKey(const Key('bench-card')), findsOneWidget);
   });
 
+  testWidgets('send to repair: the find box narrows the long issue list, and '
+      'a pick clears it', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth, size: const Size(400, 3200));
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    final service = Provider.of<ServiceRepository>(
+      tester.element(find.byKey(const Key('phone-actions'))),
+      listen: false,
+    );
+    await tapMoreRow(tester, 'phone-more', 'tile-repair');
+    const prefix = 'option-stock-complaint-';
+    final issueChips = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith(prefix),
+    );
+    List<String> shown() => [
+      for (final e in issueChips.evaluate())
+        (e.widget.key! as ValueKey<String>).value.substring(prefix.length),
+    ];
+    final all = shown();
+    expect(all.length, greaterThan(1));
+    final target = all.last;
+
+    await tester.enterText(
+      find.byKey(const Key('stock-complaintFind')),
+      target,
+    );
+    await tester.pumpAndSettle();
+    expect(shown(), contains(target));
+    expect(shown().length, lessThan(all.length));
+
+    await tester.tap(find.byKey(Key('$prefix$target')));
+    await tester.pumpAndSettle();
+    // Picked: the box is empty again and the whole row is back.
+    final box = tester.widget<TextField>(
+      find.byKey(const Key('stock-complaintFind')),
+    );
+    expect(box.controller!.text, isEmpty);
+    expect(shown().length, all.length);
+
+    await reveal(tester, find.byKey(const Key('stock-send')));
+    await tester.tap(find.byKey(const Key('stock-send')));
+    await tester.pumpAndSettle();
+    final job = service.orders.singleWhere((o) => o.stockDeviceId == 'sh-1');
+    expect(job.complaints, [target]);
+  });
+
   testWidgets('a phone the old switch marked as being repaired, with no job, '
       'offers to make the job', (tester) async {
     final auth = AuthState();

@@ -11,6 +11,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
+import '../../theme/label_above_border.dart' show boxIcon;
 import '../service/technician_picker.dart';
 
 /// What the shop's own phone goes to the bench with.
@@ -42,6 +43,9 @@ class SendToRepairSheet extends StatefulWidget {
 
 class _SendToRepairSheetState extends State<SendToRepairSheet> {
   final _picked = <String>{};
+  // A search over the issue chips: the shop's list is long, and one
+  // sideways row hides most of it (owner, 2026-12-16).
+  final _find = TextEditingController();
   // Whoever is signed in, until somebody else is picked.
   late String _techUid = signedInPerson(context).uid;
   late String _tech = signedInPerson(context).name;
@@ -51,6 +55,12 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
   static DateTime _tomorrowAt6() {
     final now = DateTime.now();
     return DateTime(now.year, now.month, now.day + 1, 18);
+  }
+
+  @override
+  void dispose() {
+    _find.dispose();
+    super.dispose();
   }
 
   @override
@@ -66,12 +76,30 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
         children: [
           FieldLabel(l10n.sendToRepairWhat, required: true),
           const SizedBox(height: 6),
+          // The same find box as on the repair form: typing narrows the
+          // chips under it, and "+ Add …" files what the list does not have.
+          TextField(
+            textInputAction: TextInputAction.search,
+            key: const Key('stock-complaintFind'),
+            controller: _find,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: l10n.findAnIssue,
+              prefixIcon: boxIcon(
+                const Icon(SolarIconsOutline.magnifier, size: 20),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           ToggleRow(
             keyPrefix: 'stock-complaint',
             values: settings.list(OptionKind.complaintTypes).values,
             picked: _picked,
+            typed: _find.text,
             onToggle: (c, on) => setState(() {
               on ? _picked.add(c) : _picked.remove(c);
+              // Picked: back to the whole row for the next one.
+              if (on) _find.clear();
               _error = null;
             }),
             // An issue the list does not have, filed on it and picked.
@@ -79,6 +107,7 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
               fileOption(context, OptionKind.complaintTypes, c);
               setState(() {
                 _picked.add(c);
+                _find.clear();
                 _error = null;
               });
             },
