@@ -325,6 +325,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// When the seller agreed to the declaration; null until they do.
   DateTime? _agreedAt;
   String? _sellerCustomerId;
+
+  /// The seller's ID card as the camera read it and they checked it, kept
+  /// for their customer record when the purchase is saved. Gone with
+  /// "Change", so the next seller does not inherit it.
+  AadhaarDetails? _scannedId;
   DateTime _purchasedAt = _today();
   ValidationResult _result = const ValidationResult({}, {});
   bool _submitted = false;
@@ -762,7 +767,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       sellerPhone: _c['sellerPhone']!.text.trim(),
       sellerAltPhone: _c['sellerAltPhone']!.text.trim(),
       sellerAddress: _c['sellerAddress']!.text.trim(),
-      sellerIdProof: _c['sellerIdProof']!.text.trim(),
+      // Only the last four digits of an Aadhaar are kept (keptIdProof).
+      sellerIdProof: keptIdProof(_c['sellerIdProof']!.text.trim()),
       sellerSignature: _signature,
       sellerIdVerified: _idVerified,
       agreementAcceptedAt: _agreedAt,
@@ -959,6 +965,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     // The seller joins the book, or their address is kept on their record, so
     // the next form that finds them already has it. After the save; nothing
     // waits on it.
+    final sellerId = splitIdProof(device.sellerIdProof, kIdTypes);
     if (book != null) {
       unawaited(
         fileCustomer(
@@ -966,6 +973,12 @@ class _PurchaseFormState extends State<PurchaseForm>
           name: device.sellerName,
           phone: device.sellerPhone,
           address: device.sellerAddress,
+          // Their ID goes on their record too: the number as typed or
+          // scanned (only its last four digits for an Aadhaar), and the
+          // card's details when it was scanned.
+          idType: sellerId.type,
+          idNumber: sellerId.number,
+          idDetails: _scannedId?.toText() ?? '',
         ),
       );
     }
@@ -1534,6 +1547,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// A scanned ID card: the seller's name and address are filled where
   /// they are empty, and the card's words are kept on their customer record.
   Future<void> _idCardRead(AadhaarDetails d) async {
+    _scannedId = d;
     if (_c['sellerName']!.text.trim().isEmpty) _c['sellerName']!.text = d.name;
     if (_c['sellerAddress']!.text.trim().isEmpty) {
       _c['sellerAddress']!.text = d.address;
@@ -1547,7 +1561,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         () => book.save(
           who.copyWith(
             idType: d.type,
-            idNumber: d.number,
+            idNumber: keptIdNumber(d.type, d.number),
             idDetails: d.toText(),
           ),
         ),
@@ -1571,6 +1585,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     final fromCustomer = _sellerCustomerId != null;
     setState(() {
       _sellerCustomerId = null;
+      _scannedId = null;
       _sellerQuery.clear();
       _c['sellerName']!.clear();
       _c['sellerPhone']!.clear();
@@ -3161,7 +3176,7 @@ class _NewCustomerState extends State<_NewCustomer> {
       name: _name.text.trim(),
       phone: _phone.text.trim(),
       idType: id.type,
-      idNumber: id.number,
+      idNumber: keptIdNumber(id.type, id.number),
       idDetails: _idDetails,
       address: _address.text.trim(),
     );

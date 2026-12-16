@@ -142,7 +142,7 @@ class _CustomerFormState extends State<CustomerForm>
     return Customer(
       id: widget.existing?.id ?? 'new',
       idType: id.type,
-      idNumber: id.number,
+      idNumber: keptIdNumber(id.type, id.number),
       idDetails: _idDetails,
       name: _c['name']!.text.trim(),
       phone: _c['phone']!.text.trim(),

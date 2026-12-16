@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/common/phone.dart';
 import '../domain/customers/customer.dart';
+import '../domain/customers/id_proof.dart' show keptIdNumber, keptIdText;
 import '../domain/customers/wallet.dart';
 
 abstract class CustomerRepository extends ChangeNotifier {
@@ -226,12 +227,39 @@ List<Customer> _seedRecords() {
 /// Never throws: it runs after the record it came from has been saved, and
 /// nothing waits on it. A customer who failed to file is a list briefly out
 /// of date, not a lost repair.
+///
+/// [idType], [idNumber] and [idDetails], when given (a seller's ID on a
+/// purchase), go on their record too, new or already in the book, so the
+/// card scanned at the counter is kept with the person and not only on the
+/// one phone. Only the last four digits of an Aadhaar are kept.
 Future<Customer?> fileCustomer(
   CustomerRepository repo, {
   required String name,
   required String phone,
   String address = '',
+  String idType = '',
+  String idNumber = '',
+  String idDetails = '',
 }) async {
+  Customer withId(Customer c) {
+    if (idType.trim().isEmpty &&
+        idNumber.trim().isEmpty &&
+        idDetails.trim().isEmpty) {
+      return c;
+    }
+    final type = idNumber.trim().isEmpty ? c.idType : idType.trim();
+    final number = idNumber.trim().isEmpty
+        ? c.idNumber
+        : keptIdNumber(type, idNumber.trim());
+    final details = idDetails.trim().isEmpty
+        ? c.idDetails
+        : keptIdText(idDetails.trim());
+    if (type == c.idType && number == c.idNumber && details == c.idDetails) {
+      return c;
+    }
+    return c.copyWith(idType: type, idNumber: number, idDetails: details);
+  }
+
   final now = DateTime.now();
   final fresh = newCustomerFor(
     book: repo.customers,
@@ -250,15 +278,18 @@ Future<Customer?> fileCustomer(
       address: address,
       now: now,
     );
-    if (updated == null) return null;
+    final known = updated ?? repo.byPhone(phone);
+    if (known == null) return null;
+    final filed = withId(known);
+    if (updated == null && identical(filed, known)) return null;
     try {
-      return await repo.save(updated);
+      return await repo.save(filed);
     } catch (_) {
       return null;
     }
   }
   try {
-    return await repo.save(fresh);
+    return await repo.save(withId(fresh));
   } catch (_) {
     return null;
   }

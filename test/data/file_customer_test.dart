@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 
 void main() {
   group('everybody served ends up in the book', () {
@@ -80,4 +81,74 @@ void main() {
       expect(edited.createdAt, saved.createdAt);
     },
   );
+
+  group("a seller's ID card goes on their record", () {
+    test('a new seller is filed with the ID, the number cut down', () async {
+      final book = InMemoryCustomerStore(seed: const []);
+      final c = await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        idType: 'Aadhaar',
+        idNumber: '123456789012',
+        idDetails: 'Name: Ravi\nAadhaar number: XXXX XXXX 9012',
+      );
+      expect(c!.idType, 'Aadhaar');
+      expect(c.idNumber, 'XXXX XXXX 9012');
+      expect(c.idDetails, contains('Name: Ravi'));
+      expect(book.byPhone('9876543210')!.idNumber, 'XXXX XXXX 9012');
+    });
+
+    test('a seller already in the book gets the ID added', () async {
+      final book = InMemoryCustomerStore(
+        seed: const [Customer(id: 'c1', name: 'Ravi', phone: '9876543210')],
+      );
+      await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        idType: 'Aadhaar',
+        idNumber: '123456789012',
+      );
+      final who = book.byPhone('9876543210')!;
+      expect(who.id, 'c1');
+      expect(who.idNumber, 'XXXX XXXX 9012');
+    });
+
+    test('no ID given leaves their ID alone', () async {
+      final book = InMemoryCustomerStore(
+        seed: const [
+          Customer(
+            id: 'c1',
+            name: 'Ravi',
+            phone: '9876543210',
+            idType: 'PAN',
+            idNumber: 'ABCDE1234F',
+          ),
+        ],
+      );
+      await fileCustomer(book, name: 'Ravi', phone: '9876543210');
+      expect(book.byPhone('9876543210')!.idNumber, 'ABCDE1234F');
+    });
+  });
+
+  test('a whole Aadhaar number is never written to a saved record', () {
+    const c = Customer(
+      id: 'c1',
+      name: 'Ravi',
+      phone: '9876543210',
+      idType: 'Aadhaar',
+      idNumber: '123456789012',
+      idDetails: 'Aadhaar number: 1234 5678 9012',
+    );
+    expect(c.toMap()['idNumber'], 'XXXX XXXX 9012');
+    expect(c.toMap()['idDetails'], 'Aadhaar number: XXXX XXXX 9012');
+    final d = SecondHandDevice(
+      id: 'd1',
+      brand: 'Samsung',
+      model: 'A12',
+      sellerIdProof: 'Aadhaar 123456789012',
+    );
+    expect(d.toMap()['sellerIdProof'], 'Aadhaar XXXX XXXX 9012');
+  });
 }
