@@ -158,9 +158,23 @@ class MonthSummary {
     this.daysAfter = 0,
     this.workingAfter = 0,
     this.noPay = false,
+    this.leaveDays = 0,
+    this.leave = const {},
+    this.marks = const {},
   });
 
+  /// Each day of the month (midnight) and what the calendar shows for it.
+  final Map<DateTime, DayMark> marks;
+
   final List<WorkDay> days;
+
+  /// Working days already past, with no punch, that the owner marked as
+  /// leave: not absent, so not taken off a monthly salary.
+  final int leaveDays;
+
+  /// Every day of the month marked as leave (past and to come), for the
+  /// calendar.
+  final Set<DateTime> leave;
 
   /// The first day this person counts from: the day they joined, or the first
   /// punch that counts if that is earlier. Null when not known.
@@ -210,6 +224,7 @@ MonthSummary monthSummary(
   required DateTime now,
   DateTime? since,
   DateTime? until,
+  Set<DateTime> leave = const {},
 }) {
   final first = DateTime(year, month);
   final next = DateTime(year, month + 1);
@@ -237,6 +252,9 @@ MonthSummary monthSummary(
   final byDate = {for (final w in inMonth) w.date: w};
   final today = _day(now);
   var absent = 0;
+  var leaveDays = 0;
+  final leaveInMonth = <DateTime>{};
+  final marks = <DateTime, DayMark>{};
   var weeklyOffs = 0;
   var daysBefore = 0, workingBefore = 0, daysAfter = 0, workingAfter = 0;
   for (
@@ -256,12 +274,32 @@ MonthSummary monthSummary(
       daysAfter++;
       if (!off) workingAfter++;
     }
+    final worked = byDate[d]?.present ?? false;
+    final onLeave = leave.contains(d) && !worked;
+    if (onLeave) leaveInMonth.add(d);
+    marks[d] = worked
+        ? (byDate[d]!.halfDay ? DayMark.halfDay : DayMark.present)
+        : before || after
+        ? DayMark.outside
+        : onLeave
+        ? DayMark.leave
+        : off
+        ? DayMark.off
+        : d.isBefore(today)
+        ? DayMark.absent
+        : DayMark.upcoming;
     if (!off &&
         !before &&
         !after &&
         d.isBefore(today) &&
         !(byDate[d]?.present ?? false)) {
-      absent++;
+      // A day marked as leave is not absent (owner's choice, 16 Dec 2026:
+      // leave does not cut a monthly salary, an absent day does).
+      if (onLeave) {
+        leaveDays++;
+      } else {
+        absent++;
+      }
     }
   }
   final monthDays = next.difference(first).inDays;
@@ -287,7 +325,35 @@ MonthSummary monthSummary(
     daysAfter: daysAfter,
     workingAfter: workingAfter,
     noPay: noPay,
+    leaveDays: leaveDays,
+    leave: leaveInMonth,
+    marks: marks,
   );
+}
+
+/// What a day of the month shows on the calendar.
+enum DayMark {
+  /// They punched in: a tick.
+  present,
+
+  /// They worked half a day: a tick, marked half.
+  halfDay,
+
+  /// A past working day with no punch and not marked as leave: a cross. This
+  /// is the day taken off a monthly salary.
+  absent,
+
+  /// Marked as leave by the owner: left empty, not taken off a salary.
+  leave,
+
+  /// The shop's weekly day off, with no punch.
+  off,
+
+  /// Today with no punch yet, or a day still to come.
+  upcoming,
+
+  /// Before they joined or after they left.
+  outside,
 }
 
 /// Who is in right now: their last valid punch today is an "in".

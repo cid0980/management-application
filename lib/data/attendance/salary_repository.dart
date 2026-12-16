@@ -71,6 +71,27 @@ abstract class SalaryRepository extends ChangeNotifier {
 
   Future<void> setRate(PayRate rate);
 
+  /// Marks [day] as leave for [uid], or takes the mark off. Saved on their
+  /// pay, so it needs the pay set first; with none it does nothing.
+  Future<void> setLeave(String uid, DateTime day, {required bool leave}) async {
+    final current = rates[uid];
+    if (current == null) return;
+    final key = PayRate.leaveKey(day);
+    final days = {...current.leave};
+    if (leave) {
+      days.add(key);
+    } else {
+      days.remove(key);
+    }
+    await setRate(current.withLeave(days.toList()..sort()));
+  }
+
+  /// [rate], with the leave already saved for that person when [rate]
+  /// carries none (the pay sheet never does).
+  PayRate keepLeave(PayRate rate) => rate.leaveDays != null
+      ? rate
+      : rate.withLeave(rates[rate.uid]?.leaveDays);
+
   /// Gives an advance: kept against the month, and money out today.
   Future<void> addAdvance(
     SalaryAdvance advance, {
@@ -182,7 +203,7 @@ class InMemorySalaryStore extends SalaryRepository {
 
   @override
   Future<void> setRate(PayRate rate) async {
-    _rates[rate.uid] = rate;
+    _rates[rate.uid] = keepLeave(rate);
     notifyListeners();
   }
 
@@ -400,7 +421,7 @@ class FirestoreSalaryStore extends SalaryRepository {
 
   @override
   Future<void> setRate(PayRate rate) =>
-      localWrite(_rateCol.doc(rate.uid).set(rate.toMap()));
+      localWrite(_rateCol.doc(rate.uid).set(keepLeave(rate).toMap()));
 
   @override
   Future<void> removeInvitePay(String email) =>
