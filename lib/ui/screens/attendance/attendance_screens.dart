@@ -23,6 +23,7 @@ import '../../../data/attendance/location_reader.dart';
 import '../../../data/attendance/punch_action.dart';
 import '../../../data/shop_repository.dart';
 import '../../../data/attendance/salary_repository.dart';
+import 'month_calendar.dart';
 import 'salary_card.dart';
 import '../../../data/printing/documents.dart';
 import '../../../domain/attendance/salary.dart';
@@ -1216,6 +1217,9 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
   late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
   List<Punch>? _older;
 
+  /// The day picked on the calendar (null: today, or the last day worked).
+  DateTime? _picked;
+
   /// When this person joined the shop (their member record), read once.
   DateTime? _joined;
   String _memberName = '';
@@ -1308,6 +1312,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     setState(() {
       _month = next;
       _older = null;
+      _picked = null;
     });
     if (!_inWindow) {
       final repo = context.read<AttendanceRepository>();
@@ -1341,6 +1346,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
       now: now,
       since: joined,
       until: _left,
+      leave: pay?.rates[widget.uid]?.leaveDates ?? const {},
     );
     final hours = (s.minutes / 60).toStringAsFixed(1);
     return Scaffold(
@@ -1394,6 +1400,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                   (s.overtimeMin / 60).toStringAsFixed(1),
                 ),
               FactRow(l10n.attAbsent, '${s.absent}'),
+              if (s.leaveDays > 0) FactRow(l10n.attLeaveDays, '${s.leaveDays}'),
               if (s.openDays > 0)
                 FactRow(l10n.attOpenDays, '${s.openDays}', bold: true),
             ],
@@ -1413,74 +1420,182 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               ),
             ),
           const SizedBox(height: 8),
-          if (isAdmin)
-            OutlinedButton.icon(
-              key: const Key('att-add-punch'),
-              onPressed: () => _addByHand(repo, me),
-              icon: const Icon(SolarIconsOutline.addCircle),
-              label: Text(l10n.attAddPunch),
-            ),
-          const SizedBox(height: 8),
           if (s.days.isEmpty) Text(l10n.attNoPunchesIn(_monthLabel(_month))),
-          for (final d in s.days.reversed)
-            Card(
-              key: Key('att-day-${d.date.day}'),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${formatDay(d.date)} · ${(d.minutes / 60).toStringAsFixed(1)} h',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    Wrap(
-                      spacing: 6,
-                      children: [
-                        if (d.late) Text(l10n.attLateBy(d.lateByMin)),
-                        if (d.halfDay) Text(l10n.attHalfDay),
-                        if (d.open) Text(l10n.attOpenDay),
-                        if (d.strayOut) Text(l10n.attStrayOut),
-                        if (d.weeklyOff) Text(l10n.attWeeklyOff),
-                      ],
-                    ),
-                    for (final p in [
-                      ...d.punches,
-                      ...d.struck,
-                    ]..sort((a, b) => a.at.compareTo(b.at)))
-                      InkWell(
-                        onTap: isAdmin && !p.voided
-                            ? () => _void(repo, p, me)
-                            : null,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Text(
-                            [
-                              p.isIn ? l10n.attIn : l10n.attOut,
-                              formatTime12(p.at.toLocal()),
-                              if (p.source == 'owner') l10n.attByOwner,
-                              if (p.source == 'request') l10n.attApproved,
-                              if (p.voided)
-                                p.voidReason.trim().isEmpty
-                                    ? l10n.attVoidedNoReason
-                                    : l10n.attVoided(p.voidReason.trim()),
-                            ].join(' · '),
-                            style: TextStyle(
-                              decoration: p.voided
-                                  ? TextDecoration.lineThrough
-                                  : null,
-                              color: p.voided
-                                  ? Theme.of(context).disabledColor
-                                  : null,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+          // The month at a glance: tick, cross, or empty for leave (owner,
+          // 16 Dec 2026). The picked day's punches show under it.
+          MonthCalendar(
+            month: _month,
+            summary: s,
+            today: now,
+            selected: _shownDay(s, now),
+            onPick: (d) => setState(() => _picked = d),
+          ),
+          if (_shownDay(s, now) case final day?)
+            _dayPanel(
+              context,
+              day: day,
+              summary: s,
+              repo: repo,
+              me: me,
+              isAdmin: isAdmin,
+              paySet: pay?.rates[widget.uid] != null,
             ),
         ]),
+      ),
+    );
+  }
+
+  /// The day shown under the calendar: the one picked, else today in this
+  /// month, else the last day with a punch.
+  DateTime? _shownDay(MonthSummary s, DateTime now) {
+    final picked = _picked;
+    if (picked != null &&
+        picked.year == _month.year &&
+        picked.month == _month.month) {
+      return picked;
+    }
+    if (now.year == _month.year && now.month == _month.month) {
+      return DateTime(now.year, now.month, now.day);
+    }
+    if (s.days.isNotEmpty) return s.days.last.date;
+    return null;
+  }
+
+  /// One day: its punches (tap one to strike it out), and for the owner,
+  /// add a punch for that day and mark it as leave.
+  Widget _dayPanel(
+    BuildContext context, {
+    required DateTime day,
+    required MonthSummary summary,
+    required AttendanceRepository repo,
+    required String me,
+    required bool isAdmin,
+    required bool paySet,
+  }) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final key = DateTime(day.year, day.month, day.day);
+    final mark = summary.marks[key] ?? DayMark.upcoming;
+    final d = summary.days.where((w) => w.date == key).firstOrNull;
+    final punches = d == null
+        ? const <Punch>[]
+        : ([...d.punches, ...d.struck]..sort((a, b) => a.at.compareTo(b.at)));
+    // Leave can be marked on a day with no punch, inside their time here.
+    final canLeave =
+        isAdmin &&
+        _hasSalary(context) &&
+        (mark == DayMark.absent ||
+            mark == DayMark.leave ||
+            mark == DayMark.upcoming);
+    final status = switch (mark) {
+      DayMark.absent => l10n.attAbsent,
+      DayMark.leave => l10n.attLeave,
+      DayMark.off => l10n.attWeeklyOff,
+      _ => d == null ? l10n.attNoPunchDay : '',
+    };
+    // Mark as leave, or take it off: kept on their pay, so the pay must be
+    // set first.
+    final Widget? leaveButton = canLeave && paySet
+        ? OutlinedButton(
+            key: const Key('att-leave-toggle'),
+            onPressed: () => context.read<SalaryRepository>().setLeave(
+              widget.uid,
+              key,
+              leave: mark != DayMark.leave,
+            ),
+            child: Text(
+              mark == DayMark.leave ? l10n.attUnmarkLeave : l10n.attMarkLeave,
+            ),
+          )
+        : null;
+    return Card(
+      key: Key('att-day-${day.day}'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              d == null
+                  ? formatDay(day)
+                  : '${formatDay(day)} · ${(d.minutes / 60).toStringAsFixed(1)} h',
+              style: theme.textTheme.titleSmall,
+            ),
+            if (status.isNotEmpty)
+              Text(
+                status,
+                key: const Key('att-day-status'),
+                style: mark == DayMark.absent
+                    ? TextStyle(color: context.shopColors.stop)
+                    : null,
+              ),
+            if (d != null)
+              Wrap(
+                spacing: 6,
+                children: [
+                  if (d.late) Text(l10n.attLateBy(d.lateByMin)),
+                  if (d.halfDay) Text(l10n.attHalfDay),
+                  if (d.open) Text(l10n.attOpenDay),
+                  if (d.strayOut) Text(l10n.attStrayOut),
+                  if (d.weeklyOff) Text(l10n.attWeeklyOff),
+                ],
+              ),
+            for (final p in punches)
+              InkWell(
+                onTap: isAdmin && !p.voided ? () => _void(repo, p, me) : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    [
+                      p.isIn ? l10n.attIn : l10n.attOut,
+                      formatTime12(p.at.toLocal()),
+                      if (p.source == 'owner') l10n.attByOwner,
+                      if (p.source == 'request') l10n.attApproved,
+                      if (p.voided)
+                        p.voidReason.trim().isEmpty
+                            ? l10n.attVoidedNoReason
+                            : l10n.attVoided(p.voidReason.trim()),
+                    ].join(' · '),
+                    style: TextStyle(
+                      decoration: p.voided ? TextDecoration.lineThrough : null,
+                      color: p.voided ? theme.disabledColor : null,
+                    ),
+                  ),
+                ),
+              ),
+            if (isAdmin && !key.isAfter(DateTime.now())) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('att-add-punch'),
+                      onPressed: () => _addByHand(repo, me, day: key),
+                      icon: const Icon(SolarIconsOutline.addCircle),
+                      label: Text(l10n.attAddPunch),
+                    ),
+                  ),
+                  if (leaveButton != null) ...[
+                    const SizedBox(width: 8),
+                    Expanded(child: leaveButton),
+                  ],
+                ],
+              ),
+            ] else if (leaveButton != null) ...[
+              const SizedBox(height: 8),
+              leaveButton,
+            ],
+            if (canLeave && !paySet && mark == DayMark.absent)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  l10n.attLeaveNeedsPay,
+                  key: const Key('att-leave-needs-pay'),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1494,10 +1609,18 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     }
   }
 
-  Future<void> _addByHand(AttendanceRepository repo, String me) async {
+  Future<void> _addByHand(
+    AttendanceRepository repo,
+    String me, {
+    DateTime? day,
+  }) async {
     final now = DateTime.now();
     var kind = PunchKind.pin;
-    var at = now;
+    // Starts on the day picked on the calendar (at the time it is now, or
+    // the shop's morning for a past day), and can be changed in the sheet.
+    var at = day == null || DateUtils.isSameDay(day, now)
+        ? now
+        : DateTime(day.year, day.month, day.day, 9);
     final ok = await showInputSheet<bool>(
       context: context,
       builder: (sheet) => StatefulBuilder(
@@ -1702,6 +1825,7 @@ List<Payslip> payslipsFor({
       month: month,
       now: now,
       since: m.addedAt,
+      leave: rate.leaveDates,
     );
     if (summary.noPay) continue;
     out.add(
