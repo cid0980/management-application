@@ -23,6 +23,7 @@ import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/ui/screens/customers/customer_form_sheet.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/products/product.dart';
 import 'package:fm_shop/domain/inventory/stock_state.dart';
@@ -714,6 +715,59 @@ void main() {
       await addCustomer(tester, 'sale', phone: '9123456780', name: 'Meena');
       expect(find.text('Meena'), findsOneWidget);
       expect(card, findsOneWidget);
+    });
+
+    testWidgets('Edit fixes a picked customer\'s name and number on their '
+        'record, and the bill shows the new ones', (tester) async {
+      final h = await pumpSales(tester, const SaleForm());
+      final search = find.byKey(const Key('sale-customerSearch'));
+      await reveal(tester, search);
+      await tester.enterText(search, 'ramesh');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('customer-c-1')));
+      await tester.tap(find.byKey(const Key('customer-c-1')));
+      await tester.pumpAndSettle();
+
+      await reveal(tester, find.byKey(const Key('sale-customer-edit')));
+      await tester.tap(find.byKey(const Key('sale-customer-edit')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('customer-name')),
+        'Ramesh Kumar',
+      );
+      await tester.enterText(
+        find.byKey(const Key('customer-phone')),
+        '9000044444',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CustomerForm),
+          matching: find.widgetWithText(FilledButton, 'Save'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final saved = h.customers.byId('c-1')!;
+      expect(saved.name, 'Ramesh Kumar');
+      expect(saved.phone, '9000044444');
+      final card = find.byKey(const Key('sale-customer-card'));
+      expect(
+        find.descendant(of: card, matching: find.text('Ramesh Kumar')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('9000044444')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a customer just added from the bill can be edited too', (
+      tester,
+    ) async {
+      await pumpSales(tester, const SaleForm());
+      await addCustomer(tester, 'sale', phone: '9123456780', name: 'Meena');
+      expect(find.byKey(const Key('sale-customer-edit')), findsOneWidget);
     });
 
     testWidgets('typing a name finds the customer; tapping fills the bill '
