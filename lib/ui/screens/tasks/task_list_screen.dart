@@ -6,6 +6,7 @@ import '../../widgets/rise_in.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/shop_repository.dart';
 import '../../../data/task_repository.dart';
+import '../../../domain/common/search.dart';
 import '../../../domain/shops/membership.dart';
 import '../../../domain/tasks/task.dart';
 import '../../../domain/tasks/task_list.dart';
@@ -42,6 +43,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
   /// Null means everyone. Only the owner's page can set it.
   String? _staffUid;
+
+  /// What is typed in the search box: narrows the rows, not the tab counts.
+  String _query = SearchMemory.read('tasks');
 
   @override
   Widget build(BuildContext context) {
@@ -91,13 +95,27 @@ class _TaskListScreenState extends State<TaskListScreen> {
       actor: actor,
       now: now,
       assignedTo: _staffUid,
-    );
+    )
+        .where(
+          (t) => matchesQuery(_query, [
+            t.title,
+            t.description,
+            t.assignedToName,
+          ]),
+        )
+        .toList();
 
     final shops = context.watch<ShopRepository?>();
     final shopId = auth.shopId;
 
     Widget body(List<ShopMember> members) => Column(
       children: [
+        NavySearchBlock(
+          fieldKey: const Key('task-search'),
+          memoryKey: 'tasks',
+          hint: l10n.searchEverythingHint,
+          onChanged: (v) => setState(() => _query = v),
+        ),
         if (widget.manage && members.isNotEmpty)
           _StaffFilter(
             members: members,
@@ -128,7 +146,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
               : rows.isEmpty
               ? EmptyState(
                   icon: SolarIconsOutline.checklist,
-                  title: l10n.taskNoTasks,
+                  title: _query.trim().isEmpty
+                      ? l10n.taskNoTasks
+                      : l10n.noMatchFor(_query),
                 )
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),

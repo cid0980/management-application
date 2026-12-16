@@ -11,6 +11,7 @@ import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
+import '../../../domain/common/search.dart';
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/service/repair_dues.dart';
 import '../../../domain/service/service_order.dart' show repairBalanceDue;
@@ -18,6 +19,7 @@ import '../../../l10n/l10n.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/shop_ui.dart';
 
 /// DUE PAYMENTS
 ///
@@ -36,8 +38,15 @@ import '../../widgets/empty_state.dart';
 ///
 /// Grouped by customer, because the person at the counter is one customer with
 /// three bills, not three rows.
-class DuePaymentsScreen extends StatelessWidget {
+class DuePaymentsScreen extends StatefulWidget {
   const DuePaymentsScreen({super.key});
+
+  @override
+  State<DuePaymentsScreen> createState() => _DuePaymentsScreenState();
+}
+
+class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
+  String _query = SearchMemory.read('due-payments');
 
   @override
   Widget build(BuildContext context) {
@@ -59,9 +68,32 @@ class DuePaymentsScreen extends StatelessWidget {
       );
     }
 
+    // The search box finds a customer by name or number, or by a bill or job
+    // of theirs. The total at the top stays everyone's.
+    final shownSales = accounts
+        .where(
+          (a) =>
+              matchesQuery(_query, [a.customerName, a.customerPhone]) ||
+              a.sales.any((s) => s.matches(_query)),
+        )
+        .toList();
+    final shownRepairs = repairs
+        .where(
+          (a) =>
+              matchesQuery(_query, [a.customerName, a.customerPhone]) ||
+              a.orders.any((o) => o.matches(_query)),
+        )
+        .toList();
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: riseEach([
+        NavySearchBlock(
+          fieldKey: const Key('due-search'),
+          memoryKey: 'due-payments',
+          hint: context.l10n.searchNameOrNumber,
+          onChanged: (v) => setState(() => _query = v),
+        ),
         Text(
           context.l10n.owedByCustomers(
             formatIndianNumber(total),
@@ -75,9 +107,18 @@ class DuePaymentsScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 16),
-        for (final account in accounts)
+        if (shownSales.isEmpty && shownRepairs.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              context.l10n.noMatchFor(_query),
+              key: const Key('due-no-match'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        for (final account in shownSales)
           _AccountCard(account: account, now: now),
-        if (repairs.isNotEmpty) ...[
+        if (shownRepairs.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
             child: Text(
@@ -86,7 +127,8 @@ class DuePaymentsScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          for (final account in repairs) _RepairAccountCard(account: account),
+          for (final account in shownRepairs)
+            _RepairAccountCard(account: account),
         ],
       ]),
     );

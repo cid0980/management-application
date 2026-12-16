@@ -6,10 +6,12 @@ import '../../widgets/rise_in.dart';
 import '../../../data/expense_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
+import '../../../domain/common/search.dart';
 import '../../../domain/expenses/expense.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading.dart';
+import '../../widgets/shop_ui.dart';
 import 'expense_form_sheet.dart';
 import 'expense_labels.dart';
 
@@ -17,8 +19,15 @@ import 'expense_labels.dart';
 ///
 /// Today's and this month's spending at the top, then every payment, a day
 /// at a time with the day's total. A row opens it; the button adds one.
-class ExpenseListScreen extends StatelessWidget {
+class ExpenseListScreen extends StatefulWidget {
   const ExpenseListScreen({super.key});
+
+  @override
+  State<ExpenseListScreen> createState() => _ExpenseListScreenState();
+}
+
+class _ExpenseListScreenState extends State<ExpenseListScreen> {
+  String _query = SearchMemory.read('expenses');
 
   @override
   Widget build(BuildContext context) {
@@ -38,9 +47,19 @@ class ExpenseListScreen extends StatelessWidget {
     final today = summarizeExpenses(all, DateRange.day(now));
     final month = summarizeExpenses(all, DateRange.month(now));
 
-    // A day at a time, newest first.
+    // A day at a time, newest first. The search box narrows the rows; the
+    // totals above stay the whole day's and month's.
+    final shown = all.where(
+      (e) => matchesQuery(_query, [
+        e.note,
+        expenseKindLabel(l10n, e.kind),
+        expenseMethodLabel(l10n, e.method),
+        e.paidByName,
+        e.amount.toString(),
+      ]),
+    );
     final days = <DateTime, List<Expense>>{};
-    for (final e in all) {
+    for (final e in shown) {
       final d = DateTime(e.spentAt.year, e.spentAt.month, e.spentAt.day);
       (days[d] ??= []).add(e);
     }
@@ -54,9 +73,18 @@ class ExpenseListScreen extends StatelessWidget {
               title: l10n.expensesEmpty,
               detail: l10n.expensesEmptyDetail,
             )
-          : FadeIn(
+          : Column(
+              children: [
+                NavySearchBlock(
+                  fieldKey: const Key('expense-search'),
+                  memoryKey: 'expenses',
+                  hint: l10n.searchEverythingHint,
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+                Expanded(
+                  child: FadeIn(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 96),
                 children: riseEach([
                   Card(
                     key: const Key('expenses-totals'),
@@ -83,6 +111,15 @@ class ExpenseListScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (days.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        l10n.noMatchFor(_query),
+                        key: const Key('expense-no-match'),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   for (final entry in days.entries) ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
@@ -136,6 +173,9 @@ class ExpenseListScreen extends StatelessWidget {
                   ],
                 ]),
               ),
+                  ),
+                ),
+              ],
             ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('expenses-new'),

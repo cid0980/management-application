@@ -16,12 +16,14 @@ import '../../../data/attendance/salary_repository.dart';
 import '../../../data/shop_repository.dart';
 import '../../../domain/attendance/attendance_rules.dart';
 import '../../../domain/common/dates.dart';
+import '../../../domain/common/search.dart';
 import '../../../domain/shops/membership.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/shop_ui.dart';
 import '../attendance/pay_terms_fields.dart';
 
 /// STAFF
@@ -112,8 +114,9 @@ class StaffScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 12),
-                for (final member in members)
-                  _MemberCard(
+                _MemberList(
+                  members: members,
+                  card: (member) => _MemberCard(
                     member: member,
                     me: me,
                     members: members,
@@ -121,6 +124,7 @@ class StaffScreen extends StatelessWidget {
                     shops: shops,
                     pay: pay,
                   ),
+                ),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -505,6 +509,61 @@ class _RolesCard extends StatelessWidget {
           Text(l10n.staffRolesHowTo, style: theme.textTheme.bodySmall),
         ],
       ),
+    );
+  }
+}
+
+/// The people working here, with a search box once the list is long enough
+/// to need one. Holds only what is typed, so the streams above it are not
+/// opened again on every letter.
+class _MemberList extends StatefulWidget {
+  const _MemberList({required this.members, required this.card});
+
+  final List<ShopMember> members;
+  final Widget Function(ShopMember member) card;
+
+  @override
+  State<_MemberList> createState() => _MemberListState();
+}
+
+class _MemberListState extends State<_MemberList> {
+  String _query = SearchMemory.read('staff');
+
+  @override
+  Widget build(BuildContext context) {
+    // A shop of two or three needs no box to find someone in.
+    final searchable = widget.members.length > 5;
+    final query = searchable ? _query : '';
+    final shown = widget.members
+        .where(
+          (m) => matchesQuery(query, [
+            m.name,
+            m.email,
+            roleLabel(context, m.role),
+          ]),
+        )
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (searchable)
+          NavySearchBlock(
+            fieldKey: const Key('staff-search'),
+            memoryKey: 'staff',
+            hint: context.l10n.searchEverythingHint,
+            onChanged: (v) => setState(() => _query = v),
+          ),
+        if (shown.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              context.l10n.noMatchFor(query),
+              key: const Key('staff-no-match'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        for (final m in shown) widget.card(m),
+      ],
     );
   }
 }

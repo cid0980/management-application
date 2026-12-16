@@ -8,6 +8,7 @@ import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/expenses/expense.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/expenses/expense_list_screen.dart';
+import 'package:fm_shop/ui/widgets/shop_ui.dart' show SearchMemory;
 
 Future<InMemoryExpenseStore> pumpExpenses(
   WidgetTester tester, {
@@ -185,6 +186,39 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the search box narrows the list; the totals stay whole', (
+    tester,
+  ) async {
+    addTearDown(SearchMemory.clear);
+    final now = DateTime.now();
+    await pumpExpenses(
+      tester,
+      role: Role.admin,
+      seed: [
+        Expense(id: 'r', amount: 15000, kind: 'Rent', spentAt: now),
+        Expense(
+          id: 't',
+          amount: 40,
+          kind: 'Tea',
+          note: 'Tea for the team',
+          spentAt: now,
+        ),
+      ],
+    );
+    expect(find.byKey(const Key('expense-r')), findsOneWidget);
+    expect(find.byKey(const Key('expense-t')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('expense-search')), 'team');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('expense-r')), findsNothing);
+    expect(find.byKey(const Key('expense-t')), findsOneWidget);
+    expect(find.byKey(const Key('expenses-totals')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('expense-search')), 'xyz');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('expense-no-match')), findsOneWidget);
   });
 
   testWidgets('the owner deletes, after a yes from the bottom', (tester) async {
