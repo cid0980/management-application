@@ -88,11 +88,16 @@ class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: riseEach([
-        NavySearchBlock(
-          fieldKey: const Key('due-search'),
-          memoryKey: 'due-payments',
-          hint: context.l10n.searchNameOrNumber,
-          onChanged: (v) => setState(() => _query = v),
+        // A type box needs Material above it; this page can be shown on
+        // its own (as in a test), not only under the app's Scaffold.
+        Material(
+          type: MaterialType.transparency,
+          child: NavySearchBlock(
+            fieldKey: const Key('due-search'),
+            memoryKey: 'due-payments',
+            hint: context.l10n.searchNameOrNumber,
+            onChanged: (v) => setState(() => _query = v),
+          ),
         ),
         Text(
           context.l10n.owedByCustomers(
