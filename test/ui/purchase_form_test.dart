@@ -19,6 +19,7 @@ import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
+import 'package:fm_shop/ui/screens/customers/customer_form_sheet.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 import 'package:fm_shop/ui/widgets/signature_pad.dart';
 
@@ -711,6 +712,52 @@ void main() {
             .text,
         '9000022222',
       );
+    });
+
+    testWidgets('Edit changes the picked customer\'s name and number on '
+        'their record, and in this purchase', (tester) async {
+      await pumpForm(tester);
+      await pickSeller(tester, 'rames', 'c-ramesh');
+      await tapKey(tester, 'edit-seller');
+      await tester.enterText(
+        find.byKey(const Key('customer-name')),
+        'Ramesh Kumar',
+      );
+      await tester.enterText(
+        find.byKey(const Key('customer-phone')),
+        '9000033333',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CustomerForm),
+          matching: find.widgetWithText(FilledButton, 'Save'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final saved = lastCustomers.customers.singleWhere(
+        (c) => c.id == 'c-ramesh',
+      );
+      expect(saved.name, 'Ramesh Kumar');
+      expect(saved.phone, '9000033333');
+      final card = find.byKey(const Key('seller-card'));
+      expect(
+        find.descendant(of: card, matching: find.text('Ramesh Kumar')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('9000033333')),
+        findsOneWidget,
+      );
+      expect(find.text('From your customers'), findsOneWidget);
+    });
+
+    testWidgets('a seller typed in, not picked, has no Edit', (tester) async {
+      await pumpForm(tester);
+      await fill(tester, 'sellerSearch', 'Anbu');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('edit-seller')), findsNothing);
     });
 
     testWidgets('Change goes back to an empty search', (tester) async {

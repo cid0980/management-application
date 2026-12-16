@@ -34,6 +34,7 @@ import '../../widgets/input_rules.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/customer_repository.dart';
+import '../customers/customer_form_sheet.dart' show openCustomerSheet;
 import '../../../data/label_repository.dart';
 import '../../../data/photo_uploader.dart';
 import '../../widgets/photo_strip.dart' show pickPhotoSource;
@@ -1391,6 +1392,9 @@ class _PurchaseFormState extends State<PurchaseForm>
             // regular is worth knowing, and so is a stranger with five.
             soldBefore: _soldBefore(_c['sellerPhone']!.text),
             onChange: _clearSeller,
+            // A picked customer's name or number is fixed on their record,
+            // not by picking somebody else (owner, 2026-12-16).
+            onEdit: picked ? () => _editSeller(customers) : null,
           ),
           const SizedBox(height: 12),
           _altPhone(errors),
@@ -1550,6 +1554,17 @@ class _PurchaseFormState extends State<PurchaseForm>
       );
     }
     _recompute();
+  }
+
+  /// "Edit" on a picked seller: the customer's own form, over this one. What
+  /// it saves is their record everywhere, and comes back into this purchase.
+  Future<void> _editSeller(CustomerRepository book) async {
+    final id = _sellerCustomerId;
+    final who = id == null ? null : book.byId(id);
+    if (who == null) return;
+    final saved = await openCustomerSheet(context, existing: who);
+    if (saved == null || !mounted) return;
+    _pickCustomer(saved);
   }
 
   void _clearSeller() {
@@ -3003,6 +3018,7 @@ class _SellerCard extends StatelessWidget {
     required this.phone,
     required this.fromCustomers,
     required this.onChange,
+    this.onEdit,
     this.soldBefore = 0,
   });
 
@@ -3011,6 +3027,9 @@ class _SellerCard extends StatelessWidget {
   final bool fromCustomers;
   final int soldBefore;
   final VoidCallback onChange;
+
+  /// Changes the picked customer's own record; null for a seller typed in.
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -3079,6 +3098,12 @@ class _SellerCard extends StatelessWidget {
               ],
             ),
           ),
+          if (onEdit != null)
+            TextButton(
+              key: const Key('edit-seller'),
+              onPressed: onEdit,
+              child: Text(context.l10n.edit),
+            ),
           TextButton(
             key: const Key('change-seller'),
             onPressed: onChange,
