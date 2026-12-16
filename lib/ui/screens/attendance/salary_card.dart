@@ -420,7 +420,7 @@ class _SalaryCardState extends State<SalaryCard> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
               ),
-              onPressed: () => _markPaid(repo, live!),
+              onPressed: () => _markPaid(repo, live),
               icon: const Icon(SolarIconsOutline.checkCircle),
               label: Text(l10n.salMarkPaid),
             ),

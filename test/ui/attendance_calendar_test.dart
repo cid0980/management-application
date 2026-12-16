@@ -179,7 +179,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       final salary = InMemorySalaryStore(
-        rates: {if (rate != null) 'u': rate},
+        rates: {'u': ?rate},
       );
       final auth = AuthState();
       await auth.signInLocally(email: 'o@shop.com', role: Role.admin);
