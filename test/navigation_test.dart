@@ -1420,7 +1420,7 @@ void main() {
     final target = all.last;
 
     await tester.enterText(
-      find.byKey(const Key('stock-complaintFind')),
+      find.byKey(const Key('stock-complaint-find')),
       target,
     );
     await tester.pumpAndSettle();
@@ -1431,7 +1431,7 @@ void main() {
     await tester.pumpAndSettle();
     // Picked: the box is empty again and the whole row is back.
     final box = tester.widget<TextField>(
-      find.byKey(const Key('stock-complaintFind')),
+      find.byKey(const Key('stock-complaint-find')),
     );
     expect(box.controller!.text, isEmpty);
     expect(shown().length, all.length);
