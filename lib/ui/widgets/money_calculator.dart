@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:solar_icons/solar_icons.dart';
 
 import '../../domain/common/calculator.dart';
 import '../../domain/common/money.dart';
