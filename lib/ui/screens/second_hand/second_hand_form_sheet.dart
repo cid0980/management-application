@@ -1496,12 +1496,12 @@ class _PurchaseFormState extends State<PurchaseForm>
   @override
   String formState() => formFingerprint(_asDevice().toMap());
 
-  /// An edit, a kept draft, or a purchase with something in it is written to
-  /// its draft as it changes (_saveDraft); anything else would be lost by
-  /// closing, so it asks first.
+  /// Back, or a tap outside, asks exactly what the X asks (keep it as a
+  /// draft, throw it away, or keep editing) instead of closing quietly
+  /// (owner, 2026-12-17: the ID card details "can be closed accidentally").
+  /// What is typed is still written to the draft as it changes (_saveDraft).
   @override
-  bool get keepsDraftOnClose =>
-      widget.existing != null || _hadDraft || hasPurchaseWork(_draftValues());
+  bool get keepsDraftOnClose => false;
 
   /// "Start fresh": the picked-up draft is cleared and the form is empty.
   Future<void> _startFresh() async {
