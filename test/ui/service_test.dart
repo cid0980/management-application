@@ -952,6 +952,33 @@ void main() {
       expect(store.byId('a')!.closed, isTrue);
     });
 
+    testWidgets('who did the outside work, picked on the form, is already '
+        'picked on the hand-over page', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o(
+            'a',
+            finalPrice: 1800,
+          ).copyWith(outsideLabourCost: 200, outsideLabourBy: 'Raju'),
+        ],
+        isAdmin: true,
+      );
+      await openHandOver(tester);
+      await reveal(tester, find.byKey(const Key('outside-person-picked')));
+      expect(
+        tester.widget<Text>(find.byKey(const Key('outside-person-picked'))).data,
+        'Raju',
+      );
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.outsideLabourBy, 'Raju');
+      expect(store.byId('a')!.closed, isTrue);
+    });
+
     testWidgets('staff are not shown the shop\'s costs on the hand-over page', (
       tester,
     ) async {

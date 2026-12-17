@@ -574,6 +574,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _c['estimatedPrice']!.text = _money(e.estimatedPrice);
       _c['rawMaterialCost']!.text = _money(e.rawMaterialCost);
       _c['outsideLabourCost']!.text = _money(e.outsideLabourCost);
+      _outsideBy = e.outsideLabourBy;
       _c['advancePaid']!.text = _money(e.advancePaid);
       _c['technician']!.text = e.technician;
       _technicianUid = e.technicianUid;
@@ -858,7 +859,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     rawMaterialCost: asAmount(_c['rawMaterialCost']!.text),
     outsideLabourCost: asAmount(_c['outsideLabourCost']!.text),
     // Picked here on a new job; on an edit it is the job page's, kept.
-    outsideLabourBy: widget.existing?.outsideLabourBy ?? _outsideBy.trim(),
+    outsideLabourBy: _outsideBy.trim(),
     outsideLabourPayments: widget.existing?.outsideLabourPayments ?? const [],
     finalPrice: widget.existing?.finalPrice,
     warrantyDays: widget.existing?.warrantyDays ?? 0,
@@ -1087,7 +1088,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       if (visit != null && !visit.inVisit) {
         await repo.save(visit.copyWith(visitId: visit.id));
       }
-      return repo.save(
+      final saved = await repo.save(
         order.id == 'new'
             ? ServiceOrder.fromMap(newId, {
                 ...order.toMap(),
@@ -1095,6 +1096,18 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               })
             : order,
       );
+      // An edit that changed who did the outside work, a name taken off
+      // included: a save merges, so the name goes through the costs write.
+      final before = widget.existing;
+      if (before != null && before.outsideLabourBy != order.outsideLabourBy) {
+        return repo.setCosts(
+          saved.id,
+          rawMaterial: saved.rawMaterialCost,
+          outsideLabour: saved.outsideLabourCost,
+          outsideBy: order.outsideLabourBy,
+        );
+      }
+      return saved;
     });
     if (stored == null) {
       return;
@@ -1854,16 +1867,16 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                     ),
                     if (errors.containsKey('costs'))
                       _ErrorText(errors['costs']!),
-                    if (widget.existing == null) ...[
-                      const SizedBox(height: 10),
-                      OutsidePersonRow(
-                        value: _outsideBy,
-                        onChanged: (v) {
-                          _outsideBy = v;
-                          _recompute();
-                        },
-                      ),
-                    ],
+                    // Picked here, on a new job or an edit, and already
+                    // picked when the phone is handed over.
+                    const SizedBox(height: 10),
+                    OutsidePersonRow(
+                      value: _outsideBy,
+                      onChanged: (v) {
+                        _outsideBy = v;
+                        _recompute();
+                      },
+                    ),
                   ],
                   if (canSeeMargins(context)) ...[
                     // Live, so a quote below cost is visible before it is given.

@@ -326,6 +326,43 @@ void main() {
     expect(kept.values['autoIssue'], 'Display broken');
   });
 
+  testWidgets('editing a job: who did the outside work can be picked, and '
+      'taken off again', (tester) async {
+    final job = deadJob().copyWith(outsideLabourCost: 300);
+    final store = await show(
+      tester,
+      GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+      seed: [job],
+    );
+    await settings.addOption(OptionKind.outsideLabour, 'Raju');
+    await tester.pumpAndSettle();
+    await tap(tester, 'repair-fold-costs');
+    await tap(tester, 'option-outside-person-Raju');
+    expect(k('outside-person-picked'), findsOneWidget);
+    await tap(tester, 'service-save');
+    expect(store.byId('a')!.outsideLabourBy, 'Raju');
+  });
+
+  testWidgets('editing a job keeps the person it had, and a tap takes it off', (
+    tester,
+  ) async {
+    final job = deadJob().copyWith(
+      outsideLabourCost: 300,
+      outsideLabourBy: 'Raju',
+    );
+    final store = await show(
+      tester,
+      GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
+      seed: [job],
+    );
+    await tap(tester, 'repair-fold-costs');
+    expect(tester.widget<Text>(k('outside-person-picked')).data, 'Raju');
+    await tap(tester, 'option-outside-person-Raju');
+    expect(k('outside-person-picked'), findsNothing);
+    await tap(tester, 'service-save');
+    expect(store.byId('a')!.outsideLabourBy, '');
+  });
+
   testWidgets('an old job, from before the question, is edited without it', (
     tester,
   ) async {
