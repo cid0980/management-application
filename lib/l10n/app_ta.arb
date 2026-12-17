@@ -1729,6 +1729,7 @@
   "attWeeklyOffTitle": "வார விடுமுறை நாட்கள்",
   "attWhen": "எப்போது",
   "attWhoIsIn": "இன்று",
+  "attTapForCalendar": "ஒருவரின் மாத நாட்காட்டியையும் சம்பளத்தையும் பார்க்க, அவர் பெயரைத் தொடவும்.",
   "attEveryNLate": "ஒவ்வொரு {n} தாமதத்துக்கும்",
   "attInSince": "{time} முதல் உள்ளே",
   "attLateBy": "{min} நிமி தாமதம்",

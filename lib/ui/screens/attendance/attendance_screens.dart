@@ -959,6 +959,15 @@ class AttendanceScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: riseEach([
           Text(l10n.attWhoIsIn, style: Theme.of(context).textTheme.titleMedium),
+          // The calendar is on each person's page; say so (owner, 17 Dec
+          // 2026: "I don't see any calendar").
+          Text(
+            l10n.attTapForCalendar,
+            key: const Key('att-tap-for-calendar'),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppTheme.textSecondary),
+          ),
           const SizedBox(height: 8),
           Card(
             child: Column(
@@ -1386,6 +1395,29 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               ),
             ],
           ),
+          if (s.days.isEmpty) Text(l10n.attNoPunchesIn(_monthLabel(_month))),
+          // The month at a glance: tick, cross, or empty for leave (owner,
+          // 16 Dec 2026). The picked day's punches show under it. First on
+          // the page, under the month arrows: below the pay card it was off
+          // screen and the owner never saw it (17 Dec 2026).
+          MonthCalendar(
+            month: _month,
+            summary: s,
+            today: now,
+            selected: _shownDay(s, now),
+            onPick: (d) => setState(() => _picked = d),
+          ),
+          if (_shownDay(s, now) case final day?)
+            _dayPanel(
+              context,
+              day: day,
+              summary: s,
+              repo: repo,
+              me: me,
+              isAdmin: isAdmin,
+              paySet: pay?.rates[widget.uid] != null,
+            ),
+          const SizedBox(height: 8),
           FactsCard(
             // The month shown, not "This month" above another month (A5.1).
             title: l10n.attSummaryFor(_monthLabel(_month)),
@@ -1418,27 +1450,6 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                 summary: s,
                 rules: repo.rules,
               ),
-            ),
-          const SizedBox(height: 8),
-          if (s.days.isEmpty) Text(l10n.attNoPunchesIn(_monthLabel(_month))),
-          // The month at a glance: tick, cross, or empty for leave (owner,
-          // 16 Dec 2026). The picked day's punches show under it.
-          MonthCalendar(
-            month: _month,
-            summary: s,
-            today: now,
-            selected: _shownDay(s, now),
-            onPick: (d) => setState(() => _picked = d),
-          ),
-          if (_shownDay(s, now) case final day?)
-            _dayPanel(
-              context,
-              day: day,
-              summary: s,
-              repo: repo,
-              me: me,
-              isAdmin: isAdmin,
-              paySet: pay?.rates[widget.uid] != null,
             ),
         ]),
       ),

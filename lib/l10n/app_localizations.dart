@@ -10500,6 +10500,12 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get attWhoIsIn;
 
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a name to see their month calendar and pay.'**
+  String get attTapForCalendar;
+
   /// Attendance
   ///
   /// In en, this message translates to:

@@ -7101,6 +7101,10 @@
   "@attWhoIsIn": {
     "description": "Attendance"
   },
+  "attTapForCalendar": "Tap a name to see their month calendar and pay.",
+  "@attTapForCalendar": {
+    "description": "UI text"
+  },
   "attEveryNLate": "Every {n} late marks",
   "@attEveryNLate": {
     "description": "Attendance",

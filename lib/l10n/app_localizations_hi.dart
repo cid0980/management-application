@@ -6022,6 +6022,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get attWhoIsIn => 'आज';
 
   @override
+  String get attTapForCalendar => 'किसी का महीने का कैलेंडर और वेतन देखने के लिए उसका नाम दबाएँ।';
+
+  @override
   String attEveryNLate(int n) {
     return 'हर $n देरी पर';
   }

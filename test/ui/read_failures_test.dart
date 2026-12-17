@@ -34,7 +34,7 @@ Future<void> _pump(
   required AttendanceRepository attendance,
   required SalaryRepository salary,
 }) async {
-  tester.view.physicalSize = const Size(540, 2000);
+  tester.view.physicalSize = const Size(540, 3400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final auth = AuthState();

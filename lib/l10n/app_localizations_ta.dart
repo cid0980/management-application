@@ -6137,6 +6137,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get attWhoIsIn => 'இன்று';
 
   @override
+  String get attTapForCalendar => 'ஒருவரின் மாத நாட்காட்டியையும் சம்பளத்தையும் பார்க்க, அவர் பெயரைத் தொடவும்.';
+
+  @override
   String attEveryNLate(int n) {
     return 'ஒவ்வொரு $n தாமதத்துக்கும்';
   }

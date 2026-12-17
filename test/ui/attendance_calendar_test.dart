@@ -175,7 +175,7 @@ void main() {
       required List<Punch> seed,
       PayRate? rate,
     }) async {
-      tester.view.physicalSize = const Size(540, 2600);
+      tester.view.physicalSize = const Size(540, 3400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       final salary = InMemorySalaryStore(
@@ -224,6 +224,17 @@ void main() {
       expect(find.byKey(const Key('cal-mark-absent-11')), findsOneWidget);
       // Before their first punch is not their time here: no cross.
       expect(find.byKey(const Key('cal-mark-absent-9')), findsNothing);
+    });
+
+    testWidgets('the calendar is first on the page, above the summary and '
+        'the pay, on a phone-sized screen', (tester) async {
+      await pumpPage(tester, seed: seed);
+      tester.view.physicalSize = const Size(400, 800);
+      await tester.pumpAndSettle();
+      final cal = find.byKey(const Key('month-calendar'));
+      expect(cal, findsOneWidget);
+      // Seen without scrolling: its top is on the first screen.
+      expect(tester.getTopLeft(cal).dy, lessThan(300));
     });
 
     testWidgets('tapping a day shows that day', (tester) async {

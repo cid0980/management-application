@@ -1729,6 +1729,7 @@
   "attWeeklyOffTitle": "साप्ताहिक छुट्टी के दिन",
   "attWhen": "कब",
   "attWhoIsIn": "आज",
+  "attTapForCalendar": "किसी का महीने का कैलेंडर और वेतन देखने के लिए उसका नाम दबाएँ।",
   "attEveryNLate": "हर {n} देरी पर",
   "attInSince": "{time} से अंदर",
   "attLateBy": "{min} मिनट देर",

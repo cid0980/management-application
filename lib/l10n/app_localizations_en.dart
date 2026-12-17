@@ -6225,6 +6225,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attWhoIsIn => 'Today';
 
   @override
+  String get attTapForCalendar => 'Tap a name to see their month calendar and pay.';
+
+  @override
   String attEveryNLate(int n) {
     return 'Every $n late marks';
   }

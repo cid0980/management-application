@@ -31,7 +31,7 @@ Future<(InMemoryAttendanceStore, AuthState)> pump(
   LocationReader? reader,
   SalaryRepository? salary,
 }) async {
-  tester.view.physicalSize = const Size(540, 1600);
+  tester.view.physicalSize = const Size(540, 3400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final auth = AuthState();
@@ -326,7 +326,7 @@ void main() {
     );
     final salary = InMemorySalaryStore();
     final expenses = InMemoryExpenseStore(seed: const []);
-    tester.view.physicalSize = const Size(540, 2400);
+    tester.view.physicalSize = const Size(540, 3400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final auth = AuthState();
@@ -383,7 +383,7 @@ void main() {
     tester,
   ) async {
     final salary = InMemorySalaryStore();
-    tester.view.physicalSize = const Size(540, 2400);
+    tester.view.physicalSize = const Size(540, 3400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final auth = AuthState();

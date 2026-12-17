@@ -31,7 +31,7 @@ class _Shops extends ShopRepository {
 }
 
 Future<void> _pump(WidgetTester tester, _Shops shops) async {
-  tester.view.physicalSize = const Size(540, 2600);
+  tester.view.physicalSize = const Size(540, 3400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final salary = InMemorySalaryStore();
@@ -121,7 +121,7 @@ void main() {
   // Fix prompt 113, A4: a request from somebody who has left.
   testWidgets('a waiting request from a person who left says so, and where '
       'its punch goes', (tester) async {
-    tester.view.physicalSize = const Size(540, 2600);
+    tester.view.physicalSize = const Size(540, 3400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final day = DateTime(now.year, now.month, now.day - 1);
@@ -178,7 +178,7 @@ void main() {
   testWidgets('a request from somebody still here has no such line', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(540, 2600);
+    tester.view.physicalSize = const Size(540, 3400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final day = DateTime(now.year, now.month, now.day - 1);

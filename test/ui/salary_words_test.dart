@@ -51,7 +51,7 @@ Future<void> _pump(
   required InMemorySalaryStore salary,
   InMemoryAttendanceStore? attendance,
 }) async {
-  tester.view.physicalSize = const Size(540, 2600);
+  tester.view.physicalSize = const Size(540, 3400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final auth = AuthState();

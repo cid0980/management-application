@@ -139,7 +139,7 @@ void main() {
     testWidgets('the month page shows it, crossed out, with why', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(540, 1600);
+      tester.view.physicalSize = const Size(540, 3400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       final now = DateTime.now();
@@ -172,7 +172,7 @@ void main() {
 
   group('2. the salary line says what it is', () {
     Future<void> pumpMonth(WidgetTester tester, PayBasis basis) async {
-      tester.view.physicalSize = const Size(540, 2400);
+      tester.view.physicalSize = const Size(540, 3400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       final now = DateTime.now();
@@ -253,7 +253,7 @@ void main() {
     testWidgets('Staff lists them; somebody back in the shop is not listed', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(540, 2400);
+      tester.view.physicalSize = const Size(540, 3400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       final auth = AuthState();
