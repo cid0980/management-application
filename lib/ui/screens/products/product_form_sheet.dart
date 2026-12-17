@@ -110,6 +110,11 @@ class _ProductFormState extends State<ProductForm>
 
   String get _draftKey => draftKey('product', id: widget.existing?.id);
 
+  /// Every change is written to the draft as it is typed, so closing the
+  /// sheet by accident loses nothing.
+  @override
+  bool get keepsDraftOnClose => true;
+
   @override
   void initState() {
     super.initState();
@@ -334,7 +339,7 @@ class _ProductFormState extends State<ProductForm>
         ? ruleTexts(context, _result.errors)
         : <String, String>{};
 
-    return Scaffold(
+    final wholeForm = Scaffold(
       appBar: AppBar(
         title: Text(
           widget.existing == null
@@ -555,6 +560,7 @@ class _ProductFormState extends State<ProductForm>
         ),
       ),
     );
+    return guardClose(wholeForm, onClose: _discard);
   }
 
   SettingsRepository? get _settingsRepo {

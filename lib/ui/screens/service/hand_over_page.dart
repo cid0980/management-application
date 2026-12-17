@@ -242,7 +242,7 @@ class _HandOverPageState extends State<HandOverPage>
       ),
     );
 
-    return Scaffold(
+    final wholeForm = Scaffold(
       appBar: AppBar(
         leading: IconButton(
           key: const Key('form-close'),
@@ -506,6 +506,7 @@ class _HandOverPageState extends State<HandOverPage>
         ),
       ),
     );
+    return guardClose(wholeForm, onClose: closeForm);
   }
 }
 

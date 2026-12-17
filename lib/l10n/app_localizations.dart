@@ -13362,6 +13362,42 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'When you save the purchase, the ID number is kept on it and these details go on the seller's customer record.'**
+  String get idScanSavesPurchase;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'When you save, these details go on this customer's record.'**
+  String get idScanSavesCustomer;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pincode'**
+  String get idScanPincode;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the scanned details?'**
+  String get idScanDiscardTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What the camera read, and anything you fixed here, will be lost.'**
+  String get idScanDiscardBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get idScanDiscardYes;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Punching is not ready yet'**
   String get punchNotReadyTitle;
 

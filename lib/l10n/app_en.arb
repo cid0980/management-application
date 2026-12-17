@@ -9452,6 +9452,30 @@
   "@idDetailsRemove": {
     "description": "UI text"
   },
+  "idScanSavesPurchase": "When you save the purchase, the ID number is kept on it and these details go on the seller's customer record.",
+  "@idScanSavesPurchase": {
+    "description": "UI text"
+  },
+  "idScanSavesCustomer": "When you save, these details go on this customer's record.",
+  "@idScanSavesCustomer": {
+    "description": "UI text"
+  },
+  "idScanPincode": "Pincode",
+  "@idScanPincode": {
+    "description": "UI text"
+  },
+  "idScanDiscardTitle": "Discard the scanned details?",
+  "@idScanDiscardTitle": {
+    "description": "UI text"
+  },
+  "idScanDiscardBody": "What the camera read, and anything you fixed here, will be lost.",
+  "@idScanDiscardBody": {
+    "description": "UI text"
+  },
+  "idScanDiscardYes": "Discard",
+  "@idScanDiscardYes": {
+    "description": "UI text"
+  },
   "punchNotReadyTitle": "Punching is not ready yet",
   "@punchNotReadyTitle": {
     "description": "UI text"

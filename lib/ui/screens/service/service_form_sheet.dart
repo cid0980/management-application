@@ -1056,6 +1056,15 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   @override
   String formState() => formFingerprint(_asOrder().toMap());
 
+  /// A saved repair, a kept draft, or a new one with repair work on it is
+  /// written to its draft as it changes (_saveDraft); anything else would
+  /// be lost by closing, so it asks first.
+  @override
+  bool get keepsDraftOnClose =>
+      widget.existing != null ||
+      widget.draft != null ||
+      hasRepairWork(_draftValues());
+
   /// The X: asks only when something was changed (report 2 #8).
   ///
   /// A new repair can also be kept for later. One that was already a draft
@@ -1818,7 +1827,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       ],
     ];
 
-    return Scaffold(
+    final wholeForm = Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -1997,6 +2006,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ),
       ),
     );
+    return guardClose(wholeForm, onClose: _discard);
   }
 
   ShopSettings get _shopSettings =>

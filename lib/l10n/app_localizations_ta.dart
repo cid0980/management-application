@@ -7896,6 +7896,24 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idDetailsRemove => 'இந்த விவரங்களை நீக்கு';
 
   @override
+  String get idScanSavesPurchase => 'வாங்குதலைச் சேமிக்கும்போது, அடையாள எண் அதில் வைக்கப்படும், இந்த விவரங்கள் விற்பவரின் வாடிக்கையாளர் பதிவில் சேமிக்கப்படும்.';
+
+  @override
+  String get idScanSavesCustomer => 'சேமிக்கும்போது, இந்த விவரங்கள் இந்த வாடிக்கையாளரின் பதிவில் சேமிக்கப்படும்.';
+
+  @override
+  String get idScanPincode => 'அஞ்சல் குறியீடு';
+
+  @override
+  String get idScanDiscardTitle => 'ஸ்கேன் செய்த விவரங்களை நீக்கவா?';
+
+  @override
+  String get idScanDiscardBody => 'கேமரா படித்தவையும், இங்கே நீங்கள் திருத்தியவையும் இழக்கப்படும்.';
+
+  @override
+  String get idScanDiscardYes => 'நீக்கு';
+
+  @override
   String get punchNotReadyTitle => 'பஞ்ச் இன்னும் தயாராகவில்லை';
 
   @override

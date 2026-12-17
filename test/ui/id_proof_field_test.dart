@@ -23,6 +23,7 @@ Future<TextEditingController> _pump(
   String start = '',
   Future<String?> Function()? readCard,
   void Function(AadhaarDetails)? onScanned,
+  String? savedTo,
 }) async {
   tester.view.physicalSize = const Size(520, 1600);
   tester.view.devicePixelRatio = 1.0;
@@ -39,6 +40,7 @@ Future<TextEditingController> _pump(
             controller: c,
             keyPrefix: 'idp',
             readCard: readCard,
+            savedTo: savedTo,
             onScanned: onScanned == null ? null : (d) => onScanned(d),
           ),
         ),
@@ -282,6 +284,91 @@ void main() {
       expect(find.textContaining('Nothing could be read'), findsOneWidget);
       expect(got, isNull);
       expect(c.text, 'PAN');
+    });
+  });
+  group('the check after a scan cannot be closed by accident', () {
+    Future<TextEditingController> scanned(
+      WidgetTester tester,
+      void Function(AadhaarDetails) onScanned,
+    ) async {
+      var reads = 0;
+      final c = await _pump(
+        tester,
+        readCard: () async => reads++ == 0 ? _front : _back,
+        onScanned: onScanned,
+        savedTo: 'Saved on the seller record',
+      );
+      await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('idp-scan')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('idp-scan-go')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('idp-scan-go')));
+      await tester.pumpAndSettle();
+      return c;
+    }
+
+    testWidgets('it says where the details are saved, with the pincode', (
+      tester,
+    ) async {
+      await scanned(tester, (_) {});
+      expect(find.byKey(const Key('idp-scan-saved-to')), findsOneWidget);
+      expect(find.text('Saved on the seller record'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('idp-scan-pincode')))
+            .controller!
+            .text,
+        '638003',
+      );
+      // The whole number, as read.
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('idp-scan-number')))
+            .controller!
+            .text,
+        '123456789012',
+      );
+    });
+
+    testWidgets('a tap outside does not close it', (tester) async {
+      await scanned(tester, (_) {});
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('idp-scan-use')), findsOneWidget);
+    });
+
+    testWidgets('Back asks first; "Keep editing" keeps what was typed', (
+      tester,
+    ) async {
+      await scanned(tester, (_) {});
+      await tester.enterText(find.byKey(const Key('idp-scan-name')), 'R K');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard the scanned details?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('confirm-no')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('idp-scan-name')))
+            .controller!
+            .text,
+        'R K',
+      );
+    });
+
+    testWidgets('Cancel, then Discard, keeps nothing', (tester) async {
+      AadhaarDetails? got;
+      final c = await scanned(tester, (d) => got = d);
+      await tester.ensureVisible(find.byKey(const Key('idp-scan-cancel')));
+      await tester.tap(find.byKey(const Key('idp-scan-cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('idp-scan-discard')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('idp-scan-use')), findsNothing);
+      expect(got, isNull);
+      expect(c.text, 'Aadhaar');
     });
   });
 }

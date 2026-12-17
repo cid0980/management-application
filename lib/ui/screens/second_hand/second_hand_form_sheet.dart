@@ -8,6 +8,7 @@ import '../../../domain/inventory/imei_reuse.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
 import '../../widgets/discard_guard.dart';
+import '../../widgets/id_details_editor.dart';
 import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
@@ -326,10 +327,12 @@ class _PurchaseFormState extends State<PurchaseForm>
   DateTime? _agreedAt;
   String? _sellerCustomerId;
 
-  /// The seller's ID card as the camera read it and they checked it, kept
-  /// for their customer record when the purchase is saved. Gone with
-  /// "Change", so the next seller does not inherit it.
-  AadhaarDetails? _scannedId;
+  /// The seller's ID card as the camera read it and they checked it, as the
+  /// lines their customer record keeps ("Name: ...", "Aadhaar number: ...").
+  /// Shown under the ID box to correct, and filed on their record when the
+  /// purchase is saved. Gone with "Change", so the next seller does not
+  /// inherit it.
+  String _scannedIdText = '';
   DateTime _purchasedAt = _today();
   ValidationResult _result = const ValidationResult({}, {});
   bool _submitted = false;
@@ -671,6 +674,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       final signature = draft.values['sellerSignature'];
       if (signature is String && signature.isNotEmpty) _signature = signature;
       _idVerified = draft.values['sellerIdVerified'] == true;
+      _scannedIdText = '${draft.values['scannedIdText'] ?? ''}';
       _agreedAt = DateTime.tryParse(
         '${draft.values['agreementAcceptedAt'] ?? ''}',
       );
@@ -698,6 +702,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     'sellerSignature': _signature ?? '',
     'sellerIdVerified': _idVerified,
     'agreementAcceptedAt': _agreedAt?.toIso8601String() ?? '',
+    'scannedIdText': _scannedIdText,
   };
 
   /// The form as the record it would be saved as. Built on every keystroke, so
@@ -976,7 +981,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           // scanned, and the card's details when it was scanned.
           idType: sellerId.type,
           idNumber: sellerId.number,
-          idDetails: _scannedId?.toText() ?? '',
+          idDetails: _scannedIdText,
         ),
       );
     }
@@ -1064,6 +1069,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   @override
   String formState() => formFingerprint(_asDevice().toMap());
 
+  /// Every change is written to the draft as it is made (_recompute), so
+  /// closing the sheet by accident loses nothing.
+  @override
+  bool get keepsDraftOnClose => true;
+
   /// "Start fresh": the picked-up draft is cleared and the form is empty.
   Future<void> _startFresh() async {
     await context.read<DraftStore>().clear(_draftKey);
@@ -1130,7 +1140,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     // form needs no field theme of its own.
     final fields = theme;
 
-    return Scaffold(
+    final wholeForm = Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -1304,6 +1314,7 @@ class _PurchaseFormState extends State<PurchaseForm>
               ),
       ),
     );
+    return guardClose(wholeForm, onClose: _discard);
   }
 
   /// On the Money step, what the phone has cost so far, above Next; a tap
@@ -1471,8 +1482,29 @@ class _PurchaseFormState extends State<PurchaseForm>
               keyPrefix: 'purchase-sellerIdProof',
               errorText: errors['sellerIdProof'],
               onScanned: _idCardRead,
+              savedTo: context.l10n.idScanSavesPurchase,
             ),
           ),
+          // What the scan read, kept with this purchase until it is saved:
+          // every line as a box to correct, and where it goes (owner,
+          // 2026-12-17: "not showing where we store").
+          if (_scannedIdText.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: IdDetailsEditor(
+                keyPrefix: 'purchase-seller',
+                text: _scannedIdText,
+                savedTo: context.l10n.idScanSavesPurchase,
+                onChanged: (t) {
+                  _scannedIdText = t;
+                  _saveDraft();
+                },
+                onRemove: () {
+                  setState(() => _scannedIdText = '');
+                  _saveDraft();
+                },
+              ),
+            ),
         ],
       ),
       // The ID card and a photo of the seller, here at the start, while
@@ -1545,7 +1577,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// A scanned ID card: the seller's name and address are filled where
   /// they are empty, and the card's words are kept on their customer record.
   Future<void> _idCardRead(AadhaarDetails d) async {
-    _scannedId = d;
+    _scannedIdText = d.toText();
     if (_c['sellerName']!.text.trim().isEmpty) _c['sellerName']!.text = d.name;
     if (_c['sellerAddress']!.text.trim().isEmpty) {
       _c['sellerAddress']!.text = d.address;
@@ -1583,7 +1615,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     final fromCustomer = _sellerCustomerId != null;
     setState(() {
       _sellerCustomerId = null;
-      _scannedId = null;
+      _scannedIdText = '';
       _sellerQuery.clear();
       _c['sellerName']!.clear();
       _c['sellerPhone']!.clear();
@@ -3260,12 +3292,23 @@ class _NewCustomerState extends State<_NewCustomer> {
               controller: _idProof,
               keyPrefix: 'new-customer-id',
               errorText: _errors['id'],
+              savedTo: context.l10n.idScanSavesCustomer,
               onScanned: (d) => setState(() {
                 _idDetails = d.toText();
                 if (_name.text.trim().isEmpty) _name.text = d.name;
                 if (_address.text.trim().isEmpty) _address.text = d.address;
               }),
             ),
+            if (_idDetails.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              IdDetailsEditor(
+                keyPrefix: 'new-customer',
+                text: _idDetails,
+                savedTo: context.l10n.idScanSavesCustomer,
+                onChanged: (t) => setState(() => _idDetails = t),
+                onRemove: () => setState(() => _idDetails = ''),
+              ),
+            ],
             const SizedBox(height: 10),
             AddressFields(
               controller: _address,

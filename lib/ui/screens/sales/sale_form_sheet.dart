@@ -1382,7 +1382,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       padding: const EdgeInsets.symmetric(horizontal: 10),
     );
 
-    return Scaffold(
+    final wholeForm = Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -1551,6 +1551,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               ),
       ),
     );
+    return guardClose(wholeForm, onClose: _discard);
   }
 
   Future<void> _addFromStock() async {

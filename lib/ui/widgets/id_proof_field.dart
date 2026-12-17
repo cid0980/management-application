@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../../l10n/rule_messages.dart';
 import '../../l10n/value_labels.dart';
 import 'field_help.dart';
+import 'input_sheet.dart' show confirmSheet;
 import 'shop_ui.dart';
 import '../theme/label_above_border.dart' show boxIcon;
 
@@ -37,6 +38,7 @@ class IdProofField extends StatefulWidget {
     this.errorText,
     this.onScanned,
     this.readCard,
+    this.savedTo,
   });
 
   final TextEditingController controller;
@@ -51,6 +53,10 @@ class IdProofField extends StatefulWidget {
 
   /// Reads one photo's text; the phone camera unless a test gives its own.
   final Future<String?> Function()? readCard;
+
+  /// One line on the check screen saying where the scanned details are
+  /// saved ("When you save the purchase, ...").
+  final String? savedTo;
 
   @override
   State<IdProofField> createState() => _IdProofFieldState();
@@ -135,12 +141,20 @@ class _IdProofFieldState extends State<IdProofField> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.idScanNothing)));
       return;
     }
+    // Nothing closes it by accident (owner, 2026-12-17): no tap outside,
+    // no swipe down, and Back or Cancel asks before the details are lost.
     final checked = await showModalBottomSheet<AadhaarDetails>(
       context: context,
       isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
       useSafeArea: true,
       useRootNavigator: true,
-      builder: (_) => _ScanReview(keyPrefix: widget.keyPrefix, found: found),
+      builder: (_) => _ScanReview(
+        keyPrefix: widget.keyPrefix,
+        found: found,
+        savedTo: widget.savedTo,
+      ),
     );
     if (checked == null || !mounted) return;
     setState(() {
@@ -285,10 +299,15 @@ class _IdFormatter extends TextInputFormatter {
 
 /// What the camera read, as boxes to correct before it is kept.
 class _ScanReview extends StatefulWidget {
-  const _ScanReview({required this.keyPrefix, required this.found});
+  const _ScanReview({
+    required this.keyPrefix,
+    required this.found,
+    this.savedTo,
+  });
 
   final String keyPrefix;
   final AadhaarDetails found;
+  final String? savedTo;
 
   @override
   State<_ScanReview> createState() => _ScanReviewState();
@@ -301,13 +320,40 @@ class _ScanReviewState extends State<_ScanReview> {
   late final _relative = TextEditingController(text: widget.found.relative);
   late final _address = TextEditingController(text: widget.found.address);
   late final _number = TextEditingController(text: widget.found.number);
+  late final _pincode = TextEditingController(text: widget.found.pincode);
+  bool _leaving = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _dob, _gender, _relative, _address, _number]) {
+    for (final c in [
+      _name,
+      _dob,
+      _gender,
+      _relative,
+      _address,
+      _number,
+      _pincode,
+    ]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Back or Cancel: the scanned details are thrown away only on a yes.
+  Future<void> _askToLeave() async {
+    if (_leaving) return;
+    _leaving = true;
+    final l10n = context.l10n;
+    final sure = await confirmSheet(
+      context,
+      title: l10n.idScanDiscardTitle,
+      body: l10n.idScanDiscardBody,
+      yes: l10n.idScanDiscardYes,
+      no: l10n.keepEditing,
+      yesKey: Key('${widget.keyPrefix}-scan-discard'),
+    );
+    _leaving = false;
+    if (sure && mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -330,57 +376,79 @@ class _ScanReviewState extends State<_ScanReview> {
         decoration: InputDecoration(labelText: label),
       ),
     );
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-        children: [
-          Text(l10n.idScanTitle, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text(l10n.idScanHint),
-          const SizedBox(height: 14),
-          box('name', _name, l10n.name),
-          box('dob', _dob, l10n.idScanDob),
-          // PAN and driving licences have no gender line; Aadhaar and voter
-          // ID do.
-          if (type == kAadhaar || type == 'Voter ID')
-            box('gender', _gender, l10n.idScanGender),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: TextField(
-              key: Key('$k-scan-number'),
-              controller: _number,
-              keyboardType: idIsNumeric(type)
-                  ? TextInputType.number
-                  : TextInputType.text,
-              textCapitalization: TextCapitalization.characters,
-              maxLength: idMaxLength(type),
-              inputFormatters: [
-                if (idIsNumeric(type)) FilteringTextInputFormatter.digitsOnly,
-                _IdFormatter(() => type),
-              ],
-              decoration: InputDecoration(labelText: l10n.idNumberLabel),
-            ),
-          ),
-          box('relative', _relative, l10n.idScanRelative),
-          box('address', _address, l10n.idScanAddress, lines: 4),
-          FilledButton(
-            key: Key('$k-scan-use'),
-            onPressed: () => Navigator.pop(
-              context,
-              widget.found.copyWith(
-                name: _name.text.trim(),
-                dob: _dob.text.trim(),
-                gender: _gender.text.trim(),
-                number: _number.text.trim(),
-                relative: _relative.text.trim(),
-                address: _address.text.trim(),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _askToLeave();
+      },
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+          children: [
+            Text(l10n.idScanTitle, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(l10n.idScanHint),
+            if (widget.savedTo != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                widget.savedTo!,
+                key: Key('$k-scan-saved-to'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+            const SizedBox(height: 14),
+            box('name', _name, l10n.name),
+            box('dob', _dob, l10n.idScanDob),
+            // PAN and driving licences have no gender line; Aadhaar and voter
+            // ID do.
+            if (type == kAadhaar || type == 'Voter ID')
+              box('gender', _gender, l10n.idScanGender),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: TextField(
+                key: Key('$k-scan-number'),
+                controller: _number,
+                keyboardType: idIsNumeric(type)
+                    ? TextInputType.number
+                    : TextInputType.text,
+                textCapitalization: TextCapitalization.characters,
+                maxLength: idMaxLength(type),
+                inputFormatters: [
+                  if (idIsNumeric(type)) FilteringTextInputFormatter.digitsOnly,
+                  _IdFormatter(() => type),
+                ],
+                decoration: InputDecoration(labelText: l10n.idNumberLabel),
               ),
             ),
-            child: Text(l10n.idScanUse),
-          ),
-        ],
+            box('relative', _relative, l10n.idScanRelative),
+            box('address', _address, l10n.idScanAddress, lines: 4),
+            if (type == kAadhaar || widget.found.pincode.isNotEmpty)
+              box('pincode', _pincode, l10n.idScanPincode),
+            FilledButton(
+              key: Key('$k-scan-use'),
+              onPressed: () => Navigator.pop(
+                context,
+                widget.found.copyWith(
+                  name: _name.text.trim(),
+                  dob: _dob.text.trim(),
+                  gender: _gender.text.trim(),
+                  number: _number.text.trim(),
+                  relative: _relative.text.trim(),
+                  address: _address.text.trim(),
+                  pincode: _pincode.text.trim(),
+                ),
+              ),
+              child: Text(l10n.idScanUse),
+            ),
+            TextButton(
+              key: Key('$k-scan-cancel'),
+              onPressed: _askToLeave,
+              child: Text(l10n.cancel),
+            ),
+          ],
+        ),
       ),
     );
   }

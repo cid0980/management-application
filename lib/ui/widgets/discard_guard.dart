@@ -88,6 +88,29 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
     super.dispose();
   }
 
+  /// True when closing the form some other way than the X (Back, a tap
+  /// outside, a swipe down) keeps what was typed as a draft. The forms with
+  /// a [draftSlot] do; a form that keeps its own draft says so here.
+  bool get keepsDraftOnClose => draftSlot != null;
+
+  /// The whole form, kept from closing by accident (owner, 2026-12-17: "it
+  /// can be accidentally closed"). Back, or a tap outside the sheet, closes
+  /// at once when nothing was changed, or when what was typed is kept as a
+  /// draft. Otherwise it does what the X does: [onClose] asks first.
+  Widget guardClose(Widget child, {required Future<void> Function() onClose}) =>
+      PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop || !mounted) return;
+          if (!changedSinceOpen || keepsDraftOnClose) {
+            Navigator.of(context).pop();
+            return;
+          }
+          onClose();
+        },
+        child: child,
+      );
+
   /// The X: asks first when something changed, then [onDiscard] (clear the
   /// draft) and close.
   Future<void> closeForm({Future<void> Function()? onDiscard}) async {

@@ -104,6 +104,11 @@ class _EnquiryFormState extends State<EnquiryForm>
 
   String get _draftKey => draftKey('enquiry', id: widget.existing?.id);
 
+  /// Every change is written to the draft as it is typed, so closing the
+  /// sheet by accident loses nothing.
+  @override
+  bool get keepsDraftOnClose => true;
+
   @override
   void initState() {
     super.initState();
@@ -318,7 +323,7 @@ class _EnquiryFormState extends State<EnquiryForm>
         : const <String, String>{};
     final settings = context.watch<SettingsRepository>().settings;
 
-    return Scaffold(
+    final wholeForm = Scaffold(
       appBar: AppBar(
         title: Text(
           widget.existing == null
@@ -577,6 +582,7 @@ class _EnquiryFormState extends State<EnquiryForm>
         ),
       ),
     );
+    return guardClose(wholeForm, onClose: _discard);
   }
 
   /// The shop's list, plus whatever this record already carries, so a value

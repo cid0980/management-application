@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:solar_icons/solar_icons.dart';
+
+import '../../l10n/l10n.dart';
+
+/// THE DETAILS FROM AN ID CARD, AS BOXES TO CORRECT
+///
+/// A record keeps a scanned card as lines of text ("Name: Ravi Kumar",
+/// "Aadhaar number: 1234 5678 9012"). This shows each line as its own box,
+/// named by the part before the colon, so a wrong letter is fixed in place
+/// and not by retyping the whole card (owner, 2026-12-17: "fields to edit").
+///
+/// [savedTo] says, in one line, where the details go when the form is saved.
+/// [onRemove], when given, puts a button on the card that drops them.
+///
+/// Keys: `<keyPrefix>-id-details` for the card, `<keyPrefix>-id-detail-<n>`
+/// for the boxes in order, `<keyPrefix>-id-details-remove` for the button.
+class IdDetailsEditor extends StatefulWidget {
+  const IdDetailsEditor({
+    super.key,
+    required this.text,
+    required this.onChanged,
+    required this.keyPrefix,
+    this.savedTo,
+    this.onRemove,
+  });
+
+  final String text;
+  final ValueChanged<String> onChanged;
+  final String keyPrefix;
+  final String? savedTo;
+  final VoidCallback? onRemove;
+
+  @override
+  State<IdDetailsEditor> createState() => _IdDetailsEditorState();
+}
+
+class _IdDetailsEditorState extends State<IdDetailsEditor> {
+  final List<(String, TextEditingController)> _lines = [];
+  String _written = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _read(widget.text);
+  }
+
+  @override
+  void didUpdateWidget(IdDetailsEditor old) {
+    super.didUpdateWidget(old);
+    if (widget.text != _written) _read(widget.text);
+  }
+
+  @override
+  void dispose() {
+    for (final l in _lines) {
+      l.$2.dispose();
+    }
+    super.dispose();
+  }
+
+  void _read(String text) {
+    for (final l in _lines) {
+      l.$2.dispose();
+    }
+    _lines
+      ..clear()
+      ..addAll(splitIdDetails(text));
+    _written = text;
+  }
+
+  void _changed() {
+    final text = joinIdDetails([
+      for (final l in _lines) (l.$1, l.$2.text),
+    ]);
+    _written = text;
+    widget.onChanged(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final k = widget.keyPrefix;
+    return Card(
+      key: Key('$k-id-details'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 8, 6, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.idDetailsTitle,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                if (widget.onRemove != null)
+                  IconButton(
+                    key: Key('$k-id-details-remove'),
+                    tooltip: l10n.idDetailsRemove,
+                    icon: const Icon(SolarIconsOutline.closeCircle),
+                    onPressed: widget.onRemove,
+                  ),
+              ],
+            ),
+            if (widget.savedTo != null) ...[
+              Text(
+                widget.savedTo!,
+                key: Key('$k-id-details-saved-to'),
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 10),
+            ],
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < _lines.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: TextField(
+                        key: Key('$k-id-detail-$i'),
+                        controller: _lines[i].$2,
+                        minLines: 1,
+                        maxLines: 4,
+                        onChanged: (_) => _changed(),
+                        decoration: InputDecoration(
+                          labelText: _lines[i].$1.isEmpty
+                              ? null
+                              : _lines[i].$1,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Name: Ravi\nGender: Male" as (name, box) pairs; a line with no colon is
+/// a box with no name.
+List<(String, TextEditingController)> splitIdDetails(String text) => [
+  for (final line in text.split('\n'))
+    if (line.trim().isNotEmpty) _splitLine(line),
+];
+
+(String, TextEditingController) _splitLine(String line) {
+  final at = line.indexOf(': ');
+  if (at <= 0) return ('', TextEditingController(text: line.trim()));
+  return (
+    line.substring(0, at).trim(),
+    TextEditingController(text: line.substring(at + 2).trim()),
+  );
+}
+
+/// The boxes back as the lines a record keeps. An emptied box drops its line.
+String joinIdDetails(List<(String, String)> lines) => [
+  for (final l in lines)
+    if (l.$2.trim().isNotEmpty)
+      l.$1.isEmpty ? l.$2.trim() : '${l.$1}: ${l.$2.trim()}',
+].join('\n');

@@ -1,6 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/discard_guard.dart';
+import '../../widgets/id_details_editor.dart';
 import '../../widgets/address_fields.dart';
 import '../../widgets/id_proof_field.dart';
 import '../../../domain/customers/id_proof.dart';
@@ -79,6 +80,11 @@ class _CustomerFormState extends State<CustomerForm>
   String _idDetails = '';
 
   String get _draftKey => draftKey('customer', id: widget.existing?.id);
+
+  /// Every change is written to the draft as it is typed, so closing the
+  /// sheet by accident loses nothing.
+  @override
+  bool get keepsDraftOnClose => true;
 
   @override
   void initState() {
@@ -246,7 +252,7 @@ class _CustomerFormState extends State<CustomerForm>
     final errors = _submitted
         ? ruleTexts(context, _errors)
         : const <String, String>{};
-    return Padding(
+    final wholeForm = Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
@@ -302,6 +308,7 @@ class _CustomerFormState extends State<CustomerForm>
               controller: _idProof,
               keyPrefix: 'customer-id',
               errorText: errors['id'],
+              savedTo: context.l10n.idScanSavesCustomer,
               onScanned: (d) => setState(() {
                 _idDetails = d.toText();
                 if (_c['name']!.text.trim().isEmpty) _c['name']!.text = d.name;
@@ -312,18 +319,12 @@ class _CustomerFormState extends State<CustomerForm>
             ),
             if (_idDetails.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Card(
-                key: const Key('customer-id-details'),
-                child: ListTile(
-                  title: Text(context.l10n.idDetailsTitle),
-                  subtitle: Text(_idDetails),
-                  trailing: IconButton(
-                    key: const Key('customer-id-details-remove'),
-                    tooltip: context.l10n.idDetailsRemove,
-                    icon: const Icon(SolarIconsOutline.closeCircle),
-                    onPressed: () => setState(() => _idDetails = ''),
-                  ),
-                ),
+              IdDetailsEditor(
+                keyPrefix: 'customer',
+                text: _idDetails,
+                savedTo: context.l10n.idScanSavesCustomer,
+                onChanged: (t) => setState(() => _idDetails = t),
+                onRemove: () => setState(() => _idDetails = ''),
               ),
             ],
             const SizedBox(height: 10),
@@ -341,6 +342,7 @@ class _CustomerFormState extends State<CustomerForm>
         ),
       ),
     );
+    return guardClose(wholeForm, onClose: _discard);
   }
 
   Widget _field(

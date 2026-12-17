@@ -7981,6 +7981,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idDetailsRemove => 'Remove these details';
 
   @override
+  String get idScanSavesPurchase => 'When you save the purchase, the ID number is kept on it and these details go on the seller\'s customer record.';
+
+  @override
+  String get idScanSavesCustomer => 'When you save, these details go on this customer\'s record.';
+
+  @override
+  String get idScanPincode => 'Pincode';
+
+  @override
+  String get idScanDiscardTitle => 'Discard the scanned details?';
+
+  @override
+  String get idScanDiscardBody => 'What the camera read, and anything you fixed here, will be lost.';
+
+  @override
+  String get idScanDiscardYes => 'Discard';
+
+  @override
   String get punchNotReadyTitle => 'Punching is not ready yet';
 
   @override

@@ -7766,6 +7766,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get idDetailsRemove => 'ये जानकारी हटाएँ';
 
   @override
+  String get idScanSavesPurchase => 'खरीद सेव करने पर, पहचान नंबर उसमें रखा जाएगा और ये जानकारी बेचने वाले के ग्राहक रिकॉर्ड में जाएगी।';
+
+  @override
+  String get idScanSavesCustomer => 'सेव करने पर, ये जानकारी इस ग्राहक के रिकॉर्ड में जाएगी।';
+
+  @override
+  String get idScanPincode => 'पिनकोड';
+
+  @override
+  String get idScanDiscardTitle => 'स्कैन की गई जानकारी हटाएँ?';
+
+  @override
+  String get idScanDiscardBody => 'कैमरे ने जो पढ़ा और आपने यहाँ जो ठीक किया, वह सब चला जाएगा।';
+
+  @override
+  String get idScanDiscardYes => 'हटाएँ';
+
+  @override
   String get punchNotReadyTitle => 'पंच अभी तैयार नहीं है';
 
   @override

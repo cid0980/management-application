@@ -250,7 +250,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
     final shopId = auth.shopId;
     final editing = widget.editing;
 
-    return Scaffold(
+    final wholeForm = Scaffold(
       appBar: AppBar(
         leading: IconButton(
           key: const Key('form-close'),
@@ -410,6 +410,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
         ),
       ),
     );
+    return guardClose(wholeForm, onClose: closeForm);
   }
 
   Widget _assignPicker(List<ShopMember> members) {

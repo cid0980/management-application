@@ -98,6 +98,8 @@ class AadhaarDetails {
       ('Gender', gender),
       (relationLabel, relative),
       ('Address', address),
+      // The pincode on its own line only when the address does not hold it.
+      ('Pincode', address.contains(pincode) ? '' : pincode),
       (numberLabel, spaced),
     ];
     return [

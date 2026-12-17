@@ -259,7 +259,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     final locked = editing != null && (!isAdmin || linked);
     final today = DateTime.now();
 
-    return Scaffold(
+    final wholeForm = Scaffold(
       appBar: AppBar(
         leading: IconButton(
           key: const Key('form-close'),
@@ -424,6 +424,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
               ),
             ),
     );
+    return guardClose(wholeForm, onClose: closeForm);
   }
 }
 
