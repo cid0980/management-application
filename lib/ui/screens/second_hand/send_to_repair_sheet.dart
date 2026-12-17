@@ -1,12 +1,8 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
-import '../../widgets/new_option.dart';
+import '../../widgets/issue_picker.dart';
 
-import 'package:provider/provider.dart';
-
-import '../../../data/settings_repository.dart';
-import '../../../domain/settings/shop_settings.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
@@ -41,7 +37,7 @@ class SendToRepairSheet extends StatefulWidget {
 }
 
 class _SendToRepairSheetState extends State<SendToRepairSheet> {
-  final _picked = <String>{};
+  var _picked = <String>[];
   // Whoever is signed in, until somebody else is picked.
   late String _techUid = signedInPerson(context).uid;
   late String _tech = signedInPerson(context).name;
@@ -56,7 +52,6 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final settings = context.watch<SettingsRepository>().settings;
     final now = DateTime.now();
     return InputSheet(
       title: Text(l10n.sendToRepairTitle),
@@ -66,31 +61,18 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
         children: [
           FieldLabel(l10n.sendToRepairWhat, required: true),
           const SizedBox(height: 6),
-          ToggleRow(
+          // The shared issue picker: a find box over the shop's long list,
+          // the same as on Take in a repair and Repair done (owner,
+          // 2026-12-16: no long list without a search).
+          IssuePicker(
             keyPrefix: 'stock-complaint',
-            values: settings.list(OptionKind.complaintTypes).values,
             picked: _picked,
-            onToggle: (c, on) => setState(() {
-              on ? _picked.add(c) : _picked.remove(c);
+            error: _error,
+            onChanged: (v) => setState(() {
+              _picked = v;
               _error = null;
             }),
-            // An issue the list does not have, filed on it and picked.
-            onAdd: (c) {
-              fileOption(context, OptionKind.complaintTypes, c);
-              setState(() {
-                _picked.add(c);
-                _error = null;
-              });
-            },
           ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
           const SizedBox(height: 12),
           TechnicianPicker(
             key: const Key('stock-technician'),
@@ -122,7 +104,7 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
             }
             Navigator.of(context).pop(
               StockRepairRequest(
-                complaints: _picked.toList(),
+                complaints: List.of(_picked),
                 technicianUid: _techUid,
                 technician: _tech,
                 promisedAt: _promised,

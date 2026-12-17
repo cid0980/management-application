@@ -5,11 +5,13 @@ import 'package:provider/provider.dart';
 import '../../widgets/rise_in.dart';
 import '../../../data/rating_repository.dart';
 import '../../../data/service_repository.dart';
+import '../../../domain/common/search.dart';
 import '../../../domain/ratings/rating.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/shop_ui.dart';
 
 /// WHAT CUSTOMERS SAID — admin only
 ///
@@ -31,6 +33,10 @@ class RatingsScreen extends StatefulWidget {
 class _RatingsScreenState extends State<RatingsScreen> {
   /// The technician whose ratings are shown; null for everyone.
   String? _only;
+
+  /// What is typed in the search box: narrows the ratings listed, not the
+  /// average above them.
+  String _query = SearchMemory.read('ratings');
 
   /// Jobs already asked of the server, so each is fetched at most once.
   final _asked = <String>{};
@@ -95,6 +101,17 @@ class _RatingsScreenState extends State<RatingsScreen> {
         ? l10n.ratingsNoTechnician
         : (g.name.isEmpty ? l10n.technician : g.name);
     final s = summarize(all);
+    final listed = all
+        .where(
+          (r) => matchesQuery(_query, [
+            r.customerFirstName,
+            r.device,
+            r.orderNumber,
+            r.comment,
+            jobOf(r.orderId)?.technician,
+          ]),
+        )
+        .toList();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: riseEach([
@@ -218,7 +235,22 @@ class _RatingsScreenState extends State<RatingsScreen> {
           ),
         ],
         const SizedBox(height: 8),
-        for (final r in all)
+        NavySearchBlock(
+          fieldKey: const Key('rating-search'),
+          memoryKey: 'ratings',
+          hint: l10n.searchEverythingHint,
+          onChanged: (v) => setState(() => _query = v),
+        ),
+        if (listed.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              l10n.noMatchFor(_query),
+              key: const Key('rating-no-match'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        for (final r in listed)
           _RatingTile(
             rating: r,
             technician: chosen != null

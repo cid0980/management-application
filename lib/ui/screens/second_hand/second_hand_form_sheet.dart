@@ -34,6 +34,7 @@ import '../../widgets/input_rules.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/customer_repository.dart';
+import '../customers/customer_form_sheet.dart' show openCustomerSheet;
 import '../../../data/label_repository.dart';
 import '../../../data/photo_uploader.dart';
 import '../../widgets/photo_strip.dart' show pickPhotoSource;
@@ -324,6 +325,11 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// When the seller agreed to the declaration; null until they do.
   DateTime? _agreedAt;
   String? _sellerCustomerId;
+
+  /// The seller's ID card as the camera read it and they checked it, kept
+  /// for their customer record when the purchase is saved. Gone with
+  /// "Change", so the next seller does not inherit it.
+  AadhaarDetails? _scannedId;
   DateTime _purchasedAt = _today();
   ValidationResult _result = const ValidationResult({}, {});
   bool _submitted = false;
@@ -761,7 +767,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       sellerPhone: _c['sellerPhone']!.text.trim(),
       sellerAltPhone: _c['sellerAltPhone']!.text.trim(),
       sellerAddress: _c['sellerAddress']!.text.trim(),
-      sellerIdProof: _c['sellerIdProof']!.text.trim(),
+      // Only the last four digits of an Aadhaar are kept (keptIdProof).
+      sellerIdProof: keptIdProof(_c['sellerIdProof']!.text.trim()),
       sellerSignature: _signature,
       sellerIdVerified: _idVerified,
       agreementAcceptedAt: _agreedAt,
@@ -958,6 +965,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     // The seller joins the book, or their address is kept on their record, so
     // the next form that finds them already has it. After the save; nothing
     // waits on it.
+    final sellerId = splitIdProof(device.sellerIdProof, kIdTypes);
     if (book != null) {
       unawaited(
         fileCustomer(
@@ -965,6 +973,12 @@ class _PurchaseFormState extends State<PurchaseForm>
           name: device.sellerName,
           phone: device.sellerPhone,
           address: device.sellerAddress,
+          // Their ID goes on their record too: the number as typed or
+          // scanned (only its last four digits for an Aadhaar), and the
+          // card's details when it was scanned.
+          idType: sellerId.type,
+          idNumber: sellerId.number,
+          idDetails: _scannedId?.toText() ?? '',
         ),
       );
     }
@@ -1391,6 +1405,9 @@ class _PurchaseFormState extends State<PurchaseForm>
             // regular is worth knowing, and so is a stranger with five.
             soldBefore: _soldBefore(_c['sellerPhone']!.text),
             onChange: _clearSeller,
+            // A picked customer's name or number is fixed on their record,
+            // not by picking somebody else (owner, 2026-12-16).
+            onEdit: picked ? () => _editSeller(customers) : null,
           ),
           const SizedBox(height: 12),
           _altPhone(errors),
@@ -1530,6 +1547,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// A scanned ID card: the seller's name and address are filled where
   /// they are empty, and the card's words are kept on their customer record.
   Future<void> _idCardRead(AadhaarDetails d) async {
+    _scannedId = d;
     if (_c['sellerName']!.text.trim().isEmpty) _c['sellerName']!.text = d.name;
     if (_c['sellerAddress']!.text.trim().isEmpty) {
       _c['sellerAddress']!.text = d.address;
@@ -1543,7 +1561,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         () => book.save(
           who.copyWith(
             idType: d.type,
-            idNumber: d.number,
+            idNumber: keptIdNumber(d.type, d.number),
             idDetails: d.toText(),
           ),
         ),
@@ -1552,10 +1570,22 @@ class _PurchaseFormState extends State<PurchaseForm>
     _recompute();
   }
 
+  /// "Edit" on a picked seller: the customer's own form, over this one. What
+  /// it saves is their record everywhere, and comes back into this purchase.
+  Future<void> _editSeller(CustomerRepository book) async {
+    final id = _sellerCustomerId;
+    final who = id == null ? null : book.byId(id);
+    if (who == null) return;
+    final saved = await openCustomerSheet(context, existing: who);
+    if (saved == null || !mounted) return;
+    _pickCustomer(saved);
+  }
+
   void _clearSeller() {
     final fromCustomer = _sellerCustomerId != null;
     setState(() {
       _sellerCustomerId = null;
+      _scannedId = null;
       _sellerQuery.clear();
       _c['sellerName']!.clear();
       _c['sellerPhone']!.clear();
@@ -3003,6 +3033,7 @@ class _SellerCard extends StatelessWidget {
     required this.phone,
     required this.fromCustomers,
     required this.onChange,
+    this.onEdit,
     this.soldBefore = 0,
   });
 
@@ -3011,6 +3042,9 @@ class _SellerCard extends StatelessWidget {
   final bool fromCustomers;
   final int soldBefore;
   final VoidCallback onChange;
+
+  /// Changes the picked customer's own record; null for a seller typed in.
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -3079,6 +3113,12 @@ class _SellerCard extends StatelessWidget {
               ],
             ),
           ),
+          if (onEdit != null)
+            TextButton(
+              key: const Key('edit-seller'),
+              onPressed: onEdit,
+              child: Text(context.l10n.edit),
+            ),
           TextButton(
             key: const Key('change-seller'),
             onPressed: onChange,
@@ -3136,7 +3176,7 @@ class _NewCustomerState extends State<_NewCustomer> {
       name: _name.text.trim(),
       phone: _phone.text.trim(),
       idType: id.type,
-      idNumber: id.number,
+      idNumber: keptIdNumber(id.type, id.number),
       idDetails: _idDetails,
       address: _address.text.trim(),
     );

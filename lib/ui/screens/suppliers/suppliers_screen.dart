@@ -11,6 +11,7 @@ import '../../../data/supplier_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/common/search.dart';
 import '../../../domain/products/product.dart';
 import '../../../domain/products/stock_movement.dart';
 import '../../../domain/settings/shop_settings.dart' show OptionKind;
@@ -30,8 +31,15 @@ import 'supplier_detail_screen.dart' show openSupplier;
 /// One card per supplier with the three numbers, and under it every purchase
 /// with what is still due on it. A purchase is added here or by receiving
 /// stock on a product; a payment is money out on its day (Reports counts it).
-class SuppliersScreen extends StatelessWidget {
+class SuppliersScreen extends StatefulWidget {
   const SuppliersScreen({super.key});
+
+  @override
+  State<SuppliersScreen> createState() => _SuppliersScreenState();
+}
+
+class _SuppliersScreenState extends State<SuppliersScreen> {
+  String _query = SearchMemory.read('suppliers');
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +49,33 @@ class SuppliersScreen extends StatelessWidget {
     final balances = supplierBalances(repo.purchases);
     final owed = totalOwedToSuppliers(repo.purchases);
     final owing = balances.where((b) => b.due > 0).length;
+    // The search box finds a supplier by name, or by a bill number, product
+    // or note on one of their purchases. The total above stays everyone's.
+    final shown = balances
+        .where(
+          (b) => matchesQuery(_query, [
+            b.name,
+            for (final p in b.purchases) ...[
+              p.invoiceNo,
+              p.productName,
+              p.note,
+            ],
+          ]),
+        )
+        .toList();
     return Scaffold(
       body: repo.loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: riseEach([
+                if (balances.isNotEmpty)
+                  NavySearchBlock(
+                    fieldKey: const Key('supplier-search'),
+                    memoryKey: 'suppliers',
+                    hint: l10n.searchEverythingHint,
+                    onChanged: (v) => setState(() => _query = v),
+                  ),
                 Card(
                   key: const Key('suppliers-total'),
                   child: Padding(
@@ -76,7 +105,16 @@ class SuppliersScreen extends StatelessWidget {
                     icon: SolarIconsOutline.delivery,
                     title: l10n.suppliersNone,
                   ),
-                for (final b in balances) _SupplierCard(balance: b),
+                if (balances.isNotEmpty && shown.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      l10n.noMatchFor(_query),
+                      key: const Key('supplier-no-match'),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                for (final b in shown) _SupplierCard(balance: b),
               ]),
             ),
       floatingActionButton: FloatingActionButton.extended(

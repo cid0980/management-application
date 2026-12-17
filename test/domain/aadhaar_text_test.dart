@@ -67,7 +67,33 @@ help@uidai.gov.in
       expect(t, contains('Name: Rajesh Kumar'));
       expect(t, contains('Date of birth: 12/05/1990'));
       expect(t, contains('Son of: Murugan'));
-      expect(t, contains('Aadhaar number: 1234 5678 9012'));
+      expect(t, contains('Aadhaar number: XXXX XXXX 9012'));
+    });
+  });
+
+  group('what is kept of an ID number', () {
+    test('an Aadhaar keeps only its last four digits', () {
+      expect(keptIdNumber('Aadhaar', '123456789012'), 'XXXX XXXX 9012');
+      expect(keptIdNumber('Aadhaar', '1234 5678 9012'), 'XXXX XXXX 9012');
+      // Already cut down, or only the last four: left as it is.
+      expect(keptIdNumber('Aadhaar', 'XXXX XXXX 9012'), 'XXXX XXXX 9012');
+      expect(keptIdNumber('Aadhaar', '4412'), '4412');
+    });
+
+    test('other kinds of ID are kept as typed', () {
+      expect(keptIdNumber('PAN', 'ABCDE1234F'), 'ABCDE1234F');
+      expect(keptIdNumber('Voter ID', '123456789012'), '123456789012');
+    });
+
+    test('the one-line proof and free text are cut down the same way', () {
+      expect(keptIdProof('Aadhaar 123456789012'), 'Aadhaar XXXX XXXX 9012');
+      expect(keptIdProof('Aadhaar 4412'), 'Aadhaar 4412');
+      expect(keptIdProof('PAN ABCDE1234F'), 'PAN ABCDE1234F');
+      expect(keptIdProof(''), '');
+      expect(
+        keptIdText('Name: Ravi\nAadhaar number: 1234 5678 9012\nPincode: 600001'),
+        'Name: Ravi\nAadhaar number: XXXX XXXX 9012\nPincode: 600001',
+      );
     });
   });
 

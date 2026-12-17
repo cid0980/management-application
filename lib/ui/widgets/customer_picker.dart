@@ -3,6 +3,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/customer_repository.dart';
+import '../../domain/common/form_draft.dart';
 import '../../domain/common/initials.dart';
 import '../../domain/customers/customer.dart';
 import '../../l10n/l10n.dart';
@@ -17,13 +18,15 @@ import 'shop_ui.dart' show FieldLabel;
 import 'smart_autocomplete.dart';
 import '../theme/label_above_border.dart' show boxIcon;
 import '../theme/form_look.dart';
+import '../screens/customers/customer_form_sheet.dart' show openCustomerSheet;
 
 /// THE CUSTOMER BOX: ONE FIELD, THE SAME ON EVERY FORM
 ///
 /// What people expect from any app: one box, type a name or a number, tap who
 /// you meant; somebody new is added right there with "Add ... as a new
-/// customer". Once somebody is chosen their card shows, with "Change" and an
-/// "Add more details" fold for the address.
+/// customer". Once somebody is chosen their card shows, with "Edit" (their
+/// own record: name, number), "Change" and an "Add more details" fold for the
+/// address.
 ///
 /// The form keeps its own [nameController] and [phoneController] (and
 /// [addressController]): this box only fills and clears them, so each form's
@@ -32,7 +35,8 @@ import '../theme/form_look.dart';
 /// and a number, each on its own line.
 ///
 /// Keys: `<keyPrefix>-customerSearch` (the search box), `-add-customer`
-/// (the "Add" row), `-customer-card`, `-customer-change`, `-customer-more`
+/// (the "Add" row), `-customer-card`, `-customer-edit`, `-customer-change`,
+/// `-customer-more`
 /// (the fold) and, in the new-customer form, `-new-name`, `-new-phone`,
 /// `-new-save`.
 class CustomerPicker extends StatefulWidget {
@@ -98,6 +102,29 @@ class _CustomerPickerState extends State<CustomerPicker> {
     widget.addressController?.clear();
     _query.clear();
     widget.onCleared?.call();
+  }
+
+  /// The customer on the card, when they are in the book: the one "Edit"
+  /// opens. Null for a name and number typed in, or with no book to edit
+  /// (offline, or a screen shown on its own).
+  Customer? _onCard(BuildContext context) {
+    final customers = _maybeCustomers(context);
+    if (customers == null) return null;
+    try {
+      context.read<DraftStore>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+    return customers.byPhone(widget.phoneController.text);
+  }
+
+  /// "Edit": the customer's own form, over this one. What it saves is their
+  /// record everywhere, and comes back into this form as if picked again
+  /// (owner, 2026-12-16: a picked customer is fixed, not only changed).
+  Future<void> _edit(Customer who) async {
+    final saved = await openCustomerSheet(context, existing: who);
+    if (saved == null || !mounted) return;
+    widget.onPicked(saved);
   }
 
   static bool _looksLikePhone(String s) =>
@@ -194,6 +221,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
     final phone = widget.phoneController.text.trim();
     final title = name.isEmpty ? phone : name;
     final initials = initialsOf(name, fallback: '');
+    final who = _onCard(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -234,6 +262,12 @@ class _CustomerPickerState extends State<CustomerPicker> {
                     ],
                   ),
                 ),
+                if (who != null)
+                  TextButton(
+                    key: Key('$k-customer-edit'),
+                    onPressed: () => _edit(who),
+                    child: Text(l10n.edit),
+                  ),
                 TextButton(
                   key: Key('$k-customer-change'),
                   onPressed: _clear,
@@ -311,6 +345,11 @@ class _CustomerPickerState extends State<CustomerPicker> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final k = widget.keyPrefix;
+    final who = _onCard(context);
+    final flat = TextButton.styleFrom(
+      side: BorderSide.none,
+      backgroundColor: Colors.transparent,
+    );
     const style = TextStyle(fontSize: 15.5);
     return InputDecorator(
       key: Key('$k-customer-card'),
@@ -321,15 +360,24 @@ class _CustomerPickerState extends State<CustomerPicker> {
         enabledBorder: widget.errorText == null
             ? null
             : theme.inputDecorationTheme.errorBorder,
-        suffixIcon: TextButton(
-          key: Key('$k-customer-change'),
-          // Words only: a pill would be taller than the box.
-          style: TextButton.styleFrom(
-            side: BorderSide.none,
-            backgroundColor: Colors.transparent,
-          ),
-          onPressed: _clear,
-          child: Text(l10n.change),
+        suffixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (who != null)
+              TextButton(
+                key: Key('$k-customer-edit'),
+                style: flat,
+                onPressed: () => _edit(who),
+                child: Text(l10n.edit),
+              ),
+            TextButton(
+              key: Key('$k-customer-change'),
+              // Words only: a pill would be taller than the box.
+              style: flat,
+              onPressed: _clear,
+              child: Text(l10n.change),
+            ),
+          ],
         ),
       ),
       // A long name takes its own line; the number is never cut.

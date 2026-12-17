@@ -8,12 +8,13 @@ import '../../../data/settings_repository.dart';
 import '../../../data/supplier_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
+import '../../../domain/common/search.dart';
 import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
-import '../../widgets/shop_ui.dart' show DetailList;
+import '../../widgets/shop_ui.dart' show DetailList, NavySearchBlock;
 import 'suppliers_screen.dart'
     show addSupplierPurchase, openPurchase, supplierPurchaseTile;
 
@@ -37,10 +38,21 @@ void openSupplier(BuildContext context, String name) {
 /// the three numbers, then every purchase. A supplier has no record of its
 /// own: the page reads the same purchases the Suppliers list groups by name.
 /// A tap on a purchase opens it to pay, exactly as on the list.
-class SupplierDetailScreen extends StatelessWidget {
+class SupplierDetailScreen extends StatefulWidget {
   const SupplierDetailScreen({super.key, required this.name});
 
   final String name;
+
+  @override
+  State<SupplierDetailScreen> createState() => _SupplierDetailScreenState();
+}
+
+class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
+  /// What is typed in the purchases' search box. Not remembered: each
+  /// supplier's page starts with the whole list.
+  String _query = '';
+
+  String get name => widget.name;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +70,20 @@ class SupplierDetailScreen extends StatelessWidget {
       phone = '';
     }
     final purchases = balance?.purchases ?? const <SupplierPurchase>[];
+    // A long buying history gets a box to find one bill in. The numbers
+    // above stay the whole supplier's.
+    final searchable = purchases.length > 5;
+    final shown = purchases
+        .where(
+          (p) => matchesQuery(searchable ? _query : '', [
+            p.invoiceNo,
+            p.productName,
+            p.note,
+            p.amount.toString(),
+            formatDay(p.boughtAt),
+          ]),
+        )
+        .toList();
     final due = balance?.due ?? 0;
     final since = balance?.owedSince;
     Widget stat(String label, num v, {bool bad = false}) => Expanded(
@@ -145,7 +171,22 @@ class SupplierDetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  for (final p in purchases)
+                  if (searchable)
+                    NavySearchBlock(
+                      fieldKey: const Key('supplier-purchase-search'),
+                      hint: l10n.searchEverythingHint,
+                      onChanged: (v) => setState(() => _query = v),
+                    ),
+                  if (searchable && shown.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        l10n.noMatchFor(_query),
+                        key: const Key('supplier-purchase-no-match'),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  for (final p in shown)
                     supplierPurchaseTile(
                       context,
                       p,

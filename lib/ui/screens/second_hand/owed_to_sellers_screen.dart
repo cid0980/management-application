@@ -8,16 +8,25 @@ import '../../../data/second_hand_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/common/phone.dart';
+import '../../../domain/common/search.dart';
 import '../../../domain/inventory/seller_dues.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/shop_ui.dart';
 
 /// OWED TO SELLERS
 ///
 /// Phones bought with an advance and not yet paid for, by seller: how much
 /// is still owed, and which phone it is for. Tap a phone to open it, where
 /// "Pay seller" records a payment (money out on its day).
-class OwedToSellersScreen extends StatelessWidget {
+class OwedToSellersScreen extends StatefulWidget {
   const OwedToSellersScreen({super.key});
+
+  @override
+  State<OwedToSellersScreen> createState() => _OwedToSellersScreenState();
+}
+
+class _OwedToSellersScreenState extends State<OwedToSellersScreen> {
+  String _query = SearchMemory.read('owed-sellers');
 
   @override
   Widget build(BuildContext context) {
@@ -44,9 +53,24 @@ class OwedToSellersScreen extends StatelessWidget {
       );
     }
     final theme = Theme.of(context);
+    // The search box finds a seller by name or number, or by the phone they
+    // sold. The total at the top stays everyone's.
+    final shown = dues
+        .where(
+          (due) =>
+              matchesQuery(_query, [due.name, due.phone]) ||
+              due.phones.any((d) => d.matches(_query)),
+        )
+        .toList();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: riseEach([
+        NavySearchBlock(
+          fieldKey: const Key('owed-sellers-search'),
+          memoryKey: 'owed-sellers',
+          hint: l10n.searchNameOrNumber,
+          onChanged: (v) => setState(() => _query = v),
+        ),
         Text(
           l10n.owedToSellersTotal(
             formatIndianNumber(totalOwedToSellers(dues)),
@@ -56,7 +80,16 @@ class OwedToSellersScreen extends StatelessWidget {
           style: theme.textTheme.titleMedium,
         ),
         const SizedBox(height: 16),
-        for (final due in dues)
+        if (shown.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              l10n.noMatchFor(_query),
+              key: const Key('owed-sellers-no-match'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        for (final due in shown)
           Card(
             key: Key('owed-seller-${due.key}'),
             margin: const EdgeInsets.only(bottom: 12),
