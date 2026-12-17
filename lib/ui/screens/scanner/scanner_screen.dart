@@ -45,6 +45,18 @@ class _ScannerScreenState extends State<ScannerScreen> {
   ScannerMode _mode = ScannerMode.label;
   ScanOutcome? _outcome;
 
+  /// Waiting on the server for an older label or the phone model.
+  bool _looking = false;
+
+  /// The answer, scrolled into view once it is there. On a phone the
+  /// keyboard covers the bottom of the page, and an answer drawn under it
+  /// looked as if "Look it up" did nothing (owner, 17 Dec 2026).
+  final _answerKey = GlobalKey();
+
+  /// The longest a look-up waits on the server before answering from what
+  /// is on the phone.
+  static const _patience = Duration(seconds: 8);
+
   @override
   void dispose() {
     _code.dispose();
@@ -52,6 +64,27 @@ class _ScannerScreenState extends State<ScannerScreen> {
   }
 
   Future<void> _scan() async {
+    if (_looking) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _looking = true);
+    try {
+      await _lookUp();
+    } finally {
+      if (mounted) setState(() => _looking = false);
+    }
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final answer = _answerKey.currentContext;
+      if (answer == null || !answer.mounted) return;
+      Scrollable.ensureVisible(
+        answer,
+        duration: const Duration(milliseconds: 300),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  Future<void> _lookUp() async {
     final repo = context.read<LabelRepository>();
     final tacs = context.read<TacRegistry>();
     // Only the latest labels are kept on the phone: an older sticker is
@@ -61,7 +94,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         _code.text.trim().length <= 8 &&
         repo.byNumber(number) == null) {
       try {
-        await repo.fetch(number);
+        await repo.fetch(number).timeout(_patience);
       } catch (_) {
         // Not reachable: resolveScan says "not a label we know".
       }
@@ -70,7 +103,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
     // An IMEI: ask the model table first (one document read), so the result
     // can name the phone. A table that cannot be reached just does not.
     if (looksLikeImei(_code.text)) {
-      await tacs.find(_code.text);
+      try {
+        await tacs.find(_code.text).timeout(_patience);
+      } catch (_) {
+        // Too slow or unreachable: the answer comes without the model.
+      }
       if (!mounted) return;
     }
     setState(() {
@@ -143,12 +180,21 @@ class _ScannerScreenState extends State<ScannerScreen> {
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const Key('scan-go'),
-          onPressed: _scan,
-          icon: const Icon(SolarIconsOutline.magnifier),
+          onPressed: _looking ? null : _scan,
+          icon: _looking
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(SolarIconsOutline.magnifier),
           label: Text(context.l10n.lookItUp),
         ),
         const SizedBox(height: 16),
-        if (_outcome != null) _Result(outcome: _outcome!, mode: _mode),
+        if (_outcome != null)
+          KeyedSubtree(
+            key: _answerKey,
+            child: _Result(outcome: _outcome!, mode: _mode),
+          ),
       ]),
     );
   }

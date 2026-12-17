@@ -733,6 +733,32 @@ void main() {
       expect(find.text('2 checks left'), findsWidgets);
     });
 
+    testWidgets('Tick all ticks every check, and Untick all clears them', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await openHandOver(tester);
+      final button = find.byKey(const Key('handover-tick-all'));
+      await reveal(tester, button);
+      expect(find.text('Tick all'), findsOneWidget);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 2 ticked'), findsOneWidget);
+      for (final e in checklistEntries(_checklist)) {
+        expect(store.byId('a')!.checklist[e.key], isTrue);
+      }
+      expect(find.text('Untick all'), findsOneWidget);
+      await reveal(tester, button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('0 of 2 ticked'), findsOneWidget);
+      expect(store.byId('a')!.checklist.values.where((v) => v), isEmpty);
+    });
+
     testWidgets('ticks, the price, UPI: handed back and the page closes', (
       tester,
     ) async {

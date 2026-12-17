@@ -294,6 +294,26 @@ class _HandOverPageState extends State<HandOverPage>
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
+          if (entries.isNotEmpty)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                key: const Key('handover-tick-all'),
+                // One press ticks every check that is still open; when all
+                // are ticked, the same press clears them again.
+                onPressed: () async {
+                  for (final e in entries) {
+                    final isTicked = order.checklist[e.key] == true;
+                    if (isTicked == allTicked) {
+                      await repo.setCheck(order.id, e.key, ticked: !allTicked);
+                    }
+                  }
+                },
+                child: Text(
+                  allTicked ? l10n.importUntickAll : l10n.importTickAll,
+                ),
+              ),
+            ),
           const SizedBox(height: 6),
           if (entries.isEmpty)
             Text(l10n.noChecklistConfigured, style: theme.textTheme.bodySmall)

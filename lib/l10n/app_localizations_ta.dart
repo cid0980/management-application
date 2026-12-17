@@ -7941,6 +7941,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get shotsSkip => 'தவிர்';
 
   @override
+  String shotsSkipped(String name) {
+    return 'தவிர்க்கப்பட்டது: $name';
+  }
+
+  @override
   String get shotsClose => 'முடிந்தது';
 
   @override

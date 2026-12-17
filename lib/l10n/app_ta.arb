@@ -2218,6 +2218,7 @@
   "shotsNext": "{total} படங்களில் {number}வது: {name}",
   "shotsTake": "படம் எடு",
   "shotsSkip": "தவிர்",
+  "shotsSkipped": "தவிர்க்கப்பட்டது: {name}",
   "shotsClose": "முடிந்தது",
   "shotsTaken": "{count, plural, =1{1 படம் எடுக்கப்பட்டது} other{{count} படங்கள் எடுக்கப்பட்டன}}",
   "shotsNoCamera": "கேமரா திறக்கவில்லை. போனின் சொந்த கேமராவைப் பயன்படுத்த இதை மூடவும்.",

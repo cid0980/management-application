@@ -234,6 +234,9 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
   int _at = 0;
   int _taken = 0;
 
+  /// The shot just left out, said on screen so a press of Skip is seen.
+  String? _skipped;
+
   ShotGuide get _guide {
     final g = widget.guides;
     return g == null || _at >= g.length ? ShotGuide.any : g[_at];
@@ -272,6 +275,15 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
     setState(() => _at++);
   }
 
+  /// Leaves this shot out and lines up the next one.
+  void _skip() {
+    if (_closed || _at + 1 >= widget.labels.length) return;
+    setState(() {
+      _skipped = widget.labels[_at];
+      _at++;
+    });
+  }
+
   Future<void> _shoot() async {
     if (_busy || !_ready || _closed) return;
     setState(() => _busy = true);
@@ -279,6 +291,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
       final file = await _camera.shoot();
       if (!mounted) return;
       _taken++;
+      _skipped = null;
       widget.onShot(_at, file);
       _busy = false;
       _next();
@@ -303,17 +316,10 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
         body: SafeArea(
           child: Column(
             children: [
-              Row(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Row(
                 children: [
-                  IconButton(
-                    key: const Key('shots-close'),
-                    tooltip: l10n.shotsClose,
-                    onPressed: _finish,
-                    icon: const Icon(
-                      SolarIconsOutline.closeCircle,
-                      color: Colors.white,
-                    ),
-                  ),
                   Expanded(
                     child: _failed
                         ? const SizedBox.shrink()
@@ -351,8 +357,8 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                             ],
                           ),
                   ),
-                  const SizedBox(width: 48),
                 ],
+                ),
               ),
               Expanded(
                 child: _failed
@@ -390,6 +396,15 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                         ],
                       ),
               ),
+              if (_skipped != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l10n.shotsSkipped(_skipped!),
+                    key: const Key('shots-skipped'),
+                    style: white.copyWith(color: Colors.white70),
+                  ),
+                ),
               if (_taken > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -403,7 +418,24 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
                 child: Row(
                   children: [
-                    const Expanded(child: SizedBox.shrink()),
+                    // Done: close the camera now and keep what was taken.
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          key: const Key('shots-close'),
+                          onPressed: _finish,
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(64, 48),
+                          ),
+                          child: Text(
+                            l10n.shotsClose,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                      ),
+                    ),
                     // The one round button: takes this shot, and the next
                     // is lined up straight away.
                     Semantics(
@@ -431,12 +463,17 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                         ),
                       ),
                     ),
+                    // Skip: leave this shot out and go to the next one. Only
+                    // shown while a named shot follows; on the last one, or
+                    // for plain extra photos, Done is the way out.
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerRight,
-                        child: TextButton(
+                        child: !widget.numbered || _failed || _at + 1 >= total
+                            ? const SizedBox.shrink()
+                            : TextButton(
                           key: const Key('shots-skip'),
-                          onPressed: _failed || _busy ? null : _next,
+                          onPressed: _busy ? null : _skip,
                           style: TextButton.styleFrom(
                             foregroundColor: Colors.white,
                             minimumSize: const Size(64, 48),

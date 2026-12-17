@@ -9515,6 +9515,15 @@
   "@shotsSkip": {
     "description": "UI text"
   },
+  "shotsSkipped": "Skipped: {name}",
+  "@shotsSkipped": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "shotsClose": "Done",
   "@shotsClose": {
     "description": "UI text"

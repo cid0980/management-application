@@ -8026,6 +8026,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shotsSkip => 'Skip';
 
   @override
+  String shotsSkipped(String name) {
+    return 'Skipped: $name';
+  }
+
+  @override
   String get shotsClose => 'Done';
 
   @override

@@ -153,12 +153,27 @@ void main() {
       await press(tester, 'shots-skip');
       expect(nextLabel(tester), 'Photo 3 of 3: Left side');
       expect(got, hasLength(1));
+      // The skip is said on screen, so the press is seen.
+      expect(find.text('Skipped: Back view'), findsOneWidget);
+      // On the last shot Skip goes; Done is the way out.
+      expect(find.byKey(const Key('shots-skip')), findsNothing);
+      expect(find.text('Done'), findsOneWidget);
 
       // The last shot closes the camera.
       await press(tester, 'shots-take');
       expect(got, [(0, 'shot-1.jpg'), (2, 'shot-2.jpg')]);
       expect(find.byKey(const Key('shots-take')), findsNothing);
       expect(camera.stopped, isTrue);
+    });
+
+    testWidgets('Done on the first shot keeps nothing and closes', (
+      tester,
+    ) async {
+      final got = <(int, String)>[];
+      await open(tester, got)();
+      await press(tester, 'shots-close');
+      expect(find.byKey(const Key('shots-take')), findsNothing);
+      expect(got, isEmpty);
     });
 
     testWidgets('Back keeps what was taken and closes', (tester) async {
@@ -327,6 +342,8 @@ void main() {
     await tester.pumpAndSettle();
     await press(tester, 'photo-take');
     expect(nextLabel(tester), 'Photo 1');
+    // Plain extra photos have no Skip: Done closes the camera.
+    expect(find.byKey(const Key('shots-skip')), findsNothing);
     await press(tester, 'shots-take');
     expect(nextLabel(tester), 'Photo 2');
     await press(tester, 'shots-take');

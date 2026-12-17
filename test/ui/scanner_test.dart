@@ -299,6 +299,22 @@ void main() {
       expect(find.byKey(const Key('scan-intake-purchase')), findsOneWidget);
     });
 
+    // Owner, 17 Dec 2026: "look it up button doesn't do anything". On a
+    // phone the answer was drawn below the keyboard, out of sight.
+    testWidgets('Look it up brings the answer into view on a short screen', (
+      tester,
+    ) async {
+      await pumpScan(tester, const ScannerScreen());
+      tester.view.physicalSize = const Size(360, 420);
+      await tester.pumpAndSettle();
+      await scan(tester, '354879104523681');
+      final answer = tester.getRect(find.text('IMEI 354879104523681'));
+      expect(answer.top, greaterThanOrEqualTo(0));
+      expect(answer.bottom, lessThanOrEqualTo(420));
+      // The keyboard is put away so the answer is not under it.
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
     testWidgets('an IMEI the table does not know still offers an intake', (
       tester,
     ) async {

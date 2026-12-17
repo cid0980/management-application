@@ -7811,6 +7811,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shotsSkip => 'छोड़ें';
 
   @override
+  String shotsSkipped(String name) {
+    return 'छोड़ा गया: $name';
+  }
+
+  @override
   String get shotsClose => 'हो गया';
 
   @override

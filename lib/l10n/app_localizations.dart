@@ -13440,6 +13440,12 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Skipped: {name}'**
+  String shotsSkipped(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Done'**
   String get shotsClose;
 
