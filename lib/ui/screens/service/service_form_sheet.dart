@@ -36,6 +36,7 @@ import '../../../app/auth_state.dart';
 import '../../../domain/service/intake_condition.dart';
 import '../../../domain/service/repair_draft.dart';
 import 'technician_picker.dart';
+import 'service_detail_screen.dart' show OutsidePersonRow;
 import '../../widgets/form_steps.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/field_help.dart';
@@ -528,6 +529,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// Saved or thrown away: nothing may write the draft again.
   bool _finished = false;
 
+  /// Who does the outside work on a new job, picked beside its cost. An
+  /// existing job's person is changed on its own page (Costs), not here.
+  String _outsideBy = '';
+
   @override
   void initState() {
     super.initState();
@@ -694,6 +699,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _advanceMethod = (draft.values['advanceMethod'] ?? _advanceMethod)
           .toString();
       _technicianUid = (draft.values['technicianUid'] ?? '').toString();
+      _outsideBy = (draft.values['outsideLabourBy'] ?? '').toString();
       _enquiryId = (draft.values['enquiryId'] ?? '').toString();
       // When it came in, not when it was finished.
       _receivedAt = _date(draft.values['receivedAt']) ?? _receivedAt;
@@ -751,6 +757,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'autoIssue': _autoIssue ?? '',
     'advanceMethod': _advanceMethod,
     'technicianUid': _technicianUid,
+    'outsideLabourBy': _outsideBy,
     'receivedAt': _receivedAt?.toIso8601String() ?? '',
     'expectedAt': _expectedAt?.toIso8601String() ?? '',
     'step': _step,
@@ -822,8 +829,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     estimatedPrice: asAmount(_c['estimatedPrice']!.text),
     rawMaterialCost: asAmount(_c['rawMaterialCost']!.text),
     outsideLabourCost: asAmount(_c['outsideLabourCost']!.text),
-    // Written by the job page, kept through an edit.
-    outsideLabourBy: widget.existing?.outsideLabourBy ?? '',
+    // Picked here on a new job; on an edit it is the job page's, kept.
+    outsideLabourBy: widget.existing?.outsideLabourBy ?? _outsideBy.trim(),
     outsideLabourPayments: widget.existing?.outsideLabourPayments ?? const [],
     finalPrice: widget.existing?.finalPrice,
     warrantyDays: widget.existing?.warrantyDays ?? 0,
@@ -1681,6 +1688,16 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                     ),
                     if (errors.containsKey('costs'))
                       _ErrorText(errors['costs']!),
+                    if (widget.existing == null) ...[
+                      const SizedBox(height: 10),
+                      OutsidePersonRow(
+                        value: _outsideBy,
+                        onChanged: (v) {
+                          _outsideBy = v;
+                          _recompute();
+                        },
+                      ),
+                    ],
                   ],
                   if (canSeeMargins(context)) ...[
                     // Live, so a quote below cost is visible before it is given.

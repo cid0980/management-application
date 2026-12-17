@@ -1636,7 +1636,7 @@ class _RepairMoney extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     child: OutlinedButton.icon(
                       key: const Key('repair-pay-outside'),
-                      onPressed: () => _payOutside(context, order),
+                      onPressed: () => payOutsideLabourSheet(context, order),
                       icon: const Icon(SolarIconsOutline.handShake),
                       label: Text(l10n.outsideLabourPayButton),
                     ),
@@ -1882,7 +1882,10 @@ class _CostsSheetState extends State<_CostsSheet> {
 /// Pays the outside person: to whom (the row), how much, how, today. The name
 /// goes on the job when it was not there yet, so the payment says whom it
 /// went to.
-Future<void> _payOutside(BuildContext context, ServiceOrder order) async {
+Future<void> payOutsideLabourSheet(
+  BuildContext context,
+  ServiceOrder order,
+) async {
   final repo = context.read<ServiceRepository>();
   final l10n = context.l10n;
   final picked = await showInputSheet<_OutsidePay>(

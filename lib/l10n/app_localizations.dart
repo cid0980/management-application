@@ -13446,6 +13446,72 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.'**
+  String get outsideLabourPageEmpty;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'You owe ₹{amount} for outside work · {count} to pay'**
+  String outsideLabourOwedTotal(String amount, int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing owed for outside work'**
+  String get outsideLabourNothingOwed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No person picked'**
+  String get outsideLabourNoPerson;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed'**
+  String get outsideLabourAgreed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get outsideLabourPaidLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Owed'**
+  String get outsideLabourOwedLabel;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pay all ₹{amount}'**
+  String outsideLabourPayAll(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in full'**
+  String get outsideLabourJobPaid;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Older jobs did not load. Showing recent ones only.'**
+  String get outsideLabourOlderNotLoaded;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String outsideLabourPayOne(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Done'**
   String get shotsClose;
 

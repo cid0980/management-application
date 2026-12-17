@@ -41,6 +41,7 @@ import '../folds.dart';
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
 import 'package:fm_shop/data/last_payment_method.dart';
 import 'package:fm_shop/ui/screens/service/service_list_screen.dart';
+import 'package:fm_shop/ui/screens/service/outside_labour_screen.dart';
 
 const _checklist = ['Display OK', 'Charging tested'];
 
@@ -918,6 +919,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.byId('a')!.rawMaterialCost, 300);
       expect(store.byId('a')!.outsideLabourCost, 200);
+      expect(store.byId('a')!.closed, isTrue);
+    });
+
+    testWidgets('the owner picks who did the outside work on the hand-over '
+        'page, beside its cost', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+        isAdmin: true,
+      );
+      await lastSettings.addOption(OptionKind.outsideLabour, 'Raju Chip Works');
+      await tester.pumpAndSettle();
+      await openHandOver(tester);
+      await reveal(tester, find.byKey(const Key('handover-outside')));
+      await tester.enterText(find.byKey(const Key('handover-outside')), '200');
+      await tester.pumpAndSettle();
+      final chip = find.byKey(
+        const Key('option-outside-person-Raju Chip Works'),
+      );
+      await reveal(tester, chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.outsideLabourCost, 200);
+      expect(store.byId('a')!.outsideLabourBy, 'Raju Chip Works');
+      expect(store.byId('a')!.outsideLabourPayments, isEmpty);
       expect(store.byId('a')!.closed, isTrue);
     });
 
@@ -2519,6 +2550,68 @@ void main() {
       );
       expect(find.byKey(const Key('collect-due')), findsNothing);
       expect(find.text('Still due'), findsOneWidget);
+    });
+  });
+
+  group('the Outside labour page', () {
+    testWidgets('each person, what is owed, and Pay all pays every job', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const OutsideLabourScreen(),
+        isAdmin: true,
+        seed: [
+          _o('a').copyWith(
+            outsideLabourCost: 300,
+            outsideLabourBy: 'Raju',
+          ),
+          _o('b').copyWith(
+            orderNumber: 'SO-20260304-002',
+            outsideLabourCost: 200,
+            outsideLabourBy: 'Raju',
+          ),
+          _o('c').copyWith(
+            orderNumber: 'SO-20260304-003',
+            outsideLabourCost: 150,
+            outsideLabourBy: 'Mani',
+          ),
+          // No outside work: not on the page.
+          _o('d').copyWith(orderNumber: 'SO-20260304-004'),
+        ],
+      );
+      expect(find.text('You owe ₹650 for outside work · 2 to pay'),
+          findsOneWidget);
+      expect(find.byKey(const Key('outside-person-Raju')), findsOneWidget);
+      expect(find.byKey(const Key('outside-person-Mani')), findsOneWidget);
+      expect(find.byKey(const Key('outside-job-d')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('outside-pay-all-Raju')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pay-UPI')));
+      await tester.pumpAndSettle();
+      for (final id in ['a', 'b']) {
+        final o = store.byId(id)!;
+        expect(o.outsideLabourOwed, 0, reason: id);
+        expect(o.outsideLabourPayments.single.method, 'UPI', reason: id);
+      }
+      // Mani is untouched; the job's other money is untouched too.
+      expect(store.byId('c')!.outsideLabourOwed, 150);
+      expect(store.byId('a')!.payments, isEmpty);
+      expect(store.byId('a')!.closed, isFalse);
+      expect(find.text('You owe ₹150 for outside work · 1 to pay'),
+          findsOneWidget);
+    });
+
+    testWidgets('nothing sent outside: says so', (tester) async {
+      await pumpService(
+        tester,
+        const OutsideLabourScreen(),
+        isAdmin: true,
+        seed: [_o('a')],
+      );
+      expect(find.byKey(const Key('outside-none')), findsOneWidget);
+      expect(find.text('Nothing owed for outside work'), findsOneWidget);
     });
   });
 }

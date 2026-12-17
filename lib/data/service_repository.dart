@@ -61,6 +61,11 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// range.
   Future<List<ServiceOrder>> fetchClosedBetween(DateTime from, DateTime to);
 
+  /// Every job, of any age, that sent work outside (an outside labour cost
+  /// above zero): the Outside labour page adds them up per person. Reads
+  /// only; already-loaded jobs may come back too.
+  Future<List<ServiceOrder>> fetchOutsideLabourJobs();
+
   /// Jobs that moved money in the months from [from] to [to]: an advance
   /// taken on a job handed back later, a balance paid later, outside work
   /// paid (money_months.dart). Jobs last written before this existed are
@@ -292,6 +297,12 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
               normalizePhone(o.customerPhone) == normalizePhone(phone)) ||
           (number != null && number.isNotEmpty && o.orderNumber == number))
         o,
+  ];
+
+  @override
+  Future<List<ServiceOrder>> fetchOutsideLabourJobs() async => [
+    for (final o in _orders)
+      if (o.outsideLabourCost > 0) o,
   ];
 
   @override

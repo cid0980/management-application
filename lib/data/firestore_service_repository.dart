@@ -220,6 +220,22 @@ class FirestoreServiceStore extends ChangeNotifier
   }
 
   @override
+  Future<List<ServiceOrder>> fetchOutsideLabourJobs() async {
+    final snap = await scope.serviceOrders
+        .where('outsideLabourCost', isGreaterThan: 0)
+        .get();
+    final found = [
+      for (final doc in snap.docs) ServiceOrder.fromMap(doc.id, doc.data()),
+    ];
+    // Kept, so a payment made from the Outside labour page on a job older
+    // than the live list finds it (byId).
+    for (final o in found) {
+      if (!_orders.any((l) => l.id == o.id)) _fetched[o.id] = o;
+    }
+    return found;
+  }
+
+  @override
   ServiceOrder? byId(String id) {
     for (final order in _orders) {
       if (order.id == id) return order;

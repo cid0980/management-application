@@ -21,6 +21,7 @@ import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/margins.dart';
+import 'service_detail_screen.dart' show OutsidePersonRow;
 
 /// Opens the hand-over page for [orderId] over the whole app.
 ///
@@ -70,11 +71,14 @@ class _HandOverPageState extends State<HandOverPage>
   @override
   String formState() =>
       '${_price.text}|$_method|$_changeMethod|${_raw.text}|${_outside.text}|'
-      '$_credit|${_paidNow.text}';
+      '$_outsideBy|$_credit|${_paidNow.text}';
 
   late final TextEditingController _price;
   late final TextEditingController _raw;
   late final TextEditingController _outside;
+
+  /// Who did the outside work, picked beside its cost.
+  String _outsideBy = '';
 
   /// What they pay now when part is left due (blank = nothing now).
   final _paidNow = TextEditingController();
@@ -112,6 +116,7 @@ class _HandOverPageState extends State<HandOverPage>
           ? ''
           : '${order!.outsideLabourCost}',
     );
+    _outsideBy = order?.outsideLabourBy ?? '';
   }
 
   @override
@@ -171,12 +176,16 @@ class _HandOverPageState extends State<HandOverPage>
       if (!stock && margins) {
         final raw = asAmount(_raw.text);
         final outside = asAmount(_outside.text);
+        final byChanged = _outsideBy.trim() != order.outsideLabourBy;
         if (raw != order.rawMaterialCost ||
-            outside != order.outsideLabourCost) {
+            outside != order.outsideLabourCost ||
+            byChanged) {
           await repo.setCosts(
             order.id,
             rawMaterial: raw,
             outsideLabour: outside,
+            // Only sent when it changed, as before for the two amounts.
+            outsideBy: byChanged ? _outsideBy.trim() : null,
           );
         }
       }
@@ -389,6 +398,11 @@ class _HandOverPageState extends State<HandOverPage>
                   labelText: l10n.outsideLabour,
                   prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                 ),
+              ),
+              const SizedBox(height: 8),
+              OutsidePersonRow(
+                value: _outsideBy,
+                onChanged: (v) => setState(() => _outsideBy = v),
               ),
               const SizedBox(height: 8),
               _MoneyLine(

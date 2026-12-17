@@ -9524,6 +9524,68 @@
       }
     }
   },
+  "outsideLabourPageEmpty": "No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.",
+  "@outsideLabourPageEmpty": {
+    "description": "UI text"
+  },
+  "outsideLabourOwedTotal": "You owe ₹{amount} for outside work · {count} to pay",
+  "@outsideLabourOwedTotal": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outsideLabourNothingOwed": "Nothing owed for outside work",
+  "@outsideLabourNothingOwed": {
+    "description": "UI text"
+  },
+  "outsideLabourNoPerson": "No person picked",
+  "@outsideLabourNoPerson": {
+    "description": "UI text"
+  },
+  "outsideLabourAgreed": "Agreed",
+  "@outsideLabourAgreed": {
+    "description": "UI text"
+  },
+  "outsideLabourPaidLabel": "Paid",
+  "@outsideLabourPaidLabel": {
+    "description": "UI text"
+  },
+  "outsideLabourOwedLabel": "Owed",
+  "@outsideLabourOwedLabel": {
+    "description": "UI text"
+  },
+  "outsideLabourPayAll": "Pay all ₹{amount}",
+  "@outsideLabourPayAll": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideLabourJobPaid": "Paid in full",
+  "@outsideLabourJobPaid": {
+    "description": "UI text"
+  },
+  "outsideLabourOlderNotLoaded": "Older jobs did not load. Showing recent ones only.",
+  "@outsideLabourOlderNotLoaded": {
+    "description": "UI text"
+  },
+  "outsideLabourPayOne": "Pay {amount}",
+  "@outsideLabourPayOne": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "shotsClose": "Done",
   "@shotsClose": {
     "description": "UI text"

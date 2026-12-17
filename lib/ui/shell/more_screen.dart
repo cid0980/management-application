@@ -62,7 +62,13 @@ class MoreScreen extends StatelessWidget {
     final sections = <(String?, List<String>)>[
       (
         l10n.moreGroupMoney,
-        ['/due-payments', '/expenses', '/suppliers', '/reports'],
+        [
+          '/due-payments',
+          '/expenses',
+          '/suppliers',
+          '/outside-labour',
+          '/reports',
+        ],
       ),
       (
         l10n.moreGroupStock,

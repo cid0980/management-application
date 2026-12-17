@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../ui/widgets/rise_in.dart';
 import '../ui/screens/suppliers/supplier_detail_screen.dart';
 import '../ui/screens/suppliers/suppliers_screen.dart';
+import '../ui/screens/service/outside_labour_screen.dart';
 import '../ui/screens/attendance/attendance_screens.dart';
 
 import 'package:go_router/go_router.dart';
@@ -67,6 +68,7 @@ bool _isAdminOnly(String location) =>
     location.startsWith('/admin') ||
     location.startsWith('/reports') ||
     location.startsWith('/suppliers') ||
+    location.startsWith('/outside-labour') ||
     // What the shop paid for each phone: Home says "owner only".
     location.startsWith('/owed-to-sellers');
 
@@ -294,6 +296,10 @@ GoRouter buildRouter(AuthState auth) {
                 ),
               ),
             ],
+          ),
+          GoRoute(
+            path: '/outside-labour',
+            pageBuilder: (_, s) => _page(s, const OutsideLabourScreen()),
           ),
           GoRoute(
             path: '/expenses',

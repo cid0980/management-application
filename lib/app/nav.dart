@@ -49,6 +49,7 @@ class NavItem {
     '/admin/settings' => l10n.navSettings,
     '/expenses' => l10n.navExpenses,
     '/suppliers' => l10n.navSuppliers,
+    '/outside-labour' => l10n.outsideLabour,
     '/attendance' => l10n.navAttendance,
     '/reports' => l10n.navReports,
     '/admin/staff' => l10n.navStaff,
@@ -95,6 +96,14 @@ const List<NavItem> kNavItems = [
     'Suppliers',
     '/suppliers',
     SolarIconsOutline.delivery,
+    adminOnly: true,
+  ),
+  // Who did outside work on repairs and what is still owed to them: the
+  // owner's, like Suppliers.
+  NavItem(
+    'Outside labour',
+    '/outside-labour',
+    SolarIconsOutline.handShake,
     adminOnly: true,
   ),
   // Shown only when the shop has attendance switched on (More filters it).

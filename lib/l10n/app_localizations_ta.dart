@@ -7946,6 +7946,45 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get outsideLabourPageEmpty => 'எந்த பழுதுபார்ப்பிலும் வெளி வேலை இன்னும் இல்லை. வேலை வெளியே போகும்போது, வெளி வேலை தொகையின் அருகே யார் செய்தார் என்று தேர்வு செய்யவும்.';
+
+  @override
+  String outsideLabourOwedTotal(String amount, int count) {
+    return 'வெளி வேலைக்கு ₹$amount தர வேண்டும் · $count பேர்';
+  }
+
+  @override
+  String get outsideLabourNothingOwed => 'வெளி வேலைக்கு எதுவும் தர வேண்டியதில்லை';
+
+  @override
+  String get outsideLabourNoPerson => 'நபர் தேர்வு செய்யப்படவில்லை';
+
+  @override
+  String get outsideLabourAgreed => 'ஒப்புக்கொண்டது';
+
+  @override
+  String get outsideLabourPaidLabel => 'கொடுத்தது';
+
+  @override
+  String get outsideLabourOwedLabel => 'தர வேண்டியது';
+
+  @override
+  String outsideLabourPayAll(String amount) {
+    return 'முழுவதும் கொடு ₹$amount';
+  }
+
+  @override
+  String get outsideLabourJobPaid => 'முழுதும் கொடுக்கப்பட்டது';
+
+  @override
+  String get outsideLabourOlderNotLoaded => 'பழைய வேலைகள் ஏறவில்லை. சமீபத்தியவை மட்டும் காட்டப்படுகின்றன.';
+
+  @override
+  String outsideLabourPayOne(String amount) {
+    return '$amount கொடு';
+  }
+
+  @override
   String get shotsClose => 'முடிந்தது';
 
   @override

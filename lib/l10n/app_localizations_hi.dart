@@ -7816,6 +7816,45 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get outsideLabourPageEmpty => 'किसी मरम्मत में अभी तक बाहर का काम नहीं है। जब काम बाहर जाए, तो बाहर के काम की रकम के पास चुनें कि किसने किया।';
+
+  @override
+  String outsideLabourOwedTotal(String amount, int count) {
+    return 'बाहर के काम का ₹$amount देना है · $count';
+  }
+
+  @override
+  String get outsideLabourNothingOwed => 'बाहर के काम का कुछ बाकी नहीं';
+
+  @override
+  String get outsideLabourNoPerson => 'कोई व्यक्ति नहीं चुना';
+
+  @override
+  String get outsideLabourAgreed => 'तय';
+
+  @override
+  String get outsideLabourPaidLabel => 'दिया';
+
+  @override
+  String get outsideLabourOwedLabel => 'बाकी';
+
+  @override
+  String outsideLabourPayAll(String amount) {
+    return 'सब दें ₹$amount';
+  }
+
+  @override
+  String get outsideLabourJobPaid => 'पूरा दिया गया';
+
+  @override
+  String get outsideLabourOlderNotLoaded => 'पुराने काम लोड नहीं हुए। सिर्फ़ हाल के काम दिख रहे हैं।';
+
+  @override
+  String outsideLabourPayOne(String amount) {
+    return '$amount दें';
+  }
+
+  @override
   String get shotsClose => 'हो गया';
 
   @override

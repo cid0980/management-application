@@ -302,6 +302,7 @@ class _SearchScreenState extends State<SearchScreen> {
     '/expenses': 'spent spending money out rent tea salary bills paid',
     '/suppliers':
         'supplier suppliers purchase owed due pay udhaar vendor wholesale',
+    '/outside-labour': 'outside labour worker technician mechanic owed pay',
     '/reports': 'profit takings sales today month export csv excel',
     '/due-payments': 'owed owes pending credit balance udhaar',
     '/owed-to-sellers': 'owed seller balance pay advance purchase udhaar',

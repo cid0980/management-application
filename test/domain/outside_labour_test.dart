@@ -1,0 +1,62 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/sales/sale.dart' show Collection;
+import 'package:fm_shop/domain/service/outside_labour.dart';
+import 'package:fm_shop/domain/service/service_order.dart';
+
+ServiceOrder _job(
+  String id, {
+  String by = '',
+  num cost = 0,
+  List<num> paid = const [],
+  int day = 1,
+}) => ServiceOrder(
+  id: id,
+  orderNumber: 'SO-$id',
+  customerName: 'Ramesh K',
+  customerPhone: '9876543210',
+  brand: 'Samsung',
+  model: 'Galaxy M14',
+  complaints: const ['Not charging'],
+  estimatedPrice: 1400,
+  outsideLabourCost: cost,
+  outsideLabourBy: by,
+  outsideLabourPayments: [
+    for (final p in paid)
+      Collection(amount: p, method: 'Cash', at: DateTime(2026, 3, day)),
+  ],
+  receivedAt: DateTime(2026, 3, day),
+);
+
+void main() {
+  test('adds up each person: agreed, paid and still owed', () {
+    final balances = outsideLabourBalances([
+      _job('a', by: 'Raju', cost: 500, paid: [200], day: 2),
+      _job('b', by: 'Raju', cost: 300, day: 1),
+      _job('c', by: 'Mani', cost: 100, paid: [100]),
+      _job('d', cost: 0),
+    ]);
+    expect(balances.map((b) => b.name), ['Raju', 'Mani']);
+    final raju = balances.first;
+    expect(raju.agreed, 800);
+    expect(raju.paid, 200);
+    expect(raju.owed, 600);
+    // Owed first, oldest first.
+    expect(raju.owedJobs.map((o) => o.id), ['b', 'a']);
+    expect(balances.last.owed, 0);
+    expect(totalOwedOutside(balances), 600);
+  });
+
+  test('a job with no person picked is its own group, listed last', () {
+    final balances = outsideLabourBalances([
+      _job('a', cost: 400),
+      _job('b', by: 'Raju', cost: 100),
+    ]);
+    expect(balances.map((b) => b.name), ['Raju', '']);
+    expect(balances.last.owed, 400);
+  });
+
+  test('the same job given twice counts once', () {
+    final job = _job('a', by: 'Raju', cost: 500);
+    expect(outsideLabourBalances([job, job]).single.owed, 500);
+  });
+}

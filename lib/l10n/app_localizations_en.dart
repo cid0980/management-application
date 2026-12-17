@@ -8031,6 +8031,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get outsideLabourPageEmpty => 'No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.';
+
+  @override
+  String outsideLabourOwedTotal(String amount, int count) {
+    return 'You owe ₹$amount for outside work · $count to pay';
+  }
+
+  @override
+  String get outsideLabourNothingOwed => 'Nothing owed for outside work';
+
+  @override
+  String get outsideLabourNoPerson => 'No person picked';
+
+  @override
+  String get outsideLabourAgreed => 'Agreed';
+
+  @override
+  String get outsideLabourPaidLabel => 'Paid';
+
+  @override
+  String get outsideLabourOwedLabel => 'Owed';
+
+  @override
+  String outsideLabourPayAll(String amount) {
+    return 'Pay all ₹$amount';
+  }
+
+  @override
+  String get outsideLabourJobPaid => 'Paid in full';
+
+  @override
+  String get outsideLabourOlderNotLoaded => 'Older jobs did not load. Showing recent ones only.';
+
+  @override
+  String outsideLabourPayOne(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
   String get shotsClose => 'Done';
 
   @override
