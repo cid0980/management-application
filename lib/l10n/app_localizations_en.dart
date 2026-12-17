@@ -8015,6 +8015,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaveFormYes => 'Leave';
 
   @override
+  String shotsNext(String number, String total, String name) {
+    return 'Photo $number of $total: $name';
+  }
+
+  @override
+  String get shotsTake => 'Take photo';
+
+  @override
+  String get shotsSkip => 'Skip';
+
+  @override
+  String get shotsClose => 'Done';
+
+  @override
+  String shotsTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos taken',
+      one: '1 photo taken',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsNoCamera => 'The camera did not open. Close this to use the phone\'s own camera.';
+
+  @override
+  String get shotGuideFront => 'Show the front of the phone';
+
+  @override
+  String get shotGuideTurnOver => 'Turn the phone over';
+
+  @override
+  String get shotGuideLeft => 'Turn the phone to show its left side';
+
+  @override
+  String get shotGuideRight => 'Turn the phone to show its right side';
+
+  @override
+  String get shotGuideEdges => 'Tip the phone to show its top and bottom';
+
+  @override
+  String get shotGuideCardFront => 'Show the front of the ID card';
+
+  @override
+  String get shotGuideCardTurnOver => 'Turn the ID card over';
+
+  @override
+  String get shotGuideFace => 'Point the camera at the seller\'s face';
+
+  @override
+  String get shotGuideAny => 'Line up the next photo';
+
+  @override
   String get punchNotReadyTitle => 'Punching is not ready yet';
 
   @override

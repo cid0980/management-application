@@ -46,6 +46,10 @@ dependencies:
   intl: ^0.20.3
   mobile_scanner: ^7.4.2
   image_picker: ^1.2.4
+  # The camera that stays open for several photos in a row (front, back,
+  # sides): one shutter, the next shot named, Skip. image_picker opens and
+  # closes the phone's own camera for every photo.
+  camera: ^0.11.0
   flutter_image_compress: ^2.5.1
   printing: ^5.15.1
   pdf: ^3.13.1

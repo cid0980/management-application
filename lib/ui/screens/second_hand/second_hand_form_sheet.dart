@@ -39,6 +39,7 @@ import '../customers/customer_form_sheet.dart' show openCustomerSheet;
 import '../../../data/label_repository.dart';
 import '../../../data/photo_uploader.dart';
 import '../../widgets/photo_strip.dart' show pickPhotoSource;
+import '../../widgets/shots_camera.dart';
 import '../../../data/shop_photos.dart';
 import '../../widgets/shop_photo_image.dart';
 import '../../widgets/photo_viewer.dart';
@@ -2057,6 +2058,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           values: [..._idCards, _sellerPhoto],
           pick: _photoPicker(),
           pickMany: _photosPicker(),
+          shoot: _shotsTaker(),
           cameraOnly: const {2},
           onChanged: (i, v) {
             setState(() {
@@ -2953,6 +2955,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         errorAt: errors.containsKey('photos') ? 0 : null,
         pick: _photoPicker(),
         pickMany: _photosPicker(),
+        shoot: _shotsTaker(),
         onChanged: (i, v) {
           setState(() => _photos[i] = v);
           _recompute();
@@ -3055,6 +3058,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                   required: const {0, 1},
                   pick: _photoPicker(),
                   pickMany: _photosPicker(),
+                  shoot: _shotsTaker(),
                   onChanged: (i, v) {
                     setState(() {
                       _idCards[i] = v;
@@ -3171,6 +3175,52 @@ class _PurchaseFormState extends State<PurchaseForm>
           SnackBar(content: Text(ruleTextIn(lang, plainError(e)))),
         );
         return null;
+      }
+    };
+  }
+
+  /// The app's own camera, kept open for several slots, when this build can
+  /// upload; null otherwise, and slots take one photo at a time.
+  _ShotsTaker? _shotsTaker() {
+    final uploader = _maybe<PhotoUploader>(context);
+    if (uploader == null || !uploader.isConfigured || !uploader.shootsInARow) {
+      return null;
+    }
+    return ({
+      required List<String> labels,
+      required List<ShotGuide> guides,
+      required void Function(int index) onStart,
+      required PhotoProgress onProgress,
+      required void Function(int index, String url) onEach,
+    }) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final lang = Localizations.localeOf(context).languageCode;
+      final l10n = context.l10n;
+      try {
+        final sent = await shootAndSend(
+          context,
+          uploader,
+          labels: labels,
+          guides: guides,
+          onStart: onStart,
+          onProgress: onProgress,
+          onEach: onEach,
+        );
+        if (sent != null && sent > 0) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                sent == 1 ? l10n.photoSaved : l10n.photosSaved(sent),
+              ),
+            ),
+          );
+        }
+        return sent;
+      } catch (e) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(ruleTextIn(lang, plainError(e)))),
+        );
+        return 0;
       }
     };
   }
@@ -4361,6 +4411,16 @@ typedef _PhotosTaker = Future<void> Function({
   required void Function(String url) onEach,
 });
 
+/// Opens the app's own camera for several slots in a row and sends each
+/// photo as it is taken. Null back when the camera did not open.
+typedef _ShotsTaker = Future<int?> Function({
+  required List<String> labels,
+  required List<ShotGuide> guides,
+  required void Function(int index) onStart,
+  required PhotoProgress onProgress,
+  required void Function(int index, String url) onEach,
+});
+
 class _PhotoGrid extends StatefulWidget {
   const _PhotoGrid({
     required this.prefix,
@@ -4372,9 +4432,14 @@ class _PhotoGrid extends StatefulWidget {
     this.errorAt,
     this.pick,
     this.pickMany,
+    this.shoot,
     this.cameraOnly = const {},
     this.across = 2,
   });
+
+  /// Takes the tapped slot and the empty ones after it with the camera
+  /// kept open, one shot after another. Null: one photo at a time.
+  final _ShotsTaker? shoot;
 
   /// Slots to a row. Three makes short, wide slots (104 high), as the
   /// seller's ID card and photo are on the board.
@@ -4444,6 +4509,14 @@ class _PhotoGridState extends State<_PhotoGrid> {
       if (values[j].isEmpty && !widget.cameraOnly.contains(j)) j,
   ];
 
+  /// The slots one camera session fills from slot [i]: [i], then every
+  /// empty one after it, the seller's live photo included.
+  List<int> _shotsFrom(int i) => [
+    i,
+    for (var j = i + 1; j < keys.length; j++)
+      if (values[j].isEmpty) j,
+  ];
+
   /// Takes (or, with [retake], takes again) the photo for slot [i]. From
   /// an empty slot with empty ones after it, the gallery takes several at
   /// once and fills them in order.
@@ -4466,23 +4539,50 @@ class _PhotoGridState extends State<_PhotoGrid> {
       });
     }
 
+    // The camera kept open for [slots], each photo going to its slot as
+    // soon as it is up. False when the camera did not open.
+    Future<bool> inARow(List<int> slots) async {
+      final idCard = prefix.contains('idcard');
+      final sent = await widget.shoot!(
+        labels: [for (final s in slots) labels[s]],
+        guides: [for (final s in slots) guideForSlot(keys[s], idCard: idCard)],
+        onStart: (n) => at = slots[n],
+        onProgress: show,
+        onEach: (n, url) => widget.onChanged(slots[n], url),
+      );
+      return sent != null;
+    }
+
     try {
+      final shots = retake ? [i] : _shotsFrom(i);
+      final canRow = widget.shoot != null && shots.length >= 2;
       if (widget.cameraOnly.contains(i)) {
+        if (canRow && await inARow(shots)) return;
         final url = await take(show, camera: true);
         if (url != null) widget.onChanged(i, url);
         return;
       }
       final room = retake ? [i] : _roomFrom(i);
       final many = widget.pickMany;
-      if (many == null || room.length < 2) {
+      final batch = many != null && room.length >= 2;
+      if (!batch && !canRow) {
         final url = await take(show);
         if (url != null) widget.onChanged(i, url);
         return;
       }
-      final camera = await pickPhotoSource(context, many: room.length);
+      final camera = await pickPhotoSource(
+        context,
+        many: batch ? room.length : 1,
+      );
       if (camera == null || !mounted) return;
       if (camera) {
+        if (canRow && await inARow(shots)) return;
         final url = await take(show, camera: true);
+        if (url != null) widget.onChanged(i, url);
+        return;
+      }
+      if (!batch) {
+        final url = await take(show, camera: false);
         if (url != null) widget.onChanged(i, url);
         return;
       }

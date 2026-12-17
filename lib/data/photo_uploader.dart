@@ -9,6 +9,8 @@
 /// records that the photo was taken, so a purchase can still be saved.
 library;
 
+import 'package:image_picker/image_picker.dart' show XFile;
+
 import 'shop_photos.dart';
 
 class PhotoUploadError implements Exception {
@@ -54,6 +56,14 @@ abstract class PhotoUploader {
     PhotoProgress? onProgress,
     PhotoCount? onCount,
   });
+
+  /// Whether several photos can be taken in a row with the app's own camera
+  /// (it stays open between shots). False keeps one photo at a time.
+  bool get shootsInARow;
+
+  /// Sends one photo already taken with the app's own camera and returns its
+  /// address, or null when there is nowhere to send it.
+  Future<String?> uploadTaken(XFile file, {PhotoProgress? onProgress});
 }
 
 /// No photo store to upload to: slots only record that a photo was taken.
@@ -76,6 +86,13 @@ class NoPhotoUploader implements PhotoUploader {
     PhotoProgress? onProgress,
     PhotoCount? onCount,
   }) async => 0;
+
+  @override
+  bool get shootsInARow => false;
+
+  @override
+  Future<String?> uploadTaken(XFile file, {PhotoProgress? onProgress}) async =>
+      null;
 }
 
 /// The uploader for a shop: its private Firebase Storage, or none when there

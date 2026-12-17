@@ -13422,6 +13422,96 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Photo {number} of {total}: {name}'**
+  String shotsNext(String number, String total, String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get shotsTake;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get shotsSkip;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get shotsClose;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo taken} other{{count} photos taken}}'**
+  String shotsTaken(int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The camera did not open. Close this to use the phone\'s own camera.'**
+  String get shotsNoCamera;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Show the front of the phone'**
+  String get shotGuideFront;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the phone over'**
+  String get shotGuideTurnOver;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the phone to show its left side'**
+  String get shotGuideLeft;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the phone to show its right side'**
+  String get shotGuideRight;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Tip the phone to show its top and bottom'**
+  String get shotGuideEdges;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Show the front of the ID card'**
+  String get shotGuideCardFront;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the ID card over'**
+  String get shotGuideCardTurnOver;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the seller\'s face'**
+  String get shotGuideFace;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Line up the next photo'**
+  String get shotGuideAny;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Punching is not ready yet'**
   String get punchNotReadyTitle;
 

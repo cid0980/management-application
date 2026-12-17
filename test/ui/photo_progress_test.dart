@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:fm_shop/data/photo_uploader.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/widgets/photo_progress.dart';
@@ -11,6 +12,12 @@ import 'package:fm_shop/ui/widgets/photo_strip.dart';
 import 'package:provider/provider.dart';
 
 class _Slow implements PhotoUploader {
+  @override
+  bool get shootsInARow => false;
+
+  @override
+  Future<String?> uploadTaken(XFile file, {PhotoProgress? onProgress}) async =>
+      null;
   final upload = Completer<String?>();
   late PhotoProgress report;
   @override
@@ -36,6 +43,12 @@ class _Slow implements PhotoUploader {
 
 /// Hands back [count] photos chosen at once; [failAt] (from 1) fails.
 class _Batch implements PhotoUploader {
+  @override
+  bool get shootsInARow => false;
+
+  @override
+  Future<String?> uploadTaken(XFile file, {PhotoProgress? onProgress}) async =>
+      null;
   _Batch(this.count, {this.failAt});
   final int count;
   final int? failAt;

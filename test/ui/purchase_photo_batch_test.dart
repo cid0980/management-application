@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:fm_shop/data/photo_uploader.dart';
 import 'package:fm_shop/data/shop_photos.dart';
 
@@ -14,6 +15,12 @@ import 'purchase_form_test.dart' as pf;
 
 /// Hands back as many photos as asked for, up to [have], at once.
 class _Gallery implements PhotoUploader {
+  @override
+  bool get shootsInARow => false;
+
+  @override
+  Future<String?> uploadTaken(XFile file, {PhotoProgress? onProgress}) async =>
+      null;
   _Gallery(this.have);
   final int have;
   final limits = <int>[];

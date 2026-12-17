@@ -1,0 +1,339 @@
+// SEVERAL PHOTOS IN A ROW (owner, 17 Dec 2026: "i need the camera to work
+// like take every pics not close for every pic ... Also skip button").
+// The app's own camera stays open: it names the next shot, one round button
+// takes it and moves on, Skip leaves one out, and a short moving picture
+// shows what to do (turn the phone over, turn the ID card, show a side).
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
+import 'package:fm_shop/data/photo_uploader.dart';
+import 'package:fm_shop/data/shop_photos.dart';
+import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/ui/widgets/photo_strip.dart';
+import 'package:fm_shop/ui/widgets/shots_camera.dart';
+import 'package:provider/provider.dart';
+
+import 'purchase_form_test.dart' as pf;
+
+class _FakeCamera implements ShotCamera {
+  _FakeCamera({this.opens = true});
+  final bool opens;
+  var shots = 0;
+  var stopped = false;
+
+  @override
+  Future<void> start() async {
+    if (!opens) throw StateError('refused');
+  }
+
+  @override
+  Widget preview() => const SizedBox.expand(key: Key('fake-preview'));
+
+  @override
+  Future<XFile> shoot() async => XFile('shot-${++shots}.jpg');
+
+  @override
+  Future<void> stop() async => stopped = true;
+}
+
+/// Sends what the open camera took; the old one-photo path also works.
+class _Shop implements PhotoUploader {
+  var _n = 0;
+  final taken = <String>[];
+  var single = 0;
+
+  String _next() {
+    final url = 'fs://shops/s/photos/202612/${++_n}.jpg';
+    PhotoBytes.instance.remember(
+      url,
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+      ),
+    );
+    return url;
+  }
+
+  @override
+  bool get isConfigured => true;
+
+  @override
+  bool get shootsInARow => true;
+
+  @override
+  Future<String?> uploadTaken(XFile file, {PhotoProgress? onProgress}) async {
+    taken.add(file.path);
+    onProgress?.call(PhotoStage.uploading, 0.5);
+    return _next();
+  }
+
+  @override
+  Future<String?> pickAndUpload({
+    required bool camera,
+    PhotoProgress? onProgress,
+  }) async {
+    single++;
+    return _next();
+  }
+
+  @override
+  Future<int> pickManyAndUpload({
+    required int limit,
+    required Future<void> Function(String url) onEach,
+    PhotoProgress? onProgress,
+    PhotoCount? onCount,
+  }) async => 0;
+}
+
+bool filled(String key) => find.byKey(Key('$key-remove')).evaluate().isNotEmpty;
+
+String nextLabel(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('shots-next'))).data!;
+
+Future<void> press(WidgetTester tester, String key) async {
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  late _FakeCamera camera;
+  setUp(() {
+    camera = _FakeCamera();
+    makeShotCamera = () => camera;
+  });
+  tearDown(() => makeShotCamera = PluginShotCamera.new);
+
+  group('the camera page', () {
+    Future<int?> Function() open(
+      WidgetTester tester,
+      List<(int, String)> got, {
+      List<ShotGuide>? guides,
+    }) {
+      int? result;
+      var done = false;
+      return () async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async {
+                  result = await openShotsCamera(
+                    context,
+                    labels: const ['Front view', 'Back view', 'Left side'],
+                    guides: guides,
+                    onShot: (i, f) => got.add((i, f.path)),
+                  );
+                  done = true;
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        return done ? result : -1;
+      };
+    }
+
+    testWidgets('one button takes a shot and moves on; Skip leaves one out', (
+      tester,
+    ) async {
+      final got = <(int, String)>[];
+      await open(tester, got)();
+      expect(nextLabel(tester), 'Photo 1 of 3: Front view');
+      await press(tester, 'shots-take');
+      expect(got, [(0, 'shot-1.jpg')]);
+      expect(nextLabel(tester), 'Photo 2 of 3: Back view');
+      expect(find.text('1 photo taken'), findsOneWidget);
+
+      await press(tester, 'shots-skip');
+      expect(nextLabel(tester), 'Photo 3 of 3: Left side');
+      expect(got, hasLength(1));
+
+      // The last shot closes the camera.
+      await press(tester, 'shots-take');
+      expect(got, [(0, 'shot-1.jpg'), (2, 'shot-2.jpg')]);
+      expect(find.byKey(const Key('shots-take')), findsNothing);
+      expect(camera.stopped, isTrue);
+    });
+
+    testWidgets('Back keeps what was taken and closes', (tester) async {
+      final got = <(int, String)>[];
+      await open(tester, got)();
+      await press(tester, 'shots-take');
+      final popped = await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(popped, isTrue);
+      expect(find.byKey(const Key('shots-take')), findsNothing);
+      expect(got, hasLength(1));
+    });
+
+    testWidgets('a moving guide shows what to do, then clears', (
+      tester,
+    ) async {
+      final got = <(int, String)>[];
+      await open(
+        tester,
+        got,
+        guides: const [
+          ShotGuide.phoneFront,
+          ShotGuide.phoneTurnOver,
+          ShotGuide.phoneLeft,
+        ],
+      )();
+      expect(
+        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
+        'Show the front of the phone',
+      );
+      await tester.tap(find.byKey(const Key('shots-take')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      // Mid-turn: the phone is drawn turning over.
+      expect(find.byType(ShotGuideAnimation), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
+        'Turn the phone over',
+      );
+      // It never stands in the way of the button.
+      await tester.tap(find.byKey(const Key('shots-take')));
+      await tester.pumpAndSettle();
+      expect(got, hasLength(2));
+      expect(
+        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
+        'Turn the phone to show its left side',
+      );
+    });
+
+    testWidgets('a camera that will not open says so and gives back null', (
+      tester,
+    ) async {
+      camera = _FakeCamera(opens: false);
+      final got = <(int, String)>[];
+      await open(tester, got)();
+      expect(find.byKey(const Key('shots-failed')), findsOneWidget);
+      await press(tester, 'shots-close');
+      expect(find.byKey(const Key('shots-failed')), findsNothing);
+    });
+
+    testWidgets('every guide draws without overflowing', (tester) async {
+      for (final g in ShotGuide.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 320,
+              height: 400,
+              child: ShotGuideAnimation(key: ValueKey(g), guide: g),
+            ),
+          ),
+        );
+        for (var ms = 0; ms <= 2600; ms += 200) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        expect(tester.takeException(), isNull);
+      }
+    });
+  });
+
+  group('the Buy phone form', () {
+    testWidgets('the camera stays open across the phone photos', (
+      tester,
+    ) async {
+      final shop = _Shop();
+      await pf.pumpForm(tester, photos: shop);
+      await pf.tapKey(tester, 'photo-front');
+      await press(tester, 'photo-take');
+      expect(nextLabel(tester), 'Photo 1 of 6: Front view');
+      await press(tester, 'shots-take');
+      await press(tester, 'shots-skip');
+      await press(tester, 'shots-take');
+      await press(tester, 'shots-close');
+      expect(filled('photo-front'), isTrue);
+      expect(filled('photo-back'), isFalse);
+      expect(filled('photo-left'), isTrue);
+      expect(filled('photo-right'), isFalse);
+      expect(shop.single, 0);
+      expect(find.text('2 photos saved'), findsOneWidget);
+    });
+
+    testWidgets('the ID card front, back and the seller in one go', (
+      tester,
+    ) async {
+      final shop = _Shop();
+      await pf.pumpForm(tester, photos: shop);
+      await pf.tapKey(tester, 'step1-idcard-front');
+      await press(tester, 'photo-take');
+      expect(
+        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
+        'Show the front of the ID card',
+      );
+      await press(tester, 'shots-take');
+      expect(
+        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
+        'Turn the ID card over',
+      );
+      await press(tester, 'shots-take');
+      expect(
+        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
+        "Point the camera at the seller's face",
+      );
+      await press(tester, 'shots-take');
+      expect(find.byKey(const Key('shots-take')), findsNothing);
+      expect(filled('step1-idcard-front'), isTrue);
+      expect(filled('step1-idcard-back'), isTrue);
+      expect(filled('step1-idcard-face'), isTrue);
+    });
+
+    testWidgets('no camera: one photo the old way', (tester) async {
+      camera = _FakeCamera(opens: false);
+      final shop = _Shop();
+      await pf.pumpForm(tester, photos: shop);
+      await pf.tapKey(tester, 'photo-front');
+      await press(tester, 'photo-take');
+      await press(tester, 'shots-close');
+      expect(shop.single, 1);
+      expect(filled('photo-front'), isTrue);
+      expect(filled('photo-back'), isFalse);
+    });
+  });
+
+  testWidgets('a photo strip keeps the camera open too', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final shop = _Shop();
+    final added = <String>[];
+    await tester.pumpWidget(
+      Provider<PhotoUploader>.value(
+        value: shop,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => PhotoStrip(
+                photos: added,
+                onAdd: (url) async => setState(() => added.add(url)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('photo-empty-0')));
+    await tester.pumpAndSettle();
+    await press(tester, 'photo-take');
+    expect(nextLabel(tester), 'Photo 1');
+    await press(tester, 'shots-take');
+    expect(nextLabel(tester), 'Photo 2');
+    await press(tester, 'shots-take');
+    await press(tester, 'shots-take');
+    await press(tester, 'shots-close');
+    expect(added, hasLength(3));
+    expect(shop.single, 0);
+    expect(find.text('3 photos saved'), findsOneWidget);
+  });
+}

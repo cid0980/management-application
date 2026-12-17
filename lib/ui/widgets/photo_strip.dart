@@ -11,6 +11,7 @@ import '../../data/photo_uploader.dart';
 import '../../data/shop_photos.dart';
 import 'photo_viewer.dart';
 import 'shop_photo_image.dart';
+import 'shots_camera.dart';
 import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../theme/form_look.dart';
@@ -274,6 +275,13 @@ class _PhotoStripState extends State<PhotoStrip> {
     );
     if (camera == null || !mounted) return;
     if (!camera && into == null) return _addMany(uploader);
+    // The app's own camera, kept open: this place and the empty ones after
+    // it, one shot after another. Falls back to one photo when it cannot
+    // open.
+    if (camera && uploader.shootsInARow && await _shootInARow(uploader, into)) {
+      return;
+    }
+    if (!mounted) return;
     _into = into?.name;
     try {
       final url = await uploader.pickAndUpload(
@@ -312,6 +320,104 @@ class _PhotoStripState extends State<PhotoStrip> {
         });
       }
     }
+  }
+
+  /// The camera kept open from [from] (an empty named place) or, without
+  /// it, from the first empty named place: each empty named place after it
+  /// in turn, then ordinary photos up to [kMaxPhotosAtOnce]. Each photo is
+  /// on the record as soon as it is up. False when the camera did not open
+  /// or there is only one place to fill.
+  Future<bool> _shootInARow(PhotoUploader uploader, NamedPhoto? from) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final l10n = context.l10n;
+    final named = widget.named;
+    final start = from == null
+        ? 0
+        : named.indexWhere((n) => n.name == from.name).clamp(0, named.length);
+    final places = [
+      for (var k = start; k < named.length; k++)
+        if (!isShopPhoto(named[k].url)) named[k],
+    ];
+    final shown = widget.photos
+        .where((p) => isShopPhoto(p) && !named.any((n) => n.url == p))
+        .length;
+    final free = widget.onAdd == null
+        ? 0
+        : (kMaxPhotosAtOnce - places.length).clamp(0, kMaxPhotosAtOnce);
+    final labels = [
+      for (final p in places) p.label,
+      for (var k = 0; k < free; k++) l10n.photoNumbered('${shown + k + 1}'),
+    ];
+    if (labels.length < 2) return false;
+    final guides = [
+      for (final p in places) guideForSlot(p.name),
+      for (var k = 0; k < free; k++) ShotGuide.any,
+    ];
+    void show(PhotoStage stage, double? fraction) {
+      if (mounted) {
+        setState(() {
+          _stage = stage;
+          _fraction = fraction;
+        });
+      }
+    }
+
+    var saved = 0;
+    var count = 0;
+    try {
+      final sent = await shootAndSend(
+        context,
+        uploader,
+        labels: labels,
+        guides: guides,
+        numbered: false,
+        onProgress: show,
+        onStart: (n) {
+          count++;
+          if (mounted) {
+            setState(() {
+              _into = n < places.length ? places[n].name : null;
+              _stage = PhotoStage.shrinking;
+              _fraction = null;
+            });
+          }
+        },
+        onEach: (n, url) async {
+          show(PhotoStage.saving, null);
+          await (n < places.length ? places[n].onAdd : widget.onAdd!)(url);
+          saved++;
+        },
+      );
+      if (sent == null) return false;
+      if (saved > 0) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              saved == 1 ? l10n.photoSaved : l10n.photosSaved(saved),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      final reason = ruleTextIn(lang, plainError(e));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            saved > 0 ? l10n.photosSavedSome(saved, count, reason) : reason,
+          ),
+        ),
+      );
+    } finally {
+      _into = null;
+      if (mounted) {
+        setState(() {
+          _stage = null;
+          _fraction = null;
+        });
+      }
+    }
+    return true;
   }
 
   /// Several photos from the gallery, sent one after another. Each is put

@@ -7800,6 +7800,61 @@ class AppLocalizationsHi extends AppLocalizations {
   String get leaveFormYes => 'छोड़ें';
 
   @override
+  String shotsNext(String number, String total, String name) {
+    return '$total में से फ़ोटो $number: $name';
+  }
+
+  @override
+  String get shotsTake => 'फ़ोटो लें';
+
+  @override
+  String get shotsSkip => 'छोड़ें';
+
+  @override
+  String get shotsClose => 'हो गया';
+
+  @override
+  String shotsTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फ़ोटो ली गईं',
+      one: '1 फ़ोटो ली गई',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsNoCamera => 'कैमरा नहीं खुला। फ़ोन का अपना कैमरा इस्तेमाल करने के लिए इसे बंद करें।';
+
+  @override
+  String get shotGuideFront => 'फ़ोन का आगे का हिस्सा दिखाएँ';
+
+  @override
+  String get shotGuideTurnOver => 'फ़ोन को पलटें';
+
+  @override
+  String get shotGuideLeft => 'फ़ोन घुमाकर उसका बायाँ किनारा दिखाएँ';
+
+  @override
+  String get shotGuideRight => 'फ़ोन घुमाकर उसका दायाँ किनारा दिखाएँ';
+
+  @override
+  String get shotGuideEdges => 'फ़ोन झुकाकर उसका ऊपर और नीचे का किनारा दिखाएँ';
+
+  @override
+  String get shotGuideCardFront => 'पहचान पत्र का आगे का हिस्सा दिखाएँ';
+
+  @override
+  String get shotGuideCardTurnOver => 'पहचान पत्र को पलटें';
+
+  @override
+  String get shotGuideFace => 'कैमरा बेचने वाले के चेहरे की ओर करें';
+
+  @override
+  String get shotGuideAny => 'अगली फ़ोटो के लिए तैयार हो जाएँ';
+
+  @override
   String get punchNotReadyTitle => 'पंच अभी तैयार नहीं है';
 
   @override

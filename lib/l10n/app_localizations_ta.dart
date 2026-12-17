@@ -7930,6 +7930,61 @@ class AppLocalizationsTa extends AppLocalizations {
   String get leaveFormYes => 'வெளியேறு';
 
   @override
+  String shotsNext(String number, String total, String name) {
+    return '$total படங்களில் ${number}வது: $name';
+  }
+
+  @override
+  String get shotsTake => 'படம் எடு';
+
+  @override
+  String get shotsSkip => 'தவிர்';
+
+  @override
+  String get shotsClose => 'முடிந்தது';
+
+  @override
+  String shotsTaken(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count படங்கள் எடுக்கப்பட்டன',
+      one: '1 படம் எடுக்கப்பட்டது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsNoCamera => 'கேமரா திறக்கவில்லை. போனின் சொந்த கேமராவைப் பயன்படுத்த இதை மூடவும்.';
+
+  @override
+  String get shotGuideFront => 'போனின் முன் பக்கத்தைக் காட்டவும்';
+
+  @override
+  String get shotGuideTurnOver => 'போனைத் திருப்பவும்';
+
+  @override
+  String get shotGuideLeft => 'இடது பக்கம் தெரியும்படி போனைத் திருப்பவும்';
+
+  @override
+  String get shotGuideRight => 'வலது பக்கம் தெரியும்படி போனைத் திருப்பவும்';
+
+  @override
+  String get shotGuideEdges => 'மேல், கீழ் விளிம்புகள் தெரியும்படி போனைச் சாய்க்கவும்';
+
+  @override
+  String get shotGuideCardFront => 'அடையாள அட்டையின் முன் பக்கத்தைக் காட்டவும்';
+
+  @override
+  String get shotGuideCardTurnOver => 'அடையாள அட்டையைத் திருப்பவும்';
+
+  @override
+  String get shotGuideFace => 'விற்பவரின் முகத்தை நோக்கி கேமராவைப் பிடிக்கவும்';
+
+  @override
+  String get shotGuideAny => 'அடுத்த படத்துக்குத் தயாராகவும்';
+
+  @override
   String get punchNotReadyTitle => 'பஞ்ச் இன்னும் தயாராகவில்லை';
 
   @override

@@ -9492,6 +9492,82 @@
   "@leaveFormYes": {
     "description": "UI text"
   },
+  "shotsNext": "Photo {number} of {total}: {name}",
+  "@shotsNext": {
+    "description": "UI text",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsTake": "Take photo",
+  "@shotsTake": {
+    "description": "UI text"
+  },
+  "shotsSkip": "Skip",
+  "@shotsSkip": {
+    "description": "UI text"
+  },
+  "shotsClose": "Done",
+  "@shotsClose": {
+    "description": "UI text"
+  },
+  "shotsTaken": "{count, plural, =1{1 photo taken} other{{count} photos taken}}",
+  "@shotsTaken": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsNoCamera": "The camera did not open. Close this to use the phone's own camera.",
+  "@shotsNoCamera": {
+    "description": "UI text"
+  },
+  "shotGuideFront": "Show the front of the phone",
+  "@shotGuideFront": {
+    "description": "UI text"
+  },
+  "shotGuideTurnOver": "Turn the phone over",
+  "@shotGuideTurnOver": {
+    "description": "UI text"
+  },
+  "shotGuideLeft": "Turn the phone to show its left side",
+  "@shotGuideLeft": {
+    "description": "UI text"
+  },
+  "shotGuideRight": "Turn the phone to show its right side",
+  "@shotGuideRight": {
+    "description": "UI text"
+  },
+  "shotGuideEdges": "Tip the phone to show its top and bottom",
+  "@shotGuideEdges": {
+    "description": "UI text"
+  },
+  "shotGuideCardFront": "Show the front of the ID card",
+  "@shotGuideCardFront": {
+    "description": "UI text"
+  },
+  "shotGuideCardTurnOver": "Turn the ID card over",
+  "@shotGuideCardTurnOver": {
+    "description": "UI text"
+  },
+  "shotGuideFace": "Point the camera at the seller's face",
+  "@shotGuideFace": {
+    "description": "UI text"
+  },
+  "shotGuideAny": "Line up the next photo",
+  "@shotGuideAny": {
+    "description": "UI text"
+  },
   "punchNotReadyTitle": "Punching is not ready yet",
   "@punchNotReadyTitle": {
     "description": "UI text"

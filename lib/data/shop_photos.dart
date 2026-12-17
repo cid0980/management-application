@@ -163,6 +163,13 @@ class FirebasePhotoUploader implements PhotoUploader {
     return files.length;
   }
 
+  @override
+  bool get shootsInARow => true;
+
+  @override
+  Future<String?> uploadTaken(XFile file, {PhotoProgress? onProgress}) =>
+      _send(file, camera: true, onProgress: onProgress);
+
   /// Shrinks one chosen photo and puts it in the shop's storage.
   Future<String> _send(
     XFile file, {
