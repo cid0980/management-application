@@ -29,6 +29,36 @@ bool isPsfLabelPrinter(String name) {
   return n.startsWith('PSF20') || n.startsWith('SRS20');
 }
 
+/// Whether a printer is a Seznik Josh (LD0801-...), by its Bluetooth name.
+bool isSeznikPrinter(String name) => name.toUpperCase().startsWith('LD0801');
+
+/// One Seznik message: `1F`, command, length, data, check byte (0x11E less
+/// the sum of the others; Bluetooth capture, 17 Dec).
+List<int> seznikMessage(int cmd, [List<int> data = const []]) {
+  final m = [0x1F, cmd, data.length, ...data];
+  return [...m, (0x11E - m.fold<int>(0, (a, b) => a + b)) & 0xFF];
+}
+
+/// Darkness (the Josh says its most is 15) and speed (1 slowest, 5 fastest)
+/// of the test label in Seznik's own app. Slow and dark prints sharpest; its
+/// everyday prints are 10 and 3.
+const int kSeznikDarkness = 14;
+const int kSeznikSpeed = 1;
+
+/// The start of a Seznik job: darkness, speed, gap labels, the head's width
+/// in bytes and the picture's height in dots. The height goes in one byte
+/// (31 mm); how a taller one is sent was not seen, so it is left out.
+List<int> seznikStart(int heightDots, {int headBytes = kHeadBytes}) => [
+  ...seznikMessage(0x43, [kSeznikDarkness]),
+  ...seznikMessage(0x44, [kSeznikSpeed]),
+  ...seznikMessage(0x42, [2]),
+  ...seznikMessage(0x27, [headBytes]),
+  if (heightDots <= 0xFF) ...seznikMessage(0x26, [heightDots]),
+];
+
+/// The end of a Seznik job. Without it the sticker stopped half out.
+List<int> seznikEnd() => seznikMessage(0x28);
+
 /// Print head width of a 58 mm printer: 48 mm, 384 dots, 48 bytes a row.
 const int kHeadBytes = 48;
 
@@ -67,6 +97,7 @@ List<int> escposSticker({
   int leftDots = 0,
   int headBytes = kHeadBytes,
   bool psf = false,
+  bool seznik = false,
 }) {
   final out = BytesBuilder();
   // Where the sticker's first byte column lands on the head (may be < 0).
@@ -83,6 +114,7 @@ List<int> escposSticker({
   if (psf) out.add(kPsfHeader);
   for (var c = 0; c < (copies < 1 ? 1 : copies); c++) {
     if (!psf) out.add([0x1B, 0x40]); // ESC @: start clean
+    if (seznik) out.add(seznikStart(heightDots, headBytes: headBytes));
     // GS v 0: the PSF-20 gets the whole picture in one block, as its maker's
     // app sends it; others in bands of [kBandRows] rows (an ESC/POS printer
     // with a small memory answered "Buffer Overflow" to big ones).
@@ -117,6 +149,8 @@ List<int> escposSticker({
     }
     // PSF-20: ESC i after every sticker, its maker's "go to next label".
     if (psf) out.add([0x1B, 0x69]);
+    // Seznik Josh: its app's end of job.
+    if (seznik) out.add(seznikEnd());
   }
   return out.toBytes();
 }

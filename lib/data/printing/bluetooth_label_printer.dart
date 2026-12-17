@@ -333,6 +333,7 @@ Future<List<int>> stickerBytes(
       // The PSF-20 gets exactly what its maker's app sends (Bluetooth
       // capture, 12 Dec): header, pause, one picture block, ESC i.
       psf: isPsfLabelPrinter(prefs.name),
+      seznik: isSeznikPrinter(prefs.name),
     ),
   };
 }
