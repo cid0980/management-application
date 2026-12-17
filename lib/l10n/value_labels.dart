@@ -98,6 +98,8 @@ const Map<String, (String, String)> _values = {
   'Pattern': ('பேட்டர்ன்', 'पैटर्न'),
   'Fingerprint': ('கைரேகை', 'फ़िंगरप्रिंट'),
   'Face Unlock': ('முக அன்லாக்', 'फ़ेस अनलॉक'),
+  // kLockUnchecked: a phone that came in dead or with no display.
+  "Can't check now": ('இப்போது பார்க்க முடியாது', 'अभी नहीं देख सकते'),
   // Hand-over checks (kDefaultPreDeliveryChecklist)
   'Display OK': ('டிஸ்ப்ளே சரி', 'डिस्प्ले ठीक'),
   'Touch working across the screen': (

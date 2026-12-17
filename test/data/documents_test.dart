@@ -133,6 +133,36 @@ void main() {
     expect(pages(three), 3);
   });
 
+  test('a very full job card keeps the signature at its foot', () async {
+    // Counted, as the words in a PDF are glyph numbers: every term past the
+    // page's end must add its own texts and take none of the others away.
+    Future<int> texts(int terms) async {
+      final bytes = await buildJobCardPdf(
+        order: order,
+        shop: _shop,
+        terms: [for (var i = 0; i < terms; i++) 'No warranty on water'],
+      );
+      final raw = latin1.decode(bytes);
+      var count = 0;
+      for (final m in RegExp(r'stream\r?\n').allMatches(raw)) {
+        if (raw.substring(0, m.start).endsWith('end')) continue;
+        final end = raw.indexOf('endstream', m.end);
+        try {
+          final body = latin1.decode(zlib.decode(bytes.sublist(m.end, end)));
+          count += RegExp(r'\bTJ\b').allMatches(body).length;
+        } on FormatException {
+          continue;
+        }
+      }
+      return count;
+    }
+
+    final one = await texts(1);
+    final each = await texts(2) - one;
+    expect(each, greaterThan(0));
+    expect(await texts(40), one + 39 * each);
+  });
+
   test('the job card builds, with and without the lock code', () async {
     expect(
       _isPdf(

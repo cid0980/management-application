@@ -16352,6 +16352,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get showLess;
+
+  /// No description provided for @repWorksQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Does the phone work?'**
+  String get repWorksQ;
+
+  /// No description provided for @repWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Works'**
+  String get repWorks;
+
+  /// No description provided for @repWorksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns on and the display shows'**
+  String get repWorksHint;
+
+  /// No description provided for @repNoDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'No display'**
+  String get repNoDisplay;
+
+  /// No description provided for @repNoDisplayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns on, but nothing to see'**
+  String get repNoDisplayHint;
+
+  /// No description provided for @repDead.
+  ///
+  /// In en, this message translates to:
+  /// **'Dead'**
+  String get repDead;
+
+  /// No description provided for @repDeadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not turn on'**
+  String get repDeadHint;
+
+  /// No description provided for @repAfterPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand and model open after you pick one.'**
+  String get repAfterPick;
+
+  /// No description provided for @repNotSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure'**
+  String get repNotSure;
+
+  /// No description provided for @repModelNotSure.
+  ///
+  /// In en, this message translates to:
+  /// **'model not sure'**
+  String get repModelNotSure;
+
+  /// No description provided for @repSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See'**
+  String get repSee;
+
+  /// No description provided for @repEarlierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier repairs'**
+  String get repEarlierTitle;
+
+  /// No description provided for @repDeadReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Dead when received'**
+  String get repDeadReceived;
+
+  /// No description provided for @repNoDisplayReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'No display when received'**
+  String get repNoDisplayReceived;
+
+  /// No description provided for @repNotTestedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The job card will say other parts were not tested'**
+  String get repNotTestedNote;
+
+  /// No description provided for @repWhatWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get repWhatWrong;
+
+  /// No description provided for @repHowLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'How is it locked?'**
+  String get repHowLocked;
+
+  /// No description provided for @repCodeIfTold.
+  ///
+  /// In en, this message translates to:
+  /// **'Code, if the customer tells you'**
+  String get repCodeIfTold;
+
+  /// No description provided for @repPhotosNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Front and back are needed: the phone cannot be tested.'**
+  String get repPhotosNeeded;
+
+  /// No description provided for @repPhotoFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get repPhotoFront;
+
+  /// No description provided for @repPhotoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get repPhotoBack;
+
+  /// No description provided for @repToldQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you tell the customer?'**
+  String get repToldQ;
+
+  /// No description provided for @repAdvanceHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How the advance was paid'**
+  String get repAdvanceHow;
+
+  /// No description provided for @repLeftToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to pay'**
+  String get repLeftToPay;
+
+  /// No description provided for @repForShop.
+  ///
+  /// In en, this message translates to:
+  /// **'For the shop'**
+  String get repForShop;
+
+  /// No description provided for @repCostsProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs and profit'**
+  String get repCostsProfit;
+
+  /// No description provided for @repCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get repCosts;
+
+  /// No description provided for @repCameInDead.
+  ///
+  /// In en, this message translates to:
+  /// **'Came in dead'**
+  String get repCameInDead;
+
+  /// No description provided for @repCameInNoDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Came in with no display'**
+  String get repCameInNoDisplay;
+
+  /// No description provided for @repAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get repAdd;
+
+  /// No description provided for @repFillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the details'**
+  String get repFillTitle;
+
+  /// No description provided for @repBeforeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you mark it Ready'**
+  String get repBeforeReady;
+
+  /// No description provided for @repTypeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it in'**
+  String get repTypeIn;
+
+  /// No description provided for @repReadyAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark it Ready anyway'**
+  String get repReadyAnyway;
+
+  /// No description provided for @repFoundAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Found after it turned on'**
+  String get repFoundAfter;
+
+  /// No description provided for @repFoundAfterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Another fault? Add it here and ask the customer before the price goes up.'**
+  String get repFoundAfterNote;
+
+  /// No description provided for @repAddFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a fault'**
+  String get repAddFault;
+
+  /// No description provided for @repNewPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'New price, if it changes'**
+  String get repNewPrice;
+
+  /// No description provided for @repPriceWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'A new price waits for the customer: the job moves to Awaiting Customer Approval.'**
+  String get repPriceWaits;
+
+  /// No description provided for @repPickFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what else is wrong'**
+  String get repPickFault;
+
+  /// No description provided for @repFaultAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the job'**
+  String get repFaultAdded;
+
+  /// No description provided for @repAskCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the customer'**
+  String get repAskCustomer;
+
+  /// No description provided for @repCameInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'When it came in'**
+  String get repCameInAs;
+
+  /// No description provided for @repLastRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Last repair: {what}'**
+  String repLastRepair(String what);
+
+  /// No description provided for @repStillMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still missing: {list}'**
+  String repStillMissing(String list);
+
+  /// No description provided for @repCostsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs {amount}'**
+  String repCostsOnly(String amount);
+
+  /// No description provided for @repCostsAndProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs {costs} · profit {profit}'**
+  String repCostsAndProfit(String costs, String profit);
+
+  /// No description provided for @tourRepairWorksT.
+  ///
+  /// In en, this message translates to:
+  /// **'Does the phone work?'**
+  String get tourRepairWorksT;
+
+  /// No description provided for @tourRepairWorksB.
+  ///
+  /// In en, this message translates to:
+  /// **'Works, No display or Dead. A dead phone is asked for less, and the job card says what could not be tested. Works also gives a code: type it on the laptop and the phone\'s details fill in by themselves.'**
+  String get tourRepairWorksB;
+
+  /// No description provided for @repDraftsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this phone'**
+  String get repDraftsOnly;
+
+  /// No description provided for @repDraftFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get repDraftFinish;
+
+  /// No description provided for @repDraftNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone not filled in yet'**
+  String get repDraftNoPhone;
+
+  /// No description provided for @repDraftReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is filled. Open it and save.'**
+  String get repDraftReady;
+
+  /// No description provided for @repDraftKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as a draft. Find it on Repairs.'**
+  String get repDraftKept;
+
+  /// No description provided for @repNoDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'No drafts'**
+  String get repNoDrafts;
+
+  /// No description provided for @repKeepDraftQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish this repair later?'**
+  String get repKeepDraftQ;
+
+  /// No description provided for @repKeepDraftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A draft waits on the Repairs page, only on this phone.'**
+  String get repKeepDraftBody;
+
+  /// No description provided for @tourRepairDraftT.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish later'**
+  String get tourRepairDraftT;
+
+  /// No description provided for @tourRepairDraftB.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Repairs, as many as you need.'**
+  String get tourRepairDraftB;
+
+  /// No description provided for @repDraftsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 draft} other{{count} drafts}}'**
+  String repDraftsCount(int count);
+
+  /// No description provided for @lapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check with the laptop'**
+  String get lapTitle;
+
+  /// No description provided for @lapCodeEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Code ends in {time}'**
+  String lapCodeEnds(String time);
+
+  /// No description provided for @lapStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Type this code on the laptop'**
+  String get lapStep1;
+
+  /// No description provided for @lapStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Unlock the phone'**
+  String get lapStep2;
+
+  /// No description provided for @lapStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Plug it in'**
+  String get lapStep3;
+
+  /// No description provided for @lapSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get lapSkip;
+
+  /// No description provided for @lapCarryOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry on with form'**
+  String get lapCarryOn;
+
+  /// No description provided for @lapClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get lapClose;
+
+  /// No description provided for @lapAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting a code…'**
+  String get lapAsking;
+
+  /// No description provided for @lapChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Laptop is checking…'**
+  String get lapChecking;
+
+  /// No description provided for @lapCheckingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry on, or keep it as a draft and do other work'**
+  String get lapCheckingNote;
+
+  /// No description provided for @lapCarryOnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry on with the form'**
+  String get lapCarryOnNote;
+
+  /// No description provided for @lapCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String lapCode(String code);
+
+  /// No description provided for @lapTypeIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it on the laptop · {time}'**
+  String lapTypeIt(String time);
+
+  /// No description provided for @lapOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get lapOpen;
+
+  /// No description provided for @lapRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone read'**
+  String get lapRead;
+
+  /// No description provided for @lapFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 box filled in} other{{count} boxes filled in}}'**
+  String lapFilled(int count);
+
+  /// No description provided for @lapNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone not read'**
+  String get lapNotRead;
+
+  /// No description provided for @lapFillBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the boxes below'**
+  String get lapFillBelow;
+
+  /// No description provided for @lapFillFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the brand and model on the first step'**
+  String get lapFillFirst;
+
+  /// No description provided for @lapExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Code expired'**
+  String get lapExpired;
+
+  /// No description provided for @lapExpiredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your form is kept'**
+  String get lapExpiredNote;
+
+  /// No description provided for @lapNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'New code'**
+  String get lapNewCode;
+
+  /// No description provided for @lapNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer. Check the internet and try again.'**
+  String get lapNoInternet;
+
+  /// No description provided for @lapNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The laptop check did not work. Try again, or skip it.'**
+  String get lapNoCode;
+
+  /// No description provided for @lapMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured'**
+  String get lapMeasured;
+
+  /// No description provided for @lapSays.
+  ///
+  /// In en, this message translates to:
+  /// **'The laptop read {value}'**
+  String lapSays(String value);
+
+  /// No description provided for @lapUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get lapUse;
+
+  /// No description provided for @lapStillT.
+  ///
+  /// In en, this message translates to:
+  /// **'The laptop is still checking'**
+  String get lapStillT;
+
+  /// No description provided for @lapStillB.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand and model are not here yet, so the job cannot be saved. Everything you typed is kept.'**
+  String get lapStillB;
+
+  /// No description provided for @lapTypeMyself.
+  ///
+  /// In en, this message translates to:
+  /// **'Type brand and model myself'**
+  String get lapTypeMyself;
+
+  /// No description provided for @lapWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait here'**
+  String get lapWait;
+
+  /// No description provided for @lapPhoneWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone works'**
+  String get lapPhoneWorks;
+
+  /// No description provided for @lapDraftChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Laptop checking'**
+  String get lapDraftChecking;
+
+  /// No description provided for @lapNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone not read yet'**
+  String get lapNotYet;
+
+  /// No description provided for @lapIsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s phone is read'**
+  String lapIsRead(String name);
+
+  /// No description provided for @lapIsReadNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is read'**
+  String get lapIsReadNoName;
 }
 
 class _AppLocalizationsDelegate

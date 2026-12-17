@@ -19,11 +19,13 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'app/auth_state.dart';
+import 'app/checkup_watch.dart';
 import 'app/router.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'data/checkup_client.dart';
 import 'data/customer_repository.dart';
 import 'data/firestore_paths.dart';
 import 'data/firestore_customer_repository.dart';
@@ -68,6 +70,7 @@ import 'firebase_options.dart';
 import 'domain/devices/tac_registry.dart';
 import 'domain/labels/label_target.dart';
 import 'ui/shell/keyboard_release.dart';
+import 'ui/shell/phone_read_notice.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/tour/app_tour.dart';
 import 'data/demo_stores.dart';
@@ -323,8 +326,13 @@ class _LocalizedApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
       // A tap on empty space, or the keyboard closing, lets go of the box.
-      builder: (context, child) =>
-          KeyboardRelease(child: child ?? const SizedBox.shrink()),
+      // Over every page: a phone the laptop has read while its form waits.
+      builder: (context, child) => KeyboardRelease(
+        child: PhoneReadNotice(
+          page: () => router.routerDelegate.navigatorKey.currentContext,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
     );
   }
 }
@@ -367,6 +375,8 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   late final SecondHandRepository _secondHand;
   late final CustomerRepository _customers;
   late final ServiceRepository _service;
+  late final CheckupWatch _checkups;
+  final _noCheckups = CheckupWatch();
   late final ProductRepository _products;
   late final EnquiryRepository _enquiries;
   late final TaskRepository _tasks;
@@ -496,6 +506,16 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     _products = scope == null
         ? InMemoryProductStore(seed: const [])
         : FirestoreProductStore(scope: scope);
+
+    // The laptop checks of this shop (app/checkup_watch.dart).
+    _checkups = CheckupWatch(
+      client: scope == null
+          ? null
+          : CheckupClient(
+              idToken: () async =>
+                  FirebaseAuth.instance.currentUser?.getIdToken(),
+            ),
+    );
 
     _enquiries = scope == null
         ? InMemoryEnquiryStore(seed: const [])
@@ -628,6 +648,8 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   void dispose() {
     // Before the stores it listens to.
     _pendingBills.dispose();
+    _checkups.dispose();
+    _noCheckups.dispose();
     _settings.dispose();
     _secondHand.dispose();
     _customers.dispose();
@@ -713,6 +735,10 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           // The phone's home-screen widget (data/shop_widget.dart).
           Provider<ShopWidget>.value(value: const ShopWidget()),
           ChangeNotifierProvider<RecentRecords>.value(value: _recent),
+          // A tour must not start a real check.
+          ChangeNotifierProvider<CheckupWatch>.value(
+            value: d == null ? _checkups : _noCheckups,
+          ),
           // A tour's half-typed forms are not kept as drafts.
           if (d != null) Provider<DraftStore>.value(value: d.drafts),
         ],

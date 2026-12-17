@@ -66,7 +66,14 @@ abstract class DraftStore {
   Future<FormDraft?> read(String key);
   Future<void> write(String key, Map<String, Object?> values);
   Future<void> clear(String key);
+
+  /// Every draft whose key starts with [prefix], the newest first.
+  Future<List<FormDraft>> list(String prefix);
 }
+
+/// The order [DraftStore.list] answers in.
+int newestDraftFirst(FormDraft a, FormDraft b) =>
+    (b.savedAt ?? DateTime(0)).compareTo(a.savedAt ?? DateTime(0));
 
 /// For tests and for the first run, before `shared_preferences` is reachable.
 class InMemoryDraftStore implements DraftStore {
@@ -88,4 +95,10 @@ class InMemoryDraftStore implements DraftStore {
 
   @override
   Future<void> clear(String key) async => _drafts.remove(key);
+
+  @override
+  Future<List<FormDraft>> list(String prefix) async => [
+    for (final d in _drafts.values)
+      if (d.key.startsWith(prefix)) d,
+  ]..sort(newestDraftFirst);
 }

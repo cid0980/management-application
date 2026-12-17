@@ -9,6 +9,7 @@
 /// here: the pages hide costs from staff, and a sticker is read by anyone.
 library;
 
+import '../service/intake_condition.dart' show kLockUnchecked;
 import '../inventory/second_hand_device.dart';
 import '../service/service_order.dart';
 import 'sticker_layout.dart';
@@ -60,6 +61,8 @@ Map<StickerField, String> repairStickerDetails(ServiceOrder o) => _filled({
 String _lock(ServiceOrder o) {
   if (o.lockType.isEmpty || o.lockType == 'None') return '';
   final value = o.lockValue.trim();
+  // Nobody could try it: nothing to say on the sticker yet.
+  if (value.isEmpty && o.lockType == kLockUnchecked) return '';
   return value.isEmpty ? o.lockType : value;
 }
 

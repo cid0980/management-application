@@ -833,3 +833,5 @@ For **every bug** you fixed:
 | Adding one word to a translation file through a JSON load-and-save rewrote about 430 lines of it (caught in the diff, undone) | §10 add lines, never load-and-save the whole file |
 | A border drawn round a sticker's parts took every tap, so nothing inside it could be edited | §15 a frame is only its line |
 | A repair's problem printed on one line however tall its box, shrunk until nobody could read it | §15 let sentences wrap |
+| A full job card (long notes, many checks, long terms) printed without the customer's signature: what ran past the page was dropped with no error | §15 render the fullest real document and look at its foot; shrink the body, never lose the signature |
+| One shared draft for every new repair: starting a second one brought back the first, so only one could wait, and its dates, visit and enquiry were forgotten | §5 one draft per form started, listed where the records are; keep the links and dates with it |

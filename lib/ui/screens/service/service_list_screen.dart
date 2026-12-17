@@ -16,6 +16,7 @@ import '../../../domain/labels/intake_prefill.dart';
 import '../../../domain/service/order_list.dart';
 import '../../../domain/service/order_state.dart';
 import '../../../domain/service/service_order.dart';
+import 'repair_drafts.dart';
 import 'service_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/display_labels.dart';
@@ -185,6 +186,7 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            const RepairDraftsLine(),
             if (rows.isEmpty)
               EmptyState(
                 icon: _query.isEmpty

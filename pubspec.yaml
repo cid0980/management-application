@@ -82,6 +82,9 @@ dependencies:
   # sign-in page and after a sale. Already pulled in by another package;
   # named here because the app now uses it itself.
   flutter_svg: ^2.3.3
+  # Calls to the phone checkup server (its own project). Already pulled in by
+  # other packages; named here because the app now uses it itself.
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

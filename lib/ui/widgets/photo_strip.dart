@@ -47,7 +47,19 @@ class PhotoStrip extends StatefulWidget {
     this.slots = 4,
     this.keyPrefix = 'photo',
     this.title,
+    this.named = const [],
+    this.note,
+    this.required = false,
   });
+
+  /// Places of their own before the rest, each for one photo (Front, Back).
+  final List<NamedPhoto> named;
+
+  /// A line under the heading: why the photos are asked for.
+  final String? note;
+
+  /// A red * after the heading.
+  final bool required;
 
   /// The strip's heading; "Photos" when not given.
   final String? title;
@@ -72,10 +84,35 @@ class PhotoStrip extends StatefulWidget {
   State<PhotoStrip> createState() => _PhotoStripState();
 }
 
+/// A place for one particular photo: the phone's front, its back.
+class NamedPhoto {
+  const NamedPhoto({
+    required this.name,
+    required this.label,
+    required this.url,
+    required this.onAdd,
+    this.error,
+  });
+
+  /// For its key: `<keyPrefix>-<name>`.
+  final String name;
+  final String label;
+
+  /// Empty until there is one.
+  final String url;
+  final Future<void> Function(String url) onAdd;
+
+  /// Said in the place when a save was refused for it.
+  final String? error;
+}
+
 class _PhotoStripState extends State<PhotoStrip> {
   /// The upload under way, if any: its step and how far it has got.
   PhotoStage? _stage;
   double? _fraction;
+
+  /// The [NamedPhoto] being filled; null for an ordinary place.
+  String? _into;
 
   /// Which photo of a batch is going up (from 1), and how many there are.
   /// Null for a single photo.
@@ -87,12 +124,14 @@ class _PhotoStripState extends State<PhotoStrip> {
     final theme = Theme.of(context);
     final shown = [
       for (final p in widget.photos)
-        if (isShopPhoto(p)) p,
+        if (isShopPhoto(p) && !widget.named.any((n) => n.url == p)) p,
     ];
     final uploading = _stage != null;
-    final empty = (widget.slots - shown.length - (uploading ? 1 : 0)).clamp(
+    final here = uploading && _into == null;
+    final slots = widget.slots - widget.named.length;
+    final empty = (slots - shown.length - (here ? 1 : 0)).clamp(
       widget.onAdd == null || uploading ? 0 : 1,
-      widget.slots,
+      slots,
     );
     PhotoUploader? uploader;
     try {
@@ -106,8 +145,32 @@ class _PhotoStripState extends State<PhotoStrip> {
         uploader.isConfigured &&
         !uploading;
     final title = widget.title ?? l10n.photos;
+    final count =
+        shown.length + widget.named.where((n) => isShopPhoto(n.url)).length;
 
     final tiles = <Widget>[
+      for (final n in widget.named)
+        if (isShopPhoto(n.url))
+          _PhotoTile(
+            key: Key('${widget.keyPrefix}-${n.name}'),
+            url: n.url,
+            onRemove: widget.onRemove == null
+                ? null
+                : () => widget.onRemove!(n.url),
+          )
+        else if (uploading && _into == n.name)
+          _UploadingTile(
+            key: Key('${widget.keyPrefix}-uploading'),
+            stage: _stage!,
+            fraction: _fraction,
+          )
+        else
+          _EmptySlot(
+            key: Key('${widget.keyPrefix}-${n.name}-empty'),
+            label: n.label,
+            error: n.error,
+            onTap: canUpload ? () => _add(uploader!, into: n) : null,
+          ),
       for (final (i, url) in shown.indexed)
         _PhotoTile(
           key: Key('${widget.keyPrefix}-$i'),
@@ -116,7 +179,7 @@ class _PhotoStripState extends State<PhotoStrip> {
               ? null
               : () => widget.onRemove!(url),
         ),
-      if (uploading)
+      if (here)
         _UploadingTile(
           key: Key('${widget.keyPrefix}-uploading'),
           stage: _stage!,
@@ -137,13 +200,29 @@ class _PhotoStripState extends State<PhotoStrip> {
             Icon(SolarIconsOutline.camera, size: 20, color: context.look.ink),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                shown.isEmpty ? title : '$title · ${shown.length}',
+              child: Text.rich(
+                TextSpan(
+                  text: count == 0 ? title : '$title · $count',
+                  children: [
+                    if (widget.required)
+                      TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
+                  ],
+                ),
                 style: theme.textTheme.titleSmall,
               ),
             ),
           ],
         ),
+        if (widget.note case final note?) ...[
+          const SizedBox(height: 4),
+          Text(
+            note,
+            style: TextStyle(fontSize: 13, color: context.look.inkMuted),
+          ),
+        ],
         const SizedBox(height: 10),
         for (var i = 0; i < tiles.length; i += 2) ...[
           if (i > 0) const SizedBox(height: 10),
@@ -183,13 +262,19 @@ class _PhotoStripState extends State<PhotoStrip> {
     );
   }
 
-  Future<void> _add(PhotoUploader uploader) async {
+  /// [into]: the place this photo is for. One photo, so the gallery gives
+  /// one too.
+  Future<void> _add(PhotoUploader uploader, {NamedPhoto? into}) async {
     final messenger = ScaffoldMessenger.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final l10n = context.l10n;
-    final camera = await pickPhotoSource(context, many: kMaxPhotosAtOnce);
+    final camera = await pickPhotoSource(
+      context,
+      many: into == null ? kMaxPhotosAtOnce : 1,
+    );
     if (camera == null || !mounted) return;
-    if (!camera) return _addMany(uploader);
+    if (!camera && into == null) return _addMany(uploader);
+    _into = into?.name;
     try {
       final url = await uploader.pickAndUpload(
         camera: camera,
@@ -211,7 +296,7 @@ class _PhotoStripState extends State<PhotoStrip> {
             _fraction = null;
           });
         }
-        await widget.onAdd!(url);
+        await (into?.onAdd ?? widget.onAdd!)(url);
         messenger.showSnackBar(SnackBar(content: Text(l10n.photoSaved)));
       }
     } catch (e) {
@@ -219,6 +304,7 @@ class _PhotoStripState extends State<PhotoStrip> {
         SnackBar(content: Text(ruleTextIn(lang, plainError(e)))),
       );
     } finally {
+      _into = null;
       if (mounted) {
         setState(() {
           _stage = null;
@@ -496,9 +582,13 @@ class _PhotoTileState extends State<_PhotoTile> {
 
 /// Where a photo can go: dashed, with a camera when one can be added here.
 class _EmptySlot extends StatelessWidget {
-  const _EmptySlot({super.key, this.onTap});
+  const _EmptySlot({super.key, this.onTap, this.label, this.error});
 
   final VoidCallback? onTap;
+
+  /// What goes here, when it is not just any photo.
+  final String? label;
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -522,7 +612,7 @@ class _EmptySlot extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Text(
-                  can ? l10n.photoAdd : l10n.photoNoneYet,
+                  label ?? (can ? l10n.photoAdd : l10n.photoNoneYet),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -531,6 +621,18 @@ class _EmptySlot extends StatelessWidget {
                   ),
                 ),
               ),
+              if (error case final error?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                  child: Text(
+                    error,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
