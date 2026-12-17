@@ -92,6 +92,9 @@ class SecondHandDevice {
     this.batchId = '',
     this.addedByUid = '',
     this.addedByName = '',
+    this.cameIn = '',
+    this.notSure = const [],
+    this.checkupId = '',
     this.sellerPayments,
     this.purchasedAt,
     this.soldAt,
@@ -225,6 +228,18 @@ class SecondHandDevice {
   /// owner's phone can say "Suresh bought a phone". Empty on older records.
   final String addedByUid;
   final String addedByName;
+
+  /// Did the phone work when it was bought: `kIntakeWorks`, `kIntakeNoDisplay`
+  /// or `kIntakeDead` (intake_condition.dart, the same question as a repair).
+  /// Empty on a record from before it was asked.
+  final String cameIn;
+
+  /// Of 'model', 'ram' and 'rom', what nobody could tell on a phone that
+  /// could not be looked at.
+  final List<String> notSure;
+
+  /// The laptop check its details came from; empty when they were typed.
+  final String checkupId;
 
   bool get inBatch => batchId.isNotEmpty;
 
@@ -372,6 +387,9 @@ class SecondHandDevice {
     String? batchId,
     String? addedByUid,
     String? addedByName,
+    String? cameIn,
+    List<String>? notSure,
+    String? checkupId,
     DateTime? purchasedAt,
     DateTime? soldAt,
     DateTime? updatedAt,
@@ -419,6 +437,9 @@ class SecondHandDevice {
       batchId: batchId ?? this.batchId,
       addedByUid: addedByUid ?? this.addedByUid,
       addedByName: addedByName ?? this.addedByName,
+      cameIn: cameIn ?? this.cameIn,
+      notSure: notSure ?? this.notSure,
+      checkupId: checkupId ?? this.checkupId,
       sellerPayments: sellerPayments ?? this.sellerPayments,
       purchasedAt: purchasedAt ?? this.purchasedAt,
       soldAt: soldAt ?? this.soldAt,
@@ -479,6 +500,9 @@ class SecondHandDevice {
       batchId: _str(map['batchId']),
       addedByUid: _str(map['addedByUid']),
       addedByName: _str(map['addedByName']),
+      cameIn: _str(map['cameIn']),
+      notSure: _strings(map['notSure']),
+      checkupId: _str(map['checkupId']),
       sellerPayments: map['sellerPayments'] is Iterable
           ? [
               for (final e in map['sellerPayments'] as Iterable)
@@ -540,6 +564,8 @@ class SecondHandDevice {
     if (batchId.isNotEmpty) 'batchId': batchId,
     if (addedByUid.isNotEmpty) 'addedByUid': addedByUid,
     if (addedByName.isNotEmpty) 'addedByName': addedByName,
+    if (cameIn.isNotEmpty) ...{'cameIn': cameIn, 'notSure': notSure},
+    if (checkupId.isNotEmpty) 'checkupId': checkupId,
     if (sellerPayments != null)
       'sellerPayments': [for (final p in sellerPayments!) p.toMap()],
     kMoneyMonths: moneyMonths,

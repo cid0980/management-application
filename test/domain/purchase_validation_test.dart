@@ -4,6 +4,7 @@ import 'package:fm_shop/domain/inventory/purchase_costing.dart';
 import 'package:fm_shop/domain/inventory/purchase_validation.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/inventory/stock_state.dart';
+import 'package:fm_shop/domain/service/intake_condition.dart';
 
 /// A record that saves cleanly, which each test then breaks in one place.
 SecondHandDevice _good({
@@ -275,6 +276,69 @@ void main() {
     test('a save error is a print error too — one validator', () {
       final result = validateDeclaration(_good(photos: const []));
       expect(result.errors, contains('photos'));
+    });
+  });
+
+  group('a phone bought dead or with no display (owner, 2026-12-17)', () {
+    SecondHandDevice dead(String cameIn, List<String> notSure) => _good(
+      brand: 'Apple',
+      imei: '',
+      ram: '',
+      rom: '',
+    ).copyWith(model: '', cameIn: cameIn, notSure: notSure);
+
+    test('no IMEI or serial is needed, and Not sure is an answer', () {
+      for (final c in [kIntakeDead, kIntakeNoDisplay]) {
+        final r = validatePurchase(dead(c, ['model', 'ram', 'rom']));
+        expect(r.errors, isEmpty);
+      }
+    });
+
+    test('left empty is not an answer', () {
+      final r = validatePurchase(dead(kIntakeDead, const []));
+      expect(r.errors.keys, {'model', 'ram', 'rom'});
+    });
+
+    test('everything else is still needed', () {
+      final r = validatePurchase(
+        dead(kIntakeDead, ['model', 'ram', 'rom']).copyWith(
+          brand: '',
+          purchasePrice: 0,
+          photos: const [''],
+          sellerName: '',
+        ),
+      );
+      expect(
+        r.errors.keys,
+        containsAll(['brand', 'purchasePrice', 'photos', 'sellerName']),
+      );
+    });
+
+    test('a wrong IMEI is still refused', () {
+      final r = validatePurchase(
+        dead(kIntakeDead, ['model', 'ram', 'rom']).copyWith(imei: '1234'),
+      );
+      expect(r.errors, contains('imei'));
+    });
+
+    test('a working phone, or one from before the question, is as before', () {
+      for (final c in ['', kIntakeWorks]) {
+        final r = validatePurchase(dead(c, ['model', 'ram', 'rom']));
+        expect(
+          r.errors.keys,
+          containsAll(['model', 'ram', 'rom', 'imei', 'serial']),
+        );
+      }
+    });
+
+    test('it is kept on the record, and not written on others', () {
+      final d = dead(kIntakeDead, ['model']).copyWith(checkupId: 's1');
+      final back = SecondHandDevice.fromMap('x', d.toMap());
+      expect(
+        (back.cameIn, back.notSure.single, back.checkupId),
+        (kIntakeDead, 'model', 's1'),
+      );
+      expect(_good().toMap().keys, isNot(contains('cameIn')));
     });
   });
 }

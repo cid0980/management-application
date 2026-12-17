@@ -8,6 +8,7 @@
 library;
 
 import '../common/money.dart';
+import '../service/intake_condition.dart';
 import '../service/service_order.dart';
 import 'purchase_costing.dart';
 import 'second_hand_device.dart';
@@ -50,5 +51,27 @@ RepairCost? jobRepairCost(ServiceOrder job) {
     description: parts.isEmpty ? name : '$name: ${parts.join(', ')}',
     amount: amount,
     job: job.id,
+  );
+}
+
+/// [device] with what its repair [job] found out: a phone bought dead gets
+/// the model and IMEI that were read once it turned on. What the phone's own
+/// record already says is kept.
+SecondHandDevice withDetailsFromJob(
+  SecondHandDevice device,
+  ServiceOrder? job,
+) {
+  if (job == null || !isUntestable(device.cameIn)) return device;
+  final model = device.model.trim().isEmpty ? job.model.trim() : '';
+  final imei = device.imei.isEmpty ? job.imei : '';
+  return device.copyWith(
+    model: model.isEmpty ? null : model,
+    notSure: model.isEmpty
+        ? null
+        : [
+            for (final f in device.notSure)
+              if (f != 'model') f,
+          ],
+    imei: imei.isEmpty ? null : imei,
   );
 }

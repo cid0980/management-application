@@ -18,12 +18,17 @@
 /// phone down to its RAM and storage, its IMEI (and serial, on an iPhone),
 /// what was paid, what it will sell for, when it was bought, and a front
 /// photo.
+///
+/// A phone bought dead, or with nothing on its display, cannot be asked
+/// (owner, 2026-12-17): its IMEI and serial may be missing, and its model, RAM
+/// and storage may be "Not sure". Everything else is still needed.
 library;
 
 import 'condition_grade.dart';
 import 'imei.dart';
 import 'second_hand_device.dart';
 import '../common/phone.dart';
+import '../service/intake_condition.dart' show isUntestable;
 
 class ValidationResult {
   const ValidationResult(this.errors, this.warnings);
@@ -43,12 +48,20 @@ ValidationResult validatePurchase(SecondHandDevice d) {
   final warnings = <String, String>{};
 
   if (d.brand.trim().isEmpty) errors['brand'] = 'Brand is needed';
-  if (d.model.trim().isEmpty) errors['model'] = 'Model is needed';
+  final untestable = isUntestable(d.cameIn);
+  bool unknown(String field) => untestable && d.notSure.contains(field);
+  if (d.model.trim().isEmpty && !unknown('model')) {
+    errors['model'] = 'Model is needed';
+  }
   // Records from before RAM and storage were asked apart carry the old
   // one-box variant, and are not made invalid by this.
   if (d.variant.isEmpty) {
-    if (d.ram.trim().isEmpty) errors['ram'] = 'RAM is needed';
-    if (d.rom.trim().isEmpty) errors['rom'] = 'Storage (ROM) is needed';
+    if (d.ram.trim().isEmpty && !unknown('ram')) {
+      errors['ram'] = 'RAM is needed';
+    }
+    if (d.rom.trim().isEmpty && !unknown('rom')) {
+      errors['rom'] = 'Storage (ROM) is needed';
+    }
   }
   // A size, as the box prints it: 8GB, 128GB, 1TB.
   final size = RegExp(r'^\d{1,4}(\.\d)?\s?(MB|GB|TB)$', caseSensitive: false);
@@ -63,14 +76,16 @@ ValidationResult validatePurchase(SecondHandDevice d) {
     errors['batteryHealth'] = 'Battery health is 0 to 100%';
   }
   // An iPhone's serial is what Apple's own checks run on.
-  if (isApple(d.brand) && d.serial.trim().isEmpty) {
+  if (isApple(d.brand) && d.serial.trim().isEmpty && !untestable) {
     errors['serial'] = 'The serial number is needed for an iPhone';
   }
 
   // The IMEI is the handset's identity: without it a warranty claim, a
   // blacklist check and a scan all have nothing to go on.
   if (d.imei.isEmpty) {
-    errors['imei'] = 'IMEI is needed — take it off the phone, not the box';
+    if (!untestable) {
+      errors['imei'] = 'IMEI is needed — take it off the phone, not the box';
+    }
   } else if (!looksLikeImei(d.imei)) {
     errors['imei'] = 'An IMEI is 14 to 16 digits; this is ${d.imei.length}';
   } else if (d.imei.length == 15 && !passesLuhn(d.imei)) {
