@@ -16905,6 +16905,60 @@ abstract class AppLocalizations {
   /// **'Last repair: {what}'**
   String repLastRepair(String what);
 
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier repairs on this name: {count}'**
+  String repEarlierOnName(int count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Repair this phone again'**
+  String get repRepairAgain;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Parts used: {parts}'**
+  String repEarlierParts(String parts);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Charged ₹{amount}'**
+  String repEarlierCharged(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Notes: {notes}'**
+  String repEarlierNotes(String notes);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Same phone as {number}. Its old problems are ticked: untick what is fixed, add anything new and set the price.'**
+  String repAgainBanner(String number);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'These photos are from {number}. Take new ones, or keep them if you skip.'**
+  String repOldPhotos(String number);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Replace old photos'**
+  String get repReplaceOldPhotos;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Skip, keep them'**
+  String get repKeepOldPhotos;
+
   /// No description provided for @repStillMissing.
   ///
   /// In en, this message translates to:

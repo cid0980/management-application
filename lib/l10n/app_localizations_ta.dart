@@ -9944,6 +9944,45 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String repEarlierOnName(int count) {
+    return 'இந்தப் பெயரில் முந்தைய பழுதுகள்: $count';
+  }
+
+  @override
+  String get repRepairAgain => 'இதே போனை மீண்டும் பழுது பார்';
+
+  @override
+  String repEarlierParts(String parts) {
+    return 'பயன்படுத்திய பாகங்கள்: $parts';
+  }
+
+  @override
+  String repEarlierCharged(String amount) {
+    return 'வசூலித்தது ₹$amount';
+  }
+
+  @override
+  String repEarlierNotes(String notes) {
+    return 'குறிப்பு: $notes';
+  }
+
+  @override
+  String repAgainBanner(String number) {
+    return '$number இல் வந்த அதே போன். பழைய பிரச்சனைகள் தேர்வாகியுள்ளன: சரியானதை நீக்கி, புதியதைச் சேர்த்து, விலையை அமைக்கவும்.';
+  }
+
+  @override
+  String repOldPhotos(String number) {
+    return 'இந்தப் படங்கள் $number இலிருந்து வந்தவை. புதியவற்றை எடுக்கவும், தவிர்த்தால் இவையே இருக்கும்.';
+  }
+
+  @override
+  String get repReplaceOldPhotos => 'பழைய படங்களை மாற்று';
+
+  @override
+  String get repKeepOldPhotos => 'தவிர், இவையே இருக்கட்டும்';
+
+  @override
   String repStillMissing(String list) {
     return 'இன்னும் இல்லை: $list';
   }

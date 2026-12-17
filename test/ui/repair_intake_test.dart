@@ -392,6 +392,169 @@ void main() {
     expect(find.textContaining('SO-9'), findsOneWidget);
   });
 
+  group('the same phone back again', () {
+    // An earlier job on this customer's number, handed back and paid.
+    ServiceOrder earlier() => ServiceOrder(
+      id: 'old',
+      orderNumber: 'SO-9',
+      customerId: 'c-old',
+      customerName: 'Priya S',
+      customerPhone: '9876543210',
+      brand: 'Samsung',
+      model: 'Galaxy A16',
+      imei: '356789104523871',
+      lockType: 'PIN',
+      lockValue: '4821',
+      complaints: const ['Display broken'],
+      complaintNotes: 'Dropped in water',
+      photos: const ['fs://shops/s/photos/old/1.jpg'],
+      estimatedPrice: 2500,
+      finalPrice: 2500,
+      advancePaid: 500,
+      partsUsed: const [
+        PartUse(productId: 'p1', name: 'Display', quantity: 1, unitCost: 1200),
+      ],
+      status: 'Completed',
+      receivedAt: DateTime(2026, 2, 1),
+      completedAt: DateTime(2026, 2, 3),
+    );
+
+    testWidgets('the card says so; See shows what was wrong, what was done '
+        'and what it cost', (tester) async {
+      await show(tester, form, seed: [earlier()]);
+      await addCustomer(tester, 'service', phone: '9876543210');
+      expect(find.text('Earlier repairs on this name: 1'), findsOneWidget);
+      await tap(tester, 'earlier-repairs-see');
+      expect(find.textContaining('SO-9'), findsOneWidget);
+      expect(find.text('Notes: Dropped in water'), findsOneWidget);
+      expect(find.text('Parts used: Display × 1'), findsOneWidget);
+      expect(find.text('Charged ₹2,500'), findsOneWidget);
+      expect(k('earlier-again-old'), findsOneWidget);
+    });
+
+    testWidgets('Repair this phone again fills the phone, its lock and its '
+        'problems; the price is set fresh, the old photos kept on Skip, and '
+        'the earlier job is left exactly as it was', (tester) async {
+      final store = await show(
+        tester,
+        form,
+        seed: [earlier()],
+        photos: _Camera(),
+      );
+      final before = store.byId('old')!.toMap();
+      await addCustomer(tester, 'service', phone: '9876543210');
+      await tap(tester, 'earlier-repairs-see');
+      await tap(tester, 'earlier-again-old');
+      expect(k('repair-again-banner'), findsOneWidget);
+      await tap(tester, 'intake-works');
+      expect(
+        tester.widget<TextField>(k('service-brand')).controller!.text,
+        'Samsung',
+      );
+      expect(
+        tester.widget<TextField>(k('service-model')).controller!.text,
+        'Galaxy A16',
+      );
+      await tap(tester, 'step-1');
+      expect(
+        tester
+            .widget<FilterChip>(k('option-complaint-Display broken'))
+            .selected,
+        isTrue,
+      );
+      // A new problem as well as the old one.
+      await tap(tester, 'option-complaint-Not charging');
+      expect(k('old-photos-line'), findsOneWidget);
+      await tap(tester, 'old-photos-keep');
+      expect(k('old-photos-line'), findsNothing);
+      await tap(tester, 'step-2');
+      // Nothing of the old money comes over.
+      expect(
+        tester.widget<TextField>(k('service-estimatedPrice')).controller!.text,
+        isEmpty,
+      );
+      await type(tester, 'service-estimatedPrice', '900');
+      await tap(tester, 'service-save');
+
+      final fresh = store.orders.singleWhere((o) => o.id != 'old');
+      expect(fresh.previousOrderId, 'old');
+      expect(fresh.toMap()['previousOrderId'], 'old');
+      expect((fresh.brand, fresh.model, fresh.imei), (
+        'Samsung',
+        'Galaxy A16',
+        '356789104523871',
+      ));
+      expect((fresh.lockType, fresh.lockValue), ('PIN', '4821'));
+      expect(fresh.complaints, ['Display broken', 'Not charging']);
+      expect(fresh.photos, ['fs://shops/s/photos/old/1.jpg']);
+      expect(fresh.estimatedPrice, 900);
+      expect(fresh.advancePaid, 0);
+      expect(fresh.finalPrice, isNull);
+      expect(fresh.partsUsed, isEmpty);
+      expect(fresh.warrantyDays, 0);
+      expect(fresh.status, 'Received');
+      expect(fresh.orderNumber, isNot('SO-9'));
+      // The earlier job, its bill and its payments: untouched.
+      expect(store.byId('old')!.toMap(), before);
+    });
+
+    testWidgets('Replace old photos takes them off, so new ones are taken', (
+      tester,
+    ) async {
+      await show(tester, form, seed: [earlier()], photos: _Camera());
+      await addCustomer(tester, 'service', phone: '9876543210');
+      await tap(tester, 'earlier-repairs-see');
+      await tap(tester, 'earlier-again-old');
+      await tap(tester, 'intake-works');
+      await tap(tester, 'step-1');
+      await tap(tester, 'old-photos-replace');
+      expect(k('old-photos-line'), findsNothing);
+      final kept = (await drafts.list(kRepairDraftPrefix)).single;
+      expect(kept.values['photos'], isEmpty);
+      expect(kept.values['previousOrderId'], 'old');
+    });
+
+    testWidgets('editing a job only shows its earlier repairs: nothing to '
+        'repair again from there', (tester) async {
+      final now = ServiceOrder(
+        id: 'new',
+        orderNumber: 'SO-10',
+        customerPhone: '9876543210',
+        brand: 'Samsung',
+        model: 'Galaxy A16',
+        complaints: const ['Not charging'],
+        estimatedPrice: 900,
+        status: 'Received',
+        previousOrderId: 'old',
+        receivedAt: DateTime(2026, 3, 1),
+        expectedCompletionAt: DateTime(2026, 3, 4),
+      );
+      await show(
+        tester,
+        GreenWhiteForm(child: ServiceIntakeForm(existing: now)),
+        seed: [earlier(), now],
+      );
+      expect(k('earlier-repairs'), findsOneWidget);
+      expect(find.text('Earlier repairs on this name: 1'), findsNothing);
+      await tap(tester, 'earlier-repairs-see');
+      expect(k('earlier-again-old'), findsNothing);
+      expect(k('repair-again-banner'), findsNothing);
+    });
+
+    test('the link is kept with the job, and a job without one is written '
+        'as before', () {
+      const linked = ServiceOrder(id: 'x', previousOrderId: 'old');
+      expect(
+        ServiceOrder.fromMap('x', linked.toMap()).previousOrderId,
+        'old',
+      );
+      const plain = ServiceOrder(id: 'y');
+      expect(plain.toMap().containsKey('previousOrderId'), isFalse);
+      expect(ServiceOrder.fromMap('y', plain.toMap()).previousOrderId, '');
+      expect(linked.copyWith(status: 'Ready').previousOrderId, 'old');
+    });
+  });
+
   group('once it turns on', () {
     const page = ServiceDetailScreen(id: 'a');
 

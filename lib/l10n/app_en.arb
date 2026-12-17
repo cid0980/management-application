@@ -11027,6 +11027,72 @@
       }
     }
   },
+  "repEarlierOnName": "Earlier repairs on this name: {count}",
+  "@repEarlierOnName": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repRepairAgain": "Repair this phone again",
+  "@repRepairAgain": {
+    "description": "UI text"
+  },
+  "repEarlierParts": "Parts used: {parts}",
+  "@repEarlierParts": {
+    "description": "UI text",
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "repEarlierCharged": "Charged ₹{amount}",
+  "@repEarlierCharged": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repEarlierNotes": "Notes: {notes}",
+  "@repEarlierNotes": {
+    "description": "UI text",
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "repAgainBanner": "Same phone as {number}. Its old problems are ticked: untick what is fixed, add anything new and set the price.",
+  "@repAgainBanner": {
+    "description": "UI text",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "repOldPhotos": "These photos are from {number}. Take new ones, or keep them if you skip.",
+  "@repOldPhotos": {
+    "description": "UI text",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "repReplaceOldPhotos": "Replace old photos",
+  "@repReplaceOldPhotos": {
+    "description": "UI text"
+  },
+  "repKeepOldPhotos": "Skip, keep them",
+  "@repKeepOldPhotos": {
+    "description": "UI text"
+  },
   "repStillMissing": "Still missing: {list}",
   "@repStillMissing": {
     "placeholders": {

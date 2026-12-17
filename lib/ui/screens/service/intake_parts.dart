@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../domain/common/dates.dart';
+import '../../../domain/common/money.dart';
 import '../../../domain/service/intake_condition.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/display_labels.dart';
@@ -244,10 +245,21 @@ class IntakeNote extends StatelessWidget {
 
 /// "Last repair: Galaxy A16, Not charging · Oct", with See for them all.
 /// Nothing for a customer who has not been before.
+///
+/// On a new job ([onRepairAgain] set) it stands out as a card, "Earlier
+/// repairs on this name", and each earlier job in the sheet has "Repair this
+/// phone again", which fills the form from it (owner, 2026-12-17).
 class EarlierRepairsLine extends StatelessWidget {
-  const EarlierRepairsLine({super.key, required this.repairs});
+  const EarlierRepairsLine({
+    super.key,
+    required this.repairs,
+    this.onRepairAgain,
+  });
 
   final List<ServiceOrder> repairs;
+
+  /// The earlier job picked to repair again; null: only to look at.
+  final ValueChanged<ServiceOrder>? onRepairAgain;
 
   @override
   Widget build(BuildContext context) {
@@ -263,62 +275,170 @@ class EarlierRepairsLine extends StatelessWidget {
       ].join(', '),
       if (at != null) MaterialLocalizations.of(context).formatMonthYear(at),
     ].where((p) => p.isNotEmpty).join(' · ');
-    return Row(
+    final see = TextButton(
+      key: const Key('earlier-repairs-see'),
+      onPressed: () => _open(context),
+      child: Text(l10n.repSee),
+    );
+    if (onRepairAgain == null) {
+      return Row(
+        key: const Key('earlier-repairs'),
+        children: [
+          Icon(
+            SolarIconsOutline.history,
+            size: 18,
+            color: context.look.inkMuted,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.repLastRepair(what),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13.5, color: context.look.inkMuted),
+            ),
+          ),
+          see,
+        ],
+      );
+    }
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
       key: const Key('earlier-repairs'),
-      children: [
-        Icon(SolarIconsOutline.history, size: 18, color: context.look.inkMuted),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            l10n.repLastRepair(what),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13.5, color: context.look.inkMuted),
+      margin: const EdgeInsets.only(top: 8),
+      color: scheme.secondaryContainer,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _open(context),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+          child: Row(
+            children: [
+              Icon(
+                SolarIconsOutline.history,
+                size: 22,
+                color: scheme.onSecondaryContainer,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.repEarlierOnName(repairs.length),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.repLastRepair(what),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              see,
+            ],
           ),
         ),
-        TextButton(
-          key: const Key('earlier-repairs-see'),
-          onPressed: () => _open(context),
-          child: Text(l10n.repSee),
-        ),
-      ],
+      ),
     );
   }
 
-  /// To look at, not to open: the form stays where it was.
+  /// Each earlier job: the phone, its problems, what was done and charged.
+  /// The form stays where it was unless "Repair this phone again" is pressed.
   void _open(BuildContext context) => showInputSheet<void>(
     context: context,
-    builder: (context) => InputSheet(
-      title: Text(context.l10n.repEarlierTitle),
+    builder: (sheet) => InputSheet(
+      title: Text(sheet.l10n.repEarlierTitle),
       closable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (i, o) in repairs.indexed) ...[
-            if (i > 0) const Divider(height: 20),
-            Text(
-              [
-                if (o.orderNumber.isNotEmpty) o.orderNumber,
-                if (o.device.isNotEmpty) o.device,
-              ].join(' · '),
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              [
-                if (o.complaints.isNotEmpty)
-                  o.complaints.map((c) => shopValue(context, c)).join(', '),
-                if ((o.receivedAt ?? o.createdAt) case final at?) formatDay(at),
-                serviceStatusLabel(context, o.status),
-              ].join(' · '),
-              style: TextStyle(fontSize: 13.5, color: context.look.inkMuted),
+            if (i > 0) const Divider(height: 24),
+            _EarlierJob(
+              order: o,
+              onRepairAgain: switch (onRepairAgain) {
+                final again? => () {
+                  Navigator.of(sheet).pop();
+                  again(o);
+                },
+                null => null,
+              },
             ),
           ],
         ],
       ),
     ),
   );
+}
+
+class _EarlierJob extends StatelessWidget {
+  const _EarlierJob({required this.order, this.onRepairAgain});
+
+  final ServiceOrder order;
+  final VoidCallback? onRepairAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = order;
+    final l10n = context.l10n;
+    final muted = TextStyle(fontSize: 13.5, color: context.look.inkMuted);
+    final charged = o.finalPrice ?? o.estimatedPrice;
+    return Column(
+      key: Key('earlier-job-${o.id}'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          [
+            if (o.orderNumber.isNotEmpty) o.orderNumber,
+            if (o.device.isNotEmpty) o.device,
+          ].join(' · '),
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          [
+            if (o.complaints.isNotEmpty)
+              o.complaints.map((c) => shopValue(context, c)).join(', '),
+            if ((o.receivedAt ?? o.createdAt) case final at?) formatDay(at),
+            serviceStatusLabel(context, o.status),
+          ].join(' · '),
+          style: muted,
+        ),
+        if (o.complaintNotes.trim().isNotEmpty)
+          Text(l10n.repEarlierNotes(o.complaintNotes.trim()), style: muted),
+        if (o.partsUsed.isNotEmpty)
+          Text(
+            l10n.repEarlierParts(
+              o.partsUsed.map((p) => '${p.name} × ${p.quantity}').join(', '),
+            ),
+            style: muted,
+          ),
+        if (charged > 0)
+          Text(l10n.repEarlierCharged(formatIndianNumber(charged)), style: muted),
+        if (onRepairAgain != null) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: Key('earlier-again-${o.id}'),
+            onPressed: onRepairAgain,
+            icon: const Icon(SolarIconsOutline.restart),
+            label: Text(l10n.repRepairAgain),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 /// A closed line of the form that says what is inside; a tap opens it.

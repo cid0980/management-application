@@ -9787,6 +9787,45 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String repEarlierOnName(int count) {
+    return 'इस नाम पर पिछली मरम्मत: $count';
+  }
+
+  @override
+  String get repRepairAgain => 'इसी फ़ोन की फिर से मरम्मत करें';
+
+  @override
+  String repEarlierParts(String parts) {
+    return 'लगे पार्ट: $parts';
+  }
+
+  @override
+  String repEarlierCharged(String amount) {
+    return 'लिया गया ₹$amount';
+  }
+
+  @override
+  String repEarlierNotes(String notes) {
+    return 'नोट: $notes';
+  }
+
+  @override
+  String repAgainBanner(String number) {
+    return '$number वाला वही फ़ोन। पुरानी दिक्कतें चुनी हुई हैं: जो ठीक है उसे हटाएँ, नई जोड़ें और कीमत तय करें।';
+  }
+
+  @override
+  String repOldPhotos(String number) {
+    return 'ये फ़ोटो $number की हैं। नई लें, या छोड़ें तो यही रहेंगी।';
+  }
+
+  @override
+  String get repReplaceOldPhotos => 'पुरानी फ़ोटो बदलें';
+
+  @override
+  String get repKeepOldPhotos => 'छोड़ें, यही रखें';
+
+  @override
   String repStillMissing(String list) {
     return 'अभी बाकी: $list';
   }

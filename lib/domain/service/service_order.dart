@@ -71,6 +71,7 @@ class ServiceOrder {
     this.updatedAt,
     this.visitId = '',
     this.stockDeviceId = '',
+    this.previousOrderId = '',
     this.payments = const [],
     this.creditLeft = 0,
     this.duePayments = const [],
@@ -106,6 +107,11 @@ class ServiceOrder {
   final String stockDeviceId;
 
   bool get isShopStock => stockDeviceId.isNotEmpty;
+
+  /// The earlier job on this same phone when it came back for repair again
+  /// ("Repair this phone again" on the intake form). A link only: the earlier
+  /// job, its bill and its payments are never touched. Empty otherwise.
+  final String previousOrderId;
 
   /// `SO-20260304-007`, from the atomic counter. Empty until the order is
   /// saved for the first time.
@@ -393,6 +399,7 @@ class ServiceOrder {
     DateTime? updatedAt,
     String? visitId,
     String? stockDeviceId,
+    String? previousOrderId,
     List<Collection>? payments,
     num? creditLeft,
     List<Collection>? duePayments,
@@ -400,6 +407,7 @@ class ServiceOrder {
     id: id,
     visitId: visitId ?? this.visitId,
     stockDeviceId: stockDeviceId ?? this.stockDeviceId,
+    previousOrderId: previousOrderId ?? this.previousOrderId,
     payments: payments ?? this.payments,
     creditLeft: creditLeft ?? this.creditLeft,
     duePayments: duePayments ?? this.duePayments,
@@ -523,6 +531,7 @@ class ServiceOrder {
     updatedAt: normalizeDate(map['updatedAt']),
     visitId: _str(map['visitId']),
     stockDeviceId: _str(map['stockDeviceId']),
+    previousOrderId: _str(map['previousOrderId']),
     payments: map['payments'] is Iterable
         ? [
             for (final e in map['payments'] as Iterable)
@@ -542,6 +551,7 @@ class ServiceOrder {
     'orderNumber': orderNumber,
     if (visitId.isNotEmpty) 'visitId': visitId,
     if (stockDeviceId.isNotEmpty) 'stockDeviceId': stockDeviceId,
+    if (previousOrderId.isNotEmpty) 'previousOrderId': previousOrderId,
     if (payments.isNotEmpty) 'payments': [for (final p in payments) p.toMap()],
     if (creditLeft > 0) 'creditLeft': creditLeft,
     if (duePayments.isNotEmpty)

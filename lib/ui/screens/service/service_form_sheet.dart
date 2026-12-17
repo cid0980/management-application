@@ -279,6 +279,23 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// The customer and "Phone works" as one line.
   bool _whoLine = false;
 
+  // ── The same phone back again ("Repair this phone again") ───────────────
+
+  /// The earlier job this phone came back from; empty for a fresh job. Only
+  /// the link is kept on the new job: the earlier one is never changed.
+  String _previousId = '';
+
+  /// Its number, for the line at the top and the photo line.
+  String _previousNumber = '';
+
+  /// The earlier job's photos, carried over until replaced or kept.
+  final _oldPhotos = <String>[];
+
+  /// Earlier repairs on this number older than the ones kept loaded (a phone
+  /// can come back after months), read once per number.
+  List<ServiceOrder> _older = const [];
+  String _olderFor = '';
+
   bool _measured(String key) => switch (_laptopRead[key]) {
     final v? => sameReading(key, _c[key]!.text, v),
     null => false,
@@ -701,6 +718,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _technicianUid = (draft.values['technicianUid'] ?? '').toString();
       _outsideBy = (draft.values['outsideLabourBy'] ?? '').toString();
       _enquiryId = (draft.values['enquiryId'] ?? '').toString();
+      _previousId = (draft.values['previousOrderId'] ?? '').toString();
+      _previousNumber = (draft.values['previousNumber'] ?? '').toString();
+      final oldPhotos = draft.values['oldPhotos'];
+      if (oldPhotos is Iterable) {
+        _oldPhotos
+          ..clear()
+          ..addAll(oldPhotos.map((p) => '$p'));
+      }
       // When it came in, not when it was finished.
       _receivedAt = _date(draft.values['receivedAt']) ?? _receivedAt;
       _expectedAt = _date(draft.values['expectedAt']) ?? _expectedAt;
@@ -767,6 +792,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'checkupId': _checkupId,
     'visitOf': widget.sameVisitAs?.id ?? '',
     'enquiryId': _enquiryId,
+    'previousOrderId': _previousId,
+    'previousNumber': _previousNumber,
+    'oldPhotos': _oldPhotos,
     'shopId': _shopId ?? '',
   };
 
@@ -865,6 +893,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         ? (context.read<AuthState>().user?.uid ?? '')
         : (widget.existing?.assignedBy ?? ''),
     checklist: widget.existing?.checklist ?? const {},
+    previousOrderId: widget.existing?.previousOrderId ?? _previousId,
     receivedAt: _receivedAt,
     expectedCompletionAt: _expectedAt,
     completedAt: widget.existing?.completedAt,
@@ -880,6 +909,101 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   void _recompute() {
     setState(() => _result = _check(_asOrder()));
     _saveDraft();
+    _readOlder();
+  }
+
+  /// A new job's earlier repairs past the loaded window, once per number.
+  void _readOlder() {
+    if (widget.existing != null) return;
+    final digits = _c['customerPhone']!.text.replaceAll(RegExp(r'\D'), '');
+    final number = digits.length > 10
+        ? digits.substring(digits.length - 10)
+        : digits;
+    if (number.length < 10 || number == _olderFor) return;
+    _olderFor = number;
+    final ServiceRepository repo;
+    try {
+      repo = context.read<ServiceRepository>();
+    } on ProviderNotFoundException {
+      return;
+    }
+    repo
+        .fetchOlder(phone: number)
+        .then((found) {
+          if (!mounted || _olderFor != number) return;
+          setState(() => _older = found);
+        })
+        // Only the loaded ones then: the form goes on as before.
+        .catchError((Object _) {});
+  }
+
+  /// This customer's earlier repairs, loaded and older, each once.
+  List<ServiceOrder> _earlier(BuildContext context) {
+    final live = context.read<ServiceRepository>().orders;
+    final ids = {for (final o in live) o.id};
+    return earlierRepairs(
+      [...live, for (final o in _older) if (!ids.contains(o.id)) o],
+      _c['customerPhone']!.text,
+      excludeId: widget.existing?.id,
+    );
+  }
+
+  /// "Repair this phone again": the form takes the earlier job's phone, its
+  /// lock and its problems (ticked, to untick what is fixed), and its photos
+  /// until replaced. The price, the advance and what was left with the phone
+  /// are today's, so they stay as they are. No warranty, no free repair: it
+  /// is a new job like any other, linked to the earlier one.
+  void _repairAgain(ServiceOrder o) {
+    setState(() {
+      _previousId = o.id;
+      _previousNumber = o.orderNumber;
+      for (final f in const ['brand', 'model', 'imei', 'ram', 'storage', 'serial']) {
+        final v = switch (f) {
+          'brand' => o.brand,
+          'model' => o.model,
+          'imei' => o.imei,
+          'ram' => o.ram,
+          'storage' => o.storage,
+          _ => o.serial,
+        };
+        if (v.trim().isNotEmpty) _c[f]!.text = v;
+      }
+      if (o.model.trim().isNotEmpty) _modelNotSure = false;
+      // A lock the shop knew; "could not check" says nothing about today.
+      if (o.lockType != kLockUnchecked && o.lockType.isNotEmpty) {
+        _lockType = o.lockType;
+        _c['lockValue']!.text = o.lockValue;
+      }
+      for (final c in o.complaints) {
+        if (!_complaints.contains(c)) _complaints.add(c);
+      }
+      // The earlier photos, unless photos were taken already.
+      _oldPhotos.clear();
+      if (_photos.isEmpty && o.photos.isNotEmpty) {
+        _photos.addAll(o.photos);
+        _oldPhotos.addAll(o.photos);
+        if (o.photos.contains(o.frontPhoto)) _frontPhoto = o.frontPhoto;
+        if (o.photos.contains(o.backPhoto)) _backPhoto = o.backPhoto;
+      }
+    });
+    _recompute();
+  }
+
+  /// Off go the earlier job's photos, so new ones are taken.
+  void _replaceOldPhotos() {
+    setState(() {
+      _photos.removeWhere(_oldPhotos.contains);
+      if (_oldPhotos.contains(_frontPhoto)) _frontPhoto = '';
+      if (_oldPhotos.contains(_backPhoto)) _backPhoto = '';
+      _oldPhotos.clear();
+    });
+    _recompute();
+  }
+
+  /// Skip: the earlier photos stay as this job's, and the line goes.
+  void _keepOldPhotos() {
+    setState(_oldPhotos.clear);
+    _recompute();
   }
 
   /// "Save" and "Save & print" ask the same (validateJobCard is
@@ -1139,6 +1263,19 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               subtitle: Text(context.l10n.visitSameAs(v.orderNumber)),
             ),
           ),
+        if (_previousId.isNotEmpty && widget.existing == null)
+          Card(
+            key: const Key('repair-again-banner'),
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            child: ListTile(
+              leading: const Icon(SolarIconsOutline.restart),
+              title: Text(
+                context.l10n.repAgainBanner(
+                  _previousNumber.isEmpty ? _previousId : _previousNumber,
+                ),
+              ),
+            ),
+          ),
         if (_whoLine)
           Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 10),
@@ -1149,8 +1286,13 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ].join(' · '),
               onChange: () => setState(() => _whoLine = false),
             ),
+          ),
+        if (_whoLine && widget.existing == null)
+          EarlierRepairsLine(
+            repairs: _earlier(context),
+            onRepairAgain: _repairAgain,
           )
-        else
+        else if (!_whoLine)
           _Section(null, [
             CustomerPicker(
               keyPrefix: 'service',
@@ -1166,11 +1308,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               },
             ),
             EarlierRepairsLine(
-              repairs: earlierRepairs(
-                context.read<ServiceRepository>().orders,
-                _c['customerPhone']!.text,
-                excludeId: widget.existing?.id,
-              ),
+              repairs: _earlier(context),
+              onRepairAgain: widget.existing == null ? _repairAgain : null,
             ),
           ]),
         if (_asksCondition && !_whoLine)
@@ -1483,6 +1622,33 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             lines: 3,
           ),
         ]),
+        if (_oldPhotos.isNotEmpty) ...[
+          Text(
+            context.l10n.repOldPhotos(
+              _previousNumber.isEmpty ? _previousId : _previousNumber,
+            ),
+            key: const Key('old-photos-line'),
+            style: TextStyle(fontSize: 13.5, color: context.look.inkMuted),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton(
+                key: const Key('old-photos-replace'),
+                onPressed: _replaceOldPhotos,
+                child: Text(context.l10n.repReplaceOldPhotos),
+              ),
+              TextButton(
+                key: const Key('old-photos-keep'),
+                onPressed: _keepOldPhotos,
+                child: Text(context.l10n.repKeepOldPhotos),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
         // What it looked like when it came in: scratches, a cracked back.
         PhotoStrip(
           keyPrefix: 'intake-photo',
