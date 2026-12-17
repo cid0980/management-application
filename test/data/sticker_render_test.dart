@@ -129,8 +129,15 @@ void main() {
     expect(seznikMessage(0x42, [2]), [0x1F, 0x42, 1, 2, 0xBA]);
     expect(seznikMessage(0x27, [48]), [0x1F, 0x27, 1, 0x30, 0xA7]);
     expect(seznikMessage(0x26, [120]), [0x1F, 0x26, 1, 0x78, 0x60]);
-    // Taller than one byte can say: no height message.
-    expect(seznikStart(240).length - seznikStart(320).length, 5);
+    // Seznik's own 30 mm label: its height does not fit in one small byte.
+    expect(seznikMessage(0x26, seznikNumber(240)), [
+      0x1F, 0x26, 2, 0xC0, 0xF0, 0x27, //
+    ]);
+    expect(seznikMessage(0x45, seznikNumber(300)), [
+      0x1F, 0x45, 2, 0xC1, 0x2C, 0xCB, //
+    ]);
+    expect(seznikNumber(191), [191]);
+    expect(seznikNumber(192), [0xC0, 192]);
   });
 
   test('Seznik Josh: every sticker has its settings, picture and end', () {
@@ -141,13 +148,48 @@ void main() {
       copies: 2,
       seznik: true,
     );
-    const one = 2 + 25 + 8 + 48 + 4;
+    const one = 2 + 31 + 8 + 48 + 4;
     expect(b.length, one * 2);
-    expect(b.sublist(2, 27), seznikStart(1));
+    expect(b.sublist(2, 33), seznikStart(1));
     expect(b.sublist(one - 4, one), seznikEnd());
     expect(b.sublist(one * 2 - 4), seznikEnd());
     expect(isSeznikPrinter('LD0801-Y607526831'), isTrue);
     expect(isSeznikPrinter('PSF-20-951c35'), isFalse);
+  });
+
+  test('Seznik Josh: a 50 mm design prints 2 mm right of the middle', () {
+    final bits = Uint8List.fromList([for (var i = 0; i < 50; i++) i + 1]);
+    final b = escposSticker(
+      bits: bits,
+      widthBytes: 50,
+      heightDots: 1,
+      seznik: true,
+      leftDots: kSeznikLeftDots,
+    );
+    // As Seznik's app puts it: the design starts 1 mm in from the head's edge.
+    const row = 2 + 31 + 8;
+    expect(b.sublist(row, row + 48), [0, for (var i = 0; i < 47; i++) i + 1]);
+  });
+
+  test('Seznik Josh: the picture prints 1 mm up, at its full height', () {
+    final bits = Uint8List.fromList([
+      for (var y = 1; y <= 10; y++) ...List.filled(48, y),
+    ]);
+    final b = escposSticker(
+      bits: bits,
+      widthBytes: 48,
+      heightDots: 10,
+      seznik: true,
+      upDots: kSeznikUpDots,
+    );
+    const at = 2 + 31 + 8;
+    expect(
+      [for (var y = 0; y < 10; y++) b[at + y * 48]],
+      [
+        9, 10, 0, 0, 0, 0, 0, 0, 0, 0, //
+      ],
+    );
+    expect(b.length, at + 10 * 48 + 4);
   });
 
   test('ESC/POS: gap 0 sends nothing after the picture (no GS FF)', () {

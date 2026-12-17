@@ -45,15 +45,31 @@ List<int> seznikMessage(int cmd, [List<int> data = const []]) {
 const int kSeznikDarkness = 14;
 const int kSeznikSpeed = 1;
 
-/// The start of a Seznik job: darkness, speed, gap labels, the head's width
-/// in bytes and the picture's height in dots. The height goes in one byte
-/// (31 mm); how a taller one is sent was not seen, so it is left out.
+/// A length as the Josh's maker packs it (Dothantech LPAPI): one byte below
+/// 192, else two with the top bits set. 240 is C0 F0; a lone F0 is half a
+/// number.
+List<int> seznikNumber(int n) => n < 192 ? [n] : [0xC0 | (n >> 8), n & 0xFF];
+
+/// The gap between stickers Seznik's app sends, in 0.01 mm: 3 mm.
+const int kSeznikGap = 300;
+
+/// How far right of the middle, and how far up, Seznik's app prints, in dots:
+/// 2 mm and 1 mm. Both are constants in its code, and its recorded 50 x 30 mm
+/// print measures the same against its design. Without them ours came out too
+/// far left and low (17 Dec).
+const int kSeznikLeftDots = 16;
+const int kSeznikUpDots = 8;
+
+/// The start of a Seznik job: darkness, speed, gap labels, the gap, the
+/// head's width in bytes and the picture's height in dots. The printer does
+/// not measure its stickers; it only goes by what it is told here.
 List<int> seznikStart(int heightDots, {int headBytes = kHeadBytes}) => [
   ...seznikMessage(0x43, [kSeznikDarkness]),
   ...seznikMessage(0x44, [kSeznikSpeed]),
   ...seznikMessage(0x42, [2]),
-  ...seznikMessage(0x27, [headBytes]),
-  if (heightDots <= 0xFF) ...seznikMessage(0x26, [heightDots]),
+  ...seznikMessage(0x45, seznikNumber(kSeznikGap)),
+  ...seznikMessage(0x27, seznikNumber(headBytes)),
+  ...seznikMessage(0x26, seznikNumber(heightDots)),
 ];
 
 /// The end of a Seznik job. Without it the sticker stopped half out.
@@ -80,6 +96,7 @@ const int kBandRows = 24;
 /// The roll sits in the middle of the printer, so the picture is centred on
 /// the head ([headBytes] wide); a sticker wider than the head keeps its
 /// middle. [leftDots] moves it further right (negative: left), whole bytes.
+/// [upDots] moves it up: that many top rows go, and blank ones end it.
 /// (The PSF20 counts a fixed feed after the picture as part of the sticker
 /// and says "Size Overflow": send nothing after the picture, feedDots 0.)
 /// [psf]: the PSF20 / SRS20 family (see [isPsfLabelPrinter]), driven as its
@@ -95,6 +112,7 @@ List<int> escposSticker({
   int copies = 1,
   int feedDots = 0,
   int leftDots = 0,
+  int upDots = 0,
   int headBytes = kHeadBytes,
   bool psf = false,
   bool seznik = false,
@@ -131,7 +149,11 @@ List<int> escposSticker({
         rows & 0xFF,
         rows >> 8,
       ]);
-      for (var y = y0; y < y0 + rows; y++) {
+      for (var y = y0 + upDots; y < y0 + upDots + rows; y++) {
+        if (y >= heightDots) {
+          out.add(Uint8List(wb));
+          continue;
+        }
         if (pad > 0) out.add(Uint8List(pad));
         final row = y * widthBytes + from;
         out.add(bits.sublist(row, row + take));

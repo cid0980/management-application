@@ -334,6 +334,8 @@ Future<List<int>> stickerBytes(
       // capture, 12 Dec): header, pause, one picture block, ESC i.
       psf: isPsfLabelPrinter(prefs.name),
       seznik: isSeznikPrinter(prefs.name),
+      leftDots: isSeznikPrinter(prefs.name) ? kSeznikLeftDots : 0,
+      upDots: isSeznikPrinter(prefs.name) ? kSeznikUpDots : 0,
     ),
   };
 }
