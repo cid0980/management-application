@@ -907,6 +907,9 @@ void main() {
     router.go('/more');
     await tester.pumpAndSettle();
     await reveal(tester, find.byKey(const Key('more-/customers')));
+    // The list is longer than the screen: brought into view first.
+    await tester.ensureVisible(find.byKey(const Key('more-/customers')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('more-/customers')));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/customers');
@@ -933,6 +936,9 @@ void main() {
     router.go('/more');
     await tester.pumpAndSettle();
     await reveal(tester, find.byKey(const Key('more-/customers')));
+    // The list is longer than the screen: brought into view first.
+    await tester.ensureVisible(find.byKey(const Key('more-/customers')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('more-/customers')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));

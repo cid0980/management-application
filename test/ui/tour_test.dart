@@ -216,6 +216,7 @@ void main() {
     expect(tourForPage(l, '/sales')?.id, 'bill');
     expect(tourForPage(l, '/admin/settings/brands')?.id, 'settings');
     expect(tourForPage(l, '/due-payments')?.id, 'money');
+    expect(tourForPage(l, '/outside-labour')?.id, 'money');
     expect(tourForPage(l, '/dashboard')?.id, 'around');
     expect(tourForPage(l, '/nowhere'), isNull);
   });

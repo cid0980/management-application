@@ -552,7 +552,13 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
     icon: SolarIconsOutline.chart,
     title: l.tourChMoneyTitle,
     blurb: l.tourChMoneyBlurb,
-    pages: const ['/reports', '/due-payments', '/expenses', '/suppliers'],
+    pages: const [
+      '/reports',
+      '/due-payments',
+      '/expenses',
+      '/suppliers',
+      '/outside-labour',
+    ],
     steps: [
       TourStep(
         'report-periods',
@@ -563,6 +569,12 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
       TourStep('report-how-paid', l.tourMoney2T, l.tourMoney2B),
       TourStep('share-report', l.tourMoney3T, l.tourMoney3B),
       TourStep(null, l.tourMoney4T, l.tourMoney4B, route: '/due-payments'),
+      TourStep(
+        null,
+        l.tourMoneyOutsideT,
+        l.tourMoneyOutsideB,
+        route: '/outside-labour',
+      ),
       TourStep(
         'expenses-totals',
         l.tourMoney5T,

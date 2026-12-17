@@ -6490,6 +6490,18 @@ abstract class AppLocalizations {
   /// **'Everyone with money left on a bill. Remind sends them a polite WhatsApp.'**
   String get tourMoney4B;
 
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Outside labour'**
+  String get tourMoneyOutsideT;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who did repair work outside the shop: what was agreed, what was paid and what is still owed. Pay one job, or all of a person's at once.'**
+  String get tourMoneyOutsideB;
+
   /// App tour
   ///
   /// In en, this message translates to:

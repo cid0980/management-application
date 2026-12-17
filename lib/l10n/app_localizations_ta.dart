@@ -3718,6 +3718,12 @@ class AppLocalizationsTa extends AppLocalizations {
       'பில்லில் பணம் பாக்கி உள்ள அனைவரும். நினைவூட்டு — மரியாதையான WhatsApp அனுப்பும்.';
 
   @override
+  String get tourMoneyOutsideT => 'வெளி வேலை';
+
+  @override
+  String get tourMoneyOutsideB => 'கடைக்கு வெளியே பழுது வேலை செய்த அனைவரும்: ஒப்புக்கொண்டது, கொடுத்தது, இன்னும் தர வேண்டியது. ஒரு வேலைக்கோ, ஒருவரின் அனைத்துக்கும் ஒரே முறையிலோ கொடுக்கலாம்.';
+
+  @override
   String get tourChLabelsTitle => 'லேபிள்கள், ஸ்கேனர், தேடல்';
 
   @override

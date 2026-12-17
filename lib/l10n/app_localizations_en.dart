@@ -3766,6 +3766,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everyone with money left on a bill. Remind sends them a polite WhatsApp.';
 
   @override
+  String get tourMoneyOutsideT => 'Outside labour';
+
+  @override
+  String get tourMoneyOutsideB => 'Everyone who did repair work outside the shop: what was agreed, what was paid and what is still owed. Pay one job, or all of a person\'s at once.';
+
+  @override
   String get tourChLabelsTitle => 'Labels, scanner and search';
 
   @override

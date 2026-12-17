@@ -3642,6 +3642,12 @@ class AppLocalizationsHi extends AppLocalizations {
       'जिनके बिल पर पैसा बाक़ी है। याद दिलाएँ — विनम्र WhatsApp भेजता है।';
 
   @override
+  String get tourMoneyOutsideT => 'बाहर का काम';
+
+  @override
+  String get tourMoneyOutsideB => 'जिन्होंने दुकान के बाहर मरम्मत का काम किया: क्या तय हुआ, कितना दिया और कितना बाकी है। एक काम का दें, या किसी व्यक्ति का सब एक साथ।';
+
+  @override
   String get tourChLabelsTitle => 'लेबल, स्कैनर और खोज';
 
   @override

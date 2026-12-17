@@ -4226,6 +4226,14 @@
   "@tourMoney4B": {
     "description": "App tour"
   },
+  "tourMoneyOutsideT": "Outside labour",
+  "@tourMoneyOutsideT": {
+    "description": "UI text"
+  },
+  "tourMoneyOutsideB": "Everyone who did repair work outside the shop: what was agreed, what was paid and what is still owed. Pay one job, or all of a person's at once.",
+  "@tourMoneyOutsideB": {
+    "description": "UI text"
+  },
   "tourChLabelsTitle": "Labels, scanner and search",
   "@tourChLabelsTitle": {
     "description": "App tour"
