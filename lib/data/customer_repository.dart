@@ -16,7 +16,6 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/common/phone.dart';
 import '../domain/customers/customer.dart';
-import '../domain/customers/id_proof.dart' show keptIdNumber, keptIdText;
 import '../domain/customers/wallet.dart';
 
 abstract class CustomerRepository extends ChangeNotifier {
@@ -231,7 +230,7 @@ List<Customer> _seedRecords() {
 /// [idType], [idNumber] and [idDetails], when given (a seller's ID on a
 /// purchase), go on their record too, new or already in the book, so the
 /// card scanned at the counter is kept with the person and not only on the
-/// one phone. Only the last four digits of an Aadhaar are kept.
+/// one phone. The number is kept whole, as typed or scanned.
 Future<Customer?> fileCustomer(
   CustomerRepository repo, {
   required String name,
@@ -248,12 +247,8 @@ Future<Customer?> fileCustomer(
       return c;
     }
     final type = idNumber.trim().isEmpty ? c.idType : idType.trim();
-    final number = idNumber.trim().isEmpty
-        ? c.idNumber
-        : keptIdNumber(type, idNumber.trim());
-    final details = idDetails.trim().isEmpty
-        ? c.idDetails
-        : keptIdText(idDetails.trim());
+    final number = idNumber.trim().isEmpty ? c.idNumber : idNumber.trim();
+    final details = idDetails.trim().isEmpty ? c.idDetails : idDetails.trim();
     if (type == c.idType && number == c.idNumber && details == c.idDetails) {
       return c;
     }

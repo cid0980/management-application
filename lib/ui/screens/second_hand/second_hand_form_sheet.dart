@@ -767,8 +767,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       sellerPhone: _c['sellerPhone']!.text.trim(),
       sellerAltPhone: _c['sellerAltPhone']!.text.trim(),
       sellerAddress: _c['sellerAddress']!.text.trim(),
-      // Only the last four digits of an Aadhaar are kept (keptIdProof).
-      sellerIdProof: keptIdProof(_c['sellerIdProof']!.text.trim()),
+      sellerIdProof: _c['sellerIdProof']!.text.trim(),
       sellerSignature: _signature,
       sellerIdVerified: _idVerified,
       agreementAcceptedAt: _agreedAt,
@@ -974,8 +973,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           phone: device.sellerPhone,
           address: device.sellerAddress,
           // Their ID goes on their record too: the number as typed or
-          // scanned (only its last four digits for an Aadhaar), and the
-          // card's details when it was scanned.
+          // scanned, and the card's details when it was scanned.
           idType: sellerId.type,
           idNumber: sellerId.number,
           idDetails: _scannedId?.toText() ?? '',
@@ -1561,7 +1559,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         () => book.save(
           who.copyWith(
             idType: d.type,
-            idNumber: keptIdNumber(d.type, d.number),
+            idNumber: d.number,
             idDetails: d.toText(),
           ),
         ),
@@ -3176,7 +3174,7 @@ class _NewCustomerState extends State<_NewCustomer> {
       name: _name.text.trim(),
       phone: _phone.text.trim(),
       idType: id.type,
-      idNumber: keptIdNumber(id.type, id.number),
+      idNumber: id.number,
       idDetails: _idDetails,
       address: _address.text.trim(),
     );

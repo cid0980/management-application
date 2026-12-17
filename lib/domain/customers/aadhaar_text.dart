@@ -72,11 +72,11 @@ class AadhaarDetails {
   );
 
   /// The proof as lines of text, kept on the customer's record.
-  /// Empty parts are left out. An Aadhaar number is written with only its
-  /// last four digits ("XXXX XXXX 9012"): the record never holds it whole.
+  /// Empty parts are left out.
   String toText() {
-    final spaced = number.length == 12 && RegExp(r'^[0-9]+$').hasMatch(number)
-        ? 'XXXX XXXX ${number.substring(8)}'
+    final spaced = number.length == 12
+        ? '${number.substring(0, 4)} ${number.substring(4, 8)} '
+              '${number.substring(8)}'
         : number;
     final relationLabel = switch (relation) {
       'S/O' => 'Son of',

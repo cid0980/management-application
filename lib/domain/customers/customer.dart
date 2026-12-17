@@ -14,7 +14,6 @@ import '../common/email.dart';
 import '../common/dates.dart';
 import '../common/phone.dart';
 import '../common/search.dart';
-import 'id_proof.dart' show keptIdNumber, keptIdText;
 
 class Customer {
   const Customer({
@@ -149,9 +148,8 @@ class Customer {
     'email': email,
     'address': address,
     'idType': idType,
-    // Never a whole Aadhaar number: see keptIdNumber.
-    'idNumber': keptIdNumber(idType, idNumber),
-    'idDetails': keptIdText(idDetails),
+    'idNumber': idNumber,
+    'idDetails': idDetails,
     'walletBalance': walletBalance,
     'notes': notes,
     'createdAt': createdAt?.toIso8601String(),

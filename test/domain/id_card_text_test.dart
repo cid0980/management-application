@@ -172,7 +172,7 @@ void main() {
       );
       expect(
         const AadhaarDetails(number: '123456789012').toText(),
-        'Aadhaar number: XXXX XXXX 9012',
+        'Aadhaar number: 1234 5678 9012',
       );
     });
 

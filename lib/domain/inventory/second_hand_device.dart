@@ -19,7 +19,6 @@ import 'imei.dart';
 import 'purchase_costing.dart';
 import 'stock_state.dart' as stock;
 import '../sales/payment_methods.dart';
-import '../customers/id_proof.dart' show keptIdProof;
 
 /// How the device was locked when it came in — the same vocabulary the service
 /// intake uses, because it is the same question.
@@ -532,8 +531,7 @@ class SecondHandDevice {
     'sellerPhone': sellerPhone,
     'sellerAltPhone': sellerAltPhone,
     'sellerAddress': sellerAddress,
-    // Never a whole Aadhaar number: see keptIdProof.
-    'sellerIdProof': keptIdProof(sellerIdProof),
+    'sellerIdProof': sellerIdProof,
     'sellerSignature': sellerSignature,
     'sellerIdVerified': sellerIdVerified,
     'agreementAcceptedAt': agreementAcceptedAt?.toIso8601String(),

@@ -83,7 +83,7 @@ void main() {
   );
 
   group("a seller's ID card goes on their record", () {
-    test('a new seller is filed with the ID, the number cut down', () async {
+    test('a new seller is filed with the ID, the number kept whole', () async {
       final book = InMemoryCustomerStore(seed: const []);
       final c = await fileCustomer(
         book,
@@ -91,12 +91,12 @@ void main() {
         phone: '9876543210',
         idType: 'Aadhaar',
         idNumber: '123456789012',
-        idDetails: 'Name: Ravi\nAadhaar number: XXXX XXXX 9012',
+        idDetails: 'Name: Ravi\nAadhaar number: 1234 5678 9012',
       );
       expect(c!.idType, 'Aadhaar');
-      expect(c.idNumber, 'XXXX XXXX 9012');
+      expect(c.idNumber, '123456789012');
       expect(c.idDetails, contains('Name: Ravi'));
-      expect(book.byPhone('9876543210')!.idNumber, 'XXXX XXXX 9012');
+      expect(book.byPhone('9876543210')!.idNumber, '123456789012');
     });
 
     test('a seller already in the book gets the ID added', () async {
@@ -112,7 +112,7 @@ void main() {
       );
       final who = book.byPhone('9876543210')!;
       expect(who.id, 'c1');
-      expect(who.idNumber, 'XXXX XXXX 9012');
+      expect(who.idNumber, '123456789012');
     });
 
     test('no ID given leaves their ID alone', () async {
@@ -132,7 +132,7 @@ void main() {
     });
   });
 
-  test('a whole Aadhaar number is never written to a saved record', () {
+  test('a whole Aadhaar number is saved as it was typed (owner, 2026-12-17)', () {
     const c = Customer(
       id: 'c1',
       name: 'Ravi',
@@ -141,14 +141,14 @@ void main() {
       idNumber: '123456789012',
       idDetails: 'Aadhaar number: 1234 5678 9012',
     );
-    expect(c.toMap()['idNumber'], 'XXXX XXXX 9012');
-    expect(c.toMap()['idDetails'], 'Aadhaar number: XXXX XXXX 9012');
+    expect(c.toMap()['idNumber'], '123456789012');
+    expect(c.toMap()['idDetails'], 'Aadhaar number: 1234 5678 9012');
     final d = SecondHandDevice(
       id: 'd1',
       brand: 'Samsung',
       model: 'A12',
       sellerIdProof: 'Aadhaar 123456789012',
     );
-    expect(d.toMap()['sellerIdProof'], 'Aadhaar XXXX XXXX 9012');
+    expect(d.toMap()['sellerIdProof'], 'Aadhaar 123456789012');
   });
 }
