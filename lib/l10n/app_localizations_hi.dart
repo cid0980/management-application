@@ -9832,6 +9832,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get repKeepOldPhotos => 'छोड़ें, यही रखें';
 
   @override
+  String get calcTitle => 'कैलकुलेटर';
+
+  @override
+  String get calcOpen => 'कैलकुलेटर से जोड़ें';
+
+  @override
+  String get calcBack => 'आखिरी अंक हटाएँ';
+
+  @override
+  String get calcClear => 'साफ़ करें';
+
+  @override
+  String calcTotal(String amount) {
+    return 'कुल ₹$amount';
+  }
+
+  @override
+  String calcUse(String amount) {
+    return '₹$amount लगाएँ';
+  }
+
+  @override
   String repStillMissing(String list) {
     return 'अभी बाकी: $list';
   }

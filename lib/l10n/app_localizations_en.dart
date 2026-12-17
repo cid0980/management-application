@@ -10070,6 +10070,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repKeepOldPhotos => 'Skip, keep them';
 
   @override
+  String get calcTitle => 'Calculator';
+
+  @override
+  String get calcOpen => 'Add up with the calculator';
+
+  @override
+  String get calcBack => 'Delete the last key';
+
+  @override
+  String get calcClear => 'Clear';
+
+  @override
+  String calcTotal(String amount) {
+    return 'Total ₹$amount';
+  }
+
+  @override
+  String calcUse(String amount) {
+    return 'Use ₹$amount';
+  }
+
+  @override
   String repStillMissing(String list) {
     return 'Still missing: $list';
   }

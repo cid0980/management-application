@@ -68,6 +68,75 @@ void main() {
     expect(find.text('₹60'), findsWidgets);
   });
 
+  testWidgets('the calculator adds up the items from what is in the box, and '
+      'Use puts the total in', (tester) async {
+    final store = await pumpExpenses(tester, role: Role.staff);
+    Future<void> tap(String key) async {
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    await tap('expenses-new');
+    await tester.enterText(find.byKey(const Key('expense-amount')), '100');
+    await tap('expense-calc');
+    expect(find.text('Total ₹100'), findsOneWidget);
+    // 100 + 45 × 2: times first.
+    for (final k in ['plus', '4', '5', 'times', '2']) {
+      await tap('calc-key-$k');
+    }
+    expect(find.text('100 + 45 × 2'), findsOneWidget);
+    expect(find.text('Total ₹190'), findsOneWidget);
+    await tap('calc-back');
+    expect(find.text('Total ₹145'), findsOneWidget);
+    await tap('calc-key-3');
+    await tap('calc-use');
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('expense-amount')))
+          .controller!
+          .text,
+      '235',
+    );
+    await tap('expense-kind-Tea & food');
+    await tap('expense-save');
+    expect(store.expenses.single.amount, 235);
+  });
+
+  testWidgets('closed without Use, or cleared, the amount stays as it was', (
+    tester,
+  ) async {
+    await pumpExpenses(tester, role: Role.staff);
+    Future<void> tap(String key) async {
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    await tap('expenses-new');
+    await tester.enterText(find.byKey(const Key('expense-amount')), '60');
+    await tap('expense-calc');
+    await tap('calc-key-plus');
+    await tap('calc-key-9');
+    await tap('sheet-close');
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('expense-amount')))
+          .controller!
+          .text,
+      '60',
+    );
+    await tap('expense-calc');
+    await tap('calc-clear');
+    // Nothing to put in: Use cannot be pressed.
+    expect(
+      tester.widget<FilledButton>(find.byKey(const Key('calc-use'))).onPressed,
+      isNull,
+    );
+  });
+
   testWidgets('pulled down half-typed, it comes back the same; saving or the '
       'X clears it', (tester) async {
     final drafts = InMemoryDraftStore();

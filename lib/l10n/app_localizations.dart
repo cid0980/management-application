@@ -16971,6 +16971,42 @@ abstract class AppLocalizations {
   /// **'Skip, keep them'**
   String get repKeepOldPhotos;
 
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator'**
+  String get calcTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add up with the calculator'**
+  String get calcOpen;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the last key'**
+  String get calcBack;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get calcClear;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Total ₹{amount}'**
+  String calcTotal(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Use ₹{amount}'**
+  String calcUse(String amount);
+
   /// No description provided for @repStillMissing.
   ///
   /// In en, this message translates to:

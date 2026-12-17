@@ -9989,6 +9989,28 @@ class AppLocalizationsTa extends AppLocalizations {
   String get repKeepOldPhotos => 'தவிர், இவையே இருக்கட்டும்';
 
   @override
+  String get calcTitle => 'கணிப்பான்';
+
+  @override
+  String get calcOpen => 'கணிப்பானில் கூட்டு';
+
+  @override
+  String get calcBack => 'கடைசியை அழி';
+
+  @override
+  String get calcClear => 'அழி';
+
+  @override
+  String calcTotal(String amount) {
+    return 'மொத்தம் ₹$amount';
+  }
+
+  @override
+  String calcUse(String amount) {
+    return '₹$amount பயன்படுத்து';
+  }
+
+  @override
   String repStillMissing(String list) {
     return 'இன்னும் இல்லை: $list';
   }

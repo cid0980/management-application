@@ -25,6 +25,7 @@ import '../../widgets/busy.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/money_calculator.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
 import 'expense_labels.dart';
@@ -223,6 +224,19 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
     }
   }
 
+  /// The calculator, starting from what is in the box; its total goes in.
+  Future<void> _addUp() async {
+    final total = await showMoneyCalculator(
+      context,
+      start: asAmount(_amount.text),
+    );
+    if (total == null || !mounted) return;
+    setState(() {
+      _amount.text = '${roundMoney(total)}';
+      if (_block == ExpenseBlock.noAmount) _block = null;
+    });
+  }
+
   Future<void> _delete() async {
     final repo = context.read<ExpenseRepository>();
     final navigator = Navigator.of(context);
@@ -304,6 +318,13 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             decoration: InputDecoration(
               label: FieldLabel(l10n.amount, required: true),
               prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              // Several items on one bill: added up, the total goes in.
+              suffixIcon: IconButton(
+                key: const Key('expense-calc'),
+                tooltip: l10n.calcOpen,
+                icon: const Icon(SolarIconsOutline.calculator),
+                onPressed: locked ? null : _addUp,
+              ),
               errorText: switch (_block) {
                 ExpenseBlock.noAmount => l10n.expenseNeedAmount,
                 ExpenseBlock.tooMuch => l10n.expenseTooMuch,

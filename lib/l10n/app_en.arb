@@ -11101,6 +11101,40 @@
   "@repKeepOldPhotos": {
     "description": "UI text"
   },
+  "calcTitle": "Calculator",
+  "@calcTitle": {
+    "description": "UI text"
+  },
+  "calcOpen": "Add up with the calculator",
+  "@calcOpen": {
+    "description": "UI text"
+  },
+  "calcBack": "Delete the last key",
+  "@calcBack": {
+    "description": "UI text"
+  },
+  "calcClear": "Clear",
+  "@calcClear": {
+    "description": "UI text"
+  },
+  "calcTotal": "Total ₹{amount}",
+  "@calcTotal": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calcUse": "Use ₹{amount}",
+  "@calcUse": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "repStillMissing": "Still missing: {list}",
   "@repStillMissing": {
     "placeholders": {
