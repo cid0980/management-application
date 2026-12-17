@@ -286,15 +286,22 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
 
   Future<void> _shoot() async {
     if (_busy || !_ready || _closed) return;
+    // The shot belongs to the place it was taken for, even if Skip moved on
+    // while the camera was still saving it.
+    final at = _at;
     setState(() => _busy = true);
     try {
       final file = await _camera.shoot();
       if (!mounted) return;
       _taken++;
-      _skipped = null;
-      widget.onShot(_at, file);
+      if (_at == at) _skipped = null;
+      widget.onShot(at, file);
       _busy = false;
-      _next();
+      if (_at == at) {
+        _next();
+      } else {
+        setState(() {});
+      }
     } catch (_) {
       if (mounted) setState(() => _busy = false);
     }
@@ -473,7 +480,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                             ? const SizedBox.shrink()
                             : TextButton(
                           key: const Key('shots-skip'),
-                          onPressed: _busy ? null : _skip,
+                          onPressed: _skip,
                           style: TextButton.styleFrom(
                             foregroundColor: Colors.white,
                             minimumSize: const Size(64, 48),
