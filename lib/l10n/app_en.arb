@@ -8203,6 +8203,65 @@
       }
     }
   },
+  "attPresent": "Present",
+  "@attPresent": {
+    "description": "UI text"
+  },
+  "attLeave": "Leave",
+  "@attLeave": {
+    "description": "UI text"
+  },
+  "attLeaveDays": "Leave days",
+  "@attLeaveDays": {
+    "description": "UI text"
+  },
+  "attMarkLeave": "Mark as leave",
+  "@attMarkLeave": {
+    "description": "UI text"
+  },
+  "attUnmarkLeave": "Not on leave",
+  "@attUnmarkLeave": {
+    "description": "UI text"
+  },
+  "attLeaveNeedsPay": "Set this person's pay first, then you can mark leave.",
+  "@attLeaveNeedsPay": {
+    "description": "UI text"
+  },
+  "attNoPunchDay": "No punch on this day",
+  "@attNoPunchDay": {
+    "description": "UI text"
+  },
+  "attTapDay": "Tap a day to see its punches.",
+  "@attTapDay": {
+    "description": "UI text"
+  },
+  "salAbsentCut": "{n, plural, =1{1 absent day taken off} other{{n} absent days taken off}}",
+  "@salAbsentCut": {
+    "description": "UI text",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "salLeaveNotCut": "{n, plural, =1{1 leave day, not taken off} other{{n} leave days, not taken off}}",
+  "@salLeaveNotCut": {
+    "description": "UI text",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "salLeaveUnpaid": "{n, plural, =1{1 leave day, not paid} other{{n} leave days, not paid}}",
+  "@salLeaveUnpaid": {
+    "description": "UI text",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "cannotReachTitle": "Cannot reach the server",
   "@cannotReachTitle": {
     "description": "UI text"

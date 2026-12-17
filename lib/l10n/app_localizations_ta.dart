@@ -6874,6 +6874,63 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get attPresent => 'வந்தார்';
+
+  @override
+  String get attLeave => 'விடுப்பு';
+
+  @override
+  String get attLeaveDays => 'விடுப்பு நாட்கள்';
+
+  @override
+  String get attMarkLeave => 'விடுப்பாகக் குறி';
+
+  @override
+  String get attUnmarkLeave => 'விடுப்பு இல்லை';
+
+  @override
+  String get attLeaveNeedsPay => 'முதலில் இவரின் சம்பளத்தை அமைக்கவும், பிறகு விடுப்பைக் குறிக்கலாம்.';
+
+  @override
+  String get attNoPunchDay => 'இந்த நாளில் பதிவு இல்லை';
+
+  @override
+  String get attTapDay => 'ஒரு நாளைத் தட்டி அதன் பதிவுகளைப் பாருங்கள்.';
+
+  @override
+  String salAbsentCut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n வராத நாட்கள் கழிக்கப்பட்டன',
+      one: '1 வராத நாள் கழிக்கப்பட்டது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String salLeaveNotCut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n விடுப்பு நாட்கள், கழிக்கப்படவில்லை',
+      one: '1 விடுப்பு நாள், கழிக்கப்படவில்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String salLeaveUnpaid(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n விடுப்பு நாட்கள், சம்பளம் இல்லை',
+      one: '1 விடுப்பு நாள், சம்பளம் இல்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get cannotReachTitle => 'சேவையகத்தை அடைய முடியவில்லை';
 
   @override

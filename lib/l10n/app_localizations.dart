@@ -11623,6 +11623,72 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Present'**
+  String get attPresent;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get attLeave;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Leave days'**
+  String get attLeaveDays;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as leave'**
+  String get attMarkLeave;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Not on leave'**
+  String get attUnmarkLeave;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Set this person's pay first, then you can mark leave.'**
+  String get attLeaveNeedsPay;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No punch on this day'**
+  String get attNoPunchDay;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to see its punches.'**
+  String get attTapDay;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 absent day taken off} other{{n} absent days taken off}}'**
+  String salAbsentCut(int n);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 leave day, not taken off} other{{n} leave days, not taken off}}'**
+  String salLeaveNotCut(int n);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 leave day, not paid} other{{n} leave days, not paid}}'**
+  String salLeaveUnpaid(int n);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Cannot reach the server'**
   String get cannotReachTitle;
 

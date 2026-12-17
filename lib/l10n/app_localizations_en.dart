@@ -6964,6 +6964,63 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get attPresent => 'Present';
+
+  @override
+  String get attLeave => 'Leave';
+
+  @override
+  String get attLeaveDays => 'Leave days';
+
+  @override
+  String get attMarkLeave => 'Mark as leave';
+
+  @override
+  String get attUnmarkLeave => 'Not on leave';
+
+  @override
+  String get attLeaveNeedsPay => 'Set this person\'s pay first, then you can mark leave.';
+
+  @override
+  String get attNoPunchDay => 'No punch on this day';
+
+  @override
+  String get attTapDay => 'Tap a day to see its punches.';
+
+  @override
+  String salAbsentCut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n absent days taken off',
+      one: '1 absent day taken off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String salLeaveNotCut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n leave days, not taken off',
+      one: '1 leave day, not taken off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String salLeaveUnpaid(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n leave days, not paid',
+      one: '1 leave day, not paid',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get cannotReachTitle => 'Cannot reach the server';
 
   @override

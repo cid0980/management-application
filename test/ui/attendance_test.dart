@@ -14,6 +14,8 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/attendance/attendance_screens.dart';
 import 'package:provider/provider.dart';
 
+import '../more.dart';
+
 class _Here implements LocationReader {
   _Here(this.fix);
   LocationFix fix;
@@ -268,9 +270,12 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('month-prev')));
     await tester.pumpAndSettle();
+    // The calendar opens on the last day worked: the 11th, still open.
+    expect(find.text('Open: no punch out'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cal-day-10')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('8.0 h'), findsOneWidget);
     expect(find.text('Late 30 min'), findsOneWidget);
-    expect(find.text('Open: no punch out'), findsOneWidget);
   });
 
   testWidgets('the owner strikes out a wrong punch, with a reason', (
@@ -354,7 +359,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(salary.rates['u']!.basis, PayBasis.daily);
 
-    await tester.tap(find.byKey(const Key('salary-advance')));
+    await tapMoreRow(tester, 'salary-more', 'salary-advance');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('advance-amount')), '200');
     await tester.tap(find.byKey(const Key('advance-save')));
@@ -415,6 +420,7 @@ void main() {
     expect(salary.rates['u']!.basis, PayBasis.hourly);
     expect(salary.rates['u']!.rate, 70);
     expect(salary.rates['u']!.overtimePerHour, 110);
+    await openMore(tester, 'salary-more');
     expect(find.byKey(const Key('salary-print')), findsOneWidget);
   });
 

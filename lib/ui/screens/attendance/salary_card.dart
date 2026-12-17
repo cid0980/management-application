@@ -26,7 +26,7 @@ import '../../printing/print_sheet.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
-import '../../theme/app_theme.dart';
+import '../../widgets/more_sheet.dart';
 import 'pay_terms_fields.dart';
 
 /// THE MONTH'S PAY, under a person's month sheet.
@@ -232,6 +232,17 @@ class _SalaryCardState extends State<SalaryCard> {
                 _noteRow(l10n.salBeforeJoining(widget.summary.daysBefore)),
               if (widget.summary.daysAfter > 0)
                 _noteRow(l10n.salAfterLeaving(widget.summary.daysAfter)),
+              // What the calendar's crosses and empty days did to the pay,
+              // in words (owner, 16 Dec 2026: a cross is taken off a monthly
+              // salary, a leave day is not).
+              if (shown.basis == PayBasis.monthly && widget.summary.absent > 0)
+                _noteRow(l10n.salAbsentCut(widget.summary.absent)),
+              if (widget.summary.leaveDays > 0)
+                _noteRow(
+                  shown.basis == PayBasis.monthly
+                      ? l10n.salLeaveNotCut(widget.summary.leaveDays)
+                      : l10n.salLeaveUnpaid(widget.summary.leaveDays),
+                ),
               if (shown.lateDeduction > 0)
                 _row(l10n.salLate(shown.lateMarks), -shown.lateDeduction),
               if (shown.overtimePay > 0)
@@ -254,31 +265,6 @@ class _SalaryCardState extends State<SalaryCard> {
                   l10n.salOpenDays(widget.summary.openDays),
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: const Key('salary-print'),
-                  onPressed: () => showPrintSheet(
-                    context,
-                    paper: PrintDoc.payslip,
-                    title: l10n.salPrintSlip,
-                    fileName:
-                        'payslip-${widget.name}-${widget.year}-${widget.month}',
-                    build: (shop, _) => buildPayslipsPdf(
-                      shop: shop,
-                      slips: [
-                        Payslip(
-                          name: widget.name,
-                          role: widget.role,
-                          month: shown,
-                        ),
-                      ],
-                    ),
-                  ),
-                  icon: const Icon(SolarIconsOutline.printer),
-                  label: Text(l10n.salPrintSlip),
-                ),
-              ),
               if (shown.paid)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -297,18 +283,6 @@ class _SalaryCardState extends State<SalaryCard> {
                             shopValue(context, shown.method),
                           ),
                     key: const Key('salary-paid'),
-                  ),
-                ),
-              // A paid month can be opened again; what closing it wrote
-              // goes with it (A4).
-              if (shown.paid && isAdmin && saved != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    key: const Key('salary-reopen'),
-                    onPressed: () => _reopen(repo, saved),
-                    icon: const Icon(SolarIconsOutline.lockUnlocked),
-                    label: Text(l10n.salReopen),
                   ),
                 ),
             ] else if (!isAdmin)
@@ -342,72 +316,127 @@ class _SalaryCardState extends State<SalaryCard> {
                       ),
                   ],
                 ),
-              if (saved?.paid != true) ...[
-                Container(
-                  key: const Key('salary-steps'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.salStepsTitle,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(l10n.salSteps, style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    TextButton.icon(
-                      key: const Key('salary-advance'),
-                      onPressed: rate == null ? null : () => _advance(repo),
-                      icon: const Icon(SolarIconsOutline.banknote),
-                      label: Text(l10n.salGiveAdvance),
-                    ),
-                    TextButton.icon(
-                      key: const Key('salary-line'),
-                      onPressed: rate == null ? null : _addLine,
-                      icon: const Icon(SolarIconsOutline.addCircle),
-                      label: Text(l10n.salAddLine),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                if (live != null)
-                  ActionTileRow(
-                    tiles: [
-                      ActionTile(
-                        icon: SolarIconsOutline.diskette,
-                        label: l10n.salSave,
-                        onTap: () async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          final said = l10n.salSaved;
-                          await repo.saveMonth(live);
-                          messenger.showSnackBar(SnackBar(content: Text(said)));
-                        },
-                      ),
-                      ActionTile(
-                        icon: SolarIconsOutline.checkCircle,
-                        label: l10n.salMarkPaid,
-                        onTap: () => _markPaid(repo, live),
-                      ),
-                    ],
-                  ),
-              ],
+            ],
+            // One clear step, Mark paid, and More beside it for the rest
+            // (owner, 16 Dec 2026: too many buttons on the pay card).
+            if (!outside) ...[
+              const SizedBox(height: 10),
+              _footer(
+                repo: repo,
+                isAdmin: isAdmin,
+                rate: rate,
+                saved: saved,
+                shown: shown,
+                live: live,
+              ),
             ],
           ],
         ),
       ),
+    );
+  }
+
+  /// Mark paid, and More: give advance, add a line, save without paying,
+  /// print, reopen (the things not done every month).
+  Widget _footer({
+    required SalaryRepository repo,
+    required bool isAdmin,
+    required PayRate? rate,
+    required SalaryMonth? saved,
+    required SalaryMonth? shown,
+    required SalaryMonth? live,
+  }) {
+    final l10n = context.l10n;
+    final open = saved?.paid != true;
+    final canPay = isAdmin && open && live != null;
+    final more = <MoreAction>[
+      if (isAdmin && open && rate != null) ...[
+        MoreAction(
+          key: 'salary-advance',
+          icon: SolarIconsOutline.banknote,
+          label: l10n.salGiveAdvance,
+          onTap: () => _advance(repo),
+        ),
+        MoreAction(
+          key: 'salary-line',
+          icon: SolarIconsOutline.addCircle,
+          label: l10n.salAddLine,
+          onTap: _addLine,
+        ),
+        if (live != null)
+          MoreAction(
+            key: 'salary-save',
+            icon: SolarIconsOutline.diskette,
+            label: l10n.salSave,
+            onTap: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              final said = l10n.salSaved;
+              await repo.saveMonth(live);
+              messenger.showSnackBar(SnackBar(content: Text(said)));
+            },
+          ),
+      ],
+      if (shown != null)
+        MoreAction(
+          key: 'salary-print',
+          icon: SolarIconsOutline.printer,
+          label: l10n.salPrintSlip,
+          onTap: () => showPrintSheet(
+            context,
+            paper: PrintDoc.payslip,
+            title: l10n.salPrintSlip,
+            fileName: 'payslip-${widget.name}-${widget.year}-${widget.month}',
+            build: (shop, _) => buildPayslipsPdf(
+              shop: shop,
+              slips: [
+                Payslip(name: widget.name, role: widget.role, month: shown),
+              ],
+            ),
+          ),
+        ),
+      // A paid month can be opened again; what closing it wrote goes with
+      // it (A4).
+      if (isAdmin && !open && saved != null)
+        MoreAction(
+          key: 'salary-reopen',
+          icon: SolarIconsOutline.lockUnlocked,
+          label: l10n.salReopen,
+          onTap: () => _reopen(repo, saved),
+          destructive: true,
+        ),
+    ];
+    if (!canPay && more.isEmpty) return const SizedBox.shrink();
+    void openMore() => showMoreSheet(
+      context,
+      title: l10n.salTitleFor(_monthName(widget.year, widget.month)),
+      actions: more,
+    );
+    return Row(
+      children: [
+        if (canPay)
+          Expanded(
+            child: FilledButton.icon(
+              key: const Key('salary-mark-paid'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: () => _markPaid(repo, live),
+              icon: const Icon(SolarIconsOutline.checkCircle),
+              label: Text(l10n.salMarkPaid),
+            ),
+          ),
+        if (canPay && more.isNotEmpty) const SizedBox(width: 10),
+        if (more.isNotEmpty)
+          if (canPay)
+            MoreButton(key: const Key('salary-more'), onPressed: openMore)
+          else
+            Expanded(
+              child: MoreButton(
+                key: const Key('salary-more'),
+                onPressed: openMore,
+              ),
+            ),
+      ],
     );
   }
 

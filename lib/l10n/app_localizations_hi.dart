@@ -6752,6 +6752,63 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get attPresent => 'हाज़िर';
+
+  @override
+  String get attLeave => 'छुट्टी';
+
+  @override
+  String get attLeaveDays => 'छुट्टी के दिन';
+
+  @override
+  String get attMarkLeave => 'छुट्टी लगाएँ';
+
+  @override
+  String get attUnmarkLeave => 'छुट्टी नहीं';
+
+  @override
+  String get attLeaveNeedsPay => 'पहले इनका वेतन सेट करें, फिर छुट्टी लगा सकते हैं।';
+
+  @override
+  String get attNoPunchDay => 'इस दिन कोई पंच नहीं';
+
+  @override
+  String get attTapDay => 'पंच देखने के लिए किसी दिन पर टैप करें।';
+
+  @override
+  String salAbsentCut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ग़ैरहाज़िर दिन काटे गए',
+      one: '1 ग़ैरहाज़िर दिन काटा गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String salLeaveNotCut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n छुट्टी के दिन, काटे नहीं गए',
+      one: '1 छुट्टी का दिन, काटा नहीं गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String salLeaveUnpaid(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n छुट्टी के दिन, वेतन नहीं',
+      one: '1 छुट्टी का दिन, वेतन नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get cannotReachTitle => 'सर्वर तक नहीं पहुँच पा रहे';
 
   @override

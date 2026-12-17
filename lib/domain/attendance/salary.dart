@@ -35,10 +35,46 @@ class PayRate {
     this.startsAt = '',
     this.endsAt = '',
     this.halfDayHours,
+    this.leaveDays,
   });
 
   final String uid;
   final PayBasis basis;
+
+  /// The days the owner marked as leave, as "2026-12-03". A leave day is not
+  /// counted as absent, so it is not taken off a monthly salary; a daily or
+  /// hourly pay still pays only the days worked. Null means "not given":
+  /// saving the pay keeps the leave already marked (the pay sheet never
+  /// carries it). An empty list clears it.
+  final List<String>? leaveDays;
+
+  /// [leaveDays], never null.
+  List<String> get leave => leaveDays ?? const [];
+
+  /// The leave days as dates, for [monthSummary].
+  Set<DateTime> get leaveDates => {
+    for (final d in leave)
+      if (DateTime.tryParse(d) case final t?) DateTime(t.year, t.month, t.day),
+  };
+
+  /// This pay with [days] as its leave (null: keep whatever is saved).
+  PayRate withLeave(List<String>? days) => PayRate(
+    uid: uid,
+    basis: basis,
+    rate: rate,
+    from: from,
+    overtimePerHour: overtimePerHour,
+    startsAt: startsAt,
+    endsAt: endsAt,
+    halfDayHours: halfDayHours,
+    leaveDays: days,
+  );
+
+  /// How a day is written in [leaveDays].
+  static String leaveKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
   final num rate;
   final DateTime? from;
 
@@ -86,6 +122,7 @@ class PayRate {
     startsAt: startsAt,
     endsAt: endsAt,
     halfDayHours: halfDayHours,
+    leaveDays: leaveDays,
   );
 
   static PayRate fromMap(String uid, Map<String, Object?> m) {
@@ -111,6 +148,9 @@ class PayRate {
       halfDayHours: m['halfDayHours'] == null
           ? null
           : asAmount(m['halfDayHours']),
+      leaveDays: m['leaveDays'] is Iterable
+          ? [for (final d in m['leaveDays'] as Iterable) d.toString()]
+          : const [],
     );
   }
 
@@ -124,6 +164,7 @@ class PayRate {
     'startsAt': startsAt,
     'endsAt': endsAt,
     'halfDayHours': halfDayHours,
+    if (leave.isNotEmpty) 'leaveDays': leave,
   };
 }
 
