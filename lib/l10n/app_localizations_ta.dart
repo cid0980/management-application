@@ -7918,6 +7918,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idScanDiscardYes => 'நீக்கு';
 
   @override
+  String get leaveFormTitle => 'இந்தப் படிவத்திலிருந்து வெளியேறவா?';
+
+  @override
+  String get leaveFormBody => 'நீங்கள் உள்ளிட்டவை வரைவாக வைக்கப்படும். தொடர, படிவத்தை மீண்டும் திறக்கவும்.';
+
+  @override
+  String get leaveFormYes => 'வெளியேறு';
+
+  @override
   String get punchNotReadyTitle => 'பஞ்ச் இன்னும் தயாராகவில்லை';
 
   @override

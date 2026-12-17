@@ -78,7 +78,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // The grab bar is there, and a swipe down on it closes the sheet.
+    // A swipe down does not close a half-typed sheet; Back asks, and
+    // leaving keeps what was typed.
     await open();
     expect(find.byType(BottomSheet), findsOneWidget);
     await tester.enterText(find.byKey(const Key('expense-amount')), '45');
@@ -86,6 +87,11 @@ void main() {
     await tester.pump();
     final top = tester.getTopLeft(find.byType(BottomSheet));
     await tester.dragFrom(top + const Offset(270, 12), const Offset(0, 1200));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsWidgets);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('leave-confirm')));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsNothing);
 

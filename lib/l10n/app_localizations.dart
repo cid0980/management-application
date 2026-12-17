@@ -13398,6 +13398,24 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Leave this form?'**
+  String get leaveFormTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed is kept as a draft. Open the form again to carry on.'**
+  String get leaveFormBody;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveFormYes;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Punching is not ready yet'**
   String get punchNotReadyTitle;
 

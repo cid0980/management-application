@@ -94,22 +94,48 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
   bool get keepsDraftOnClose => draftSlot != null;
 
   /// The whole form, kept from closing by accident (owner, 2026-12-17: "it
-  /// can be accidentally closed"). Back, or a tap outside the sheet, closes
-  /// at once when nothing was changed, or when what was typed is kept as a
-  /// draft. Otherwise it does what the X does: [onClose] asks first.
+  /// can be accidentally closed", and again for the ID card details). Back,
+  /// or a tap outside the sheet, closes at once only when nothing was
+  /// changed. Once something was typed or scanned it always asks first:
+  /// a form that keeps a draft asks "Leave this form?" (leaving keeps the
+  /// draft), any other form does what the X does ([onClose] asks to
+  /// discard). The sheets that hold these forms do not close on a swipe.
   Widget guardClose(Widget child, {required Future<void> Function() onClose}) =>
       PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop || !mounted) return;
-          if (!changedSinceOpen || keepsDraftOnClose) {
+          if (!changedSinceOpen) {
             Navigator.of(context).pop();
+            return;
+          }
+          if (keepsDraftOnClose) {
+            _askToLeave();
             return;
           }
           onClose();
         },
         child: child,
       );
+
+  bool _asking = false;
+
+  Future<void> _askToLeave() async {
+    if (_asking) return;
+    _asking = true;
+    final l10n = context.l10n;
+    final leave = await confirmSheet(
+      context,
+      title: l10n.leaveFormTitle,
+      body: l10n.leaveFormBody,
+      yes: l10n.leaveFormYes,
+      no: l10n.keepEditing,
+      yesKey: const Key('leave-confirm'),
+      destructive: false,
+    );
+    _asking = false;
+    if (leave && mounted) Navigator.of(context).pop();
+  }
 
   /// The X: asks first when something changed, then [onDiscard] (clear the
   /// draft) and close.

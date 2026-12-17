@@ -9476,6 +9476,18 @@
   "@idScanDiscardYes": {
     "description": "UI text"
   },
+  "leaveFormTitle": "Leave this form?",
+  "@leaveFormTitle": {
+    "description": "UI text"
+  },
+  "leaveFormBody": "What you typed is kept as a draft. Open the form again to carry on.",
+  "@leaveFormBody": {
+    "description": "UI text"
+  },
+  "leaveFormYes": "Leave",
+  "@leaveFormYes": {
+    "description": "UI text"
+  },
   "punchNotReadyTitle": "Punching is not ready yet",
   "@punchNotReadyTitle": {
     "description": "UI text"

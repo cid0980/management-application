@@ -173,5 +173,83 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('probe-box')), findsNothing);
     });
+
+    testWidgets(
+      'the customer sheet with Aadhaar details: a swipe does not close it, '
+      'Back asks first, and leaving keeps the draft',
+      (tester) async {
+        tester.view.physicalSize = const Size(500, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        const who = Customer(
+          id: 'c1',
+          name: 'Ravi',
+          phone: '9876543210',
+          idType: 'Aadhaar',
+          idNumber: '123456789012',
+          idDetails: 'Name: Ravi\nAadhaar number: 1234 5678 9012',
+        );
+        final book = InMemoryCustomerStore(seed: const [who]);
+        addTearDown(book.dispose);
+        final drafts = InMemoryDraftStore();
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<CustomerRepository>.value(value: book),
+              Provider<DraftStore>.value(value: drafts),
+            ],
+            child: MaterialApp(
+              home: Builder(
+                builder: (context) => Scaffold(
+                  body: TextButton(
+                    key: const Key('open'),
+                    onPressed: () =>
+                        openCustomerSheet(context, existing: who),
+                    child: const Text('Open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(const Key('open')));
+        await tester.pumpAndSettle();
+        final name = find.byKey(const Key('customer-id-detail-0'));
+        await tester.ensureVisible(name);
+        await tester.enterText(name, 'Ravi Kumar');
+        await tester.pumpAndSettle();
+
+        // A swipe down the sheet does nothing.
+        final top = tester.getTopLeft(find.byType(BottomSheet));
+        await tester.dragFrom(
+          top + const Offset(250, 8),
+          const Offset(0, 1500),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsOneWidget);
+
+        // Back asks; "Keep editing" keeps everything typed.
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('leave-confirm')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('confirm-no')));
+        await tester.pumpAndSettle();
+        expect(find.text('Ravi Kumar'), findsOneWidget);
+
+        // A tap outside asks the same.
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('leave-confirm')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('leave-confirm')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('customer-id-details')), findsNothing);
+
+        // Nothing was saved, and the typing waits as a draft.
+        expect(book.byId('c1')!.idDetails, isNot(contains('Ravi Kumar')));
+        await tester.tap(find.byKey(const Key('open')));
+        await tester.pumpAndSettle();
+        expect(find.text('Ravi Kumar'), findsOneWidget);
+      },
+    );
   });
 }

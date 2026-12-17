@@ -48,10 +48,11 @@ Future<void> openExpenseSheet(BuildContext context, {Expense? editing}) async {
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    // The grab bar: the same top as every other sheet, and a swipe down
-    // that always closes it (the form's own scrolling cannot swallow it).
-    // The half-typed form is kept as a draft, so closing is never a loss.
-    showDragHandle: true,
+    // No swipe-down close: a slip of the thumb lost a half-filled form
+    // (owner, 2026-12-17). Back, a tap outside and the X close it, and
+    // they ask first once something was typed (DiscardGuard.guardClose).
+    showDragHandle: false,
+    enableDrag: false,
     useSafeArea: true,
     useRootNavigator: true,
     builder: (_) => MultiProvider(

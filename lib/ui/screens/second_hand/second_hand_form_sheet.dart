@@ -154,9 +154,11 @@ Future<SecondHandDevice?> openPurchaseSheet(
   }) => showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
-    // The grab bar is the form header's own, small as on the boards
-    // (FormSheetHeader); a swipe down on the header still closes the sheet.
+    // No swipe-down close: a slip of the thumb lost a half-filled form
+    // (owner, 2026-12-17). Back, a tap outside and the X close it, and
+    // they ask first once something was typed (DiscardGuard.guardClose).
     showDragHandle: false,
+    enableDrag: false,
     useSafeArea: true,
     // Over the whole app, not inside the tab: the title bar and the bottom
     // bar would otherwise take a third of a small phone away from the form.

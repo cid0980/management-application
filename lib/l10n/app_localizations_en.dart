@@ -8003,6 +8003,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idScanDiscardYes => 'Discard';
 
   @override
+  String get leaveFormTitle => 'Leave this form?';
+
+  @override
+  String get leaveFormBody => 'What you typed is kept as a draft. Open the form again to carry on.';
+
+  @override
+  String get leaveFormYes => 'Leave';
+
+  @override
   String get punchNotReadyTitle => 'Punching is not ready yet';
 
   @override

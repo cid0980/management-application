@@ -7788,6 +7788,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get idScanDiscardYes => 'हटाएँ';
 
   @override
+  String get leaveFormTitle => 'यह फ़ॉर्म छोड़ें?';
+
+  @override
+  String get leaveFormBody => 'आपने जो भरा है वह ड्राफ़्ट के रूप में रखा जाएगा। आगे भरने के लिए फ़ॉर्म फिर से खोलें।';
+
+  @override
+  String get leaveFormYes => 'छोड़ें';
+
+  @override
   String get punchNotReadyTitle => 'पंच अभी तैयार नहीं है';
 
   @override
