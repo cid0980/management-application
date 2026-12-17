@@ -71,6 +71,7 @@ import 'domain/devices/tac_registry.dart';
 import 'domain/labels/label_target.dart';
 import 'ui/shell/keyboard_release.dart';
 import 'ui/shell/phone_read_notice.dart';
+import 'ui/shell/system_bars.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/tour/app_tour.dart';
 import 'data/demo_stores.dart';
@@ -327,10 +328,12 @@ class _LocalizedApp extends StatelessWidget {
       routerConfig: router,
       // A tap on empty space, or the keyboard closing, lets go of the box.
       // Over every page: a phone the laptop has read while its form waits.
-      builder: (context, child) => KeyboardRelease(
-        child: PhoneReadNotice(
-          page: () => router.routerDelegate.navigatorKey.currentContext,
-          child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => SystemBars(
+        child: KeyboardRelease(
+          child: PhoneReadNotice(
+            page: () => router.routerDelegate.navigatorKey.currentContext,
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );

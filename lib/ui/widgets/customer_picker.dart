@@ -349,6 +349,9 @@ class _CustomerPickerState extends State<CustomerPicker> {
     final flat = TextButton.styleFrom(
       side: BorderSide.none,
       backgroundColor: Colors.transparent,
+      // Close together, so the name and number keep one line.
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      minimumSize: const Size(0, 48),
     );
     const style = TextStyle(fontSize: 15.5);
     return InputDecorator(
@@ -380,21 +383,45 @@ class _CustomerPickerState extends State<CustomerPicker> {
           ],
         ),
       ),
-      // A long name takes its own line; the number is never cut.
-      child: Wrap(
-        spacing: 5,
-        children: [
-          if (name.isNotEmpty)
-            Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style,
+      // A long name takes its own line; the number is never cut. The dot
+      // goes with the name only when both are on one line.
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final both = name.isNotEmpty && phone.isNotEmpty;
+          final line = TextPainter(
+            text: TextSpan(
+              text: '$name · $phone',
+              style: DefaultTextStyle.of(context).style.merge(style),
             ),
-          if (name.isNotEmpty && phone.isNotEmpty)
-            const Text('·', style: style),
-          if (phone.isNotEmpty) Text(phone, maxLines: 1, style: style),
-        ],
+            textDirection: TextDirection.ltr,
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          final fits = line.width <= box.maxWidth;
+          line.dispose();
+          final nameText = Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          );
+          final phoneText = Text(phone, maxLines: 1, style: style);
+          if (!both) return name.isNotEmpty ? nameText : phoneText;
+          if (!fits) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [nameText, phoneText],
+            );
+          }
+          return Row(
+            children: [
+              Flexible(child: nameText),
+              const Text(' · ', style: style),
+              phoneText,
+            ],
+          );
+        },
       ),
     );
   }

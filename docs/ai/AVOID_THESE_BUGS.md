@@ -837,3 +837,5 @@ For **every bug** you fixed:
 | One shared draft for every new repair: starting a second one brought back the first, so only one could wait, and its dates, visit and enquiry were forgotten | §5 one draft per form started, listed where the records are; keep the links and dates with it |
 | The laptop's answer reached the Buy form and filled nothing: a getter that watches a list was used outside a build, and provider refuses that (caught by a test) | §5 in a listener or a tap, read the list; watch it only in a build |
 | A dead phone could not be bought at all: model and IMEI were always asked for | §5 ask first what the phone can still tell you, then only for that |
+| White pages showed no clock or Wi-Fi after Home: a page without an app bar kept Home's white icons | §15 one default for the whole app, and only dark pages say otherwise |
+| A dead phone's draft said only the money was missing, though its two photos were too | §5 a list of what is missing follows the same rule as Save |

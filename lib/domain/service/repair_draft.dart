@@ -8,6 +8,7 @@ library;
 
 import '../common/form_draft.dart';
 import '../common/laptop_draft.dart';
+import 'intake_condition.dart';
 
 /// Every new repair's draft starts with this. It is also, whole, the one key
 /// the app used when there was only one draft: that one is still found. An
@@ -43,6 +44,13 @@ class RepairDraft extends LaptopDraft {
   String get visitOf => text('visitOf');
   String get enquiryId => text('enquiryId');
 
+  /// A phone that cannot be tested is not saved without its front and back.
+  /// The form says whether photos can be added at all.
+  bool get _photosLeft =>
+      isUntestable(text('condition')) &&
+      draft.values['photosNeeded'] == true &&
+      (text('frontPhoto').isEmpty || text('backPhoto').isEmpty);
+
   /// The steps with something they cannot be saved without. A guide for the
   /// list; the form itself checks everything.
   List<IntakeStep> get left => [
@@ -51,7 +59,7 @@ class RepairDraft extends LaptopDraft {
         text('brand').isEmpty ||
         (text('model').isEmpty && !modelNotSure))
       IntakeStep.customer,
-    if (complaints.isEmpty) IntakeStep.issues,
+    if (complaints.isEmpty || _photosLeft) IntakeStep.issues,
     if ((num.tryParse(text('estimatedPrice')) ?? 0) <= 0) IntakeStep.money,
   ];
 }
@@ -74,6 +82,8 @@ bool hasRepairWork(Map<String, Object?> values) => !FormDraft(
       'lockValue',
       'accessories',
       'photos',
+      'frontPhoto',
+      'backPhoto',
       'estimatedPrice',
       'rawMaterialCost',
       'outsideLabourCost',

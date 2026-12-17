@@ -747,6 +747,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'modelNotSure': _modelNotSure,
     'frontPhoto': _frontPhoto,
     'backPhoto': _backPhoto,
+    'photosNeeded': _photosNeeded,
     'autoIssue': _autoIssue ?? '',
     'advanceMethod': _advanceMethod,
     'technicianUid': _technicianUid,
