@@ -1360,6 +1360,45 @@ void main() {
       expect(draft.values['brand'], 'Vivo');
     });
 
+    testWidgets('half-filled, Back asks before the form goes, and leaving '
+        'keeps the draft', (tester) async {
+      final drafts = InMemoryDraftStore();
+      await pumpForm(
+        tester,
+        drafts: drafts,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open-purchase'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const PurchaseForm()),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('open-purchase')));
+      await tester.pumpAndSettle();
+      await fill(tester, 'brand', 'Vivo');
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('leave-confirm')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('confirm-no')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PurchaseForm), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('leave-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PurchaseForm), findsNothing);
+      final draft = await drafts.read(draftKey('second_hand'));
+      expect(draft!.values['brand'], 'Vivo');
+    });
+
     testWidgets('the X asks once, then discards it (FM #20)', (tester) async {
       final drafts = InMemoryDraftStore();
       await pumpForm(tester, drafts: drafts);

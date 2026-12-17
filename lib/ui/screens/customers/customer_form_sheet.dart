@@ -82,10 +82,11 @@ class _CustomerFormState extends State<CustomerForm>
 
   String get _draftKey => draftKey('customer', id: widget.existing?.id);
 
-  /// Every change is written to the draft as it is typed, so closing the
-  /// sheet by accident loses nothing.
+  /// Not "kept as a draft" on Back: the draft holds the typed boxes of a
+  /// new customer only, not the ID card or its details, and an edit is never
+  /// filled back in from it. So Back asks the X's question instead.
   @override
-  bool get keepsDraftOnClose => true;
+  bool get keepsDraftOnClose => false;
 
   @override
   void initState() {

@@ -108,7 +108,8 @@ class _EnquiryFormState extends State<EnquiryForm>
   /// Every change is written to the draft as it is typed, so closing the
   /// sheet by accident loses nothing.
   @override
-  bool get keepsDraftOnClose => true;
+  // Only a new one is filled back in from its draft; an edit is not.
+  bool get keepsDraftOnClose => widget.existing == null;
 
   @override
   void initState() {

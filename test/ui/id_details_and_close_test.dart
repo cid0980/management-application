@@ -176,7 +176,7 @@ void main() {
 
     testWidgets(
       'the customer sheet with Aadhaar details: a swipe does not close it, '
-      'Back asks first, and leaving keeps the draft',
+      'and Back or a tap outside asks first',
       (tester) async {
         tester.view.physicalSize = const Size(500, 2400);
         tester.view.devicePixelRatio = 1.0;
@@ -231,24 +231,19 @@ void main() {
         // Back asks; "Keep editing" keeps everything typed.
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('leave-confirm')), findsOneWidget);
+        expect(find.byKey(const Key('discard-confirm')), findsOneWidget);
         await tester.tap(find.byKey(const Key('confirm-no')));
         await tester.pumpAndSettle();
         expect(find.text('Ravi Kumar'), findsOneWidget);
 
-        // A tap outside asks the same.
+        // A tap outside asks the same, and only a yes closes it.
         await tester.tapAt(const Offset(5, 5));
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('leave-confirm')), findsOneWidget);
-        await tester.tap(find.byKey(const Key('leave-confirm')));
+        expect(find.byKey(const Key('discard-confirm')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('discard-confirm')));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('customer-id-details')), findsNothing);
-
-        // Nothing was saved, and the typing waits as a draft.
         expect(book.byId('c1')!.idDetails, isNot(contains('Ravi Kumar')));
-        await tester.tap(find.byKey(const Key('open')));
-        await tester.pumpAndSettle();
-        expect(find.text('Ravi Kumar'), findsOneWidget);
       },
     );
   });
