@@ -8,7 +8,11 @@ import '../../widgets/input_rules.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../../app/auth_state.dart';
+import '../../../data/customer_repository.dart';
 import '../../../data/service_repository.dart';
+import '../../../domain/customers/customer.dart';
+import '../../../domain/customers/wallet.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/service/checklist.dart';
@@ -18,6 +22,8 @@ import '../../../l10n/value_labels.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/discard_guard.dart';
 import '../../widgets/save_guard.dart';
+import '../../widgets/discount_sheet.dart';
+import '../../widgets/input_sheet.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/margins.dart';
@@ -71,7 +77,8 @@ class _HandOverPageState extends State<HandOverPage>
   @override
   String formState() =>
       '${_price.text}|$_method|$_changeMethod|${_raw.text}|${_outside.text}|'
-      '$_outsideBy|$_credit|${_paidNow.text}';
+      '$_outsideBy|$_credit|${_paidNow.text}|$_discount|$_discountReason|'
+      '${_wallet.text}';
 
   late final TextEditingController _price;
   late final TextEditingController _raw;
@@ -92,6 +99,18 @@ class _HandOverPageState extends State<HandOverPage>
   String _changeMethod = 'Cash';
   bool _showMissing = false;
   bool _priceMissing = false;
+
+  /// Taken off the charge, with why (owner, 2026-12-17). The price box is
+  /// the charge before it; what is charged is the two together.
+  num _discount = 0;
+  String _discountReason = '';
+
+  /// The price was lowered below the discount after it was given.
+  bool _discountTooMuch = false;
+
+  /// Paid from the customer's wallet, as on a sale (owner, 2026-12-17).
+  final _wallet = TextEditingController();
+  String? _walletError;
   bool _busy = false;
 
   /// Whether this person sees costs; read while building (it watches).
@@ -101,7 +120,10 @@ class _HandOverPageState extends State<HandOverPage>
   void initState() {
     super.initState();
     final order = context.read<ServiceRepository>().byId(widget.orderId);
-    final p = order?.finalPrice ?? order?.estimatedPrice ?? 0;
+    // The charge before any discount: what was charged and what came off.
+    _discount = order?.discount ?? 0;
+    _discountReason = order?.discountReason ?? '';
+    final p = (order?.finalPrice ?? order?.estimatedPrice ?? 0) + _discount;
     // A charge below zero (set before the rule existed) is not offered.
     _price = TextEditingController(text: p <= 0 ? '' : '$p');
     // What the job cost beyond stock parts: filled in right here, where the
@@ -125,7 +147,51 @@ class _HandOverPageState extends State<HandOverPage>
     _raw.dispose();
     _outside.dispose();
     _paidNow.dispose();
+    _wallet.dispose();
     super.dispose();
+  }
+
+  /// The customer in the book this job belongs to, for their wallet: by the
+  /// record it was filed under, else by the number.
+  Customer? _customerOf(ServiceOrder order) {
+    try {
+      final book = context.read<CustomerRepository>();
+      final id = order.customerId ?? '';
+      return (id.isEmpty ? null : book.byId(id)) ??
+          book.byPhone(order.customerPhone);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  /// Who is handing it over, kept with the discount.
+  String _me() {
+    try {
+      return context.read<AuthState>().user?.label ?? '';
+    } on ProviderNotFoundException {
+      return '';
+    }
+  }
+
+  Future<void> _askDiscount(num charge) async {
+    final title = context.l10n.handOverDiscountTitle;
+    final picked = await showInputSheet<(num, String)>(
+      context: context,
+      builder: (_) => DiscountSheet(max: charge, title: title),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _discount = picked.$1;
+      _discountReason = picked.$2;
+      _discountTooMuch = false;
+    });
+  }
+
+  /// What the wallet may pay: nothing on a phone already handed back once,
+  /// or with no customer in the book holding credit.
+  num _walletBalance(ServiceOrder order) {
+    if (order.isShopStock || order.completedAt != null) return 0;
+    return _customerOf(order)?.walletBalance ?? 0;
   }
 
   Future<void> _handOver(
@@ -156,17 +222,43 @@ class _HandOverPageState extends State<HandOverPage>
       await jumpToFirstError(context, const [Key('handover-price')]);
       return;
     }
-    final price = asAmount(priceText);
-    // What they pay of the balance now; the rest, if any, stays due.
-    final owed = (price - order.advancePaid) < 0
+    final charge = asAmount(priceText);
+    // A discount bigger than the charge, after the charge was lowered.
+    if (!stock && _discount > charge) {
+      setState(() => _discountTooMuch = true);
+      await jumpToFirstError(context, const [Key('handover-discount-line')]);
+      return;
+    }
+    final discount = stock ? 0 : _discount;
+    final price = roundMoney(charge - discount);
+    final owedBefore = (price - order.advancePaid) < 0
         ? 0
         : price - order.advancePaid;
+    // Part paid from the customer's wallet, never more than it holds or than
+    // is owed.
+    final balance = _walletBalance(order);
+    final customer = balance > 0 ? _customerOf(order) : null;
+    final num fromWallet = balance > 0 && owedBefore > 0
+        ? asAmount(_wallet.text)
+        : 0;
+    final walletProblem = _walletProblem(fromWallet, balance, owedBefore);
+    if (walletProblem != null) {
+      setState(() => _walletError = walletProblem);
+      await jumpToFirstError(context, const [Key('handover-wallet')]);
+      return;
+    }
+    // What they pay of the balance now; the rest, if any, stays due.
+    final owed = roundMoney(owedBefore - fromWallet);
     final num? paidNow = _credit && owed > 0 ? asAmount(_paidNow.text) : null;
     if (paidNow != null && paidNow > owed) {
       setState(() => _paidTooMuch = true);
       await jumpToFirstError(context, const [Key('handover-paid-now')]);
       return;
     }
+    final who = _me();
+    final customers = fromWallet > 0
+        ? context.read<CustomerRepository>()
+        : null;
     setState(() => _busy = true);
     final result = await guardSave(context, () async {
       if (!stock && order.finalPrice != price) {
@@ -189,16 +281,67 @@ class _HandOverPageState extends State<HandOverPage>
           );
         }
       }
-      return repo.complete(
-        order.id,
-        method: _method,
-        changeMethod: _changeMethod,
-        paidNow: paidNow,
-      );
+      // The wallet first, as a sale does: it can refuse, and then nothing
+      // is handed back. If the hand-over does not go through after it, the
+      // amount is put back.
+      if (fromWallet > 0) {
+        final moved = await customers!.moveWallet(
+          customer!.id,
+          WalletMove(
+            kind: WalletMoveKind.debit,
+            amount: fromWallet,
+            reason: 'Against this repair',
+            reference: order.id,
+            by: who,
+          ),
+        );
+        if (!moved.allowed) throw moved.refusalMessage!;
+      }
+      Future<void> putBack() async {
+        if (fromWallet <= 0) return;
+        await customers!.moveWallet(
+          customer!.id,
+          WalletMove(
+            kind: WalletMoveKind.credit,
+            amount: fromWallet,
+            reason: 'Repair not handed back, wallet amount put back',
+            reference: order.id,
+            by: who,
+          ),
+        );
+      }
+
+      try {
+        final check = await repo.complete(
+          order.id,
+          method: _method,
+          changeMethod: _changeMethod,
+          paidNow: paidNow,
+          walletUsed: fromWallet,
+          discount: discount,
+          discountReason: discount > 0 ? _discountReason : '',
+          discountBy: discount > 0 ? who : '',
+        );
+        if (!check.allowed) await putBack();
+        return check;
+      } catch (_) {
+        await putBack();
+        rethrow;
+      }
     });
     if (!mounted) return;
     setState(() => _busy = false);
     if (result != null && result.allowed) navigator.pop(true);
+  }
+
+  /// Why [fromWallet] cannot be taken, or null when it can.
+  String? _walletProblem(num fromWallet, num balance, num owed) {
+    final l10n = context.l10n;
+    if (fromWallet > balance) {
+      return l10n.walletHoldsOnly(formatIndianNumber(balance));
+    }
+    if (fromWallet > owed) return l10n.handOverWalletTooMuch(rupees(owed));
+    return null;
   }
 
   @override
@@ -215,10 +358,21 @@ class _HandOverPageState extends State<HandOverPage>
     }
     final ticked = entries.where((e) => order.checklist[e.key] == true).length;
     final allTicked = ticked == entries.length;
-    final price = asAmount(_price.text);
-    final toCollect = (price - order.advancePaid) < 0
+    final charge = asAmount(_price.text);
+    // What is charged: the charge less the discount.
+    final price = charge - _discount < 0 ? 0 : roundMoney(charge - _discount);
+    final owedBefore = (price - order.advancePaid) < 0
         ? 0
         : price - order.advancePaid;
+    final walletBalance = _walletBalance(order);
+    final num fromWallet = walletBalance > 0 && owedBefore > 0
+        ? asAmount(_wallet.text)
+        : 0;
+    final walletError =
+        _walletError ?? _walletProblem(fromWallet, walletBalance, owedBefore);
+    final toCollect = owedBefore - fromWallet < 0
+        ? 0
+        : roundMoney(owedBefore - fromWallet);
     // Part (or none) paid now: what is left stays due on their account.
     final paidNowValue = _credit && toCollect > 0
         ? asAmount(_paidNow.text)
@@ -360,14 +514,68 @@ class _HandOverPageState extends State<HandOverPage>
               keyboardType: moneyKeyboard,
               inputFormatters: moneyInput(),
               style: theme.textTheme.headlineSmall,
-              onChanged: (_) => setState(() => _priceMissing = false),
+              onChanged: (_) => setState(() {
+                _priceMissing = false;
+                _discountTooMuch = false;
+              }),
               decoration: InputDecoration(
-                label: FieldLabel(l10n.finalPrice, required: true),
+                label: FieldLabel(
+                  _discount > 0 ? l10n.chargeBeforeDiscount : l10n.finalPrice,
+                  required: true,
+                ),
                 prefixIcon: const Icon(Icons.currency_rupee, size: 20),
                 helperText: l10n.zeroIsAllowed,
                 errorText: _priceMissing ? l10n.handOverNeedPrice : null,
               ),
             ),
+            const SizedBox(height: 8),
+            // A discount on the charge, with why, as on a sale's bill.
+            if (_discount > 0) ...[
+              Row(
+                key: const Key('handover-discount-line'),
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.handOverDiscountLine(
+                        rupees(_discount),
+                        _discountReason,
+                      ),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: _discountTooMuch ? error : null,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('handover-discount-remove'),
+                    tooltip: l10n.handOverDiscountRemove,
+                    icon: const Icon(SolarIconsOutline.closeCircle),
+                    onPressed: () => setState(() {
+                      _discount = 0;
+                      _discountReason = '';
+                      _discountTooMuch = false;
+                    }),
+                  ),
+                ],
+              ),
+              if (_discountTooMuch)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    l10n.handOverDiscountTooMuch,
+                    style: TextStyle(color: error, fontWeight: FontWeight.w600),
+                  ),
+                ),
+            ] else if (charge > 0)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: NewChip(
+                  key: const Key('handover-discount'),
+                  icon: SolarIconsOutline.tagPrice,
+                  label: l10n.handOverDiscount,
+                  onPressed: () => _askDiscount(charge),
+                ),
+              ),
             const SizedBox(height: 8),
             // What it cost the shop, here beside what is charged: the owner
             // sees the profit as the two numbers are typed.
@@ -418,8 +626,44 @@ class _HandOverPageState extends State<HandOverPage>
               ),
               const SizedBox(height: 8),
             ],
+            if (_discount > 0)
+              _MoneyLine(
+                l10n.repairDiscount,
+                '- ${rupees(_discount)}',
+                key: const Key('handover-discount-money'),
+              ),
             if (order.advancePaid > 0)
               _MoneyLine(l10n.advancePaid, '- ${rupees(order.advancePaid)}'),
+            // Part paid from their wallet, as on a sale: shown only when the
+            // customer has credit and something is owed.
+            if (walletBalance > 0 && owedBefore > 0) ...[
+              const SizedBox(height: 6),
+              TextField(
+                key: const Key('handover-wallet'),
+                controller: _wallet,
+                keyboardType: moneyKeyboard,
+                inputFormatters: moneyInput(),
+                onChanged: (_) => setState(() => _walletError = null),
+                decoration: InputDecoration(
+                  labelText: l10n.ofWhichFromWallet,
+                  prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  helperText: l10n.walletCovers(
+                    formatIndianNumber(walletBalance),
+                    formatIndianNumber(
+                      walletCoverage(walletBalance, owedBefore),
+                    ),
+                  ),
+                  errorText: walletError,
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
+            if (fromWallet > 0 && walletError == null)
+              _MoneyLine(
+                l10n.paidFromWallet,
+                '- ${rupees(fromWallet)}',
+                key: const Key('handover-wallet-money'),
+              ),
             if (giveBack > 0)
               _MoneyLine(
                 l10n.changeGiveBack,

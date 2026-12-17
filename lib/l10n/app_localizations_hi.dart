@@ -9854,6 +9854,37 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get handOverDiscount => 'छूट दें';
+
+  @override
+  String get handOverDiscountTitle => 'मरम्मत के चार्ज पर छूट';
+
+  @override
+  String handOverDiscountLine(String amount, String reason) {
+    return 'छूट − $amount · $reason';
+  }
+
+  @override
+  String get handOverDiscountRemove => 'छूट हटाएँ';
+
+  @override
+  String get handOverDiscountTooMuch => 'छूट चार्ज से ज़्यादा है। इसे हटाएँ या चार्ज बदलें।';
+
+  @override
+  String get repairDiscount => 'छूट';
+
+  @override
+  String get chargeBeforeDiscount => 'छूट से पहले चार्ज';
+
+  @override
+  String handOverWalletTooMuch(String amount) {
+    return 'यह बाकी रकम ($amount) से ज़्यादा है';
+  }
+
+  @override
+  String get paidFromWallet => 'वॉलेट से दिया';
+
+  @override
   String repStillMissing(String list) {
     return 'अभी बाकी: $list';
   }

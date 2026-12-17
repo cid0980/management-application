@@ -447,6 +447,10 @@ class FirestoreServiceStore extends ChangeNotifier
     String method = 'Cash',
     String? changeMethod,
     num? paidNow,
+    num walletUsed = 0,
+    num discount = 0,
+    String discountReason = '',
+    String discountBy = '',
   }) async {
     final ref = scope.serviceOrders.doc(id);
     return scope.firestore.runTransaction<CompletionCheck>((transaction) async {
@@ -462,7 +466,12 @@ class FirestoreServiceStore extends ChangeNotifier
       final now = DateTime.now();
       // Judged on the record as it stands now: what is owed, and so what may
       // be left due.
-      final split = handOverSplit(order, paidNow);
+      final first = order.completedAt == null;
+      final split = handOverSplit(
+        order,
+        paidNow,
+        wallet: first ? walletUsed : 0,
+      );
       final handedBack = withHistory(
         order,
         order.copyWith(
@@ -491,6 +500,13 @@ class FirestoreServiceStore extends ChangeNotifier
         // Part left unpaid: owed on their account until collected.
         if (order.completedAt == null && split.creditLeft > 0)
           'creditLeft': split.creditLeft,
+        // Taken from the customer's wallet, and the discount: once.
+        if (first && walletUsed > 0) 'walletUsed': walletUsed,
+        if (first && discount > 0) ...{
+          'discount': discount,
+          'discountReason': discountReason.trim(),
+          'discountBy': discountBy,
+        },
         // An advance more than the charge: the difference went back.
         if (order.completedAt == null && changeOnHandover(order) > 0)
           'payments': [

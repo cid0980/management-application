@@ -10092,6 +10092,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get handOverDiscount => 'Give a discount';
+
+  @override
+  String get handOverDiscountTitle => 'Discount on the repair charge';
+
+  @override
+  String handOverDiscountLine(String amount, String reason) {
+    return 'Discount − $amount · $reason';
+  }
+
+  @override
+  String get handOverDiscountRemove => 'Remove the discount';
+
+  @override
+  String get handOverDiscountTooMuch => 'The discount is more than the charge. Remove it or change the charge.';
+
+  @override
+  String get repairDiscount => 'Discount';
+
+  @override
+  String get chargeBeforeDiscount => 'Charge before discount';
+
+  @override
+  String handOverWalletTooMuch(String amount) {
+    return 'That is more than is left to pay ($amount)';
+  }
+
+  @override
+  String get paidFromWallet => 'Paid from wallet';
+
+  @override
   String repStillMissing(String list) {
     return 'Still missing: $list';
   }

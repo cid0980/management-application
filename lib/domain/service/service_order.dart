@@ -75,6 +75,10 @@ class ServiceOrder {
     this.payments = const [],
     this.creditLeft = 0,
     this.duePayments = const [],
+    this.discount = 0,
+    this.discountReason = '',
+    this.discountBy = '',
+    this.walletUsed = 0,
   });
 
   /// MONEY TAKEN OR GIVEN BACK ON THIS JOB, EACH ON ITS OWN DAY
@@ -230,6 +234,27 @@ class ServiceOrder {
 
   /// Money collected after hand-over against [creditLeft], each on its day.
   final List<Collection> duePayments;
+
+  /// DISCOUNT GIVEN AT HAND-OVER
+  ///
+  /// Taken off the charge when the phone went back, with why and who gave
+  /// it. [finalPrice] is what was charged after it, so the job's profit and
+  /// Reports count what the customer was really charged; the bill shows the
+  /// charge before it and this line.
+  final num discount;
+  final String discountReason;
+  final String discountBy;
+
+  /// The charge before the discount, as the bill shows it.
+  num get chargeBeforeDiscount =>
+      roundMoney((finalPrice ?? estimatedPrice) + discount);
+
+  /// PAID FROM THE CUSTOMER'S WALLET AT HAND-OVER
+  ///
+  /// Part of the balance taken from their shop credit, not at the counter:
+  /// no new money, so it is not in [pickupPayment] and not in the day's
+  /// cash, as on a sale.
+  final num walletUsed;
 
   /// What was paid when the phone was handed back, how, and when. Null until
   /// then, or when nothing was left to pay.
@@ -403,6 +428,10 @@ class ServiceOrder {
     List<Collection>? payments,
     num? creditLeft,
     List<Collection>? duePayments,
+    num? discount,
+    String? discountReason,
+    String? discountBy,
+    num? walletUsed,
   }) => ServiceOrder(
     id: id,
     visitId: visitId ?? this.visitId,
@@ -411,6 +440,10 @@ class ServiceOrder {
     payments: payments ?? this.payments,
     creditLeft: creditLeft ?? this.creditLeft,
     duePayments: duePayments ?? this.duePayments,
+    discount: discount ?? this.discount,
+    discountReason: discountReason ?? this.discountReason,
+    discountBy: discountBy ?? this.discountBy,
+    walletUsed: walletUsed ?? this.walletUsed,
     orderNumber: orderNumber ?? this.orderNumber,
     customerId: customerId ?? this.customerId,
     customerName: customerName ?? this.customerName,
@@ -539,6 +572,10 @@ class ServiceOrder {
           ]
         : const [],
     creditLeft: asAmount(map['creditLeft']),
+    discount: asAmount(map['discount']),
+    discountReason: _str(map['discountReason']),
+    discountBy: _str(map['discountBy']),
+    walletUsed: asAmount(map['walletUsed']),
     duePayments: map['duePayments'] is Iterable
         ? [
             for (final e in map['duePayments'] as Iterable)
@@ -554,6 +591,10 @@ class ServiceOrder {
     if (previousOrderId.isNotEmpty) 'previousOrderId': previousOrderId,
     if (payments.isNotEmpty) 'payments': [for (final p in payments) p.toMap()],
     if (creditLeft > 0) 'creditLeft': creditLeft,
+    if (discount > 0) 'discount': discount,
+    if (discountReason.isNotEmpty) 'discountReason': discountReason,
+    if (discountBy.isNotEmpty) 'discountBy': discountBy,
+    if (walletUsed > 0) 'walletUsed': walletUsed,
     if (duePayments.isNotEmpty)
       'duePayments': [for (final p in duePayments) p.toMap()],
     // Stored, not read back: what is still owed, so the live list can ask
@@ -768,8 +809,19 @@ List<Collection> advanceAfterEdit(
 /// is left due on their account. [paidNow] null means the whole balance (the
 /// usual hand-over). Throws the message the counter shows when it is not an
 /// amount between nothing and the balance.
-({num paidNow, num creditLeft}) handOverSplit(ServiceOrder o, num? paidNow) {
-  final owed = o.toCollect;
+///
+/// [wallet] is the part paid from the customer's wallet: it comes off the
+/// balance first, and what is left is split.
+({num paidNow, num creditLeft}) handOverSplit(
+  ServiceOrder o,
+  num? paidNow, {
+  num wallet = 0,
+}) {
+  if (wallet < 0 || wallet > o.toCollect) {
+    throw 'What is taken from the wallet has to be between ₹0 and what is '
+        'owed';
+  }
+  final owed = roundMoney(o.toCollect - wallet);
   if (paidNow == null) return (paidNow: owed, creditLeft: 0);
   if (paidNow < 0 || paidNow > owed) {
     throw 'What they pay now has to be between ₹0 and what is owed '

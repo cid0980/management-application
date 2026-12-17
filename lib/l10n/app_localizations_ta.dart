@@ -10011,6 +10011,37 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get handOverDiscount => 'தள்ளுபடி கொடு';
+
+  @override
+  String get handOverDiscountTitle => 'பழுது கட்டணத்தில் தள்ளுபடி';
+
+  @override
+  String handOverDiscountLine(String amount, String reason) {
+    return 'தள்ளுபடி − $amount · $reason';
+  }
+
+  @override
+  String get handOverDiscountRemove => 'தள்ளுபடியை நீக்கு';
+
+  @override
+  String get handOverDiscountTooMuch => 'தள்ளுபடி கட்டணத்தை விட அதிகம். அதை நீக்குங்கள் அல்லது கட்டணத்தை மாற்றுங்கள்.';
+
+  @override
+  String get repairDiscount => 'தள்ளுபடி';
+
+  @override
+  String get chargeBeforeDiscount => 'தள்ளுபடிக்கு முன் கட்டணம்';
+
+  @override
+  String handOverWalletTooMuch(String amount) {
+    return 'இது செலுத்த வேண்டியதை விட அதிகம் ($amount)';
+  }
+
+  @override
+  String get paidFromWallet => 'வாலட்டிலிருந்து செலுத்தியது';
+
+  @override
   String repStillMissing(String list) {
     return 'இன்னும் இல்லை: $list';
   }

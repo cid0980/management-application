@@ -1349,9 +1349,25 @@ Future<Uint8List> buildFinalBillPdf({
           child: pw.SizedBox(
             width: 250,
             child: _panel('Payment Summary', [
-              _totalRow('Service charge', rupees(total)),
+              // A discount at hand-over: the charge before it, then the
+              // discount, so the bill shows what came off.
+              if (order.discount > 0) ...[
+                _totalRow(
+                  'Service charge',
+                  rupees(roundMoney(total + order.discount)),
+                ),
+                _totalRow(
+                  order.discountReason.isEmpty
+                      ? 'Discount'
+                      : 'Discount (${order.discountReason})',
+                  '- ${rupees(order.discount)}',
+                ),
+              ] else
+                _totalRow('Service charge', rupees(total)),
               if (order.advancePaid > 0)
                 _totalRow('Advance paid', '- ${rupees(order.advancePaid)}'),
+              if (order.walletUsed > 0)
+                _totalRow('Paid from wallet', '- ${rupees(order.walletUsed)}'),
               // Paid at the counter that day, and since: both are out of the
               // balance, so both are on the bill (else it asks for them twice).
               if (paidAtPickup(order) > 0)

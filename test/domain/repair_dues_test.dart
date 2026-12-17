@@ -54,6 +54,37 @@ void main() {
       expect(none.creditLeft, 800);
     });
 
+    test('the wallet part comes off first, and the rest is split', () {
+      final s = handOverSplit(_job('a', advance: 200), null, wallet: 300);
+      expect(s.paidNow, 500);
+      expect(s.creditLeft, 0);
+      final part = handOverSplit(_job('a', advance: 200), 100, wallet: 300);
+      expect(part.creditLeft, 400);
+      expect(
+        () => handOverSplit(_job('a', advance: 200), null, wallet: 801),
+        throwsA(isA<String>()),
+      );
+    });
+
+    test('discount and wallet are kept with the job, and an older job reads '
+        'as none', () {
+      final o = _job('a').copyWith(
+        discount: 50,
+        discountReason: 'Round off',
+        discountBy: 'Owner',
+        walletUsed: 200,
+      );
+      final back = ServiceOrder.fromMap('a', o.toMap());
+      expect(back.discount, 50);
+      expect(back.discountReason, 'Round off');
+      expect(back.discountBy, 'Owner');
+      expect(back.walletUsed, 200);
+      final plain = _job('b').toMap();
+      expect(plain.containsKey('discount'), isFalse);
+      expect(plain.containsKey('walletUsed'), isFalse);
+      expect(ServiceOrder.fromMap('b', plain).discount, 0);
+    });
+
     test('more than is owed, or a negative, is refused with words', () {
       expect(
         () => handOverSplit(_job('a', advance: 200), 801),
@@ -181,6 +212,35 @@ void main() {
       expect(o.pickupPayment!.method, 'UPI');
       expect(o.creditLeft, 500);
       expect(repairBalanceDue(o), 500);
+    });
+
+    test('part from the wallet: recorded once, not as counter money, and '
+        'the rest split as usual', () async {
+      final s = await store(_job('a', advance: 200));
+      await s.complete('a', walletUsed: 300, paidNow: 400);
+      final o = s.byId('a')!;
+      expect(o.walletUsed, 300);
+      expect(o.pickupPayment!.amount, 400);
+      expect(o.creditLeft, 100);
+      expect(repairPayments(o).fold<num>(0, (t, p) => t + p.amount), 600);
+    });
+
+    test('a discount is kept with why and who', () async {
+      final s = await store(_job('a', price: 900));
+      await s.complete(
+        'a',
+        discount: 100,
+        discountReason: 'Regular',
+        discountBy: 'Owner',
+      );
+      final o = s.byId('a')!;
+      expect((o.discount, o.discountReason, o.discountBy), (
+        100,
+        'Regular',
+        'Owner',
+      ));
+      expect(o.chargeBeforeDiscount, 1000);
+      expect(o.pickupPayment!.amount, 900);
     });
 
     test('nothing paid now records no pickup money, only the credit', () async {

@@ -20,6 +20,7 @@ import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/domain/customers/wallet.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
@@ -950,6 +951,161 @@ void main() {
       expect(store.byId('a')!.outsideLabourBy, 'Raju Chip Works');
       expect(store.byId('a')!.outsideLabourPayments, isEmpty);
       expect(store.byId('a')!.closed, isTrue);
+    });
+
+    Future<void> handOverNow(WidgetTester tester) async {
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> giveDiscount(WidgetTester tester, String amount) async {
+      await reveal(tester, find.byKey(const Key('handover-discount')));
+      await tester.tap(find.byKey(const Key('handover-discount')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('bill-discount-amount')), amount);
+      await tester.enterText(find.byKey(const Key('bill-discount-why')), 'Regular');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('bill-discount-save')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> withWallet(num amount) async {
+      await lastBook.save(
+        const Customer(id: 'c-1', name: 'Ramesh K', phone: '9876543210'),
+      );
+      await lastBook.moveWallet(
+        'c-1',
+        WalletMove(
+          kind: WalletMoveKind.credit,
+          amount: amount,
+          reason: 'Refund left on account',
+        ),
+      );
+    }
+
+    testWidgets('a discount at hand-over comes off the charge, with why and '
+        'who, and the customer pays the rest', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+        isAdmin: true,
+      );
+      await openHandOver(tester);
+      await giveDiscount(tester, '300');
+      expect(find.byKey(const Key('handover-discount-line')), findsOneWidget);
+      expect(find.text('₹1,500'), findsWidgets);
+      await handOverNow(tester);
+      final o = store.byId('a')!;
+      expect(o.closed, isTrue);
+      expect(o.finalPrice, 1500);
+      expect(o.discount, 300);
+      expect(o.discountReason, 'Regular');
+      expect(o.chargeBeforeDiscount, 1800);
+      expect(o.pickupPayment!.amount, 1500);
+      expect(repairBalanceDue(o), 0);
+    });
+
+    testWidgets('a discount can be taken off again before hand-over', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+        isAdmin: true,
+      );
+      await openHandOver(tester);
+      await giveDiscount(tester, '300');
+      await reveal(tester, find.byKey(const Key('handover-discount-remove')));
+      await tester.tap(find.byKey(const Key('handover-discount-remove')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('handover-discount-line')), findsNothing);
+      await handOverNow(tester);
+      expect(store.byId('a')!.finalPrice, 1800);
+      expect(store.byId('a')!.discount, 0);
+    });
+
+    testWidgets('a discount more than the charge stops the hand-over', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+        isAdmin: true,
+      );
+      await openHandOver(tester);
+      await giveDiscount(tester, '300');
+      await reveal(tester, find.byKey(const Key('handover-price')));
+      await tester.enterText(find.byKey(const Key('handover-price')), '200');
+      await tester.pumpAndSettle();
+      await handOverNow(tester);
+      expect(store.byId('a')!.closed, isFalse);
+      expect(find.byType(HandOverPage), findsOneWidget);
+    });
+
+    testWidgets('part paid from the customer\'s wallet: it comes out of the '
+        'wallet and off what they pay at the counter', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+        isAdmin: true,
+      );
+      await withWallet(500);
+      await openHandOver(tester);
+      await reveal(tester, find.byKey(const Key('handover-wallet')));
+      await tester.enterText(find.byKey(const Key('handover-wallet')), '500');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('handover-wallet-money')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('handover-to-collect')),
+          matching: find.text('₹1,300'),
+        ),
+        findsOneWidget,
+      );
+      await handOverNow(tester);
+      final o = store.byId('a')!;
+      expect(o.closed, isTrue);
+      expect(o.walletUsed, 500);
+      expect(o.pickupPayment!.amount, 1300);
+      expect(lastBook.byId('c-1')!.walletBalance, 0);
+      expect(lastBook.walletHistory('c-1').first.reference, 'a');
+    });
+
+    testWidgets('the wallet cannot pay more than it holds', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+        isAdmin: true,
+      );
+      await withWallet(200);
+      await openHandOver(tester);
+      await reveal(tester, find.byKey(const Key('handover-wallet')));
+      await tester.enterText(find.byKey(const Key('handover-wallet')), '500');
+      await tester.pumpAndSettle();
+      expect(find.text('Their wallet holds ₹200'), findsOneWidget);
+      await handOverNow(tester);
+      expect(store.byId('a')!.closed, isFalse);
+      expect(lastBook.byId('c-1')!.walletBalance, 200);
+    });
+
+    testWidgets('no wallet box when the customer has no credit', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+        isAdmin: true,
+      );
+      await openHandOver(tester);
+      expect(find.byKey(const Key('handover-wallet')), findsNothing);
     });
 
     testWidgets('who did the outside work, picked on the form, is already '

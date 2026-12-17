@@ -17007,6 +17007,60 @@ abstract class AppLocalizations {
   /// **'Use ₹{amount}'**
   String calcUse(String amount);
 
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Give a discount'**
+  String get handOverDiscount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Discount on the repair charge'**
+  String get handOverDiscountTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Discount − {amount} · {reason}'**
+  String handOverDiscountLine(String amount, String reason);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the discount'**
+  String get handOverDiscountRemove;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The discount is more than the charge. Remove it or change the charge.'**
+  String get handOverDiscountTooMuch;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get repairDiscount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Charge before discount'**
+  String get chargeBeforeDiscount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than is left to pay ({amount})'**
+  String handOverWalletTooMuch(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from wallet'**
+  String get paidFromWallet;
+
   /// No description provided for @repStillMissing.
   ///
   /// In en, this message translates to:

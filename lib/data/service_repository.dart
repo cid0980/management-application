@@ -135,11 +135,19 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// [paidNow]: what the customer actually paid of that balance; null means
   /// all of it. Less than the balance leaves the rest due on their account
   /// ([ServiceOrder.creditLeft]), collected later with [collectDue].
+  /// [walletUsed]: the part of the balance taken from the customer's wallet
+  /// (the page moves the wallet; this records it). [discount], with why and
+  /// who: what was taken off the charge, already out of the final price.
+  /// All of these are written once, the first time the phone goes back.
   Future<CompletionCheck> complete(
     String id, {
     String method = 'Cash',
     String? changeMethod,
     num? paidNow,
+    num walletUsed = 0,
+    num discount = 0,
+    String discountReason = '',
+    String discountBy = '',
   });
 
   /// Money collected, after hand-over, against what was left due. Recorded
@@ -494,6 +502,10 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String method = 'Cash',
     String? changeMethod,
     num? paidNow,
+    num walletUsed = 0,
+    num discount = 0,
+    String discountReason = '',
+    String discountBy = '',
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -502,10 +514,19 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     if (!check.allowed) return check;
 
     final now = DateTime.now();
-    final split = handOverSplit(order, paidNow);
+    final first = order.completedAt == null;
+    final split = handOverSplit(
+      order,
+      paidNow,
+      wallet: first ? walletUsed : 0,
+    );
     _replace(
       order.copyWith(
         status: 'Completed',
+        walletUsed: first ? walletUsed : null,
+        discount: first ? discount : null,
+        discountReason: first ? discountReason.trim() : null,
+        discountBy: first ? discountBy : null,
         creditLeft: order.completedAt == null
             ? split.creditLeft
             : order.creditLeft,

@@ -1506,6 +1506,13 @@ class _RepairMoney extends StatelessWidget {
           method: order.pickupPayment!.method,
           at: order.pickupPayment!.at,
         ),
+      // Taken from their wallet at hand-over: no new money, but paid.
+      if (order.walletUsed > 0)
+        LedgerEntry(
+          what: l10n.paidFromWallet,
+          amount: order.walletUsed,
+          at: order.completedAt,
+        ),
       for (final p in order.duePayments)
         LedgerEntry(
           what: l10n.ledgerDueCollected,
@@ -1566,6 +1573,16 @@ class _RepairMoney extends StatelessWidget {
                     : rupees(order.finalPrice),
                 bold: order.finalPrice != null,
               ),
+              // A discount at hand-over: the charge above is after it.
+              if (order.discount > 0)
+                line(
+                  l10n.repairDiscount,
+                  [
+                    '- ${rupees(order.discount)}',
+                    if (order.discountReason.isNotEmpty) order.discountReason,
+                    if (order.discountBy.isNotEmpty) order.discountBy,
+                  ].join(' · '),
+                ),
               const Divider(height: 18),
               MoneyLedger(
                 title: l10n.ledgerPaid,

@@ -11135,6 +11135,55 @@
       }
     }
   },
+  "handOverDiscount": "Give a discount",
+  "@handOverDiscount": {
+    "description": "UI text"
+  },
+  "handOverDiscountTitle": "Discount on the repair charge",
+  "@handOverDiscountTitle": {
+    "description": "UI text"
+  },
+  "handOverDiscountLine": "Discount − {amount} · {reason}",
+  "@handOverDiscountLine": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "handOverDiscountRemove": "Remove the discount",
+  "@handOverDiscountRemove": {
+    "description": "UI text"
+  },
+  "handOverDiscountTooMuch": "The discount is more than the charge. Remove it or change the charge.",
+  "@handOverDiscountTooMuch": {
+    "description": "UI text"
+  },
+  "repairDiscount": "Discount",
+  "@repairDiscount": {
+    "description": "UI text"
+  },
+  "chargeBeforeDiscount": "Charge before discount",
+  "@chargeBeforeDiscount": {
+    "description": "UI text"
+  },
+  "handOverWalletTooMuch": "That is more than is left to pay ({amount})",
+  "@handOverWalletTooMuch": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidFromWallet": "Paid from wallet",
+  "@paidFromWallet": {
+    "description": "UI text"
+  },
   "repStillMissing": "Still missing: {list}",
   "@repStillMissing": {
     "placeholders": {

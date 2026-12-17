@@ -45,6 +45,7 @@ import '../../../domain/sales/sale_item.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/discount_sheet.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/form_steps.dart';
 import '../../widgets/barcode_scan.dart';
@@ -1638,7 +1639,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
     final picked = await showInputSheet<(num, String)>(
       context: context,
-      builder: (_) => _BillDiscountSheet(max: max),
+      builder: (_) => DiscountSheet(max: max),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -2441,140 +2442,3 @@ SaleItem handsetLine(SecondHandDevice d) => SaleItem(
   imei: d.imei,
   labelNumber: d.labelNumber,
 );
-
-class _BillDiscountSheet extends StatefulWidget {
-  const _BillDiscountSheet({required this.max});
-
-  /// What the lines come to: the discount cannot be more.
-  final num max;
-
-  @override
-  State<_BillDiscountSheet> createState() => _BillDiscountSheetState();
-}
-
-class _BillDiscountSheetState extends State<_BillDiscountSheet> {
-  final _amount = TextEditingController();
-  final _why = TextEditingController();
-  String? _amountError;
-  String? _whyError;
-
-  /// Typed as a percent of the bill rather than in rupees (the design).
-  bool _percent = false;
-
-  /// The discount in rupees, whichever way it was typed.
-  num get _rupees {
-    final typed = asAmount(_amount.text);
-    return _percent ? (widget.max * typed / 100).roundToDouble() : typed;
-  }
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    _why.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return InputSheet(
-      title: Text(l10n.billDiscountButton),
-      closable: true,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // In rupees, or as a part of the bill: "10% off" is how it is
-          // often said at the counter.
-          ChoiceRow<bool>(
-            key: const Key('bill-discount-kind'),
-            values: const [false, true],
-            selected: _percent,
-            labelOf: (p) =>
-                p ? l10n.billDiscountPercent : l10n.billDiscountRupees,
-            keyOf: (p) => Key('bill-discount-${p ? 'percent' : 'rupees'}'),
-            onPicked: (p) => setState(() {
-              _percent = p;
-              _amountError = null;
-            }),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('bill-discount-amount'),
-            controller: _amount,
-            autofocus: true,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.billDiscountAmount, required: true),
-              prefixIcon: _percent
-                  ? null
-                  : const Icon(Icons.currency_rupee, size: 20),
-              suffixText: _percent ? '%' : null,
-              errorText: _amountError,
-            ),
-            onChanged: (_) => setState(() => _amountError = null),
-          ),
-          if (asAmount(_amount.text) > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                l10n.billDiscountNewTotal(
-                  rupees(_rupees),
-                  rupees((widget.max - _rupees).clamp(0, widget.max)),
-                ),
-                key: const Key('bill-discount-new-total'),
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('bill-discount-why'),
-            controller: _why,
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.billDiscountWhy, required: true),
-              errorText: _whyError,
-            ),
-            onChanged: (_) {
-              if (_whyError != null) setState(() => _whyError = null);
-            },
-          ),
-          PickRow(
-            keyPrefix: 'bill-discount-why',
-            typed: _why.text,
-            values: [
-              l10n.reasonRegularCustomer,
-              l10n.reasonBargained,
-              l10n.reasonRoundOff,
-            ],
-            onPicked: (v) => setState(() {
-              _why.text = v;
-              _whyError = null;
-            }),
-          ),
-        ],
-      ),
-      actions: [
-        FilledButton(
-          key: const Key('bill-discount-save'),
-          onPressed: () {
-            final a = _rupees;
-            setState(() {
-              _amountError = a <= 0
-                  ? l10n.amountNeeded
-                  : a > widget.max
-                  ? l10n.billDiscountTooMuch(rupees(widget.max))
-                  : null;
-              _whyError = _why.text.trim().isEmpty
-                  ? l10n.billDiscountNeedWhy
-                  : null;
-            });
-            if (_amountError != null || _whyError != null) return;
-            Navigator.of(context).pop((a, _why.text.trim()));
-          },
-          child: Text(l10n.save),
-        ),
-      ],
-    );
-  }
-}
