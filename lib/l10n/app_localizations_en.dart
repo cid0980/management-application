@@ -6979,7 +6979,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attUnmarkLeave => 'Not on leave';
 
   @override
-  String get attLeaveNeedsPay => 'Set this person\'s pay first, then you can mark leave.';
+  String get attLeaveNeedsPay =>
+      'Set this person\'s pay first, then you can mark leave.';
 
   @override
   String get attNoPunchDay => 'No punch on this day';
@@ -7981,10 +7982,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idDetailsRemove => 'Remove these details';
 
   @override
-  String get idScanSavesPurchase => 'When you save the purchase, the ID number is kept on it and these details go on the seller\'s customer record.';
+  String get idScanSavesPurchase =>
+      'When you save the purchase, the ID number is kept on it and these details go on the seller\'s customer record.';
 
   @override
-  String get idScanSavesCustomer => 'When you save, these details go on this customer\'s record.';
+  String get idScanSavesCustomer =>
+      'When you save, these details go on this customer\'s record.';
 
   @override
   String get idScanPincode => 'Pincode';
@@ -7993,7 +7996,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idScanDiscardTitle => 'Discard the scanned details?';
 
   @override
-  String get idScanDiscardBody => 'What the camera read, and anything you fixed here, will be lost.';
+  String get idScanDiscardBody =>
+      'What the camera read, and anything you fixed here, will be lost.';
 
   @override
   String get idScanDiscardYes => 'Discard';
@@ -10105,4 +10109,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lapIsReadNoName => 'The phone is read';
+
+  @override
+  String get buyCameIn => 'When bought';
+
+  @override
+  String get buyWorksNote =>
+      'Works: the laptop reads the phone and its locks while you fill in the rest.';
+
+  @override
+  String get buyReadsNote =>
+      'Brand, model, RAM, storage, IMEI and serial fill in by themselves.';
+
+  @override
+  String get buyFillPhone => 'Fill them in on the Phone step';
+
+  @override
+  String get buyStillB =>
+      'The phone’s details are not here yet, so the purchase cannot be saved. Everything you typed is kept.';
+
+  @override
+  String get buyNoLocks => 'No locks';
+
+  @override
+  String get buyLocksUnread => 'Locks not read';
+
+  @override
+  String get buyLocksUnreadB => 'Look in Settings on the phone before you pay';
+
+  @override
+  String get buyLockedT => 'Locked. Do not pay yet';
+
+  @override
+  String get buyLockedWord => 'Locked';
+
+  @override
+  String get lockGoogle => 'Google account';
+
+  @override
+  String get lockFindMy => 'Find My iPhone';
+
+  @override
+  String get lockCompany => 'Company or EMI app';
+
+  @override
+  String get lockOther => 'Another lock';
+
+  @override
+  String get lockSignedIn => 'Signed in';
+
+  @override
+  String get lockOn => 'On';
+
+  @override
+  String get lockAfterReset => 'The phone asks for it after a reset';
+
+  @override
+  String get lockFromFar => 'It can lock the phone from far away';
+
+  @override
+  String get lockTipAccounts =>
+      'Ask the seller to open Settings, Accounts and remove them. Then check again.';
+
+  @override
+  String get lockTipFindMy =>
+      'Ask the seller to open Settings, tap their name, and turn off Find My. Then check again.';
+
+  @override
+  String get lockTipCompany =>
+      'The company or finance shop has to release this phone first. Ask the seller for that, then check again.';
+
+  @override
+  String get lockTipOther => 'Ask the seller to remove it. Then check again.';
+
+  @override
+  String get buySeeHow => 'See how';
+
+  @override
+  String get buyCheckAgain => 'Check again';
+
+  @override
+  String get buyDontBuy => 'Don’t buy this phone';
+
+  @override
+  String get buyCarryOnAnyway => 'Carry on anyway';
+
+  @override
+  String get buyDraftKept => 'Kept as a draft. Find it on Mobiles.';
+
+  @override
+  String get buyKeepDraftQ => 'Finish this purchase later?';
+
+  @override
+  String get buyKeepDraftBody =>
+      'A draft waits on the Mobiles page, only on this phone.';
+
+  @override
+  String get tourBuyWorksT => 'Does the phone work?';
+
+  @override
+  String get tourBuyWorksB =>
+      'Works gives a code: type it on the laptop, and the phone’s details and locks are read while you go on. If the phone is locked you see a red warning before you pay. No display or Dead asks for less: no IMEI, and Model can be Not sure.';
+
+  @override
+  String get tourBuyDraftT => 'Finish later';
+
+  @override
+  String get tourBuyDraftB =>
+      'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Mobiles, as many as you need.';
+
+  @override
+  String lockTwo(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String buyLockedAccounts(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names are signed in. Ask the seller to remove them.',
+      one: '$names is signed in. Ask the seller to remove it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String buyLockedFound(String names) {
+    return 'Found: $names. Tap See how before you pay.';
+  }
 }

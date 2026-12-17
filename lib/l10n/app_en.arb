@@ -10989,5 +10989,68 @@
       }
     }
   },
-  "lapIsReadNoName": "The phone is read"
+  "lapIsReadNoName": "The phone is read",
+  "buyCameIn": "When bought",
+  "buyWorksNote": "Works: the laptop reads the phone and its locks while you fill in the rest.",
+  "buyReadsNote": "Brand, model, RAM, storage, IMEI and serial fill in by themselves.",
+  "buyFillPhone": "Fill them in on the Phone step",
+  "buyStillB": "The phone’s details are not here yet, so the purchase cannot be saved. Everything you typed is kept.",
+  "buyNoLocks": "No locks",
+  "buyLocksUnread": "Locks not read",
+  "buyLocksUnreadB": "Look in Settings on the phone before you pay",
+  "buyLockedT": "Locked. Do not pay yet",
+  "buyLockedWord": "Locked",
+  "lockGoogle": "Google account",
+  "lockFindMy": "Find My iPhone",
+  "lockCompany": "Company or EMI app",
+  "lockOther": "Another lock",
+  "lockSignedIn": "Signed in",
+  "lockOn": "On",
+  "lockAfterReset": "The phone asks for it after a reset",
+  "lockFromFar": "It can lock the phone from far away",
+  "lockTipAccounts": "Ask the seller to open Settings, Accounts and remove them. Then check again.",
+  "lockTipFindMy": "Ask the seller to open Settings, tap their name, and turn off Find My. Then check again.",
+  "lockTipCompany": "The company or finance shop has to release this phone first. Ask the seller for that, then check again.",
+  "lockTipOther": "Ask the seller to remove it. Then check again.",
+  "buySeeHow": "See how",
+  "buyCheckAgain": "Check again",
+  "buyDontBuy": "Don’t buy this phone",
+  "buyCarryOnAnyway": "Carry on anyway",
+  "buyDraftKept": "Kept as a draft. Find it on Mobiles.",
+  "buyKeepDraftQ": "Finish this purchase later?",
+  "buyKeepDraftBody": "A draft waits on the Mobiles page, only on this phone.",
+  "tourBuyWorksT": "Does the phone work?",
+  "tourBuyWorksB": "Works gives a code: type it on the laptop, and the phone’s details and locks are read while you go on. If the phone is locked you see a red warning before you pay. No display or Dead asks for less: no IMEI, and Model can be Not sure.",
+  "tourBuyDraftT": "Finish later",
+  "tourBuyDraftB": "Busy? Close it here and tap Keep as draft. Drafts wait in one line on Mobiles, as many as you need.",
+  "lockTwo": "{first} and {second}",
+  "@lockTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "buyLockedAccounts": "{count, plural, =1{{names} is signed in. Ask the seller to remove it.} other{{names} are signed in. Ask the seller to remove them.}}",
+  "@buyLockedAccounts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "buyLockedFound": "Found: {names}. Tap See how before you pay.",
+  "@buyLockedFound": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  }
 }

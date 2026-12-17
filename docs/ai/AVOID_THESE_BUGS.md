@@ -835,3 +835,5 @@ For **every bug** you fixed:
 | A repair's problem printed on one line however tall its box, shrunk until nobody could read it | §15 let sentences wrap |
 | A full job card (long notes, many checks, long terms) printed without the customer's signature: what ran past the page was dropped with no error | §15 render the fullest real document and look at its foot; shrink the body, never lose the signature |
 | One shared draft for every new repair: starting a second one brought back the first, so only one could wait, and its dates, visit and enquiry were forgotten | §5 one draft per form started, listed where the records are; keep the links and dates with it |
+| The laptop's answer reached the Buy form and filled nothing: a getter that watches a list was used outside a build, and provider refuses that (caught by a test) | §5 in a listener or a tap, read the list; watch it only in a build |
+| A dead phone could not be bought at all: model and IMEI were always asked for | §5 ask first what the phone can still tell you, then only for that |

@@ -236,6 +236,7 @@ void main() {
         'reportDayLine',
         // A product name, written the same in every language.
         'contactWhatsApp',
+        'lockFindMy',
         'homeWhatsApp',
         // Just two placeholders and a colon (salary: "Monthly: ₹15,000").
         'salRateIs',

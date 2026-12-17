@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
+import 'package:fm_shop/app/checkup_watch.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
@@ -13,11 +14,13 @@ import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/domain/inventory/purchase_draft.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/labels/intake_prefill.dart';
 import 'package:fm_shop/domain/labels/label_target.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
+import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/ui/screens/customers/customer_form_sheet.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
@@ -41,6 +44,8 @@ Future<InMemorySecondHandStore> pumpForm(
   Widget home = const PurchaseForm(),
   List<SecondHandDevice> seed = const [],
   PhotoUploader? photos,
+  CheckupWatch? laptop,
+  Locale? locale,
 }) async {
   // Tall enough that a whole step is laid out at once. The ListView builds
   // lazily, so scrolling between fields would only test the scroll.
@@ -95,8 +100,19 @@ Future<InMemorySecondHandStore> pumpForm(
         Provider<PrintServer>.value(value: lastPrinter),
         Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
         if (photos != null) Provider<PhotoUploader>.value(value: photos),
+        if (laptop != null)
+          ChangeNotifierProvider<CheckupWatch>.value(value: laptop),
       ],
-      child: MaterialApp(home: home),
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: locale == null
+            ? null
+            : AppLocalizations.localizationsDelegates,
+        supportedLocales: locale == null
+            ? const [Locale('en', 'US')]
+            : AppLocalizations.supportedLocales,
+        home: home,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -188,6 +204,7 @@ Future<void> fillValid(
   String colour = '',
   String serial = '',
 }) async {
+  await tapKey(tester, 'intake-works');
   await pickSeller(tester, 'rames', 'c-ramesh');
   await fill(tester, 'brand', brand);
   await fill(tester, 'model', model);
@@ -272,6 +289,9 @@ void main() {
       expect(find.textContaining("seller's name is needed"), findsOneWidget);
       expect(find.text('Step 1 of 6 · draft saved'), findsOneWidget);
 
+      expect(find.text('Say whether the phone works'), findsOneWidget);
+
+      await tapKey(tester, 'intake-works');
       await addSeller(tester, typed: 'Priya S', phone: '9000012345');
       await tester.tap(find.byKey(const Key('wizard-next')));
       await tester.pumpAndSettle();
@@ -617,6 +637,7 @@ void main() {
   group('the seller', () {
     testWidgets('a returning seller fills in with one tap', (tester) async {
       final store = await pumpForm(tester);
+      await tapKey(tester, 'intake-works');
       await pickSeller(tester, 'rames', 'c-ramesh');
 
       final card = find.byKey(const Key('seller-card'));
@@ -1265,18 +1286,11 @@ void main() {
       expect(find.byKey(const Key('imei-scan')), findsOneWidget);
     });
 
-    testWidgets('the scan card is the first thing on the form, and on the '
-        'Phone step', (tester) async {
+    testWidgets('the scan card is on the Phone step, not over the seller '
+        '(owner, 2026-12-17)', (tester) async {
       await pumpForm(tester);
-      // Seller step: the card sits above the seller's box.
       final card = find.byKey(const Key('imei-top-card'));
-      expect(card, findsOneWidget);
-      expect(
-        tester.getTopLeft(card).dy,
-        lessThan(
-          tester.getTopLeft(find.byKey(const Key('purchase-sellerSearch'))).dy,
-        ),
-      );
+      expect(card, findsNothing);
       await step(tester, 1);
       expect(card, findsOneWidget);
       expect(find.byKey(const Key('imei-scan-top')), findsOneWidget);
@@ -1335,15 +1349,15 @@ void main() {
   });
 
   group('drafts', () {
-    testWidgets('typing is kept, under the new-record key', (tester) async {
+    testWidgets('typing is kept, under a key of its own', (tester) async {
       final drafts = InMemoryDraftStore();
       await pumpForm(tester, drafts: drafts);
       await fill(tester, 'brand', 'Vivo');
       await tester.pumpAndSettle();
 
-      final draft = await drafts.read(draftKey('second_hand'));
-      expect(draft, isNotNull);
-      expect(draft!.values['brand'], 'Vivo');
+      final draft = (await drafts.list(kPurchaseDraftPrefix)).single;
+      expect(draft.key, startsWith('$kPurchaseDraftPrefix-'));
+      expect(draft.values['brand'], 'Vivo');
     });
 
     testWidgets('the X asks once, then discards it (FM #20)', (tester) async {
@@ -1354,11 +1368,11 @@ void main() {
 
       await tester.tap(find.byTooltip('Throw away this draft'));
       await tester.pumpAndSettle();
-      // Not on one tap: asked first, and "Keep it" keeps it.
-      expect(find.text('Throw away your changes?'), findsOneWidget);
+      // Not on one tap: asked first, and it can also be kept.
+      expect(find.text('Finish this purchase later?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('discard-confirm')));
       await tester.pumpAndSettle();
-      expect(await drafts.read(draftKey('second_hand')), isNull);
+      expect(await drafts.list(kPurchaseDraftPrefix), isEmpty);
     });
 
     testWidgets('opening a new form is not "carried on" from anything', (
@@ -1377,18 +1391,42 @@ void main() {
       expect(find.byKey(const Key('purchase-resumed')), findsNothing);
     });
 
-    testWidgets('a real unfinished purchase says so', (tester) async {
+    testWidgets('a new purchase starts empty; the kept one opens whole, on '
+        'its step', (tester) async {
       final drafts = InMemoryDraftStore();
       await pumpForm(tester, drafts: drafts);
+      await tapKey(tester, 'intake-dead');
       await fill(tester, 'brand', 'Vivo');
+      await tapKey(tester, 'ram-not-sure');
       await tester.pumpAndSettle();
+      final kept = (await drafts.list(kPurchaseDraftPrefix)).single;
       await pumpForm(
         tester,
         drafts: drafts,
-        home: const PurchaseForm(key: Key('again')),
+        home: const PurchaseForm(key: Key('new')),
       );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('purchase-resumed')), findsOneWidget);
+      expect(find.byKey(const Key('intake-dead')), findsOneWidget);
+      expect(find.byKey(const Key('purchase-resumed')), findsNothing);
+      expect(await drafts.list(kPurchaseDraftPrefix), hasLength(1));
+      await pumpForm(
+        tester,
+        drafts: drafts,
+        home: PurchaseForm(key: const Key('again'), draft: kept.key),
+      );
+      expect(find.text('Step 2 of 6 · draft saved'), findsOneWidget);
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.descendant(
+                of: find.byKey(const Key('ram-not-sure')),
+                matching: find.byType(ChoiceChip),
+              ),
+            )
+            .selected,
+        isTrue,
+      );
+      await step(tester, 0);
+      expect(find.byKey(const Key('intake-picked-dead')), findsOneWidget);
     });
 
     testWidgets('a scanned phone beats yesterday\'s draft', (tester) async {
@@ -1419,7 +1457,7 @@ void main() {
       await fillValid(tester);
       await tapText(tester, 'Save');
 
-      expect(await drafts.read(draftKey('second_hand')), isNull);
+      expect(await drafts.list(kPurchaseDraftPrefix), isEmpty);
     });
   });
 
@@ -1445,6 +1483,9 @@ void main() {
       // The next phone: straight to the phone step, seller already there.
       expect(find.byKey(const Key('purchase-batch-banner')), findsOneWidget);
       expect(find.text('Another phone from Ramesh Kumar'), findsOneWidget);
+      // Asked here, so nobody has to go back to the seller for it.
+      await tester.tap(find.byKey(const Key('intake-works')));
+      await tester.pumpAndSettle();
       await fill(tester, 'brand', 'Vivo');
       await fill(tester, 'model', 'Y21');
       await fill(tester, 'ram', '4GB');
@@ -1626,6 +1667,7 @@ void main() {
 
     /// What the repair cannot say: the rest of the phone, the price, a photo.
     Future<void> finish(WidgetTester tester) async {
+      await tapKey(tester, 'intake-works');
       await fill(tester, 'ram', '8GB');
       await fill(tester, 'rom', '128GB');
       await fill(tester, 'purchasePrice', '6000');
@@ -1751,14 +1793,14 @@ void main() {
       // Not Ramesh, and not Ramesh's signature.
       expect(find.text('Selvi P'), findsOneWidget);
       expect(find.text('Ramesh Kumar'), findsNothing);
-      final mine = await drafts.read(
-        draftKey('second_hand', id: 'repair-so-9'),
+      // Only opened: no draft of its own yet.
+      expect(
+        await drafts.read(draftKey('second_hand', id: 'repair-so-9')),
+        isNull,
       );
-      expect(mine!.values['sellerName'], 'Selvi P');
-      expect(mine.values['sellerSignature'], '');
       // Ramesh's purchase is still there for later.
-      final his = await drafts.read(draftKey('second_hand'));
-      expect(his!.values['sellerName'], 'Ramesh Kumar');
+      final his = (await drafts.list(kPurchaseDraftPrefix)).single;
+      expect(his.values['sellerName'], 'Ramesh Kumar');
       expect(his.values['sellerSignature'], isNotEmpty);
     });
 
@@ -1783,9 +1825,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Selvi P'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('purchase-purchasePrice')));
+      // On the step it was left on.
       expect(box(tester, 'purchasePrice'), '5500');
+      expect(find.byKey(const Key('purchase-resumed')), findsOneWidget);
+      await step(tester, 0);
+      expect(find.text('Selvi P'), findsOneWidget);
     });
   });
 }

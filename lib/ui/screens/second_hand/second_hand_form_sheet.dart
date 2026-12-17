@@ -73,6 +73,14 @@ import '../../widgets/print_errors.dart';
 import '../../widgets/imei_scan.dart';
 import '../../widgets/imei_scan_card.dart';
 import 'send_stock_to_repair.dart';
+import 'locked_phone.dart';
+import '../service/intake_parts.dart';
+import '../service/laptop_check.dart';
+import '../../../app/checkup_watch.dart';
+import '../../../domain/checkup/checkup.dart';
+import '../../../domain/inventory/purchase_draft.dart';
+import '../../../domain/service/intake_condition.dart';
+import '../../widgets/kept_drafts.dart' show askKeepDraft;
 import '../../../domain/service/service_order.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/signature_pad.dart';
@@ -107,12 +115,19 @@ import '../../theme/form_look.dart';
 /// - **Save & print label** saves first, then has the registry assign the
 ///   sticker number and sends it to the shop printer.
 /// - **Dragging the sheet down keeps the draft; the X discards it.**
-Future<void> openPurchaseSheet(
+///
+/// A new purchase closed without saving waits as a draft of its own
+/// (purchase_draft.dart), behind the drafts line on Mobiles. [draft] opens
+/// one of those.
+///
+/// Returns the last phone saved, or null when it was closed without one.
+Future<SecondHandDevice?> openPurchaseSheet(
   BuildContext context, {
   SecondHandDevice? existing,
   IntakePrefill? prefill,
   SecondHandDevice? sameSellerAs,
   ServiceOrder? fromRepair,
+  String? draft,
 }) async {
   final repo = context.read<SecondHandRepository>();
   // Said in the shop's language, so it is worked out here, where the
@@ -128,9 +143,15 @@ Future<void> openPurchaseSheet(
   final labels = _maybe<LabelRepository>(context);
   final printer = _maybe<PrintServer>(context);
   final photos = _maybe<PhotoUploader>(context);
+  final laptop = checkupWatchOf(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final kept = context.l10n.buyDraftKept;
+  var slot = '';
   Future<Object?> open(
-    SecondHandDevice? seller,
-  ) => showModalBottomSheet<Object>(
+    SecondHandDevice? seller, {
+    String? resume,
+    ServiceOrder? job,
+  }) => showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
     // The grab bar is the form header's own, small as on the boards
@@ -154,16 +175,22 @@ Future<void> openPurchaseSheet(
           ChangeNotifierProvider<LabelRepository>.value(value: labels),
         if (printer != null) Provider<PrintServer>.value(value: printer),
         if (photos != null) Provider<PhotoUploader>.value(value: photos),
+        if (laptop != null)
+          ChangeNotifierProvider<CheckupWatch>.value(value: laptop),
       ],
       child: FractionallySizedBox(
         heightFactor: 0.95,
         child: GreenWhiteForm(
           child: PurchaseForm(
             existing: existing,
-            prefill: seller == null ? prefill : null,
+            prefill: seller == null && resume == null ? prefill : null,
             sameSellerAs: seller,
-            fromRepair: seller == null ? fromRepair : null,
+            fromRepair: job,
             repairNote: repairNote,
+            draft: resume,
+            newDraft: slot = job != null
+                ? draftKey('second_hand', id: 'repair-${job.id}')
+                : resume ?? newPurchaseDraftKey(DateTime.now()),
           ),
         ),
       ),
@@ -172,13 +199,23 @@ Future<void> openPurchaseSheet(
 
   // "…& buy another from this seller" closes the form with the phone just
   // bought and opens the next one with the seller already filled in.
-  var result = await open(sameSellerAs);
+  var result = await open(
+    sameSellerAs,
+    resume: draft,
+    job: sameSellerAs == null ? fromRepair : null,
+  );
   SecondHandDevice? last;
   while (result is AnotherPurchase && context.mounted) {
     last = result.saved;
     result = await open(result.saved);
   }
   if (result is SecondHandDevice) last = result;
+  if (existing == null) {
+    if (result == null && await drafts.read(slot) != null) {
+      messenger?.showSnackBar(SnackBar(content: Text(kept)));
+    }
+    purchaseDraftsTick.value++;
+  }
   // A new purchase: thank the seller, one tap (not for an edit).
   final bought = last;
   if (existing == null &&
@@ -201,7 +238,12 @@ Future<void> openPurchaseSheet(
       ),
     );
   }
+  return last;
 }
+
+/// Goes up when a purchase form closes: the drafts line on Mobiles reads
+/// again.
+final purchaseDraftsTick = ValueNotifier<int>(0);
 
 /// What a phone bought from a repair job says about where it came from: the
 /// job, and what it came in for.
@@ -236,9 +278,17 @@ class PurchaseForm extends StatefulWidget {
     this.sameSellerAs,
     this.fromRepair,
     this.repairNote = '',
+    this.draft,
+    this.newDraft,
   });
 
   final SecondHandDevice? existing;
+
+  /// The kept draft to go on with; null for a fresh form.
+  final String? draft;
+
+  /// Where a fresh form keeps itself.
+  final String? newDraft;
 
   /// A repair customer's phone, being bought into stock: the phone and the
   /// customer (as the seller) come from the job, and the purchase keeps a
@@ -290,6 +340,215 @@ class _PurchaseFormState extends State<PurchaseForm>
   final _idCards = List<String>.filled(2, '');
 
   String? _gradeOverride;
+
+  // ── Does the phone work, and the laptop check ───────────────────────────
+
+  /// intake_condition.dart, the same question as a repair. Empty until
+  /// picked.
+  String _cameIn = '';
+
+  /// "Not sure" under Model, RAM or Storage, for a phone that cannot be
+  /// looked at.
+  final _notSure = <String>{};
+
+  /// An IMEI was there when the phone was called dead: its box stays.
+  bool _imeiStays = false;
+
+  bool get _untestable => isUntestable(_cameIn);
+
+  /// A record from before the question existed is not asked it.
+  bool get _asksCameIn =>
+      widget.existing == null || widget.existing!.cameIn.isNotEmpty;
+
+  /// Another phone from the same seller opens on the Phone step, so it is
+  /// asked there.
+  int get _cameInStep => widget.sameSellerAs == null ? _kSeller : _kPhone;
+
+  /// Null when editing, and where there is no laptop check.
+  CheckupWatch? _watch;
+  LaptopStand _laptop = LaptopStand.none;
+
+  /// Nothing was in the phone's boxes when the check began.
+  bool _laptopFills = false;
+  String _checkupId = '';
+
+  /// What the laptop read, by box. Kept as it was read: a box is "Measured"
+  /// for as long as it holds the same.
+  Map<String, String> _laptopRead = const {};
+
+  /// The locks it found, until a new check says they are gone.
+  List<PhoneLock> _locks = const [];
+
+  /// What may be said about locks when none was found.
+  bool _locksClear = false;
+
+  /// The lock sheet is still to be shown: it waits for the code sheet, or a
+  /// camera, to close.
+  bool _lockDue = false;
+
+  /// The boxes it fills, which the form cannot be saved without.
+  static const _laptopBoxes = {
+    'brand',
+    'model',
+    'ram',
+    'rom',
+    'imei',
+    'serial',
+  };
+
+  bool get _laptopToFill => _laptop == LaptopStand.waiting && _laptopFills;
+
+  bool get _phoneEmpty => _laptopBoxes.every((f) => _c[f]!.text.trim().isEmpty);
+
+  bool _measured(String key) => switch (_laptopRead[key]) {
+    final v? => sameReading(key, _c[key]!.text, v),
+    null => false,
+  };
+
+  void _askLaptop() {
+    final shop = _shopId;
+    if (_watch == null || shop == null) return;
+    setState(() {
+      _laptop = LaptopStand.waiting;
+      _laptopFills = _phoneEmpty;
+      _checkupId = '';
+    });
+    // Shown on the laptop, so a number never goes in it.
+    final name = _c['sellerName']!.text.trim();
+    unawaited(
+      _watch!.start(
+        _draftKey,
+        shopId: shop,
+        purpose: CheckupPurpose.buy,
+        label: name.isEmpty || RegExp(r'\d{4}').hasMatch(name)
+            ? 'Buy'
+            : 'Buy - $name',
+      ),
+    );
+    _saveDraft();
+  }
+
+  Future<void> _openLaptopSheet() async {
+    final watch = _watch;
+    if (watch == null) return;
+    FocusScope.of(context).unfocus();
+    final answer = await showLaptopSheet(
+      context,
+      watch: watch,
+      checkKey: _draftKey,
+      onAgain: _askLaptop,
+    );
+    if (mounted && answer == LaptopSheetAnswer.skip) _skipLaptop();
+  }
+
+  void _checkAgain() {
+    _askLaptop();
+    unawaited(_openLaptopSheet());
+  }
+
+  void _skipLaptop() {
+    setState(() => _laptop = LaptopStand.skipped);
+    _watch?.stop(_draftKey);
+    _saveDraft();
+  }
+
+  /// The check moved on, or came in.
+  void _onLaptop() {
+    final check = _watch?.of(_draftKey);
+    if (check == null || !mounted || _finished || !_draftLoaded) return;
+    if (check.sessionId.isNotEmpty) _checkupId = check.sessionId;
+    final result = check.result;
+    if (check.stage != LaptopStage.read || result == null) {
+      setState(() => _laptop = check.stand);
+      _saveDraft();
+      return;
+    }
+    final fill = planBuyFill(
+      result,
+      current: {for (final e in _c.entries) e.key: e.value.text},
+      // read, not _brands: this runs outside a build.
+      shopBrands: context
+          .read<SettingsRepository>()
+          .settings
+          .list(OptionKind.brands)
+          .values,
+    );
+    _locks = locksAfter(result, _locks);
+    _locksClear = _locks.isEmpty && result.locksClear;
+    _lockDue = _locks.isNotEmpty;
+    _laptop = fill.read.isEmpty && _locks.isEmpty && !_locksClear
+        ? LaptopStand.failed
+        : LaptopStand.read;
+    _laptopRead = fill.read;
+    // Empty boxes only: what somebody typed is never replaced.
+    for (final MapEntry(:key, :value) in fill.fields.entries) {
+      _c[key]!.text = value;
+    }
+    _recompute();
+    _watch!.stop(_draftKey);
+  }
+
+  /// A draft that was waiting for the laptop goes on waiting.
+  void _pickUpLaptop() {
+    final watch = _watch;
+    if (_laptop != LaptopStand.waiting) return;
+    if (watch != null && watch.of(_draftKey) == null) {
+      watch.resume(_draftKey, _checkupId);
+    }
+    if (watch?.of(_draftKey) == null) {
+      // Closed before there was a code, or no laptop check here.
+      setState(() => _laptop = LaptopStand.failed);
+      _saveDraft();
+    } else {
+      _onLaptop();
+    }
+  }
+
+  void _pickCameIn(String cameIn) {
+    setState(() {
+      _cameIn = cameIn;
+      _imeiStays =
+          _c['imei']!.text.trim().isNotEmpty ||
+          _c['imei2']!.text.trim().isNotEmpty;
+      if (!_untestable) _notSure.clear();
+      if (_untestable) _laptop = LaptopStand.none;
+    });
+    _recompute();
+    final watch = _watch;
+    if (watch == null) return;
+    if (_untestable) {
+      watch.stop(_draftKey);
+    } else if (_laptop == LaptopStand.none && _laptopRead.isEmpty) {
+      _checkAgain();
+    }
+  }
+
+  Future<void> _openLocked() async {
+    _lockDue = false;
+    FocusScope.of(context).unfocus();
+    final answer = await showLockedSheet(
+      context,
+      locks: _locks,
+      device: [
+        _c['brand']!.text.trim(),
+        _c['model']!.text.trim(),
+      ].where((p) => p.isNotEmpty).join(' '),
+      canCheck: _watch != null && _laptop != LaptopStand.waiting,
+    );
+    if (!mounted) return;
+    switch (answer) {
+      case LockedAnswer.again:
+        _checkAgain();
+      case LockedAnswer.dontBuy:
+        await _discard();
+      case LockedAnswer.carryOn || null:
+    }
+  }
+
+  /// Is nothing open over this form?
+  bool get _inFront => ModalRoute.of(context)?.isCurrent ?? true;
+
+  String? get _shopId => _maybe<AuthState>(context)?.shopId;
 
   /// "Send to repair after saving": the phone is saved in stock, then the
   /// same Send-to-repair step as on its page makes a real job in Repairs.
@@ -362,6 +621,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// failed Save can jump to where the problem is.
   static const Map<int, Set<String>> _stepFields = {
     _kSeller: {
+      'cameIn',
       'sellerName',
       'sellerPhone',
       'sellerAltPhone',
@@ -401,12 +661,14 @@ class _PurchaseFormState extends State<PurchaseForm>
     'sellerIdProof',
   };
 
-  static int _stepOf(String field) => _stepFields.entries
-      .firstWhere(
-        (e) => e.value.contains(field),
-        orElse: () => const MapEntry(_kSign, <String>{}),
-      )
-      .key;
+  int _stepOf(String field) => field == 'cameIn'
+      ? _cameInStep
+      : _stepFields.entries
+            .firstWhere(
+              (e) => e.value.contains(field),
+              orElse: () => const MapEntry(_kSign, <String>{}),
+            )
+            .key;
 
   static DateTime _today() {
     final now = DateTime.now();
@@ -429,6 +691,8 @@ class _PurchaseFormState extends State<PurchaseForm>
   void _next() {
     final problems = _check(_asDevice()).errors.keys
         .where((k) => _stepOf(k) == _step)
+        // Boxes the laptop is still to fill are not what to ask for now.
+        .where((k) => !_laptopToFill || !_laptopBoxes.contains(k))
         .toList();
     setState(() => _tried.add(_step));
     if (problems.isNotEmpty) {
@@ -440,15 +704,29 @@ class _PurchaseFormState extends State<PurchaseForm>
     _goTo(_step + 1);
   }
 
-  String get _draftKey => draftKey(
-    'second_hand',
-    id:
-        widget.existing?.id ??
-        switch (widget.fromRepair) {
-          final job? => 'repair-${job.id}',
-          null => null,
-        },
-  );
+  late final String _draftKey = switch ((widget.existing, widget.fromRepair)) {
+    (final e?, _) => draftKey('second_hand', id: e.id),
+    (_, final job?) => draftKey('second_hand', id: 'repair-${job.id}'),
+    _ => widget.draft ?? widget.newDraft ?? newPurchaseDraftKey(DateTime.now()),
+  };
+
+  /// Also when its draft is gone on with and the job is too old to be in
+  /// the list.
+  bool get _fromRepair =>
+      widget.fromRepair != null || _draftKey.startsWith(kFromRepairDraftPrefix);
+
+  /// There was a draft under this form's key: it is not thrown away just
+  /// because nothing was changed this time.
+  late bool _hadDraft = widget.draft != null;
+
+  /// Nothing is written until the draft has been read: the form's own first
+  /// values would be saved over it.
+  late bool _draftLoaded =
+      widget.existing != null ||
+      widget.draft == null && widget.fromRepair == null;
+
+  /// Saved or thrown away: nothing may write the draft again.
+  bool _finished = false;
 
   /// The boxes an error belongs to, by their widget keys.
   static List<Key> _errorKeys(String rule) => switch (rule) {
@@ -507,12 +785,19 @@ class _PurchaseFormState extends State<PurchaseForm>
       _agreedAt = e.agreementAcceptedAt;
       _sellerCustomerId = e.sellerCustomerId;
       _purchasedAt = e.purchasedAt ?? _today();
+      _cameIn = e.cameIn;
+      _notSure.addAll(e.notSure);
+      _checkupId = e.checkupId;
+      // It may turn on by now: its IMEI can be added.
+      _imeiStays = true;
     } else {
-      // The draft is asked for first: it is read as it was before the job
-      // fills the form in, and (this job's own) wins when it comes.
-      _restoreDraft();
       _applyRepair();
       _applyIncoming();
+      _watch = checkupWatchOf(context)
+        ?..addListener(_onLaptop)
+        ..attend(_draftKey);
+      // A kept draft is laid over what was handed in.
+      if (!_draftLoaded) unawaited(_restoreDraft());
     }
     // What this form looks like before anyone types: a draft that matches it
     // was not "carried on from" anything.
@@ -520,11 +805,9 @@ class _PurchaseFormState extends State<PurchaseForm>
     _recompute();
   }
 
-  /// What was handed to the form — a scanned phone, the seller of the phone
-  /// just bought. Applied at the start and again after the draft loads, so
-  /// it beats a stale draft: the phone in the hand is more current than
-  /// whatever was half-typed yesterday. (The draft loads after a moment, and
-  /// used to overwrite the scan.)
+  /// What was handed to the form: a scanned phone, the seller of the phone
+  /// just bought. A new purchase is its own draft, so yesterday's half-typed
+  /// one can never land on it.
   void _applyIncoming() {
     {
       final prefill = widget.prefill;
@@ -595,6 +878,9 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   @override
   void dispose() {
+    _watch
+      ?..removeListener(_onLaptop)
+      ..leave(_draftKey);
     _imeiScan.dispose();
     _sellerQuery.dispose();
     for (final c in _c.values) {
@@ -618,15 +904,30 @@ class _PurchaseFormState extends State<PurchaseForm>
   bool _resumed = false;
 
   Future<void> _restoreDraft() async {
+    try {
+      await _readDraft();
+    } finally {
+      _draftLoaded = true;
+    }
+    if (!mounted) return;
+    // What came back is where this sitting starts.
+    rememberStart();
+    _saveDraft();
+    _pickUpLaptop();
+  }
+
+  Future<void> _readDraft() async {
     final draft = await context.read<DraftStore>().read(_draftKey);
     if (draft == null || draft.isEmpty || !mounted) return;
+    _hadDraft = true;
     // Something the person did — not today's date, an empty photo list or
     // an unanswered checklist, which every new form saves on opening.
     final anything = draft.values.entries.any(
       (e) => e.key != 'purchasedAt' && '${e.value}' != '${_fresh[e.key]}',
     );
     setState(() {
-      _resumed = anything;
+      // Opened from the Drafts page, it was asked for.
+      _resumed = anything && widget.draft == null;
       for (final entry in draft.values.entries) {
         if (_c.containsKey(entry.key)) {
           _c[entry.key]!.text = (entry.value ?? '').toString();
@@ -649,6 +950,42 @@ class _PurchaseFormState extends State<PurchaseForm>
       final single = asAmount(draft.values['otherCost']);
       if (_otherCosts.isEmpty && single > 0) {
         _otherCosts.add(RepairCost(description: '', amount: single));
+      }
+      final repairs = draft.values['repairs'];
+      if (repairs is Iterable) {
+        _repairs
+          ..clear()
+          ..addAll([
+            for (final c in repairs)
+              if (c is Map) RepairCost.fromMap(Map<String, Object?>.from(c)),
+          ]);
+      }
+      final grade = '${draft.values['gradeOverride'] ?? ''}';
+      _gradeOverride = grade.isEmpty ? null : grade;
+      _payMethod = '${draft.values['payMethod'] ?? _payMethod}';
+      _cameIn = '${draft.values['cameIn'] ?? ''}';
+      final unsure = draft.values['notSure'];
+      if (unsure is Iterable) {
+        _notSure
+          ..clear()
+          ..addAll(unsure.map((f) => '$f'));
+      }
+      _imeiStays = '${draft.values['imei'] ?? ''}'.trim().isNotEmpty;
+      _laptop =
+          LaptopStand.values.asNameMap()['${draft.values['laptop']}'] ??
+          LaptopStand.none;
+      _laptopFills = draft.values['laptopFills'] == true;
+      _checkupId = '${draft.values['checkupId'] ?? ''}';
+      if (draft.values['laptopRead'] case final Map<Object?, Object?> read) {
+        _laptopRead = {for (final e in read.entries) '${e.key}': '${e.value}'};
+      }
+      if (draft.values['locks'] case final Iterable<Object?> locks) {
+        _locks = [for (final l in locks) ?PhoneLock.tryParse(l)];
+      }
+      _locksClear = draft.values['locksClear'] == true;
+      if (draft.values['step'] case final num step) {
+        _step = step.toInt().clamp(_kSeller, _kSign);
+        _visited.addAll([for (var i = 0; i <= _step; i++) i]);
       }
       final photos = draft.values['photos'];
       if (photos is Iterable) _fill(_photos, photos);
@@ -678,14 +1015,22 @@ class _PurchaseFormState extends State<PurchaseForm>
       _agreedAt = DateTime.tryParse(
         '${draft.values['agreementAcceptedAt'] ?? ''}',
       );
-      // The scan or the carried-over seller still wins over the draft.
-      _applyIncoming();
     });
     _recompute();
   }
 
   void _saveDraft() {
-    context.read<DraftStore>().write(_draftKey, _draftValues());
+    if (!_draftLoaded || _finished) return;
+    final store = context.read<DraftStore>();
+    final values = _draftValues();
+    // A form only looked at leaves nothing behind, scanned or not.
+    if (widget.existing == null &&
+        !_hadDraft &&
+        !(changedSinceOpen && hasPurchaseWork(values))) {
+      store.clear(_draftKey);
+      return;
+    }
+    store.write(_draftKey, values);
   }
 
   Map<String, Object?> _draftValues() => {
@@ -703,6 +1048,20 @@ class _PurchaseFormState extends State<PurchaseForm>
     'sellerIdVerified': _idVerified,
     'agreementAcceptedAt': _agreedAt?.toIso8601String() ?? '',
     'scannedIdText': _scannedIdText,
+    'repairs': [for (final c in _repairs) c.toMap()],
+    'gradeOverride': _gradeOverride ?? '',
+    'payMethod': _payMethod,
+    'cameIn': _cameIn,
+    'notSure': _notSure.toList(),
+    'laptop': _laptop.name,
+    'laptopFills': _laptopFills,
+    'laptopRead': _laptopRead,
+    'checkupId': _checkupId,
+    'locks': [for (final l in _locks) l.toMap()],
+    'locksClear': _locksClear,
+    'sameSellerAs': widget.sameSellerAs?.id ?? '',
+    'shopId': _shopId ?? '',
+    'step': _step,
   };
 
   /// The form as the record it would be saved as. Built on every keystroke, so
@@ -742,6 +1101,16 @@ class _PurchaseFormState extends State<PurchaseForm>
       imei: normalizeImei(_c['imei']!.text),
       imei2: normalizeImei(_c['imei2']!.text),
       serial: _c['serial']!.text.trim(),
+      cameIn: _cameIn,
+      notSure: [
+        if (_untestable)
+          for (final f in _notSure)
+            if (_c[f]!.text.trim().isEmpty) f,
+      ],
+      // Only a check this purchase took something from.
+      checkupId: _laptopRead.isNotEmpty
+          ? _checkupId
+          : widget.existing?.checkupId ?? '',
       batteryHealth: batteryPercent(_c['batteryHealth']!.text),
       status: statusForSave(
         current: widget.existing?.status,
@@ -824,7 +1193,13 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// The purchase rules, plus the one only the shop's stock can answer:
   /// the same IMEI on a phone still in stock is a double entry (or worse).
   ValidationResult _check(SecondHandDevice device) {
-    final raw = validatePurchase(device);
+    final rules = validatePurchase(device);
+    final raw = _asksCameIn && !kIntakeConditions.contains(_cameIn)
+        ? ValidationResult({
+            ...rules.errors,
+            'cameIn': 'Say whether the phone works',
+          }, rules.warnings)
+        : rules;
     // What was typed, not what was kept: 150 used to become "nothing" before
     // the check and go through.
     final typedBattery = _c['batteryHealth']!.text.trim();
@@ -857,9 +1232,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     // their ID is needed before the phone is bought, its number or photos
     // of both sides. Other purchases keep it optional at save, as before.
     final idNeeded =
-        widget.existing == null &&
-            widget.fromRepair != null &&
-            !device.hasIdProof
+        widget.existing == null && _fromRepair && !device.hasIdProof
         ? ValidationResult({
             ...base.errors,
             'sellerIdProof':
@@ -911,12 +1284,35 @@ class _PurchaseFormState extends State<PurchaseForm>
       _submitted = true;
       _result = result;
     });
+    // Boxes the laptop is still to fill are not what to ask for first.
+    final asked = [
+      for (final e in result.errors.entries)
+        if (!_laptopToFill || !_laptopBoxes.contains(e.key)) e,
+    ];
+    if (!result.isValid && asked.isEmpty) {
+      // Only what the laptop is about to bring is missing.
+      setState(() => _submitted = false);
+      final answer = await askStillChecking(
+        context,
+        body: context.l10n.buyStillB,
+      );
+      if (!mounted) return;
+      switch (answer) {
+        case StillChecking.keep:
+          await _keepAsDraft();
+        case StillChecking.type:
+          _skipLaptop();
+          _goTo(_kPhone);
+        case StillChecking.wait || null:
+      }
+      return;
+    }
     if (!result.isValid) {
       // Back to the earliest step with something wrong, and say what.
-      final step = result.errors.keys
-          .map(_stepOf)
+      final step = asked
+          .map((e) => _stepOf(e.key))
           .reduce((a, b) => a < b ? a : b);
-      final here = result.errors.entries.where((e) => _stepOf(e.key) == step);
+      final here = asked.where((e) => _stepOf(e.key) == step);
       _goTo(step, problems: here.map((e) => e.key));
       final messenger = ScaffoldMessenger.of(context);
       final said = here.first.value;
@@ -964,6 +1360,8 @@ class _PurchaseFormState extends State<PurchaseForm>
       );
     });
     if (stored == null) return;
+    _finished = true;
+    _watch?.stop(_draftKey);
     await drafts.clear(_draftKey);
 
     // The seller joins the book, or their address is kept on their record, so
@@ -1058,30 +1456,68 @@ class _PurchaseFormState extends State<PurchaseForm>
     );
   }
 
-  /// The X. The only thing that throws the draft away.
-  Future<void> _discard() {
-    // Asks only when something was changed (report 2 #8), with the same
-    // words as every other form.
+  /// The X: asks only when something was changed (report 2 #8).
+  ///
+  /// A new purchase can also be kept for later. One that was already a draft
+  /// always asks: closing it must not quietly throw it away.
+  Future<void> _discard() async {
     final drafts = context.read<DraftStore>();
-    return closeForm(onDiscard: () => drafts.clear(_draftKey));
+    final keepable =
+        widget.existing == null &&
+        (_hadDraft || changedSinceOpen && hasPurchaseWork(_draftValues()));
+    if (!keepable) {
+      return closeForm(
+        onDiscard: () {
+          _watch?.stop(_draftKey);
+          return drafts.clear(_draftKey);
+        },
+      );
+    }
+    final keep = await askKeepDraft(
+      context,
+      title: context.l10n.buyKeepDraftQ,
+      body: context.l10n.buyKeepDraftBody,
+    );
+    if (keep == null || !mounted) return;
+    if (keep) return _keepAsDraft();
+    _finished = true;
+    _watch?.stop(_draftKey);
+    await drafts.clear(_draftKey);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _keepAsDraft() async {
+    await context.read<DraftStore>().write(_draftKey, _draftValues());
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
   String formState() => formFingerprint(_asDevice().toMap());
 
-  /// Every change is written to the draft as it is made (_recompute), so
-  /// closing the sheet by accident loses nothing.
+  /// An edit, a kept draft, or a purchase with something in it is written to
+  /// its draft as it changes (_saveDraft); anything else would be lost by
+  /// closing, so it asks first.
   @override
-  bool get keepsDraftOnClose => true;
+  bool get keepsDraftOnClose =>
+      widget.existing != null || _hadDraft || hasPurchaseWork(_draftValues());
 
   /// "Start fresh": the picked-up draft is cleared and the form is empty.
   Future<void> _startFresh() async {
     await context.read<DraftStore>().clear(_draftKey);
     if (!mounted) return;
+    _watch?.stop(_draftKey);
+    _hadDraft = false;
     setState(() {
       for (final c in _c.values) {
         c.clear();
       }
+      _cameIn = '';
+      _notSure.clear();
+      _laptop = LaptopStand.none;
+      _laptopRead = const {};
+      _checkupId = '';
+      _locks = const [];
+      _lockDue = false;
       _answers.clear();
       _gradeOverride = null;
       _repairs.clear();
@@ -1101,12 +1537,20 @@ class _PurchaseFormState extends State<PurchaseForm>
       // From a repair: fresh is what the job says, not an empty form.
       _applyRepair();
     });
+    rememberStart();
     _recompute();
   }
 
   @override
   Widget build(BuildContext context) {
     final device = _asDevice();
+    // Asked on every build, so this one is built again when what is over it
+    // closes.
+    if (_inFront && _lockDue) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _lockDue && _inFront) _openLocked();
+      });
+    }
     final errors = <String, String>{
       for (final e in _result.errors.entries)
         // "Paid now" over the price is said while it is typed, not only at
@@ -1176,10 +1620,44 @@ class _PurchaseFormState extends State<PurchaseForm>
                   key: ValueKey('step-body-$_step'),
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
-                    // Scan first: the IMEI, brand and model below fill in from
-                    // it. On the seller step too, so the first thing a person
-                    // meets is the scan; the numbers land on the Phone step.
-                    if (_step == _kSeller || _step == _kPhone) _imeiCard(),
+                    if (_locks.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 8),
+                        child: LockedCard(
+                          locks: _locks,
+                          onSee: _openLocked,
+                          onAgain:
+                              _watch == null || _laptop == LaptopStand.waiting
+                              ? null
+                              : _checkAgain,
+                        ),
+                      ),
+                    if (_showsStrip)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 8),
+                        child: LaptopStrip(
+                          stand: _laptop,
+                          check: _watch?.of(_draftKey),
+                          now: _watch?.now ?? DateTime.now,
+                          filled: _laptopRead.keys.where(_measured).length,
+                          step: _step,
+                          phoneStep: _kPhone,
+                          lastStep: _kSign,
+                          elsewhere: context.l10n.buyFillPhone,
+                          readTitle: _locksClear
+                              ? context.l10n.buyNoLocks
+                              : context.l10n.buyLocksUnread,
+                          readBody: _locksClear
+                              ? null
+                              : context.l10n.buyLocksUnreadB,
+                          good: _locksClear,
+                          onOpen: _openLaptopSheet,
+                          onSkip: _skipLaptop,
+                          onKeep: _keepAsDraft,
+                          onSee: () => _goTo(_kPhone),
+                          onAgain: _checkAgain,
+                        ),
+                      ),
                     if (_resumed)
                       Card(
                         key: const Key('purchase-resumed'),
@@ -1194,6 +1672,15 @@ class _PurchaseFormState extends State<PurchaseForm>
                           ),
                         ),
                       ),
+                    // Scan first: the IMEI, brand and model below fill in
+                    // from it. Not for a phone that cannot show its IMEI, nor
+                    // when the laptop brings it or has brought it (the box
+                    // keeps its own scan button).
+                    if (_step == _kPhone &&
+                        !_untestable &&
+                        !_laptopToFill &&
+                        !_measured('imei'))
+                      _imeiCard(),
                     ...steps[_step],
                   ],
                 ),
@@ -1317,6 +1804,46 @@ class _PurchaseFormState extends State<PurchaseForm>
     return guardClose(wholeForm, onClose: _discard);
   }
 
+  /// With a lock found, the red card says it; skipped is said once.
+  bool get _showsStrip => switch (_laptop) {
+    LaptopStand.none => false,
+    LaptopStand.read => _locks.isEmpty,
+    LaptopStand.skipped => _step == _kSeller || _step == _kPhone,
+    _ => true,
+  };
+
+  /// DOES THE PHONE WORK, first of all (board 2, owner, 2026-12-17).
+  Widget _cameInQuestion(Map<String, String> errors) => Column(
+    key: const Key('purchase-cameIn'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      IntakeQuestion(context.l10n.repWorksQ, required: true),
+      ConditionPicker(
+        value: _cameIn,
+        note: _watch == null ? '' : context.l10n.buyWorksNote,
+        onPicked: _pickCameIn,
+        onChange: () {
+          setState(() => _cameIn = '');
+          _recompute();
+        },
+      ),
+      if (errors['cameIn'] case final e?)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            e,
+            style: TextStyle(
+              fontSize: 13,
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+        ),
+      const SizedBox(height: 16),
+      Divider(height: 1, color: context.look.line),
+      const SizedBox(height: 14),
+    ],
+  );
+
   /// On the Money step, what the phone has cost so far, above Next; a tap
   /// opens what it is made of (design canvas, owner 2026-12-15). Not for
   /// staff who may not see the cost.
@@ -1362,6 +1889,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     final customers = _maybe<CustomerRepository>(context);
     final picked = _sellerCustomerId != null;
     return [
+      if (_asksCameIn && _cameInStep == _kSeller) _cameInQuestion(errors),
       _StepTitle(
         icon: SolarIconsOutline.user,
         title: context.l10n.wizSellerTitle,
@@ -1711,181 +2239,243 @@ class _PurchaseFormState extends State<PurchaseForm>
             subtitle: Text(context.l10n.buyAnotherSameSeller),
           ),
         ),
+      if (_asksCameIn && _cameInStep == _kPhone) _cameInQuestion(errors),
       _StepTitle(
         icon: SolarIconsOutline.smartphone,
         title: context.l10n.wizPhoneTitle,
       ),
       const SizedBox(height: 12),
-      _Panel([
-        _PickField(
-          fieldKey: 'brand',
-          required: true,
-          label: context.l10n.brand,
-          help: context.l10n.helpBrand,
-          controller: _c['brand']!,
-          error: errors['brand'],
-          newHint: _newHint(_brands, 'brand'),
-          matched: _brands.contains(_c['brand']!.text),
-          // A real one from the shop's own list, so the example is never a
-          // brand this shop does not sell.
-          example: _exampleFrom(_brands, 'Samsung'),
-          // The brands this shop buys most, first.
-          values: byUse(_brands.values, [
-            for (final d in context.read<SecondHandRepository>().devices)
-              d.brand,
-          ]),
-          onPicked: (v) => _pick('brand', v),
-          searchHint: context.l10n.pickSearchBrand,
-          createLabel: context.l10n.addAsNewBrand,
-          onCreate: (v) => _addToList(
-            'brand',
-            v,
-            () => _settings.addOption(OptionKind.brands, v),
+      if (_laptopToFill) ...[
+        // Empty boxes it is about to fill are not shown.
+        Text(
+          context.l10n.buyReadsNote,
+          key: const Key('purchase-laptop-fills'),
+          style: TextStyle(
+            fontSize: 13.5,
+            height: 1.45,
+            color: context.look.inkMuted,
           ),
         ),
-        _PickField(
-          fieldKey: 'model',
-          required: true,
-          label: context.l10n.model,
-          help: context.l10n.helpModel,
-          controller: _c['model']!,
-          error: errors['model'],
-          newHint: brandTyped ? _newHint(_models, 'model') : null,
-          matched: _models.contains(_c['model']!.text),
-          // This brand's models only.
-          values: modelChoices(
-            _models,
-            _c['brand']!.text,
-            modelRecords(context),
-          ),
-          emptyHint: brandTyped
-              ? context.l10n.noModelsYet(_c['brand']!.text.trim())
-              : null,
-          waiting: brandTyped ? null : context.l10n.pickBrandFirst,
-          // The chosen brand's own first model, once there is a brand.
-          example: _exampleFrom(_models, 'Galaxy A54'),
-          searchHint: brandTyped
-              ? context.l10n.pickSearchModels(_c['brand']!.text.trim())
-              : null,
-          onPicked: (v) => _pick('model', v),
-          createLabel: context.l10n.addAsNewModel,
-          onCreate: brandTyped
-              ? (v) => _addToList(
-                  'model',
-                  v,
-                  () => _settings.addModel(_c['brand']!.text.trim(), v),
-                )
-              : null,
-        ),
-        _PickField(
-          fieldKey: 'ram',
-          required: true,
-          label: context.l10n.optionRam,
-          help: context.l10n.helpRam,
-          controller: _c['ram']!,
-          error: errors['ram'],
-          newHint: _newHint(_ram, 'ram'),
-          matched: _ram.contains(_c['ram']!.text),
-          example: '6GB',
-          values: _ram.sorted,
-          onPicked: (v) => _pick('ram', v),
-          createLabel: context.l10n.addAsNewRam,
-          onCreate: (v) => _addToList(
-            'ram',
-            v,
-            () => _settings.addOption(OptionKind.ram, v),
-          ),
-        ),
-        _PickField(
-          fieldKey: 'rom',
-          required: true,
-          label: context.l10n.optionRom,
-          help: context.l10n.helpRom,
-          controller: _c['rom']!,
-          error: errors['rom'],
-          newHint: _newHint(_rom, 'rom'),
-          matched: _rom.contains(_c['rom']!.text),
-          example: '128GB',
-          values: _rom.sorted,
-          onPicked: (v) => _pick('rom', v),
-          createLabel: context.l10n.addAsNewRom,
-          onCreate: (v) => _addToList(
-            'rom',
-            v,
-            () => _settings.addOption(OptionKind.rom, v),
-          ),
-        ),
-        const SizedBox(height: 8),
-        _field(
-          'imei',
-          'IMEI',
-          context.l10n.helpImei,
-          errors,
-          keyboard: TextInputType.number,
-          required: true,
-          hint: _imeiHelp(_c['imei']!.text),
-          // Fifteen digits nobody types right: scan them instead. One go
-          // fills both IMEIs when the box has two.
-          action: ImeiScanButton(
-            onScanned: (first, second) {
-              _c['imei']!.text = first;
-              if (second != null) _c['imei2']!.text = second;
-              _recompute();
-            },
-          ),
-        ),
-        _field(
-          'imei2',
-          context.l10n.imei2,
-          context.l10n.helpImei2,
-          errors,
-          keyboard: TextInputType.number,
-        ),
-        _field(
-          'serial',
-          context.l10n.serial,
-          apple ? context.l10n.helpSerialApple : context.l10n.helpSerial,
-          errors,
-          hint: apple ? context.l10n.serialAppleHint : null,
-          required: apple,
-          // Printed as a barcode on the box label: scanned, not typed.
-          action: SerialScanButton(
-            apple: apple,
-            onScanned: (serial) {
-              _c['serial']!.text = serial;
-              _recompute();
-            },
-          ),
-        ),
-      ]),
-      _MoreDetails(
-        step: _kPhone,
-        open: _open.contains(_kPhone),
-        onToggle: () => _toggleMore(_kPhone),
-        children: [
+        const SizedBox(height: 12),
+        _colourField(errors),
+      ] else ...[
+        _Panel([
           _PickField(
-            fieldKey: 'colour',
-            label: context.l10n.colour,
-            help: context.l10n.helpColour,
-            controller: _c['colour']!,
-            error: errors['colour'],
-            newHint: _newHint(_colours, 'colour'),
-            matched: _colours.contains(_c['colour']!.text),
-            values: _colours.values,
-            swatches: true,
-            example: _exampleFrom(_colours, 'Black'),
-            onPicked: (v) => _pick('colour', v),
-            createLabel: context.l10n.addAsNewColour,
+            fieldKey: 'brand',
+            mark: _mark('brand'),
+            under: _says('brand'),
+            required: true,
+            label: context.l10n.brand,
+            help: context.l10n.helpBrand,
+            controller: _c['brand']!,
+            error: errors['brand'],
+            newHint: _newHint(_brands, 'brand'),
+            matched: _brands.contains(_c['brand']!.text),
+            // A real one from the shop's own list, so the example is never a
+            // brand this shop does not sell.
+            example: _exampleFrom(_brands, 'Samsung'),
+            // The brands this shop buys most, first.
+            values: byUse(_brands.values, [
+              for (final d in context.read<SecondHandRepository>().devices)
+                d.brand,
+            ]),
+            onPicked: (v) => _pick('brand', v),
+            searchHint: context.l10n.pickSearchBrand,
+            createLabel: context.l10n.addAsNewBrand,
             onCreate: (v) => _addToList(
-              'colour',
+              'brand',
               v,
-              () => _settings.addOption(OptionKind.colours, v),
+              () => _settings.addOption(OptionKind.brands, v),
             ),
           ),
-        ],
-      ),
+          _PickField(
+            fieldKey: 'model',
+            mark: _mark('model'),
+            under: _says('model'),
+            first: _notSureChip('model'),
+            required: true,
+            label: context.l10n.model,
+            help: context.l10n.helpModel,
+            controller: _c['model']!,
+            error: errors['model'],
+            newHint: brandTyped ? _newHint(_models, 'model') : null,
+            matched: _models.contains(_c['model']!.text),
+            // This brand's models only.
+            values: modelChoices(
+              _models,
+              _c['brand']!.text,
+              modelRecords(context),
+            ),
+            emptyHint: brandTyped
+                ? context.l10n.noModelsYet(_c['brand']!.text.trim())
+                : null,
+            waiting: brandTyped ? null : context.l10n.pickBrandFirst,
+            // The chosen brand's own first model, once there is a brand.
+            example: _exampleFrom(_models, 'Galaxy A54'),
+            searchHint: brandTyped
+                ? context.l10n.pickSearchModels(_c['brand']!.text.trim())
+                : null,
+            onPicked: (v) => _pick('model', v),
+            createLabel: context.l10n.addAsNewModel,
+            onCreate: brandTyped
+                ? (v) => _addToList(
+                    'model',
+                    v,
+                    () => _settings.addModel(_c['brand']!.text.trim(), v),
+                  )
+                : null,
+          ),
+          _PickField(
+            fieldKey: 'ram',
+            mark: _mark('ram'),
+            under: _says('ram'),
+            first: _notSureChip('ram'),
+            required: true,
+            label: context.l10n.optionRam,
+            help: context.l10n.helpRam,
+            controller: _c['ram']!,
+            error: errors['ram'],
+            newHint: _newHint(_ram, 'ram'),
+            matched: _ram.contains(_c['ram']!.text),
+            example: '6GB',
+            values: _ram.sorted,
+            onPicked: (v) => _pick('ram', v),
+            createLabel: context.l10n.addAsNewRam,
+            onCreate: (v) => _addToList(
+              'ram',
+              v,
+              () => _settings.addOption(OptionKind.ram, v),
+            ),
+          ),
+          _PickField(
+            fieldKey: 'rom',
+            mark: _mark('rom'),
+            under: _says('rom'),
+            first: _notSureChip('rom'),
+            required: true,
+            label: context.l10n.optionRom,
+            help: context.l10n.helpRom,
+            controller: _c['rom']!,
+            error: errors['rom'],
+            newHint: _newHint(_rom, 'rom'),
+            matched: _rom.contains(_c['rom']!.text),
+            example: '128GB',
+            values: _rom.sorted,
+            onPicked: (v) => _pick('rom', v),
+            createLabel: context.l10n.addAsNewRom,
+            onCreate: (v) => _addToList(
+              'rom',
+              v,
+              () => _settings.addOption(OptionKind.rom, v),
+            ),
+          ),
+          if (!_untestable || _imeiStays) ...[
+            const SizedBox(height: 8),
+            _field(
+              'imei',
+              'IMEI',
+              context.l10n.helpImei,
+              errors,
+              keyboard: TextInputType.number,
+              required: !_untestable,
+              hint: _imeiHelp(_c['imei']!.text),
+              // Fifteen digits nobody types right: scan them instead. One go
+              // fills both IMEIs when the box has two.
+              action: ImeiScanButton(
+                onScanned: (first, second) {
+                  _c['imei']!.text = first;
+                  if (second != null) _c['imei2']!.text = second;
+                  _recompute();
+                },
+              ),
+            ),
+            _field(
+              'imei2',
+              context.l10n.imei2,
+              context.l10n.helpImei2,
+              errors,
+              keyboard: TextInputType.number,
+            ),
+            _field(
+              'serial',
+              context.l10n.serial,
+              apple ? context.l10n.helpSerialApple : context.l10n.helpSerial,
+              errors,
+              hint: apple ? context.l10n.serialAppleHint : null,
+              required: apple && !_untestable,
+              // Printed as a barcode on the box label: scanned, not typed.
+              action: SerialScanButton(
+                apple: apple,
+                onScanned: (serial) {
+                  _c['serial']!.text = serial;
+                  _recompute();
+                },
+              ),
+            ),
+          ],
+        ]),
+        if (_untestable)
+          _colourField(errors)
+        else
+          _MoreDetails(
+            step: _kPhone,
+            open: _open.contains(_kPhone),
+            onToggle: () => _toggleMore(_kPhone),
+            children: [_colourField(errors)],
+          ),
+      ],
     ];
   }
+
+  Widget _colourField(Map<String, String> errors) => _PickField(
+    fieldKey: 'colour',
+    label: context.l10n.colour,
+    help: context.l10n.helpColour,
+    controller: _c['colour']!,
+    error: errors['colour'],
+    newHint: _newHint(_colours, 'colour'),
+    matched: _colours.contains(_c['colour']!.text),
+    values: _colours.values,
+    swatches: true,
+    example: _exampleFrom(_colours, 'Black'),
+    onPicked: (v) => _pick('colour', v),
+    createLabel: context.l10n.addAsNewColour,
+    onCreate: (v) => _addToList(
+      'colour',
+      v,
+      () => _settings.addOption(OptionKind.colours, v),
+    ),
+  );
+
+  /// "Measured", beside a box that holds what the laptop read.
+  Widget? _mark(String key) => _measured(key) ? const MeasuredMark() : null;
+
+  /// What the laptop read, under a box that holds something else.
+  Widget? _says(String key) {
+    final read = _laptopRead[key];
+    if (read == null || _measured(key)) return null;
+    return LaptopSays(
+      key: Key('laptop-says-$key'),
+      value: read,
+      onUse: () {
+        _c[key]!.text = read;
+        _recompute();
+      },
+    );
+  }
+
+  /// "Not sure", for a phone that cannot be looked at.
+  Widget? _notSureChip(String field) => !_untestable
+      ? null
+      : NotSureChip(
+          key: Key('$field-not-sure'),
+          selected: _notSure.contains(field) && _c[field]!.text.trim().isEmpty,
+          onChanged: (on) {
+            setState(() => on ? _notSure.add(field) : _notSure.remove(field));
+            if (on) _c[field]!.clear();
+            _recompute();
+          },
+        );
 
   int _soldBefore(String phone) {
     final number = normalizePhone(phone);
@@ -2836,50 +3426,53 @@ class _PurchaseFormState extends State<PurchaseForm>
       container: true,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: NextWhenFull(
-          digits: maxDigitsFor(key),
-          controller: _c[key]!,
-          child: TextField(
-            textInputAction: lines == 1
-                ? TextInputAction.next
-                : TextInputAction.newline,
-            // Keyed so a test can drive the field by name. The label alone is not
-            // enough: Material renders it in more than one place.
-            key: Key('purchase-$key'),
-            controller: _c[key],
-            keyboardType: keyboardFor(key) ?? keyboard,
-            textCapitalization: capitalizationFor(key),
-            maxLines: lines,
-            // The app-wide typing rule for this kind of box (input_rules.dart).
-            inputFormatters: inputRuleFor(key),
-            maxLength: maxDigitsFor(key),
-            // Money is the number people check twice, so it is written big.
-            style: money
-                ? Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w800)
-                : null,
-            decoration: InputDecoration(
-              label: FieldLabel(label, required: required),
-              floatingLabelBehavior: money
-                  ? FloatingLabelBehavior.always
+        child: _withSays(
+          key,
+          NextWhenFull(
+            digits: maxDigitsFor(key),
+            controller: _c[key]!,
+            child: TextField(
+              textInputAction: lines == 1
+                  ? TextInputAction.next
+                  : TextInputAction.newline,
+              // Keyed so a test can drive the field by name. The label alone is not
+              // enough: Material renders it in more than one place.
+              key: Key('purchase-$key'),
+              controller: _c[key],
+              keyboardType: keyboardFor(key) ?? keyboard,
+              textCapitalization: capitalizationFor(key),
+              maxLines: lines,
+              // The app-wide typing rule for this kind of box (input_rules.dart).
+              inputFormatters: inputRuleFor(key),
+              maxLength: maxDigitsFor(key),
+              // Money is the number people check twice, so it is written big.
+              style: money
+                  ? Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w800)
                   : null,
-              // The ₹ in front says "money" before the label is read.
-              prefixText: money ? '₹ ' : null,
-              errorText: errors[key],
-              helperText: hint,
-              hintText: example,
-              prefixIcon: boxIcon(icon == null ? null : Icon(icon, size: 20)),
-              suffixText: suffix,
-              suffixIcon: boxIcon(
-                action == null
-                    ? HelpButton(title: label, body: help)
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          action,
-                          HelpButton(title: label, body: help),
-                        ],
-                      ),
+              decoration: InputDecoration(
+                label: FieldLabel(label, required: required, mark: _mark(key)),
+                floatingLabelBehavior: money
+                    ? FloatingLabelBehavior.always
+                    : null,
+                // The ₹ in front says "money" before the label is read.
+                prefixText: money ? '₹ ' : null,
+                errorText: errors[key],
+                helperText: hint,
+                hintText: example,
+                prefixIcon: boxIcon(icon == null ? null : Icon(icon, size: 20)),
+                suffixText: suffix,
+                suffixIcon: boxIcon(
+                  action == null
+                      ? HelpButton(title: label, body: help)
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            action,
+                            HelpButton(title: label, body: help),
+                          ],
+                        ),
+                ),
               ),
             ),
           ),
@@ -2887,6 +3480,12 @@ class _PurchaseFormState extends State<PurchaseForm>
       ),
     );
   }
+
+  /// One shape either way: a box being typed in must not be built anew.
+  Widget _withSays(String key, Widget box) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [box, ?_says(key)],
+  );
 }
 
 const List<String> _fields = [
@@ -4242,7 +4841,19 @@ class _PickField extends StatelessWidget {
     this.emptyHint,
     this.required = false,
     this.searchHint,
+    this.mark,
+    this.under,
+    this.first,
   });
+
+  /// Beside the name ("Measured").
+  final Widget? mark;
+
+  /// Between the box and its choices (what the laptop read instead).
+  final Widget? under;
+
+  /// An answer that is not on the list, before the choices ("Not sure").
+  final Widget? first;
 
   /// Makes the box read as a search over the chips under it ("Search or
   /// type a brand"), with a magnifier at its start (Sheet 1, 2026-12-07).
@@ -4306,7 +4917,7 @@ class _PickField extends StatelessWidget {
             enabled: waiting == null,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              label: FieldLabel(label, required: required),
+              label: FieldLabel(label, required: required, mark: mark),
               hintText: searchHint ?? context.l10n.exampleHint(example),
               prefixIcon: boxIcon(
                 searchHint == null
@@ -4338,9 +4949,19 @@ class _PickField extends StatelessWidget {
               ),
             ),
           ),
+          ?under,
           const SizedBox(height: 8),
+          if (waiting != null && first != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: first,
+              ),
+            ),
           if (waiting == null)
             PickRow(
+              first: first,
               values: values,
               typed: typed,
               keyPrefix: fieldKey,

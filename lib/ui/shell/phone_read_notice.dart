@@ -6,15 +6,18 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../app/checkup_watch.dart';
 import '../../domain/common/form_draft.dart';
+import '../../domain/common/laptop_draft.dart';
+import '../../domain/inventory/purchase_draft.dart';
 import '../../domain/service/repair_draft.dart';
 import '../../l10n/l10n.dart';
+import '../screens/second_hand/purchase_drafts.dart';
 import '../screens/service/repair_drafts.dart';
 
 /// "PRIYA S'S PHONE IS READ", WHEREVER STAFF ARE (owner's board, 2026-12-17)
 ///
-/// A repair kept as a draft while the laptop checks: when the phone is read,
+/// A repair or a purchase kept as a draft while the laptop checks: when the phone is read,
 /// this comes up over any page or open form, with Open to go on with it. It
-/// leaves by itself; the draft on Repairs says "Phone read" as well.
+/// leaves by itself; the draft on Repairs or Mobiles says "Phone read" as well.
 class PhoneReadNotice extends StatefulWidget {
   const PhoneReadNotice({super.key, required this.child, required this.page});
 
@@ -31,7 +34,7 @@ class PhoneReadNotice extends StatefulWidget {
 
 class _PhoneReadNoticeState extends State<PhoneReadNotice> {
   CheckupWatch? _watch;
-  RepairDraft? _draft;
+  LaptopDraft? _draft;
   Timer? _leaves;
 
   @override
@@ -66,7 +69,11 @@ class _PhoneReadNoticeState extends State<PhoneReadNotice> {
     final kept = await context.read<DraftStore>().read(key);
     if (!mounted || _watch?.notice.value != key) return;
     if (kept == null) return;
-    setState(() => _draft = RepairDraft(kept));
+    setState(
+      () => _draft = key.startsWith(kRepairDraftPrefix)
+          ? RepairDraft(kept)
+          : PurchaseDraft(kept),
+    );
     _leaves = Timer(PhoneReadNotice.stays, _away);
   }
 
@@ -74,10 +81,16 @@ class _PhoneReadNoticeState extends State<PhoneReadNotice> {
     _watch?.notice.value = null;
   }
 
-  void _open(RepairDraft d) {
+  void _open(LaptopDraft d) {
     _away();
     final page = widget.page();
-    if (page != null && page.mounted) finishRepairDraft(page, d);
+    if (page == null || !page.mounted) return;
+    switch (d) {
+      case final RepairDraft d:
+        finishRepairDraft(page, d);
+      case final PurchaseDraft d:
+        finishPurchaseDraft(page, d);
+    }
   }
 
   @override
@@ -88,9 +101,20 @@ class _PhoneReadNoticeState extends State<PhoneReadNotice> {
     );
   }
 
-  Widget _card(BuildContext context, RepairDraft kept) {
+  Widget _card(BuildContext context, LaptopDraft kept) {
     final l10n = context.l10n;
-    final d = kept.withReadings(waitingReadings(context, _watch?.of(kept.key)));
+    final check = _watch?.of(kept.key);
+    final (LaptopDraft d, locked) = switch (kept) {
+      final PurchaseDraft p => (
+        p.withReadings(purchaseDrafts.readings(context, check)),
+        purchaseDrafts.locked!(p, check),
+      ),
+      final RepairDraft r => (
+        r.withReadings(waitingReadings(context, check)),
+        false,
+      ),
+      _ => (kept, false),
+    };
     final media = MediaQuery.of(context);
     return Positioned(
       left: 12,
@@ -128,9 +152,12 @@ class _PhoneReadNoticeState extends State<PhoneReadNotice> {
                           color: Colors.white,
                         ),
                       ),
-                      if (d.device.isNotEmpty)
+                      if (d.device.isNotEmpty || locked)
                         Text(
-                          d.device,
+                          [
+                            if (d.device.isNotEmpty) d.device,
+                            if (locked) l10n.buyLockedT,
+                          ].join(' · '),
                           style: const TextStyle(
                             fontSize: 12.5,
                             height: 1.35,

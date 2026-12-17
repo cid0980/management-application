@@ -984,6 +984,20 @@ void _addJobCardPage(
   _ => null,
 };
 
+/// What the seller's declaration says about a phone bought dead or with
+/// nothing on its display: why its IMEI is not there. Null for every other.
+String? boughtUntested(SecondHandDevice d, {bool short = false}) {
+  final what = switch (d.cameIn) {
+    kIntakeDead => 'Dead',
+    kIntakeNoDisplay => 'No display',
+    _ => null,
+  };
+  if (what == null || short) return what;
+  return d.imei.isEmpty
+      ? '$what. The IMEI could not be read from the phone.'
+      : '$what. Its parts could not be tested.';
+}
+
 /// THE BILL — a sale, with its lines, its discount, what was paid, and the
 /// amount in words.
 Future<Uint8List> buildInvoicePdf({
@@ -1625,6 +1639,9 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
               pw.SizedBox(height: 5),
               if (phones.length == 1)
                 _panel('Device Details', [
+                  // Bought dead: why there is no IMEI on this paper.
+                  if (boughtUntested(phones.first) case final said?)
+                    _gridFull('When bought', said),
                   _grid([
                     ('Brand', phones.first.brand),
                     ('Model', phones.first.model),
@@ -1656,7 +1673,10 @@ Future<Uint8List> buildPurchaseDeclarationPdf({
                           pw.Expanded(
                             flex: 5,
                             child: pw.Text(
-                              [d.brand, d.model].join(' ').trim(),
+                              [
+                                [d.brand, d.model].join(' ').trim(),
+                                ?boughtUntested(d, short: true),
+                              ].join(' · '),
                               style: _bold8,
                             ),
                           ),

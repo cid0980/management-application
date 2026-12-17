@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../app/checkup_watch.dart';
@@ -16,6 +17,16 @@ import '../../widgets/input_sheet.dart';
 /// laptop has got; a box it filled says "Measured".
 
 const Color _pale = Color(0xFFE9F9E4);
+
+/// The laptop checks, or null where there are none (no Firebase, a tour).
+CheckupWatch? checkupWatchOf(BuildContext context) {
+  try {
+    final watch = context.read<CheckupWatch>();
+    return watch.available ? watch : null;
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
 
 /// "14:32" left until [ends]; never below zero.
 String timeLeft(DateTime ends, DateTime now) {
@@ -273,6 +284,12 @@ class LaptopStrip extends StatelessWidget {
     required this.now,
     required this.filled,
     required this.step,
+    this.phoneStep = 0,
+    this.lastStep = 2,
+    this.elsewhere,
+    this.readTitle,
+    this.readBody,
+    this.good = true,
     required this.onOpen,
     required this.onSkip,
     required this.onKeep,
@@ -287,12 +304,26 @@ class LaptopStrip extends StatelessWidget {
   /// How many boxes hold what the laptop read.
   final int filled;
   final int step;
+
+  /// The step its boxes are on, and the one that ends in Save.
+  final int phoneStep;
+  final int lastStep;
+
+  /// Where to type them instead, said on the other steps.
+  final String? elsewhere;
+
+  /// More than "Phone read": what it said about the phone's locks.
+  final String? readTitle;
+  final String? readBody;
+
+  /// Green once read; grey when a person still has to look.
+  final bool good;
   final VoidCallback onOpen, onSkip, onKeep, onSee, onAgain;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final first = step == 0;
+    final first = step == phoneStep;
     switch (stand) {
       case LaptopStand.none:
         return const SizedBox.shrink();
@@ -300,9 +331,9 @@ class LaptopStrip extends StatelessWidget {
         return _Strip(
           key: const Key('laptop-strip-read'),
           icon: SolarIconsOutline.checkCircle,
-          good: true,
-          title: l10n.lapRead,
-          body: l10n.lapFilled(filled),
+          good: good,
+          title: readTitle ?? l10n.lapRead,
+          body: readBody ?? l10n.lapFilled(filled),
           button: first ? null : (l10n.repSee, onSee, 'laptop-see'),
         );
       case LaptopStand.skipped || LaptopStand.failed:
@@ -310,7 +341,7 @@ class LaptopStrip extends StatelessWidget {
           key: const Key('laptop-strip-not-read'),
           icon: SolarIconsOutline.laptop,
           title: l10n.lapNotRead,
-          body: first ? l10n.lapFillBelow : l10n.lapFillFirst,
+          body: first ? l10n.lapFillBelow : elsewhere ?? l10n.lapFillFirst,
           button: (l10n.tryAgain, onAgain, 'laptop-again'),
         );
       case LaptopStand.expired:
@@ -344,7 +375,7 @@ class LaptopStrip extends StatelessWidget {
           );
         }
         // The last step ends in Save, which offers the draft itself.
-        final last = step == 2;
+        final last = step == lastStep;
         return _Strip(
           key: const Key('laptop-strip-checking'),
           icon: SolarIconsOutline.laptop,
@@ -599,7 +630,7 @@ class LaptopSays extends StatelessWidget {
 enum StillChecking { keep, type, wait }
 
 /// Save was tapped before the phone was read.
-Future<StillChecking?> askStillChecking(BuildContext context) =>
+Future<StillChecking?> askStillChecking(BuildContext context, {String? body}) =>
     showInputSheet<StillChecking>(
       context: context,
       builder: (context) {
@@ -613,7 +644,7 @@ Future<StillChecking?> askStillChecking(BuildContext context) =>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.lapStillB,
+                body ?? l10n.lapStillB,
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.45,

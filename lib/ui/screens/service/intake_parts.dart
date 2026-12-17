@@ -58,8 +58,11 @@ class ConditionPicker extends StatelessWidget {
     required this.value,
     required this.onPicked,
     required this.onChange,
+    this.note,
   });
 
+  /// The line under the three; null says what opens after picking.
+  final String? note;
   final String value;
   final ValueChanged<String> onPicked;
   final VoidCallback onChange;
@@ -75,10 +78,11 @@ class ConditionPicker extends StatelessWidget {
           _row(context, c, false),
           const SizedBox(height: 10),
         ],
-        Text(
-          l10n.repAfterPick,
-          style: TextStyle(fontSize: 13, color: context.look.inkMuted),
-        ),
+        if (note != '')
+          Text(
+            note ?? l10n.repAfterPick,
+            style: TextStyle(fontSize: 13, color: context.look.inkMuted),
+          ),
       ],
     );
   }
@@ -160,6 +164,35 @@ class ConditionPicker extends StatelessWidget {
         onTap: () => onPicked(c),
         child: row,
       ),
+    );
+  }
+}
+
+/// "Not sure", first among the choices for a phone nobody can look at.
+class NotSureChip extends StatelessWidget {
+  const NotSureChip({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final bool selected;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ChoiceChip(
+      label: Text(context.l10n.repNotSure),
+      showCheckmark: false,
+      selected: selected,
+      selectedColor: scheme.primary,
+      labelStyle: selected
+          ? TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w600)
+          : null,
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      onSelected: onChanged,
     );
   }
 }

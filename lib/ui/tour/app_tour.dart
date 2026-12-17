@@ -276,11 +276,19 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         route: '/inventory/second-hand',
       ),
       TourStep(
+        'purchase-cameIn',
+        l.tourBuyWorksT,
+        l.tourBuyWorksB,
+        act: (d) async {
+          await d.tap('mobiles-buy');
+        },
+      ),
+      TourStep(
         'purchase-sellerSearch',
         l.tourBuy2T,
         l.tourBuy2B,
         act: (d) async {
-          await d.tap('mobiles-buy');
+          await d.tap('intake-works');
           await d.type('purchase-sellerSearch', 'Ramesh');
         },
       ),
@@ -311,6 +319,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
           await d.type('purchase-imei', '354879104523682');
         },
       ),
+      TourStep('form-close', l.tourBuyDraftT, l.tourBuyDraftB),
       TourStep(
         'purchase-grade',
         l.tourBuy6T,

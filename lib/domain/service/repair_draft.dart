@@ -7,6 +7,7 @@
 library;
 
 import '../common/form_draft.dart';
+import '../common/laptop_draft.dart';
 
 /// Every new repair's draft starts with this. It is also, whole, the one key
 /// the app used when there was only one draft: that one is still found. An
@@ -19,61 +20,39 @@ String newRepairDraftKey(DateTime now) =>
 
 enum IntakeStep { customer, issues, money }
 
-class RepairDraft {
-  const RepairDraft(this.draft);
-
-  final FormDraft draft;
-
-  String get key => draft.key;
-
-  String _s(String field) => (draft.values[field] ?? '').toString().trim();
+class RepairDraft extends LaptopDraft {
+  const RepairDraft(super.draft);
 
   List<String> _list(String field) => switch (draft.values[field]) {
     final Iterable<Object?> v => [for (final x in v) '$x'],
     _ => const [],
   };
 
-  String get name => _s('customerName');
-  String get phone => _s('customerPhone');
-  String get device =>
-      [_s('brand'), _s('model')].where((p) => p.isNotEmpty).join(' ');
+  @override
+  String get name => text('customerName');
+  @override
+  String get phone => text('customerPhone');
   bool get modelNotSure =>
-      draft.values['modelNotSure'] == true && _s('model').isEmpty;
+      draft.values['modelNotSure'] == true && text('model').isEmpty;
   List<String> get complaints => _list('complaints');
 
-  /// Where the laptop check stands (LaptopStand by name), and which it is.
-  String get laptop => _s('laptop');
-  String get checkupId => _s('checkupId');
-
-  /// This draft with what the laptop [read] in its empty boxes, as the form
-  /// will fill them when it opens.
-  RepairDraft withReadings(Map<String, String> read) => RepairDraft(
-    FormDraft(
-      key: key,
-      savedAt: draft.savedAt,
-      values: {
-        ...draft.values,
-        for (final e in read.entries)
-          if (_s(e.key).isEmpty) e.key: e.value,
-      },
-    ),
-  );
+  RepairDraft withReadings(Map<String, String> read) =>
+      RepairDraft(filledWith(read));
 
   /// The job this phone came in with, and the enquiry it began as.
-  String get visitOf => _s('visitOf');
-  String get enquiryId => _s('enquiryId');
-  String get shopId => _s('shopId');
+  String get visitOf => text('visitOf');
+  String get enquiryId => text('enquiryId');
 
   /// The steps with something they cannot be saved without. A guide for the
   /// list; the form itself checks everything.
   List<IntakeStep> get left => [
     if (phone.isEmpty ||
-        _s('condition').isEmpty ||
-        _s('brand').isEmpty ||
-        (_s('model').isEmpty && !modelNotSure))
+        text('condition').isEmpty ||
+        text('brand').isEmpty ||
+        (text('model').isEmpty && !modelNotSure))
       IntakeStep.customer,
     if (complaints.isEmpty) IntakeStep.issues,
-    if ((num.tryParse(_s('estimatedPrice')) ?? 0) <= 0) IntakeStep.money,
+    if ((num.tryParse(text('estimatedPrice')) ?? 0) <= 0) IntakeStep.money,
   ];
 }
 

@@ -6889,7 +6889,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get attUnmarkLeave => 'விடுப்பு இல்லை';
 
   @override
-  String get attLeaveNeedsPay => 'முதலில் இவரின் சம்பளத்தை அமைக்கவும், பிறகு விடுப்பைக் குறிக்கலாம்.';
+  String get attLeaveNeedsPay =>
+      'முதலில் இவரின் சம்பளத்தை அமைக்கவும், பிறகு விடுப்பைக் குறிக்கலாம்.';
 
   @override
   String get attNoPunchDay => 'இந்த நாளில் பதிவு இல்லை';
@@ -7896,10 +7897,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idDetailsRemove => 'இந்த விவரங்களை நீக்கு';
 
   @override
-  String get idScanSavesPurchase => 'வாங்குதலைச் சேமிக்கும்போது, அடையாள எண் அதில் வைக்கப்படும், இந்த விவரங்கள் விற்பவரின் வாடிக்கையாளர் பதிவில் சேமிக்கப்படும்.';
+  String get idScanSavesPurchase =>
+      'வாங்குதலைச் சேமிக்கும்போது, அடையாள எண் அதில் வைக்கப்படும், இந்த விவரங்கள் விற்பவரின் வாடிக்கையாளர் பதிவில் சேமிக்கப்படும்.';
 
   @override
-  String get idScanSavesCustomer => 'சேமிக்கும்போது, இந்த விவரங்கள் இந்த வாடிக்கையாளரின் பதிவில் சேமிக்கப்படும்.';
+  String get idScanSavesCustomer =>
+      'சேமிக்கும்போது, இந்த விவரங்கள் இந்த வாடிக்கையாளரின் பதிவில் சேமிக்கப்படும்.';
 
   @override
   String get idScanPincode => 'அஞ்சல் குறியீடு';
@@ -7908,7 +7911,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idScanDiscardTitle => 'ஸ்கேன் செய்த விவரங்களை நீக்கவா?';
 
   @override
-  String get idScanDiscardBody => 'கேமரா படித்தவையும், இங்கே நீங்கள் திருத்தியவையும் இழக்கப்படும்.';
+  String get idScanDiscardBody =>
+      'கேமரா படித்தவையும், இங்கே நீங்கள் திருத்தியவையும் இழக்கப்படும்.';
 
   @override
   String get idScanDiscardYes => 'நீக்கு';
@@ -10026,4 +10030,136 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get lapIsReadNoName => 'போன் படிக்கப்பட்டது';
+
+  @override
+  String get buyCameIn => 'வாங்கும்போது';
+
+  @override
+  String get buyWorksNote =>
+      'வேலை செய்கிறது: நீங்கள் மற்றதை நிரப்பும்போது லேப்டாப் போனையும் அதன் பூட்டுகளையும் படிக்கும்.';
+
+  @override
+  String get buyReadsNote =>
+      'பிராண்ட், மாடல், RAM, ஸ்டோரேஜ், IMEI, சீரியல் தானாகவே நிரம்பும்.';
+
+  @override
+  String get buyFillPhone => 'போன் படியில் நிரப்பவும்';
+
+  @override
+  String get buyStillB =>
+      'போனின் விவரங்கள் இன்னும் வரவில்லை, எனவே வாங்கியதைச் சேமிக்க முடியாது. நீங்கள் எழுதியவை அனைத்தும் அப்படியே உள்ளன.';
+
+  @override
+  String get buyNoLocks => 'பூட்டுகள் இல்லை';
+
+  @override
+  String get buyLocksUnread => 'பூட்டுகள் படிக்கப்படவில்லை';
+
+  @override
+  String get buyLocksUnreadB =>
+      'பணம் கொடுக்கும் முன் போனின் Settings-இல் பாருங்கள்';
+
+  @override
+  String get buyLockedT => 'பூட்டப்பட்டுள்ளது. இப்போது பணம் கொடுக்க வேண்டாம்';
+
+  @override
+  String get buyLockedWord => 'பூட்டு உள்ளது';
+
+  @override
+  String get lockGoogle => 'Google கணக்கு';
+
+  @override
+  String get lockFindMy => 'Find My iPhone';
+
+  @override
+  String get lockCompany => 'நிறுவன அல்லது EMI ஆப்';
+
+  @override
+  String get lockOther => 'வேறு பூட்டு';
+
+  @override
+  String get lockSignedIn => 'உள்நுழைந்துள்ளது';
+
+  @override
+  String get lockOn => 'இயங்குகிறது';
+
+  @override
+  String get lockAfterReset => 'ரீசெட் செய்த பின் போன் இதைக் கேட்கும்';
+
+  @override
+  String get lockFromFar => 'தொலைவிலிருந்தே போனைப் பூட்ட முடியும்';
+
+  @override
+  String get lockTipAccounts =>
+      'விற்பவரை Settings, Accounts திறந்து அவற்றை நீக்கச் சொல்லுங்கள். பிறகு மீண்டும் சோதிக்கவும்.';
+
+  @override
+  String get lockTipFindMy =>
+      'விற்பவரை Settings திறந்து, தங்கள் பெயரைத் தட்டி, Find My-ஐ அணைக்கச் சொல்லுங்கள். பிறகு மீண்டும் சோதிக்கவும்.';
+
+  @override
+  String get lockTipCompany =>
+      'நிறுவனமோ கடன் கொடுத்த கடையோ முதலில் இந்தப் போனை விடுவிக்க வேண்டும். விற்பவரிடம் அதைக் கேளுங்கள், பிறகு மீண்டும் சோதிக்கவும்.';
+
+  @override
+  String get lockTipOther =>
+      'விற்பவரை அதை நீக்கச் சொல்லுங்கள். பிறகு மீண்டும் சோதிக்கவும்.';
+
+  @override
+  String get buySeeHow => 'எப்படி என்று பார்';
+
+  @override
+  String get buyCheckAgain => 'மீண்டும் சோதி';
+
+  @override
+  String get buyDontBuy => 'இந்தப் போனை வாங்க வேண்டாம்';
+
+  @override
+  String get buyCarryOnAnyway => 'இருந்தாலும் தொடர்';
+
+  @override
+  String get buyDraftKept =>
+      'வரைவாக வைக்கப்பட்டது. மொபைல்கள் பக்கத்தில் உள்ளது.';
+
+  @override
+  String get buyKeepDraftQ => 'இந்த வாங்குதலைப் பிறகு முடிக்கவா?';
+
+  @override
+  String get buyKeepDraftBody =>
+      'வரைவு மொபைல்கள் பக்கத்தில் காத்திருக்கும், இந்தப் போனில் மட்டும்.';
+
+  @override
+  String get tourBuyWorksT => 'போன் வேலை செய்கிறதா?';
+
+  @override
+  String get tourBuyWorksB =>
+      'வேலை செய்கிறது என்றால் ஒரு குறியீடு வரும்: அதை லேப்டாப்பில் எழுதுங்கள், நீங்கள் தொடரும்போது போனின் விவரங்களும் பூட்டுகளும் படிக்கப்படும். போன் பூட்டப்பட்டிருந்தால் பணம் கொடுக்கும் முன் சிவப்பு எச்சரிக்கை வரும். டிஸ்ப்ளே இல்லை அல்லது டெட் என்றால் குறைவாகவே கேட்கும்: IMEI வேண்டாம், மாடல் தெரியவில்லை என்று சொல்லலாம்.';
+
+  @override
+  String get tourBuyDraftT => 'பிறகு முடிக்க';
+
+  @override
+  String get tourBuyDraftB =>
+      'வேலையாக உள்ளதா? இங்கே மூடி, வரைவாக வை என்பதைத் தட்டுங்கள். வரைவுகள் மொபைல்கள் பக்கத்தில் ஒரே வரியில் காத்திருக்கும், எத்தனை வேண்டுமானாலும்.';
+
+  @override
+  String lockTwo(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String buyLockedAccounts(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names உள்நுழைந்துள்ளன. விற்பவரை அவற்றை நீக்கச் சொல்லுங்கள்.',
+      one: '$names உள்நுழைந்துள்ளது. விற்பவரை அதை நீக்கச் சொல்லுங்கள்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String buyLockedFound(String names) {
+    return 'கண்டது: $names. பணம் கொடுக்கும் முன் எப்படி என்று பாருங்கள்.';
+  }
 }

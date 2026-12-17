@@ -27,7 +27,6 @@ import '../../widgets/shop_ui.dart';
 import 'intake_parts.dart';
 import 'laptop_check.dart';
 import 'repair_drafts.dart' show waitingReadings;
-import 'service_form_sheet.dart' show checkupWatchOf;
 
 /// A PHONE THAT CAME IN DEAD OR WITH NO DISPLAY, ONCE IT TURNS ON
 ///

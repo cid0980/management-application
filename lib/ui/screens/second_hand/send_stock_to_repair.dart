@@ -6,6 +6,7 @@ import '../../../app/auth_state.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/service/intake_condition.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/input_sheet.dart';
@@ -51,6 +52,11 @@ Future<ServiceOrder?> sendStockToRepair(
         brand: device.brand,
         model: device.model,
         imei: device.imei,
+        // Bought dead: the job says so, and asks for what is missing before
+        // it is marked Ready.
+        condition: isUntestable(device.cameIn) ? device.cameIn : '',
+        modelNotSure:
+            isUntestable(device.cameIn) && device.model.trim().isEmpty,
         complaints: req.complaints,
         status: 'Received',
         technician: req.technician,

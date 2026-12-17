@@ -112,6 +112,7 @@ class CheckupWatch extends ChangeNotifier {
     String key, {
     required String shopId,
     String label = '',
+    CheckupPurpose purpose = CheckupPurpose.repair,
   }) async {
     final client = this.client;
     if (client == null) return;
@@ -120,7 +121,7 @@ class CheckupWatch extends ChangeNotifier {
     try {
       final ticket = await client.start(
         shopId: shopId,
-        purpose: CheckupPurpose.repair,
+        purpose: purpose,
         label: label,
       );
       if (!_still(check)) return;

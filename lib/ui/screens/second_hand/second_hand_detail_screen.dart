@@ -36,10 +36,12 @@ import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_validation.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/inventory/stock_repair.dart';
+import '../../../domain/service/intake_condition.dart';
 import '../../../domain/labels/label_target.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/forest.dart';
 import 'second_hand_form_sheet.dart';
+import '../service/intake_parts.dart' show conditionLabel;
 import 'send_stock_to_repair.dart';
 import '../../widgets/issue_picker.dart';
 import '../../../data/service_repository.dart';
@@ -127,11 +129,18 @@ class SecondHandDetailScreen extends StatelessWidget {
             title: context.l10n.device,
             summary: device.imei.length > 8
                 ? 'IMEI ${device.imei.substring(0, 8)}…'
+                : device.imei.isEmpty && isUntestable(device.cameIn)
+                ? conditionLabel(context, device.cameIn)
                 : device.imei,
             child: FactBlock(
               context.l10n.device,
               icon: SolarIconsOutline.smartphone,
               {
+                if (isUntestable(device.cameIn))
+                  context.l10n.buyCameIn: conditionLabel(
+                    context,
+                    device.cameIn,
+                  ),
                 context.l10n.brand: device.brand,
                 context.l10n.model: device.model,
                 if (device.ram.isNotEmpty) context.l10n.optionRam: device.ram,
@@ -590,7 +599,7 @@ class _Actions extends StatelessWidget {
     final (what, cost, price) = result;
     await _run(context, () async {
       await repo.save(
-        device.copyWith(
+        withDetailsFromJob(device, job ?? costJob).copyWith(
           repairs: [
             ...device.repairs,
             ?fromJob,

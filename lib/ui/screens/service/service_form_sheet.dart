@@ -35,7 +35,6 @@ import '../../../domain/devices/tac_registry.dart';
 import '../../../app/auth_state.dart';
 import '../../../domain/service/intake_condition.dart';
 import '../../../domain/service/repair_draft.dart';
-import '../../widgets/input_sheet.dart';
 import 'technician_picker.dart';
 import '../../widgets/form_steps.dart';
 import '../../theme/app_theme.dart';
@@ -58,6 +57,7 @@ import '../../../l10n/rule_messages.dart';
 import '../../../domain/settings/model_choices.dart';
 import '../../widgets/model_records.dart';
 import '../../widgets/date_sheet.dart';
+import '../../widgets/kept_drafts.dart' show askKeepDraft;
 import '../../widgets/photo_strip.dart';
 import '../../../data/photo_uploader.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
@@ -167,16 +167,6 @@ Future<ServiceOrder?> openServiceSheet(
     repairDraftsTick.value++;
   }
   return first ?? (result is ServiceOrder ? result : null);
-}
-
-/// The laptop checks, or null where there are none (no Firebase, a tour).
-CheckupWatch? checkupWatchOf(BuildContext context) {
-  try {
-    final watch = context.read<CheckupWatch>();
-    return watch.available ? watch : null;
-  } on ProviderNotFoundException {
-    return null;
-  }
 }
 
 /// Goes up when a repair form closes: the drafts line on Repairs reads again.
@@ -1084,47 +1074,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       );
     }
     final l10n = context.l10n;
-    final keep = await showInputSheet<bool>(
-      context: context,
-      builder: (sheet) {
-        final error = Theme.of(sheet).colorScheme.error;
-        final size = const Size.fromHeight(52);
-        return InputSheet(
-          title: Text(l10n.repKeepDraftQ),
-          closable: true,
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.repKeepDraftBody),
-              const SizedBox(height: 18),
-              FilledButton(
-                key: const Key('draft-keep'),
-                style: FilledButton.styleFrom(minimumSize: size),
-                onPressed: () => Navigator.of(sheet).pop(true),
-                child: Text(l10n.keepAsDraft),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                key: const Key('discard-confirm'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: size,
-                  foregroundColor: error,
-                ),
-                onPressed: () => Navigator.of(sheet).pop(false),
-                child: Text(l10n.discardChangesYes),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                key: const Key('confirm-no'),
-                style: OutlinedButton.styleFrom(minimumSize: size),
-                onPressed: () => Navigator.of(sheet).pop(),
-                child: Text(l10n.keepEditing),
-              ),
-            ],
-          ),
-        );
-      },
+    final keep = await askKeepDraft(
+      context,
+      title: l10n.repKeepDraftQ,
+      body: l10n.repKeepDraftBody,
     );
     if (keep == null || !mounted) return;
     if (keep) return _keepAsDraft();
@@ -1276,23 +1229,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               // catches.
               values: _modelChoices(context),
               first: _untestable
-                  ? ChoiceChip(
+                  ? NotSureChip(
                       key: const Key('model-not-sure'),
-                      label: Text(context.l10n.repNotSure),
-                      showCheckmark: false,
                       selected:
                           _modelNotSure && _c['model']!.text.trim().isEmpty,
-                      selectedColor: Theme.of(context).colorScheme.primary,
-                      labelStyle:
-                          _modelNotSure && _c['model']!.text.trim().isEmpty
-                          ? TextStyle(
-                              color: Theme.of(context).colorScheme.onPrimary,
-                              fontWeight: FontWeight.w600,
-                            )
-                          : null,
-                      visualDensity: VisualDensity.compact,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      onSelected: (on) {
+                      onChanged: (on) {
                         setState(() => _modelNotSure = on);
                         if (on) _c['model']!.clear();
                         _recompute();

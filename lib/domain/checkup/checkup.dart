@@ -143,6 +143,21 @@ class CheckupFinding {
   }
 }
 
+/// The lock checks fmcheck knows: each one can take a phone away from whoever
+/// bought it.
+const String kGoogleLock = 'google_account';
+const String kBrandLock = 'vendor_account';
+const String kCompanyLock = 'device_owner';
+const String kFindMyLock = 'find_my';
+const String kSupervisedLock = 'supervised';
+const Set<String> kLockKeys = {
+  kGoogleLock,
+  kBrandLock,
+  kCompanyLock,
+  kFindMyLock,
+  kSupervisedLock,
+};
+
 enum CheckupVerdict {
   /// A lock was found.
   blocked,
@@ -192,8 +207,17 @@ class CheckupResult {
   /// Lock checks the phone would not answer.
   List<CheckupFinding> get unreadLocks => [
     for (final f in findings)
-      if (f.blocking && f.status == FindingStatus.unknown) f,
+      if ((f.blocking || kLockKeys.contains(f.key)) &&
+          f.status == FindingStatus.unknown)
+        f,
   ];
+
+  /// "No locks" may be said: something was asked about them, every answer
+  /// was read, and none is a lock.
+  bool get locksClear =>
+      locks.isEmpty &&
+      unreadLocks.isEmpty &&
+      findings.any((f) => f.blocking && f.status == FindingStatus.pass);
 
   factory CheckupResult.fromMap(Map<String, Object?> map) {
     final verdict = _map(map['verdict']);
@@ -222,7 +246,11 @@ class CheckupFill {
     required this.differs,
     required this.answers,
     required this.askStaff,
+    this.read = const {},
   });
+
+  /// Everything fmcheck read for the form's boxes, whatever is in them.
+  final Map<String, String> read;
 
   /// Values for empty boxes, by the form's own field key.
   final Map<String, String> fields;
@@ -299,8 +327,47 @@ CheckupFill planBuyFill(
     differs: differs,
     answers: answers,
     askStaff: askStaff,
+    read: {
+      for (final MapEntry(:key, :value) in read.entries)
+        if (value != null && value.isNotEmpty) key: value,
+    },
   );
 }
+
+/// A lock the laptop found, as the form keeps it.
+class PhoneLock {
+  const PhoneLock(this.key, {this.value = ''});
+
+  /// One of [kLockKeys], or one this app does not know yet.
+  final String key;
+
+  /// Whose it is, as fmcheck masks it ("r***@gmail.com").
+  final String value;
+
+  Map<String, Object?> toMap() => {'key': key, 'value': value};
+
+  static PhoneLock? tryParse(Object? raw) {
+    final map = _map(raw);
+    final key = _text(map['key']);
+    return key == null
+        ? null
+        : PhoneLock(key, value: _text(map['value']) ?? '');
+  }
+}
+
+/// The locks on a phone after a check, when [before] were found earlier.
+///
+/// One goes only when the new check says it is gone: a lock the phone would
+/// not answer about this time is still there as far as anybody knows.
+List<PhoneLock> locksAfter(CheckupResult result, List<PhoneLock> before) => [
+  for (final f in result.locks) PhoneLock(f.key, value: f.value ?? ''),
+  for (final l in before)
+    if (switch (result.finding(l.key)?.status) {
+      null || FindingStatus.unknown => true,
+      _ => false,
+    })
+      l,
+];
 
 /// What a result says about a phone taken in for repair, by the form's own
 /// field key. Only what the phone did say.

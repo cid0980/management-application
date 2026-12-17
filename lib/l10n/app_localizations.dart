@@ -11653,7 +11653,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Set this person's pay first, then you can mark leave.'**
+  /// **'Set this person\'s pay first, then you can mark leave.'**
   String get attLeaveNeedsPay;
 
   /// UI text
@@ -13362,13 +13362,13 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'When you save the purchase, the ID number is kept on it and these details go on the seller's customer record.'**
+  /// **'When you save the purchase, the ID number is kept on it and these details go on the seller\'s customer record.'**
   String get idScanSavesPurchase;
 
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'When you save, these details go on this customer's record.'**
+  /// **'When you save, these details go on this customer\'s record.'**
   String get idScanSavesCustomer;
 
   /// UI text
@@ -17036,6 +17036,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The phone is read'**
   String get lapIsReadNoName;
+
+  /// No description provided for @buyCameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'When bought'**
+  String get buyCameIn;
+
+  /// No description provided for @buyWorksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Works: the laptop reads the phone and its locks while you fill in the rest.'**
+  String get buyWorksNote;
+
+  /// No description provided for @buyReadsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand, model, RAM, storage, IMEI and serial fill in by themselves.'**
+  String get buyReadsNote;
+
+  /// No description provided for @buyFillPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill them in on the Phone step'**
+  String get buyFillPhone;
+
+  /// No description provided for @buyStillB.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone’s details are not here yet, so the purchase cannot be saved. Everything you typed is kept.'**
+  String get buyStillB;
+
+  /// No description provided for @buyNoLocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No locks'**
+  String get buyNoLocks;
+
+  /// No description provided for @buyLocksUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Locks not read'**
+  String get buyLocksUnread;
+
+  /// No description provided for @buyLocksUnreadB.
+  ///
+  /// In en, this message translates to:
+  /// **'Look in Settings on the phone before you pay'**
+  String get buyLocksUnreadB;
+
+  /// No description provided for @buyLockedT.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked. Do not pay yet'**
+  String get buyLockedT;
+
+  /// No description provided for @buyLockedWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get buyLockedWord;
+
+  /// No description provided for @lockGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account'**
+  String get lockGoogle;
+
+  /// No description provided for @lockFindMy.
+  ///
+  /// In en, this message translates to:
+  /// **'Find My iPhone'**
+  String get lockFindMy;
+
+  /// No description provided for @lockCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company or EMI app'**
+  String get lockCompany;
+
+  /// No description provided for @lockOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another lock'**
+  String get lockOther;
+
+  /// No description provided for @lockSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get lockSignedIn;
+
+  /// No description provided for @lockOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get lockOn;
+
+  /// No description provided for @lockAfterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone asks for it after a reset'**
+  String get lockAfterReset;
+
+  /// No description provided for @lockFromFar.
+  ///
+  /// In en, this message translates to:
+  /// **'It can lock the phone from far away'**
+  String get lockFromFar;
+
+  /// No description provided for @lockTipAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the seller to open Settings, Accounts and remove them. Then check again.'**
+  String get lockTipAccounts;
+
+  /// No description provided for @lockTipFindMy.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the seller to open Settings, tap their name, and turn off Find My. Then check again.'**
+  String get lockTipFindMy;
+
+  /// No description provided for @lockTipCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'The company or finance shop has to release this phone first. Ask the seller for that, then check again.'**
+  String get lockTipCompany;
+
+  /// No description provided for @lockTipOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the seller to remove it. Then check again.'**
+  String get lockTipOther;
+
+  /// No description provided for @buySeeHow.
+  ///
+  /// In en, this message translates to:
+  /// **'See how'**
+  String get buySeeHow;
+
+  /// No description provided for @buyCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get buyCheckAgain;
+
+  /// No description provided for @buyDontBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t buy this phone'**
+  String get buyDontBuy;
+
+  /// No description provided for @buyCarryOnAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry on anyway'**
+  String get buyCarryOnAnyway;
+
+  /// No description provided for @buyDraftKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as a draft. Find it on Mobiles.'**
+  String get buyDraftKept;
+
+  /// No description provided for @buyKeepDraftQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish this purchase later?'**
+  String get buyKeepDraftQ;
+
+  /// No description provided for @buyKeepDraftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A draft waits on the Mobiles page, only on this phone.'**
+  String get buyKeepDraftBody;
+
+  /// No description provided for @tourBuyWorksT.
+  ///
+  /// In en, this message translates to:
+  /// **'Does the phone work?'**
+  String get tourBuyWorksT;
+
+  /// No description provided for @tourBuyWorksB.
+  ///
+  /// In en, this message translates to:
+  /// **'Works gives a code: type it on the laptop, and the phone’s details and locks are read while you go on. If the phone is locked you see a red warning before you pay. No display or Dead asks for less: no IMEI, and Model can be Not sure.'**
+  String get tourBuyWorksB;
+
+  /// No description provided for @tourBuyDraftT.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish later'**
+  String get tourBuyDraftT;
+
+  /// No description provided for @tourBuyDraftB.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Mobiles, as many as you need.'**
+  String get tourBuyDraftB;
+
+  /// No description provided for @lockTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String lockTwo(String first, String second);
+
+  /// No description provided for @buyLockedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} is signed in. Ask the seller to remove it.} other{{names} are signed in. Ask the seller to remove them.}}'**
+  String buyLockedAccounts(int count, String names);
+
+  /// No description provided for @buyLockedFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found: {names}. Tap See how before you pay.'**
+  String buyLockedFound(String names);
 }
 
 class _AppLocalizationsDelegate

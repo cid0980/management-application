@@ -15,6 +15,7 @@ import '../../../domain/labels/intake_prefill.dart';
 import '../../../domain/inventory/stock_list.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/field_help.dart';
+import 'purchase_drafts.dart';
 import 'second_hand_form_sheet.dart';
 import 'stock_badges.dart';
 import '../../../l10n/l10n.dart';
@@ -138,6 +139,7 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
               ],
             ),
             const SizedBox(height: 12),
+            const PurchaseDraftsLine(),
             if (rows.isEmpty)
               EmptyState(
                 icon: _query.isEmpty
