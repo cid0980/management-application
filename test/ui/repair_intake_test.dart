@@ -336,6 +336,7 @@ void main() {
     );
     await settings.addOption(OptionKind.outsideLabour, 'Raju');
     await tester.pumpAndSettle();
+    await tap(tester, 'step-2');
     await tap(tester, 'repair-fold-costs');
     await tap(tester, 'option-outside-person-Raju');
     expect(k('outside-person-picked'), findsOneWidget);
@@ -355,6 +356,7 @@ void main() {
       GreenWhiteForm(child: ServiceIntakeForm(existing: job)),
       seed: [job],
     );
+    await tap(tester, 'step-2');
     await tap(tester, 'repair-fold-costs');
     expect(tester.widget<Text>(k('outside-person-picked')).data, 'Raju');
     await tap(tester, 'option-outside-person-Raju');
