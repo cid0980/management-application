@@ -23,6 +23,7 @@ import '../../widgets/detail_layout.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../domain/labels/intake_prefill.dart';
+import 'enquiry_won.dart';
 import '../service/service_form_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../sales/sale_form_sheet.dart';
@@ -311,11 +312,9 @@ class EnquiryDetailScreen extends StatelessWidget {
   }
 
   Future<void> _startRepair(BuildContext context, Enquiry enquiry) async {
-    final repo = context.read<EnquiryRepository>();
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
     final order = await openServiceSheet(
       context,
+      enquiryId: enquiry.id,
       prefill: IntakePrefill(
         brand: enquiry.brand,
         model: enquiry.model,
@@ -324,21 +323,8 @@ class EnquiryDetailScreen extends StatelessWidget {
         notes: enquiry.question,
       ),
     );
-    if (order == null) {
-      return;
-    }
-    final ref = order.orderNumber.isEmpty ? order.id : order.orderNumber;
-    if (!context.mounted) return;
-    final result = await guardSave(
-      context,
-      () => repo.setStatus(enquiry.id, 'Won', outcomeRef: ref),
-    );
-    if (result == null) {
-      return;
-    }
-    if (result.ok) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.enquiryWonAs(ref))));
-    }
+    if (order == null || !context.mounted) return;
+    await enquiryWonByRepair(context, enquiry.id, order);
   }
 
   Future<void> _pickFollowUp(BuildContext context, Enquiry enquiry) async {

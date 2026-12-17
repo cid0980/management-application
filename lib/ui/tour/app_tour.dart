@@ -170,11 +170,20 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         },
       ),
       TourStep(
+        'service-condition',
+        l.tourRepairWorksT,
+        l.tourRepairWorksB,
+        act: (d) async {
+          await d.tap('service-new-save');
+        },
+      ),
+      TourStep(
         'service-brand',
         l.tourRepair5T,
         l.tourRepair5B,
         act: (d) async {
-          await d.tap('service-new-save');
+          // Brand and model open once this is answered.
+          await d.tap('intake-works');
           await d.tap('option-brand-Samsung');
         },
       ),
@@ -213,6 +222,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
           await d.tap('option-complaint-Not charging');
         },
       ),
+      TourStep('form-close', l.tourRepairDraftT, l.tourRepairDraftB),
       TourStep(
         'service-estimatedPrice',
         l.tourRepair10T,

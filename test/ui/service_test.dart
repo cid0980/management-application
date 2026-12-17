@@ -1641,21 +1641,18 @@ void main() {
       expect(find.textContaining('at least one complaint'), findsOneWidget);
     });
 
-    testWidgets('the scan card is the first thing on the form, above the '
-        'customer', (tester) async {
+    testWidgets('it opens on the customer and "Does the phone work?": no scan '
+        'card, no phone boxes yet (owner, 2026-12-17)', (tester) async {
       await pumpService(tester, const ServiceListScreen());
       await openNewRepair(tester);
-      final card = find.byKey(const Key('imei-top-card'));
-      expect(card, findsOneWidget);
-      expect(find.byKey(const Key('imei-scan-top')), findsOneWidget);
-      expect(
-        tester.getTopLeft(card).dy,
-        lessThan(tester.getTopLeft(find.byKey(const Key('service-imei'))).dy),
-      );
-      expect(
-        tester.getTopLeft(card).dy,
-        lessThan(tester.getTopLeft(find.text('Customer').first).dy),
-      );
+      expect(find.byKey(const Key('imei-top-card')), findsNothing);
+      expect(find.byKey(const Key('service-customerSearch')), findsOneWidget);
+      for (final c in ['works', 'noDisplay', 'dead']) {
+        expect(find.byKey(Key('intake-$c')), findsOneWidget);
+      }
+      for (final f in ['brand', 'model', 'imei']) {
+        expect(find.byKey(Key('service-$f')), findsNothing);
+      }
     });
 
     testWidgets('the IMEI box has a camera button, as on Buy phone', (
@@ -1665,6 +1662,7 @@ void main() {
       // IMEI barcode on its screen.
       await pumpService(tester, const ServiceListScreen());
       await openNewRepair(tester);
+      await reveal(tester, find.byKey(const Key('service-imei')));
       expect(
         find.descendant(
           of: find.byKey(const Key('service-imei')),
@@ -2057,7 +2055,11 @@ void main() {
       'model': 'Galaxy A54',
       'imei': '356789104523871',
     });
-    await pumpService(tester, const ServiceIntakeForm(), drafts: drafts);
+    await pumpService(
+      tester,
+      ServiceIntakeForm(draft: draftKey('service')),
+      drafts: drafts,
+    );
     expect(find.text('Samsung'), findsWidgets);
     expect(find.text('Galaxy A54'), findsWidgets);
     expect(find.text('356789104523871'), findsOneWidget);

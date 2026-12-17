@@ -19,6 +19,7 @@
 /// decision tangled into the save path cannot.
 library;
 
+import '../service/intake_condition.dart' show kLockUnchecked;
 import 'option_set.dart';
 import 'shop_settings.dart';
 
@@ -136,7 +137,8 @@ TypedValues serviceIntakeValues({
     OptionKind.brands: [brand],
     OptionKind.complaintTypes: complaints,
     OptionKind.accessories: accessories,
-    OptionKind.lockTypes: [lockType],
+    // "Can't check now" is an answer about one phone, not a kind of lock.
+    OptionKind.lockTypes: [if (lockType != kLockUnchecked) lockType],
   },
   brand: brand,
   models: [model],

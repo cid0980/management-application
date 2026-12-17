@@ -264,6 +264,8 @@ void main() {
       'value_labels.dart',
       'display_labels.dart',
       'new_option.dart',
+      // Matches a brand the laptop read with the shop's own; nothing to pick.
+      'repair_drafts.dart',
     };
     for (final f
         in Directory('lib/ui')

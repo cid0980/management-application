@@ -60,4 +60,17 @@ class SharedPrefsDraftStore implements DraftStore {
       await prefs.remove(key);
     } catch (_) {}
   }
+
+  @override
+  Future<List<FormDraft>> list(String prefix) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return [
+        for (final key in prefs.getKeys())
+          if (key.startsWith(prefix)) ?await read(key),
+      ]..sort(newestDraftFirst);
+    } catch (_) {
+      return const [];
+    }
+  }
 }

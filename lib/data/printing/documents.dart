@@ -38,6 +38,7 @@ import '../../domain/reports/sales_breakdown.dart';
 import '../../domain/reports/shop_report.dart';
 import '../../domain/sales/gst.dart';
 import '../../domain/sales/sale.dart';
+import '../../domain/service/intake_condition.dart';
 import '../../domain/service/service_order.dart';
 import '../../domain/printing/label_design.dart';
 import '../../domain/printing/print_look.dart';
@@ -767,6 +768,7 @@ void _addJobCardPage(
     if (order.complaints.isNotEmpty) order.complaints.join(', '),
     if (order.complaintNotes.isNotEmpty) order.complaintNotes,
   ].join('\n').ifEmpty('-');
+  final untested = untestedNote(order);
   doc.addPage(
     pw.Page(
       pageTheme: _pageTheme(
@@ -777,113 +779,178 @@ void _addJobCardPage(
       build: (_) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
-          _header(
-            shop,
-            'Receipt / Job Sheet',
-            meta: ['Order: ${order.orderNumber}', _date(order.receivedAt)],
-          ),
-          if (visitNote != null)
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 4),
-              child: pw.Text(visitNote, style: _bold8),
-            ),
-          _twoPanels(
-            _panel('Customer', [
-              pw.Text(
-                order.customerName.isEmpty ? '-' : order.customerName,
-                style: pw.TextStyle(
-                  fontSize: 9,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-              if (order.customerPhone.isNotEmpty)
-                pw.Text('Ph: ${order.customerPhone}', style: _small),
-              if (order.customerAddress.isNotEmpty)
-                pw.Text(order.customerAddress, style: _small),
-            ]),
-            _panel('Product', [
-              pw.Text(
-                order.device.isEmpty ? '-' : order.device,
-                style: pw.TextStyle(
-                  fontSize: 9,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-              if (order.imei.isNotEmpty)
-                pw.Text('IMEI: ${order.imei}', style: _small),
-              if (hasLock)
-                pw.Text(
-                  includeLock && order.lockValue.isNotEmpty
-                      ? 'Lock: ${order.lockType} — ${order.lockValue}'
-                      : 'Lock: ${order.lockType}',
-                  style: _small,
-                ),
-              if (order.accessories.isNotEmpty)
-                pw.Text(
-                  'With the device: ${order.accessories.join(', ')}',
-                  style: _small,
-                ),
-            ]),
-          ),
-          pw.SizedBox(height: 6),
-          _panel('Nature of Complaint', [pw.Text(problem, style: _small)]),
-          pw.SizedBox(height: 6),
-          _twoPanels(
-            _panel('Promised', [
-              pw.Text(_date(order.expectedCompletionAt), style: _bold8),
-            ]),
-            _panel(technicianLabel, [
-              pw.Text(
-                order.technician.isEmpty ? '-' : order.technician,
-                style: _bold8,
-              ),
-            ]),
-          ),
-          pw.SizedBox(height: 6),
-          pw.Container(
-            padding: const pw.EdgeInsets.all(7),
-            decoration: pw.BoxDecoration(
-              color: _soft,
-              border: pw.Border.all(color: _brand, width: 1),
-            ),
-            child: pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Text('Estimated Amount', style: _bold8),
-                pw.Text(
-                  order.advancePaid > 0
-                      ? '${rupees(order.estimatedPrice)}   (Advance '
-                            '${rupees(order.advancePaid)} · Balance '
-                            '${rupees(order.toCollect)})'
-                      : rupees(order.estimatedPrice),
-                  style: pw.TextStyle(
-                    fontSize: 10,
-                    fontWeight: pw.FontWeight.bold,
+          // A very full card (long notes, many checks, the shop's own terms)
+          // is drawn a little smaller: one page that ran over used to lose
+          // the customer's signature off its foot.
+          pw.Expanded(
+            child: pw.LayoutBuilder(
+              builder: (_, room) => pw.FittedBox(
+                fit: pw.BoxFit.scaleDown,
+                alignment: pw.Alignment.topCenter,
+                child: pw.SizedBox(
+                  width: room!.maxWidth,
+                  child: pw.Column(
+                    mainAxisSize: pw.MainAxisSize.min,
+                    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                    children: [
+                      _header(
+                        shop,
+                        'Receipt / Job Sheet',
+                        meta: [
+                          'Order: ${order.orderNumber}',
+                          _date(order.receivedAt),
+                        ],
+                      ),
+                      if (visitNote != null)
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.only(bottom: 4),
+                          child: pw.Text(visitNote, style: _bold8),
+                        ),
+                      _twoPanels(
+                        _panel('Customer', [
+                          pw.Text(
+                            order.customerName.isEmpty
+                                ? '-'
+                                : order.customerName,
+                            style: pw.TextStyle(
+                              fontSize: 9,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
+                          if (order.customerPhone.isNotEmpty)
+                            pw.Text(
+                              'Ph: ${order.customerPhone}',
+                              style: _small,
+                            ),
+                          if (order.customerAddress.isNotEmpty)
+                            pw.Text(order.customerAddress, style: _small),
+                        ]),
+                        _panel('Product', [
+                          pw.Text(
+                            order.device.isEmpty ? '-' : order.device,
+                            style: pw.TextStyle(
+                              fontSize: 9,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
+                          if (order.model.isEmpty && order.modelNotSure)
+                            pw.Text('Model: not sure', style: _small),
+                          if (order.imei.isNotEmpty)
+                            pw.Text('IMEI: ${order.imei}', style: _small)
+                          else if (untested != null)
+                            pw.Text('IMEI: not read yet', style: _small),
+                          if (hasLock)
+                            pw.Text(
+                              includeLock && order.lockValue.isNotEmpty
+                                  ? 'Lock: ${order.lockType} — ${order.lockValue}'
+                                  : 'Lock: ${order.lockType}',
+                              style: _small,
+                            ),
+                          if (order.accessories.isNotEmpty)
+                            pw.Text(
+                              'With the device: ${order.accessories.join(', ')}',
+                              style: _small,
+                            ),
+                        ]),
+                      ),
+                      pw.SizedBox(height: 6),
+                      _panel('Nature of Complaint', [
+                        pw.Text(problem, style: _small),
+                      ]),
+                      if (untested != null) ...[
+                        pw.SizedBox(height: 6),
+                        pw.Container(
+                          padding: const pw.EdgeInsets.all(6),
+                          decoration: pw.BoxDecoration(
+                            border: pw.Border.all(
+                              color: PdfColors.black,
+                              width: 1,
+                            ),
+                          ),
+                          child: pw.RichText(
+                            text: pw.TextSpan(
+                              text: '${untested.$1} ',
+                              style: _bold8,
+                              children: [
+                                pw.TextSpan(
+                                  text: untested.$2,
+                                  style: _small.copyWith(
+                                    fontWeight: pw.FontWeight.normal,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      pw.SizedBox(height: 6),
+                      _twoPanels(
+                        _panel('Promised', [
+                          pw.Text(
+                            _date(order.expectedCompletionAt),
+                            style: _bold8,
+                          ),
+                        ]),
+                        _panel(technicianLabel, [
+                          pw.Text(
+                            order.technician.isEmpty ? '-' : order.technician,
+                            style: _bold8,
+                          ),
+                        ]),
+                      ),
+                      pw.SizedBox(height: 6),
+                      pw.Container(
+                        padding: const pw.EdgeInsets.all(7),
+                        decoration: pw.BoxDecoration(
+                          color: _soft,
+                          border: pw.Border.all(color: _brand, width: 1),
+                        ),
+                        child: pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          children: [
+                            pw.Text('Estimated Amount', style: _bold8),
+                            pw.Text(
+                              order.advancePaid > 0
+                                  ? '${rupees(order.estimatedPrice)}   (Advance '
+                                        '${rupees(order.advancePaid)} · Balance '
+                                        '${rupees(order.toCollect)})'
+                                  : rupees(order.estimatedPrice),
+                              style: pw.TextStyle(
+                                fontSize: 10,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (checklist.isNotEmpty) ...[
+                        pw.SizedBox(height: 6),
+                        _panel('Before handing back', [
+                          pw.Wrap(
+                            spacing: 10,
+                            runSpacing: 2,
+                            children: [
+                              for (final item in checklist)
+                                pw.Text(
+                                  '[  ] $item',
+                                  style: const pw.TextStyle(fontSize: 7),
+                                ),
+                            ],
+                          ),
+                        ]),
+                      ],
+                      pw.SizedBox(height: 6),
+                      if (terms.isNotEmpty)
+                        _termsBlock(
+                          'Terms, Conditions & Privacy Policy',
+                          terms,
+                        ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-          if (checklist.isNotEmpty) ...[
-            pw.SizedBox(height: 6),
-            _panel('Before handing back', [
-              pw.Wrap(
-                spacing: 10,
-                runSpacing: 2,
-                children: [
-                  for (final item in checklist)
-                    pw.Text(
-                      '[  ] $item',
-                      style: const pw.TextStyle(fontSize: 7),
-                    ),
-                ],
-              ),
-            ]),
-          ],
-          pw.SizedBox(height: 6),
-          if (terms.isNotEmpty)
-            _termsBlock('Terms, Conditions & Privacy Policy', terms),
-          pw.Spacer(),
           _signatures(
             customerLabel: 'Customer Signature:',
             customerNote: 'I agree to the above terms and conditions',
@@ -900,6 +967,22 @@ void _addJobCardPage(
     ),
   );
 }
+
+/// What the customer is told, in print, about a phone that came in dead or
+/// with nothing on its display. Null for every other phone.
+(String, String)? untestedNote(ServiceOrder order) => switch (order.condition) {
+  kIntakeDead => (
+    'Dead when received.',
+    'Screen, camera, sound and other parts could not be tested. Other faults '
+        'may show after it turns on. We will ask you before any extra cost.',
+  ),
+  kIntakeNoDisplay => (
+    'No display when received.',
+    'Touch, camera and other parts could not be tested. Other faults may '
+        'show once the display works. We will ask you before any extra cost.',
+  ),
+  _ => null,
+};
 
 /// THE BILL — a sale, with its lines, its discount, what was paid, and the
 /// amount in words.

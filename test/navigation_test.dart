@@ -1880,6 +1880,44 @@ void main() {
     expect(find.byKey(const Key('enquiry-start-repair')), findsNothing);
   });
 
+  testWidgets('an enquiry\'s repair kept as a draft and finished later from '
+      'Repairs still marks it Won', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    final ctx = tester.element(find.byType(Scaffold).first);
+    final enquiries = Provider.of<EnquiryRepository>(ctx, listen: false);
+    Future<void> tap(String key) async {
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    router.go('/enquiries/enq-2');
+    await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('enquiry-start-repair')));
+    await tap('enquiry-start-repair');
+    await tap('intake-noDisplay');
+    await tap('form-close');
+    await tap('draft-keep');
+    expect(enquiries.byId('enq-2')!.status, isNot('Won'));
+
+    router.go('/service');
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tap('repair-drafts');
+    await tap('repair-draft-0');
+    await tap('step-2');
+    await tester.enterText(
+      find.byKey(const Key('service-estimatedPrice')),
+      '1500',
+    );
+    await tester.pumpAndSettle();
+    await tap('service-save');
+    expect(enquiries.byId('enq-2')!.status, 'Won');
+    expect(enquiries.byId('enq-2')!.outcomeRef, isNotEmpty);
+  });
+
   testWidgets('a home-screen widget button opens its form', (tester) async {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);

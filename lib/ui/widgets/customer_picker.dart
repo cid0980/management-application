@@ -51,7 +51,13 @@ class CustomerPicker extends StatefulWidget {
     this.errorText,
     this.required = true,
     this.helper,
+    this.oneLine = false,
   });
+
+  /// The chosen person in a box like the search box, "Priya S · 98765 43210"
+  /// with Change at its end (owner, 2026-12-17: Take in a repair), instead
+  /// of the taller card.
+  final bool oneLine;
 
   final String keyPrefix;
   final TextEditingController nameController;
@@ -219,54 +225,57 @@ class _CustomerPickerState extends State<CustomerPicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          key: Key('$k-customer-card'),
-          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-          decoration: BoxDecoration(
-            color: AppTheme.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: widget.errorText == null
-                  ? context.look.stepOff
-                  : theme.colorScheme.error,
+        if (widget.oneLine)
+          _line(context, name, phone)
+        else
+          Container(
+            key: Key('$k-customer-card'),
+            padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+            decoration: BoxDecoration(
+              color: AppTheme.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: widget.errorText == null
+                    ? context.look.stepOff
+                    : theme.colorScheme.error,
+              ),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  foregroundColor: theme.colorScheme.onPrimaryContainer,
+                  child: Text(
+                    initials.isEmpty ? '?' : initials,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: theme.textTheme.titleMedium),
+                      if (name.isNotEmpty && phone.isNotEmpty)
+                        Text(phone, style: theme.textTheme.bodyMedium),
+                    ],
+                  ),
+                ),
+                if (who != null)
+                  TextButton(
+                    key: Key('$k-customer-edit'),
+                    onPressed: () => _edit(who),
+                    child: Text(l10n.edit),
+                  ),
+                TextButton(
+                  key: Key('$k-customer-change'),
+                  onPressed: _clear,
+                  child: Text(l10n.change),
+                ),
+              ],
             ),
           ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: theme.colorScheme.primaryContainer,
-                foregroundColor: theme.colorScheme.onPrimaryContainer,
-                child: Text(
-                  initials.isEmpty ? '?' : initials,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: theme.textTheme.titleMedium),
-                    if (name.isNotEmpty && phone.isNotEmpty)
-                      Text(phone, style: theme.textTheme.bodyMedium),
-                  ],
-                ),
-              ),
-              if (who != null)
-                TextButton(
-                  key: Key('$k-customer-edit'),
-                  onPressed: () => _edit(who),
-                  child: Text(l10n.edit),
-                ),
-              TextButton(
-                key: Key('$k-customer-change'),
-                onPressed: _clear,
-                child: Text(l10n.change),
-              ),
-            ],
-          ),
-        ),
         if (widget.errorText != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 0, 0),
@@ -276,17 +285,19 @@ class _CustomerPickerState extends State<CustomerPicker> {
             ),
           ),
         if (widget.addressController != null) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: widget.oneLine ? 2 : 8),
           Material(
-            color: theme.colorScheme.secondaryContainer,
+            color: widget.oneLine
+                ? Colors.transparent
+                : theme.colorScheme.secondaryContainer,
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               key: Key('$k-customer-more'),
               borderRadius: BorderRadius.circular(16),
               onTap: () => setState(() => _moreOpen = !_moreOpen),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                padding: EdgeInsets.symmetric(
+                  horizontal: widget.oneLine ? 0 : 16,
                   vertical: 12,
                 ),
                 child: Row(
@@ -327,6 +338,64 @@ class _CustomerPickerState extends State<CustomerPicker> {
             ),
         ],
       ],
+    );
+  }
+
+  Widget _line(BuildContext context, String name, String phone) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final k = widget.keyPrefix;
+    final who = _onCard(context);
+    final flat = TextButton.styleFrom(
+      side: BorderSide.none,
+      backgroundColor: Colors.transparent,
+    );
+    const style = TextStyle(fontSize: 15.5);
+    return InputDecorator(
+      key: Key('$k-customer-card'),
+      decoration: InputDecoration(
+        label: FieldLabel(l10n.customer, required: widget.required),
+        prefixIcon: boxIcon(const Icon(SolarIconsOutline.magnifier, size: 20)),
+        // The words of the error are under the box, as on the card.
+        enabledBorder: widget.errorText == null
+            ? null
+            : theme.inputDecorationTheme.errorBorder,
+        suffixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (who != null)
+              TextButton(
+                key: Key('$k-customer-edit'),
+                style: flat,
+                onPressed: () => _edit(who),
+                child: Text(l10n.edit),
+              ),
+            TextButton(
+              key: Key('$k-customer-change'),
+              // Words only: a pill would be taller than the box.
+              style: flat,
+              onPressed: _clear,
+              child: Text(l10n.change),
+            ),
+          ],
+        ),
+      ),
+      // A long name takes its own line; the number is never cut.
+      child: Wrap(
+        spacing: 5,
+        children: [
+          if (name.isNotEmpty)
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          if (name.isNotEmpty && phone.isNotEmpty)
+            const Text('·', style: style),
+          if (phone.isNotEmpty) Text(phone, maxLines: 1, style: style),
+        ],
+      ),
     );
   }
 

@@ -122,6 +122,34 @@ void main() {
     expect(isPsfLabelPrinter('MPT-II'), isFalse);
   });
 
+  test('Seznik Josh: messages are byte for byte its own app\'s', () {
+    expect(seznikMessage(0x28), [0x1F, 0x28, 0x00, 0xD7]);
+    expect(seznikMessage(0x43, [0x0E]), [0x1F, 0x43, 1, 0x0E, 0xAD]);
+    expect(seznikMessage(0x44, [1]), [0x1F, 0x44, 1, 1, 0xB9]);
+    expect(seznikMessage(0x42, [2]), [0x1F, 0x42, 1, 2, 0xBA]);
+    expect(seznikMessage(0x27, [48]), [0x1F, 0x27, 1, 0x30, 0xA7]);
+    expect(seznikMessage(0x26, [120]), [0x1F, 0x26, 1, 0x78, 0x60]);
+    // Taller than one byte can say: no height message.
+    expect(seznikStart(240).length - seznikStart(320).length, 5);
+  });
+
+  test('Seznik Josh: every sticker has its settings, picture and end', () {
+    final b = escposSticker(
+      bits: Uint8List(48),
+      widthBytes: 48,
+      heightDots: 1,
+      copies: 2,
+      seznik: true,
+    );
+    const one = 2 + 25 + 8 + 48 + 4;
+    expect(b.length, one * 2);
+    expect(b.sublist(2, 27), seznikStart(1));
+    expect(b.sublist(one - 4, one), seznikEnd());
+    expect(b.sublist(one * 2 - 4), seznikEnd());
+    expect(isSeznikPrinter('LD0801-Y607526831'), isTrue);
+    expect(isSeznikPrinter('PSF-20-951c35'), isFalse);
+  });
+
   test('ESC/POS: gap 0 sends nothing after the picture (no GS FF)', () {
     final b = escposSticker(bits: Uint8List(40), widthBytes: 40, heightDots: 1);
     expect(b.length, 2 + 8 + 48);

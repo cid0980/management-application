@@ -8,6 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// be on a step not on screen.
 /// [reveal] goes through the steps, from the first, until [target] is
 /// there; when it already is, nothing moves.
+///
+/// On the way a new repair's "Does the phone work?" is answered with Works
+/// (brand and model open after it), and the shop's closed lines on the last
+/// step are opened (2026-12-17).
 Future<void> reveal(WidgetTester tester, Finder target) async {
   if (target.evaluate().isNotEmpty) return;
   for (var i = 0; i < 3; i++) {
@@ -22,5 +26,22 @@ Future<void> reveal(WidgetTester tester, Finder target) async {
       await tester.pumpAndSettle();
     }
     if (target.evaluate().isNotEmpty) return;
+    final works = find.byKey(const Key('intake-works'));
+    if (works.evaluate().isNotEmpty) {
+      await tester.ensureVisible(works);
+      await tester.pumpAndSettle();
+      await tester.tap(works);
+      await tester.pumpAndSettle();
+      if (target.evaluate().isNotEmpty) return;
+    }
+    for (final fold in const ['technician', 'costs', 'cameIn']) {
+      final line = find.byKey(Key('repair-fold-$fold'));
+      if (line.evaluate().isEmpty) continue;
+      await tester.ensureVisible(line);
+      await tester.pumpAndSettle();
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      if (target.evaluate().isNotEmpty) return;
+    }
   }
 }

@@ -32,6 +32,14 @@ class ServiceOrder {
     this.brand = '',
     this.model = '',
     this.imei = '',
+    this.ram = '',
+    this.storage = '',
+    this.serial = '',
+    this.checkupId = '',
+    this.condition = '',
+    this.modelNotSure = false,
+    this.frontPhoto = '',
+    this.backPhoto = '',
     this.lockType = 'None',
     this.lockValue = '',
     this.accessories = const [],
@@ -120,6 +128,29 @@ class ServiceOrder {
   /// Taken off the phone, not the box. A warranty claim against the wrong IMEI
   /// is the shop's problem, not the customer's.
   final String imei;
+
+  /// Read off the phone by the laptop (domain/checkup). Empty when it was
+  /// not used.
+  final String ram;
+  final String storage;
+  final String serial;
+
+  /// The laptop check these came from. The result itself stays on the
+  /// checkup server.
+  final String checkupId;
+
+  /// Whether it worked when it came in (intake_condition.dart): works,
+  /// noDisplay or dead. Empty on a job from before this was asked.
+  final String condition;
+
+  /// Nobody could tell the model when it came in: [model] is empty on
+  /// purpose, not forgotten.
+  final bool modelNotSure;
+
+  /// Which of [photos] show the front and the back, for a phone that could
+  /// not be tested. Both are in [photos] too.
+  final String frontPhoto;
+  final String backPhoto;
 
   final String lockType;
 
@@ -306,6 +337,7 @@ class ServiceOrder {
     brand,
     model,
     imei,
+    serial,
     technician,
     ...complaints,
   ]);
@@ -319,6 +351,14 @@ class ServiceOrder {
     String? brand,
     String? model,
     String? imei,
+    String? ram,
+    String? storage,
+    String? serial,
+    String? checkupId,
+    String? condition,
+    bool? modelNotSure,
+    String? frontPhoto,
+    String? backPhoto,
     String? lockType,
     String? lockValue,
     List<String>? accessories,
@@ -371,6 +411,14 @@ class ServiceOrder {
     brand: brand ?? this.brand,
     model: model ?? this.model,
     imei: imei ?? this.imei,
+    ram: ram ?? this.ram,
+    storage: storage ?? this.storage,
+    serial: serial ?? this.serial,
+    checkupId: checkupId ?? this.checkupId,
+    condition: condition ?? this.condition,
+    modelNotSure: modelNotSure ?? this.modelNotSure,
+    frontPhoto: frontPhoto ?? this.frontPhoto,
+    backPhoto: backPhoto ?? this.backPhoto,
     lockType: lockType ?? this.lockType,
     lockValue: lockValue ?? this.lockValue,
     accessories: accessories ?? this.accessories,
@@ -415,6 +463,14 @@ class ServiceOrder {
     brand: _str(map['brand']),
     model: _str(map['model']),
     imei: _str(map['imei']).replaceAll(RegExp(r'\D'), ''),
+    ram: _str(map['ram']),
+    storage: _str(map['storage']),
+    serial: _str(map['serial']),
+    checkupId: _str(map['checkupId']),
+    condition: _str(map['condition']),
+    modelNotSure: map['modelNotSure'] == true,
+    frontPhoto: _str(map['frontPhoto']),
+    backPhoto: _str(map['backPhoto']),
     lockType: _str(map['lockType']).isEmpty ? 'None' : _str(map['lockType']),
     lockValue: _str(map['lockValue']),
     accessories: _strings(map['accessories']),
@@ -501,6 +557,18 @@ class ServiceOrder {
     'brand': brand,
     'model': model,
     'imei': imei,
+    // All four once there was a check, emptied ones too: an edit merges.
+    if (checkupId.isNotEmpty) ...{
+      'ram': ram,
+      'storage': storage,
+      'serial': serial,
+      'checkupId': checkupId,
+    },
+    if (condition.isNotEmpty) 'condition': condition,
+    // Written when false too once the question was asked: an edit merges.
+    if (condition.isNotEmpty) 'modelNotSure': modelNotSure,
+    if (condition.isNotEmpty) 'frontPhoto': frontPhoto,
+    if (condition.isNotEmpty) 'backPhoto': backPhoto,
     'lockType': lockType,
     'lockValue': lockValue,
     'accessories': accessories,

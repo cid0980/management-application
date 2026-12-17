@@ -13,6 +13,7 @@ library;
 import '../inventory/imei.dart';
 import '../common/money.dart';
 import 'checklist.dart';
+import 'intake_condition.dart';
 import 'order_state.dart';
 import 'service_order.dart';
 
@@ -26,7 +27,15 @@ class OrderValidation {
   bool get hasWarnings => warnings.isNotEmpty;
 }
 
-OrderValidation validateOrder(ServiceOrder order) {
+/// [intake] is true on the form a new repair is taken in with: it asks
+/// whether the phone works. [photosNeeded]: photos can be added here, so a
+/// phone nobody could test needs its front and back.
+OrderValidation validateOrder(
+  ServiceOrder order, {
+  bool intake = false,
+  bool photosNeeded = false,
+}) {
+  final untestable = isUntestable(order.condition);
   final errors = <String, String>{};
   final warnings = <String, String>{};
 
@@ -39,11 +48,28 @@ OrderValidation validateOrder(ServiceOrder order) {
   }
 
   if (order.brand.trim().isEmpty) errors['brand'] = 'Brand is needed';
-  if (order.model.trim().isEmpty) errors['model'] = 'Model is needed';
+  // "Not sure" is an answer, for a phone that cannot be looked at.
+  if (order.model.trim().isEmpty && !(untestable && order.modelNotSure)) {
+    errors['model'] = 'Model is needed';
+  }
+  if (intake && !kIntakeConditions.contains(order.condition)) {
+    errors['condition'] = 'Say whether the phone works';
+  }
+  if (untestable && photosNeeded) {
+    if (order.frontPhoto.isEmpty) {
+      errors['frontPhoto'] = 'A photo of the front is needed';
+    }
+    if (order.backPhoto.isEmpty) {
+      errors['backPhoto'] = 'A photo of the back is needed';
+    }
+  }
 
   if (order.imei.isEmpty) {
-    warnings['imei'] =
-        'No IMEI — take it off the phone if it powers on, not the box';
+    // A dead phone has none to give: asked for once it turns on.
+    if (!untestable) {
+      warnings['imei'] =
+          'No IMEI — take it off the phone if it powers on, not the box';
+    }
   } else if (order.imei.length < 14 || order.imei.length > 16) {
     errors['imei'] = 'An IMEI is 14 to 16 digits; this is ${order.imei.length}';
   } else if (order.imei.length == 15 && !passesLuhn(order.imei)) {
@@ -122,7 +148,9 @@ OrderValidation validateOrder(ServiceOrder order) {
       order.lockValue.split('-').where((d) => d.trim().isNotEmpty).length < 4) {
     errors['lockValue'] = 'A pattern joins at least 4 dots — draw it again';
   }
-  if (order.lockType != 'None' && order.lockValue.trim().isEmpty) {
+  if (order.lockType != 'None' &&
+      order.lockType != kLockUnchecked &&
+      order.lockValue.trim().isEmpty) {
     warnings['lockValue'] =
         'Locked with ${order.lockType} but nothing recorded to unlock it';
   }

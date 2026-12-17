@@ -1005,7 +1005,11 @@ class PickRow extends StatelessWidget {
     this.onAdd,
     this.similarWords = false,
     this.wrap = false,
+    this.first,
   });
+
+  /// An answer that is not on the list, before the choices ("Not sure").
+  final Widget? first;
 
   /// Every choice in sight, on as many lines as it takes, "New" last (the
   /// boards' short lists: lock, accessories). Long lists scroll sideways.
@@ -1074,7 +1078,9 @@ class PickRow extends StatelessWidget {
     // model or colour can always be added from the form, with the box empty
     // or filled (fix prompt 108, B9; 113, A6).
     final canNew = onAdd != null && !canAdd;
-    if (shown.isEmpty && !canAdd && !canNew) return const SizedBox(height: 4);
+    if (shown.isEmpty && !canAdd && !canNew && first == null) {
+      return const SizedBox(height: 4);
+    }
     final prefix = keyPrefix;
     final scheme = Theme.of(context).colorScheme;
     final newChip = canNew
@@ -1117,7 +1123,7 @@ class PickRow extends StatelessWidget {
         child: Wrap(
           spacing: 6,
           runSpacing: 6,
-          children: [...chips, ?addChip, ?newChip],
+          children: [?first, ...chips, ?addChip, ?newChip],
         ),
       );
     }
@@ -1133,6 +1139,10 @@ class PickRow extends StatelessWidget {
             // findable and tappable, and a row is dozens of chips.
             child: Row(
               children: [
+                if (first case final first?) ...[
+                  first,
+                  const SizedBox(width: 6),
+                ],
                 // At the front, where it is seen: at the end of a long row it
                 // was off the screen.
                 if (newChip != null) ...[newChip, const SizedBox(width: 6)],
@@ -1316,20 +1326,24 @@ class RequiredMark extends StatelessWidget {
 ///
 /// The words stay a Text of their own, so a field is still found by them.
 class FieldLabel extends StatelessWidget {
-  const FieldLabel(this.text, {super.key, this.required = false});
+  const FieldLabel(this.text, {super.key, this.required = false, this.mark});
 
   final String text;
   final bool required;
 
+  /// Something small after the name ("Measured").
+  final Widget? mark;
+
   @override
   Widget build(BuildContext context) {
-    final label = !required
+    final label = !required && mark == null
         ? Text(text)
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
-              const RequiredMark(),
+              if (required) const RequiredMark(),
+              if (mark case final m?) Flexible(child: m),
             ],
           );
     // In a field the theme sizes it; on its own, above a picker, it is the

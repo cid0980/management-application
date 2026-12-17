@@ -9695,4 +9695,339 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showLess => 'Show less';
+
+  @override
+  String get repWorksQ => 'Does the phone work?';
+
+  @override
+  String get repWorks => 'Works';
+
+  @override
+  String get repWorksHint => 'Turns on and the display shows';
+
+  @override
+  String get repNoDisplay => 'No display';
+
+  @override
+  String get repNoDisplayHint => 'Turns on, but nothing to see';
+
+  @override
+  String get repDead => 'Dead';
+
+  @override
+  String get repDeadHint => 'Does not turn on';
+
+  @override
+  String get repAfterPick => 'Brand and model open after you pick one.';
+
+  @override
+  String get repNotSure => 'Not sure';
+
+  @override
+  String get repModelNotSure => 'model not sure';
+
+  @override
+  String get repSee => 'See';
+
+  @override
+  String get repEarlierTitle => 'Earlier repairs';
+
+  @override
+  String get repDeadReceived => 'Dead when received';
+
+  @override
+  String get repNoDisplayReceived => 'No display when received';
+
+  @override
+  String get repNotTestedNote =>
+      'The job card will say other parts were not tested';
+
+  @override
+  String get repWhatWrong => 'What is wrong?';
+
+  @override
+  String get repHowLocked => 'How is it locked?';
+
+  @override
+  String get repCodeIfTold => 'Code, if the customer tells you';
+
+  @override
+  String get repPhotosNeeded =>
+      'Front and back are needed: the phone cannot be tested.';
+
+  @override
+  String get repPhotoFront => 'Front';
+
+  @override
+  String get repPhotoBack => 'Back';
+
+  @override
+  String get repToldQ => 'What did you tell the customer?';
+
+  @override
+  String get repAdvanceHow => 'How the advance was paid';
+
+  @override
+  String get repLeftToPay => 'Left to pay';
+
+  @override
+  String get repForShop => 'For the shop';
+
+  @override
+  String get repCostsProfit => 'Costs and profit';
+
+  @override
+  String get repCosts => 'Costs';
+
+  @override
+  String get repCameInDead => 'Came in dead';
+
+  @override
+  String get repCameInNoDisplay => 'Came in with no display';
+
+  @override
+  String get repAdd => 'Add';
+
+  @override
+  String get repFillTitle => 'Fill in the details';
+
+  @override
+  String get repBeforeReady => 'Before you mark it Ready';
+
+  @override
+  String get repTypeIn => 'Type it in';
+
+  @override
+  String get repReadyAnyway => 'Mark it Ready anyway';
+
+  @override
+  String get repFoundAfter => 'Found after it turned on';
+
+  @override
+  String get repFoundAfterNote =>
+      'Another fault? Add it here and ask the customer before the price goes up.';
+
+  @override
+  String get repAddFault => 'Add a fault';
+
+  @override
+  String get repNewPrice => 'New price, if it changes';
+
+  @override
+  String get repPriceWaits =>
+      'A new price waits for the customer: the job moves to Awaiting Customer Approval.';
+
+  @override
+  String get repPickFault => 'Pick what else is wrong';
+
+  @override
+  String get repFaultAdded => 'Added to the job';
+
+  @override
+  String get repAskCustomer => 'Ask the customer';
+
+  @override
+  String get repCameInAs => 'When it came in';
+
+  @override
+  String repLastRepair(String what) {
+    return 'Last repair: $what';
+  }
+
+  @override
+  String repStillMissing(String list) {
+    return 'Still missing: $list';
+  }
+
+  @override
+  String repCostsOnly(String amount) {
+    return 'Costs $amount';
+  }
+
+  @override
+  String repCostsAndProfit(String costs, String profit) {
+    return 'Costs $costs · profit $profit';
+  }
+
+  @override
+  String get tourRepairWorksT => 'Does the phone work?';
+
+  @override
+  String get tourRepairWorksB =>
+      'Works, No display or Dead. A dead phone is asked for less, and the job card says what could not be tested. Works also gives a code: type it on the laptop and the phone\'s details fill in by themselves.';
+
+  @override
+  String get repDraftsOnly => 'Only on this phone';
+
+  @override
+  String get repDraftFinish => 'Finish';
+
+  @override
+  String get repDraftNoPhone => 'Phone not filled in yet';
+
+  @override
+  String get repDraftReady => 'Everything is filled. Open it and save.';
+
+  @override
+  String get repDraftKept => 'Kept as a draft. Find it on Repairs.';
+
+  @override
+  String get repNoDrafts => 'No drafts';
+
+  @override
+  String get repKeepDraftQ => 'Finish this repair later?';
+
+  @override
+  String get repKeepDraftBody =>
+      'A draft waits on the Repairs page, only on this phone.';
+
+  @override
+  String get tourRepairDraftT => 'Finish later';
+
+  @override
+  String get tourRepairDraftB =>
+      'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Repairs, as many as you need.';
+
+  @override
+  String repDraftsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drafts',
+      one: '1 draft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lapTitle => 'Check with the laptop';
+
+  @override
+  String lapCodeEnds(String time) {
+    return 'Code ends in $time';
+  }
+
+  @override
+  String get lapStep1 => '1. Type this code on the laptop';
+
+  @override
+  String get lapStep2 => '2. Unlock the phone';
+
+  @override
+  String get lapStep3 => '3. Plug it in';
+
+  @override
+  String get lapSkip => 'Skip';
+
+  @override
+  String get lapCarryOn => 'Carry on with form';
+
+  @override
+  String get lapClose => 'Close';
+
+  @override
+  String get lapAsking => 'Getting a code…';
+
+  @override
+  String get lapChecking => 'Laptop is checking…';
+
+  @override
+  String get lapCheckingNote =>
+      'Carry on, or keep it as a draft and do other work';
+
+  @override
+  String get lapCarryOnNote => 'Carry on with the form';
+
+  @override
+  String lapCode(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String lapTypeIt(String time) {
+    return 'Type it on the laptop · $time';
+  }
+
+  @override
+  String get lapOpen => 'Open';
+
+  @override
+  String get lapRead => 'Phone read';
+
+  @override
+  String lapFilled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count boxes filled in',
+      one: '1 box filled in',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lapNotRead => 'Phone not read';
+
+  @override
+  String get lapFillBelow => 'Fill in the boxes below';
+
+  @override
+  String get lapFillFirst => 'Type the brand and model on the first step';
+
+  @override
+  String get lapExpired => 'Code expired';
+
+  @override
+  String get lapExpiredNote => 'Your form is kept';
+
+  @override
+  String get lapNewCode => 'New code';
+
+  @override
+  String get lapNoInternet => 'No answer. Check the internet and try again.';
+
+  @override
+  String get lapNoCode =>
+      'The laptop check did not work. Try again, or skip it.';
+
+  @override
+  String get lapMeasured => 'Measured';
+
+  @override
+  String lapSays(String value) {
+    return 'The laptop read $value';
+  }
+
+  @override
+  String get lapUse => 'Use';
+
+  @override
+  String get lapStillT => 'The laptop is still checking';
+
+  @override
+  String get lapStillB =>
+      'Brand and model are not here yet, so the job cannot be saved. Everything you typed is kept.';
+
+  @override
+  String get lapTypeMyself => 'Type brand and model myself';
+
+  @override
+  String get lapWait => 'Wait here';
+
+  @override
+  String get lapPhoneWorks => 'Phone works';
+
+  @override
+  String get lapDraftChecking => 'Laptop checking';
+
+  @override
+  String get lapNotYet => 'Phone not read yet';
+
+  @override
+  String lapIsRead(String name) {
+    return '$name’s phone is read';
+  }
+
+  @override
+  String get lapIsReadNoName => 'The phone is read';
 }

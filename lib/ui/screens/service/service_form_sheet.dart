@@ -23,11 +23,22 @@ import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/imei_scan.dart';
-import '../../widgets/imei_scan_card.dart';
+import '../../../app/checkup_watch.dart';
+import '../../../domain/checkup/checkup.dart';
+import '../../../domain/common/dates.dart';
+import '../../theme/form_look.dart';
+import '../../widgets/person_label.dart';
+import 'intake_parts.dart';
+import 'laptop_check.dart';
+import 'service_list_screen.dart' show spacedPhone;
+import '../../../domain/devices/tac_registry.dart';
+import '../../../app/auth_state.dart';
+import '../../../domain/service/intake_condition.dart';
+import '../../../domain/service/repair_draft.dart';
+import '../../widgets/input_sheet.dart';
 import 'technician_picker.dart';
 import '../../widgets/form_steps.dart';
 import '../../theme/app_theme.dart';
-import '../../../app/auth_state.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../data/service_repository.dart';
@@ -50,7 +61,6 @@ import '../../widgets/date_sheet.dart';
 import '../../widgets/photo_strip.dart';
 import '../../../data/photo_uploader.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
-import '../../theme/form_look.dart';
 
 /// SERVICE INTAKE
 ///
@@ -66,17 +76,24 @@ import '../../theme/form_look.dart';
 ///
 /// Both dates are mandatory and checked in ONE place, so "Save" and
 /// "Save & Print" cannot disagree about what a valid order is.
+/// A new repair closed without saving waits as a draft of its own
+/// (repair_draft.dart), behind the drafts line on Repairs. [draft] opens one
+/// of those; an [enquiryId] that already has one opens it too.
+///
 /// Returns the saved order, or null when the sheet was closed without one.
 Future<ServiceOrder?> openServiceSheet(
   BuildContext context, {
   ServiceOrder? existing,
   IntakePrefill? prefill,
   ServiceOrder? sameVisitAs,
+  String? draft,
+  String enquiryId = '',
 }) async {
   final service = context.read<ServiceRepository>();
   final customers = context.read<CustomerRepository>();
   final settings = context.read<SettingsRepository>();
   final drafts = context.read<DraftStore>();
+  final laptop = checkupWatchOf(context);
   // Optional: without it the form has no photo slots (a test may pump it
   // bare).
   PhotoUploader? photos;
@@ -85,49 +102,85 @@ Future<ServiceOrder?> openServiceSheet(
   } on ProviderNotFoundException {
     photos = null;
   }
-  Future<Object?> open(ServiceOrder? visit) => showModalBottomSheet<Object>(
-    context: context,
-    isScrollControlled: true,
-    // The grab bar is the form header's own, small as on the boards
-    // (FormSheetHeader); a swipe down on the header still closes the sheet.
-    showDragHandle: false,
-    useSafeArea: true,
-    // Over the whole app, not inside the tab, so the bottom bar does not
-    // sit under the form's own buttons.
-    useRootNavigator: true,
-    builder: (_) => MultiProvider(
-      providers: [
-        ChangeNotifierProvider<ServiceRepository>.value(value: service),
-        ChangeNotifierProvider<CustomerRepository>.value(value: customers),
-        ChangeNotifierProvider<SettingsRepository>.value(value: settings),
-        Provider<DraftStore>.value(value: drafts),
-        if (photos != null) Provider<PhotoUploader>.value(value: photos),
-      ],
-      child: FractionallySizedBox(
-        heightFactor: 0.95,
-        child: GreenWhiteForm(
-          child: ServiceIntakeForm(
-            existing: existing,
-            prefill: visit == null ? prefill : null,
-            sameVisitAs: visit,
+  if (enquiryId.isNotEmpty && draft == null) {
+    draft = (await readRepairDrafts(drafts))
+        .where((d) => d.enquiryId == enquiryId)
+        .firstOrNull
+        ?.key;
+    if (!context.mounted) return null;
+  }
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final kept = context.l10n.repDraftKept;
+  var slot = '';
+  Future<Object?> open(ServiceOrder? visit, {String? resume}) =>
+      showModalBottomSheet<Object>(
+        context: context,
+        isScrollControlled: true,
+        // The grab bar is the form header's own, small as on the boards
+        // (FormSheetHeader); a swipe down on the header still closes the sheet.
+        showDragHandle: false,
+        useSafeArea: true,
+        // Over the whole app, not inside the tab, so the bottom bar does not
+        // sit under the form's own buttons.
+        useRootNavigator: true,
+        builder: (_) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider<ServiceRepository>.value(value: service),
+            ChangeNotifierProvider<CustomerRepository>.value(value: customers),
+            ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+            Provider<DraftStore>.value(value: drafts),
+            if (photos != null) Provider<PhotoUploader>.value(value: photos),
+            if (laptop != null)
+              ChangeNotifierProvider<CheckupWatch>.value(value: laptop),
+          ],
+          child: FractionallySizedBox(
+            heightFactor: 0.95,
+            child: GreenWhiteForm(
+              child: ServiceIntakeForm(
+                existing: existing,
+                prefill: visit == null && resume == null ? prefill : null,
+                sameVisitAs: visit,
+                draft: resume,
+                newDraft: slot = resume ?? newRepairDraftKey(DateTime.now()),
+                // The enquiry is answered by the first phone only.
+                enquiryId: visit == null ? enquiryId : '',
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   // "Save & add another phone" closes the form with the saved job and opens
   // a fresh one for the same customer, in the same visit, until a plain
   // Save (or closing) ends it.
   ServiceOrder? first;
-  var result = await open(sameVisitAs);
+  var result = await open(sameVisitAs, resume: draft);
   while (result is AnotherPhone) {
     first ??= result.saved;
     if (!context.mounted) return first;
     result = await open(result.saved);
   }
+  if (existing == null) {
+    if (result == null && await drafts.read(slot) != null) {
+      messenger?.showSnackBar(SnackBar(content: Text(kept)));
+    }
+    repairDraftsTick.value++;
+  }
   return first ?? (result is ServiceOrder ? result : null);
 }
+
+/// The laptop checks, or null where there are none (no Firebase, a tour).
+CheckupWatch? checkupWatchOf(BuildContext context) {
+  try {
+    final watch = context.read<CheckupWatch>();
+    return watch.available ? watch : null;
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
+/// Goes up when a repair form closes: the drafts line on Repairs reads again.
+final repairDraftsTick = ValueNotifier<int>(0);
 
 /// What the form answers with when "Save & add another phone" was pressed.
 class AnotherPhone {
@@ -142,6 +195,9 @@ class ServiceIntakeForm extends StatefulWidget {
     this.existing,
     this.prefill,
     this.sameVisitAs,
+    this.draft,
+    this.newDraft,
+    this.enquiryId = '',
   });
 
   final ServiceOrder? existing;
@@ -149,6 +205,15 @@ class ServiceIntakeForm extends StatefulWidget {
   /// Another phone from the same customer as this job: the customer and the
   /// dates are filled in, and the new job joins the visit.
   final ServiceOrder? sameVisitAs;
+
+  /// The kept draft to go on with; null for a fresh form.
+  final String? draft;
+
+  /// Where a fresh form keeps itself.
+  final String? newDraft;
+
+  /// The enquiry this repair began as, remembered by its draft.
+  final String enquiryId;
 
   /// From a scan of the phone's barcode. Prefills and stays editable — the
   /// device table is incomplete and can be wrong about a refurbished handset.
@@ -171,6 +236,247 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   Customer? _customer;
   String _lockType = 'None';
 
+  /// Does the phone work (intake_condition.dart). Empty until picked.
+  String _condition = '';
+
+  /// "Not sure" under Model, for a phone that cannot be looked at.
+  bool _modelNotSure = false;
+  String _frontPhoto = '';
+  String _backPhoto = '';
+
+  /// The issue ticked by the condition, not by a person: changed with it.
+  String? _autoIssue;
+
+  /// The shop's lines on the last step that are open.
+  final _open = <String>{};
+
+  bool get _untestable => isUntestable(_condition);
+
+  /// A job from before the question existed is not asked it.
+  bool get _asksCondition =>
+      widget.existing == null || widget.existing!.condition.isNotEmpty;
+
+  bool get _phoneEmpty => [
+    for (final f in const ['brand', 'model', 'imei']) _c[f]!.text,
+  ].every((t) => t.trim().isEmpty);
+
+  /// Brand and model open after the question is answered, or when something
+  /// is in them already (a scan, an enquiry, a draft). While the laptop is
+  /// about to fill them they stay away.
+  bool get _showsPhone =>
+      !_laptopToFill &&
+      (!_asksCondition || _condition.isNotEmpty || !_phoneEmpty);
+
+  // ── The laptop check (laptop_check.dart) ────────────────────────────────
+
+  /// Null when editing, and where there is no laptop check.
+  CheckupWatch? _watch;
+  LaptopStand _laptop = LaptopStand.none;
+
+  /// Nothing was in the boxes when the check began.
+  bool _laptopFills = false;
+
+  bool get _laptopToFill => _laptop == LaptopStand.waiting && _laptopFills;
+  String _checkupId = '';
+
+  /// What the laptop read, by box. Kept as it was read: a box is "Measured"
+  /// for as long as it holds the same.
+  Map<String, String> _laptopRead = const {};
+
+  /// The customer and "Phone works" as one line.
+  bool _whoLine = false;
+
+  bool _measured(String key) => switch (_laptopRead[key]) {
+    final v? => sameReading(key, _c[key]!.text, v),
+    null => false,
+  };
+
+  bool get _showsSpecs =>
+      _laptopRead.isNotEmpty || (widget.existing?.checkupId ?? '').isNotEmpty;
+
+  void _foldWho() => _whoLine =
+      _laptop != LaptopStand.none &&
+      _condition == kIntakeWorks &&
+      _c['customerPhone']!.text.replaceAll(RegExp(r'\D'), '').length >= 10;
+
+  void _askLaptop() {
+    final shop = _shopId;
+    if (_watch == null || shop == null) return;
+    setState(() {
+      _laptop = LaptopStand.waiting;
+      _laptopFills = _phoneEmpty;
+      _checkupId = '';
+    });
+    // Shown on the laptop, so a number never goes in it.
+    final name = _c['customerName']!.text.trim();
+    unawaited(
+      _watch!.start(
+        _draftKey,
+        shopId: shop,
+        label: name.isEmpty || RegExp(r'\d{4}').hasMatch(name)
+            ? 'Repair'
+            : 'Repair - $name',
+      ),
+    );
+    _saveDraft();
+  }
+
+  Future<void> _openLaptopSheet() async {
+    final watch = _watch;
+    if (watch == null) return;
+    FocusScope.of(context).unfocus();
+    final answer = await showLaptopSheet(
+      context,
+      watch: watch,
+      checkKey: _draftKey,
+      onAgain: _askLaptop,
+    );
+    if (!mounted) return;
+    if (answer == LaptopSheetAnswer.skip) return _skipLaptop();
+    setState(_foldWho);
+    // Nothing left to do on the first step: on to what is wrong.
+    if (answer == LaptopSheetAnswer.carryOn && _step == 0 && _whoLine) {
+      _goTo(1);
+    }
+  }
+
+  void _skipLaptop() {
+    setState(() {
+      _laptop = LaptopStand.skipped;
+      _foldWho();
+    });
+    _watch?.stop(_draftKey);
+    _saveDraft();
+  }
+
+  /// The check moved on, or came in.
+  void _onLaptop() {
+    final check = _watch?.of(_draftKey);
+    if (check == null || !mounted || _finished || !_draftLoaded) return;
+    if (check.sessionId.isNotEmpty) _checkupId = check.sessionId;
+    final result = check.result;
+    if (check.stage != LaptopStage.read || result == null) {
+      setState(() => _laptop = check.stand);
+      _saveDraft();
+      return;
+    }
+    final read = repairReadings(
+      result,
+      shopBrands: context
+          .read<SettingsRepository>()
+          .settings
+          .list(OptionKind.brands)
+          .values,
+    );
+    _laptop = read.isEmpty ? LaptopStand.failed : LaptopStand.read;
+    _laptopRead = read;
+    for (final MapEntry(:key, :value) in read.entries) {
+      // What somebody typed is never replaced.
+      if (_c[key]!.text.trim().isEmpty) _c[key]!.text = value;
+    }
+    _recompute();
+    _watch!.stop(_draftKey);
+  }
+
+  /// A draft that was waiting for the laptop goes on waiting.
+  void _pickUpLaptop() {
+    final watch = _watch;
+    if (_laptop != LaptopStand.waiting) return;
+    if (watch != null && watch.of(_draftKey) == null) {
+      watch.resume(_draftKey, _checkupId);
+    }
+    if (watch?.of(_draftKey) == null) {
+      // Closed before there was a code, or no laptop check here.
+      setState(() => _laptop = LaptopStand.failed);
+      _saveDraft();
+    } else {
+      _onLaptop();
+    }
+  }
+
+  /// Photos can be added here at all: without that, a dead phone could
+  /// never be saved.
+  bool get _photosNeeded {
+    if (widget.existing != null && widget.existing!.condition == _condition) {
+      return false;
+    }
+    try {
+      return context.read<PhotoUploader>().isConfigured;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
+  void _pickCondition(String condition) {
+    setState(() {
+      _condition = condition;
+      if (_autoIssue != null) _complaints.remove(_autoIssue);
+      _autoIssue = null;
+      final issue = issueForCondition(condition);
+      if (issue != null && !_complaints.contains(issue)) {
+        _complaints.add(issue);
+        _autoIssue = issue;
+      }
+      if (_untestable && _lockType == 'None') {
+        _lockType = kLockUnchecked;
+      } else if (!_untestable && _lockType == kLockUnchecked) {
+        _lockType = 'None';
+      }
+      if (!_untestable) _modelNotSure = false;
+      if (condition != kIntakeWorks) _laptop = LaptopStand.none;
+    });
+    _recompute();
+    final watch = _watch;
+    if (watch == null) return;
+    if (condition != kIntakeWorks) {
+      watch.stop(_draftKey);
+    } else if (_laptop == LaptopStand.none && _laptopRead.isEmpty) {
+      _askLaptop();
+      unawaited(_openLaptopSheet());
+    }
+  }
+
+  /// The IMEI off the camera, and the brand and model it belongs to where
+  /// their boxes are empty: what somebody typed is never replaced.
+  Future<void> _scanned(String imei) async {
+    _c['imei']!.text = imei;
+    _recompute();
+    final TacRegistry tacs;
+    try {
+      tacs = context.read<TacRegistry>();
+    } on ProviderNotFoundException {
+      return;
+    }
+    final entry = (await tacs.find(imei)).entry;
+    if (entry == null || !mounted) return;
+    final fill = planTacFill(
+      entry,
+      brand: _c['brand']!.text,
+      model: _c['model']!.text,
+      shopBrands: context
+          .read<SettingsRepository>()
+          .settings
+          .list(OptionKind.brands)
+          .values,
+    );
+    if (fill.brand != null) _c['brand']!.text = fill.brand!;
+    if (fill.model != null) _c['model']!.text = fill.model!;
+    _recompute();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          fill.differs
+              ? context.l10n.imeiTopDiffers(entry.device)
+              : context.l10n.imeiTopFound(entry.device),
+        ),
+      ),
+    );
+  }
+
+  void _toggleFold(String name) => setState(
+    () => _open.contains(name) ? _open.remove(name) : _open.add(name),
+  );
+
   /// The staff member on the job (the name is in `_c['technician']`).
   String _technicianUid = '';
   String _advanceMethod = 'Cash';
@@ -184,7 +490,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   void _goTo(int step) {
     FocusScope.of(context).unfocus();
-    setState(() => _step = step);
+    setState(() {
+      if (_step == 0 && step != 0) _foldWho();
+      _step = step;
+    });
   }
 
   /// The step a rule's field is on, so a save that is refused opens the step
@@ -196,11 +505,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'customerAddress' ||
     'brand' ||
     'model' ||
+    'condition' ||
     'imei' => 0,
     'lockType' ||
     'lockValue' ||
     'accessories' ||
     'complaints' ||
+    'frontPhoto' ||
+    'backPhoto' ||
     'complaintNotes' => 1,
     _ => 2,
   };
@@ -215,7 +527,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     ],
   );
 
-  String get _draftKey => draftKey('service', id: widget.existing?.id);
+  late final String _draftKey = widget.existing != null
+      ? draftKey('service', id: widget.existing!.id)
+      : widget.draft ?? widget.newDraft ?? newRepairDraftKey(DateTime.now());
+
+  late String _enquiryId = widget.enquiryId;
+
+  /// Saved or thrown away: nothing may write the draft again.
+  bool _finished = false;
 
   @override
   void initState() {
@@ -224,14 +543,18 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _c[f] = TextEditingController()..addListener(_recompute);
     }
     final e = widget.existing;
-    // An edit has no draft to wait for.
-    _draftLoaded = e != null;
+    // Only a kept draft has something to wait for.
+    _draftLoaded = widget.draft == null;
     if (e != null) {
       _c['customerPhone']!.text = e.customerPhone;
       _c['customerName']!.text = e.customerName;
       _c['brand']!.text = e.brand;
       _c['model']!.text = e.model;
       _c['imei']!.text = e.imei;
+      _c['ram']!.text = e.ram;
+      _c['storage']!.text = e.storage;
+      _c['serial']!.text = e.serial;
+      _checkupId = e.checkupId;
       _c['lockValue']!.text = e.lockValue;
       _c['complaintNotes']!.text = e.complaintNotes;
       _c['estimatedPrice']!.text = _money(e.estimatedPrice);
@@ -243,6 +566,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _complaints.addAll(e.complaints);
       _accessories.addAll(e.accessories);
       _photos.addAll(e.photos);
+      _condition = e.condition;
+      _modelNotSure = e.modelNotSure;
+      _frontPhoto = e.frontPhoto;
+      _backPhoto = e.backPhoto;
       _lockType = e.lockType;
       _advanceMethod = e.advanceMethod;
       _receivedAt = e.receivedAt;
@@ -262,18 +589,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _expectedAt = DateTime(now.year, now.month, now.day + 3, 18);
       // Where the last advance on this phone was paid (owner, 2026-12-14).
       _advanceMethod = LastPaymentMethod.of(LastPaymentMethod.advance);
-      _restoreDraft();
       _applyIncoming();
+      _watch = checkupWatchOf(context)
+        ?..addListener(_onLaptop)
+        ..attend(_draftKey);
+      if (widget.draft != null) _restoreDraft();
     }
     _recompute();
   }
 
-  /// What the scan at the top of the form found (see ImeiScanCard).
-  final _imeiScan = ImeiScanStatus();
-
   @override
   void dispose() {
-    _imeiScan.dispose();
+    _watch
+      ?..removeListener(_onLaptop)
+      ..leave(_draftKey);
     for (final c in _c.values) {
       c.dispose();
     }
@@ -284,10 +613,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   static String _money(num v) => v == 0 ? '' : v.toString();
 
   /// What was handed to the form — a scanned phone, an enquiry's customer,
-  /// the visit of the phone just taken in. Applied at the start and again
-  /// after the draft loads, so it beats a stale draft: the draft loads a
-  /// moment later and used to put yesterday's half-typed customer on the
-  /// job.
+  /// the visit of the phone just taken in. A kept draft is opened on its
+  /// own and laid over this, so yesterday's half-typed customer can never
+  /// land on a new job.
   void _applyIncoming() {
     final prefill = widget.prefill;
 
@@ -328,7 +656,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     } finally {
       _draftLoaded = true;
     }
-    if (mounted) _saveDraft();
+    if (!mounted) return;
+    // What came back is where this sitting starts.
+    rememberStart();
+    _saveDraft();
+    _pickUpLaptop();
   }
 
   Future<void> _readDraft() async {
@@ -359,29 +691,84 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           ..addAll(photos.map((p) => '$p'));
       }
       _lockType = (draft.values['lockType'] ?? 'None').toString();
+      _condition = (draft.values['condition'] ?? '').toString();
+      _modelNotSure = draft.values['modelNotSure'] == true;
+      _frontPhoto = (draft.values['frontPhoto'] ?? '').toString();
+      _backPhoto = (draft.values['backPhoto'] ?? '').toString();
+      final auto = (draft.values['autoIssue'] ?? '').toString();
+      _autoIssue = auto.isEmpty ? null : auto;
       // How the advance was paid comes back too: UPI must not turn into
       // Cash (it put UPI money in the cash figure).
       _advanceMethod = (draft.values['advanceMethod'] ?? _advanceMethod)
           .toString();
       _technicianUid = (draft.values['technicianUid'] ?? '').toString();
-      // The scan, the enquiry or the visit still wins over the draft.
-      _applyIncoming();
+      _enquiryId = (draft.values['enquiryId'] ?? '').toString();
+      // When it came in, not when it was finished.
+      _receivedAt = _date(draft.values['receivedAt']) ?? _receivedAt;
+      _expectedAt = _date(draft.values['expectedAt']) ?? _expectedAt;
+      _laptop =
+          LaptopStand.values.asNameMap()['${draft.values['laptop']}'] ??
+          LaptopStand.none;
+      _laptopFills = draft.values['laptopFills'] == true;
+      _checkupId = (draft.values['checkupId'] ?? '').toString();
+      if (draft.values['laptopRead'] case final Map<Object?, Object?> read) {
+        _laptopRead = {for (final e in read.entries) '${e.key}': '${e.value}'};
+      }
+      _foldWho();
+      final step = draft.values['step'];
+      if (step is num) _step = step.toInt().clamp(0, 2);
     });
     _recompute();
   }
 
+  static DateTime? _date(Object? v) => DateTime.tryParse('${v ?? ''}');
+
   void _saveDraft() {
-    if (!_draftLoaded) return;
-    context.read<DraftStore>().write(_draftKey, {
-      for (final e in _c.entries) e.key: e.value.text,
-      'complaints': _complaints,
-      'accessories': _accessories,
-      'photos': _photos,
-      'lockType': _lockType,
-      'advanceMethod': _advanceMethod,
-      'technicianUid': _technicianUid,
-    });
+    if (!_draftLoaded || _finished) return;
+    final store = context.read<DraftStore>();
+    final values = _draftValues();
+    // A form only looked at leaves nothing behind, scanned or not.
+    if (widget.existing == null &&
+        widget.draft == null &&
+        !(changedSinceOpen && hasRepairWork(values))) {
+      store.clear(_draftKey);
+      return;
+    }
+    store.write(_draftKey, values);
   }
+
+  String? get _shopId {
+    try {
+      return context.read<AuthState>().shopId;
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  Map<String, Object?> _draftValues() => {
+    for (final e in _c.entries) e.key: e.value.text,
+    'complaints': _complaints,
+    'accessories': _accessories,
+    'photos': _photos,
+    'lockType': _lockType,
+    'condition': _condition,
+    'modelNotSure': _modelNotSure,
+    'frontPhoto': _frontPhoto,
+    'backPhoto': _backPhoto,
+    'autoIssue': _autoIssue ?? '',
+    'advanceMethod': _advanceMethod,
+    'technicianUid': _technicianUid,
+    'receivedAt': _receivedAt?.toIso8601String() ?? '',
+    'expectedAt': _expectedAt?.toIso8601String() ?? '',
+    'step': _step,
+    'laptop': _laptop.name,
+    'laptopFills': _laptopFills,
+    'laptopRead': _laptopRead,
+    'checkupId': _checkupId,
+    'visitOf': widget.sameVisitAs?.id ?? '',
+    'enquiryId': _enquiryId,
+    'shopId': _shopId ?? '',
+  };
 
   /// A customer tapped from the matches (found by number or by name): their
   /// number, name and address fill the form.
@@ -422,6 +809,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     brand: _c['brand']!.text.trim(),
     model: _c['model']!.text.trim(),
     imei: _c['imei']!.text.replaceAll(RegExp(r'\D'), ''),
+    ram: _c['ram']!.text.trim(),
+    storage: _c['storage']!.text.trim(),
+    serial: _c['serial']!.text.trim(),
+    // Only a check this job took something from.
+    checkupId: _laptopRead.isNotEmpty
+        ? _checkupId
+        : widget.existing?.checkupId ?? '',
+    condition: _condition,
+    modelNotSure: _modelNotSure && _c['model']!.text.trim().isEmpty,
+    frontPhoto: _frontPhoto,
+    backPhoto: _backPhoto,
     lockType: _lockType,
     lockValue: _c['lockValue']!.text.trim(),
     accessories: List.of(_accessories),
@@ -480,34 +878,65 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   );
 
   void _recompute() {
-    setState(() => _result = validateOrder(_asOrder()));
+    setState(() => _result = _check(_asOrder()));
     _saveDraft();
   }
+
+  /// "Save" and "Save & print" ask the same (validateJobCard is
+  /// validateOrder).
+  OrderValidation _check(ServiceOrder order) =>
+      validateOrder(order, intake: _asksCondition, photosNeeded: _photosNeeded);
 
   /// Both save paths come through here, so neither can have its own idea of
   /// what a valid order is.
   Future<void> _save({required bool print, bool another = false}) async {
     var order = _asOrder();
-    final result = print ? validateJobCard(order) : validateOrder(order);
+    final result = _check(order);
     setState(() {
       _submitted = true;
       _result = result;
+      // A problem inside a closed line is not left hidden.
+      if (result.errors.containsKey('costs')) _open.add('costs');
+      if (result.errors.containsKey('receivedAt')) _open.add('cameIn');
     });
+    if (_laptopToFill &&
+        result.errors.isNotEmpty &&
+        result.errors.keys.every((k) => k == 'brand' || k == 'model')) {
+      // Only what the laptop is about to bring is missing.
+      setState(() => _submitted = false);
+      final answer = await askStillChecking(context);
+      if (!mounted) return;
+      switch (answer) {
+        case StillChecking.keep:
+          await _keepAsDraft();
+        case StillChecking.type:
+          _skipLaptop();
+          _goTo(0);
+        case StillChecking.wait || null:
+      }
+      return;
+    }
+    if (!mounted) return;
     if (!result.isValid) {
       // Take them to the step, then the field, that needs something; its
       // error is already under it.
-      final firstError = ruleText(context, result.errors.values.first);
       final messenger = ScaffoldMessenger.of(context);
-      final step = _stepOf(result.errors.keys.first);
+      // Boxes the laptop is still to fill are not what to ask for first.
+      final shown = [
+        for (final k in result.errors.keys)
+          if (!_laptopToFill || k != 'brand' && k != 'model') k,
+      ];
+      if (shown.any((k) => k.startsWith('customer') || k == 'condition')) {
+        setState(() => _whoLine = false);
+      }
+      final firstError = ruleText(context, result.errors[shown.first]!);
+      final step = _stepOf(shown.first);
       if (step != _step) {
         _goTo(step);
         await WidgetsBinding.instance.endOfFrame;
         if (!mounted) return;
       }
-      final jumped = await jumpToFirstError(
-        context,
-        result.errors.keys.map(_errorKey),
-      );
+      final jumped = await jumpToFirstError(context, shown.map(_errorKey));
       if (!jumped) {
         messenger.showSnackBar(SnackBar(content: Text(firstError)));
       }
@@ -546,6 +975,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     if (stored == null) {
       return;
     }
+    _finished = true;
+    _watch?.stop(_draftKey);
     await drafts.clear(_draftKey);
     if (order.advancePaid > 0) {
       unawaited(
@@ -569,7 +1000,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       serviceIntakeValues(
         brand: order.brand,
         model: order.model,
-        complaints: order.complaints,
+        // Ticked by the form: not a word the shop asked to have listed.
+        complaints: [
+          for (final c in order.complaints)
+            if (c != _autoIssue) c,
+        ],
         accessories: order.accessories,
         lockType: order.lockType,
       ),
@@ -610,6 +1045,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   static Key _errorKey(String rule) => Key(switch (rule) {
     'customer' => 'service-customerSearch',
     'complaints' => 'service-complaintFind',
+    'condition' => 'service-condition',
+    'frontPhoto' => 'intake-photo-front-empty',
+    'backPhoto' => 'intake-photo-back-empty',
     'costs' => 'service-rawMaterialCost',
     'expectedCompletionAt' => 'service-expectedAt',
     _ => 'service-$rule',
@@ -619,9 +1057,77 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   String formState() => formFingerprint(_asOrder().toMap());
 
   /// The X: asks only when something was changed (report 2 #8).
-  Future<void> _discard() {
+  ///
+  /// A new repair can also be kept for later. One that was already a draft
+  /// always asks: closing it must not quietly throw it away.
+  Future<void> _discard() async {
     final drafts = context.read<DraftStore>();
-    return closeForm(onDiscard: () => drafts.clear(_draftKey));
+    final keepable =
+        widget.existing == null &&
+        (widget.draft != null ||
+            changedSinceOpen && hasRepairWork(_draftValues()));
+    if (!keepable) {
+      return closeForm(
+        onDiscard: () {
+          _watch?.stop(_draftKey);
+          return drafts.clear(_draftKey);
+        },
+      );
+    }
+    final l10n = context.l10n;
+    final keep = await showInputSheet<bool>(
+      context: context,
+      builder: (sheet) {
+        final error = Theme.of(sheet).colorScheme.error;
+        final size = const Size.fromHeight(52);
+        return InputSheet(
+          title: Text(l10n.repKeepDraftQ),
+          closable: true,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.repKeepDraftBody),
+              const SizedBox(height: 18),
+              FilledButton(
+                key: const Key('draft-keep'),
+                style: FilledButton.styleFrom(minimumSize: size),
+                onPressed: () => Navigator.of(sheet).pop(true),
+                child: Text(l10n.keepAsDraft),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                key: const Key('discard-confirm'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: size,
+                  foregroundColor: error,
+                ),
+                onPressed: () => Navigator.of(sheet).pop(false),
+                child: Text(l10n.discardChangesYes),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                key: const Key('confirm-no'),
+                style: OutlinedButton.styleFrom(minimumSize: size),
+                onPressed: () => Navigator.of(sheet).pop(),
+                child: Text(l10n.keepEditing),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (keep == null || !mounted) return;
+    if (keep) return _keepAsDraft();
+    _finished = true;
+    _watch?.stop(_draftKey);
+    await drafts.clear(_draftKey);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _keepAsDraft() async {
+    await context.read<DraftStore>().write(_draftKey, _draftValues());
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -638,8 +1144,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     ];
     final titles = [
       context.l10n.repStepCustomerQ,
-      context.l10n.repStepLockQ,
-      context.l10n.repStepMoney,
+      context.l10n.repWhatWrong,
+      context.l10n.repToldQ,
     ];
     final problems = {
       if (_submitted)
@@ -647,25 +1153,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     };
     final steps = <List<Widget>>[
       [
-        // Scan first: the IMEI, brand and model below fill in from it.
-        ImeiScanCard(
-          status: _imeiScan,
-          // The phone is in the hand. If it switches on, *#06# puts the
-          // IMEI barcode on its own screen.
-          hint: context.l10n.imeiScanPointPhone,
-          onImei: (first, _) {
-            _c['imei']!.text = first;
-            _recompute();
-          },
-          onFill: (brand, model) {
-            if (brand != null) _c['brand']!.text = brand;
-            if (model != null) _c['model']!.text = model;
-            _recompute();
-          },
-          brand: () => _c['brand']!.text,
-          model: () => _c['model']!.text,
-          shopBrands: () => _shopSettings.list(OptionKind.brands).values,
-        ),
         if (widget.sameVisitAs case final v?)
           Card(
             key: const Key('service-visit-banner'),
@@ -680,144 +1167,261 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               subtitle: Text(context.l10n.visitSameAs(v.orderNumber)),
             ),
           ),
-        _Section(null, [
-          CustomerPicker(
-            keyPrefix: 'service',
-            nameController: _c['customerName']!,
-            phoneController: _c['customerPhone']!,
-            addressController: _c['customerAddress']!,
-            errorText: errors['customerPhone'] ?? errors['customer'],
-            onPicked: _pickCustomer,
-            onCleared: () {
-              setState(() => _customer = null);
-              _recompute();
-            },
-          ),
-        ]),
-        _Section(null, [
-          _field(
-            'brand',
-            'Brand',
-            errors,
-            required: true,
-            search: context.l10n.pickSearchBrand,
-          ),
-          // Suggestions, not a dropdown: a brand the shop has never seen is
-          // typed in and joins the list on save.
-          PickRow(
-            typed: _c['brand']!.text,
-            keyPrefix: 'brand',
-            values: byUse(
-              _shopSettings.list(OptionKind.brands).values,
-              context.read<ServiceRepository>().orders.map((o) => o.brand),
+        if (_whoLine)
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 10),
+            child: WhoLine(
+              who: [
+                if (order.customerName.isNotEmpty) order.customerName,
+                spacedPhone(order.customerPhone),
+              ].join(' · '),
+              onChange: () => setState(() => _whoLine = false),
             ),
-            onPicked: (v) {
-              _c['brand']!.text = v;
-              _recompute();
-            },
-            // A brand the shop has not got: "+ New", filed on the list.
-            addLabel: context.l10n.addOptionNamed,
-            onAdd: (v) {
-              fileOption(context, OptionKind.brands, v);
-              _c['brand']!.text = v;
-              _recompute();
-            },
-          ),
-          _field(
-            'model',
-            'Model',
-            errors,
-            help: _noModelsHint(context),
-            required: true,
-            search: _c['brand']!.text.trim().isEmpty
-                ? null
-                : context.l10n.pickSearchModels(_c['brand']!.text.trim()),
-          ),
-          PickRow(
-            typed: _c['model']!.text,
-            keyPrefix: 'model',
-            // Only this brand's models. A flat list of four hundred is
-            // unusable, and "Galaxy A54" under Apple is a mistake nobody
-            // catches.
-            values: _modelChoices(context),
-            onPicked: (v) {
-              _c['model']!.text = v;
-              _recompute();
-            },
-            // Under the brand picked: a model the shop has not got.
-            addLabel: context.l10n.addOptionNamed,
-            onAdd: _c['brand']!.text.trim().isEmpty
-                ? null
-                : (v) {
-                    context.read<SettingsRepository>().addModel(
-                      _c['brand']!.text.trim(),
-                      v,
-                    );
-                    _c['model']!.text = v;
-                    _recompute();
-                  },
-          ),
-          _field(
-            'imei',
-            'IMEI',
-            errors,
-            keyboard: TextInputType.number,
-            // Short label, the advice under the box (#21).
-            help: context.l10n.imeiOffPhoneHint,
-            // The phone is in the hand. If it switches on, *#06# puts the
-            // IMEI barcode on its own screen.
-            suffix: ImeiScanButton(
-              hint: context.l10n.imeiScanPointPhone,
-              onScanned: (first, _) {
-                _c['imei']!.text = first;
+          )
+        else
+          _Section(null, [
+            CustomerPicker(
+              keyPrefix: 'service',
+              oneLine: true,
+              nameController: _c['customerName']!,
+              phoneController: _c['customerPhone']!,
+              addressController: _c['customerAddress']!,
+              errorText: errors['customerPhone'] ?? errors['customer'],
+              onPicked: _pickCustomer,
+              onCleared: () {
+                setState(() => _customer = null);
                 _recompute();
               },
             ),
-          ),
-          // A phone this shop fixed before, still under its warranty: said
-          // at the counter, so a warranty claim is not charged again.
-          Builder(
-            builder: (context) {
-              final hit = warrantyMatch(
+            EarlierRepairsLine(
+              repairs: earlierRepairs(
                 context.read<ServiceRepository>().orders,
-                _c['imei']!.text,
-                now: DateTime.now(),
+                _c['customerPhone']!.text,
                 excludeId: widget.existing?.id,
-              );
-              if (hit == null) return const SizedBox.shrink();
-              String d(DateTime t) =>
-                  '${t.day.toString().padLeft(2, '0')}/'
-                  '${t.month.toString().padLeft(2, '0')}/${t.year}';
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Card(
-                  key: const Key('warranty-hit'),
-                  margin: EdgeInsets.zero,
-                  color: Theme.of(context).colorScheme.tertiaryContainer,
-                  child: ListTile(
-                    leading: const Icon(SolarIconsOutline.shieldCheck),
-                    title: Text(
-                      context.l10n.warrantyReturning(
-                        d(hit.completedAt!),
-                        hit.orderNumber,
-                        d(hit.warrantyUntil!),
+              ),
+            ),
+          ]),
+        if (_asksCondition && !_whoLine)
+          Column(
+            key: const Key('service-condition'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              IntakeQuestion(context.l10n.repWorksQ, required: true),
+              ConditionPicker(
+                value: _condition,
+                onPicked: _pickCondition,
+                onChange: () {
+                  setState(() => _condition = '');
+                  _recompute();
+                },
+              ),
+              if (errors['condition'] case final e?) _ErrorText(e),
+              const SizedBox(height: 12),
+            ],
+          ),
+        if (_showsPhone)
+          _Section(null, [
+            _field(
+              'brand',
+              'Brand',
+              errors,
+              required: true,
+              search: context.l10n.pickSearchBrand,
+            ),
+            // Suggestions, not a dropdown: a brand the shop has never seen is
+            // typed in and joins the list on save.
+            PickRow(
+              typed: _c['brand']!.text,
+              keyPrefix: 'brand',
+              values: byUse(
+                _shopSettings.list(OptionKind.brands).values,
+                context.read<ServiceRepository>().orders.map((o) => o.brand),
+              ),
+              onPicked: (v) {
+                _c['brand']!.text = v;
+                _recompute();
+              },
+              // A brand the shop has not got: "+ New", filed on the list.
+              addLabel: context.l10n.addOptionNamed,
+              onAdd: (v) {
+                fileOption(context, OptionKind.brands, v);
+                _c['brand']!.text = v;
+                _recompute();
+              },
+            ),
+            _field(
+              'model',
+              'Model',
+              errors,
+              help: _noModelsHint(context),
+              required: true,
+              search: _c['brand']!.text.trim().isEmpty
+                  ? null
+                  : context.l10n.pickSearchModels(_c['brand']!.text.trim()),
+            ),
+            PickRow(
+              typed: _c['model']!.text,
+              keyPrefix: 'model',
+              // Only this brand's models. A flat list of four hundred is
+              // unusable, and "Galaxy A54" under Apple is a mistake nobody
+              // catches.
+              values: _modelChoices(context),
+              first: _untestable
+                  ? ChoiceChip(
+                      key: const Key('model-not-sure'),
+                      label: Text(context.l10n.repNotSure),
+                      showCheckmark: false,
+                      selected:
+                          _modelNotSure && _c['model']!.text.trim().isEmpty,
+                      selectedColor: Theme.of(context).colorScheme.primary,
+                      labelStyle:
+                          _modelNotSure && _c['model']!.text.trim().isEmpty
+                          ? TextStyle(
+                              color: Theme.of(context).colorScheme.onPrimary,
+                              fontWeight: FontWeight.w600,
+                            )
+                          : null,
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      onSelected: (on) {
+                        setState(() => _modelNotSure = on);
+                        if (on) _c['model']!.clear();
+                        _recompute();
+                      },
+                    )
+                  : null,
+              onPicked: (v) {
+                _c['model']!.text = v;
+                _recompute();
+              },
+              // Under the brand picked: a model the shop has not got.
+              addLabel: context.l10n.addOptionNamed,
+              onAdd: _c['brand']!.text.trim().isEmpty
+                  ? null
+                  : (v) {
+                      context.read<SettingsRepository>().addModel(
+                        _c['brand']!.text.trim(),
+                        v,
+                      );
+                      _c['model']!.text = v;
+                      _recompute();
+                    },
+            ),
+            // A dead phone has no IMEI to read: no box, unless one came with it.
+            if (!_untestable || _c['imei']!.text.trim().isNotEmpty)
+              _field(
+                'imei',
+                'IMEI',
+                errors,
+                keyboard: TextInputType.number,
+                // Short label, the advice under the box (#21).
+                help: context.l10n.imeiOffPhoneHint,
+                // The phone is in the hand. If it switches on, *#06# puts the
+                // IMEI barcode on its own screen.
+                suffix: ImeiScanButton(
+                  hint: context.l10n.imeiScanPointPhone,
+                  onScanned: (first, _) => _scanned(first),
+                ),
+              ),
+            if (_showsSpecs) ...[
+              _pair(
+                _field('ram', 'RAM', errors),
+                _field('storage', context.l10n.stkStorage, errors),
+              ),
+              _field('serial', context.l10n.serial, errors),
+            ],
+            // A phone this shop fixed before, still under its warranty: said
+            // at the counter, so a warranty claim is not charged again.
+            Builder(
+              builder: (context) {
+                final hit = warrantyMatch(
+                  context.read<ServiceRepository>().orders,
+                  _c['imei']!.text,
+                  now: DateTime.now(),
+                  excludeId: widget.existing?.id,
+                );
+                if (hit == null) return const SizedBox.shrink();
+                String d(DateTime t) =>
+                    '${t.day.toString().padLeft(2, '0')}/'
+                    '${t.month.toString().padLeft(2, '0')}/${t.year}';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Card(
+                    key: const Key('warranty-hit'),
+                    margin: EdgeInsets.zero,
+                    color: Theme.of(context).colorScheme.tertiaryContainer,
+                    child: ListTile(
+                      leading: const Icon(SolarIconsOutline.shieldCheck),
+                      title: Text(
+                        context.l10n.warrantyReturning(
+                          d(hit.completedAt!),
+                          hit.orderNumber,
+                          d(hit.warrantyUntil!),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
-          ),
-        ]),
+                );
+              },
+            ),
+          ]),
       ],
       [
         _Section(null, [
-          // Four or five answers: one tap each, no menu to open.
-          Text(
-            context.l10n.lock,
-            style: Theme.of(context).textTheme.titleSmall,
+          // The job card and the final bill are both built from these, which
+          // is why they come off one shared list rather than being typed.
+          // One row, the shop's most common first; typing finds the rest.
+          TextField(
+            textInputAction: TextInputAction.search,
+            key: const Key('service-complaintFind'),
+            controller: _complaintFind,
+            onChanged: (_) => setState(() {}),
+            // A search over the chips under it, no name over it (the
+            // boards): the section's name is above.
+            decoration: InputDecoration(
+              hintText: context.l10n.findAnIssue,
+              prefixIcon: boxIcon(
+                const Icon(SolarIconsOutline.magnifier, size: 20),
+              ),
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
+          ToggleRow(
+            values: byUse(
+              _complaintOptions,
+              context.read<ServiceRepository>().orders.expand(
+                (o) => o.complaints,
+              ),
+            ),
+            picked: _complaints.toSet(),
+            typed: _complaintFind.text,
+            keyPrefix: 'complaint',
+            onToggle: (c, on) {
+              setState(() {
+                on ? _complaints.add(c) : _complaints.remove(c);
+                // Picked: back to the whole row for the next one.
+                if (on) _complaintFind.clear();
+              });
+              _recompute();
+            },
+            // An issue the list does not have: "+ New", or "+ Add …" for
+            // what is typed in the find box. Close to one it has (battery
+            // dropping ~ battery drain): asked first.
+            onAdd: (c) {
+              fileOption(context, OptionKind.complaintTypes, c);
+              setState(() {
+                _complaints.add(c);
+                _complaintFind.clear();
+              });
+              _recompute();
+            },
+          ),
+          if (errors.containsKey('complaints'))
+            _ErrorText(errors['complaints']!),
+        ]),
+        _Section(null, [
+          // Four or five answers: one tap each, no menu to open.
+          IntakeQuestion(context.l10n.repHowLocked),
           PickRow(
             key: const Key('service-lockType'),
             values: _lockTypeOptions,
@@ -885,7 +1489,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             // phone after a restart is the code behind it.
             _field(
               'lockValue',
-              _lockType == 'Fingerprint' || _lockType == 'Face Unlock'
+              _lockType == kLockUnchecked
+                  ? context.l10n.repCodeIfTold
+                  : _lockType == 'Fingerprint' || _lockType == 'Face Unlock'
                   ? context.l10n.lockBackupCode
                   : context.l10n.code,
               errors,
@@ -909,58 +1515,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               _recompute();
             },
           ),
-        ]),
-        _Section(context.l10n.issuesAndComplaints, required: true, [
-          // The job card and the final bill are both built from these, which
-          // is why they come off one shared list rather than being typed.
-          // One row, the shop's most common first; typing finds the rest.
-          TextField(
-            textInputAction: TextInputAction.search,
-            key: const Key('service-complaintFind'),
-            controller: _complaintFind,
-            onChanged: (_) => setState(() {}),
-            // A search over the chips under it, no name over it (the
-            // boards): the section's name is above.
-            decoration: InputDecoration(
-              hintText: context.l10n.findAnIssue,
-              prefixIcon: boxIcon(
-                const Icon(SolarIconsOutline.magnifier, size: 20),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          ToggleRow(
-            values: byUse(
-              _complaintOptions,
-              context.read<ServiceRepository>().orders.expand(
-                (o) => o.complaints,
-              ),
-            ),
-            picked: _complaints.toSet(),
-            typed: _complaintFind.text,
-            keyPrefix: 'complaint',
-            onToggle: (c, on) {
-              setState(() {
-                on ? _complaints.add(c) : _complaints.remove(c);
-                // Picked: back to the whole row for the next one.
-                if (on) _complaintFind.clear();
-              });
-              _recompute();
-            },
-            // An issue the list does not have: "+ New", or "+ Add …" for
-            // what is typed in the find box. Close to one it has (battery
-            // dropping ~ battery drain): asked first.
-            onAdd: (c) {
-              fileOption(context, OptionKind.complaintTypes, c);
-              setState(() {
-                _complaints.add(c);
-                _complaintFind.clear();
-              });
-              _recompute();
-            },
-          ),
-          if (errors.containsKey('complaints'))
-            _ErrorText(errors['complaints']!),
           const SizedBox(height: 10),
           _field(
             'complaintNotes',
@@ -973,13 +1527,51 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         PhotoStrip(
           keyPrefix: 'intake-photo',
           photos: _photos,
+          required: _untestable && _photosNeeded,
+          note: _untestable && _photosNeeded
+              ? context.l10n.repPhotosNeeded
+              : null,
+          named: [
+            if (_untestable) ...[
+              NamedPhoto(
+                name: 'front',
+                label: context.l10n.repPhotoFront,
+                url: _frontPhoto,
+                error: errors['frontPhoto'],
+                onAdd: (url) async {
+                  setState(() {
+                    _frontPhoto = url;
+                    _photos.add(url);
+                  });
+                  _recompute();
+                },
+              ),
+              NamedPhoto(
+                name: 'back',
+                label: context.l10n.repPhotoBack,
+                url: _backPhoto,
+                error: errors['backPhoto'],
+                onAdd: (url) async {
+                  setState(() {
+                    _backPhoto = url;
+                    _photos.add(url);
+                  });
+                  _recompute();
+                },
+              ),
+            ],
+          ],
           onAdd: (url) async {
             setState(() => _photos.add(url));
             _saveDraft();
           },
           onRemove: (url) {
-            setState(() => _photos.remove(url));
-            _saveDraft();
+            setState(() {
+              _photos.remove(url);
+              if (_frontPhoto == url) _frontPhoto = '';
+              if (_backPhoto == url) _backPhoto = '';
+            });
+            _recompute();
           },
         ),
         const SizedBox(height: 12),
@@ -1002,7 +1594,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             ),
           ),
           // How the advance came in, for the day's report.
-          if (asAmount(_c['advancePaid']!.text) > 0)
+          if (asAmount(_c['advancePaid']!.text) > 0) ...[
+            Text(
+              context.l10n.repAdvanceHow,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: ChoiceRow(
@@ -1016,112 +1613,31 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 },
               ),
             ),
-          // Staff without "see cost and profit" type the costs on a new
-          // job only, and never see the profit (report 2 #1, the same rule
-          // as the handset form).
-          if (canSeeMargins(context) || widget.existing == null) ...[
-            _pair(
-              _field(
-                'rawMaterialCost',
-                context.l10n.rawMaterial,
-                errors,
-                keyboard: TextInputType.number,
-              ),
-              _field(
-                'outsideLabourCost',
-                context.l10n.outsideLabour,
-                errors,
-                keyboard: TextInputType.number,
-              ),
-            ),
-            if (errors.containsKey('costs')) _ErrorText(errors['costs']!),
           ],
-          if (canSeeMargins(context)) ...[
-            // Live, so a quote below cost is visible before it is given.
-            Container(
-              key: const Key('service-profit'),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: order.quotedAtALoss
-                    ? context.shopColors.stopSoft
-                    : context.shopColors.goodSoft,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    SolarIconsOutline.wallet,
-                    size: 18,
-                    color: order.quotedAtALoss
-                        ? context.shopColors.stop
-                        : context.shopColors.good,
+          // What is left once the advance is off: the same figure the bill
+          // and the hand-over use.
+          if (order.estimatedPrice > 0) ...[
+            const Divider(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.l10n.repLeftToPay,
+                    style: TextStyle(color: context.look.inkMuted),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      context.l10n.costsProfitNamed(
-                        formatIndianNumber(order.costs),
-                        formatIndianNumber(order.estimatedProfit),
-                      ),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: order.quotedAtALoss
-                            ? context.shopColors.stop
-                            : context.shopColors.good,
-                      ),
-                    ),
+                ),
+                Text(
+                  rupees(order.toCollect),
+                  key: const Key('service-leftToPay'),
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(width: 8),
-                  // At most a third of the line: a longer language wraps to
-                  // two lines here instead of running past the edge.
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 110),
-                    child: Text(
-                      context.l10n.ownerOnly,
-                      maxLines: 2,
-                      textAlign: TextAlign.end,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: context.shopColors.good,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
+            const SizedBox(height: 12),
           ],
-          const SizedBox(height: 10),
-          // No box to put the "?" in: the answers are buttons.
-          HelpTitle(
-            text: context.l10n.technician,
-            help: context.l10n.technicianPickHint,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          TechnicianPicker(
-            key: const Key('service-technician'),
-            uid: _technicianUid,
-            name: _c['technician']!.text,
-            onPicked: (uid, name) {
-              setState(() {
-                _technicianUid = uid;
-                _c['technician']!.text = name;
-              });
-              _saveDraft();
-            },
-          ),
-          const SizedBox(height: 10),
-          _DateRow(
-            label: context.l10n.deviceCameIn,
-            fieldKey: 'service-receivedAt',
-            value: _receivedAt,
-            error: errors['receivedAt'],
-            onPicked: (d) {
-              setState(() => _receivedAt = d);
-              _recompute();
-            },
-          ),
           _DateRow(
             label: context.l10n.promisedToCustomer,
             fieldKey: 'service-expectedAt',
@@ -1138,6 +1654,164 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               setState(() => _expectedAt = d);
               _recompute();
             },
+          ),
+        ]),
+        _Section(null, [
+          IntakeQuestion(context.l10n.repForShop),
+          IntakeFold(
+            name: 'technician',
+            title: context.l10n.technician,
+            summary: _c['technician']!.text.trim().isEmpty
+                ? context.l10n.nobodyYet
+                : personLabel(context, _c['technician']!.text),
+            open: _open.contains('technician'),
+            onToggle: () => _toggleFold('technician'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // No box to put the "?" in: the answers are buttons.
+                HelpTitle(
+                  text: context.l10n.technician,
+                  help: context.l10n.technicianPickHint,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                TechnicianPicker(
+                  key: const Key('service-technician'),
+                  uid: _technicianUid,
+                  name: _c['technician']!.text,
+                  onPicked: (uid, name) {
+                    setState(() {
+                      _technicianUid = uid;
+                      _c['technician']!.text = name;
+                    });
+                    _saveDraft();
+                  },
+                ),
+              ],
+            ),
+          ),
+          // Staff without "see cost and profit" type the costs on a new
+          // job only, and never see the profit (report 2 #1, the same rule
+          // as the handset form).
+          if (canSeeMargins(context) || widget.existing == null)
+            IntakeFold(
+              name: 'costs',
+              title: canSeeMargins(context)
+                  ? context.l10n.repCostsProfit
+                  : context.l10n.repCosts,
+              summary: canSeeMargins(context)
+                  ? context.l10n.repCostsAndProfit(
+                      rupees(order.costs),
+                      rupees(order.estimatedProfit),
+                    )
+                  : context.l10n.repCostsOnly(rupees(order.costs)),
+              danger: canSeeMargins(context) && order.quotedAtALoss,
+              open: _open.contains('costs'),
+              onToggle: () => _toggleFold('costs'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (canSeeMargins(context) || widget.existing == null) ...[
+                    _pair(
+                      _field(
+                        'rawMaterialCost',
+                        context.l10n.rawMaterial,
+                        errors,
+                        keyboard: TextInputType.number,
+                      ),
+                      _field(
+                        'outsideLabourCost',
+                        context.l10n.outsideLabour,
+                        errors,
+                        keyboard: TextInputType.number,
+                      ),
+                    ),
+                    if (errors.containsKey('costs'))
+                      _ErrorText(errors['costs']!),
+                  ],
+                  if (canSeeMargins(context)) ...[
+                    // Live, so a quote below cost is visible before it is given.
+                    Container(
+                      key: const Key('service-profit'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: order.quotedAtALoss
+                            ? context.shopColors.stopSoft
+                            : context.shopColors.goodSoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            SolarIconsOutline.wallet,
+                            size: 18,
+                            color: order.quotedAtALoss
+                                ? context.shopColors.stop
+                                : context.shopColors.good,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              context.l10n.costsProfitNamed(
+                                formatIndianNumber(order.costs),
+                                formatIndianNumber(order.estimatedProfit),
+                              ),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: order.quotedAtALoss
+                                    ? context.shopColors.stop
+                                    : context.shopColors.good,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          // At most a third of the line: a longer language wraps to
+                          // two lines here instead of running past the edge.
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 110),
+                            child: Text(
+                              context.l10n.ownerOnly,
+                              maxLines: 2,
+                              textAlign: TextAlign.end,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: context.shopColors.good,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          IntakeFold(
+            name: 'cameIn',
+            title: context.l10n.deviceCameIn,
+            summary: _receivedAt == null ? '' : formatDayTime(_receivedAt!),
+            open: _open.contains('cameIn'),
+            onToggle: () => _toggleFold('cameIn'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _DateRow(
+                  label: context.l10n.deviceCameIn,
+                  fieldKey: 'service-receivedAt',
+                  value: _receivedAt,
+                  error: errors['receivedAt'],
+                  onPicked: (d) {
+                    setState(() => _receivedAt = d);
+                    _recompute();
+                  },
+                ),
+              ],
+            ),
           ),
         ]),
         if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
@@ -1173,21 +1847,64 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 key: ValueKey('repair-step-$_step'),
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
                 children: [
-                  // The scan row, where a step has one, comes first; then
-                  // the step's question (the boards, 2026-12-08).
-                  if (_step == 0) steps[0].first,
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4, bottom: 12),
-                    child: Text(
-                      titles[_step],
-                      key: Key('repair-step-title-$_step'),
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                  if (_laptop != LaptopStand.none &&
+                      (_laptop != LaptopStand.skipped || _step == 0))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, bottom: 8),
+                      child: LaptopStrip(
+                        stand: _laptop,
+                        check: _watch?.of(_draftKey),
+                        now: _watch?.now ?? DateTime.now,
+                        filled: _laptopRead.keys.where(_measured).length,
+                        step: _step,
+                        onOpen: _openLaptopSheet,
+                        onSkip: _skipLaptop,
+                        onKeep: _keepAsDraft,
+                        onSee: () => _goTo(0),
+                        onAgain: () {
+                          _askLaptop();
+                          _openLaptopSheet();
+                        },
                       ),
                     ),
-                  ),
-                  ...(_step == 0 ? steps[0].skip(1) : steps[_step]),
+                  // What could not be tested, over the step it changes.
+                  if (_step == 1 && _untestable)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, bottom: 4),
+                      child: IntakeNote(
+                        key: const Key('intake-untested'),
+                        title: _condition == kIntakeDead
+                            ? context.l10n.repDeadReceived
+                            : context.l10n.repNoDisplayReceived,
+                        body: context.l10n.repNotTestedNote,
+                      ),
+                    ),
+                  // "Whose phone is it?" is answered by the line under it.
+                  if (_step != 0 || !_whoLine)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, bottom: 12),
+                      child: Text.rich(
+                        TextSpan(
+                          text: titles[_step],
+                          children: [
+                            // At least one issue is needed.
+                            if (_step == 1)
+                              TextSpan(
+                                text: ' *',
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                          ],
+                        ),
+                        key: Key('repair-step-title-$_step'),
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ...steps[_step],
                 ],
               ),
             ),
@@ -1316,7 +2033,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   }
 
   List<String> get _lockTypeOptions {
-    final values = _withExisting(OptionKind.lockTypes, [_lockType]);
+    final values = [
+      if (_untestable || _lockType == kLockUnchecked) kLockUnchecked,
+      ..._withExisting(OptionKind.lockTypes, [
+        if (_lockType != kLockUnchecked) _lockType,
+      ]),
+    ];
     // 'None' has to be offerable even if somebody removed it from settings:
     // it is the value a form opens on.
     return values.contains('None') ? values : ['None', ...values];
@@ -1343,38 +2065,65 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     container: true,
     child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: NextWhenFull(
-        digits: maxDigitsFor(key),
-        controller: _c[key]!,
-        child: TextField(
-          textInputAction: lines == 1
-              ? TextInputAction.next
-              : TextInputAction.newline,
-          key: Key('service-$key'),
-          controller: _c[key],
-          keyboardType: keyboardFor(key) ?? keyboard,
-          textCapitalization: capitalizationFor(key),
-          maxLines: lines,
-          // The app-wide typing rule for this kind of box (input_rules.dart).
-          inputFormatters: inputRuleFor(key),
-          maxLength: maxDigitsFor(key),
-          decoration: InputDecoration(
-            label: FieldLabel(label, required: required),
-            // A search over the chips under it (the boards, 2026-12-08).
-            hintText: search,
-            prefixIcon: boxIcon(
-              search == null
-                  ? null
-                  : const Icon(SolarIconsOutline.magnifier, size: 20),
+      child: _withLaptop(
+        key,
+        NextWhenFull(
+          digits: maxDigitsFor(key),
+          controller: _c[key]!,
+          child: TextField(
+            textInputAction: lines == 1
+                ? TextInputAction.next
+                : TextInputAction.newline,
+            key: Key('service-$key'),
+            controller: _c[key],
+            keyboardType: keyboardFor(key) ?? keyboard,
+            textCapitalization: capitalizationFor(key),
+            maxLines: lines,
+            // The app-wide typing rule for this kind of box (input_rules.dart).
+            inputFormatters: inputRuleFor(key),
+            maxLength: maxDigitsFor(key),
+            decoration: InputDecoration(
+              label: FieldLabel(
+                label,
+                required: required,
+                mark: _measured(key)
+                    ? MeasuredMark(narrow: key == 'ram' || key == 'storage')
+                    : null,
+              ),
+              // A search over the chips under it (the boards, 2026-12-08).
+              hintText: search,
+              prefixIcon: boxIcon(
+                search == null
+                    ? null
+                    : const Icon(SolarIconsOutline.magnifier, size: 20),
+              ),
+              errorText: errors[key],
+              helperText: help,
+              suffixIcon: boxIcon(suffix),
             ),
-            errorText: errors[key],
-            helperText: help,
-            suffixIcon: boxIcon(suffix),
           ),
         ),
       ),
     ),
   );
+
+  /// The box, and under it what the laptop read when that is something else.
+  Widget _withLaptop(String key, Widget box) {
+    final read = _laptopRead[key];
+    // One shape either way: a box being typed in must not be built anew.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        box,
+        if (read != null && !_measured(key))
+          LaptopSays(
+            key: Key('laptop-says-$key'),
+            value: read,
+            onUse: () => _c[key]!.text = read,
+          ),
+      ],
+    );
+  }
 }
 
 const List<String> _fields = [
@@ -1384,6 +2133,9 @@ const List<String> _fields = [
   'brand',
   'model',
   'imei',
+  'ram',
+  'storage',
+  'serial',
   'lockValue',
   'complaintNotes',
   'estimatedPrice',
@@ -1480,22 +2232,18 @@ class _DateRow extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.children, {this.required = false});
+  const _Section(this.title, this.children);
 
   /// No name: the fields carry their own (the boards have no heading
   /// over them).
   final String? title;
   final List<Widget> children;
-  final bool required;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      if (title case final t?)
-        FormSection(t, required: required)
-      else
-        const SizedBox(height: 8),
+      if (title case final t?) FormSection(t) else const SizedBox(height: 8),
       ...children,
     ],
   );

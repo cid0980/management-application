@@ -9457,4 +9457,339 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get showLess => 'कम दिखाएँ';
+
+  @override
+  String get repWorksQ => 'फ़ोन काम करता है?';
+
+  @override
+  String get repWorks => 'चलता है';
+
+  @override
+  String get repWorksHint => 'चालू होता है और डिस्प्ले दिखता है';
+
+  @override
+  String get repNoDisplay => 'डिस्प्ले नहीं';
+
+  @override
+  String get repNoDisplayHint => 'चालू होता है, पर कुछ दिखता नहीं';
+
+  @override
+  String get repDead => 'बंद';
+
+  @override
+  String get repDeadHint => 'चालू नहीं होता';
+
+  @override
+  String get repAfterPick => 'एक चुनने के बाद ब्रांड और मॉडल खुलेंगे।';
+
+  @override
+  String get repNotSure => 'पता नहीं';
+
+  @override
+  String get repModelNotSure => 'मॉडल पता नहीं';
+
+  @override
+  String get repSee => 'देखें';
+
+  @override
+  String get repEarlierTitle => 'पिछली मरम्मत';
+
+  @override
+  String get repDeadReceived => 'लेते समय बंद था';
+
+  @override
+  String get repNoDisplayReceived => 'लेते समय डिस्प्ले नहीं था';
+
+  @override
+  String get repNotTestedNote =>
+      'जॉब कार्ड पर लिखा होगा कि बाकी पार्ट जाँचे नहीं गए';
+
+  @override
+  String get repWhatWrong => 'क्या खराबी है?';
+
+  @override
+  String get repHowLocked => 'लॉक कैसा है?';
+
+  @override
+  String get repCodeIfTold => 'कोड, अगर ग्राहक बताए';
+
+  @override
+  String get repPhotosNeeded =>
+      'आगे और पीछे की फ़ोटो चाहिए: फ़ोन जाँचा नहीं जा सकता।';
+
+  @override
+  String get repPhotoFront => 'आगे';
+
+  @override
+  String get repPhotoBack => 'पीछे';
+
+  @override
+  String get repToldQ => 'ग्राहक को क्या बताया?';
+
+  @override
+  String get repAdvanceHow => 'एडवांस कैसे दिया';
+
+  @override
+  String get repLeftToPay => 'बाकी देना है';
+
+  @override
+  String get repForShop => 'दुकान के लिए';
+
+  @override
+  String get repCostsProfit => 'खर्च और मुनाफ़ा';
+
+  @override
+  String get repCosts => 'खर्च';
+
+  @override
+  String get repCameInDead => 'बंद आया था';
+
+  @override
+  String get repCameInNoDisplay => 'बिना डिस्प्ले आया था';
+
+  @override
+  String get repAdd => 'जोड़ें';
+
+  @override
+  String get repFillTitle => 'जानकारी भरें';
+
+  @override
+  String get repBeforeReady => 'तैयार मार्क करने से पहले';
+
+  @override
+  String get repTypeIn => 'टाइप करें';
+
+  @override
+  String get repReadyAnyway => 'फिर भी तैयार मार्क करें';
+
+  @override
+  String get repFoundAfter => 'चालू होने के बाद मिला';
+
+  @override
+  String get repFoundAfterNote =>
+      'और खराबी? यहाँ जोड़ें और कीमत बढ़ने से पहले ग्राहक से पूछें।';
+
+  @override
+  String get repAddFault => 'खराबी जोड़ें';
+
+  @override
+  String get repNewPrice => 'नई कीमत, अगर बदले';
+
+  @override
+  String get repPriceWaits =>
+      'नई कीमत पर ग्राहक की हाँ चाहिए: काम \"ग्राहक की मंज़ूरी\" में चला जाएगा।';
+
+  @override
+  String get repPickFault => 'और क्या खराब है, चुनें';
+
+  @override
+  String get repFaultAdded => 'काम में जोड़ा गया';
+
+  @override
+  String get repAskCustomer => 'ग्राहक से पूछें';
+
+  @override
+  String get repCameInAs => 'आते समय';
+
+  @override
+  String repLastRepair(String what) {
+    return 'पिछली मरम्मत: $what';
+  }
+
+  @override
+  String repStillMissing(String list) {
+    return 'अभी बाकी: $list';
+  }
+
+  @override
+  String repCostsOnly(String amount) {
+    return 'खर्च $amount';
+  }
+
+  @override
+  String repCostsAndProfit(String costs, String profit) {
+    return 'खर्च $costs · मुनाफ़ा $profit';
+  }
+
+  @override
+  String get tourRepairWorksT => 'फ़ोन काम करता है?';
+
+  @override
+  String get tourRepairWorksB =>
+      'चलता है, डिस्प्ले नहीं, या बंद। बंद फ़ोन के लिए कम पूछा जाता है, और जॉब कार्ड बताता है कि क्या जाँचा नहीं जा सका। चलता है चुनने पर एक कोड भी मिलता है: उसे लैपटॉप पर टाइप करें और फ़ोन की जानकारी अपने आप भर जाएगी।';
+
+  @override
+  String get repDraftsOnly => 'सिर्फ़ इस फ़ोन पर';
+
+  @override
+  String get repDraftFinish => 'पूरा करें';
+
+  @override
+  String get repDraftNoPhone => 'फ़ोन अभी नहीं भरा';
+
+  @override
+  String get repDraftReady => 'सब भरा है। खोलकर सेव करें।';
+
+  @override
+  String get repDraftKept => 'ड्राफ़्ट में रखा। रिपेयर पेज पर मिलेगा।';
+
+  @override
+  String get repNoDrafts => 'कोई ड्राफ़्ट नहीं';
+
+  @override
+  String get repKeepDraftQ => 'यह रिपेयर बाद में पूरा करें?';
+
+  @override
+  String get repKeepDraftBody =>
+      'ड्राफ़्ट रिपेयर पेज पर, सिर्फ़ इसी फ़ोन में रहेगा।';
+
+  @override
+  String get tourRepairDraftT => 'बाद में पूरा करें';
+
+  @override
+  String get tourRepairDraftB =>
+      'व्यस्त हैं? यहाँ बंद करें और ड्राफ़्ट रखें दबाएँ। जितने चाहें ड्राफ़्ट, रिपेयर पेज पर एक लाइन में रहते हैं।';
+
+  @override
+  String repDraftsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ड्राफ़्ट',
+      one: '1 ड्राफ़्ट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lapTitle => 'लैपटॉप से जाँचें';
+
+  @override
+  String lapCodeEnds(String time) {
+    return 'कोड $time में खत्म होगा';
+  }
+
+  @override
+  String get lapStep1 => '1. यह कोड लैपटॉप पर टाइप करें';
+
+  @override
+  String get lapStep2 => '2. फ़ोन का लॉक खोलें';
+
+  @override
+  String get lapStep3 => '3. उसे केबल से जोड़ें';
+
+  @override
+  String get lapSkip => 'छोड़ें';
+
+  @override
+  String get lapCarryOn => 'फ़ॉर्म आगे भरें';
+
+  @override
+  String get lapClose => 'बंद करें';
+
+  @override
+  String get lapAsking => 'कोड ला रहे हैं…';
+
+  @override
+  String get lapChecking => 'लैपटॉप जाँच रहा है…';
+
+  @override
+  String get lapCheckingNote => 'आगे भरें, या ड्राफ़्ट रखकर दूसरा काम करें';
+
+  @override
+  String get lapCarryOnNote => 'फ़ॉर्म आगे भरते रहें';
+
+  @override
+  String lapCode(String code) {
+    return 'कोड $code';
+  }
+
+  @override
+  String lapTypeIt(String time) {
+    return 'इसे लैपटॉप पर टाइप करें · $time';
+  }
+
+  @override
+  String get lapOpen => 'खोलें';
+
+  @override
+  String get lapRead => 'फ़ोन पढ़ लिया';
+
+  @override
+  String lapFilled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खाने भर गए',
+      one: '1 खाना भर गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lapNotRead => 'फ़ोन पढ़ा नहीं गया';
+
+  @override
+  String get lapFillBelow => 'नीचे के खाने भरें';
+
+  @override
+  String get lapFillFirst => 'पहले चरण पर ब्रांड और मॉडल लिखें';
+
+  @override
+  String get lapExpired => 'कोड का समय खत्म';
+
+  @override
+  String get lapExpiredNote => 'आपका फ़ॉर्म सुरक्षित है';
+
+  @override
+  String get lapNewCode => 'नया कोड';
+
+  @override
+  String get lapNoInternet =>
+      'जवाब नहीं मिला। इंटरनेट देखें और फिर कोशिश करें।';
+
+  @override
+  String get lapNoCode =>
+      'लैपटॉप की जाँच नहीं हो पाई। फिर कोशिश करें या छोड़ें।';
+
+  @override
+  String get lapMeasured => 'मापा गया';
+
+  @override
+  String lapSays(String value) {
+    return 'लैपटॉप ने पढ़ा: $value';
+  }
+
+  @override
+  String get lapUse => 'यही रखें';
+
+  @override
+  String get lapStillT => 'लैपटॉप अभी जाँच रहा है';
+
+  @override
+  String get lapStillB =>
+      'ब्रांड और मॉडल अभी नहीं आए, इसलिए काम सेव नहीं हो सकता। आपका लिखा सब सुरक्षित है।';
+
+  @override
+  String get lapTypeMyself => 'ब्रांड और मॉडल खुद लिखें';
+
+  @override
+  String get lapWait => 'यहीं रुकें';
+
+  @override
+  String get lapPhoneWorks => 'फ़ोन चलता है';
+
+  @override
+  String get lapDraftChecking => 'लैपटॉप जाँच रहा है';
+
+  @override
+  String get lapNotYet => 'फ़ोन अभी पढ़ा नहीं गया';
+
+  @override
+  String lapIsRead(String name) {
+    return '$name का फ़ोन पढ़ लिया';
+  }
+
+  @override
+  String get lapIsReadNoName => 'फ़ोन पढ़ लिया';
 }

@@ -10729,5 +10729,182 @@
       }
     }
   },
-  "showLess": "Show less"
+  "showLess": "Show less",
+  "repWorksQ": "Does the phone work?",
+  "repWorks": "Works",
+  "repWorksHint": "Turns on and the display shows",
+  "repNoDisplay": "No display",
+  "repNoDisplayHint": "Turns on, but nothing to see",
+  "repDead": "Dead",
+  "repDeadHint": "Does not turn on",
+  "repAfterPick": "Brand and model open after you pick one.",
+  "repNotSure": "Not sure",
+  "repModelNotSure": "model not sure",
+  "repSee": "See",
+  "repEarlierTitle": "Earlier repairs",
+  "repDeadReceived": "Dead when received",
+  "repNoDisplayReceived": "No display when received",
+  "repNotTestedNote": "The job card will say other parts were not tested",
+  "repWhatWrong": "What is wrong?",
+  "repHowLocked": "How is it locked?",
+  "repCodeIfTold": "Code, if the customer tells you",
+  "repPhotosNeeded": "Front and back are needed: the phone cannot be tested.",
+  "repPhotoFront": "Front",
+  "repPhotoBack": "Back",
+  "repToldQ": "What did you tell the customer?",
+  "repAdvanceHow": "How the advance was paid",
+  "repLeftToPay": "Left to pay",
+  "repForShop": "For the shop",
+  "repCostsProfit": "Costs and profit",
+  "repCosts": "Costs",
+  "repCameInDead": "Came in dead",
+  "repCameInNoDisplay": "Came in with no display",
+  "repAdd": "Add",
+  "repFillTitle": "Fill in the details",
+  "repBeforeReady": "Before you mark it Ready",
+  "repTypeIn": "Type it in",
+  "repReadyAnyway": "Mark it Ready anyway",
+  "repFoundAfter": "Found after it turned on",
+  "repFoundAfterNote": "Another fault? Add it here and ask the customer before the price goes up.",
+  "repAddFault": "Add a fault",
+  "repNewPrice": "New price, if it changes",
+  "repPriceWaits": "A new price waits for the customer: the job moves to Awaiting Customer Approval.",
+  "repPickFault": "Pick what else is wrong",
+  "repFaultAdded": "Added to the job",
+  "repAskCustomer": "Ask the customer",
+  "repCameInAs": "When it came in",
+  "repLastRepair": "Last repair: {what}",
+  "@repLastRepair": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "repStillMissing": "Still missing: {list}",
+  "@repStillMissing": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "repCostsOnly": "Costs {amount}",
+  "@repCostsOnly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repCostsAndProfit": "Costs {costs} · profit {profit}",
+  "@repCostsAndProfit": {
+    "placeholders": {
+      "costs": {
+        "type": "String"
+      },
+      "profit": {
+        "type": "String"
+      }
+    }
+  },
+  "tourRepairWorksT": "Does the phone work?",
+  "tourRepairWorksB": "Works, No display or Dead. A dead phone is asked for less, and the job card says what could not be tested. Works also gives a code: type it on the laptop and the phone's details fill in by themselves.",
+  "repDraftsOnly": "Only on this phone",
+  "repDraftFinish": "Finish",
+  "repDraftNoPhone": "Phone not filled in yet",
+  "repDraftReady": "Everything is filled. Open it and save.",
+  "repDraftKept": "Kept as a draft. Find it on Repairs.",
+  "repNoDrafts": "No drafts",
+  "repKeepDraftQ": "Finish this repair later?",
+  "repKeepDraftBody": "A draft waits on the Repairs page, only on this phone.",
+  "tourRepairDraftT": "Finish later",
+  "tourRepairDraftB": "Busy? Close it here and tap Keep as draft. Drafts wait in one line on Repairs, as many as you need.",
+  "repDraftsCount": "{count, plural, =1{1 draft} other{{count} drafts}}",
+  "@repDraftsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lapTitle": "Check with the laptop",
+  "lapCodeEnds": "Code ends in {time}",
+  "@lapCodeEnds": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lapStep1": "1. Type this code on the laptop",
+  "lapStep2": "2. Unlock the phone",
+  "lapStep3": "3. Plug it in",
+  "lapSkip": "Skip",
+  "lapCarryOn": "Carry on with form",
+  "lapClose": "Close",
+  "lapAsking": "Getting a code…",
+  "lapChecking": "Laptop is checking…",
+  "lapCheckingNote": "Carry on, or keep it as a draft and do other work",
+  "lapCarryOnNote": "Carry on with the form",
+  "lapCode": "Code {code}",
+  "@lapCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "lapTypeIt": "Type it on the laptop · {time}",
+  "@lapTypeIt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lapOpen": "Open",
+  "lapRead": "Phone read",
+  "lapFilled": "{count, plural, =1{1 box filled in} other{{count} boxes filled in}}",
+  "@lapFilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lapNotRead": "Phone not read",
+  "lapFillBelow": "Fill in the boxes below",
+  "lapFillFirst": "Type the brand and model on the first step",
+  "lapExpired": "Code expired",
+  "lapExpiredNote": "Your form is kept",
+  "lapNewCode": "New code",
+  "lapNoInternet": "No answer. Check the internet and try again.",
+  "lapNoCode": "The laptop check did not work. Try again, or skip it.",
+  "lapMeasured": "Measured",
+  "lapSays": "The laptop read {value}",
+  "@lapSays": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "lapUse": "Use",
+  "lapStillT": "The laptop is still checking",
+  "lapStillB": "Brand and model are not here yet, so the job cannot be saved. Everything you typed is kept.",
+  "lapTypeMyself": "Type brand and model myself",
+  "lapWait": "Wait here",
+  "lapPhoneWorks": "Phone works",
+  "lapDraftChecking": "Laptop checking",
+  "lapNotYet": "Phone not read yet",
+  "lapIsRead": "{name}’s phone is read",
+  "@lapIsRead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lapIsReadNoName": "The phone is read"
 }

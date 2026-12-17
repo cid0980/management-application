@@ -48,6 +48,9 @@ import '../../../domain/service/order_validation.dart';
 import '../../../domain/service/repair_history.dart';
 import '../../../domain/service/service_order.dart';
 import 'hand_over_page.dart';
+import 'intake_parts.dart';
+import 'missing_details.dart';
+import '../../../domain/service/intake_condition.dart';
 import 'technician_picker.dart';
 import 'service_form_sheet.dart';
 import '../../../l10n/l10n.dart';
@@ -129,7 +132,12 @@ class ServiceDetailScreen extends StatelessWidget {
           const SizedBox(height: 4),
           // The shop's own phone: the way back to it, in view.
           if (order.isShopStock) _StockPhoneCard(order: order),
+          // It came in dead: what is still not known about it.
+          if (!order.closed && missingDetails(order).isNotEmpty)
+            MissingDetailsLine(order: order),
           _WhereCard(order: order),
+          if (!order.closed && isUntestable(order.condition))
+            FoundAfterCard(order: order, messageOf: serviceCustomerMessage),
           // Near the top, where it is seen: how far the checks are, and the
           // way into the hand-over page.
           _ChecklistCard(order: order, items: items, check: check),
@@ -171,7 +179,11 @@ class ServiceDetailScreen extends StatelessWidget {
                 : 'IMEI ${order.imei}',
             child: FactBlock(l10n.device, icon: SolarIconsOutline.smartphone, {
               l10n.brand: order.brand,
-              l10n.model: order.model,
+              l10n.model: order.model.isEmpty && order.modelNotSure
+                  ? l10n.repNotSure
+                  : order.model,
+              if (order.condition.isNotEmpty)
+                l10n.repCameInAs: conditionLabel(context, order.condition),
               'IMEI': order.imei.isEmpty ? l10n.notRecorded : order.imei,
               l10n.leftWithIt: order.accessories.isEmpty
                   ? l10n.nothingValue
@@ -351,6 +363,10 @@ Future<void> _setRepairStatus(
   required bool isAdmin,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
+  if (status == kReadyStatus) {
+    final go = await askBeforeReady(context, order);
+    if (!go || !context.mounted) return;
+  }
   try {
     await context.read<ServiceRepository>().setStatus(
       order.id,
@@ -2254,7 +2270,16 @@ class _Header extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          SummaryTitle(order.device.isEmpty ? order.title : order.device),
+          SummaryTitle(
+            order.modelNotSure && order.model.isEmpty
+                ? [
+                    order.device,
+                    l10n.repModelNotSure,
+                  ].where((p) => p.isNotEmpty).join(' · ')
+                : order.device.isEmpty
+                ? order.title
+                : order.device,
+          ),
           if (order.complaints.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
