@@ -2930,5 +2930,19 @@
   "taskDoneBy": "{name} ने किया",
   "areaExpenses": "खर्चे",
   "areaSupplierPurchases": "सप्लायर से खरीद",
-  "idDetailsAddLine": "कार्ड की जानकारी लिखें (हर लाइन में एक)"
+  "idDetailsAddLine": "कार्ड की जानकारी लिखें (हर लाइन में एक)",
+  "technicianOutside": "बाहरी: {name}",
+  "outsideLabourAddPerson": "बाहरी व्यक्ति जोड़ें",
+  "outsideLabourPhoneOf": "{name} का नंबर",
+  "outsideLabourNotCosted": "जिन कामों की रकम अभी नहीं लिखी: {count}",
+  "outsideLabourNoAmount": "रकम अभी नहीं",
+  "reportProfitToday": "आज का मुनाफ़ा",
+  "reportProfitTitle": "इस अवधि का मुनाफ़ा",
+  "reportProfitRepairs": "लौटाई गई रिपेयर ({count})",
+  "reportProfitPhones": "बिके पुराने फ़ोन ({count})",
+  "reportProfitProducts": "बिके सामान",
+  "reportProfitExpenses": "घटाए गए खर्च",
+  "reportProfitNote": "जो लिया उसमें से उसकी लागत घटाकर, फिर खर्च घटाए गए। खरीदे फ़ोन और सप्लायर के बिल तब गिने जाते हैं जब वह फ़ोन या सामान बिकता है।",
+  "reportProfitEstimate": "कुछ पुराने बिलों में लागत मूल्य नहीं था, इसलिए उनके लिए आज का लागत मूल्य लिया गया।",
+  "staffOpenRepairs": "खुली रिपेयर: {count}"
 }

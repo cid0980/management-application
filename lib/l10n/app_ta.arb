@@ -2930,5 +2930,19 @@
   "taskDoneBy": "{name} செய்தார்",
   "areaExpenses": "செலவுகள்",
   "areaSupplierPurchases": "சப்ளையர் கொள்முதல்கள்",
-  "idDetailsAddLine": "அட்டையில் உள்ள விவரத்தை தட்டச்சு செய்யவும் (ஒரு வரிக்கு ஒன்று)"
+  "idDetailsAddLine": "அட்டையில் உள்ள விவரத்தை தட்டச்சு செய்யவும் (ஒரு வரிக்கு ஒன்று)",
+  "technicianOutside": "வெளியாள்: {name}",
+  "outsideLabourAddPerson": "வெளியாளைச் சேர்க்கவும்",
+  "outsideLabourPhoneOf": "{name} எண்",
+  "outsideLabourNotCosted": "தொகை இன்னும் எழுதாத வேலைகள்: {count}",
+  "outsideLabourNoAmount": "தொகை இன்னும் இல்லை",
+  "reportProfitToday": "இன்றைய லாபம்",
+  "reportProfitTitle": "இந்தக் காலத்தின் லாபம்",
+  "reportProfitRepairs": "திருப்பிக் கொடுத்த பழுதுகள் ({count})",
+  "reportProfitPhones": "விற்ற பழைய போன்கள் ({count})",
+  "reportProfitProducts": "விற்ற பொருட்கள்",
+  "reportProfitExpenses": "கழித்த செலவுகள்",
+  "reportProfitNote": "வசூலித்ததிலிருந்து அதன் செலவைக் கழித்து, பிறகு செலவுகளைக் கழித்தது. வாங்கிய போன்களும் சப்ளையர் பில்களும் அந்த போன் அல்லது பொருள் விற்கும்போது கணக்கில் வரும்.",
+  "reportProfitEstimate": "சில பழைய பில்களில் அடக்க விலை சேமிக்கப்படவில்லை, அதனால் இன்றைய அடக்க விலை பயன்படுத்தப்பட்டது.",
+  "staffOpenRepairs": "திறந்த பழுதுகள்: {count}"
 }

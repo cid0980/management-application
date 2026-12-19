@@ -10283,4 +10283,58 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get idDetailsAddLine => 'कार्ड की जानकारी लिखें (हर लाइन में एक)';
+
+  @override
+  String technicianOutside(String name) {
+    return 'बाहरी: $name';
+  }
+
+  @override
+  String get outsideLabourAddPerson => 'बाहरी व्यक्ति जोड़ें';
+
+  @override
+  String outsideLabourPhoneOf(String name) {
+    return '$name का नंबर';
+  }
+
+  @override
+  String outsideLabourNotCosted(String count) {
+    return 'जिन कामों की रकम अभी नहीं लिखी: $count';
+  }
+
+  @override
+  String get outsideLabourNoAmount => 'रकम अभी नहीं';
+
+  @override
+  String get reportProfitToday => 'आज का मुनाफ़ा';
+
+  @override
+  String get reportProfitTitle => 'इस अवधि का मुनाफ़ा';
+
+  @override
+  String reportProfitRepairs(String count) {
+    return 'लौटाई गई रिपेयर ($count)';
+  }
+
+  @override
+  String reportProfitPhones(String count) {
+    return 'बिके पुराने फ़ोन ($count)';
+  }
+
+  @override
+  String get reportProfitProducts => 'बिके सामान';
+
+  @override
+  String get reportProfitExpenses => 'घटाए गए खर्च';
+
+  @override
+  String get reportProfitNote => 'जो लिया उसमें से उसकी लागत घटाकर, फिर खर्च घटाए गए। खरीदे फ़ोन और सप्लायर के बिल तब गिने जाते हैं जब वह फ़ोन या सामान बिकता है।';
+
+  @override
+  String get reportProfitEstimate => 'कुछ पुराने बिलों में लागत मूल्य नहीं था, इसलिए उनके लिए आज का लागत मूल्य लिया गया।';
+
+  @override
+  String staffOpenRepairs(String count) {
+    return 'खुली रिपेयर: $count';
+  }
 }

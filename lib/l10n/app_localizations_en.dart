@@ -10520,4 +10520,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get idDetailsAddLine => 'Type a detail from the card (one per line)';
+
+  @override
+  String technicianOutside(String name) {
+    return 'Outside: $name';
+  }
+
+  @override
+  String get outsideLabourAddPerson => 'Add an outside person';
+
+  @override
+  String outsideLabourPhoneOf(String name) {
+    return '$name\'s number';
+  }
+
+  @override
+  String outsideLabourNotCosted(String count) {
+    return 'Jobs with no amount typed yet: $count';
+  }
+
+  @override
+  String get outsideLabourNoAmount => 'No amount yet';
+
+  @override
+  String get reportProfitToday => 'Today\'s profit';
+
+  @override
+  String get reportProfitTitle => 'Profit for this period';
+
+  @override
+  String reportProfitRepairs(String count) {
+    return 'Repairs handed back ($count)';
+  }
+
+  @override
+  String reportProfitPhones(String count) {
+    return 'Second-hand phones sold ($count)';
+  }
+
+  @override
+  String get reportProfitProducts => 'Products sold';
+
+  @override
+  String get reportProfitExpenses => 'Expenses taken off';
+
+  @override
+  String get reportProfitNote => 'What was charged less what it cost, then expenses taken off. Phones bought and supplier bills count when the phone or product is sold.';
+
+  @override
+  String get reportProfitEstimate => 'Some older bills had no cost price saved, so today\'s cost price was used for them.';
+
+  @override
+  String staffOpenRepairs(String count) {
+    return 'Open repairs: $count';
+  }
 }

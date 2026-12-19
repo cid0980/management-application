@@ -17708,6 +17708,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type a detail from the card (one per line)'**
   String get idDetailsAddLine;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Outside: {name}'**
+  String technicianOutside(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add an outside person'**
+  String get outsideLabourAddPerson;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'s number'**
+  String outsideLabourPhoneOf(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs with no amount typed yet: {count}'**
+  String outsideLabourNotCosted(String count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No amount yet'**
+  String get outsideLabourNoAmount;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Today's profit'**
+  String get reportProfitToday;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Profit for this period'**
+  String get reportProfitTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs handed back ({count})'**
+  String reportProfitRepairs(String count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Second-hand phones sold ({count})'**
+  String reportProfitPhones(String count);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Products sold'**
+  String get reportProfitProducts;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses taken off'**
+  String get reportProfitExpenses;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'What was charged less what it cost, then expenses taken off. Phones bought and supplier bills count when the phone or product is sold.'**
+  String get reportProfitNote;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Some older bills had no cost price saved, so today's cost price was used for them.'**
+  String get reportProfitEstimate;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open repairs: {count}'**
+  String staffOpenRepairs(String count);
 }
 
 class _AppLocalizationsDelegate

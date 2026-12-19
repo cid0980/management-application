@@ -10447,4 +10447,58 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get idDetailsAddLine => 'அட்டையில் உள்ள விவரத்தை தட்டச்சு செய்யவும் (ஒரு வரிக்கு ஒன்று)';
+
+  @override
+  String technicianOutside(String name) {
+    return 'வெளியாள்: $name';
+  }
+
+  @override
+  String get outsideLabourAddPerson => 'வெளியாளைச் சேர்க்கவும்';
+
+  @override
+  String outsideLabourPhoneOf(String name) {
+    return '$name எண்';
+  }
+
+  @override
+  String outsideLabourNotCosted(String count) {
+    return 'தொகை இன்னும் எழுதாத வேலைகள்: $count';
+  }
+
+  @override
+  String get outsideLabourNoAmount => 'தொகை இன்னும் இல்லை';
+
+  @override
+  String get reportProfitToday => 'இன்றைய லாபம்';
+
+  @override
+  String get reportProfitTitle => 'இந்தக் காலத்தின் லாபம்';
+
+  @override
+  String reportProfitRepairs(String count) {
+    return 'திருப்பிக் கொடுத்த பழுதுகள் ($count)';
+  }
+
+  @override
+  String reportProfitPhones(String count) {
+    return 'விற்ற பழைய போன்கள் ($count)';
+  }
+
+  @override
+  String get reportProfitProducts => 'விற்ற பொருட்கள்';
+
+  @override
+  String get reportProfitExpenses => 'கழித்த செலவுகள்';
+
+  @override
+  String get reportProfitNote => 'வசூலித்ததிலிருந்து அதன் செலவைக் கழித்து, பிறகு செலவுகளைக் கழித்தது. வாங்கிய போன்களும் சப்ளையர் பில்களும் அந்த போன் அல்லது பொருள் விற்கும்போது கணக்கில் வரும்.';
+
+  @override
+  String get reportProfitEstimate => 'சில பழைய பில்களில் அடக்க விலை சேமிக்கப்படவில்லை, அதனால் இன்றைய அடக்க விலை பயன்படுத்தப்பட்டது.';
+
+  @override
+  String staffOpenRepairs(String count) {
+    return 'திறந்த பழுதுகள்: $count';
+  }
 }

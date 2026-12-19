@@ -11468,5 +11468,91 @@
   "idDetailsAddLine": "Type a detail from the card (one per line)",
   "@idDetailsAddLine": {
     "description": "UI text"
+  },
+  "technicianOutside": "Outside: {name}",
+  "@technicianOutside": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideLabourAddPerson": "Add an outside person",
+  "@outsideLabourAddPerson": {
+    "description": "UI text"
+  },
+  "outsideLabourPhoneOf": "{name}'s number",
+  "@outsideLabourPhoneOf": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideLabourNotCosted": "Jobs with no amount typed yet: {count}",
+  "@outsideLabourNotCosted": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideLabourNoAmount": "No amount yet",
+  "@outsideLabourNoAmount": {
+    "description": "UI text"
+  },
+  "reportProfitToday": "Today's profit",
+  "@reportProfitToday": {
+    "description": "UI text"
+  },
+  "reportProfitTitle": "Profit for this period",
+  "@reportProfitTitle": {
+    "description": "UI text"
+  },
+  "reportProfitRepairs": "Repairs handed back ({count})",
+  "@reportProfitRepairs": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reportProfitPhones": "Second-hand phones sold ({count})",
+  "@reportProfitPhones": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reportProfitProducts": "Products sold",
+  "@reportProfitProducts": {
+    "description": "UI text"
+  },
+  "reportProfitExpenses": "Expenses taken off",
+  "@reportProfitExpenses": {
+    "description": "UI text"
+  },
+  "reportProfitNote": "What was charged less what it cost, then expenses taken off. Phones bought and supplier bills count when the phone or product is sold.",
+  "@reportProfitNote": {
+    "description": "UI text"
+  },
+  "reportProfitEstimate": "Some older bills had no cost price saved, so today's cost price was used for them.",
+  "@reportProfitEstimate": {
+    "description": "UI text"
+  },
+  "staffOpenRepairs": "Open repairs: {count}",
+  "@staffOpenRepairs": {
+    "description": "UI text",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   }
 }
