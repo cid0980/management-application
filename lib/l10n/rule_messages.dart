@@ -13,6 +13,43 @@ library;
 import 'package:flutter/widgets.dart';
 
 const Map<String, (String, String)> kRuleTranslations = {
+  // Without internet (data/offline_write.dart, data/shop_photos.dart,
+  // domain/customers/wallet.dart).
+  'This payment clears what is owed, so it needs internet. '
+      'Take it when the phone is back online, or take part of it now.': (
+    'இந்தப் பணம் நிலுவையை முழுவதும் தீர்க்கிறது, அதனால் இணையம் தேவை. '
+        'போன் மீண்டும் இணையத்தில் வந்ததும் பெறுங்கள், அல்லது இப்போது ஒரு பகுதியை மட்டும் பெறுங்கள்.',
+    'यह भुगतान पूरा बकाया चुका देता है, इसलिए इसके लिए इंटरनेट चाहिए। '
+        'फ़ोन के फिर ऑनलाइन होने पर लें, या अभी इसका कुछ हिस्सा लें।',
+  ),
+  'Selling stock needs internet, so two phones cannot sell the same item. '
+      'Try again when the phone is back online.': (
+    'ஒரே பொருளை இரண்டு போன்கள் விற்காமல் இருக்க, விற்பனைக்கு இணையம் தேவை. '
+        'போன் மீண்டும் இணையத்தில் வந்ததும் முயற்சிக்கவும்.',
+    'स्टॉक बेचने के लिए इंटरनेट चाहिए, ताकि दो फ़ोन एक ही चीज़ न बेच दें। '
+        'फ़ोन के फिर ऑनलाइन होने पर कोशिश करें।',
+  ),
+  'This phone has no label numbers kept for printing offline. '
+      'Try again when the phone is back online.': (
+    'இணையம் இல்லாமல் அச்சிட இந்த போனில் லேபிள் எண்கள் இல்லை. '
+        'போன் மீண்டும் இணையத்தில் வந்ததும் முயற்சிக்கவும்.',
+    'बिना इंटरनेट छापने के लिए इस फ़ोन में लेबल नंबर नहीं बचे हैं। '
+        'फ़ोन के फिर ऑनलाइन होने पर कोशिश करें।',
+  ),
+  "Money from the customer's wallet needs internet. "
+      'Try again when the phone is back online.': (
+    'வாடிக்கையாளரின் வாலட்டிலிருந்து பணம் எடுக்க இணையம் தேவை. '
+        'போன் மீண்டும் இணையத்தில் வந்ததும் முயற்சிக்கவும்.',
+    'ग्राहक के वॉलेट से पैसे लेने के लिए इंटरनेट चाहिए। '
+        'फ़ोन के फिर ऑनलाइन होने पर कोशिश करें।',
+  ),
+  'This photo is still on the phone that took it. '
+      'It shows here once that phone is online.': (
+    'இந்தப் புகைப்படம் அதை எடுத்த போனில் இன்னும் உள்ளது. '
+        'அந்த போன் இணையத்தில் வந்ததும் இங்கே தெரியும்.',
+    'यह फ़ोटो अभी उसी फ़ोन में है जिससे ली गई थी। '
+        'वह फ़ोन ऑनलाइन होते ही यहाँ दिखेगी।',
+  ),
   'An Aadhaar number is exactly 12 digits': (
     'ஆதார் எண் சரியாக 12 இலக்கங்கள்',
     'आधार नंबर ठीक 12 अंकों का होता है',

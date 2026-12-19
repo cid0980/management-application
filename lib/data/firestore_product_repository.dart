@@ -41,6 +41,7 @@ import '../domain/products/stock_level.dart';
 import '../domain/products/stock_movement.dart';
 import 'delta_sync.dart';
 import 'firestore_errors.dart';
+import 'offline_write.dart';
 import 'firestore_paths.dart';
 import 'product_repository.dart';
 
@@ -197,6 +198,30 @@ class FirestoreProductStore extends ChangeNotifier
   @override
   Future<Product> attachLabel(String id, int number) async {
     final ref = scope.products.doc(id);
+    return onlineOrOffline(
+      online: () => _attachLabelOnline(id, ref, number),
+      offline: () async {
+        final data = await cachedData(ref);
+        if (data == null) throw NoSuchProduct(id);
+        final product = Product.fromMap(id, data);
+        if (product.labelNumber != null) return product;
+        final updatedAt = DateTime.now();
+        await localWrite(
+          ref.update({
+            'labelNumber': number,
+            'updatedAt': updatedAt.toIso8601String(),
+          }),
+        );
+        return product.copyWith(labelNumber: number, updatedAt: updatedAt);
+      },
+    );
+  }
+
+  Future<Product> _attachLabelOnline(
+    String id,
+    DocumentReference<Map<String, dynamic>> ref,
+    int number,
+  ) {
     return scope.firestore.runTransaction<Product>((transaction) async {
       final snapshot = await transaction.get(ref);
       if (!snapshot.exists) throw NoSuchProduct(id);
@@ -246,6 +271,64 @@ class FirestoreProductStore extends ChangeNotifier
     StockRefusal? refusalWhenNoMovement,
   }) {
     final ref = scope.products.doc(id);
+    return onlineOrOffline(
+      online: () => _transactMoveOnline(id, ref, build, refusalWhenNoMovement),
+      offline: () async {
+        final data = await cachedData(ref);
+        if (data == null) throw const NeedsInternet(kErrNoInternet);
+        final product = Product.fromMap(id, data);
+        final movement = build(product.stockCount);
+        if (movement == null) {
+          return refusalWhenNoMovement == null
+              ? StockMoveResult.allowed(product.stockCount)
+              : StockMoveResult.refused(
+                  refusalWhenNoMovement,
+                  product.stockCount,
+                );
+        }
+        // Selling waits for internet (owner's choice, offline_write.dart): two
+        // phones offline could both sell the last piece. A bill does its
+        // selling once it is online anyway (pending_bills.dart).
+        if (movement.kind == StockMoveKind.sold) {
+          throw const NeedsInternet(kNeedsInternetSale);
+        }
+        final result = applyStockMove(product.stockCount, movement);
+        if (!result.allowed) return result;
+        // The change, not the count: stock moved on another phone meanwhile
+        // still adds up when both reach the server.
+        final batch = scope.firestore.batch()
+          ..update(ref, {
+            'stockCount': FieldValue.increment(
+              result.newCount - product.stockCount,
+            ),
+            'updatedAt': DateTime.now().toIso8601String(),
+          })
+          ..set(scope.stockMovements(id).doc(), _stamped(movement).toMap());
+        await localWrite(batch.commit());
+        return result;
+      },
+    );
+  }
+
+  StockMovement _stamped(StockMovement movement) => StockMovement(
+    kind: movement.kind,
+    quantity: movement.quantity,
+    reason: movement.reason,
+    reference: movement.reference,
+    at: movement.at ?? DateTime.now(),
+    // Every row says who (report 2 #13): a bill or a repair part moves
+    // stock without naming anybody, so whoever is signed in did it.
+    by: (movement.by ?? '').isNotEmpty
+        ? movement.by
+        : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
+  );
+
+  Future<StockMoveResult> _transactMoveOnline(
+    String id,
+    DocumentReference<Map<String, dynamic>> ref,
+    StockMovement? Function(int count) build,
+    StockRefusal? refusalWhenNoMovement,
+  ) {
     return scope.firestore.runTransaction<StockMoveResult>((transaction) async {
       final snapshot = await transaction.get(ref);
       if (!snapshot.exists) throw NoSuchProduct(id);
@@ -282,18 +365,7 @@ class FirestoreProductStore extends ChangeNotifier
       // A refusal writes nothing at all — no count, no history line.
       if (!result.allowed) return result;
 
-      final stamped = StockMovement(
-        kind: movement.kind,
-        quantity: movement.quantity,
-        reason: movement.reason,
-        reference: movement.reference,
-        at: movement.at ?? DateTime.now(),
-        // Every row says who (report 2 #13): a bill or a repair part moves
-        // stock without naming anybody, so whoever is signed in did it.
-        by: (movement.by ?? '').isNotEmpty
-            ? movement.by
-            : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
-      );
+      final stamped = _stamped(movement);
 
       transaction.update(ref, {
         'stockCount': result.newCount,

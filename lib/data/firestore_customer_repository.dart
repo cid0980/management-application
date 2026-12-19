@@ -38,6 +38,7 @@ import '../domain/customers/customer.dart';
 import '../domain/customers/wallet.dart';
 import 'customer_repository.dart';
 import 'firestore_errors.dart';
+import 'offline_write.dart';
 import 'firestore_paths.dart';
 
 class FirestoreCustomerStore extends ChangeNotifier
@@ -251,6 +252,61 @@ class FirestoreCustomerStore extends ChangeNotifier
     final ref = scope.customers.doc(id);
     final moveRef = scope.walletMoves(id).doc();
 
+    return onlineOrOffline(
+      online: () => _moveWalletOnline(id, ref, moveRef, move),
+      offline: () => _moveWalletOffline(id, ref, moveRef, move),
+    );
+  }
+
+  /// Without internet: money in is added on this phone and sent later (as
+  /// an increment, so two phones adding both count). Money out waits for
+  /// internet: two phones could both spend the same balance.
+  Future<WalletMoveResult> _moveWalletOffline(
+    String id,
+    DocumentReference<Map<String, dynamic>> ref,
+    DocumentReference<Map<String, dynamic>> moveRef,
+    WalletMove move,
+  ) async {
+    final data = await cachedData(ref);
+    if (data == null) throw const NeedsInternet(kErrNoInternet);
+    final customer = Customer.fromMap(id, data);
+    final result = applyMove(customer.walletBalance, move);
+    if (!result.allowed) return result;
+    if (move.kind == WalletMoveKind.debit) {
+      return WalletMoveResult.refused(
+        WalletRefusal.needsInternet,
+        customer.walletBalance,
+      );
+    }
+    final batch = scope.firestore.batch()
+      ..update(ref, {
+        'walletBalance': FieldValue.increment(move.amount),
+        'updatedAt': DateTime.now().toIso8601String(),
+      })
+      ..set(moveRef, _stamped(move).toMap());
+    await localWrite(batch.commit());
+    return result;
+  }
+
+  WalletMove _stamped(WalletMove move) => WalletMove(
+    kind: move.kind,
+    amount: move.amount,
+    reason: move.reason,
+    reference: move.reference,
+    at: move.at ?? DateTime.now(),
+    // Who did it, on every line (report 2 #13): a bill moving points
+    // names nobody, so whoever is signed in did it.
+    by: (move.by ?? '').isNotEmpty
+        ? move.by
+        : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
+  );
+
+  Future<WalletMoveResult> _moveWalletOnline(
+    String id,
+    DocumentReference<Map<String, dynamic>> ref,
+    DocumentReference<Map<String, dynamic>> moveRef,
+    WalletMove move,
+  ) {
     return scope.firestore.runTransaction<WalletMoveResult>((
       transaction,
     ) async {
@@ -265,18 +321,7 @@ class FirestoreCustomerStore extends ChangeNotifier
       // line, because nothing happened.
       if (!result.allowed) return result;
 
-      final stamped = WalletMove(
-        kind: move.kind,
-        amount: move.amount,
-        reason: move.reason,
-        reference: move.reference,
-        at: move.at ?? DateTime.now(),
-        // Who did it, on every line (report 2 #13): a bill moving points
-        // names nobody, so whoever is signed in did it.
-        by: (move.by ?? '').isNotEmpty
-            ? move.by
-            : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
-      );
+      final stamped = _stamped(move);
 
       transaction.update(ref, {
         'walletBalance': result.newBalance,
