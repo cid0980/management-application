@@ -193,4 +193,114 @@ void main() {
     );
     expect(d.toMap()['sellerIdProof'], 'Aadhaar 123456789012');
   });
+
+  group("an existing customer's ID changed in a form is saved", () {
+    const ravi = Customer(
+      id: 'c1',
+      name: 'Ravi',
+      phone: '9876543210',
+      idType: 'PAN',
+      idNumber: 'ABCDE1234F',
+      idDetails: 'Name: Ravi\nDate of birth: 01/01/1990',
+      idPhotos: ['fs://shop/id/1.jpg'],
+    );
+
+    test('a new number and kind replace the old ones', () async {
+      final book = InMemoryCustomerStore(seed: const [ravi]);
+      await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        idType: 'Aadhaar',
+        idNumber: '123456789012',
+        replaceId: true,
+      );
+      final who = book.byId('c1')!;
+      expect(who.idType, 'Aadhaar');
+      expect(who.idNumber, '123456789012');
+      // Not asked about here: the card's words and photos stay.
+      expect(who.idDetails, ravi.idDetails);
+      expect(who.idPhotos, ravi.idPhotos);
+    });
+
+    test('changed card words replace the old ones', () async {
+      final book = InMemoryCustomerStore(seed: const [ravi]);
+      await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        idDetails: 'Name: Ravi Kumar',
+        replaceIdDetails: true,
+      );
+      final who = book.byId('c1')!;
+      expect(who.idDetails, 'Name: Ravi Kumar');
+      expect(who.idNumber, 'ABCDE1234F');
+    });
+
+    test('an emptied ID box clears the ID on their record', () async {
+      final book = InMemoryCustomerStore(seed: const [ravi]);
+      await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        replaceId: true,
+        replaceIdDetails: true,
+        idPhotos: const [],
+      );
+      final who = book.byId('c1')!;
+      expect(who.idType, isEmpty);
+      expect(who.idNumber, isEmpty);
+      expect(who.idDetails, isEmpty);
+      expect(who.idPhotos, isEmpty);
+      // Written, not left out, so a merged save clears them too.
+      expect(who.toMap()['idNumber'], '');
+      expect(who.toMap()['idDetails'], '');
+      expect(who.toMap()['idPhotos'], isEmpty);
+    });
+
+    test('ID photos given replace the old ones', () async {
+      final book = InMemoryCustomerStore(seed: const [ravi]);
+      await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        idPhotos: const ['fs://shop/id/2.jpg', ' ', 'fs://shop/id/3.jpg'],
+      );
+      expect(book.byId('c1')!.idPhotos, [
+        'fs://shop/id/2.jpg',
+        'fs://shop/id/3.jpg',
+      ]);
+    });
+
+    test('without replace, empty boxes leave the ID alone', () async {
+      final book = InMemoryCustomerStore(seed: const [ravi]);
+      final filed = await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        idType: '',
+        idNumber: '',
+        idDetails: '',
+      );
+      expect(filed, isNull);
+      final who = book.byId('c1')!;
+      expect(who.idNumber, 'ABCDE1234F');
+      expect(who.idDetails, ravi.idDetails);
+    });
+
+    test('the same ID again writes nothing', () async {
+      final book = InMemoryCustomerStore(seed: const [ravi]);
+      final filed = await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        idType: 'PAN',
+        idNumber: 'ABCDE1234F',
+        idDetails: ravi.idDetails,
+        replaceId: true,
+        replaceIdDetails: true,
+      );
+      expect(filed, isNull);
+    });
+  });
 }

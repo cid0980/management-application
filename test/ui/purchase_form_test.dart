@@ -774,6 +774,50 @@ void main() {
       expect(find.text('From your customers'), findsOneWidget);
     });
 
+    testWidgets('an ID cleared with Edit stays cleared when the purchase '
+        'is saved', (tester) async {
+      final store = await pumpForm(tester);
+      await tapKey(tester, 'intake-works');
+      await pickSeller(tester, 'rames', 'c-ramesh');
+      await tapKey(tester, 'edit-seller');
+      final number = find.descendant(
+        of: find.byType(CustomerForm),
+        matching: find.byKey(const Key('customer-id')),
+      );
+      await tester.enterText(number, '');
+      await tester.pumpAndSettle();
+      // The kind tapped again is no kind.
+      await tester.tap(find.byKey(const Key('customer-id-type-Aadhaar')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CustomerForm),
+          matching: find.widgetWithText(FilledButton, 'Save'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(lastCustomers.byId('c-ramesh')!.idNumber, isEmpty);
+
+      await fill(tester, 'brand', 'Vivo');
+      await fill(tester, 'model', 'Y21');
+      await fill(tester, 'ram', '4GB');
+      await fill(tester, 'rom', '64GB');
+      await fill(tester, 'imei', '490154203237518');
+      await fill(tester, 'purchasePrice', '4000');
+      await fill(tester, 'askingPrice', '6000');
+      await tapKey(tester, 'photo-front');
+      await sign(tester);
+      await tapText(tester, 'Save');
+      await tester.pumpAndSettle();
+
+      // The purchase does not keep the old number, and does not write it
+      // back over the edit.
+      expect(store.devices.single.sellerIdProof, isEmpty);
+      final who = lastCustomers.byId('c-ramesh')!;
+      expect(who.idType, isEmpty);
+      expect(who.idNumber, isEmpty);
+    });
+
     testWidgets('a seller typed in, not picked, has no Edit', (tester) async {
       await pumpForm(tester);
       await fill(tester, 'sellerSearch', 'Anbu');

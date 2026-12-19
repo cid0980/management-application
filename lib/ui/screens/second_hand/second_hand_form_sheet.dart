@@ -599,6 +599,15 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// purchase is saved. Gone with "Change", so the next seller does not
   /// inherit it.
   String _scannedIdText = '';
+
+  /// The seller's ID ("Aadhaar 1234...") and card words as their customer
+  /// record had them when they were picked, or came back from Edit. What
+  /// differs at save was changed in this form, and goes on their record as
+  /// typed, an emptied box too. Null: not loaded from their record here
+  /// (an older purchase opened again, a draft), and then only a value
+  /// typed is added to the record, as before.
+  String? _idFromRecord;
+  String? _detailsFromRecord;
   DateTime _purchasedAt = _today();
   ValidationResult _result = const ValidationResult({}, {});
   bool _submitted = false;
@@ -879,6 +888,9 @@ class _PurchaseFormState extends State<PurchaseForm>
         customer.idNumber,
       ].where((p) => p.isNotEmpty).join(' ');
     }
+    if (customer.idDetails.isNotEmpty) _scannedIdText = customer.idDetails;
+    _idFromRecord = joinIdProof(customer.idType, customer.idNumber);
+    _detailsFromRecord = customer.idDetails;
     _fillIdFromEarlier(customer);
   }
 
@@ -1390,6 +1402,20 @@ class _PurchaseFormState extends State<PurchaseForm>
     // the next form that finds them already has it. After the save; nothing
     // waits on it.
     final sellerId = splitIdProof(device.sellerIdProof, kIdTypes);
+    // Changed here, on a seller picked from the customers: their record
+    // takes it as typed (an emptied box clears it). Otherwise a value typed
+    // is added and nothing is cleared.
+    final picked = (device.sellerCustomerId ?? '').isNotEmpty;
+    final idFromRecord = _idFromRecord;
+    final detailsFromRecord = _detailsFromRecord;
+    final idChanged =
+        picked &&
+        idFromRecord != null &&
+        device.sellerIdProof.trim() != idFromRecord.trim();
+    final detailsChanged =
+        picked &&
+        detailsFromRecord != null &&
+        _scannedIdText.trim() != detailsFromRecord.trim();
     if (book != null) {
       unawaited(() async {
         final filed = await fileCustomer(
@@ -1403,6 +1429,8 @@ class _PurchaseFormState extends State<PurchaseForm>
           idType: sellerId.type,
           idNumber: sellerId.number,
           idDetails: _scannedIdText,
+          replaceId: idChanged,
+          replaceIdDetails: detailsChanged,
         );
         // A seller typed rather than picked: the phone is linked to the
         // customer record they were filed as (or already had), so the phone
@@ -2152,7 +2180,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     final id = _sellerCustomerId;
     final who = id == null ? null : book?.byId(id);
     if (book != null && who != null) {
-      await guardSave(
+      final saved = await guardSave(
         context,
         () => book.save(
           who.copyWith(
@@ -2162,7 +2190,12 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         ),
       );
+      if (saved != null) {
+        _idFromRecord = joinIdProof(saved.idType, saved.idNumber);
+        _detailsFromRecord = saved.idDetails;
+      }
     }
+    if (!mounted) return;
     _recompute();
   }
 
@@ -2175,6 +2208,16 @@ class _PurchaseFormState extends State<PurchaseForm>
     final saved = await openCustomerSheet(context, existing: who);
     if (saved == null || !mounted) return;
     _pickCustomer(saved);
+    // What Edit saved is their ID now, an emptied one too: the purchase
+    // must not keep the old number or card words and write them back over
+    // the edit when it is saved.
+    setState(() {
+      _c['sellerIdProof']!.text = joinIdProof(saved.idType, saved.idNumber);
+      _scannedIdText = saved.idDetails;
+      _idFromRecord = joinIdProof(saved.idType, saved.idNumber);
+      _detailsFromRecord = saved.idDetails;
+    });
+    _recompute();
   }
 
   void _clearSeller() {
@@ -2182,6 +2225,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     setState(() {
       _sellerCustomerId = null;
       _scannedIdText = '';
+      _idFromRecord = null;
+      _detailsFromRecord = null;
       _sellerQuery.clear();
       _c['sellerName']!.clear();
       _c['sellerPhone']!.clear();
@@ -2206,6 +2251,10 @@ class _PurchaseFormState extends State<PurchaseForm>
         c.idNumber,
       ].where((p) => p.isNotEmpty).join(' ');
     }
+    // The card's words on their record come too, to check or correct here.
+    if (c.idDetails.isNotEmpty) _scannedIdText = c.idDetails;
+    _idFromRecord = joinIdProof(c.idType, c.idNumber);
+    _detailsFromRecord = c.idDetails;
     _fillIdFromEarlier(c);
     FocusScope.of(context).unfocus();
     _recompute();

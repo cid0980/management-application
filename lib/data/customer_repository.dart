@@ -234,6 +234,14 @@ List<Customer> _seedRecords() {
 ///
 /// [altPhone], when given (a seller's second number), goes on a new record,
 /// and on a known one that has no second number yet.
+///
+/// An empty [idType] / [idNumber] / [idDetails] means "not asked here" and
+/// leaves what the record has, because most forms have no ID box at all.
+/// A form whose ID box was loaded from the customer and then changed passes
+/// [replaceId] (the kind and the number) and/or [replaceIdDetails] (the
+/// card's words): the values are then written exactly as given, and an
+/// emptied box clears the record's value too. [idPhotos], when not null,
+/// replaces the record's ID card photos.
 Future<Customer?> fileCustomer(
   CustomerRepository repo, {
   required String name,
@@ -243,6 +251,9 @@ Future<Customer?> fileCustomer(
   String idNumber = '',
   String idDetails = '',
   String altPhone = '',
+  bool replaceId = false,
+  bool replaceIdDetails = false,
+  List<String>? idPhotos,
 }) async {
   Customer withAlt(Customer c) {
     final alt = normalizePhone(altPhone);
@@ -255,18 +266,46 @@ Future<Customer?> fileCustomer(
   }
 
   Customer withId(Customer c) {
-    if (idType.trim().isEmpty &&
+    final given = idPhotos;
+    final photos = given == null
+        ? c.idPhotos
+        : [
+            for (final p in given)
+              if (p.trim().isNotEmpty) p.trim(),
+          ];
+    if (!replaceId &&
+        !replaceIdDetails &&
+        given == null &&
+        idType.trim().isEmpty &&
         idNumber.trim().isEmpty &&
         idDetails.trim().isEmpty) {
       return c;
     }
-    final type = idNumber.trim().isEmpty ? c.idType : idType.trim();
-    final number = idNumber.trim().isEmpty ? c.idNumber : idNumber.trim();
-    final details = idDetails.trim().isEmpty ? c.idDetails : idDetails.trim();
-    if (type == c.idType && number == c.idNumber && details == c.idDetails) {
+    final String type;
+    final String number;
+    if (replaceId) {
+      // As typed: an emptied box clears the record's ID too.
+      number = idNumber.trim();
+      type = idType.trim();
+    } else {
+      type = idNumber.trim().isEmpty ? c.idType : idType.trim();
+      number = idNumber.trim().isEmpty ? c.idNumber : idNumber.trim();
+    }
+    final details = replaceIdDetails || idDetails.trim().isNotEmpty
+        ? idDetails.trim()
+        : c.idDetails;
+    if (type == c.idType &&
+        number == c.idNumber &&
+        details == c.idDetails &&
+        listEquals(photos, c.idPhotos)) {
       return c;
     }
-    return c.copyWith(idType: type, idNumber: number, idDetails: details);
+    return c.copyWith(
+      idType: type,
+      idNumber: number,
+      idDetails: details,
+      idPhotos: photos,
+    );
   }
 
   final now = DateTime.now();
