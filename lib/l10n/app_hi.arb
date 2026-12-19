@@ -2915,5 +2915,19 @@
   "tourBuyDraftB": "व्यस्त हैं? यहाँ बंद करें और ड्राफ़्ट में रखें पर टैप करें। ड्राफ़्ट मोबाइल पेज पर एक लाइन में रहते हैं, जितने चाहें।",
   "lockTwo": "{first} और {second}",
   "buyLockedAccounts": "{count, plural, =1{{names} साइन इन है। बेचने वाले से इसे हटाने को कहें।} other{{names} साइन इन हैं। बेचने वाले से इन्हें हटाने को कहें।}}",
-  "buyLockedFound": "मिला: {names}। पैसे देने से पहले कैसे, देखें।"
+  "buyLockedFound": "मिला: {names}। पैसे देने से पहले कैसे, देखें।",
+  "shdOpenBill": "बिल खोलें",
+  "shdOpenSupplier": "सप्लायर खोलें",
+  "shdBoughtInBy": "खरीदने वाले (दुकान)",
+  "shdLockedWhenBought": "खरीदते समय लॉक था: {names}",
+  "customerIdPhotosTitle": "पहचान-पत्र की फ़ोटो",
+  "customerIdPhotosNote": "उनके आधार या दूसरे पहचान-पत्रों की फ़ोटो। गैलरी से एक साथ कई चुनें, या कैमरा इस्तेमाल करें।",
+  "customerOwesTotal": "दुकान का {amount} बाकी है",
+  "customerRowDue": "{amount} बाकी",
+  "supplierAddPhone": "उनका नंबर जोड़ें",
+  "supplierChangePhone": "उनका नंबर बदलें",
+  "supplierProductsTitle": "इस सप्लायर के सामान",
+  "taskDoneBy": "{name} ने किया",
+  "areaExpenses": "खर्चे",
+  "areaSupplierPurchases": "सप्लायर से खरीद"
 }

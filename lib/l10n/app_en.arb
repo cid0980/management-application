@@ -11388,5 +11388,81 @@
         "type": "String"
       }
     }
+  },
+  "shdOpenBill": "Open the bill",
+  "@shdOpenBill": {
+    "description": "UI text"
+  },
+  "shdOpenSupplier": "Open the supplier",
+  "@shdOpenSupplier": {
+    "description": "UI text"
+  },
+  "shdBoughtInBy": "Bought in by",
+  "@shdBoughtInBy": {
+    "description": "UI text"
+  },
+  "shdLockedWhenBought": "Locked when bought: {names}",
+  "@shdLockedWhenBought": {
+    "description": "UI text",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "customerIdPhotosTitle": "ID photos",
+  "@customerIdPhotosTitle": {
+    "description": "UI text"
+  },
+  "customerIdPhotosNote": "Photos of their Aadhaar or other ID cards. Pick several from the gallery at once, or use the camera.",
+  "@customerIdPhotosNote": {
+    "description": "UI text"
+  },
+  "customerOwesTotal": "Owes the shop {amount}",
+  "@customerOwesTotal": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "customerRowDue": "{amount} due",
+  "@customerRowDue": {
+    "description": "UI text",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "supplierAddPhone": "Add their number",
+  "@supplierAddPhone": {
+    "description": "UI text"
+  },
+  "supplierChangePhone": "Change their number",
+  "@supplierChangePhone": {
+    "description": "UI text"
+  },
+  "supplierProductsTitle": "Products from this supplier",
+  "@supplierProductsTitle": {
+    "description": "UI text"
+  },
+  "taskDoneBy": "Done by {name}",
+  "@taskDoneBy": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "areaExpenses": "expenses",
+  "@areaExpenses": {
+    "description": "UI text"
+  },
+  "areaSupplierPurchases": "supplier purchases",
+  "@areaSupplierPurchases": {
+    "description": "UI text"
   }
 }

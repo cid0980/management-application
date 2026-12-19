@@ -10394,4 +10394,54 @@ class AppLocalizationsTa extends AppLocalizations {
   String buyLockedFound(String names) {
     return 'கண்டது: $names. பணம் கொடுக்கும் முன் எப்படி என்று பாருங்கள்.';
   }
+
+  @override
+  String get shdOpenBill => 'பில்லைத் திற';
+
+  @override
+  String get shdOpenSupplier => 'சப்ளையரைத் திற';
+
+  @override
+  String get shdBoughtInBy => 'வாங்கியவர் (கடை)';
+
+  @override
+  String shdLockedWhenBought(String names) {
+    return 'வாங்கும்போது பூட்டு இருந்தது: $names';
+  }
+
+  @override
+  String get customerIdPhotosTitle => 'அடையாள அட்டை படங்கள்';
+
+  @override
+  String get customerIdPhotosNote => 'அவர்களின் ஆதார் அல்லது பிற அடையாள அட்டைகளின் படங்கள். கேலரியிலிருந்து பலவற்றை ஒரே நேரத்தில் தேர்வு செய்யலாம், அல்லது கேமராவைப் பயன்படுத்தலாம்.';
+
+  @override
+  String customerOwesTotal(String amount) {
+    return 'கடைக்கு $amount பாக்கி';
+  }
+
+  @override
+  String customerRowDue(String amount) {
+    return '$amount பாக்கி';
+  }
+
+  @override
+  String get supplierAddPhone => 'அவர்களின் எண்ணைச் சேர்க்கவும்';
+
+  @override
+  String get supplierChangePhone => 'அவர்களின் எண்ணை மாற்றவும்';
+
+  @override
+  String get supplierProductsTitle => 'இந்த சப்ளையரிடமிருந்து வரும் பொருட்கள்';
+
+  @override
+  String taskDoneBy(String name) {
+    return '$name செய்தார்';
+  }
+
+  @override
+  String get areaExpenses => 'செலவுகள்';
+
+  @override
+  String get areaSupplierPurchases => 'சப்ளையர் கொள்முதல்கள்';
 }

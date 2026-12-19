@@ -17618,6 +17618,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Found: {names}. Tap See how before you pay.'**
   String buyLockedFound(String names);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open the bill'**
+  String get shdOpenBill;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Open the supplier'**
+  String get shdOpenSupplier;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Bought in by'**
+  String get shdBoughtInBy;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Locked when bought: {names}'**
+  String shdLockedWhenBought(String names);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'ID photos'**
+  String get customerIdPhotosTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of their Aadhaar or other ID cards. Pick several from the gallery at once, or use the camera.'**
+  String get customerIdPhotosNote;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Owes the shop {amount}'**
+  String customerOwesTotal(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due'**
+  String customerRowDue(String amount);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add their number'**
+  String get supplierAddPhone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Change their number'**
+  String get supplierChangePhone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Products from this supplier'**
+  String get supplierProductsTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Done by {name}'**
+  String taskDoneBy(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'expenses'**
+  String get areaExpenses;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'supplier purchases'**
+  String get areaSupplierPurchases;
 }
 
 class _AppLocalizationsDelegate

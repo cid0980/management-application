@@ -10230,4 +10230,54 @@ class AppLocalizationsHi extends AppLocalizations {
   String buyLockedFound(String names) {
     return 'मिला: $names। पैसे देने से पहले कैसे, देखें।';
   }
+
+  @override
+  String get shdOpenBill => 'बिल खोलें';
+
+  @override
+  String get shdOpenSupplier => 'सप्लायर खोलें';
+
+  @override
+  String get shdBoughtInBy => 'खरीदने वाले (दुकान)';
+
+  @override
+  String shdLockedWhenBought(String names) {
+    return 'खरीदते समय लॉक था: $names';
+  }
+
+  @override
+  String get customerIdPhotosTitle => 'पहचान-पत्र की फ़ोटो';
+
+  @override
+  String get customerIdPhotosNote => 'उनके आधार या दूसरे पहचान-पत्रों की फ़ोटो। गैलरी से एक साथ कई चुनें, या कैमरा इस्तेमाल करें।';
+
+  @override
+  String customerOwesTotal(String amount) {
+    return 'दुकान का $amount बाकी है';
+  }
+
+  @override
+  String customerRowDue(String amount) {
+    return '$amount बाकी';
+  }
+
+  @override
+  String get supplierAddPhone => 'उनका नंबर जोड़ें';
+
+  @override
+  String get supplierChangePhone => 'उनका नंबर बदलें';
+
+  @override
+  String get supplierProductsTitle => 'इस सप्लायर के सामान';
+
+  @override
+  String taskDoneBy(String name) {
+    return '$name ने किया';
+  }
+
+  @override
+  String get areaExpenses => 'खर्चे';
+
+  @override
+  String get areaSupplierPurchases => 'सप्लायर से खरीद';
 }

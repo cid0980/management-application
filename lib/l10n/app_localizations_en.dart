@@ -10467,4 +10467,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String buyLockedFound(String names) {
     return 'Found: $names. Tap See how before you pay.';
   }
+
+  @override
+  String get shdOpenBill => 'Open the bill';
+
+  @override
+  String get shdOpenSupplier => 'Open the supplier';
+
+  @override
+  String get shdBoughtInBy => 'Bought in by';
+
+  @override
+  String shdLockedWhenBought(String names) {
+    return 'Locked when bought: $names';
+  }
+
+  @override
+  String get customerIdPhotosTitle => 'ID photos';
+
+  @override
+  String get customerIdPhotosNote => 'Photos of their Aadhaar or other ID cards. Pick several from the gallery at once, or use the camera.';
+
+  @override
+  String customerOwesTotal(String amount) {
+    return 'Owes the shop $amount';
+  }
+
+  @override
+  String customerRowDue(String amount) {
+    return '$amount due';
+  }
+
+  @override
+  String get supplierAddPhone => 'Add their number';
+
+  @override
+  String get supplierChangePhone => 'Change their number';
+
+  @override
+  String get supplierProductsTitle => 'Products from this supplier';
+
+  @override
+  String taskDoneBy(String name) {
+    return 'Done by $name';
+  }
+
+  @override
+  String get areaExpenses => 'expenses';
+
+  @override
+  String get areaSupplierPurchases => 'supplier purchases';
 }
