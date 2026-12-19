@@ -162,6 +162,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                       memberUids: members.isEmpty
                           ? null
                           : {for (final m in members) m.uid},
+                      memberNames: {for (final m in members) m.uid: m.label},
+                      myName: user?.label ?? '',
                     ),
                   ),
                 ),
@@ -263,7 +265,29 @@ class _TaskCard extends StatelessWidget {
     required this.actor,
     required this.manage,
     this.memberUids,
+    this.memberNames = const {},
+    this.myName = '',
   });
+
+  /// Everybody in the shop by login, for who ticked it (X6).
+  final Map<String, String> memberNames;
+
+  /// The name of whoever is signed in.
+  final String myName;
+
+  /// The name of whoever ticked it last, when it can be said; null when
+  /// nobody ticked it or the login is not known here.
+  String? get _doneBy {
+    final uid = task.lastCompletedBy.trim();
+    if (uid.isEmpty) return null;
+    final named = memberNames[uid];
+    if (named != null && named.isNotEmpty) return named;
+    if (uid == task.assignedTo && task.assignedToName.isNotEmpty) {
+      return task.assignedToName;
+    }
+    if (uid == actor.uid && myName.isNotEmpty) return myName;
+    return null;
+  }
 
   /// Everybody still in the shop; null when not known. A task given to
   /// somebody not in it says so (report 3 #5).
@@ -392,6 +416,17 @@ class _TaskCard extends StatelessWidget {
                   l10n.taskDueOn(formatTaskDay(task.dueDate!)),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: overdue ? colors.stop : null,
+                  ),
+                ),
+              ],
+              // Who ticked it (X6).
+              if (done && _doneBy != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.taskDoneBy(_doneBy!),
+                  key: Key('task-done-by-${task.id}'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.good,
                   ),
                 ),
               ],

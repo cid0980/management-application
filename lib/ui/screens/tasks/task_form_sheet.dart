@@ -425,13 +425,30 @@ class _TaskFormSheetState extends State<TaskFormSheet>
       if (_assignedTo.isNotEmpty && !known) _assignedTo,
       for (final m in members) m.uid,
     ];
+    // A shop always has somebody in it, so no members at all means the list
+    // could not be read (offline, no shop): the person on the task is then
+    // shown by the saved name, not as having left (X5).
+    final membersKnown = members.isNotEmpty;
+    String savedName(String uid) =>
+        _assignedToName.isEmpty ? uid : _assignedToName;
     String nameOf(String uid) {
       if (uid.isEmpty) return l10n.taskTabUnassigned;
       for (final m in members) {
         if (m.uid == uid) return m.label;
       }
+      if (!membersKnown) return savedName(uid);
       // Somebody who has left: said so on the chip (report 3 #5).
-      return l10n.personLeft(_assignedToName.isEmpty ? uid : _assignedToName);
+      return l10n.personLeft(savedName(uid));
+    }
+
+    /// The name kept on the task: the member's, or the saved one for
+    /// somebody not in the list (never with "left" added to it).
+    String storedName(String uid) {
+      if (uid.isEmpty) return '';
+      for (final m in members) {
+        if (m.uid == uid) return m.label;
+      }
+      return uid == _assignedTo ? _assignedToName : uid;
     }
 
     // Everyone in one sideways row: a tap, not a pop-up list.
@@ -442,8 +459,8 @@ class _TaskFormSheetState extends State<TaskFormSheet>
       labelOf: nameOf,
       keyOf: (uid) => Key('task-assign-$uid'),
       onPicked: (uid) => setState(() {
+        _assignedToName = storedName(uid);
         _assignedTo = uid;
-        _assignedToName = uid.isEmpty ? '' : nameOf(uid);
       }),
     );
   }

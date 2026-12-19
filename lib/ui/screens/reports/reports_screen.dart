@@ -253,6 +253,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
       if (orders.error != null) context.l10n.areaServiceOrders,
       if (stock.error != null) context.l10n.areaSecondHandStock,
       if (customers.error != null) context.l10n.areaCustomers,
+      // Money out read as nothing when its list failed (X8).
+      if (expenseRepo?.error != null) context.l10n.areaExpenses,
+      if (supplierRepo?.error != null) context.l10n.areaSupplierPurchases,
     ];
 
     return ListView(
