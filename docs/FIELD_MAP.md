@@ -58,20 +58,20 @@ Form: `lib/ui/screens/sales/sale_form_sheet.dart`. Details:
 | Field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Customer name, phone | `customerName`, `customerPhone` | bill page, sales list, customer page, printed bill | OK |
-| Customer link | `customerId` | customer page, due payments | BROKEN S5 (new walk-in customer never linked) |
-| Customer address | `customerAddress` | printed bill | BROKEN S3 |
-| Notes | `notes` | bill page | BROKEN S4 (no box; edit wipes them) |
-| Items (description, price, qty, line discount, IMEI, source) | `items` | bill page, printed bill, product page, reports | OK; S8 (rows not tappable) |
+| Customer link | `customerId` | customer page, due payments, bill page (name opens the customer) | OK (S5 fixed: a new walk-in is filed before the bill and the bill carries their id; S8: name taps to their page) |
+| Customer address | `customerAddress` | bill page, printed bill | OK (S3 fixed: loaded back when a draft is reopened; filled from the customer's record when the box is empty) |
+| Notes | `notes` | bill page | OK (S4 fixed: Notes box on the payment step; edit keeps notes, collections and refund) |
+| Items (description, price, qty, line discount, IMEI, source) | `items` | bill page, printed bill, product page, reports | OK (S8 fixed: rows open the product or second-hand phone) |
 | Bill discount (amount, reason, who) | `discount`, `discountReason`, `discountBy` | bill page, printed bill | OK |
-| Discount group (e.g. Family) | not saved | - | BROKEN S14 |
+| Discount group (e.g. Family) | `discountGroup` | bill form (picked again on edit) | OK (S14 fixed; '' when none) |
 | Payment method, amount paid, wallet used | `paymentMethod`, `amountPaid`, `walletUsed` | bill page, cash book | OK |
-| Payment split | `paidBy` | bill page, cash book | BROKEN S1 (old split kept after re-save), S6 (wallet counted twice on bill page), S7 (printed bill shows wrong method) |
-| Taken by | `soldBy`, `soldByUid` | bill page, printed bill | BROKEN S2 (cannot be cleared) |
-| Finance loan number | `financeRef` | bill page | BROKEN S2 (cannot be cleared) |
-| Balance due | `balanceDue` | due payments, customer page | BROKEN S11 (not on customer page), S13 (stored value goes stale) |
+| Payment split | `paidBy` | bill page, cash book, printed bill | OK (S1: the field is replaced whole on save, {} when nothing paid; S6: bill page counter line is counter money less later collections; S7: printed bill says Credit / each split part / later collections) |
+| Taken by | `soldBy`, `soldByUid` | bill page, printed bill | OK (S2 fixed: always written) |
+| Finance loan number | `financeRef` | bill page, printed bill | OK (S2 fixed: always written) |
+| Balance due | `balanceDue` | due payments, customer page | S13 fixed (written on collect); S11 customer page: other worker |
 | Later collections | `collections` | bill page, cash book | OK |
 | Cancel and refund | `notes`, `refund` | bill page, reports | OK |
-| Product profit | not saved (no cost price on the line) | nowhere | BROKEN S12 |
+| Product profit | `items[].costPrice` (cost per piece at the sale) | Reports (via `productProfitOf` in `lib/domain/sales/product_profit.dart`) | S12: cost saved on new product lines and filled at completion; old lines read 0 and count as an estimate |
 
 ## Second-hand phones (`second_hand_mobiles`)
 
@@ -183,6 +183,10 @@ rows not tappable; S9 sold phone does not record the bill; S10 product sold
 history not tappable; S11 customer page has no dues; S12 no product profit;
 S13 stored balance due goes stale; S14 discount group not saved; S15 no
 single-item return.
+
+Sales fixed (fix-bills): S1, S2, S3, S4, S5, S6, S7, S8, S10 (Sold on rows
+open the bill), S12 (cost per piece saved on product lines,
+`productProfitOf`), S13, S14.
 
 Second-hand: P1 photos from the details page lost; P2 repair lines merge;
 P3 sold phone has no buyer or bill; P4 seller not linked to customer page;
