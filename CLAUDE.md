@@ -21,6 +21,11 @@
   no Claude name, no `Co-Authored-By` and no "Generated with" line.
 - **Old records must keep opening.** New fields need a safe default when the
   key is missing. No migrations that rewrite or delete stored data.
+- **Every place that takes a photo offers the camera and the phone's
+  gallery**, several at once where more than one photo fits, through the
+  shared helper in `lib/ui/widgets/photo_source.dart` (`pickPhotoSource`,
+  `pickGalleryPhotos`). In-app cameras put Skip on the left and Done on the
+  right. (Owner, 2026-12-19.)
 
 The project's notes are in `.claude/memory/`. Read
 `.claude/memory/MEMORY.md` first.

@@ -35,7 +35,7 @@ Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),
 | Brand, model, "model not sure" | `brand`, `model`, `modelNotSure` | details, list, job sheet | OK |
 | IMEI | `imei` | details, job sheet, search | OK |
 | RAM, storage, serial (laptop check) | `ram`, `storage`, `serial`, `checkupId` | nowhere | BROKEN R5 |
-| Condition, front/back photo, photos | `condition`, `frontPhoto`, `backPhoto`, `photos` | details | OK |
+| Condition, front/back photo, photos | `condition`, `frontPhoto`, `backPhoto`, `photos` | details | OK; camera or gallery (several at once), also from the gallery button inside the camera |
 | Lock type and value | `lockType`, `lockValue` | details, job sheet | OK |
 | Accessories, complaints, complaint notes | `accessories`, `complaints`, `complaintNotes` | details, list, job sheet | OK |
 | Estimated price, advance, advance method | `estimatedPrice`, `advancePaid`, `advanceMethod`, `payments` | details, job sheet, cash book | OK |
@@ -88,7 +88,7 @@ Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
 | Seller name, phone, address, ID text | `sellerName`, `sellerPhone`, `sellerAddress`, `sellerIdProof` | details, declaration | OK |
 | Seller link | `sellerCustomerId` | customer page, details (opens the customer) | OK P4: a typed seller filed as a customer is linked back (`linkSeller`); P5 is the customer page's |
 | Seller second number | `sellerAltPhone` | details, customer record (`altPhone`) | OK P6: passed to `fileCustomer`, kept on a customer who has none |
-| ID card photos, seller photo, signature | same names | details, declaration | OK |
+| ID card photos, seller photo, signature | same names | details, declaration | OK; card sides by camera or gallery (also the gallery button inside the camera); the seller photo is camera only (a live photo) |
 | Extra IDs (up to 2) | `extraIds` | details | OK; one photo each, camera or gallery; several chosen from the gallery at the ID card fill front, back, then the extra IDs |
 | Photos added from the details page | `photos` | details | OK P1: into the first empty slot; photos past six kept by the form; count is photos, not slots |
 | Repair lines | `repairs` | details | OK P2: a list; a line from a job opens `/service/<job>`. P9: every linked job is costed and shown, not only the newest |
@@ -203,6 +203,13 @@ Enquiries: E7 to E13 as in the table. Suppliers: U14 to U18 (U18: totals
 from the newest 500 purchases only, exact-name match). Products, expenses,
 tasks: X1 to X8 (X5 task assignee list is logins only; X7 salary advance
 expense dated today; X8 Reports hide failed expense loads as 0).
+
+Photos everywhere (fix-camera): every photo place offers the camera and the
+gallery through `lib/ui/widgets/photo_source.dart`; the app's own camera
+(`shots_camera.dart`) has a gallery button and puts Skip left, Done right;
+the IMEI and serial "read the numbers" photo can come from the gallery;
+every photo is sent as a JPEG under the size limit. Camera only on purpose:
+the seller's live photo on the Buy phone form.
 
 Fixed (customers, enquiries, suppliers, products, tasks): C1 to C6, P5,
 S11, E7 to E12, U14, U16, U17, U18 (supplier page matches names as the list
