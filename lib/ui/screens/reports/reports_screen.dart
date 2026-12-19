@@ -10,6 +10,11 @@ import '../../../data/live_window.dart' show mergedById;
 import '../../../data/supplier_repository.dart';
 import '../../../domain/reports/cash_book.dart';
 import '../../../domain/reports/position.dart';
+import '../../../domain/reports/profit.dart';
+import '../../../data/product_repository.dart';
+import '../../../domain/products/product.dart';
+import '../../../domain/sales/sale_item.dart';
+import '../../widgets/margins.dart';
 import '../../../domain/suppliers/supplier_purchase.dart';
 import 'cash_book_cards.dart';
 import '../../../domain/sales/sale.dart';
@@ -246,6 +251,31 @@ class _ReportsScreenState extends State<ReportsScreen> {
       customers: customers.customers,
     );
 
+    // Profit for the period, for those who see cost and profit. A product
+    // line from before cost prices were saved on bills uses the product's
+    // cost price today.
+    final showProfit = canSeeMargins(context);
+    ProductRepository? productRepo;
+    try {
+      productRepo = context.read<ProductRepository>();
+    } on ProviderNotFoundException {
+      productRepo = null;
+    }
+    final costById = {
+      for (final p in productRepo?.products ?? const <Product>[]) p.id: p.costPrice,
+    };
+    final profit = showProfit
+        ? buildProfit(
+            range: range,
+            sales: allSales,
+            orders: allOrders,
+            stock: allStock,
+            expenses: expenses,
+            fallbackCost: (SaleItem line) => costById[line.recordId] ?? 0,
+          )
+        : null;
+    final isToday = range.isOneDay && range.contains(now);
+
     // Named so the warning says which figures are short, rather than a vague
     // "some data could not be loaded".
     final unreadable = <String>[
@@ -350,6 +380,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
         ReportHeadline(report: report),
         const SizedBox(height: 14),
+        if (profit != null) ProfitCard(profit: profit, today: isToday),
         TakingsChart(days: dailyTakings(allSales, range)),
         CashBookCard(book: book),
         HowPaidCard(split: split),

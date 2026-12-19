@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../theme/green_white.dart';
 
 import '../../../domain/reports/cash_book.dart';
+import '../../../domain/reports/profit.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/expenses/expense.dart';
 import '../../../domain/reports/sales_breakdown.dart';
@@ -1045,6 +1046,90 @@ class _LeftTile extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// PROFIT: what the shop made in the period, part by part, expenses taken
+/// off (lib/domain/reports/profit.dart). Shown to those who see cost and
+/// profit only.
+class ProfitCard extends StatelessWidget {
+  const ProfitCard({super.key, required this.profit, required this.today});
+
+  final ProfitSummary profit;
+
+  /// The period is today: titled "Today's profit".
+  final bool today;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    Widget row(String label, num amount, {Key? key, bool minus = false}) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(
+            children: [
+              Expanded(child: Text(label)),
+              Text(
+                minus && amount != 0 ? '- ${rupees(amount)}' : rupees(amount),
+                key: key,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        );
+    final total = profit.total;
+    return ReportCard(
+      key: const Key('report-profit'),
+      icon: SolarIconsOutline.graphUp,
+      title: today ? l10n.reportProfitToday : l10n.reportProfitTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            rupees(total),
+            key: const Key('report-profit-total'),
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: total < 0 ? theme.colorScheme.error : null,
+            ),
+          ),
+          const SizedBox(height: 8),
+          row(
+            l10n.reportProfitRepairs('${profit.jobs}'),
+            profit.repairs,
+            key: const Key('report-profit-repairs'),
+          ),
+          row(
+            l10n.reportProfitPhones('${profit.handsetsSold}'),
+            profit.handsets,
+            key: const Key('report-profit-phones'),
+          ),
+          row(
+            l10n.reportProfitProducts,
+            profit.products.profit,
+            key: const Key('report-profit-products'),
+          ),
+          row(
+            l10n.reportProfitExpenses,
+            profit.expenses,
+            key: const Key('report-profit-expenses'),
+            minus: true,
+          ),
+          const SizedBox(height: 6),
+          Text(l10n.reportProfitNote, style: theme.textTheme.bodySmall),
+          if (profit.estimated)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                l10n.reportProfitEstimate,
+                key: const Key('report-profit-estimate'),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
         ],
       ),
     );

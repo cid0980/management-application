@@ -1,0 +1,111 @@
+/// PROFIT OVER A PERIOD
+///
+/// What the shop made, not what came in: each part is what was charged less
+/// what it cost, then the period's expenses are taken off.
+///
+/// - Repairs: jobs that went back to the customer in the period, at the
+///   price charged less raw material, outside labour and parts
+///   ([ServiceOrder.realisedProfit]).
+/// - Second-hand: handsets sold in the period, sale price less everything
+///   each one cost (the same as the report's second-hand margin).
+/// - Products: completed bills in the period, each product line's price
+///   less its cost price saved on the line. A line from before cost prices
+///   were saved uses the product's cost price today, and the figure says it
+///   is an estimate.
+/// - Expenses: everything written down as spent in the period.
+///
+/// Phones bought and supplier purchases are not taken off: what they cost is
+/// already counted when the phone or the product is sold.
+library;
+
+import '../common/dates.dart';
+import '../common/money.dart';
+import '../expenses/expense.dart';
+import '../inventory/second_hand_device.dart';
+import '../sales/product_profit.dart';
+import '../sales/sale.dart';
+import '../sales/sale_item.dart';
+import '../service/service_order.dart';
+
+class ProfitSummary {
+  const ProfitSummary({
+    required this.repairs,
+    required this.handsets,
+    required this.products,
+    required this.expenses,
+    this.jobs = 0,
+    this.handsetsSold = 0,
+  });
+
+  /// Repairs handed back in the period: charged less costs.
+  final num repairs;
+
+  /// Second-hand phones sold in the period: sale price less total cost.
+  final num handsets;
+
+  /// Product lines on completed bills.
+  final ProductProfit products;
+
+  /// Spent in the period.
+  final num expenses;
+
+  final int jobs;
+  final int handsetsSold;
+
+  /// Some product lines had no saved cost price.
+  bool get estimated => products.estimated;
+
+  /// Repairs + second-hand + products − expenses.
+  num get total =>
+      roundMoney(repairs + handsets + products.profit - expenses);
+}
+
+ProfitSummary buildProfit({
+  required DateRange range,
+  required Iterable<Sale> sales,
+  required Iterable<ServiceOrder> orders,
+  required Iterable<SecondHandDevice> stock,
+  required Iterable<Expense> expenses,
+  num Function(SaleItem line)? fallbackCost,
+}) {
+  var repairs = 0 as num;
+  var jobs = 0;
+  final seenJobs = <String>{};
+  for (final o in orders) {
+    if (!o.closed || !range.contains(o.completedAt)) continue;
+    final made = o.realisedProfit;
+    if (made == null || !seenJobs.add(o.id)) continue;
+    repairs += made;
+    jobs++;
+  }
+
+  var handsets = 0 as num;
+  var sold = 0;
+  final seenPhones = <String>{};
+  for (final d in stock) {
+    if (!d.isSold || !range.contains(d.soldAt) || !seenPhones.add(d.id)) {
+      continue;
+    }
+    final made = d.costing.realisedProfit;
+    if (made == null) continue;
+    handsets += made;
+    sold++;
+  }
+
+  final seenBills = <String>{};
+  final settled = [
+    for (final s in sales)
+      if (s.completed && range.contains(s.completedAt) && seenBills.add(s.id))
+        s,
+  ];
+  final products = productProfitOfSales(settled, fallbackCost: fallbackCost);
+
+  return ProfitSummary(
+    repairs: roundMoney(repairs),
+    handsets: roundMoney(handsets),
+    products: products,
+    expenses: roundMoney(summarizeExpenses(expenses, range).total),
+    jobs: jobs,
+    handsetsSold: sold,
+  );
+}
