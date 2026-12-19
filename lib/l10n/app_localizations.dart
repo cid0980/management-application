@@ -8409,7 +8409,7 @@ abstract class AppLocalizations {
   /// No description provided for @btConnect.
   ///
   /// In en, this message translates to:
-  /// **'Could not reach the printer. Is it on and near the phone?'**
+  /// **'Could not reach the printer. Another phone may be using it: try again in a moment. Or is it off, or too far from the phone?'**
   String get btConnect;
 
   /// No description provided for @btWrite.

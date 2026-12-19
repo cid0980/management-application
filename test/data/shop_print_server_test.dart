@@ -63,6 +63,7 @@ BluetoothLabelPrinter _printer(LabelPrinterPrefs prefs, FakeLink link) =>
       prefs: prefs,
       link: link,
       reconnectPause: Duration.zero,
+      busyWait: Duration.zero,
       encode: (job, _) async => 'LABEL ${job.number}'.codeUnits,
     );
 
@@ -133,6 +134,45 @@ void main() {
       expect(link.sent, hasLength(2));
     });
 
+    test('lets go of the printer a while after the last label', () async {
+      final link = FakeLink();
+      final printer = BluetoothLabelPrinter(
+        prefs: await _bluetoothPrefs(),
+        link: link,
+        reconnectPause: Duration.zero,
+        holdFor: const Duration(milliseconds: 50),
+        encode: (job, _) async => 'LABEL ${job.number}'.codeUnits,
+      );
+      await printer.printLabel(job);
+      expect(link.connected, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(link.connected, isFalse);
+    });
+
+    test('lets go at once when the app is put away', () async {
+      final link = FakeLink();
+      final printer = _printer(await _bluetoothPrefs(), link);
+      await printer.printLabel(job);
+      await printer.release();
+      expect(link.connected, isFalse);
+    });
+
+    test('keeps trying while another phone holds the printer', () async {
+      var refusals = 2;
+      final link = FakeLink();
+      final printer = BluetoothLabelPrinter(
+        prefs: await _bluetoothPrefs(),
+        link: _BusyLink(link, () => refusals-- > 0),
+        reconnectPause: Duration.zero,
+        busyWait: const Duration(seconds: 5),
+        busyRetryPause: const Duration(milliseconds: 10),
+        encode: (job, _) async => 'LABEL ${job.number}'.codeUnits,
+      );
+      final result = await printer.printLabel(job);
+      expect(result.sent, isTrue);
+      expect(link.sent.single, 'LABEL 26042');
+    });
+
     test('a dropped link is reconnected once', () async {
       final link = FakeLink()
         ..connected = true
@@ -174,4 +214,30 @@ void main() {
       expect(result.error, BluetoothPrintError.noPrinter);
     });
   });
+}
+
+/// A printer another phone holds: refuses while [busy] says so.
+class _BusyLink implements BluetoothLink {
+  _BusyLink(this.inner, this.busy);
+  final FakeLink inner;
+  final bool Function() busy;
+
+  @override
+  Future<bool> connect(String address) async =>
+      busy() ? false : inner.connect(address);
+  @override
+  Future<bool> get isOn => inner.isOn;
+  @override
+  Future<bool> get hasPermission => inner.hasPermission;
+  @override
+  Future<List<PairedPrinter>> paired() => inner.paired();
+  @override
+  Future<bool> get isConnected => inner.isConnected;
+  @override
+  Future<bool> write(List<int> bytes, {bool settle = true}) =>
+      inner.write(bytes, settle: settle);
+  @override
+  Future<void> disconnect() => inner.disconnect();
+  @override
+  Future<double?> labelHeightMm() => inner.labelHeightMm();
 }

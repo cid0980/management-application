@@ -49,6 +49,13 @@ class ShopPrintServer implements PrintServer {
   final DateTime Function() _clock;
   final PrintServer _bluetooth;
 
+  /// Lets go of the Bluetooth printer now (the app was put away), so another
+  /// phone in the shop can print.
+  Future<void> release() async {
+    final b = _bluetooth;
+    if (b is BluetoothLabelPrinter) await b.release();
+  }
+
   static const _keep = Duration(minutes: 5);
   (DateTime, String)? _phone;
   (DateTime, Uint8List?)? _logo;

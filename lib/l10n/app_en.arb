@@ -5377,7 +5377,7 @@
   "btNoPrinter": "No label printer chosen. Pick one in Settings.",
   "btOff": "Bluetooth is off. Turn it on and print again.",
   "btPermission": "Allow Bluetooth for this app, then print again.",
-  "btConnect": "Could not reach the printer. Is it on and near the phone?",
+  "btConnect": "Could not reach the printer. Another phone may be using it: try again in a moment. Or is it off, or too far from the phone?",
   "btWrite": "The printer did not take the label. Check the sticker roll and try again.",
   "btNiimbotChip": "This printer prints only on NIIMBOT rolls with a chip. Put in a NIIMBOT or NIIMBOT-compatible roll and try again.",
   "@btNiimbotChip": {

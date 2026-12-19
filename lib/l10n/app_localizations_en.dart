@@ -4971,7 +4971,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get btConnect =>
-      'Could not reach the printer. Is it on and near the phone?';
+      'Could not reach the printer. Another phone may be using it: try again in a moment. Or is it off, or too far from the phone?';
 
   @override
   String get btWrite =>

@@ -415,6 +415,10 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   /// phone's own print dialog otherwise. See system_print_server.dart.
   late final PrintServer _printer;
 
+  /// Lets go of the Bluetooth printer when the app is put away, so another
+  /// phone in the shop can print.
+  AppLifecycleListener? _printerLetGo;
+
   /// Which label printer this phone uses — kept on the phone, see
   /// label_printer_prefs.dart.
   final LabelPrinterPrefs _labelPrinter = LabelPrinterPrefs()..load();
@@ -492,6 +496,12 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
         return (await shops.load(id))?.phone ?? '';
       },
       loadLogo: () => _settings.loadLogo(),
+    );
+    _printerLetGo = AppLifecycleListener(
+      onHide: () {
+        final p = _printer;
+        if (p is ShopPrintServer) p.release();
+      },
     );
 
     _secondHand = scope == null
@@ -657,6 +667,7 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
   @override
   void dispose() {
     // Before the stores it listens to.
+    _printerLetGo?.dispose();
     _pendingBills.dispose();
     _checkups.dispose();
     _noCheckups.dispose();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 
@@ -131,15 +133,28 @@ abstract final class BluetoothPrintError {
 }
 
 /// How long a label may take before the app gives up and says so (fix
-/// prompt 108, B1: the "Printing…" box must always end).
-const Duration kBluetoothPrintTimeout = Duration(seconds: 30);
+/// prompt 108, B1: the "Printing…" box must always end). Long enough for
+/// [kPrinterBusyWait] while another phone lets go, then the label.
+const Duration kBluetoothPrintTimeout = Duration(seconds: 45);
+
+/// How long this phone keeps the printer after its last label. A Bluetooth
+/// printer talks to one phone at a time, so it is let go soon after, for the
+/// shop's other phones; a batch of labels still prints in one connection.
+const Duration kPrinterHoldAfterPrint = Duration(seconds: 15);
+
+/// How long a phone keeps trying when the printer will not connect: another
+/// phone may still be holding it (up to [kPrinterHoldAfterPrint]).
+const Duration kPrinterBusyWait = Duration(seconds: 20);
 
 /// LABELS TO A BLUETOOTH PRINTER
 ///
 /// Sends the TSPL program for the label (see `tspl.dart`) to the printer
 /// chosen in Settings. Stays connected between labels — taking in a batch of
-/// phones prints one after another — and reconnects once if the link has
-/// dropped (printer switched off and on, phone walked away and back).
+/// phones prints one after another — and lets go [holdFor] after the last
+/// one, so another phone in the shop can print. When the printer will not
+/// connect it keeps trying for [busyWait] (another phone may be holding it).
+/// Reconnects once if the link has dropped (printer switched off and on,
+/// phone walked away and back).
 ///
 /// Never throws: a failed print is reported, and never undoes a save.
 class BluetoothLabelPrinter implements PrintServer {
@@ -150,6 +165,9 @@ class BluetoothLabelPrinter implements PrintServer {
     this.niimbotPoll = const Duration(milliseconds: 300),
     this.reconnectPause = const Duration(seconds: 1),
     this.psfHeaderPause = const Duration(milliseconds: 450),
+    this.holdFor = kPrinterHoldAfterPrint,
+    this.busyWait = kPrinterBusyWait,
+    this.busyRetryPause = const Duration(seconds: 2),
     Future<List<int>> Function(LabelPrintJob job, LabelPrinterPrefs prefs)?
     encode,
     Future<List<NiimbotStep>> Function(LabelPrintJob job, NiimbotRoll? roll)?
@@ -172,6 +190,51 @@ class BluetoothLabelPrinter implements PrintServer {
   /// The pause after a PSF-20 job header (its maker's app: ~0.4 s).
   final Duration psfHeaderPause;
 
+  /// How long the printer is kept after the last label.
+  final Duration holdFor;
+
+  /// How long to keep trying a printer that will not connect.
+  final Duration busyWait;
+
+  /// The wait between those tries.
+  final Duration busyRetryPause;
+
+  Timer? _letGo;
+
+  /// Lets go of the printer now (the app was put away), so another phone
+  /// can have it.
+  Future<void> release() async {
+    _letGo?.cancel();
+    _letGo = null;
+    try {
+      if (isNiimbotPrinter(prefs.name)) {
+        await niimbot.disconnect();
+      } else {
+        await link.disconnect();
+      }
+    } catch (_) {}
+  }
+
+  /// Keeps the printer for the next label, then lets it go.
+  void _holdThenLetGo() {
+    _letGo?.cancel();
+    _letGo = Timer(holdFor, () {
+      _letGo = null;
+      release();
+    });
+  }
+
+  /// Connects, trying again for [busyWait]: the printer may still be held by
+  /// another phone, which lets go within [kPrinterHoldAfterPrint].
+  Future<bool> _connect(Future<bool> Function() once) async {
+    final until = DateTime.now().add(busyWait);
+    while (true) {
+      if (await once()) return true;
+      if (!DateTime.now().isBefore(until)) return false;
+      await Future<void>.delayed(busyRetryPause);
+    }
+  }
+
   /// The bytes for one label (a test gives its own: drawing needs a screen).
   final Future<List<int>> Function(LabelPrintJob job, LabelPrinterPrefs prefs)
   encode;
@@ -185,10 +248,17 @@ class BluetoothLabelPrinter implements PrintServer {
   NiimbotRoll? niimbotRollNow;
 
   @override
-  Future<PrintResult> printLabel(LabelPrintJob job) => _print(job).timeout(
-    kBluetoothPrintTimeout,
-    onTimeout: () => const PrintResult.failed(BluetoothPrintError.timeout),
-  );
+  Future<PrintResult> printLabel(LabelPrintJob job) async {
+    // Not let go in the middle of this label.
+    _letGo?.cancel();
+    _letGo = null;
+    final result = await _print(job).timeout(
+      kBluetoothPrintTimeout,
+      onTimeout: () => const PrintResult.failed(BluetoothPrintError.timeout),
+    );
+    _holdThenLetGo();
+    return result;
+  }
 
   /// The bytes to the printer. A PSF-20 job starts with its maker's header,
   /// then the maker's app waits before the picture: done the same here.
@@ -221,7 +291,8 @@ class BluetoothLabelPrinter implements PrintServer {
         return const PrintResult.failed(BluetoothPrintError.off);
       }
       if (isNiimbotPrinter(prefs.name)) return await _printNiimbot(job);
-      if (!await link.isConnected && !await link.connect(prefs.address)) {
+      if (!await link.isConnected &&
+          !await _connect(() => link.connect(prefs.address))) {
         return const PrintResult.failed(BluetoothPrintError.connect);
       }
       prefs.measuredHeightMm = await link.labelHeightMm();
@@ -247,7 +318,8 @@ class BluetoothLabelPrinter implements PrintServer {
   /// A NIIMBOT B1: the packets one by one, each answered; then asks until
   /// the stickers are out, and ends the job (niimbluelib's B1PrintTask).
   Future<PrintResult> _printNiimbot(LabelPrintJob job) async {
-    if (!await niimbot.isConnected && !await niimbot.connect(prefs.address)) {
+    if (!await niimbot.isConnected &&
+        !await _connect(() => niimbot.connect(prefs.address))) {
       return const PrintResult.failed(BluetoothPrintError.connect);
     }
     if (await niimbot.send(niimbotConnect()) == null) {

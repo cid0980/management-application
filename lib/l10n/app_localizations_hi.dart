@@ -4800,7 +4800,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get btConnect =>
-      'प्रिंटर से जुड़ नहीं सका। क्या वह चालू है और फ़ोन के पास है?';
+      'प्रिंटर से जुड़ नहीं सका। हो सकता है कोई दूसरा फ़ोन उसे इस्तेमाल कर रहा हो: थोड़ी देर में फिर कोशिश करें। या वह बंद है, या फ़ोन से बहुत दूर है?';
 
   @override
   String get btWrite =>
