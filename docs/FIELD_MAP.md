@@ -85,7 +85,7 @@ Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
 | Battery, checklist, grade, warranty, accessories, condition | same names | details | OK |
 | Purchase price, other costs, asking price | same names | details, list, reports (margin) | OK |
 | Payments to the seller, amount owed | `sellerPayments` | details, owed to sellers | OK |
-| Seller name, phone, address, ID text | `sellerName`, `sellerPhone`, `sellerAddress`, `sellerIdProof` | details, declaration | OK |
+| Seller name, phone, address, ID text | `sellerName`, `sellerPhone`, `sellerAddress`, `sellerIdProof` | details, declaration, seller's customer record (`idType`, `idNumber`, `idDetails`) | OK (C7: a picked seller brings their card details; an ID changed or emptied here, or with Edit, goes on their record as typed and the purchase no longer writes the old one back) |
 | Seller link | `sellerCustomerId` | customer page, details (opens the customer) | OK P4: a typed seller filed as a customer is linked back (`linkSeller`); P5 is the customer page's |
 | Seller second number | `sellerAltPhone` | details, customer record (`altPhone`) | OK P6: passed to `fileCustomer`, kept on a customer who has none |
 | ID card photos, seller photo, signature | same names | details, declaration | OK; card sides by camera or gallery (also the gallery button inside the camera); the seller photo is camera only (a live photo) |
@@ -105,8 +105,8 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 | Field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Phone, name, second number, email, address | same names | customer page, list, pickers | OK |
-| ID type, number, details text | `idType`, `idNumber`, `idDetails` | customer page | OK |
-| ID card photos | `idPhotos` (list of photo addresses; several at once from the gallery or the camera) | customer page, under ID proof on file, beside the photos from phones they sold | OK (C3). The card text can also be read from a gallery photo |
+| ID type, number, details text | `idType`, `idNumber`, `idDetails` | customer page (Details, ID details, ID proof on file) | OK (C7: an edit saves a changed or emptied ID and details, from the customer page's Edit and every picker's Edit; the details can be typed with no scan; the customer page shows their own ID first under ID proof on file and every typed line; a phone keeps an edit on screen at once. An ID kind not in the list is kept as it was) |
+| ID card photos | `idPhotos` (list of photo addresses; several at once from the gallery or the camera) | customer page, under ID proof on file, beside the photos from phones they sold | OK (C3, C7: a photo still going up when Save is pressed goes onto the saved record). The card text can also be read from a gallery photo |
 | Hidden | `hidden` | lists | OK (C1: an edit keeps it; the number check counts hidden customers too, C2) |
 | Notes, wallet | `notes`, `walletBalance` | customer page | OK |
 | Their repairs, bills, enquiries | linked by id/phone | customer page | OK |
@@ -197,7 +197,10 @@ P11 "bought in by" not shown.
 
 Customers: C1 edit un-hides; C2 hidden customers missed by the duplicate
 check; C3 ID photos not kept; C4 sold phones matched by phone only; C5 no
-dues; C6 enquiry date and second number.
+dues; C6 enquiry date and second number; C7 an existing customer's edited
+ID (kind, number, details) not saved or not shown: written back over by the
+purchase form, hidden behind an older purchase's ID, details untypeable
+without a scan.
 
 Enquiries: E7 to E13 as in the table. Suppliers: U14 to U18 (U18: totals
 from the newest 500 purchases only, exact-name match). Products, expenses,
@@ -211,7 +214,7 @@ the IMEI and serial "read the numbers" photo can come from the gallery;
 every photo is sent as a JPEG under the size limit. Camera only on purpose:
 the seller's live photo on the Buy phone form.
 
-Fixed (customers, enquiries, suppliers, products, tasks): C1 to C6, P5,
+Fixed (customers, enquiries, suppliers, products, tasks): C1 to C7, P5,
 S11, E7 to E12, U14, U16, U17, U18 (supplier page matches names as the list
 groups them; the 500 limit stays), X1, X5, X6, X8 (Reports names a failed
 expense or supplier load in its warning). Still open here: U15, X3, X4, X7.

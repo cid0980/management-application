@@ -94,3 +94,29 @@ String joinIdProof(String type, String number) =>
   }
   return (type: '', number: t);
 }
+
+/// The card's words kept on a customer ("Name: Ravi", one per line) as
+/// facts to show: each "Name: value" line under its name, and lines typed
+/// with no name together under [otherLabel], so nothing typed is hidden.
+Map<String, String> idDetailFacts(String idDetails, String otherLabel) {
+  final facts = <String, String>{};
+  final other = <String>[];
+  for (final raw in idDetails.split('\n')) {
+    final line = raw.trim();
+    if (line.isEmpty) continue;
+    final at = line.indexOf(': ');
+    if (at <= 0) {
+      other.add(line);
+      continue;
+    }
+    final name = line.substring(0, at).trim();
+    final value = line.substring(at + 2).trim();
+    if (value.isEmpty) continue;
+    facts[name] = facts.containsKey(name) ? '${facts[name]}, $value' : value;
+  }
+  if (other.isNotEmpty) {
+    final label = facts.containsKey(otherLabel) ? '$otherLabel ·' : otherLabel;
+    facts[label] = other.join('\n');
+  }
+  return facts;
+}

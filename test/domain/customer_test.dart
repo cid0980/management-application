@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/domain/customers/id_proof.dart';
 
 Customer _c(
   String id, {
@@ -172,5 +173,31 @@ void main() {
     expect(Customer.fromMap('a', const {'name': 'R'}).idPhotos, isEmpty);
     expect(c.copyWith(idPhotos: const []).toMap()['idPhotos'], isEmpty);
     expect(c.copyWith(name: 'S').idPhotos, ['fs://x/1.jpg']);
+  });
+
+  group('the ID card words on the customer page', () {
+    test('named lines show under their names, typed lines are not lost', () {
+      final facts = idDetailFacts(
+        'Name: Ravi\nDate of birth: 01/01/1990\nnear the temple\nS/O Kumar',
+        'Details',
+      );
+      expect(facts['Name'], 'Ravi');
+      expect(facts['Date of birth'], '01/01/1990');
+      expect(facts['Details'], 'near the temple\nS/O Kumar');
+    });
+
+    test('nothing kept, nothing shown', () {
+      expect(idDetailFacts('', 'Details'), isEmpty);
+      expect(idDetailFacts('  \n ', 'Details'), isEmpty);
+    });
+  });
+
+  test('an ID left as it was is the same one-line proof', () {
+    expect(joinIdProof('Aadhaar', '123456789012'), 'Aadhaar 123456789012');
+    expect(joinIdProof('', ''), '');
+    expect(
+      splitIdProof(joinIdProof('PAN', 'ABCDE1234F'), kIdTypes),
+      (type: 'PAN', number: 'ABCDE1234F'),
+    );
   });
 }

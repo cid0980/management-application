@@ -13,8 +13,12 @@ import '../../l10n/l10n.dart';
 /// [savedTo] says, in one line, where the details go when the form is saved.
 /// [onRemove], when given, puts a button on the card that drops them.
 ///
+/// [canAdd] puts one more box after the lines, to type a detail the scan
+/// missed, or every detail when no card was scanned (several lines at once).
+///
 /// Keys: `<keyPrefix>-id-details` for the card, `<keyPrefix>-id-detail-<n>`
-/// for the boxes in order, `<keyPrefix>-id-details-remove` for the button.
+/// for the boxes in order, `<keyPrefix>-id-detail-new` for the extra box,
+/// `<keyPrefix>-id-details-remove` for the button.
 class IdDetailsEditor extends StatefulWidget {
   const IdDetailsEditor({
     super.key,
@@ -23,6 +27,7 @@ class IdDetailsEditor extends StatefulWidget {
     required this.keyPrefix,
     this.savedTo,
     this.onRemove,
+    this.canAdd = false,
   });
 
   final String text;
@@ -30,6 +35,7 @@ class IdDetailsEditor extends StatefulWidget {
   final String keyPrefix;
   final String? savedTo;
   final VoidCallback? onRemove;
+  final bool canAdd;
 
   @override
   State<IdDetailsEditor> createState() => _IdDetailsEditorState();
@@ -37,6 +43,9 @@ class IdDetailsEditor extends StatefulWidget {
 
 class _IdDetailsEditorState extends State<IdDetailsEditor> {
   final List<(String, TextEditingController)> _lines = [];
+
+  /// The extra box ([IdDetailsEditor.canAdd]).
+  final _extra = TextEditingController();
   String _written = '';
 
   @override
@@ -56,6 +65,7 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
     for (final l in _lines) {
       l.$2.dispose();
     }
+    _extra.dispose();
     super.dispose();
   }
 
@@ -66,12 +76,14 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
     _lines
       ..clear()
       ..addAll(splitIdDetails(text));
+    if (_extra.text.isNotEmpty) _extra.clear();
     _written = text;
   }
 
   void _changed() {
     final text = joinIdDetails([
       for (final l in _lines) (l.$1, l.$2.text),
+      if (widget.canAdd) ('', _extra.text),
     ]);
     _written = text;
     widget.onChanged(text);
@@ -133,6 +145,19 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
                               ? null
                               : _lines[i].$1,
                         ),
+                      ),
+                    ),
+                  if (widget.canAdd)
+                    TextField(
+                      key: Key('$k-id-detail-new'),
+                      controller: _extra,
+                      minLines: 1,
+                      maxLines: 4,
+                      keyboardType: TextInputType.multiline,
+                      textCapitalization: TextCapitalization.sentences,
+                      onChanged: (_) => _changed(),
+                      decoration: InputDecoration(
+                        labelText: l10n.idDetailsAddLine,
                       ),
                     ),
                 ],

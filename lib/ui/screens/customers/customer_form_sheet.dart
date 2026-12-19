@@ -95,6 +95,13 @@ class _CustomerFormState extends State<CustomerForm>
   /// camera (C3). Kept on the customer record.
   final List<String> _idPhotos = [];
 
+  /// The book, held from the start: a photo still going up when Save was
+  /// pressed arrives after the form has closed (see [_keepPhotoAfterClose]).
+  late final CustomerRepository _repo;
+
+  /// The record this form saved, once it has.
+  String? _savedId;
+
   String get _draftKey => draftKey('customer', id: widget.existing?.id);
 
   /// Not "kept as a draft" on Back: the draft holds the typed boxes of a
@@ -106,6 +113,7 @@ class _CustomerFormState extends State<CustomerForm>
   @override
   void initState() {
     super.initState();
+    _repo = context.read<CustomerRepository>();
     for (final f in _fields) {
       _c[f] = TextEditingController()..addListener(_revalidate);
     }
@@ -162,7 +170,14 @@ class _CustomerFormState extends State<CustomerForm>
   }
 
   Customer _asCustomer() {
-    final id = splitIdProof(_idProof.text, kIdTypes);
+    final old = widget.existing;
+    // An ID left as it was keeps its kind and number exactly as stored: a
+    // kind the list does not have ("Ration card") would otherwise move
+    // into the number on every edit.
+    final id =
+        old != null && _idProof.text == joinIdProof(old.idType, old.idNumber)
+        ? (type: old.idType, number: old.idNumber)
+        : splitIdProof(_idProof.text, kIdTypes);
     return Customer(
       id: widget.existing?.id ?? 'new',
       idType: id.type,
@@ -262,12 +277,24 @@ class _CustomerFormState extends State<CustomerForm>
     if (stored == null) {
       return;
     }
+    _savedId = stored.id;
     await drafts.clear(_draftKey);
     if (!mounted) return;
     navigator.pop(stored);
     messenger.showSnackBar(
       SnackBar(content: Text(context.l10n.savedNamed(stored.display))),
     );
+  }
+
+  /// An ID photo that finished going up after Save closed the form: it goes
+  /// straight onto the saved record instead of being lost. Nothing is
+  /// written when the form was closed without saving.
+  Future<void> _keepPhotoAfterClose(String url) async {
+    final id = _savedId;
+    if (id == null) return;
+    final who = _repo.byId(id);
+    if (who == null || who.idPhotos.contains(url)) return;
+    await _repo.save(who.copyWith(idPhotos: [...who.idPhotos, url]));
   }
 
   @override
@@ -340,16 +367,20 @@ class _CustomerFormState extends State<CustomerForm>
                 }
               }),
             ),
-            if (_idDetails.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              IdDetailsEditor(
-                keyPrefix: 'customer',
-                text: _idDetails,
-                savedTo: context.l10n.idScanSavesCustomer,
-                onChanged: (t) => setState(() => _idDetails = t),
-                onRemove: () => setState(() => _idDetails = ''),
-              ),
-            ],
+            // Always here, so the card's details can be typed or fixed on
+            // an edit even when no card was scanned (an empty box saves
+            // nothing; Remove clears them on the record).
+            const SizedBox(height: 10),
+            IdDetailsEditor(
+              keyPrefix: 'customer',
+              text: _idDetails,
+              savedTo: context.l10n.idScanSavesCustomer,
+              canAdd: true,
+              onChanged: (t) => setState(() => _idDetails = t),
+              onRemove: _idDetails.isEmpty
+                  ? null
+                  : () => setState(() => _idDetails = ''),
+            ),
             const SizedBox(height: 10),
             // Aadhaar and other ID cards: several photos at once from the
             // gallery, or the camera kept open (owner, 2026-12-19).
@@ -360,6 +391,10 @@ class _CustomerFormState extends State<CustomerForm>
               photos: _idPhotos,
               slots: 2,
               onAdd: (url) async {
+                if (!mounted) {
+                  await _keepPhotoAfterClose(url);
+                  return;
+                }
                 setState(() => _idPhotos.add(url));
               },
               onRemove: (url) => setState(() => _idPhotos.remove(url)),

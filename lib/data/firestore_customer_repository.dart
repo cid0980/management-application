@@ -52,6 +52,11 @@ class FirestoreCustomerStore extends ChangeNotifier
   String? _error;
   bool _listening = false;
 
+  /// The phone's own copy, by id, while only changes are listened for
+  /// (see [load]). A save is put in it at once, so the page shows the edit
+  /// without waiting for the listener.
+  Map<String, Customer>? _byId;
+
   final Map<String, List<WalletMove>> _history = {};
   final Map<String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>
   _historyListeners = {};
@@ -105,6 +110,7 @@ class FirestoreCustomerStore extends ChangeNotifier
               doc.id: Customer.fromMap(doc.id, doc.data()),
           };
           _customers = byId.values.toList();
+          _byId = byId;
           _loading = false;
           notifyListeners();
           _listenForChanges(byId, sinceForDelta(byId.values, synced));
@@ -209,7 +215,17 @@ class FirestoreCustomerStore extends ChangeNotifier
       );
     }
     // The listener will deliver this back; returning the local value means the
-    // caller does not wait a round trip to show it.
+    // caller does not wait a round trip to show it. It goes into the phone's
+    // copy now as well: a listener that only hears of changes newer than the
+    // newest record it holds (one stamped by a phone whose clock was ahead)
+    // never delivered an edit back, and the customer page kept showing the
+    // old ID as if Save had done nothing.
+    _byId?[stored.id] = stored;
+    final at = _customers.indexWhere((c) => c.id == stored.id);
+    _customers = at < 0
+        ? [..._customers, stored]
+        : ([..._customers]..[at] = stored);
+    notifyListeners();
     return stored;
   }
 

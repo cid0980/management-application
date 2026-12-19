@@ -58,6 +58,55 @@ Future<void> _pumpProbe(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The customer form opened on [who] for an edit, as the customer page's
+/// Edit and the pickers' Edit open it.
+Future<InMemoryCustomerStore> _openEdit(
+  WidgetTester tester,
+  Customer who,
+) async {
+  tester.view.physicalSize = const Size(500, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  final book = InMemoryCustomerStore(seed: [who]);
+  addTearDown(book.dispose);
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<CustomerRepository>.value(value: book),
+        Provider<DraftStore>.value(value: InMemoryDraftStore()),
+      ],
+      child: MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              key: const Key('open'),
+              onPressed: () => openCustomerSheet(context, existing: who),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.byKey(const Key('open')));
+  await tester.pumpAndSettle();
+  return book;
+}
+
+Future<void> _tapKey(WidgetTester tester, String key) async {
+  final f = find.byKey(Key(key));
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _save(WidgetTester tester) async {
+  final save = find.widgetWithText(FilledButton, 'Save');
+  await tester.tap(save);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('ID details as boxes', () {
     test('each "Label: value" line is a box, and back again', () {
@@ -246,5 +295,63 @@ void main() {
         expect(book.byId('c1')!.idDetails, isNot(contains('Ravi Kumar')));
       },
     );
+  });
+
+  group("an existing customer's ID, edited and saved", () {
+    const who = Customer(
+      id: 'c1',
+      name: 'Ravi',
+      phone: '9876543210',
+      idType: 'Aadhaar',
+      idNumber: '123456789012',
+      idDetails: 'Name: Ravi\nAadhaar number: 1234 5678 9012',
+    );
+
+    testWidgets('a new kind and number go on their record', (tester) async {
+      final book = await _openEdit(tester, who);
+      await _tapKey(tester, 'customer-id-type-PAN');
+      final number = find.byKey(const Key('customer-id'));
+      await tester.ensureVisible(number);
+      await tester.enterText(number, 'ABCDE1234F');
+      await tester.pumpAndSettle();
+      await _save(tester);
+
+      final saved = book.byId('c1')!;
+      expect(saved.idType, 'PAN');
+      expect(saved.idNumber, 'ABCDE1234F');
+      expect(saved.idDetails, who.idDetails);
+    });
+
+    testWidgets('an emptied ID and removed details are cleared on the record',
+        (tester) async {
+      final book = await _openEdit(tester, who);
+      final number = find.byKey(const Key('customer-id'));
+      await tester.ensureVisible(number);
+      await tester.enterText(number, '');
+      await tester.pumpAndSettle();
+      // The kind tapped again is no kind.
+      await _tapKey(tester, 'customer-id-type-Aadhaar');
+      await _tapKey(tester, 'customer-id-details-remove');
+      await _save(tester);
+
+      final saved = book.byId('c1')!;
+      expect(saved.idType, isEmpty);
+      expect(saved.idNumber, isEmpty);
+      expect(saved.idDetails, isEmpty);
+    });
+
+    testWidgets('details typed with no card scanned are kept', (tester) async {
+      final book = await _openEdit(
+        tester,
+        const Customer(id: 'c1', name: 'Ravi', phone: '9876543210'),
+      );
+      final box = find.byKey(const Key('customer-id-detail-new'));
+      await tester.ensureVisible(box);
+      await tester.enterText(box, 'Name: Ravi\nnear the temple');
+      await tester.pumpAndSettle();
+      await _save(tester);
+
+      expect(book.byId('c1')!.idDetails, 'Name: Ravi\nnear the temple');
+    });
   });
 }

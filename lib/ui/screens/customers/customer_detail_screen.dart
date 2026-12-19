@@ -18,7 +18,7 @@ import '../../../app/nav.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../data/live_window.dart' show mergedById;
-import '../../../domain/customers/id_proof.dart' show joinIdProof;
+import '../../../domain/customers/id_proof.dart' show idDetailFacts, joinIdProof;
 
 import '../../../data/customer_repository.dart';
 import '../../../data/expense_repository.dart';
@@ -170,6 +170,7 @@ class CustomerDetailScreen extends StatelessWidget {
               customer.email.isNotEmpty ||
               customer.address.isNotEmpty ||
               customer.idNumber.isNotEmpty ||
+              customer.idType.isNotEmpty ||
               customer.notes.isNotEmpty)
             FoldRow(
               keyName: 'details',
@@ -186,7 +187,7 @@ class CustomerDetailScreen extends StatelessWidget {
                   context.l10n.email: customer.email,
                 if (customer.address.isNotEmpty)
                   context.l10n.address: customer.address,
-                if (customer.idNumber.isNotEmpty)
+                if (customer.idNumber.isNotEmpty || customer.idType.isNotEmpty)
                   context.l10n.idProof: joinIdProof(
                     customer.idType,
                     customer.idNumber,
@@ -200,13 +201,10 @@ class CustomerDetailScreen extends StatelessWidget {
               keyName: 'id',
               title: context.l10n.idDetailsTitle,
               summary: customer.idDetails.split('\n').first,
-              child: FactBlock(context.l10n.idDetailsTitle, {
-                for (final line in customer.idDetails.split('\n'))
-                  if (line.contains(': '))
-                    line.substring(0, line.indexOf(': ')): line.substring(
-                      line.indexOf(': ') + 2,
-                    ),
-              }),
+              child: FactBlock(
+                context.l10n.idDetailsTitle,
+                idDetailFacts(customer.idDetails, context.l10n.idDetailsTitle),
+              ),
             ),
           _SoldToShop(customer: customer),
           // Repairs, bills and enquiries, matched by id or by number — see
@@ -721,12 +719,15 @@ class _SoldToShopState extends State<_SoldToShop> {
             child: FoldRow(
               keyName: 'id-on-file',
               title: context.l10n.idProofOnFile,
-              summary: withId.isNotEmpty
+              // Their own record first: an ID changed on the customer
+              // form is the one on file now, not the one an older
+              // purchase was made with.
+              summary: customer.idNumber.isNotEmpty
+                  ? joinIdProof(customer.idType, customer.idNumber)
+                  : withId.isNotEmpty
                   ? _IdOnFile.summaryOf(context, withId.first)
-                  : (customer.idNumber.isNotEmpty
-                        ? joinIdProof(customer.idType, customer.idNumber)
-                        : '${context.l10n.customerIdPhotosTitle} · '
-                              '${ownPhotos.length}'),
+                  : '${context.l10n.customerIdPhotosTitle} · '
+                        '${ownPhotos.length}',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
