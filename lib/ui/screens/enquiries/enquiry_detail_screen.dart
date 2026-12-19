@@ -3,6 +3,9 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
+
+import '../../theme/green_white.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../../data/enquiry_repository.dart';
@@ -95,15 +98,15 @@ class EnquiryDetailScreen extends StatelessWidget {
                         context.l10n.ringBackNamed(
                           formatDayTime(enquiry.followUpAt!),
                         ),
-                        color: AppTheme.primary,
-                        soft: AppTheme.surfaceSubtle,
+                        color: GreenWhite.greenInk,
+                        soft: GreenWhite.soft,
                         icon: SolarIconsOutline.incomingCall,
                       ),
                     // The raw status as well: an unrecognised one shows as itself.
                     StatusPill(
                       enquiry.status,
-                      color: AppTheme.primary,
-                      soft: AppTheme.surfaceSubtle,
+                      color: GreenWhite.greenInk,
+                      soft: GreenWhite.soft,
                     ),
                   ],
                 ),
@@ -542,7 +545,7 @@ class _LifecyclePill extends StatelessWidget {
     final c = context.shopColors;
     final (Color fg, Color soft) = switch (lifecycle) {
       EnquiryLifecycle.overdue => (c.stop, c.stopSoft),
-      EnquiryLifecycle.open => (AppTheme.primary, AppTheme.surfaceSubtle),
+      EnquiryLifecycle.open => (GreenWhite.greenInk, GreenWhite.soft),
       EnquiryLifecycle.closed => (c.done, c.doneSoft),
     };
     return StatusPill(

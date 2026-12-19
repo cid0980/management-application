@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/form_look.dart';
+
 import '../theme/app_theme.dart';
 
 /// A small moving picture for empty screens and loading, in the app's own
@@ -89,8 +91,8 @@ class _FloatingArtState extends State<FloatingArt>
                   child: Container(
                     width: s,
                     height: s,
-                    decoration: const BoxDecoration(
-                      color: AppTheme.surfaceSubtle,
+                    decoration: BoxDecoration(
+                      color: context.look.soft,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -119,7 +121,7 @@ class _FloatingArtState extends State<FloatingArt>
                         child: Icon(
                           widget.icon,
                           size: s * 0.26,
-                          color: AppTheme.primary,
+                          color: context.look.brand,
                         ),
                       ),
                     ),
@@ -138,13 +140,17 @@ class _FloatingArtState extends State<FloatingArt>
                         width: s * 0.24,
                         height: s * 0.24,
                         decoration: BoxDecoration(
-                          color: i.isEven ? AppTheme.lime : AppTheme.primary,
+                          color: i.isEven
+                              ? context.look.brandMark
+                              : context.look.brand,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           icon,
                           size: s * 0.13,
-                          color: i.isEven ? AppTheme.primary : AppTheme.lime,
+                          color: i.isEven
+                              ? context.look.brand
+                              : context.look.brandMark,
                         ),
                       ),
                     ),
@@ -222,8 +228,8 @@ class _LoadingArtState extends State<LoadingArt>
                   child: Container(
                     width: s,
                     height: s,
-                    decoration: const BoxDecoration(
-                      color: AppTheme.surfaceSubtle,
+                    decoration: BoxDecoration(
+                      color: context.look.soft,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -235,8 +241,10 @@ class _LoadingArtState extends State<LoadingArt>
                     value: _still ? 1 : null,
                     strokeWidth: 3.5,
                     strokeCap: StrokeCap.round,
-                    color: AppTheme.primary,
-                    backgroundColor: AppTheme.lime.withValues(alpha: 0.35),
+                    color: context.look.brand,
+                    backgroundColor: context.look.brandMark.withValues(
+                      alpha: 0.35,
+                    ),
                   ),
                 ),
                 Transform.translate(
@@ -258,7 +266,7 @@ class _LoadingArtState extends State<LoadingArt>
                     child: Icon(
                       widget.icon,
                       size: s * 0.24,
-                      color: AppTheme.primary,
+                      color: context.look.brand,
                     ),
                   ),
                 ),
@@ -273,7 +281,9 @@ class _LoadingArtState extends State<LoadingArt>
                       width: s * (0.11 - i * 0.02),
                       height: s * (0.11 - i * 0.02),
                       decoration: BoxDecoration(
-                        color: i == 1 ? AppTheme.primary : AppTheme.lime,
+                        color: i == 1
+                            ? context.look.brand
+                            : context.look.brandMark,
                         shape: BoxShape.circle,
                       ),
                     ),

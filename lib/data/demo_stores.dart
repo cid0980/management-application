@@ -268,7 +268,11 @@ class TourSandbox extends ChangeNotifier {
   void exit() {
     final old = _demo;
     if (old == null) return;
-    _demo = null;
+    // The SAMPLE_HOME preview has no shop to go back to: it gets its sample
+    // records again, fresh. Every other build goes back to the shop's own.
+    _demo = const bool.fromEnvironment('SAMPLE_HOME')
+        ? DemoStores.create(sampleHome: true)
+        : null;
     notifyListeners();
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }

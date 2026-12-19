@@ -4,6 +4,9 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
+import '../../theme/green_white.dart';
+
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 
@@ -308,7 +311,9 @@ class _PaperDesignerState extends State<_PaperDesigner> {
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: selected ? AppTheme.primary : AppTheme.borderSubtle,
+                    color: selected
+                        ? GreenWhite.greenInk
+                        : AppTheme.borderSubtle,
                     width: selected ? 2 : 1,
                   ),
                   borderRadius: BorderRadius.circular(8),

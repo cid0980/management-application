@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
+import '../../theme/green_white.dart';
 
 /// A customer row you swipe: right to call, left to open their WhatsApp chat
 /// (the owner's pick on 2026-12-07, "like Samsung Contacts").
@@ -120,7 +121,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: widget.divider
-              ? const Border(bottom: BorderSide(color: Forest.canvas))
+              ? const Border(bottom: BorderSide(color: GreenWhite.line))
               : null,
         ),
         child: ClipRect(
@@ -163,7 +164,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
               Transform.translate(
                 offset: Offset(_dx, 0),
                 child: Material(
-                  color: Forest.surface,
+                  color: GreenWhite.surface,
                   // Keep the page's text style (Home's board line height).
                   textStyle: DefaultTextStyle.of(context).style,
                   child: InkWell(
@@ -188,7 +189,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
-                                      color: Forest.ink900,
+                                      color: GreenWhite.ink,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -199,7 +200,7 @@ class _SwipeContactRowState extends State<SwipeContactRow>
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontSize: 13,
-                                      color: Forest.ink600,
+                                      color: GreenWhite.inkMuted,
                                     ),
                                   ),
                                 ],

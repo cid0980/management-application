@@ -36,6 +36,7 @@ import '../../../data/expense_repository.dart';
 import '../../../domain/expenses/expense.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
+import '../../theme/green_white.dart';
 import '../../widgets/shop_ui.dart' show groupsByCount;
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/service/repair_dues.dart';
@@ -49,7 +50,7 @@ import '../../tour/app_tour.dart';
 
 /// HOME
 ///
-/// The owner's 2026-12-07 redesign (Forest & Lime, polished): a forest top
+/// The owner's 2026-12-07 redesign, in green and white since 2026-12-19: a top
 /// with the shop, the search box and today's sales; then, on the light page,
 /// attendance, the repairs that need somebody now (late, due today), the
 /// phones ready for pickup and the people to ring back today — swipe a row
@@ -176,14 +177,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           e,
     ]..sort((a, b) => a.followUpAt!.compareTo(b.followUpAt!));
 
-    // The forest header runs up under the clock: it and the battery are
-    // drawn light.
+    // The white header runs up under the clock: it and the battery are
+    // drawn dark.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
       ),
       child: ColoredBox(
-        color: Forest.canvas,
+        color: GreenWhite.page,
         // Lines as tall as the board's (Inter's own 1.21), not Material's
         // roomier 1.43: each repair row was ~11 dp taller than drawn.
         child: DefaultTextStyle.merge(
@@ -197,18 +198,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 bottom: MediaQuery.paddingOf(context).bottom + 120,
               ),
               children: [
-                // FOREST TOP (owner's pick C, 2026-12-07): one dark block with
-                // the shop, the search box and today's sales; the rest of Home
-                // sits on the light page under it.
+                // The shop, the search box and today's sales, on white like the
+                // top of Mobiles, Repairs and Sales (owner, 2026-12-19; a dark
+                // forest block before).
                 Container(
                   key: const Key('home-header'),
-                  decoration: const BoxDecoration(
-                    color: Forest.forest900,
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(25),
-                    ),
-                  ),
-                  padding: const EdgeInsets.only(bottom: 18),
+                  color: GreenWhite.page,
+                  padding: const EdgeInsets.only(bottom: 4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -469,7 +465,7 @@ class _TopBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Forest.onForestMuted,
+                          color: GreenWhite.inkMuted,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -480,7 +476,7 @@ class _TopBar extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w600,
-                          color: Forest.onForest,
+                          color: GreenWhite.ink,
                         ),
                       ),
                     ],
@@ -490,16 +486,16 @@ class _TopBar extends StatelessWidget {
                   key: const Key('page-tour'),
                   tooltip: l10n.tourThisPage,
                   onTap: () => runTourHere(context, '/dashboard'),
-                  color: Colors.white.withValues(alpha: 0.1),
-                  ink: Forest.onForest,
+                  color: GreenWhite.surfaceMuted,
+                  ink: GreenWhite.ink,
                   child: const Icon(SolarIconsOutline.questionCircle, size: 22),
                 ),
                 const SizedBox(width: 11),
                 _RoundButton(
                   tooltip: l10n.tabMore,
                   onTap: () => context.go('/more'),
-                  color: Forest.lime,
-                  ink: Forest.forest900,
+                  color: GreenWhite.green,
+                  ink: GreenWhite.onGreen,
                   child: Text(
                     initials,
                     style: const TextStyle(
@@ -511,11 +507,12 @@ class _TopBar extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            // The search box, with the scanner at its end (C: white on
-            // forest, the scan button forest on white).
+            // The search box, with the scanner at its end, as on Mobiles.
             Material(
-              color: Forest.surface,
-              shape: const StadiumBorder(),
+              color: GreenWhite.surface,
+              shape: const StadiumBorder(
+                side: BorderSide(color: GreenWhite.line),
+              ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 key: const Key('home-search'),
@@ -528,7 +525,7 @@ class _TopBar extends StatelessWidget {
                       const Icon(
                         SolarIconsOutline.magnifier,
                         size: 18,
-                        color: Forest.ink600,
+                        color: GreenWhite.inkMuted,
                       ),
                       const SizedBox(width: 9),
                       Expanded(
@@ -538,7 +535,7 @@ class _TopBar extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 14,
-                            color: Forest.ink600,
+                            color: GreenWhite.inkMuted,
                           ),
                         ),
                       ),
@@ -547,7 +544,7 @@ class _TopBar extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(5, 5.5, 5.5, 5.5),
                           child: Material(
-                            color: Forest.forest900,
+                            color: GreenWhite.green,
                             shape: const CircleBorder(),
                             child: InkWell(
                               key: const Key('home-scan'),
@@ -562,7 +559,7 @@ class _TopBar extends StatelessWidget {
                                 child: Icon(
                                   SolarIconsOutline.qrCode,
                                   size: 18,
-                                  color: Forest.lime,
+                                  color: GreenWhite.onGreen,
                                 ),
                               ),
                             ),
@@ -589,8 +586,8 @@ class _RoundButton extends StatelessWidget {
     required this.tooltip,
     required this.onTap,
     required this.child,
-    this.color = Forest.surface,
-    this.ink = Forest.ink900,
+    this.color = GreenWhite.surface,
+    this.ink = GreenWhite.ink,
     this.size = 40,
   });
 
@@ -800,7 +797,7 @@ class _TillCard extends StatelessWidget {
         (cash == null ? 0 : 1) -
         (card == null ? 0 : 1);
     final billCount = bills.value?.toInt();
-    const muted = TextStyle(fontSize: 13, color: Forest.onForestMuted);
+    const muted = TextStyle(fontSize: 13, color: GreenWhite.inkMuted);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -824,8 +821,8 @@ class _TillCard extends StatelessWidget {
                 tooltip: hidden ? l10n.homeShowAmounts : l10n.homeHideAmounts,
                 onTap: onToggleHidden,
                 size: 32,
-                color: Colors.white.withValues(alpha: 0.1),
-                ink: Forest.onForest,
+                color: GreenWhite.surfaceMuted,
+                ink: GreenWhite.ink,
                 child: Icon(
                   hidden ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
                   size: 18,
@@ -847,13 +844,13 @@ class _TillCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Forest.lime,
+                            color: GreenWhite.greenInk,
                           ),
                         ),
                         const Icon(
                           SolarIconsOutline.altArrowRight,
                           size: 16,
-                          color: Forest.lime,
+                          color: GreenWhite.greenInk,
                         ),
                       ],
                     ),
@@ -867,7 +864,7 @@ class _TillCard extends StatelessWidget {
         if (takings.unavailable != null)
           Text(
             takings.unavailable!,
-            style: const TextStyle(color: Forest.onForest, fontSize: 13),
+            style: const TextStyle(color: GreenWhite.ink, fontSize: 13),
           )
         else if (takings.loading)
           const Align(
@@ -877,7 +874,7 @@ class _TillCard extends StatelessWidget {
               height: 22,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Forest.lime,
+                color: GreenWhite.green,
               ),
             ),
           )
@@ -896,7 +893,7 @@ class _TillCard extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.5,
                       height: 1,
-                      color: Forest.onForest,
+                      color: GreenWhite.ink,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -910,7 +907,7 @@ class _TillCard extends StatelessWidget {
           runSpacing: 6,
           children: [
             _Legend(
-              color: Forest.lime,
+              color: GreenWhite.green,
               label: 'UPI',
               value: _money(upi?.collected ?? 0),
             ),
@@ -940,7 +937,7 @@ class _TillCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.only(top: 11),
             decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: Color(0x1FF4F7F2))),
+              border: Border(top: BorderSide(color: GreenWhite.line)),
             ),
             child: Row(
               children: [
@@ -973,14 +970,14 @@ class _TillCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 13,
-                                  color: Forest.onForest,
+                                  color: GreenWhite.ink,
                                 ),
                               ),
                             ),
                             const Icon(
                               SolarIconsOutline.altArrowRight,
                               size: 14,
-                              color: Forest.onForest,
+                              color: GreenWhite.ink,
                             ),
                           ],
                         ),
@@ -1021,14 +1018,14 @@ class _Legend extends StatelessWidget {
       const SizedBox(width: 5),
       Text(
         '$label ',
-        style: const TextStyle(fontSize: 13, color: Forest.onForestMuted),
+        style: const TextStyle(fontSize: 13, color: GreenWhite.inkMuted),
       ),
       Text(
         value,
         style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Forest.onForest,
+          color: GreenWhite.ink,
           fontFeatures: [FontFeature.tabularFigures()],
         ),
       ),
@@ -1055,7 +1052,7 @@ class _Heading extends StatelessWidget {
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Forest.ink900,
+              color: GreenWhite.ink,
             ),
           ),
         ),
@@ -1085,13 +1082,13 @@ class _AllLink extends StatelessWidget {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Forest.forest900,
+              color: GreenWhite.greenInk,
             ),
           ),
           const Icon(
             SolarIconsOutline.altArrowRight,
             size: 14,
-            color: Forest.forest900,
+            color: GreenWhite.greenInk,
           ),
         ],
       ),
@@ -1107,10 +1104,13 @@ class _WhiteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Forest.surface,
+    color: GreenWhite.surface,
     // Material resets the text style: keep the board's line height.
     textStyle: DefaultTextStyle.of(context).style,
-    borderRadius: BorderRadius.circular(18),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: const BorderSide(color: GreenWhite.line),
+    ),
     clipBehavior: Clip.antiAlias,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1271,7 +1271,7 @@ class _RepairRow extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Forest.ink900,
+                      color: GreenWhite.ink,
                     ),
                   ),
                   if (sub.isNotEmpty) ...[
@@ -1282,7 +1282,7 @@ class _RepairRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: Forest.ink600,
+                        color: GreenWhite.inkMuted,
                       ),
                     ),
                   ],
@@ -1294,7 +1294,7 @@ class _RepairRow extends StatelessWidget {
                         const Icon(
                           SolarIconsOutline.userRounded,
                           size: 12,
-                          color: Forest.ink600,
+                          color: GreenWhite.inkMuted,
                         ),
                         const SizedBox(width: 4),
                         Flexible(
@@ -1304,7 +1304,7 @@ class _RepairRow extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 12,
-                              color: Forest.ink600,
+                              color: GreenWhite.inkMuted,
                             ),
                           ),
                         ),
@@ -1353,7 +1353,7 @@ class _RepairRow extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Forest.ink900,
+                      color: GreenWhite.ink,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -1386,20 +1386,23 @@ class _EmptyRepairs extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Forest.ink900,
+                  color: GreenWhite.ink,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 l10n.homeBenchClear,
-                style: const TextStyle(fontSize: 13, color: Forest.ink600),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: GreenWhite.inkMuted,
+                ),
               ),
               const SizedBox(height: 12),
               FilledButton.icon(
                 key: const Key('home-empty-new-repair'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: Forest.forest900,
-                  foregroundColor: Forest.onForest,
+                  backgroundColor: GreenWhite.green,
+                  foregroundColor: GreenWhite.onGreen,
                   minimumSize: const Size(0, 44),
                   shape: const StadiumBorder(),
                 ),
@@ -1548,7 +1551,7 @@ class _BoardRows extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               border: i < rows.length - 1
-                  ? const Border(bottom: BorderSide(color: Forest.canvas))
+                  ? const Border(bottom: BorderSide(color: GreenWhite.line))
                   : null,
             ),
             child: r,
@@ -1584,7 +1587,7 @@ class _BoardRow extends StatelessWidget {
     const big = TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w600,
-      color: Forest.ink900,
+      color: GreenWhite.ink,
       fontFeatures: [FontFeature.tabularFigures()],
     );
     return InkWell(
@@ -1593,7 +1596,7 @@ class _BoardRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: Forest.forest900),
+            Icon(icon, size: 20, color: GreenWhite.greenInk),
             const SizedBox(width: 11),
             Expanded(
               child: Column(
@@ -1601,7 +1604,7 @@ class _BoardRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontSize: 14, color: Forest.ink900),
+                    style: const TextStyle(fontSize: 14, color: GreenWhite.ink),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
@@ -1611,7 +1614,7 @@ class _BoardRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Forest.ink600,
+                        color: GreenWhite.inkMuted,
                       ),
                     ),
                   ],
@@ -1627,7 +1630,7 @@ class _BoardRow extends StatelessWidget {
             const Icon(
               SolarIconsOutline.altArrowRight,
               size: 16,
-              color: Forest.ink400,
+              color: GreenWhite.inkMuted,
             ),
           ],
         ),

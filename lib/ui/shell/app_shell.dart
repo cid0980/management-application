@@ -21,7 +21,7 @@ import '../../data/recent_records.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/search/global_search.dart' show isRecordPage;
 import '../screens/settings/settings_screen.dart' show settingsTitleFor;
-import '../theme/forest.dart';
+import '../theme/form_look.dart';
 import '../theme/green_white.dart';
 import '../tour/app_tour.dart';
 import 'app_shortcuts.dart';
@@ -62,7 +62,7 @@ class AppShell extends StatelessWidget {
     }
   }
 
-  /// Home and the three tabs after it draw their own forest top (search
+  /// Home and the three tabs after it draw their own top (search
   /// inside it), so they have no title bar.
   static bool _ownTop(String location) =>
       location == '/dashboard' ||
@@ -147,145 +147,149 @@ class AppShell extends StatelessWidget {
         // The four tab pages, whose lists run on under the bar.
         enabled: _ownTop(location),
         location: location,
-        builder: (context, shown, bringBack) => Scaffold(
-          // Home draws its own navy top block, with the search inside it.
-          appBar: _ownTop(location)
-              ? null
-              : AppBar(
-                  // A page below a tab (a record, an area opened from More, a
-                  // setting) gets a back arrow, so the way out is on screen
-                  // and not only on the phone's own Back.
-                  automaticallyImplyLeading: false,
-                  leading: up == null || _isTabRoot(location)
-                      ? null
-                      : BackButton(onPressed: () => _back(context, up)),
-                  title: Text(title),
-                  // The tour for this page, on practice data.
-                  actions: [
-                    // More left the dock for the +: each tab keeps a way in.
-                    if (_isTabRoot(location) && location != kMorePath)
-                      IconButton(
-                        key: const Key('nav-more'),
-                        tooltip: context.l10n.tabMore,
-                        icon: const Icon(SolarIconsOutline.hamburgerMenu),
-                        onPressed: () => context.go(kMorePath),
-                      ),
-                    // Brings back the "What is this for?" box once closed.
-                    PageIntroButton(location: location),
-                    IconButton(
-                      key: const Key('page-tour'),
-                      tooltip: context.l10n.tourThisPage,
-                      icon: const Icon(SolarIconsOutline.questionCircle),
-                      onPressed: () => runTourHere(context, location),
-                    ),
-                  ],
-                ),
-          body: Column(
-            children: [
-              // Home has no app bar, so the space under the clock and battery
-              // is a solid strip here, and nothing below it can scroll into
-              // it (report 2 #18; SafeArea alone did not hold on the phone).
-              if (_ownTop(location))
-                Container(
-                  key: const Key('status-bar-strip'),
-                  // The page's header starts here, under the clock: white on
-                  // the tab pages (the owner's pick D), forest on Home.
-                  color: location == '/dashboard'
-                      ? Forest.forest900
-                      : GreenWhite.page,
-                  height: math.max(
-                    MediaQuery.viewPaddingOf(context).top,
-                    MediaQuery.paddingOf(context).top,
-                  ),
-                ),
-              const OfflineBanner(),
-              const _TourOffer(),
-              // Long-press the app icon: New repair, Buy phone, New bill, Scan.
-              const AppShortcuts(),
-              // The morning reminder and call-backs, kept up to date.
-              const ReminderScheduler(),
-              // The phone's home-screen widget, kept in step with Home.
-              const ShopWidgetSync(),
-              // An account with no name is asked for one, once per session.
-              const _AskName(),
-              // What a page under More is for, until "Got it".
-              PageIntro(location: location),
-              Expanded(
-                child: _ownTop(location)
-                    // The body's own MediaQuery (Builder), not the shell's:
-                    // the Scaffold has already made room for the keyboard
-                    // there. Built from the shell's, the keyboard came back
-                    // and the page made room for it a second time, squeezing
-                    // Mobiles, Repairs and Sales to a sliver under the search
-                    // box (owner's phone, 2026-12-13).
-                    ? Builder(
-                        builder: (body) {
-                          final data = MediaQuery.of(body)
-                              .removePadding(removeTop: true)
-                              .removeViewPadding(removeTop: true);
-                          // The room under a list stays the same while the
-                          // bar slides away, so the list never jumps.
-                          final room =
-                              data.padding.bottom +
-                              _kBarHeight * (1 - shown.value);
-                          return MediaQuery(
-                            data: data.copyWith(
-                              padding: data.padding.copyWith(
-                                bottom: room.roundToDouble(),
-                              ),
-                            ),
-                            child: child,
-                          );
-                        },
-                      )
-                    // The + stands above the bar at the right, where a page
-                    // with buttons of its own at the bottom (Customers' Add,
-                    // Search) would keep them under it; this band lifts the
-                    // page clear of it. The tab pages scroll on under the dock.
-                    : Padding(
-                        padding: EdgeInsets.only(
-                          // No + while the keyboard is up, so no room for it.
-                          bottom:
-                              _noDock(location) ||
-                                  MediaQuery.viewInsetsOf(context).bottom > 0
-                              ? 0
-                              : _kPlusOverhang,
+        builder: (context, shown, bringBack) => _pageLook(
+          Scaffold(
+            // Home draws its own top, with the search inside it.
+            appBar: _ownTop(location)
+                ? null
+                : AppBar(
+                    // A page below a tab (a record, an area opened from More, a
+                    // setting) gets a back arrow, so the way out is on screen
+                    // and not only on the phone's own Back.
+                    automaticallyImplyLeading: false,
+                    leading: up == null || _isTabRoot(location)
+                        ? null
+                        : BackButton(onPressed: () => _back(context, up)),
+                    title: Text(title),
+                    // The tour for this page, on practice data.
+                    actions: [
+                      // More left the dock for the +: each tab keeps a way in.
+                      if (_isTabRoot(location) && location != kMorePath)
+                        IconButton(
+                          key: const Key('nav-more'),
+                          tooltip: context.l10n.tabMore,
+                          icon: const Icon(SolarIconsOutline.hamburgerMenu),
+                          onPressed: () => context.go(kMorePath),
                         ),
-                        child: child,
+                      // Brings back the "What is this for?" box once closed.
+                      PageIntroButton(location: location),
+                      IconButton(
+                        key: const Key('page-tour'),
+                        tooltip: context.l10n.tourThisPage,
+                        icon: const Icon(SolarIconsOutline.questionCircle),
+                        onPressed: () => runTourHere(context, location),
                       ),
-              ),
-            ],
-          ),
-          // The tab pages run on under the bar, so their lists' own bottom
-          // room (bar + 120) keeps the last row clear of the +.
-          extendBody: _ownTop(location),
-          bottomNavigationBar: _noDock(location)
-              ? null
-              : _SlidingBar(
-                  shown: shown,
-                  child: _BottomBar(location: location),
-                ),
-          // The + stands above the bar at the right (owner, 2026-12-15).
-          floatingActionButton: _noDock(location)
-              ? null
-              : SideButton(
-                  shown: shown,
-                  onBringBack: bringBack,
-                  child: ActionDial(
-                    // Each list page's + opens its own form; elsewhere the menu.
-                    direct: switch (location) {
-                      '/inventory/second-hand' => QuickAction.purchase,
-                      '/service' => QuickAction.serviceOrder,
-                      '/sales' => QuickAction.sale,
-                      _ => null,
-                    },
+                    ],
                   ),
+            body: Column(
+              children: [
+                // Home has no app bar, so the space under the clock and battery
+                // is a solid strip here, and nothing below it can scroll into
+                // it (report 2 #18; SafeArea alone did not hold on the phone).
+                if (_ownTop(location))
+                  Container(
+                    key: const Key('status-bar-strip'),
+                    // The page's header starts here, under the clock: white on
+                    // the four tab pages (the owner's pick D).
+                    color: GreenWhite.page,
+                    height: math.max(
+                      MediaQuery.viewPaddingOf(context).top,
+                      MediaQuery.paddingOf(context).top,
+                    ),
+                  ),
+                const OfflineBanner(),
+                const _TourOffer(),
+                // Long-press the app icon: New repair, Buy phone, New bill, Scan.
+                const AppShortcuts(),
+                // The morning reminder and call-backs, kept up to date.
+                const ReminderScheduler(),
+                // The phone's home-screen widget, kept in step with Home.
+                const ShopWidgetSync(),
+                // An account with no name is asked for one, once per session.
+                const _AskName(),
+                // What a page under More is for, until "Got it".
+                PageIntro(location: location),
+                Expanded(
+                  child: _ownTop(location)
+                      // The body's own MediaQuery (Builder), not the shell's:
+                      // the Scaffold has already made room for the keyboard
+                      // there. Built from the shell's, the keyboard came back
+                      // and the page made room for it a second time, squeezing
+                      // Mobiles, Repairs and Sales to a sliver under the search
+                      // box (owner's phone, 2026-12-13).
+                      ? Builder(
+                          builder: (body) {
+                            final data = MediaQuery.of(body)
+                                .removePadding(removeTop: true)
+                                .removeViewPadding(removeTop: true);
+                            // The room under a list stays the same while the
+                            // bar slides away, so the list never jumps.
+                            final room =
+                                data.padding.bottom +
+                                _kBarHeight * (1 - shown.value);
+                            return MediaQuery(
+                              data: data.copyWith(
+                                padding: data.padding.copyWith(
+                                  bottom: room.roundToDouble(),
+                                ),
+                              ),
+                              child: child,
+                            );
+                          },
+                        )
+                      // The + stands above the bar at the right, where a page
+                      // with buttons of its own at the bottom (Customers' Add,
+                      // Search) would keep them under it; this band lifts the
+                      // page clear of it. The tab pages scroll on under the dock.
+                      : Padding(
+                          padding: EdgeInsets.only(
+                            // No + while the keyboard is up, so no room for it.
+                            bottom:
+                                _noDock(location) ||
+                                    MediaQuery.viewInsetsOf(context).bottom > 0
+                                ? 0
+                                : _kPlusOverhang,
+                          ),
+                          child: child,
+                        ),
                 ),
-          floatingActionButtonLocation: const _AboveBarEnd(),
+              ],
+            ),
+            // The tab pages run on under the bar, so their lists' own bottom
+            // room (bar + 120) keeps the last row clear of the +.
+            extendBody: _ownTop(location),
+            bottomNavigationBar: _noDock(location)
+                ? null
+                : _SlidingBar(
+                    shown: shown,
+                    child: _BottomBar(location: location),
+                  ),
+            // The + stands above the bar at the right (owner, 2026-12-15).
+            floatingActionButton: _noDock(location)
+                ? null
+                : SideButton(
+                    shown: shown,
+                    onBringBack: bringBack,
+                    child: ActionDial(
+                      // Each list page's + opens its own form; elsewhere the menu.
+                      direct: switch (location) {
+                        '/inventory/second-hand' => QuickAction.purchase,
+                        '/service' => QuickAction.serviceOrder,
+                        '/sales' => QuickAction.sale,
+                        _ => null,
+                      },
+                    ),
+                  ),
+            floatingActionButtonLocation: const _AboveBarEnd(),
+          ),
         ),
       ),
     );
   }
+
+  /// Every page is green and white, as Mobiles, Repairs and Sales (owner,
+  /// 2026-12-19).
+  static Widget _pageLook(Widget page) => GreenWhitePage(child: page);
 }
 
 /// The gap between the + and the bar under it.

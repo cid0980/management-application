@@ -29,6 +29,8 @@ class FormLook extends ThemeExtension<FormLook> {
     required this.stepOff,
     required this.track,
     required this.dash,
+    required this.soft,
+    required this.canvas,
   });
 
   final bool greenWhite;
@@ -49,6 +51,12 @@ class FormLook extends ThemeExtension<FormLook> {
 
   final Color line, stepOff, track, dash;
 
+  /// A pale tint of [brand] behind a pill or an icon.
+  final Color soft;
+
+  /// A quiet grey-green ground under a card's rows.
+  final Color canvas;
+
   static const forest = FormLook(
     greenWhite: false,
     brand: AppTheme.primary,
@@ -65,6 +73,8 @@ class FormLook extends ThemeExtension<FormLook> {
     stepOff: AppTheme.borderSubtle,
     track: AppTheme.page,
     dash: Color(0xFF9AA79E),
+    soft: AppTheme.surfaceSubtle,
+    canvas: Forest.canvas,
   );
 
   static const green = FormLook(
@@ -83,6 +93,8 @@ class FormLook extends ThemeExtension<FormLook> {
     stepOff: GreenWhite.line,
     track: GreenWhite.surfaceMuted,
     dash: Color(0xFF8B908D),
+    soft: GreenWhite.soft,
+    canvas: GreenWhite.surfaceMuted,
   );
 
   @override
@@ -94,6 +106,36 @@ class FormLook extends ThemeExtension<FormLook> {
 
 extension FormLookX on BuildContext {
   FormLook get look => Theme.of(this).extension<FormLook>() ?? FormLook.forest;
+}
+
+/// Draws a whole page in green and white: the form colours, and a white top
+/// bar with black words, as on Mobiles, Repairs and Sales. Every page the
+/// shell shows wears it.
+/// (Owner, 2026-12-19: "do the work for all screens at once".) Colours only.
+class GreenWhitePage extends StatelessWidget {
+  const GreenWhitePage({super.key, required this.child});
+
+  final Widget child;
+
+  static final ThemeData theme = GreenWhiteForm.theme.copyWith(
+    appBarTheme: GreenWhiteForm.theme.appBarTheme.copyWith(
+      backgroundColor: GreenWhite.page,
+      foregroundColor: GreenWhite.ink,
+      iconTheme: const IconThemeData(color: GreenWhite.ink),
+      actionsIconTheme: const IconThemeData(color: GreenWhite.ink),
+      titleTextStyle: GreenWhiteForm.theme.appBarTheme.titleTextStyle?.copyWith(
+        color: GreenWhite.ink,
+      ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: GreenWhite.green,
+      foregroundColor: GreenWhite.onGreen,
+      extendedTextStyle: TextStyle(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Theme(data: theme, child: child);
 }
 
 /// Draws the form under it in green and white. Sheets the form opens (the

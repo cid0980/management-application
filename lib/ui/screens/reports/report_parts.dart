@@ -1,6 +1,8 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../theme/green_white.dart';
+
 import '../../../domain/reports/cash_book.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/expenses/expense.dart';
@@ -113,7 +115,7 @@ class ReportHeadline extends StatelessWidget {
           key: const Key('report-headline'),
           padding: const EdgeInsets.fromLTRB(18, 14, 8, 18),
           decoration: BoxDecoration(
-            color: Forest.forest900,
+            color: GreenWhite.green,
             borderRadius: BorderRadius.circular(22),
           ),
           child: Column(
@@ -121,13 +123,17 @@ class ReportHeadline extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(_iconFor(lead.label), color: Forest.lime, size: 20),
+                  Icon(
+                    _iconFor(lead.label),
+                    color: GreenWhite.onGreen,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       leadTitle,
                       style: const TextStyle(
-                        color: Forest.onForestMuted,
+                        color: GreenWhite.onGreen,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -137,7 +143,7 @@ class ReportHeadline extends StatelessWidget {
                     tooltip: l10n.reportWhatTheyMean,
                     icon: const Icon(
                       SolarIconsOutline.infoCircle,
-                      color: Forest.onForestMuted,
+                      color: GreenWhite.onGreen,
                     ),
                     onPressed: () => _explain(context, figures),
                   ),
@@ -146,7 +152,7 @@ class ReportHeadline extends StatelessWidget {
               Text(
                 rupees(lead.amount),
                 style: const TextStyle(
-                  color: Forest.onForest,
+                  color: GreenWhite.onGreen,
                   fontSize: 40,
                   fontWeight: FontWeight.w800,
                   height: 1.1,
@@ -156,7 +162,7 @@ class ReportHeadline extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   l10n.fromRecords(lead.count),
-                  style: const TextStyle(color: Forest.onForestMuted),
+                  style: const TextStyle(color: GreenWhite.onGreen),
                 ),
               ],
             ],
@@ -385,7 +391,7 @@ class _TakingsChartState extends State<TakingsChart> {
                       values: [for (final d in bars) d.amount.toDouble()],
                       top: top.toDouble(),
                       picked: picked,
-                      ink: Forest.forest900,
+                      ink: GreenWhite.greenInk,
                       quiet: AppTheme.border,
                     ),
                   ),
@@ -688,7 +694,7 @@ class _ActivityTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
       decoration: BoxDecoration(
-        color: Forest.canvas,
+        color: GreenWhite.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -751,7 +757,9 @@ class RankedBars extends StatelessWidget {
                     height: 24,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: r.rank == 1 ? Forest.lime : Forest.canvas,
+                      color: r.rank == 1
+                          ? GreenWhite.onGreen
+                          : GreenWhite.surfaceMuted,
                       borderRadius: BorderRadius.circular(7),
                     ),
                     child: Text(
@@ -805,8 +813,8 @@ class RankedBars extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: top <= 0 ? 0 : r.amount / top,
                           minHeight: 5,
-                          backgroundColor: Forest.canvas,
-                          color: Forest.forest900,
+                          backgroundColor: GreenWhite.surfaceMuted,
+                          color: GreenWhite.green,
                         ),
                       ),
                     ],
@@ -989,7 +997,7 @@ class _LeftTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: strong ? Forest.forest900 : Forest.canvas,
+        color: strong ? GreenWhite.green : GreenWhite.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -998,7 +1006,7 @@ class _LeftTile extends StatelessWidget {
           Icon(
             icon,
             size: 20,
-            color: strong ? Forest.lime : theme.colorScheme.primary,
+            color: strong ? GreenWhite.onGreen : theme.colorScheme.primary,
           ),
           const SizedBox(height: 8),
           FittedBox(
@@ -1013,7 +1021,7 @@ class _LeftTile extends StatelessWidget {
                     ? (strong
                           ? const Color(0xFFFCA5A5)
                           : theme.colorScheme.error)
-                    : (strong ? Forest.onForest : Forest.ink900),
+                    : (strong ? GreenWhite.onGreen : Forest.ink900),
               ),
             ),
           ),
@@ -1022,7 +1030,7 @@ class _LeftTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: strong ? Forest.onForestMuted : AppTheme.textSecondary,
+              color: strong ? GreenWhite.onGreen : AppTheme.textSecondary,
             ),
           ),
           if (hint != null) ...[
@@ -1033,7 +1041,7 @@ class _LeftTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 11,
-                color: strong ? Forest.onForestMuted : AppTheme.textSecondary,
+                color: strong ? GreenWhite.onGreen : AppTheme.textSecondary,
               ),
             ),
           ],

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../theme/form_look.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../theme/app_theme.dart';
@@ -74,7 +77,7 @@ class _DetailHeroState extends State<DetailHero> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: ColoredBox(
-              color: Forest.surfaceMuted,
+              color: context.look.track,
               child: photos.isEmpty
                   ? Align(
                       // Above the summary card's overlap, so it shows whole.
@@ -82,7 +85,7 @@ class _DetailHeroState extends State<DetailHero> {
                       child: initials != null && initials.isNotEmpty
                           ? CircleAvatar(
                               radius: 34,
-                              backgroundColor: AppTheme.primary,
+                              backgroundColor: context.look.brand,
                               foregroundColor: Colors.white,
                               child: Text(
                                 initials,
@@ -123,7 +126,7 @@ class _DetailHeroState extends State<DetailHero> {
                                     height: 6,
                                     decoration: BoxDecoration(
                                       color: i == _page
-                                          ? Forest.forest900
+                                          ? context.look.brand
                                           : Colors.white70,
                                       borderRadius: BorderRadius.circular(3),
                                     ),
@@ -185,10 +188,10 @@ class _HeroPhotoState extends State<_HeroPhoto> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     SolarIconsOutline.gallery,
                     size: 40,
-                    color: AppTheme.primary,
+                    color: context.look.accentInk,
                   ),
                   const SizedBox(height: 8),
                   Text(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/last_payment_method.dart';
 import 'package:fm_shop/ui/shell/page_intro.dart';
+import 'package:fm_shop/ui/widgets/chase_border.dart';
 import 'package:fm_shop/ui/widgets/shop_sound.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 
@@ -15,6 +16,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     ShopSound.enabled = true;
     PageIntroMemory.reset();
     LastPaymentMethod.reset();
+    // The light round Home's box goes round once, so a page can settle.
+    ChaseBorder.loops = false;
   });
   await testMain();
 }

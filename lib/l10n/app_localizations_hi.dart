@@ -3141,7 +3141,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourTodayBody =>
-      'आज बिलों और मरम्मत से जो आया, नकद, UPI और कार्ड में बँटा हुआ। कार्ड को छूकर पलटें: पीछे इस महीने का हिसाब दिखता है (स्टाफ को आज का काम)।';
+      'आज जो पैसा आया, UPI, नकद और कार्ड में बँटा हुआ। आँख वाला बटन रकम छिपाता है। रोज़नामचा आज का पूरा हिसाब खोलता है (सिर्फ़ मालिक के लिए)।';
 
   @override
   String get tourActionsTitle => 'यहाँ से शुरू करें';
@@ -3645,7 +3645,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tourMoneyOutsideT => 'बाहर का काम';
 
   @override
-  String get tourMoneyOutsideB => 'जिन्होंने दुकान के बाहर मरम्मत का काम किया: क्या तय हुआ, कितना दिया और कितना बाकी है। एक काम का दें, या किसी व्यक्ति का सब एक साथ।';
+  String get tourMoneyOutsideB =>
+      'जिन्होंने दुकान के बाहर मरम्मत का काम किया: क्या तय हुआ, कितना दिया और कितना बाकी है। एक काम का दें, या किसी व्यक्ति का सब एक साथ।';
 
   @override
   String get tourChLabelsTitle => 'लेबल, स्कैनर और खोज';
@@ -3933,6 +3934,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get scanWithCamera => 'कैमरे से स्कैन करें';
+
+  @override
+  String get scanPoint => 'कोड की ओर दिखाएँ';
+
+  @override
+  String get scanTypeNumber => 'नंबर टाइप करें';
+
+  @override
+  String get scanPhotoNoCode =>
+      'इस फ़ोटो में कोड नहीं मिला। दूसरी फ़ोटो चुनें।';
+
+  @override
+  String get scanNoCamera => 'कैमरा नहीं चल रहा। नीचे नंबर टाइप करें।';
 
   @override
   String get scanTorch => 'टॉर्च';
@@ -6028,7 +6042,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get attWhoIsIn => 'आज';
 
   @override
-  String get attTapForCalendar => 'किसी का महीने का कैलेंडर और वेतन देखने के लिए उसका नाम दबाएँ।';
+  String get attTapForCalendar =>
+      'किसी का महीने का कैलेंडर और वेतन देखने के लिए उसका नाम दबाएँ।';
 
   @override
   String attEveryNLate(int n) {
@@ -7800,7 +7815,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get leaveFormTitle => 'यह फ़ॉर्म छोड़ें?';
 
   @override
-  String get leaveFormBody => 'आपने जो भरा है वह ड्राफ़्ट के रूप में रखा जाएगा। आगे भरने के लिए फ़ॉर्म फिर से खोलें।';
+  String get leaveFormBody =>
+      'आपने जो भरा है वह ड्राफ़्ट के रूप में रखा जाएगा। आगे भरने के लिए फ़ॉर्म फिर से खोलें।';
 
   @override
   String get leaveFormYes => 'छोड़ें';
@@ -7822,7 +7838,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get outsideLabourPageEmpty => 'किसी मरम्मत में अभी तक बाहर का काम नहीं है। जब काम बाहर जाए, तो बाहर के काम की रकम के पास चुनें कि किसने किया।';
+  String get outsideLabourPageEmpty =>
+      'किसी मरम्मत में अभी तक बाहर का काम नहीं है। जब काम बाहर जाए, तो बाहर के काम की रकम के पास चुनें कि किसने किया।';
 
   @override
   String outsideLabourOwedTotal(String amount, int count) {
@@ -7853,7 +7870,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get outsideLabourJobPaid => 'पूरा दिया गया';
 
   @override
-  String get outsideLabourOlderNotLoaded => 'पुराने काम लोड नहीं हुए। सिर्फ़ हाल के काम दिख रहे हैं।';
+  String get outsideLabourOlderNotLoaded =>
+      'पुराने काम लोड नहीं हुए। सिर्फ़ हाल के काम दिख रहे हैं।';
 
   @override
   String outsideLabourPayOne(String amount) {
@@ -7875,7 +7893,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get shotsNoCamera => 'कैमरा नहीं खुला। फ़ोन का अपना कैमरा इस्तेमाल करने के लिए इसे बंद करें।';
+  String get shotsNoCamera =>
+      'कैमरा नहीं खुला। फ़ोन का अपना कैमरा इस्तेमाल करने के लिए इसे बंद करें।';
 
   @override
   String get shotGuideFront => 'फ़ोन का आगे का हिस्सा दिखाएँ';
@@ -9868,7 +9887,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get handOverDiscountRemove => 'छूट हटाएँ';
 
   @override
-  String get handOverDiscountTooMuch => 'छूट चार्ज से ज़्यादा है। इसे हटाएँ या चार्ज बदलें।';
+  String get handOverDiscountTooMuch =>
+      'छूट चार्ज से ज़्यादा है। इसे हटाएँ या चार्ज बदलें।';
 
   @override
   String get repairDiscount => 'छूट';

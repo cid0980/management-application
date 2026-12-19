@@ -5,6 +5,8 @@ import '../../../domain/printing/print_look.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../theme/form_look.dart';
+
 import '../../widgets/busy_button.dart';
 
 import '../../../l10n/rule_messages.dart';
@@ -232,10 +234,9 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         return InputSheet(
           title: Row(
             children: [
-              Icon(
-                SolarIconsOutline.mapPointRemove,
-                color: Theme.of(sheet).colorScheme.error,
-              ),
+              // The same pin, in the same green, as the button under it
+              // (owner, 2026-12-19).
+              Icon(SolarIconsOutline.mapPoint, color: sheet.look.accentInk),
               const SizedBox(width: 10),
               Expanded(child: Text(title, key: const Key('loc-help-title'))),
             ],
@@ -309,7 +310,10 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
     return Material(
       key: const Key('punch-card'),
       color: Forest.surface,
-      borderRadius: BorderRadius.circular(20),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: context.look.line),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -320,10 +324,10 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             Row(
               children: [
                 // A plain icon, no round plate behind it (owner, 2026-12-07).
-                const Icon(
+                Icon(
                   SolarIconsOutline.infoCircle,
                   size: 22,
-                  color: Forest.forest900,
+                  color: context.look.accentInk,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -376,8 +380,8 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                 child: FilledButton(
                   key: const Key('punch-setup'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Forest.forest900,
-                    foregroundColor: Forest.onForest,
+                    backgroundColor: context.look.brand,
+                    foregroundColor: context.look.onBrand,
                     minimumSize: const Size(0, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     textStyle: const TextStyle(
@@ -451,9 +455,9 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     SolarIconsOutline.clockCircle,
-                    color: AppTheme.primary,
+                    color: context.look.accentInk,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -498,11 +502,15 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
         : waiting
         ? (SolarIconsOutline.clockCircle, Forest.dueBg, Forest.dueInk)
         : today.isNotEmpty
-        ? (SolarIconsOutline.checkCircle, Forest.surfaceMuted, Forest.forest900)
+        ? (
+            SolarIconsOutline.checkCircle,
+            context.look.track,
+            context.look.accentInk,
+          )
         : (
             SolarIconsOutline.clockCircle,
-            Forest.surfaceMuted,
-            Forest.forest900,
+            context.look.track,
+            context.look.accentInk,
           );
     // Option C (owner's pick, 2026-12-09): the card, and "Forgot to punch?"
     // as a full row with an arrow at its foot (board Attendance-states).
@@ -511,7 +519,10 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       color: Forest.surface,
       // Keep Home's text style (the board's line height).
       textStyle: DefaultTextStyle.of(context).style,
-      borderRadius: BorderRadius.circular(18),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: context.look.line),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -564,8 +575,8 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
                 BusyButton(
                   key: const Key('punch-button'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Forest.forest900,
-                    foregroundColor: Forest.onForest,
+                    backgroundColor: context.look.brand,
+                    foregroundColor: context.look.onBrand,
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     textStyle: const TextStyle(
@@ -585,7 +596,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: Forest.canvas),
+          Divider(height: 1, thickness: 1, color: context.look.track),
           InkWell(
             key: const Key('punch-forgot'),
             // The owner does not ask the owner: they add it by hand on
@@ -964,9 +975,8 @@ class AttendanceScreen extends StatelessWidget {
           Text(
             l10n.attTapForCalendar,
             key: const Key('att-tap-for-calendar'),
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: AppTheme.textSecondary),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 8),
           Card(
@@ -1005,7 +1015,7 @@ class AttendanceScreen extends StatelessWidget {
                           inNow
                               ? SolarIconsBold.userCheckRounded
                               : SolarIconsOutline.user,
-                          color: inNow ? AppTheme.primary : null,
+                          color: inNow ? context.look.brand : null,
                         ),
                         title: Text(m.label),
                         subtitle: Text(

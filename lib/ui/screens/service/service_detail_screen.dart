@@ -4,6 +4,9 @@ import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/material.dart';
+
+import '../../theme/green_white.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/money_ledger.dart';
@@ -2181,7 +2184,7 @@ class _LockCardState extends State<_LockCard> {
           children: [
             const Padding(
               padding: EdgeInsets.only(top: 2),
-              child: Icon(SolarIconsOutline.lock, color: AppTheme.primary),
+              child: Icon(SolarIconsOutline.lock, color: GreenWhite.greenInk),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -2252,7 +2255,7 @@ class _Header extends StatelessWidget {
       OrderLifecycle.overdue => (c.stop, c.stopSoft),
       OrderLifecycle.closed => (c.done, c.doneSoft),
       OrderLifecycle.open when isReady(order.status) => (c.good, c.goodSoft),
-      OrderLifecycle.open => (AppTheme.primary, AppTheme.surfaceSubtle),
+      OrderLifecycle.open => (GreenWhite.greenInk, GreenWhite.soft),
     };
     return DetailHero(
       photos: order.photos,
@@ -2390,9 +2393,9 @@ class _Track extends StatelessWidget {
         height: 22,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: done || here ? AppTheme.primary : AppTheme.surface,
+          color: done || here ? GreenWhite.green : AppTheme.surface,
           border: Border.all(
-            color: done || here ? AppTheme.primary : AppTheme.borderSubtle,
+            color: done || here ? GreenWhite.greenInk : AppTheme.borderSubtle,
             width: 2,
           ),
         ),
@@ -2430,7 +2433,7 @@ class _Track extends StatelessWidget {
                     child: Container(
                       height: 3,
                       color: i <= step
-                          ? AppTheme.primary
+                          ? GreenWhite.green
                           : AppTheme.borderSubtle,
                     ),
                   ),
@@ -2625,7 +2628,7 @@ class _HistoryCard extends StatelessWidget {
                       child: Icon(
                         SolarIconsBold.record,
                         size: 8,
-                        color: i == 0 ? AppTheme.action : AppTheme.border,
+                        color: i == 0 ? GreenWhite.greenInk : AppTheme.border,
                       ),
                     ),
                     Expanded(

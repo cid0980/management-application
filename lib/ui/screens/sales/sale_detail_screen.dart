@@ -1,6 +1,8 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../theme/green_white.dart';
+
 import '../../../domain/printing/print_look.dart';
 import '../../widgets/money_ledger.dart';
 
@@ -740,8 +742,8 @@ class _SaleHeader extends StatelessWidget {
               if (sale.paymentMethod.isNotEmpty)
                 StatusPill(
                   shopValue(context, sale.paymentLabel),
-                  color: AppTheme.primary,
-                  soft: AppTheme.surfaceSubtle,
+                  color: GreenWhite.greenInk,
+                  soft: GreenWhite.soft,
                 ),
             ],
           ),

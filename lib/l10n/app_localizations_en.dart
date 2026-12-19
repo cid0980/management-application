@@ -3253,7 +3253,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourTodayBody =>
-      'What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over. The back shows this month (staff see today\'s work).';
+      'What came in today, split into UPI, cash and card. The eye hides the amounts. Daybook opens today\'s full figures (owner only).';
 
   @override
   String get tourActionsTitle => 'Start here';
@@ -3769,7 +3769,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourMoneyOutsideT => 'Outside labour';
 
   @override
-  String get tourMoneyOutsideB => 'Everyone who did repair work outside the shop: what was agreed, what was paid and what is still owed. Pay one job, or all of a person\'s at once.';
+  String get tourMoneyOutsideB =>
+      'Everyone who did repair work outside the shop: what was agreed, what was paid and what is still owed. Pay one job, or all of a person\'s at once.';
 
   @override
   String get tourChLabelsTitle => 'Labels, scanner and search';
@@ -4061,6 +4062,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanWithCamera => 'Scan with camera';
+
+  @override
+  String get scanPoint => 'Point at the code';
+
+  @override
+  String get scanTypeNumber => 'Type the number';
+
+  @override
+  String get scanPhotoNoCode => 'No code found in this photo. Try another one.';
+
+  @override
+  String get scanNoCamera =>
+      'The camera cannot be used. Type the number below.';
 
   @override
   String get scanTorch => 'Torch';
@@ -6231,7 +6245,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attWhoIsIn => 'Today';
 
   @override
-  String get attTapForCalendar => 'Tap a name to see their month calendar and pay.';
+  String get attTapForCalendar =>
+      'Tap a name to see their month calendar and pay.';
 
   @override
   String attEveryNLate(int n) {
@@ -8015,7 +8030,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaveFormTitle => 'Leave this form?';
 
   @override
-  String get leaveFormBody => 'What you typed is kept as a draft. Open the form again to carry on.';
+  String get leaveFormBody =>
+      'What you typed is kept as a draft. Open the form again to carry on.';
 
   @override
   String get leaveFormYes => 'Leave';
@@ -8037,7 +8053,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get outsideLabourPageEmpty => 'No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.';
+  String get outsideLabourPageEmpty =>
+      'No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.';
 
   @override
   String outsideLabourOwedTotal(String amount, int count) {
@@ -8068,7 +8085,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outsideLabourJobPaid => 'Paid in full';
 
   @override
-  String get outsideLabourOlderNotLoaded => 'Older jobs did not load. Showing recent ones only.';
+  String get outsideLabourOlderNotLoaded =>
+      'Older jobs did not load. Showing recent ones only.';
 
   @override
   String outsideLabourPayOne(String amount) {
@@ -8090,7 +8108,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shotsNoCamera => 'The camera did not open. Close this to use the phone\'s own camera.';
+  String get shotsNoCamera =>
+      'The camera did not open. Close this to use the phone\'s own camera.';
 
   @override
   String get shotGuideFront => 'Show the front of the phone';
@@ -10106,7 +10125,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get handOverDiscountRemove => 'Remove the discount';
 
   @override
-  String get handOverDiscountTooMuch => 'The discount is more than the charge. Remove it or change the charge.';
+  String get handOverDiscountTooMuch =>
+      'The discount is more than the charge. Remove it or change the charge.';
 
   @override
   String get repairDiscount => 'Discount';

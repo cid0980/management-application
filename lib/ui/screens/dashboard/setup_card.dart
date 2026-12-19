@@ -14,6 +14,8 @@ import '../../../domain/dashboard/setup_steps.dart';
 import '../../../domain/settings/shop_settings.dart' show kDefaultDiscountTypes;
 import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
+import '../../theme/green_white.dart';
+import '../../widgets/chase_border.dart';
 
 /// Whether the owner hid the checklist, and the steps already seen done
 /// (so a shop's phone, logo and staff are not read again on every start).
@@ -325,126 +327,146 @@ class _SetupCardState extends State<SetupCard> {
     final more = list.total > shown.length || _expanded;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: Material(
-        key: const Key('home-setup'),
-        color: Forest.surface,
-        textStyle: DefaultTextStyle.of(context).style,
-        borderRadius: BorderRadius.circular(18),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 8, 4),
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: const BoxDecoration(
-                      color: Forest.lime,
-                      shape: BoxShape.circle,
+      child: ChaseBorder(
+        child: Material(
+          key: const Key('home-setup'),
+          color: GreenWhite.surface,
+          textStyle: DefaultTextStyle.of(context).style,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: GreenWhite.line),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 8, 4),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: GreenWhite.soft,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        SolarIconsOutline.checklistMinimalistic,
+                        size: 20,
+                        color: GreenWhite.greenInk,
+                      ),
                     ),
-                    child: const Icon(
-                      SolarIconsOutline.checklistMinimalistic,
-                      size: 20,
-                      color: Forest.forest900,
-                    ),
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.setupTitle,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: Forest.ink900,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.setupProgress(list.done, list.total),
-                          key: const Key('home-setup-progress'),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Forest.ink600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Plain text, as Home's "All" links: not a button shape.
-                  InkWell(
-                    key: const Key('home-setup-hide'),
-                    onTap: _hide,
-                    borderRadius: BorderRadius.circular(8),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 44),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(
-                            l10n.setupHide,
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.setupTitle,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: Forest.ink600,
+                              color: GreenWhite.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.setupProgress(list.done, list.total),
+                            key: const Key('home-setup-progress'),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: GreenWhite.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Plain text, as Home's "All" links: not a button shape.
+                    InkWell(
+                      key: const Key('home-setup-hide'),
+                      onTap: _hide,
+                      borderRadius: BorderRadius.circular(8),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Center(
+                            widthFactor: 1,
+                            child: Text(
+                              l10n.setupHide,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: GreenWhite.inkMuted,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: list.total == 0 ? 0 : list.done / list.total,
-                  minHeight: 6,
-                  backgroundColor: Forest.surfaceMuted,
-                  color: Forest.forest900,
+                  ],
                 ),
               ),
-            ),
-            for (final s in shown)
-              _StepRow(
-                key: Key('home-setup-${s.step.name}'),
-                step: s.step,
-                done: s.done,
-                discounts: _discounts(context),
-                onTap: s.done ? null : () => _open(s.step),
-              ),
-            if (more)
-              InkWell(
-                key: const Key('home-setup-more'),
-                onTap: () => setState(() => _expanded = !_expanded),
-                child: Container(
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    border: Border(top: BorderSide(color: Forest.hairline)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: list.total == 0 ? 0 : list.done / list.total,
+                    minHeight: 6,
+                    backgroundColor: GreenWhite.surfaceMuted,
+                    color: GreenWhite.green,
                   ),
-                  child: Text(
-                    _expanded
-                        ? l10n.setupShowLess
-                        : l10n.setupSeeAll(list.total),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Forest.forest900,
+                ),
+              ),
+              for (final s in shown)
+                _StepRow(
+                  key: Key('home-setup-${s.step.name}'),
+                  step: s.step,
+                  done: s.done,
+                  discounts: _discounts(context),
+                  onTap: s.done ? null : () => _open(s.step),
+                ),
+              if (more)
+                InkWell(
+                  key: const Key('home-setup-more'),
+                  onTap: () => setState(() => _expanded = !_expanded),
+                  // No line above it and in step with the words of the rows:
+                  // the end of the list, not one more row (owner, 2026-12-19).
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.fromLTRB(45, 0, 14, 4),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            _expanded
+                                ? l10n.setupShowLess
+                                : l10n.setupSeeAll(list.total),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: GreenWhite.greenInk,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          _expanded
+                              ? SolarIconsOutline.altArrowUp
+                              : SolarIconsOutline.altArrowDown,
+                          size: 14,
+                          color: GreenWhite.greenInk,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -519,14 +541,14 @@ class _StepRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Forest.hairline)),
+          border: Border(top: BorderSide(color: GreenWhite.line)),
         ),
         child: Row(
           children: [
             Icon(
               done ? SolarIconsBold.checkCircle : icon,
               size: 20,
-              color: done ? Forest.readyInk : Forest.forest900,
+              color: done ? Forest.readyInk : GreenWhite.greenInk,
             ),
             const SizedBox(width: 11),
             Expanded(
@@ -537,7 +559,7 @@ class _StepRow extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontSize: 14,
-                      color: done ? Forest.ink400 : Forest.ink900,
+                      color: done ? GreenWhite.inkMuted : GreenWhite.ink,
                     ),
                   ),
                   if (!done) ...[
@@ -548,7 +570,7 @@ class _StepRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Forest.ink600,
+                        color: GreenWhite.inkMuted,
                       ),
                     ),
                   ],
@@ -560,7 +582,7 @@ class _StepRow extends StatelessWidget {
               const Icon(
                 SolarIconsOutline.altArrowRight,
                 size: 16,
-                color: Forest.ink400,
+                color: GreenWhite.inkMuted,
               ),
             ],
           ],

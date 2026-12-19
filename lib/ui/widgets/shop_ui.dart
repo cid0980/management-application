@@ -98,10 +98,11 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
     final theme = Theme.of(context);
     final onScan = widget.onScan;
     final trailing = widget.trailing;
-    // Home's search row on every list: a white box on the page, the scan
-    // button a forest tile beside it.
+    // The search row of Mobiles, Repairs and Sales on every list: a round
+    // white box with a thin line, the scan button a green circle beside it
+    // (owner, 2026-12-19).
     return ColoredBox(
-      color: AppTheme.page,
+      color: GreenWhite.page,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
         child: Row(
@@ -121,8 +122,10 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
                   hintMaxLines: 1,
                   prefixIcon: const Icon(
                     SolarIconsOutline.magnifier,
-                    color: AppTheme.textSecondary,
+                    color: GreenWhite.inkMuted,
                   ),
+                  filled: true,
+                  fillColor: GreenWhite.surface,
                   // A remembered search needs an easy way to wipe it.
                   suffixIcon: widget.memoryKey == null || _text.text.isEmpty
                       ? null
@@ -147,17 +150,17 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
               Tooltip(
                 message: context.l10n.tabScan,
                 child: Material(
-                  color: AppTheme.primary,
-                  borderRadius: BorderRadius.circular(14),
+                  color: GreenWhite.green,
+                  shape: const CircleBorder(),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    customBorder: const CircleBorder(),
                     onTap: onScan,
                     child: const SizedBox(
                       width: 48,
                       height: 48,
                       child: Icon(
                         SolarIconsOutline.scanner,
-                        color: Colors.white,
+                        color: GreenWhite.onGreen,
                       ),
                     ),
                   ),
@@ -167,7 +170,7 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
             if (trailing != null) ...[
               const SizedBox(width: 4),
               IconTheme(
-                data: const IconThemeData(color: AppTheme.text),
+                data: const IconThemeData(color: GreenWhite.ink),
                 child: trailing,
               ),
             ],
@@ -178,13 +181,13 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
   }
 
   static final _line = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppTheme.borderSubtle),
+    borderRadius: BorderRadius.circular(24),
+    borderSide: const BorderSide(color: GreenWhite.line),
   );
 
   static final _focused = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppTheme.primary, width: 2),
+    borderRadius: BorderRadius.circular(24),
+    borderSide: const BorderSide(color: GreenWhite.green, width: 2),
   );
 }
 
@@ -262,7 +265,7 @@ class CountChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? AppTheme.primary;
+    final c = color ?? context.look.brand;
     return Semantics(
       selected: selected,
       button: true,
@@ -272,7 +275,7 @@ class CountChip extends StatelessWidget {
         // Inside the white bar (as Mobiles): a pale fill, no outline.
         color: greenWhite
             ? (selected ? GreenWhite.green : GreenWhite.surfaceMuted)
-            : (selected ? AppTheme.primary : Forest.surfaceMuted),
+            : (selected ? context.look.brand : Forest.surfaceMuted),
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),

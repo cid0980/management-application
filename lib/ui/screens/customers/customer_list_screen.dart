@@ -1,5 +1,8 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
+
+import '../../theme/green_white.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -103,8 +106,8 @@ class _CustomerRow extends StatelessWidget {
       child: ListTile(
         onTap: () => context.go('/customers/${customer.id}'),
         leading: CircleAvatar(
-          backgroundColor: AppTheme.surfaceSubtle,
-          foregroundColor: AppTheme.primary,
+          backgroundColor: GreenWhite.soft,
+          foregroundColor: GreenWhite.greenInk,
           // No name: a person, not the first digit of their number.
           child: customer.name.trim().isEmpty
               ? const Icon(SolarIconsOutline.user, size: 20)

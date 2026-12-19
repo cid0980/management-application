@@ -4,6 +4,9 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
+import '../theme/form_look.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -869,11 +872,14 @@ Future<void> runTour(BuildContext context, TourChapter chapter) async {
 
   final driver = TourDriver._(router, rootNavigator);
   final entry = OverlayEntry(
-    builder: (_) => _TourLayer(
-      view: view,
-      driving: driving,
-      practice: sandbox != null,
-      onMove: move,
+    // Above every page, so it brings the pages' colours with it.
+    builder: (_) => GreenWhitePage(
+      child: _TourLayer(
+        view: view,
+        driving: driving,
+        practice: sandbox != null,
+        onMove: move,
+      ),
     ),
   );
   overlay.insert(entry);
@@ -1382,8 +1388,13 @@ class _HolePainter extends CustomPainter {
       h.inflate(6),
       const Radius.circular(16),
     );
+    // Even-odd: the lit part, inside the page, is left out of the fill.
+    // Path.combine gave back the whole page in the web preview, so the part
+    // the step talks about was as dark as the rest (owner, 2026-12-19).
     canvas.drawPath(
-      Path.combine(PathOperation.difference, all, Path()..addRRect(lit)),
+      all
+        ..fillType = PathFillType.evenOdd
+        ..addRRect(lit),
       dim,
     );
     canvas.drawRRect(
@@ -1416,6 +1427,12 @@ class _TourCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final last = view.index == view.total - 1;
+    // Skip and Back are plain words: only Next is a filled button
+    // (owner, 2026-12-19).
+    final plain = TextButton.styleFrom(
+      side: BorderSide.none,
+      backgroundColor: Colors.transparent,
+    );
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 260),
@@ -1478,6 +1495,7 @@ class _TourCard extends StatelessWidget {
                     if (!last)
                       TextButton(
                         key: const Key('tour-skip'),
+                        style: plain,
                         onPressed: () => onMove(_Move.skip),
                         child: Text(l10n.tourSkip),
                       ),
@@ -1485,6 +1503,7 @@ class _TourCard extends StatelessWidget {
                     if (view.canBack)
                       TextButton(
                         key: const Key('tour-back'),
+                        style: plain,
                         onPressed: () => onMove(_Move.back),
                         child: Text(l10n.tourBack),
                       ),

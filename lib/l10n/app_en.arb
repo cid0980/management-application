@@ -3622,7 +3622,7 @@
   "@tourTodayTitle": {
     "description": "App tour"
   },
-  "tourTodayBody": "What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over. The back shows this month (staff see today's work).",
+  "tourTodayBody": "What came in today, split into UPI, cash and card. The eye hides the amounts. Daybook opens today's full figures (owner only).",
   "@tourTodayBody": {
     "description": "App tour"
   },
@@ -4601,6 +4601,22 @@
   "scanWithCamera": "Scan with camera",
   "@scanWithCamera": {
     "description": "Camera scanning"
+  },
+  "scanPoint": "Point at the code",
+  "@scanPoint": {
+    "description": "Full-screen scan camera"
+  },
+  "scanTypeNumber": "Type the number",
+  "@scanTypeNumber": {
+    "description": "Full-screen scan camera"
+  },
+  "scanPhotoNoCode": "No code found in this photo. Try another one.",
+  "@scanPhotoNoCode": {
+    "description": "Full-screen scan camera"
+  },
+  "scanNoCamera": "The camera cannot be used. Type the number below.",
+  "@scanNoCamera": {
+    "description": "Full-screen scan camera"
   },
   "scanTorch": "Torch",
   "@scanTorch": {

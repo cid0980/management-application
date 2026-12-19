@@ -3203,7 +3203,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourTodayBody =>
-      'இன்று பில்கள் மற்றும் பழுதுகளிலிருந்து வந்தது, ரொக்கம், UPI, கார்டு எனப் பிரித்து. அட்டையைத் தட்டித் திருப்பவும்: பின்புறம் இந்த மாதத்தைக் காட்டும் (பணியாளர்களுக்கு இன்றைய வேலை).';
+      'இன்று வந்த பணம், UPI, ரொக்கம், கார்டு எனப் பிரித்து. கண் பொத்தான் தொகைகளை மறைக்கும். தினசரி கணக்கு இன்றைய முழு கணக்கைத் திறக்கும் (உரிமையாளருக்கு மட்டும்).';
 
   @override
   String get tourActionsTitle => 'இங்கே தொடங்குங்கள்';
@@ -3721,7 +3721,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tourMoneyOutsideT => 'வெளி வேலை';
 
   @override
-  String get tourMoneyOutsideB => 'கடைக்கு வெளியே பழுது வேலை செய்த அனைவரும்: ஒப்புக்கொண்டது, கொடுத்தது, இன்னும் தர வேண்டியது. ஒரு வேலைக்கோ, ஒருவரின் அனைத்துக்கும் ஒரே முறையிலோ கொடுக்கலாம்.';
+  String get tourMoneyOutsideB =>
+      'கடைக்கு வெளியே பழுது வேலை செய்த அனைவரும்: ஒப்புக்கொண்டது, கொடுத்தது, இன்னும் தர வேண்டியது. ஒரு வேலைக்கோ, ஒருவரின் அனைத்துக்கும் ஒரே முறையிலோ கொடுக்கலாம்.';
 
   @override
   String get tourChLabelsTitle => 'லேபிள்கள், ஸ்கேனர், தேடல்';
@@ -4014,6 +4015,20 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get scanWithCamera => 'கேமராவால் ஸ்கேன் செய்';
+
+  @override
+  String get scanPoint => 'குறியீட்டை நோக்கி காட்டவும்';
+
+  @override
+  String get scanTypeNumber => 'எண்ணை டைப் செய்யவும்';
+
+  @override
+  String get scanPhotoNoCode =>
+      'இந்தப் படத்தில் குறியீடு இல்லை. வேறு படத்தை முயலவும்.';
+
+  @override
+  String get scanNoCamera =>
+      'கேமராவைப் பயன்படுத்த முடியவில்லை. கீழே எண்ணை டைப் செய்யவும்.';
 
   @override
   String get scanTorch => 'டார்ச்';
@@ -6143,7 +6158,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get attWhoIsIn => 'இன்று';
 
   @override
-  String get attTapForCalendar => 'ஒருவரின் மாத நாட்காட்டியையும் சம்பளத்தையும் பார்க்க, அவர் பெயரைத் தொடவும்.';
+  String get attTapForCalendar =>
+      'ஒருவரின் மாத நாட்காட்டியையும் சம்பளத்தையும் பார்க்க, அவர் பெயரைத் தொடவும்.';
 
   @override
   String attEveryNLate(int n) {
@@ -7930,14 +7946,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get leaveFormTitle => 'இந்தப் படிவத்திலிருந்து வெளியேறவா?';
 
   @override
-  String get leaveFormBody => 'நீங்கள் உள்ளிட்டவை வரைவாக வைக்கப்படும். தொடர, படிவத்தை மீண்டும் திறக்கவும்.';
+  String get leaveFormBody =>
+      'நீங்கள் உள்ளிட்டவை வரைவாக வைக்கப்படும். தொடர, படிவத்தை மீண்டும் திறக்கவும்.';
 
   @override
   String get leaveFormYes => 'வெளியேறு';
 
   @override
   String shotsNext(String number, String total, String name) {
-    return '$total படங்களில் ${number}வது: $name';
+    return '$total படங்களில் $numberவது: $name';
   }
 
   @override
@@ -7952,7 +7969,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get outsideLabourPageEmpty => 'எந்த பழுதுபார்ப்பிலும் வெளி வேலை இன்னும் இல்லை. வேலை வெளியே போகும்போது, வெளி வேலை தொகையின் அருகே யார் செய்தார் என்று தேர்வு செய்யவும்.';
+  String get outsideLabourPageEmpty =>
+      'எந்த பழுதுபார்ப்பிலும் வெளி வேலை இன்னும் இல்லை. வேலை வெளியே போகும்போது, வெளி வேலை தொகையின் அருகே யார் செய்தார் என்று தேர்வு செய்யவும்.';
 
   @override
   String outsideLabourOwedTotal(String amount, int count) {
@@ -7960,7 +7978,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get outsideLabourNothingOwed => 'வெளி வேலைக்கு எதுவும் தர வேண்டியதில்லை';
+  String get outsideLabourNothingOwed =>
+      'வெளி வேலைக்கு எதுவும் தர வேண்டியதில்லை';
 
   @override
   String get outsideLabourNoPerson => 'நபர் தேர்வு செய்யப்படவில்லை';
@@ -7983,7 +8002,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get outsideLabourJobPaid => 'முழுதும் கொடுக்கப்பட்டது';
 
   @override
-  String get outsideLabourOlderNotLoaded => 'பழைய வேலைகள் ஏறவில்லை. சமீபத்தியவை மட்டும் காட்டப்படுகின்றன.';
+  String get outsideLabourOlderNotLoaded =>
+      'பழைய வேலைகள் ஏறவில்லை. சமீபத்தியவை மட்டும் காட்டப்படுகின்றன.';
 
   @override
   String outsideLabourPayOne(String amount) {
@@ -8005,7 +8025,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get shotsNoCamera => 'கேமரா திறக்கவில்லை. போனின் சொந்த கேமராவைப் பயன்படுத்த இதை மூடவும்.';
+  String get shotsNoCamera =>
+      'கேமரா திறக்கவில்லை. போனின் சொந்த கேமராவைப் பயன்படுத்த இதை மூடவும்.';
 
   @override
   String get shotGuideFront => 'போனின் முன் பக்கத்தைக் காட்டவும்';
@@ -8020,7 +8041,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get shotGuideRight => 'வலது பக்கம் தெரியும்படி போனைத் திருப்பவும்';
 
   @override
-  String get shotGuideEdges => 'மேல், கீழ் விளிம்புகள் தெரியும்படி போனைச் சாய்க்கவும்';
+  String get shotGuideEdges =>
+      'மேல், கீழ் விளிம்புகள் தெரியும்படி போனைச் சாய்க்கவும்';
 
   @override
   String get shotGuideCardFront => 'அடையாள அட்டையின் முன் பக்கத்தைக் காட்டவும்';
@@ -10025,7 +10047,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get handOverDiscountRemove => 'தள்ளுபடியை நீக்கு';
 
   @override
-  String get handOverDiscountTooMuch => 'தள்ளுபடி கட்டணத்தை விட அதிகம். அதை நீக்குங்கள் அல்லது கட்டணத்தை மாற்றுங்கள்.';
+  String get handOverDiscountTooMuch =>
+      'தள்ளுபடி கட்டணத்தை விட அதிகம். அதை நீக்குங்கள் அல்லது கட்டணத்தை மாற்றுங்கள்.';
 
   @override
   String get repairDiscount => 'தள்ளுபடி';

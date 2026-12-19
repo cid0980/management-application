@@ -7,6 +7,9 @@ import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
+
+import '../../theme/green_white.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -22,7 +25,6 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
 import '../attendance/pay_terms_fields.dart';
 
@@ -474,7 +476,7 @@ class _RolesCard extends StatelessWidget {
       key: const Key('staff-roles-card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceSubtle,
+        color: GreenWhite.soft,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

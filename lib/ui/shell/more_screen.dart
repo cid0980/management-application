@@ -6,6 +6,9 @@ import '../../l10n/rule_messages.dart';
 import '../../domain/shops/membership.dart';
 
 import 'package:flutter/material.dart';
+
+import '../theme/green_white.dart';
+
 import 'package:provider/provider.dart';
 
 import '../theme/app_theme.dart';
@@ -51,7 +54,7 @@ class MoreScreen extends StatelessWidget {
     );
     Widget row(NavItem item) => ListTile(
       key: Key('more-${item.path}'),
-      leading: Icon(item.icon, color: AppTheme.primary),
+      leading: Icon(item.icon, color: GreenWhite.greenInk),
       title: Text(item.labelIn(context.l10n)),
       trailing: const Icon(SolarIconsOutline.altArrowRight),
       onTap: () => openPage(context, item.path),
@@ -112,7 +115,7 @@ class MoreScreen extends StatelessWidget {
               vertical: 6,
             ),
             leading: CircleAvatar(
-              backgroundColor: AppTheme.primary,
+              backgroundColor: GreenWhite.green,
               foregroundColor: Colors.white,
               child: Text(
                 user?.initials ?? '?',
@@ -147,7 +150,7 @@ class MoreScreen extends StatelessWidget {
             key: const Key('more-tours'),
             leading: const Icon(
               SolarIconsOutline.squareAcademicCap,
-              color: AppTheme.primary,
+              color: GreenWhite.greenInk,
             ),
             title: Text(l10n.tourMenuTitle),
             trailing: const Icon(SolarIconsOutline.altArrowRight),
@@ -166,7 +169,7 @@ class MoreScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(
               SolarIconsOutline.logout,
-              color: AppTheme.primary,
+              color: GreenWhite.greenInk,
             ),
             title: Text(context.l10n.navLogout),
             key: const Key('more-logout'),

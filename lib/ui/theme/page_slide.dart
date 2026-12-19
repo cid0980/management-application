@@ -50,7 +50,9 @@ Widget pageSlide(
     curve: Curves.easeOutCubic,
     reverseCurve: Curves.easeInCubic,
   );
-  Widget page = ColoredBox(
+  // A Material, not a plain colour: a row's tap ripple is drawn on the
+  // nearest Material, and a plain white box in between would hide it.
+  Widget page = Material(
     color: Theme.of(context).scaffoldBackgroundColor,
     child: child,
   );

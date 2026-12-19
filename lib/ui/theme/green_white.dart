@@ -18,6 +18,9 @@ abstract final class GreenWhite {
   static const Color surfaceMuted = Color(0xFFF2F3F2);
   static const Color line = Color(0xFFE6E8E6);
 
+  /// A pale green behind a pill or an icon.
+  static const Color soft = Color(0xFFE9F9E4);
+
   static const Color ink = Color(0xFF111111);
   static const Color inkMuted = Color(0xFF5F6461);
 
@@ -29,4 +32,13 @@ abstract final class GreenWhite {
 
   /// A loss, or late jobs, in the header line: red that reads on white.
   static const Color lossInk = Color(0xFFB91C1C);
+
+  /// Home's black box of today's sales (owner's pick C, 2026-12-19): the box,
+  /// words on it, the round button, the line, and green words.
+  static const Color night = Color(0xFF111111);
+  static const Color onNight = Color(0xFFFFFFFF);
+  static const Color onNightMuted = Color(0xFFC9CDC9);
+  static const Color nightRaised = Color(0xFF2C2C2C);
+  static const Color nightLine = Color(0xFF333333);
+  static const Color nightGreen = Color(0xFF6FE34F);
 }

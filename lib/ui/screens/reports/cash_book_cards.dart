@@ -1,6 +1,8 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../theme/green_white.dart';
+
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/reports/cash_book.dart';
@@ -243,7 +245,7 @@ class _Tile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: strong ? Forest.forest900 : Forest.canvas,
+        color: strong ? GreenWhite.green : GreenWhite.surfaceMuted,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -258,7 +260,7 @@ class _Tile extends StatelessWidget {
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
                 color: strong
-                    ? (negative ? const Color(0xFFFCA5A5) : Forest.onForest)
+                    ? (negative ? const Color(0xFFFCA5A5) : GreenWhite.onGreen)
                     : colour ?? Forest.ink900,
               ),
             ),
@@ -271,7 +273,7 @@ class _Tile extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: strong ? Forest.onForestMuted : AppTheme.textSecondary,
+              color: strong ? GreenWhite.onGreen : AppTheme.textSecondary,
             ),
           ),
         ],

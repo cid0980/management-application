@@ -8,6 +8,8 @@ import '../ui/screens/attendance/attendance_screens.dart';
 
 import 'package:go_router/go_router.dart';
 
+import '../ui/theme/form_look.dart';
+
 import '../ui/screens/login_screen.dart';
 import '../ui/screens/customers/customer_detail_screen.dart';
 import '../ui/screens/customers/import_contacts_screen.dart';
@@ -115,18 +117,21 @@ GoRouter buildRouter(AuthState auth) {
     routes: [
       GoRoute(
         path: '/login',
-        pageBuilder: (_, s) => _page(s, const LoginScreen()),
+        pageBuilder: (_, s) =>
+            _page(s, const GreenWhitePage(child: LoginScreen())),
       ),
 
       // Outside the shell on purpose: there is no shop yet, so the bottom bar
       // would point at screens with nothing behind them.
       GoRoute(
         path: '/shop/new',
-        pageBuilder: (_, s) => _page(s, const CreateShopScreen()),
+        pageBuilder: (_, s) =>
+            _page(s, const GreenWhitePage(child: CreateShopScreen())),
       ),
       GoRoute(
         path: '/cannot-reach',
-        pageBuilder: (_, s) => _page(s, const CannotReachScreen()),
+        pageBuilder: (_, s) =>
+            _page(s, const GreenWhitePage(child: CannotReachScreen())),
       ),
       // First-run setup was a screen of its own in the React app, where an
       // admin account had to be made before anything else. Here signing up IS
@@ -137,10 +142,12 @@ GoRouter buildRouter(AuthState auth) {
         path: '/scan/:labelNumber',
         pageBuilder: (context, s) => _page(
           s,
-          Scaffold(
-            appBar: AppBar(title: Text(context.l10n.labelTitle)),
-            body: PublicScanScreen(
-              labelNumber: s.pathParameters['labelNumber']!,
+          GreenWhitePage(
+            child: Scaffold(
+              appBar: AppBar(title: Text(context.l10n.labelTitle)),
+              body: PublicScanScreen(
+                labelNumber: s.pathParameters['labelNumber']!,
+              ),
             ),
           ),
         ),
@@ -149,8 +156,10 @@ GoRouter buildRouter(AuthState auth) {
       // the person opening it is not staff. See rate_screen.dart.
       GoRoute(
         path: '/rate/:token',
-        pageBuilder: (_, s) =>
-            _page(s, RateScreen(token: s.pathParameters['token']!)),
+        pageBuilder: (_, s) => _page(
+          s,
+          GreenWhitePage(child: RateScreen(token: s.pathParameters['token']!)),
+        ),
       ),
       ShellRoute(
         builder: (_, _, child) => AppShell(child: child),
@@ -252,7 +261,8 @@ GoRouter buildRouter(AuthState auth) {
           ),
           GoRoute(
             path: '/scanner',
-            pageBuilder: (_, s) => _page(s, const ScannerScreen()),
+            pageBuilder: (_, s) =>
+                _page(s, const ScannerScreen()),
           ),
           // Each phone's own printer; not under /admin, so staff can open it.
           GoRoute(

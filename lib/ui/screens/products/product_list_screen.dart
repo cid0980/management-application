@@ -5,6 +5,9 @@ import '../../../data/settings_repository.dart';
 import '../../widgets/supplier_message.dart';
 
 import 'package:flutter/material.dart';
+
+import '../../theme/green_white.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -195,7 +198,7 @@ class _ProductRow extends StatelessWidget {
         visualDensity: VisualDensity.compact,
         onTap: () => context.go('/products/${product.id}'),
         leading: CircleAvatar(
-          backgroundColor: AppTheme.page,
+          backgroundColor: GreenWhite.surfaceMuted,
           foregroundColor: AppTheme.text,
           child: Text(
             '${product.stockCount}',

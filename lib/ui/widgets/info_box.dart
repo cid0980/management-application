@@ -1,6 +1,8 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/form_look.dart';
+
 import '../theme/app_theme.dart';
 
 /// "What is this for?" — the pale-green box at the top of a Settings page.
@@ -33,7 +35,7 @@ class InfoBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceSubtle,
+        color: context.look.soft,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -41,10 +43,10 @@ class InfoBox extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 SolarIconsOutline.lightbulb,
                 size: 20,
-                color: AppTheme.primary,
+                color: context.look.accentInk,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -81,7 +83,7 @@ class InfoBox extends StatelessWidget {
             Text(
               example!,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: AppTheme.primaryPressed,
+                color: context.look.accentInk,
                 fontWeight: FontWeight.w600,
                 height: 1.35,
               ),

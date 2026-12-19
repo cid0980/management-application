@@ -18,6 +18,8 @@ import '../../widgets/remove_record.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../theme/green_white.dart';
+
 import '../../../domain/common/dates.dart';
 import '../../../app/auth_state.dart';
 
@@ -113,22 +115,22 @@ class ProductDetailScreen extends StatelessWidget {
                     _LevelPill(level: product.level),
                     StatusPill(
                       context.l10n.onShelfCount(product.stockCount.toInt()),
-                      color: AppTheme.primary,
-                      soft: AppTheme.surfaceSubtle,
+                      color: GreenWhite.greenInk,
+                      soft: GreenWhite.soft,
                       icon: SolarIconsOutline.boxMinimalistic,
                     ),
                     if (product.labelNumber != null)
                       StatusPill(
                         context.l10n.labelNamed('${product.labelNumber}'),
                         color: AppTheme.textSecondary,
-                        soft: AppTheme.page,
+                        soft: GreenWhite.surfaceMuted,
                         icon: SolarIconsOutline.qrCode,
                       ),
                     if (product.hidden)
                       StatusPill(
                         context.l10n.recHiddenPill,
                         color: AppTheme.textSecondary,
-                        soft: AppTheme.page,
+                        soft: GreenWhite.surfaceMuted,
                         icon: SolarIconsOutline.eyeClosed,
                       ),
                   ],

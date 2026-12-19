@@ -3,6 +3,9 @@ import '../../widgets/busy_button.dart';
 import '../../../data/firestore_errors.dart';
 
 import 'package:flutter/material.dart';
+
+import '../../theme/green_white.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../domain/settings/similar_options.dart';
@@ -142,7 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       String? subtitle,
     ]) => ListTile(
       key: Key('settings-${page.name}'),
-      leading: Icon(icon, color: AppTheme.primary),
+      leading: Icon(icon, color: GreenWhite.greenInk),
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle),
       trailing: const Icon(SolarIconsOutline.altArrowRight),
@@ -158,7 +161,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             key: const Key('settings-tour'),
             leading: const Icon(
               SolarIconsOutline.signpost,
-              color: AppTheme.primary,
+              color: GreenWhite.greenInk,
             ),
             title: Text(l10n.settingsTour),
             subtitle: Text(l10n.settingsTourSub),
@@ -170,7 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             key: const Key('settings-setup'),
             leading: const Icon(
               SolarIconsOutline.checklistMinimalistic,
-              color: AppTheme.primary,
+              color: GreenWhite.greenInk,
             ),
             title: Text(l10n.setupTitle),
             subtitle: Text(l10n.setupSettingsSub),
@@ -349,7 +352,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             key: const Key('staff-see-costs'),
             secondary: const Icon(
               SolarIconsOutline.eye,
-              color: AppTheme.primary,
+              color: GreenWhite.greenInk,
             ),
             title: Text(l10n.staffSeeCostsTitle),
             subtitle: Text(
@@ -717,7 +720,7 @@ class _DiscountsSection extends StatelessWidget {
                   key: Key('discount-${e.key}'),
                   leading: const Icon(
                     SolarIconsOutline.sale,
-                    color: AppTheme.primary,
+                    color: GreenWhite.greenInk,
                   ),
                   title: Text(e.key),
                   subtitle: Text('${e.value}%'),

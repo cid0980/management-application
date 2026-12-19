@@ -4,6 +4,9 @@ import '../../widgets/rise_in.dart';
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
+
+import '../../theme/green_white.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -252,7 +255,7 @@ class _LifecycleChip extends StatelessWidget {
     final c = context.shopColors;
     final (Color bg, Color fg) = switch (lifecycle) {
       EnquiryLifecycle.overdue => (c.stopSoft, c.stop),
-      EnquiryLifecycle.open => (AppTheme.surfaceSubtle, AppTheme.primary),
+      EnquiryLifecycle.open => (GreenWhite.soft, GreenWhite.greenInk),
       EnquiryLifecycle.closed => (c.doneSoft, c.done),
     };
     return StatusPill(

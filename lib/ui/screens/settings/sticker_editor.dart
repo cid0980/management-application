@@ -16,6 +16,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
+import '../../theme/green_white.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -616,7 +619,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       isScrollControlled: true,
       // As tall as the phone now: below the clock, not under it.
       useSafeArea: true,
-      backgroundColor: AppTheme.page,
+      backgroundColor: GreenWhite.surfaceMuted,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -1231,7 +1234,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       width: fits ? null : stageW,
       child: Material(
         key: const Key('stk-bar'),
-        color: AppTheme.primary,
+        color: GreenWhite.green,
         elevation: 4,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
@@ -1261,9 +1264,11 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
               borderRadius: BorderRadius.circular(9),
             ),
             child: IconTheme(
-              data: IconThemeData(color: on ? AppTheme.lime : Colors.white),
+              data: IconThemeData(
+                color: on ? GreenWhite.onGreen : Colors.white,
+              ),
               child: DefaultTextStyle(
-                style: TextStyle(color: on ? AppTheme.lime : Colors.white),
+                style: TextStyle(color: on ? GreenWhite.onGreen : Colors.white),
                 child: icon,
               ),
             ),
@@ -1760,7 +1765,7 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
   Widget _footer(AppLocalizations l10n) => Container(
     padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
     decoration: const BoxDecoration(
-      color: AppTheme.page,
+      color: GreenWhite.surfaceMuted,
       border: Border(top: BorderSide(color: _line)),
     ),
     child: SafeArea(
@@ -1781,8 +1786,8 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
               key: const Key('stk-save'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size(0, 46),
-                backgroundColor: AppTheme.lime,
-                foregroundColor: AppTheme.primary,
+                backgroundColor: GreenWhite.green,
+                foregroundColor: GreenWhite.onGreen,
               ),
               onPressed: _dirty && !_saving ? _save : null,
               child: Text(l10n.stkSave),
@@ -1944,13 +1949,13 @@ class _KindIcon extends StatelessWidget {
       StickerKind.line => Container(
         width: 14,
         height: 2,
-        color: AppTheme.primary,
+        color: GreenWhite.green,
       ),
       StickerKind.box => Container(
         width: 13,
         height: 11,
         decoration: BoxDecoration(
-          border: Border.all(color: AppTheme.primary, width: 1.6),
+          border: Border.all(color: GreenWhite.greenInk, width: 1.6),
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -2164,7 +2169,7 @@ class _AddSheet extends StatelessWidget {
                 tile(
                   'line',
                   l10n.stkLine,
-                  Container(width: 22, height: 2.5, color: AppTheme.primary),
+                  Container(width: 22, height: 2.5, color: GreenWhite.greenInk),
                   const _AddChoice(StickerKind.line),
                 ),
                 tile(
@@ -2174,7 +2179,7 @@ class _AddSheet extends StatelessWidget {
                     width: 22,
                     height: 16,
                     decoration: BoxDecoration(
-                      border: Border.all(color: AppTheme.primary, width: 2),
+                      border: Border.all(color: GreenWhite.greenInk, width: 2),
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -2248,9 +2253,9 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: on ? AppTheme.primary : Colors.white,
+    color: on ? GreenWhite.green : Colors.white,
     shape: StadiumBorder(
-      side: BorderSide(color: on ? AppTheme.primary : _line),
+      side: BorderSide(color: on ? GreenWhite.greenInk : _line),
     ),
     child: InkWell(
       customBorder: const StadiumBorder(),
@@ -2300,7 +2305,7 @@ class _Seg<T> extends StatelessWidget {
         for (var n = 0; n < values.length; n++)
           Expanded(
             child: Material(
-              color: values[n] == selected ? AppTheme.primary : Colors.white,
+              color: values[n] == selected ? GreenWhite.green : Colors.white,
               child: InkWell(
                 key: Key('$keyPrefix-$n'),
                 onTap: () => onPicked(values[n]),

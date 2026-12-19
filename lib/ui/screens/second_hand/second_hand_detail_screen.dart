@@ -9,6 +9,8 @@ import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../theme/green_white.dart';
+
 import '../../widgets/money_ledger.dart';
 
 import '../../widgets/detail_layout.dart';
@@ -998,7 +1000,7 @@ class _DeclarationCard extends StatelessWidget {
           Icon(
             ok ? SolarIconsBold.checkCircle : SolarIconsOutline.closeCircle,
             size: 20,
-            color: ok ? AppTheme.action : theme.colorScheme.error,
+            color: ok ? GreenWhite.greenInk : theme.colorScheme.error,
           ),
           const SizedBox(width: 8),
           Expanded(child: Text(text)),
@@ -1277,7 +1279,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
                     size: 20,
                     color: profit < 0
                         ? theme.colorScheme.error
-                        : AppTheme.action,
+                        : GreenWhite.greenInk,
                   ),
                   const SizedBox(width: 8),
                   Flexible(

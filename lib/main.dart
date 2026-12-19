@@ -13,6 +13,7 @@ import 'domain/attendance/attendance_rules.dart';
 import 'data/attendance/salary_repository.dart';
 import 'data/attendance/firestore_attendance_repository.dart';
 
+import 'package:flutter/semantics.dart' show SemanticsBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -101,6 +102,12 @@ String? firebaseStartupError;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Only in the practice web build: Flutter paints the page as one picture,
+  // so the preview's picker could only select all of it. With semantics on,
+  // each row and button is an element of its own.
+  if (const bool.fromEnvironment('SAMPLE_HOME')) {
+    SemanticsBinding.instance.ensureSemantics();
+  }
   // One upright view: the app never turns sideways (owner's call, 2026-12-09).
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await ShopSound.load();

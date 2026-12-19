@@ -5599,7 +5599,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'What came in today from bills and repairs, split into cash, UPI and card. Tap the card to turn it over. The back shows this month (staff see today\'s work).'**
+  /// **'What came in today, split into UPI, cash and card. The eye hides the amounts. Daybook opens today\'s full figures (owner only).'**
   String get tourTodayBody;
 
   /// App tour
@@ -6499,7 +6499,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Everyone who did repair work outside the shop: what was agreed, what was paid and what is still owed. Pay one job, or all of a person's at once.'**
+  /// **'Everyone who did repair work outside the shop: what was agreed, what was paid and what is still owed. Pay one job, or all of a person\'s at once.'**
   String get tourMoneyOutsideB;
 
   /// App tour
@@ -6993,6 +6993,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan with camera'**
   String get scanWithCamera;
+
+  /// Full-screen scan camera
+  ///
+  /// In en, this message translates to:
+  /// **'Point at the code'**
+  String get scanPoint;
+
+  /// Full-screen scan camera
+  ///
+  /// In en, this message translates to:
+  /// **'Type the number'**
+  String get scanTypeNumber;
+
+  /// Full-screen scan camera
+  ///
+  /// In en, this message translates to:
+  /// **'No code found in this photo. Try another one.'**
+  String get scanPhotoNoCode;
+
+  /// Full-screen scan camera
+  ///
+  /// In en, this message translates to:
+  /// **'The camera cannot be used. Type the number below.'**
+  String get scanNoCamera;
 
   /// Camera scanning
   ///

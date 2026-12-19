@@ -6,6 +6,9 @@ import '../widgets/shop_picture.dart';
 import '../../domain/shops/membership.dart';
 
 import 'package:flutter/material.dart';
+
+import '../theme/green_white.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../l10n/rule_messages.dart';
@@ -125,10 +128,10 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The app's name on forest, like Home's till card, so
+          // The app's name on the green of Mobiles, Repairs and Sales, so
           // the first thing anyone sees is the app they will be using.
           ColoredBox(
-            color: AppTheme.primary,
+            color: GreenWhite.green,
             child: SafeArea(
               bottom: false,
               child: Padding(
@@ -139,12 +142,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(
-                        color: AppTheme.lime,
+                        color: GreenWhite.onGreen,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
                         SolarIconsOutline.shop_2,
-                        color: AppTheme.primary,
+                        color: GreenWhite.greenInk,
                         size: 30,
                       ),
                     ),
@@ -165,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ? context.l10n.signUpSubtitle
                                 : context.l10n.signInSubtitle,
                             style: theme.textTheme.bodyLarge?.copyWith(
-                              color: const Color(0xFFB9C2D8),
+                              color: GreenWhite.onGreen,
                             ),
                           ),
                         ],
