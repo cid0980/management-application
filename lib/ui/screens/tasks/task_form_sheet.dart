@@ -441,8 +441,8 @@ class _TaskFormSheetState extends State<TaskFormSheet>
       return l10n.personLeft(savedName(uid));
     }
 
-    /// The name kept on the task: the member's, or the saved one for
-    /// somebody not in the list (never with "left" added to it).
+    // The name kept on the task: the member's, or the saved one for
+    // somebody not in the list (never with "left" added to it).
     String storedName(String uid) {
       if (uid.isEmpty) return '';
       for (final m in members) {

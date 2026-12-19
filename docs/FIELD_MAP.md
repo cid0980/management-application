@@ -68,7 +68,7 @@ Form: `lib/ui/screens/sales/sale_form_sheet.dart`. Details:
 | Payment split | `paidBy` | bill page, cash book, printed bill | OK (S1: the field is replaced whole on save, {} when nothing paid; S6: bill page counter line is counter money less later collections; S7: printed bill says Credit / each split part / later collections) |
 | Taken by | `soldBy`, `soldByUid` | bill page, printed bill | OK (S2 fixed: always written) |
 | Finance loan number | `financeRef` | bill page, printed bill | OK (S2 fixed: always written) |
-| Balance due | `balanceDue` | due payments, customer page | S13 fixed (written on collect); S11 customer page: other worker |
+| Balance due | `balanceDue` | due payments, customer page (each bill's due and the total owed) | OK (S11 and S13 fixed) |
 | Later collections | `collections` | bill page, cash book | OK |
 | Cancel and refund | `notes`, `refund` | bill page, reports | OK |
 | Product profit | `items[].costPrice` (cost per piece at the sale) | Reports (via `productProfitOf` in `lib/domain/sales/product_profit.dart`) | S12: cost saved on new product lines and filled at completion; old lines read 0 and count as an estimate |
@@ -106,46 +106,46 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 |---|---|---|---|
 | Phone, name, second number, email, address | same names | customer page, list, pickers | OK |
 | ID type, number, details text | `idType`, `idNumber`, `idDetails` | customer page | OK |
-| ID card photos | not saved (scan keeps text only) | - | BROKEN C3 |
-| Hidden | `hidden` | lists | BROKEN C1 (edit un-hides) |
+| ID card photos | `idPhotos` (list of photo addresses; several at once from the gallery or the camera) | customer page, under ID proof on file, beside the photos from phones they sold | OK (C3). The card text can also be read from a gallery photo |
+| Hidden | `hidden` | lists | OK (C1: an edit keeps it; the number check counts hidden customers too, C2) |
 | Notes, wallet | `notes`, `walletBalance` | customer page | OK |
 | Their repairs, bills, enquiries | linked by id/phone | customer page | OK |
-| Phones they sold to the shop | matched by phone only | customer page | BROKEN C4 |
-| What they owe | not shown | - | BROKEN C5 |
+| Phones they sold to the shop | `sellerCustomerId`, else seller number = their number or second number | customer page, state in the shop's words | OK (C4, P5) |
+| What they owe | worked out from bills and handed-back repairs (`billOwed`, `repairOwed` in customer_history.dart) | customer page: total near the top, due on each bill and repair | OK (C5) |
 
 ## Enquiries (`enquiries`)
 
 | Field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Name, phone, about, question, brand, model, budget, quoted price, follow-up, notes, status | same names | enquiry page, list | OK |
-| Taken by (staff) | `handledBy` (name only) | enquiry page | BROKEN E7 (uid not saved) |
-| Customer link after "Change" | `customerId` | customer page | BROKEN E8 |
-| Clearing max budget or extra models | `maxBudget`, `moreModels` | enquiry page | BROKEN E9 |
-| Address | customer record only | - | BROKEN E10 |
-| Who asked / what it became | text | enquiry page | BROKEN E11 (not links) |
+| Taken by (staff) | `handledBy`, `handledByUid` | enquiry page | OK (E7) |
+| Customer link after "Change" | `customerId` (old link kept only while the number is unchanged) | customer page | OK (E8) |
+| Clearing max budget or extra models | `maxBudget`, `moreModels` (always written) | enquiry page | OK (E9) |
+| Address | customer record only | enquiry form on edit (filled from the customer) | OK (E10) |
+| Who asked / what it became | `customerId` / `outcomeRef` (invoice or job number, or id) | enquiry page: open the customer, open the bill or repair when this phone has it; status pill in the shop's words (E12) | OK (E11). A hand-typed note has no link |
 
 ## Suppliers (`supplierPurchases`)
 
 | Field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Supplier, amount, paid now, method, invoice, product, qty, selling price | same names | supplier page, suppliers list, stock | OK |
-| Note, purchase date | `note`, `boughtAt` (always now) | - | BROKEN U14 (no boxes) |
+| Note, purchase date | `note`, `boughtAt` (day picked, today by default) | supplier page, suppliers list (search) | OK (U14) |
 | Edit or delete a purchase | - | - | BROKEN U15 |
-| Supplier phone | settings | supplier page call buttons | BROKEN U16 (no place to enter it) |
-| Products and phones from a supplier | plain text | - | BROKEN U17 |
+| Supplier phone | settings (`supplierPhones`, by supplier name) | supplier page call buttons; add or change it on the supplier page | OK (U16) |
+| Products and phones from a supplier | product `supplier` (text) | supplier page lists their products (tap to open); product page opens the supplier (owner only) | OK for products (U17); second-hand phones still P10 |
 
 ## Products (`products`), expenses (`expenses`), tasks (`tasks`)
 
 | Form, field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Product: all fields | same names | product page, list | OK |
-| Product: hidden | `hidden` | lists | BROKEN X1 (edit un-hides) |
-| Product: supplier | `supplier` (text) | product page | BROKEN X2 (not a link) |
+| Product: hidden | `hidden` | lists | OK (X1: an edit keeps hidden and deleted) |
+| Product: supplier | `supplier` (text) | product page, opens the supplier page (owner only) | OK |
 | Expense: amount, kind, method, note, date, paid by | same names | expenses, Money out, reports | OK |
 | Expense: supplier / staff / repair | not in the model | - | BROKEN X3 |
-| Task: title, description, assignee, frequency, priority, due | same names | tasks | OK |
+| Task: title, description, assignee, frequency, priority, due | same names | tasks | OK (X5: the saved name shows, not "left", when the staff list cannot be read) |
 | Task: linked repair or customer | not in the model | - | BROKEN X4 |
-| Task: who ticked it | `lastCompletedBy` | nowhere | BROKEN X6 |
+| Task: who ticked it | `lastCompletedBy` (login) | task row: "Done by" with the staff name when it is known | OK (X6) |
 
 ## Outside labour (no collection of its own)
 
@@ -203,3 +203,8 @@ Enquiries: E7 to E13 as in the table. Suppliers: U14 to U18 (U18: totals
 from the newest 500 purchases only, exact-name match). Products, expenses,
 tasks: X1 to X8 (X5 task assignee list is logins only; X7 salary advance
 expense dated today; X8 Reports hide failed expense loads as 0).
+
+Fixed (customers, enquiries, suppliers, products, tasks): C1 to C6, P5,
+S11, E7 to E12, U14, U16, U17, U18 (supplier page matches names as the list
+groups them; the 500 limit stays), X1, X5, X6, X8 (Reports names a failed
+expense or supplier load in its warning). Still open here: U15, X3, X4, X7.
