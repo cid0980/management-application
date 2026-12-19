@@ -207,6 +207,10 @@ class _ProductFormState extends State<ProductForm>
     labelNumber: widget.existing?.labelNumber,
     notes: _c['notes']!.text.trim(),
     createdAt: widget.existing?.createdAt,
+    // Carried, not reset: an edit of a hidden product used to put it back
+    // on the lists (X1).
+    hidden: widget.existing?.hidden ?? false,
+    deleted: widget.existing?.deleted ?? false,
   );
 
   void _recompute() {
