@@ -10517,4 +10517,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get areaSupplierPurchases => 'supplier purchases';
+
+  @override
+  String get idDetailsAddLine => 'Type a detail from the card (one per line)';
 }

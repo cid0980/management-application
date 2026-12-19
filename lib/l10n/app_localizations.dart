@@ -17702,6 +17702,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'supplier purchases'**
   String get areaSupplierPurchases;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Type a detail from the card (one per line)'**
+  String get idDetailsAddLine;
 }
 
 class _AppLocalizationsDelegate

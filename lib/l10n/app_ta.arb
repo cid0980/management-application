@@ -2929,5 +2929,6 @@
   "supplierProductsTitle": "இந்த சப்ளையரிடமிருந்து வரும் பொருட்கள்",
   "taskDoneBy": "{name} செய்தார்",
   "areaExpenses": "செலவுகள்",
-  "areaSupplierPurchases": "சப்ளையர் கொள்முதல்கள்"
+  "areaSupplierPurchases": "சப்ளையர் கொள்முதல்கள்",
+  "idDetailsAddLine": "அட்டையில் உள்ள விவரத்தை தட்டச்சு செய்யவும் (ஒரு வரிக்கு ஒன்று)"
 }

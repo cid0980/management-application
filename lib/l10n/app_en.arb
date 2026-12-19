@@ -11464,5 +11464,9 @@
   "areaSupplierPurchases": "supplier purchases",
   "@areaSupplierPurchases": {
     "description": "UI text"
+  },
+  "idDetailsAddLine": "Type a detail from the card (one per line)",
+  "@idDetailsAddLine": {
+    "description": "UI text"
   }
 }

@@ -10444,4 +10444,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get areaSupplierPurchases => 'சப்ளையர் கொள்முதல்கள்';
+
+  @override
+  String get idDetailsAddLine => 'அட்டையில் உள்ள விவரத்தை தட்டச்சு செய்யவும் (ஒரு வரிக்கு ஒன்று)';
 }

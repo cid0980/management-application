@@ -10280,4 +10280,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get areaSupplierPurchases => 'सप्लायर से खरीद';
+
+  @override
+  String get idDetailsAddLine => 'कार्ड की जानकारी लिखें (हर लाइन में एक)';
 }

@@ -2929,5 +2929,6 @@
   "supplierProductsTitle": "इस सप्लायर के सामान",
   "taskDoneBy": "{name} ने किया",
   "areaExpenses": "खर्चे",
-  "areaSupplierPurchases": "सप्लायर से खरीद"
+  "areaSupplierPurchases": "सप्लायर से खरीद",
+  "idDetailsAddLine": "कार्ड की जानकारी लिखें (हर लाइन में एक)"
 }
