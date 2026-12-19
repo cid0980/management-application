@@ -68,7 +68,8 @@ String billsCsv(Iterable<Sale> sales, DateTime from, DateTime to) {
         s.total,
         s.amountPaid,
         s.balanceDue,
-        s.paymentMethod,
+        // "Credit" when nothing was paid, as on the printed bill.
+        s.paymentLabel,
       ]),
   ].join('\r\n');
 }

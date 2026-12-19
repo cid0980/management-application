@@ -226,6 +226,52 @@ void main() {
     },
   );
 
+  group('the printed bill says how it was paid (S7)', () {
+    test('a split lists each way with its amount', () {
+      const sale = Sale(
+        id: 's',
+        paymentMethod: 'Split',
+        amountPaid: 666,
+        paidBy: {'Cash': 500, 'UPI': 166},
+        status: SaleStatus.completed,
+        items: [SaleItem(description: 'Cover', unitPrice: 666)],
+      );
+      expect(billPaymentLines(sale), [('Cash', '₹500'), ('UPI', '₹166')]);
+      expect(billPaymentInfo(sale), 'Cash ₹500, UPI ₹166');
+    });
+
+    test('nothing paid reads as credit', () {
+      const sale = Sale(
+        id: 's',
+        paymentMethod: 'Cash',
+        paidBy: {},
+        status: SaleStatus.completed,
+        items: [SaleItem(description: 'Cover', unitPrice: 300)],
+      );
+      expect(sale.paymentLabel, 'Credit');
+      expect(billPaymentInfo(sale), 'Credit ₹300');
+    });
+
+    test('a balance collected later is listed with its way', () {
+      final sale = Sale(
+        id: 's',
+        paymentMethod: 'Cash',
+        amountPaid: 300,
+        paidBy: const {'Cash': 100},
+        collections: [
+          Collection(amount: 200, method: 'UPI', at: DateTime(2026, 12, 5)),
+        ],
+        status: SaleStatus.completed,
+        items: const [SaleItem(description: 'Cover', unitPrice: 300)],
+      );
+      final lines = billPaymentLines(sale);
+      expect(lines.first, ('Cash', '₹100'));
+      expect(lines.last.$1, 'Paid later');
+      expect(lines.last.$2, contains('UPI'));
+      expect(lines.any((l) => l.$1 == 'Credit'), isFalse);
+    });
+  });
+
   test('the bill builds with a discount and a balance still owed', () async {
     final sale = Sale(
       id: 's-1',

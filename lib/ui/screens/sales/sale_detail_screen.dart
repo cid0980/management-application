@@ -13,6 +13,7 @@ import '../../widgets/input_rules.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
+import '../../../app/nav.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/more_sheet.dart';
 import '../../widgets/shop_ui.dart';
@@ -27,6 +28,7 @@ import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/sales/sale.dart';
+import '../../../domain/sales/sale_item.dart';
 import 'sale_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../../data/printing/documents.dart';
@@ -86,6 +88,10 @@ class SaleDetailScreen extends StatelessWidget {
             children: [
               for (final item in sale.items)
                 ListTile(
+                  // To the product or the phone the line came from (S8).
+                  onTap: _lineRoute(item) == null
+                      ? null
+                      : () => openPage(context, _lineRoute(item)!),
                   title: Text(item.description),
                   subtitle: Text(
                     [
@@ -165,6 +171,18 @@ class SaleDetailScreen extends StatelessWidget {
       bottomNavigationBar: _Actions(sale: sale, isAdmin: isAdmin),
     );
   }
+}
+
+/// The page of the stock record a bill line came from, or null for a line
+/// typed in by hand.
+String? _lineRoute(SaleItem item) {
+  final id = item.recordId ?? '';
+  if (id.isEmpty) return null;
+  return switch (item.source) {
+    LineSource.product => '/products/$id',
+    LineSource.secondHand => '/inventory/second-hand/$id',
+    LineSource.manual => null,
+  };
 }
 
 class _Actions extends StatelessWidget {
@@ -630,7 +648,10 @@ class _BillPayments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final atCounterTotal = sale.amountPaid - sale.collectedLater;
+    // The counter money at the bill: not the wallet (its own line below)
+    // and not what was collected later (S6).
+    final atCounter = sale.counterPaid - sale.collectedLater;
+    final atCounterTotal = atCounter < 0 ? 0 : atCounter;
     final split = sale.paidBy ?? const <String, num>{};
     final splitSum = split.values.fold<num>(0, (t, v) => t + v);
     final entries = <LedgerEntry>[
@@ -762,10 +783,17 @@ class _SaleHeader extends StatelessWidget {
           const SizedBox(height: 12),
           const Divider(height: 1),
           const SizedBox(height: 12),
-          Text(
-            sale.customerName.isEmpty ? l10n.noNameGiven : sale.customerName,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+          // To the customer's page when the bill is linked to one (S8).
+          InkWell(
+            key: const Key('sale-customer-open'),
+            onTap: (sale.customerId ?? '').isEmpty
+                ? null
+                : () => openPage(context, '/customers/${sale.customerId}'),
+            child: Text(
+              sale.customerName.isEmpty ? l10n.noNameGiven : sale.customerName,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           if (sale.customerPhone.isNotEmpty) ...[

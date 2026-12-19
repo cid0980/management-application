@@ -998,6 +998,50 @@ String? boughtUntested(SecondHandDevice d, {bool short = false}) {
       : '$what. Its parts could not be tested.';
 }
 
+/// HOW A BILL WAS PAID, LINE BY LINE, FOR THE PRINTED BILL (S7)
+///
+/// Each way the counter money came in (each part of a split), the wallet,
+/// each balance collected later with its day, and what is still on credit.
+/// Not for a financed bill, which prints its own box.
+List<(String, String)> billPaymentLines(Sale sale) {
+  final out = <(String, String)>[];
+  final split = sale.paidBy ?? const <String, num>{};
+  if (split.isNotEmpty) {
+    for (final e in split.entries) {
+      if (e.value > 0) out.add((e.key, rupees(e.value)));
+    }
+  } else {
+    // A bill written before the split was kept: the counter money less
+    // what was collected later, under the bill's method.
+    final atCounter = sale.counterPaid - sale.collectedLater;
+    if (atCounter > 0) out.add((sale.paymentMethod, rupees(atCounter)));
+  }
+  if (sale.walletUsed > 0) out.add(('Wallet', rupees(sale.walletUsed)));
+  for (final c in sale.collections) {
+    out.add((
+      'Paid later',
+      '${rupees(c.amount)} ${c.method}'
+          '${c.at == null ? '' : ' on ${_dayOf(c.at)}'}',
+    ));
+  }
+  if (sale.balanceDue > 0) out.add(('Credit', rupees(sale.balanceDue)));
+  return out;
+}
+
+/// [billPaymentLines] without the credit line.
+List<(String, String)> _paidParts(Sale sale) => [
+  for (final line in billPaymentLines(sale))
+    if (line.$1 != 'Credit') line,
+];
+
+/// The one line under the amount in words: how the bill was paid.
+String billPaymentInfo(Sale sale) {
+  if (sale.isFinanced) return '${sale.paymentMethod} ${rupees(sale.total)}';
+  final lines = billPaymentLines(sale);
+  if (lines.isEmpty) return '${sale.paymentLabel} ${rupees(sale.total)}';
+  return [for (final (what, amount) in lines) '$what $amount'].join(', ');
+}
+
 /// THE BILL — a sale, with its lines, its discount, what was paid, and the
 /// amount in words.
 Future<Uint8List> buildInvoicePdf({
@@ -1042,7 +1086,8 @@ Future<Uint8List> buildInvoicePdf({
               pw.Text('Ph: ${sale.customerPhone}', style: _small),
           ]),
           _panel('Payment Details', [
-            _row('Method', sale.paymentMethod, labelWidth: 70),
+            // "Credit" when nothing was paid, "Split" with each part below.
+            _row('Method', sale.paymentLabel, labelWidth: 70),
             if (sale.isFinanced) ...[
               if (sale.financeRef.isNotEmpty)
                 _row('Loan / App No', sale.financeRef, labelWidth: 70),
@@ -1062,6 +1107,11 @@ Future<Uint8List> buildInvoicePdf({
               ),
             ] else ...[
               _row('Amount Paid', rupees(sale.amountPaid), labelWidth: 70),
+              // Each way it came in, collected later included (S7), when
+              // there is more than one. The credit left is said just below.
+              if (_paidParts(sale).length > 1)
+                for (final (what, amount) in _paidParts(sale))
+                  _row(what, amount, labelWidth: 70),
               if (sale.balanceDue > 0)
                 pw.Text(
                   'Balance Due: ${rupees(sale.balanceDue)}',
@@ -1223,7 +1273,7 @@ Future<Uint8List> buildInvoicePdf({
                 style: _bold8,
               ),
               pw.Text(
-                'Payment Info: ${sale.paymentMethod} ${rupees(totals.total)}',
+                'Payment Info: ${billPaymentInfo(sale)}',
                 style: _small,
               ),
               if (totals.discount > 0)

@@ -22,6 +22,7 @@ import '../../theme/green_white.dart';
 
 import '../../../domain/common/dates.dart';
 import '../../../app/auth_state.dart';
+import '../../../app/nav.dart';
 
 import '../../widgets/detail_layout.dart';
 import '../../widgets/photo_strip.dart';
@@ -286,6 +287,14 @@ class ProductDetailScreen extends StatelessWidget {
                         ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
+                          // Sold on a bill: opens that bill (S10). The bill
+                          // page finds an older bill on the server.
+                          onTap:
+                              move.kind == StockMoveKind.sold &&
+                                  (move.reference ?? '').isNotEmpty
+                              ? () =>
+                                    openPage(context, '/sales/${move.reference}')
+                              : null,
                           leading: Icon(
                             move.signed > 0
                                 ? SolarIconsOutline.arrowDown
