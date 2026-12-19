@@ -86,16 +86,16 @@ Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
 | Purchase price, other costs, asking price | same names | details, list, reports (margin) | OK |
 | Payments to the seller, amount owed | `sellerPayments` | details, owed to sellers | OK |
 | Seller name, phone, address, ID text | `sellerName`, `sellerPhone`, `sellerAddress`, `sellerIdProof` | details, declaration | OK |
-| Seller link | `sellerCustomerId` | customer page | BROKEN P4, P5 |
-| Seller second number | `sellerAltPhone` | details | BROKEN P6 (not passed to the customer record) |
+| Seller link | `sellerCustomerId` | customer page, details (opens the customer) | OK P4: a typed seller filed as a customer is linked back (`linkSeller`); P5 is the customer page's |
+| Seller second number | `sellerAltPhone` | details, customer record (`altPhone`) | OK P6: passed to `fileCustomer`, kept on a customer who has none |
 | ID card photos, seller photo, signature | same names | details, declaration | OK |
-| Extra IDs (up to 2) | `extraIds` | details | OK; one photo each, camera or single pick |
-| Photos added from the details page | `photos` | details | BROKEN P1 (lost on next edit; count wrong) |
-| Repair lines | `repairs` | details | BROKEN P2 (same-name lines merge; job not tappable) |
-| Laptop check locks | not saved | - | BROKEN P7 |
-| Sold: buyer, bill, date | only `status`, sale price, date | details | BROKEN P3 |
-| Bought in by | `addedByName` | nowhere | BROKEN P11 |
-| Supplier | `supplier` | details (plain text) | BROKEN P10 |
+| Extra IDs (up to 2) | `extraIds` | details | OK; one photo each, camera or gallery; several chosen from the gallery at the ID card fill front, back, then the extra IDs |
+| Photos added from the details page | `photos` | details | OK P1: into the first empty slot; photos past six kept by the form; count is photos, not slots |
+| Repair lines | `repairs` | details | OK P2: a list; a line from a job opens `/service/<job>`. P9: every linked job is costed and shown, not only the newest |
+| Laptop check locks | `locks` | details (red line) | OK P7 |
+| Sold: buyer, bill, date | `soldAt`, `soldPrice`, `saleId`, `buyerName`, `buyerPhone`, `buyerCustomerId` (written by the bill) | details "Sold" (opens the customer and the bill) | OK P3, S9 |
+| Bought in by | `addedByName` | details (seller section) | OK P11 |
+| Supplier | `supplier` | details (opens `/suppliers/<name>`) | OK P10 |
 
 ## Customers (`customers`)
 

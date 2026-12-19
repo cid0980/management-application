@@ -90,15 +90,17 @@ void main() {
     expect(find.textContaining('up to'), findsNothing);
   });
 
-  testWidgets('the ID card front and back come from the gallery together; '
-      'the live photo of the seller is left for the camera', (tester) async {
+  testWidgets('the ID card front and back come from the gallery together, '
+      'with up to two more IDs after them; the live photo of the seller is '
+      'left for the camera', (tester) async {
     final gallery = _Gallery(5);
     await pf.pumpForm(tester, photos: gallery);
     await pf.tapKey(tester, 'step1-idcard-front');
-    expect(find.text('Choose photos from gallery (up to 2)'), findsOneWidget);
+    // Front, back and the two extra IDs (kMaxExtraIds).
+    expect(find.text('Choose photos from gallery (up to 4)'), findsOneWidget);
     await tester.tap(find.byKey(const Key('photo-choose')));
     await tester.pumpAndSettle();
-    expect(gallery.limits, [2]);
+    expect(gallery.limits, [4]);
     expect(filled('step1-idcard-front'), isTrue);
     expect(filled('step1-idcard-back'), isTrue);
     expect(filled('step1-idcard-face'), isFalse);

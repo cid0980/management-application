@@ -339,6 +339,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// One per slot of [kPhotoSlots]; empty where none was taken.
   final _photos = List<String>.filled(kPhotoSlots.length, '');
 
+  /// Photos of an edited record after its six slots (added from its page
+  /// when every slot was taken): kept and saved again, never dropped (P1).
+  final _extraPhotos = <String>[];
+
   /// The seller's ID card: front, back.
   final _idCards = List<String>.filled(2, '');
 
@@ -779,6 +783,10 @@ class _PurchaseFormState extends State<PurchaseForm>
       _repairs.addAll(e.repairs);
       _otherCosts.addAll(e.otherCostLines);
       _fill(_photos, e.photos);
+      _extraPhotos.addAll([
+        for (final p in e.photos.skip(kPhotoSlots.length))
+          if (p.isNotEmpty) p,
+      ]);
       _fill(_idCards, e.idCardPhotos);
       _extraIds.addAll(e.extraIds);
       _sellerPhoto = e.sellerPhoto;
@@ -1134,7 +1142,18 @@ class _PurchaseFormState extends State<PurchaseForm>
       otherCosts: List.of(_otherCosts),
       askingPrice: asAmount(_c['askingPrice']!.text),
       soldPrice: widget.existing?.soldPrice,
-      photos: List.of(_photos),
+      // What a sale wrote on it stays as it was (P3).
+      soldMethod: widget.existing?.soldMethod ?? '',
+      saleId: widget.existing?.saleId ?? '',
+      buyerName: widget.existing?.buyerName ?? '',
+      buyerPhone: widget.existing?.buyerPhone ?? '',
+      buyerCustomerId: widget.existing?.buyerCustomerId ?? '',
+      // The locks the laptop found (P7). An edit, which has no laptop
+      // check, keeps what the purchase found.
+      locks: widget.existing != null && _laptopRead.isEmpty
+          ? widget.existing!.locks
+          : savedLocks(_locks),
+      photos: [..._photos, ..._extraPhotos],
       idCardPhotos: List.of(_idCards),
       extraIds: List.of(_extraIds),
       sellerPhoto: _sellerPhoto,
@@ -1372,19 +1391,31 @@ class _PurchaseFormState extends State<PurchaseForm>
     // waits on it.
     final sellerId = splitIdProof(device.sellerIdProof, kIdTypes);
     if (book != null) {
-      unawaited(
-        fileCustomer(
+      unawaited(() async {
+        final filed = await fileCustomer(
           book,
           name: device.sellerName,
           phone: device.sellerPhone,
+          altPhone: device.sellerAltPhone,
           address: device.sellerAddress,
           // Their ID goes on their record too: the number as typed or
           // scanned, and the card's details when it was scanned.
           idType: sellerId.type,
           idNumber: sellerId.number,
           idDetails: _scannedIdText,
-        ),
-      );
+        );
+        // A seller typed rather than picked: the phone is linked to the
+        // customer record they were filed as (or already had), so the phone
+        // shows on their page and the phone's page opens theirs (P4).
+        if ((stored.sellerCustomerId ?? '').isNotEmpty) return;
+        final id = (filed ?? book.byPhone(stored.sellerPhone))?.id;
+        if (id == null || id.isEmpty) return;
+        try {
+          await repo.linkSeller(stored.id, id);
+        } catch (_) {
+          // The purchase is saved; a missing link is not a lost phone.
+        }
+      }());
     }
 
     // Filed AFTER the save, and nothing waits on it: a brand joining a
@@ -2058,6 +2089,9 @@ class _PurchaseFormState extends State<PurchaseForm>
           values: [..._idCards, _sellerPhoto],
           pick: _photoPicker(),
           pickMany: _photosPicker(),
+          // More chosen than the card has sides go to the extra IDs.
+          extraRoom: _extraIdRoom,
+          onExtra: _addExtraIdPhoto,
           shoot: _shotsTaker(),
           cameraOnly: const {2},
           onChanged: (i, v) {
@@ -3058,6 +3092,9 @@ class _PurchaseFormState extends State<PurchaseForm>
                   required: const {0, 1},
                   pick: _photoPicker(),
                   pickMany: _photosPicker(),
+                  // More chosen than the card has sides go to the extra IDs.
+                  extraRoom: _extraIdRoom,
+                  onExtra: _addExtraIdPhoto,
                   shoot: _shotsTaker(),
                   onChanged: (i, v) {
                     setState(() {
@@ -3124,7 +3161,12 @@ class _PurchaseFormState extends State<PurchaseForm>
         labels: [context.l10n.extraIdPhoto],
         values: [_extraIds[i].photo],
         required: const {0},
+        // Camera or gallery, as the card's sides; several from the gallery
+        // fill the other extra IDs too.
         pick: _photoPicker(),
+        pickMany: _photosPicker(),
+        extraRoom: _extraIdRoom - 1,
+        onExtra: _addExtraIdPhoto,
         onChanged: (_, v) {
           setState(() => _extraIds[i] = _extraIds[i].copyWith(photo: v));
           _recompute();
@@ -3149,6 +3191,29 @@ class _PurchaseFormState extends State<PurchaseForm>
         ),
       ),
   ];
+
+  /// Room for photos of more IDs: the extra IDs still without a photo, and
+  /// those not added yet.
+  int get _extraIdRoom {
+    final more = kMaxExtraIds - _extraIds.length;
+    return _extraIds.where((e) => e.photo.isEmpty).length +
+        (more > 0 ? more : 0);
+  }
+
+  /// A photo chosen with the ID card's, past its two sides: the next extra
+  /// ID without a photo, or a new one (its type is picked after).
+  void _addExtraIdPhoto(String url) {
+    if (!mounted) return;
+    setState(() {
+      final empty = _extraIds.indexWhere((e) => e.photo.isEmpty);
+      if (empty >= 0) {
+        _extraIds[empty] = _extraIds[empty].copyWith(photo: url);
+      } else if (_extraIds.length < kMaxExtraIds) {
+        _extraIds.add(ExtraId(photo: url));
+      }
+    });
+    _recompute();
+  }
 
   _PhotoTaker? _photoPicker() {
     final uploader = _maybe<PhotoUploader>(context);
@@ -4435,7 +4500,14 @@ class _PhotoGrid extends StatefulWidget {
     this.shoot,
     this.cameraOnly = const {},
     this.across = 2,
+    this.extraRoom = 0,
+    this.onExtra,
   });
+
+  /// Places outside this grid that a batch from the gallery fills after
+  /// its own empty ones (the seller's other IDs), and where each goes.
+  final int extraRoom;
+  final void Function(String url)? onExtra;
 
   /// Takes the tapped slot and the empty ones after it with the camera
   /// kept open, one shot after another. Null: one photo at a time.
@@ -4563,8 +4635,12 @@ class _PhotoGridState extends State<_PhotoGrid> {
         return;
       }
       final room = retake ? [i] : _roomFrom(i);
+      final onExtra = widget.onExtra;
+      final extra = retake || onExtra == null || widget.extraRoom < 0
+          ? 0
+          : widget.extraRoom;
       final many = widget.pickMany;
-      final batch = many != null && room.length >= 2;
+      final batch = many != null && room.length + extra >= 2;
       if (!batch && !canRow) {
         final url = await take(show);
         if (url != null) widget.onChanged(i, url);
@@ -4572,7 +4648,7 @@ class _PhotoGridState extends State<_PhotoGrid> {
       }
       final camera = await pickPhotoSource(
         context,
-        many: batch ? room.length : 1,
+        many: batch ? room.length + extra : 1,
       );
       if (camera == null || !mounted) return;
       if (camera) {
@@ -4588,9 +4664,10 @@ class _PhotoGridState extends State<_PhotoGrid> {
       }
       var placed = 0;
       await many(
-        limit: room.length,
+        limit: room.length + extra,
         onCount: (number, count) {
-          at = room[number - 1];
+          // One for another ID shows on this grid's last place.
+          at = number <= room.length ? room[number - 1] : room.last;
           if (mounted) {
             setState(() {
               _busy = at;
@@ -4599,7 +4676,13 @@ class _PhotoGridState extends State<_PhotoGrid> {
           }
         },
         onProgress: show,
-        onEach: (url) => widget.onChanged(room[placed++], url),
+        onEach: (url) {
+          if (placed < room.length) {
+            widget.onChanged(room[placed++], url);
+          } else {
+            onExtra?.call(url);
+          }
+        },
       );
     } finally {
       if (mounted) {
