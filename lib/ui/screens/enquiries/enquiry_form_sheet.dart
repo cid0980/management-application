@@ -24,6 +24,7 @@ import '../../widgets/shop_ui.dart';
 import '../../../data/enquiry_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/form_draft.dart';
+import '../../../domain/common/phone.dart';
 import '../../../domain/customers/customer.dart';
 import '../../../domain/enquiries/enquiry.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
@@ -130,10 +131,17 @@ class _EnquiryFormState extends State<EnquiryForm>
           ? ''
           : e.quotedPrice.toString();
       _c['handledBy']!.text = e.handledBy;
+      _handledByUid = e.handledByUid;
       _c['notes']!.text = e.notes;
       _about = e.about;
       _moreModels.addAll(e.moreModels);
       _followUpAt = e.followUpAt;
+      // The address is kept on the customer, not the enquiry: shown again
+      // from their record so an edit does not open with an empty box (E10).
+      final known = _customerOf(e);
+      if (known != null && _c['customerAddress']!.text.trim().isEmpty) {
+        _c['customerAddress']!.text = known.address;
+      }
     } else {
       // Two days out: long enough that the answer may have changed, short
       // enough that the customer has not gone elsewhere. Editable, and the
@@ -195,9 +203,35 @@ class _EnquiryFormState extends State<EnquiryForm>
     }
   }
 
+  /// The customer an enquiry being edited points at: by its customer id,
+  /// else by its number. Hidden customers count; null with no book.
+  Customer? _customerOf(Enquiry e) {
+    try {
+      final book = context.read<CustomerRepository>();
+      final id = e.customerId;
+      return (id != null && id.isNotEmpty ? book.byId(id) : null) ??
+          book.byPhone(e.customerPhone);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  /// The customer link to save. The one in the book for the number typed;
+  /// else the old link, but only while the number is still the one it was
+  /// saved with — a changed number is a different person (E8).
+  String? get _customerId {
+    final match = _bookMatch;
+    if (match != null) return match.id;
+    final old = widget.existing;
+    if (old == null) return null;
+    return samePhone(old.customerPhone, _c['customerPhone']!.text)
+        ? old.customerId
+        : null;
+  }
+
   Enquiry _asEnquiry() => Enquiry(
     id: widget.existing?.id ?? 'new',
-    customerId: _bookMatch?.id ?? widget.existing?.customerId,
+    customerId: _customerId,
     customerName: _c['customerName']!.text.trim().isNotEmpty
         ? _c['customerName']!.text.trim()
         : _bookMatch?.name ?? '',
@@ -214,6 +248,7 @@ class _EnquiryFormState extends State<EnquiryForm>
     outcomeRef: widget.existing?.outcomeRef ?? '',
     notes: _c['notes']!.text.trim(),
     handledBy: _c['handledBy']!.text.trim(),
+    handledByUid: _handledByUid,
     askedAt: widget.existing?.askedAt,
     followUpAt: _followUpAt,
     closedAt: widget.existing?.closedAt,

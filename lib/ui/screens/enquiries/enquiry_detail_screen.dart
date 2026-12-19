@@ -8,7 +8,11 @@ import '../../theme/green_white.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../../app/nav.dart';
+import '../../../data/customer_repository.dart';
 import '../../../data/enquiry_repository.dart';
+import '../../../data/sales_repository.dart';
+import '../../../data/service_repository.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/more_sheet.dart';
 import '../../widgets/shop_ui.dart';
@@ -19,6 +23,8 @@ import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/enquiries/enquiry.dart';
 import '../../../domain/enquiries/enquiry_state.dart';
+import '../../../domain/sales/sale.dart';
+import '../../../domain/service/service_order.dart';
 import 'enquiry_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/contact_buttons.dart';
@@ -102,9 +108,10 @@ class EnquiryDetailScreen extends StatelessWidget {
                         soft: GreenWhite.soft,
                         icon: SolarIconsOutline.incomingCall,
                       ),
-                    // The raw status as well: an unrecognised one shows as itself.
+                    // The status in the shop's words; an unrecognised one
+                    // shows as itself (E12).
                     StatusPill(
-                      enquiry.status,
+                      shopValue(context, enquiry.status),
                       color: GreenWhite.greenInk,
                       soft: GreenWhite.soft,
                     ),
@@ -135,14 +142,26 @@ class EnquiryDetailScreen extends StatelessWidget {
                   : enquiry.customerName,
               formatPhone(enquiry.customerPhone),
             ].join(' · '),
-            child: FactBlock(context.l10n.whoAsked, {
-              context.l10n.name: enquiry.customerName.isEmpty
-                  ? context.l10n.noNameGiven
-                  : enquiry.customerName,
-              context.l10n.shopPhone: formatPhone(enquiry.customerPhone),
-              if (enquiry.handledBy.isNotEmpty)
-                context.l10n.takenBy: enquiry.handledBy,
-            }),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FactBlock(context.l10n.whoAsked, {
+                  context.l10n.name: enquiry.customerName.isEmpty
+                      ? context.l10n.noNameGiven
+                      : enquiry.customerName,
+                  context.l10n.shopPhone: formatPhone(enquiry.customerPhone),
+                  if (enquiry.handledBy.isNotEmpty)
+                    context.l10n.takenBy: enquiry.handledBy,
+                }),
+                // Who asked opens their customer page (E11).
+                if (_customerRoute(context, enquiry) case final route?)
+                  _LinkButton(
+                    keyName: 'enquiry-open-customer',
+                    label: context.l10n.openTheCustomer,
+                    route: route,
+                  ),
+              ],
+            ),
           ),
           FoldRow(
             keyName: 'asked',
@@ -202,16 +221,30 @@ class EnquiryDetailScreen extends StatelessWidget {
             summary: enquiry.followUpAt == null
                 ? context.l10n.notSet
                 : formatDayTime(enquiry.followUpAt!),
-            child: FactBlock(context.l10n.followUp, {
-              context.l10n.askedOn: _formatDate(enquiry.askedAt),
-              context.l10n.ringBack: enquiry.followUpAt == null
-                  ? context.l10n.notSet
-                  : formatDayTime(enquiry.followUpAt!),
-              if (enquiry.closedAt != null)
-                context.l10n.dealtWith: _formatDate(enquiry.closedAt),
-              if (enquiry.outcomeRef.isNotEmpty)
-                context.l10n.whatItBecame: enquiry.outcomeRef,
-            }),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FactBlock(context.l10n.followUp, {
+                  context.l10n.askedOn: _formatDate(enquiry.askedAt),
+                  context.l10n.ringBack: enquiry.followUpAt == null
+                      ? context.l10n.notSet
+                      : formatDayTime(enquiry.followUpAt!),
+                  if (enquiry.closedAt != null)
+                    context.l10n.dealtWith: _formatDate(enquiry.closedAt),
+                  if (enquiry.outcomeRef.isNotEmpty)
+                    context.l10n.whatItBecame: enquiry.outcomeRef,
+                }),
+                // What it became opens that bill or repair, when the
+                // reference is one this phone knows (E11).
+                if (_outcomeRoute(context, enquiry.outcomeRef)
+                    case final route?)
+                  _LinkButton(
+                    keyName: 'enquiry-open-outcome',
+                    label: context.l10n.openTheRecord,
+                    route: route,
+                  ),
+              ],
+            ),
           ),
           if (enquiry.notes.isNotEmpty)
             FoldRow(
@@ -365,6 +398,44 @@ class EnquiryDetailScreen extends StatelessWidget {
       return;
     }
     messenger.showSnackBar(SnackBar(content: Text(said)));
+  }
+
+  static T? _maybe<T>(BuildContext context) {
+    try {
+      return Provider.of<T>(context, listen: false);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  /// The page of the customer who asked: the one the enquiry points at,
+  /// else the one in the book with its number. Null when neither.
+  static String? _customerRoute(BuildContext context, Enquiry enquiry) {
+    final id = enquiry.customerId;
+    if (id != null && id.isNotEmpty) return '/customers/$id';
+    final known = _maybe<CustomerRepository>(
+      context,
+    )?.byPhone(enquiry.customerPhone);
+    return known == null ? null : '/customers/${known.id}';
+  }
+
+  /// The bill or repair an enquiry became. Saved as the bill's invoice
+  /// number or the job's number (or the record's id when it had none);
+  /// null for a note typed by hand, or a record this phone does not hold.
+  static String? _outcomeRoute(BuildContext context, String ref) {
+    final r = ref.trim();
+    if (r.isEmpty) return null;
+    for (final s in _maybe<SalesRepository>(context)?.sales ?? const <Sale>[]) {
+      if (s.id == r || (s.invoiceNumber.isNotEmpty && s.invoiceNumber == r)) {
+        return '/sales/${s.id}';
+      }
+    }
+    for (final o in _maybe<ServiceRepository>(context)?.orders ?? const <ServiceOrder>[]) {
+      if (o.id == r || (o.orderNumber.isNotEmpty && o.orderNumber == r)) {
+        return '/service/${o.id}';
+      }
+    }
+    return null;
   }
 
   static String _formatDate(DateTime? d) {
@@ -557,4 +628,28 @@ class _LifecyclePill extends StatelessWidget {
           : null,
     );
   }
+}
+
+/// A plain "open" link under a fact card, to the page it names.
+class _LinkButton extends StatelessWidget {
+  const _LinkButton({
+    required this.keyName,
+    required this.label,
+    required this.route,
+  });
+
+  final String keyName;
+  final String label;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerLeft,
+    child: TextButton.icon(
+      key: Key(keyName),
+      onPressed: () => openPage(context, route),
+      icon: const Icon(SolarIconsOutline.altArrowRight),
+      label: Text(label),
+    ),
+  );
 }

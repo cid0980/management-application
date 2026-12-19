@@ -48,6 +48,7 @@ class Enquiry {
     this.outcomeRef = '',
     this.notes = '',
     this.handledBy = '',
+    this.handledByUid = '',
     this.askedAt,
     this.followUpAt,
     this.closedAt,
@@ -94,6 +95,10 @@ class Enquiry {
 
   final String notes;
   final String handledBy;
+
+  /// The login of the staff member in [handledBy], when one was picked.
+  /// Empty on older records and for a name typed in.
+  final String handledByUid;
 
   final DateTime? askedAt;
 
@@ -166,6 +171,7 @@ class Enquiry {
     String? outcomeRef,
     String? notes,
     String? handledBy,
+    String? handledByUid,
     DateTime? askedAt,
     DateTime? followUpAt,
     DateTime? closedAt,
@@ -187,6 +193,7 @@ class Enquiry {
     outcomeRef: outcomeRef ?? this.outcomeRef,
     notes: notes ?? this.notes,
     handledBy: handledBy ?? this.handledBy,
+    handledByUid: handledByUid ?? this.handledByUid,
     askedAt: askedAt ?? this.askedAt,
     followUpAt: followUpAt ?? this.followUpAt,
     closedAt: closedAt ?? this.closedAt,
@@ -225,6 +232,7 @@ class Enquiry {
     outcomeRef: _str(map['outcomeRef']),
     notes: _str(map['notes']),
     handledBy: _str(map['handledBy']),
+    handledByUid: _str(map['handledByUid']),
     askedAt: normalizeDate(map['askedAt']),
     followUpAt: normalizeDate(map['followUpAt']),
     closedAt: normalizeDate(map['closedAt']),
@@ -240,14 +248,16 @@ class Enquiry {
     'question': question,
     'brand': brand,
     'model': model,
-    if (moreModels.isNotEmpty) 'moreModels': moreModels,
+    // Written empty too: a merged save must be able to clear them (E9).
+    'moreModels': moreModels,
     'budget': budget,
-    if (maxBudget > 0) 'maxBudget': maxBudget,
+    'maxBudget': maxBudget,
     'quotedPrice': quotedPrice,
     'status': status,
     'outcomeRef': outcomeRef,
     'notes': notes,
     'handledBy': handledBy,
+    'handledByUid': handledByUid,
     'askedAt': askedAt?.toIso8601String(),
     'followUpAt': followUpAt?.toIso8601String(),
     'closedAt': closedAt?.toIso8601String(),

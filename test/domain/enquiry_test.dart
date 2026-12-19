@@ -345,4 +345,19 @@ void main() {
     expect(Enquiry.fromMap('a', e.toMap()).moreModels, e.moreModels);
     expect(e.matches('vivo'), isTrue);
   });
+
+  test('who took it keeps their login; old records have none', () {
+    const e = Enquiry(id: 'a', handledBy: 'Anu', handledByUid: 'u-1');
+    final back = Enquiry.fromMap('a', e.toMap());
+    expect(back.handledBy, 'Anu');
+    expect(back.handledByUid, 'u-1');
+    expect(Enquiry.fromMap('a', const {'handledBy': 'Anu'}).handledByUid, '');
+  });
+
+  test('a cleared max budget and extra models are written, so a merged save '
+      'clears them', () {
+    final map = const Enquiry(id: 'a').toMap();
+    expect(map['maxBudget'], 0);
+    expect(map['moreModels'], isEmpty);
+  });
 }
