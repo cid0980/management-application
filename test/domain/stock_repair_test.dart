@@ -55,14 +55,41 @@ void main() {
     expect(jobRepairCost(ServiceOrder(id: 'z', stockDeviceId: 'sh-1')), isNull);
   });
 
-  test('its newest job, and only until its cost is on the phone', () {
+  test('its newest job first, and each only until its cost is on the phone',
+      () {
     final older = _job('old', DateTime(2026, 11, 1));
     final newer = _job('new', DateTime(2026, 12, 1));
     final other = ServiceOrder(id: 'x', stockDeviceId: 'sh-9');
     expect(jobNotYetCosted(_phone, [older, newer, other])!.id, 'new');
+    expect(
+      [for (final j in jobsNotYetCosted(_phone, [older, newer, other])) j.id],
+      ['new', 'old'],
+    );
+    // Every job of the phone is looked at, not only the newest (P9): the
+    // older one is still to be costed once the newer one is on it.
     final costed = _phone.copyWith(repairs: [jobRepairCost(newer)!]);
-    expect(jobNotYetCosted(costed, [older, newer, other]), isNull);
+    expect(jobNotYetCosted(costed, [older, newer, other])!.id, 'old');
+    final both = _phone.copyWith(
+      repairs: [jobRepairCost(newer)!, jobRepairCost(older)!],
+    );
+    expect(jobNotYetCosted(both, [older, newer, other]), isNull);
+    expect(jobsNotYetCosted(both, [older, newer, other]), isEmpty);
     expect(jobNotYetCosted(_phone, [other]), isNull);
+  });
+
+  test('the job its page shows: the open one, else the newest handed over',
+      () {
+    final handedOver = _job('done', DateTime(2026, 12, 5));
+    final open = ServiceOrder(
+      id: 'open',
+      stockDeviceId: 'sh-1',
+      status: 'Received',
+      receivedAt: DateTime(2026, 12, 1),
+    );
+    final other = ServiceOrder(id: 'x', stockDeviceId: 'sh-9');
+    expect(currentJobOf(_phone, [handedOver, open, other])!.id, 'open');
+    expect(currentJobOf(_phone, [handedOver, other])!.id, 'done');
+    expect(currentJobOf(_phone, [other]), isNull);
   });
 
   test('"no payment record" does not list the job\'s cost twice', () {

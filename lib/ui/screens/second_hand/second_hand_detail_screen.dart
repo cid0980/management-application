@@ -49,6 +49,8 @@ import '../../widgets/issue_picker.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/service/order_validation.dart';
 import 'stock_badges.dart';
+import 'locked_phone.dart' show lockNamesOf;
+import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../l10n/l10n.dart';
 import '../../../app/auth_state.dart';
 import '../../../data/printing/documents.dart';
@@ -109,6 +111,8 @@ class SecondHandDetailScreen extends StatelessWidget {
           _Hero(device: device),
           const SizedBox(height: 12),
           _OwedLine(device: device),
+          // The laptop check found it locked when it was bought (P7).
+          _LocksLine(device: device),
           // On the bench: where the job is, and the way to it.
           if (device.isBeingRepaired) _BenchCard(device: device),
           // The same phone, sold before and bought again (fix prompt 108, B7).
@@ -163,18 +167,9 @@ class SecondHandDetailScreen extends StatelessWidget {
               keyName: 'repairs',
               title: context.l10n.repairs,
               summary: '${device.repairs.length}',
-              child: FactBlock(
-                context.l10n.repairs,
-                icon: SolarIconsOutline.sledgehammer,
-                ownLabelIcon: SolarIconsOutline.sledgehammer,
-                {
-                  // What each cost, only for those who may see costs.
-                  for (final r in device.repairs)
-                    r.description: canSeeMargins(context)
-                        ? rupees(r.amount)
-                        : ' ',
-                },
-              ),
+              // A list, not a map by name: two lines with the same name are
+              // two lines (P2). A line from a job in Repairs opens it.
+              child: _RepairLines(device: device),
             ),
           FoldRow(
             keyName: 'condition',
@@ -214,42 +209,122 @@ class SecondHandDetailScreen extends StatelessWidget {
             summary: device.sellerName.isNotEmpty
                 ? device.sellerName
                 : device.sellerPhone,
-            child: FactBlock(
-              context.l10n.seller,
-              icon: SolarIconsOutline.user,
-              {
-                context.l10n.name: device.sellerName,
-                context.l10n.shopPhone: device.sellerPhone,
-                if (device.sellerAltPhone.isNotEmpty)
-                  context.l10n.fieldAltPhone: device.sellerAltPhone,
-                if (device.sellerAddress.isNotEmpty)
-                  context.l10n.address: device.sellerAddress,
+            child: _WithLinks(
+              block: FactBlock(
+                context.l10n.seller,
+                icon: SolarIconsOutline.user,
+                {
+                  context.l10n.name: device.sellerName,
+                  context.l10n.shopPhone: device.sellerPhone,
+                  if (device.sellerAltPhone.isNotEmpty)
+                    context.l10n.fieldAltPhone: device.sellerAltPhone,
+                  if (device.sellerAddress.isNotEmpty)
+                    context.l10n.address: device.sellerAddress,
+                  if (device.supplier.isNotEmpty)
+                    context.l10n.fieldSupplier: device.supplier,
+                  if (device.purchasedAt != null)
+                    context.l10n.purchaseDate: formatDay(device.purchasedAt!),
+                  context.l10n.idProof: device.sellerIdProof.isNotEmpty
+                      ? device.sellerIdProof
+                      : device.hasIdProof
+                      ? context.l10n.idProofPhotosOnly
+                      : context.l10n.notRecorded,
+                  // Who at the shop bought it in (P11).
+                  if (device.addedByName.isNotEmpty)
+                    context.l10n.shdBoughtInBy: device.addedByName,
+                },
+              ),
+              links: [
+                // The seller's page in Customers (P4).
+                if ((device.sellerCustomerId ?? '').isNotEmpty)
+                  _OpenLink(
+                    keyName: 'seller-open-customer',
+                    label: context.l10n.openTheCustomer,
+                    onTap: () => _openRoute(
+                      context,
+                      '/customers/${device.sellerCustomerId}',
+                    ),
+                  ),
+                // The supplier's page (P10).
                 if (device.supplier.isNotEmpty)
-                  context.l10n.fieldSupplier: device.supplier,
-                if (device.purchasedAt != null)
-                  context.l10n.purchaseDate: formatDay(device.purchasedAt!),
-                context.l10n.idProof: device.sellerIdProof.isNotEmpty
-                    ? device.sellerIdProof
-                    : device.hasIdProof
-                    ? context.l10n.idProofPhotosOnly
-                    : context.l10n.notRecorded,
-              },
+                  _OpenLink(
+                    keyName: 'seller-open-supplier',
+                    label: context.l10n.shdOpenSupplier,
+                    onTap: () => openSupplier(context, device.supplier),
+                  ),
+              ],
             ),
           ),
+          // Sold: when, for how much, to whom and on which bill (P3).
+          if (device.isSold)
+            FoldRow(
+              keyName: 'sold',
+              title: context.l10n.stateSold,
+              summary: device.buyerName.isNotEmpty
+                  ? device.buyerName
+                  : device.soldAt == null
+                  ? rupees(device.soldPrice)
+                  : formatDay(device.soldAt!),
+              child: _WithLinks(
+                block: FactBlock(
+                  context.l10n.stateSold,
+                  icon: SolarIconsOutline.bag4,
+                  {
+                    if (device.soldAt != null)
+                      context.l10n.stkDate: formatDay(device.soldAt!),
+                    if (device.soldPrice != null)
+                      context.l10n.soldPrice: rupees(device.soldPrice),
+                    if (device.soldMethod.isNotEmpty)
+                      context.l10n.soldElsewhere: shopValue(
+                        context,
+                        device.soldMethod,
+                      ),
+                    context.l10n.customer: device.buyerName,
+                    context.l10n.shopPhone: device.buyerPhone,
+                  },
+                ),
+                links: [
+                  if (device.buyerCustomerId.isNotEmpty)
+                    _OpenLink(
+                      keyName: 'sold-open-customer',
+                      label: context.l10n.openTheCustomer,
+                      onTap: () => _openRoute(
+                        context,
+                        '/customers/${device.buyerCustomerId}',
+                      ),
+                    ),
+                  if (device.saleId.isNotEmpty)
+                    _OpenLink(
+                      keyName: 'sold-open-bill',
+                      label: context.l10n.shdOpenBill,
+                      onTap: () =>
+                          _openRoute(context, '/sales/${device.saleId}'),
+                    ),
+                ],
+              ),
+            ),
           // Adding or removing a photo works as before, from here.
           FoldRow(
             keyName: 'photos',
             title: context.l10n.photos,
-            summary: '${device.photos.length}',
+            // Only the photos it has: an empty slot is not a photo (P1).
+            summary: '${device.photoCount}',
             child: PhotoStrip(
               keyPrefix: 'device-photo',
               photos: device.photos,
               slots: 2,
               onAdd: device.isSold
                   ? null
-                  : (url) => repo.save(
-                      device.copyWith(photos: [...device.photos, url]),
-                    ),
+                  : (url) {
+                      // Onto the record as it is now (a batch from the
+                      // gallery adds one after another), into its first
+                      // empty slot, so the form still has it on the next
+                      // edit (P1).
+                      final now = repo.byId(device.id) ?? device;
+                      return repo.save(
+                        now.copyWith(photos: withPhotoAdded(now.photos, url)),
+                      );
+                    },
             ),
           ),
           // What the seller signed and showed: the proof, not a yes/no.
@@ -584,10 +659,15 @@ class _Actions extends StatelessWidget {
         return;
       }
     }
-    // What its job in Repairs used (stock parts, material, outside labour)
-    // went into this phone: it goes on the phone's cost, once.
-    final costJob = jobNotYetCosted(device, service.orders);
-    final fromJob = costJob == null ? null : jobRepairCost(costJob);
+    // What its jobs in Repairs used (stock parts, material, outside labour)
+    // went into this phone: each job's cost goes on the phone, once. Every
+    // job of the phone is looked at, not only the newest (P9).
+    final costJobs = jobsNotYetCosted(device, service.orders);
+    final costJob = costJobs.firstOrNull;
+    final jobLines = [for (final j in costJobs) ?jobRepairCost(j)];
+    final fromJob = jobLines.isEmpty
+        ? null
+        : RepairCost(description: '', amount: repairTotalOf(jobLines));
     final result = await showInputSheet<(String, num, num)>(
       context: context,
       builder: (_) => _RepairDoneSheet(
@@ -604,7 +684,7 @@ class _Actions extends StatelessWidget {
         withDetailsFromJob(device, job ?? costJob).copyWith(
           repairs: [
             ...device.repairs,
-            ?fromJob,
+            ...jobLines,
             if (cost > 0) RepairCost(description: what, amount: cost),
           ],
           askingPrice: price,
@@ -828,11 +908,12 @@ class _BenchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final job = context
-        .watch<ServiceRepository>()
-        .orders
-        .where((o) => o.stockDeviceId == device.id && !o.closed)
-        .firstOrNull;
+    // The open job, or the newest one it went through: a job already handed
+    // over still shows, with the way to it, instead of "no job" (P9).
+    final job = currentJobOf(
+      device,
+      context.watch<ServiceRepository>().orders,
+    );
     final theme = Theme.of(context);
     return Card(
       key: const Key('bench-card'),
@@ -1524,6 +1605,146 @@ class _Hero extends StatelessWidget {
                 : null,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Opens [route] on top of this page, inside the app. Nothing happens with
+/// no router (a test that pumps the page alone).
+void _openRoute(BuildContext context, String route) {
+  if (GoRouter.maybeOf(context) != null) openPage(context, route);
+}
+
+/// A section's facts, with the pages they link to under them.
+class _WithLinks extends StatelessWidget {
+  const _WithLinks({required this.block, this.links = const []});
+
+  final Widget block;
+  final List<Widget> links;
+
+  @override
+  Widget build(BuildContext context) {
+    if (links.isEmpty) return block;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [block, ...links],
+    );
+  }
+}
+
+/// One button to a linked page: the customer, the bill, the supplier.
+class _OpenLink extends StatelessWidget {
+  const _OpenLink({
+    required this.keyName,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String keyName;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: OutlinedButton.icon(
+      key: Key(keyName),
+      onPressed: onTap,
+      icon: const Icon(SolarIconsOutline.squareArrowRightUp, size: 18),
+      label: Text(label),
+    ),
+  );
+}
+
+/// The phone's repair lines, one row each in the order they were added. A
+/// line that came from a job in Repairs opens that job.
+class _RepairLines extends StatelessWidget {
+  const _RepairLines({required this.device});
+
+  final SecondHandDevice device;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // What each cost, only for those who may see costs.
+    final margins = canSeeMargins(context);
+    return Card(
+      key: const Key('repair-lines'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  SolarIconsOutline.sledgehammer,
+                  size: 20,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    context.l10n.repairs,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            for (final (i, r) in device.repairs.indexed)
+              ListTile(
+                key: Key('repair-line-$i'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(SolarIconsOutline.sledgehammer),
+                title: Text(
+                  r.description.isEmpty ? context.l10n.repairs : r.description,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                trailing: !margins && r.job.isEmpty
+                    ? null
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (margins) Text(rupees(r.amount)),
+                          if (r.job.isNotEmpty)
+                            const Icon(SolarIconsOutline.altArrowRight),
+                        ],
+                      ),
+                onTap: r.job.isEmpty
+                    ? null
+                    : () => _openRoute(context, '/service/${r.job}'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The red line of a phone the laptop check found locked when it was
+/// bought: which locks, so nobody sells it on without seeing them.
+class _LocksLine extends StatelessWidget {
+  const _LocksLine({required this.device});
+
+  final SecondHandDevice device;
+
+  @override
+  Widget build(BuildContext context) {
+    if (device.locks.isEmpty) return const SizedBox.shrink();
+    return Text(
+      context.l10n.shdLockedWhenBought(lockNamesOf(context, device.locks)),
+      key: const Key('phone-locks'),
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.error,
+        fontWeight: FontWeight.w700,
       ),
     );
   }

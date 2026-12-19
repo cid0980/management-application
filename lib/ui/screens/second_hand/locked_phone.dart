@@ -49,6 +49,35 @@ List<_LockWords> _wordsOf(BuildContext context, PhoneLock lock) {
   };
 }
 
+/// [locks] as they are kept on the phone's record (`locks`): `key`, or
+/// `key: whose` when the check said whose it is.
+List<String> savedLocks(List<PhoneLock> locks) => [
+  for (final l in locks) l.value.isEmpty ? l.key : '${l.key}: ${l.value}',
+];
+
+/// A lock as [savedLocks] kept it.
+PhoneLock _lockFromSaved(String saved) {
+  final at = saved.indexOf(': ');
+  return at < 0
+      ? PhoneLock(saved.trim())
+      : PhoneLock(
+          saved.substring(0, at).trim(),
+          value: saved.substring(at + 2).trim(),
+        );
+}
+
+/// The names of the locks kept on a phone's record, in words: "Google
+/// account, Find My iPhone".
+String lockNamesOf(BuildContext context, List<String> saved) {
+  final names = {
+    for (final s in saved)
+      for (final w in _wordsOf(context, _lockFromSaved(s))) w.name,
+  }.toList();
+  return names.length == 2
+      ? context.l10n.lockTwo(names.first, names.last)
+      : names.join(', ');
+}
+
 bool _account(PhoneLock l) => l.key == kGoogleLock || l.key == kBrandLock;
 
 /// What to ask the seller, each once.

@@ -13,27 +13,69 @@ import '../service/service_order.dart';
 import 'purchase_costing.dart';
 import 'second_hand_device.dart';
 
-/// The job whose costs are not on [device] yet, or null: its newest job in
-/// Repairs (a phone goes on the bench only through "Send to repair", which
-/// makes a new job each time), unless a line on the phone already names it.
+/// Every job of [device] in Repairs whose costs are not on it yet, newest
+/// first: each job that names this phone and that no line on the phone
+/// names. Every linked job is looked at, not only the newest, so a job
+/// handed over before a newer one was made is still costed (P9).
+List<ServiceOrder> jobsNotYetCosted(
+  SecondHandDevice device,
+  Iterable<ServiceOrder> orders,
+) {
+  final costed = {
+    for (final r in device.repairs)
+      if (r.job.isNotEmpty) r.job,
+  };
+  final jobs = [
+    for (final o in orders)
+      if (o.stockDeviceId == device.id && !costed.contains(o.id)) o,
+  ];
+  jobs.sort((a, b) {
+    final at = a.receivedAt ?? a.createdAt;
+    final bt = b.receivedAt ?? b.createdAt;
+    if (at == null && bt == null) return 0;
+    if (at == null) return 1;
+    if (bt == null) return -1;
+    return bt.compareTo(at);
+  });
+  return jobs;
+}
+
+/// The newest of [jobsNotYetCosted], or null when every job of the phone
+/// is already on it.
 ServiceOrder? jobNotYetCosted(
   SecondHandDevice device,
   Iterable<ServiceOrder> orders,
 ) {
+  final jobs = jobsNotYetCosted(device, orders);
+  return jobs.isEmpty ? null : jobs.first;
+}
+
+/// The phone's job in Repairs to show on its page: the open one when there
+/// is one, else the newest it went through (a job already handed over), or
+/// null when it never went to Repairs.
+ServiceOrder? currentJobOf(
+  SecondHandDevice device,
+  Iterable<ServiceOrder> orders,
+) {
+  ServiceOrder? open;
   ServiceOrder? newest;
+  DateTime? openAt;
   DateTime? newestAt;
+  bool later(DateTime? at, DateTime? than) =>
+      at != null && (than == null || at.isAfter(than));
   for (final o in orders) {
     if (o.stockDeviceId != device.id) continue;
     final at = o.receivedAt ?? o.createdAt;
-    if (newest == null ||
-        (at != null && (newestAt == null || at.isAfter(newestAt)))) {
+    if (newest == null || later(at, newestAt)) {
       newest = o;
       newestAt = at;
     }
+    if (!o.closed && (open == null || later(at, openAt))) {
+      open = o;
+      openAt = at;
+    }
   }
-  if (newest == null) return null;
-  final id = newest.id;
-  return device.repairs.any((r) => r.job == id) ? null : newest;
+  return open ?? newest;
 }
 
 /// The line [job]'s costs go on the phone as, or null when it cost nothing:
