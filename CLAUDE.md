@@ -26,6 +26,22 @@
   shared helper in `lib/ui/widgets/photo_source.dart` (`pickPhotoSource`,
   `pickGalleryPhotos`). In-app cameras put Skip on the left and Done on the
   right. (Owner, 2026-12-19.)
+- **Changes the owner asks for are app-wide.** A fix asked for on one page
+  (a camera button, an upload option, a picker choice) goes on every page
+  that has the same thing. Grep for every use of the shared widget or field
+  before calling it done, and fix the shared widget rather than one screen.
+  (Owner, 2026-12-19.)
+- **Outside labour can do a repair.** Wherever a repair's technician is
+  picked, use `TechnicianPicker` with `outsideBy` and `onOutsidePicked`
+  (it offers "Outside: <name>"). Wherever a repair's technician is shown,
+  use `ServiceOrder.workedBy` / `outsideOnly`, never `technician` alone, so
+  an outside job never reads "Nobody". The bill and enquiry "Taken by"
+  pickers are staff only. Outside people's numbers are in settings
+  (`labourPhones`, `setLabourPhone`).
+- **Edit paths are tested like create paths.** Every saved field must load
+  back into the form on edit, save when changed, and save when cleared,
+  including fields edited from inside another form (a customer's ID from
+  the repair, bill or phone form). (Owner, 2026-12-19.)
 
 The project's notes are in `.claude/memory/`. Read
 `.claude/memory/MEMORY.md` first.

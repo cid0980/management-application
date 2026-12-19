@@ -31,16 +31,16 @@ Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),
 |---|---|---|---|
 | Customer name, phone | `customerName`, `customerPhone` | repair details, repair list, customer page, job sheet, bill | OK |
 | Customer link | `customerId` | customer page lists the repair | OK |
-| Customer address | `customerAddress` | repair details, job sheet, bill | BROKEN R4 |
+| Customer address | `customerAddress` | repair details, job sheet, bill | OK (R4 fixed: loaded back on edit and from the same visit) |
 | Brand, model, "model not sure" | `brand`, `model`, `modelNotSure` | details, list, job sheet | OK |
 | IMEI | `imei` | details, job sheet, search | OK |
-| RAM, storage, serial (laptop check) | `ram`, `storage`, `serial`, `checkupId` | nowhere | BROKEN R5 |
+| RAM, storage, serial (laptop check) | `ram`, `storage`, `serial`, `checkupId` | repair details (device), job sheet, repair bill | OK (R5 fixed) |
 | Condition, front/back photo, photos | `condition`, `frontPhoto`, `backPhoto`, `photos` | details | OK; camera or gallery (several at once), also from the gallery button inside the camera |
 | Lock type and value | `lockType`, `lockValue` | details, job sheet | OK |
 | Accessories, complaints, complaint notes | `accessories`, `complaints`, `complaintNotes` | details, list, job sheet | OK |
 | Estimated price, advance, advance method | `estimatedPrice`, `advancePaid`, `advanceMethod`, `payments` | details, job sheet, cash book | OK |
-| Technician (staff) | `technician`, `technicianUid`, `assignedAt`, `assignedBy` | details Technician fold, list card, "Mine" tab, job sheet | OK for staff; see R1 |
-| Outside labour person | `outsideLabourBy` (name only, no id) | details Money card (margins users only), Outside labour page | BROKEN R1, R2, R6 |
+| Technician (staff or outside) | `technician`, `technicianUid`, `assignedAt`, `assignedBy`; outside: `outsideLabourBy` | details Technician fold and card, list card, home, job sheet, repair bill, sticker, stock phone bench card (all through `workedBy`) | OK (R1 fixed: the Technician picker offers "Outside: <name>" on the repair form, details change sheet and send-to-repair; shown everywhere instead of "Nobody yet") |
+| Outside labour person | `outsideLabourBy` (name only, no id) | Technician fold and card (everyone), Money card, Outside labour page, list, job sheet, search | OK (R1, R2, R6 fixed) |
 | Outside labour cost | `outsideLabourCost` | details Money card, Outside labour page, cash book | OK |
 | Outside labour payments | `outsideLabourPayments` | Outside labour page, cash book, Money out | OK |
 | Raw material cost, parts used | `rawMaterialCost`, `partsUsed` | details Money card; product page links back | OK |
@@ -48,7 +48,7 @@ Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),
 | Credit and later payments | `creditLeft`, `duePayments` | details, due payments, cash book | OK |
 | Received and promised dates | `receivedAt`, `expectedCompletionAt` | details, list | OK |
 | Checklist, warranty | `checklist`, `warrantyDays` | details, bill | OK |
-| Repair profit | worked out (`realisedProfit`) | details Money card only | BROKEN R7 |
+| Repair profit | worked out (`realisedProfit`) | details Money card, Reports profit card | OK (R7 fixed: `lib/domain/reports/profit.dart`) |
 
 ## Sales and bills (`sales`)
 
@@ -155,16 +155,17 @@ Cost and payments live on each repair. Page: `outside_labour_screen.dart`.
 | Field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Name | settings list | Outside labour page, repair forms | OK |
-| Phone number | not saved | - | BROKEN R3 |
-| Agreed, paid, owed | worked out from repairs | Outside labour page | OK, but jobs with no cost yet are left out (R2) |
+| Phone number | settings `labourPhones` (by name) | Outside labour page (Call, WhatsApp, add or change) | OK (R3 fixed; "Add an outside person" on the page) |
+| Agreed, paid, owed | worked out from repairs | Outside labour page | OK (R2 fixed: jobs with a person but no amount show as "No amount yet") |
 
 ## Reports
 
 `lib/ui/screens/reports/reports_screen.dart`, `report_parts.dart`,
 `lib/domain/reports/`. Shows takings, service revenue (price charged, before
 costs), second-hand margin, cash book, money out and what is not settled.
-**No profit figure** (R7, S12). "Left after money out" is cash flow, not
-profit.
+A **profit card** (today: "Today's profit") shows repairs + second-hand +
+products − expenses, for those who see cost and profit (R7, S12 fixed).
+"Left after money out" is cash flow, not profit.
 
 ## Broken list (19 December 2026)
 
@@ -172,7 +173,7 @@ Repairs: R1 outside labour cannot be the technician and details say
 "Nobody yet"; R2 jobs with an outside person but no cost are missing from the
 Outside labour page; R3 no phone for outside labour; R4 address wiped on edit;
 R5 RAM/storage/serial never shown; R6 outside person missing from job sheet,
-list card and search; R7 no repair profit in reports; R8 a staff member's page
+list card and search; R7 no repair profit in reports (R1 to R7 fixed 19 Dec; R8: the staff page now shows each member's open repairs count); R8 a staff member's page
 does not list their jobs.
 
 Sales: S1 payment split kept after re-save; S2 "Taken by" and loan number
