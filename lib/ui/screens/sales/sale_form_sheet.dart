@@ -176,6 +176,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   final _name = TextEditingController();
   final _address = TextEditingController();
 
+  /// Anything to remember about the bill (S4). Optional.
+  final _notes = TextEditingController();
+
   /// Starts at 0: the counter types what came in, or taps "Fill exact amount"
   /// (owner, 2026-12-15).
   final _paid = TextEditingController(text: '0');
@@ -322,6 +325,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               source: LineSource.product,
               recordId: product.id,
               labelNumber: product.labelNumber,
+              // What a piece cost on the day, for the bill's profit (S12).
+              costPrice: product.costPrice,
             ),
           ),
         );
@@ -376,6 +381,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         _financeRef.text = e.financeRef;
       }
       _name.text = e.customerName;
+      // The address and notes the draft was kept with (S3, S4).
+      _address.text = e.customerAddress;
+      _notes.text = e.notes;
+      // The discount group it was kept with (S14). Its percent is already
+      // on the lines.
+      _discountType = e.discountGroup.isEmpty ? null : e.discountGroup;
       // A bill shows exactly what was paid, 0 included.
       final counter = e.paidBy?.values.fold<num>(0, (a, b) => a + b);
       _paid.text = e.status == SaleStatus.draft && e.paidBy == null
@@ -403,6 +414,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _name.text = widget.initialName;
       // Where the last bill on this phone was paid (owner, 2026-12-14).
       _method = LastPaymentMethod.of(LastPaymentMethod.sale);
+    }
+    // A customer the book already has (opened from their page or an
+    // enquiry): their address, when the bill has none (S3).
+    if (_address.text.trim().isEmpty) {
+      final known = _bookMatch;
+      if (known != null && known.address.trim().isNotEmpty) {
+        _address.text = known.address;
+      }
     }
     if (e == null || e.status == SaleStatus.draft) _fitPaidBox();
     _recompute();
@@ -432,6 +451,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     _phone.dispose();
     _name.dispose();
     _address.dispose();
+    _notes.dispose();
     _paid.dispose();
     _wallet.dispose();
     _financeRef.dispose();
@@ -484,6 +504,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     paidBy: _payment.paidBy,
     walletUsed: asAmount(_wallet.text),
     interState: _interState,
+    // Kept as they are: the form does not edit them, and a bill re-saved
+    // without them wrote them away (S4).
+    refund: widget.existing?.refund,
+    collections: widget.existing?.collections ?? const [],
+    notes: _notes.text.trim(),
+    discountGroup: _discountType ?? '',
     status: widget.existing?.status ?? SaleStatus.draft,
     completedAt: widget.existing?.completedAt,
     createdAt: widget.existing?.createdAt,
@@ -594,8 +620,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   Sale _draftSale() {
     final sale = _asSale();
     if (_method != 'Split' && asAmount(_paid.text) == 0) {
+      // Written as empty, not left out: left out, a split saved earlier
+      // stayed on the stored bill (S1).
       final map = sale.toMap()
-        ..remove('paidBy')
+        ..['paidBy'] = <String, num>{}
         ..['amountPaid'] = 0;
       return Sale.fromMap(sale.id, map);
     }
@@ -661,7 +689,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 
   /// The one step that moves stock.
   Future<void> _complete() async {
-    final sale = _withId(_asSale());
+    var sale = _withId(_asSale());
     _recompute();
     final result = _result;
     setState(() => _submitted = true);
@@ -713,6 +741,24 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.maybeOf(context);
+
+    // A walk-in who is not in the book joins it now, so the bill carries
+    // their record and shows on their page (S5). Someone already in the book
+    // is filed after the bill, as before (their address kept on them).
+    var filedFirst = false;
+    if (sale.customerId == null && sale.customerPhone.trim().isNotEmpty) {
+      final filed = await fileCustomer(
+        customers,
+        name: sale.customerName,
+        phone: sale.customerPhone,
+        address: _address.text,
+      );
+      if (filed != null) {
+        sale = sale.copyWith(customerId: filed.id);
+        filedFirst = true;
+      }
+      if (!mounted) return;
+    }
 
     // No internet: the invoice number and the stock move need the server.
     // Keep the bill on the phone and let it complete itself when the
@@ -773,15 +819,18 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         done: outcome.sale!,
       ).then((_) {}, onError: (_) {}),
     );
-    // A buyer who is not in the book joins it, after the bill, unawaited.
-    unawaited(
-      fileCustomer(
-        customers,
-        name: sale.customerName,
-        phone: sale.customerPhone,
-        address: _address.text,
-      ),
-    );
+    // A buyer already in the book: an address typed here is kept on them,
+    // after the bill, unawaited.
+    if (!filedFirst) {
+      unawaited(
+        fileCustomer(
+          customers,
+          name: sale.customerName,
+          phone: sale.customerPhone,
+          address: _address.text,
+        ),
+      );
+    }
     if (!mounted) return;
     navigator.pop(outcome.sale);
     messenger.showSnackBar(
@@ -1033,7 +1082,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                     ChoiceRow<String>(
                       key: const Key('sale-discount-type'),
                       values: [none, ...types.keys],
-                      selected: _discountType ?? none,
+                      // A group the shop has since taken away reads as none.
+                      selected: types.containsKey(_discountType)
+                          ? _discountType!
+                          : none,
                       labelOf: (t) => t == none
                           ? context.l10n.discountNone
                           : '$t ${types[t]}%',
@@ -1377,6 +1429,21 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           ),
         ),
         if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
+        // Anything to remember about the bill (S4). Optional; shown on the
+        // bill page.
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: TextField(
+            key: const Key('sale-notes'),
+            controller: _notes,
+            minLines: 1,
+            maxLines: 3,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.newline,
+            decoration: InputDecoration(label: FieldLabel(context.l10n.notes)),
+          ),
+        ),
       ],
     ];
     final pieces = _items.fold<int>(0, (a, i) => a + i.quantity);
@@ -1937,6 +2004,9 @@ class _ProductPickerState extends State<_ProductPicker> {
                     source: LineSource.product,
                     recordId: p.id,
                     labelNumber: p.labelNumber,
+                    // What a piece cost on the day, for the bill's profit
+                    // (S12).
+                    costPrice: p.costPrice,
                   ),
                 );
               },
