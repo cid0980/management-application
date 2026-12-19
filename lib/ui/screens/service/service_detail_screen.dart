@@ -2514,7 +2514,7 @@ class _TechnicianCard extends StatelessWidget {
                   : order.outsideOnly
                   ? l10n.technicianOutside(order.outsideLabourBy.trim())
                   : l10n.nobodyYet,
-              key: const Key('technician-card-name'),
+              key: const Key('tech-card-name'),
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
@@ -2526,7 +2526,7 @@ class _TechnicianCard extends StatelessWidget {
             if (name.isNotEmpty && order.outsideLabourBy.trim().isNotEmpty)
               Text(
                 l10n.technicianOutside(order.outsideLabourBy.trim()),
-                key: const Key('technician-card-outside'),
+                key: const Key('tech-card-outside'),
               ),
           ],
         ),
