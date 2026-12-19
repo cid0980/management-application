@@ -47,6 +47,7 @@ import '../domain/settings/option_set.dart';
 import '../domain/settings/print_details.dart';
 import '../domain/settings/shop_settings.dart';
 import 'firestore_errors.dart';
+import 'offline_write.dart';
 import 'firestore_paths.dart';
 import 'settings_repository.dart';
 
@@ -97,6 +98,9 @@ class FirestoreSettingsStore extends ChangeNotifier
         .listen(
           (snapshot) {
             final offline = snapshot.metadata.isFromCache;
+            // For the repositories, which pick the offline way first while
+            // it is (offline_write.dart).
+            ShopOnline.offline.value = offline;
             if (offline != _offline) {
               _offline = offline;
               notifyListeners();

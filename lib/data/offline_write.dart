@@ -1,0 +1,161 @@
+/// CHANGES MADE WITHOUT INTERNET
+///
+/// Most buttons on a record page (a repair's status, a tick, a cost, a part,
+/// a payment, a phone sent for repair) read the record and write the change
+/// as one step on the server, a transaction, so two phones cannot undo each
+/// other. A transaction cannot run without internet at all: offline, those
+/// buttons failed.
+///
+/// Offline, the same rule now runs on this phone's own copy of the record
+/// and the change is written as an ordinary update, which Firestore keeps on
+/// the phone and sends when the connection is back ([localWrite]). Two things
+/// keep two offline phones from undoing each other:
+///
+/// - A list that only grew (a payment, a history line, a part) is written as
+///   "add these" ([FieldValue.arrayUnion]), not as the whole list. Two
+///   phones each adding a payment both keep theirs.
+/// - Anything else is one field at a time, and the later change wins, as it
+///   does today for a form saved on two phones.
+///
+/// **What still needs internet** (the owner's choice, 2026-12-19): a payment
+/// that clears what is owed (a bill, a repair, a seller, a supplier, outside
+/// labour), money taken from a customer's wallet (WalletRefusal.needsInternet)
+/// and selling stock. Offline, two phones could both take the last ₹500 or
+/// sell the last unit, and nothing could tell them. A bill is already kept on
+/// the phone and completed, stock and all, once it is online
+/// (pending_bills.dart). The rest throw [NeedsInternet], which the form says
+/// in plain words.
+library;
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+
+import 'firestore_errors.dart';
+
+/// Whether the phone can reach the shop's data right now, as the shop's
+/// settings listener last heard (firestore_settings_repository.dart sets
+/// it). A hint for choosing the offline way first, never a promise: the
+/// online way still falls back when the server cannot be reached.
+class ShopOnline {
+  ShopOnline._();
+
+  static final ValueNotifier<bool> offline = ValueNotifier(false);
+
+  static bool get isOffline => offline.value;
+}
+
+/// A step the shop decided must have internet. Its message is said as it
+/// is.
+class NeedsInternet implements Exception {
+  const NeedsInternet(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+const kNeedsInternetClosingPayment =
+    'This payment clears what is owed, so it needs internet. '
+    'Take it when the phone is back online, or take part of it now.';
+const kNeedsInternetLabel =
+    'This phone has no label numbers kept for printing offline. '
+    'Try again when the phone is back online.';
+const kNeedsInternetSale =
+    'Selling stock needs internet, so two phones cannot sell the same item. '
+    'Try again when the phone is back online.';
+
+/// Whether [e] means the server could not be reached, so nothing was
+/// written and the offline way may be taken instead.
+bool isOfflineError(Object e) =>
+    e is FirebaseException &&
+    (e.code == 'unavailable' || e.code == 'deadline-exceeded');
+
+/// Runs [online] (a transaction) unless the phone is known to be offline,
+/// and [offline] instead when it is, or when the transaction could not reach
+/// the server. A transaction that failed that way wrote nothing, so the
+/// change is never made twice.
+///
+/// No time limit on [online]: a transaction cut off by a timer may still
+/// land, and the offline copy would then add the same payment again.
+Future<T> onlineOrOffline<T>({
+  required Future<T> Function() online,
+  required Future<T> Function() offline,
+}) async {
+  if (ShopOnline.isOffline) return offline();
+  try {
+    return await online();
+  } catch (e) {
+    if (!isOfflineError(e)) rethrow;
+    return offline();
+  }
+}
+
+/// The record as this phone last saw it, from its own copy only (no wait
+/// for a server that is not there). Null when the phone has never had it.
+Future<Map<String, dynamic>?> cachedData(
+  DocumentReference<Map<String, dynamic>> ref,
+) async {
+  try {
+    final snap = await ref.get(const GetOptions(source: Source.cache));
+    return snap.exists ? snap.data() : null;
+  } on FirebaseException {
+    return null;
+  }
+}
+
+/// [updates] as written without internet: a list that only had items added
+/// to the end becomes "add these items", so another phone's additions made
+/// meanwhile are kept. A list that lost or changed an item is written whole.
+///
+/// Dotted keys (`checklist.screen`) are field paths and left as they are.
+Map<String, Object?> offlineUpdates(
+  Map<String, Object?> before,
+  Map<String, Object?> updates,
+) {
+  final out = <String, Object?>{};
+  for (final entry in updates.entries) {
+    final now = entry.value;
+    final was = entry.key.contains('.') ? null : before[entry.key];
+    if (now is List && was is List && now.length > was.length) {
+      final grownOnly = _prefix(was, now);
+      if (grownOnly) {
+        out[entry.key] = FieldValue.arrayUnion(now.sublist(was.length));
+        continue;
+      }
+    }
+    out[entry.key] = now;
+  }
+  return out;
+}
+
+bool _prefix(List was, List now) {
+  for (var i = 0; i < was.length; i++) {
+    if (!_same(was[i], now[i])) return false;
+  }
+  return true;
+}
+
+bool _same(Object? a, Object? b) {
+  if (a is Map && b is Map) {
+    if (a.length != b.length) return false;
+    for (final key in a.keys) {
+      if (!b.containsKey(key) || !_same(a[key], b[key])) return false;
+    }
+    return true;
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_same(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  return a == b;
+}
+
+/// Writes [updates] to [ref] the offline way (see [offlineUpdates]) and
+/// returns once it is on the phone.
+Future<void> writeOffline(
+  DocumentReference<Map<String, dynamic>> ref,
+  Map<String, Object?> before,
+  Map<String, Object?> updates,
+) => localWrite(ref.update(offlineUpdates(before, updates)));

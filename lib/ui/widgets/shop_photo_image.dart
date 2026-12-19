@@ -1,6 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../../data/photo_queue.dart';
 import '../../data/shop_photos.dart';
 import '../theme/app_theme.dart';
 
@@ -14,6 +15,9 @@ class ShopPhotoImage extends StatelessWidget {
 
   static const _broken = Center(
     child: Icon(SolarIconsOutline.galleryRemove, color: AppTheme.border),
+  );
+  static const _waiting = Center(
+    child: Icon(SolarIconsOutline.hourglass, color: AppTheme.border),
   );
   static const _spinner = Center(
     child: SizedBox(
@@ -33,6 +37,9 @@ class ShopPhotoImage extends StatelessWidget {
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) return _spinner;
         final bytes = snap.data;
+        // A photo still on the phone that took it (photo_queue.dart): it
+        // shows once that phone has sent it.
+        if (snap.hasError && isPendingPhoto(ref)) return _waiting;
         if (snap.hasError || bytes == null) return _broken;
         return Image.memory(bytes, fit: fit);
       },

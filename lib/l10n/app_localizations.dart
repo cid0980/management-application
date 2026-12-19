@@ -8136,6 +8136,12 @@ abstract class AppLocalizations {
   /// **'Offline — work is saved on this phone and uploads when the internet is back.'**
   String get offlineBanner;
 
+  /// No description provided for @photosWaitingUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos waiting to upload: {count}'**
+  String photosWaitingUpload(String count);
+
   /// No description provided for @plusFromRepairs.
   ///
   /// In en, this message translates to:
