@@ -31,17 +31,22 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/common/counters.dart';
 import '../domain/labels/label_entry.dart';
 import '../domain/labels/label_target.dart';
 import 'firestore_counter.dart';
 import 'firestore_errors.dart';
+import 'offline_write.dart';
 import 'firestore_paths.dart';
 import 'label_repository.dart';
 
 /// How many of the latest labels are kept live on the phone.
 const int kLiveLabels = 300;
+
+/// How many label numbers each phone keeps for printing without internet.
+const int kLabelReserve = 20;
 
 class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   FirestoreLabelStore({
@@ -92,6 +97,8 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
     // Only the latest labels are kept live on the phone. The registry grows
     // with every sticker ever printed — it was a quarter of the shop's reads
     // — and a scan needs one number, which [fetch] gets by itself.
+    // Numbers for printing offline, taken while the phone is online.
+    unawaited(_topUpReserve());
     _subscription = scope.labelRegistry
         .orderBy('number', descending: true)
         .limit(kLiveLabels)
@@ -196,7 +203,7 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
 
     // Off the counter, never from counting documents. The floor is lifted
     // past anything already in the registry — see the class note.
-    final number = await _counter.next('labels', start: _floor());
+    final number = await _mint();
 
     final entry = LabelEntry(
       number: number,
@@ -217,9 +224,113 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
     return LabelAssignment.assigned(entry);
   }
 
+  /// A new label number: off the shop's counter when online, or from the
+  /// numbers this phone keeps for printing without internet.
+  Future<int> _mint() => onlineOrOffline(
+    online: () async {
+      final number = await _counter.next('labels', start: _floor());
+      unawaited(_topUpReserve());
+      return number;
+    },
+    offline: () async {
+      final number = await _takeReserved();
+      if (number == null) throw const NeedsInternet(kNeedsInternetLabel);
+      return number;
+    },
+  );
+
+  String get _reserveKey => 'labelReserve.${scope.shopId}';
+
+  /// Label numbers this phone took from the counter while online and has not
+  /// used yet. Nobody else is ever given them.
+  Future<List<int>> _reserved() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return (prefs.getStringList(_reserveKey) ?? const <String>[])
+          .map(int.tryParse)
+          .whereType<int>()
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> _keepReserved(List<int> numbers) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_reserveKey, [for (final n in numbers) '$n']);
+  }
+
+  /// Takes the lowest kept number, written off the list before it is used so
+  /// it can never be given twice. Null when none is kept.
+  Future<int?> _takeReserved() async {
+    final kept = [...await _reserved()]..sort();
+    if (kept.isEmpty) return null;
+    final number = kept.removeAt(0);
+    await _keepReserved(kept);
+    return number;
+  }
+
+  bool _toppingUp = false;
+
+  /// Keeps [kLabelReserve] numbers on the phone, taken from the counter in
+  /// one step while online, for printing labels without internet.
+  Future<void> _topUpReserve() async {
+    final counter = _counter;
+    if (_toppingUp || counter is! FirestoreCounter) return;
+    _toppingUp = true;
+    try {
+      final kept = await _reserved();
+      if (kept.length >= kLabelReserve ~/ 2) return;
+      final want = kLabelReserve - kept.length;
+      final first = await counter.nextBlock('labels', want, start: _floor());
+      await _keepReserved([
+        ...kept,
+        for (var i = 0; i < want; i++) first + i,
+      ]);
+    } catch (_) {
+      // Offline or refused: tried again after the next label.
+    } finally {
+      _toppingUp = false;
+    }
+  }
+
   @override
   Future<LabelEntry> markReprinted(int number) async {
     final ref = scope.labelRegistry.doc('$number');
+    if (ShopOnline.isOffline) return _markReprintedOffline(ref, number);
+    try {
+      return await _markReprintedOnline(ref, number);
+    } catch (e) {
+      if (!isOfflineError(e)) rethrow;
+      return _markReprintedOffline(ref, number);
+    }
+  }
+
+  /// A reprint counted without internet: one added, sent later, so two
+  /// phones' reprints both count.
+  Future<LabelEntry> _markReprintedOffline(
+    DocumentReference<Map<String, dynamic>> ref,
+    int number,
+  ) async {
+    final data = await cachedData(ref);
+    if (data == null) throw NoSuchLabel(number);
+    final entry = LabelEntry.fromMap(data);
+    await localWrite(ref.update({'reprints': FieldValue.increment(1)}));
+    return LabelEntry(
+      number: entry.number,
+      kind: entry.kind,
+      recordId: entry.recordId,
+      snapshot: entry.snapshot,
+      printedAt: entry.printedAt,
+      printedBy: entry.printedBy,
+      reprints: entry.reprints + 1,
+    );
+  }
+
+  Future<LabelEntry> _markReprintedOnline(
+    DocumentReference<Map<String, dynamic>> ref,
+    int number,
+  ) {
     return scope.firestore.runTransaction<LabelEntry>((transaction) async {
       final snapshot = await transaction.get(ref);
       if (!snapshot.exists) throw NoSuchLabel(number);

@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/common/money_months.dart';
 import '../domain/suppliers/supplier_purchase.dart';
 import 'firestore_errors.dart';
+import 'offline_write.dart';
 import 'firestore_paths.dart';
 import 'live_window.dart' show withMoneyBetween;
 import 'supplier_repository.dart';
@@ -120,21 +121,49 @@ class FirestoreSupplierStore extends ChangeNotifier
   @override
   Future<SupplierPurchase> pay(String id, SupplierPayment payment) {
     final ref = _col.doc(id);
-    return scope.firestore.runTransaction<SupplierPurchase>((tx) async {
-      final snap = await tx.get(ref);
-      if (!snap.exists) throw 'That purchase is not there any more';
-      final current = SupplierPurchase.fromMap(id, snap.data()!);
+    // The purchase after [payment] on the one stored as [data], and what to
+    // write.
+    (SupplierPurchase, SupplierPurchase, Map<String, Object?>) decide(
+      Map<String, dynamic> data,
+    ) {
+      final current = SupplierPurchase.fromMap(id, data);
       final problem = supplierPaymentProblem(current, payment.amount);
       if (problem != null) throw problem;
       final next = current.copyWith(payments: [...current.payments, payment]);
-      tx.update(ref, {
-        'payments': [for (final p in next.payments) p.toMap()],
-        'paid': next.paid,
-        'due': next.due,
-        kMoneyMonths: next.moneyMonths,
-      });
-      return next;
-    });
+      return (
+        current,
+        next,
+        {
+          'payments': [for (final p in next.payments) p.toMap()],
+          'paid': next.paid,
+          'due': next.due,
+          kMoneyMonths: next.moneyMonths,
+        },
+      );
+    }
+
+    return onlineOrOffline(
+      online: () => scope.firestore.runTransaction<SupplierPurchase>((
+        tx,
+      ) async {
+        final snap = await tx.get(ref);
+        if (!snap.exists) throw 'That purchase is not there any more';
+        final (_, next, updates) = decide(snap.data()!);
+        tx.update(ref, updates);
+        return next;
+      }),
+      offline: () async {
+        final data = await cachedData(ref);
+        if (data == null) throw const NeedsInternet(kErrNoInternet);
+        final (current, next, updates) = decide(data);
+        // The payment that settles the purchase waits for internet.
+        if (current.due > 0 && next.due <= 0) {
+          throw const NeedsInternet(kNeedsInternetClosingPayment);
+        }
+        await writeOffline(ref, data, updates);
+        return next;
+      },
+    );
   }
 
   @override

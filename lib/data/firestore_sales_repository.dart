@@ -47,6 +47,7 @@ import '../domain/sales/sale_item.dart';
 import 'customer_repository.dart';
 import 'firestore_counter.dart';
 import 'firestore_errors.dart';
+import 'offline_write.dart';
 import 'live_window.dart';
 import 'firestore_paths.dart';
 import 'product_repository.dart';
@@ -352,16 +353,24 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     String method = 'Cash',
   }) async {
     final ref = scope.sales.doc(id);
-    return scope.firestore.runTransaction<CollectionCheck>((transaction) async {
-      final snapshot = await transaction.get(ref);
-      if (!snapshot.exists) throw NoSuchSale(id);
-
-      final sale = Sale.fromMap(id, snapshot.data()!);
+    // The check on the bill stored as [data], and what it writes: null when
+    // refused. [offline] writes the money as amounts to add, so two phones'
+    // part payments both count.
+    (CollectionCheck, Map<String, Object?>?) decide(
+      Map<String, dynamic> data, {
+      bool offline = false,
+    }) {
+      final sale = Sale.fromMap(id, data);
       // Asked of the bill as it stands in Firestore: what is still owed
       // depends on what has already been collected, and the other till may
       // have taken part of it.
       final check = canCollect(sale, amount, isAdmin: isAdmin);
-      if (!check.isAllowed) return check;
+      if (!check.isAllowed) return (check, null);
+      // The payment that clears the bill waits for internet (owner's choice,
+      // offline_write.dart).
+      if (offline && check.remaining <= 0) {
+        throw const NeedsInternet(kNeedsInternetClosingPayment);
+      }
 
       final now = DateTime.now();
       final collected = Collection(
@@ -370,22 +379,46 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
         at: now,
       );
       final paid = sale.total - check.remaining;
-      transaction.update(ref, {
-        'amountPaid': paid,
-        // Kept in step with what was paid: Due Payments and the customer
-        // page read the stored figure (S13).
-        'balanceDue': sale.copyWith(amountPaid: paid).balanceDue,
-        // Appended, never rewritten: each collection keeps its own day and
-        // method so the day it came in can be counted.
-        'collections': FieldValue.arrayUnion([collected.toMap()]),
-        // So Reports for this month finds the bill, whenever it was made.
-        kMoneyMonths: sale
-            .copyWith(collections: [...sale.collections, collected])
-            .moneyMonths,
-        'updatedAt': now.toIso8601String(),
-      });
-      return check;
-    });
+      return (
+        check,
+        <String, Object?>{
+          'amountPaid': offline
+              ? FieldValue.increment(collected.amount)
+              : paid,
+          // Kept in step with what was paid: Due Payments and the customer
+          // page read the stored figure (S13).
+          'balanceDue': offline
+              ? FieldValue.increment(-collected.amount)
+              : sale.copyWith(amountPaid: paid).balanceDue,
+          // Appended, never rewritten: each collection keeps its own day and
+          // method so the day it came in can be counted.
+          'collections': FieldValue.arrayUnion([collected.toMap()]),
+          // So Reports for this month finds the bill, whenever it was made.
+          kMoneyMonths: sale
+              .copyWith(collections: [...sale.collections, collected])
+              .moneyMonths,
+          'updatedAt': now.toIso8601String(),
+        },
+      );
+    }
+
+    return onlineOrOffline(
+      online: () =>
+          scope.firestore.runTransaction<CollectionCheck>((transaction) async {
+            final snapshot = await transaction.get(ref);
+            if (!snapshot.exists) throw NoSuchSale(id);
+            final (check, updates) = decide(snapshot.data()!);
+            if (updates != null) transaction.update(ref, updates);
+            return check;
+          }),
+      offline: () async {
+        final data = await cachedData(ref);
+        if (data == null) throw NoSuchSale(id);
+        final (check, updates) = decide(data, offline: true);
+        if (updates != null) await localWrite(ref.update(updates));
+        return check;
+      },
+    );
   }
 
   @override

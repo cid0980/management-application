@@ -25,6 +25,7 @@ import '../domain/enquiries/enquiry.dart';
 import '../domain/enquiries/enquiry_state.dart';
 import 'enquiry_repository.dart';
 import 'firestore_errors.dart';
+import 'offline_write.dart';
 import 'firestore_paths.dart';
 import 'live_window.dart';
 
@@ -168,13 +169,12 @@ class FirestoreEnquiryStore extends ChangeNotifier
     String? outcomeRef,
   }) async {
     final ref = scope.enquiries.doc(id);
-    return scope.firestore.runTransaction<EnquiryStatusResult>((
-      transaction,
-    ) async {
-      final snapshot = await transaction.get(ref);
-      if (!snapshot.exists) throw NoSuchEnquiry(id);
-
-      final enquiry = Enquiry.fromMap(id, snapshot.data()!);
+    // The decision on the enquiry stored as [data], and what to write (null
+    // when refused).
+    (EnquiryStatusResult, Map<String, Object?>?) decide(
+      Map<String, dynamic> data,
+    ) {
+      final enquiry = Enquiry.fromMap(id, data);
       // What it became belongs to Won only (FM #23).
       final reference = isEnquiryWon(status)
           ? (outcomeRef ?? enquiry.outcomeRef).trim()
@@ -182,31 +182,52 @@ class FirestoreEnquiryStore extends ChangeNotifier
       if (isEnquiryWon(status)) {
         final block = wonBlockFor(reference);
         // Refused, and nothing is written. See the class note.
-        if (block != null) return EnquiryStatusResult.refused(block);
+        if (block != null) return (EnquiryStatusResult.refused(block), null);
       }
 
       final now = DateTime.now();
       final closing = isEnquiryClosed(status);
       final closedAt = closing ? (enquiry.closedAt ?? now) : null;
 
-      transaction.update(ref, {
-        'status': status,
-        'outcomeRef': reference,
-        'closedAt': closedAt == null
-            ? FieldValue.delete()
-            : closedAt.toIso8601String(),
-        'updatedAt': now.toIso8601String(),
-      });
-
-      return EnquiryStatusResult.changed(
-        enquiry.copyWith(
-          status: status,
-          outcomeRef: reference,
-          closedAt: closedAt,
-          updatedAt: now,
+      return (
+        EnquiryStatusResult.changed(
+          enquiry.copyWith(
+            status: status,
+            outcomeRef: reference,
+            closedAt: closedAt,
+            updatedAt: now,
+          ),
         ),
+        <String, Object?>{
+          'status': status,
+          'outcomeRef': reference,
+          'closedAt': closedAt == null
+              ? FieldValue.delete()
+              : closedAt.toIso8601String(),
+          'updatedAt': now.toIso8601String(),
+        },
       );
-    });
+    }
+
+    return onlineOrOffline(
+      online: () => scope.firestore.runTransaction<EnquiryStatusResult>((
+        transaction,
+      ) async {
+        final snapshot = await transaction.get(ref);
+        if (!snapshot.exists) throw NoSuchEnquiry(id);
+        final (result, updates) = decide(snapshot.data()!);
+        if (updates != null) transaction.update(ref, updates);
+        return result;
+      }),
+      // Without internet: decided on this phone's copy, sent later.
+      offline: () async {
+        final data = await cachedData(ref);
+        if (data == null) throw NoSuchEnquiry(id);
+        final (result, updates) = decide(data);
+        if (updates != null) await localWrite(ref.update(updates));
+        return result;
+      },
+    );
   }
 
   @override

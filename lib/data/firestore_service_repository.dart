@@ -43,6 +43,7 @@ import '../domain/service/service_order.dart';
 import 'firestore_counter.dart';
 import 'firestore_errors.dart';
 import 'live_window.dart';
+import 'offline_write.dart';
 import 'firestore_paths.dart';
 import 'service_repository.dart';
 import 'settings_repository.dart';
@@ -419,7 +420,7 @@ class FirestoreServiceStore extends ChangeNotifier
         ],
         'updatedAt': DateTime.now().toIso8601String(),
       };
-    });
+    }, onlineOnly: (before, after) => clearsOutsideLabour(before, after));
   }
 
   @override
@@ -459,15 +460,17 @@ class FirestoreServiceStore extends ChangeNotifier
     String discountBy = '',
   }) async {
     final ref = scope.serviceOrders.doc(id);
-    return scope.firestore.runTransaction<CompletionCheck>((transaction) async {
-      final snapshot = await transaction.get(ref);
-      if (!snapshot.exists) throw NoSuchOrder(id);
-
-      final order = ServiceOrder.fromMap(id, snapshot.data()!);
+    // What the hand-over writes to the job stored as [data]; null updates
+    // when the gate refuses. [closing] is true when money taken now clears
+    // what is owed, which must wait for internet (offline_write.dart).
+    (CompletionCheck, Map<String, Object?>?, bool) handOver(
+      Map<String, Object?> data,
+    ) {
+      final order = ServiceOrder.fromMap(id, data);
       // The gate. Asked of the record as it stands in Firestore, not as this
       // device last saw it — a tick cleared on the other till has to count.
       final check = canComplete(order, checklistItems: _checklist);
-      if (!check.allowed) return check;
+      if (!check.allowed) return (check, null, false);
 
       final now = DateTime.now();
       // Judged on the record as it stands now: what is owed, and so what may
@@ -530,12 +533,35 @@ class FirestoreServiceStore extends ChangeNotifier
       };
       // So Reports for a month finds the job by the money it moved then,
       // and the live list by what is left owed on it.
-      final after = ServiceOrder.fromMap(id, {...snapshot.data()!, ...updates});
+      final after = ServiceOrder.fromMap(id, {...data, ...updates});
       updates[kMoneyMonths] = after.moneyMonths;
       updates[kBalanceDue] = repairBalanceDue(after);
-      transaction.update(ref, updates);
-      return check;
-    });
+      final closing =
+          first && split.paidNow > 0 && split.creditLeft <= 0;
+      return (check, updates, closing);
+    }
+
+    return onlineOrOffline(
+      online: () =>
+          scope.firestore.runTransaction<CompletionCheck>((transaction) async {
+            final snapshot = await transaction.get(ref);
+            if (!snapshot.exists) throw NoSuchOrder(id);
+            final (check, updates, _) = handOver(snapshot.data()!);
+            if (updates != null) transaction.update(ref, updates);
+            return check;
+          }),
+      offline: () async {
+        final data = await cachedData(ref);
+        if (data == null) throw const NeedsInternet(kErrNoInternet);
+        final (check, updates, closing) = handOver(data);
+        if (updates == null) return check;
+        // Money from the wallet is refused offline before this is reached
+        // (the wallet move comes first on the hand-over page).
+        if (closing) throw const NeedsInternet(kNeedsInternetClosingPayment);
+        await writeOffline(ref, data, updates);
+        return check;
+      },
+    );
   }
 
   @override
@@ -560,7 +586,7 @@ class FirestoreServiceStore extends ChangeNotifier
         ],
         'updatedAt': DateTime.now().toIso8601String(),
       };
-    });
+    }, onlineOnly: (before, after) => clearsRepairDue(before, after));
   }
 
   @override
@@ -626,52 +652,83 @@ class FirestoreServiceStore extends ChangeNotifier
   /// [change] is given the order as it currently stands in Firestore and
   /// returns the fields to write. Dotted keys are field paths, so one tick is
   /// written without sending the whole checklist back.
+  ///
+  /// Without internet the same [change] runs on this phone's own copy and is
+  /// written to be sent later (offline_write.dart). [onlineOnly] names what
+  /// must still wait for internet: given the order and what the change would
+  /// make it, it returns the reason, or null when the change may be made
+  /// offline.
   Future<ServiceOrder> _transact(
     String id,
+    Map<String, Object?> Function(ServiceOrder current) change, {
+    String? Function(ServiceOrder before, ServiceOrder after)? onlineOnly,
+  }) {
+    final ref = scope.serviceOrders.doc(id);
+    return onlineOrOffline(
+      online: () =>
+          scope.firestore.runTransaction<ServiceOrder>((transaction) async {
+            final snapshot = await transaction.get(ref);
+            if (!snapshot.exists) throw NoSuchOrder(id);
+            final (updates, after) = _changeOf(id, snapshot.data()!, change);
+            if (updates.isEmpty) return after;
+            transaction.update(ref, updates);
+            return after;
+          }),
+      offline: () async {
+        final data = await cachedData(ref);
+        if (data == null) throw const NeedsInternet(kErrNoInternet);
+        final before = ServiceOrder.fromMap(id, data);
+        final (updates, after) = _changeOf(id, data, change);
+        if (updates.isEmpty) return after;
+        final why = onlineOnly?.call(before, after);
+        if (why != null) throw NeedsInternet(why);
+        await writeOffline(ref, data, updates);
+        return after;
+      },
+    );
+  }
+
+  /// What [change] writes to the order stored as [data], with what follows
+  /// from it (the months Reports finds it by, what is still owed, the
+  /// history line), and the order as it will stand.
+  (Map<String, Object?>, ServiceOrder) _changeOf(
+    String id,
+    Map<String, Object?> data,
     Map<String, Object?> Function(ServiceOrder current) change,
   ) {
-    final ref = scope.serviceOrders.doc(id);
-    return scope.firestore.runTransaction<ServiceOrder>((transaction) async {
-      final snapshot = await transaction.get(ref);
-      if (!snapshot.exists) throw NoSuchOrder(id);
+    final current = ServiceOrder.fromMap(id, data);
+    final updates = {...change(current)};
+    if (updates.isEmpty) return (updates, current);
 
-      final current = ServiceOrder.fromMap(id, snapshot.data()!);
-      final updates = {...change(current)};
-      if (updates.isEmpty) return current;
-
-      // Read back from what the transaction writes, so the caller gets what
-      // landed rather than what it hoped for. Dotted keys are applied by
-      // hand, since the stored map is nested.
-      final merged = _apply(snapshot.data()!, updates);
-      // A change to the job's money (an advance, a payment, a refund) moves
-      // the months Reports finds it by.
-      final months = ServiceOrder.fromMap(id, merged).moneyMonths;
-      if (!listEquals([
-        ...?(snapshot.data()![kMoneyMonths] as List?),
-      ], months)) {
-        updates[kMoneyMonths] = months;
-        merged[kMoneyMonths] = months;
-      }
-      // And what is still owed, which the live list asks for.
-      final due = repairBalanceDue(ServiceOrder.fromMap(id, merged));
-      if (snapshot.data()![kBalanceDue] != due) {
-        updates[kBalanceDue] = due;
-        merged[kBalanceDue] = due;
-      }
-      // Who did it and when, in the same write.
-      final logged = withHistory(
-        current,
-        ServiceOrder.fromMap(id, merged),
-        DateTime.now(),
-      );
-      if (logged.history.length != current.history.length) {
-        final history = [for (final e in logged.history) e.toMap()];
-        updates['history'] = history;
-        merged['history'] = history;
-      }
-      transaction.update(ref, updates);
-      return ServiceOrder.fromMap(id, merged);
-    });
+    // Read back from what is written, so the caller gets what landed rather
+    // than what it hoped for. Dotted keys are applied by hand, since the
+    // stored map is nested.
+    final merged = _apply(data, updates);
+    // A change to the job's money (an advance, a payment, a refund) moves
+    // the months Reports finds it by.
+    final months = ServiceOrder.fromMap(id, merged).moneyMonths;
+    if (!listEquals([...?(data[kMoneyMonths] as List?)], months)) {
+      updates[kMoneyMonths] = months;
+      merged[kMoneyMonths] = months;
+    }
+    // And what is still owed, which the live list asks for.
+    final due = repairBalanceDue(ServiceOrder.fromMap(id, merged));
+    if (data[kBalanceDue] != due) {
+      updates[kBalanceDue] = due;
+      merged[kBalanceDue] = due;
+    }
+    // Who did it and when, in the same write.
+    final logged = withHistory(
+      current,
+      ServiceOrder.fromMap(id, merged),
+      DateTime.now(),
+    );
+    if (logged.history.length != current.history.length) {
+      final history = [for (final e in logged.history) e.toMap()];
+      updates['history'] = history;
+      merged['history'] = history;
+    }
+    return (updates, ServiceOrder.fromMap(id, merged));
   }
 
   static Map<String, Object?> _apply(
@@ -710,3 +767,18 @@ num? missingBalanceDue(String id, Map<String, dynamic> data) {
   final due = repairBalanceDue(ServiceOrder.fromMap(id, data));
   return due > 0 ? due : null;
 }
+
+/// Why collecting this payment must wait for internet: it clears what the
+/// customer owes on the job (the owner's choice, offline_write.dart). Null
+/// when part of it is still owed afterwards, or nothing was owed.
+String? clearsRepairDue(ServiceOrder before, ServiceOrder after) =>
+    repairBalanceDue(before) > 0 && repairBalanceDue(after) <= 0
+    ? kNeedsInternetClosingPayment
+    : null;
+
+/// Why paying outside labour must wait for internet: it settles what they
+/// are owed on the job.
+String? clearsOutsideLabour(ServiceOrder before, ServiceOrder after) =>
+    before.outsideLabourOwed > 0 && after.outsideLabourOwed <= 0
+    ? kNeedsInternetClosingPayment
+    : null;

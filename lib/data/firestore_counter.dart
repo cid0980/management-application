@@ -52,6 +52,27 @@ class FirestoreCounter implements NumberCounter {
     });
   }
 
+  /// [count] numbers of [key] in one go, consumed together, for a phone to
+  /// keep and hand out without internet (label numbers, see
+  /// firestore_label_repository.dart). Returns the first; the rest follow it
+  /// one by one. Nobody else is ever handed any of them.
+  Future<int> nextBlock(String key, int count, {int start = 1}) {
+    final ref = scope.counter(key);
+    return scope.firestore.runTransaction<int>((transaction) async {
+      final snapshot = await transaction.get(ref);
+      final data = snapshot.exists ? snapshot.data() : null;
+      final first = nextCounterValue(
+        data == null ? null : data['value'],
+        start: start,
+      );
+      transaction.set(ref, {
+        'value': first + count - 1,
+        'updatedAt': DateTime.now().toIso8601String(),
+      });
+      return first;
+    });
+  }
+
   /// What [key] holds without consuming anything, for showing "next label:
   /// 26043" on the labels page.
   ///

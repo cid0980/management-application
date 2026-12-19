@@ -118,6 +118,11 @@ enum WalletRefusal {
   /// No reason given. An unexplained line in someone's wallet history is how
   /// an argument at the counter becomes unwinnable.
   noReason,
+
+  /// Taking money out without internet. Two phones offline could both spend
+  /// the same balance, so it waits until the phone is online (owner's
+  /// choice, 2026-12-19). Adding to the wallet works offline.
+  needsInternet,
 }
 
 const Map<WalletRefusal, String> kWalletRefusalMessages = {
@@ -126,6 +131,9 @@ const Map<WalletRefusal, String> kWalletRefusalMessages = {
   WalletRefusal.insufficientBalance:
       'The wallet does not hold that much — take the rest another way',
   WalletRefusal.noReason: 'Say what this wallet move is for',
+  WalletRefusal.needsInternet:
+      "Money from the customer's wallet needs internet. "
+      'Try again when the phone is back online.',
 };
 
 class WalletMoveResult {

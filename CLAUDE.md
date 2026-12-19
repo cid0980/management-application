@@ -91,6 +91,7 @@ names a collection itself). Dev project: `fm-shop-dev-71842`.
 | `members`, `invites` | staff page | technician picker, task assignee, attendance |
 | `settings/options` | settings, "add" in pickers | every picker list, including outside labour names |
 | `ratings` (top level) | repair hand-over, customer rating page | ratings page |
+| `photoMoves` | the photo queue, once a photo taken offline is uploaded | any phone showing that photo's waiting address (`shop_photos.dart`) |
 
 Outside labour has no collection of its own today: the names are in
 `settings/options` and the cost and payments are on each repair
@@ -98,3 +99,23 @@ Outside labour has no collection of its own today: the names are in
 
 `docs/FIELD_MAP.md` lists every form field, where it is saved and every page
 that shows it, with the known broken links. Read it before changing a form.
+
+## Working without internet
+
+- Plain saves use `localWrite` (`firestore_errors.dart`): on the phone at
+  once, sent later.
+- Buttons that used a transaction go through `onlineOrOffline`
+  (`offline_write.dart`): offline, the same rule runs on the phone's copy
+  and a grown list is written as `arrayUnion`, money and stock as
+  `increment`. A new transaction needs the same treatment.
+- Owner's rule (2026-12-19): a payment that clears what is owed, money out
+  of a wallet and selling stock need internet (`NeedsInternet`). Bills wait
+  on the phone and complete once online (`pending_bills.dart`).
+- Photos that cannot go up are kept on the phone with a waiting address
+  `fs://shops/<shop>/pending/<id>.jpg` and sent by `PhotoQueue`
+  (`photo_queue.dart`); `photoMoves/<id>` says where each went. Records are
+  not rewritten.
+- Label numbers: each phone keeps 20 taken while online
+  (`firestore_label_repository.dart`).
+- Online only: invoice numbers, attendance punches, Look it up, rating
+  links, contact import, creating or joining a shop.

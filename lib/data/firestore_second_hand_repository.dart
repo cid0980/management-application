@@ -48,6 +48,7 @@ import '../domain/service/repair_history.dart' show HistoryActor;
 import '../domain/inventory/stock_state.dart';
 import '../domain/labels/label_entry.dart';
 import 'firestore_errors.dart';
+import 'offline_write.dart';
 import 'firestore_paths.dart';
 import 'live_window.dart';
 import 'second_hand_repository.dart';
@@ -328,6 +329,12 @@ class FirestoreSecondHandStore extends ChangeNotifier
         kMoneyMonths: device.copyWith(sellerPayments: all).moneyMonths,
         'updatedAt': DateTime.now().toIso8601String(),
       };
+    }, onlineOnly: (device, updates) {
+      // The payment that settles what the seller is owed waits for internet.
+      final owedAfter = updates['owedToSeller'];
+      return device.owedToSeller > 0 && owedAfter is num && owedAfter <= 0
+          ? kNeedsInternetClosingPayment
+          : null;
     });
   }
 
@@ -367,7 +374,8 @@ class FirestoreSecondHandStore extends ChangeNotifier
         kMoneyMonths: sold.moneyMonths,
         'updatedAt': now.toIso8601String(),
       };
-    });
+      // A phone is one of a kind: two phones offline could both sell it.
+    }, onlineOnly: (_, _) => kNeedsInternetSale);
   }
 
   @override
@@ -452,35 +460,61 @@ class FirestoreSecondHandStore extends ChangeNotifier
   /// this device last saw it, and returns the fields to write. An empty map
   /// means the rule decided nothing should change, which is different from
   /// an error and must not write anything.
+  ///
+  /// Without internet the same [change] runs on this phone's own copy and is
+  /// written to be sent later (offline_write.dart). [onlineOnly] names what
+  /// must still wait for internet: the reason, or null when it may be done
+  /// offline.
   Future<SecondHandDevice> _transact(
     String id,
-    Map<String, Object?> Function(SecondHandDevice current) change,
-  ) async {
+    Map<String, Object?> Function(SecondHandDevice current) change, {
+    String? Function(SecondHandDevice before, Map<String, Object?> updates)?
+    onlineOnly,
+  }) async {
     final ref = _collection.doc(id);
-    return scope.firestore.runTransaction<SecondHandDevice>((
-      transaction,
-    ) async {
-      final snapshot = await transaction.get(ref);
-      if (!snapshot.exists) throw NoSuchDevice(id);
+    return onlineOrOffline(
+      online: () => scope.firestore.runTransaction<SecondHandDevice>((
+        transaction,
+      ) async {
+        final snapshot = await transaction.get(ref);
+        if (!snapshot.exists) throw NoSuchDevice(id);
 
-      final current = SecondHandDevice.fromMap(id, snapshot.data()!);
-      final updates = change(current);
-      if (updates.isEmpty) return current;
+        final current = SecondHandDevice.fromMap(id, snapshot.data()!);
+        final updates = change(current);
+        if (updates.isEmpty) return current;
 
-      transaction.update(ref, updates);
-      // Read back from the same data the transaction just wrote, so the
-      // caller gets what landed rather than what it hoped for.
-      return SecondHandDevice.fromMap(
-        id,
-        {
-          ...snapshot.data()!,
-          ...Map<String, Object?>.fromEntries(
-            updates.entries.where((e) => e.value is! FieldValue),
-          ),
-        }..removeWhere((key, _) => updates[key] is FieldValue),
-      );
-    });
+        transaction.update(ref, updates);
+        // Read back from the same data the transaction just wrote, so the
+        // caller gets what landed rather than what it hoped for.
+        return _landed(id, snapshot.data()!, updates);
+      }),
+      offline: () async {
+        final data = await cachedData(ref);
+        if (data == null) throw const NeedsInternet(kErrNoInternet);
+        final current = SecondHandDevice.fromMap(id, data);
+        final updates = change(current);
+        if (updates.isEmpty) return current;
+        final why = onlineOnly?.call(current, updates);
+        if (why != null) throw NeedsInternet(why);
+        await writeOffline(ref, data, updates);
+        return _landed(id, data, updates);
+      },
+    );
   }
+
+  static SecondHandDevice _landed(
+    String id,
+    Map<String, dynamic> data,
+    Map<String, Object?> updates,
+  ) => SecondHandDevice.fromMap(
+    id,
+    {
+      ...data,
+      ...Map<String, Object?>.fromEntries(
+        updates.entries.where((e) => e.value is! FieldValue),
+      ),
+    }..removeWhere((key, _) => updates[key] is FieldValue),
+  );
 
   @override
   void dispose() {
