@@ -38,6 +38,7 @@ class IdProofField extends StatefulWidget {
     this.errorText,
     this.onScanned,
     this.readCard,
+    this.readCardFromGallery,
     this.savedTo,
   });
 
@@ -53,6 +54,10 @@ class IdProofField extends StatefulWidget {
 
   /// Reads one photo's text; the phone camera unless a test gives its own.
   final Future<String?> Function()? readCard;
+
+  /// Reads the text of a photo picked from the gallery; the phone's gallery
+  /// unless a test gives its own. Offered beside the camera on each side.
+  final Future<String?> Function()? readCardFromGallery;
 
   /// One line on the check screen saying where the scanned details are
   /// saved ("When you save the purchase, ...").
@@ -120,6 +125,11 @@ class _IdProofFieldState extends State<IdProofField> {
     };
   }
 
+  /// A gallery photo can be read where the phone reads text, or where a
+  /// test gives its own reader.
+  bool get _canUseGallery =>
+      widget.readCardFromGallery != null || canReadText;
+
   Future<void> _scan() async {
     final read = widget.readCard ?? readTextWithCamera;
     final l10n = context.l10n;
@@ -173,7 +183,9 @@ class _IdProofFieldState extends State<IdProofField> {
     required bool canSkip,
   }) async {
     final l10n = context.l10n;
-    final go = await showModalBottomSheet<bool>(
+    final gallery = _canUseGallery;
+    // 'camera', 'gallery', or 'no' / null for Skip or Cancel.
+    final go = await showModalBottomSheet<String>(
       context: context,
       useRootNavigator: true,
       builder: (ctx) => SafeArea(
@@ -187,13 +199,23 @@ class _IdProofFieldState extends State<IdProofField> {
               const SizedBox(height: 14),
               FilledButton.icon(
                 key: Key('${widget.keyPrefix}-scan-go'),
-                onPressed: () => Navigator.pop(ctx, true),
+                onPressed: () => Navigator.pop(ctx, 'camera'),
                 icon: const Icon(SolarIconsOutline.camera),
                 label: Text(l10n.idScanButton),
               ),
+              if (gallery) ...[
+                const SizedBox(height: 8),
+                // A card photographed earlier, or sent on WhatsApp.
+                OutlinedButton.icon(
+                  key: Key('${widget.keyPrefix}-scan-gallery'),
+                  onPressed: () => Navigator.pop(ctx, 'gallery'),
+                  icon: const Icon(SolarIconsOutline.gallery),
+                  label: Text(l10n.photoChoose),
+                ),
+              ],
               TextButton(
                 key: Key('${widget.keyPrefix}-scan-skip'),
-                onPressed: () => Navigator.pop(ctx, false),
+                onPressed: () => Navigator.pop(ctx, 'no'),
                 child: Text(canSkip ? l10n.idScanSkipBack : l10n.cancel),
               ),
             ],
@@ -201,8 +223,11 @@ class _IdProofFieldState extends State<IdProofField> {
         ),
       ),
     );
-    if (go != true) return canSkip ? '' : null;
-    return await read() ?? (canSkip ? '' : null);
+    if (go != 'camera' && go != 'gallery') return canSkip ? '' : null;
+    final reader = go == 'gallery'
+        ? (widget.readCardFromGallery ?? readTextFromGallery)
+        : read;
+    return await reader() ?? (canSkip ? '' : null);
   }
 
   @override

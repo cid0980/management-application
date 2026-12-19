@@ -26,6 +26,7 @@ class Customer {
     this.idType = '',
     this.idNumber = '',
     this.idDetails = '',
+    this.idPhotos = const [],
     this.walletBalance = 0,
     this.notes = '',
     this.hidden = false,
@@ -62,6 +63,10 @@ class Customer {
   /// as lines of text. Empty when nobody scanned a card.
   final String idDetails;
 
+  /// Photos of their ID cards (`fs://` addresses in the shop's private
+  /// storage), added on the customer form. Empty on older records.
+  final List<String> idPhotos;
+
   /// What the shop owes them in credit. Moved only through the wallet rules,
   /// never written directly from a form.
   final num walletBalance;
@@ -96,6 +101,7 @@ class Customer {
     String? idType,
     String? idNumber,
     String? idDetails,
+    List<String>? idPhotos,
     num? walletBalance,
     String? notes,
     DateTime? createdAt,
@@ -114,6 +120,7 @@ class Customer {
     idType: idType ?? this.idType,
     idNumber: idNumber ?? this.idNumber,
     idDetails: idDetails ?? this.idDetails,
+    idPhotos: idPhotos ?? this.idPhotos,
     walletBalance: walletBalance ?? this.walletBalance,
     notes: notes ?? this.notes,
     createdAt: createdAt ?? this.createdAt,
@@ -132,6 +139,13 @@ class Customer {
     idType: (map['idType'] ?? '').toString().trim(),
     idNumber: (map['idNumber'] ?? '').toString().trim(),
     idDetails: (map['idDetails'] ?? '').toString().trim(),
+    idPhotos: map['idPhotos'] is Iterable
+        ? [
+            for (final p in map['idPhotos'] as Iterable)
+              if (p != null && p.toString().trim().isNotEmpty)
+                p.toString().trim(),
+          ]
+        : const [],
     walletBalance: _num(map['walletBalance']),
     notes: (map['notes'] ?? '').toString().trim(),
     createdAt: normalizeDate(map['createdAt']),
@@ -150,6 +164,8 @@ class Customer {
     'idType': idType,
     'idNumber': idNumber,
     'idDetails': idDetails,
+    // Written always, empty too, so a photo taken off stays off.
+    'idPhotos': idPhotos,
     'walletBalance': walletBalance,
     'notes': notes,
     'createdAt': createdAt?.toIso8601String(),

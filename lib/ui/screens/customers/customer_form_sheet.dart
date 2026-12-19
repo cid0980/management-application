@@ -19,7 +19,9 @@ import '../../../domain/customers/customer.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/form_jump.dart';
+import '../../widgets/photo_strip.dart';
 import '../../widgets/shop_ui.dart';
+import '../../../data/photo_uploader.dart';
 
 /// ADDING SOMEONE TO THE BOOK
 ///
@@ -37,6 +39,14 @@ Future<Customer?> openCustomerSheet(
 }) {
   final repo = context.read<CustomerRepository>();
   final drafts = context.read<DraftStore>();
+  // Optional: without it the ID photos have no slots to add to (a test may
+  // pump the form bare).
+  PhotoUploader? photos;
+  try {
+    photos = context.read<PhotoUploader>();
+  } on ProviderNotFoundException {
+    photos = null;
+  }
   return showModalBottomSheet<Customer>(
     context: context,
     isScrollControlled: true,
@@ -53,6 +63,7 @@ Future<Customer?> openCustomerSheet(
       providers: [
         Provider<DraftStore>.value(value: drafts),
         ChangeNotifierProvider<CustomerRepository>.value(value: repo),
+        if (photos != null) Provider<PhotoUploader>.value(value: photos),
       ],
       child: CustomerForm(existing: existing, initialPhone: phone),
     ),
@@ -80,6 +91,10 @@ class _CustomerFormState extends State<CustomerForm>
   final _idProof = TextEditingController();
   String _idDetails = '';
 
+  /// Photos of their ID cards, several at once from the gallery or the
+  /// camera (C3). Kept on the customer record.
+  final List<String> _idPhotos = [];
+
   String get _draftKey => draftKey('customer', id: widget.existing?.id);
 
   /// Not "kept as a draft" on Back: the draft holds the typed boxes of a
@@ -104,6 +119,7 @@ class _CustomerFormState extends State<CustomerForm>
       _c['notes']!.text = e.notes;
       _idProof.text = joinIdProof(e.idType, e.idNumber);
       _idDetails = e.idDetails;
+      _idPhotos.addAll(e.idPhotos);
     } else {
       if (widget.initialPhone != null) {
         _c['phone']!.text = widget.initialPhone!;
@@ -160,6 +176,11 @@ class _CustomerFormState extends State<CustomerForm>
       notes: _c['notes']!.text.trim(),
       walletBalance: widget.existing?.walletBalance ?? 0,
       createdAt: widget.existing?.createdAt,
+      // Carried, not reset: an edit of a hidden customer used to put them
+      // back on every list (C1).
+      hidden: widget.existing?.hidden ?? false,
+      deleted: widget.existing?.deleted ?? false,
+      idPhotos: List.unmodifiable(_idPhotos),
     );
   }
 
@@ -179,7 +200,7 @@ class _CustomerFormState extends State<CustomerForm>
     setState(() {
       _errors = validateCustomer(
         _asCustomer(),
-        existing: repo.customers,
+        existing: repo.withHidden,
       ).errors;
     });
     context.read<DraftStore>().write(_draftKey, {
@@ -205,7 +226,7 @@ class _CustomerFormState extends State<CustomerForm>
     final messenger = ScaffoldMessenger.of(context);
 
     final customer = _asCustomer();
-    final result = validateCustomer(customer, existing: repo.customers);
+    final result = validateCustomer(customer, existing: repo.withHidden);
     final idProblem = _idProblem();
     setState(() {
       _submitted = true;
@@ -329,6 +350,20 @@ class _CustomerFormState extends State<CustomerForm>
                 onRemove: () => setState(() => _idDetails = ''),
               ),
             ],
+            const SizedBox(height: 10),
+            // Aadhaar and other ID cards: several photos at once from the
+            // gallery, or the camera kept open (owner, 2026-12-19).
+            PhotoStrip(
+              keyPrefix: 'customer-id-photos',
+              title: context.l10n.customerIdPhotosTitle,
+              note: context.l10n.customerIdPhotosNote,
+              photos: _idPhotos,
+              slots: 2,
+              onAdd: (url) async {
+                setState(() => _idPhotos.add(url));
+              },
+              onRemove: (url) => setState(() => _idPhotos.remove(url)),
+            ),
             const SizedBox(height: 10),
             _field('notes', context.l10n.notes, errors, lines: 3),
           ],

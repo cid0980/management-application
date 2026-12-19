@@ -8,9 +8,21 @@ bool get canReadText => Platform.isAndroid || Platform.isIOS;
 
 /// Opens the camera for one photo and returns every word read in it, line by
 /// line. Null when the photo was cancelled.
-Future<String?> readTextWithCamera() async {
+Future<String?> readTextWithCamera() =>
+    _readTextFrom(ImageSource.camera, deleteAfter: true);
+
+/// The same reading, from a photo already in the phone's gallery (a card
+/// photographed earlier, or sent on WhatsApp). Null when nothing was picked.
+/// The gallery photo itself is left where it is.
+Future<String?> readTextFromGallery() =>
+    _readTextFrom(ImageSource.gallery, deleteAfter: false);
+
+Future<String?> _readTextFrom(
+  ImageSource source, {
+  required bool deleteAfter,
+}) async {
   final photo = await ImagePicker().pickImage(
-    source: ImageSource.camera,
+    source: source,
     // Big enough for small print on a sticker, small enough to read fast.
     maxWidth: 2400,
     imageQuality: 92,
@@ -22,11 +34,13 @@ Future<String?> readTextWithCamera() async {
     return read.text;
   } finally {
     await reader.close();
-    // The photo was only for reading; it is not kept.
-    try {
-      await File(photo.path).delete();
-    } on FileSystemException {
-      // Already gone, or not ours to delete: nothing to do.
+    // A camera photo was only for reading; it is not kept.
+    if (deleteAfter) {
+      try {
+        await File(photo.path).delete();
+      } on FileSystemException {
+        // Already gone, or not ours to delete: nothing to do.
+      }
     }
   }
 }

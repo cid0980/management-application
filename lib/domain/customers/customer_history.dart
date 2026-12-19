@@ -28,7 +28,23 @@ class CustomerHistory {
   final List<Enquiry> enquiries;
 
   bool get isEmpty => repairs.isEmpty && bills.isEmpty && enquiries.isEmpty;
+
+  /// What they still owe on their bills and handed-back repairs together,
+  /// worked out the way Due payments works it out.
+  num get totalOwed =>
+      bills.fold<num>(0, (t, s) => t + billOwed(s)) +
+      repairs.fold<num>(0, (t, o) => t + repairOwed(o));
 }
+
+/// What the customer still owes on one bill: a completed bill's balance due
+/// (a draft or a cancelled bill owes nothing), as Due payments counts it.
+num billOwed(Sale s) => s.completed && s.balanceDue > 0 ? s.balanceDue : 0;
+
+/// What the customer still owes on one repair: the balance left at hand-over
+/// less what was paid since, for a job handed back (as Due payments counts
+/// it). A job still on the bench owes nothing yet.
+num repairOwed(ServiceOrder o) =>
+    o.status == 'Completed' ? repairBalanceDue(o) : 0;
 
 bool _belongs(Customer c, String? id, String? phone) =>
     (id != null && id.isNotEmpty && id == c.id) ||

@@ -3,3 +3,6 @@ bool get canReadText => false;
 
 /// Always null here.
 Future<String?> readTextWithCamera() async => null;
+
+/// Always null here.
+Future<String?> readTextFromGallery() async => null;

@@ -3,6 +3,7 @@ import 'package:fm_shop/domain/customers/customer.dart';
 import 'package:fm_shop/domain/customers/customer_history.dart';
 import 'package:fm_shop/domain/enquiries/enquiry.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
+import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 
 const _ravi = Customer(
@@ -69,5 +70,40 @@ void main() {
       ],
     );
     expect(h.repairs.map((o) => o.id), ['new', 'old']);
+  });
+
+  test('what they owe: completed bills and handed-back repairs only', () {
+    final h = historyOf(
+      _ravi,
+      sales: const [
+        Sale(
+          id: 'due',
+          customerId: 'c1',
+          status: SaleStatus.completed,
+          items: [SaleItem(description: 'x', unitPrice: 1000)],
+          amountPaid: 400,
+        ),
+        // A draft is not a debt.
+        Sale(
+          id: 'draft',
+          customerId: 'c1',
+          items: [SaleItem(description: 'x', unitPrice: 500)],
+        ),
+      ],
+      orders: const [
+        ServiceOrder(
+          id: 'back',
+          customerId: 'c1',
+          status: 'Completed',
+          creditLeft: 300,
+        ),
+        ServiceOrder(id: 'bench', customerId: 'c1', creditLeft: 200),
+      ],
+    );
+    expect(billOwed(h.bills.firstWhere((s) => s.id == 'due')), 600);
+    expect(billOwed(h.bills.firstWhere((s) => s.id == 'draft')), 0);
+    expect(repairOwed(h.repairs.firstWhere((o) => o.id == 'back')), 300);
+    expect(repairOwed(h.repairs.firstWhere((o) => o.id == 'bench')), 0);
+    expect(h.totalOwed, 900);
   });
 }

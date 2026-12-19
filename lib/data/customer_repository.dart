@@ -271,7 +271,7 @@ Future<Customer?> fileCustomer(
 
   final now = DateTime.now();
   final fresh = newCustomerFor(
-    book: repo.customers,
+    book: repo.withHidden,
     name: name,
     phone: phone,
     address: address,
@@ -282,7 +282,7 @@ Future<Customer?> fileCustomer(
     // Already in the book: an address typed in the form is kept on them, so
     // every form that shows the box fills the one record (never blanked).
     final updated = withAddress(
-      book: repo.customers,
+      book: repo.withHidden,
       phone: phone,
       address: address,
       now: now,

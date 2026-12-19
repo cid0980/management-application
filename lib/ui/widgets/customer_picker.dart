@@ -530,7 +530,8 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
         context,
         validateCustomer(
           customer,
-          existing: repo?.customers ?? const [],
+          // Hidden customers too: the number is still theirs (C2).
+          existing: repo?.withHidden ?? const [],
         ).errors,
       ),
     };

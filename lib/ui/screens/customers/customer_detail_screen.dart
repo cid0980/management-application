@@ -84,6 +84,30 @@ class CustomerDetailScreen extends StatelessWidget {
     final history = repo.walletHistory(id);
     final ledger = balanceFromHistory(history);
 
+    // Their repairs, bills and enquiries, read once for the whole page: what
+    // they owe sits near the top, the lists further down.
+    return _CustomerRecords(
+      customer: customer,
+      builder: (context, records) => _page(
+        context,
+        repo: repo,
+        customer: customer,
+        history: history,
+        ledger: ledger,
+        records: records,
+      ),
+    );
+  }
+
+  Widget _page(
+    BuildContext context, {
+    required CustomerRepository repo,
+    required Customer customer,
+    required List<WalletMove> history,
+    required num ledger,
+    required _Records records,
+  }) {
+    final owed = records.history.totalOwed;
     return Scaffold(
       body: DetailList(
         padding: const EdgeInsets.all(16),
@@ -126,6 +150,21 @@ class CustomerDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
+          // What they still owe on bills and handed-back repairs (C5).
+          if (owed > 0)
+            Card(
+              key: const Key('customer-owed'),
+              margin: const EdgeInsets.only(bottom: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  context.l10n.customerOwesTotal(rupees(owed)),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ),
+            ),
           _Wallet(customer: customer, history: history, ledger: ledger),
           if (customer.altPhone.isNotEmpty ||
               customer.email.isNotEmpty ||
@@ -172,7 +211,7 @@ class CustomerDetailScreen extends StatelessWidget {
           _SoldToShop(customer: customer),
           // Repairs, bills and enquiries, matched by id or by number — see
           // customer_history.dart.
-          _History(customer: customer),
+          _History(records: records),
         ],
       ),
       bottomNavigationBar: StepBar(
@@ -599,9 +638,9 @@ class _WalletMoveDialogState extends State<_WalletMoveDialog> {
   }
 }
 
-/// The handsets this person has sold the shop, matched by number. The live
-/// list keeps only phones in the shop and recent ones; the rest are asked
-/// for once.
+/// The handsets this person has sold the shop: pointing at them by id, or
+/// carrying their number or their second number (C4). The live list keeps
+/// only phones in the shop and recent ones; the rest are asked for once.
 class _SoldToShop extends StatefulWidget {
   const _SoldToShop({required this.customer});
 
@@ -622,20 +661,33 @@ class _SoldToShopState extends State<_SoldToShop> {
     _fetched = true;
     final stock = context.read<SecondHandRepository>();
     if (stock.liveSince == null) return;
-    stock
-        .fetchOlder(sellerPhone: widget.customer.phone)
-        .then((d) {
-          if (mounted) setState(() => _older = d);
+    final c = widget.customer;
+    Future.wait([
+      stock.fetchOlder(sellerCustomerId: c.id, sellerPhone: c.phone),
+      if (c.altPhone.isNotEmpty) stock.fetchOlder(sellerPhone: c.altPhone),
+    ])
+        .then((lists) {
+          if (mounted) {
+            setState(() => _older = [for (final l in lists) ...l]);
+          }
         })
         .catchError((Object _) {});
   }
 
+  bool _soldBy(SecondHandDevice d) {
+    final c = widget.customer;
+    return (d.sellerCustomerId ?? '') == c.id ||
+        samePhone(d.sellerPhone, c.phone) ||
+        (c.altPhone.isNotEmpty && samePhone(d.sellerPhone, c.altPhone));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final customer = widget.customer;
     final soldToShop = mergedById(
       [context.watch<SecondHandRepository>().devices, _older],
       (d) => d.id,
-    ).where((d) => samePhone(d.sellerPhone, widget.customer.phone));
+    ).where(_soldBy).toList();
     // The ID taken when they sold a phone, on THEIR page too: the newest
     // purchase that has any ID on it.
     final withId =
@@ -652,19 +704,43 @@ class _SoldToShopState extends State<_SoldToShop> {
             (a, b) => (b.purchasedAt ?? b.createdAt ?? DateTime(2000))
                 .compareTo(a.purchasedAt ?? a.createdAt ?? DateTime(2000)),
           );
+    // The ID photos added on their own record (customer form), beside the
+    // ones from phones they sold.
+    final ownPhotos = [
+      for (final p in customer.idPhotos)
+        if (p.isNotEmpty) p,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Folded like the handset page's ID (layout B): one line until
         // it is opened.
-        if (withId.isNotEmpty)
+        if (withId.isNotEmpty || ownPhotos.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: FoldRow(
               keyName: 'id-on-file',
               title: context.l10n.idProofOnFile,
-              summary: _IdOnFile.summaryOf(context, withId.first),
-              child: _IdOnFile(device: withId.first),
+              summary: withId.isNotEmpty
+                  ? _IdOnFile.summaryOf(context, withId.first)
+                  : (customer.idNumber.isNotEmpty
+                        ? joinIdProof(customer.idType, customer.idNumber)
+                        : '${context.l10n.customerIdPhotosTitle} · '
+                              '${ownPhotos.length}'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (ownPhotos.isNotEmpty)
+                    PhotoStrip(
+                      key: const Key('customer-own-id-photos'),
+                      keyPrefix: 'customer-own-id',
+                      title: context.l10n.customerIdPhotosTitle,
+                      photos: ownPhotos,
+                      slots: 2,
+                    ),
+                  if (withId.isNotEmpty) _IdOnFile(device: withId.first),
+                ],
+              ),
             ),
           ),
         _soldList(context, soldToShop),
@@ -683,10 +759,12 @@ class _SoldToShopState extends State<_SoldToShop> {
         for (final d in soldToShop)
           ListTile(
             title: Text(d.title),
+            // The state in the shop's words, as the stock list says it.
             subtitle: Text(
               canSeeMargins(context)
-                  ? '${rupees(d.purchasePrice)} · ${d.stockState}'
-                  : d.stockState,
+                  ? '${rupees(d.purchasePrice)} · '
+                        '${stockStateLabel(context, d.stockState)}'
+                  : stockStateLabel(context, d.stockState),
             ),
             trailing: const Icon(SolarIconsOutline.altArrowRight),
             onTap: () => openPage(context, '/inventory/second-hand/${d.id}'),
@@ -760,26 +838,51 @@ class _IdOnFile extends StatelessWidget {
   }
 }
 
-/// Repairs, bills and enquiries for this customer. An area whose store is not
-/// above this page (a test pumping the page bare) is simply left out.
-class _History extends StatefulWidget {
-  const _History({required this.customer});
+/// What the page knows of this customer's repairs, bills and enquiries,
+/// and which areas are above the page at all.
+class _Records {
+  const _Records({
+    required this.history,
+    required this.hasService,
+    required this.hasSales,
+    required this.hasEnquiries,
+  });
+
+  final CustomerHistory history;
+  final bool hasService;
+  final bool hasSales;
+  final bool hasEnquiries;
+}
+
+/// Reads this customer's repairs, bills and enquiries: the live lists, and
+/// the older ones asked for once (by id, number and second number). An area
+/// whose store is not above this page (a test pumping the page bare) is
+/// simply left out.
+class _CustomerRecords extends StatefulWidget {
+  const _CustomerRecords({required this.customer, required this.builder});
 
   final Customer customer;
+  final Widget Function(BuildContext context, _Records records) builder;
 
   @override
-  State<_History> createState() => _HistoryState();
+  State<_CustomerRecords> createState() => _CustomerRecordsState();
 }
 
 /// The live lists keep only recent and open repairs, bills and enquiries; a
 /// customer's page shows all of theirs, so the older ones are asked for once.
-class _HistoryState extends State<_History> {
+class _CustomerRecordsState extends State<_CustomerRecords> {
   Customer get customer => widget.customer;
 
   List<ServiceOrder> _olderOrders = const [];
   List<Sale> _olderBills = const [];
   List<Enquiry> _olderEnquiries = const [];
   bool _fetched = false;
+
+  /// Their number, and their second number when they have one (C6).
+  List<String> get _phones => [
+    customer.phone,
+    if (customer.altPhone.isNotEmpty) customer.altPhone,
+  ];
 
   @override
   void didChangeDependencies() {
@@ -790,26 +893,47 @@ class _HistoryState extends State<_History> {
     final sales = _maybe<SalesRepository>(context, listen: false);
     final enquiries = _maybe<EnquiryRepository>(context, listen: false);
     if (enquiries?.liveSince != null) {
-      enquiries!
-          .fetchOlder(customerId: customer.id, phone: customer.phone)
-          .then((e) {
-            if (mounted) setState(() => _olderEnquiries = e);
+      Future.wait([
+            for (final (i, p) in _phones.indexed)
+              enquiries!.fetchOlder(
+                customerId: i == 0 ? customer.id : null,
+                phone: p,
+              ),
+          ])
+          .then((lists) {
+            if (mounted) {
+              setState(() => _olderEnquiries = [for (final l in lists) ...l]);
+            }
           })
           .catchError((Object _) {});
     }
     if (service?.liveSince != null) {
-      service!
-          .fetchOlder(customerId: customer.id, phone: customer.phone)
-          .then((o) {
-            if (mounted) setState(() => _olderOrders = o);
+      Future.wait([
+            for (final (i, p) in _phones.indexed)
+              service!.fetchOlder(
+                customerId: i == 0 ? customer.id : null,
+                phone: p,
+              ),
+          ])
+          .then((lists) {
+            if (mounted) {
+              setState(() => _olderOrders = [for (final l in lists) ...l]);
+            }
           })
           .catchError((Object _) {});
     }
     if (sales?.liveSince != null) {
-      sales!
-          .fetchOlder(customerId: customer.id, phone: customer.phone)
-          .then((b) {
-            if (mounted) setState(() => _olderBills = b);
+      Future.wait([
+            for (final (i, p) in _phones.indexed)
+              sales!.fetchOlder(
+                customerId: i == 0 ? customer.id : null,
+                phone: p,
+              ),
+          ])
+          .then((lists) {
+            if (mounted) {
+              setState(() => _olderBills = [for (final l in lists) ...l]);
+            }
           })
           .catchError((Object _) {});
     }
@@ -825,7 +949,6 @@ class _HistoryState extends State<_History> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final service = _maybe<ServiceRepository>(context);
     final sales = _maybe<SalesRepository>(context);
     final enquiries = _maybe<EnquiryRepository>(context);
@@ -844,10 +967,33 @@ class _HistoryState extends State<_History> {
         _olderEnquiries,
       ], (e) => e.id),
     );
+    return widget.builder(
+      context,
+      _Records(
+        history: h,
+        hasService: service != null,
+        hasSales: sales != null,
+        hasEnquiries: enquiries != null,
+      ),
+    );
+  }
+}
+
+/// Repairs, bills and enquiries for this customer, matched by id or by
+/// number (customer_history.dart).
+class _History extends StatelessWidget {
+  const _History({required this.records});
+
+  final _Records records;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final h = records.history;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (service != null)
+        if (records.hasService)
           ListSection(
             title: l10n.navService,
             empty: l10n.nothingYet,
@@ -856,12 +1002,15 @@ class _HistoryState extends State<_History> {
                 ListTile(
                   key: Key('history-order-${o.id}'),
                   title: Text(o.title),
-                  // The status and the day it came in (report 2 #4, #19).
+                  // The status and the day it came in (report 2 #4, #19),
+                  // and what is still owed on it (C5).
                   subtitle: Text(
                     [
                       serviceStatusLabel(context, o.status),
                       if ((o.receivedAt ?? o.createdAt) != null)
                         formatDay((o.receivedAt ?? o.createdAt)!),
+                      if (repairOwed(o) > 0)
+                        l10n.customerRowDue(rupees(repairOwed(o))),
                     ].join(' · '),
                   ),
                   trailing: const Icon(SolarIconsOutline.altArrowRight),
@@ -869,7 +1018,7 @@ class _HistoryState extends State<_History> {
                 ),
             ],
           ),
-        if (sales != null)
+        if (records.hasSales)
           ListSection(
             title: l10n.navSales,
             empty: l10n.nothingYet,
@@ -883,12 +1032,15 @@ class _HistoryState extends State<_History> {
                 ListTile(
                   key: Key('history-sale-${s.id}'),
                   title: Text(s.title),
-                  // The day, and a cancelled bill said so (report 2, #4).
+                  // The day, a cancelled bill said so (report 2, #4), and
+                  // what is still owed on it (C5).
                   subtitle: Text(
                     [
                       if ((s.completedAt ?? s.createdAt) != null)
                         formatDay((s.completedAt ?? s.createdAt)!),
                       if (s.cancelled) l10n.cancelledStatus,
+                      if (billOwed(s) > 0)
+                        l10n.customerRowDue(rupees(billOwed(s))),
                     ].join(' · '),
                     style: s.cancelled
                         ? TextStyle(color: Theme.of(context).colorScheme.error)
@@ -907,7 +1059,7 @@ class _HistoryState extends State<_History> {
                 ),
             ],
           ),
-        if (enquiries != null)
+        if (records.hasEnquiries)
           ListSection(
             title: l10n.navEnquiries,
             empty: l10n.nothingYet,
@@ -916,10 +1068,13 @@ class _HistoryState extends State<_History> {
                 ListTile(
                   key: Key('history-enquiry-${e.id}'),
                   title: Text(e.headline),
+                  // The day they asked (C6), the day it was written when
+                  // that is all there is.
                   subtitle: Text(
                     [
                       shopValue(context, e.status),
-                      if (e.createdAt != null) formatDay(e.createdAt!),
+                      if ((e.askedAt ?? e.createdAt) != null)
+                        formatDay((e.askedAt ?? e.createdAt)!),
                     ].join(' · '),
                   ),
                   trailing: const Icon(SolarIconsOutline.altArrowRight),

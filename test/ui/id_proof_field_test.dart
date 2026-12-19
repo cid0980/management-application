@@ -22,6 +22,7 @@ Future<TextEditingController> _pump(
   WidgetTester tester, {
   String start = '',
   Future<String?> Function()? readCard,
+  Future<String?> Function()? readCardFromGallery,
   void Function(AadhaarDetails)? onScanned,
   String? savedTo,
 }) async {
@@ -40,6 +41,7 @@ Future<TextEditingController> _pump(
             controller: c,
             keyPrefix: 'idp',
             readCard: readCard,
+            readCardFromGallery: readCardFromGallery,
             savedTo: savedTo,
             onScanned: onScanned == null ? null : (d) => onScanned(d),
           ),
@@ -151,6 +153,41 @@ void main() {
     expect(got!.relative, 'Murugan');
     expect(got!.address, contains('12 Gandhi Road'));
     expect(got!.toText(), contains('Date of birth: 12/05/1990'));
+  });
+
+  testWidgets('a card photo can be read from the gallery too', (
+    tester,
+  ) async {
+    var camera = 0;
+    var gallery = 0;
+    AadhaarDetails? got;
+    final c = await _pump(
+      tester,
+      readCard: () async {
+        camera++;
+        return _back;
+      },
+      readCardFromGallery: () async {
+        gallery++;
+        return _front;
+      },
+      onScanned: (d) => got = d,
+    );
+    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp-scan')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp-scan-gallery'))); // front
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp-scan-go'))); // back
+    await tester.pumpAndSettle();
+    expect(gallery, 1);
+    expect(camera, 1);
+    await tester.ensureVisible(find.byKey(const Key('idp-scan-use')));
+    await tester.tap(find.byKey(const Key('idp-scan-use')));
+    await tester.pumpAndSettle();
+    expect(c.text, 'Aadhaar 123456789012');
+    expect(got!.name, 'Rajesh Kumar');
   });
 
   testWidgets('a photo with nothing readable says so and keeps nothing', (

@@ -164,4 +164,13 @@ void main() {
   test('a balance written as a string reads as a number', () {
     expect(Customer.fromMap('a', {'walletBalance': '350'}).walletBalance, 350);
   });
+
+  test('ID photos read back, old records have none, and an empty list is '
+      'written so a removed photo stays removed', () {
+    const c = Customer(id: 'a', name: 'R', idPhotos: ['fs://x/1.jpg']);
+    expect(Customer.fromMap('a', c.toMap()).idPhotos, ['fs://x/1.jpg']);
+    expect(Customer.fromMap('a', const {'name': 'R'}).idPhotos, isEmpty);
+    expect(c.copyWith(idPhotos: const []).toMap()['idPhotos'], isEmpty);
+    expect(c.copyWith(name: 'S').idPhotos, ['fs://x/1.jpg']);
+  });
 }
