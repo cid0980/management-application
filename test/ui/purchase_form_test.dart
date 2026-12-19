@@ -786,9 +786,7 @@ void main() {
       );
       await tester.enterText(number, '');
       await tester.pumpAndSettle();
-      // The kind tapped again is no kind.
-      await tester.tap(find.byKey(const Key('customer-id-type-Aadhaar')));
-      await tester.pumpAndSettle();
+      // An emptied number clears the kind too.
       await tester.tap(
         find.descendant(
           of: find.byType(CustomerForm),

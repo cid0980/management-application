@@ -174,10 +174,13 @@ class _CustomerFormState extends State<CustomerForm>
     // An ID left as it was keeps its kind and number exactly as stored: a
     // kind the list does not have ("Ration card") would otherwise move
     // into the number on every edit.
+    final typed = splitIdProof(_idProof.text, kIdTypes);
     final id =
         old != null && _idProof.text == joinIdProof(old.idType, old.idNumber)
         ? (type: old.idType, number: old.idNumber)
-        : splitIdProof(_idProof.text, kIdTypes);
+        // Changed: a kind with no number is no ID, so emptying the number
+        // clears it (the kind row cannot be tapped off).
+        : (type: typed.number.isEmpty ? '' : typed.type, number: typed.number);
     return Customer(
       id: widget.existing?.id ?? 'new',
       idType: id.type,

@@ -514,7 +514,9 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                   padding: const EdgeInsets.only(top: 8),
                   child: TextButton.icon(
                     key: const Key('shots-gallery'),
-                    onPressed: _busy || _picking ? null : _fromGallery,
+                    // Taps while a photo is being taken or chosen are ignored
+                    // by _fromGallery itself (no silent disabled button).
+                    onPressed: _fromGallery,
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.white,
                       minimumSize: const Size(64, 44),

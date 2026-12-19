@@ -329,8 +329,7 @@ void main() {
       await tester.ensureVisible(number);
       await tester.enterText(number, '');
       await tester.pumpAndSettle();
-      // The kind tapped again is no kind.
-      await _tapKey(tester, 'customer-id-type-Aadhaar');
+      // An emptied number clears the kind too.
       await _tapKey(tester, 'customer-id-details-remove');
       await _save(tester);
 

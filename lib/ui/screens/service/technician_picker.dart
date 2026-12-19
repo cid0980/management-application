@@ -32,7 +32,8 @@ import '../../widgets/shop_ui.dart';
 ///
 /// For a repair, the shop's outside labour people come after the staff
 /// ("Outside: Raju") when [onOutsidePicked] is given: a job done outside has
-/// the outside person as the one on it. "+ New" adds an outside person.
+/// the outside person as the one on it. New outside people are added on the
+/// Outside labour page or in the job's costs.
 class TechnicianPicker extends StatefulWidget {
   const TechnicianPicker({
     super.key,
@@ -194,18 +195,6 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
           : v == _auth?.user?.uid
           ? l10n.technicianMe(byUid[v]!.label)
           : byUid[v]!.label,
-      // "+ New" adds an outside labour person (staff come from the staff
-      // page, not from here).
-      onAdd: onOutside == null
-          ? null
-          : (name) async {
-              final n = name.trim();
-              if (n.isEmpty) return;
-              await settings?.addOption(OptionKind.outsideLabour, n);
-              widget.onPicked('', '');
-              onOutside(n);
-            },
-      addKey: onOutside == null ? null : const Key('technician-outside-add'),
       onPicked: (v) {
         if (v == _typed) return;
         if (v.startsWith(_outside)) {
