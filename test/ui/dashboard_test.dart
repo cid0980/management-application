@@ -11,6 +11,9 @@ import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/domain/enquiries/enquiry.dart';
+import 'package:fm_shop/domain/sales/sale.dart';
+import 'package:fm_shop/domain/sales/sale_item.dart';
+import 'package:fm_shop/domain/common/money.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/ui/screens/dashboard/dashboard_screen.dart';
 import 'package:fm_shop/ui/theme/app_theme.dart';
@@ -48,6 +51,9 @@ Future<void> _pump(
   bool refuseSales = false,
   List<ServiceOrder> orders = const [],
   bool isAdmin = true,
+  List<Sale> sales = const [],
+  bool settle = true,
+  bool noMotion = false,
 }) async {
   tester.view.physicalSize = const Size(600, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -70,7 +76,7 @@ Future<void> _pump(
           customers: customerStore,
         )
       : InMemorySalesStore(
-          seed: const [],
+          seed: sales,
           stock: stock,
           products: productStore,
           customers: customerStore,
@@ -101,12 +107,29 @@ Future<void> _pump(
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
+        builder: (context, page) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: noMotion),
+          child: page!,
+        ),
         home: const Scaffold(body: DashboardScreen()),
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
+
+/// One bill of ₹12,345.50, paid by UPI today.
+List<Sale> _oneBill() => [
+  Sale(
+    id: 's1',
+    invoiceNumber: 'INV-1',
+    items: const [SaleItem(description: 'Phone', unitPrice: 12345.5)],
+    paymentMethod: 'UPI',
+    amountPaid: 12345.5,
+    status: SaleStatus.completed,
+    completedAt: DateTime.now(),
+  ),
+];
 
 void main() {
   testWidgets('what customers still owe on repairs is on the Home dues card', (
@@ -280,6 +303,48 @@ void main() {
     await _pump(tester);
 
     expect(find.text('Nothing here right now'), findsOneWidget);
+  });
+
+  testWidgets("today's sales run up from 0 and stop on the exact amount", (
+    tester,
+  ) async {
+    final exact = rupees(12345.5);
+    await _pump(tester, sales: _oneBill(), settle: false);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(exact), findsNothing);
+    await tester.pumpAndSettle();
+    // The amount and UPI.
+    expect(find.text(exact), findsNWidgets(2));
+  });
+
+  testWidgets("today's sales run up again when a page over Home is closed", (
+    tester,
+  ) async {
+    final exact = rupees(12345.5);
+    await _pump(tester, sales: _oneBill());
+    final home = tester.state<NavigatorState>(find.byType(Navigator).first);
+    home.push(MaterialPageRoute<void>(builder: (_) => const Text('a page')));
+    await tester.pumpAndSettle();
+    home.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(exact), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text(exact), findsNWidgets(2));
+
+    // Scrolled off and back on: still there, no second run.
+    await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -50));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(exact), findsNWidgets(2));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a phone set to no motion gets the amount at once', (
+    tester,
+  ) async {
+    await _pump(tester, sales: _oneBill(), settle: false, noMotion: true);
+    await tester.pump();
+    expect(find.text(rupees(12345.5)), findsNWidgets(2));
   });
 
   testWidgets('the eye hides every amount on the sales card', (tester) async {

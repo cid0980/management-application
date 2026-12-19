@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../theme/forest.dart';
 import '../theme/green_white.dart';
 import '../tour/app_tour.dart';
+import 'barcode_scan.dart';
 import 'shop_ui.dart' show SearchMemory;
 
 /// THE FOREST TOP OF A TAB (Mobiles, Repairs, Sales)
@@ -274,7 +275,7 @@ class _TabHeaderState extends State<TabHeader> {
                             key: const Key('tab-scan'),
                             customBorder: const CircleBorder(),
                             onTap:
-                                widget.onScan ?? () => context.go('/scanner'),
+                                widget.onScan ?? () => scanAndLookUp(context),
                             child: SizedBox(
                               width: 36,
                               height: 36,

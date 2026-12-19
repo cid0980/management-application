@@ -34,7 +34,11 @@ import '../../widgets/barcode_scan.dart';
 /// permission that is not always there. Someone holding a label can always
 /// read the number out.
 class ScannerScreen extends StatefulWidget {
-  const ScannerScreen({super.key});
+  const ScannerScreen({super.key, this.code});
+
+  /// A code the camera has already read (Home's scan button): looked up as
+  /// soon as the page opens.
+  final String? code;
 
   @override
   State<ScannerScreen> createState() => _ScannerScreenState();
@@ -56,6 +60,17 @@ class _ScannerScreenState extends State<ScannerScreen> {
   /// The longest a look-up waits on the server before answering from what
   /// is on the phone.
   static const _patience = Duration(seconds: 8);
+
+  @override
+  void initState() {
+    super.initState();
+    final read = widget.code?.trim() ?? '';
+    if (read.isEmpty) return;
+    _code.text = read;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scan();
+    });
+  }
 
   @override
   void dispose() {
@@ -170,7 +185,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
           key: const Key('scan-code'),
           controller: _code,
           keyboardType: TextInputType.number,
-          autofocus: true,
+          // Already read by the camera: no keyboard over the answer.
+          autofocus: (widget.code ?? '').trim().isEmpty,
           decoration: InputDecoration(
             labelText: context.l10n.labelNumberOrImei,
             helperText: context.l10n.labelIsFiveDigits,

@@ -41,6 +41,88 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final _query = TextEditingController(text: SearchMemory.read('global'));
 
+  @override
+  void initState() {
+    super.initState();
+    // Open a result and come back: the words are still here.
+    _query.addListener(() => SearchMemory.write('global', _query.text));
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final q = _query.text;
+    return Scaffold(
+      // Under the shell's own top bar: the box sits in a navy block, white,
+      // the same shape as Home's search.
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        toolbarHeight: 72,
+        titleSpacing: 16,
+        title: TextField(
+          key: const Key('global-search'),
+          controller: _query,
+          autofocus: true,
+          textInputAction: TextInputAction.search,
+          style: Theme.of(context).textTheme.bodyLarge,
+          decoration: InputDecoration(
+            hintText: l10n.searchEverythingHint,
+            prefixIcon: const Icon(SolarIconsOutline.magnifier),
+            suffixIcon: q.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: l10n.clear,
+                    icon: const Icon(SolarIconsOutline.closeCircle),
+                    onPressed: () => setState(_query.clear),
+                  ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+      ),
+      body: SearchResults(query: q),
+    );
+  }
+}
+
+/// What [query] finds, under a search box: the Search page's own and Home's,
+/// so both find the same things. With nothing typed, the records opened
+/// lately.
+class SearchResults extends StatefulWidget {
+  const SearchResults({
+    super.key,
+    required this.query,
+    this.padding = const EdgeInsets.only(bottom: 24),
+  });
+
+  final String query;
+
+  /// Round the list, so its last row clears what floats over it.
+  final EdgeInsets padding;
+
+  @override
+  State<SearchResults> createState() => _SearchResultsState();
+}
+
+class _SearchResultsState extends State<SearchResults> {
   /// Records outside the live lists, found on the server for a job number,
   /// bill number, phone number or IMEI nothing on the phone matched.
   List<ServiceOrder> _olderOrders = const [];
@@ -97,19 +179,6 @@ class _SearchScreenState extends State<SearchScreen> {
         });
   }
 
-  @override
-  void initState() {
-    super.initState();
-    // Open a result and come back: the words are still here.
-    _query.addListener(() => SearchMemory.write('global', _query.text));
-  }
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
-
   static T? _maybe<T>(BuildContext context, {bool listen = true}) {
     try {
       return Provider.of<T>(context, listen: listen);
@@ -121,7 +190,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final q = _query.text;
+    final q = widget.query;
     final groups = searchEverything(
       q,
       orders: mergedById([
@@ -149,115 +218,75 @@ class _SearchScreenState extends State<SearchScreen> {
     // keeps. Ask the server, once per query.
     if (groups.isEmpty && _worthAsking(q) && _askedFor != q) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _query.text == q) _askServer(q);
+        if (mounted && widget.query == q) _askServer(q);
       });
     }
-    return Scaffold(
-      // Under the shell's own top bar: the box sits in a navy block, white,
-      // the same shape as Home's search.
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        toolbarHeight: 72,
-        titleSpacing: 16,
-        title: TextField(
-          key: const Key('global-search'),
-          controller: _query,
-          autofocus: true,
-          textInputAction: TextInputAction.search,
-          style: Theme.of(context).textTheme.bodyLarge,
-          decoration: InputDecoration(
-            hintText: l10n.searchEverythingHint,
-            prefixIcon: const Icon(SolarIconsOutline.magnifier),
-            suffixIcon: q.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: l10n.clear,
-                    icon: const Icon(SolarIconsOutline.closeCircle),
-                    onPressed: () => setState(_query.clear),
+    return q.trim().isEmpty
+        ? _Recent(
+            hits: recentHits(
+              _maybe<RecentRecords>(context)?.routes ?? const [],
+              orders: _maybe<ServiceRepository>(context)?.orders ?? const [],
+              devices:
+                  _maybe<SecondHandRepository>(context)?.devices ?? const [],
+              sales: _maybe<SalesRepository>(context)?.sales ?? const [],
+              customers:
+                  _maybe<CustomerRepository>(context)?.customers ?? const [],
+              products:
+                  _maybe<ProductRepository>(context)?.products ?? const [],
+              enquiries:
+                  _maybe<EnquiryRepository>(context)?.enquiries ?? const [],
+            ),
+            padding: widget.padding,
+            onClear: () =>
+                _maybe<RecentRecords>(context, listen: false)?.clear(),
+          )
+        : groups.isEmpty && pages.isEmpty && _asking
+        ? LoadingWords(first: context.l10n.loadingSearch)
+        : groups.isEmpty && pages.isEmpty
+        ? EmptyState(
+            icon: SolarIconsOutline.magnifier,
+            title: l10n.noMatchFor(q),
+          )
+        : ListView(
+            padding: widget.padding,
+            children: riseEach([
+              if (pages.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Text(
+                    l10n.searchPages,
+                    style: Theme.of(context).textTheme.titleSmall,
                   ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-      ),
-      body: q.trim().isEmpty
-          ? _Recent(
-              hits: recentHits(
-                _maybe<RecentRecords>(context)?.routes ?? const [],
-                orders: _maybe<ServiceRepository>(context)?.orders ?? const [],
-                devices:
-                    _maybe<SecondHandRepository>(context)?.devices ?? const [],
-                sales: _maybe<SalesRepository>(context)?.sales ?? const [],
-                customers:
-                    _maybe<CustomerRepository>(context)?.customers ?? const [],
-                products:
-                    _maybe<ProductRepository>(context)?.products ?? const [],
-                enquiries:
-                    _maybe<EnquiryRepository>(context)?.enquiries ?? const [],
-              ),
-              onClear: () =>
-                  _maybe<RecentRecords>(context, listen: false)?.clear(),
-            )
-          : groups.isEmpty && pages.isEmpty && _asking
-          ? LoadingWords(first: context.l10n.loadingSearch)
-          : groups.isEmpty && pages.isEmpty
-          ? EmptyState(
-              icon: SolarIconsOutline.magnifier,
-              title: l10n.noMatchFor(q),
-            )
-          : ListView(
-              padding: const EdgeInsets.only(bottom: 24),
-              children: riseEach([
-                if (pages.isNotEmpty) ...[
+                ),
+                for (final (title, icon, route) in pages)
+                  ListTile(
+                    key: Key('page-$route'),
+                    leading: Icon(icon),
+                    title: Text(title),
+                    trailing: const Icon(SolarIconsOutline.altArrowRight),
+                    onTap: () => openPage(context, route),
+                  ),
+              ],
+              for (final g in groups) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Text(
+                    '${kindLabel(l10n, g.kind)} · ${g.total}',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+                for (final h in g.hits) _HitTile(h),
+                if (g.more > 0)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                      l10n.searchPages,
-                      style: Theme.of(context).textTheme.titleSmall,
+                      l10n.searchMore(g.more),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
-                  for (final (title, icon, route) in pages)
-                    ListTile(
-                      key: Key('page-$route'),
-                      leading: Icon(icon),
-                      title: Text(title),
-                      trailing: const Icon(SolarIconsOutline.altArrowRight),
-                      onTap: () => openPage(context, route),
-                    ),
-                ],
-                for (final g in groups) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text(
-                      '${kindLabel(l10n, g.kind)} · ${g.total}',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ),
-                  for (final h in g.hits) _HitTile(h),
-                  if (g.more > 0)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        l10n.searchMore(g.more),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                ],
-              ]),
-            ),
-    );
+              ],
+            ]),
+          );
   }
 
   /// Pages whose name (in the phone's language or English) or usual words
@@ -353,7 +382,7 @@ class _HitTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     key: Key('$prefix-${hit.kind.name}-${hit.id}'),
-    leading: Icon(_SearchScreenState.kindIcon(hit.kind)),
+    leading: Icon(_SearchResultsState.kindIcon(hit.kind)),
     title: Text(hit.title),
     subtitle: Text(hit.subtitle),
     trailing: hit.exact
@@ -367,10 +396,15 @@ class _HitTile extends StatelessWidget {
 /// Before anything is typed: the records opened lately, or what Search does
 /// when there are none yet.
 class _Recent extends StatelessWidget {
-  const _Recent({required this.hits, required this.onClear});
+  const _Recent({
+    required this.hits,
+    required this.onClear,
+    required this.padding,
+  });
 
   final List<SearchHit> hits;
   final VoidCallback onClear;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -384,7 +418,7 @@ class _Recent extends StatelessWidget {
     }
     return ListView(
       key: const Key('recent-list'),
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: padding,
       children: riseEach([
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),

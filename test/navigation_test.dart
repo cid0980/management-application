@@ -15,6 +15,7 @@ import 'chips.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/ui/widgets/barcode_scan.dart';
 import 'package:fm_shop/ui/widgets/issue_picker.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart' show ReportPeriod;
 import 'package:fm_shop/data/file_out.dart';
@@ -1012,32 +1013,42 @@ void main() {
     expect(locationOf(router), '/service');
   });
 
-  testWidgets('a page opened from Home goes back to Home, not to More', (
-    tester,
-  ) async {
-    final auth = AuthState();
-    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
-    final router = await pumpApp(tester, auth);
-    await reveal(tester, find.byKey(const Key('home-scan')));
-    await tester.tap(find.byKey(const Key('home-scan')));
-    await tester.pumpAndSettle();
-    expect(locationOf(router), '/scanner');
-    await reveal(tester, find.byType(BackButton));
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    expect(locationOf(router), '/dashboard');
-  });
+  group('the scan button in the Home search box', () {
+    tearDown(() => debugScanOneBarcode = null);
 
-  testWidgets('the scan button in the Home search box opens the scanner', (
-    tester,
-  ) async {
-    final auth = AuthState();
-    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
-    final router = await pumpApp(tester, auth);
-    await reveal(tester, find.byKey(const Key('home-scan')));
-    await tester.tap(find.byKey(const Key('home-scan')));
-    await tester.pumpAndSettle();
-    expect(locationOf(router), '/scanner');
+    testWidgets('opens the camera at once; what it reads is looked up, and '
+        'Back is Home', (tester) async {
+      debugScanOneBarcode = () async => '354879104523681';
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      await reveal(tester, find.byKey(const Key('home-scan')));
+      await tester.tap(find.byKey(const Key('home-scan')));
+      await tester.pumpAndSettle();
+      expect(locationOf(router), '/scanner');
+      // The answer is there without another tap.
+      expect(find.byKey(const Key('scan-intake-service')), findsOneWidget);
+      await reveal(tester, find.byType(BackButton));
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(locationOf(router), '/dashboard');
+    });
+
+    testWidgets('camera closed without a code: still on Home', (tester) async {
+      var opened = 0;
+      debugScanOneBarcode = () async {
+        opened++;
+        return null;
+      };
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      await reveal(tester, find.byKey(const Key('home-scan')));
+      await tester.tap(find.byKey(const Key('home-scan')));
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+      expect(locationOf(router), '/dashboard');
+    });
   });
 
   group('a Home tile opens its list on the tab it counts', () {
@@ -1073,20 +1084,24 @@ void main() {
     });
   });
 
-  testWidgets('the Home search box finds a record and opens it', (
+  testWidgets('the Home search box finds a record on Home and opens it', (
     tester,
   ) async {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     final router = await pumpApp(tester, auth);
-    await reveal(tester, find.byKey(const Key('home-search')));
-    await tester.tap(find.byKey(const Key('home-search')));
+    final box = find.byKey(const Key('home-search-field'));
+    await reveal(tester, box);
+    await tester.tap(box);
     await tester.pumpAndSettle();
-    expect(locationOf(router), '/search');
+    // No other page: the results are under the box, the keyboard still on it.
+    expect(locationOf(router), '/dashboard');
+    expect(find.byKey(const Key('home-search-results')), findsOneWidget);
+    expect(find.byKey(const Key('home-today')), findsNothing);
+    expect(tester.testTextInput.isVisible, isTrue);
 
     // The seeded customer book has Ramesh K on 9876543210.
-    await reveal(tester, find.byKey(const Key('global-search')));
-    await tester.enterText(find.byKey(const Key('global-search')), 'ramesh');
+    await tester.enterText(box, 'ramesh');
     await tester.pumpAndSettle();
     final hit = find.byKey(const Key('hit-customer-c-1'));
     expect(hit, findsOneWidget);
@@ -1094,6 +1109,34 @@ void main() {
     await tester.tap(hit);
     await tester.pumpAndSettle();
     expect(locationOf(router), '/customers/c-1');
+
+    // Back: the words and what they found are still there.
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/dashboard');
+    expect(hit, findsOneWidget);
+
+    // The phone's Back ends the search, not the app.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-search-results')), findsNothing);
+    expect(find.byKey(const Key('home-today')), findsOneWidget);
+    expect(tester.widget<TextField>(box).controller!.text, isEmpty);
+  });
+
+  testWidgets('the close button in the Home search box brings Home back', (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    await pumpApp(tester, auth);
+    await reveal(tester, find.byKey(const Key('home-search-field')));
+    await tester.tap(find.byKey(const Key('home-search-field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-search-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('home-today')), findsOneWidget);
+    expect(find.byKey(const Key('home-search-close')), findsNothing);
   });
 
   testWidgets('Search finds pages too: "exp" opens Expenses, "gst" Settings', (

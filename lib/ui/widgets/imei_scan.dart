@@ -12,7 +12,7 @@ import '../../domain/inventory/text_codes.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
 import 'busy.dart';
-import 'input_sheet.dart';
+import 'scan_camera.dart';
 import '../theme/app_theme.dart';
 
 /// SCANNING AN IMEI
@@ -32,9 +32,9 @@ import '../theme/app_theme.dart';
 /// box had two. Null when closed without one. Shared by the small camera
 /// button beside an IMEI box and the big "Scan IMEI" card at the top of a form.
 Future<(String, String?)?> scanImeiPair(BuildContext context, {String? hint}) =>
-    showInputSheet<(String, String?)>(
-      context: context,
-      builder: (_) => _ImeiScanDialog(hint: hint),
+    openScanCamera<(String, String?)>(
+      context,
+      (_) => _ImeiScanDialog(hint: hint),
     );
 
 class ImeiScanButton extends StatelessWidget {
@@ -163,59 +163,17 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
         ? l10n.imeiScanSecond
         : l10n.imeiScanBoth;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: Column(
+    // Full screen like every scan (owner, 2026-12-19), the two numbers and
+    // the buttons on white under the picture.
+    return ScanCamera(
+      controller: _controller,
+      onDetect: _onDetect,
+      noCamera: l10n.imeiScanNoCamera,
+      title: l10n.imeiScanTitle,
+      panel: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetTitle(title: Text(l10n.imeiScanTitle)),
-          const SizedBox(height: 14),
-          // Scan B (owner's pick, 2026-12-08): the camera framed in lime
-          // corners with a line across, the torch in its corner.
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: SizedBox(
-              height: 240,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  MobileScanner(
-                    controller: _controller,
-                    onDetect: _onDetect,
-                    errorBuilder: (context, error) => ColoredBox(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Text(
-                            l10n.imeiScanNoCamera,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const IgnorePointer(child: _ScanFrame()),
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: IconButton.filled(
-                      key: const Key('imei-torch'),
-                      tooltip: l10n.scanTorch,
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.black54,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () => _controller.toggleTorch(),
-                      icon: const Icon(SolarIconsOutline.flashlightOn),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
           // The two numbers a phone can have: green when read, dashed while
           // still to come.
           Row(
@@ -403,52 +361,6 @@ class _ImeiSlot extends StatelessWidget {
   }
 }
 
-/// Lime corners round the middle of the camera, and the line across.
-class _ScanFrame extends StatelessWidget {
-  const _ScanFrame();
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(painter: _ScanFramePainter());
-}
-
-class _ScanFramePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    const lime = Color(0xFF9FE870);
-    final r = Rect.fromCenter(
-      center: size.center(Offset.zero),
-      width: size.width * 0.82,
-      height: size.height * 0.56,
-    );
-    final p = Paint()
-      ..color = lime
-      ..strokeWidth = 4
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    const k = 24.0;
-    for (final (corner, dx, dy) in [
-      (r.topLeft, 1.0, 1.0),
-      (r.topRight, -1.0, 1.0),
-      (r.bottomLeft, 1.0, -1.0),
-      (r.bottomRight, -1.0, -1.0),
-    ]) {
-      canvas.drawLine(corner, corner + Offset(k * dx, 0), p);
-      canvas.drawLine(corner, corner + Offset(0, k * dy), p);
-    }
-    canvas.drawLine(
-      Offset(r.left - 8, r.center.dy),
-      Offset(r.right + 8, r.center.dy),
-      Paint()
-        ..color = lime
-        ..strokeWidth = 2,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ScanFramePainter old) => false;
-}
-
 /// SCANNING A SERIAL NUMBER
 ///
 /// The serial is printed as a barcode on the box label (next to "Serial No."
@@ -467,9 +379,9 @@ class SerialScanButton extends StatelessWidget {
   final bool apple;
 
   Future<void> _scan(BuildContext context) async {
-    final serial = await showInputSheet<String>(
-      context: context,
-      builder: (_) => _SerialScanDialog(apple: apple),
+    final serial = await openScanCamera<String>(
+      context,
+      (_) => _SerialScanDialog(apple: apple),
     );
     if (serial == null) return;
     onScanned(serial);
@@ -569,117 +481,80 @@ class _SerialScanDialogState extends State<_SerialScanDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    return ScanCamera(
+      controller: _controller,
+      onDetect: _onDetect,
+      noCamera: l10n.serialScanNoCamera,
+      title: l10n.serialScanTitle,
+      panel: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final c in _choices)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: OutlinedButton(
+                key: Key('serial-choice-$c'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(44),
+                ),
+                onPressed: () => setState(() {
+                  _serial = c;
+                  _choices = const [];
+                  _note = null;
+                }),
+                child: Text(c, style: theme.textTheme.titleSmall),
+              ),
+            ),
+          if (_serial == null)
+            Text(l10n.serialScanPoint, style: theme.textTheme.bodyMedium)
+          else
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    l10n.serialScanTitle,
-                    style: theme.textTheme.titleMedium,
+                    '${l10n.serial}   $_serial',
+                    style: theme.textTheme.titleSmall,
                   ),
                 ),
-                IconButton(
-                  tooltip: l10n.cancel,
-                  icon: const Icon(SolarIconsOutline.closeCircle),
-                  onPressed: () => Navigator.of(context).pop(),
+                TextButton(
+                  onPressed: () => setState(() => _serial = null),
+                  child: Text(l10n.serialScanAgain),
                 ),
               ],
             ),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: SizedBox(
-                height: 240,
-                child: MobileScanner(
-                  controller: _controller,
-                  onDetect: _onDetect,
-                  errorBuilder: (context, error) => ColoredBox(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          l10n.serialScanNoCamera,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            for (final c in _choices)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: OutlinedButton(
-                  key: Key('serial-choice-$c'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  onPressed: () => setState(() {
-                    _serial = c;
-                    _choices = const [];
-                    _note = null;
-                  }),
-                  child: Text(c, style: theme.textTheme.titleSmall),
-                ),
-              ),
-            if (_serial == null)
-              Text(l10n.serialScanPoint, style: theme.textTheme.bodyMedium)
-            else
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${l10n.serial}   $_serial',
-                      style: theme.textTheme.titleSmall,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => setState(() => _serial = null),
-                    child: Text(l10n.serialScanAgain),
-                  ),
-                ],
-              ),
-            if (_note != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _note!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
-              ),
-            ],
-            if (canReadText)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: const Key('read-text'),
-                  onPressed: _readText,
-                  icon: const Icon(SolarIconsOutline.text),
-                  label: Text(l10n.readNumbersButton),
-                ),
-              ),
+          if (_note != null) ...[
             const SizedBox(height: 8),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                shape: const StadiumBorder(),
+            Text(
+              _note!,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
               ),
-              onPressed: _serial == null
-                  ? null
-                  : () => Navigator.of(context).pop(_serial),
-              icon: const Icon(SolarIconsOutline.checkCircle),
-              label: Text(l10n.imeiScanDone),
             ),
           ],
-        ),
+          if (canReadText)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('read-text'),
+                onPressed: _readText,
+                icon: const Icon(SolarIconsOutline.text),
+                label: Text(l10n.readNumbersButton),
+              ),
+            ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              shape: const StadiumBorder(),
+            ),
+            onPressed: _serial == null
+                ? null
+                : () => Navigator.of(context).pop(_serial),
+            icon: const Icon(SolarIconsOutline.checkCircle),
+            label: Text(l10n.imeiScanDone),
+          ),
+        ],
       ),
     );
   }

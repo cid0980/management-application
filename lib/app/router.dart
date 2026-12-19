@@ -262,7 +262,7 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/scanner',
             pageBuilder: (_, s) =>
-                _page(s, const ScannerScreen()),
+                _page(s, ScannerScreen(code: s.uri.queryParameters['code'])),
           ),
           // Each phone's own printer; not under /admin, so staff can open it.
           GoRoute(

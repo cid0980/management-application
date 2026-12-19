@@ -37,10 +37,13 @@ import '../../../domain/expenses/expense.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/forest.dart';
 import '../../theme/green_white.dart';
+import '../../widgets/count_up.dart';
 import '../../widgets/shop_ui.dart' show groupsByCount;
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/service/repair_dues.dart';
 import '../../../l10n/value_labels.dart';
+import '../../widgets/barcode_scan.dart';
+import '../search/search_screen.dart' show SearchResults;
 import '../enquiries/enquiry_form_sheet.dart';
 import '../sales/sale_form_sheet.dart';
 import '../second_hand/second_hand_form_sheet.dart';
@@ -73,6 +76,54 @@ class _DashboardScreenState extends State<DashboardScreen> {
   /// The eye on the till card: amounts shown as dots, for a counter a
   /// customer can see.
   bool _hideMoney = false;
+
+  /// The search box works where it is (owner, 2026-12-19): a tap on it puts
+  /// the results in place of the rest of Home, the close button or the
+  /// phone's Back brings Home again.
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+  bool _searching = false;
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocus.addListener(() {
+      if (_searchFocus.hasFocus && !_searching) {
+        setState(() => _searching = true);
+        // The box to the top, the results under it.
+        if (_scroll.hasClients) _scroll.jumpTo(0);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _searchFocus.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _endSearch() {
+    _searchFocus.unfocus();
+    _search.clear();
+    if (_searching) setState(() => _searching = false);
+  }
+
+  /// The sales box's numbers run up once on each visit to Home: when it is
+  /// opened, and when a page that covered it is closed. Not on a scroll.
+  CountUpMemory _numbers = CountUpMemory();
+  bool _covered = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Off while another page is on top of Home; a sheet leaves it on.
+    final covered = !TickerMode.valuesOf(context).enabled;
+    if (_covered && !covered) _numbers = CountUpMemory();
+    _covered = covered;
+  }
 
   /// Home's sales card turned over to this month (staff: today's work).
 
@@ -177,210 +228,315 @@ class _DashboardScreenState extends State<DashboardScreen> {
           e,
     ]..sort((a, b) => a.followUpAt!.compareTo(b.followUpAt!));
 
+    final top = _TopBar(
+      shopName: auth.shopName ?? l10n.appTitle,
+      initials: auth.user?.initials ?? '?',
+      now: now,
+      search: _search,
+      searchFocus: _searchFocus,
+      searching: _searching,
+      onEndSearch: _endSearch,
+      onScan: () => scanAndLookUp(context),
+    );
     // The white header runs up under the clock: it and the battery are
     // drawn dark.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(
-        statusBarColor: Colors.transparent,
-      ),
-      child: ColoredBox(
-        color: GreenWhite.page,
-        // Lines as tall as the board's (Inter's own 1.21), not Material's
-        // roomier 1.43: each repair row was ~11 dp taller than drawn.
-        child: DefaultTextStyle.merge(
-          style: const TextStyle(height: 1.21),
-          child: SafeArea(
-            bottom: false,
-            child: ListView(
-              // The page runs on under the floating dock: room under the last
-              // row for the dock and the + that stands above it.
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom + 120,
-              ),
-              children: [
-                // The shop, the search box and today's sales, on white like the
-                // top of Mobiles, Repairs and Sales (owner, 2026-12-19; a dark
-                // forest block before).
-                Container(
-                  key: const Key('home-header'),
-                  color: GreenWhite.page,
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _TopBar(
-                        shopName: auth.shopName ?? l10n.appTitle,
-                        initials: auth.user?.initials ?? '?',
-                        now: now,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
-                        child: KeyedSubtree(
-                          key: const Key('home-today'),
-                          child: _TillCard(
-                            key: const Key('home-today-front'),
-                            takings: board.takings,
-                            bills: board.bills,
-                            repairs: repairTakingsOn(orders.orders, now),
-                            split: split,
-                            spent: _spentToday(context, now),
-                            hidden: _hideMoney,
-                            onToggleHidden: () =>
-                                setState(() => _hideMoney = !_hideMoney),
-                            // The owner's way into today's full figures.
-                            onOpen: auth.isAdmin
-                                ? () =>
-                                      openPage(context, '/reports?period=today')
-                                : null,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: riseEach([
-                      // Punch in / out first, under its own heading, when the
-                      // shop has attendance on (draws nothing otherwise).
-                      const PunchCard(),
-                      // The owner's "get your shop ready" list, until done.
-                      if (auth.isAdmin) SetupCard(shopId: auth.shopId),
-                      _Heading(
-                        l10n.tabRepairs,
-                        action: _AllLink(
-                          key: const Key('home-all-repairs'),
-                          label: l10n.homeAllCount(
-                            (board.tile(BoardTile.pendingOrders).value ?? 0)
-                                .toInt(),
-                          ),
-                          onTap: () => context.go('/service'),
-                        ),
-                      ),
-                      if (orders.error != null)
-                        _Unreadable(message: orders.error!)
-                      else
-                        KeyedSubtree(
-                          key: const Key('home-queue'),
-                          child: _RepairsCard(
-                            late: queues[BenchKind.late]!,
-                            due: queues[BenchKind.dueToday]!,
-                            now: now,
-                            shown: _cards,
-                          ),
-                        ),
-                      if (queues[BenchKind.ready]!.isNotEmpty) ...[
-                        _Heading(
-                          l10n.homeReadyCount(queues[BenchKind.ready]!.length),
-                          action: _AllLink(
-                            key: const Key('home-all-ready'),
-                            // The count is in the heading already (board).
-                            label: l10n.all,
-                            onTap: () => context.go(
-                              kBoardTileRoutes[BoardTile.readyForPickup]!,
-                            ),
-                          ),
-                        ),
-                        _WhiteCard(
-                          key: const Key('home-ready'),
-                          children: [
-                            for (final (i, o)
-                                in queues[BenchKind.ready]!
-                                    .take(_cards)
-                                    .indexed)
-                              SwipeContactRow(
-                                key: Key('home-ready-${o.id}'),
-                                title: o.device.isEmpty ? o.title : o.device,
-                                subtitle: _whoAndWhen(
-                                  context,
-                                  o.customerName.trim().isEmpty
-                                      ? o.customerPhone
-                                      : o.customerName.trim(),
-                                  l10n.homeReadySince(
-                                    _when(
-                                      context,
-                                      o.completedAt ?? o.updatedAt,
+    return PopScope(
+      canPop: !_searching,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _endSearch();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+        ),
+        child: ColoredBox(
+          color: GreenWhite.page,
+          // Lines as tall as the board's (Inter's own 1.21), not Material's
+          // roomier 1.43: each repair row was ~11 dp taller than drawn.
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(height: 1.21),
+            child: SafeArea(
+              bottom: false,
+              // The box stays the same widget in the same place while the page
+              // under it changes: moved, it lost the keyboard in a browser.
+              child: CustomScrollView(
+                controller: _scroll,
+                physics: _searching
+                    ? const NeverScrollableScrollPhysics()
+                    : null,
+                slivers: [
+                  SliverToBoxAdapter(
+                    // The shop, the search box and today's sales, on white
+                    // like the top of Mobiles, Repairs and Sales (owner,
+                    // 2026-12-19; a dark forest block before).
+                    child: Container(
+                      key: const Key('home-header'),
+                      color: GreenWhite.page,
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          top,
+                          if (!_searching)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                              ),
+                              // Today's sales in a black box, so the first thing to
+                              // read stands out from the white cards under it
+                              // (owner's pick C, 2026-12-19).
+                              child: Material(
+                                key: const Key('home-today'),
+                                color: GreenWhite.night,
+                                textStyle: DefaultTextStyle.of(context).style,
+                                borderRadius: BorderRadius.circular(18),
+                                clipBehavior: Clip.antiAlias,
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    12,
+                                    16,
+                                    14,
+                                  ),
+                                  child: _TillCard(
+                                    key: const Key('home-today-front'),
+                                    memory: _numbers,
+                                    shop: auth.shopId ?? '',
+                                    takings: board.takings,
+                                    bills: board.bills,
+                                    repairs: repairTakingsOn(
+                                      orders.orders,
+                                      now,
                                     ),
+                                    split: split,
+                                    spent: _spentToday(context, now),
+                                    hidden: _hideMoney,
+                                    onToggleHidden: () => setState(
+                                      () => _hideMoney = !_hideMoney,
+                                    ),
+                                    // The owner's way into today's full figures.
+                                    onOpen: auth.isAdmin
+                                        ? () => openPage(
+                                            context,
+                                            '/reports?period=today',
+                                          )
+                                        : null,
                                   ),
                                 ),
-                                phone: o.customerPhone,
-                                message: l10n.homeReadyMessage(
-                                  o.device.isEmpty ? o.title : o.device,
-                                ),
-                                divider:
-                                    i <
-                                    math.min(
-                                          _cards,
-                                          queues[BenchKind.ready]!.length,
-                                        ) -
-                                        1,
-                                onTap: () =>
-                                    openPage(context, '/service/${o.id}'),
                               ),
-                          ],
-                        ),
-                      ],
-                      if (callBacks.isNotEmpty) ...[
-                        _Heading(
-                          l10n.homeCallBacksCount(callBacks.length),
-                          action: _AllLink(
-                            key: const Key('home-all-callbacks'),
-                            label: l10n.all,
-                            onTap: () => context.go(
-                              kBoardTileRoutes[BoardTile.openEnquiries]!,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_searching)
+                    SliverFillRemaining(
+                      child: Material(
+                        key: const Key('home-search-results'),
+                        color: GreenWhite.page,
+                        child: ValueListenableBuilder(
+                          valueListenable: _search,
+                          builder: (context, words, _) => SearchResults(
+                            query: words.text,
+                            padding: EdgeInsets.only(
+                              // The dock and the + are gone under a keyboard.
+                              bottom:
+                                  MediaQuery.viewInsetsOf(context).bottom > 0
+                                  ? 24
+                                  : MediaQuery.paddingOf(context).bottom + 120,
                             ),
                           ),
                         ),
-                        _WhiteCard(
-                          key: const Key('home-callbacks'),
-                          children: [
-                            for (final (i, e) in callBacks.take(_cards).indexed)
-                              SwipeContactRow(
-                                key: Key('home-callback-${e.id}'),
-                                title: e.customerName.trim().isEmpty
-                                    ? e.customerPhone
-                                    : e.customerName.trim(),
-                                subtitle: _whoAndWhen(
-                                  context,
-                                  _shortModel(e.brand, e.model).isEmpty
-                                      ? e.question.trim()
-                                      : l10n.homeWants(
-                                          _shortModel(e.brand, e.model),
-                                        ),
-                                  isSameDay(e.followUpAt!, now)
-                                      ? l10n.homeCallAt(
-                                          formatTime12(e.followUpAt!),
-                                        )
-                                      : l10n.homeCallSince(
-                                          _when(context, e.followUpAt),
-                                        ),
-                                ),
-                                phone: e.customerPhone,
-                                divider:
-                                    i < math.min(_cards, callBacks.length) - 1,
-                                onTap: () =>
-                                    openPage(context, '/enquiries/${e.id}'),
-                              ),
-                          ],
-                        ),
-                      ],
-                      _Heading(l10n.homeAlsoToday),
-                      _BoardRows(
-                        board: board,
-                        dues: dues,
-                        repairDues: repairDues,
-                        sellerOwed: sellerOwed,
-                        supplierOwed: supplierOwed,
-                        asked: asked,
-                        extra: extra,
-                        hidden: _hideMoney,
                       ),
-                    ]),
-                  ),
-                ),
-              ],
+                    )
+                  else
+                    SliverPadding(
+                      // The page runs on under the floating dock: room under the
+                      // last row for the dock and the + that stands above it.
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.paddingOf(context).bottom + 120,
+                      ),
+                      sliver: SliverList.list(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: riseEach([
+                                // Punch in / out first, under its own heading, when the
+                                // shop has attendance on (draws nothing otherwise).
+                                const PunchCard(),
+                                // The owner's "get your shop ready" list, until done.
+                                if (auth.isAdmin)
+                                  SetupCard(shopId: auth.shopId),
+                                _Heading(
+                                  l10n.tabRepairs,
+                                  action: _AllLink(
+                                    key: const Key('home-all-repairs'),
+                                    label: l10n.homeAllCount(
+                                      (board
+                                                  .tile(BoardTile.pendingOrders)
+                                                  .value ??
+                                              0)
+                                          .toInt(),
+                                    ),
+                                    onTap: () => context.go('/service'),
+                                  ),
+                                ),
+                                if (orders.error != null)
+                                  _Unreadable(message: orders.error!)
+                                else
+                                  KeyedSubtree(
+                                    key: const Key('home-queue'),
+                                    child: _RepairsCard(
+                                      late: queues[BenchKind.late]!,
+                                      due: queues[BenchKind.dueToday]!,
+                                      now: now,
+                                      shown: _cards,
+                                    ),
+                                  ),
+                                if (queues[BenchKind.ready]!.isNotEmpty) ...[
+                                  _Heading(
+                                    l10n.homeReadyCount(
+                                      queues[BenchKind.ready]!.length,
+                                    ),
+                                    action: _AllLink(
+                                      key: const Key('home-all-ready'),
+                                      // The count is in the heading already (board).
+                                      label: l10n.all,
+                                      onTap: () => context.go(
+                                        kBoardTileRoutes[BoardTile
+                                            .readyForPickup]!,
+                                      ),
+                                    ),
+                                  ),
+                                  _WhiteCard(
+                                    key: const Key('home-ready'),
+                                    children: [
+                                      for (final (i, o)
+                                          in queues[BenchKind.ready]!
+                                              .take(_cards)
+                                              .indexed)
+                                        SwipeContactRow(
+                                          key: Key('home-ready-${o.id}'),
+                                          title: o.device.isEmpty
+                                              ? o.title
+                                              : o.device,
+                                          subtitle: _whoAndWhen(
+                                            context,
+                                            o.customerName.trim().isEmpty
+                                                ? o.customerPhone
+                                                : o.customerName.trim(),
+                                            l10n.homeReadySince(
+                                              _when(
+                                                context,
+                                                o.completedAt ?? o.updatedAt,
+                                              ),
+                                            ),
+                                          ),
+                                          phone: o.customerPhone,
+                                          message: l10n.homeReadyMessage(
+                                            o.device.isEmpty
+                                                ? o.title
+                                                : o.device,
+                                          ),
+                                          divider:
+                                              i <
+                                              math.min(
+                                                    _cards,
+                                                    queues[BenchKind.ready]!
+                                                        .length,
+                                                  ) -
+                                                  1,
+                                          onTap: () => openPage(
+                                            context,
+                                            '/service/${o.id}',
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                                if (callBacks.isNotEmpty) ...[
+                                  _Heading(
+                                    l10n.homeCallBacksCount(callBacks.length),
+                                    action: _AllLink(
+                                      key: const Key('home-all-callbacks'),
+                                      label: l10n.all,
+                                      onTap: () => context.go(
+                                        kBoardTileRoutes[BoardTile
+                                            .openEnquiries]!,
+                                      ),
+                                    ),
+                                  ),
+                                  _WhiteCard(
+                                    key: const Key('home-callbacks'),
+                                    children: [
+                                      for (final (i, e)
+                                          in callBacks.take(_cards).indexed)
+                                        SwipeContactRow(
+                                          key: Key('home-callback-${e.id}'),
+                                          title: e.customerName.trim().isEmpty
+                                              ? e.customerPhone
+                                              : e.customerName.trim(),
+                                          subtitle: _whoAndWhen(
+                                            context,
+                                            _shortModel(
+                                                  e.brand,
+                                                  e.model,
+                                                ).isEmpty
+                                                ? e.question.trim()
+                                                : l10n.homeWants(
+                                                    _shortModel(
+                                                      e.brand,
+                                                      e.model,
+                                                    ),
+                                                  ),
+                                            isSameDay(e.followUpAt!, now)
+                                                ? l10n.homeCallAt(
+                                                    formatTime12(e.followUpAt!),
+                                                  )
+                                                : l10n.homeCallSince(
+                                                    _when(
+                                                      context,
+                                                      e.followUpAt,
+                                                    ),
+                                                  ),
+                                          ),
+                                          phone: e.customerPhone,
+                                          divider:
+                                              i <
+                                              math.min(
+                                                    _cards,
+                                                    callBacks.length,
+                                                  ) -
+                                                  1,
+                                          onTap: () => openPage(
+                                            context,
+                                            '/enquiries/${e.id}',
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                                _Heading(l10n.homeAlsoToday),
+                                _BoardRows(
+                                  board: board,
+                                  dues: dues,
+                                  repairDues: repairDues,
+                                  sellerOwed: sellerOwed,
+                                  supplierOwed: supplierOwed,
+                                  asked: asked,
+                                  extra: extra,
+                                  hidden: _hideMoney,
+                                ),
+                              ]),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -437,7 +593,18 @@ class _TopBar extends StatelessWidget {
     required this.shopName,
     required this.initials,
     required this.now,
+    required this.search,
+    required this.searchFocus,
+    required this.searching,
+    required this.onEndSearch,
+    required this.onScan,
   });
+
+  final TextEditingController search;
+  final FocusNode searchFocus;
+  final bool searching;
+  final VoidCallback onEndSearch;
+  final VoidCallback onScan;
 
   final String shopName;
   final String initials;
@@ -485,7 +652,11 @@ class _TopBar extends StatelessWidget {
                 _RoundButton(
                   key: const Key('page-tour'),
                   tooltip: l10n.tourThisPage,
-                  onTap: () => runTourHere(context, '/dashboard'),
+                  onTap: () {
+                    // The tour shows Home itself, not a search.
+                    onEndSearch();
+                    runTourHere(context, '/dashboard');
+                  },
                   color: GreenWhite.surfaceMuted,
                   ink: GreenWhite.ink,
                   child: const Icon(SolarIconsOutline.questionCircle, size: 22),
@@ -516,7 +687,7 @@ class _TopBar extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 key: const Key('home-search'),
-                onTap: () => openPage(context, '/search'),
+                onTap: searchFocus.requestFocus,
                 child: SizedBox(
                   height: 43,
                   child: Row(
@@ -529,16 +700,46 @@ class _TopBar extends StatelessWidget {
                       ),
                       const SizedBox(width: 9),
                       Expanded(
-                        child: Text(
-                          l10n.searchEverythingHint,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: TextField(
+                          key: const Key('home-search-field'),
+                          controller: search,
+                          focusNode: searchFocus,
+                          textInputAction: TextInputAction.search,
+                          textAlignVertical: TextAlignVertical.center,
+                          cursorHeight: 18,
                           style: const TextStyle(
                             fontSize: 14,
-                            color: GreenWhite.inkMuted,
+                            color: GreenWhite.ink,
+                          ),
+                          decoration: InputDecoration(
+                            isCollapsed: true,
+                            // The theme's own room would push the words
+                            // off the middle of this low box.
+                            contentPadding: EdgeInsets.zero,
+                            filled: false,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            hintText: l10n.searchEverythingHint,
+                            hintMaxLines: 1,
+                            hintStyle: const TextStyle(
+                              fontSize: 14,
+                              color: GreenWhite.inkMuted,
+                            ),
                           ),
                         ),
                       ),
+                      if (searching)
+                        IconButton(
+                          key: const Key('home-search-close'),
+                          tooltip: l10n.clear,
+                          onPressed: onEndSearch,
+                          icon: const Icon(
+                            SolarIconsOutline.closeCircle,
+                            size: 18,
+                            color: GreenWhite.inkMuted,
+                          ),
+                        ),
                       Tooltip(
                         message: l10n.tabScan,
                         child: Padding(
@@ -549,10 +750,7 @@ class _TopBar extends StatelessWidget {
                             child: InkWell(
                               key: const Key('home-scan'),
                               customBorder: const CircleBorder(),
-                              onTap: () => openPage(
-                                context,
-                                kQuickActionRoutes[QuickAction.scan]!,
-                              ),
+                              onTap: onScan,
                               child: const SizedBox(
                                 width: 32,
                                 height: 32,
@@ -744,6 +942,8 @@ Future<void> startQuickAction(BuildContext context, QuickAction action) =>
 class _TillCard extends StatelessWidget {
   const _TillCard({
     super.key,
+    required this.memory,
+    required this.shop,
     required this.takings,
     required this.bills,
     required this.repairs,
@@ -754,6 +954,11 @@ class _TillCard extends StatelessWidget {
     this.onOpen,
   });
 
+  /// What the numbers showed on this visit to Home.
+  final CountUpMemory memory;
+
+  /// Whose numbers these are: each shop's are remembered apart.
+  final String shop;
   final BoardCount takings;
   final BoardCount bills;
 
@@ -797,7 +1002,7 @@ class _TillCard extends StatelessWidget {
         (cash == null ? 0 : 1) -
         (card == null ? 0 : 1);
     final billCount = bills.value?.toInt();
-    const muted = TextStyle(fontSize: 13, color: GreenWhite.inkMuted);
+    const muted = TextStyle(fontSize: 13, color: GreenWhite.onNightMuted);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -807,22 +1012,32 @@ class _TillCard extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  billCount == null
-                      ? l10n.homeTodaysSales
-                      : '${l10n.homeTodaysSales} · ${l10n.homeBillsCount(billCount)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: muted,
-                ),
+                child: billCount == null
+                    ? Text(
+                        l10n.homeTodaysSales,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: muted,
+                      )
+                    : CountUp(
+                        memory: memory,
+                        id: '$shop.bills',
+                        value: billCount,
+                        builder: (n) => Text(
+                          '${l10n.homeTodaysSales} · ${l10n.homeBillsCount(n.toInt())}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: muted,
+                        ),
+                      ),
               ),
               _RoundButton(
                 key: const Key('home-hide-money'),
                 tooltip: hidden ? l10n.homeShowAmounts : l10n.homeHideAmounts,
                 onTap: onToggleHidden,
                 size: 32,
-                color: GreenWhite.surfaceMuted,
-                ink: GreenWhite.ink,
+                color: GreenWhite.nightRaised,
+                ink: GreenWhite.onNight,
                 child: Icon(
                   hidden ? SolarIconsOutline.eyeClosed : SolarIconsOutline.eye,
                   size: 18,
@@ -844,13 +1059,13 @@ class _TillCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: GreenWhite.greenInk,
+                            color: GreenWhite.nightGreen,
                           ),
                         ),
                         const Icon(
                           SolarIconsOutline.altArrowRight,
                           size: 16,
-                          color: GreenWhite.greenInk,
+                          color: GreenWhite.nightGreen,
                         ),
                       ],
                     ),
@@ -864,7 +1079,7 @@ class _TillCard extends StatelessWidget {
         if (takings.unavailable != null)
           Text(
             takings.unavailable!,
-            style: const TextStyle(color: GreenWhite.ink, fontSize: 13),
+            style: const TextStyle(color: GreenWhite.onNight, fontSize: 13),
           )
         else if (takings.loading)
           const Align(
@@ -886,15 +1101,20 @@ class _TillCard extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    _money(takings.value ?? 0),
-                    style: const TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.5,
-                      height: 1,
-                      color: GreenWhite.ink,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                  child: CountUp(
+                    memory: memory,
+                    id: '$shop.takings',
+                    value: takings.value ?? 0,
+                    builder: (n) => Text(
+                      _money(n),
+                      style: const TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.5,
+                        height: 1,
+                        color: GreenWhite.onNight,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),
@@ -907,26 +1127,38 @@ class _TillCard extends StatelessWidget {
           runSpacing: 6,
           children: [
             _Legend(
+              memory: memory,
               color: GreenWhite.green,
               label: 'UPI',
-              value: _money(upi?.collected ?? 0),
+              id: '$shop.upi',
+              value: upi?.collected ?? 0,
+              show: _money,
             ),
             _Legend(
+              memory: memory,
               color: Forest.amber,
               label: l10n.expenseCash,
-              value: _money(cash?.collected ?? 0),
+              id: '$shop.cash',
+              value: cash?.collected ?? 0,
+              show: _money,
             ),
             // Card always shows, ₹0 or not (the design, 2026-12-07).
             _Legend(
+              memory: memory,
               color: Forest.card,
               label: 'Card',
-              value: _money(card?.collected ?? 0),
+              id: '$shop.card',
+              value: card?.collected ?? 0,
+              show: _money,
             ),
             if (rest > 0)
               _Legend(
+                memory: memory,
                 color: Forest.otherMethod,
                 label: l10n.otherMethods(others),
-                value: _money(rest),
+                id: '$shop.others',
+                value: rest,
+                show: _money,
               ),
           ],
         ),
@@ -937,17 +1169,22 @@ class _TillCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.only(top: 11),
             decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: GreenWhite.line)),
+              border: Border(top: BorderSide(color: GreenWhite.nightLine)),
             ),
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    l10n.plusFromRepairs(_money(repairs)),
-                    key: const Key('today-repairs'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: muted,
+                  child: CountUp(
+                    memory: memory,
+                    id: '$shop.repairs',
+                    value: repairs,
+                    builder: (n) => Text(
+                      l10n.plusFromRepairs(_money(n)),
+                      key: const Key('today-repairs'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: muted,
+                    ),
                   ),
                 ),
                 // At the right edge, as on the board.
@@ -964,20 +1201,25 @@ class _TillCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Flexible(
-                              child: Text(
-                                l10n.homeSpentShort(_money(spent)),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: GreenWhite.ink,
+                              child: CountUp(
+                                memory: memory,
+                                id: '$shop.spent',
+                                value: spent,
+                                builder: (n) => Text(
+                                  l10n.homeSpentShort(_money(n)),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: GreenWhite.onNight,
+                                  ),
                                 ),
                               ),
                             ),
                             const Icon(
                               SolarIconsOutline.altArrowRight,
                               size: 14,
-                              color: GreenWhite.ink,
+                              color: GreenWhite.onNight,
                             ),
                           ],
                         ),
@@ -999,12 +1241,21 @@ class _Legend extends StatelessWidget {
   const _Legend({
     required this.color,
     required this.label,
+    required this.memory,
+    required this.id,
     required this.value,
+    required this.show,
   });
 
   final Color color;
   final String label;
-  final String value;
+
+  final CountUpMemory memory;
+
+  /// Which figure this is, for [CountUp].
+  final String id;
+  final num value;
+  final String Function(num) show;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -1018,15 +1269,20 @@ class _Legend extends StatelessWidget {
       const SizedBox(width: 5),
       Text(
         '$label ',
-        style: const TextStyle(fontSize: 13, color: GreenWhite.inkMuted),
+        style: const TextStyle(fontSize: 13, color: GreenWhite.onNightMuted),
       ),
-      Text(
-        value,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: GreenWhite.ink,
-          fontFeatures: [FontFeature.tabularFigures()],
+      CountUp(
+        memory: memory,
+        id: id,
+        value: value,
+        builder: (n) => Text(
+          show(n),
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: GreenWhite.onNight,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
         ),
       ),
     ],

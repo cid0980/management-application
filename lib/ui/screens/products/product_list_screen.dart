@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/barcode_scan.dart';
 import '../../widgets/rise_in.dart';
 import '../../../data/settings_repository.dart';
 import '../../widgets/supplier_message.dart';
@@ -92,7 +93,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
             memoryKey: 'products',
             hint: context.l10n.searchProducts,
             onChanged: (v) => setState(() => _query = v),
-            onScan: () => context.go('/scanner'),
+            onScan: () => scanAndLookUp(context),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 14),
