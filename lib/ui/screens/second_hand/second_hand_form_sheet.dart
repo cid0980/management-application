@@ -38,7 +38,7 @@ import '../../../data/customer_repository.dart';
 import '../customers/customer_form_sheet.dart' show openCustomerSheet;
 import '../../../data/label_repository.dart';
 import '../../../data/photo_uploader.dart';
-import '../../widgets/photo_strip.dart' show pickPhotoSource;
+import '../../widgets/photo_source.dart' show pickPhotoSource;
 import '../../widgets/shots_camera.dart';
 import '../../../data/shop_photos.dart';
 import '../../widgets/shop_photo_image.dart';
@@ -3254,6 +3254,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     return ({
       required List<String> labels,
       required List<ShotGuide> guides,
+      required Set<int> liveOnly,
       required void Function(int index) onStart,
       required PhotoProgress onProgress,
       required void Function(int index, String url) onEach,
@@ -3267,6 +3268,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           uploader,
           labels: labels,
           guides: guides,
+          liveOnly: liveOnly,
           onStart: onStart,
           onProgress: onProgress,
           onEach: onEach,
@@ -4477,10 +4479,12 @@ typedef _PhotosTaker = Future<void> Function({
 });
 
 /// Opens the app's own camera for several slots in a row and sends each
-/// photo as it is taken. Null back when the camera did not open.
+/// photo as it is taken (or chosen with the camera's gallery button, never
+/// for a place in [liveOnly]). Null back when the camera did not open.
 typedef _ShotsTaker = Future<int?> Function({
   required List<String> labels,
   required List<ShotGuide> guides,
+  required Set<int> liveOnly,
   required void Function(int index) onStart,
   required PhotoProgress onProgress,
   required void Function(int index, String url) onEach,
@@ -4618,6 +4622,11 @@ class _PhotoGridState extends State<_PhotoGrid> {
       final sent = await widget.shoot!(
         labels: [for (final s in slots) labels[s]],
         guides: [for (final s in slots) guideForSlot(keys[s], idCard: idCard)],
+        // The seller's live photo is never taken from the gallery.
+        liveOnly: {
+          for (var n = 0; n < slots.length; n++)
+            if (widget.cameraOnly.contains(slots[n])) n,
+        },
         onStart: (n) => at = slots[n],
         onProgress: show,
         onEach: (n, url) => widget.onChanged(slots[n], url),

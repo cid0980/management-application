@@ -9,6 +9,7 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../data/photo_uploader.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
+import 'photo_source.dart';
 
 /// SEVERAL PHOTOS IN A ROW (owner, 17 Dec 2026)
 ///
@@ -18,7 +19,14 @@ import '../../l10n/l10n.dart';
 /// 6: Back view"), one round button takes it and goes straight on to the
 /// next, and Skip leaves a shot out. Before each shot a short picture shows
 /// what to do (the phone turning over, the ID card turning, the phone
-/// tilting to show a side). Closing it (X or Back) keeps every photo taken.
+/// tilting to show a side). Closing it (Done or Back) keeps every photo
+/// taken.
+///
+/// Skip is on the left and Done on the right (owner, 2026-12-19). The
+/// gallery button above them fills this shot and the ones after it from
+/// photos already on the phone, several at once, and they go the same way
+/// as photos taken here. A live-only shot (the seller's face) is never
+/// filled from the gallery.
 
 /// What to do before a shot, shown as a short moving picture.
 enum ShotGuide {
@@ -127,18 +135,30 @@ class PluginShotCamera implements ShotCamera {
 @visibleForTesting
 ShotCamera Function() makeShotCamera = PluginShotCamera.new;
 
+/// How the camera's gallery button picks up to `limit` photos. A test puts
+/// its own here.
+@visibleForTesting
+Future<List<XFile>> Function(int limit) pickShotsFromGallery = (limit) =>
+    pickGalleryPhotos(limit: limit);
+
 /// Opens the camera for [labels] in order. Each photo goes to [onShot] with
 /// its place in [labels] as soon as it is taken, so the caller can send it
 /// while the next one is lined up.
 ///
+/// Photos chosen with the camera's gallery button go to [onShot] the same
+/// way, each with the place it fills. [liveOnly] are places in [labels]
+/// that must be taken live (the seller's face): the gallery never fills
+/// them.
+///
 /// Returns how many were taken, or null when the camera could not open
-/// (no camera, or permission refused): the caller then falls back to the
-/// phone's own camera.
+/// (no camera, or permission refused) and nothing was chosen from the
+/// gallery: the caller then falls back to the phone's own camera.
 Future<int?> openShotsCamera(
   BuildContext context, {
   required List<String> labels,
   List<ShotGuide>? guides,
   bool numbered = true,
+  Set<int> liveOnly = const {},
   required void Function(int index, XFile file) onShot,
 }) {
   return Navigator.of(context, rootNavigator: true).push<int?>(
@@ -148,6 +168,7 @@ Future<int?> openShotsCamera(
         labels: labels,
         guides: guides,
         numbered: numbered,
+        liveOnly: liveOnly,
         onShot: onShot,
       ),
     ),
@@ -157,7 +178,8 @@ Future<int?> openShotsCamera(
 /// Opens the camera for [labels] and sends each photo as soon as it is
 /// taken, one after another, while the next is lined up. Each address goes
 /// to [onEach] with the photo's place in [labels]; [onStart] is told which
-/// one is on its way.
+/// one is on its way. Photos chosen with the camera's gallery button are
+/// sent the same way (never into a [liveOnly] place).
 ///
 /// Returns how many were sent, or null when the camera could not open. The
 /// photos already sent are kept even when a later one fails (that error is
@@ -168,6 +190,7 @@ Future<int?> shootAndSend(
   required List<String> labels,
   List<ShotGuide>? guides,
   bool numbered = true,
+  Set<int> liveOnly = const {},
   PhotoProgress? onProgress,
   void Function(int index)? onStart,
   required FutureOr<void> Function(int index, String url) onEach,
@@ -180,6 +203,7 @@ Future<int?> shootAndSend(
     labels: labels,
     guides: guides,
     numbered: numbered,
+    liveOnly: liveOnly,
     onShot: (i, file) {
       queue = queue.then((_) async {
         onStart?.call(i);
@@ -208,10 +232,14 @@ class ShotsCameraPage extends StatefulWidget {
     required this.labels,
     this.guides,
     this.numbered = true,
+    this.liveOnly = const {},
     required this.onShot,
   });
 
   final List<String> labels;
+
+  /// Places in [labels] taken live only: no gallery for them.
+  final Set<int> liveOnly;
 
   /// "Photo 2 of 6: Back view"; false shows the label alone, for a strip
   /// of photos that has no set number.
@@ -231,6 +259,9 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
   bool _failed = false;
   bool _busy = false;
   bool _closed = false;
+
+  /// The gallery is open: the camera is let go meanwhile.
+  bool _picking = false;
   int _at = 0;
   int _taken = 0;
 
@@ -266,7 +297,62 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
   void _finish() {
     if (!mounted || _closed) return;
     _closed = true;
-    Navigator.of(context).pop(_failed ? null : _taken);
+    // Photos chosen from the gallery count even when the camera never
+    // opened: null only when there is nothing at all.
+    Navigator.of(context).pop(_failed && _taken == 0 ? null : _taken);
+  }
+
+  bool get _canUseGallery => !_closed && !widget.liveOnly.contains(_at);
+
+  /// How many places the gallery would fill from here.
+  int get _galleryCount {
+    var n = 0;
+    for (var i = _at; i < widget.labels.length; i++) {
+      if (widget.liveOnly.contains(i)) break;
+      n++;
+    }
+    return n;
+  }
+
+  /// Photos already on the phone for this shot and the ones after it. They
+  /// go to the caller as taken shots do; the camera then lines up the next
+  /// place still to fill, or closes after the last.
+  Future<void> _fromGallery() async {
+    if (_busy || _picking || !_canUseGallery) return;
+    final room = [for (var k = 0; k < _galleryCount; k++) _at + k];
+    if (room.isEmpty) return;
+    setState(() {
+      _picking = true;
+      _ready = false;
+    });
+    // The camera is let go while the gallery is open, so it is not lost
+    // when the app goes behind the gallery.
+    final hadCamera = !_failed;
+    if (hadCamera) await _camera.stop();
+    List<XFile> files;
+    try {
+      files = await pickShotsFromGallery(room.length);
+    } catch (_) {
+      files = const [];
+    }
+    if (!mounted || _closed) return;
+    final chosen = files.take(room.length).toList();
+    for (final (k, file) in chosen.indexed) {
+      _taken++;
+      widget.onShot(room[k], file);
+    }
+    final after = chosen.isEmpty ? _at : room[chosen.length - 1] + 1;
+    if (after >= widget.labels.length) {
+      _picking = false;
+      _finish();
+      return;
+    }
+    setState(() {
+      _picking = false;
+      if (chosen.isNotEmpty) _skipped = null;
+      _at = after;
+    });
+    if (hadCamera) await _start();
   }
 
   /// On to the next shot, or done after the last.
@@ -314,7 +400,7 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
     const white = TextStyle(color: Colors.white);
     return PopScope(
       canPop: false,
-      // Back keeps the photos already taken, the same as the X.
+      // Back keeps the photos already taken, the same as Done.
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _finish();
       },
@@ -421,26 +507,54 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                     style: white.copyWith(color: Colors.white70),
                   ),
                 ),
+              // Photos already on the phone, for this shot and the ones
+              // after it (never for a live-only shot like the seller's face).
+              if (_canUseGallery && _galleryCount > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: TextButton.icon(
+                    key: const Key('shots-gallery'),
+                    onPressed: _busy || _picking ? null : _fromGallery,
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(64, 44),
+                    ),
+                    icon: const Icon(SolarIconsOutline.gallery, size: 20),
+                    label: Text(
+                      _galleryCount > 1
+                          ? l10n.photoChooseMany(_galleryCount)
+                          : l10n.photoChoose,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 15),
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
                 child: Row(
                   children: [
-                    // Done: close the camera now and keep what was taken.
+                    // Skip, on the left: leave this shot out and go to the
+                    // next one. Only shown while a named shot follows; on
+                    // the last one, or for plain extra photos, Done is the
+                    // way out.
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: TextButton(
-                          key: const Key('shots-close'),
-                          onPressed: _finish,
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(64, 48),
-                          ),
-                          child: Text(
-                            l10n.shotsClose,
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        ),
+                        child: !widget.numbered || _failed || _at + 1 >= total
+                            ? const SizedBox.shrink()
+                            : TextButton(
+                                key: const Key('shots-skip'),
+                                onPressed: _skip,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size(64, 48),
+                                ),
+                                child: Text(
+                                  l10n.shotsSkip,
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                              ),
                       ),
                     ),
                     // The one round button: takes this shot, and the next
@@ -470,23 +584,20 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                         ),
                       ),
                     ),
-                    // Skip: leave this shot out and go to the next one. Only
-                    // shown while a named shot follows; on the last one, or
-                    // for plain extra photos, Done is the way out.
+                    // Done, on the right: close the camera now and keep what
+                    // was taken.
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerRight,
-                        child: !widget.numbered || _failed || _at + 1 >= total
-                            ? const SizedBox.shrink()
-                            : TextButton(
-                          key: const Key('shots-skip'),
-                          onPressed: _skip,
+                        child: TextButton(
+                          key: const Key('shots-close'),
+                          onPressed: _finish,
                           style: TextButton.styleFrom(
                             foregroundColor: Colors.white,
                             minimumSize: const Size(64, 48),
                           ),
                           child: Text(
-                            l10n.shotsSkip,
+                            l10n.shotsClose,
                             style: const TextStyle(fontSize: 16),
                           ),
                         ),

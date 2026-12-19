@@ -3,6 +3,8 @@
 // The app's own camera stays open: it names the next shot, one round button
 // takes it and moves on, Skip leaves one out, and a short moving picture
 // shows what to do (turn the phone over, turn the ID card, show a side).
+// Owner, 19 Dec 2026: Skip on the left, Done on the right, and photos from
+// the phone's gallery wherever the camera is used.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -98,17 +100,23 @@ Future<void> press(WidgetTester tester, String key) async {
 
 void main() {
   late _FakeCamera camera;
+  final phoneGallery = pickShotsFromGallery;
   setUp(() {
     camera = _FakeCamera();
     makeShotCamera = () => camera;
   });
-  tearDown(() => makeShotCamera = PluginShotCamera.new);
+  tearDown(() {
+    makeShotCamera = PluginShotCamera.new;
+    pickShotsFromGallery = phoneGallery;
+  });
 
   group('the camera page', () {
     Future<int?> Function() open(
       WidgetTester tester,
       List<(int, String)> got, {
       List<ShotGuide>? guides,
+      Set<int> liveOnly = const {},
+      List<int?>? results,
     }) {
       int? result;
       var done = false;
@@ -124,8 +132,10 @@ void main() {
                     context,
                     labels: const ['Front view', 'Back view', 'Left side'],
                     guides: guides,
+                    liveOnly: liveOnly,
                     onShot: (i, f) => got.add((i, f.path)),
                   );
+                  results?.add(result);
                   done = true;
                 },
                 child: const Text('open'),
@@ -164,6 +174,80 @@ void main() {
       expect(got, [(0, 'shot-1.jpg'), (2, 'shot-2.jpg')]);
       expect(find.byKey(const Key('shots-take')), findsNothing);
       expect(camera.stopped, isTrue);
+    });
+
+    testWidgets('Skip is on the left and Done on the right', (tester) async {
+      await open(tester, <(int, String)>[])();
+      final skip = tester.getCenter(find.byKey(const Key('shots-skip')));
+      final take = tester.getCenter(find.byKey(const Key('shots-take')));
+      final done = tester.getCenter(find.byKey(const Key('shots-close')));
+      expect(skip.dx, lessThan(take.dx));
+      expect(take.dx, lessThan(done.dx));
+    });
+
+    testWidgets('the gallery fills this shot and the ones after it', (
+      tester,
+    ) async {
+      final asked = <int>[];
+      pickShotsFromGallery = (limit) async {
+        asked.add(limit);
+        return [XFile('g-1.jpg'), XFile('g-2.jpg')];
+      };
+      final got = <(int, String)>[];
+      final results = <int?>[];
+      await open(tester, got, results: results)();
+      await press(tester, 'shots-take');
+      await press(tester, 'shots-gallery');
+      expect(asked, [2]);
+      expect(got, [(0, 'shot-1.jpg'), (1, 'g-1.jpg'), (2, 'g-2.jpg')]);
+      // The last place filled: the camera closes, counting all three.
+      expect(find.byKey(const Key('shots-take')), findsNothing);
+      expect(results, [3]);
+    });
+
+    testWidgets('fewer from the gallery: the camera goes on to the next', (
+      tester,
+    ) async {
+      pickShotsFromGallery = (limit) async => [XFile('g-1.jpg')];
+      final got = <(int, String)>[];
+      await open(tester, got)();
+      await press(tester, 'shots-gallery');
+      expect(got, [(0, 'g-1.jpg')]);
+      expect(nextLabel(tester), 'Photo 2 of 3: Back view');
+      await press(tester, 'shots-take');
+      expect(got, [(0, 'g-1.jpg'), (1, 'shot-1.jpg')]);
+    });
+
+    testWidgets('a live-only shot is never filled from the gallery', (
+      tester,
+    ) async {
+      final asked = <int>[];
+      pickShotsFromGallery = (limit) async {
+        asked.add(limit);
+        return [for (var i = 0; i < limit; i++) XFile('g-$i.jpg')];
+      };
+      final got = <(int, String)>[];
+      await open(tester, got, liveOnly: const {2})();
+      await press(tester, 'shots-gallery');
+      expect(asked, [2]);
+      expect(got, [(0, 'g-0.jpg'), (1, 'g-1.jpg')]);
+      expect(nextLabel(tester), 'Photo 3 of 3: Left side');
+      expect(find.byKey(const Key('shots-gallery')), findsNothing);
+    });
+
+    testWidgets('no camera: the gallery still works', (tester) async {
+      camera = _FakeCamera(opens: false);
+      pickShotsFromGallery = (limit) async => [XFile('g-1.jpg')];
+      final got = <(int, String)>[];
+      final results = <int?>[];
+      await open(tester, got, results: results)();
+      expect(find.byKey(const Key('shots-failed')), findsOneWidget);
+      await press(tester, 'shots-gallery');
+      await press(tester, 'shots-close');
+      expect(got, [(0, 'g-1.jpg')]);
+      // Something was chosen, so the caller does not fall back to the
+      // phone's own camera.
+      expect(results, [1]);
     });
 
     testWidgets('Done on the first shot keeps nothing and closes', (
@@ -300,6 +384,33 @@ void main() {
       expect(filled('step1-idcard-front'), isTrue);
       expect(filled('step1-idcard-back'), isTrue);
       expect(filled('step1-idcard-face'), isTrue);
+    });
+
+    testWidgets('the ID card sides from the gallery, the seller live', (
+      tester,
+    ) async {
+      final asked = <int>[];
+      pickShotsFromGallery = (limit) async {
+        asked.add(limit);
+        return [XFile('card-front.jpg'), XFile('card-back.jpg')];
+      };
+      final shop = _Shop();
+      await pf.pumpForm(tester, photos: shop);
+      await pf.tapKey(tester, 'step1-idcard-front');
+      await press(tester, 'photo-take');
+      await press(tester, 'shots-gallery');
+      // Only the card's two sides; the seller's face stays live.
+      expect(asked, [2]);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('shots-guide-words'))).data,
+        "Point the camera at the seller's face",
+      );
+      expect(find.byKey(const Key('shots-gallery')), findsNothing);
+      await press(tester, 'shots-close');
+      expect(shop.taken, ['card-front.jpg', 'card-back.jpg']);
+      expect(filled('step1-idcard-front'), isTrue);
+      expect(filled('step1-idcard-back'), isTrue);
+      expect(filled('step1-idcard-face'), isFalse);
     });
 
     testWidgets('no camera: one photo the old way', (tester) async {

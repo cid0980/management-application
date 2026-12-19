@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/photo_uploader.dart';
 import '../../data/shop_photos.dart';
+import 'photo_source.dart';
 import 'photo_viewer.dart';
 import 'shop_photo_image.dart';
 import 'shots_camera.dart';
@@ -479,54 +480,6 @@ class _PhotoStripState extends State<PhotoStrip> {
       }
     }
   }
-}
-
-/// Camera or gallery: true for the camera, null when the person closed it.
-///
-/// [many] above 1 says the gallery takes several at once ("Choose photos
-/// from gallery (up to 10)"): only pass it where the caller then picks
-/// several.
-Future<bool?> pickPhotoSource(BuildContext context, {int many = 1}) {
-  final l10n = context.l10n;
-  return showModalBottomSheet<bool>(
-    context: context,
-    useRootNavigator: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (sheet) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FilledButton.icon(
-              key: const Key('photo-take'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-              ),
-              onPressed: () => Navigator.of(sheet).pop(true),
-              icon: const Icon(SolarIconsOutline.camera),
-              label: Text(l10n.photoTake),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              key: const Key('photo-choose'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-              ),
-              onPressed: () => Navigator.of(sheet).pop(false),
-              icon: const Icon(SolarIconsOutline.gallery),
-              label: Text(
-                many > 1 ? l10n.photoChooseMany(many) : l10n.photoChoose,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 /// The slot of a photo on its way: which step, and how far.

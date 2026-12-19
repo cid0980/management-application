@@ -47,6 +47,44 @@ void main() {
     );
   });
 
+  test('a small JPEG is kept as it is when only JPEGs go up', () async {
+    final jpeg = Uint8List(50 * 1024)
+      ..[0] = 0xFF
+      ..[1] = 0xD8
+      ..[2] = 0xFF;
+    expect(looksLikeJpeg(jpeg), isTrue);
+    expect(
+      await shrinkToFit(
+        jpeg,
+        jpegOnly: true,
+        compress: (_, _, _) => throw 'not called',
+      ),
+      same(jpeg),
+    );
+  });
+
+  test('a small photo that is not a JPEG is made into one', () async {
+    // A PNG screenshot from the gallery starts 89 50 4E 47.
+    final png = Uint8List(20 * 1024)
+      ..[0] = 0x89
+      ..[1] = 0x50
+      ..[2] = 0x4E
+      ..[3] = 0x47;
+    expect(looksLikeJpeg(png), isFalse);
+    final calls = <(int, int)>[];
+    final made = Uint8List(30 * 1024);
+    final fitted = await shrinkToFit(
+      png,
+      jpegOnly: true,
+      compress: (b, q, w) async {
+        calls.add((q, w));
+        return made;
+      },
+    );
+    expect(fitted, same(made));
+    expect(calls, [(70, 1024)]);
+  });
+
   test(
     'missing the target, the smallest try under the limit is used',
     () async {

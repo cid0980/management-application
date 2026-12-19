@@ -63,18 +63,32 @@ int? nextPhotoSlot(int current, int limit) =>
 /// A photo address a record can show: one in the shop's storage.
 bool isShopPhoto(String value) => value.startsWith('fs://');
 
+/// Whether [bytes] start the way every JPEG does (FF D8 FF).
+bool looksLikeJpeg(Uint8List bytes) =>
+    bytes.length >= 3 &&
+    bytes[0] == 0xFF &&
+    bytes[1] == 0xD8 &&
+    bytes[2] == 0xFF;
+
 /// A photo shrunk towards [targetBytes]: lower quality, then smaller, a few
 /// times, keeping the first that reaches the target. When none does, the
 /// smallest try is used if it is within [maxBytes]; null if not even that.
+///
+/// [jpegOnly]: a photo that is not a JPEG (a PNG screenshot or a HEIC
+/// picked from the gallery) is always made again through [compress], which
+/// writes a JPEG, even when it is already small, because the shop's storage
+/// takes JPEGs only.
 Future<Uint8List?> shrinkToFit(
   Uint8List bytes, {
   int targetBytes = kTargetPhotoBytes,
   int maxBytes = kMaxPhotoBytes,
+  bool jpegOnly = false,
   required Future<Uint8List> Function(Uint8List, int quality, int width)
   compress,
 }) async {
-  if (bytes.length <= targetBytes) return bytes;
-  var smallest = bytes;
+  final keepAsIs = !jpegOnly || looksLikeJpeg(bytes);
+  if (keepAsIs && bytes.length <= targetBytes) return bytes;
+  Uint8List? smallest = keepAsIs ? bytes : null;
   for (final (quality, width) in const [
     (70, 1024),
     (60, 1024),
@@ -84,9 +98,9 @@ Future<Uint8List?> shrinkToFit(
   ]) {
     final out = await compress(bytes, quality, width);
     if (out.length <= targetBytes) return out;
-    if (out.length < smallest.length) smallest = out;
+    if (smallest == null || out.length < smallest.length) smallest = out;
   }
-  return smallest.length <= maxBytes ? smallest : null;
+  return smallest != null && smallest.length <= maxBytes ? smallest : null;
 }
 
 /// What a photo carries besides the picture (Storage custom metadata), for
@@ -194,8 +208,10 @@ class FirebasePhotoUploader implements PhotoUploader {
     // Its error is read below; not "unhandled" if the photo fails first.
     slotFuture.ignore();
     final picked = await file.readAsBytes();
+    // Camera and gallery photos alike: shrunk, and always a JPEG.
     final bytes = await shrinkToFit(
       picked,
+      jpegOnly: true,
       compress: (b, q, w) => FlutterImageCompress.compressWithList(
         b,
         quality: q,

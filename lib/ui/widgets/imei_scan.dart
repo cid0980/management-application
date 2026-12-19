@@ -12,6 +12,7 @@ import '../../domain/inventory/text_codes.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
 import 'busy.dart';
+import 'photo_source.dart';
 import 'scan_camera.dart';
 import '../theme/app_theme.dart';
 
@@ -560,15 +561,19 @@ class _SerialScanDialogState extends State<_SerialScanDialog> {
   }
 }
 
-/// The camera is handed from the barcode scanner to a photo, the photo's
-/// words are read ("Reading the numbers…" while they are), and the scanner
-/// gets the camera back. Null when the photo was cancelled; a failure is
-/// thrown, for the sheet to say in red under the camera.
+/// A photo taken now or one already in the gallery (a screenshot of
+/// *#06#, a sticker photographed earlier): the camera is handed from the
+/// barcode scanner to it, the photo's words are read ("Reading the
+/// numbers…" while they are), and the scanner gets the camera back. Null
+/// when the photo was cancelled; a failure is thrown, for the sheet to say
+/// in red under the camera.
 Future<TextCodes?> _readCodes(
   BuildContext context,
   MobileScannerController scanner,
   AppLocalizations l10n,
 ) async {
+  final camera = await pickPhotoSource(context);
+  if (camera == null || !context.mounted) return null;
   try {
     await scanner.stop();
   } catch (_) {
@@ -578,7 +583,7 @@ Future<TextCodes?> _readCodes(
   try {
     final text = await whileBusy(
       context,
-      readTextWithCamera(),
+      camera ? readTextWithCamera() : readTextFromGallery(),
       label: l10n.readingNumbers,
     );
     return text == null ? null : codesInText(text);
