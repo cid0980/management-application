@@ -101,4 +101,24 @@ void main() {
     );
     expect(store.byId('1')!.due, 300);
   });
+
+  test('a supplier name matches as the list groups it', () {
+    expect(sameSupplierName('Ritchie Mobiles', 'ritchie  mobiles '), isTrue);
+    expect(sameSupplierName('Ritchie', 'Ritchie Mobiles'), isFalse);
+    expect(sameSupplierName('', ''), isFalse);
+    expect(sameSupplierName(null, 'Ritchie'), isFalse);
+  });
+
+  test('a purchase keeps its note and the day it was bought', () {
+    final p = SupplierPurchase(
+      id: 'a',
+      supplier: 'R',
+      amount: 100,
+      boughtAt: DateTime(2026, 12, 1, 10),
+      note: 'Half the box was cracked',
+    );
+    final back = SupplierPurchase.fromMap('a', p.toMap());
+    expect(back.note, 'Half the box was cracked');
+    expect(back.boughtAt, DateTime(2026, 12, 1, 10));
+  });
 }

@@ -19,6 +19,7 @@ import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
 import '../../widgets/input_rules.dart';
+import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
@@ -507,6 +508,8 @@ class PurchaseDraft {
     required this.paidNow,
     required this.method,
     required this.invoiceNo,
+    this.note = '',
+    this.boughtAt,
     this.productName = '',
     this.productId = '',
     this.newProductName = '',
@@ -519,6 +522,12 @@ class PurchaseDraft {
   final num paidNow;
   final String method;
   final String invoiceNo;
+
+  /// A line about the purchase, typed on the sheet (U14).
+  final String note;
+
+  /// The day it was bought, when not today (U14). Null: now.
+  final DateTime? boughtAt;
   final String productName;
 
   /// What it was paid for, to go into stock: an existing product ([productId])
@@ -549,12 +558,25 @@ class PurchaseDraft {
     String? productName,
   }) {
     final now = DateTime.now();
+    final day = boughtAt;
     return SupplierPurchase(
       id: id,
       supplier: supplier,
       amount: amount,
-      boughtAt: now,
+      // The day picked, at the time it was written down, so purchases on
+      // one day keep the order they were entered in.
+      boughtAt: day == null
+          ? now
+          : DateTime(
+              day.year,
+              day.month,
+              day.day,
+              now.hour,
+              now.minute,
+              now.second,
+            ),
       invoiceNo: invoiceNo,
+      note: note,
       productName: productName ?? this.productName,
       byName: byName,
       createdAt: now,
@@ -588,7 +610,11 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
   final _invoice = TextEditingController();
   final _quantity = TextEditingController();
   final _selling = TextEditingController();
+  final _note = TextEditingController();
   String _method = 'Cash';
+
+  /// The day it was bought; today unless changed (U14).
+  DateTime _boughtOn = DateTime.now();
 
   /// The product it was paid for: the title of one the shop has, or the name
   /// of one to be made (then it is not in the list).
@@ -606,7 +632,21 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
     _invoice.dispose();
     _quantity.dispose();
     _selling.dispose();
+    _note.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickDay() async {
+    final now = DateTime.now();
+    final picked = await pickDateSheet(
+      context,
+      initial: _boughtOn,
+      first: DateTime(now.year - 2),
+      last: now,
+      title: context.l10n.purchaseDate,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _boughtOn = picked);
   }
 
   @override
@@ -805,6 +845,23 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             controller: _invoice,
             decoration: InputDecoration(labelText: l10n.purchaseInvoice),
           ),
+          const SizedBox(height: 10),
+          // The day it was bought: today, or the day on an older bill.
+          OutlinedButton.icon(
+            key: const Key('purchase-date'),
+            onPressed: _pickDay,
+            icon: const Icon(SolarIconsOutline.calendar),
+            label: Text('${l10n.purchaseDate}: ${formatDay(_boughtOn)}'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('purchase-note'),
+            controller: _note,
+            textCapitalization: TextCapitalization.sentences,
+            maxLines: 2,
+            minLines: 1,
+            decoration: InputDecoration(labelText: l10n.notes),
+          ),
         ],
       ),
       actions: [
@@ -845,6 +902,8 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
                 paidNow: paid,
                 method: _method,
                 invoiceNo: _invoice.text.trim(),
+                note: _note.text.trim(),
+                boughtAt: _boughtOn,
                 productName: widget.productName,
                 productId: forStock && !isNew ? titles[_product]!.id : '',
                 newProductName: forStock && isNew ? _product.trim() : '',

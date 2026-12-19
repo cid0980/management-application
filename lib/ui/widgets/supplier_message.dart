@@ -47,25 +47,45 @@ Future<void> messageSupplier(
 
 /// Asks for a supplier's WhatsApp number; null when closed. The number is
 /// checked in the sheet, so a wrong one is said before anything opens.
+///
+/// [initial] fills the box with the number saved now, and [title] replaces
+/// "Message …" (the supplier page's "change the number"). With [canClear],
+/// an emptied box comes back as '' to take the number off.
 Future<String?> askSupplierNumber(
   BuildContext context, {
   required String supplier,
+  String initial = '',
+  String? title,
+  bool canClear = false,
 }) => showInputSheet<String>(
   context: context,
-  builder: (sheet) => _NumberSheet(supplier: supplier),
+  builder: (sheet) => _NumberSheet(
+    supplier: supplier,
+    initial: initial,
+    title: title,
+    canClear: canClear,
+  ),
 );
 
 class _NumberSheet extends StatefulWidget {
-  const _NumberSheet({required this.supplier});
+  const _NumberSheet({
+    required this.supplier,
+    this.initial = '',
+    this.title,
+    this.canClear = false,
+  });
 
   final String supplier;
+  final String initial;
+  final String? title;
+  final bool canClear;
 
   @override
   State<_NumberSheet> createState() => _NumberSheetState();
 }
 
 class _NumberSheetState extends State<_NumberSheet> {
-  final _c = TextEditingController();
+  late final _c = TextEditingController(text: widget.initial);
   String? _error;
 
   @override
@@ -76,6 +96,10 @@ class _NumberSheetState extends State<_NumberSheet> {
 
   void _done() {
     final v = _c.text.trim();
+    if (v.isEmpty && widget.canClear) {
+      Navigator.of(context).pop('');
+      return;
+    }
     if (whatsAppNumber(v) == null) {
       setState(() => _error = context.l10n.enterValidNumber);
       return;
@@ -87,7 +111,7 @@ class _NumberSheetState extends State<_NumberSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return InputSheet(
-      title: Text(l10n.messageSupplierName(widget.supplier)),
+      title: Text(widget.title ?? l10n.messageSupplierName(widget.supplier)),
       content: TextField(
         key: const Key('supplier-number'),
         controller: _c,

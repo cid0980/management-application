@@ -4,17 +4,20 @@ import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../app/nav.dart' show openPage;
+import '../../../data/product_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../data/supplier_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/common/search.dart';
+import '../../../domain/products/product.dart';
 import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
 import '../../widgets/shop_ui.dart' show DetailList, NavySearchBlock;
+import '../../widgets/supplier_message.dart' show askSupplierNumber;
 import 'suppliers_screen.dart'
     show addSupplierPurchase, openPurchase, supplierPurchaseTile;
 
@@ -60,14 +63,28 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
     final theme = Theme.of(context);
     final repo = context.watch<SupplierRepository>();
     SupplierBalance? balance;
+    // Matched as the Suppliers list groups them: "ritchie  mobiles" is
+    // Ritchie Mobiles (U18).
     for (final b in supplierBalances(repo.purchases)) {
-      if (b.name == name) balance = b;
+      if (sameSupplierName(b.name, name)) balance = b;
     }
     String phone = '';
+    SettingsRepository? settings;
     try {
-      phone = context.watch<SettingsRepository>().settings.supplierPhone(name);
+      settings = context.watch<SettingsRepository>();
+      phone = settings.settings.supplierPhone(name);
     } on ProviderNotFoundException {
       phone = '';
+    }
+    // The products this supplier sends (U17), by the same name match.
+    List<Product> products = const [];
+    try {
+      products = [
+        for (final p in context.watch<ProductRepository>().products)
+          if (sameSupplierName(p.supplier, name)) p,
+      ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    } on ProviderNotFoundException {
+      products = const [];
     }
     final purchases = balance?.purchases ?? const <SupplierPurchase>[];
     // A long buying history gets a box to find one bill in. The numbers
@@ -140,6 +157,19 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                     message: l10n.waHello(name, shopNameOf(context)),
                   ),
                 ],
+                // Their number, kept with the supplier in Settings: the same
+                // place the product form keeps it (U16).
+                if (settings != null)
+                  TextButton.icon(
+                    key: const Key('supplier-phone-edit'),
+                    onPressed: () => _editPhone(phone),
+                    icon: const Icon(SolarIconsOutline.phone),
+                    label: Text(
+                      phone.trim().isEmpty
+                          ? l10n.supplierAddPhone
+                          : l10n.supplierChangePhone,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -157,6 +187,33 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
               ),
             ),
           ),
+          if (products.isNotEmpty)
+            Card(
+              key: const Key('supplier-products'),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.supplierProductsTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    for (final p in products)
+                      ListTile(
+                        key: Key('supplier-product-${p.id}'),
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(p.title),
+                        trailing: const Icon(SolarIconsOutline.altArrowRight),
+                        onTap: () => openPage(context, '/products/${p.id}'),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           Card(
             key: const Key('supplier-purchases'),
             child: Padding(
@@ -206,5 +263,26 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
         label: Text(l10n.newPurchase),
       ),
     );
+  }
+
+  /// Add, change or take off the supplier's number.
+  Future<void> _editPhone(String now) async {
+    final settings = context.read<SettingsRepository>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final typed = await askSupplierNumber(
+      context,
+      supplier: name,
+      initial: now,
+      title: now.trim().isEmpty
+          ? l10n.supplierAddPhone
+          : l10n.supplierChangePhone,
+      canClear: true,
+    );
+    if (typed == null || typed == now.trim() || !mounted) return;
+    final result = await settings.setSupplierPhone(name, typed);
+    if (!result.ok) {
+      messenger.showSnackBar(SnackBar(content: Text(result.error!)));
+    }
   }
 }

@@ -7,6 +7,7 @@ import '../../../data/supplier_repository.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../l10n/value_labels.dart';
 import '../suppliers/suppliers_screen.dart' show PurchaseDraft;
+import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../data/settings_repository.dart';
 import '../../widgets/supplier_message.dart';
 
@@ -55,6 +56,15 @@ import '../../widgets/margins.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
+
+/// The Suppliers pages are the owner's (router: admin only).
+bool _canOpenSuppliers(BuildContext context) {
+  try {
+    return context.read<AuthState>().isAdmin;
+  } on ProviderNotFoundException {
+    return false;
+  }
+}
 
 /// ONE PRODUCT
 ///
@@ -203,6 +213,18 @@ class ProductDetailScreen extends StatelessWidget {
               context.l10n.supplier: product.supplier,
             }),
           ),
+          // The supplier opens their page (U17); the Suppliers pages are the
+          // owner's, so the link is too.
+          if (product.supplier.trim().isNotEmpty && _canOpenSuppliers(context))
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('product-open-supplier'),
+                onPressed: () => openSupplier(context, product.supplier.trim()),
+                icon: const Icon(SolarIconsOutline.delivery),
+                label: Text('${context.l10n.supplier}: ${product.supplier}'),
+              ),
+            ),
           FoldRow(
             keyName: 'money',
             title: context.l10n.money,

@@ -188,6 +188,14 @@ class SupplierBalance {
 String _norm(String s) =>
     s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
+/// Whether two supplier names are the same supplier, the way the Suppliers
+/// list groups them: case and extra spaces do not count. A blank name is
+/// nobody's.
+bool sameSupplierName(String? a, String? b) {
+  final x = _norm(a ?? '');
+  return x.isNotEmpty && x == _norm(b ?? '');
+}
+
 /// Every supplier with a purchase, the most owed first (then by name).
 /// "Ritchie Mobiles" and "ritchie  mobiles" are one supplier.
 List<SupplierBalance> supplierBalances(Iterable<SupplierPurchase> all) {
