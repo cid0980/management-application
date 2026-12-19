@@ -946,9 +946,11 @@ class _BenchCard extends StatelessWidget {
                             ? l10n.benchNoJob
                             : [
                                 shopValue(context, job.status),
-                                job.technician.isEmpty
-                                    ? l10n.benchNoTechnician
-                                    : job.technician,
+                                job.technician.isNotEmpty
+                                    ? job.technician
+                                    : job.outsideOnly
+                                    ? l10n.technicianOutside(job.workedBy)
+                                    : l10n.benchNoTechnician,
                                 if (job.expectedCompletionAt != null)
                                   '${l10n.promised}: ${formatDay(job.expectedCompletionAt!)}',
                               ].join(' · '),

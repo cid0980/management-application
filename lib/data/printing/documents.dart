@@ -839,6 +839,8 @@ void _addJobCardPage(
                             pw.Text('IMEI: ${order.imei}', style: _small)
                           else if (untested != null)
                             pw.Text('IMEI: not read yet', style: _small),
+                          if (_laptopSpec(order).isNotEmpty)
+                            pw.Text(_laptopSpec(order), style: _small),
                           if (hasLock)
                             pw.Text(
                               includeLock && order.lockValue.isNotEmpty
@@ -893,7 +895,7 @@ void _addJobCardPage(
                         ]),
                         _panel(technicianLabel, [
                           pw.Text(
-                            order.technician.isEmpty ? '-' : order.technician,
+                            _workedBy(order).isEmpty ? '-' : _workedBy(order),
                             style: _bold8,
                           ),
                         ]),
@@ -955,9 +957,9 @@ void _addJobCardPage(
             customerLabel: 'Customer Signature:',
             customerNote: 'I agree to the above terms and conditions',
             shop: shop,
-            rightName: order.technician.isEmpty
+            rightName: _workedBy(order).isEmpty
                 ? technicianLabel
-                : '$technicianLabel: ${order.technician}',
+                : '$technicianLabel: ${_workedBy(order)}',
             rightLabel: 'For ${shop.name}',
             seal: false,
             copy: 'Customer Copy',
@@ -1360,8 +1362,10 @@ Future<Uint8List> buildFinalBillPdf({
             ),
             if (order.imei.isNotEmpty)
               pw.Text('IMEI: ${order.imei}', style: _small),
-            if (order.technician.isNotEmpty)
-              pw.Text('Technician: ${order.technician}', style: _small),
+            if (_laptopSpec(order).isNotEmpty)
+              pw.Text(_laptopSpec(order), style: _small),
+            if (_workedBy(order).isNotEmpty)
+              pw.Text('Technician: ${_workedBy(order)}', style: _small),
             pw.Text(
               'Completion Date: ${_date(order.completedAt)}',
               style: _small,
@@ -1484,9 +1488,9 @@ Future<Uint8List> buildFinalBillPdf({
           customerLabel: 'Customer Signature:',
           customerNote: 'Phone received in good condition',
           shop: shop,
-          rightName: order.technician.isEmpty
+          rightName: _workedBy(order).isEmpty
               ? 'Technician'
-              : 'Technician: ${order.technician}',
+              : 'Technician: ${_workedBy(order)}',
           rightLabel: 'For ${shop.name}',
           seal: false,
           copy: 'Customer Copy',
@@ -2492,3 +2496,15 @@ List<pw.Widget> _gstRows(GstSplit? g) => g == null
           _totalRow('SGST ${g.rate / 2}%', rupees(g.sgst)),
         ],
       ];
+
+/// Who did the job, for paper: the shop's technician, or the outside labour
+/// person marked as outside when nobody from the shop is on it.
+String _workedBy(ServiceOrder order) =>
+    order.outsideOnly ? '${order.workedBy} (outside)' : order.technician;
+
+/// RAM, storage and serial from a laptop check, on one line ('' when none).
+String _laptopSpec(ServiceOrder order) => [
+  if (order.ram.isNotEmpty) 'RAM: ${order.ram}',
+  if (order.storage.isNotEmpty) 'Storage: ${order.storage}',
+  if (order.serial.isNotEmpty) 'Serial: ${order.serial}',
+].join(' · ');

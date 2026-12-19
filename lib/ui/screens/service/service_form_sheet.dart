@@ -562,6 +562,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     if (e != null) {
       _c['customerPhone']!.text = e.customerPhone;
       _c['customerName']!.text = e.customerName;
+      // Loaded back: the save writes the box, so an empty box wiped the
+      // address on every edit.
+      _c['customerAddress']!.text = e.customerAddress;
       _c['brand']!.text = e.brand;
       _c['model']!.text = e.model;
       _c['imei']!.text = e.imei;
@@ -652,6 +655,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     if (visit != null) {
       _c['customerPhone']!.text = visit.customerPhone;
       _c['customerName']!.text = visit.customerName;
+      if (visit.customerAddress.isNotEmpty) {
+        _c['customerAddress']!.text = visit.customerAddress;
+      }
       _c['technician']!.text = visit.technician;
       _technicianUid = visit.technicianUid;
       _receivedAt = visit.receivedAt ?? _receivedAt;
@@ -1800,9 +1806,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           IntakeFold(
             name: 'technician',
             title: context.l10n.technician,
-            summary: _c['technician']!.text.trim().isEmpty
-                ? context.l10n.nobodyYet
-                : personLabel(context, _c['technician']!.text),
+            summary: _c['technician']!.text.trim().isNotEmpty
+                ? personLabel(context, _c['technician']!.text)
+                : _outsideBy.trim().isNotEmpty
+                ? context.l10n.technicianOutside(_outsideBy.trim())
+                : context.l10n.nobodyYet,
             open: _open.contains('technician'),
             onToggle: () => _toggleFold('technician'),
             child: Column(
@@ -1824,6 +1832,13 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                       _c['technician']!.text = name;
                     });
                     _saveDraft();
+                  },
+                  // Outside labour can be the one on the job: the same
+                  // person as "who did the outside work" in the costs.
+                  outsideBy: _outsideBy,
+                  onOutsidePicked: (name) {
+                    _outsideBy = name;
+                    _recompute();
                   },
                 ),
               ],

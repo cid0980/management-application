@@ -158,7 +158,11 @@ class ServiceDetailScreen extends StatelessWidget {
           FoldRow(
             keyName: 'technician',
             title: l10n.technician,
-            summary: technician.isEmpty ? l10n.nobodyYet : technician,
+            summary: technician.isNotEmpty
+                ? technician
+                : order.outsideOnly
+                ? l10n.technicianOutside(order.outsideLabourBy.trim())
+                : l10n.nobodyYet,
             child: _TechnicianCard(
               order: order,
               canChange: isAdmin && !order.closed,
@@ -188,6 +192,10 @@ class ServiceDetailScreen extends StatelessWidget {
               if (order.condition.isNotEmpty)
                 l10n.repCameInAs: conditionLabel(context, order.condition),
               'IMEI': order.imei.isEmpty ? l10n.notRecorded : order.imei,
+              // From the laptop check: saved with the job, shown here too.
+              if (order.ram.isNotEmpty) l10n.optionRam: order.ram,
+              if (order.storage.isNotEmpty) l10n.stkStorage: order.storage,
+              if (order.serial.isNotEmpty) l10n.serial: order.serial,
               l10n.leftWithIt: order.accessories.isEmpty
                   ? l10n.nothingValue
                   : order.accessories
@@ -2495,17 +2503,32 @@ class _TechnicianCard extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: AppTheme.textSecondary, fontSize: 12.5),
         ),
-        subtitle: Text(
-          name.isEmpty
-              ? l10n.nobodyYet
-              : order.technicianUid.isEmpty
-              ? l10n.technicianNotLinked(name)
-              : name,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 16,
-            color: AppTheme.text,
-          ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              name.isNotEmpty
+                  ? (order.technicianUid.isEmpty
+                        ? l10n.technicianNotLinked(name)
+                        : name)
+                  : order.outsideOnly
+                  ? l10n.technicianOutside(order.outsideLabourBy.trim())
+                  : l10n.nobodyYet,
+              key: const Key('technician-card-name'),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                color: AppTheme.text,
+              ),
+            ),
+            // A shop technician on the job who sent part of it outside:
+            // who did the outside work, seen by everyone, not only in Money.
+            if (name.isNotEmpty && order.outsideLabourBy.trim().isNotEmpty)
+              Text(
+                l10n.technicianOutside(order.outsideLabourBy.trim()),
+                key: const Key('technician-card-outside'),
+              ),
+          ],
         ),
         trailing: canChange
             ? TextButton(
@@ -2523,11 +2546,28 @@ class _TechnicianCard extends StatelessWidget {
     final repo = context.read<ServiceRepository>();
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
+    // (uid, name) for a staff member; (_outsidePick, name) for an outside
+    // labour person.
     final picked = await showModalBottomSheet<(String, String)>(
       context: context,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (sheet) => SafeArea(
+      builder: (sheet) {
+        // Picking an outside person calls onPicked('', '') and then
+        // onOutsidePicked in the same tap: the sheet closes once, after
+        // both, with the last choice.
+        (String, String)? choice;
+        var closing = false;
+        void choose((String, String) c) {
+          choice = c;
+          if (closing) return;
+          closing = true;
+          Future.microtask(() {
+            if (sheet.mounted) Navigator.of(sheet).pop(choice);
+          });
+        }
+
+        return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
           child: Column(
@@ -2542,7 +2582,9 @@ class _TechnicianCard extends StatelessWidget {
               TechnicianPicker(
                 uid: order.technicianUid,
                 name: order.technician,
-                onPicked: (uid, name) => Navigator.of(sheet).pop((uid, name)),
+                outsideBy: order.outsideLabourBy,
+                onPicked: (uid, name) => choose((uid, name)),
+                onOutsidePicked: (name) => choose((_outsidePick, name)),
               ),
               const SizedBox(height: 8),
               Text(
@@ -2552,10 +2594,20 @@ class _TechnicianCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      );
+      },
     );
     if (picked == null || !context.mounted) return;
     final (uid, name) = picked;
+    if (uid == _outsidePick) {
+      await _putOutside(context, name);
+      return;
+    }
+    if (uid.isEmpty && name.isEmpty && order.outsideOnly) {
+      // Nobody over an outside person: they come off the job.
+      await _putOutside(context, '');
+      return;
+    }
     if (uid == order.technicianUid && name == order.technician) return;
     final ok = await guardRun(
       context,
@@ -2577,7 +2629,46 @@ class _TechnicianCard extends StatelessWidget {
       ),
     );
   }
+
+  /// The outside labour person becomes the one on the job ('' takes them
+  /// off): nobody from the shop, and the same person in the job's costs.
+  Future<void> _putOutside(BuildContext context, String name) async {
+    final repo = context.read<ServiceRepository>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final ok = await guardRun(context, () async {
+      if (order.technician.isNotEmpty || order.technicianUid.isNotEmpty) {
+        await repo.save(
+          order.copyWith(
+            technician: '',
+            technicianUid: '',
+            assignedBy: context.read<AuthState>().user?.uid ?? '',
+          ),
+        );
+      }
+      // Through the costs write: a save merges and cannot take a name off.
+      await repo.setCosts(
+        order.id,
+        rawMaterial: order.rawMaterialCost,
+        outsideLabour: order.outsideLabourCost,
+        outsideBy: name,
+      );
+    });
+    if (!ok) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.technicianChanged(
+            name.isEmpty ? l10n.nobodyYet : l10n.technicianOutside(name),
+          ),
+        ),
+      ),
+    );
+  }
 }
+
+/// Marks an outside labour person picked in the change sheet.
+const _outsidePick = '\u0000outside';
 
 /// Who did what to the job, newest first: "Ready · 25/11/2026, 5:10 PM ·
 /// by Suresh". Written by the repair store on every change.

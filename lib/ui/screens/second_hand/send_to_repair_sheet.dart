@@ -16,12 +16,16 @@ class StockRepairRequest {
     required this.technicianUid,
     required this.technician,
     required this.promisedAt,
+    this.outsideBy = '',
   });
 
   final List<String> complaints;
   final String technicianUid;
   final String technician;
   final DateTime promisedAt;
+
+  /// The outside labour person doing it, when picked instead of staff.
+  final String outsideBy;
 }
 
 /// SEND THE SHOP'S PHONE TO REPAIR
@@ -42,6 +46,7 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
   late String _techUid = signedInPerson(context).uid;
   late String _tech = signedInPerson(context).name;
   late DateTime _promised = _tomorrowAt6();
+  String _outsideBy = '';
   String? _error;
 
   static DateTime _tomorrowAt6() {
@@ -82,6 +87,9 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
               _techUid = uid;
               _tech = name;
             }),
+            // Outside labour can take the shop's phone too.
+            outsideBy: _outsideBy,
+            onOutsidePicked: (name) => setState(() => _outsideBy = name),
           ),
           const SizedBox(height: 12),
           DayTimeField(
@@ -108,6 +116,8 @@ class _SendToRepairSheetState extends State<SendToRepairSheet> {
                 technicianUid: _techUid,
                 technician: _tech,
                 promisedAt: _promised,
+                // A staff member picked after an outside person wins.
+                outsideBy: _tech.isEmpty ? _outsideBy : '',
               ),
             );
           },

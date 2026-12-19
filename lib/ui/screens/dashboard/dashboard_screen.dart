@@ -1542,7 +1542,7 @@ class _RepairRow extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (order.technician.trim().isNotEmpty) ...[
+                  if (order.workedBy.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Row(
                       key: Key('home-job-tech-${order.id}'),
@@ -1555,7 +1555,11 @@ class _RepairRow extends StatelessWidget {
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            personLabel(context, order.technician),
+                            order.outsideOnly
+                                ? context.l10n.technicianOutside(
+                                    order.workedBy,
+                                  )
+                                : personLabel(context, order.technician),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(

@@ -49,7 +49,10 @@ Map<StickerField, String> repairStickerDetails(ServiceOrder o) => _filled({
   StickerField.balance: _money(billBalanceDue(o)),
   StickerField.status: o.status,
   // A sign-in email is not a name to print.
-  StickerField.technician: o.technician.split('@').first,
+  // The outside labour person when nobody from the shop is on the job.
+  StickerField.technician: o.outsideOnly
+      ? o.workedBy
+      : o.technician.split('@').first,
   StickerField.cameIn: StickerData.stickerDay(o.receivedAt),
   StickerField.handedBack: StickerData.stickerDay(o.completedAt),
   StickerField.warranty: StickerData.stickerDay(o.warrantyUntil),

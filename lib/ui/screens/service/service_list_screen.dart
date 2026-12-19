@@ -390,7 +390,7 @@ class _OrderRow extends StatelessWidget {
                                       spacedPhone(order.customerPhone),
                                   ].join(' · '),
                                 ),
-                                if (order.technician.isNotEmpty) ...[
+                                if (order.workedBy.isNotEmpty) ...[
                                   if (order.customerName.isNotEmpty ||
                                       order.customerPhone.isNotEmpty)
                                     const TextSpan(text: ' · '),
@@ -406,10 +406,14 @@ class _OrderRow extends StatelessWidget {
                                     ),
                                   ),
                                   TextSpan(
-                                    text: personLabel(
-                                      context,
-                                      order.technician,
-                                    ),
+                                    text: order.outsideOnly
+                                        ? context.l10n.technicianOutside(
+                                            order.workedBy,
+                                          )
+                                        : personLabel(
+                                            context,
+                                            order.technician,
+                                          ),
                                   ),
                                 ],
                               ],

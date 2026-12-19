@@ -356,6 +356,16 @@ class ServiceOrder {
   /// What the job actually made. Null until it is charged.
   num? get realisedProfit => finalPrice == null ? null : finalPrice! - costs;
 
+  /// Nobody from the shop is on the job, but an outside labour person is: the
+  /// outside person is the one doing it.
+  bool get outsideOnly =>
+      technician.trim().isEmpty && outsideLabourBy.trim().isNotEmpty;
+
+  /// Who is doing the work, for showing: the staff technician, or the outside
+  /// labour person when no staff member is on it. Empty when nobody.
+  String get workedBy =>
+      technician.trim().isNotEmpty ? technician.trim() : outsideLabourBy.trim();
+
   /// Quoted at or below what the job costs. A warning, not a refusal: a
   /// goodwill repair is a decision.
   bool get quotedAtALoss => estimatedPrice > 0 && estimatedProfit <= 0;
@@ -370,6 +380,7 @@ class ServiceOrder {
     imei,
     serial,
     technician,
+    outsideLabourBy,
     ...complaints,
   ]);
 

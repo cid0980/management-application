@@ -155,7 +155,9 @@ OrderValidation validateOrder(
         'Locked with ${order.lockType} but nothing recorded to unlock it';
   }
 
-  if (order.technician.trim().isEmpty) {
+  // An outside labour person on the job counts as somebody on it.
+  if (order.technician.trim().isEmpty &&
+      order.outsideLabourBy.trim().isEmpty) {
     warnings['technician'] = 'Nobody is on this job yet';
   }
 

@@ -61,6 +61,7 @@ Future<ServiceOrder?> sendStockToRepair(
         status: 'Received',
         technician: req.technician,
         technicianUid: req.technicianUid,
+        outsideLabourBy: req.outsideBy,
         assignedAt: req.technicianUid.isEmpty ? null : now,
         assignedBy: req.technicianUid.isEmpty ? '' : me,
         receivedAt: now,
