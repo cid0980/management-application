@@ -2,6 +2,7 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/rise_in.dart';
 import '../../../data/task_repository.dart';
+import '../../../data/service_repository.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
@@ -591,6 +592,17 @@ class _MemberCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isMe = member.uid == me?.uid;
     final rate = pay?.salary.rates[member.uid];
+    // The repairs given to them that are still open (R8).
+    var openJobs = 0;
+    try {
+      openJobs = context
+          .watch<ServiceRepository>()
+          .orders
+          .where((o) => o.technicianUid == member.uid && !o.closed)
+          .length;
+    } on ProviderNotFoundException {
+      // Pumped without repairs in a test.
+    }
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -629,6 +641,11 @@ class _MemberCard extends StatelessWidget {
                 style: rate == null
                     ? TextStyle(color: Theme.of(context).colorScheme.error)
                     : null,
+              ),
+            if (openJobs > 0)
+              Text(
+                context.l10n.staffOpenRepairs('$openJobs'),
+                key: Key('member-jobs-${member.uid}'),
               ),
           ],
         ),

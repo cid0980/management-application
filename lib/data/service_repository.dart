@@ -310,7 +310,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   @override
   Future<List<ServiceOrder>> fetchOutsideLabourJobs() async => [
     for (final o in _orders)
-      if (o.outsideLabourCost > 0) o,
+      if (o.outsideLabourCost > 0 || o.outsideLabourBy.trim().isNotEmpty) o,
   ];
 
   @override

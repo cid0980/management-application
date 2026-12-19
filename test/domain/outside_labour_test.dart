@@ -59,4 +59,27 @@ void main() {
     final job = _job('a', by: 'Raju', cost: 500);
     expect(outsideLabourBalances([job, job]).single.owed, 500);
   });
+
+  test('a person picked with no amount yet still shows, as not costed', () {
+    final balances = outsideLabourBalances([
+      _job('a', by: 'Raju'),
+      _job('b', by: 'Raju', cost: 300),
+      _job('c'),
+    ]);
+    expect(balances.map((b) => b.name), ['Raju']);
+    expect(balances.single.jobs.length, 2);
+    expect(balances.single.notCosted.map((o) => o.id), ['a']);
+    expect(balances.single.owed, 300);
+  });
+
+  test('outside person alone is who does the job', () {
+    final outside = _job('a', by: 'Raju');
+    expect(outside.outsideOnly, isTrue);
+    expect(outside.workedBy, 'Raju');
+    expect(outside.matches('raju'), isTrue);
+    final staff = outside.copyWith(technician: 'Suresh');
+    expect(staff.outsideOnly, isFalse);
+    expect(staff.workedBy, 'Suresh');
+    expect(_job('b').workedBy, '');
+  });
 }

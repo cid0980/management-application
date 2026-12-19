@@ -4,14 +4,20 @@ import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../data/service_repository.dart';
+import '../../../data/settings_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/service/outside_labour.dart';
 import '../../../domain/service/service_order.dart';
+import '../../../domain/settings/option_set.dart' show normalizeOption;
+import '../../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../../l10n/l10n.dart';
+import '../../widgets/contact_buttons.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/new_option.dart';
 import '../../widgets/rise_in.dart';
 import '../../widgets/save_guard.dart';
+import '../../widgets/supplier_message.dart' show askSupplierNumber;
 import 'service_detail_screen.dart'
     show askPaymentMethod, payOutsideLabourSheet;
 
@@ -20,7 +26,8 @@ import 'service_detail_screen.dart'
 /// One card per person, from the repair jobs themselves: what was agreed,
 /// what has been paid, what is still owed, and each job under it. A payment
 /// made here is the same payment as on the job's own page (it goes on that
-/// job, on its day). Nothing new is stored.
+/// job, on its day). Each person's phone number is kept in the shop's
+/// settings (labourPhones), with Call and WhatsApp on their card.
 class OutsideLabourScreen extends StatefulWidget {
   const OutsideLabourScreen({super.key});
 
@@ -59,18 +66,59 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
     }
   }
 
+  /// A new outside person: their name joins the shop's list, then their
+  /// number if one is typed.
+  Future<void> _addPerson(
+    SettingsRepository? settings,
+    List<String> names,
+  ) async {
+    if (settings == null) return;
+    final picked = await askNewOption(context, existing: names);
+    if (picked == null || !mounted) return;
+    if (picked.isNew) {
+      await settings.addOption(OptionKind.outsideLabour, picked.value);
+    }
+    if (!mounted) return;
+    final phone = await askSupplierNumber(
+      context,
+      supplier: picked.value,
+      title: context.l10n.outsideLabourPhoneOf(picked.value),
+      canClear: true,
+    );
+    if (phone == null || phone.isEmpty || !mounted) return;
+    await settings.setLabourPhone(picked.value, phone);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final repo = context.watch<ServiceRepository>();
+    SettingsRepository? settings;
+    try {
+      settings = context.watch<SettingsRepository>();
+    } on ProviderNotFoundException {
+      settings = null;
+    }
+    final names =
+        settings?.settings.list(OptionKind.outsideLabour).sorted ??
+        const <String>[];
     final live = repo.orders;
     final liveIds = {for (final o in live) o.id};
-    final balances = outsideLabourBalances([
+    final fromJobs = outsideLabourBalances([
       ...live,
       for (final o in _older)
         if (!liveIds.contains(o.id)) o,
     ]);
+    // People on the shop's list with no job yet still get a card, so their
+    // number can be kept and they can be called.
+    final withJobs = {for (final b in fromJobs) normalizeOption(b.name)};
+    final balances = [
+      ...fromJobs,
+      for (final n in names)
+        if (!withJobs.contains(normalizeOption(n)))
+          OutsideLabourBalance(name: n, jobs: const []),
+    ];
     final owed = totalOwedOutside(balances);
     final owing = balances.where((b) => b.owed > 0).length;
     return Scaffold(
@@ -104,6 +152,17 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
                       ),
                     ),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: OutlinedButton.icon(
+                      key: const Key('outside-add-person'),
+                      onPressed: settings == null
+                          ? null
+                          : () => _addPerson(settings, names),
+                      icon: const Icon(SolarIconsOutline.userPlus),
+                      label: Text(l10n.outsideLabourAddPerson),
+                    ),
+                  ),
                   if (_olderFailed)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
@@ -120,7 +179,11 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
                       title: l10n.outsideLabourPageEmpty,
                     ),
                   for (final b in balances)
-                    _PersonCard(balance: b, onPaid: _load),
+                    _PersonCard(
+                      balance: b,
+                      onPaid: _load,
+                      phone: settings?.settings.labourPhone(b.name) ?? '',
+                    ),
                 ]),
               ),
             ),
@@ -129,10 +192,39 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
 }
 
 class _PersonCard extends StatelessWidget {
-  const _PersonCard({required this.balance, required this.onPaid});
+  const _PersonCard({
+    required this.balance,
+    required this.onPaid,
+    this.phone = '',
+  });
 
   final OutsideLabourBalance balance;
   final Future<void> Function() onPaid;
+
+  /// Their number from the shop's settings ('' when none is kept).
+  final String phone;
+
+  Future<void> _editPhone(BuildContext context) async {
+    final SettingsRepository settings;
+    try {
+      settings = context.read<SettingsRepository>();
+    } on ProviderNotFoundException {
+      return;
+    }
+    final l10n = context.l10n;
+    final typed = await askSupplierNumber(
+      context,
+      supplier: balance.name,
+      initial: phone,
+      title: l10n.outsideLabourPhoneOf(balance.name),
+      canClear: true,
+    );
+    if (typed == null || !context.mounted) return;
+    await guardRun(context, () async {
+      final r = await settings.setLabourPhone(balance.name, typed);
+      if (!r.ok) throw StateError(r.error ?? '');
+    });
+  }
 
   Future<void> _payAll(BuildContext context) async {
     final repo = context.read<ServiceRepository>();
@@ -194,6 +286,26 @@ class _PersonCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
+            // Their number, with Call and WhatsApp; or a way to add one.
+            if (balance.name.isNotEmpty) ...[
+              if (phone.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(phone, key: Key('outside-phone-${balance.name}')),
+                const SizedBox(height: 8),
+                ContactButtons(phone: phone, message: ''),
+              ],
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: Key('outside-edit-phone-${balance.name}'),
+                  onPressed: () => _editPhone(context),
+                  icon: const Icon(SolarIconsOutline.phone),
+                  label: Text(
+                    phone.isEmpty ? l10n.supplierAddPhone : l10n.supplierChangePhone,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             Row(
               children: [
@@ -218,6 +330,15 @@ class _PersonCard extends StatelessWidget {
                   label: Text(
                     l10n.outsideLabourPayAll(formatIndianNumber(balance.owed)),
                   ),
+                ),
+              ),
+            if (balance.notCosted.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l10n.outsideLabourNotCosted('${balance.notCosted.length}'),
+                  key: Key('outside-not-costed-${balance.name}'),
+                  style: theme.textTheme.bodySmall,
                 ),
               ),
             const SizedBox(height: 6),
@@ -270,6 +391,12 @@ class _JobRow extends StatelessWidget {
                 await onPaid();
               },
               child: Text(l10n.outsideLabourPayOne(rupees(owed))),
+            )
+          : order.outsideLabourCost <= 0
+          ? Text(
+              l10n.outsideLabourNoAmount,
+              key: Key('outside-no-amount-${order.id}'),
+              style: theme.textTheme.bodySmall,
             )
           : Text(
               l10n.outsideLabourJobPaid,

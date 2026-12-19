@@ -104,10 +104,12 @@ class ShopSettings {
     this.pointValue = 1,
     this.language = '',
     Map<String, String>? supplierPhones,
+    Map<String, String>? labourPhones,
     this.printDetails = const PrintDetails(),
     Map<String, Object?>? printLooks,
     this.updatedAt,
   }) : supplierPhones = {...?supplierPhones},
+       labourPhones = {...?labourPhones},
        printLooks = {...?printLooks},
        _lists = {
          for (final kind in OptionKind.values)
@@ -198,6 +200,10 @@ class ShopSettings {
   /// be sent to the right person in one tap.
   final Map<String, String> supplierPhones;
 
+  /// Each outside labour person's phone number, by their name as the list
+  /// spells it (case and spacing ignored), like [supplierPhones].
+  final Map<String, String> labourPhones;
+
   /// What the shop's paper says besides its name (hours, terms, warranty
   /// wording, watermark, footer). See print_details.dart.
   final PrintDetails printDetails;
@@ -214,6 +220,10 @@ class ShopSettings {
   /// The number for [supplier], or empty when none was saved.
   String supplierPhone(String? supplier) =>
       supplierPhones[normalizeOption(supplier)] ?? '';
+
+  /// The number for outside labour person [name], or empty when none.
+  String labourPhone(String? name) =>
+      labourPhones[normalizeOption(name)] ?? '';
 
   final DateTime? updatedAt;
 
@@ -262,6 +272,7 @@ class ShopSettings {
     num? pointValue,
     String? language,
     Map<String, String>? supplierPhones,
+    Map<String, String>? labourPhones,
     PrintDetails? printDetails,
     Map<String, Object?>? printLooks,
     DateTime? updatedAt,
@@ -278,6 +289,7 @@ class ShopSettings {
     pointValue: pointValue ?? this.pointValue,
     language: language ?? this.language,
     supplierPhones: supplierPhones ?? this.supplierPhones,
+    labourPhones: labourPhones ?? this.labourPhones,
     printDetails: printDetails ?? this.printDetails,
     printLooks: printLooks ?? this.printLooks,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -350,6 +362,12 @@ class ShopSettings {
             if (e.value != null && e.value.toString().trim().isNotEmpty)
               normalizeOption(e.key?.toString()): e.value.toString().trim(),
       },
+      labourPhones: {
+        if (map['labourPhones'] is Map)
+          for (final e in (map['labourPhones'] as Map).entries)
+            if (e.value != null && e.value.toString().trim().isNotEmpty)
+              normalizeOption(e.key?.toString()): e.value.toString().trim(),
+      },
       printDetails: PrintDetails.fromMap(map['printDetails']),
       printLooks: map['printLooks'] is Map
           ? {
@@ -378,6 +396,7 @@ class ShopSettings {
     'pointValue': pointValue,
     'language': language,
     'supplierPhones': supplierPhones,
+    'labourPhones': labourPhones,
     'printDetails': printDetails.toMap(),
     'printLooks': printLooks,
     'updatedAt': updatedAt?.toIso8601String(),

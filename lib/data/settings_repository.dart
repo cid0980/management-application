@@ -123,6 +123,9 @@ abstract class SettingsRepository extends ChangeNotifier {
   /// Save [phone] as [supplier]'s WhatsApp number (empty clears it).
   Future<OptionWriteResult> setSupplierPhone(String supplier, String phone);
 
+  /// Save [phone] as outside labour person [name]'s number (empty clears it).
+  Future<OptionWriteResult> setLabourPhone(String name, String phone);
+
   /// What the shop's paper says besides its name: hours, terms, warranty
   /// wording, watermark, footer (see print_details.dart).
   Future<OptionWriteResult> setPrintDetails(PrintDetails details);
@@ -391,6 +394,24 @@ class InMemorySettingsStore extends ChangeNotifier
     }
     _settings = _settings.copyWith(
       supplierPhones: phones,
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setLabourPhone(String name, String phone) async {
+    final key = normalizeOption(name);
+    if (key.isEmpty) return const OptionWriteResult.written(0);
+    final phones = {..._settings.labourPhones};
+    if (phone.trim().isEmpty) {
+      phones.remove(key);
+    } else {
+      phones[key] = phone.trim();
+    }
+    _settings = _settings.copyWith(
+      labourPhones: phones,
       updatedAt: DateTime.now(),
     );
     notifyListeners();

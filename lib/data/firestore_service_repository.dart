@@ -224,8 +224,14 @@ class FirestoreServiceStore extends ChangeNotifier
     final snap = await scope.serviceOrders
         .where('outsideLabourCost', isGreaterThan: 0)
         .get();
+    // And jobs with an outside person picked but no amount typed yet.
+    final picked = await scope.serviceOrders
+        .where('outsideLabourBy', isGreaterThan: '')
+        .get();
+    final ids = <String>{};
     final found = [
-      for (final doc in snap.docs) ServiceOrder.fromMap(doc.id, doc.data()),
+      for (final doc in [...snap.docs, ...picked.docs])
+        if (ids.add(doc.id)) ServiceOrder.fromMap(doc.id, doc.data()),
     ];
     // Kept, so a payment made from the Outside labour page on a job older
     // than the live list finds it (byId).

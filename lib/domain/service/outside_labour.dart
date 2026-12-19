@@ -24,6 +24,10 @@ class OutsideLabourBalance {
   num get owed =>
       roundMoney(jobs.fold<num>(0, (t, o) => t + o.outsideLabourOwed));
 
+  /// Their jobs where no outside labour amount is typed yet.
+  List<ServiceOrder> get notCosted =>
+      [for (final o in jobs) if (o.outsideLabourCost <= 0) o];
+
   /// The jobs that still owe them something, oldest first.
   List<ServiceOrder> get owedJobs =>
       [for (final o in jobs) if (o.outsideLabourOwed > 0) o];
@@ -33,15 +37,17 @@ DateTime _when(ServiceOrder o) =>
     o.receivedAt ?? o.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
 
 /// One balance per person, the most owed first; the "nobody picked" group
-/// last. Jobs with no outside labour cost are left out. The same job given
-/// twice (live and fetched) counts once.
+/// last. A job counts when it has an outside labour cost or a person picked
+/// for it (the cost may not be typed yet). The same job given twice (live and
+/// fetched) counts once.
 List<OutsideLabourBalance> outsideLabourBalances(
   Iterable<ServiceOrder> orders,
 ) {
   final seen = <String>{};
   final byName = <String, List<ServiceOrder>>{};
   for (final o in orders) {
-    if (o.outsideLabourCost <= 0 || !seen.add(o.id)) continue;
+    final picked = o.outsideLabourBy.trim().isNotEmpty;
+    if ((o.outsideLabourCost <= 0 && !picked) || !seen.add(o.id)) continue;
     byName.putIfAbsent(o.outsideLabourBy.trim(), () => []).add(o);
   }
   final out = [
