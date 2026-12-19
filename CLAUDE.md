@@ -6,9 +6,74 @@
   route as it is. If a UI change seems to need a behaviour change, or a bug
   turns up, stop and ask the owner first, and keep it as its own commit.
   (Owner, 2026-12-13. Details: `.claude/memory/ui-keep-behaviour.md`.)
+- **Every field a form saves must show where it is used.** When you add or
+  change a form field, follow it the whole way: the model's `toMap` and
+  `fromMap`, the form's edit branch (it must load the value back), the
+  details page, the list card, linked pages (customer, supplier, staff,
+  outside labour), prints and reports. Then update its row in
+  `docs/FIELD_MAP.md` in the same commit. A value picked in a form and shown
+  as "Nobody" or blank elsewhere is a bug. (Owner, 2026-12-19.)
+- **Saves merge.** Repositories write with `merge: true`. A key left out of
+  `toMap` when it is empty is never cleared in Firestore, and a form that
+  does not pass a field on edit writes its default over the stored value.
+  To clear a value, write it (empty, 0, `false`) or delete it on purpose.
+- **Commits:** author `Asen <asencid07@gmail.com>` (GitHub `cid0980`), with
+  no Claude name, no `Co-Authored-By` and no "Generated with" line.
+- **Old records must keep opening.** New fields need a safe default when the
+  key is missing. No migrations that rewrite or delete stored data.
 
 The project's notes are in `.claude/memory/`. Read
 `.claude/memory/MEMORY.md` first.
 
 Read `NEXT_STEPS.md` first: it is what is left to build, and the
 rules to follow while building it.
+
+## How the app is laid out
+
+Flutter app (`fm_shop`, "Shop Manager") for mobile-phone shops. Firebase:
+Firestore, Auth, Storage, Cloud Functions. One shop per `shops/{shopId}`;
+every path goes through `lib/data/firestore_paths.dart` (a repository never
+names a collection itself). Dev project: `fm-shop-dev-71842`.
+
+- `lib/domain/<area>/` — models (`toMap` / `fromMap`) and pure rules, one
+  area per folder: `service` (repairs, outside labour), `sales`,
+  `inventory` (second-hand phones), `customers`, `products`, `enquiries`,
+  `expenses`, `tasks`, `attendance`, `reports`, `settings`, `ratings`.
+- `lib/data/` — repositories. `<area>_repository.dart` is the interface plus
+  the in-memory demo store; `firestore_<area>_repository.dart` is the real
+  one.
+- `lib/ui/screens/<area>/` — pages. Each area has a form sheet
+  (`*_form_sheet.dart`), a list and a details page (`*_detail_screen.dart`,
+  "layout B" widgets in `lib/ui/widgets/detail_layout.dart`).
+- `lib/ui/widgets/` — shared pieces: `customer_picker.dart`,
+  `id_proof_field.dart` (ID number + text scan), `shots_camera.dart`
+  (several photos in a row, Skip/Done), `scan_camera.dart`,
+  `photo_strip.dart`.
+- `lib/app/router.dart` — routes. `lib/l10n/` — English, Tamil, Hindi
+  (`.arb` files, then `flutter gen-l10n`; add every new word in all three).
+- `lib/data/printing/documents.dart` — job sheet, bill, declaration.
+- `test/` — unit, widget and Firestore rules tests (`test/rules/`).
+
+## Which page reads which data
+
+| Collection | Written by | Read by |
+|---|---|---|
+| `service_orders` (repairs) | repair form, hand-over page, Costs/Pay sheets on repair details | repair list and details, customer page, Outside labour page, due payments, cash book, reports, job sheet and bill, product page (parts used), second-hand page (stock repairs) |
+| `sales` (bills) | bill form, collect dialog, cancel | bill list and details, customer page, product page, due payments, cash book, reports, printed bill |
+| `second_hand_mobiles` | second-hand form, details page actions, sale (marks sold) | stock list and details, customer page (phones sold to the shop), owed to sellers, reports, label, declaration |
+| `customers` | customer form, pickers (new customer), auto-filed from repairs, bills, enquiries, phones | customer list and page, every customer picker, wallet |
+| `products` | product form, supplier purchase (stock in), sales (stock out) | product list and page, bill form, supplier page |
+| `enquiries` | enquiry form | enquiry list and page, customer page |
+| `expenses` | expense form, salary advances and payslips | expenses, Money out, cash book, reports |
+| `supplierPurchases` | new purchase sheet, pay supplier | suppliers list, supplier page, Money out, not settled |
+| `tasks` | task form, tick | tasks pages |
+| `members`, `invites` | staff page | technician picker, task assignee, attendance |
+| `settings/options` | settings, "add" in pickers | every picker list, including outside labour names |
+| `ratings` (top level) | repair hand-over, customer rating page | ratings page |
+
+Outside labour has no collection of its own today: the names are in
+`settings/options` and the cost and payments are on each repair
+(`outsideLabourBy`, `outsideLabourCost`, `outsideLabourPayments`).
+
+`docs/FIELD_MAP.md` lists every form field, where it is saved and every page
+that shows it, with the known broken links. Read it before changing a form.

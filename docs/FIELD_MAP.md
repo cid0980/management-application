@@ -1,0 +1,201 @@
+# Field map: every form field, where it is saved, where it shows
+
+Written 19 December 2026 from a read of the code at commit `703e4c5`.
+Keep it up to date: **when you add or change a form field, change its row
+here in the same commit**, and check every page in its "Shows on" column.
+
+How to read a row:
+
+- **Saved as** is the model field, which is also the Firestore key under
+  `shops/{shopId}/<collection>` unless the model's `toMap` says otherwise.
+  Check `toMap` before relying on an exact key.
+- **Shows on** lists the pages that display the value.
+- **Status** is `OK` when the field is saved, read back, loaded again when
+  the form is edited, and shown where a shop owner would look. Anything else
+  is `BROKEN` with a number. The numbers match the list at the end of this
+  file.
+
+Collections (see `lib/data/firestore_paths.dart`): `service_orders`,
+`sales`, `second_hand_mobiles`, `customers`, `products`, `enquiries`,
+`expenses`, `supplierPurchases`, `tasks`, `members`, `settings/options`,
+`salaryAdvances`, `salaryMonths`, `punches`, `payRates`. Ratings are in the
+top-level `ratings` collection.
+
+## Repairs (`service_orders`)
+
+Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),
+`hand_over_page.dart`, and the Costs and Pay sheets on
+`service_detail_screen.dart`. Model: `lib/domain/service/service_order.dart`.
+
+| Field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Customer name, phone | `customerName`, `customerPhone` | repair details, repair list, customer page, job sheet, bill | OK |
+| Customer link | `customerId` | customer page lists the repair | OK |
+| Customer address | `customerAddress` | repair details, job sheet, bill | BROKEN R4 |
+| Brand, model, "model not sure" | `brand`, `model`, `modelNotSure` | details, list, job sheet | OK |
+| IMEI | `imei` | details, job sheet, search | OK |
+| RAM, storage, serial (laptop check) | `ram`, `storage`, `serial`, `checkupId` | nowhere | BROKEN R5 |
+| Condition, front/back photo, photos | `condition`, `frontPhoto`, `backPhoto`, `photos` | details | OK |
+| Lock type and value | `lockType`, `lockValue` | details, job sheet | OK |
+| Accessories, complaints, complaint notes | `accessories`, `complaints`, `complaintNotes` | details, list, job sheet | OK |
+| Estimated price, advance, advance method | `estimatedPrice`, `advancePaid`, `advanceMethod`, `payments` | details, job sheet, cash book | OK |
+| Technician (staff) | `technician`, `technicianUid`, `assignedAt`, `assignedBy` | details Technician fold, list card, "Mine" tab, job sheet | OK for staff; see R1 |
+| Outside labour person | `outsideLabourBy` (name only, no id) | details Money card (margins users only), Outside labour page | BROKEN R1, R2, R6 |
+| Outside labour cost | `outsideLabourCost` | details Money card, Outside labour page, cash book | OK |
+| Outside labour payments | `outsideLabourPayments` | Outside labour page, cash book, Money out | OK |
+| Raw material cost, parts used | `rawMaterialCost`, `partsUsed` | details Money card; product page links back | OK |
+| Final price, discount (reason, by), wallet used | `finalPrice`, `discount`, `discountReason`, `discountBy`, `walletUsed` | details, bill, reports (service revenue) | OK |
+| Credit and later payments | `creditLeft`, `duePayments` | details, due payments, cash book | OK |
+| Received and promised dates | `receivedAt`, `expectedCompletionAt` | details, list | OK |
+| Checklist, warranty | `checklist`, `warrantyDays` | details, bill | OK |
+| Repair profit | worked out (`realisedProfit`) | details Money card only | BROKEN R7 |
+
+## Sales and bills (`sales`)
+
+Form: `lib/ui/screens/sales/sale_form_sheet.dart`. Details:
+`sale_detail_screen.dart`. Model: `lib/domain/sales/sale.dart`.
+
+| Field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Customer name, phone | `customerName`, `customerPhone` | bill page, sales list, customer page, printed bill | OK |
+| Customer link | `customerId` | customer page, due payments | BROKEN S5 (new walk-in customer never linked) |
+| Customer address | `customerAddress` | printed bill | BROKEN S3 |
+| Notes | `notes` | bill page | BROKEN S4 (no box; edit wipes them) |
+| Items (description, price, qty, line discount, IMEI, source) | `items` | bill page, printed bill, product page, reports | OK; S8 (rows not tappable) |
+| Bill discount (amount, reason, who) | `discount`, `discountReason`, `discountBy` | bill page, printed bill | OK |
+| Discount group (e.g. Family) | not saved | - | BROKEN S14 |
+| Payment method, amount paid, wallet used | `paymentMethod`, `amountPaid`, `walletUsed` | bill page, cash book | OK |
+| Payment split | `paidBy` | bill page, cash book | BROKEN S1 (old split kept after re-save), S6 (wallet counted twice on bill page), S7 (printed bill shows wrong method) |
+| Taken by | `soldBy`, `soldByUid` | bill page, printed bill | BROKEN S2 (cannot be cleared) |
+| Finance loan number | `financeRef` | bill page | BROKEN S2 (cannot be cleared) |
+| Balance due | `balanceDue` | due payments, customer page | BROKEN S11 (not on customer page), S13 (stored value goes stale) |
+| Later collections | `collections` | bill page, cash book | OK |
+| Cancel and refund | `notes`, `refund` | bill page, reports | OK |
+| Product profit | not saved (no cost price on the line) | nowhere | BROKEN S12 |
+
+## Second-hand phones (`second_hand_mobiles`)
+
+Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
+`second_hand_detail_screen.dart`. Model:
+`lib/domain/inventory/second_hand_device.dart`.
+
+| Field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Brand, model, RAM, storage, colour, IMEI 1/2, serial | same names | details, list, label, declaration | OK |
+| Battery, checklist, grade, warranty, accessories, condition | same names | details | OK |
+| Purchase price, other costs, asking price | same names | details, list, reports (margin) | OK |
+| Payments to the seller, amount owed | `sellerPayments` | details, owed to sellers | OK |
+| Seller name, phone, address, ID text | `sellerName`, `sellerPhone`, `sellerAddress`, `sellerIdProof` | details, declaration | OK |
+| Seller link | `sellerCustomerId` | customer page | BROKEN P4, P5 |
+| Seller second number | `sellerAltPhone` | details | BROKEN P6 (not passed to the customer record) |
+| ID card photos, seller photo, signature | same names | details, declaration | OK |
+| Extra IDs (up to 2) | `extraIds` | details | OK; one photo each, camera or single pick |
+| Photos added from the details page | `photos` | details | BROKEN P1 (lost on next edit; count wrong) |
+| Repair lines | `repairs` | details | BROKEN P2 (same-name lines merge; job not tappable) |
+| Laptop check locks | not saved | - | BROKEN P7 |
+| Sold: buyer, bill, date | only `status`, sale price, date | details | BROKEN P3 |
+| Bought in by | `addedByName` | nowhere | BROKEN P11 |
+| Supplier | `supplier` | details (plain text) | BROKEN P10 |
+
+## Customers (`customers`)
+
+Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
+`customer_detail_screen.dart`.
+
+| Field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Phone, name, second number, email, address | same names | customer page, list, pickers | OK |
+| ID type, number, details text | `idType`, `idNumber`, `idDetails` | customer page | OK |
+| ID card photos | not saved (scan keeps text only) | - | BROKEN C3 |
+| Hidden | `hidden` | lists | BROKEN C1 (edit un-hides) |
+| Notes, wallet | `notes`, `walletBalance` | customer page | OK |
+| Their repairs, bills, enquiries | linked by id/phone | customer page | OK |
+| Phones they sold to the shop | matched by phone only | customer page | BROKEN C4 |
+| What they owe | not shown | - | BROKEN C5 |
+
+## Enquiries (`enquiries`)
+
+| Field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Name, phone, about, question, brand, model, budget, quoted price, follow-up, notes, status | same names | enquiry page, list | OK |
+| Taken by (staff) | `handledBy` (name only) | enquiry page | BROKEN E7 (uid not saved) |
+| Customer link after "Change" | `customerId` | customer page | BROKEN E8 |
+| Clearing max budget or extra models | `maxBudget`, `moreModels` | enquiry page | BROKEN E9 |
+| Address | customer record only | - | BROKEN E10 |
+| Who asked / what it became | text | enquiry page | BROKEN E11 (not links) |
+
+## Suppliers (`supplierPurchases`)
+
+| Field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Supplier, amount, paid now, method, invoice, product, qty, selling price | same names | supplier page, suppliers list, stock | OK |
+| Note, purchase date | `note`, `boughtAt` (always now) | - | BROKEN U14 (no boxes) |
+| Edit or delete a purchase | - | - | BROKEN U15 |
+| Supplier phone | settings | supplier page call buttons | BROKEN U16 (no place to enter it) |
+| Products and phones from a supplier | plain text | - | BROKEN U17 |
+
+## Products (`products`), expenses (`expenses`), tasks (`tasks`)
+
+| Form, field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Product: all fields | same names | product page, list | OK |
+| Product: hidden | `hidden` | lists | BROKEN X1 (edit un-hides) |
+| Product: supplier | `supplier` (text) | product page | BROKEN X2 (not a link) |
+| Expense: amount, kind, method, note, date, paid by | same names | expenses, Money out, reports | OK |
+| Expense: supplier / staff / repair | not in the model | - | BROKEN X3 |
+| Task: title, description, assignee, frequency, priority, due | same names | tasks | OK |
+| Task: linked repair or customer | not in the model | - | BROKEN X4 |
+| Task: who ticked it | `lastCompletedBy` | nowhere | BROKEN X6 |
+
+## Outside labour (no collection of its own)
+
+An outside worker is a name in `settings/options` (`OptionKind.outsideLabour`).
+Cost and payments live on each repair. Page: `outside_labour_screen.dart`.
+
+| Field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Name | settings list | Outside labour page, repair forms | OK |
+| Phone number | not saved | - | BROKEN R3 |
+| Agreed, paid, owed | worked out from repairs | Outside labour page | OK, but jobs with no cost yet are left out (R2) |
+
+## Reports
+
+`lib/ui/screens/reports/reports_screen.dart`, `report_parts.dart`,
+`lib/domain/reports/`. Shows takings, service revenue (price charged, before
+costs), second-hand margin, cash book, money out and what is not settled.
+**No profit figure** (R7, S12). "Left after money out" is cash flow, not
+profit.
+
+## Broken list (19 December 2026)
+
+Repairs: R1 outside labour cannot be the technician and details say
+"Nobody yet"; R2 jobs with an outside person but no cost are missing from the
+Outside labour page; R3 no phone for outside labour; R4 address wiped on edit;
+R5 RAM/storage/serial never shown; R6 outside person missing from job sheet,
+list card and search; R7 no repair profit in reports; R8 a staff member's page
+does not list their jobs.
+
+Sales: S1 payment split kept after re-save; S2 "Taken by" and loan number
+cannot be cleared; S3 address lost when a draft is reopened; S4 no notes box,
+edit wipes notes; S5 new walk-in customer not linked; S6 wallet counted twice
+on the bill page; S7 printed bill payment method wrong; S8 customer and item
+rows not tappable; S9 sold phone does not record the bill; S10 product sold
+history not tappable; S11 customer page has no dues; S12 no product profit;
+S13 stored balance due goes stale; S14 discount group not saved; S15 no
+single-item return.
+
+Second-hand: P1 photos from the details page lost; P2 repair lines merge;
+P3 sold phone has no buyer or bill; P4 seller not linked to customer page;
+P5 customer page matches by phone only; P6 seller second number lost; P7
+laptop-check locks not saved; P8 no outside labour on the repair sheet; P9
+finishing the repair job does not finish the phone; P10 supplier not a link;
+P11 "bought in by" not shown.
+
+Customers: C1 edit un-hides; C2 hidden customers missed by the duplicate
+check; C3 ID photos not kept; C4 sold phones matched by phone only; C5 no
+dues; C6 enquiry date and second number.
+
+Enquiries: E7 to E13 as in the table. Suppliers: U14 to U18 (U18: totals
+from the newest 500 purchases only, exact-name match). Products, expenses,
+tasks: X1 to X8 (X5 task assignee list is logins only; X7 salary advance
+expense dated today; X8 Reports hide failed expense loads as 0).
