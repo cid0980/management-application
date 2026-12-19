@@ -72,6 +72,11 @@ class SecondHandDevice {
     this.askingPrice = 0,
     this.soldPrice,
     this.soldMethod = '',
+    this.saleId = '',
+    this.buyerName = '',
+    this.buyerPhone = '',
+    this.buyerCustomerId = '',
+    this.locks = const [],
     this.photos = const [],
     this.idCardPhotos = const [],
     this.extraIds = const [],
@@ -165,6 +170,19 @@ class SecondHandDevice {
 
   /// Sold without a bill, with how it was paid on record.
   bool get soldWithoutBill => isSold && soldMethod.isNotEmpty;
+
+  /// The bill it went out on (`sales/<saleId>`), and who bought it, as the
+  /// bill named them. Empty for a phone sold without a bill and for records
+  /// from before these were kept.
+  final String saleId;
+  final String buyerName;
+  final String buyerPhone;
+  final String buyerCustomerId;
+
+  /// The locks the laptop check found when it was bought (Google account,
+  /// Find My, a company app), each as `key` or `key: whose`. Empty when none
+  /// were found, when there was no check, and on older records.
+  final List<String> locks;
 
   /// One per slot, in [kPhotoSlots] order, empty where none was taken. The
   /// first is the front view, which the form requires — a stock row with no
@@ -325,6 +343,9 @@ class SecondHandDevice {
   String? get frontPhoto =>
       photos.isEmpty || photos.first.isEmpty ? null : photos.first;
 
+  /// How many photos it really has: the empty slots of [photos] not counted.
+  int get photoCount => photos.where((p) => p.isNotEmpty).length;
+
   /// Whether this row matches what is typed in the list's search box.
   bool matches(String? query) => matchesQuery(query, [
     brand,
@@ -367,6 +388,11 @@ class SecondHandDevice {
     num? askingPrice,
     num? soldPrice,
     String? soldMethod,
+    String? saleId,
+    String? buyerName,
+    String? buyerPhone,
+    String? buyerCustomerId,
+    List<String>? locks,
     List<String>? photos,
     List<String>? idCardPhotos,
     List<ExtraId>? extraIds,
@@ -417,6 +443,11 @@ class SecondHandDevice {
       askingPrice: askingPrice ?? this.askingPrice,
       soldPrice: soldPrice ?? this.soldPrice,
       soldMethod: soldMethod ?? this.soldMethod,
+      saleId: saleId ?? this.saleId,
+      buyerName: buyerName ?? this.buyerName,
+      buyerPhone: buyerPhone ?? this.buyerPhone,
+      buyerCustomerId: buyerCustomerId ?? this.buyerCustomerId,
+      locks: locks ?? this.locks,
       photos: photos ?? this.photos,
       idCardPhotos: idCardPhotos ?? this.idCardPhotos,
       extraIds: extraIds ?? this.extraIds,
@@ -475,6 +506,14 @@ class SecondHandDevice {
       askingPrice: asAmount(map['askingPrice'] ?? map['sellingPrice']),
       soldPrice: map['soldPrice'] == null ? null : asAmount(map['soldPrice']),
       soldMethod: canonicalMethod(map['soldMethod'], empty: ''),
+      saleId: _str(map['saleId']),
+      buyerName: _str(map['buyerName']),
+      buyerPhone: normalizePhone(_str(map['buyerPhone'])),
+      buyerCustomerId: _str(map['buyerCustomerId']),
+      locks: [
+        for (final l in _strings(map['locks']))
+          if (l.trim().isNotEmpty) l.trim(),
+      ],
       photos: _strings(map['photos']),
       idCardPhotos: _strings(map['idCardPhotos']),
       extraIds: [
@@ -541,6 +580,11 @@ class SecondHandDevice {
     'askingPrice': askingPrice,
     'soldPrice': soldPrice,
     if (soldMethod.isNotEmpty) 'soldMethod': soldMethod,
+    'saleId': saleId,
+    'buyerName': buyerName,
+    'buyerPhone': buyerPhone,
+    'buyerCustomerId': buyerCustomerId,
+    'locks': locks,
     'photos': photos,
     'idCardPhotos': idCardPhotos,
     'extraIds': [for (final e in extraIds) e.toMap()],
@@ -692,4 +736,20 @@ class ExtraId {
     type: (m['type'] ?? '').toString(),
     photo: (m['photo'] ?? '').toString(),
   );
+}
+
+/// [photos] with [url] added: into the first empty slot ([kPhotoSlots]
+/// order), so the form, which has a place for each slot, still finds it
+/// there; after the last when every slot is taken. A photo added from the
+/// phone's page used to go after the six slots, and the form dropped it on
+/// the next edit.
+List<String> withPhotoAdded(List<String> photos, String url) {
+  final out = [...photos];
+  final empty = out.indexWhere((p) => p.isEmpty);
+  if (empty >= 0) {
+    out[empty] = url;
+  } else {
+    out.add(url);
+  }
+  return out;
 }

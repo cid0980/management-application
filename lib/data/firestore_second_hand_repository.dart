@@ -336,6 +336,10 @@ class FirestoreSecondHandStore extends ChangeNotifier
     String id, {
     required num soldPrice,
     String method = '',
+    String saleId = '',
+    String buyerName = '',
+    String buyerPhone = '',
+    String buyerCustomerId = '',
   }) async {
     return _transact(id, (device) {
       final now = DateTime.now();
@@ -353,8 +357,30 @@ class FirestoreSecondHandStore extends ChangeNotifier
         // Sold without a bill: how it was paid, and the month Reports
         // finds the money in.
         if (method.trim().isNotEmpty) 'soldMethod': method.trim(),
+        // The bill it went out on and who bought it, when a bill sold it.
+        if (saleId.trim().isNotEmpty) 'saleId': saleId.trim(),
+        if (buyerName.trim().isNotEmpty) 'buyerName': buyerName.trim(),
+        if (buyerPhone.trim().isNotEmpty)
+          'buyerPhone': normalizePhone(buyerPhone),
+        if (buyerCustomerId.trim().isNotEmpty)
+          'buyerCustomerId': buyerCustomerId.trim(),
         kMoneyMonths: sold.moneyMonths,
         'updatedAt': now.toIso8601String(),
+      };
+    });
+  }
+
+  @override
+  Future<SecondHandDevice> linkSeller(String id, String customerId) async {
+    return _transact(id, (device) {
+      // A phone already linked keeps its link.
+      if (customerId.trim().isEmpty ||
+          (device.sellerCustomerId ?? '').isNotEmpty) {
+        return const {};
+      }
+      return {
+        'sellerCustomerId': customerId.trim(),
+        'updatedAt': DateTime.now().toIso8601String(),
       };
     });
   }
@@ -388,6 +414,11 @@ class FirestoreSecondHandStore extends ChangeNotifier
         'soldAt': FieldValue.delete(),
         // Not sold any more: no money in from it either.
         'soldMethod': FieldValue.delete(),
+        // Nor on a bill, nor bought by anybody.
+        'saleId': FieldValue.delete(),
+        'buyerName': FieldValue.delete(),
+        'buyerPhone': FieldValue.delete(),
+        'buyerCustomerId': FieldValue.delete(),
         kMoneyMonths: moneyMonthsOf([
           for (final p in device.paymentsToSeller) p.at,
         ]),

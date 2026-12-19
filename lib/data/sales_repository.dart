@@ -400,6 +400,11 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
         await stock.markSold(
           line.recordId!,
           soldPrice: lineNetOfBillDiscount(sale, line),
+          // The bill and the buyer go on the phone's record (P3, S9).
+          saleId: sale.id,
+          buyerName: sale.customerName,
+          buyerPhone: sale.customerPhone,
+          buyerCustomerId: sale.customerId ?? '',
         );
       }
     }

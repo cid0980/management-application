@@ -87,11 +87,23 @@ abstract class SecondHandRepository extends ChangeNotifier {
   /// [method]: how it was paid, for a phone sold WITHOUT a bill ("Sold
   /// elsewhere"), so Reports count the money in. A bill leaves it empty:
   /// the bill counts its own money.
+  ///
+  /// [saleId], [buyerName], [buyerPhone] and [buyerCustomerId]: the bill it
+  /// went out on and who bought it, so the phone's page can say so and open
+  /// both. Left as they are when not given.
   Future<SecondHandDevice> markSold(
     String id, {
     required num soldPrice,
     String method = '',
+    String saleId = '',
+    String buyerName = '',
+    String buyerPhone = '',
+    String buyerCustomerId = '',
   });
+
+  /// Link the phone to its seller's customer record, filed after the
+  /// purchase was saved. A phone already linked keeps its link.
+  Future<SecondHandDevice> linkSeller(String id, String customerId);
 
   /// Put a label number that the registry has already minted onto a record.
   ///
@@ -317,19 +329,44 @@ class InMemorySecondHandStore extends ChangeNotifier
     String id, {
     required num soldPrice,
     String method = '',
+    String saleId = '',
+    String buyerName = '',
+    String buyerPhone = '',
+    String buyerCustomerId = '',
   }) async {
     final device = byId(id);
     if (device == null) throw NoSuchDevice(id);
     final now = DateTime.now();
+    String? given(String v) => v.trim().isEmpty ? null : v.trim();
     return _replace(
       device.copyWith(
         status: kSold,
         soldPrice: asAmount(soldPrice),
         soldMethod: method.trim(),
+        saleId: given(saleId),
+        buyerName: given(buyerName),
+        buyerPhone: given(normalizePhone(buyerPhone)),
+        buyerCustomerId: given(buyerCustomerId),
         // Kept, so a handset sold twice by mistake shows the first date rather
         // than quietly moving.
         soldAt: device.soldAt ?? now,
         updatedAt: now,
+      ),
+    );
+  }
+
+  @override
+  Future<SecondHandDevice> linkSeller(String id, String customerId) async {
+    final device = byId(id);
+    if (device == null) throw NoSuchDevice(id);
+    if (customerId.trim().isEmpty ||
+        (device.sellerCustomerId ?? '').isNotEmpty) {
+      return device;
+    }
+    return _replace(
+      device.copyWith(
+        sellerCustomerId: customerId.trim(),
+        updatedAt: DateTime.now(),
       ),
     );
   }

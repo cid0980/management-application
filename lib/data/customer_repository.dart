@@ -231,6 +231,9 @@ List<Customer> _seedRecords() {
 /// purchase), go on their record too, new or already in the book, so the
 /// card scanned at the counter is kept with the person and not only on the
 /// one phone. The number is kept whole, as typed or scanned.
+///
+/// [altPhone], when given (a seller's second number), goes on a new record,
+/// and on a known one that has no second number yet.
 Future<Customer?> fileCustomer(
   CustomerRepository repo, {
   required String name,
@@ -239,7 +242,18 @@ Future<Customer?> fileCustomer(
   String idType = '',
   String idNumber = '',
   String idDetails = '',
+  String altPhone = '',
 }) async {
+  Customer withAlt(Customer c) {
+    final alt = normalizePhone(altPhone);
+    if (!isDiallablePhone(alt) ||
+        c.altPhone.isNotEmpty ||
+        samePhone(alt, c.phone)) {
+      return c;
+    }
+    return c.copyWith(altPhone: alt);
+  }
+
   Customer withId(Customer c) {
     if (idType.trim().isEmpty &&
         idNumber.trim().isEmpty &&
@@ -275,7 +289,7 @@ Future<Customer?> fileCustomer(
     );
     final known = updated ?? repo.byPhone(phone);
     if (known == null) return null;
-    final filed = withId(known);
+    final filed = withAlt(withId(known));
     if (updated == null && identical(filed, known)) return null;
     try {
       return await repo.save(filed);
@@ -284,7 +298,7 @@ Future<Customer?> fileCustomer(
     }
   }
   try {
-    return await repo.save(withId(fresh));
+    return await repo.save(withAlt(withId(fresh)));
   } catch (_) {
     return null;
   }

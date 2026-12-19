@@ -99,6 +99,39 @@ void main() {
       expect(second.soldAt, first.soldAt);
       expect(second.soldPrice, 9000);
     });
+
+    test('a bill puts itself and its buyer on the phone (P3)', () async {
+      final store = InMemorySecondHandStore(seed: [_d('a')]);
+      final sold = await store.markSold(
+        'a',
+        soldPrice: 8800,
+        saleId: 'sale-1',
+        buyerName: 'Meena',
+        buyerPhone: '+91 90000 11111',
+        buyerCustomerId: 'c-1',
+      );
+      expect(sold.saleId, 'sale-1');
+      expect(sold.buyerName, 'Meena');
+      expect(sold.buyerPhone, '9000011111');
+      expect(sold.buyerCustomerId, 'c-1');
+      // Back on the shelf: on no bill, bought by nobody.
+      final back = await store.returnToStock('a', reason: 'changed mind');
+      expect(back.saleId, isEmpty);
+      expect(back.buyerName, isEmpty);
+      expect(back.buyerCustomerId, isEmpty);
+    });
+  });
+
+  group('the seller\'s customer record (P4)', () {
+    test('a phone is linked once, and keeps its link', () async {
+      final store = InMemorySecondHandStore(seed: [_d('a')]);
+      expect((await store.linkSeller('a', 'c-1')).sellerCustomerId, 'c-1');
+      expect((await store.linkSeller('a', 'c-2')).sellerCustomerId, 'c-1');
+      expect(
+        () => store.linkSeller('nope', 'c-1'),
+        throwsA(isA<NoSuchDevice>()),
+      );
+    });
   });
 
   group('labels', () {

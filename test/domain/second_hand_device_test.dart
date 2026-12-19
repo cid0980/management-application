@@ -193,6 +193,54 @@ void main() {
     });
   });
 
+  group('sold on a bill, locks, photos (P1, P3, P7)', () {
+    test('the bill, the buyer and the locks round-trip; old records have '
+        'none', () {
+      const d = SecondHandDevice(
+        id: 'x',
+        brand: 'Apple',
+        model: 'iPhone 12',
+        saleId: 'sale-1',
+        buyerName: 'Meena',
+        buyerPhone: '9000011111',
+        buyerCustomerId: 'c-1',
+        locks: ['google_account: r***@gmail.com', 'find_my'],
+      );
+      final back = SecondHandDevice.fromMap('x', d.toMap());
+      expect(back.saleId, 'sale-1');
+      expect(back.buyerName, 'Meena');
+      expect(back.buyerPhone, '9000011111');
+      expect(back.buyerCustomerId, 'c-1');
+      expect(back.locks, ['google_account: r***@gmail.com', 'find_my']);
+      final old = SecondHandDevice.fromMap('x', const {'brand': 'Apple'});
+      expect(old.saleId, isEmpty);
+      expect(old.buyerName, isEmpty);
+      expect(old.buyerCustomerId, isEmpty);
+      expect(old.locks, isEmpty);
+      // Kept by copyWith, so a save from the page does not drop them.
+      expect(d.copyWith(notes: 'n').saleId, 'sale-1');
+      expect(d.copyWith(notes: 'n').locks, hasLength(2));
+    });
+
+    test('a photo added from the page goes into the first empty slot', () {
+      expect(withPhotoAdded(['f', '', 'l'], 'new'), ['f', 'new', 'l']);
+      expect(withPhotoAdded(['f'], 'new'), ['f', 'new']);
+      expect(withPhotoAdded(const [], 'new'), ['new']);
+      final full = List.generate(kPhotoSlots.length, (i) => 'p$i');
+      expect(withPhotoAdded(full, 'new'), [...full, 'new']);
+    });
+
+    test('the photo count leaves out empty slots', () {
+      const d = SecondHandDevice(
+        id: 'x',
+        brand: 'b',
+        model: 'm',
+        photos: ['f', '', '', '', '', ''],
+      );
+      expect(d.photoCount, 1);
+    });
+  });
+
   group('several phones from one seller', () {
     test('the batch id is kept, and old records have none', () {
       final d = SecondHandDevice.fromMap('a', const {'batchId': 'a'});

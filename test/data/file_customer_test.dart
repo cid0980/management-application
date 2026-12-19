@@ -132,6 +132,48 @@ void main() {
     });
   });
 
+  group("a seller's second number goes on their record (P6)", () {
+    test('a new seller is filed with it', () async {
+      final book = InMemoryCustomerStore(seed: const []);
+      final c = await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        altPhone: '9123456780',
+      );
+      expect(c!.altPhone, '9123456780');
+    });
+
+    test('a known seller with none gets it; one with a number keeps it',
+        () async {
+      final book = InMemoryCustomerStore(
+        seed: const [
+          Customer(id: 'c1', name: 'Ravi', phone: '9876543210'),
+          Customer(
+            id: 'c2',
+            name: 'Meena',
+            phone: '9000011111',
+            altPhone: '9000022222',
+          ),
+        ],
+      );
+      await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        altPhone: '9123456780',
+      );
+      await fileCustomer(
+        book,
+        name: 'Meena',
+        phone: '9000011111',
+        altPhone: '9123456780',
+      );
+      expect(book.byPhone('9876543210')!.altPhone, '9123456780');
+      expect(book.byPhone('9000011111')!.altPhone, '9000022222');
+    });
+  });
+
   test('a whole Aadhaar number is saved as it was typed (owner, 2026-12-17)', () {
     const c = Customer(
       id: 'c1',
