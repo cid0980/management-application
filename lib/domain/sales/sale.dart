@@ -59,6 +59,7 @@ class Sale {
     this.billDiscount = 0,
     this.billDiscountReason = '',
     this.billDiscountBy = '',
+    this.discountGroup = '',
     this.interState = false,
     this.pendingCompletion = false,
     this.completedAt,
@@ -119,6 +120,11 @@ class Sale {
   final num billDiscount;
   final String billDiscountReason;
   final String billDiscountBy;
+
+  /// The shop's discount group picked for this bill ("Family"), or '' when
+  /// none. The percent itself is already on the lines; this is kept so the
+  /// bill reopens with the same group picked.
+  final String discountGroup;
   final DateTime? completedAt;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -238,6 +244,7 @@ class Sale {
     num? billDiscount,
     String? billDiscountReason,
     String? billDiscountBy,
+    String? discountGroup,
     bool? interState,
     bool? pendingCompletion,
     DateTime? completedAt,
@@ -264,6 +271,7 @@ class Sale {
     billDiscount: billDiscount ?? this.billDiscount,
     billDiscountReason: billDiscountReason ?? this.billDiscountReason,
     billDiscountBy: billDiscountBy ?? this.billDiscountBy,
+    discountGroup: discountGroup ?? this.discountGroup,
     interState: interState ?? this.interState,
     pendingCompletion: pendingCompletion ?? this.pendingCompletion,
     completedAt: completedAt ?? this.completedAt,
@@ -319,6 +327,7 @@ class Sale {
     billDiscount: map['billDiscount'] is num ? map['billDiscount'] as num : 0,
     billDiscountReason: (map['billDiscountReason'] ?? '').toString(),
     billDiscountBy: (map['billDiscountBy'] ?? '').toString(),
+    discountGroup: (map['discountGroup'] ?? '').toString().trim(),
     interState: map['interState'] == true,
     pendingCompletion: map['pendingCompletion'] == true,
     completedAt: normalizeDate(map['completedAt']),
@@ -336,19 +345,25 @@ class Sale {
     'paymentMethod': paymentMethod,
     'amountPaid': amountPaid,
     'walletUsed': walletUsed,
+    // Written whole whenever the bill has one ({} when nothing was paid);
+    // the store replaces the field rather than merging it, so a method
+    // taken off the split does not stay behind (S1). Left out only on old
+    // bills that never had it, which Reports read the old way.
     if (paidBy != null) 'paidBy': paidBy,
     if (refund != null) 'refund': refund!.toMap(),
     kMoneyMonths: moneyMonths,
     'collections': [for (final c in collections) c.toMap()],
     'status': status.name,
     'notes': notes,
-    if (soldBy.isNotEmpty) 'soldBy': soldBy,
-    if (soldByUid.isNotEmpty) 'soldByUid': soldByUid,
-    if (financeRef.isNotEmpty) 'financeRef': financeRef,
+    // Always written, empty too: a merged save must be able to clear them.
+    'soldBy': soldBy,
+    'soldByUid': soldByUid,
+    'financeRef': financeRef,
     // Always written: a merged save must be able to take it off again.
     'billDiscount': billDiscount,
     'billDiscountReason': billDiscountReason,
     'billDiscountBy': billDiscountBy,
+    'discountGroup': discountGroup,
     'interState': interState,
     'pendingCompletion': pendingCompletion,
     'total': total,

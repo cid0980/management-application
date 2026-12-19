@@ -38,6 +38,7 @@ class SaleItem {
     this.recordId,
     this.imei,
     this.labelNumber,
+    this.costPrice = 0,
   });
 
   final String description;
@@ -62,6 +63,12 @@ class SaleItem {
   final String? imei;
 
   final int? labelNumber;
+
+  /// What one piece cost the shop, copied from the product when the line was
+  /// put on the bill, so the bill's profit stays what it was on the day even
+  /// if the cost price changes later. 0 on manual and second-hand lines, and
+  /// on product lines saved before it was kept (read those as "not known").
+  final num costPrice;
 
   /// A used handset is one of one. Anything claiming otherwise is a mistake
   /// the line itself can correct.
@@ -98,6 +105,20 @@ class SaleItem {
     recordId: recordId,
     imei: imei,
     labelNumber: labelNumber,
+    costPrice: costPrice,
+  );
+
+  /// The same line with [cost] as its cost price per piece.
+  SaleItem withCostPrice(num cost) => SaleItem(
+    description: description,
+    unitPrice: unitPrice,
+    quantity: quantity,
+    discount: discount,
+    source: source,
+    recordId: recordId,
+    imei: imei,
+    labelNumber: labelNumber,
+    costPrice: cost,
   );
 
   Map<String, Object?> toMap() => {
@@ -109,6 +130,7 @@ class SaleItem {
     'recordId': recordId,
     'imei': imei,
     'labelNumber': labelNumber,
+    'costPrice': costPrice,
   };
 
   static SaleItem fromMap(Map<String, Object?> map) => SaleItem(
@@ -124,6 +146,8 @@ class SaleItem {
     recordId: map['recordId'] as String?,
     imei: map['imei'] as String?,
     labelNumber: _int(map['labelNumber']),
+    // Missing on lines saved before it was kept.
+    costPrice: asAmount(map['costPrice']),
   );
 
   static int? _int(Object? v) {

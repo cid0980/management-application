@@ -248,4 +248,27 @@ void main() {
       expect(sale.matches('iphone'), isFalse);
     });
   });
+
+  group('a re-saved bill can clear what it held (S2, S14)', () {
+    test('taken by, its uid and the loan number are always written', () {
+      final map = _s().toMap();
+      expect(map['soldBy'], '');
+      expect(map['soldByUid'], '');
+      expect(map['financeRef'], '');
+    });
+
+    test('the discount group is kept and read back, empty by default', () {
+      expect(_s().toMap()['discountGroup'], '');
+      const sale = Sale(id: 's', discountGroup: 'Family');
+      expect(Sale.fromMap('s', sale.toMap()).discountGroup, 'Family');
+      expect(Sale.fromMap('s', const {}).discountGroup, '');
+    });
+
+    test('a payment split with nothing paid is written as empty', () {
+      const sale = Sale(id: 's', paidBy: {});
+      expect(sale.toMap()['paidBy'], isEmpty);
+      // An old bill without one leaves it out.
+      expect(const Sale(id: 's').toMap().containsKey('paidBy'), isFalse);
+    });
+  });
 }

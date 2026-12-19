@@ -164,6 +164,27 @@ class SaleCompletion {
   }
 }
 
+/// [sale] with each product line's cost per piece filled in from the
+/// product as it is now, where the line has none yet (a draft started before
+/// costs were kept). Lines that already carry a cost keep it: that is the
+/// cost on the day the line went on the bill (S12).
+Sale withLineCosts(Sale sale, ProductRepository products) {
+  var changed = false;
+  final items = <SaleItem>[];
+  for (final line in sale.items) {
+    final cost = line.source == LineSource.product && line.costPrice <= 0
+        ? products.byId(line.recordId ?? '')?.costPrice ?? 0
+        : 0;
+    if (cost > 0) {
+      changed = true;
+      items.add(line.withCostPrice(cost));
+    } else {
+      items.add(line);
+    }
+  }
+  return changed ? sale.copyWith(items: items) : sale;
+}
+
 class NoSuchSale implements Exception {
   const NoSuchSale(this.id);
   final String id;
@@ -291,6 +312,9 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
       // Already done. Completing twice would take the stock down twice.
       return SaleCompletion.done(existing);
     }
+
+    // What each product piece cost the shop, kept on its line (S12).
+    sale = withLineCosts(sale, products);
 
     // 1. Check every stock line BEFORE writing anything.
     final unavailable = <UnavailableLine>[];

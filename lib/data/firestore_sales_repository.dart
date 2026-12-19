@@ -225,6 +225,9 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       return SaleCompletion.done(existing);
     }
 
+    // What each product piece cost the shop, kept on its line (S12).
+    sale = withLineCosts(sale, products);
+
     // 1. Check every stock line BEFORE writing anything.
     final unavailable = <UnavailableLine>[];
     final wanted = productQuantities(sale);
@@ -361,8 +364,12 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
         method: method,
         at: now,
       );
+      final paid = sale.total - check.remaining;
       transaction.update(ref, {
-        'amountPaid': sale.total - check.remaining,
+        'amountPaid': paid,
+        // Kept in step with what was paid: Due Payments and the customer
+        // page read the stored figure (S13).
+        'balanceDue': sale.copyWith(amountPaid: paid).balanceDue,
         // Appended, never rewritten: each collection keeps its own day and
         // method so the day it came in can be counted.
         'collections': FieldValue.arrayUnion([collected.toMap()]),
@@ -538,7 +545,13 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     } else {
       // Merged, so a field this build does not know about is not wiped by a
       // collection or a cancellation.
-      await localWrite(ref.set(sale.toMap(), SetOptions(merge: true)));
+      // Each field the bill writes replaces the stored one whole (a map
+      // too): merged key by key, a payment split re-saved as Cash alone
+      // kept its old UPI part (S1).
+      final map = sale.toMap();
+      await localWrite(
+        ref.set(map, SetOptions(mergeFields: map.keys.toList())),
+      );
     }
   }
 

@@ -55,9 +55,7 @@ void main() {
   test('the loan number of a financed bill is kept', () {
     const sale = Sale(id: 's', items: lines, financeRef: ' BAJ-1234 ');
     expect(Sale.fromMap('s', sale.toMap()).financeRef, 'BAJ-1234');
-    expect(
-      const Sale(id: 's', items: lines).toMap().containsKey('financeRef'),
-      isFalse,
-    );
+    // Written empty when there is none, so a re-save can clear it (S2).
+    expect(const Sale(id: 's', items: lines).toMap()['financeRef'], '');
   });
 }
