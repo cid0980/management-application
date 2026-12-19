@@ -4724,6 +4724,11 @@ class AppLocalizationsTa extends AppLocalizations {
       'ஆஃப்லைன் — வேலை இந்த போனில் சேமிக்கப்படுகிறது, இணையம் வந்ததும் பதிவேற்றப்படும்.';
 
   @override
+  String photosWaitingUpload(String count) {
+    return 'பதிவேற்றக் காத்திருக்கும் புகைப்படங்கள்: $count';
+  }
+
+  @override
   String plusFromRepairs(String amount) {
     return '+ பழுதுபார்ப்புகளிலிருந்து $amount';
   }

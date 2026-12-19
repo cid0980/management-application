@@ -1,3 +1,4 @@
+import '../../data/photo_queue.dart';
 import '../widgets/input_sheet.dart';
 
 import 'dart:math' as math;
@@ -526,29 +527,47 @@ class _OfflineBannerState extends State<OfflineBanner> {
         if (mounted) setState(() => _show = true);
       });
     }
-    if (!_show) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    return Material(
-      key: const Key('offline-banner'),
-      color: theme.colorScheme.tertiaryContainer,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            children: [
-              const Icon(SolarIconsOutline.cloudCross, size: 18),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.l10n.offlineBanner,
-                  style: theme.textTheme.bodySmall,
-                ),
+    // Photos taken without internet and not sent yet (photo_queue.dart):
+    // said while there are any, online or not, so nobody wipes the app's
+    // data or swaps the phone with them still on it.
+    return ListenableBuilder(
+      listenable: PhotoQueue.instance,
+      builder: (context, _) {
+        final waiting = PhotoQueue.instance.waiting.length;
+        if (!_show && waiting == 0) return const SizedBox.shrink();
+        final l10n = context.l10n;
+        return Material(
+          key: Key(_show ? 'offline-banner' : 'photos-waiting-banner'),
+          color: theme.colorScheme.tertiaryContainer,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    _show
+                        ? SolarIconsOutline.cloudCross
+                        : SolarIconsOutline.upload,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      [
+                        if (_show) l10n.offlineBanner,
+                        if (waiting > 0) l10n.photosWaitingUpload('$waiting'),
+                      ].join('\n'),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -4623,6 +4623,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऑफ़लाइन — काम इस फ़ोन पर सेव है, इंटरनेट आने पर अपलोड होगा।';
 
   @override
+  String photosWaitingUpload(String count) {
+    return 'अपलोड के इंतज़ार में फ़ोटो: $count';
+  }
+
+  @override
   String plusFromRepairs(String amount) {
     return '+ मरम्मत से $amount';
   }

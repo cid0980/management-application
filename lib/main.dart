@@ -47,7 +47,10 @@ import 'data/shop_repository.dart';
 import 'data/enquiry_repository.dart';
 import 'data/label_repository.dart';
 import 'data/logo_picker.dart';
+import 'data/offline_write.dart';
+import 'data/photo_queue.dart';
 import 'data/photo_uploader.dart';
+import 'data/shop_photos.dart' show FirebasePhotoUploader;
 import 'data/print_server.dart';
 import 'data/printing/print_fonts.dart';
 import 'data/pending_bills.dart';
@@ -122,6 +125,15 @@ void main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    // The phone keeps its whole copy of the shop's records, so the app
+    // works without internet: the default (100 MB) lets older records drop
+    // out of the copy. Set before anything reads the database.
+    if (!kIsWeb) {
+      FirebaseFirestore.instance.settings = const Settings(
+        persistenceEnabled: true,
+        cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+      );
+    }
   } catch (e) {
     firebaseStartupError = '$e';
   }
@@ -611,6 +623,14 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
       customers: _customers,
     );
 
+    // Photos taken without internet go up once the phone is back online
+    // (photo_queue.dart).
+    final photos = _photos;
+    if (photos is FirebasePhotoUploader) {
+      photos.startQueue();
+      ShopOnline.offline.addListener(_sendKeptPhotos);
+    }
+
     /// ONE registry per shop, because a label number is unique within a shop.
     /// Two shops both starting at 26001 is correct and expected; one counter
     /// across all of them would put the same sticker number on two different
@@ -664,8 +684,15 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     }
   }
 
+  /// Back online: the photos kept on the phone are sent now.
+  void _sendKeptPhotos() {
+    if (!ShopOnline.isOffline) unawaited(PhotoQueue.instance.nudge());
+  }
+
   @override
   void dispose() {
+    ShopOnline.offline.removeListener(_sendKeptPhotos);
+    PhotoQueue.instance.detach();
     // Before the stores it listens to.
     _printerLetGo?.dispose();
     _pendingBills.dispose();

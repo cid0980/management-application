@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -9,6 +10,9 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'firestore_errors.dart';
+import 'offline_write.dart';
+import 'photo_queue.dart';
 import 'photo_uploader.dart';
 
 /// PHOTOS IN THE SHOP'S OWN PRIVATE STORAGE (Firebase Storage)
@@ -47,6 +51,22 @@ const kDefaultPhotosPerMonth = 500;
 /// Said when a shop has used its month's photos.
 const kErrPhotoLimit =
     "This shop has used this month's photos. Ask the app's owner to raise the limit.";
+
+/// How long a photo taken at the counter may take to go up before it is
+/// kept on the phone and sent later instead.
+const kDirectUploadWait = Duration(seconds: 30);
+
+/// How long a kept photo may take to go up before the queue tries later.
+const kKeptUploadWait = Duration(seconds: 90);
+
+/// Where a kept photo's uploaded address is filed (photo_queue.dart).
+String photoMovePath(String shopId, String id) =>
+    'shops/$shopId/photoMoves/$id';
+
+/// Said in a photo's place on a phone that cannot show it yet.
+const kPhotoStillOnOtherPhone =
+    'This photo is still on the phone that took it. '
+    'It shows here once that phone is online.';
 
 /// The month a photo is counted in, as storage.rules works it out: UTC,
 /// `yyyymm`.
@@ -184,7 +204,10 @@ class FirebasePhotoUploader implements PhotoUploader {
   Future<String?> uploadTaken(XFile file, {PhotoProgress? onProgress}) =>
       _send(file, camera: true, onProgress: onProgress);
 
-  /// Shrinks one chosen photo and puts it in the shop's storage.
+  /// Shrinks one chosen photo and puts it in the shop's storage, or, when
+  /// that cannot happen now (no internet, a connection too slow to finish),
+  /// keeps it on the phone to send later and returns its waiting address
+  /// (photo_queue.dart). Either way the form can be saved straight away.
   Future<String> _send(
     XFile file, {
     required bool camera,
@@ -193,20 +216,12 @@ class FirebasePhotoUploader implements PhotoUploader {
     onProgress?.call(PhotoStage.shrinking, null);
     final now = DateTime.now();
     final month = photoMonthKey(now);
-    // The photo's number is asked of the server while the photo is made
-    // smaller: two waits at the same time, not one after the other. A number
-    // taken for a photo that then fails is kept for the next one ([_unused]).
-    final kept = _unused;
-    final slotFuture =
-        (kept != null && kept.month == month
-                ? Future.value(kept.slot)
-                : _reserveSlot(month))
-            .then((slot) {
-              _unused = (month: month, slot: slot);
-              return slot;
-            });
+    // Known to be offline: no number is asked for, the photo is kept.
+    // Otherwise the photo's number is asked of the server while the photo
+    // is made smaller: two waits at the same time, not one after the other.
+    final slotFuture = ShopOnline.isOffline ? null : _slotFor(month);
     // Its error is read below; not "unhandled" if the photo fails first.
-    slotFuture.ignore();
+    slotFuture?.ignore();
     final picked = await file.readAsBytes();
     // Camera and gallery photos alike: shrunk, and always a JPEG.
     final bytes = await shrinkToFit(
@@ -222,42 +237,160 @@ class FirebasePhotoUploader implements PhotoUploader {
     if (bytes == null) {
       throw const PhotoUploadError('The photo is too big. Try again.');
     }
-    onProgress?.call(PhotoStage.uploading, null);
-    final slot = await slotFuture;
-    final path = 'shops/$shopId/photos/$month/$slot.jpg';
-    final user = _auth.currentUser;
-    final task = _storage
-        .ref(path)
-        .putData(
+    final photo = PendingPhoto(
+      id: newPendingPhotoId(now: now),
+      shopId: shopId,
+      takenAt: now,
+      takenBy: _takenBy(),
+      camera: camera,
+      originalBytes: picked.length,
+    );
+    if (slotFuture != null) {
+      try {
+        return await _put(
           bytes,
-          SettableMetadata(
-            contentType: 'image/jpeg',
-            customMetadata: {
-              kPhotoTakenAt: now.toUtc().toIso8601String(),
-              kPhotoTakenBy: (user?.displayName ?? '').isNotEmpty
-                  ? user!.displayName!
-                  : user?.email ?? '',
-              kPhotoSource: camera ? 'camera' : 'gallery',
-              kPhotoOriginalBytes: '${picked.length}',
-            },
-          ),
+          photo,
+          month: month,
+          slot: slotFuture,
+          wait: kDirectUploadWait,
+          onProgress: onProgress,
         );
-    final progress = task.snapshotEvents.listen((s) {
-      if (s.totalBytes > 0) {
-        onProgress?.call(
-          PhotoStage.uploading,
-          s.bytesTransferred / s.totalBytes,
-        );
+      } catch (e) {
+        if (!_keepForLater(e)) rethrow;
+        debugPrint('Photo kept to send later: $e');
       }
-    }, onError: (Object _) {});
-    try {
-      await task;
-    } finally {
-      await progress.cancel();
     }
-    _unused = null;
-    PhotoBytes.instance.remember('fs://$path', bytes);
-    return 'fs://$path';
+    onProgress?.call(PhotoStage.saving, null);
+    final ref = await PhotoQueue.instance.keep(bytes, photo);
+    PhotoBytes.instance.remember(ref, bytes);
+    return ref;
+  }
+
+  /// Who took a photo, for its details.
+  String _takenBy() {
+    final user = _auth.currentUser;
+    return (user?.displayName ?? '').isNotEmpty
+        ? user!.displayName!
+        : user?.email ?? '';
+  }
+
+  /// Whether a failed upload is one to keep and send later. A photo over
+  /// the month's limit, or one the shop may not add, is said now instead.
+  static bool _keepForLater(Object e) {
+    if (e is PhotoUploadError) return false;
+    if (e is FirebaseException) {
+      return !const {'permission-denied', 'unauthenticated', 'unauthorized'}
+          .contains(e.code);
+    }
+    return true;
+  }
+
+  /// This month's next number, or the one a failed photo left unused.
+  Future<int> _slotFor(String month) {
+    final kept = _unused;
+    return (kept != null && kept.month == month
+            ? Future.value(kept.slot)
+            : _reserveSlot(month))
+        .then((slot) {
+          _unused = (month: month, slot: slot);
+          return slot;
+        });
+  }
+
+  /// Puts [bytes] in the shop's storage under [slot] of [month] and returns
+  /// its address. Given up, and the upload stopped, after [wait].
+  Future<String> _put(
+    Uint8List bytes,
+    PendingPhoto photo, {
+    required String month,
+    required Future<int> slot,
+    required Duration wait,
+    PhotoProgress? onProgress,
+  }) async {
+    UploadTask? task;
+    StreamSubscription<TaskSnapshot>? progress;
+    Future<String> go() async {
+      final number = await slot;
+      onProgress?.call(PhotoStage.uploading, null);
+      final path = 'shops/$shopId/photos/$month/$number.jpg';
+      final upload = task = _storage
+          .ref(path)
+          .putData(
+            bytes,
+            SettableMetadata(
+              contentType: 'image/jpeg',
+              customMetadata: {
+                kPhotoTakenAt: photo.takenAt.toUtc().toIso8601String(),
+                kPhotoTakenBy: photo.takenBy,
+                kPhotoSource: photo.camera ? 'camera' : 'gallery',
+                kPhotoOriginalBytes: '${photo.originalBytes}',
+              },
+            ),
+          );
+      progress = upload.snapshotEvents.listen((s) {
+        if (s.totalBytes > 0) {
+          onProgress?.call(
+            PhotoStage.uploading,
+            s.bytesTransferred / s.totalBytes,
+          );
+        }
+      }, onError: (Object _) {});
+      await upload;
+      _unused = null;
+      PhotoBytes.instance.remember('fs://$path', bytes);
+      return 'fs://$path';
+    }
+
+    try {
+      return await go().timeout(wait);
+    } on TimeoutException {
+      // Stopped, so it cannot finish later as well as being kept.
+      try {
+        await task?.cancel();
+      } catch (_) {
+        // Already finished or failed: nothing to stop.
+      }
+      rethrow;
+    } finally {
+      await progress?.cancel();
+    }
+  }
+
+  /// Sends a photo kept while offline (photo_queue.dart) and returns where
+  /// it went. Counted in the month it is sent, as storage.rules wants; it
+  /// keeps the time it was taken.
+  Future<String> sendKept(PendingPhoto photo, Uint8List bytes) async {
+    final month = photoMonthKey(DateTime.now());
+    final to = await _put(
+      bytes,
+      photo,
+      month: month,
+      slot: _slotFor(month),
+      wait: kKeptUploadWait,
+    );
+    // Shown at once from both addresses, on this phone.
+    PhotoBytes.instance.remember(photo.ref, bytes);
+    return to;
+  }
+
+  /// Files where a kept photo went, so every phone that meets its waiting
+  /// address shows the uploaded one.
+  Future<void> fileMove(PendingPhoto photo, String to) => localWrite(
+    _db.doc(photoMovePath(shopId, photo.id)).set({
+      'to': to,
+      'at': DateTime.now().toUtc().toIso8601String(),
+    }),
+  );
+
+  /// Starts sending this shop's kept photos, now and whenever the phone is
+  /// back online.
+  void startQueue() {
+    PhotoQueue.instance.attach(
+      shopId: shopId,
+      send: sendKept,
+      file: fileMove,
+      offline: () => ShopOnline.isOffline,
+    );
   }
 
   /// The next number in this month's counter, taken in one step so two
@@ -329,10 +462,11 @@ class PhotoDetails {
       // Not a picture the phone can read; the size is still known.
     }
     FullMetadata? meta;
-    if (ref.startsWith('fs://')) {
+    final stored = await PhotoBytes.uploadedAddressOf(ref);
+    if (stored != null && stored.startsWith('fs://')) {
       try {
         meta = await FirebaseStorage.instance
-            .ref(ref.substring('fs://'.length))
+            .ref(stored.substring('fs://'.length))
             .getMetadata();
       } catch (_) {
         meta = null;
@@ -382,6 +516,7 @@ class PhotoBytes {
       try {
         final disk = await _readDisk(ref);
         if (disk != null) return _memory[ref] = disk;
+        if (isPendingPhoto(ref)) return await _loadPending(ref);
         final data = await FirebaseStorage.instance
             .ref(ref.substring('fs://'.length))
             .getData(kMaxPhotoBytes + 1024);
@@ -393,6 +528,40 @@ class PhotoBytes {
         _loading.remove(ref);
       }
     });
+  }
+
+  /// A photo kept while offline: from this phone's own copy if it took it,
+  /// else from where it was uploaded once that is filed (photo_queue.dart).
+  Future<Uint8List?> _loadPending(String ref) async {
+    final kept = await PhotoQueue.instance.keptBytes(ref);
+    if (kept != null) {
+      _memory[ref] = kept;
+      return kept;
+    }
+    final to = await uploadedAddressOf(ref);
+    if (to == null) throw const PhotoUploadError(kPhotoStillOnOtherPhone);
+    final data = await load(to);
+    if (data != null) remember(ref, data);
+    return data;
+  }
+
+  /// Where a photo kept while offline was uploaded, or null while it is
+  /// still waiting on the phone that took it. Any other address as it is.
+  static Future<String?> uploadedAddressOf(String ref) async {
+    final id = pendingPhotoId(ref);
+    final shop = pendingPhotoShop(ref);
+    if (id == null || shop == null) return ref;
+    try {
+      final move = await FirebaseFirestore.instance
+          .doc(photoMovePath(shop, id))
+          .get();
+      final to = move.data()?['to'];
+      return to is String && isShopPhoto(to) && !isPendingPhoto(to)
+          ? to
+          : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   static String _fileName(String ref) =>

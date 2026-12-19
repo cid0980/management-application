@@ -4788,6 +4788,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Offline — work is saved on this phone and uploads when the internet is back.';
 
   @override
+  String photosWaitingUpload(String count) {
+    return 'Photos waiting to upload: $count';
+  }
+
+  @override
   String plusFromRepairs(String amount) {
     return '+ $amount from repairs';
   }
