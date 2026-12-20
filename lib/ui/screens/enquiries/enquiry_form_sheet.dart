@@ -47,7 +47,14 @@ import '../../widgets/date_sheet.dart';
 ///
 /// The follow-up date is the field that makes the record useful, so the form
 /// offers it with a sensible default rather than leaving it empty and hoping.
-Future<void> openEnquirySheet(BuildContext context, {Enquiry? existing}) async {
+/// [initialPhone] and [initialName]: who a new enquiry starts with (from
+/// the customer's page).
+Future<void> openEnquirySheet(
+  BuildContext context, {
+  Enquiry? existing,
+  String initialPhone = '',
+  String initialName = '',
+}) async {
   final repo = context.read<EnquiryRepository>();
   final customers = context.read<CustomerRepository>();
   final settings = context.read<SettingsRepository>();
@@ -73,16 +80,29 @@ Future<void> openEnquirySheet(BuildContext context, {Enquiry? existing}) async {
       ],
       child: FractionallySizedBox(
         heightFactor: 0.95,
-        child: EnquiryForm(existing: existing),
+        child: EnquiryForm(
+          existing: existing,
+          initialPhone: initialPhone,
+          initialName: initialName,
+        ),
       ),
     ),
   );
 }
 
 class EnquiryForm extends StatefulWidget {
-  const EnquiryForm({super.key, this.existing});
+  const EnquiryForm({
+    super.key,
+    this.existing,
+    this.initialPhone = '',
+    this.initialName = '',
+  });
 
   final Enquiry? existing;
+
+  /// The customer a new enquiry starts with (opened from their page).
+  final String initialPhone;
+  final String initialName;
 
   @override
   State<EnquiryForm> createState() => _EnquiryFormState();
@@ -156,7 +176,16 @@ class _EnquiryFormState extends State<EnquiryForm>
       } on ProviderNotFoundException {
         // A test pumping the form bare.
       }
-      _restoreDraft();
+      if (widget.initialPhone.isNotEmpty || widget.initialName.isNotEmpty) {
+        // Opened for this customer: their name and number, not a draft
+        // kept for somebody else.
+        _c['customerPhone']!.text = widget.initialPhone;
+        _c['customerName']!.text = widget.initialName;
+        final known = _bookMatch;
+        if (known != null) _c['customerAddress']!.text = known.address;
+      } else {
+        _restoreDraft();
+      }
     }
     _recompute();
   }

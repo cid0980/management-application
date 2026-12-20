@@ -5,6 +5,9 @@ import '../../widgets/remove_record.dart';
 import '../../widgets/more_sheet.dart';
 import '../sales/sale_form_sheet.dart' show openSaleSheet;
 import '../sales/collect_dues.dart' show collectOldestFirst;
+import '../service/service_form_sheet.dart' show openServiceSheet;
+import '../enquiries/enquiry_form_sheet.dart' show openEnquirySheet;
+import '../../../domain/labels/intake_prefill.dart';
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -249,6 +252,29 @@ class CustomerDetailScreen extends StatelessWidget {
           ),
         ),
         more: [
+          // A repair or an enquiry for this person, filled with them.
+          MoreAction(
+            key: 'customer-new-repair',
+            icon: SolarIconsOutline.sledgehammer,
+            label: context.l10n.homeNewRepair,
+            onTap: () => openServiceSheet(
+              context,
+              prefill: IntakePrefill(
+                customerPhone: customer.phone,
+                customerName: customer.name,
+              ),
+            ),
+          ),
+          MoreAction(
+            key: 'customer-new-enquiry',
+            icon: SolarIconsOutline.chatRoundDots,
+            label: context.l10n.billsNewEnquiry,
+            onTap: () => openEnquirySheet(
+              context,
+              initialPhone: customer.phone,
+              initialName: customer.name,
+            ),
+          ),
           MoreAction(
             key: 'wallet-add',
             icon: SolarIconsOutline.card,
