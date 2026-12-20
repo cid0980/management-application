@@ -932,6 +932,13 @@ void main() {
       await tickAll(tester);
       await reveal(tester, find.byKey(const Key('handover-confirm')));
       await tester.tap(find.byKey(const Key('handover-confirm')));
+      // The page's button spins while the refusal is on screen, so the
+      // frames never settle until the message is closed.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byKey(const Key('message-sheet')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('message-ok')));
       await tester.pumpAndSettle();
       // The price was not written ahead of a hand-over that cannot happen.
       expect(store.byId('a')!.finalPrice, isNull);

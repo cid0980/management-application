@@ -342,7 +342,13 @@ class _PersonCard extends StatelessWidget {
                 ),
             ],
             const SizedBox(height: 4),
-            Row(
+            // Wraps on a narrow phone or long words rather than running
+            // off the card.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 if (customerId != null)
                   TextButton(
@@ -350,7 +356,6 @@ class _PersonCard extends StatelessWidget {
                     onPressed: () => openPage(context, '/customers/$customerId'),
                     child: Text(l10n.openTheCustomer),
                   ),
-                const Spacer(),
                 FilledButton.icon(
                   key: Key('due-collect-${person.key}'),
                   onPressed: () => collectOldestFirst(
