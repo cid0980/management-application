@@ -79,6 +79,33 @@ ServiceOrder _o(
 
 late InMemoryCustomerStore lastBook;
 
+/// A shop whose list holds only recent jobs (as on the phone); [far] are
+/// older ones only the server has, found by phone or job number.
+class _WindowedJobs extends InMemoryServiceStore {
+  _WindowedJobs(this.far)
+    : super(
+        seed: [],
+        checklist: _checklist,
+        counter: InMemoryCounter(),
+        today: DateTime(2026, 3, 4),
+      );
+
+  final List<ServiceOrder> far;
+
+  @override
+  DateTime? get liveSince => DateTime(2026, 1, 1);
+
+  @override
+  Future<List<ServiceOrder>> fetchOlder({
+    String? customerId,
+    String? phone,
+    String? number,
+  }) async => [
+    for (final o in far)
+      if (o.customerPhone == phone || o.orderNumber == number) o,
+  ];
+}
+
 /// What the last pumped screen sent to the label printer.
 late RecordingPrintServer lastPrinter;
 
@@ -97,17 +124,20 @@ Future<InMemoryServiceStore> pumpService(
   DraftStore? drafts,
   List<SecondHandDevice> stock = const [],
   bool openAll = true,
+  InMemoryServiceStore? store,
 }) async {
   tester.view.physicalSize = const Size(520, 3200);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  final service = InMemoryServiceStore(
-    seed: seed ?? [],
-    checklist: _checklist,
-    counter: InMemoryCounter(),
-    today: DateTime(2026, 3, 4),
-  );
+  final service =
+      store ??
+      InMemoryServiceStore(
+        seed: seed ?? [],
+        checklist: _checklist,
+        counter: InMemoryCounter(),
+        today: DateTime(2026, 3, 4),
+      );
   final customers = InMemoryCustomerStore();
   lastBook = customers;
   final auth = AuthState();
@@ -333,6 +363,55 @@ void main() {
       await tester.enterText(find.byKey(const Key('service-search')), 'iphone');
       await tester.pumpAndSettle();
       expect(find.textContaining('No match'), findsOneWidget);
+    });
+  });
+
+  group('searching older jobs', () {
+    testWidgets('a phone number: Search older jobs finds a job the list does '
+        'not hold', (tester) async {
+      final old = _o('old', status: 'Completed', finalPrice: 1400).copyWith(
+        customerPhone: '9000000009',
+        brand: 'Vivo',
+        model: 'T2x',
+      );
+      await pumpService(
+        tester,
+        const ServiceListScreen(),
+        store: _WindowedJobs([old]),
+      );
+      await tester.enterText(
+        find.byKey(const Key('service-search')),
+        '90000 00009',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Vivo T2x'), findsNothing);
+      await tester.tap(find.byKey(const Key('repairs-search-older')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('repairs-older-title')), findsOneWidget);
+      expect(find.text('Vivo T2x'), findsOneWidget);
+      // Asked once: the button is gone for the same search.
+      expect(find.byKey(const Key('repairs-search-older')), findsNothing);
+    });
+
+    testWidgets('a name is not offered, and nothing older says so', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceListScreen(),
+        store: _WindowedJobs(const []),
+      );
+      await tester.enterText(find.byKey(const Key('service-search')), 'Ravi');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('repairs-search-older')), findsNothing);
+      await tester.enterText(
+        find.byKey(const Key('service-search')),
+        'SO-20250101-001',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('repairs-search-older')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('repairs-older-none')), findsOneWidget);
     });
   });
 
