@@ -17,6 +17,7 @@ import '../../../domain/customers/customer.dart';
 import 'customer_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/loading.dart';
+import '../../shell/shell_plus_scope.dart';
 import '../../widgets/contact_buttons.dart';
 
 /// EVERYONE THE SHOP HAS SERVED
@@ -83,13 +84,16 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('customers-new'),
-        heroTag: 'customer-new',
-        onPressed: () => openCustomerSheet(context),
-        icon: const Icon(SolarIconsOutline.userPlus),
-        label: Text(context.l10n.add),
-      ),
+      // In the frame the + above the bar is this page's Add (ShellPlusScope).
+      floatingActionButton: ShellPlusScope.covers(context)
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('customers-new'),
+              heroTag: 'customer-new',
+              onPressed: () => openCustomerSheet(context),
+              icon: const Icon(SolarIconsOutline.userPlus),
+              label: Text(context.l10n.add),
+            ),
     );
   }
 }

@@ -123,6 +123,7 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 | Customer link after "Change" | `customerId` (old link kept only while the number is unchanged) | customer page | OK (E8) |
 | Clearing max budget or extra models | `maxBudget`, `moreModels` (always written) | enquiry page | OK (E9) |
 | Address | customer record only | enquiry form on edit (filled from the customer) | OK (E10) |
+| Brand, model, quoted price into a bill or repair | `brand`, `model`, `quotedPrice` (read, not saved again) | "Make a bill": one typed-in line, brand + model at the quoted price (none when nothing was quoted); "Start a repair": the quoted price fills an empty estimate box (`IntakePrefill.estimate`, `enquiry_handoff.dart`) | OK |
 | Who asked / what it became | `customerId` / `outcomeRef` (invoice or job number, or id) | enquiry page: open the customer, open the bill or repair when this phone has it; status pill in the shop's words (E12) | OK (E11). A hand-typed note has no link |
 
 ## Suppliers (`supplierPurchases`)

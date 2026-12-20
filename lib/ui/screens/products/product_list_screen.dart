@@ -26,6 +26,7 @@ import '../../../domain/common/money.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/loading.dart';
+import '../../shell/shell_plus_scope.dart';
 
 /// NEW GOODS
 ///
@@ -171,13 +172,16 @@ class _ProductListScreenState extends State<ProductListScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('products-new'),
-        heroTag: 'product-new',
-        onPressed: () => openProductSheet(context),
-        icon: const Icon(SolarIconsOutline.addCircle),
-        label: Text(context.l10n.add),
-      ),
+      // In the frame the + above the bar is this page's Add (ShellPlusScope).
+      floatingActionButton: ShellPlusScope.covers(context)
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('products-new'),
+              heroTag: 'product-new',
+              onPressed: () => openProductSheet(context),
+              icon: const Icon(SolarIconsOutline.addCircle),
+              label: Text(context.l10n.add),
+            ),
     );
   }
 }

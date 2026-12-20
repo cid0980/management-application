@@ -675,6 +675,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       if (prefill.notes.isNotEmpty) {
         _c['complaintNotes']!.text = prefill.notes;
       }
+      // The price an enquiry was quoted, as the estimate, only into an
+      // empty box.
+      if (prefill.estimate > 0 && _c['estimatedPrice']!.text.trim().isEmpty) {
+        _c['estimatedPrice']!.text = _money(prefill.estimate);
+      }
     }
     final visit = widget.sameVisitAs;
     if (visit != null) {

@@ -24,6 +24,7 @@ import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/contact_buttons.dart';
+import '../../shell/shell_plus_scope.dart';
 
 /// THE ENQUIRIES LIST
 ///
@@ -156,13 +157,16 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('enquiries-new'),
-        heroTag: 'enquiry-new',
-        onPressed: () => openEnquirySheet(context),
-        icon: const Icon(SolarIconsOutline.addCircle),
-        label: Text(context.l10n.record),
-      ),
+      // In the frame the + above the bar is this page's Add (ShellPlusScope).
+      floatingActionButton: ShellPlusScope.covers(context)
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('enquiries-new'),
+              heroTag: 'enquiry-new',
+              onPressed: () => openEnquirySheet(context),
+              icon: const Icon(SolarIconsOutline.addCircle),
+              label: Text(context.l10n.record),
+            ),
     );
   }
 }

@@ -31,7 +31,7 @@ import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
 import '../../../l10n/display_labels.dart';
 import '../../../l10n/rule_messages.dart';
-import '../../../domain/labels/intake_prefill.dart';
+import '../../../domain/enquiries/enquiry_handoff.dart';
 import 'enquiry_won.dart';
 import '../service/service_form_sheet.dart';
 import '../../widgets/input_sheet.dart';
@@ -325,14 +325,16 @@ class EnquiryDetailScreen extends StatelessWidget {
     );
   }
 
-  /// A bill for what they asked about, with their number on it; completed,
-  /// the enquiry is Won with the invoice number.
+  /// A bill for what they asked about, with their number on it and, when a
+  /// price was quoted, a line for the phone at that price (owner,
+  /// 2026-12-20); completed, the enquiry is Won with the invoice number.
   Future<void> _makeBill(BuildContext context, Enquiry enquiry) async {
     final repo = context.read<EnquiryRepository>();
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final sale = await openSaleSheet(
       context,
+      initialItems: enquiryBillLines(enquiry),
       initialPhone: enquiry.customerPhone,
       initialName: enquiry.customerName,
     );
@@ -351,13 +353,8 @@ class EnquiryDetailScreen extends StatelessWidget {
     final order = await openServiceSheet(
       context,
       enquiryId: enquiry.id,
-      prefill: IntakePrefill(
-        brand: enquiry.brand,
-        model: enquiry.model,
-        customerPhone: enquiry.customerPhone,
-        customerName: enquiry.customerName,
-        notes: enquiry.question,
-      ),
+      // The quoted price goes in as the estimate (owner, 2026-12-20).
+      prefill: enquiryRepairPrefill(enquiry),
     );
     if (order == null || !context.mounted) return;
     await enquiryWonByRepair(context, enquiry.id, order);

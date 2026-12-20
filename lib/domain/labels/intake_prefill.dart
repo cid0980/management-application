@@ -25,6 +25,7 @@ class IntakePrefill {
     this.customerPhone = '',
     this.customerName = '',
     this.notes = '',
+    this.estimate = 0,
   });
 
   final String imei;
@@ -37,13 +38,18 @@ class IntakePrefill {
   final String customerName;
   final String notes;
 
+  /// The price already quoted (an enquiry's), for the repair's estimate box
+  /// when it is empty. 0 = none; a scan never carries one.
+  final num estimate;
+
   bool get isEmpty =>
       imei.isEmpty &&
       brand.isEmpty &&
       model.isEmpty &&
       customerPhone.isEmpty &&
       customerName.isEmpty &&
-      notes.isEmpty;
+      notes.isEmpty &&
+      estimate <= 0;
 
   /// Read a route's query parameters.
   ///
