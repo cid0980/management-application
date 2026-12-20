@@ -314,8 +314,19 @@ DayPart dayPartFor(DateTime now) {
 }
 
 /// The things staff start from, rather than hunting through the drawer.
-/// Expense is on Home's + too (owner, 2026-12-20).
-enum QuickAction { serviceOrder, purchase, sale, scan, expense }
+/// Expense is on Home's + too, and the + on Expenses, Enquiries, Products,
+/// Customers and Suppliers opens that page's own form (owner, 2026-12-20).
+enum QuickAction {
+  serviceOrder,
+  purchase,
+  sale,
+  scan,
+  expense,
+  enquiry,
+  product,
+  customer,
+  supplierPurchase,
+}
 
 const Map<QuickAction, String> kQuickActionLabels = {
   QuickAction.serviceOrder: 'New service order',
@@ -323,6 +334,10 @@ const Map<QuickAction, String> kQuickActionLabels = {
   QuickAction.sale: 'New sale',
   QuickAction.scan: 'Scan',
   QuickAction.expense: 'New expense',
+  QuickAction.enquiry: 'New enquiry',
+  QuickAction.product: 'New product',
+  QuickAction.customer: 'New customer',
+  QuickAction.supplierPurchase: 'New supplier purchase',
 };
 
 const Map<QuickAction, String> kQuickActionRoutes = {
@@ -331,6 +346,10 @@ const Map<QuickAction, String> kQuickActionRoutes = {
   QuickAction.sale: '/sales',
   QuickAction.scan: '/scanner',
   QuickAction.expense: '/expenses',
+  QuickAction.enquiry: '/enquiries',
+  QuickAction.product: '/products',
+  QuickAction.customer: '/customers',
+  QuickAction.supplierPurchase: '/suppliers',
 };
 
 /// The query parameter a list screen reads to open on a given tab.

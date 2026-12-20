@@ -14,6 +14,7 @@ import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart';
 import 'expense_form_sheet.dart';
 import 'expense_labels.dart';
+import '../../shell/shell_plus_scope.dart';
 
 /// MONEY OUT — `/expenses`
 ///
@@ -177,13 +178,16 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                 ),
               ],
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('expenses-new'),
-        heroTag: 'expense-new',
-        onPressed: () => openExpenseSheet(context),
-        icon: const Icon(SolarIconsOutline.addCircle),
-        label: Text(l10n.expenseNew),
-      ),
+      // In the frame the + above the bar is this page's Add (ShellPlusScope).
+      floatingActionButton: ShellPlusScope.covers(context)
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('expenses-new'),
+              heroTag: 'expense-new',
+              onPressed: () => openExpenseSheet(context),
+              icon: const Icon(SolarIconsOutline.addCircle),
+              label: Text(l10n.expenseNew),
+            ),
     );
   }
 }

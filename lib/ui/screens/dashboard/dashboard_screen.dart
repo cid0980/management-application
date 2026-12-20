@@ -46,6 +46,9 @@ import '../../widgets/barcode_scan.dart';
 import '../search/search_screen.dart' show SearchResults;
 import '../enquiries/enquiry_form_sheet.dart';
 import '../expenses/expense_form_sheet.dart' show openExpenseSheet;
+import '../products/product_form_sheet.dart' show openProductSheet;
+import '../customers/customer_form_sheet.dart' show openCustomerSheet;
+import '../suppliers/suppliers_screen.dart' show addSupplierPurchase;
 import '../sales/sale_form_sheet.dart';
 import '../second_hand/second_hand_form_sheet.dart';
 import '../service/service_form_sheet.dart';
@@ -929,6 +932,10 @@ Future<void> startQuickAction(BuildContext context, QuickAction action) =>
       QuickAction.serviceOrder => openServiceSheet(context),
       QuickAction.purchase => openPurchaseSheet(context),
       QuickAction.expense => openExpenseSheet(context),
+      QuickAction.enquiry => openEnquirySheet(context),
+      QuickAction.product => openProductSheet(context),
+      QuickAction.customer => openCustomerSheet(context),
+      QuickAction.supplierPurchase => addSupplierPurchase(context),
       QuickAction.scan => Future.sync(
         () => openPage(context, kQuickActionRoutes[QuickAction.scan]!),
       ),

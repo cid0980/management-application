@@ -29,6 +29,7 @@ import 'app_shortcuts.dart';
 import 'reminder_scheduler.dart';
 import 'shop_widget_sync.dart';
 import 'action_dial.dart';
+import 'shell_plus_scope.dart';
 import 'bar_hider.dart';
 import 'page_intro.dart';
 import '../widgets/press_dip.dart';
@@ -239,8 +240,8 @@ class AppShell extends StatelessWidget {
                           },
                         )
                       // The + stands above the bar at the right, where a page
-                      // with buttons of its own at the bottom (Customers' Add,
-                      // Search) would keep them under it; this band lifts the
+                      // with buttons of its own at the bottom (Search) would
+                      // keep them under it; this band lifts the
                       // page clear of it. The tab pages scroll on under the dock.
                       : Padding(
                           padding: EdgeInsets.only(
@@ -277,6 +278,14 @@ class AppShell extends StatelessWidget {
                         '/inventory/second-hand' => QuickAction.purchase,
                         '/service' => QuickAction.serviceOrder,
                         '/sales' => QuickAction.sale,
+                        // Their own Add stood right above the + (which
+                        // opened the menu): now the + is their Add
+                        // (owner, 2026-12-20). See ShellPlusScope.
+                        '/expenses' => QuickAction.expense,
+                        '/enquiries' => QuickAction.enquiry,
+                        '/products' => QuickAction.product,
+                        '/customers' => QuickAction.customer,
+                        '/suppliers' => QuickAction.supplierPurchase,
                         _ => null,
                       },
                     ),
@@ -290,7 +299,10 @@ class AppShell extends StatelessWidget {
 
   /// Every page is green and white, as Mobiles, Repairs and Sales (owner,
   /// 2026-12-19).
-  static Widget _pageLook(Widget page) => GreenWhitePage(child: page);
+  /// Inside the frame, a list page whose form the + opens leaves out its
+  /// own Add ([ShellPlusScope]).
+  static Widget _pageLook(Widget page) =>
+      GreenWhitePage(child: ShellPlusScope(child: page));
 }
 
 /// The gap between the + and the bar under it.

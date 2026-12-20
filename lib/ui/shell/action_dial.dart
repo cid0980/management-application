@@ -25,7 +25,9 @@ import '../widgets/press_dip.dart';
 ///
 /// On a list page the + skips the menu and opens that page's own form
 /// straight away ([direct]): Mobiles buys a phone, Repairs starts a job,
-/// Sales starts a bill (owner, 2026-12-12). Home keeps the menu.
+/// Sales starts a bill (owner, 2026-12-12); Expenses, Enquiries, Products,
+/// Customers and Suppliers open their own Add (owner, 2026-12-20). Home
+/// keeps the menu.
 class ActionDial extends StatefulWidget {
   const ActionDial({super.key, this.direct});
 
@@ -122,6 +124,11 @@ String _directLabel(BuildContext context, QuickAction a) {
   return switch (a) {
     QuickAction.serviceOrder => l10n.homeNewRepair,
     QuickAction.purchase => l10n.homeBuyPhone,
+    QuickAction.expense => l10n.expenseNew,
+    QuickAction.enquiry => l10n.navNewEnquiry,
+    QuickAction.product => l10n.navNewProduct,
+    QuickAction.customer => l10n.navNewCustomer,
+    QuickAction.supplierPurchase => l10n.newPurchase,
     _ => l10n.newSale,
   };
 }
@@ -356,11 +363,17 @@ class _ActionDialState extends State<ActionDial>
             startQuickAction(context, direct);
           },
           child: KeyedSubtree(
-            // The guided tour points at this one by name.
+            // The guided tour points at this one by name: the key the page's
+            // own Add had, where the page had one.
             key: switch (direct) {
               QuickAction.purchase => const Key('mobiles-buy'),
               QuickAction.serviceOrder => const Key('repairs-new'),
               QuickAction.sale => const Key('sales-new'),
+              QuickAction.expense => const Key('expenses-new'),
+              QuickAction.enquiry => const Key('enquiries-new'),
+              QuickAction.product => const Key('products-new'),
+              QuickAction.customer => const Key('customers-new'),
+              QuickAction.supplierPurchase => const Key('suppliers-new'),
               _ => null,
             },
             child: _FabFace(turn: 0, tooltip: _directLabel(context, direct)),

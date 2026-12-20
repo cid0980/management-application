@@ -26,6 +26,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
 import 'supplier_detail_screen.dart' show openSupplier;
+import '../../shell/shell_plus_scope.dart';
 
 /// SUPPLIERS: WHAT WAS BOUGHT, WHAT WAS PAID, WHAT IS STILL OWED
 ///
@@ -118,13 +119,16 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                 for (final b in shown) _SupplierCard(balance: b),
               ]),
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('suppliers-new'),
-        heroTag: 'supplier-new',
-        onPressed: () => addSupplierPurchase(context),
-        icon: const Icon(SolarIconsOutline.addCircle),
-        label: Text(l10n.newPurchase),
-      ),
+      // In the frame the + above the bar is this page's Add (ShellPlusScope).
+      floatingActionButton: ShellPlusScope.covers(context)
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('suppliers-new'),
+              heroTag: 'supplier-new',
+              onPressed: () => addSupplierPurchase(context),
+              icon: const Icon(SolarIconsOutline.addCircle),
+              label: Text(l10n.newPurchase),
+            ),
     );
   }
 }

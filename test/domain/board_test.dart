@@ -377,5 +377,12 @@ void main() {
       expect(QuickAction.values, contains(QuickAction.expense));
       expect(kQuickActionRoutes[QuickAction.expense], '/expenses');
     });
+
+    test('the pages whose + is their own Add each have their page', () {
+      expect(kQuickActionRoutes[QuickAction.enquiry], '/enquiries');
+      expect(kQuickActionRoutes[QuickAction.product], '/products');
+      expect(kQuickActionRoutes[QuickAction.customer], '/customers');
+      expect(kQuickActionRoutes[QuickAction.supplierPurchase], '/suppliers');
+    });
   });
 }
