@@ -29,6 +29,7 @@ import '../../../domain/common/dates.dart';
 import '../../theme/form_look.dart';
 import '../../widgets/person_label.dart';
 import 'intake_parts.dart';
+import 'after_new_repair.dart';
 import 'repair_print.dart';
 import 'laptop_check.dart';
 import 'service_list_screen.dart' show spacedPhone;
@@ -180,6 +181,10 @@ Future<ServiceOrder?> openServiceSheet(
   // on with the saved job meanwhile.
   if (result is SavedToPrint) {
     if (context.mounted) printRepairPaper(context, result.saved);
+  } else if (existing == null && result is ServiceOrder) {
+    // A plain Save of a new job: print, WhatsApp or open it, from a small
+    // sheet (after_new_repair.dart). Not after an edit.
+    if (context.mounted) offerAfterNewRepair(context, result);
   }
   return first ?? saved;
 }
@@ -1190,8 +1195,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               // queued until Print is tapped there.
               : context.l10n.savedNamed(stored.orderNumber),
         ),
-        // A new job: straight to its page (print, WhatsApp, status).
-        action: another || widget.existing != null || router == null
+        // A new job saved to print: straight to its page from here. A
+        // plain Save of a new job offers the same in its own sheet
+        // (openServiceSheet).
+        action: !print || another || widget.existing != null || router == null
             ? null
             : SnackBarAction(
                 key: const Key('saved-open'),
