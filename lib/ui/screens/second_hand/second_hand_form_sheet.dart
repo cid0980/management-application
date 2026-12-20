@@ -2962,6 +2962,22 @@ class _PurchaseFormState extends State<PurchaseForm>
             () => _settings.addOption(OptionKind.suppliers, v),
           ),
         ),
+        // Out of the fold, so it is seen on the Money step.
+        // Already on the bench: its job is in Repairs, not a switch here.
+        if (widget.existing?.isBeingRepaired != true) ...[
+          const SizedBox(height: 8),
+          _HelpSwitch(
+            value: _sendToBench,
+            title: context.l10n.stillOnTheBench,
+            // Turned on, it says what comes next (owner, 2026-12-15).
+            note: _sendToBench ? context.l10n.benchNext : null,
+            help: context.l10n.helpBench,
+            onChanged: (v) {
+              setState(() => _sendToBench = v);
+              _recompute();
+            },
+          ),
+        ],
       ]),
       _MoreDetails(
         step: _kPrice,
@@ -3018,20 +3034,6 @@ class _PurchaseFormState extends State<PurchaseForm>
               label: Text(context.l10n.addARepair),
             ),
           ),
-          const SizedBox(height: 8),
-          // Already on the bench: its job is in Repairs, not a switch here.
-          if (widget.existing?.isBeingRepaired != true)
-            _HelpSwitch(
-              value: _sendToBench,
-              title: context.l10n.stillOnTheBench,
-              // Turned on, it says what comes next (owner, 2026-12-15).
-              note: _sendToBench ? context.l10n.benchNext : null,
-              help: context.l10n.helpBench,
-              onChanged: (v) {
-                setState(() => _sendToBench = v);
-                _recompute();
-              },
-            ),
         ],
       ),
       if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
