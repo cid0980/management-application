@@ -38,7 +38,7 @@ Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),
 | Condition, front/back photo, photos | `condition`, `frontPhoto`, `backPhoto`, `photos` | details | OK; camera or gallery (several at once), also from the gallery button inside the camera |
 | Lock type and value | `lockType`, `lockValue` | details, job sheet | OK |
 | Accessories, complaints, complaint notes | `accessories`, `complaints`, `complaintNotes` | details, list, job sheet | OK |
-| Estimated price, advance, advance method | `estimatedPrice`, `advancePaid`, `advanceMethod`, `payments` | details, job sheet, cash book | OK |
+| Estimated price, advance, advance method | `estimatedPrice`, `advancePaid`, `advanceMethod`, `payments` | details, job sheet, cash book | OK; a later advance is taken from the details Money card ("Take advance", `addAdvance`): added to `advancePaid` and one more entry in `payments` |
 | Technician (staff or outside) | `technician`, `technicianUid`, `assignedAt`, `assignedBy`; outside: `outsideLabourBy` | details Technician fold and card, list card, home, job sheet, repair bill, sticker, stock phone bench card (all through `workedBy`) | OK (R1 fixed: the Technician picker offers "Outside: <name>" on the repair form, details change sheet and send-to-repair; shown everywhere instead of "Nobody yet") |
 | Outside labour person | `outsideLabourBy` (name only, no id) | Technician fold and card (everyone), Money card, Outside labour page, list, job sheet, search | OK (R1, R2, R6 fixed) |
 | Outside labour cost | `outsideLabourCost` | details Money card, Outside labour page, cash book | OK |

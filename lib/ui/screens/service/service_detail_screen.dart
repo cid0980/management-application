@@ -53,6 +53,7 @@ import 'hand_over_page.dart';
 import 'intake_parts.dart';
 import 'missing_details.dart';
 import 'repair_print.dart';
+import '../../../data/last_payment_method.dart';
 import '../../../domain/service/intake_condition.dart';
 import 'technician_picker.dart';
 import 'service_form_sheet.dart';
@@ -1563,6 +1564,18 @@ class _RepairMoney extends StatelessWidget {
                     : order.toCollect,
                 emptyText: l10n.ledgerNothingYet,
               ),
+              // More money towards the job while it is in the shop: one more
+              // payment, not an edit of the running total.
+              if (!order.closed && !order.isShopStock)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    key: const Key('repair-take-advance'),
+                    onPressed: () => _takeAdvance(context, order),
+                    icon: const Icon(SolarIconsOutline.banknote),
+                    label: Text(l10n.repairsTakeAdvance),
+                  ),
+                ),
               // The advance was more than the job: what went back (#19).
               if (order.closed &&
                   order.finalPrice != null &&
@@ -1681,6 +1694,107 @@ class _RepairMoney extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// One more advance on an open job: how much and how, added as its own
+/// payment (ServiceRepository.addAdvance). The method starts where the last
+/// advance on this phone was taken.
+Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
+  final repo = context.read<ServiceRepository>();
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final picked = await showInputSheet<(num, String)>(
+    context: context,
+    builder: (_) => _TakeAdvanceSheet(toCollect: order.toCollect),
+  );
+  if (picked == null || !context.mounted) return;
+  final (amount, method) = picked;
+  if (!await guardRun(
+    context,
+    () => repo.addAdvance(order.id, amount: amount, method: method),
+  )) {
+    return;
+  }
+  LastPaymentMethod.remember(LastPaymentMethod.advance, method).ignore();
+  messenger.showSnackBar(
+    SnackBar(content: Text(l10n.repairsAdvanceTaken(rupees(amount)))),
+  );
+}
+
+class _TakeAdvanceSheet extends StatefulWidget {
+  const _TakeAdvanceSheet({required this.toCollect});
+
+  /// What is still to collect before this advance, shown under the box.
+  final num toCollect;
+
+  @override
+  State<_TakeAdvanceSheet> createState() => _TakeAdvanceSheetState();
+}
+
+class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
+  final _amount = TextEditingController();
+  String _method = LastPaymentMethod.of(LastPaymentMethod.advance);
+  String? _error;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.repairsTakeAdvance),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const Key('take-advance-amount'),
+            controller: _amount,
+            autofocus: true,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            onChanged: (_) => setState(() => _error = null),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.repairsAdvanceAmount, required: true),
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              errorText: _error,
+              helperText: widget.toCollect > 0
+                  ? '${l10n.ledgerStillToCollect}: ${rupees(widget.toCollect)}'
+                  : null,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ChoiceRow<String>(
+            key: const Key('take-advance-method'),
+            values: const ['Cash', 'UPI', 'Card'],
+            selected: _method,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('take-advance-$m'),
+            onPicked: (m) => setState(() => _method = m),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton.icon(
+          key: const Key('take-advance-save'),
+          onPressed: () {
+            final amount = asAmount(_amount.text);
+            if (amount <= 0) {
+              setState(() => _error = l10n.amountNeeded);
+              return;
+            }
+            Navigator.of(context).pop((amount, _method));
+          },
+          icon: const Icon(SolarIconsOutline.banknote),
+          label: Text(l10n.repairsTakeAdvance),
+        ),
+      ],
     );
   }
 }

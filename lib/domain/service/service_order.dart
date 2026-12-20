@@ -816,6 +816,30 @@ List<Collection> advanceAfterEdit(
   );
 }
 
+/// Why one more advance of [amount] cannot be taken on [o], or null when it
+/// can: the job is still open (once the phone has gone back, money comes in
+/// as a due payment) and the amount is above zero.
+String? advanceProblem(ServiceOrder o, num amount) {
+  if (o.closed) {
+    return 'The phone has gone back: take what is left as a due payment';
+  }
+  if (amount <= 0) return 'Enter an amount above zero';
+  return null;
+}
+
+/// [o]'s advance and payments with one more advance of [amount] by [method]
+/// taken [at]: added to what was paid in advance, and kept as its own entry
+/// in the payments, so Reports counts it on the day it came in.
+({num advancePaid, List<Collection> payments}) withAdvance(
+  ServiceOrder o,
+  num amount,
+  String method,
+  DateTime at,
+) => (
+  advancePaid: roundMoney(o.advancePaid + amount),
+  payments: withPayment(o, Collection(amount: amount, method: method, at: at)),
+);
+
 /// How a hand-over divides the balance: what the customer pays now and what
 /// is left due on their account. [paidNow] null means the whole balance (the
 /// usual hand-over). Throws the message the counter shows when it is not an

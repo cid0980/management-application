@@ -158,6 +158,17 @@ abstract class ServiceRepository extends ChangeNotifier {
     String method = 'Cash',
   });
 
+  /// One more advance taken on a job that is still open: [amount] by
+  /// [method], today. Added to what was paid in advance and kept as its own
+  /// entry in the payments ([withAdvance]), so nobody has to edit the job
+  /// and type the new running total. Works without internet like the other
+  /// payments: it clears nothing owed (the balance is asked at hand-over).
+  Future<ServiceOrder> addAdvance(
+    String id, {
+    required num amount,
+    String method = 'Cash',
+  });
+
   /// The pre-delivery checks [complete] holds an order to, in order.
   List<String> get preDeliveryChecklist;
 
@@ -572,6 +583,27 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
           Collection(amount: amount, method: method, at: DateTime.now()),
         ],
         updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  @override
+  Future<ServiceOrder> addAdvance(
+    String id, {
+    required num amount,
+    String method = 'Cash',
+  }) async {
+    final order = byId(id);
+    if (order == null) throw NoSuchOrder(id);
+    final problem = advanceProblem(order, amount);
+    if (problem != null) throw problem;
+    final now = DateTime.now();
+    final taken = withAdvance(order, amount, method, now);
+    return _replace(
+      order.copyWith(
+        advancePaid: taken.advancePaid,
+        payments: taken.payments,
+        updatedAt: now,
       ),
     );
   }

@@ -1593,6 +1593,51 @@ void main() {
       );
       expect(find.text('Nothing paid yet'), findsOneWidget);
     });
+
+    testWidgets('Take advance adds one more payment, by the method last used', (
+      tester,
+    ) async {
+      // Not awaited: the phone's store does not answer in a widget test.
+      LastPaymentMethod.remember(LastPaymentMethod.advance, 'UPI').ignore();
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a', finalPrice: 1800).copyWith(
+            advancePaid: 500,
+            payments: [
+              Collection(amount: 500, method: 'Cash', at: DateTime(2026, 3, 1)),
+            ],
+          ),
+        ],
+      );
+      final button = find.byKey(const Key('repair-take-advance'));
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('take-advance-amount')),
+        '300',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('take-advance-save')));
+      await tester.pumpAndSettle();
+      final o = store.byId('a')!;
+      expect(o.advancePaid, 800);
+      expect(o.payments, hasLength(2));
+      expect(o.payments.last.amount, 300);
+      expect(o.payments.last.method, 'UPI');
+    });
+
+    testWidgets('a handed-back job has no Take advance', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', status: 'Completed', finalPrice: 1400)],
+      );
+      expect(find.byKey(const Key('repair-take-advance')), findsNothing);
+    });
   });
 
   group('adding an option from the repair form (+ New)', () {
