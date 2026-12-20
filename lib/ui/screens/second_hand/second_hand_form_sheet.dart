@@ -1636,6 +1636,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _idVerified = false;
       _agreedAt = null;
       _sendToBench = false;
+      _suggestedAsking = null;
       _purchasedAt = _today();
       _step = _kSeller;
       _resumed = false;
