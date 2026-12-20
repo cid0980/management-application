@@ -2394,10 +2394,20 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 12),
           const Divider(height: 1),
           const SizedBox(height: 12),
-          Text(
-            order.customerName.isEmpty ? l10n.noNameGiven : order.customerName,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+          // To the customer's page when the job is linked to one, as on a
+          // bill (S8).
+          InkWell(
+            key: const Key('repair-customer-open'),
+            onTap: (order.customerId ?? '').isEmpty
+                ? null
+                : () => openPage(context, '/customers/${order.customerId}'),
+            child: Text(
+              order.customerName.isEmpty
+                  ? l10n.noNameGiven
+                  : order.customerName,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           if (order.customerPhone.isNotEmpty)

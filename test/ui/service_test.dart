@@ -366,6 +366,37 @@ void main() {
     });
   });
 
+  group("the customer's name on the job page", () {
+    testWidgets('opens their page when the job is linked to them', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      final name = tester.widget<InkWell>(
+        find.byKey(const Key('repair-customer-open')),
+      );
+      expect(name.onTap, isNotNull);
+      expect(find.text('Ramesh K'), findsWidgets);
+    });
+
+    testWidgets('is plain text when the job has no customer record', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a').copyWith(customerId: '')],
+      );
+      final name = tester.widget<InkWell>(
+        find.byKey(const Key('repair-customer-open')),
+      );
+      expect(name.onTap, isNull);
+    });
+  });
+
   group('searching older jobs', () {
     testWidgets('a phone number: Search older jobs finds a job the list does '
         'not hold', (tester) async {

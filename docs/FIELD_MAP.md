@@ -30,7 +30,7 @@ Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),
 | Field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Customer name, phone | `customerName`, `customerPhone` | repair details, repair list, customer page, job sheet, bill | OK |
-| Customer link | `customerId` | customer page lists the repair | OK |
+| Customer link | `customerId` | customer page lists the repair; repair details (the customer's name opens their page) | OK |
 | Customer address | `customerAddress` | repair details, job sheet, bill | OK (R4 fixed: loaded back on edit and from the same visit) |
 | Brand, model, "model not sure" | `brand`, `model`, `modelNotSure` | details, list, job sheet | OK |
 | IMEI | `imei` | details, job sheet, search | OK |
