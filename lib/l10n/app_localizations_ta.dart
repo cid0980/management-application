@@ -10506,4 +10506,99 @@ class AppLocalizationsTa extends AppLocalizations {
   String staffOpenRepairs(String count) {
     return 'திறந்த பழுதுகள்: $count';
   }
+
+  @override
+  String get billsWalkIn => 'பெயரில்லா வாடிக்கையாளர்';
+
+  @override
+  String get billsWalkInHint => 'வாடிக்கையாளர் இல்லை. முழுதும் பணம் கட்டிய, போன் அல்லது IMEI இல்லாத பில்லுக்கு மட்டும்.';
+
+  @override
+  String get billsWalkInOwed => 'இன்னும் பாக்கி உள்ளது. முழுத் தொகையையும் வாங்குங்கள், அல்லது ஒரு வாடிக்கையாளரைத் தேர்வுசெய்யுங்கள்.';
+
+  @override
+  String get billsWalkInPhone => 'போன் அல்லது IMEI உள்ள பில்லுக்கு வாடிக்கையாளர் தேவை.';
+
+  @override
+  String get billsWalkInWallet => 'வாலட்டிலிருந்து பணம் எடுக்க வாடிக்கையாளர் தேவை.';
+
+  @override
+  String get billsWalkInFinanced => 'ஃபைனான்ஸ் பில்லுக்கு வாடிக்கையாளர் தேவை.';
+
+  @override
+  String get billsDoneTitle => 'பில் முடிந்தது';
+
+  @override
+  String get billsDoneShare => 'பில்லை அனுப்பு';
+
+  @override
+  String get billsDoneThanks => 'வாட்ஸ்அப்பில் நன்றி சொல்';
+
+  @override
+  String get billsCollectOldestFirst => 'பழைய பில்களும் பழுதுபார்ப்புகளும் முதலில் கட்டப்படும்';
+
+  @override
+  String get billsCollectTooMuch => 'இது அவர்கள் கொடுக்க வேண்டியதை விட அதிகம். கூடுதல் தொகையை அவர்களின் வாலட்டில் சேருங்கள்.';
+
+  @override
+  String get billsDueBills => 'பில்கள்';
+
+  @override
+  String get billsNewEnquiry => 'புதிய விசாரணை';
+
+  @override
+  String get billsKeysLetters => 'எழுத்து';
+
+  @override
+  String get billsKeysNumbers => 'எண்';
+
+  @override
+  String get navDialExpense => 'செலவு';
+
+  @override
+  String get navStartNew => 'புதிய விற்பனை, பழுது, போன் வாங்குதல், விசாரணை அல்லது செலவு';
+
+  @override
+  String get navTourActionsBody => 'கவுண்டரின் வேலைகள்: புதிய விற்பனை, புதிய பழுதுபார்ப்பு, போன் வாங்குதல், விசாரணையைக் குறித்தல், செலவைக் குறித்தல். ஒவ்வொன்றின் பெயரும் அதன் அருகில் தெரியும்.';
+
+  @override
+  String get navNewEnquiry => 'புதிய விசாரணை';
+
+  @override
+  String get navNewProduct => 'புதிய பொருள்';
+
+  @override
+  String get navNewCustomer => 'புதிய வாடிக்கையாளர்';
+
+  @override
+  String get phonesIdFromCustomer => 'அடையாள அட்டை படங்கள் அவர்களின் வாடிக்கையாளர் பதிவிலிருந்து';
+
+  @override
+  String get repairsAfterSaveWhatsApp => 'வாடிக்கையாளருக்கு WhatsApp அனுப்பு';
+
+  @override
+  String get repairsAfterSaveOpen => 'வேலையைத் திற';
+
+  @override
+  String get repairsTakeAdvance => 'முன்பணம் வாங்கு';
+
+  @override
+  String get repairsAdvanceAmount => 'இப்போது வாங்கிய தொகை';
+
+  @override
+  String repairsAdvanceTaken(String amount) {
+    return '$amount முன்பணம் வாங்கப்பட்டது';
+  }
+
+  @override
+  String get repairsHandOverOffline => 'இணையம் இல்லை. முழுத் தொகையையும் பெற இணையம் தேவை. இப்போது ஒரு பகுதியைப் பெற்று மீதியை நிலுவையாக விடலாம்; போன் மீண்டும் இணையத்தில் வந்ததும் அது அனுப்பப்படும்.';
+
+  @override
+  String get repairsSearchOlder => 'பழைய வேலைகளில் தேடு';
+
+  @override
+  String get repairsOlderJobs => 'பழைய வேலைகள்';
+
+  @override
+  String get repairsNoOlderJobs => 'இதற்குப் பழைய வேலைகள் எதுவும் இல்லை.';
 }

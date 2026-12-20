@@ -11562,5 +11562,134 @@
         "type": "String"
       }
     }
+  },
+  "billsWalkIn": "Walk-in",
+  "@billsWalkIn": {
+    "description": "Bill form customer box: the choice for a quick sale with nobody named, and how such a bill's customer is shown on bill pages and lists"
+  },
+  "billsWalkInHint": "No customer. Only for a bill paid in full, with no phone or IMEI on it.",
+  "@billsWalkInHint": {
+    "description": "Bill form: the line under Walk-in once it is picked"
+  },
+  "billsWalkInOwed": "Something is still owed. Take the full amount, or pick a customer.",
+  "@billsWalkInOwed": {
+    "description": "Bill form: a walk-in bill cannot leave money owed"
+  },
+  "billsWalkInPhone": "A bill with a phone or an IMEI needs a customer.",
+  "@billsWalkInPhone": {
+    "description": "Bill form: a walk-in bill cannot have a second-hand phone or an IMEI on it"
+  },
+  "billsWalkInWallet": "Money from a wallet needs a customer.",
+  "@billsWalkInWallet": {
+    "description": "Bill form: a walk-in bill cannot use a wallet"
+  },
+  "billsWalkInFinanced": "A financed bill needs a customer.",
+  "@billsWalkInFinanced": {
+    "description": "Bill form: a walk-in bill cannot be financed"
+  },
+  "billsDoneTitle": "Bill done",
+  "@billsDoneTitle": {
+    "description": "Sheet shown after a bill is completed"
+  },
+  "billsDoneShare": "Share bill",
+  "@billsDoneShare": {
+    "description": "Bill done sheet: send the bill's PDF (WhatsApp and more)"
+  },
+  "billsDoneThanks": "Thank on WhatsApp",
+  "@billsDoneThanks": {
+    "description": "Bill done sheet: open WhatsApp with the thank-you message"
+  },
+  "billsCollectOldestFirst": "The oldest bills and repairs are paid first",
+  "@billsCollectOldestFirst": {
+    "description": "Collect sheet on Due payments and the customer page: how one amount is split"
+  },
+  "billsCollectTooMuch": "That is more than they owe. Put the extra in their wallet instead.",
+  "@billsCollectTooMuch": {
+    "description": "Collect sheet: the amount typed is more than the person owes in all"
+  },
+  "billsDueBills": "Bills",
+  "@billsDueBills": {
+    "description": "Due payments: heading over a person's bills on their card"
+  },
+  "billsNewEnquiry": "New enquiry",
+  "@billsNewEnquiry": {
+    "description": "Customer page, More: start an enquiry filled with this customer"
+  },
+  "billsKeysLetters": "ABC",
+  "@billsKeysLetters": {
+    "description": "Customer search box: button that switches the phone's keyboard from the number pad to letters (keep very short)"
+  },
+  "billsKeysNumbers": "123",
+  "@billsKeysNumbers": {
+    "description": "Customer search box: button that switches the phone's keyboard back to the number pad (keep very short)"
+  },
+  "navDialExpense": "Expense",
+  "@navDialExpense": {
+    "description": "Name beside the Expense button on Home's + menu"
+  },
+  "navStartNew": "New sale, repair, phone buy, enquiry or expense",
+  "@navStartNew": {
+    "description": "Screen-reader name and tooltip of Home's + button, which opens the menu of jobs"
+  },
+  "navTourActionsBody": "The jobs of the counter: a new sale, a new repair, buying a phone, noting an enquiry, and noting an expense. Each one's name shows beside it.",
+  "@navTourActionsBody": {
+    "description": "App tour step that points at Home's + button and its menu"
+  },
+  "navNewEnquiry": "New enquiry",
+  "@navNewEnquiry": {
+    "description": "Tooltip and screen-reader name of the + on the Enquiries page, which opens the enquiry form"
+  },
+  "navNewProduct": "New product",
+  "@navNewProduct": {
+    "description": "Tooltip and screen-reader name of the + on the Products page, which opens the product form"
+  },
+  "navNewCustomer": "New customer",
+  "@navNewCustomer": {
+    "description": "Tooltip and screen-reader name of the + on the Customers page, which opens the customer form"
+  },
+  "phonesIdFromCustomer": "ID card photos from their customer record",
+  "@phonesIdFromCustomer": {
+    "description": "Purchase form, Declaration step: a line above the ID card photos when they were filled from the seller's customer record (no earlier purchase had them)"
+  },
+  "repairsAfterSaveWhatsApp": "WhatsApp the customer",
+  "@repairsAfterSaveWhatsApp": {
+    "description": "Row on the small sheet shown after a new repair is saved: opens WhatsApp with the phone-received message"
+  },
+  "repairsAfterSaveOpen": "Open job",
+  "@repairsAfterSaveOpen": {
+    "description": "Row on the small sheet shown after a new repair is saved: opens the repair's page"
+  },
+  "repairsTakeAdvance": "Take advance",
+  "@repairsTakeAdvance": {
+    "description": "Button on the repair page's Money card, and the title and save button of its sheet: takes one more advance on an open job"
+  },
+  "repairsAdvanceAmount": "Amount taken now",
+  "@repairsAdvanceAmount": {
+    "description": "Amount box on the Take advance sheet"
+  },
+  "repairsAdvanceTaken": "Advance of {amount} taken",
+  "@repairsAdvanceTaken": {
+    "description": "Snackbar after an advance is taken on the repair page",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairsHandOverOffline": "No internet. Taking the whole amount needs internet. Taking part now and leaving the rest due works, and is sent when the phone is back online.",
+  "@repairsHandOverOffline": {
+    "description": "Note at the top of 'What they pay' on the repair hand-over page when the phone has no internet"
+  },
+  "repairsSearchOlder": "Search older jobs",
+  "@repairsSearchOlder": {
+    "description": "Button under the repair list's search results when a phone or job number is typed: also looks through jobs older than 90 days"
+  },
+  "repairsOlderJobs": "Older jobs",
+  "@repairsOlderJobs": {
+    "description": "Heading over the older jobs found by 'Search older jobs' on the repair list"
+  },
+  "repairsNoOlderJobs": "No older jobs found for this.",
+  "@repairsNoOlderJobs": {
+    "description": "Shown on the repair list when 'Search older jobs' finds nothing"
   }
 }

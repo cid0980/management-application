@@ -17798,7 +17798,194 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open repairs: {count}'**
   String staffOpenRepairs(String count);
+
+  /// Bill form customer box: the choice for a quick sale with nobody named, and how such a bill's customer is shown on bill pages and lists
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in'**
+  String get billsWalkIn;
+
+  /// Bill form: the line under Walk-in once it is picked
+  ///
+  /// In en, this message translates to:
+  /// **'No customer. Only for a bill paid in full, with no phone or IMEI on it.'**
+  String get billsWalkInHint;
+
+  /// Bill form: a walk-in bill cannot leave money owed
+  ///
+  /// In en, this message translates to:
+  /// **'Something is still owed. Take the full amount, or pick a customer.'**
+  String get billsWalkInOwed;
+
+  /// Bill form: a walk-in bill cannot have a second-hand phone or an IMEI on it
+  ///
+  /// In en, this message translates to:
+  /// **'A bill with a phone or an IMEI needs a customer.'**
+  String get billsWalkInPhone;
+
+  /// Bill form: a walk-in bill cannot use a wallet
+  ///
+  /// In en, this message translates to:
+  /// **'Money from a wallet needs a customer.'**
+  String get billsWalkInWallet;
+
+  /// Bill form: a walk-in bill cannot be financed
+  ///
+  /// In en, this message translates to:
+  /// **'A financed bill needs a customer.'**
+  String get billsWalkInFinanced;
+
+  /// Sheet shown after a bill is completed
+  ///
+  /// In en, this message translates to:
+  /// **'Bill done'**
+  String get billsDoneTitle;
+
+  /// Bill done sheet: send the bill's PDF (WhatsApp and more)
+  ///
+  /// In en, this message translates to:
+  /// **'Share bill'**
+  String get billsDoneShare;
+
+  /// Bill done sheet: open WhatsApp with the thank-you message
+  ///
+  /// In en, this message translates to:
+  /// **'Thank on WhatsApp'**
+  String get billsDoneThanks;
+
+  /// Collect sheet on Due payments and the customer page: how one amount is split
+  ///
+  /// In en, this message translates to:
+  /// **'The oldest bills and repairs are paid first'**
+  String get billsCollectOldestFirst;
+
+  /// Collect sheet: the amount typed is more than the person owes in all
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than they owe. Put the extra in their wallet instead.'**
+  String get billsCollectTooMuch;
+
+  /// Due payments: heading over a person's bills on their card
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get billsDueBills;
+
+  /// Customer page, More: start an enquiry filled with this customer
+  ///
+  /// In en, this message translates to:
+  /// **'New enquiry'**
+  String get billsNewEnquiry;
+
+  /// Customer search box: button that switches the phone's keyboard from the number pad to letters (keep very short)
+  ///
+  /// In en, this message translates to:
+  /// **'ABC'**
+  String get billsKeysLetters;
+
+  /// Customer search box: button that switches the phone's keyboard back to the number pad (keep very short)
+  ///
+  /// In en, this message translates to:
+  /// **'123'**
+  String get billsKeysNumbers;
+
+  /// Name beside the Expense button on Home's + menu
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get navDialExpense;
+
+  /// Screen-reader name and tooltip of Home's + button, which opens the menu of jobs
+  ///
+  /// In en, this message translates to:
+  /// **'New sale, repair, phone buy, enquiry or expense'**
+  String get navStartNew;
+
+  /// App tour step that points at Home's + button and its menu
+  ///
+  /// In en, this message translates to:
+  /// **'The jobs of the counter: a new sale, a new repair, buying a phone, noting an enquiry, and noting an expense. Each one's name shows beside it.'**
+  String get navTourActionsBody;
+
+  /// Tooltip and screen-reader name of the + on the Enquiries page, which opens the enquiry form
+  ///
+  /// In en, this message translates to:
+  /// **'New enquiry'**
+  String get navNewEnquiry;
+
+  /// Tooltip and screen-reader name of the + on the Products page, which opens the product form
+  ///
+  /// In en, this message translates to:
+  /// **'New product'**
+  String get navNewProduct;
+
+  /// Tooltip and screen-reader name of the + on the Customers page, which opens the customer form
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get navNewCustomer;
+
+  /// Purchase form, Declaration step: a line above the ID card photos when they were filled from the seller's customer record (no earlier purchase had them)
+  ///
+  /// In en, this message translates to:
+  /// **'ID card photos from their customer record'**
+  String get phonesIdFromCustomer;
+
+  /// Row on the small sheet shown after a new repair is saved: opens WhatsApp with the phone-received message
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp the customer'**
+  String get repairsAfterSaveWhatsApp;
+
+  /// Row on the small sheet shown after a new repair is saved: opens the repair's page
+  ///
+  /// In en, this message translates to:
+  /// **'Open job'**
+  String get repairsAfterSaveOpen;
+
+  /// Button on the repair page's Money card, and the title and save button of its sheet: takes one more advance on an open job
+  ///
+  /// In en, this message translates to:
+  /// **'Take advance'**
+  String get repairsTakeAdvance;
+
+  /// Amount box on the Take advance sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Amount taken now'**
+  String get repairsAdvanceAmount;
+
+  /// Snackbar after an advance is taken on the repair page
+  ///
+  /// In en, this message translates to:
+  /// **'Advance of {amount} taken'**
+  String repairsAdvanceTaken(String amount);
+
+  /// Note at the top of 'What they pay' on the repair hand-over page when the phone has no internet
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Taking the whole amount needs internet. Taking part now and leaving the rest due works, and is sent when the phone is back online.'**
+  String get repairsHandOverOffline;
+
+  /// Button under the repair list's search results when a phone or job number is typed: also looks through jobs older than 90 days
+  ///
+  /// In en, this message translates to:
+  /// **'Search older jobs'**
+  String get repairsSearchOlder;
+
+  /// Heading over the older jobs found by 'Search older jobs' on the repair list
+  ///
+  /// In en, this message translates to:
+  /// **'Older jobs'**
+  String get repairsOlderJobs;
+
+  /// Shown on the repair list when 'Search older jobs' finds nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No older jobs found for this.'**
+  String get repairsNoOlderJobs;
 }
+
 
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {

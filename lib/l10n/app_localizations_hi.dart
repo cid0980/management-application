@@ -10342,4 +10342,99 @@ class AppLocalizationsHi extends AppLocalizations {
   String staffOpenRepairs(String count) {
     return 'खुली रिपेयर: $count';
   }
+
+  @override
+  String get billsWalkIn => 'वॉक-इन ग्राहक';
+
+  @override
+  String get billsWalkInHint => 'कोई ग्राहक नहीं। सिर्फ़ पूरे पैसे वाले बिल के लिए, जिसमें कोई फ़ोन या IMEI न हो।';
+
+  @override
+  String get billsWalkInOwed => 'अभी कुछ बाकी है। पूरी रकम लें, या कोई ग्राहक चुनें।';
+
+  @override
+  String get billsWalkInPhone => 'फ़ोन या IMEI वाले बिल के लिए ग्राहक चाहिए।';
+
+  @override
+  String get billsWalkInWallet => 'वॉलेट से पैसे लेने के लिए ग्राहक चाहिए।';
+
+  @override
+  String get billsWalkInFinanced => 'फ़ाइनेंस वाले बिल के लिए ग्राहक चाहिए।';
+
+  @override
+  String get billsDoneTitle => 'बिल हो गया';
+
+  @override
+  String get billsDoneShare => 'बिल भेजें';
+
+  @override
+  String get billsDoneThanks => 'WhatsApp पर धन्यवाद भेजें';
+
+  @override
+  String get billsCollectOldestFirst => 'सबसे पुराने बिल और रिपेयर पहले चुकाए जाते हैं';
+
+  @override
+  String get billsCollectTooMuch => 'यह उनके बकाया से ज़्यादा है। बाकी पैसे उनके वॉलेट में डालें।';
+
+  @override
+  String get billsDueBills => 'बिल';
+
+  @override
+  String get billsNewEnquiry => 'नई पूछताछ';
+
+  @override
+  String get billsKeysLetters => 'अक्षर';
+
+  @override
+  String get billsKeysNumbers => 'अंक';
+
+  @override
+  String get navDialExpense => 'खर्च';
+
+  @override
+  String get navStartNew => 'नई बिक्री, मरम्मत, फ़ोन ख़रीद, पूछताछ या खर्च';
+
+  @override
+  String get navTourActionsBody => 'काउंटर के काम: नई बिक्री, नया रिपेयर, फ़ोन ख़रीदना, पूछताछ लिखना और खर्च लिखना। हर एक का नाम उसके पास दिखता है।';
+
+  @override
+  String get navNewEnquiry => 'नई पूछताछ';
+
+  @override
+  String get navNewProduct => 'नया सामान';
+
+  @override
+  String get navNewCustomer => 'नया ग्राहक';
+
+  @override
+  String get phonesIdFromCustomer => 'पहचान पत्र की फ़ोटो उनके ग्राहक रिकॉर्ड से';
+
+  @override
+  String get repairsAfterSaveWhatsApp => 'ग्राहक को WhatsApp करें';
+
+  @override
+  String get repairsAfterSaveOpen => 'काम खोलें';
+
+  @override
+  String get repairsTakeAdvance => 'अग्रिम लें';
+
+  @override
+  String get repairsAdvanceAmount => 'अभी ली गई रकम';
+
+  @override
+  String repairsAdvanceTaken(String amount) {
+    return '$amount अग्रिम लिया गया';
+  }
+
+  @override
+  String get repairsHandOverOffline => 'इंटरनेट नहीं है। पूरी रकम लेने के लिए इंटरनेट चाहिए। अभी कुछ हिस्सा लेकर बाकी उधार छोड़ सकते हैं; फ़ोन के फिर ऑनलाइन होने पर वह भेज दिया जाएगा।';
+
+  @override
+  String get repairsSearchOlder => 'पुराने काम में खोजें';
+
+  @override
+  String get repairsOlderJobs => 'पुराने काम';
+
+  @override
+  String get repairsNoOlderJobs => 'इसके लिए कोई पुराना काम नहीं मिला।';
 }

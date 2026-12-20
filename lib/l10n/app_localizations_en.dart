@@ -10579,4 +10579,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String staffOpenRepairs(String count) {
     return 'Open repairs: $count';
   }
+
+  @override
+  String get billsWalkIn => 'Walk-in';
+
+  @override
+  String get billsWalkInHint => 'No customer. Only for a bill paid in full, with no phone or IMEI on it.';
+
+  @override
+  String get billsWalkInOwed => 'Something is still owed. Take the full amount, or pick a customer.';
+
+  @override
+  String get billsWalkInPhone => 'A bill with a phone or an IMEI needs a customer.';
+
+  @override
+  String get billsWalkInWallet => 'Money from a wallet needs a customer.';
+
+  @override
+  String get billsWalkInFinanced => 'A financed bill needs a customer.';
+
+  @override
+  String get billsDoneTitle => 'Bill done';
+
+  @override
+  String get billsDoneShare => 'Share bill';
+
+  @override
+  String get billsDoneThanks => 'Thank on WhatsApp';
+
+  @override
+  String get billsCollectOldestFirst => 'The oldest bills and repairs are paid first';
+
+  @override
+  String get billsCollectTooMuch => 'That is more than they owe. Put the extra in their wallet instead.';
+
+  @override
+  String get billsDueBills => 'Bills';
+
+  @override
+  String get billsNewEnquiry => 'New enquiry';
+
+  @override
+  String get billsKeysLetters => 'ABC';
+
+  @override
+  String get billsKeysNumbers => '123';
+
+  @override
+  String get navDialExpense => 'Expense';
+
+  @override
+  String get navStartNew => 'New sale, repair, phone buy, enquiry or expense';
+
+  @override
+  String get navTourActionsBody => 'The jobs of the counter: a new sale, a new repair, buying a phone, noting an enquiry, and noting an expense. Each one\'s name shows beside it.';
+
+  @override
+  String get navNewEnquiry => 'New enquiry';
+
+  @override
+  String get navNewProduct => 'New product';
+
+  @override
+  String get navNewCustomer => 'New customer';
+
+  @override
+  String get phonesIdFromCustomer => 'ID card photos from their customer record';
+
+  @override
+  String get repairsAfterSaveWhatsApp => 'WhatsApp the customer';
+
+  @override
+  String get repairsAfterSaveOpen => 'Open job';
+
+  @override
+  String get repairsTakeAdvance => 'Take advance';
+
+  @override
+  String get repairsAdvanceAmount => 'Amount taken now';
+
+  @override
+  String repairsAdvanceTaken(String amount) {
+    return 'Advance of $amount taken';
+  }
+
+  @override
+  String get repairsHandOverOffline => 'No internet. Taking the whole amount needs internet. Taking part now and leaving the rest due works, and is sent when the phone is back online.';
+
+  @override
+  String get repairsSearchOlder => 'Search older jobs';
+
+  @override
+  String get repairsOlderJobs => 'Older jobs';
+
+  @override
+  String get repairsNoOlderJobs => 'No older jobs found for this.';
 }
