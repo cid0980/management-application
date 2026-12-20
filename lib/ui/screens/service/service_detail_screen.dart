@@ -1,3 +1,4 @@
+import '../../widgets/cost_check.dart';
 import '../../widgets/person_label.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
@@ -26,6 +27,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/imei.dart';
+import '../../../domain/inventory/second_hand_device.dart';
 import '../second_hand/second_hand_form_sheet.dart';
 
 import 'package:url_launcher/url_launcher.dart';
@@ -1810,6 +1812,25 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
     builder: (_) => _CostsSheet(order: order),
   );
   if (picked == null || !context.mounted) return;
+  // The shop's own phone: a job cost as big as what the phone was bought
+  // for is asked about before it is kept (cost_check.dart).
+  if (order.isShopStock) {
+    SecondHandDevice? phone;
+    try {
+      phone = context.read<SecondHandRepository>().byId(order.stockDeviceId);
+    } on ProviderNotFoundException {
+      phone = null;
+    }
+    if (phone != null &&
+        !await confirmCostIfBig(
+          context,
+          cost: picked.$1 + picked.$2 + order.partsCost,
+          buyPrice: phone.purchasePrice,
+        )) {
+      return;
+    }
+    if (!context.mounted) return;
+  }
   await guardRun(
     context,
     () => repo.setCosts(

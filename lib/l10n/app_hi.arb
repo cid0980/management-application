@@ -2976,5 +2976,10 @@
   "repairsHandOverOffline": "इंटरनेट नहीं है। पूरी रकम लेने के लिए इंटरनेट चाहिए। अभी कुछ हिस्सा लेकर बाकी उधार छोड़ सकते हैं; फ़ोन के फिर ऑनलाइन होने पर वह भेज दिया जाएगा।",
   "repairsSearchOlder": "पुराने काम में खोजें",
   "repairsOlderJobs": "पुराने काम",
-  "repairsNoOlderJobs": "इसके लिए कोई पुराना काम नहीं मिला।"
+  "repairsNoOlderJobs": "इसके लिए कोई पुराना काम नहीं मिला।",
+  "phonesCostCheckTitle": "क्या यह सही है?",
+  "phonesCostCheckBody": "{cost} इस फ़ोन के लिए दिए गए {price} के बराबर या उससे ज़्यादा है। क्या ख़र्च सही लिखा है?",
+  "phonesCostCheckYes": "हाँ, सही है",
+  "phonesCostCheckNo": "बदलें",
+  "phonesAddToPrice": "बेचने की क़ीमत में {amount} जोड़ें"
 }

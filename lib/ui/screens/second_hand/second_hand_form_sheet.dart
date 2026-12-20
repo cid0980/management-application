@@ -1,3 +1,5 @@
+import '../../../domain/inventory/cost_check.dart';
+import '../../widgets/cost_check.dart';
 import '../../widgets/photo_progress.dart';
 import '../../widgets/address_fields.dart';
 import '../../widgets/id_proof_field.dart';
@@ -3632,23 +3634,39 @@ class _PurchaseFormState extends State<PurchaseForm>
   );
 
   Future<void> _addOtherCost() async {
-    final cost = await showInputSheet<RepairCost>(
+    final picked = await showInputSheet<(RepairCost, bool)>(
       context: context,
-      builder: (_) => const _OtherCostDialog(),
+      builder: (_) => _OtherCostDialog(
+        buyPrice: asAmount(_c['purchasePrice']!.text),
+      ),
     );
-    if (cost == null || !mounted) return;
+    if (picked == null || !mounted) return;
+    final (cost, addToPrice) = picked;
     setState(() => _otherCosts.add(cost));
+    _addToSellingPrice(cost.amount, addToPrice);
     _recompute();
   }
 
   Future<void> _addRepair() async {
-    final repair = await showInputSheet<RepairCost>(
+    final picked = await showInputSheet<(RepairCost, bool)>(
       context: context,
-      builder: (_) => const _RepairDialog(),
+      builder: (_) =>
+          _RepairDialog(buyPrice: asAmount(_c['purchasePrice']!.text)),
     );
-    if (repair == null) return;
+    if (picked == null || !mounted) return;
+    final (repair, addToPrice) = picked;
     setState(() => _repairs.add(repair));
+    _addToSellingPrice(repair.amount, addToPrice);
     _recompute();
+  }
+
+  /// "Add it to the selling price" was ticked: the selling price box goes
+  /// up by the cost.
+  void _addToSellingPrice(num cost, bool add) {
+    if (!add) return;
+    final box = _c['askingPrice']!;
+    final now = asAmount(box.text);
+    box.text = '${priceWithCost(now, cost, add: true)}';
   }
 
   /// Every field has its "?" at the right edge, in the same place every
@@ -5953,7 +5971,10 @@ class _ErrorText extends StatelessWidget {
 /// out, so controllers disposed by the caller the moment it pops are used
 /// after being disposed.
 class _RepairDialog extends StatefulWidget {
-  const _RepairDialog();
+  const _RepairDialog({required this.buyPrice});
+
+  /// What was paid for the phone: a cost as big is asked about.
+  final num buyPrice;
 
   @override
   State<_RepairDialog> createState() => _RepairDialogState();
@@ -5965,6 +5986,7 @@ class _RepairDialogState extends State<_RepairDialog> {
   final _amount = TextEditingController();
   String? _whatError;
   String? _amountError;
+  bool _addToPrice = false;
 
   @override
   void dispose() {
@@ -6005,6 +6027,13 @@ class _RepairDialogState extends State<_RepairDialog> {
               errorText: _amountError,
             ),
           ),
+          if (asAmount(_amount.text) > 0)
+            AddToPriceTick(
+              key: const Key('repair-add-to-price'),
+              amount: asAmount(_amount.text),
+              value: _addToPrice,
+              onChanged: (v) => setState(() => _addToPrice = v),
+            ),
         ],
       ),
       actions: [
@@ -6014,7 +6043,7 @@ class _RepairDialogState extends State<_RepairDialog> {
         ),
         FilledButton(
           key: const Key('repair-add'),
-          onPressed: () {
+          onPressed: () async {
             setState(() {
               _whatError = _what.isEmpty ? l10n.repairDoneWhatNeeded : null;
               _amountError = asAmount(_amount.text) <= 0
@@ -6022,12 +6051,19 @@ class _RepairDialogState extends State<_RepairDialog> {
                   : null;
             });
             if (_whatError != null || _amountError != null) return;
-            Navigator.of(context).pop(
-              RepairCost(
-                description: _what.join(', '),
-                amount: asAmount(_amount.text),
-              ),
-            );
+            final amount = asAmount(_amount.text);
+            if (!await confirmCostIfBig(
+              context,
+              cost: amount,
+              buyPrice: widget.buyPrice,
+            )) {
+              return;
+            }
+            if (!context.mounted) return;
+            Navigator.of(context).pop((
+              RepairCost(description: _what.join(', '), amount: amount),
+              _addToPrice,
+            ));
           },
           child: Text(l10n.add),
         ),
@@ -6038,7 +6074,10 @@ class _RepairDialogState extends State<_RepairDialog> {
 
 /// One other cost: what it was for, and how much.
 class _OtherCostDialog extends StatefulWidget {
-  const _OtherCostDialog();
+  const _OtherCostDialog({required this.buyPrice});
+
+  /// What was paid for the phone: a cost as big is asked about.
+  final num buyPrice;
 
   @override
   State<_OtherCostDialog> createState() => _OtherCostDialogState();
@@ -6049,6 +6088,7 @@ class _OtherCostDialogState extends State<_OtherCostDialog> {
   final _amount = TextEditingController();
   String? _whatError;
   String? _amountError;
+  bool _addToPrice = false;
 
   @override
   void dispose() {
@@ -6057,19 +6097,26 @@ class _OtherCostDialogState extends State<_OtherCostDialog> {
     super.dispose();
   }
 
-  void _add() {
+  Future<void> _add() async {
     final l10n = context.l10n;
     setState(() {
       _whatError = _what.text.trim().isEmpty ? l10n.costWhatNeeded : null;
       _amountError = asAmount(_amount.text) <= 0 ? l10n.amountNeeded : null;
     });
     if (_whatError != null || _amountError != null) return;
-    Navigator.of(context).pop(
-      RepairCost(
-        description: _what.text.trim(),
-        amount: asAmount(_amount.text),
-      ),
-    );
+    final amount = asAmount(_amount.text);
+    if (!await confirmCostIfBig(
+      context,
+      cost: amount,
+      buyPrice: widget.buyPrice,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop((
+      RepairCost(description: _what.text.trim(), amount: amount),
+      _addToPrice,
+    ));
   }
 
   @override
@@ -6107,6 +6154,13 @@ class _OtherCostDialogState extends State<_OtherCostDialog> {
               errorText: _amountError,
             ),
           ),
+          if (asAmount(_amount.text) > 0)
+            AddToPriceTick(
+              key: const Key('cost-add-to-price'),
+              amount: asAmount(_amount.text),
+              value: _addToPrice,
+              onChanged: (v) => setState(() => _addToPrice = v),
+            ),
         ],
       ),
       actions: [

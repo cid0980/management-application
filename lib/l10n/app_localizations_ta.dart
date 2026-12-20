@@ -10601,4 +10601,23 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get repairsNoOlderJobs => 'இதற்குப் பழைய வேலைகள் எதுவும் இல்லை.';
+
+  @override
+  String get phonesCostCheckTitle => 'இது சரியா?';
+
+  @override
+  String phonesCostCheckBody(String cost, String price) {
+    return '$cost என்பது இந்த போனுக்குக் கொடுத்த $price-க்குச் சமம் அல்லது அதைவிட அதிகம். செலவு சரியாக டைப் செய்யப்பட்டதா?';
+  }
+
+  @override
+  String get phonesCostCheckYes => 'ஆம், சரிதான்';
+
+  @override
+  String get phonesCostCheckNo => 'மாற்று';
+
+  @override
+  String phonesAddToPrice(String amount) {
+    return 'விற்பனை விலையுடன் $amount சேர்';
+  }
 }

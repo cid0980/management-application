@@ -11691,5 +11691,38 @@
   "repairsNoOlderJobs": "No older jobs found for this.",
   "@repairsNoOlderJobs": {
     "description": "Shown on the repair list when 'Search older jobs' finds nothing"
+  },
+  "phonesCostCheckTitle": "Is this right?",
+  "@phonesCostCheckTitle": {
+    "description": "Asked before a repair or other cost as big as the phone's buy price is kept"
+  },
+  "phonesCostCheckBody": "{cost} is as much as or more than the {price} paid for this phone. Is the cost typed right?",
+  "@phonesCostCheckBody": {
+    "description": "Body of the cost check; cost and price are amounts with ₹",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "phonesCostCheckYes": "Yes, it's right",
+  "@phonesCostCheckYes": {
+    "description": "Keeps the big cost"
+  },
+  "phonesCostCheckNo": "Change it",
+  "@phonesCostCheckNo": {
+    "description": "Goes back to the cost box"
+  },
+  "phonesAddToPrice": "Add {amount} to the selling price",
+  "@phonesAddToPrice": {
+    "description": "Tick under a repair or other cost on a second-hand phone",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -2976,5 +2976,10 @@
   "repairsHandOverOffline": "இணையம் இல்லை. முழுத் தொகையையும் பெற இணையம் தேவை. இப்போது ஒரு பகுதியைப் பெற்று மீதியை நிலுவையாக விடலாம்; போன் மீண்டும் இணையத்தில் வந்ததும் அது அனுப்பப்படும்.",
   "repairsSearchOlder": "பழைய வேலைகளில் தேடு",
   "repairsOlderJobs": "பழைய வேலைகள்",
-  "repairsNoOlderJobs": "இதற்குப் பழைய வேலைகள் எதுவும் இல்லை."
+  "repairsNoOlderJobs": "இதற்குப் பழைய வேலைகள் எதுவும் இல்லை.",
+  "phonesCostCheckTitle": "இது சரியா?",
+  "phonesCostCheckBody": "{cost} என்பது இந்த போனுக்குக் கொடுத்த {price}-க்குச் சமம் அல்லது அதைவிட அதிகம். செலவு சரியாக டைப் செய்யப்பட்டதா?",
+  "phonesCostCheckYes": "ஆம், சரிதான்",
+  "phonesCostCheckNo": "மாற்று",
+  "phonesAddToPrice": "விற்பனை விலையுடன் {amount} சேர்"
 }

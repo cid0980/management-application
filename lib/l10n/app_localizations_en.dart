@@ -10674,4 +10674,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repairsNoOlderJobs => 'No older jobs found for this.';
+
+  @override
+  String get phonesCostCheckTitle => 'Is this right?';
+
+  @override
+  String phonesCostCheckBody(String cost, String price) {
+    return '$cost is as much as or more than the $price paid for this phone. Is the cost typed right?';
+  }
+
+  @override
+  String get phonesCostCheckYes => 'Yes, it\'s right';
+
+  @override
+  String get phonesCostCheckNo => 'Change it';
+
+  @override
+  String phonesAddToPrice(String amount) {
+    return 'Add $amount to the selling price';
+  }
 }

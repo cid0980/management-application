@@ -1,3 +1,5 @@
+import '../../../domain/inventory/cost_check.dart';
+import '../../widgets/cost_check.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../domain/inventory/imei_reuse.dart';
@@ -1217,6 +1219,19 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
 
   /// The price follows the cost until somebody types a price of their own.
   bool _priceTouched = false;
+
+  /// "Add it to the selling price": on, as before, so the profit stays; off
+  /// keeps the selling price where it was.
+  bool _addToPrice = true;
+
+  /// The selling price the boxes add up to now.
+  String _followedPrice() => _money(
+    priceWithCost(
+      widget.device.askingPrice,
+      _jobCost + asAmount(_cost.text),
+      add: _addToPrice,
+    ),
+  );
   String? _whatError;
   String? _priceError;
 
@@ -1230,15 +1245,11 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
   }
 
   void _costChanged(String _) {
-    if (!_priceTouched) {
-      _price.text = _money(
-        widget.device.askingPrice + _jobCost + asAmount(_cost.text),
-      );
-    }
+    if (!_priceTouched) _price.text = _followedPrice();
     setState(() {});
   }
 
-  void _save() {
+  Future<void> _save() async {
     final l10n = context.l10n;
     final cost = asAmount(_cost.text);
     final price = asAmount(_price.text);
@@ -1247,6 +1258,15 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
       _priceError = price <= 0 ? l10n.repairDonePriceNeeded : null;
     });
     if (_whatError != null || _priceError != null) return;
+    // A repair as big as what the phone cost is asked about first.
+    if (!await confirmCostIfBig(
+      context,
+      cost: _jobCost + cost,
+      buyPrice: widget.device.purchasePrice,
+    )) {
+      return;
+    }
+    if (!mounted) return;
     Navigator.of(context).pop((_what.join(', '), cost, price));
   }
 
@@ -1314,6 +1334,17 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
+            ),
+          if (_jobCost + cost > 0)
+            AddToPriceTick(
+              key: const Key('repair-done-add-to-price'),
+              amount: _jobCost + cost,
+              value: _addToPrice,
+              onChanged: (v) => setState(() {
+                _addToPrice = v;
+                _priceTouched = false;
+                _price.text = _followedPrice();
+              }),
             ),
           const SizedBox(height: 14),
           TextField(

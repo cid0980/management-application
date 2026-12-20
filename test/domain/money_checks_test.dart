@@ -12,6 +12,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/domain/common/dates.dart';
 import 'package:fm_shop/domain/customers/wallet.dart';
+import 'package:fm_shop/domain/inventory/cost_check.dart';
 import 'package:fm_shop/domain/inventory/purchase_costing.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/inventory/stock_state.dart';
@@ -270,6 +271,54 @@ void main() {
       );
       expect(profit.repairs, 1300);
       expect(profit.total, 1300);
+    });
+  });
+
+  group('a cost as big as the phone is asked about', () {
+    test('the 20 Dec slip: a 25,000 repair on a 25,000 phone', () {
+      expect(costNeedsCheck(25000, 25000), isTrue);
+      expect(costNeedsCheck(30000, 25000), isTrue);
+      // An ordinary repair goes straight in.
+      expect(costNeedsCheck(1400, 25000), isFalse);
+      // No buy price typed yet: nothing to compare with.
+      expect(costNeedsCheck(1400, 0), isFalse);
+      expect(costNeedsCheck(0, 25000), isFalse);
+    });
+
+    test('kept by mistake, it turns a 5,000 profit into a 20,000 loss', () {
+      final slip = _phone(
+        paid: [_first, _rest],
+        repairs: const [RepairCost(description: 'Display', amount: 25000)],
+      );
+      expect(_profit([slip]).handsets, -20000);
+      expect(_report([slip]).handsetMargin, -20000);
+      expect(_report([slip]).handsetCost, 50000);
+    });
+  });
+
+  group('a repair cost added to the selling price', () {
+    test('ticked: the price goes up by the cost; not ticked: it stays', () {
+      expect(priceWithCost(30000, 2000, add: true), 32000);
+      expect(priceWithCost(30000, 2000, add: false), 30000);
+      expect(priceWithCost(30000, 0, add: true), 30000);
+    });
+
+    test('sold at the raised price, the profit is what it was before', () {
+      final repaired = SecondHandDevice(
+        id: 'a14',
+        brand: 'Samsung',
+        model: 'Galaxy A14',
+        status: kSold,
+        purchasePrice: 25000,
+        askingPrice: priceWithCost(30000, 2000, add: true),
+        repairs: const [RepairCost(description: 'Display', amount: 2000)],
+        soldPrice: priceWithCost(30000, 2000, add: true),
+        purchasedAt: _at(10),
+        soldAt: _at(12),
+        sellerPayments: [_first, _rest],
+      );
+      expect(repaired.costing.realisedProfit, 5000);
+      expect(repaired.costing.expectedProfit, 5000);
     });
   });
 }

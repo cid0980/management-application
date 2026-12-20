@@ -10437,4 +10437,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get repairsNoOlderJobs => 'इसके लिए कोई पुराना काम नहीं मिला।';
+
+  @override
+  String get phonesCostCheckTitle => 'क्या यह सही है?';
+
+  @override
+  String phonesCostCheckBody(String cost, String price) {
+    return '$cost इस फ़ोन के लिए दिए गए $price के बराबर या उससे ज़्यादा है। क्या ख़र्च सही लिखा है?';
+  }
+
+  @override
+  String get phonesCostCheckYes => 'हाँ, सही है';
+
+  @override
+  String get phonesCostCheckNo => 'बदलें';
+
+  @override
+  String phonesAddToPrice(String amount) {
+    return 'बेचने की क़ीमत में $amount जोड़ें';
+  }
 }

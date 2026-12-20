@@ -475,6 +475,36 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('a cost as big as the buy price is asked about, and the '
+        'tick adds a cost to the selling price', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      // 6,000 for a 6,000 phone: "Is this right?" first; Change it keeps
+      // the box open and adds nothing.
+      await tapKey(tester, 'purchase-add-cost');
+      await tester.enterText(find.byKey(const Key('cost-what')), 'Display');
+      await tester.enterText(find.byKey(const Key('cost-amount')), '6000');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cost-add')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('confirm-no')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('confirm-no')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('cost-amount')), findsOneWidget);
+      // A real 500 cost, ticked to go on the selling price (9,000).
+      await tester.enterText(find.byKey(const Key('cost-amount')), '500');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cost-add-to-price')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cost-add')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('confirm-no')), findsNothing);
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+      expect(saved.otherCost, 500);
+      expect(saved.askingPrice, 9500);
+    });
+
     testWidgets('other costs: several, each with its name, saved with their '
         'total', (tester) async {
       final store = await pumpForm(tester);

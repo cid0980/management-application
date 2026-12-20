@@ -17984,7 +17984,38 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No older jobs found for this.'**
   String get repairsNoOlderJobs;
+
+  /// Asked before a repair or other cost as big as the phone's buy price is kept
+  ///
+  /// In en, this message translates to:
+  /// **'Is this right?'**
+  String get phonesCostCheckTitle;
+
+  /// Body of the cost check; cost and price are amounts with ₹
+  ///
+  /// In en, this message translates to:
+  /// **'{cost} is as much as or more than the {price} paid for this phone. Is the cost typed right?'**
+  String phonesCostCheckBody(String cost, String price);
+
+  /// Keeps the big cost
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it's right'**
+  String get phonesCostCheckYes;
+
+  /// Goes back to the cost box
+  ///
+  /// In en, this message translates to:
+  /// **'Change it'**
+  String get phonesCostCheckNo;
+
+  /// Tick under a repair or other cost on a second-hand phone
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount} to the selling price'**
+  String phonesAddToPrice(String amount);
 }
+
 
 
 class _AppLocalizationsDelegate
