@@ -83,7 +83,7 @@ Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
 |---|---|---|---|
 | Brand, model, RAM, storage, colour, IMEI 1/2, serial | same names | details, list, label, declaration | OK |
 | Battery, checklist, grade, warranty, accessories, condition | same names | details | OK |
-| Purchase price, other costs, asking price | same names | details, list, reports (margin) | OK |
+| Purchase price, other costs, asking price | same names | details, list, reports (margin) | OK; a new purchase with no selling price is started at the average this brand and model sold for before (`price_suggestion.dart`), never over a typed price |
 | Payments to the seller, amount owed | `sellerPayments` | details, owed to sellers | OK |
 | Seller name, phone, address, ID text | `sellerName`, `sellerPhone`, `sellerAddress`, `sellerIdProof` | details, declaration, seller's customer record (`idType`, `idNumber`, `idDetails`) | OK (C7: a picked seller brings their card details; an ID changed or emptied here, or with Edit, goes on their record as typed and the purchase no longer writes the old one back) |
 | Seller link | `sellerCustomerId` | customer page, details (opens the customer) | OK P4: a typed seller filed as a customer is linked back (`linkSeller`); P5 is the customer page's |

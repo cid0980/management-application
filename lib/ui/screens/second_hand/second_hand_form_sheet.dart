@@ -51,6 +51,7 @@ import '../../../domain/customers/customer.dart';
 import '../../../domain/inventory/condition_grade.dart';
 import '../../../domain/inventory/imei.dart';
 import '../../../domain/inventory/purchase_costing.dart';
+import '../../../domain/inventory/price_suggestion.dart';
 import '../../../domain/inventory/purchase_validation.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/labels/intake_prefill.dart';
@@ -705,11 +706,36 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// Shows [step], opening its fold if one of its folded fields is wrong.
   void _goTo(int step, {Iterable<String> problems = const []}) {
+    if (step == _kPrice) _suggestAskingPrice();
     setState(() {
       _step = step;
       _visited.add(step);
       if (problems.any(_folded.contains)) _open.add(step);
     });
+  }
+
+  /// The selling price the form itself put in the box, so a price the
+  /// person typed is never written over.
+  String? _suggestedAsking;
+
+  /// A new purchase reaching the Money step with no selling price: the
+  /// average this brand and model sold for before (the price history line's
+  /// figure), as a starting point. The box stays required.
+  void _suggestAskingPrice() {
+    if (widget.existing != null) return;
+    final box = _c['askingPrice']!;
+    final fill = askingPriceToFill(
+      current: box.text,
+      lastSuggested: _suggestedAsking,
+      suggestion: suggestedSellingPrice(
+        context.read<SecondHandRepository>().devices,
+        brand: _c['brand']!.text,
+        model: _c['model']!.text,
+      ),
+    );
+    if (fill == null) return;
+    box.text = fill;
+    _suggestedAsking = fill.isEmpty ? null : fill;
   }
 
   /// Steps opened at least once: only these can show a tick (#36).
