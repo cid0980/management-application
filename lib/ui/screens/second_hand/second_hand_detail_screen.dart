@@ -5,6 +5,7 @@ import '../../../domain/printing/print_look.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
 import '../../../data/firestore_errors.dart';
+import '../../../data/offline_write.dart' show NeedsInternet;
 import '../../../l10n/rule_messages.dart';
 
 import 'package:flutter/material.dart';
@@ -751,11 +752,18 @@ class _Actions extends StatelessWidget {
     final labels = context.read<LabelRepository>();
     final printer = context.read<PrintServer>();
     final messenger = ScaffoldMessenger.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
 
-    final assignment = await labels.assign(
-      LabelTargetKind.secondHand,
-      device.id,
-    );
+    final LabelAssignment assignment;
+    try {
+      assignment = await labels.assign(LabelTargetKind.secondHand, device.id);
+    } on NeedsInternet catch (e) {
+      // No label numbers kept on this phone and no internet to get one.
+      messenger.showSnackBar(
+        SnackBar(content: Text(ruleTextIn(lang, e.message))),
+      );
+      return;
+    }
     if (!assignment.ok) {
       messenger.showSnackBar(SnackBar(content: Text(assignment.error!)));
       return;
@@ -813,6 +821,12 @@ class _Actions extends StatelessWidget {
         SnackBar(content: Text(ruleTextIn(lang, plainError(e)))),
       );
     } on SellerPaymentRefused catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(ruleTextIn(lang, e.message))),
+      );
+    } on NeedsInternet catch (e) {
+      // A payment that clears what is owed, or selling it, without internet:
+      // said in plain words instead of failing with nothing on the screen.
       messenger.showSnackBar(
         SnackBar(content: Text(ruleTextIn(lang, e.message))),
       );
