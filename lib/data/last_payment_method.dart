@@ -20,8 +20,13 @@ class LastPaymentMethod {
   /// The bill form.
   static const sale = 'sale';
 
-  /// The advance on a new repair.
+  /// The advance on a new repair, and one more advance taken on the repair
+  /// page.
   static const advance = 'advance';
+
+  /// Money taken on a repair when the phone is handed back, and a balance
+  /// collected after it.
+  static const repairPay = 'repair-pay';
 
   static const _remembered = ['Cash', 'UPI', 'Card'];
   static final Map<String, String> _last = {};
@@ -30,7 +35,7 @@ class LastPaymentMethod {
   static Future<void> load() async {
     try {
       final p = await SharedPreferences.getInstance();
-      for (final form in [sale, advance]) {
+      for (final form in [sale, advance, repairPay]) {
         final m = p.getString(_key(form));
         if (m != null && _remembered.contains(m)) _last[form] = m;
       }

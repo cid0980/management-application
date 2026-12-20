@@ -74,6 +74,30 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
 
   String _query = SearchMemory.read('repairs');
 
+  /// Jobs outside the loaded list (open jobs and the last 90 days), asked
+  /// of the server for a phone or job number: what was asked, what came
+  /// back (null while asking), and whether it failed.
+  String? _olderFor;
+  List<ServiceOrder>? _older;
+  bool _olderFailed = false;
+
+  Future<void> _searchOlder(ServiceRepository repo, String query) async {
+    final term = olderSearchTerm(query);
+    setState(() {
+      _olderFor = term;
+      _older = null;
+      _olderFailed = false;
+    });
+    try {
+      final found = await repo.fetchOlder(phone: term, number: term);
+      if (!mounted || _olderFor != term) return;
+      setState(() => _older = found);
+    } catch (_) {
+      if (!mounted || _olderFor != term) return;
+      setState(() => _olderFailed = true);
+    }
+  }
+
   /// A scan that lands here with an IMEI on the route opens the intake form
   /// straight away, prefilled.
   ///
@@ -142,6 +166,18 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
     // The header line counts every job, whatever is typed in the search.
     final whole = orderTabCounts(all, now: now, myUid: myUid);
 
+    // A phone or job number can be looked for among older jobs too, which
+    // the list does not hold (it keeps open jobs and the last 90 days).
+    final asked = _olderFor != null && _olderFor == olderSearchTerm(_query);
+    final offerOlder =
+        repo.liveSince != null && worthSearchingOlder(_query) && !asked;
+    final shown = {for (final o in rows) o.id};
+    final older = [
+      if (asked)
+        for (final o in _older ?? const <ServiceOrder>[])
+          if (!shown.contains(o.id)) o,
+    ];
+
     final Widget body;
     if (repo.error != null) {
       body = ErrorState(
@@ -207,6 +243,62 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                   child: _OrderRow(order: o, now: now),
                 ),
               ],
+            if (offerOlder) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  key: const Key('repairs-search-older'),
+                  onPressed: () => _searchOlder(repo, _query),
+                  icon: const Icon(SolarIconsOutline.history),
+                  label: Text(l10n.repairsSearchOlder),
+                ),
+              ),
+            ],
+            if (asked) ...[
+              const SizedBox(height: 14),
+              if (_olderFailed)
+                Text(
+                  l10n.outsideLabourOlderNotLoaded,
+                  key: const Key('repairs-older-failed'),
+                )
+              else if (_older == null)
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(l10n.loadingOlder)),
+                  ],
+                )
+              else if (older.isEmpty)
+                Text(
+                  l10n.repairsNoOlderJobs,
+                  key: const Key('repairs-older-none'),
+                )
+              else ...[
+                Text(
+                  l10n.repairsOlderJobs,
+                  key: const Key('repairs-older-title'),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                for (final o in older) ...[
+                  const SizedBox(height: 8),
+                  SwipeToContact(
+                    id: o.id,
+                    phone: o.customerPhone,
+                    outline: GreenWhite.line,
+                    message: () => serviceCustomerMessage(context, o),
+                    child: _OrderRow(order: o, now: now),
+                  ),
+                ],
+              ],
+            ],
           ]),
         ),
       );

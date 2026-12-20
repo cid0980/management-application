@@ -126,3 +126,18 @@ ServiceAlerts serviceAlerts(
 num serviceRevenue(Iterable<ServiceOrder> all) => all
     .where((o) => o.closed && o.finalPrice != null)
     .fold<num>(0, (sum, o) => sum + o.finalPrice!);
+
+/// Whether a search for [query] is worth asking the server's older jobs (the
+/// ones outside the loaded list) for: a phone number (spaces and + allowed)
+/// or a job number. Older jobs are found by those only, not by a name.
+bool worthSearchingOlder(String query) {
+  final t = olderSearchTerm(query);
+  return t.length >= 5 &&
+      RegExp(r'^[A-Za-z0-9-]+$').hasMatch(t) &&
+      RegExp(r'\d{3}').hasMatch(t);
+}
+
+/// [query] as the server is asked it: no spaces or +, and a job number's
+/// letters in capitals, as job numbers are stored (`SO-20261018-001`).
+String olderSearchTerm(String query) =>
+    query.trim().replaceAll(RegExp(r'[\s+]'), '').toUpperCase();

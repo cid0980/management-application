@@ -10,6 +10,8 @@ import 'package:provider/provider.dart';
 
 import '../../../app/auth_state.dart';
 import '../../../data/customer_repository.dart';
+import '../../../data/last_payment_method.dart';
+import '../../../data/offline_write.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/customers/customer.dart';
 import '../../../domain/customers/wallet.dart';
@@ -93,7 +95,10 @@ class _HandOverPageState extends State<HandOverPage>
   /// Part (or none) of the balance is left on their account.
   bool _credit = false;
   bool _paidTooMuch = false;
-  String _method = 'Cash';
+
+  /// How the balance is paid: where this phone's counter last took a
+  /// repair's money, not always Cash.
+  String _method = LastPaymentMethod.of(LastPaymentMethod.repairPay);
 
   /// How the change went back (report 2, #2): asked, Cash first.
   String _changeMethod = 'Cash';
@@ -261,6 +266,22 @@ class _HandOverPageState extends State<HandOverPage>
         : null;
     setState(() => _busy = true);
     final result = await guardSave(context, () async {
+      // Known to be offline: what must wait for internet is refused here,
+      // before the price and the costs are written, so nothing is left
+      // half-saved. Part paid now, the rest left due, goes through.
+      if (ShopOnline.isOffline) {
+        if (fromWallet > 0) {
+          throw kWalletRefusalMessages[WalletRefusal.needsInternet]!;
+        }
+        if (!stock &&
+            handOverClears(
+              order.copyWith(finalPrice: price),
+              paidNow,
+              wallet: fromWallet,
+            )) {
+          throw const NeedsInternet(kNeedsInternetClosingPayment);
+        }
+      }
       if (!stock && order.finalPrice != price) {
         await repo.setFinalPrice(order.id, price);
       }
@@ -331,7 +352,15 @@ class _HandOverPageState extends State<HandOverPage>
     });
     if (!mounted) return;
     setState(() => _busy = false);
-    if (result != null && result.allowed) navigator.pop(true);
+    if (result != null && result.allowed) {
+      if (!stock && owed > 0 && (paidNow ?? owed) > 0) {
+        LastPaymentMethod.remember(
+          LastPaymentMethod.repairPay,
+          _method,
+        ).ignore();
+      }
+      navigator.pop(true);
+    }
   }
 
   /// Why [fromWallet] cannot be taken, or null when it can.
@@ -507,6 +536,38 @@ class _HandOverPageState extends State<HandOverPage>
 
           if (!order.isShopStock) ...[
             step(2, l10n.handOverPay),
+            // No internet: say beforehand what will and will not go through,
+            // rather than at the last tap.
+            if (order.completedAt == null)
+              ValueListenableBuilder<bool>(
+                valueListenable: ShopOnline.offline,
+                builder: (context, offline, _) => !offline
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        key: const Key('handover-offline'),
+                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              SolarIconsOutline.cloudCross,
+                              size: 20,
+                              color: error,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l10n.repairsHandOverOffline,
+                                style: TextStyle(
+                                  color: error,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
             TextField(
               textInputAction: TextInputAction.next,
               key: const Key('handover-price'),

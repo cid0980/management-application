@@ -536,8 +536,11 @@ class FirestoreServiceStore extends ChangeNotifier
       final after = ServiceOrder.fromMap(id, {...data, ...updates});
       updates[kMoneyMonths] = after.moneyMonths;
       updates[kBalanceDue] = repairBalanceDue(after);
-      final closing =
-          first && split.paidNow > 0 && split.creditLeft <= 0;
+      final closing = handOverClears(
+        order,
+        paidNow,
+        wallet: first ? walletUsed : 0,
+      );
       return (check, updates, closing);
     }
 
@@ -587,6 +590,54 @@ class FirestoreServiceStore extends ChangeNotifier
         'updatedAt': DateTime.now().toIso8601String(),
       };
     }, onlineOnly: (before, after) => clearsRepairDue(before, after));
+  }
+
+  @override
+  Future<ServiceOrder> addAdvance(
+    String id, {
+    required num amount,
+    String method = 'Cash',
+  }) {
+    final ref = scope.serviceOrders.doc(id);
+    final now = DateTime.now();
+    // Checked against the job as it stands in Firestore: a job handed back
+    // on another phone meanwhile takes no advance.
+    Map<String, Object?> change(ServiceOrder order) {
+      final problem = advanceProblem(order, amount);
+      if (problem != null) throw problem;
+      final taken = withAdvance(order, amount, method, now);
+      return {
+        'advancePaid': taken.advancePaid,
+        'payments': [for (final p in taken.payments) p.toMap()],
+        'updatedAt': now.toIso8601String(),
+      };
+    }
+
+    return onlineOrOffline(
+      online: () =>
+          scope.firestore.runTransaction<ServiceOrder>((transaction) async {
+            final snapshot = await transaction.get(ref);
+            if (!snapshot.exists) throw NoSuchOrder(id);
+            final (updates, after) = _changeOf(id, snapshot.data()!, change);
+            transaction.update(ref, updates);
+            return after;
+          }),
+      // Without internet, as _transact does, except the advance itself is
+      // added on rather than written: two phones each taking an advance
+      // offline both count, as both their payments are kept.
+      offline: () async {
+        final data = await cachedData(ref);
+        if (data == null) throw const NeedsInternet(kErrNoInternet);
+        final (updates, after) = _changeOf(id, data, change);
+        await localWrite(
+          ref.update({
+            ...offlineUpdates(data, updates),
+            'advancePaid': FieldValue.increment(amount),
+          }),
+        );
+        return after;
+      },
+    );
   }
 
   @override

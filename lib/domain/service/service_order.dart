@@ -816,6 +816,30 @@ List<Collection> advanceAfterEdit(
   );
 }
 
+/// Why one more advance of [amount] cannot be taken on [o], or null when it
+/// can: the job is still open (once the phone has gone back, money comes in
+/// as a due payment) and the amount is above zero.
+String? advanceProblem(ServiceOrder o, num amount) {
+  if (o.closed) {
+    return 'The phone has gone back: take what is left as a due payment';
+  }
+  if (amount <= 0) return 'Enter an amount above zero';
+  return null;
+}
+
+/// [o]'s advance and payments with one more advance of [amount] by [method]
+/// taken [at]: added to what was paid in advance, and kept as its own entry
+/// in the payments, so Reports counts it on the day it came in.
+({num advancePaid, List<Collection> payments}) withAdvance(
+  ServiceOrder o,
+  num amount,
+  String method,
+  DateTime at,
+) => (
+  advancePaid: roundMoney(o.advancePaid + amount),
+  payments: withPayment(o, Collection(amount: amount, method: method, at: at)),
+);
+
 /// How a hand-over divides the balance: what the customer pays now and what
 /// is left due on their account. [paidNow] null means the whole balance (the
 /// usual hand-over). Throws the message the counter shows when it is not an
@@ -839,6 +863,17 @@ List<Collection> advanceAfterEdit(
         '(₹${owed.round() == owed ? owed.round() : owed})';
   }
   return (paidNow: paidNow, creditLeft: roundMoney(owed - paidNow));
+}
+
+/// Whether handing [o] back with [paidNow] (null: all of it) and [wallet]
+/// from the customer's wallet takes money that clears what is owed — which
+/// needs internet (the owner's rule, data/offline_write.dart). Only the
+/// first hand-over takes money. The repository asks this as it hands the
+/// phone back, and the hand-over page asks it before writing anything.
+bool handOverClears(ServiceOrder o, num? paidNow, {num wallet = 0}) {
+  if (o.completedAt != null) return false;
+  final split = handOverSplit(o, paidNow, wallet: wallet);
+  return split.paidNow > 0 && split.creditLeft <= 0;
 }
 
 /// Why [amount] cannot be collected against [o]'s due balance, or null when

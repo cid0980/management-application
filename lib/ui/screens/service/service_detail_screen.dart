@@ -1,5 +1,4 @@
 import '../../widgets/person_label.dart';
-import '../../../domain/printing/print_look.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
@@ -53,6 +52,8 @@ import '../../../domain/service/service_order.dart';
 import 'hand_over_page.dart';
 import 'intake_parts.dart';
 import 'missing_details.dart';
+import 'repair_print.dart';
+import '../../../data/last_payment_method.dart';
 import '../../../domain/service/intake_condition.dart';
 import 'technician_picker.dart';
 import 'service_form_sheet.dart';
@@ -64,10 +65,8 @@ import '../../../data/print_server.dart';
 import '../../../domain/labels/label_target.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/print_errors.dart';
-import '../../../data/printing/documents.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/settings/shop_settings.dart' show OptionKind;
-import '../../printing/print_sheet.dart';
 import '../../widgets/contact_buttons.dart';
 import '../ratings/rating_button.dart';
 import '../../widgets/margins.dart';
@@ -913,54 +912,9 @@ class _Actions extends StatelessWidget {
     );
   }
 
-  /// The job card, or the final bill once handed back.
-  void _print(BuildContext context) {
-    final result = validateJobCard(order);
-    if (!result.isValid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ruleText(context, result.errors.values.first))),
-      );
-      return;
-    }
-    final checklist = context
-        .read<SettingsRepository>()
-        .settings
-        .preDeliveryChecklist
-        .values;
-    showPrintSheet(
-      context,
-      paper: order.closed ? PrintDoc.finalBill : PrintDoc.jobCard,
-      title: order.closed
-          ? context.l10n.printFinalBillTitle
-          : context.l10n.printJobCardTitle,
-      fileName: order.closed
-          ? 'final-bill-${order.orderNumber}'
-          : 'job-card-${order.orderNumber}',
-      // The PIN or pattern is the customer's to share, so it is asked about,
-      // and off unless someone turns it on.
-      offerLockChoice: !order.closed,
-      // Every phone in the visit on one print: the job cards one after
-      // another, and the phones handed back on one bill.
-      build: (shop, includeLock) {
-        final visit = visitOf(order, context.read<ServiceRepository>().orders);
-        final handedBack = [
-          for (final o in visit)
-            if (o.closed) o,
-        ];
-        return order.closed
-            ? handedBack.length > 1
-                  ? buildVisitFinalBillPdf(orders: handedBack, shop: shop)
-                  : buildFinalBillPdf(order: order, shop: shop)
-            : buildJobCardPdf(
-                order: order,
-                shop: shop,
-                checklist: checklist,
-                includeLock: includeLock,
-                visit: visit,
-              );
-      },
-    );
-  }
+  /// The job card, or the final bill once handed back (repair_print.dart,
+  /// shared with the form's "Save & print").
+  void _print(BuildContext context) => printRepairPaper(context, order);
 
   /// A part from the shop's stock fitted on this job ([fitPartFromStock]):
   /// off the shelf, then onto the job at today's cost price. If the shelf is
@@ -1086,6 +1040,7 @@ class _Actions extends StatelessWidget {
     )) {
       return;
     }
+    LastPaymentMethod.remember(LastPaymentMethod.repairPay, method).ignore();
     messenger.showSnackBar(SnackBar(content: Text(l10n.collectDueSaved)));
   }
 
@@ -1427,7 +1382,9 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
         ? '${widget.owed.round()}'
         : '${widget.owed}',
   );
-  String _method = 'Cash';
+
+  /// Where this phone's counter last took a repair's money, not always Cash.
+  String _method = LastPaymentMethod.of(LastPaymentMethod.repairPay);
   String? _error;
 
   @override
@@ -1610,6 +1567,18 @@ class _RepairMoney extends StatelessWidget {
                     : order.toCollect,
                 emptyText: l10n.ledgerNothingYet,
               ),
+              // More money towards the job while it is in the shop: one more
+              // payment, not an edit of the running total.
+              if (!order.closed && !order.isShopStock)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    key: const Key('repair-take-advance'),
+                    onPressed: () => _takeAdvance(context, order),
+                    icon: const Icon(SolarIconsOutline.banknote),
+                    label: Text(l10n.repairsTakeAdvance),
+                  ),
+                ),
               // The advance was more than the job: what went back (#19).
               if (order.closed &&
                   order.finalPrice != null &&
@@ -1728,6 +1697,107 @@ class _RepairMoney extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// One more advance on an open job: how much and how, added as its own
+/// payment (ServiceRepository.addAdvance). The method starts where the last
+/// advance on this phone was taken.
+Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
+  final repo = context.read<ServiceRepository>();
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final picked = await showInputSheet<(num, String)>(
+    context: context,
+    builder: (_) => _TakeAdvanceSheet(toCollect: order.toCollect),
+  );
+  if (picked == null || !context.mounted) return;
+  final (amount, method) = picked;
+  if (!await guardRun(
+    context,
+    () => repo.addAdvance(order.id, amount: amount, method: method),
+  )) {
+    return;
+  }
+  LastPaymentMethod.remember(LastPaymentMethod.advance, method).ignore();
+  messenger.showSnackBar(
+    SnackBar(content: Text(l10n.repairsAdvanceTaken(rupees(amount)))),
+  );
+}
+
+class _TakeAdvanceSheet extends StatefulWidget {
+  const _TakeAdvanceSheet({required this.toCollect});
+
+  /// What is still to collect before this advance, shown under the box.
+  final num toCollect;
+
+  @override
+  State<_TakeAdvanceSheet> createState() => _TakeAdvanceSheetState();
+}
+
+class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
+  final _amount = TextEditingController();
+  String _method = LastPaymentMethod.of(LastPaymentMethod.advance);
+  String? _error;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return InputSheet(
+      title: Text(l10n.repairsTakeAdvance),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const Key('take-advance-amount'),
+            controller: _amount,
+            autofocus: true,
+            keyboardType: moneyKeyboard,
+            inputFormatters: moneyInput(),
+            onChanged: (_) => setState(() => _error = null),
+            decoration: InputDecoration(
+              label: FieldLabel(l10n.repairsAdvanceAmount, required: true),
+              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+              errorText: _error,
+              helperText: widget.toCollect > 0
+                  ? '${l10n.ledgerStillToCollect}: ${rupees(widget.toCollect)}'
+                  : null,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ChoiceRow<String>(
+            key: const Key('take-advance-method'),
+            values: const ['Cash', 'UPI', 'Card'],
+            selected: _method,
+            labelOf: (m) => shopValue(context, m),
+            keyOf: (m) => Key('take-advance-$m'),
+            onPicked: (m) => setState(() => _method = m),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton.icon(
+          key: const Key('take-advance-save'),
+          onPressed: () {
+            final amount = asAmount(_amount.text);
+            if (amount <= 0) {
+              setState(() => _error = l10n.amountNeeded);
+              return;
+            }
+            Navigator.of(context).pop((amount, _method));
+          },
+          icon: const Icon(SolarIconsOutline.banknote),
+          label: Text(l10n.repairsTakeAdvance),
+        ),
+      ],
     );
   }
 }
@@ -2324,10 +2394,20 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 12),
           const Divider(height: 1),
           const SizedBox(height: 12),
-          Text(
-            order.customerName.isEmpty ? l10n.noNameGiven : order.customerName,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+          // To the customer's page when the job is linked to one, as on a
+          // bill (S8).
+          InkWell(
+            key: const Key('repair-customer-open'),
+            onTap: (order.customerId ?? '').isEmpty
+                ? null
+                : () => openPage(context, '/customers/${order.customerId}'),
+            child: Text(
+              order.customerName.isEmpty
+                  ? l10n.noNameGiven
+                  : order.customerName,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           if (order.customerPhone.isNotEmpty)

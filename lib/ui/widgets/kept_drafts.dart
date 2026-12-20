@@ -214,7 +214,15 @@ class _DraftsPageState<T extends LaptopDraft> extends State<DraftsPage<T>>
     if (!await kind.finish(context, d)) return;
     // The last one is done: nothing left to look at here.
     if (mounted && drafts.every((x) => x.key == d.key)) {
-      Navigator.of(context).pop();
+      // This page, not whatever is on top: a sheet the saved form opened
+      // (a new repair's "what next") may be over it.
+      final navigator = Navigator.of(context);
+      final page = ModalRoute.of(context);
+      if (page != null && !page.isCurrent) {
+        navigator.removeRoute(page);
+      } else {
+        navigator.pop();
+      }
     }
   }
 
