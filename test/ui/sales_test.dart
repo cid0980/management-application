@@ -643,8 +643,8 @@ void main() {
       expect(typed(), '0');
     });
 
-    testWidgets('after the sale, the thank-you sheet shows the sale-done '
-        'picture', (tester) async {
+    testWidgets('after the sale, one "Bill done" sheet: the sale-done '
+        'picture, print, send, thank you and a new bill', (tester) async {
       await pumpSales(
         tester,
         Builder(
@@ -671,23 +671,13 @@ void main() {
       await tester.pumpAndSettle();
       await reveal(tester, find.text('Complete sale'));
       await tester.tap(find.text('Complete sale'));
-      for (var i = 0; i < 5; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      // The message at the foot: the bill number, with the picture beside
-      // it (seen on its own when the buyer gave no number).
-      expect(
-        find.descendant(
-          of: find.byType(SnackBar),
-          matching: find.byKey(const Key('picture-success')),
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('INV-20260304-001 — '), findsOneWidget);
       await tester.pumpAndSettle();
 
-      final sheet = find.byType(InputSheet);
+      // One sheet, and no message at the foot beside it (owner, 2026-12-20).
+      expect(find.byType(SnackBar), findsNothing);
+      final sheet = find.byKey(const Key('bill-done'));
       expect(sheet, findsOneWidget);
+      expect(find.byType(InputSheet), findsOneWidget);
       expect(
         find.descendant(
           of: sheet,
@@ -695,8 +685,18 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Not now'));
+      expect(find.textContaining('INV-20260304-001 — '), findsOneWidget);
+      for (final key in [
+        'bill-done-print',
+        'bill-done-share',
+        'bill-done-thanks',
+        'bill-done-new',
+      ]) {
+        expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+      }
+      await tester.tap(find.byKey(const Key('sheet-close')));
       await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
     });
 
     testWidgets('a picked customer can be changed for another', (tester) async {
