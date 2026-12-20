@@ -38,7 +38,7 @@ Future<ServiceOrder?> sendStockToRepair(
   final router = GoRouter.maybeOf(context);
   final req = await showInputSheet<StockRepairRequest>(
     context: context,
-    builder: (_) => const SendToRepairSheet(),
+    builder: (_) => SendToRepairSheet(device: device),
   );
   if (req == null || !context.mounted) return null;
   final now = DateTime.now();

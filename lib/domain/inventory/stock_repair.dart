@@ -10,6 +10,7 @@ library;
 import '../common/money.dart';
 import '../service/intake_condition.dart';
 import '../service/service_order.dart';
+import 'condition_grade.dart';
 import 'purchase_costing.dart';
 import 'second_hand_device.dart';
 
@@ -116,4 +117,48 @@ SecondHandDevice withDetailsFromJob(
           ],
     imei: imei.isEmpty ? null : imei,
   );
+}
+
+/// The purchase checklist's lines (condition_grade.dart) that name the same
+/// fault as one of the shop's complaint types (complaints.dart), so a phone
+/// sent to the bench starts with what was found when it was bought already
+/// ticked. Only lines that clearly mean the same thing: a display "not
+/// clear", a replaced display or a weak battery could be several repairs,
+/// and are left for the person to pick.
+const Map<String, String> kChecklistComplaints = {
+  'front_camera': 'Front camera fault',
+  'rear_camera': 'Rear camera fault',
+  'earpiece': 'Earpiece not working',
+  'loudspeaker': 'Speaker not working',
+  'microphone': 'Microphone not working',
+  'mobile_data': 'Network / signal issue',
+  'bluetooth': 'Bluetooth not working',
+  'wifi': 'Wi-Fi not working',
+  'power_button': 'Buttons not working',
+  'volume_buttons': 'Buttons not working',
+  'mute_switch': 'Buttons not working',
+  'sim_slot': 'SIM not detected',
+  'sim_slot_1': 'SIM not detected',
+  'sim_slot_2': 'SIM not detected',
+  'fingerprint': 'Fingerprint not working',
+  'face_unlock': 'Face unlock not working',
+};
+
+/// The complaints a phone goes to the bench with before anything is tapped:
+/// "Dead / no power" when it was bought dead, then each fault ticked on the
+/// purchase's Condition step that is one of the shop's complaints, in the
+/// checklist's order, each once.
+List<String> complaintsFromPurchase(SecondHandDevice device) {
+  final out = <String>[];
+  void add(String complaint) {
+    if (!out.contains(complaint)) out.add(complaint);
+  }
+
+  if (device.cameIn == kIntakeDead) add('Dead / no power');
+  for (final item in checklistFor(device.brand)) {
+    if (passed(item, device.conditionAnswers)) continue;
+    final complaint = kChecklistComplaints[item.key];
+    if (complaint != null) add(complaint);
+  }
+  return out;
 }
