@@ -536,8 +536,11 @@ class FirestoreServiceStore extends ChangeNotifier
       final after = ServiceOrder.fromMap(id, {...data, ...updates});
       updates[kMoneyMonths] = after.moneyMonths;
       updates[kBalanceDue] = repairBalanceDue(after);
-      final closing =
-          first && split.paidNow > 0 && split.creditLeft <= 0;
+      final closing = handOverClears(
+        order,
+        paidNow,
+        wallet: first ? walletUsed : 0,
+      );
       return (check, updates, closing);
     }
 

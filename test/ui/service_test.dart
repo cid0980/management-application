@@ -41,6 +41,7 @@ import '../folds.dart';
 
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
 import 'package:fm_shop/data/last_payment_method.dart';
+import 'package:fm_shop/data/offline_write.dart' show ShopOnline;
 import 'package:fm_shop/ui/screens/service/service_list_screen.dart';
 import 'package:fm_shop/ui/screens/service/outside_labour_screen.dart';
 
@@ -784,6 +785,47 @@ void main() {
       expect(store.byId('a')!.pickupPayment!.amount, 1800);
       expect(find.byType(HandOverPage), findsNothing);
       expect(find.textContaining('Handed back'), findsWidgets);
+    });
+
+    testWidgets('the hand-over starts at the method last used on this phone', (
+      tester,
+    ) async {
+      // Not awaited: the phone's store does not answer in a widget test.
+      LastPaymentMethod.remember(LastPaymentMethod.repairPay, 'UPI').ignore();
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await openHandOver(tester);
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.pickupPayment!.method, 'UPI');
+    });
+
+    testWidgets('without internet the page says a full payment waits, and '
+        'nothing is half-saved when it is tried', (tester) async {
+      ShopOnline.offline.value = true;
+      addTearDown(() => ShopOnline.offline.value = false);
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      await openHandOver(tester);
+      expect(find.byKey(const Key('handover-offline')), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('handover-price')));
+      await tester.enterText(find.byKey(const Key('handover-price')), '1600');
+      await tester.pumpAndSettle();
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      // The price was not written ahead of a hand-over that cannot happen.
+      expect(store.byId('a')!.finalPrice, isNull);
+      expect(store.byId('a')!.closed, isFalse);
     });
 
     testWidgets('a shop gives credit: part now, the rest stays due on the '

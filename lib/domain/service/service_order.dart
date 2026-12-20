@@ -865,6 +865,17 @@ String? advanceProblem(ServiceOrder o, num amount) {
   return (paidNow: paidNow, creditLeft: roundMoney(owed - paidNow));
 }
 
+/// Whether handing [o] back with [paidNow] (null: all of it) and [wallet]
+/// from the customer's wallet takes money that clears what is owed — which
+/// needs internet (the owner's rule, data/offline_write.dart). Only the
+/// first hand-over takes money. The repository asks this as it hands the
+/// phone back, and the hand-over page asks it before writing anything.
+bool handOverClears(ServiceOrder o, num? paidNow, {num wallet = 0}) {
+  if (o.completedAt != null) return false;
+  final split = handOverSplit(o, paidNow, wallet: wallet);
+  return split.paidNow > 0 && split.creditLeft <= 0;
+}
+
 /// Why [amount] cannot be collected against [o]'s due balance, or null when
 /// it can.
 String? dueCollectionProblem(ServiceOrder o, num amount) {

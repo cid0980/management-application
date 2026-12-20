@@ -1040,6 +1040,7 @@ class _Actions extends StatelessWidget {
     )) {
       return;
     }
+    LastPaymentMethod.remember(LastPaymentMethod.repairPay, method).ignore();
     messenger.showSnackBar(SnackBar(content: Text(l10n.collectDueSaved)));
   }
 
@@ -1381,7 +1382,9 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
         ? '${widget.owed.round()}'
         : '${widget.owed}',
   );
-  String _method = 'Cash';
+
+  /// Where this phone's counter last took a repair's money, not always Cash.
+  String _method = LastPaymentMethod.of(LastPaymentMethod.repairPay);
   String? _error;
 
   @override

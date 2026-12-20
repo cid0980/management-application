@@ -79,6 +79,30 @@ void main() {
     });
   });
 
+  group('a hand-over that clears what is owed needs internet', () {
+    test('paying all of it clears it; part now leaves some due', () {
+      final job = _job(advance: 500);
+      expect(handOverClears(job, null), isTrue);
+      expect(handOverClears(job, 1500), isTrue);
+      expect(handOverClears(job, 1000), isFalse);
+      expect(handOverClears(job, 0), isFalse);
+    });
+
+    test('nothing to pay, or a phone already handed back, clears nothing', () {
+      expect(handOverClears(_job(advance: 2000), null), isFalse);
+      final back = _job(status: 'Completed').copyWith(
+        completedAt: DateTime(2026, 3, 3),
+      );
+      expect(handOverClears(back, null), isFalse);
+    });
+
+    test('the wallet part comes off first', () {
+      // ₹2,000 owed, ₹500 from the wallet: ₹1,500 now clears it.
+      expect(handOverClears(_job(), 1500, wallet: 500), isTrue);
+      expect(handOverClears(_job(), 1000, wallet: 500), isFalse);
+    });
+  });
+
   group('the store takes it', () {
     test('what is left to collect goes down by it', () async {
       final store = _store(_job(advance: 300));
