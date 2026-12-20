@@ -760,6 +760,12 @@ void main() {
         );
         await openFolds(tester);
         expect(tester.takeException(), isNull);
+        // Opening every fold scrolls to the bottom; on a long page (Tamil,
+        // narrow) the note at the top is then out of reach of a plain find.
+        await tester.ensureVisible(
+          find.byKey(const Key('missing-details-add'), skipOffstage: false),
+        );
+        await tester.pumpAndSettle();
         await tap(tester, 'missing-details-add');
         expect(tester.takeException(), isNull);
         await tester.tapAt(const Offset(10, 10));
