@@ -1079,7 +1079,12 @@ Future<Uint8List> buildInvoicePdf({
         _twoPanels(
           _panel('Billed To', [
             pw.Text(
-              sale.customerName.isEmpty ? '-' : sale.customerName,
+              // A walk-in sale: nobody named (the paper is in English).
+              sale.noCustomer
+                  ? 'Walk-in'
+                  : sale.customerName.isEmpty
+                  ? '-'
+                  : sale.customerName,
               style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
             ),
             if (sale.customerAddress.isNotEmpty)

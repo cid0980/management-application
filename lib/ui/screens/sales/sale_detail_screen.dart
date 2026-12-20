@@ -790,7 +790,12 @@ class _SaleHeader extends StatelessWidget {
                 ? null
                 : () => openPage(context, '/customers/${sale.customerId}'),
             child: Text(
-              sale.customerName.isEmpty ? l10n.noNameGiven : sale.customerName,
+              // A walk-in sale has nobody on it (no name, no number).
+              sale.noCustomer
+                  ? l10n.billsWalkIn
+                  : sale.customerName.isEmpty
+                  ? l10n.noNameGiven
+                  : sale.customerName,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),

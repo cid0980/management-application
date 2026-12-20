@@ -162,9 +162,11 @@ class _AccountCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    account.customerName.isEmpty
-                        ? formatPhone(account.customerPhone)
-                        : account.customerName,
+                    account.customerName.isNotEmpty
+                        ? account.customerName
+                        : account.customerPhone.isEmpty
+                        ? context.l10n.billsWalkIn
+                        : formatPhone(account.customerPhone),
                     style: theme.textTheme.titleSmall,
                   ),
                 ),
@@ -257,9 +259,11 @@ class _RepairAccountCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    account.customerName.isEmpty
-                        ? formatPhone(account.customerPhone)
-                        : account.customerName,
+                    account.customerName.isNotEmpty
+                        ? account.customerName
+                        : account.customerPhone.isEmpty
+                        ? context.l10n.billsWalkIn
+                        : formatPhone(account.customerPhone),
                     style: theme.textTheme.titleSmall,
                   ),
                 ),

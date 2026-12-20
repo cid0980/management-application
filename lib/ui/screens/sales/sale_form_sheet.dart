@@ -255,6 +255,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   }
 
   Customer? _customer;
+
+  /// "Walk-in" picked in the customer box: a quick sale with nobody named
+  /// (allowed only on a bill paid in full with no phone, IMEI, wallet or
+  /// finance; see `walkInRefusal`).
+  bool _walkIn = false;
   String _method = 'Cash';
 
   /// A customer in another state: GST prints as IGST. Asked only when the
@@ -381,6 +386,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         _financeRef.text = e.financeRef;
       }
       _name.text = e.customerName;
+      _walkIn = e.walkIn;
       // The address and notes the draft was kept with (S3, S4).
       _address.text = e.customerAddress;
       _notes.text = e.notes;
@@ -465,6 +471,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   void _pickCustomer(Customer c) {
     setState(() {
       _customer = c;
+      _walkIn = false;
       _name.text = c.name;
       _phone.text = c.phone;
       // Theirs, kept on them: edit it here and it is updated.
@@ -487,17 +494,24 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
   }
 
+  /// Walk-in picked and no number typed since: the bill carries nobody.
+  bool get _isWalkIn => _walkIn && _phone.text.trim().isEmpty;
+
   Sale _asSale() => Sale(
     id: widget.existing?.id ?? 'new',
     invoiceNumber: widget.existing?.invoiceNumber ?? '',
-    customerId: _bookMatch?.id ?? widget.existing?.customerId,
-    customerName:
-        _customer?.name ??
-        (_name.text.trim().isNotEmpty
-            ? _name.text.trim()
-            : _bookMatch?.name ?? widget.existing?.customerName ?? ''),
+    customerId: _isWalkIn
+        ? null
+        : _bookMatch?.id ?? widget.existing?.customerId,
+    customerName: _isWalkIn
+        ? ''
+        : _customer?.name ??
+              (_name.text.trim().isNotEmpty
+                  ? _name.text.trim()
+                  : _bookMatch?.name ?? widget.existing?.customerName ?? ''),
     customerPhone: _phone.text.trim(),
-    customerAddress: _address.text.trim(),
+    customerAddress: _isWalkIn ? '' : _address.text.trim(),
+    walkIn: _isWalkIn,
     items: List.of(_items),
     paymentMethod: _method,
     amountPaid: _payment.amountPaid,
@@ -606,6 +620,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   String _worded(String code) {
     final l10n = context.l10n;
     if (code == '#split') return l10n.splitSayHowMuch;
+    if (code.startsWith(kWalkInCode)) {
+      return switch (code.substring(kWalkInCode.length)) {
+        'owed' => l10n.billsWalkInOwed,
+        'wallet' => l10n.billsWalkInWallet,
+        'financed' => l10n.billsWalkInFinanced,
+        _ => l10n.billsWalkInPhone,
+      };
+    }
     if (!code.startsWith('#')) return ruleText(context, code);
     if (code.startsWith('#walletHolds:')) {
       return l10n.walletHoldsOnly(
@@ -821,7 +843,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     );
     // A buyer already in the book: an address typed here is kept on them,
     // after the bill, unawaited.
-    if (!filedFirst) {
+    if (!filedFirst && sale.customerPhone.trim().isNotEmpty) {
       unawaited(
         fileCustomer(
           customers,
@@ -956,7 +978,16 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             errorText: errors['customer'],
             onPicked: _pickCustomer,
             onCleared: () {
-              setState(() => _customer = null);
+              setState(() {
+                _customer = null;
+                _walkIn = false;
+              });
+              _recompute();
+            },
+            // A quick sale with nobody named (a cover, a charger).
+            walkIn: _walkIn,
+            onWalkIn: () {
+              setState(() => _walkIn = true);
               _recompute();
             },
           ),
