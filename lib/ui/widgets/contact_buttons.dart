@@ -305,6 +305,9 @@ Future<void> offerThankYou(
   // A drawing above the heading: the sale-done picture after a sale or a
   // purchase (owner, 2026-12-13).
   Picture? picture,
+  // One more button beside the message that does not close the sheet:
+  // Print declaration after a purchase.
+  Widget? extraAction,
   @visibleForTesting
   Future<void> Function(BuildContext context, Uri uri) open = openContactLink,
 }) async {
@@ -321,6 +324,7 @@ Future<void> offerThankYou(
           onPressed: () => Navigator.of(sheet).pop(false),
           child: Text(sheet.l10n.notNow),
         ),
+        ?extraAction,
         FilledButton.icon(
           key: const Key('thank-you-send'),
           onPressed: () => Navigator.of(sheet).pop(true),

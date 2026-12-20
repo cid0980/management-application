@@ -1,7 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../domain/inventory/imei_reuse.dart';
-import '../../../domain/printing/print_look.dart';
 import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
 import '../../../data/firestore_errors.dart';
@@ -36,7 +35,6 @@ import '../../../data/print_server.dart';
 import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/purchase_costing.dart';
 import '../../../domain/common/money.dart';
-import '../../../domain/inventory/purchase_validation.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/inventory/stock_repair.dart';
 import '../../../domain/service/intake_condition.dart';
@@ -47,6 +45,7 @@ import 'second_hand_form_sheet.dart';
 import '../service/intake_parts.dart' show conditionLabel;
 import 'send_stock_to_repair.dart';
 import 'pay_seller.dart';
+import 'print_declaration.dart';
 import '../../widgets/issue_picker.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/service/order_validation.dart';
@@ -54,9 +53,6 @@ import 'stock_badges.dart';
 import 'locked_phone.dart' show lockNamesOf;
 import '../suppliers/supplier_detail_screen.dart' show openSupplier;
 import '../../../l10n/l10n.dart';
-import '../../../app/auth_state.dart';
-import '../../../data/printing/documents.dart';
-import '../../printing/print_sheet.dart';
 import '../../widgets/margins.dart';
 import '../sales/sale_form_sheet.dart';
 import '../../widgets/input_sheet.dart';
@@ -100,7 +96,6 @@ class SecondHandDetailScreen extends StatelessWidget {
     }
 
     final computed = device.computedGrade;
-    final declaration = validateDeclaration(device);
 
     return Scaffold(
       body: DetailList(
@@ -352,7 +347,7 @@ class SecondHandDetailScreen extends StatelessWidget {
             ),
         ],
       ),
-      bottomNavigationBar: _Actions(device: device, declaration: declaration),
+      bottomNavigationBar: _Actions(device: device),
     );
   }
 }
@@ -500,10 +495,9 @@ class _OwedLine extends StatelessWidget {
 /// repair done. Sold: print the declaration again. Everything else is a row
 /// in More.
 class _Actions extends StatelessWidget {
-  const _Actions({required this.device, required this.declaration});
+  const _Actions({required this.device});
 
   final SecondHandDevice device;
-  final ValidationResult declaration;
 
   @override
   Widget build(BuildContext context) {
@@ -605,31 +599,9 @@ class _Actions extends StatelessWidget {
     );
   }
 
-  void _printDeclaration(BuildContext context) {
-    if (!declaration.isValid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ruleText(context, declaration.errors.values.first)),
-        ),
-      );
-      return;
-    }
-    showPrintSheet(
-      context,
-      paper: PrintDoc.declaration,
-      title: context.l10n.printDeclarationTitle,
-      fileName: 'declaration-${device.id}',
-      build: (shop, _) => buildPurchaseDeclarationPdf(
-        device: device,
-        // Every phone bought from this seller in the same go.
-        batch: batchOf(device, context.read<SecondHandRepository>().devices),
-        shop: shop,
-        staffName: context.read<AuthState>().user?.label ?? '',
-        // The terms are the shop's own (Settings > Bill and print
-        // details), in English on paper whatever the app's language.
-      ),
-    );
-  }
+  /// The same paper as the sheet after a purchase (print_declaration.dart).
+  void _printDeclaration(BuildContext context) =>
+      printPurchaseDeclaration(context, device);
 
   /// Back from the bench: what the repair cost goes on the phone's cost, and
   /// the selling price moves with it (old price + repair, so the profit

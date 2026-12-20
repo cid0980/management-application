@@ -74,6 +74,7 @@ import '../../widgets/print_errors.dart';
 import '../../widgets/imei_scan.dart';
 import '../../widgets/imei_scan_card.dart';
 import 'send_stock_to_repair.dart';
+import 'print_declaration.dart';
 import 'locked_phone.dart';
 import '../service/intake_parts.dart';
 import '../service/laptop_check.dart';
@@ -231,6 +232,9 @@ Future<SecondHandDevice?> openPurchaseSheet(
     } on ProviderNotFoundException {
       shop = '';
     }
+    // The declaration can be printed from here too, the same paper as the
+    // phone's page; only once it is complete (signed, with an ID), since a
+    // message about what is missing would be hidden under this sheet.
     await offerThankYou(
       context,
       phone: bought.sellerPhone,
@@ -239,6 +243,14 @@ Future<SecondHandDevice?> openPurchaseSheet(
         bought.title,
         rupees(bought.paidToSeller),
       ),
+      extraAction: validateDeclaration(bought).isValid
+          ? OutlinedButton.icon(
+              key: const Key('purchase-print-declaration'),
+              onPressed: () => printPurchaseDeclaration(context, bought),
+              icon: const Icon(SolarIconsOutline.printer),
+              label: Text(context.l10n.printDeclaration),
+            )
+          : null,
     );
   }
   return last;
