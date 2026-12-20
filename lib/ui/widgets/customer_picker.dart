@@ -94,6 +94,10 @@ class CustomerPicker extends StatefulWidget {
 
 class _CustomerPickerState extends State<CustomerPicker> {
   final _query = TextEditingController();
+
+  /// The search box starts on the number pad: staff mostly type a number.
+  /// "ABC" in the box switches to letters for a name, "123" back.
+  bool _letters = false;
   bool _adding = false;
   String _seed = '';
   bool _moreOpen = false;
@@ -137,6 +141,25 @@ class _CustomerPickerState extends State<CustomerPicker> {
     final saved = await openCustomerSheet(context, existing: who);
     if (saved == null || !mounted) return;
     widget.onPicked(saved);
+  }
+
+  /// Numbers to letters or back. The phone picks its keyboard when the box
+  /// takes focus, so a box being typed in lets go and takes focus again on
+  /// the next frame, with the other keyboard.
+  void _switchKeys() {
+    final focus = FocusManager.instance.primaryFocus;
+    // The search box's own focus, or null when it is not being typed in.
+    final ours =
+        focus?.context?.findAncestorStateOfType<_CustomerPickerState>() == this
+        ? focus
+        : null;
+    ours?.unfocus();
+    setState(() => _letters = !_letters);
+    if (ours != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ours.requestFocus();
+      });
+    }
   }
 
   static bool _looksLikePhone(String s) =>
@@ -185,7 +208,10 @@ class _CustomerPickerState extends State<CustomerPicker> {
           fieldKey: Key('$k-customerSearch'),
           controller: _query,
           loading: customers.loading,
-          keyboardType: TextInputType.text,
+          keyboardType: _letters ? TextInputType.text : TextInputType.phone,
+          textCapitalization: _letters
+              ? TextCapitalization.words
+              : TextCapitalization.none,
           search: (q) => suggestCustomers(customers.customers, q, limit: 5),
           titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
           subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
@@ -217,6 +243,23 @@ class _CustomerPickerState extends State<CustomerPicker> {
             hintText: l10n.customerSearchHint,
             prefixIcon: boxIcon(
               const Icon(SolarIconsOutline.magnifier, size: 20),
+            ),
+            // Letters or the number pad (it starts on numbers).
+            suffixIcon: Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: TextButton(
+                key: Key('$k-search-keys'),
+                style: TextButton.styleFrom(
+                  side: BorderSide.none,
+                  backgroundColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  minimumSize: const Size(48, 40),
+                ),
+                onPressed: _switchKeys,
+                child: Text(
+                  _letters ? l10n.billsKeysNumbers : l10n.billsKeysLetters,
+                ),
+              ),
             ),
             errorText: widget.errorText,
             helperText: widget.helper,
@@ -575,11 +618,16 @@ class NewCustomerForm extends StatefulWidget {
     required this.phone,
     required this.onCancel,
     required this.onSave,
+    this.nameRequired = false,
   });
 
   final String keyPrefix;
   final String name;
   final String phone;
+
+  /// The name is optional, as on the full customer form; a form that needs
+  /// one says so here.
+  final bool nameRequired;
   final VoidCallback onCancel;
   final Future<void> Function(Customer) onSave;
 
@@ -616,7 +664,8 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
       repo = null;
     }
     final errors = <String, String>{
-      if (customer.name.isEmpty) 'name': context.l10n.fieldSellerName,
+      if (widget.nameRequired && customer.name.isEmpty)
+        'name': context.l10n.setDiscountNeedName,
       ...ruleTexts(
         context,
         validateCustomer(

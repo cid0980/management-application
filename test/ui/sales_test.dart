@@ -699,6 +699,46 @@ void main() {
       expect(sheet, findsNothing);
     });
 
+    testWidgets('a new customer is added from the bill with a number and no '
+        'name', (tester) async {
+      final h = await pumpSales(tester, const SaleForm());
+      final search = find.byKey(const Key('sale-customerSearch'));
+      await reveal(tester, search);
+      await tester.ensureVisible(search);
+      await tester.enterText(search, '9123456780');
+      await tester.pumpAndSettle();
+      final add = find.byKey(const Key('sale-add-customer'));
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      final save = find.byKey(const Key('sale-new-save'));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-customer-card')), findsOneWidget);
+      expect(
+        h.customers.customers.any(
+          (c) => c.phone == '9123456780' && c.name.isEmpty,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('the customer search starts on the number pad; ABC switches '
+        'to letters and 123 back', (tester) async {
+      await pumpSales(tester, const SaleForm());
+      final search = find.byKey(const Key('sale-customerSearch'));
+      await reveal(tester, search);
+      TextInputType? keys() => tester.widget<TextField>(search).keyboardType;
+      expect(keys(), TextInputType.phone);
+      await tester.tap(find.byKey(const Key('sale-search-keys')));
+      await tester.pumpAndSettle();
+      expect(keys(), TextInputType.text);
+      await tester.tap(find.byKey(const Key('sale-search-keys')));
+      await tester.pumpAndSettle();
+      expect(keys(), TextInputType.phone);
+    });
+
     testWidgets('a picked customer can be changed for another', (tester) async {
       await pumpSales(tester, const SaleForm());
       await addCustomer(tester, 'sale', phone: '9876543210');
