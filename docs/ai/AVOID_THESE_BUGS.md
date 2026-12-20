@@ -237,6 +237,17 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   the second fails.** Taking a part off the shelf and putting it on a job are
   one step to the person; a page that closes between them, or a second write
   that fails, must not leave the count short with nothing to say why.
+- **A button named for two things does both.** "Save & print" that only
+  saves (and says "queued to print") is a lie at the counter. When the
+  form closes before the second step, run it from the page that opened the
+  form, through the same function the record's own page uses.
+- **Close your own page, not the top one.** A page that pops itself after an
+  await may find a sheet opened over it meanwhile, and `pop()` closes that
+  sheet instead. Remove your own route when it is not the top one.
+- **Refuse what needs internet before writing anything.** A hand-over that
+  writes the price and costs, then fails on the payment that needs
+  internet, leaves half a hand-over saved. Ask the same rule the store asks
+  first, and say on the page beforehand what will not go through.
 - **Reopen:** clear what belonged to the closed state (e.g. "won with order X").
 - **Close without completing** (returned unrepaired, abandoned order): ask what
   happens to any deposit (refunded or kept as a fee).
@@ -839,3 +850,6 @@ For **every bug** you fixed:
 | A dead phone could not be bought at all: model and IMEI were always asked for | §5 ask first what the phone can still tell you, then only for that |
 | White pages showed no clock or Wi-Fi after Home: a page without an app bar kept Home's white icons | §15 one default for the whole app, and only dark pages say otherwise |
 | A dead phone's draft said only the money was missing, though its two photos were too | §5 a list of what is missing follows the same rule as Save |
+| A repair form's "Save & print" never printed; it only changed the message to "queued to print" | §6 a button named for two things does both |
+| Finishing the last draft would have closed the new "what next" sheet instead of the drafts page: the page popped whatever was on top | §6 close your own page, not the top one |
+| A hand-over without internet wrote the price and costs, then failed on the full payment | §6 refuse what needs internet before writing anything |
