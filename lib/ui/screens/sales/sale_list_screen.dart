@@ -357,7 +357,10 @@ class _SaleRow extends StatelessWidget {
                       ),
                       Text(
                         [
-                          if (sale.customerName.isNotEmpty) sale.customerName,
+                          if (sale.noCustomer)
+                            context.l10n.billsWalkIn
+                          else if (sale.customerName.isNotEmpty)
+                            sale.customerName,
                           context.l10n.itemsCount(sale.totals.lineCount),
                           shopValue(context, sale.paymentLabel),
                           if (when != null)

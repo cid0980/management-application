@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
 
-import '../../../domain/printing/print_look.dart';
 import '../../widgets/money_ledger.dart';
 
 import '../../../l10n/value_labels.dart';
@@ -31,8 +30,7 @@ import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
 import 'sale_form_sheet.dart';
 import '../../../l10n/l10n.dart';
-import '../../../data/printing/documents.dart';
-import '../../printing/print_sheet.dart';
+import 'bill_print.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/loading.dart';
@@ -197,13 +195,8 @@ class _Actions extends StatelessWidget {
     // otherwise Android kept the buttons' old places for screen readers and
     // switch access (report 3 #8).
     final l10n = context.l10n;
-    void print() => showPrintSheet(
-      context,
-      paper: PrintDoc.bill,
-      title: l10n.printBillTitle,
-      fileName: 'bill-${sale.invoiceNumber}',
-      build: (shop, _) => buildInvoicePdf(sale: sale, shop: shop),
-    );
+    // The same paper the "Bill done" sheet prints (bill_print.dart).
+    void print() => printBill(context, sale);
     // THE NEXT STEP: finish a draft; collect what is owed; otherwise print.
     // Shown to staff as well as the owner, and refused with a reason: "no way
     // to do this" and "you may not do this" are different answers to give
@@ -790,7 +783,12 @@ class _SaleHeader extends StatelessWidget {
                 ? null
                 : () => openPage(context, '/customers/${sale.customerId}'),
             child: Text(
-              sale.customerName.isEmpty ? l10n.noNameGiven : sale.customerName,
+              // A walk-in sale has nobody on it (no name, no number).
+              sale.noCustomer
+                  ? l10n.billsWalkIn
+                  : sale.customerName.isEmpty
+                  ? l10n.noNameGiven
+                  : sale.customerName,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),

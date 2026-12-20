@@ -38,7 +38,8 @@ import '../screens/customers/customer_form_sheet.dart' show openCustomerSheet;
 /// (the "Add" row), `-customer-card`, `-customer-edit`, `-customer-change`,
 /// `-customer-more`
 /// (the fold) and, in the new-customer form, `-new-name`, `-new-phone`,
-/// `-new-save`.
+/// `-new-save`. With [onWalkIn]: `-walk-in` (the choice under the box) and
+/// `-walk-in-card`.
 class CustomerPicker extends StatefulWidget {
   const CustomerPicker({
     super.key,
@@ -52,7 +53,18 @@ class CustomerPicker extends StatefulWidget {
     this.required = true,
     this.helper,
     this.oneLine = false,
+    this.walkIn = false,
+    this.onWalkIn,
   });
+
+  /// Offers "Walk-in" under the search box: a sale with nobody named. The
+  /// form decides when that is allowed; this box only says it was picked.
+  /// Null: no such choice (repairs, enquiries).
+  final VoidCallback? onWalkIn;
+
+  /// Walk-in is picked: a "Walk-in" card with Change, which clears it
+  /// through [onCleared].
+  final bool walkIn;
 
   /// The chosen person in a box like the search box, "Priya S · 98765 43210"
   /// with Change at its end (owner, 2026-12-17: Take in a repair), instead
@@ -82,6 +94,10 @@ class CustomerPicker extends StatefulWidget {
 
 class _CustomerPickerState extends State<CustomerPicker> {
   final _query = TextEditingController();
+
+  /// The search box starts on the number pad: staff mostly type a number.
+  /// "ABC" in the box switches to letters for a name, "123" back.
+  bool _letters = false;
   bool _adding = false;
   String _seed = '';
   bool _moreOpen = false;
@@ -127,6 +143,25 @@ class _CustomerPickerState extends State<CustomerPicker> {
     widget.onPicked(saved);
   }
 
+  /// Numbers to letters or back. The phone picks its keyboard when the box
+  /// takes focus, so a box being typed in lets go and takes focus again on
+  /// the next frame, with the other keyboard.
+  void _switchKeys() {
+    final focus = FocusManager.instance.primaryFocus;
+    // The search box's own focus, or null when it is not being typed in.
+    final ours =
+        focus?.context?.findAncestorStateOfType<_CustomerPickerState>() == this
+        ? focus
+        : null;
+    ours?.unfocus();
+    setState(() => _letters = !_letters);
+    if (ours != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ours.requestFocus();
+      });
+    }
+  }
+
   static bool _looksLikePhone(String s) =>
       RegExp(r'^[+\d][\d\s-]*$').hasMatch(s.trim());
 
@@ -156,6 +191,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
           );
         }
         if (_has) return _card(context);
+        if (widget.walkIn) return _walkInCard(context);
         return _search(context, customers);
       },
     );
@@ -172,7 +208,10 @@ class _CustomerPickerState extends State<CustomerPicker> {
           fieldKey: Key('$k-customerSearch'),
           controller: _query,
           loading: customers.loading,
-          keyboardType: TextInputType.text,
+          keyboardType: _letters ? TextInputType.text : TextInputType.phone,
+          textCapitalization: _letters
+              ? TextCapitalization.words
+              : TextCapitalization.none,
           search: (q) => suggestCustomers(customers.customers, q, limit: 5),
           titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
           subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
@@ -205,10 +244,105 @@ class _CustomerPickerState extends State<CustomerPicker> {
             prefixIcon: boxIcon(
               const Icon(SolarIconsOutline.magnifier, size: 20),
             ),
+            // Letters or the number pad (it starts on numbers).
+            suffixIcon: Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: TextButton(
+                key: Key('$k-search-keys'),
+                style: TextButton.styleFrom(
+                  side: BorderSide.none,
+                  backgroundColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  minimumSize: const Size(48, 40),
+                ),
+                onPressed: _switchKeys,
+                child: Text(
+                  _letters ? l10n.billsKeysNumbers : l10n.billsKeysLetters,
+                ),
+              ),
+            ),
             errorText: widget.errorText,
             helperText: widget.helper,
           ),
         ),
+        if (widget.onWalkIn != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ActionChip(
+                key: Key('$k-walk-in'),
+                avatar: const Icon(SolarIconsOutline.user, size: 18),
+                label: Text(l10n.billsWalkIn),
+                onPressed: () {
+                  _query.clear();
+                  FocusScope.of(context).unfocus();
+                  widget.onWalkIn!();
+                },
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// "Walk-in" picked: nobody named, with Change to pick someone after all.
+  Widget _walkInCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final k = widget.keyPrefix;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          key: Key('$k-walk-in-card'),
+          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: widget.errorText == null
+                  ? context.look.stepOff
+                  : theme.colorScheme.error,
+            ),
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: theme.colorScheme.primaryContainer,
+                foregroundColor: theme.colorScheme.onPrimaryContainer,
+                child: const Icon(SolarIconsOutline.user),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.billsWalkIn, style: theme.textTheme.titleMedium),
+                    Text(
+                      l10n.billsWalkInHint,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                key: Key('$k-customer-change'),
+                onPressed: _clear,
+                child: Text(l10n.change),
+              ),
+            ],
+          ),
+        ),
+        if (widget.errorText != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 0, 0),
+            child: Text(
+              widget.errorText!,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
       ],
     );
   }
@@ -484,11 +618,16 @@ class NewCustomerForm extends StatefulWidget {
     required this.phone,
     required this.onCancel,
     required this.onSave,
+    this.nameRequired = false,
   });
 
   final String keyPrefix;
   final String name;
   final String phone;
+
+  /// The name is optional, as on the full customer form; a form that needs
+  /// one says so here.
+  final bool nameRequired;
   final VoidCallback onCancel;
   final Future<void> Function(Customer) onSave;
 
@@ -525,7 +664,8 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
       repo = null;
     }
     final errors = <String, String>{
-      if (customer.name.isEmpty) 'name': context.l10n.fieldSellerName,
+      if (widget.nameRequired && customer.name.isEmpty)
+        'name': context.l10n.setDiscountNeedName,
       ...ruleTexts(
         context,
         validateCustomer(

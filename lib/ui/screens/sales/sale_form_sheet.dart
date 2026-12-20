@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/contact_buttons.dart';
+import '../../../domain/common/contact_links.dart';
+import 'bill_print.dart';
 import '../service/technician_picker.dart';
 
 import '../../widgets/input_rules.dart';
@@ -124,25 +126,98 @@ Future<Sale?> openSaleSheet(
       ),
     ),
   );
-  if (done is Sale && context.mounted && done.customerPhone.isNotEmpty) {
-    String shop = '';
-    try {
-      shop = context.read<AuthState>().shopName ?? '';
-    } on ProviderNotFoundException {
-      shop = '';
-    }
-    await offerThankYou(
-      context,
-      picture: Picture.success,
-      phone: done.customerPhone,
-      message: context.l10n.thankYouSale(
-        shop,
-        done.invoiceNumber,
-        rupees(done.total),
-      ),
-    );
+  if (done is Sale && context.mounted) {
+    // One sheet after the bill: print it, send it, thank them, or start
+    // the next one (owner, 2026-12-20).
+    await showBillDoneSheet(context, done, fromBillPage: existing != null);
   }
   return done is Sale ? done : null;
+}
+
+/// "BILL DONE": WHAT THE COUNTER DOES NEXT
+///
+/// Print the bill, send its PDF, say thank you on WhatsApp (when there is a
+/// number), or start a new bill. The sheet stays up after printing or
+/// sending, so more than one can be done; New bill closes it and opens an
+/// empty bill. "Open the bill" goes to its page, except when the form was
+/// opened from that page (finishing a draft): it is already there.
+Future<void> showBillDoneSheet(
+  BuildContext context,
+  Sale sale, {
+  bool fromBillPage = false,
+}) async {
+  final l10n = context.l10n;
+  String shop = '';
+  try {
+    shop = context.read<AuthState>().shopName ?? '';
+  } on ProviderNotFoundException {
+    shop = '';
+  }
+  final thanks = whatsAppUri(
+    sale.customerPhone,
+    l10n.thankYouSale(shop, sale.invoiceNumber, rupees(sale.total)),
+  );
+  final router = GoRouter.maybeOf(context);
+  final next = await showInputSheet<String>(
+    context: context,
+    builder: (sheet) => InputSheet(
+      key: const Key('bill-done'),
+      picture: const ShopPicture(Picture.success, width: 180),
+      title: Text(sheet.l10n.billsDoneTitle),
+      closable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${sale.invoiceNumber} — ${rupees(sale.total)}'
+            '${sale.balanceDue > 0 ? sheet.l10n.billStillOwed(formatIndianNumber(sale.balanceDue)) : ''}',
+            key: const Key('bill-done-summary'),
+          ),
+          if (router != null && !fromBillPage)
+            TextButton(
+              key: const Key('saved-open'),
+              onPressed: () => Navigator.of(sheet).pop('open'),
+              child: Text(sheet.l10n.shdOpenBill),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton.icon(
+          key: const Key('bill-done-new'),
+          onPressed: () => Navigator.of(sheet).pop('new'),
+          icon: const Icon(SolarIconsOutline.addCircle),
+          label: Text(sheet.l10n.shortcutNewBill),
+        ),
+        if (thanks != null)
+          OutlinedButton.icon(
+            key: const Key('bill-done-thanks'),
+            onPressed: () => openContactLink(context, thanks),
+            icon: const Icon(SolarIconsOutline.chatRoundDots),
+            label: Text(sheet.l10n.billsDoneThanks),
+          ),
+        OutlinedButton.icon(
+          key: const Key('bill-done-share'),
+          onPressed: () => shareBill(context, sale),
+          icon: const Icon(SolarIconsOutline.share),
+          label: Text(sheet.l10n.billsDoneShare),
+        ),
+        FilledButton.icon(
+          key: const Key('bill-done-print'),
+          onPressed: () => printBill(context, sale),
+          icon: const Icon(SolarIconsOutline.printer),
+          label: Text(sheet.l10n.printInvoice),
+        ),
+      ],
+    ),
+  );
+  if (!context.mounted) return;
+  if (next == 'open') {
+    router?.go('/sales/${sale.id}');
+  } else if (next == 'new') {
+    // Not waited for: whoever opened this bill carries on with it.
+    unawaited(openSaleSheet(context));
+  }
 }
 
 class SaleForm extends StatefulWidget {
@@ -255,6 +330,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   }
 
   Customer? _customer;
+
+  /// "Walk-in" picked in the customer box: a quick sale with nobody named
+  /// (allowed only on a bill paid in full with no phone, IMEI, wallet or
+  /// finance; see `walkInRefusal`).
+  bool _walkIn = false;
   String _method = 'Cash';
 
   /// A customer in another state: GST prints as IGST. Asked only when the
@@ -381,6 +461,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         _financeRef.text = e.financeRef;
       }
       _name.text = e.customerName;
+      _walkIn = e.walkIn;
       // The address and notes the draft was kept with (S3, S4).
       _address.text = e.customerAddress;
       _notes.text = e.notes;
@@ -465,6 +546,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   void _pickCustomer(Customer c) {
     setState(() {
       _customer = c;
+      _walkIn = false;
       _name.text = c.name;
       _phone.text = c.phone;
       // Theirs, kept on them: edit it here and it is updated.
@@ -487,17 +569,24 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     }
   }
 
+  /// Walk-in picked and no number typed since: the bill carries nobody.
+  bool get _isWalkIn => _walkIn && _phone.text.trim().isEmpty;
+
   Sale _asSale() => Sale(
     id: widget.existing?.id ?? 'new',
     invoiceNumber: widget.existing?.invoiceNumber ?? '',
-    customerId: _bookMatch?.id ?? widget.existing?.customerId,
-    customerName:
-        _customer?.name ??
-        (_name.text.trim().isNotEmpty
-            ? _name.text.trim()
-            : _bookMatch?.name ?? widget.existing?.customerName ?? ''),
+    customerId: _isWalkIn
+        ? null
+        : _bookMatch?.id ?? widget.existing?.customerId,
+    customerName: _isWalkIn
+        ? ''
+        : _customer?.name ??
+              (_name.text.trim().isNotEmpty
+                  ? _name.text.trim()
+                  : _bookMatch?.name ?? widget.existing?.customerName ?? ''),
     customerPhone: _phone.text.trim(),
-    customerAddress: _address.text.trim(),
+    customerAddress: _isWalkIn ? '' : _address.text.trim(),
+    walkIn: _isWalkIn,
     items: List.of(_items),
     paymentMethod: _method,
     amountPaid: _payment.amountPaid,
@@ -606,6 +695,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   String _worded(String code) {
     final l10n = context.l10n;
     if (code == '#split') return l10n.splitSayHowMuch;
+    if (code.startsWith(kWalkInCode)) {
+      return switch (code.substring(kWalkInCode.length)) {
+        'owed' => l10n.billsWalkInOwed,
+        'wallet' => l10n.billsWalkInWallet,
+        'financed' => l10n.billsWalkInFinanced,
+        _ => l10n.billsWalkInPhone,
+      };
+    }
     if (!code.startsWith('#')) return ruleText(context, code);
     if (code.startsWith('#walletHolds:')) {
       return l10n.walletHoldsOnly(
@@ -740,7 +837,6 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final customers = context.read<CustomerRepository>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.maybeOf(context);
 
     // A walk-in who is not in the book joins it now, so the bill carries
     // their record and shows on their page (S5). Someone already in the book
@@ -821,7 +917,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     );
     // A buyer already in the book: an address typed here is kept on them,
     // after the bill, unawaited.
-    if (!filedFirst) {
+    if (!filedFirst && sale.customerPhone.trim().isNotEmpty) {
       unawaited(
         fileCustomer(
           customers,
@@ -832,36 +928,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       );
     }
     if (!mounted) return;
+    // The "Bill done" sheet follows (openSaleSheet): print, send, thank
+    // them, or a new bill.
     navigator.pop(outcome.sale);
-    messenger.showSnackBar(
-      SnackBar(
-        // The sale-done picture beside the bill number (owner, 2026-12-13).
-        content: Row(
-          children: [
-            const ShopPicture(Picture.success, width: 64, float: false),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                '${outcome.sale!.invoiceNumber} — '
-                '${rupees(outcome.sale!.total)}'
-                '${outcome.sale!.balanceDue > 0 ? context.l10n.billStillOwed(formatIndianNumber(outcome.sale!.balanceDue)) : ''}',
-              ),
-            ),
-          ],
-        ),
-        // Straight to the bill, to print it or send it while the customer
-        // is still at the counter.
-        // Not when the form was opened from that bill's own page (finishing
-        // a draft): "Open" would go where they already are (report 2 #29).
-        action: router == null || widget.existing != null
-            ? null
-            : SnackBarAction(
-                key: const Key('saved-open'),
-                label: context.l10n.openSaved,
-                onPressed: () => router.go('/sales/${outcome.sale!.id}'),
-              ),
-      ),
-    );
   }
 
   @override
@@ -956,7 +1025,16 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             errorText: errors['customer'],
             onPicked: _pickCustomer,
             onCleared: () {
-              setState(() => _customer = null);
+              setState(() {
+                _customer = null;
+                _walkIn = false;
+              });
+              _recompute();
+            },
+            // A quick sale with nobody named (a cover, a charger).
+            walkIn: _walkIn,
+            onWalkIn: () {
+              setState(() => _walkIn = true);
               _recompute();
             },
           ),

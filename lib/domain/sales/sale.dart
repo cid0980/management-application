@@ -62,12 +62,20 @@ class Sale {
     this.discountGroup = '',
     this.interState = false,
     this.pendingCompletion = false,
+    this.walkIn = false,
     this.completedAt,
     this.createdAt,
     this.updatedAt,
   });
 
   final String id;
+
+  /// "Walk-in" was picked in the customer box: a quick sale (a cover, a
+  /// charger) with nobody named. Allowed only while nothing stays owed,
+  /// nothing is taken from a wallet, it is not financed and no second-hand
+  /// phone or IMEI is on it ([walkInRefusal]). Stored with an empty name
+  /// and number; shown as "Walk-in". False on bills written before it.
+  final bool walkIn;
 
   /// The customer is in another state: the bill's GST is IGST, not CGST
   /// plus SGST. Only printed when the shop charges GST.
@@ -180,6 +188,13 @@ class Sale {
   /// Paid in full as far as the customer is concerned.
   bool get settled => balanceDue <= 0;
 
+  /// Nobody is on the bill: no record, no number, no name (a walk-in
+  /// sale). Pages show "Walk-in" for it.
+  bool get noCustomer =>
+      (customerId == null || customerId!.isEmpty) &&
+      customerPhone.trim().isEmpty &&
+      customerName.trim().isEmpty;
+
   /// The handset records this bill will mark sold on completion.
   List<SaleItem> get stockLines => [
     for (final i in items)
@@ -198,6 +213,7 @@ class Sale {
 
   bool matches(String? query) => matchesQuery(query, [
     invoiceNumber,
+    if (noCustomer) 'Walk-in',
     customerName,
     customerPhone,
     customerAddress,
@@ -247,6 +263,7 @@ class Sale {
     String? discountGroup,
     bool? interState,
     bool? pendingCompletion,
+    bool? walkIn,
     DateTime? completedAt,
     DateTime? updatedAt,
   }) => Sale(
@@ -274,6 +291,7 @@ class Sale {
     discountGroup: discountGroup ?? this.discountGroup,
     interState: interState ?? this.interState,
     pendingCompletion: pendingCompletion ?? this.pendingCompletion,
+    walkIn: walkIn ?? this.walkIn,
     completedAt: completedAt ?? this.completedAt,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -330,6 +348,7 @@ class Sale {
     discountGroup: (map['discountGroup'] ?? '').toString().trim(),
     interState: map['interState'] == true,
     pendingCompletion: map['pendingCompletion'] == true,
+    walkIn: map['walkIn'] == true,
     completedAt: normalizeDate(map['completedAt']),
     createdAt: normalizeDate(map['createdAt']),
     updatedAt: normalizeDate(map['updatedAt']),
@@ -366,6 +385,8 @@ class Sale {
     'discountGroup': discountGroup,
     'interState': interState,
     'pendingCompletion': pendingCompletion,
+    // Always written: a merged save must be able to take it off again.
+    'walkIn': walkIn,
     'total': total,
     'balanceDue': balanceDue,
     'completedAt': completedAt?.toIso8601String(),
@@ -397,9 +418,20 @@ SaleValidation validateSale(Sale sale) {
   }
 
   // A customer, because a balance left on a bill belongs to somebody, and a
-  // warranty claim has to find who bought the handset.
+  // warranty claim has to find who bought the handset. A walk-in (picked on
+  // purpose) may have none, but only on a bill that needs nobody.
   if (sale.customerPhone.trim().isEmpty && sale.customerId == null) {
-    errors['customer'] = 'A customer is needed — pick one or add them';
+    if (!sale.walkIn) {
+      errors['customer'] = 'A customer is needed — pick one or add them';
+    } else {
+      final refusal = walkInRefusal(sale);
+      if (refusal != null) {
+        // Something owed is fixed on the payment step; the rest by picking
+        // a customer.
+        errors[refusal == WalkInRefusal.owed ? 'amountPaid' : 'customer'] =
+            walkInCode(refusal);
+      }
+    }
   }
 
   for (final item in sale.items) {
@@ -453,6 +485,33 @@ SaleValidation validateSale(Sale sale) {
 
   return SaleValidation(errors, warnings);
 }
+
+/// WHY A BILL WITH NO CUSTOMER CANNOT BE COMPLETED
+///
+/// A walk-in sale (a ₹150 cover) needs nobody's name. Everything below does:
+/// money left owed belongs to somebody; a wallet is somebody's; a financed
+/// sale has a borrower; a second-hand phone or an IMEI is what a warranty
+/// claim or a police check is made against.
+enum WalkInRefusal { owed, handset, wallet, financed }
+
+/// Why [sale] cannot be completed as a walk-in, or null when it can.
+WalkInRefusal? walkInRefusal(Sale sale) {
+  if (sale.isFinanced) return WalkInRefusal.financed;
+  if (sale.walletUsed > 0) return WalkInRefusal.wallet;
+  final handset = sale.items.any(
+    (i) =>
+        i.source == LineSource.secondHand || (i.imei ?? '').trim().isNotEmpty,
+  );
+  if (handset) return WalkInRefusal.handset;
+  if (sale.balanceDue > 0) return WalkInRefusal.owed;
+  return null;
+}
+
+/// How a walk-in refusal is written in the validation result: a code the
+/// bill form words in the phone's language (`#walkIn:owed`).
+const kWalkInCode = '#walkIn:';
+
+String walkInCode(WalkInRefusal refusal) => '$kWalkInCode${refusal.name}';
 
 /// WHAT "PAID AT THE COUNTER" MEANS WHEN NOTHING IS TYPED
 ///

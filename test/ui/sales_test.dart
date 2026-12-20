@@ -643,8 +643,8 @@ void main() {
       expect(typed(), '0');
     });
 
-    testWidgets('after the sale, the thank-you sheet shows the sale-done '
-        'picture', (tester) async {
+    testWidgets('after the sale, one "Bill done" sheet: the sale-done '
+        'picture, print, send, thank you and a new bill', (tester) async {
       await pumpSales(
         tester,
         Builder(
@@ -671,23 +671,13 @@ void main() {
       await tester.pumpAndSettle();
       await reveal(tester, find.text('Complete sale'));
       await tester.tap(find.text('Complete sale'));
-      for (var i = 0; i < 5; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      // The message at the foot: the bill number, with the picture beside
-      // it (seen on its own when the buyer gave no number).
-      expect(
-        find.descendant(
-          of: find.byType(SnackBar),
-          matching: find.byKey(const Key('picture-success')),
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('INV-20260304-001 — '), findsOneWidget);
       await tester.pumpAndSettle();
 
-      final sheet = find.byType(InputSheet);
+      // One sheet, and no message at the foot beside it (owner, 2026-12-20).
+      expect(find.byType(SnackBar), findsNothing);
+      final sheet = find.byKey(const Key('bill-done'));
       expect(sheet, findsOneWidget);
+      expect(find.byType(InputSheet), findsOneWidget);
       expect(
         find.descendant(
           of: sheet,
@@ -695,8 +685,99 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Not now'));
+      expect(find.textContaining('INV-20260304-001 — '), findsOneWidget);
+      for (final key in [
+        'bill-done-print',
+        'bill-done-share',
+        'bill-done-thanks',
+        'bill-done-new',
+      ]) {
+        expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+      }
+      await tester.tap(find.byKey(const Key('sheet-close')));
       await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
+    });
+
+    testWidgets('a new customer is added from the bill with a number and no '
+        'name', (tester) async {
+      final h = await pumpSales(tester, const SaleForm());
+      final search = find.byKey(const Key('sale-customerSearch'));
+      await reveal(tester, search);
+      await tester.ensureVisible(search);
+      await tester.enterText(search, '9123456780');
+      await tester.pumpAndSettle();
+      final add = find.byKey(const Key('sale-add-customer'));
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      final save = find.byKey(const Key('sale-new-save'));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-customer-card')), findsOneWidget);
+      expect(
+        h.customers.customers.any(
+          (c) => c.phone == '9123456780' && c.name.isEmpty,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('the customer search starts on the number pad; ABC switches '
+        'to letters and 123 back', (tester) async {
+      await pumpSales(tester, const SaleForm());
+      final search = find.byKey(const Key('sale-customerSearch'));
+      await reveal(tester, search);
+      TextInputType? keys() => tester.widget<TextField>(search).keyboardType;
+      expect(keys(), TextInputType.phone);
+      await tester.tap(find.byKey(const Key('sale-search-keys')));
+      await tester.pumpAndSettle();
+      expect(keys(), TextInputType.text);
+      await tester.tap(find.byKey(const Key('sale-search-keys')));
+      await tester.pumpAndSettle();
+      expect(keys(), TextInputType.phone);
+    });
+
+    testWidgets('Walk-in in the customer box: a card with Change, and the '
+        'box comes back', (tester) async {
+      await pumpSales(tester, const SaleForm());
+      final walkIn = find.byKey(const Key('sale-walk-in'));
+      await reveal(tester, walkIn);
+      await tester.ensureVisible(walkIn);
+      await tester.tap(walkIn);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-walk-in-card')), findsOneWidget);
+      expect(find.byKey(const Key('sale-customerSearch')), findsNothing);
+      await tester.tap(find.byKey(const Key('sale-customer-change')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-walk-in-card')), findsNothing);
+      expect(find.byKey(const Key('sale-customerSearch')), findsOneWidget);
+    });
+
+    testWidgets('a walk-in bill with a second-hand phone is not completed', (
+      tester,
+    ) async {
+      final h = await pumpSales(tester, const SaleForm());
+      final walkIn = find.byKey(const Key('sale-walk-in'));
+      await reveal(tester, walkIn);
+      await tester.ensureVisible(walkIn);
+      await tester.tap(walkIn);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.where((s) => s.completed), isEmpty);
+      expect(find.byKey(const Key('sale-walk-in-card')), findsOneWidget);
     });
 
     testWidgets('a picked customer can be changed for another', (tester) async {
@@ -1287,8 +1368,8 @@ void main() {
       creditLeft: credit,
     );
 
-    testWidgets('a repair handed back with part unpaid is owed too, in its own '
-        'section', (tester) async {
+    testWidgets('a repair handed back with part unpaid is owed too, under '
+        'its own heading on the person\'s card', (tester) async {
       await pumpSales(
         tester,
         const DuePaymentsScreen(),
@@ -1296,13 +1377,13 @@ void main() {
       );
       expect(find.text('Nothing is owed'), findsNothing);
       expect(find.text('₹600 owed by 1 customer'), findsOneWidget);
-      expect(find.byKey(const Key('due-repairs-heading')), findsOneWidget);
+      expect(find.byKey(const Key('due-repairs-heading-c-1')), findsOneWidget);
       expect(find.byKey(const Key('repair-due-row-r1')), findsOneWidget);
       expect(find.text('RO-r1'), findsOneWidget);
     });
 
     testWidgets('one customer owing on a bill and a repair is one customer '
-        'with one total', (tester) async {
+        'with one total, on one card with a way to their page', (tester) async {
       await pumpSales(
         tester,
         const DuePaymentsScreen(),
@@ -1310,6 +1391,82 @@ void main() {
         repairs: [repairOwing('r1')],
       );
       expect(find.text('₹1,600 owed by 1 customer'), findsOneWidget);
+      final card = find.byKey(const Key('due-person-c-1'));
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('INV-20260304-001')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('RO-r1')),
+        findsOneWidget,
+      );
+      expect(find.text('₹1,600'), findsOneWidget);
+      expect(find.byKey(const Key('due-open-c-1')), findsOneWidget);
+    });
+
+    testWidgets('Collect on a person\'s card pays the oldest first, through '
+        'each bill and repair', (tester) async {
+      final h = await pumpSales(
+        tester,
+        // A message at the foot needs a Scaffold, as in the app.
+        const Scaffold(body: DuePaymentsScreen()),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        repairs: [repairOwing('r1')],
+        isAdmin: true,
+      );
+      await reveal(tester, find.byKey(const Key('due-collect-c-1')));
+      await tester.tap(find.byKey(const Key('due-collect-c-1')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('collect-all-amount')),
+        '1200',
+      );
+      await tester.tap(find.byKey(const Key('collect-all-confirm')));
+      await tester.pumpAndSettle();
+      // The bill and the repair are from the same day: the bill first.
+      expect(h.sales.byId('a')!.balanceDue, 0);
+      expect(find.textContaining('₹400 still owed'), findsOneWidget);
+    });
+
+    testWidgets('Collect is refused to staff with the bill page\'s words', (
+      tester,
+    ) async {
+      final h = await pumpSales(
+        tester,
+        // A message at the foot needs a Scaffold, as in the app.
+        const Scaffold(body: DuePaymentsScreen()),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+      );
+      await reveal(tester, find.byKey(const Key('due-collect-c-1')));
+      await tester.tap(find.byKey(const Key('due-collect-c-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Only an admin may collect a balance'), findsOneWidget);
+      expect(find.byKey(const Key('collect-all-amount')), findsNothing);
+      expect(h.sales.byId('a')!.balanceDue, 1000);
+    });
+
+    testWidgets('more than the person owes is refused in the sheet', (
+      tester,
+    ) async {
+      final h = await pumpSales(
+        tester,
+        // A message at the foot needs a Scaffold, as in the app.
+        const Scaffold(body: DuePaymentsScreen()),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        isAdmin: true,
+      );
+      await reveal(tester, find.byKey(const Key('due-collect-c-1')));
+      await tester.tap(find.byKey(const Key('due-collect-c-1')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('collect-all-amount')),
+        '5000',
+      );
+      await tester.tap(find.byKey(const Key('collect-all-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('collect-all-amount')), findsOneWidget);
+      expect(h.sales.byId('a')!.balanceDue, 1000);
     });
 
     testWidgets('a repair that is not owing is not listed: handed back in '

@@ -59,6 +59,7 @@ Form: `lib/ui/screens/sales/sale_form_sheet.dart`. Details:
 |---|---|---|---|
 | Customer name, phone | `customerName`, `customerPhone` | bill page, sales list, customer page, printed bill | OK |
 | Customer link | `customerId` | customer page, due payments, bill page (name opens the customer) | OK (S5 fixed: a new walk-in is filed before the bill and the bill carries their id; S8: name taps to their page) |
+| Walk-in (no customer) | `walkIn` (always written; false on old bills), with `customerName` and `customerPhone` empty | bill form (the customer box shows the Walk-in card again on a draft), bill page, sales list, printed bill ("Walk-in"), search ("walk"); on no customer page and never in due payments | OK: allowed only paid in full, no second-hand phone or IMEI line, no wallet, not financed (`walkInRefusal` in `sale.dart`) |
 | Customer address | `customerAddress` | bill page, printed bill | OK (S3 fixed: loaded back when a draft is reopened; filled from the customer's record when the box is empty) |
 | Notes | `notes` | bill page | OK (S4 fixed: Notes box on the payment step; edit keeps notes, collections and refund) |
 | Items (description, price, qty, line discount, IMEI, source) | `items` | bill page, printed bill, product page, reports | OK (S8 fixed: rows open the product or second-hand phone) |
