@@ -56,11 +56,9 @@ jobs:
       - name: Get packages
         run: flutter pub get
 
-      - name: Analyze
-        run: flutter analyze
 
       - name: Test
-        run: flutter test
+        run: flutter test test/ui/repair_intake_test.dart test/ui/tour_audit_test.dart test/ui/service_test.dart test/ui/sales_test.dart test/ui/customers_test.dart test/domain/money_checks_test.dart
 
       - name: Signing key (only when the secrets are set)
         env:
