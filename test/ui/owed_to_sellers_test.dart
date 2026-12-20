@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/customer_repository.dart';
 import 'package:fm_shop/data/enquiry_repository.dart';
+import 'package:fm_shop/data/offline_write.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
@@ -84,6 +85,39 @@ Future<InMemorySecondHandStore> _pumpHome(
   );
   await tester.pumpAndSettle();
   return stock;
+}
+
+/// A store whose seller payments need internet, as a payment that clears
+/// what is owed does when the phone is offline.
+class _NoInternetStore extends InMemorySecondHandStore {
+  _NoInternetStore({super.seed});
+
+  @override
+  Future<SecondHandDevice> addSellerPayment(
+    String id,
+    SellerPayment payment,
+  ) => Future.error(const NeedsInternet(kNeedsInternetClosingPayment));
+}
+
+Future<void> _pumpList(
+  WidgetTester tester,
+  InMemorySecondHandStore stock,
+) async {
+  tester.view.physicalSize = const Size(600, 1600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  addTearDown(stock.dispose);
+  await tester.pumpWidget(
+    ChangeNotifierProvider<SecondHandRepository>.value(
+      value: stock,
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: OwedToSellersScreen()),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -184,5 +218,45 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('owed-sellers-none')), findsOneWidget);
+  });
+
+  testWidgets('Pay on a phone in the list records a payment there', (
+    tester,
+  ) async {
+    final stock = InMemorySecondHandStore(seed: [_owing()]);
+    await _pumpList(tester, stock);
+    await tester.tap(find.byKey(const Key('owed-pay-sh-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pay-seller-amount')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('pay-seller-amount')), '500');
+    await tester.tap(find.byKey(const Key('pay-seller-save')));
+    await tester.pumpAndSettle();
+    expect(stock.byId('sh-1')!.owedToSeller, 1500);
+    expect(find.text('Paid to the seller'), findsOneWidget);
+  });
+
+  testWidgets('without internet, paying off the seller says why', (
+    tester,
+  ) async {
+    final stock = _NoInternetStore(seed: [_owing()]);
+    await _pumpList(tester, stock);
+    await tester.tap(find.byKey(const Key('owed-pay-sh-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay-seller-save')));
+    await tester.pumpAndSettle();
+    expect(find.text(kNeedsInternetClosingPayment), findsOneWidget);
+    expect(stock.byId('sh-1')!.owedToSeller, 2000);
+  });
+
+  testWidgets('a seller with a number has a Call button; without, none', (
+    tester,
+  ) async {
+    await _pumpList(tester, InMemorySecondHandStore(seed: [_owing()]));
+    expect(find.byTooltip('Call'), findsOneWidget);
+    await _pumpList(
+      tester,
+      InMemorySecondHandStore(seed: [_owing().copyWith(sellerPhone: '')]),
+    );
+    expect(find.byTooltip('Call'), findsNothing);
   });
 }

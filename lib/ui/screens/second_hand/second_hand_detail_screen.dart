@@ -46,6 +46,7 @@ import '../../theme/forest.dart';
 import 'second_hand_form_sheet.dart';
 import '../service/intake_parts.dart' show conditionLabel;
 import 'send_stock_to_repair.dart';
+import 'pay_seller.dart';
 import '../../widgets/issue_picker.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/service/order_validation.dart';
@@ -459,8 +460,8 @@ class _MoneyCard extends StatelessWidget {
   }
 }
 
-/// The red line of a part-paid purchase: what the seller is still owed. The
-/// button that pays it is in More.
+/// The red line of a part-paid purchase: what the seller is still owed.
+/// Tapping it opens the same Pay seller sheet as More > Pay seller.
 class _OwedLine extends StatelessWidget {
   const _OwedLine({required this.device});
 
@@ -469,14 +470,24 @@ class _OwedLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (device.owedToSeller <= 0) return const SizedBox.shrink();
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: Text(
-        context.l10n.owedToSellerLine(rupees(device.owedToSeller)),
-        key: const Key('owed-to-seller'),
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.error,
-          fontWeight: FontWeight.w700,
+    final color = Theme.of(context).colorScheme.error;
+    return InkWell(
+      key: const Key('owed-to-seller-pay'),
+      onTap: () => paySeller(context, device),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Flexible(
+              child: Text(
+                context.l10n.owedToSellerLine(rupees(device.owedToSeller)),
+                key: const Key('owed-to-seller'),
+                style: TextStyle(color: color, fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(SolarIconsOutline.altArrowRight, size: 18, color: color),
+          ],
         ),
       ),
     );
@@ -550,7 +561,7 @@ class _Actions extends StatelessWidget {
             key: 'pay-seller',
             icon: SolarIconsOutline.banknote,
             label: l10n.paySeller,
-            onTap: () => _paySeller(context, repo),
+            onTap: () => _paySeller(context),
           ),
         if (!device.isSold) ...[
           if (!device.isBeingRepaired)
@@ -696,26 +707,8 @@ class _Actions extends StatelessWidget {
     }, context.l10n.backOnTheShelf);
   }
 
-  Future<void> _paySeller(
-    BuildContext context,
-    SecondHandRepository repo,
-  ) async {
-    final paid = await showInputSheet<(num, String)>(
-      context: context,
-      builder: (_) => _PaySellerSheet(owed: device.owedToSeller),
-    );
-    if (paid == null || !context.mounted) return;
-    final (amount, method) = paid;
-    // Added to the record as it stands now, not to the copy on this screen.
-    await _run(
-      context,
-      () => repo.addSellerPayment(
-        device.id,
-        SellerPayment(amount: amount, method: method, at: DateTime.now()),
-      ),
-      context.l10n.paidSeller,
-    );
-  }
+  /// The same sheet and checks as the Owed to sellers page (pay_seller.dart).
+  Future<void> _paySeller(BuildContext context) => paySeller(context, device);
 
   Future<void> _markSold(
     BuildContext context,
@@ -1400,85 +1393,6 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
           onPressed: _save,
           icon: const Icon(SolarIconsOutline.checkCircle),
           label: Text(l10n.repairDoneSave),
-        ),
-      ],
-    );
-  }
-}
-
-/// Pay the seller what is left, or part of it.
-class _PaySellerSheet extends StatefulWidget {
-  const _PaySellerSheet({required this.owed});
-
-  final num owed;
-
-  @override
-  State<_PaySellerSheet> createState() => _PaySellerSheetState();
-}
-
-class _PaySellerSheetState extends State<_PaySellerSheet> {
-  late final _amount = TextEditingController(
-    text: formatIndianNumber(widget.owed),
-  );
-  String _method = 'Cash';
-  String? _error;
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return InputSheet(
-      title: Text(l10n.paySellerTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            key: const Key('pay-seller-amount'),
-            controller: _amount,
-            keyboardType: moneyKeyboard,
-            inputFormatters: moneyInput(),
-            onChanged: (_) => setState(() => _error = null),
-            decoration: InputDecoration(
-              label: FieldLabel(l10n.amount, required: true),
-              prefixIcon: const Icon(Icons.currency_rupee, size: 20),
-              errorText: _error,
-              helperText: l10n.owedToSellerLine(rupees(widget.owed)),
-            ),
-          ),
-          const SizedBox(height: 10),
-          ChoiceRow<String>(
-            values: const ['Cash', 'UPI'],
-            selected: _method,
-            labelOf: (m) => shopValue(context, m),
-            onPicked: (m) => setState(() => _method = m),
-          ),
-        ],
-      ),
-      actions: [
-        FilledButton.icon(
-          key: const Key('pay-seller-save'),
-          onPressed: () {
-            final amount = asAmount(_amount.text);
-            if (amount <= 0) {
-              setState(() => _error = l10n.amountNeeded);
-              return;
-            }
-            if (amount > widget.owed) {
-              setState(
-                () => _error = l10n.paySellerTooMuch(rupees(widget.owed)),
-              );
-              return;
-            }
-            Navigator.of(context).pop((amount, _method));
-          },
-          icon: const Icon(SolarIconsOutline.banknote),
-          label: Text(l10n.paySeller),
         ),
       ],
     );
