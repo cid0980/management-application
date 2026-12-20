@@ -88,7 +88,7 @@ Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
 | Seller name, phone, address, ID text | `sellerName`, `sellerPhone`, `sellerAddress`, `sellerIdProof` | details, declaration, seller's customer record (`idType`, `idNumber`, `idDetails`) | OK (C7: a picked seller brings their card details; an ID changed or emptied here, or with Edit, goes on their record as typed and the purchase no longer writes the old one back) |
 | Seller link | `sellerCustomerId` | customer page, details (opens the customer) | OK P4: a typed seller filed as a customer is linked back (`linkSeller`); P5 is the customer page's |
 | Seller second number | `sellerAltPhone` | details, customer record (`altPhone`) | OK P6: passed to `fileCustomer`, kept on a customer who has none |
-| ID card photos, seller photo, signature | same names | details, declaration | OK; card sides by camera or gallery (also the gallery button inside the camera); the seller photo is camera only (a live photo) |
+| ID card photos, seller photo, signature | same names | details, declaration | OK; card sides by camera or gallery (also the gallery button inside the camera); the seller photo is camera only (a live photo). A returning seller's card comes from their last purchase with both sides, else from their customer record's `idPhotos` (front, back) |
 | Extra IDs (up to 2) | `extraIds` | details | OK; one photo each, camera or gallery; several chosen from the gallery at the ID card fill front, back, then the extra IDs |
 | Photos added from the details page | `photos` | details | OK P1: into the first empty slot; photos past six kept by the form; count is photos, not slots |
 | Repair lines | `repairs` | details | OK P2: a list; a line from a job opens `/service/<job>`. P9: every linked job is costed and shown, not only the newest |
@@ -106,7 +106,7 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 |---|---|---|---|
 | Phone, name, second number, email, address | same names | customer page, list, pickers | OK |
 | ID type, number, details text | `idType`, `idNumber`, `idDetails` | customer page (Details, ID details, ID proof on file) | OK (C7: an edit saves a changed or emptied ID and details, from the customer page's Edit and every picker's Edit; the details can be typed with no scan; the customer page shows their own ID first under ID proof on file and every typed line; a phone keeps an edit on screen at once. An ID kind not in the list is kept as it was) |
-| ID card photos | `idPhotos` (list of photo addresses; several at once from the gallery or the camera) | customer page, under ID proof on file, beside the photos from phones they sold | OK (C3, C7: a photo still going up when Save is pressed goes onto the saved record). The card text can also be read from a gallery photo |
+| ID card photos | `idPhotos` (list of photo addresses; several at once from the gallery or the camera) | customer page, under ID proof on file, beside the photos from phones they sold; the purchase form's ID card when they sell a phone and no earlier purchase has one | OK (C3, C7: a photo still going up when Save is pressed goes onto the saved record). The card text can also be read from a gallery photo |
 | Hidden | `hidden` | lists | OK (C1: an edit keeps it; the number check counts hidden customers too, C2) |
 | Notes, wallet | `notes`, `walletBalance` | customer page | OK |
 | Their repairs, bills, enquiries | linked by id/phone | customer page | OK |

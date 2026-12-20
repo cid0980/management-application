@@ -589,6 +589,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// date), so nobody photographs the same card again.
   DateTime? _idFromEarlier;
 
+  /// The ID card photos came from the seller's customer record (no earlier
+  /// purchase had them).
+  bool _idFromCustomer = false;
+
   bool get _idPhotosComplete => _idCards.every((p) => p.trim().isNotEmpty);
 
   /// "ID checked" cannot stay ticked once a photo it stands on is gone.
@@ -1624,6 +1628,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _otherCosts.clear();
       _photos.fillRange(0, _photos.length, '');
       _idCards.fillRange(0, _idCards.length, '');
+      _idFromCustomer = false;
       _extraIds.clear();
       _sellerPhoto = '';
       _sellerCustomerId = null;
@@ -2167,6 +2172,7 @@ class _PurchaseFormState extends State<PurchaseForm>
               } else {
                 _idCards[i] = v;
                 _idFromEarlier = null;
+                _idFromCustomer = false;
                 _untickIdWithoutPhotos();
               }
             });
@@ -2300,19 +2306,41 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// A seller who has sold here before: their ID card photos from the last
   /// purchase are used again, rather than photographing the same card. A
-  /// purchase older than the live list is asked of the server.
+  /// purchase older than the live list is asked of the server. With no
+  /// earlier purchase that has them, the photos on their customer record are
+  /// used (front, then back).
   void _fillIdFromEarlier(Customer c) {
     if (_idCards.any((p) => p.isNotEmpty)) return;
     final repo = context.read<SecondHandRepository>();
-    if (_useIdFrom(c, repo.devices) || repo.liveSince == null) return;
+    if (_useIdFrom(c, repo.devices)) return;
+    if (repo.liveSince == null) {
+      _useIdFromCustomer(c);
+      return;
+    }
     repo
         .fetchOlder(sellerCustomerId: c.id, sellerPhone: c.phone)
         .then((older) {
           if (mounted && !_idCards.any((p) => p.isNotEmpty)) {
-            _useIdFrom(c, older);
+            if (!_useIdFrom(c, older)) _useIdFromCustomer(c);
           }
         })
-        .catchError((Object _) {});
+        .catchError((Object _) {
+          if (mounted && !_idCards.any((p) => p.isNotEmpty)) {
+            _useIdFromCustomer(c);
+          }
+        });
+  }
+
+  /// Fills the ID card from the photos on [c]'s customer record, in order
+  /// (front, back); false when the record has none.
+  bool _useIdFromCustomer(Customer c) {
+    final photos = c.idPhotos.where((p) => p.trim().isNotEmpty).toList();
+    if (photos.isEmpty) return false;
+    setState(() {
+      _fill(_idCards, photos);
+      _idFromCustomer = true;
+    });
+    return true;
   }
 
   /// Fills the ID card from [c]'s latest purchase among [devices] that has
@@ -3152,6 +3180,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       idPhotos:
           _askIdPhotos ||
               _idFromEarlier != null ||
+              _idFromCustomer ||
               _idCards.any((p) => p.isNotEmpty) ||
               _extraIds.isNotEmpty ||
               errors.containsKey('sellerIdVerified')
@@ -3172,6 +3201,15 @@ class _PurchaseFormState extends State<PurchaseForm>
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
+                if (_idFromEarlier == null && _idFromCustomer)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      context.l10n.phonesIdFromCustomer,
+                      key: const Key('idcard-from-customer'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
                 _PhotoGrid(
                   across: 3,
                   prefix: 'idcard',
@@ -3189,6 +3227,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                     setState(() {
                       _idCards[i] = v;
                       _idFromEarlier = null;
+                      _idFromCustomer = false;
                       _untickIdWithoutPhotos();
                     });
                     _recompute();
