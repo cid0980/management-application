@@ -366,11 +366,16 @@ void main() {
   });
 
   group('every quick action goes somewhere', () {
-    test('label and route for all four', () {
+    test('label and route for every one', () {
       for (final action in QuickAction.values) {
         expect(kQuickActionLabels[action], isNotNull);
         expect(kQuickActionRoutes[action], isNotNull);
       }
+    });
+
+    test('an expense is one of them, and belongs to Expenses', () {
+      expect(QuickAction.values, contains(QuickAction.expense));
+      expect(kQuickActionRoutes[QuickAction.expense], '/expenses');
     });
   });
 }

@@ -313,14 +313,16 @@ DayPart dayPartFor(DateTime now) {
   return DayPart.evening;
 }
 
-/// The four things staff start from, rather than hunting through the drawer.
-enum QuickAction { serviceOrder, purchase, sale, scan }
+/// The things staff start from, rather than hunting through the drawer.
+/// Expense is on Home's + too (owner, 2026-12-20).
+enum QuickAction { serviceOrder, purchase, sale, scan, expense }
 
 const Map<QuickAction, String> kQuickActionLabels = {
   QuickAction.serviceOrder: 'New service order',
   QuickAction.purchase: 'New purchase',
   QuickAction.sale: 'New sale',
   QuickAction.scan: 'Scan',
+  QuickAction.expense: 'New expense',
 };
 
 const Map<QuickAction, String> kQuickActionRoutes = {
@@ -328,6 +330,7 @@ const Map<QuickAction, String> kQuickActionRoutes = {
   QuickAction.purchase: '/inventory/second-hand',
   QuickAction.sale: '/sales',
   QuickAction.scan: '/scanner',
+  QuickAction.expense: '/expenses',
 };
 
 /// The query parameter a list screen reads to open on a given tab.

@@ -14,12 +14,14 @@ import '../widgets/press_dip.dart';
 
 /// THE + ABOVE THE BAR, AT THE RIGHT (owner's own drawing, 2026-12-15)
 ///
-/// Tap it and the four counter jobs spring out on a quarter circle, up and
+/// Tap it and the five counter jobs spring out on a quarter circle, up and
 /// to the left:
-/// Enquiry, New repair, New sale (lime, the main one) and Buy phone. Or press
-/// and slide straight onto one: it grows, its name shows above, and letting
-/// go opens it. Letting go anywhere else closes the menu. The + turns into
-/// an x while it is open.
+/// Enquiry, New repair, New sale (the main one, in the middle), Buy phone and
+/// Expense. Each has its name beside it, on the outside of the arc, the whole
+/// time the menu is open (owner, 2026-12-20: icons alone were guesswork).
+/// Tap a job or its name. Or press and slide straight onto one: it grows, its
+/// name turns dark, and letting go opens it. Letting go anywhere else closes
+/// the menu. The + turns into an x while it is open.
 ///
 /// On a list page the + skips the menu and opens that page's own form
 /// straight away ([direct]): Mobiles buys a phone, Repairs starts a job,
@@ -51,14 +53,30 @@ class _DialAction {
   final void Function(BuildContext) run;
   final bool main;
 
-  Offset get offset {
+  /// From the middle of the + towards this job, one long.
+  Offset get _way {
     final a = deg * math.pi / 180;
-    return Offset(_radius * math.cos(a), -_radius * math.sin(a));
+    return Offset(math.cos(a), -math.sin(a));
   }
+
+  Offset get offset => _way * _radius;
+
+  /// Where its name is pinned: just past the button, on the outside of the
+  /// arc, so the names fan out and never sit on another button.
+  Offset get labelOffset => _way * (_radius + _button / 2 + 6);
+
+  /// Which point of the name sits on [labelOffset], as a share of its size:
+  /// straight up is its bottom middle, straight left its right middle.
+  Offset get labelPull => Offset((1 - _way.dx) / 2, (1 - _way.dy) / 2);
 }
 
-const double _radius = 132;
+/// Five buttons on the quarter circle stand 68 apart at this size.
+const double _radius = 176;
 const double _button = 50;
+
+/// A name is at most this wide; a longer one (Tamil, big letters) shrinks.
+/// Any wider and the two top names could touch.
+const double _labelWidth = 84;
 
 /// The + is this big, and the shell leaves this much room for it.
 const double kActionButtonSize = 56;
@@ -72,14 +90,19 @@ final List<_DialAction> _actions = [
   _DialAction('home-enquiry', SolarIconsOutline.chatRoundDots, 180, (c) {
     openEnquirySheet(c);
   }),
-  _DialAction('home-new-repair', SolarIconsOutline.sledgehammer, 150, (c) {
+  _DialAction('home-new-repair', SolarIconsOutline.sledgehammer, 157.5, (c) {
     startQuickAction(c, QuickAction.serviceOrder);
   }),
-  _DialAction('home-new-sale', SolarIconsOutline.bag4, 120, (c) {
+  _DialAction('home-new-sale', SolarIconsOutline.bag4, 135, (c) {
     startQuickAction(c, QuickAction.sale);
   }, main: true),
-  _DialAction('home-buy-phone', SolarIconsOutline.handMoney, 90, (c) {
+  _DialAction('home-buy-phone', SolarIconsOutline.handMoney, 112.5, (c) {
     startQuickAction(c, QuickAction.purchase);
+  }),
+  // Anyone can add an expense (the Expenses page's own Add has no role
+  // check), so no role check here either.
+  _DialAction('home-expense', SolarIconsOutline.banknote, 90, (c) {
+    startQuickAction(c, QuickAction.expense);
   }),
 ];
 
@@ -89,6 +112,7 @@ String _label(BuildContext context, _DialAction a) {
     'home-enquiry' => l10n.homeEnquiry,
     'home-new-repair' => l10n.homeNewRepair,
     'home-new-sale' => l10n.newSale,
+    'home-expense' => l10n.navDialExpense,
     _ => l10n.homeBuyPhone,
   };
 }
@@ -162,7 +186,7 @@ class _ActionDialState extends State<ActionDial>
 
   int? _hit(Offset global) {
     final c = _centre();
-    // Nothing overlaps: the buttons stand 68 apart on the arc.
+    // Nothing overlaps: the buttons stand 68 apart on the arc ([_radius]).
     for (final (i, a) in _actions.indexed) {
       if ((global - (c + a.offset)).distance < 34) return i;
     }
@@ -270,29 +294,26 @@ class _ActionDialState extends State<ActionDial>
                   ),
                 ),
               ),
-            // The name of the one under the finger, above the arc.
-            if (_hover != null)
-              Positioned(
-                left: 0,
-                right: 0,
-                top: c.dy - _radius - 74,
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Forest.forest900,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      _label(context, _actions[_hover!]),
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Forest.onForest,
-                        decoration: TextDecoration.none,
+            // Every job's name, beside it, the whole time the menu is open;
+            // the one under a sliding finger turns dark. Kept on the screen
+            // on a narrow phone.
+            for (final (i, a) in _actions.indexed)
+              Positioned.fill(
+                child: CustomSingleChildLayout(
+                  delegate: _LabelSpot(
+                    anchor: c + a.labelOffset * spring,
+                    pull: a.labelPull,
+                  ),
+                  child: Opacity(
+                    opacity: t.clamp(0.0, 1.0),
+                    child: ExcludeSemantics(
+                      child: GestureDetector(
+                        key: Key('${a.key}-label'),
+                        onTap: () => _pick(a),
+                        child: _DialLabel(
+                          text: _label(context, a),
+                          dark: _hover == i,
+                        ),
                       ),
                     ),
                   ),
@@ -355,12 +376,86 @@ class _ActionDialState extends State<ActionDial>
       child: Semantics(
         button: true,
         expanded: _open,
-        label: l10n.homeStartNew,
+        label: l10n.navStartNew,
         onTap: _open ? _hide : _show,
         excludeSemantics: true,
         child: KeyedSubtree(
           key: const Key('home-actions'),
-          child: _FabFace(turn: 0, tooltip: l10n.homeStartNew),
+          child: _FabFace(turn: 0, tooltip: l10n.navStartNew),
+        ),
+      ),
+    );
+  }
+}
+
+/// Where a job's name goes: [pull] of its size on [anchor], then moved in
+/// just enough to stay on the screen.
+class _LabelSpot extends SingleChildLayoutDelegate {
+  _LabelSpot({required this.anchor, required this.pull});
+
+  final Offset anchor;
+  final Offset pull;
+
+  static const double _edge = 8;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(
+        maxWidth: math.min(_labelWidth, constraints.maxWidth),
+        maxHeight: math.min(40.0, constraints.maxHeight),
+      );
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final x = anchor.dx - childSize.width * pull.dx;
+    final y = anchor.dy - childSize.height * pull.dy;
+    return Offset(
+      x.clamp(_edge, math.max(_edge, size.width - _edge - childSize.width)),
+      y.clamp(_edge, math.max(_edge, size.height - _edge - childSize.height)),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_LabelSpot oldDelegate) =>
+      oldDelegate.anchor != anchor || oldDelegate.pull != pull;
+}
+
+/// A job's name on the open menu: a small white tag, dark while a sliding
+/// finger is on its button.
+class _DialLabel extends StatelessWidget {
+  const _DialLabel({required this.text, required this.dark});
+
+  final String text;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: dark ? Forest.forest900 : Forest.surface,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x24000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      // One line; a long name shrinks rather than running off the phone.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: dark ? Forest.onForest : Forest.forest900,
+            decoration: TextDecoration.none,
+          ),
         ),
       ),
     );

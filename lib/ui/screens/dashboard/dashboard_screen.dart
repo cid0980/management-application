@@ -45,6 +45,7 @@ import '../../../l10n/value_labels.dart';
 import '../../widgets/barcode_scan.dart';
 import '../search/search_screen.dart' show SearchResults;
 import '../enquiries/enquiry_form_sheet.dart';
+import '../expenses/expense_form_sheet.dart' show openExpenseSheet;
 import '../sales/sale_form_sheet.dart';
 import '../second_hand/second_hand_form_sheet.dart';
 import '../service/service_form_sheet.dart';
@@ -58,7 +59,7 @@ import '../../tour/app_tour.dart';
 /// attendance, the repairs that need somebody now (late, due today), the
 /// phones ready for pickup and the people to ring back today — swipe a row
 /// right to call, left for WhatsApp — and one card of everything else on the
-/// board. The four counter jobs live in the + in the middle of the dock.
+/// board. The counter jobs live in the + above the dock.
 ///
 /// **A count that could not be read says so.** It does not show a zero, and
 /// it does not vanish — see `board.dart`, where that rule lives and is tested.
@@ -927,6 +928,7 @@ Future<void> startQuickAction(BuildContext context, QuickAction action) =>
       QuickAction.sale => openSaleSheet(context),
       QuickAction.serviceOrder => openServiceSheet(context),
       QuickAction.purchase => openPurchaseSheet(context),
+      QuickAction.expense => openExpenseSheet(context),
       QuickAction.scan => Future.sync(
         () => openPage(context, kQuickActionRoutes[QuickAction.scan]!),
       ),
