@@ -739,6 +739,47 @@ void main() {
       expect(keys(), TextInputType.phone);
     });
 
+    testWidgets('Walk-in in the customer box: a card with Change, and the '
+        'box comes back', (tester) async {
+      await pumpSales(tester, const SaleForm());
+      final walkIn = find.byKey(const Key('sale-walk-in'));
+      await reveal(tester, walkIn);
+      await tester.ensureVisible(walkIn);
+      await tester.tap(walkIn);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-walk-in-card')), findsOneWidget);
+      expect(find.byKey(const Key('sale-customerSearch')), findsNothing);
+      await tester.tap(find.byKey(const Key('sale-customer-change')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-walk-in-card')), findsNothing);
+      expect(find.byKey(const Key('sale-customerSearch')), findsOneWidget);
+    });
+
+    testWidgets('a walk-in bill with a second-hand phone is not completed', (
+      tester,
+    ) async {
+      final h = await pumpSales(tester, const SaleForm());
+      final walkIn = find.byKey(const Key('sale-walk-in'));
+      await reveal(tester, walkIn);
+      await tester.ensureVisible(walkIn);
+      await tester.tap(walkIn);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.where((s) => s.completed), isEmpty);
+      expect(find.byKey(const Key('sale-walk-in-card')), findsOneWidget);
+    });
+
     testWidgets('a picked customer can be changed for another', (tester) async {
       await pumpSales(tester, const SaleForm());
       await addCustomer(tester, 'sale', phone: '9876543210');
