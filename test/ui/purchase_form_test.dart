@@ -1239,6 +1239,59 @@ void main() {
       );
     });
 
+    testWidgets('no earlier sale with ID photos: the ones on their customer '
+        'record are used', (tester) async {
+      await pumpForm(tester);
+      await lastCustomers.save(
+        lastCustomers
+            .byId('c-ramesh')!
+            .copyWith(idPhotos: const ['photo://rec-front', 'photo://rec-back']),
+      );
+      await tester.pumpAndSettle();
+      await pickSeller(tester, 'rames', 'c-ramesh');
+      await tester.tap(find.byKey(const Key('step-5')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('idcard-from-customer')), findsOneWidget);
+      expect(find.byKey(const Key('idcard-from-earlier')), findsNothing);
+      // Both sides are there, so the tick goes on with one tap.
+      await tapKey(tester, 'declaration-id-checked');
+      expect(
+        find.text('Add both sides of the ID card first, then tick'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('an earlier sale\'s ID photos come before the customer '
+        'record\'s', (tester) async {
+      await pumpForm(
+        tester,
+        seed: [
+          SecondHandDevice(
+            id: 'old',
+            brand: 'Vivo',
+            model: 'Y21',
+            status: 'Sold',
+            sellerCustomerId: 'c-ramesh',
+            sellerName: 'Ramesh K',
+            sellerPhone: '9876543210',
+            idCardPhotos: const ['photo://id-front', 'photo://id-back'],
+            purchasedAt: DateTime(2026, 10, 2),
+          ),
+        ],
+      );
+      await lastCustomers.save(
+        lastCustomers
+            .byId('c-ramesh')!
+            .copyWith(idPhotos: const ['photo://rec-front', 'photo://rec-back']),
+      );
+      await tester.pumpAndSettle();
+      await pickSeller(tester, 'rames', 'c-ramesh');
+      await tester.tap(find.byKey(const Key('step-5')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('idcard-from-earlier')), findsOneWidget);
+      expect(find.byKey(const Key('idcard-from-customer')), findsNothing);
+    });
+
     testWidgets('untouched, nothing is claimed but the signature', (
       tester,
     ) async {

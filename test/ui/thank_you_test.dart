@@ -130,4 +130,41 @@ void main() {
     await tester.pumpAndSettle();
     await without;
   });
+
+  testWidgets('an extra button (Print declaration after a purchase) sits '
+      'beside the message and does not close the sheet', (tester) async {
+    late BuildContext ctx;
+    var printed = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const Scaffold(body: SizedBox());
+          },
+        ),
+      ),
+    );
+    final done = offerThankYou(
+      ctx,
+      phone: '98765 43210',
+      message: 'Thank you, Ravi',
+      extraAction: OutlinedButton(
+        key: const Key('extra'),
+        onPressed: () => printed++,
+        child: const Text('Print declaration'),
+      ),
+      open: (_, _) async {},
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('extra')));
+    await tester.pumpAndSettle();
+    expect(printed, 1);
+    expect(find.text('Thank you, Ravi'), findsOneWidget);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    await done;
+  });
 }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/issue_picker.dart';
 
+import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/inventory/stock_repair.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
@@ -33,15 +35,23 @@ class StockRepairRequest {
 /// Taps only: what is wrong (the shop's complaint list), who fixes it, and
 /// by when. The phone becomes a job in Repairs, where the technician is told
 /// and the checklist is ticked like any other job.
+///
+/// Given the phone, what was found wrong when it was bought (the Condition
+/// step's faults that are on the shop's complaint list, or bought dead)
+/// starts ticked, so it is not ticked a second time.
 class SendToRepairSheet extends StatefulWidget {
-  const SendToRepairSheet({super.key});
+  const SendToRepairSheet({super.key, this.device});
+
+  final SecondHandDevice? device;
 
   @override
   State<SendToRepairSheet> createState() => _SendToRepairSheetState();
 }
 
 class _SendToRepairSheetState extends State<SendToRepairSheet> {
-  var _picked = <String>[];
+  late var _picked = widget.device == null
+      ? <String>[]
+      : complaintsFromPurchase(widget.device!);
   // Whoever is signed in, until somebody else is picked.
   late String _techUid = signedInPerson(context).uid;
   late String _tech = signedInPerson(context).name;

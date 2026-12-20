@@ -51,6 +51,7 @@ import '../../../domain/customers/customer.dart';
 import '../../../domain/inventory/condition_grade.dart';
 import '../../../domain/inventory/imei.dart';
 import '../../../domain/inventory/purchase_costing.dart';
+import '../../../domain/inventory/price_suggestion.dart';
 import '../../../domain/inventory/purchase_validation.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/labels/intake_prefill.dart';
@@ -74,6 +75,7 @@ import '../../widgets/print_errors.dart';
 import '../../widgets/imei_scan.dart';
 import '../../widgets/imei_scan_card.dart';
 import 'send_stock_to_repair.dart';
+import 'print_declaration.dart';
 import 'locked_phone.dart';
 import '../service/intake_parts.dart';
 import '../service/laptop_check.dart';
@@ -231,6 +233,9 @@ Future<SecondHandDevice?> openPurchaseSheet(
     } on ProviderNotFoundException {
       shop = '';
     }
+    // The declaration can be printed from here too, the same paper as the
+    // phone's page; only once it is complete (signed, with an ID), since a
+    // message about what is missing would be hidden under this sheet.
     await offerThankYou(
       context,
       phone: bought.sellerPhone,
@@ -239,6 +244,14 @@ Future<SecondHandDevice?> openPurchaseSheet(
         bought.title,
         rupees(bought.paidToSeller),
       ),
+      extraAction: validateDeclaration(bought).isValid
+          ? OutlinedButton.icon(
+              key: const Key('purchase-print-declaration'),
+              onPressed: () => printPurchaseDeclaration(context, bought),
+              icon: const Icon(SolarIconsOutline.printer),
+              label: Text(context.l10n.printDeclaration),
+            )
+          : null,
     );
   }
   return last;
@@ -576,6 +589,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// date), so nobody photographs the same card again.
   DateTime? _idFromEarlier;
 
+  /// The ID card photos came from the seller's customer record (no earlier
+  /// purchase had them).
+  bool _idFromCustomer = false;
+
   bool get _idPhotosComplete => _idCards.every((p) => p.trim().isNotEmpty);
 
   /// "ID checked" cannot stay ticked once a photo it stands on is gone.
@@ -693,11 +710,36 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// Shows [step], opening its fold if one of its folded fields is wrong.
   void _goTo(int step, {Iterable<String> problems = const []}) {
+    if (step == _kPrice) _suggestAskingPrice();
     setState(() {
       _step = step;
       _visited.add(step);
       if (problems.any(_folded.contains)) _open.add(step);
     });
+  }
+
+  /// The selling price the form itself put in the box, so a price the
+  /// person typed is never written over.
+  String? _suggestedAsking;
+
+  /// A new purchase reaching the Money step with no selling price: the
+  /// average this brand and model sold for before (the price history line's
+  /// figure), as a starting point. The box stays required.
+  void _suggestAskingPrice() {
+    if (widget.existing != null) return;
+    final box = _c['askingPrice']!;
+    final fill = askingPriceToFill(
+      current: box.text,
+      lastSuggested: _suggestedAsking,
+      suggestion: suggestedSellingPrice(
+        context.read<SecondHandRepository>().devices,
+        brand: _c['brand']!.text,
+        model: _c['model']!.text,
+      ),
+    );
+    if (fill == null) return;
+    box.text = fill;
+    _suggestedAsking = fill.isEmpty ? null : fill;
   }
 
   /// Steps opened at least once: only these can show a tick (#36).
@@ -1586,6 +1628,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _otherCosts.clear();
       _photos.fillRange(0, _photos.length, '');
       _idCards.fillRange(0, _idCards.length, '');
+      _idFromCustomer = false;
       _extraIds.clear();
       _sellerPhoto = '';
       _sellerCustomerId = null;
@@ -1593,6 +1636,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       _idVerified = false;
       _agreedAt = null;
       _sendToBench = false;
+      _suggestedAsking = null;
       _purchasedAt = _today();
       _step = _kSeller;
       _resumed = false;
@@ -2129,6 +2173,7 @@ class _PurchaseFormState extends State<PurchaseForm>
               } else {
                 _idCards[i] = v;
                 _idFromEarlier = null;
+                _idFromCustomer = false;
                 _untickIdWithoutPhotos();
               }
             });
@@ -2262,19 +2307,41 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// A seller who has sold here before: their ID card photos from the last
   /// purchase are used again, rather than photographing the same card. A
-  /// purchase older than the live list is asked of the server.
+  /// purchase older than the live list is asked of the server. With no
+  /// earlier purchase that has them, the photos on their customer record are
+  /// used (front, then back).
   void _fillIdFromEarlier(Customer c) {
     if (_idCards.any((p) => p.isNotEmpty)) return;
     final repo = context.read<SecondHandRepository>();
-    if (_useIdFrom(c, repo.devices) || repo.liveSince == null) return;
+    if (_useIdFrom(c, repo.devices)) return;
+    if (repo.liveSince == null) {
+      _useIdFromCustomer(c);
+      return;
+    }
     repo
         .fetchOlder(sellerCustomerId: c.id, sellerPhone: c.phone)
         .then((older) {
           if (mounted && !_idCards.any((p) => p.isNotEmpty)) {
-            _useIdFrom(c, older);
+            if (!_useIdFrom(c, older)) _useIdFromCustomer(c);
           }
         })
-        .catchError((Object _) {});
+        .catchError((Object _) {
+          if (mounted && !_idCards.any((p) => p.isNotEmpty)) {
+            _useIdFromCustomer(c);
+          }
+        });
+  }
+
+  /// Fills the ID card from the photos on [c]'s customer record, in order
+  /// (front, back); false when the record has none.
+  bool _useIdFromCustomer(Customer c) {
+    final photos = c.idPhotos.where((p) => p.trim().isNotEmpty).toList();
+    if (photos.isEmpty) return false;
+    setState(() {
+      _fill(_idCards, photos);
+      _idFromCustomer = true;
+    });
+    return true;
   }
 
   /// Fills the ID card from [c]'s latest purchase among [devices] that has
@@ -2924,6 +2991,22 @@ class _PurchaseFormState extends State<PurchaseForm>
             () => _settings.addOption(OptionKind.suppliers, v),
           ),
         ),
+        // Out of the fold, so it is seen on the Money step.
+        // Already on the bench: its job is in Repairs, not a switch here.
+        if (widget.existing?.isBeingRepaired != true) ...[
+          const SizedBox(height: 8),
+          _HelpSwitch(
+            value: _sendToBench,
+            title: context.l10n.stillOnTheBench,
+            // Turned on, it says what comes next (owner, 2026-12-15).
+            note: _sendToBench ? context.l10n.benchNext : null,
+            help: context.l10n.helpBench,
+            onChanged: (v) {
+              setState(() => _sendToBench = v);
+              _recompute();
+            },
+          ),
+        ],
       ]),
       _MoreDetails(
         step: _kPrice,
@@ -2980,20 +3063,6 @@ class _PurchaseFormState extends State<PurchaseForm>
               label: Text(context.l10n.addARepair),
             ),
           ),
-          const SizedBox(height: 8),
-          // Already on the bench: its job is in Repairs, not a switch here.
-          if (widget.existing?.isBeingRepaired != true)
-            _HelpSwitch(
-              value: _sendToBench,
-              title: context.l10n.stillOnTheBench,
-              // Turned on, it says what comes next (owner, 2026-12-15).
-              note: _sendToBench ? context.l10n.benchNext : null,
-              help: context.l10n.helpBench,
-              onChanged: (v) {
-                setState(() => _sendToBench = v);
-                _recompute();
-              },
-            ),
         ],
       ),
       if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
@@ -3112,6 +3181,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       idPhotos:
           _askIdPhotos ||
               _idFromEarlier != null ||
+              _idFromCustomer ||
               _idCards.any((p) => p.isNotEmpty) ||
               _extraIds.isNotEmpty ||
               errors.containsKey('sellerIdVerified')
@@ -3132,6 +3202,15 @@ class _PurchaseFormState extends State<PurchaseForm>
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
+                if (_idFromEarlier == null && _idFromCustomer)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      context.l10n.phonesIdFromCustomer,
+                      key: const Key('idcard-from-customer'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
                 _PhotoGrid(
                   across: 3,
                   prefix: 'idcard',
@@ -3149,6 +3228,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                     setState(() {
                       _idCards[i] = v;
                       _idFromEarlier = null;
+                      _idFromCustomer = false;
                       _untickIdWithoutPhotos();
                     });
                     _recompute();

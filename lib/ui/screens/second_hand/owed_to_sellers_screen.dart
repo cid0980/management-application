@@ -10,14 +10,18 @@ import '../../../domain/common/money.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/search.dart';
 import '../../../domain/inventory/seller_dues.dart';
+import '../../../domain/common/contact_links.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/contact_buttons.dart' show openContactLink;
 import '../../widgets/shop_ui.dart';
+import 'pay_seller.dart';
 
 /// OWED TO SELLERS
 ///
 /// Phones bought with an advance and not yet paid for, by seller: how much
-/// is still owed, and which phone it is for. Tap a phone to open it, where
-/// "Pay seller" records a payment (money out on its day).
+/// is still owed, and which phone it is for. "Pay seller" on a phone records
+/// a payment (money out on its day) with the same sheet as the phone's page;
+/// tap the phone to open it.
 class OwedToSellersScreen extends StatefulWidget {
   const OwedToSellersScreen({super.key});
 
@@ -114,6 +118,16 @@ class _OwedToSellersScreenState extends State<OwedToSellersScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(rupees(due.owed), style: theme.textTheme.titleSmall),
+                      // Ring the seller from here, with the app's one way of
+                      // opening the dialler.
+                      if (due.phone.isNotEmpty)
+                        IconButton(
+                          key: Key('owed-call-${due.key}'),
+                          tooltip: l10n.contactCall,
+                          onPressed: () =>
+                              openContactLink(context, callUri(due.phone)),
+                          icon: const Icon(SolarIconsOutline.phone),
+                        ),
                     ],
                   ),
                   if (due.phone.isNotEmpty && due.name.isNotEmpty)
@@ -142,7 +156,13 @@ class _OwedToSellersScreenState extends State<OwedToSellersScreen> {
                             formatDay((d.purchasedAt ?? d.createdAt)!),
                         ].join(' · '),
                       ),
-                      trailing: const Icon(SolarIconsOutline.altArrowRight),
+                      // Pay here, with the same sheet as the phone's page;
+                      // tap the row to open the phone.
+                      trailing: FilledButton.tonal(
+                        key: Key('owed-pay-${d.id}'),
+                        onPressed: () => paySeller(context, d),
+                        child: Text(l10n.paySeller),
+                      ),
                       onTap: () =>
                           context.push('/inventory/second-hand/${d.id}'),
                     ),
