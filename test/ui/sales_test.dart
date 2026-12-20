@@ -1287,8 +1287,8 @@ void main() {
       creditLeft: credit,
     );
 
-    testWidgets('a repair handed back with part unpaid is owed too, in its own '
-        'section', (tester) async {
+    testWidgets('a repair handed back with part unpaid is owed too, under '
+        'its own heading on the person\'s card', (tester) async {
       await pumpSales(
         tester,
         const DuePaymentsScreen(),
@@ -1296,13 +1296,13 @@ void main() {
       );
       expect(find.text('Nothing is owed'), findsNothing);
       expect(find.text('₹600 owed by 1 customer'), findsOneWidget);
-      expect(find.byKey(const Key('due-repairs-heading')), findsOneWidget);
+      expect(find.byKey(const Key('due-repairs-heading-c-1')), findsOneWidget);
       expect(find.byKey(const Key('repair-due-row-r1')), findsOneWidget);
       expect(find.text('RO-r1'), findsOneWidget);
     });
 
     testWidgets('one customer owing on a bill and a repair is one customer '
-        'with one total', (tester) async {
+        'with one total, on one card with a way to their page', (tester) async {
       await pumpSales(
         tester,
         const DuePaymentsScreen(),
@@ -1310,6 +1310,82 @@ void main() {
         repairs: [repairOwing('r1')],
       );
       expect(find.text('₹1,600 owed by 1 customer'), findsOneWidget);
+      final card = find.byKey(const Key('due-person-c-1'));
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('INV-20260304-001')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('RO-r1')),
+        findsOneWidget,
+      );
+      expect(find.text('₹1,600'), findsOneWidget);
+      expect(find.byKey(const Key('due-open-c-1')), findsOneWidget);
+    });
+
+    testWidgets('Collect on a person\'s card pays the oldest first, through '
+        'each bill and repair', (tester) async {
+      final h = await pumpSales(
+        tester,
+        // A message at the foot needs a Scaffold, as in the app.
+        const Scaffold(body: DuePaymentsScreen()),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        repairs: [repairOwing('r1')],
+        isAdmin: true,
+      );
+      await reveal(tester, find.byKey(const Key('due-collect-c-1')));
+      await tester.tap(find.byKey(const Key('due-collect-c-1')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('collect-all-amount')),
+        '1200',
+      );
+      await tester.tap(find.byKey(const Key('collect-all-confirm')));
+      await tester.pumpAndSettle();
+      // The bill and the repair are from the same day: the bill first.
+      expect(h.sales.byId('a')!.balanceDue, 0);
+      expect(find.textContaining('₹400 still owed'), findsOneWidget);
+    });
+
+    testWidgets('Collect is refused to staff with the bill page\'s words', (
+      tester,
+    ) async {
+      final h = await pumpSales(
+        tester,
+        // A message at the foot needs a Scaffold, as in the app.
+        const Scaffold(body: DuePaymentsScreen()),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+      );
+      await reveal(tester, find.byKey(const Key('due-collect-c-1')));
+      await tester.tap(find.byKey(const Key('due-collect-c-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Only an admin may collect a balance'), findsOneWidget);
+      expect(find.byKey(const Key('collect-all-amount')), findsNothing);
+      expect(h.sales.byId('a')!.balanceDue, 1000);
+    });
+
+    testWidgets('more than the person owes is refused in the sheet', (
+      tester,
+    ) async {
+      final h = await pumpSales(
+        tester,
+        // A message at the foot needs a Scaffold, as in the app.
+        const Scaffold(body: DuePaymentsScreen()),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        isAdmin: true,
+      );
+      await reveal(tester, find.byKey(const Key('due-collect-c-1')));
+      await tester.tap(find.byKey(const Key('due-collect-c-1')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('collect-all-amount')),
+        '5000',
+      );
+      await tester.tap(find.byKey(const Key('collect-all-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('collect-all-amount')), findsOneWidget);
+      expect(h.sales.byId('a')!.balanceDue, 1000);
     });
 
     testWidgets('a repair that is not owing is not listed: handed back in '

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../widgets/remove_record.dart';
 import '../../widgets/more_sheet.dart';
 import '../sales/sale_form_sheet.dart' show openSaleSheet;
+import '../sales/collect_dues.dart' show collectOldestFirst;
 import '../../../l10n/value_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -157,11 +158,31 @@ class CustomerDetailScreen extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 8),
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(
-                  context.l10n.customerOwesTotal(rupees(owed)),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.l10n.customerOwesTotal(rupees(owed)),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // One amount for all of it, oldest bills and repairs
+                    // first (admins only, as on each bill and repair).
+                    FilledButton.icon(
+                      key: const Key('customer-collect'),
+                      onPressed: () => collectOldestFirst(
+                        context,
+                        bills: records.history.bills,
+                        repairs: records.history.repairs,
+                      ),
+                      icon: const Icon(Icons.currency_rupee),
+                      label: Text(context.l10n.collect),
+                    ),
+                  ],
                 ),
               ),
             ),
