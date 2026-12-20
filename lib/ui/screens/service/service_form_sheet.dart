@@ -29,6 +29,7 @@ import '../../../domain/common/dates.dart';
 import '../../theme/form_look.dart';
 import '../../widgets/person_label.dart';
 import 'intake_parts.dart';
+import 'repair_print.dart';
 import 'laptop_check.dart';
 import 'service_list_screen.dart' show spacedPhone;
 import '../../../domain/devices/tac_registry.dart';
@@ -169,7 +170,18 @@ Future<ServiceOrder?> openServiceSheet(
     }
     repairDraftsTick.value++;
   }
-  return first ?? (result is ServiceOrder ? result : null);
+  final saved = result is SavedToPrint
+      ? result.saved
+      : result is ServiceOrder
+      ? result
+      : null;
+  // "Save & print": the job card, from the page the form was opened over —
+  // the form itself is gone. Not waited on: whoever opened the form carries
+  // on with the saved job meanwhile.
+  if (result is SavedToPrint) {
+    if (context.mounted) printRepairPaper(context, result.saved);
+  }
+  return first ?? saved;
 }
 
 /// Goes up when a repair form closes: the drafts line on Repairs reads again.
@@ -178,6 +190,14 @@ final repairDraftsTick = ValueNotifier<int>(0);
 /// What the form answers with when "Save & add another phone" was pressed.
 class AnotherPhone {
   const AnotherPhone(this.saved);
+
+  final ServiceOrder saved;
+}
+
+/// What the form answers with when "Save & print" was pressed: the saved
+/// job, whose job card is printed once the form has closed.
+class SavedToPrint {
+  const SavedToPrint(this.saved);
 
   final ServiceOrder saved;
 }
@@ -1154,14 +1174,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     );
 
     if (!mounted) return;
-    navigator.pop(another ? AnotherPhone(stored) : stored);
+    navigator.pop(
+      another
+          ? AnotherPhone(stored)
+          : print
+          ? SavedToPrint(stored)
+          : stored,
+    );
     messenger.showSnackBar(
       SnackBar(
         content: Text(
           another
               ? context.l10n.savedAddAnother(stored.orderNumber)
-              : print
-              ? context.l10n.savedJobCard(stored.orderNumber)
+              // The print sheet opens next (openServiceSheet): nothing is
+              // queued until Print is tapped there.
               : context.l10n.savedNamed(stored.orderNumber),
         ),
         // A new job: straight to its page (print, WhatsApp, status).

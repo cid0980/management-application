@@ -1,5 +1,4 @@
 import '../../widgets/person_label.dart';
-import '../../../domain/printing/print_look.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
@@ -53,6 +52,7 @@ import '../../../domain/service/service_order.dart';
 import 'hand_over_page.dart';
 import 'intake_parts.dart';
 import 'missing_details.dart';
+import 'repair_print.dart';
 import '../../../domain/service/intake_condition.dart';
 import 'technician_picker.dart';
 import 'service_form_sheet.dart';
@@ -64,10 +64,8 @@ import '../../../data/print_server.dart';
 import '../../../domain/labels/label_target.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/print_errors.dart';
-import '../../../data/printing/documents.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/settings/shop_settings.dart' show OptionKind;
-import '../../printing/print_sheet.dart';
 import '../../widgets/contact_buttons.dart';
 import '../ratings/rating_button.dart';
 import '../../widgets/margins.dart';
@@ -913,54 +911,9 @@ class _Actions extends StatelessWidget {
     );
   }
 
-  /// The job card, or the final bill once handed back.
-  void _print(BuildContext context) {
-    final result = validateJobCard(order);
-    if (!result.isValid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ruleText(context, result.errors.values.first))),
-      );
-      return;
-    }
-    final checklist = context
-        .read<SettingsRepository>()
-        .settings
-        .preDeliveryChecklist
-        .values;
-    showPrintSheet(
-      context,
-      paper: order.closed ? PrintDoc.finalBill : PrintDoc.jobCard,
-      title: order.closed
-          ? context.l10n.printFinalBillTitle
-          : context.l10n.printJobCardTitle,
-      fileName: order.closed
-          ? 'final-bill-${order.orderNumber}'
-          : 'job-card-${order.orderNumber}',
-      // The PIN or pattern is the customer's to share, so it is asked about,
-      // and off unless someone turns it on.
-      offerLockChoice: !order.closed,
-      // Every phone in the visit on one print: the job cards one after
-      // another, and the phones handed back on one bill.
-      build: (shop, includeLock) {
-        final visit = visitOf(order, context.read<ServiceRepository>().orders);
-        final handedBack = [
-          for (final o in visit)
-            if (o.closed) o,
-        ];
-        return order.closed
-            ? handedBack.length > 1
-                  ? buildVisitFinalBillPdf(orders: handedBack, shop: shop)
-                  : buildFinalBillPdf(order: order, shop: shop)
-            : buildJobCardPdf(
-                order: order,
-                shop: shop,
-                checklist: checklist,
-                includeLock: includeLock,
-                visit: visit,
-              );
-      },
-    );
-  }
+  /// The job card, or the final bill once handed back (repair_print.dart,
+  /// shared with the form's "Save & print").
+  void _print(BuildContext context) => printRepairPaper(context, order);
 
   /// A part from the shop's stock fitted on this job ([fitPartFromStock]):
   /// off the shelf, then onto the job at today's cost price. If the shelf is
