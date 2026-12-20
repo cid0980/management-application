@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'firestore_errors.dart';
 import 'offline_write.dart';
+import 'photo_slots.dart';
 import 'photo_queue.dart';
 import 'photo_uploader.dart';
 
@@ -147,8 +148,8 @@ class FirebasePhotoUploader implements PhotoUploader {
 
   /// A number taken from the counter whose upload then failed. The counter
   /// never goes down, so the next photo this month uses it rather than
-  /// spending another.
-  ({String month, int slot})? _unused;
+  /// spending another, one photo at a time (photo_slots.dart).
+  final _slots = PhotoSlotKeeper();
 
   /// The shop's monthly photo limit, read once a session rather than before
   /// every photo (one read and one wait less each time). Read again before
@@ -287,14 +288,8 @@ class FirebasePhotoUploader implements PhotoUploader {
 
   /// This month's next number, or the one a failed photo left unused.
   Future<int> _slotFor(String month) {
-    final kept = _unused;
-    return (kept != null && kept.month == month
-            ? Future.value(kept.slot)
-            : _reserveSlot(month))
-        .then((slot) {
-          _unused = (month: month, slot: slot);
-          return slot;
-        });
+    final kept = _slots.take(month);
+    return kept != null ? Future.value(kept) : _reserveSlot(month);
   }
 
   /// Puts [bytes] in the shop's storage under [slot] of [month] and returns
@@ -309,8 +304,8 @@ class FirebasePhotoUploader implements PhotoUploader {
   }) async {
     UploadTask? task;
     StreamSubscription<TaskSnapshot>? progress;
-    Future<String> go() async {
-      final number = await slot;
+    var timedOut = false;
+    Future<String> send(int number) async {
       onProgress?.call(PhotoStage.uploading, null);
       final path = 'shops/$shopId/photos/$month/$number.jpg';
       final upload = task = _storage
@@ -336,14 +331,26 @@ class FirebasePhotoUploader implements PhotoUploader {
         }
       }, onError: (Object _) {});
       await upload;
-      _unused = null;
       PhotoBytes.instance.remember('fs://$path', bytes);
       return 'fs://$path';
+    }
+
+    Future<String> go() async {
+      final number = await slot;
+      try {
+        return await send(number);
+      } catch (_) {
+        // Nothing was stored under this number, so the next photo may use
+        // it. Not after a time-out: that upload may still finish.
+        if (!timedOut) _slots.giveBack(month, number);
+        rethrow;
+      }
     }
 
     try {
       return await go().timeout(wait);
     } on TimeoutException {
+      timedOut = true;
       // Stopped, so it cannot finish later as well as being kept.
       try {
         await task?.cancel();
