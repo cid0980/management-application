@@ -34,6 +34,10 @@
 
 ## 1. Money
 
+- **A cost as big as the thing itself is asked about.** A repair or other
+  cost typed on an item that is as much as was paid for the item is nearly
+  always the price typed in the wrong box. Ask "Is this right?" before
+  keeping it (do not refuse it: a cheap dead phone can need a big repair).
 - **Never use floating point for money.** Store whole paise/cents (integers) or
   round every result to 2 decimals. `10.10 + 20.20` must equal `30.30`, not
   `30.299999999999997`, and the whole balance must be spendable.
@@ -416,6 +420,12 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   file in the tool's own layout: hundreds of changed lines hide the one real
   change from review, and order, comments or escapes can be lost. Insert the
   new entry as text, then check that the diff shows only it.
+- **A number handed out for storage goes to one upload at a time.** A
+  number kept for reuse (from a failed upload) is taken by the next upload
+  and is gone; it is kept again only when that upload failed outright, never
+  after a time-out (which may still land). Holding it "until the upload
+  finishes" hands it to a second upload started meanwhile, and the second
+  file is written over the first.
 
 ## 11. Background work, widgets and notifications
 
@@ -853,3 +863,5 @@ For **every bug** you fixed:
 | A repair form's "Save & print" never printed; it only changed the message to "queued to print" | §6 a button named for two things does both |
 | Finishing the last draft would have closed the new "what next" sheet instead of the drafts page: the page popped whatever was on top | §6 close your own page, not the top one |
 | A hand-over without internet wrote the price and costs, then failed on the full payment | §6 refuse what needs internet before writing anything |
+| Two photos sent at the same time were stored under one number, so a phone's front photo became the seller's ID card | §10 a number handed out for storage goes to one upload at a time |
+| A ₹25,000 repair was typed on a ₹25,000 phone and Reports showed a ₹20,000 loss on a ₹5,000 sale | §1 a cost as big as the thing itself is asked about |
