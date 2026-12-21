@@ -692,6 +692,8 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
           const SizedBox(height: 6),
           PickRow(
             keyPrefix: 'purchase-supplier',
+            // [typed] is who is picked, not a box: a find box of its own.
+            findBox: true,
             values: [
               if (_supplier.isNotEmpty && !names.contains(_supplier)) _supplier,
               ...names,
@@ -742,6 +744,8 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
             const SizedBox(height: 6),
             PickRow(
               keyPrefix: 'purchase-product',
+              // [typed] is what is picked, not a box: a find box of its own.
+              findBox: true,
               values: [if (isNew) _product, ...titles.keys],
               typed: _product,
               addLabel: (v) => l10n.addNamed('"$v"'),

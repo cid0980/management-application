@@ -870,3 +870,4 @@ For **every bug** you fixed:
 | Two photos sent at the same time were stored under one number, so a phone's front photo became the seller's ID card | §10 a number handed out for storage goes to one upload at a time |
 | A ₹25,000 repair was typed on a ₹25,000 phone and Reports showed a ₹20,000 loss on a ₹5,000 sale | §1 a cost as big as the thing itself is asked about |
 | A phone bought "turns on, shows nothing" went to Send to repair with "Display broken" not picked, and Repair done before resale started blank, so the same fault was picked two or three times | §6 never ask again what a linked record already knows (every step of one phone) |
+| Long sideways rows of choices (accessories, suppliers, outside people, categories, a new fault on a job) had no search: the one wanted was hard to find by scrolling | §6 the find box lives in the shared row (PickRow, ToggleRow, ChoiceRow), shown once a row is longer than 8, so every screen has it |

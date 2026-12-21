@@ -168,6 +168,10 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
     ];
     final onOutside = widget.onOutsidePicked;
     return ChoiceRow<String>(
+      // Staff and outside people grow with the shop: a find box over the
+      // row once it is long.
+      findBox: true,
+      findKey: const Key('technician-find'),
       values: values,
       selected: linked
           ? widget.uid

@@ -13,6 +13,7 @@ import '../theme/forest.dart';
 import '../theme/green_white.dart';
 import 'fact_icons.dart';
 import '../theme/form_look.dart';
+import '../theme/label_above_border.dart' show boxIcon;
 
 /// THE SHOP'S BUILDING BLOCKS
 ///
@@ -983,6 +984,103 @@ class RecordTitleCard extends StatelessWidget {
   }
 }
 
+/// A sideways row of more choices than this gets a find box over it, so a
+/// long list (brands, suppliers, the shop's issues) is typed into, not
+/// scrolled through (owner, 2026-12-21). Short fixed rows (Cash / UPI /
+/// Card, Yes / No) never have one.
+const int kFindOver = 8;
+
+/// [values] that hold [key] (already [normalizeOption]ed): those that start
+/// with it first, then those that have it anywhere. [labelOf] is the words
+/// shown for a value, when they are not the value itself (a built-in value
+/// in the phone's language): either one matching is enough.
+List<String> narrowChoices(
+  Iterable<String> values,
+  String key, {
+  String Function(String value)? labelOf,
+}) {
+  final starts = <String>[];
+  final inside = <String>[];
+  for (final v in values) {
+    final words = [
+      normalizeOption(v),
+      if (labelOf != null) normalizeOption(labelOf(v)),
+    ];
+    if (words.any((w) => w.startsWith(key))) {
+      starts.add(v);
+    } else if (words.any((w) => w.contains(key))) {
+      inside.add(v);
+    }
+  }
+  return [...starts, ...inside];
+}
+
+/// THE FIND BOX OVER A LONG ROW
+///
+/// A small box over a row of choices; what is typed in it narrows the row
+/// (any case, anywhere in the words). The row is built by [builder] with
+/// what is in the box and a way to empty it (after a pick, as the issues'
+/// find box does). Used by [PickRow], [ToggleRow] and [ChoiceRow] when the
+/// row is long, so every screen has it.
+class FindAbove extends StatefulWidget {
+  const FindAbove({super.key, required this.builder, this.boxKey});
+
+  final Widget Function(BuildContext context, String find, VoidCallback clear)
+  builder;
+
+  /// The box's key, for tests: `<prefix>-find`, like the issues' box.
+  final Key? boxKey;
+
+  @override
+  State<FindAbove> createState() => _FindAboveState();
+}
+
+class _FindAboveState extends State<FindAbove> {
+  final _find = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _find.addListener(_changed);
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _find.removeListener(_changed);
+    _find.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    if (mounted && _find.text.isNotEmpty) _find.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      TextField(
+        key: widget.boxKey,
+        controller: _find,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: context.l10n.faultsFindInList,
+          prefixIcon: boxIcon(
+            const Icon(SolarIconsOutline.magnifier, size: 20),
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      widget.builder(context, _find.text, _clear),
+    ],
+  );
+}
+
 /// THE PICK ROW
 ///
 /// The shop's own choices in one line under a text box, scrolled sideways —
@@ -1001,7 +1099,7 @@ class PickRow extends StatelessWidget {
     super.key,
     required this.values,
     required this.onPicked,
-    this.typed = '',
+    this.typed,
     this.keyPrefix,
     this.leadingOf,
     this.addLabel,
@@ -1009,7 +1107,14 @@ class PickRow extends StatelessWidget {
     this.similarWords = false,
     this.wrap = false,
     this.first,
+    this.findBox,
   });
+
+  /// A find box of the row's own over it, for a long list (more than
+  /// [kFindOver] choices). Left null, it is there when the caller has no box
+  /// of its own ([typed] not given). True: there too when [typed] is only
+  /// the picked value, not a box (a supplier, a lock). False: never.
+  final bool? findBox;
 
   /// An answer that is not on the list, before the choices ("Not sure").
   final Widget? first;
@@ -1028,7 +1133,11 @@ class PickRow extends StatelessWidget {
 
   /// "+ Add …" and "+ New" both go through the one check: a value that is
   /// close to one on the list asks first (fix prompt, after build 119).
-  Future<void> _add(BuildContext context, String? typedValue) async {
+  Future<void> _add(
+    BuildContext context,
+    String? typedValue, {
+    VoidCallback? clear,
+  }) async {
     final r = await askNewOption(
       context,
       existing: values,
@@ -1036,6 +1145,7 @@ class PickRow extends StatelessWidget {
       typed: typedValue,
     );
     if (r == null) return;
+    clear?.call();
     if (r.isNew) {
       onAdd!(r.value);
     } else {
@@ -1043,8 +1153,8 @@ class PickRow extends StatelessWidget {
     }
   }
 
-  /// What is in the box now.
-  final String typed;
+  /// What is in the box now (null: the row has no box over it).
+  final String? typed;
   final String? keyPrefix;
 
   /// A small mark before a choice — a colour's dot.
@@ -1054,29 +1164,52 @@ class PickRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final key = normalizeOption(typed);
+    if ((findBox ?? typed == null) && values.length > kFindOver) {
+      return FindAbove(
+        boxKey: keyPrefix == null ? null : Key('$keyPrefix-find'),
+        builder: (context, find, clear) =>
+            _row(context, find: find, clear: clear),
+      );
+    }
+    return _row(context);
+  }
+
+  /// The row, narrowed by [find] (its own find box) when that holds words.
+  Widget _row(BuildContext context, {String find = '', VoidCallback? clear}) {
+    final box = typed ?? '';
+    final key = normalizeOption(box);
     String? picked;
     for (final v in values) {
       if (normalizeOption(v) == key) picked = v;
     }
+    final found = normalizeOption(find);
     final List<String> shown;
-    if (key.isEmpty || picked != null) {
+    if (found.isNotEmpty) {
+      // The picked one stays in sight, whatever is being looked for.
+      shown = [
+        ?picked,
+        ...narrowChoices(
+          [
+            for (final v in values)
+              if (v != picked) v,
+          ],
+          found,
+          labelOf: (v) => shopValue(context, v),
+        ),
+      ];
+    } else if (key.isEmpty || picked != null) {
       shown = values;
     } else {
-      final starts = <String>[];
-      final inside = <String>[];
-      for (final v in values) {
-        final k = normalizeOption(v);
-        if (k.startsWith(key)) {
-          starts.add(v);
-        } else if (k.contains(key)) {
-          inside.add(v);
-        }
-      }
-      shown = [...starts, ...inside];
+      shown = narrowChoices(values, key);
     }
+    // What "+ Add …" would add: the find box's words, else the caller's box.
+    final adding = found.isNotEmpty ? find.trim() : box.trim();
+    final addKey = found.isNotEmpty ? found : key;
     final canAdd =
-        onAdd != null && addLabel != null && key.isNotEmpty && picked == null;
+        onAdd != null &&
+        addLabel != null &&
+        addKey.isNotEmpty &&
+        !values.any((v) => normalizeOption(v) == addKey);
     // A "+ New" chip at the end whenever "+ Add …" is not shown, so a new
     // model or colour can always be added from the form, with the box empty
     // or filled (fix prompt 108, B9; 113, A6).
@@ -1090,14 +1223,14 @@ class PickRow extends StatelessWidget {
         ? NewChip(
             key: prefix == null ? null : Key('new-$prefix'),
             label: context.l10n.pickNew,
-            onPressed: () => _add(context, null),
+            onPressed: () => _add(context, null, clear: clear),
           )
         : null;
     final addChip = canAdd
         ? NewChip(
             key: prefix == null ? null : Key('create-$prefix'),
-            label: addLabel!(typed.trim()),
-            onPressed: () => _add(context, typed.trim()),
+            label: addLabel!(adding),
+            onPressed: () => _add(context, adding, clear: clear),
           )
         : null;
     final chips = [
@@ -1117,7 +1250,10 @@ class PickRow extends StatelessWidget {
               : null,
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          onSelected: (_) => onPicked(v),
+          onSelected: (_) {
+            clear?.call();
+            onPicked(v);
+          },
         ),
     ];
     if (wrap) {
@@ -1173,12 +1309,18 @@ class ToggleRow extends StatelessWidget {
     required this.values,
     required this.picked,
     required this.onToggle,
-    this.typed = '',
+    this.typed,
     this.keyPrefix,
     this.onAdd,
     this.similarWords = true,
     this.wrap = false,
+    this.findBox,
   });
+
+  /// A find box of the row's own over it, for a long list (more than
+  /// [kFindOver] choices). Left null, it is there when the caller has no box
+  /// of its own ([typed] not given); false: never.
+  final bool? findBox;
 
   /// Every choice in sight on as many lines as it takes, "New" last (the
   /// boards: what was left with the phone, the issues).
@@ -1187,7 +1329,9 @@ class ToggleRow extends StatelessWidget {
   final List<String> values;
   final Set<String> picked;
   final void Function(String value, bool on) onToggle;
-  final String typed;
+
+  /// What is in the caller's box now (null: the row has no box over it).
+  final String? typed;
   final String? keyPrefix;
 
   /// A new value for the list (filed by the caller, and picked). "+ New" at
@@ -1197,7 +1341,11 @@ class ToggleRow extends StatelessWidget {
   /// Close means sharing a word too ("Battery dropping" ~ "Battery drain").
   final bool similarWords;
 
-  Future<void> _add(BuildContext context, String? typedValue) async {
+  Future<void> _add(
+    BuildContext context,
+    String? typedValue, {
+    VoidCallback? clear,
+  }) async {
     final r = await askNewOption(
       context,
       existing: values,
@@ -1205,6 +1353,7 @@ class ToggleRow extends StatelessWidget {
       typed: typedValue,
     );
     if (r == null) return;
+    clear?.call();
     if (r.isNew) {
       onAdd!(r.value);
     } else {
@@ -1214,19 +1363,36 @@ class ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final key = normalizeOption(typed);
-    final starts = <String>[];
-    final inside = <String>[];
-    for (final v in values) {
-      if (picked.contains(v)) continue;
-      final k = normalizeOption(v);
-      if (key.isEmpty || k.startsWith(key)) {
-        starts.add(v);
-      } else if (k.contains(key)) {
-        inside.add(v);
-      }
+    if ((findBox ?? typed == null) && values.length > kFindOver) {
+      return FindAbove(
+        boxKey: keyPrefix == null ? null : Key('$keyPrefix-find'),
+        builder: (context, find, clear) =>
+            _row(context, find: find, clear: clear),
+      );
     }
-    final shown = [...values.where(picked.contains), ...starts, ...inside];
+    return _row(context);
+  }
+
+  /// The row, narrowed by [find] (its own find box) when that holds words.
+  Widget _row(BuildContext context, {String find = '', VoidCallback? clear}) {
+    final own = find.trim().isNotEmpty;
+    final typed = own ? find : this.typed ?? '';
+    final key = normalizeOption(typed);
+    final rest = [
+      for (final v in values)
+        if (!picked.contains(v)) v,
+    ];
+    // What is picked is always in sight; the rest narrows to what is typed.
+    final shown = [
+      ...values.where(picked.contains),
+      ...(key.isEmpty
+          ? rest
+          : narrowChoices(
+              rest,
+              key,
+              labelOf: own ? (v) => shopValue(context, v) : null,
+            )),
+    ];
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     // Typed, and not on the list: "+ Add …" for it; otherwise "+ New".
@@ -1243,7 +1409,7 @@ class ToggleRow extends StatelessWidget {
         ? NewChip(
             key: prefix == null ? null : Key('new-$prefix'),
             label: context.l10n.pickNew,
-            onPressed: () => _add(context, null),
+            onPressed: () => _add(context, null, clear: clear),
           )
         : null;
     // What is typed and not on the list: after the matches, so finding an
@@ -1252,7 +1418,7 @@ class ToggleRow extends StatelessWidget {
         ? NewChip(
             key: prefix == null ? null : Key('create-$prefix'),
             label: context.l10n.addOptionNamed(typed.trim()),
-            onPressed: () => _add(context, typed.trim()),
+            onPressed: () => _add(context, typed.trim(), clear: clear),
           )
         : null;
     final chips = [
@@ -1270,7 +1436,10 @@ class ToggleRow extends StatelessWidget {
               : null,
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          onSelected: (on) => onToggle(v, on),
+          onSelected: (on) {
+            if (on) clear?.call();
+            onToggle(v, on);
+          },
         ),
     ];
     if (wrap) {
@@ -1514,7 +1683,18 @@ class ChoiceRow<T> extends StatefulWidget {
     this.onAdd,
     this.addKey,
     this.similarWords = true,
+    this.findBox,
+    this.findKey,
   });
+
+  /// A find box over the row when it is long (more than [kFindOver]
+  /// choices). Left null, only a row of the shop's own words has one (one
+  /// with [onAdd]: it grows with the shop); true for another list that
+  /// grows (the staff); false: never.
+  final bool? findBox;
+
+  /// The find box's key, for tests (`<prefix>-find`).
+  final Key? findKey;
 
   final List<T> values;
   final T? selected;
@@ -1600,7 +1780,33 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
 
   @override
   Widget build(BuildContext context) {
+    if ((widget.findBox ?? widget.onAdd != null) &&
+        widget.values.length > kFindOver) {
+      final own = widget.key;
+      return FindAbove(
+        boxKey:
+            widget.findKey ??
+            (own is ValueKey<String> ? Key('${own.value}-find') : null),
+        builder: (context, find, clear) =>
+            _row(context, find: find, clear: clear),
+      );
+    }
+    return _row(context);
+  }
+
+  /// The row, narrowed by [find] (its own find box) when that holds words;
+  /// the chosen one always shows.
+  Widget _row(BuildContext context, {String find = '', VoidCallback? clear}) {
     final scheme = Theme.of(context).colorScheme;
+    final found = normalizeOption(find);
+    final values = found.isEmpty
+        ? widget.values
+        : [
+            for (final v in widget.values)
+              if (v == widget.selected ||
+                  normalizeOption(widget.labelOf(v)).contains(found))
+                v,
+          ];
     return EdgeFade(
       child: SingleChildScrollView(
         controller: _scroll,
@@ -1616,10 +1822,13 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
                   avatar: const Icon(SolarIconsOutline.addCircle, size: 18),
                   label: Text(context.l10n.pickNew),
                   visualDensity: VisualDensity.compact,
-                  onPressed: () => widget._add(context),
+                  onPressed: () async {
+                    await widget._add(context);
+                    clear?.call();
+                  },
                 ),
               ),
-            for (final v in widget.values)
+            for (final v in values)
               Padding(
                 key: v == widget.selected ? _chosen : null,
                 padding: const EdgeInsets.only(right: 6),
@@ -1642,7 +1851,9 @@ class _ChoiceRowState<T> extends State<ChoiceRow<T>> {
                   // The chosen one stays drawn as chosen; tapping it again
                   // does nothing.
                   onSelected: (_) {
-                    if (v != widget.selected) widget.onPicked(v);
+                    if (v == widget.selected) return;
+                    clear?.call();
+                    widget.onPicked(v);
                   },
                 ),
               ),

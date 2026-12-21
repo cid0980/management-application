@@ -1159,6 +1159,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                     const SizedBox(height: 6),
                     ChoiceRow<String>(
                       key: const Key('sale-discount-type'),
+                      // The shop's own groups: a find box once there are
+                      // many.
+                      findBox: true,
                       values: [none, ...types.keys],
                       // A group the shop has since taken away reads as none.
                       selected: types.containsKey(_discountType)

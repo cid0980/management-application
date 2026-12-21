@@ -1875,6 +1875,8 @@ class OutsidePersonRow extends StatelessWidget {
         const SizedBox(height: 6),
         PickRow(
           keyPrefix: 'outside-person',
+          // [typed] is who is picked, not a box: a find box of its own.
+          findBox: true,
           values: [
             if (value.isNotEmpty && !names.contains(value)) value,
             ...names,
