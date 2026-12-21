@@ -3015,13 +3015,11 @@ class _PurchaseFormState extends State<PurchaseForm>
       // Live, with the repairs in it — the reason to cost repairs here. At
       // the top, so the figure moves under the thumb as the prices are typed
       // (Buy step 4 board, 2026-12-08).
-      if (canSeeMargins(context)) ...[
-        KeyedSubtree(
-          key: const Key('purchase-profit'),
-          child: _ProfitLine(costing: device.costing),
-        ),
-        const SizedBox(height: 12),
-      ],
+      // Board "Money costs B", Colour 1 (owner, 2026-12-21): the repairs
+      // and other costs sit in the profit card, as the sum that makes the
+      // profit. Still at the top of the step (owner, 2026-12-15).
+      _costCard(device, errors),
+      const SizedBox(height: 12),
       // Nothing to ask under it when staff edit a phone.
       if (_seeCost(context) || widget.existing == null)
         _MoneyQuestion(context.l10n.buyWhatPaid),
@@ -3181,65 +3179,6 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         ],
       ]),
-      _MoreDetails(
-        step: _kPrice,
-        title: context.l10n.wizMoreMoney,
-        open: _open.contains(_kPrice),
-        onToggle: () => _toggleMore(_kPrice),
-        children: [
-          if (_seeCost(context)) ...[
-            HelpTitle(
-              text: context.l10n.otherCosts,
-              help: context.l10n.helpOtherCost,
-              size: 18,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            for (final c in _otherCosts)
-              _costRow(
-                c,
-                name: c.description.isEmpty
-                    ? context.l10n.otherCosts
-                    : c.description,
-                onRemove: () => _otherCosts.remove(c),
-              ),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                key: const Key('purchase-add-cost'),
-                onPressed: _addOtherCost,
-                icon: const Icon(SolarIconsOutline.addCircle),
-                label: Text(context.l10n.addACost),
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
-          // Costed here, not as a service order: a service order assumes a
-          // customer owes money, which lands this in Due Payments as a debt
-          // and in Reports as revenue nobody paid.
-          HelpTitle(
-            text: context.l10n.repairs,
-            help: context.l10n.helpRepairs,
-            size: 18,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          for (final r in _repairs)
-            _costRow(
-              r,
-              name: r.description,
-              onRemove: () => _repairs.remove(r),
-            ),
-          if (errors.containsKey('repairs')) _ErrorText(errors['repairs']!),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              key: const Key('purchase-add-repair'),
-              onPressed: _addRepair,
-              icon: const Icon(SolarIconsOutline.addCircle),
-              label: Text(context.l10n.addARepair),
-            ),
-          ),
-        ],
-      ),
       if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
     ];
   }
@@ -3772,12 +3711,164 @@ class _PurchaseFormState extends State<PurchaseForm>
       canSeeMargins(context) || widget.existing == null;
 
   /// One thing spent on the phone: what it was, how much, and Remove.
+  /// The sum that makes the profit, one line each: selling price, paid to
+  /// the seller, repairs and other costs, each cost under its line with
+  /// Remove, and "Add" on the line itself; the profit bar at the bottom.
+  /// Staff who may not see the profit get the same card with the repairs
+  /// (and, on a new purchase, the other costs), and no sums.
+  Widget _costCard(SecondHandDevice device, Map<String, String> errors) {
+    final margins = canSeeMargins(context);
+    final money = _seeCost(context);
+    final costing = device.costing;
+    final look = context.look;
+    Widget line(
+      String label, {
+      num? amount,
+      bool minus = true,
+      String? help,
+      Widget? add,
+      Key? key,
+    }) => Padding(
+      key: key,
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          // Long words (Tamil, Hindi) put "Add" under the name on a narrow
+          // phone, never past the edge.
+          Expanded(
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 14.5, color: look.inkMuted),
+                ),
+                if (help != null)
+                  HelpButton(title: label, body: help, size: 18),
+                ?add,
+              ],
+            ),
+          ),
+          if (amount != null)
+            Text(
+              '${minus ? '− ' : ''}${rupees(amount)}',
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                color: Forest.ink900,
+              ),
+            ),
+        ],
+      ),
+    );
+    Widget addButton(String key, String label, VoidCallback onTap) =>
+        TextButton.icon(
+          key: Key(key),
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            foregroundColor: look.accentInk,
+            backgroundColor: Colors.transparent,
+            side: BorderSide.none,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            minimumSize: const Size(0, 44),
+          ),
+          icon: const Icon(SolarIconsOutline.addCircle, size: 18),
+          label: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        );
+    return Material(
+      key: const Key('purchase-cost-card'),
+      color: Forest.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: look.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 8, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (margins) ...[
+                  line(
+                    context.l10n.fieldAskingPrice,
+                    amount: costing.askingPrice,
+                    minus: false,
+                  ),
+                  line(
+                    context.l10n.paidToSeller,
+                    amount: costing.purchasePrice,
+                  ),
+                ],
+                // Costed here, not as a service order: a service order
+                // assumes a customer owes money, which lands this in Due
+                // Payments as a debt and in Reports as revenue nobody paid.
+                line(
+                  context.l10n.repairs,
+                  key: const Key('purchase-repairs-line'),
+                  amount: money ? costing.repairTotal : null,
+                  help: context.l10n.helpRepairs,
+                  add: addButton(
+                    'purchase-add-repair',
+                    context.l10n.addARepair,
+                    _addRepair,
+                  ),
+                ),
+                for (final r in _repairs)
+                  _costRow(
+                    r,
+                    name: r.description,
+                    onRemove: () => _repairs.remove(r),
+                  ),
+                if (errors.containsKey('repairs'))
+                  _ErrorText(errors['repairs']!),
+                if (money) ...[
+                  line(
+                    context.l10n.otherCosts,
+                    key: const Key('purchase-costs-line'),
+                    amount: costing.otherCost,
+                    help: context.l10n.helpOtherCost,
+                    add: addButton(
+                      'purchase-add-cost',
+                      context.l10n.addACost,
+                      _addOtherCost,
+                    ),
+                  ),
+                  for (final c in _otherCosts)
+                    _costRow(
+                      c,
+                      name: c.description.isEmpty
+                          ? context.l10n.otherCosts
+                          : c.description,
+                      onRemove: () => _otherCosts.remove(c),
+                    ),
+                ],
+              ],
+            ),
+          ),
+          if (margins)
+            KeyedSubtree(
+              key: const Key('purchase-profit'),
+              child: _ProfitLine(costing: costing, inCard: true),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _costRow(
     RepairCost cost, {
     required String name,
     required VoidCallback onRemove,
   }) => ListTile(
-    contentPadding: EdgeInsets.zero,
+    dense: true,
+    contentPadding: const EdgeInsetsDirectional.only(start: 14),
+    visualDensity: VisualDensity.compact,
     title: Text(name),
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
@@ -6178,9 +6269,13 @@ class _HelpSwitch extends StatelessWidget {
 /// Profit, live, with the repairs in it — green while it is a profit, red
 /// the moment the price would lose money.
 class _ProfitLine extends StatelessWidget {
-  const _ProfitLine({required this.costing});
+  const _ProfitLine({required this.costing, this.inCard = false});
 
   final Costing costing;
+
+  /// The bottom of the cost card (board "Money costs B", Colour 1): only
+  /// its bottom corners are round.
+  final bool inCard;
 
   @override
   Widget build(BuildContext context) {
@@ -6205,7 +6300,9 @@ class _ProfitLine extends StatelessWidget {
             : loss
             ? context.shopColors.stop
             : look.brand,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: inCard
+            ? const BorderRadius.vertical(bottom: Radius.circular(15))
+            : BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

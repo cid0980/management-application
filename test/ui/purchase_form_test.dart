@@ -51,6 +51,7 @@ Future<InMemorySecondHandStore> pumpForm(
   PhotoUploader? photos,
   CheckupWatch? laptop,
   Locale? locale,
+  Role role = Role.admin,
 }) async {
   // Tall enough that a whole step is laid out at once. The ListView builds
   // lazily, so scrolling between fields would only test the scroll.
@@ -91,7 +92,7 @@ Future<InMemorySecondHandStore> pumpForm(
   addTearDown(service.dispose);
   lastService = service;
   final auth = AuthState();
-  await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+  await auth.signInLocally(email: 'a@b.c', role: role);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -837,6 +838,68 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('purchase-supplier')), findsNothing);
       expect(find.text('Kumar Traders'), findsWidgets);
+    });
+  });
+
+  group('cost card', () {
+    // Board "Money costs B", Colour 1 (owner, 2026-12-21): the costs sit in
+    // the profit card as the sum, with Add on their own lines.
+    testWidgets('the owner sees the sum, the costs and the profit in one '
+        'card, with both Add buttons', (tester) async {
+      await pumpForm(tester);
+      await step(tester, 3);
+      final card = find.byKey(const Key('purchase-cost-card'));
+      for (final key in [
+        'purchase-add-repair',
+        'purchase-add-cost',
+        'purchase-profit',
+      ]) {
+        expect(
+          find.descendant(of: card, matching: find.byKey(Key(key))),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+      for (final words in [
+        'Selling price',
+        'Paid to seller',
+        'Repairs',
+        'Other costs',
+      ]) {
+        expect(
+          find.descendant(of: card, matching: find.text(words)),
+          findsOneWidget,
+          reason: words,
+        );
+      }
+      // No fold for the costs any more.
+      expect(find.byKey(const Key('more-3')), findsNothing);
+    });
+
+    testWidgets('staff who may not see the profit still get both Add buttons '
+        'on a new purchase, and no sums', (tester) async {
+      await pumpForm(tester, role: Role.staff);
+      await step(tester, 3);
+      final card = find.byKey(const Key('purchase-cost-card'));
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byKey(const Key('purchase-add-repair')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byKey(const Key('purchase-add-cost')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('purchase-profit')), findsNothing);
+      expect(
+        find.descendant(of: card, matching: find.text('Selling price')),
+        findsNothing,
+      );
     });
   });
 
