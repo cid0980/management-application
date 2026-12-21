@@ -306,10 +306,15 @@ class _CustomerFormState extends State<CustomerForm>
         ? ruleTexts(context, _errors)
         : const <String, String>{};
     final wholeForm = Padding(
+      // Clear of the keyboard, with Save on top of it.
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Scaffold(
+        // The padding above already made room for the keyboard. A Scaffold
+        // makes room for it too by itself, so the form lost the keyboard's
+        // height twice and the boxes being typed in had a sliver to show in.
+        resizeToAvoidBottomInset: false,
         appBar: AppBar(
           title: Text(
             widget.existing == null
