@@ -229,7 +229,11 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 - **Never ask again what a linked record already knows.** When one record
   comes back from another (a shop phone back from its repair job), the
   closing form starts with what that record says (the job's faults, its
-  cost), shown and changeable, not blank.
+  cost), shown and changeable, not blank. The same for every later step of
+  one phone: what an earlier step found (bought "turns on, shows nothing",
+  a fault on the Condition step) starts picked on the next picker that asks
+  about it, through one mapping in `lib/domain`, and what a repair line
+  already fixed is left off.
 - **Cancel / refund:** ask how the money went back (method, or store credit),
   record it on its own date, give back any store credit/wallet that was used,
   return stock exactly. Never delete payments so history changes.
@@ -865,3 +869,4 @@ For **every bug** you fixed:
 | A hand-over without internet wrote the price and costs, then failed on the full payment | §6 refuse what needs internet before writing anything |
 | Two photos sent at the same time were stored under one number, so a phone's front photo became the seller's ID card | §10 a number handed out for storage goes to one upload at a time |
 | A ₹25,000 repair was typed on a ₹25,000 phone and Reports showed a ₹20,000 loss on a ₹5,000 sale | §1 a cost as big as the thing itself is asked about |
+| A phone bought "turns on, shows nothing" went to Send to repair with "Display broken" not picked, and Repair done before resale started blank, so the same fault was picked two or three times | §6 never ask again what a linked record already knows (every step of one phone) |
