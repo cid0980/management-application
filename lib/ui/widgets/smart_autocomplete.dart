@@ -17,13 +17,17 @@ import '../theme/form_look.dart';
 /// - While typing, the matching records appear right under the box, best
 ///   first, in tall rows a thumb can hit.
 /// - Tapping one selects it and closes the list.
-/// - When nothing is an exact match, the last row offers to add what was
-///   typed — `+ Add "Apple" as a new brand` — so there is never a separate
-///   "Add new" button to hunt for.
+/// - When nothing is an exact match, the FIRST row offers to add what was
+///   typed — `+ Add "Asen" as a new customer` — so there is never a separate
+///   "Add new" button to hunt for, and it is never pushed down under the
+///   keyboard by people with the same name (owner, 2026-12-21).
 ///
 /// The list is drawn in the page, under the box, rather than floating over
 /// it: on a phone with the keyboard up a floating list is half hidden, and
-/// this one scrolls with the form.
+/// this one scrolls with the form. While the box is being typed in, the form
+/// scrolls the box up near the top of what can be seen (when it gets the
+/// cursor, at every letter and when the keyboard opens), so the box and its
+/// list sit above the keyboard, not under it.
 ///
 /// **This widget decides nothing about duplicates.** "Is this already there"
 /// is [isExisting]'s answer, so each caller applies its own rule — a phone
@@ -111,9 +115,13 @@ class SmartAutocomplete<T> extends StatefulWidget {
   State<SmartAutocomplete<T>> createState() => _SmartAutocompleteState<T>();
 }
 
-class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>> {
+class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
+    with WidgetsBindingObserver {
   final _focus = FocusNode();
   bool _creating = false;
+
+  /// How tall the keyboard was at the last look, to see it opening.
+  double _keyboard = 0;
 
   @override
   void initState() {
@@ -122,6 +130,40 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>> {
     // the focus and follows every keystroke.
     _focus.addListener(_changed);
     widget.controller.addListener(_changed);
+    WidgetsBinding.instance.addObserver(this);
+    _keyboard = _keyboardHeight();
+  }
+
+  static double _keyboardHeight() {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    return views.isEmpty ? 0.0 : views.first.viewInsets.bottom;
+  }
+
+  /// The keyboard opening (or growing, letters after numbers) takes room
+  /// from the form: the box goes back up, where the list fits above it.
+  @override
+  void didChangeMetrics() {
+    final keyboard = _keyboardHeight();
+    final grew = keyboard > _keyboard;
+    _keyboard = keyboard;
+    if (grew && _focus.hasFocus) _reveal(animate: false);
+  }
+
+  /// Scrolls the box near the top of what can be seen, after this frame
+  /// (when the list under it is drawn). Every scrolling area around it moves
+  /// as far as it can; at the end of a short form that is as far as there
+  /// is, and the list, being part of the form, is then above the keyboard
+  /// all the same.
+  void _reveal({bool animate = true}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_focus.hasFocus) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.02,
+        duration: animate ? const Duration(milliseconds: 200) : Duration.zero,
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   @override
@@ -135,13 +177,18 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_changed);
     _focus.dispose();
     super.dispose();
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    // The cursor came in, or a letter was typed: the box and its list go up
+    // above the keyboard.
+    if (_focus.hasFocus && widget.enabled) _reveal();
   }
 
   void _select(T item) {
@@ -210,6 +257,15 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>> {
                   widget.emptyText != null))
             _Dropdown(
               children: [
+                // "Add" first: never below the keyboard, and never pushed
+                // down by people with the same name.
+                if (canCreate)
+                  _CreateRow(
+                    key: widget.createKey ?? Key('create-${widget.fieldKey}'),
+                    label: widget.createLabel!(query),
+                    busy: _creating,
+                    onTap: () => _create(query),
+                  ),
                 if (widget.loading) const _SpinnerRow(),
                 for (final item in results)
                   _ResultRow(
@@ -218,13 +274,6 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>> {
                     subtitle: widget.subtitleOf?.call(item),
                     leading: widget.leadingOf?.call(item),
                     onTap: () => _select(item),
-                  ),
-                if (canCreate)
-                  _CreateRow(
-                    key: widget.createKey ?? Key('create-${widget.fieldKey}'),
-                    label: widget.createLabel!(query),
-                    busy: _creating,
-                    onTap: () => _create(query),
                   ),
                 if (!widget.loading &&
                     results.isEmpty &&

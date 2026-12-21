@@ -207,6 +207,20 @@
   key says **Next** on single-line boxes (moves to the next box), Search on
   search boxes, Enter on notes — not a ✓ that closes the keyboard after
   every box.
+- **A box with a list under it goes up above the keyboard while typing.**
+  When it gets the cursor, at every letter and when the keyboard opens,
+  scroll the box near the top of the form (`Scrollable.ensureVisible`,
+  alignment about 0), or its list opens under the keyboard. Put "Add new"
+  as the **first** row, not the last, so same-name matches never push it
+  down. Test on a 360x740 screen with a 300-high keyboard that the Add row
+  and the first match end above the keyboard.
+- **A name is not a person; a number is.** A customer box must offer "Add"
+  for a name already in the book (two people called Asen); refuse only a
+  number already in it.
+- **Make room for the keyboard once.** A `Scaffold` already shrinks its
+  body for the keyboard; padding it by `viewInsets.bottom` as well takes
+  the keyboard's height twice and leaves a sliver to type in. With such
+  padding, set `resizeToAvoidBottomInset: false`.
 - **After saving, offer the record**: the "Saved" message gets an Open
   button, so printing or sending it does not mean finding it in a list.
 - **Errors are sentences, never the library's text.** One function turns
@@ -865,3 +879,5 @@ For **every bug** you fixed:
 | A hand-over without internet wrote the price and costs, then failed on the full payment | §6 refuse what needs internet before writing anything |
 | Two photos sent at the same time were stored under one number, so a phone's front photo became the seller's ID card | §10 a number handed out for storage goes to one upload at a time |
 | A ₹25,000 repair was typed on a ₹25,000 phone and Reports showed a ₹20,000 loss on a ₹5,000 sale | §1 a cost as big as the thing itself is asked about |
+| Typing "Asen" in the Buy form's seller box: the match showed and the keyboard hid the rest, Add too; and Add was not offered at all for a name already in the book | §5 a box with a list goes up above the keyboard, Add first; a name is not a person |
+| The Add customer form took the keyboard's height twice (padding and its Scaffold), leaving a sliver to type in | §5 make room for the keyboard once |

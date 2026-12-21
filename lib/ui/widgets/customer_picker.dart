@@ -225,13 +225,12 @@ class _CustomerPickerState extends State<CustomerPicker> {
             _query.clear();
             widget.onPicked(c);
           },
-          // The same number is the same person, and a name typed exactly is
-          // somebody already in the book: no second record either way.
-          isExisting: (q) =>
-              findByPhone(customers.customers, q) != null ||
-              customers.customers.any(
-                (c) => c.name.trim().toLowerCase() == q.trim().toLowerCase(),
-              ),
+          // The same number is the same person: no second record. A name
+          // is not: two people called Asen with two numbers are two
+          // customers, so "Add" stays offered for a name already in the
+          // book (owner, 2026-12-21). The number box of the new customer
+          // still refuses a number that is somebody's already.
+          isExisting: (q) => findByPhone(customers.customers, q) != null,
           createKey: Key('$k-add-customer'),
           createLabel: l10n.addAsNewCustomer,
           onCreate: (q) => setState(() {
@@ -639,14 +638,29 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
   late final _name = TextEditingController(text: widget.name);
   late final _phone = TextEditingController(text: widget.phone);
   final _address = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _phoneFocus = FocusNode();
   Map<String, String> _errors = const {};
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The cursor goes on where typing left off: a name typed in the search
+    // waits for its number, a number for its name.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      (widget.phone.isEmpty ? _phoneFocus : _nameFocus).requestFocus();
+    });
+  }
 
   @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
     _address.dispose();
+    _nameFocus.dispose();
+    _phoneFocus.dispose();
     super.dispose();
   }
 
@@ -721,6 +735,7 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
             TextField(
               key: Key('$k-new-name'),
               controller: _name,
+              focusNode: _nameFocus,
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
@@ -735,6 +750,7 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
               child: TextField(
                 key: Key('$k-new-phone'),
                 controller: _phone,
+                focusNode: _phoneFocus,
                 textInputAction: TextInputAction.next,
                 keyboardType: TextInputType.phone,
                 inputFormatters: phoneInput(),
