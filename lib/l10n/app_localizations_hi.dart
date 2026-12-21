@@ -10456,4 +10456,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String phonesAddToPrice(String amount) {
     return 'बेचने की क़ीमत में $amount जोड़ें';
   }
+
+  @override
+  String get faultsFindInList => 'खोजने के लिए लिखें';
 }

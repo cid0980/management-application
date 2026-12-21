@@ -10693,4 +10693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String phonesAddToPrice(String amount) {
     return 'Add $amount to the selling price';
   }
+
+  @override
+  String get faultsFindInList => 'Type to find';
 }

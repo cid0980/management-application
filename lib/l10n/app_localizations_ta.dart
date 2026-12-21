@@ -10620,4 +10620,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String phonesAddToPrice(String amount) {
     return 'விற்பனை விலையுடன் $amount சேர்';
   }
+
+  @override
+  String get faultsFindInList => 'தேட தட்டச்சு செய்யவும்';
 }

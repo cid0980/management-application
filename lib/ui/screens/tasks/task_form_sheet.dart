@@ -454,6 +454,8 @@ class _TaskFormSheetState extends State<TaskFormSheet>
     // Everyone in one sideways row: a tap, not a pop-up list.
     return ChoiceRow<String>(
       key: const Key('task-assign'),
+      // The staff list grows: a find box over it once it is long.
+      findBox: true,
       values: uids,
       selected: _assignedTo,
       labelOf: nameOf,

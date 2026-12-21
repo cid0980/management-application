@@ -243,7 +243,11 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
 - **Never ask again what a linked record already knows.** When one record
   comes back from another (a shop phone back from its repair job), the
   closing form starts with what that record says (the job's faults, its
-  cost), shown and changeable, not blank.
+  cost), shown and changeable, not blank. The same for every later step of
+  one phone: what an earlier step found (bought "turns on, shows nothing",
+  a fault on the Condition step) starts picked on the next picker that asks
+  about it, through one mapping in `lib/domain`, and what a repair line
+  already fixed is left off.
 - **Cancel / refund:** ask how the money went back (method, or store credit),
   record it on its own date, give back any store credit/wallet that was used,
   return stock exactly. Never delete payments so history changes.
@@ -881,3 +885,5 @@ For **every bug** you fixed:
 | A ₹25,000 repair was typed on a ₹25,000 phone and Reports showed a ₹20,000 loss on a ₹5,000 sale | §1 a cost as big as the thing itself is asked about |
 | Typing "Asen" in the Buy form's seller box: the match showed and the keyboard hid the rest, Add too; and Add was not offered at all for a name already in the book | §5 a box with a list goes up above the keyboard, Add first; a name is not a person |
 | The Add customer form took the keyboard's height twice (padding and its Scaffold), leaving a sliver to type in | §5 make room for the keyboard once |
+| A phone bought "turns on, shows nothing" went to Send to repair with "Display broken" not picked, and Repair done before resale started blank, so the same fault was picked two or three times | §6 never ask again what a linked record already knows (every step of one phone) |
+| Long sideways rows of choices (accessories, suppliers, outside people, categories, a new fault on a job) had no search: the one wanted was hard to find by scrolling | §6 the find box lives in the shared row (PickRow, ToggleRow, ChoiceRow), shown once a row is longer than 8, so every screen has it |

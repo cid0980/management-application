@@ -660,7 +660,9 @@ class _Actions extends StatelessWidget {
         device: device,
         showMargins: canSeeMargins(context),
         fromJob: fromJob,
-        jobWork: (job ?? costJob)?.complaints ?? const [],
+        // With no job (marked by the old switch), what the purchase found
+        // and no repair line names yet: not picked a second time either.
+        jobWork: (job ?? costJob)?.complaints ?? complaintsFromPurchase(device),
       ),
     );
     if (result == null || !context.mounted) return;

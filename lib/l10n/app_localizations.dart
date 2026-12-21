@@ -18014,7 +18014,14 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add {amount} to the selling price'**
   String phonesAddToPrice(String amount);
+
+  /// Small search box above a long sideways row of choices (brands, suppliers, accessories, categories, staff); it narrows the row as you type
+  ///
+  /// In en, this message translates to:
+  /// **'Type to find'**
+  String get faultsFindInList;
 }
+
 
 
 

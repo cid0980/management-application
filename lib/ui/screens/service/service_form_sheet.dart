@@ -1583,6 +1583,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             values: _lockTypeOptions,
             typed: _lockType,
             keyPrefix: 'lock',
+            // [typed] is the lock picked, not a box: a find box of its own
+            // once the shop's list is long.
+            findBox: true,
             onPicked: (t) {
               setState(() => _lockType = t);
               _recompute();

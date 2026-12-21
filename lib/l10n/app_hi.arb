@@ -2981,5 +2981,6 @@
   "phonesCostCheckBody": "{cost} इस फ़ोन के लिए दिए गए {price} के बराबर या उससे ज़्यादा है। क्या ख़र्च सही लिखा है?",
   "phonesCostCheckYes": "हाँ, सही है",
   "phonesCostCheckNo": "बदलें",
-  "phonesAddToPrice": "बेचने की क़ीमत में {amount} जोड़ें"
+  "phonesAddToPrice": "बेचने की क़ीमत में {amount} जोड़ें",
+  "faultsFindInList": "खोजने के लिए लिखें"
 }

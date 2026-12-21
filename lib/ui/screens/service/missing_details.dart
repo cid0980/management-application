@@ -326,6 +326,8 @@ class _FillSheetState extends State<_FillSheet> {
                 ...locks,
               ],
               typed: _lock,
+              // [typed] is the lock picked, not a box.
+              findBox: true,
               onPicked: (v) => setState(() {
                 _lock = v;
                 _code.clear();

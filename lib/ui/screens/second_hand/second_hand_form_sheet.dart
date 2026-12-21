@@ -63,6 +63,7 @@ import '../../../domain/settings/option_set.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/inventory/stock_state.dart';
+import '../../../domain/inventory/stock_repair.dart' show complaintsFromPurchase;
 import '../../../l10n/display_labels.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
@@ -3648,8 +3649,12 @@ class _PurchaseFormState extends State<PurchaseForm>
   Future<void> _addRepair() async {
     final picked = await showInputSheet<(RepairCost, bool)>(
       context: context,
-      builder: (_) =>
-          _RepairDialog(buyPrice: asAmount(_c['purchasePrice']!.text)),
+      builder: (_) => _RepairDialog(
+        buyPrice: asAmount(_c['purchasePrice']!.text),
+        // What the Condition step (and "does it work") already found, less
+        // what a repair line here already names: not picked a second time.
+        found: complaintsFromPurchase(_asDevice()),
+      ),
     );
     if (picked == null || !mounted) return;
     final (repair, addToPrice) = picked;
@@ -5986,10 +5991,14 @@ class _ErrorText extends StatelessWidget {
 /// out, so controllers disposed by the caller the moment it pops are used
 /// after being disposed.
 class _RepairDialog extends StatefulWidget {
-  const _RepairDialog({required this.buyPrice});
+  const _RepairDialog({required this.buyPrice, this.found = const []});
 
   /// What was paid for the phone: a cost as big is asked about.
   final num buyPrice;
+
+  /// The faults the purchase already found: they start picked (and can be
+  /// taken off) rather than being picked again.
+  final List<String> found;
 
   @override
   State<_RepairDialog> createState() => _RepairDialogState();
@@ -5997,7 +6006,7 @@ class _RepairDialog extends StatefulWidget {
 
 class _RepairDialogState extends State<_RepairDialog> {
   /// Picked from the shop's issues list (the same one as Take in a repair).
-  List<String> _what = const [];
+  late List<String> _what = [...widget.found];
   final _amount = TextEditingController();
   String? _whatError;
   String? _amountError;

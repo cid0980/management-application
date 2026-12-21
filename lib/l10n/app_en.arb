@@ -11724,5 +11724,9 @@
         "type": "String"
       }
     }
+  },
+  "faultsFindInList": "Type to find",
+  "@faultsFindInList": {
+    "description": "Small search box above a long sideways row of choices (brands, suppliers, accessories, categories, staff); it narrows the row as you type"
   }
 }

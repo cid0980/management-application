@@ -2981,5 +2981,6 @@
   "phonesCostCheckBody": "{cost} என்பது இந்த போனுக்குக் கொடுத்த {price}-க்குச் சமம் அல்லது அதைவிட அதிகம். செலவு சரியாக டைப் செய்யப்பட்டதா?",
   "phonesCostCheckYes": "ஆம், சரிதான்",
   "phonesCostCheckNo": "மாற்று",
-  "phonesAddToPrice": "விற்பனை விலையுடன் {amount} சேர்"
+  "phonesAddToPrice": "விற்பனை விலையுடன் {amount} சேர்",
+  "faultsFindInList": "தேட தட்டச்சு செய்யவும்"
 }
