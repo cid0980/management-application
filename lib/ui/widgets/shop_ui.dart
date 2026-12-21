@@ -807,10 +807,15 @@ class AddAnotherButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.quiet = false,
   });
 
   final String label;
   final VoidCallback onPressed;
+
+  /// Something few need ("Add another ID proof"): green words with no
+  /// border around them (owner, 2026-12-21).
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -822,6 +827,10 @@ class AddAnotherButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(50),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        side: quiet ? BorderSide.none : null,
+        foregroundColor: quiet ? context.look.accentInk : null,
+        backgroundColor: quiet ? Colors.transparent : null,
+        textStyle: quiet ? const TextStyle(fontWeight: FontWeight.w700) : null,
       ),
     ),
   );

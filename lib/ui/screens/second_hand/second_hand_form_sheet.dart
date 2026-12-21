@@ -3486,6 +3486,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         child: AddAnotherButton(
           key: const Key('add-extra-id'),
           label: context.l10n.addAnotherId,
+          quiet: true,
           onPressed: () {
             setState(() => _extraIds.add(const ExtraId()));
             _recompute();

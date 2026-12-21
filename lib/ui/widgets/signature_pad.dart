@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../../data/signatures.dart';
 import 'shop_photo_image.dart';
 import '../theme/form_look.dart';
+import '../theme/green_white.dart';
 
 /// A SIGNATURE
 ///
@@ -376,13 +377,8 @@ class SignatureField extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          key: const Key('signature-fullscreen'),
-          onPressed: () => _sign(context),
-          icon: const Icon(SolarIconsOutline.fullScreen),
-          label: Text(signed ? l10n.signatureClear : l10n.signatureFullScreen),
-        ),
+        // Board "Sign A" (owner, 2026-12-21): the box is the one way in;
+        // the "Sign full screen" button under it did the same and is gone.
         if (bad)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -403,10 +399,14 @@ class SignatureField extends StatelessWidget {
 Future<String?> signFullScreen(BuildContext context, {required String title}) {
   // No keyboard up while signing: it closing mid-stroke moves the page.
   FocusManager.instance.primaryFocus?.unfocus();
+  // Opened from a green and white form, the page is green and white too.
+  final green = context.look.greenWhite;
   return Navigator.of(context, rootNavigator: true).push<String>(
     MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (_) => _SignPage(title: title),
+      builder: (_) => green
+          ? GreenWhiteForm(child: _SignPage(title: title))
+          : _SignPage(title: title),
     ),
   );
 }
@@ -426,32 +426,73 @@ class _SignPageState extends State<_SignPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final look = context.look;
+    // Board "Sign A", screen 2 (owner, 2026-12-21): a white page, the title
+    // and a round close button on top, the pad in the middle, and Done at
+    // the bottom, full width, where the thumb is.
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilledButton(
-              key: const Key('signature-done'),
-              onPressed: _value == null
-                  ? null
-                  : () => Navigator.of(context).pop(_value),
-              child: Text(l10n.signatureDone),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: look.greenWhite ? GreenWhite.page : null,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: LayoutBuilder(
-            builder: (context, box) => SignaturePad(
-              key: const Key('signature-full-pad'),
-              height: (box.maxHeight - 48).clamp(160, 2000).toDouble(),
-              label: l10n.signatureHint,
-              onSigned: (v) => setState(() => _value = v),
-            ),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton.outlined(
+                    key: const Key('signature-close'),
+                    tooltip: MaterialLocalizations.of(context)
+                        .closeButtonTooltip,
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: IconButton.styleFrom(
+                      side: BorderSide(color: look.line),
+                    ),
+                    icon: const Icon(SolarIconsOutline.closeCircle),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) => SignaturePad(
+                    key: const Key('signature-full-pad'),
+                    // Room for the name row, which grows to the height of
+                    // "Sign again" once something is drawn.
+                    height: (box.maxHeight - 60).clamp(160, 2000).toDouble(),
+                    label: l10n.signatureHint,
+                    onSigned: (v) => setState(() => _value = v),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 56,
+                child: FilledButton(
+                  key: const Key('signature-done'),
+                  onPressed: _value == null
+                      ? null
+                      : () => Navigator.of(context).pop(_value),
+                  style: FilledButton.styleFrom(
+                    shape: const StadiumBorder(),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  child: Text(l10n.signatureDone),
+                ),
+              ),
+            ],
           ),
         ),
       ),
