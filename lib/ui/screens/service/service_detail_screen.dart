@@ -394,6 +394,8 @@ Future<void> _setRepairStatus(
         : null;
     messenger.showSnackBar(
       SnackBar(
+        // Goes away by itself, button or not (R-13).
+        persist: false,
         content: Text(
           context.l10n.statusNamed(serviceStatusLabel(context, status)),
         ),
@@ -839,6 +841,8 @@ class _Actions extends StatelessWidget {
         final router = GoRouter.maybeOf(context);
         messenger.showSnackBar(
           SnackBar(
+            // Goes away by itself, button or not (R-13).
+            persist: false,
             content: Text(l10n.buyPhoneAlreadyInStock),
             action: router == null
                 ? null

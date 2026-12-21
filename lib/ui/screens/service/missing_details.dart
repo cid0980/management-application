@@ -464,6 +464,8 @@ class FoundAfterCard extends StatelessWidget {
         : null;
     messenger.showSnackBar(
       SnackBar(
+        // Goes away by itself, button or not (R-13).
+        persist: false,
         content: Text(context.l10n.repFaultAdded),
         action: wa == null
             ? null

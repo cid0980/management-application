@@ -657,6 +657,8 @@ class _Actions extends StatelessWidget {
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
+              // Goes away by itself, button or not (R-13).
+              persist: false,
               content: Text(l10n.stockRepairNeedsChecks),
               action: SnackBarAction(
                 label: l10n.openSaved,

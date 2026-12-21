@@ -1203,6 +1203,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     );
     messenger.showSnackBar(
       SnackBar(
+        // Goes away by itself, button or not (R-13).
+        persist: false,
         content: Text(
           another
               ? context.l10n.savedAddAnother(stored.orderNumber)

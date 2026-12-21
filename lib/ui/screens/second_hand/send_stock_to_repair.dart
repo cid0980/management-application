@@ -75,6 +75,8 @@ Future<ServiceOrder?> sendStockToRepair(
   if (job != null && router != null) {
     messenger.showSnackBar(
       SnackBar(
+        // Goes away by itself, button or not (R-13).
+        persist: false,
         content: Text(l10n.sentToRepair),
         action: SnackBarAction(
           label: l10n.openSaved,

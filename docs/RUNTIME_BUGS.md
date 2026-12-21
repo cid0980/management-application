@@ -30,15 +30,6 @@ owner already asked for the fix.
 
 ## Open
 
-### R-13: a message with "Open" never goes away and covers the bottom buttons
-- **Found:** 21 Dec 2026, trying the selling-price-later rule on the owner's phone
-- **Where:** after Buy phone with "Send to repair" ("Saved ...", "Sent to Repairs"), Repair done ("Tick the checklist on its repair first")
-- **Steps:** buy a phone with "Send to repair after saving" on, then open the phone's page
-- **Seen:** the message with an "Open" button stays on screen and sits over the page's main button (Repair done / More). Tapping that spot taps the message. It only goes when swiped down or when Open is tapped.
-- **Should be:** it goes away by itself after a few seconds, as other messages do
-- **Cause:** guess: newer Flutter keeps a message that has a button until it is closed
-- **Harm:** blocks work
-
 ### Owner's asks for Buy phone, noted 21 Dec 2026 (not bugs; do later)
 - **Step 2, "Add more details":** it has only colour now. Needs a new design.
   **Picked 21 Dec: canvas page "Option B", one "Colour · optional" line that
@@ -100,6 +91,16 @@ The bugs found on 18 December by using the app like a shop worker are in
 ---
 
 ## Fixed
+
+### R-13: a message with "Open" never goes away and covers the bottom buttons
+- **Found:** 21 Dec 2026, trying the selling-price-later rule on the owner's phone
+- **Where:** after Buy phone with "Send to repair" ("Saved ...", "Sent to Repairs"), Repair done ("Tick the checklist on its repair first")
+- **Steps:** buy a phone with "Send to repair after saving" on, then open the phone's page
+- **Seen:** the message with an "Open" button stays on screen and sits over the page's main button (Repair done / More). Tapping that spot taps the message. It only goes when swiped down or when Open is tapped.
+- **Should be:** it goes away by itself after a few seconds, as other messages do
+- **Cause:** Flutter keeps a message that has a button (`persist` is true when there is an action) until it is closed
+- **Harm:** blocks work
+- **Fixed 21 Dec 2026:** all 8 messages with a button in the app say `persist: false`. `test/ui/snack_bar_goes_away_test.dart` fails if a new one forgets, and checks the message goes. Tried on the owner's phone: "Saved ... Open" goes by itself.
 
 ### R-9: Buy phone step 1: the ID card details box cannot be opened again
 - **Found:** 21 Dec 2026, owner trying Buy phone on the phone

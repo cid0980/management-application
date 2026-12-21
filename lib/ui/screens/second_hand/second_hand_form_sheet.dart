@@ -1584,6 +1584,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     navigator.pop(another ? AnotherPurchase(stored) : stored);
     messenger.showSnackBar(
       SnackBar(
+        // Goes away by itself, button or not (R-13).
+        persist: false,
         content: Text(another ? '$said · ${l10n.buyNextFromSeller}' : said),
         action: another || widget.existing != null || router == null
             ? null

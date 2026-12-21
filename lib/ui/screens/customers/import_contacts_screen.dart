@@ -118,6 +118,8 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
     if (book == null) {
       messenger.showSnackBar(
         SnackBar(
+          // Goes away by itself, button or not (R-13).
+          persist: false,
           content: Text(l10n.importContactsDenied),
           action: result.blocked
               ? SnackBarAction(
