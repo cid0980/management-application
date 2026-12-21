@@ -18128,6 +18128,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 phone waits for a price} other{{count} phones wait for a price}}'**
   String phonesWaitForPrice(int count);
+
+  /// No description provided for @setThePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the price'**
+  String get setThePrice;
+
+  /// No description provided for @waitsForOwnersPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for the owner\'s price'**
+  String get waitsForOwnersPrice;
+
+  /// No description provided for @waitsForOwnersPriceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no selling price yet. The owner or an admin sets it, then it can be sold.'**
+  String get waitsForOwnersPriceHelp;
+
+  /// No description provided for @stockRepairCheckedStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks done. Tap Repair done to add the cost.'**
+  String get stockRepairCheckedStaff;
 }
 
 class _AppLocalizationsDelegate

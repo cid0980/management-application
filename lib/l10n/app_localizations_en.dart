@@ -10774,4 +10774,18 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get setThePrice => 'Set the price';
+
+  @override
+  String get waitsForOwnersPrice => 'Waits for the owner\'s price';
+
+  @override
+  String get waitsForOwnersPriceHelp =>
+      'This phone has no selling price yet. The owner or an admin sets it, then it can be sold.';
+
+  @override
+  String get stockRepairCheckedStaff =>
+      'Checks done. Tap Repair done to add the cost.';
 }

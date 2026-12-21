@@ -1803,6 +1803,70 @@ void main() {
     expect(find.byKey(const Key('sold-without-bill')), findsOneWidget);
   });
 
+  // Owner, 2026-12-21: a phone with no selling price says so on its page.
+  // An admin's big button sets the price (the Buy form, on Money); staff
+  // are told it waits. "Make a bill" comes back once it has a price.
+  Future<SecondHandRepository> waitingPhone(WidgetTester tester) async {
+    final repo = Provider.of<SecondHandRepository>(
+      tester.element(find.byType(Scaffold).first),
+      listen: false,
+    );
+    final d = repo.devices.firstWhere((d) => d.id == 'sh-1');
+    await repo.save(d.copyWith(askingPrice: 0));
+    await tester.pumpAndSettle();
+    return repo;
+  }
+
+  testWidgets('a phone waiting for its price: admin sets it from its page', (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    final repo = await waitingPhone(tester);
+    expect(find.text('Needs price'), findsOneWidget);
+    expect(find.text('No price yet'), findsOneWidget);
+    expect(find.text('In stock'), findsNothing);
+    expect(find.byKey(const Key('sell-make-bill')), findsNothing);
+    final set = find.byKey(const Key('phone-set-price'));
+    await reveal(tester, set);
+    await tester.tap(set);
+    await tester.pumpAndSettle();
+    expect(find.byType(PurchaseForm), findsOneWidget);
+    expect(find.textContaining('Step 4 of 6'), findsOneWidget);
+    expect(find.text('Selling price'), findsWidgets);
+
+    // With a price it is a phone for sale again.
+    Navigator.of(tester.element(find.byType(PurchaseForm))).pop();
+    await tester.pumpAndSettle();
+    final d = repo.devices.firstWhere((d) => d.id == 'sh-1');
+    await repo.save(d.copyWith(askingPrice: 9000));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sell-make-bill')), findsOneWidget);
+    expect(find.text('Needs price'), findsNothing);
+  });
+
+  testWidgets('a phone waiting for its price: staff are told it waits', (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.staff);
+    final router = await pumpApp(tester, auth);
+    router.go('/inventory/second-hand/sh-1');
+    await tester.pumpAndSettle();
+    await waitingPhone(tester);
+    expect(find.byKey(const Key('sell-make-bill')), findsNothing);
+    expect(find.byKey(const Key('phone-set-price')), findsNothing);
+    final waits = find.byKey(const Key('phone-waits-for-price'));
+    await reveal(tester, waits);
+    await tester.tap(waits);
+    await tester.pump();
+    expect(find.textContaining('no selling price yet'), findsOneWidget);
+    expect(find.byType(PurchaseForm), findsNothing);
+  });
+
   testWidgets('sold without a bill: how it was paid is kept, and Reports '
       'count it as money in', (tester) async {
     final auth = AuthState();

@@ -10705,4 +10705,18 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get setThePrice => 'விலையை அமைக்கவும்';
+
+  @override
+  String get waitsForOwnersPrice => 'உரிமையாளரின் விலைக்காக காத்திருக்கிறது';
+
+  @override
+  String get waitsForOwnersPriceHelp =>
+      'இந்த போனுக்கு இன்னும் விற்பனை விலை இல்லை. உரிமையாளர் அல்லது நிர்வாகி அதை அமைத்த பிறகு விற்கலாம்.';
+
+  @override
+  String get stockRepairCheckedStaff =>
+      'சோதனைகள் முடிந்தன. செலவைச் சேர்க்க \"பழுது முடிந்தது\" என்பதைத் தட்டவும்.';
 }

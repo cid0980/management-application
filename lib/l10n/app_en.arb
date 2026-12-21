@@ -12096,5 +12096,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "setThePrice": "Set the price",
+  "waitsForOwnersPrice": "Waits for the owner's price",
+  "waitsForOwnersPriceHelp": "This phone has no selling price yet. The owner or an admin sets it, then it can be sold.",
+  "stockRepairCheckedStaff": "Checks done. Tap Repair done to add the cost."
 }

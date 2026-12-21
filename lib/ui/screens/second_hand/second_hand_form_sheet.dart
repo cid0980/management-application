@@ -135,6 +135,7 @@ Future<SecondHandDevice?> openPurchaseSheet(
   SecondHandDevice? sameSellerAs,
   ServiceOrder? fromRepair,
   String? draft,
+  bool atPrice = false,
 }) async {
   final repo = context.read<SecondHandRepository>();
   // Said in the shop's language, so it is worked out here, where the
@@ -192,6 +193,7 @@ Future<SecondHandDevice?> openPurchaseSheet(
         child: GreenWhiteForm(
           child: PurchaseForm(
             existing: existing,
+            atPrice: atPrice && existing != null,
             prefill: seller == null && resume == null ? prefill : null,
             sameSellerAs: seller,
             fromRepair: job,
@@ -300,9 +302,13 @@ class PurchaseForm extends StatefulWidget {
     this.repairNote = '',
     this.draft,
     this.newDraft,
+    this.atPrice = false,
   });
 
   final SecondHandDevice? existing;
+
+  /// An edit opened by "Set the price": it starts on the Money step.
+  final bool atPrice;
 
   /// The kept draft to go on with; null for a fresh form.
   final String? draft;
@@ -865,6 +871,10 @@ class _PurchaseFormState extends State<PurchaseForm>
       _checkupId = e.checkupId;
       // It may turn on by now: its IMEI can be added.
       _imeiStays = true;
+      if (widget.atPrice) {
+        _step = _kPrice;
+        _visited.addAll([for (var i = 0; i <= _kPrice; i++) i]);
+      }
     } else {
       _applyRepair();
       _applyIncoming();

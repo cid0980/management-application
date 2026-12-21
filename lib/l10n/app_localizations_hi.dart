@@ -10535,4 +10535,18 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get setThePrice => 'कीमत तय करें';
+
+  @override
+  String get waitsForOwnersPrice => 'मालिक की कीमत का इंतज़ार';
+
+  @override
+  String get waitsForOwnersPriceHelp =>
+      'इस फ़ोन की अभी बिक्री कीमत नहीं है। मालिक या एडमिन इसे तय करेंगे, फिर यह बिक सकता है।';
+
+  @override
+  String get stockRepairCheckedStaff =>
+      'जाँच पूरी हुई। खर्च जोड़ने के लिए \"मरम्मत पूरी\" पर टैप करें।';
 }

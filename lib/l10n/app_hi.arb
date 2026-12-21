@@ -2997,5 +2997,9 @@
   "showWord": "दिखाएँ",
   "showAllPhones": "सब दिखाएँ",
   "waitsForPrice": "बिक्री क़ीमत का इंतज़ार",
-  "phonesWaitForPrice": "{count, plural, =1{1 फ़ोन क़ीमत का इंतज़ार कर रहा है} other{{count} फ़ोन क़ीमत का इंतज़ार कर रहे हैं}}"
+  "phonesWaitForPrice": "{count, plural, =1{1 फ़ोन क़ीमत का इंतज़ार कर रहा है} other{{count} फ़ोन क़ीमत का इंतज़ार कर रहे हैं}}",
+  "setThePrice": "कीमत तय करें",
+  "waitsForOwnersPrice": "मालिक की कीमत का इंतज़ार",
+  "waitsForOwnersPriceHelp": "इस फ़ोन की अभी बिक्री कीमत नहीं है। मालिक या एडमिन इसे तय करेंगे, फिर यह बिक सकता है।",
+  "stockRepairCheckedStaff": "जाँच पूरी हुई। खर्च जोड़ने के लिए \"मरम्मत पूरी\" पर टैप करें।"
 }

@@ -582,13 +582,21 @@ class _ChecklistCard extends StatelessWidget {
 Future<void> _openHandOver(BuildContext context, ServiceOrder order) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
+  // Only an admin sets the selling price (owner, 2026-12-21).
+  final admin = isShopAdmin(context, listen: false);
   final done = await openHandOver(context, order.id);
   if (done && order.isShopStock) {
     // The shop's own phone: its cost and new price are put on the phone.
     if (context.mounted) {
       openPage(context, '/inventory/second-hand/${order.stockDeviceId}');
     }
-    messenger.showSnackBar(SnackBar(content: Text(l10n.stockRepairChecked)));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          admin ? l10n.stockRepairChecked : l10n.stockRepairCheckedStaff,
+        ),
+      ),
+    );
   } else if (done) {
     messenger.showSnackBar(SnackBar(content: Text(l10n.handedBackPrintBill)));
     // One tap, never automatic (fix prompt 108, B3).
@@ -2671,33 +2679,33 @@ class _TechnicianCard extends StatelessWidget {
         }
 
         return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.technician,
-                style: Theme.of(sheet).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 10),
-              TechnicianPicker(
-                uid: order.technicianUid,
-                name: order.technician,
-                outsideBy: order.outsideLabourBy,
-                onPicked: (uid, name) => choose((uid, name)),
-                onOutsidePicked: (name) => choose((_outsidePick, name)),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.technicianPickHint,
-                style: Theme.of(sheet).textTheme.bodySmall,
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.technician,
+                  style: Theme.of(sheet).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 10),
+                TechnicianPicker(
+                  uid: order.technicianUid,
+                  name: order.technician,
+                  outsideBy: order.outsideLabourBy,
+                  onPicked: (uid, name) => choose((uid, name)),
+                  onOutsidePicked: (name) => choose((_outsidePick, name)),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.technicianPickHint,
+                  style: Theme.of(sheet).textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+        );
       },
     );
     if (picked == null || !context.mounted) return;

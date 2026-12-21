@@ -535,6 +535,27 @@ class _Actions extends StatelessWidget {
             onTap: () => _repairDone(context, repo),
             positive: true,
           )
+        // No selling price yet (owner, 2026-12-21): an admin sets it here,
+        // in the Buy form's Money step; staff are told it waits. "Make a
+        // bill" comes back once it has a price.
+        : device.needsPrice && isShopAdmin(context, listen: false)
+        ? StepAction(
+            key: 'phone-set-price',
+            icon: SolarIconsOutline.tagPrice,
+            label: l10n.setThePrice,
+            positive: true,
+            onTap: () =>
+                openPurchaseSheet(context, existing: device, atPrice: true),
+          )
+        : device.needsPrice
+        ? StepAction(
+            key: 'phone-waits-for-price',
+            icon: SolarIconsOutline.tagPrice,
+            label: l10n.waitsForOwnersPrice,
+            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.waitsForOwnersPriceHelp)),
+            ),
+          )
         : StepAction(
             key: 'sell-make-bill',
             icon: SolarIconsOutline.bag4,
@@ -1538,7 +1559,16 @@ class _Hero extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              StateChip(status: device.status),
+              // Waiting for its price: that, not "In stock", is what it is.
+              if (!device.needsPrice || device.isBeingRepaired)
+                StateChip(status: device.status),
+              if (device.needsPrice)
+                StatusPill(
+                  l10n.needsPrice,
+                  color: c.wait,
+                  soft: c.waitSoft,
+                  icon: SolarIconsOutline.tagPrice,
+                ),
               // How long it has sat here; amber after 30 days.
               if (days != null)
                 StatusPill(
@@ -1556,8 +1586,12 @@ class _Hero extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           SummaryAmount(
-            rupees(device.isSold ? device.soldPrice : costing.askingPrice),
-            pill: canSeeMargins(context)
+            device.needsPrice
+                ? l10n.noPriceYet
+                : rupees(
+                    device.isSold ? device.soldPrice : costing.askingPrice,
+                  ),
+            pill: canSeeMargins(context) && !device.needsPrice
                 ? ProfitPill(
                     profit: costing.realisedProfit ?? costing.expectedProfit,
                   )
