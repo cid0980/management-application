@@ -102,6 +102,8 @@ void main() {
       'left for the camera', (tester) async {
     final gallery = _Gallery(5);
     await pf.pumpForm(tester, photos: gallery);
+    // The ID part shows once the seller is chosen (owner, 2026-12-21).
+    await pf.pickSeller(tester, 'rames', 'c-ramesh');
     await pf.tapKey(tester, 'step1-idcard-front');
     // Front, back and the two extra IDs (kMaxExtraIds).
     expect(find.text('Choose photos from gallery (up to 4)'), findsOneWidget);

@@ -115,7 +115,12 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
           }
           onClose();
         },
-        child: child,
+        // A form in a sheet closes with a swipe down from its top, through
+        // the same question as Back and the X (owner, 2026-12-21). The
+        // sheet's own drag stays off: it closed without asking (2026-12-17).
+        child: ModalRoute.of(context) is ModalBottomSheetRoute
+            ? SwipeDownToClose(child: child)
+            : child,
       );
 
   bool _asking = false;
@@ -182,4 +187,113 @@ String formFingerprint(Map<String, Object?> map) {
         (x) => x.group(1)!,
       )
       .replaceAll(RegExp(r'\b\w-\d{12,}\b'), '');
+}
+
+/// A swipe down that starts near the top of [child] (its title and X) asks
+/// the route to close, as Back does, so a form's guard still asks first.
+/// While it is pulled the whole sheet follows the finger, through the
+/// sheet's own slide (owner, 2026-12-21: moving only the form left a white
+/// gap). Taps and the form's own scrolling are left alone: this only listens.
+class SwipeDownToClose extends StatefulWidget {
+  const SwipeDownToClose({super.key, required this.child});
+
+  final Widget child;
+
+  /// How far from the top a swipe must start: the title row.
+  static const double grabHeight = 96;
+
+  /// How far it must be pulled to close.
+  static const double closeAfter = 90;
+
+  @override
+  State<SwipeDownToClose> createState() => _SwipeDownToCloseState();
+}
+
+class _SwipeDownToCloseState extends State<SwipeDownToClose> {
+  Offset? _from;
+  double _pulled = 0;
+
+  /// The sheet's own slide in and out: 1 is fully open. The sheet's built-in
+  /// drag moves this same controller; that drag stays off because it closes
+  /// without asking.
+  AnimationController? get _slide {
+    // ignore: invalid_use_of_protected_member
+    return ModalRoute.of(context)?.controller;
+  }
+
+  void _follow(double pulled) {
+    final slide = _slide;
+    final height = context.size?.height ?? 0;
+    if (slide == null || height <= 0) return;
+    final shown = (1 - pulled / height).clamp(0.05, 1.0).toDouble();
+    slide.value = _undoCurve(shown);
+  }
+
+  /// The slide's value that puts the sheet [shown] of the way up. The sheet
+  /// draws its slide through Flutter's own easing for sheets (none of our
+  /// forms changes it), which barely moves near the top; this walks it back.
+  static double _undoCurve(double shown) {
+    const curve = Easing.legacyDecelerate;
+    var low = 0.0;
+    var high = 1.0;
+    for (var i = 0; i < 24; i++) {
+      final mid = (low + high) / 2;
+      if (curve.transform(mid) < shown) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    return (low + high) / 2;
+  }
+
+  Future<void> _end() async {
+    final close = _pulled >= SwipeDownToClose.closeAfter;
+    _from = null;
+    _pulled = 0;
+    final slide = _slide;
+    if (close) {
+      // Nothing typed: the sheet slides away from where it is. Something
+      // typed: "Leave this form?" comes up and the sheet goes back up
+      // behind it.
+      await Navigator.of(context).maybePop();
+    }
+    if (!mounted || slide == null) return;
+    if (slide.status != AnimationStatus.reverse &&
+        slide.status != AnimationStatus.dismissed) {
+      slide.forward();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (e) {
+      if (e.localPosition.dy <= SwipeDownToClose.grabHeight &&
+          !(_slide?.isAnimating ?? false)) {
+        _from = e.localPosition;
+      }
+    },
+    onPointerMove: (e) {
+      final from = _from;
+      if (from == null) return;
+      final d = e.localPosition - from;
+      // Sideways is not a close.
+      if (d.dx.abs() > d.dy.abs() && _pulled == 0) return;
+      // The sheet moves with the finger, so the finger's place in the
+      // sheet stays put: the pull is how far it moved on the screen.
+      _pulled = (_pulled + e.delta.dy).clamp(0, 2000).toDouble();
+      _follow(_pulled);
+    },
+    onPointerUp: (_) {
+      if (_from != null) _end();
+    },
+    onPointerCancel: (_) {
+      if (_from != null) {
+        _from = null;
+        _pulled = 0;
+        _slide?.forward();
+      }
+    },
+    child: widget.child,
+  );
 }

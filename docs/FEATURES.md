@@ -88,14 +88,17 @@ The owner can choose if staff see cost prices and profit. It is off at first.
   storage and battery while you fill in the form. It warns about a locked
   phone.
 - **Seller:** find a saved customer by name or number, or add a new one.
-- **Seller's ID:** Aadhaar, PAN, voter ID or licence. The phone can read the
+- **Seller's ID** (shows once the seller is chosen; an ID already on the
+  customer fills in): Aadhaar, PAN, voter ID or licence. The phone can read the
   card with its camera. Photos of both sides and of the seller.
 - **IMEI:** scan it, read it from the screen, or type it. The app finds the
   model from the IMEI.
 - **Condition:** a checklist. The grade comes from it.
-- **Money:** price, paid now, pay the rest later, repairs and other costs.
-  It shows the profit, and what the same model was bought and sold for before.
-- **Sign:** the seller reads the declaration and signs on the screen.
+- **Money:** price, paid now (cash, UPI, or split between the two), pay the
+  rest later. Repairs and other costs sit in the profit card, as a sum down to
+  the profit. It also shows what the same model was bought and sold for before.
+- **Sign:** the seller reads the declaration, taps the box and signs on a
+  full page.
 - **Several drafts:** leave a form half done and finish it later.
 - **Buy another** phone from the same seller in one go.
 

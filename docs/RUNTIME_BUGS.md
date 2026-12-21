@@ -30,67 +30,30 @@ owner already asked for the fix.
 
 ## Open
 
-### R-9: Buy phone step 1: the ID card details box cannot be opened again
-- **Found:** 21 Dec 2026, owner trying Buy phone on the phone
-- **Where:** Buy phone, step 1 (Seller), the box with the details read from the ID card
-- **Steps:** read an ID card, then tap the box's close (into) button.
-- **Seen:** the box closes and there is no way to open it again. The "12/12"
-  count stays on screen even after the box is closed.
-- **Should be:** a way to open the box again. The count hides (or matches) when
-  the box is closed.
-- **Cause:** not known yet
-- **Harm:** blocks work (the read details can't be checked again)
-
-### R-10: picking an option does not move on, and tapping it again does not unpick it
-- **Found:** 21 Dec 2026, owner trying Buy phone on the phone
-- **Where:** Buy phone, step 2 (Phone), the brand list; the same in every box
-  that has a row of options
-- **Steps:** tap a brand in the list under the brand box. Then tap the same brand again.
-- **Seen:** the cursor stays; it does not go to the next box. Tapping the same
-  brand again leaves it picked.
-- **Should be:** a pick moves on to the next box, as typing and pressing Next
-  does. Tapping the picked option again unpicks it. Same rule for every box with
-  options, app-wide.
-- **Cause:** not known yet
-- **Harm:** confusing (slower filling)
-
-### R-11: Sign step: "Tap to sign" opens an old-style screen, and two buttons do the same thing
-- **Found:** 21 Dec 2026, owner trying Buy phone on the phone
-- **Where:** Buy phone, step 6 (Sign)
-- **Steps:** tap "Tap to sign", then go back and tap "Sign full screen".
-- **Seen:** "Tap to sign" opens a new screen that still has the old look. Both
-  buttons open the same signing.
-- **Should be:** one way to sign, in the new look. (Which button stays: ask the
-  owner. Never remove a button without the owner's word.)
-- **Cause:** not known yet
-- **Harm:** confusing
-
-### R-12: step 3 has two boxes for "Accessories included"
-- **Found:** 21 Dec 2026, owner trying Buy phone on the phone
-- **Where:** Buy phone, step 3 (Condition), accessories
-- **Steps:** open step 3 and look at accessories.
-- **Seen:** a separate "type to find" box above the accessories box.
-- **Should be:** no separate find box; the accessories box itself narrows the
-  choices as you type, like the other boxes.
-- **Cause:** the find box over long rows (7f59508) adds its own box here
-  (a guess)
-- **Harm:** looks only
-
 ### Owner's asks for Buy phone, noted 21 Dec 2026 (not bugs; do later)
 - **Step 2, "Add more details":** it has only colour now. Needs a new design.
   **Picked 21 Dec: canvas page "Option B", one "Colour · optional" line that
-  shows the colour picked and opens the colour box.** Build waits for the
-  owner's word.
+  shows the colour picked and opens the colour box.** Built 21 Dec, not
+  committed yet.
 - **Step 3, check from the phone itself:** we can already read a phone over the
   USB cable from the laptop. We also built a phone app that checks a phone by
   itself. Bring that app's result into this step. **Do this on a new branch.**
 - **Step 4, Money:** the repair cost and other cost lines feel out of place.
   **Picked 21 Dec: canvas page "Money costs B", Colour 1: the costs inside
   the profit card as a sum (selling price − paid − repairs − other costs =
-  profit), white card, profit on the green bar.** Build waits for the owner's
-  word.
+  profit), white card, profit on the green bar.** Built 21 Dec, not committed
+  yet. The profit card stays at the top of the step, as before.
+- **Step 1, seller's ID after the seller (21 Dec):** the ID part shows once
+  a seller is picked or added, so a customer's ID on file fills in. Scanning
+  the card first to fill the name is gone (owner agreed). Done 21 Dec.
+- **Swipe down to close (21 Dec, every form sheet):** a swipe down from the
+  top of a form closes it through the same "Leave this form?" question as
+  Back and ✕. Done 21 Dec.
 - **Step 6, Sign:** "Add another ID proof" is not that important: take away the
-  border around it (keep the button).
+  border around it (keep the button). Done 21 Dec.
+- **Step 4, Split payment (owner's comment "what if split?"):** "How you
+  paid" has Cash, UPI and Split. Split shows a Cash box and a UPI box; saved
+  as two payments. Built 21 Dec, not committed yet.
 
 ### R-5: two prints at once can let go of the printer in the middle of a label
 - **Found:** 21 Dec 2026, reviewing "printer shared by several phones" (703e4c5)
@@ -128,6 +91,71 @@ The bugs found on 18 December by using the app like a shop worker are in
 ---
 
 ## Fixed
+
+### R-9: Buy phone step 1: the ID card details box cannot be opened again
+- **Found:** 21 Dec 2026, owner trying Buy phone on the phone
+- **Where:** Buy phone, step 1 (Seller), the box with the details read from the ID card
+- **Steps:** read an ID card, then tap the box's close (into) button.
+- **Seen:** the box closes and there is no way to open it again. The "12/12"
+  count stays on screen even after the box is closed.
+- **Should be:** a way to open the box again. The count hides (or matches) when
+  the box is closed.
+- **Cause:** not known yet
+- **Harm:** blocks work (the read details can't be checked again)
+- **Fixed (21 Dec, not committed yet):** the card's title is a fold button
+  (arrow down/up), and in Buy phone the ✕ only folds it (owner's pick), so it
+  can always be opened again. The customer form's ✕ still clears saved ID
+  details from the record. The "12/12" count shows only while the number is typed
+  and not full (`id_details_editor.dart`, `id_proof_field.dart`; the customer
+  form gets the same). Tests in `id_details_and_close_test.dart` and
+  `id_proof_field_test.dart`.
+
+### R-10: picking an option does not move on, and tapping it again does not unpick it
+- **Found:** 21 Dec 2026, owner trying Buy phone on the phone
+- **Where:** Buy phone, step 2 (Phone), the brand list; the same in every box
+  that has a row of options
+- **Steps:** tap a brand in the list under the brand box. Then tap the same brand again.
+- **Seen:** the cursor stays; it does not go to the next box. Tapping the same
+  brand again leaves it picked.
+- **Should be:** a pick moves on to the next box, as typing and pressing Next
+  does. Tapping the picked option again unpicks it. Same rule for every box with
+  options, app-wide.
+- **Cause:** not known yet
+- **Harm:** confusing (slower filling)
+- **Fixed (21 Dec, not committed yet):** in the shared `PickRow` (every form):
+  a tap on the picked one empties it; a pick made while typing in the box
+  above moves to the next box below on the same page. Rows with their own
+  find box (lock, supplier, outside person) do not move the cursor. Test in
+  `purchase_form_test.dart` (brand → model).
+
+### R-11: Sign step: "Tap to sign" opens an old-style screen, and two buttons do the same thing
+- **Found:** 21 Dec 2026, owner trying Buy phone on the phone
+- **Where:** Buy phone, step 6 (Sign)
+- **Steps:** tap "Tap to sign", then go back and tap "Sign full screen".
+- **Seen:** "Tap to sign" opens a new screen that still has the old look. Both
+  buttons open the same signing.
+- **Should be:** one way to sign, in the new look. (Which button stays: ask the
+  owner. Never remove a button without the owner's word.)
+- **Cause:** not known yet
+- **Harm:** confusing
+- **Fixed (21 Dec, not committed yet):** the owner picked canvas "Sign A":
+  the box is the one way in ("Sign full screen" is gone), and the signing
+  page has the new look: title and close button on top, green Done at the
+  bottom. Tests in `signature_field_test.dart`.
+
+### R-12: step 3 has two boxes for "Accessories included"
+- **Found:** 21 Dec 2026, owner trying Buy phone on the phone
+- **Where:** Buy phone, step 3 (Condition), accessories
+- **Steps:** open step 3 and look at accessories.
+- **Seen:** a separate "type to find" box above the accessories box.
+- **Should be:** no separate find box; the accessories box itself narrows the
+  choices as you type, like the other boxes.
+- **Cause:** the find box over long rows (7f59508) adds its own box here
+  (a guess)
+- **Harm:** looks only
+- **Fixed (21 Dec, not committed yet):** the accessories row has no find box
+  of its own; the word typed after the last comma narrows the row, and a tap
+  on a match finishes that word ("cha" → Charger). Other typed words stay.
 
 ### R-8: after picking a seller, Buy phone stayed scrolled up
 - **Found:** 21 December 2026, by the owner on their phone.

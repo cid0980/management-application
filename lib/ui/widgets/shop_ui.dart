@@ -1168,7 +1168,7 @@ class PickRow extends StatelessWidget {
   /// From the box being typed in to the next box below it on the same page,
   /// as the keyboard's Next would (past the chips and buttons in between).
   /// Not typing: nothing moves.
-  static void _toNextBox() {
+  static void _toNextBox(String picked) {
     // A text box's own node is the one its EditableText holds.
     bool isBox(FocusNode n) =>
         n.context?.findAncestorWidgetOfExactType<EditableText>()?.focusNode ==
@@ -1180,6 +1180,13 @@ class PickRow extends StatelessWidget {
     // one is filled (a model waits for its brand).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (FocusManager.instance.primaryFocus != start) return;
+      // Only from the box that now holds the pick: typing in another box
+      // and tapping a chip further up leaves the cursor where it is.
+      final holds = start.context
+          ?.findAncestorWidgetOfExactType<EditableText>()
+          ?.controller
+          .text;
+      if (normalizeOption(holds ?? '') != normalizeOption(picked)) return;
       final page = Scrollable.maybeOf(start.context!);
       final from = start.rect;
       final below =
@@ -1316,7 +1323,7 @@ class PickRow extends StatelessWidget {
             // Picked while typing in the box above: on to the next box, as
             // the keyboard's Next would.
             if (typed != null && findBox != true && clear == null) {
-              _toNextBox();
+              _toNextBox(v);
             }
           },
         ),

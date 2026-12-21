@@ -573,6 +573,8 @@ void main() {
         await fillValid(tester);
         await step(tester, 3);
         await tapKey(tester, 'purchase-pay-Split');
+        // Not red before anything is typed: only once Save is tried.
+        expect(find.text('Say how much was paid each way'), findsNothing);
         await tapText(tester, 'Save');
         expect(store.devices, isEmpty);
         await step(tester, 3);
@@ -602,6 +604,26 @@ void main() {
         expect(draft.values['payMethod'], 'Split');
         expect(draft.values['splitCash'], '2500');
         expect(draft.values['splitUpi'], '1500');
+        // Opened again, the split comes back.
+        await pumpForm(
+          tester,
+          drafts: drafts,
+          home: PurchaseForm(key: const Key('again'), draft: draft.key),
+        );
+        await tester.pumpAndSettle();
+        await step(tester, 3);
+        expect(find.byKey(const Key('purchase-split')), findsOneWidget);
+        String text(String k) => tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(Key('purchase-$k')),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text;
+        expect(text('splitCash'), '2500');
+        expect(text('splitUpi'), '1500');
       });
     });
 
@@ -821,6 +843,16 @@ void main() {
         find.byKey(const Key('option-purchase-accessory-Box')),
         findsOneWidget,
       );
+    });
+
+    // Owner, 2026-12-21: the seller's ID comes after the seller, so an ID
+    // already on the customer is filled in, not asked again.
+    testWidgets('the seller ID shows once a seller is chosen', (tester) async {
+      await pumpForm(tester);
+      expect(find.byKey(const Key('step1-idcard-front')), findsNothing);
+      await pickSeller(tester, 'rames', 'c-ramesh');
+      await reveal(tester, find.byKey(const Key('step1-idcard-front')));
+      expect(find.byKey(const Key('step1-idcard-front')), findsOneWidget);
     });
 
     // R-10 (owner, 2026-12-21), every row of choices under a box.

@@ -140,6 +140,16 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
                     icon: const Icon(SolarIconsOutline.closeCircle),
                     onPressed: widget.onRemove,
                   ),
+                // No remove: the X folds the card away, and the title opens
+                // it again (owner, 2026-12-21, Buy phone step 1).
+                if (widget.onRemove == null && _open)
+                  IconButton(
+                    key: Key('$k-id-details-close'),
+                    tooltip: MaterialLocalizations.of(context)
+                        .closeButtonTooltip,
+                    icon: const Icon(SolarIconsOutline.closeCircle),
+                    onPressed: () => setState(() => _open = false),
+                  ),
               ],
             ),
             if (_open && widget.savedTo != null) ...[

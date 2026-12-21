@@ -147,8 +147,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // A swipe down does not close a half-typed sheet; Back asks, and
-    // leaving keeps what was typed.
+    // A swipe down asks before closing a half-typed sheet, as Back does
+    // (owner, 2026-12-21), and leaving keeps what was typed.
     await open();
     expect(find.byType(BottomSheet), findsOneWidget);
     await tester.enterText(find.byKey(const Key('expense-amount')), '45');
@@ -157,9 +157,7 @@ void main() {
     final top = tester.getTopLeft(find.byType(BottomSheet));
     await tester.dragFrom(top + const Offset(270, 12), const Offset(0, 1200));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsWidgets);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('leave-confirm')), findsOneWidget);
     await tester.tap(find.byKey(const Key('leave-confirm')));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsNothing);

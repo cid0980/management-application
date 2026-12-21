@@ -215,8 +215,8 @@ void main() {
     });
 
     testWidgets(
-      'the customer sheet with Aadhaar details: a swipe does not close it, '
-      'and Back or a tap outside asks first',
+      'the customer sheet with Aadhaar details: a swipe, Back or a tap '
+      'outside asks first',
       (tester) async {
         tester.view.physicalSize = const Size(500, 2400);
         tester.view.devicePixelRatio = 1.0;
@@ -258,14 +258,19 @@ void main() {
         await tester.enterText(name, 'Ravi Kumar');
         await tester.pumpAndSettle();
 
-        // A swipe down the sheet does nothing.
+        // A swipe down the sheet asks first (owner, 2026-12-21: swipe closes
+        // again, through the question); "Keep editing" keeps it.
         final top = tester.getTopLeft(find.byType(BottomSheet));
         await tester.dragFrom(
           top + const Offset(250, 8),
           const Offset(0, 1500),
         );
         await tester.pumpAndSettle();
+        expect(find.byKey(const Key('discard-confirm')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('confirm-no')));
+        await tester.pumpAndSettle();
         expect(find.byType(BottomSheet), findsOneWidget);
+        expect(find.text('Ravi Kumar'), findsOneWidget);
 
         // Back asks; "Keep editing" keeps everything typed.
         await tester.binding.handlePopRoute();
@@ -376,5 +381,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('p-id-detail-0')), findsOneWidget);
     expect(removed, isFalse);
+  });
+
+  // Owner, 2026-12-21: with no remove (Buy phone step 1), the X only folds.
+  testWidgets('with no remove, the X folds the card and the title opens it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: IdDetailsEditor(
+            keyPrefix: 'p',
+            text: 'Name: Ravi',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('p-id-details-remove')), findsNothing);
+    await tester.tap(find.byKey(const Key('p-id-details-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('p-id-detail-0')), findsNothing);
+    expect(find.byKey(const Key('p-id-details')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('p-id-details-toggle')));
+    await tester.pumpAndSettle();
+    final line = tester.widget<TextField>(
+      find.byKey(const Key('p-id-detail-0')),
+    );
+    expect(line.controller!.text, 'Ravi');
   });
 }

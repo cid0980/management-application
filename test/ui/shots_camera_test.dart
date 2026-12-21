@@ -271,9 +271,7 @@ void main() {
       expect(got, hasLength(1));
     });
 
-    testWidgets('a moving guide shows what to do, then clears', (
-      tester,
-    ) async {
+    testWidgets('a moving guide shows what to do, then clears', (tester) async {
       final got = <(int, String)>[];
       await open(
         tester,
@@ -363,6 +361,8 @@ void main() {
     ) async {
       final shop = _Shop();
       await pf.pumpForm(tester, photos: shop);
+      // The ID part shows once the seller is chosen (owner, 2026-12-21).
+      await pf.pickSeller(tester, 'rames', 'c-ramesh');
       await pf.tapKey(tester, 'step1-idcard-front');
       await press(tester, 'photo-take');
       expect(
@@ -396,6 +396,8 @@ void main() {
       };
       final shop = _Shop();
       await pf.pumpForm(tester, photos: shop);
+      // The ID part shows once the seller is chosen (owner, 2026-12-21).
+      await pf.pickSeller(tester, 'rames', 'c-ramesh');
       await pf.tapKey(tester, 'step1-idcard-front');
       await press(tester, 'photo-take');
       await press(tester, 'shots-gallery');

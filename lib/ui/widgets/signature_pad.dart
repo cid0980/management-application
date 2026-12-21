@@ -469,7 +469,9 @@ class _SignPageState extends State<_SignPage> {
                     // Room for the name row, which grows to the height of
                     // "Sign again" once something is drawn.
                     height: (box.maxHeight - 60).clamp(160, 2000).toDouble(),
-                    label: l10n.signatureHint,
+                    // The page's title names it, and the box says how:
+                    // no third line (the row keeps "Sign again").
+                    label: '',
                     onSigned: (v) => setState(() => _value = v),
                   ),
                 ),

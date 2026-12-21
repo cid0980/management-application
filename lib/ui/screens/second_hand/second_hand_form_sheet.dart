@@ -1697,10 +1697,11 @@ class _PurchaseFormState extends State<PurchaseForm>
     final errors = <String, String>{
       for (final e in _result.errors.entries)
         // "Paid now" over the price is said while it is typed, not only at
-        // Next (owner, 2026-12-15).
+        // Next (owner, 2026-12-15). Split with nothing typed yet waits for
+        // Next, like any empty box.
         if (_submitted ||
             _tried.contains(_stepOf(e.key)) ||
-            (e.key == 'paidNow' && device.purchasePrice > 0))
+            (e.key == 'paidNow' && device.purchasePrice > 0 && _paidNow > 0))
           e.key: ruleText(context, e.value),
     };
     final steps = [
@@ -2145,8 +2146,11 @@ class _PurchaseFormState extends State<PurchaseForm>
       // they show as done there (fix prompt 108, B6).
       // The card's kind and number sit with them, in the open (look B, owner,
       // 2026-12-19). While a new customer is typed in, their own form asks
-      // for the ID.
-      if (!_addingCustomer) ...[
+      // for the ID. It shows once the seller is chosen, so a customer's ID
+      // already on file is filled in rather than asked again (owner,
+      // 2026-12-21); anything already given (a draft, an edit) keeps it in
+      // sight.
+      if (!_addingCustomer && (_hasSeller || _hasSellerId)) ...[
         const SizedBox(height: 18),
         // Bought from a repair customer the ID is needed, so it is not
         // called optional there.
@@ -2195,10 +2199,6 @@ class _PurchaseFormState extends State<PurchaseForm>
                 _scannedIdText = t;
                 _saveDraft();
               },
-              onRemove: () {
-                setState(() => _scannedIdText = '');
-                _saveDraft();
-              },
             ),
           ),
         _PhotoGrid(
@@ -2236,6 +2236,14 @@ class _PurchaseFormState extends State<PurchaseForm>
       ],
     ];
   }
+
+  /// Anything of the seller's ID already given: a number, a photo, what a
+  /// scan read.
+  bool get _hasSellerId =>
+      _c['sellerIdProof']!.text.trim().isNotEmpty ||
+      _idCards.any((p) => p.isNotEmpty) ||
+      _sellerPhoto.isNotEmpty ||
+      _scannedIdText.isNotEmpty;
 
   bool get _hasSeller =>
       _c['sellerName']!.text.trim().isNotEmpty ||
@@ -3800,11 +3808,33 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// Remove, and "Add" on the line itself; the profit bar at the bottom.
   /// Staff who may not see the profit get the same card with the repairs
   /// (and, on a new purchase, the other costs), and no sums.
+  /// Room an (i) and an add button need after a name on the cost card.
+  static const double _kAddRoom = 190;
+
   Widget _costCard(SecondHandDevice device, Map<String, String> errors) {
     final margins = canSeeMargins(context);
     final money = _seeCost(context);
     final costing = device.costing;
     final look = context.look;
+    final labelStyle = TextStyle(fontSize: 14.5, color: look.inkMuted);
+    // The widest name that has an add button after it.
+    final nameWidth = [context.l10n.repairs, if (money) context.l10n.otherCosts]
+        .map((t) {
+          final painter = TextPainter(
+            // In the font the card draws with, not the bare default.
+            text: TextSpan(
+              text: t,
+              style: DefaultTextStyle.of(context).style.merge(labelStyle),
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final w = painter.width;
+          painter.dispose();
+          return w;
+        })
+        .reduce((a, b) => a > b ? a : b)
+        .ceilToDouble();
     Widget line(
       String label, {
       num? amount,
@@ -3817,20 +3847,39 @@ class _PurchaseFormState extends State<PurchaseForm>
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          // Long words (Tamil, Hindi) put "Add" under the name on a narrow
-          // phone, never past the edge.
           Expanded(
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(fontSize: 14.5, color: look.inkMuted),
-                ),
-                if (help != null)
-                  HelpButton(title: label, body: help, size: 18),
-                ?add,
-              ],
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final name = Text(label, style: labelStyle);
+                final helpButton = help == null
+                    ? null
+                    : HelpButton(title: label, body: help, size: 18);
+                // The names before an add button take the same width, so
+                // the (i) and the add buttons line up (owner, 2026-12-21).
+                // Long words (Tamil, Hindi) on a narrow phone put "Add"
+                // under the name instead, never past the edge.
+                if (add != null && box.maxWidth >= nameWidth + _kAddRoom) {
+                  return Row(
+                    children: [
+                      SizedBox(
+                        width: nameWidth,
+                        child: Text(
+                          label,
+                          style: labelStyle,
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
+                      ),
+                      ?helpButton,
+                      add,
+                    ],
+                  );
+                }
+                return Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [name, ?helpButton, ?add],
+                );
+              },
             ),
           ),
           if (amount != null)
