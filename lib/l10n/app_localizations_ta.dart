@@ -10673,4 +10673,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String photoNOfM(int n, int total) {
     return 'புகைப்படம் $n / $total';
   }
+
+  @override
+  String get optionalWord => 'விருப்பம்';
 }

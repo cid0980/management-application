@@ -2992,5 +2992,6 @@
   "buyWhatPaid": "आपने कितना दिया?",
   "buyWhatSell": "इसे कितने में बेचेंगे?",
   "walkInSeller": "कोई नहीं, सीधे आया विक्रेता",
-  "photoNOfM": "फ़ोटो {n} / {total}"
+  "photoNOfM": "फ़ोटो {n} / {total}",
+  "optionalWord": "वैकल्पिक"
 }

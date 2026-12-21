@@ -18080,6 +18080,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo {n} of {total}'**
   String photoNOfM(int n, int total);
+
+  /// No description provided for @optionalWord.
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get optionalWord;
 }
 
 class _AppLocalizationsDelegate

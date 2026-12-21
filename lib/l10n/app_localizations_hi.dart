@@ -10503,4 +10503,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String photoNOfM(int n, int total) {
     return 'फ़ोटो $n / $total';
   }
+
+  @override
+  String get optionalWord => 'वैकल्पिक';
 }

@@ -2649,6 +2649,8 @@ class _PurchaseFormState extends State<PurchaseForm>
         else
           _MoreDetails(
             step: _kPhone,
+            title: context.l10n.colour,
+            value: _colourPicked(),
             open: _open.contains(_kPhone),
             onToggle: () => _toggleMore(_kPhone),
             children: [_colourField(errors)],
@@ -2676,6 +2678,34 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (n.isNotEmpty && (n.length != 15 || !passesLuhn(n))) return false;
     }
     return true;
+  }
+
+  /// What the closed Colour line shows: the colour picked with its dot, or
+  /// nothing.
+  Widget _colourPicked() {
+    final picked = _c['colour']!.text.trim();
+    if (picked.isEmpty) return const SizedBox.shrink();
+    return Flexible(
+      key: const Key('purchase-colour-picked'),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Swatch(name: picked),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              picked,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Forest.ink900,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _colourField(Map<String, String> errors) => _PickField(
@@ -6004,6 +6034,7 @@ class _MoreDetails extends StatelessWidget {
     required this.onToggle,
     required this.children,
     this.title,
+    this.value,
   });
 
   final int step;
@@ -6014,6 +6045,11 @@ class _MoreDetails extends StatelessWidget {
   /// The board's name for what is folded here ("ID details (optional)").
   /// Null keeps the general "Add more details" / "Hide extra details".
   final String? title;
+
+  /// Board B (owner, 2026-12-21): one line named after its only field, with
+  /// "optional" and what is picked (empty: nothing) beside the name, and no
+  /// plus or minus. Null keeps the plus / minus line.
+  final Widget? value;
 
   @override
   Widget build(BuildContext context) {
@@ -6041,15 +6077,19 @@ class _MoreDetails extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
                 child: Row(
                   children: [
-                    Icon(
-                      open
-                          ? SolarIconsOutline.minusCircle
-                          : SolarIconsOutline.addCircle,
-                      size: 20,
-                      color: Forest.ink900,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
+                    if (value == null) ...[
+                      Icon(
+                        open
+                            ? SolarIconsOutline.minusCircle
+                            : SolarIconsOutline.addCircle,
+                        size: 20,
+                        color: Forest.ink900,
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    Flexible(
+                      flex: value == null ? 1 : 0,
+                      fit: value == null ? FlexFit.tight : FlexFit.loose,
                       child: Text(
                         words,
                         style: const TextStyle(
@@ -6059,6 +6099,19 @@ class _MoreDetails extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (value != null) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          context.l10n.optionalWord,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: context.look.inkMuted,
+                          ),
+                        ),
+                      ),
+                      if (!open) ...[value!, const SizedBox(width: 6)],
+                    ],
                     Icon(
                       open
                           ? SolarIconsOutline.altArrowUp

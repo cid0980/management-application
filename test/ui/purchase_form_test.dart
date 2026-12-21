@@ -347,6 +347,44 @@ void main() {
       expect(find.byKey(const Key('purchase-colour')), findsOneWidget);
     });
 
+    testWidgets('the fold is one Colour line that shows the colour picked', (
+      tester,
+    ) async {
+      // Board B (owner, 2026-12-21): "Colour · optional", no "Add more
+      // details", and once closed it says which colour was picked.
+      await pumpForm(tester);
+      await step(tester, 1);
+      final line = find.byKey(const Key('more-1'));
+      expect(
+        find.descendant(of: line, matching: find.text('Colour')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: line, matching: find.text('optional')),
+        findsOneWidget,
+      );
+      expect(find.text('Add more details (optional)'), findsNothing);
+      expect(find.byKey(const Key('purchase-colour-picked')), findsNothing);
+      await tester.ensureVisible(line);
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('purchase-colour')), 'Black');
+      await tester.pumpAndSettle();
+      // Open, the box says it: not the line too.
+      expect(find.byKey(const Key('purchase-colour-picked')), findsNothing);
+      await tester.ensureVisible(line);
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('purchase-colour')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('purchase-colour-picked')),
+          matching: find.text('Black'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('models wait for a brand', (tester) async {
       await pumpForm(tester);
       await step(tester, 1);

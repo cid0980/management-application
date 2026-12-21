@@ -10742,4 +10742,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String photoNOfM(int n, int total) {
     return 'Photo $n of $total';
   }
+
+  @override
+  String get optionalWord => 'optional';
 }

@@ -2992,5 +2992,6 @@
   "buyWhatPaid": "எவ்வளவு கொடுத்தீர்கள்?",
   "buyWhatSell": "எவ்வளவுக்கு விற்பீர்கள்?",
   "walkInSeller": "இல்லை, நேரில் வந்த விற்பனையாளர்",
-  "photoNOfM": "புகைப்படம் {n} / {total}"
+  "photoNOfM": "புகைப்படம் {n} / {total}",
+  "optionalWord": "விருப்பம்"
 }
