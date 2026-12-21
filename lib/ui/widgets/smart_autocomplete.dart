@@ -136,7 +136,7 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
 
   static double _keyboardHeight() {
     final views = WidgetsBinding.instance.platformDispatcher.views;
-    return views.isEmpty ? 0 : views.first.viewInsets.bottom;
+    return views.isEmpty ? 0.0 : views.first.viewInsets.bottom;
   }
 
   /// The keyboard opening (or growing, letters after numbers) takes room
