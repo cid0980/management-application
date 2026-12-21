@@ -543,6 +543,68 @@ void main() {
       expect(find.text(words), findsNothing);
     });
 
+    group('split payment', () {
+      // Owner, 2026-12-21: part cash, part UPI. Saved as two payments, one
+      // each way, so the cash book and Money out count each in its place.
+      testWidgets('cash and UPI save as two payments; the rest is owed', (
+        tester,
+      ) async {
+        final store = await pumpForm(tester);
+        await fillValid(tester);
+        await step(tester, 3);
+        await tapKey(tester, 'purchase-pay-Split');
+        // The one "Paid now" box gives way to one box each way.
+        expect(find.byKey(const Key('purchase-paidNow')), findsNothing);
+        await fill(tester, 'splitCash', '3000');
+        await fill(tester, 'splitUpi', '2000');
+        expect(find.text('To pay the seller later: ₹1,000'), findsOneWidget);
+        await tapText(tester, 'Save');
+        final saved = store.devices.single;
+        expect(
+          [for (final p in saved.paymentsToSeller) (p.method, p.amount)],
+          [('Cash', 3000), ('UPI', 2000)],
+        );
+        expect(saved.owedToSeller, 1000);
+      });
+
+      testWidgets('split with nothing typed, or more than the price, is '
+          'stopped', (tester) async {
+        final store = await pumpForm(tester);
+        await fillValid(tester);
+        await step(tester, 3);
+        await tapKey(tester, 'purchase-pay-Split');
+        await tapText(tester, 'Save');
+        expect(store.devices, isEmpty);
+        await step(tester, 3);
+        // Under the two boxes, and in the list of what is missing.
+        expect(find.text('Say how much was paid each way'), findsWidgets);
+        await fill(tester, 'splitCash', '4000');
+        await fill(tester, 'splitUpi', '4000');
+        expect(
+          find.text('Paid now cannot be more than the price'),
+          findsOneWidget,
+        );
+        await fill(tester, 'splitUpi', '2000');
+        await tapText(tester, 'Save');
+        expect(store.devices.single.owedToSeller, 0);
+      });
+
+      testWidgets('a draft keeps the split', (tester) async {
+        final drafts = InMemoryDraftStore();
+        await pumpForm(tester, drafts: drafts);
+        await fillValid(tester);
+        await step(tester, 3);
+        await tapKey(tester, 'purchase-pay-Split');
+        await fill(tester, 'splitCash', '2500');
+        await fill(tester, 'splitUpi', '1500');
+        await tester.pumpAndSettle();
+        final draft = (await drafts.list(kPurchaseDraftPrefix)).single;
+        expect(draft.values['payMethod'], 'Split');
+        expect(draft.values['splitCash'], '2500');
+        expect(draft.values['splitUpi'], '1500');
+      });
+    });
+
     Future<void> addCost(WidgetTester tester, String what, String much) async {
       await tapKey(tester, 'purchase-add-cost');
       await tester.enterText(find.byKey(const Key('cost-what')), what);

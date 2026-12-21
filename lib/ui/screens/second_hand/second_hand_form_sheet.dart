@@ -1241,16 +1241,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       // in full. An edit keeps the payments as they are.
       sellerPayments:
           widget.existing?.sellerPayments ??
-          (widget.existing != null
-              ? null
-              : [
-                  if (_paidNow > 0)
-                    SellerPayment(
-                      amount: _paidNow,
-                      method: _payMethod,
-                      at: _purchasedAt,
-                    ),
-                ]),
+          (widget.existing != null ? null : _paymentsNow),
       batchId:
           widget.existing?.batchId ??
           switch (widget.sameSellerAs) {
@@ -1260,10 +1251,33 @@ class _PurchaseFormState extends State<PurchaseForm>
     );
   }
 
-  /// Paid to the seller now: what was typed, or the whole price.
-  num get _paidNow => _c['paidNow']!.text.trim().isEmpty
+  /// Paid to the seller now: what was typed, or the whole price. Split: the
+  /// cash and the UPI together.
+  num get _paidNow => _split
+      ? asAmount(_c['splitCash']!.text) + asAmount(_c['splitUpi']!.text)
+      : _c['paidNow']!.text.trim().isEmpty
       ? asAmount(_c['purchasePrice']!.text)
       : asAmount(_c['paidNow']!.text);
+
+  /// Paid now partly in cash and partly by UPI.
+  bool get _split => _payMethod == 'Split';
+
+  /// Each way the seller was paid now, as its own payment.
+  List<SellerPayment> get _paymentsNow => [
+    if (_split)
+      for (final (method, field) in const [
+        ('Cash', 'splitCash'),
+        ('UPI', 'splitUpi'),
+      ])
+        if (asAmount(_c[field]!.text) > 0)
+          SellerPayment(
+            amount: asAmount(_c[field]!.text),
+            method: method,
+            at: _purchasedAt,
+          ),
+    if (!_split && _paidNow > 0)
+      SellerPayment(amount: _paidNow, method: _payMethod, at: _purchasedAt),
+  ];
 
   /// What a grade asks to be said about it — the warranty and accessories of
   /// an A, the wear or damage of anything less.
@@ -1299,11 +1313,17 @@ class _PurchaseFormState extends State<PurchaseForm>
             'batteryHealth': 'Battery health is 1 to 100%',
           }, raw.warnings)
         : raw;
-    // Never more handed over than the phone costs.
+    // Never more handed over than the phone costs. Split: say how much
+    // went each way.
     final paidCheck = widget.existing == null && _paidNow > device.purchasePrice
         ? ValidationResult({
             ...checked.errors,
             'paidNow': 'Paid now cannot be more than the price',
+          }, checked.warnings)
+        : widget.existing == null && _split && _paidNow <= 0
+        ? ValidationResult({
+            ...checked.errors,
+            'paidNow': 'Say how much was paid each way',
           }, checked.warnings)
         : checked;
     // A new purchase is a declaration the seller signs; an old record from
@@ -3039,24 +3059,61 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         // An advance now and the rest later: only what was handed over.
         if (widget.existing == null) ...[
-          _field(
-            'paidNow',
-            context.l10n.paidNowLabel,
-            context.l10n.paidNowHelp,
-            errors,
-            keyboard: TextInputType.number,
-            money: true,
-          ),
+          // Split: the two boxes under "How" say it instead.
+          if (!_split)
+            _field(
+              'paidNow',
+              context.l10n.paidNowLabel,
+              context.l10n.paidNowHelp,
+              errors,
+              keyboard: TextInputType.number,
+              money: true,
+            ),
           // "How" names the Cash / UPI row, as on the board.
           FieldLabel(context.l10n.wizHow),
           const SizedBox(height: 6),
           ChoiceRow(
             key: const Key('purchase-pay-method'),
-            values: const ['Cash', 'UPI'],
+            values: const ['Cash', 'UPI', 'Split'],
             selected: _payMethod,
             labelOf: (m) => shopValue(context, m),
-            onPicked: (m) => setState(() => _payMethod = m),
+            keyOf: (m) => Key('purchase-pay-$m'),
+            onPicked: (m) {
+              setState(() => _payMethod = m);
+              _recompute();
+            },
           ),
+          if (_split) ...[
+            const SizedBox(height: 10),
+            Row(
+              key: const Key('purchase-split'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _field(
+                    'splitCash',
+                    shopValue(context, 'Cash'),
+                    context.l10n.paidNowHelp,
+                    errors,
+                    keyboard: TextInputType.number,
+                    money: true,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _field(
+                    'splitUpi',
+                    shopValue(context, 'UPI'),
+                    context.l10n.paidNowHelp,
+                    errors,
+                    keyboard: TextInputType.number,
+                    money: true,
+                  ),
+                ),
+              ],
+            ),
+            if (errors['paidNow'] case final e?) _ErrorText(e),
+          ],
           if (asAmount(_c['purchasePrice']!.text) - _paidNow > 0)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -4025,6 +4082,9 @@ class _PurchaseFormState extends State<PurchaseForm>
 }
 
 const List<String> _fields = [
+  // Paid now in two ways at once (owner, 2026-12-21): cash and UPI.
+  'splitCash',
+  'splitUpi',
   'brand',
   'model',
   'ram',
