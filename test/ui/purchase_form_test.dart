@@ -209,6 +209,7 @@ Future<void> fillValid(
   String rom = '128GB',
   String colour = '',
   String serial = '',
+  String askingPrice = '9000',
 }) async {
   await tapKey(tester, 'intake-works');
   await pickSeller(tester, 'rames', 'c-ramesh');
@@ -220,7 +221,7 @@ Future<void> fillValid(
   if (serial.isNotEmpty) await fill(tester, 'serial', serial);
   await fill(tester, 'imei', '490154203237518');
   await fill(tester, 'purchasePrice', '6000');
-  await fill(tester, 'askingPrice', '9000');
+  if (askingPrice.isNotEmpty) await fill(tester, 'askingPrice', askingPrice);
   await tapKey(tester, 'photo-front');
   await sign(tester);
 }
@@ -963,6 +964,107 @@ void main() {
       expect(find.byKey(const Key('check-display_clarity-no')), findsNothing);
       expect(says(tester, 'Display'), contains('All fine'));
       expect(says(tester, 'Physical'), contains('1 not working'));
+    });
+  });
+
+  // Owner, 2026-12-21: staff buy with the buy price and paid now only; the
+  // phone waits, and cannot be sold, until an admin sets its selling price.
+  group('selling price later', () {
+    testWidgets('staff never see the selling price box; the phone saves and '
+        'waits for a price', (tester) async {
+      final store = await pumpForm(tester, role: Role.staff);
+      await fillValid(tester, askingPrice: '');
+      expect(find.byKey(const Key('purchase-askingPrice')), findsNothing);
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+      expect(saved.askingPrice, 0);
+      expect(saved.needsPrice, isTrue);
+      expect(saved.isSellable, isFalse);
+    });
+
+    testWidgets('staff adding a repair cost does not make a price', (
+      tester,
+    ) async {
+      final store = await pumpForm(tester, role: Role.staff);
+      await fillValid(tester, askingPrice: '');
+      final add = find.byKey(const Key('purchase-add-repair'));
+      await reveal(tester, add);
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('option-resale-repair-Display broken')),
+      );
+      await tester.enterText(find.byKey(const Key('repair-amount')), '1500');
+      await tester.pump();
+      expect(find.byKey(const Key('repair-add-to-price')), findsNothing);
+      await tester.tap(find.byKey(const Key('repair-add')));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Save');
+      expect(store.devices.single.askingPrice, 0);
+    });
+
+    testWidgets('an admin may leave it empty; it waits', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester, askingPrice: '');
+      await tapText(tester, 'Save');
+      expect(store.devices.single.needsPrice, isTrue);
+    });
+
+    testWidgets('an admin sets the price by Edit, and it can be sold; '
+        'cleared again, it waits', (tester) async {
+      final store = await pumpForm(tester, role: Role.staff);
+      await fillValid(tester, askingPrice: '');
+      await tapText(tester, 'Save');
+      final waiting = store.devices.single;
+
+      await tester.pumpWidget(const SizedBox());
+      final again = await pumpForm(
+        tester,
+        seed: [waiting],
+        home: PurchaseForm(existing: waiting),
+      );
+      await fill(tester, 'askingPrice', '9500');
+      await tapText(tester, 'Save');
+      final priced = again.devices.single;
+      expect(priced.askingPrice, 9500);
+      expect(priced.isSellable, isTrue);
+
+      await tester.pumpWidget(const SizedBox());
+      final third = await pumpForm(
+        tester,
+        seed: [priced],
+        home: PurchaseForm(existing: priced),
+      );
+      await step(tester, 3);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('purchase-askingPrice')))
+            .controller!
+            .text,
+        '9500',
+      );
+      await fill(tester, 'askingPrice', '');
+      await tapText(tester, 'Save');
+      expect(third.devices.single.needsPrice, isTrue);
+    });
+
+    testWidgets('staff editing a priced phone keep its price', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+
+      await tester.pumpWidget(const SizedBox());
+      final again = await pumpForm(
+        tester,
+        seed: [saved],
+        home: PurchaseForm(existing: saved),
+        role: Role.staff,
+      );
+      await fill(tester, 'imei', '490154203237518');
+      await tapText(tester, 'Save');
+      expect(again.devices.single.askingPrice, 9000);
     });
   });
 

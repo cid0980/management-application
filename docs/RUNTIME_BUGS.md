@@ -30,6 +30,15 @@ owner already asked for the fix.
 
 ## Open
 
+### R-13: a message with "Open" never goes away and covers the bottom buttons
+- **Found:** 21 Dec 2026, trying the selling-price-later rule on the owner's phone
+- **Where:** after Buy phone with "Send to repair" ("Saved ...", "Sent to Repairs"), Repair done ("Tick the checklist on its repair first")
+- **Steps:** buy a phone with "Send to repair after saving" on, then open the phone's page
+- **Seen:** the message with an "Open" button stays on screen and sits over the page's main button (Repair done / More). Tapping that spot taps the message. It only goes when swiped down or when Open is tapped.
+- **Should be:** it goes away by itself after a few seconds, as other messages do
+- **Cause:** guess: newer Flutter keeps a message that has a button until it is closed
+- **Harm:** blocks work
+
 ### Owner's asks for Buy phone, noted 21 Dec 2026 (not bugs; do later)
 - **Step 2, "Add more details":** it has only colour now. Needs a new design.
   **Picked 21 Dec: canvas page "Option B", one "Colour · optional" line that

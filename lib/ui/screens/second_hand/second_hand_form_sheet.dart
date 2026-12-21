@@ -738,6 +738,8 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// figure), as a starting point. The box stays required.
   void _suggestAskingPrice() {
     if (widget.existing != null) return;
+    // Staff do not set a price, so none is guessed for them either.
+    if (!isShopAdmin(context, listen: false)) return;
     final box = _c['askingPrice']!;
     final fill = askingPriceToFill(
       current: box.text,
@@ -3142,7 +3144,8 @@ class _PurchaseFormState extends State<PurchaseForm>
           const SizedBox(height: 12),
         ],
       ]),
-      _MoneyQuestion(context.l10n.buyWhatSell),
+      // Staff set no selling price, so they are not asked (21 Dec).
+      if (isShopAdmin(context)) _MoneyQuestion(context.l10n.buyWhatSell),
       // The shop's own memory of this model's prices, just above the selling
       // price (board BuyFive-1).
       Builder(
@@ -3180,16 +3183,21 @@ class _PurchaseFormState extends State<PurchaseForm>
         },
       ),
       _Panel([
-        _field(
-          'askingPrice',
-          context.l10n.fieldAskingPrice,
-          context.l10n.helpAsking,
-          errors,
-          keyboard: TextInputType.number,
-          money: true,
-          required: true,
-        ),
-        const SizedBox(height: 14),
+        // Only an admin sets the selling price, and may leave it for later:
+        // with none the phone waits and cannot be sold (owner, 2026-12-21).
+        // Staff never see the box; on their edit it keeps what is stored.
+        if (isShopAdmin(context)) ...[
+          _field(
+            'askingPrice',
+            context.l10n.fieldAskingPrice,
+            context.l10n.helpAsking,
+            errors,
+            keyboard: TextInputType.number,
+            money: true,
+            hint: context.l10n.askingPriceLater,
+          ),
+          const SizedBox(height: 14),
+        ],
         _DateTile(
           label: context.l10n.purchaseDate,
           help: context.l10n.helpPurchaseDate,
@@ -3871,7 +3879,14 @@ class _PurchaseFormState extends State<PurchaseForm>
                         ),
                       ),
                       ?helpButton,
-                      add,
+                      // Never past the edge: a little smaller instead.
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: add,
+                        ),
+                      ),
                     ],
                   );
                 }
@@ -4050,6 +4065,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       context: context,
       builder: (_) => _RepairDialog(
         buyPrice: asAmount(_c['purchasePrice']!.text),
+        canPrice: isShopAdmin(context, listen: false),
         // What the Condition step (and "does it work") already found, less
         // what a repair line here already names: not picked a second time.
         found: complaintsFromPurchase(_asDevice()),
@@ -4065,7 +4081,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// "Add it to the selling price" was ticked: the selling price box goes
   /// up by the cost.
   void _addToSellingPrice(num cost, bool add) {
-    if (!add) return;
+    if (!add || !isShopAdmin(context, listen: false)) return;
     final box = _c['askingPrice']!;
     final now = asAmount(box.text);
     box.text = '${priceWithCost(now, cost, add: true)}';
@@ -6828,7 +6844,14 @@ class _ErrorText extends StatelessWidget {
 /// out, so controllers disposed by the caller the moment it pops are used
 /// after being disposed.
 class _RepairDialog extends StatefulWidget {
-  const _RepairDialog({required this.buyPrice, this.found = const []});
+  const _RepairDialog({
+    required this.buyPrice,
+    this.found = const [],
+    this.canPrice = true,
+  });
+
+  /// An admin: offered "Add it to the selling price". Staff set no price.
+  final bool canPrice;
 
   /// What was paid for the phone: a cost as big is asked about.
   final num buyPrice;
@@ -6888,7 +6911,7 @@ class _RepairDialogState extends State<_RepairDialog> {
               errorText: _amountError,
             ),
           ),
-          if (asAmount(_amount.text) > 0)
+          if (widget.canPrice && asAmount(_amount.text) > 0)
             AddToPriceTick(
               key: const Key('repair-add-to-price'),
               amount: asAmount(_amount.text),

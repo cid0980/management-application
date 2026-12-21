@@ -10506,4 +10506,33 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get optionalWord => 'वैकल्पिक';
+
+  @override
+  String get askingPriceLater => 'ख़ाली छोड़ें: यह क़ीमत का इंतज़ार करेगा';
+
+  @override
+  String get noPriceYet => 'अभी क़ीमत नहीं';
+
+  @override
+  String get needsPrice => 'क़ीमत चाहिए';
+
+  @override
+  String get showWord => 'दिखाएँ';
+
+  @override
+  String get showAllPhones => 'सब दिखाएँ';
+
+  @override
+  String get waitsForPrice => 'बिक्री क़ीमत का इंतज़ार';
+
+  @override
+  String phonesWaitForPrice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फ़ोन क़ीमत का इंतज़ार कर रहे हैं',
+      one: '1 फ़ोन क़ीमत का इंतज़ार कर रहा है',
+    );
+    return '$_temp0';
+  }
 }

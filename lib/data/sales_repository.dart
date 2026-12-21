@@ -339,6 +339,8 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
                 line,
                 device.isSold
                     ? 'already sold'
+                    : device.needsPrice && !device.isBeingRepaired
+                    ? 'no selling price yet'
                     : 'on the bench, not ready to sell',
               ),
             );

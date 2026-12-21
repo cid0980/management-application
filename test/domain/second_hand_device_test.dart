@@ -37,9 +37,26 @@ void main() {
     });
 
     test('an unknown status reads as plain stock rather than throwing', () {
-      final d = SecondHandDevice.fromMap('a', {'status': 'in_stock_old'});
+      final d = SecondHandDevice.fromMap('a', {
+        'status': 'in_stock_old',
+        'askingPrice': 9000,
+      });
       expect(d.status, kAvailable);
       expect(d.isSellable, isTrue);
+    });
+
+    // Owner, 2026-12-21: a phone with no selling price waits for an admin;
+    // an old record with no price waits too, and nothing stored changes.
+    test('no selling price: it waits and cannot be sold', () {
+      final old = SecondHandDevice.fromMap('a', {'status': 'available'});
+      expect(old.needsPrice, isTrue);
+      expect(old.isSellable, isFalse);
+      expect(old.toMap()['status'], 'available');
+      final priced = SecondHandDevice.fromMap('b', {'askingPrice': 9000});
+      expect(priced.needsPrice, isFalse);
+      expect(priced.isSellable, isTrue);
+      final sold = SecondHandDevice.fromMap('c', {'status': 'sold'});
+      expect(sold.needsPrice, isFalse);
     });
 
     test(

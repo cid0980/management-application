@@ -1908,6 +1908,8 @@ class _StockPickerState extends State<_StockPicker> {
                   ? context.l10n.alreadyOnBill
                   : d.isSold
                   ? context.l10n.alreadySold
+                  : d.needsPrice && !d.isBeingRepaired
+                  ? context.l10n.waitsForPrice
                   : context.l10n.onBenchNotReady,
             ),
         ],

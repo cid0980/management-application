@@ -466,7 +466,7 @@
   },
   "newPurchase": "New purchase",
   "@newPurchase": {
-    "description": "Quick action: buying a second-hand handset in"
+    "description": "UI text"
   },
   "newSale": "New sale",
   "@newSale": {
@@ -4564,9 +4564,9 @@
       }
     }
   },
-  "printEnglishNote": "Printed in English, so every printer can show it.",
+  "printEnglishNote": "Paper is printed in English letters: Tamil or Hindi typed here will not show on paper.",
   "@printEnglishNote": {
-    "description": "Printing documents"
+    "description": "UI text"
   },
   "printLockCode": "Print the PIN or pattern",
   "@printLockCode": {
@@ -8535,7 +8535,14 @@
   "photoStep": "Step {n} of {total}",
   "@photoStep": {
     "description": "UI text",
-    "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "productStockSection": "How many you have",
   "@productStockSection": {
@@ -8580,12 +8587,29 @@
   "lowStockAskLine": "Only {have} left. Ask {supplier} for {qty}?",
   "@lowStockAskLine": {
     "description": "UI text",
-    "placeholders": {"have": {"type": "int"}, "supplier": {"type": "String"}, "qty": {"type": "int"}}
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "supplier": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      }
+    }
   },
   "outOfStockAskLine": "Out of stock. Ask {supplier} for {qty}?",
   "@outOfStockAskLine": {
     "description": "UI text",
-    "placeholders": {"supplier": {"type": "String"}, "qty": {"type": "int"}}
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      }
+    }
   },
   "messageYourSuppliers": "Message your suppliers",
   "@messageYourSuppliers": {
@@ -8594,7 +8618,11 @@
   "supplierItemsCount": "{n, plural, =1{1 item} other{{n} items}}",
   "@supplierItemsCount": {
     "description": "UI text",
-    "placeholders": {"n": {"type": "int"}}
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   },
   "supplierAddNumber": "Add their number",
   "@supplierAddNumber": {
@@ -8607,7 +8635,11 @@
   "receivedFromSupplier": "Received from {supplier}",
   "@receivedFromSupplier": {
     "description": "UI text",
-    "placeholders": {"supplier": {"type": "String"}}
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      }
+    }
   },
   "fromWhichSupplier": "From which supplier?",
   "@fromWhichSupplier": {
@@ -8680,7 +8712,11 @@
   "idProofFrom": "From the phone bought on {date}",
   "@idProofFrom": {
     "description": "UI text",
-    "placeholders": {"date": {"type": "String"}}
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "handOverCostsHint": "What this job cost the shop (only you see this)",
   "@handOverCostsHint": {
@@ -8697,42 +8733,83 @@
   "newsRepairTitle": "New repair: {device}",
   "@newsRepairTitle": {
     "description": "UI text",
-    "placeholders": {"device": {"type": "String"}}
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
   },
   "newsRepairBody": "{customer} · taken in by {by}",
   "@newsRepairBody": {
     "description": "UI text",
-    "placeholders": {"customer": {"type": "String"}, "by": {"type": "String"}}
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
   },
   "newsHandsetTitle": "Phone bought: {device}",
   "@newsHandsetTitle": {
     "description": "UI text",
-    "placeholders": {"device": {"type": "String"}}
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
   },
   "newsHandsetBody": "{seller} · bought in by {by}",
   "@newsHandsetBody": {
     "description": "UI text",
-    "placeholders": {"seller": {"type": "String"}, "by": {"type": "String"}}
+    "placeholders": {
+      "seller": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
   },
   "newsHandsetBodyNoSeller": "Bought in by {by}",
   "@newsHandsetBodyNoSeller": {
     "description": "UI text",
-    "placeholders": {"by": {"type": "String"}}
+    "placeholders": {
+      "by": {
+        "type": "String"
+      }
+    }
   },
   "newsBillTitle": "New bill {invoice}",
   "@newsBillTitle": {
     "description": "UI text",
-    "placeholders": {"invoice": {"type": "String"}}
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
   },
   "newsBillBody": "{customer} · billed by {by}",
   "@newsBillBody": {
     "description": "UI text",
-    "placeholders": {"customer": {"type": "String"}, "by": {"type": "String"}}
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
   },
   "newsRequestTitle": "{name} sent a punch request",
   "@newsRequestTitle": {
     "description": "UI text",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "newsRequestBody": "Open Attendance to approve or refuse",
   "@newsRequestBody": {
@@ -8829,7 +8906,14 @@
   "suppliersOwedTotal": "You owe suppliers ₹{amount} · {count} to pay",
   "@suppliersOwedTotal": {
     "description": "UI text",
-    "placeholders": {"amount": {"type": "String"}, "count": {"type": "int"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "suppliersNothingOwed": "Nothing owed to suppliers",
   "@suppliersNothingOwed": {
@@ -8837,10 +8921,6 @@
   },
   "suppliersNone": "No supplier purchases yet. Add one here, or receive stock on a product and say what it cost.",
   "@suppliersNone": {
-    "description": "UI text"
-  },
-  "newPurchase": "New purchase",
-  "@newPurchase": {
     "description": "UI text"
   },
   "supplierBought": "Bought",
@@ -8858,7 +8938,11 @@
   "supplierOwedSince": "Owed since {date}",
   "@supplierOwedSince": {
     "description": "UI text",
-    "placeholders": {"date": {"type": "String"}}
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "supplierPurchaseWord": "Purchase",
   "@supplierPurchaseWord": {
@@ -8883,7 +8967,14 @@
   "supplierStillOwed": "{supplier}: {amount} still owed",
   "@supplierStillOwed": {
     "description": "UI text",
-    "placeholders": {"supplier": {"type": "String"}, "amount": {"type": "String"}}
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "supplierPayAmount": "Amount paid",
   "@supplierPayAmount": {
@@ -8976,7 +9067,20 @@
   "cashBookCheck": "{moneyIn} in − {moneyOut} out = {net} · {count} entries",
   "@cashBookCheck": {
     "description": "UI text",
-    "placeholders": {"moneyIn": {"type": "String"}, "moneyOut": {"type": "String"}, "net": {"type": "String"}, "count": {"type": "int"}}
+    "placeholders": {
+      "moneyIn": {
+        "type": "String"
+      },
+      "moneyOut": {
+        "type": "String"
+      },
+      "net": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "cashBookByDay": "Day by day",
   "@cashBookByDay": {
@@ -8985,7 +9089,11 @@
   "cashBookAllDays": "Show all {count} days",
   "@cashBookAllDays": {
     "description": "UI text",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "cashBookEveryEntry": "See every entry",
   "@cashBookEveryEntry": {
@@ -9074,7 +9182,11 @@
   "notSettledRecords": "{count, plural, =1{1 record} other{{count} records}}",
   "@notSettledRecords": {
     "description": "UI text",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "costsNoPaymentTitle": "Costs with no payment record",
   "@costsNoPaymentTitle": {
@@ -9115,7 +9227,11 @@
   "handOverLeftDue": "Left due: {amount}",
   "@handOverLeftDue": {
     "description": "UI text",
-    "placeholders": {"amount": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "handOverLeftDueHint": "The rest stays on their account. Collect it later from the repair page or Due payments.",
   "@handOverLeftDueHint": {
@@ -9124,7 +9240,11 @@
   "handOverLeaveDue": "Hand over · {amount} left due",
   "@handOverLeaveDue": {
     "description": "UI text",
-    "placeholders": {"amount": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "handOverPaidTooMuch": "That is more than is owed",
   "@handOverPaidTooMuch": {
@@ -9133,7 +9253,11 @@
   "collectDueButton": "Collect {amount} due",
   "@collectDueButton": {
     "description": "UI text",
-    "placeholders": {"amount": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "collectDueTitle": "Collect a due payment",
   "@collectDueTitle": {
@@ -9162,12 +9286,32 @@
   "dueOnRepair": "{amount} due on {job}",
   "@dueOnRepair": {
     "description": "UI text",
-    "placeholders": {"amount": {"type": "String"}, "job": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "job": {
+        "type": "String"
+      }
+    }
   },
   "waRepairDueReminder": "Hello {name}, a gentle reminder that {amount} is still pending on your repair {job}. - {shop}",
   "@waRepairDueReminder": {
     "description": "UI text",
-    "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "job": {"type": "String"}, "shop": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "job": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
   },
   "customerSearchLabel": "Find a customer",
   "@customerSearchLabel": {
@@ -9209,10 +9353,6 @@
   "@printDetailsHint": {
     "description": "UI text"
   },
-  "printEnglishNote": "Paper is printed in English letters: Tamil or Hindi typed here will not show on paper.",
-  "@printEnglishNote": {
-    "description": "UI text"
-  },
   "printLogoTitle": "Shop logo",
   "@printLogoTitle": {
     "description": "UI text"
@@ -9248,7 +9388,11 @@
   "printLogoFailed": "Could not save the logo. {error}",
   "@printLogoFailed": {
     "description": "UI text",
-    "placeholders": {"error": {"type": "String"}}
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "printHours": "Business hours",
   "@printHours": {
@@ -9333,7 +9477,11 @@
   "purchaseProductNew": "New product: {name}",
   "@purchaseProductNew": {
     "description": "UI text",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "purchaseQuantity": "How many bought",
   "@purchaseQuantity": {
@@ -9354,7 +9502,14 @@
   "purchaseStockAdded": "Purchase saved. {quantity} added to {name}",
   "@purchaseStockAdded": {
     "description": "UI text",
-    "placeholders": {"quantity": {"type": "int"}, "name": {"type": "String"}}
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "purchaseStockFailed": "Purchase saved, but the stock was not added. Receive it on the product's page.",
   "@purchaseStockFailed": {
@@ -9403,12 +9558,20 @@
   "outsideLabourOwedHint": "Still owed to them: {amount}",
   "@outsideLabourOwedHint": {
     "description": "UI text",
-    "placeholders": {"amount": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "outsideLabourPaidSaved": "Payment to {name} saved",
   "@outsideLabourPaidSaved": {
     "description": "UI text",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "outsideLabourPickOrAdd": "Pick from the row or add a new name",
   "@outsideLabourPickOrAdd": {
@@ -9961,7 +10124,14 @@
   "previewPage": "Page {n} of {total}",
   "@previewPage": {
     "description": "UI text",
-    "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "pushCheckTitle": "Messages when the app is closed",
   "@pushCheckTitle": {
@@ -9982,7 +10152,11 @@
   "pushServerLast": "The shop's server last sent a message on {date}.",
   "@pushServerLast": {
     "description": "UI text",
-    "placeholders": {"date": {"type": "String"}}
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "pushNotYours": "You are not sent news about what you did yourself. To test, ask a staff member on another phone to take in a repair or make a bill. The owner phone should buzz even when the app is closed.",
   "@pushNotYours": {
@@ -10211,9 +10385,15 @@
   "attPayExample": "Example: a salary of ₹{salary} ÷ {days} = ₹{perDay} for one day.",
   "@attPayExample": {
     "placeholders": {
-      "salary": {"type": "String"},
-      "days": {"type": "String"},
-      "perDay": {"type": "String"}
+      "salary": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "perDay": {
+        "type": "String"
+      }
     }
   },
   "staffRolesTitle": "Who can do what",
@@ -10509,18 +10689,35 @@
       }
     }
   },
-  "salePaidBy": "Paid by"
-  ,"@salePaidBy": {"description": "Label over the payment method chips on the sale form (board Sale-B2)."}
-  ,"homeRowEnquiries": "Open enquiries"
-  ,"@homeRowEnquiries": {"description": "Home row name (board C-Home): sentence case."}
-  ,"homeRowLowStock": "Low stock"
-  ,"@homeRowLowStock": {"description": "Home row name (board C-Home)."}
-  ,"homeRowPendingBills": "Pending bills"
-  ,"@homeRowPendingBills": {"description": "Home row name (board C-Home)."}
-  ,"homeRowCreditDue": "Credit due"
-  ,"@homeRowCreditDue": {"description": "Home row for money customers owe (board C-Home calls it Credit due)."}
-  ,"homeSpentShort": "{amount} spent"
-  ,"@homeSpentShort": {"description": "Home forest top: what went out today, short (board C-Home).", "placeholders": {"amount": {"type": "String"}}},
+  "salePaidBy": "Paid by",
+  "@salePaidBy": {
+    "description": "Label over the payment method chips on the sale form (board Sale-B2)."
+  },
+  "homeRowEnquiries": "Open enquiries",
+  "@homeRowEnquiries": {
+    "description": "Home row name (board C-Home): sentence case."
+  },
+  "homeRowLowStock": "Low stock",
+  "@homeRowLowStock": {
+    "description": "Home row name (board C-Home)."
+  },
+  "homeRowPendingBills": "Pending bills",
+  "@homeRowPendingBills": {
+    "description": "Home row name (board C-Home)."
+  },
+  "homeRowCreditDue": "Credit due",
+  "@homeRowCreditDue": {
+    "description": "Home row for money customers owe (board C-Home calls it Credit due)."
+  },
+  "homeSpentShort": "{amount} spent",
+  "@homeSpentShort": {
+    "description": "Home forest top: what went out today, short (board C-Home).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "rowTodayAt": "Today {time}",
   "@rowTodayAt": {
     "placeholders": {
@@ -10593,15 +10790,33 @@
   "stkUpDown": "Up and down",
   "stkWide": "Wide (mm)",
   "stkQrSize": "Size · {mm} mm",
-  "@stkQrSize": {"placeholders": {"mm": {"type": "String"}}},
+  "@stkQrSize": {
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
   "stkShowOnSticker": "Show {part} on the sticker",
-  "@stkShowOnSticker": {"placeholders": {"part": {"type": "String"}}},
+  "@stkShowOnSticker": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
   "lpLanguage": "Printer language",
   "lpLangEscpos": "Most printers",
   "lpLangTspl": "TSPL label printer",
   "lpLanguageHint": "If the sticker comes out as lines of letters and numbers, pick the other one.",
   "lpGap": "Gap between stickers: {mm} mm",
-  "@lpGap": {"placeholders": {"mm": {"type": "String"}}},
+  "@lpGap": {
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
   "lpGapAuto": "Gap between stickers: the printer finds it",
   "payHoursTitle": "Pay and work hours",
   "payHoursOptional": "Optional. Leave the pay empty to set it later from their attendance page.",
@@ -10614,31 +10829,91 @@
   "payPunchIn": "Punch-in time",
   "payPunchOut": "Punch-out time",
   "payShopTime": "{time}, the shop's",
-  "@payShopTime": {"placeholders": {"time": {"type": "String"}}},
+  "@payShopTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "payUseShopTime": "Use the shop's time",
   "payHalfDay": "Half day",
   "payHalfDayHelp": "A day worked shorter than this counts as half a day.",
   "payHalfDayShop": "Shop's rule (off)",
   "payHalfDayShopIs": "Shop's rule: {rule}",
-  "@payHalfDayShopIs": {"placeholders": {"rule": {"type": "String"}}},
+  "@payHalfDayShopIs": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
   "payNeedAmount": "Enter the pay to keep these hours, or clear them.",
   "payEndsBeforeStart": "The punch-out time must be after the punch-in time.",
   "payHalfDayTooLong": "A half day must be shorter than the whole working day.",
   "payHoursFromTo": "{from} to {to}",
-  "@payHoursFromTo": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@payHoursFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "payInviteKept": "Pay from their first day: {pay}",
-  "@payInviteKept": {"placeholders": {"pay": {"type": "String"}}},
+  "@payInviteKept": {
+    "placeholders": {
+      "pay": {
+        "type": "String"
+      }
+    }
+  },
   "attHoursOrder": "The closing time must be after the opening time.",
   "salLineNeeded": "Write what it is for and the amount.",
   "paySaved": "Pay and work hours saved",
   "photoChooseMany": "Choose photos from gallery (up to {count})",
-  "@photoChooseMany": {"placeholders": {"count": {"type": "int"}}},
+  "@photoChooseMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "photoBatch": "{number} of {count}",
-  "@photoBatch": {"placeholders": {"number": {"type": "int"}, "count": {"type": "int"}}},
+  "@photoBatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "photosSaved": "{count} photos saved",
-  "@photosSaved": {"placeholders": {"count": {"type": "int"}}},
+  "@photosSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "photosSavedSome": "{saved} of {count} photos saved. {reason}",
-  "@photosSavedSome": {"placeholders": {"saved": {"type": "int"}, "count": {"type": "int"}, "reason": {"type": "String"}}},
+  "@photosSavedSome": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "compatibleModels": "Compatible models",
   "compatibleModelsHelp": "Press space after each model: T12, T67. Search finds the product by these.",
   "rateAskHow": "How should the customer rate?",
@@ -10651,7 +10926,13 @@
   "ratingsByTechnician": "By technician",
   "ratingsNoTechnician": "No technician named",
   "ratingsShowingFor": "Ratings for {name}",
-  "@ratingsShowingFor": {"placeholders": {"name": {"type": "String"}}},
+  "@ratingsShowingFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ratingsTapToFilter": "Tap a name to see only their ratings.",
   "importFileIsExcel": "This is an Excel file. In Excel or Google Sheets, save it as CSV, then pick that file.",
   "importNoneInFile": "No mobile numbers found in that file.",
@@ -10661,7 +10942,13 @@
   "exportSaveToPhoneHelp": "Pick a folder, like Downloads.",
   "exportSendHelp": "WhatsApp, Gmail, Drive and more.",
   "exportSaved": "Saved: {name}",
-  "@exportSaved": {"placeholders": {"name": {"type": "String"}}},
+  "@exportSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifPushOn": "Team news (new repairs, jobs given to you) comes even when the app is closed.",
   "notifPushWaiting": "This phone is ready for team news, but the shop has not sent any from the server yet. Until it does, news shows only while the app is open.",
   "notifPushOff": "This phone is not signed up for team news yet, so news shows only while the app is open. Allow notifications, then close and open the app.",
@@ -10796,10 +11083,18 @@
   "wizSign": "Sign",
   "wizPhotosHeading": "Photos of the phone",
   "wizPhotosTaken": "{taken} of {total} taken · the front is needed, the rest help if the phone comes back.",
-  "@wizPhotosTaken": {"placeholders": {"taken": {"type": "int"}, "total": {"type": "int"}}},
+  "@wizPhotosTaken": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "wizHow": "How",
   "wizSaveBuyAnother": "Save, print & buy another",
-  "helpGotIt": "Got it",
   "wizBuyAnother": "Buy another",
   "stkNoLogoTitle": "No shop logo yet",
   "stkNoLogoBody": "Add your logo once in Settings › Bill and print details. It prints on bills and can go on every sticker.",
@@ -10832,7 +11127,13 @@
   "stkUseRepair": "Repair sticker",
   "stkUseRepairSub": "Stuck on the phone left for repair",
   "stkSavedOn": "Saved {date}",
-  "@stkSavedOn": {"placeholders": {"date": {"type": "String"}}},
+  "@stkSavedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "stkReadyDesign": "Ready design, not changed yet",
   "stkMoreDetails": "More details",
   "stkFromRecord": "Filled in from the phone or the repair when the sticker prints. Prints nothing when it is not recorded.",
@@ -11781,5 +12082,19 @@
       }
     }
   },
-  "optionalWord": "optional"
+  "optionalWord": "optional",
+  "askingPriceLater": "Empty: it waits for a price",
+  "noPriceYet": "No price yet",
+  "needsPrice": "Needs price",
+  "showWord": "Show",
+  "showAllPhones": "Show all",
+  "waitsForPrice": "Waiting for a selling price",
+  "phonesWaitForPrice": "{count, plural, =1{1 phone waits for a price} other{{count} phones wait for a price}}",
+  "@phonesWaitForPrice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -10676,4 +10676,33 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get optionalWord => 'விருப்பம்';
+
+  @override
+  String get askingPriceLater => 'காலியாக விட்டால்: விலைக்காகக் காத்திருக்கும்';
+
+  @override
+  String get noPriceYet => 'இன்னும் விலை இல்லை';
+
+  @override
+  String get needsPrice => 'விலை தேவை';
+
+  @override
+  String get showWord => 'காட்டு';
+
+  @override
+  String get showAllPhones => 'அனைத்தும் காட்டு';
+
+  @override
+  String get waitsForPrice => 'விற்பனை விலைக்காகக் காத்திருக்கிறது';
+
+  @override
+  String phonesWaitForPrice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count போன்கள் விலைக்காகக் காத்திருக்கின்றன',
+      one: '1 போன் விலைக்காகக் காத்திருக்கிறது',
+    );
+    return '$_temp0';
+  }
 }

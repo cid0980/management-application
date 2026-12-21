@@ -24,3 +24,18 @@ bool canSeeMargins(BuildContext context) {
     return true;
   }
 }
+
+/// Whether the person holding this phone is an admin: only an admin sets a
+/// phone's selling price (owner, 2026-12-21). Staff who may see costs are
+/// still staff. A screen pumped with no sign-in above it — a test — is an
+/// admin, as [canSeeMargins] does. [listen] false for use in a tap.
+bool isShopAdmin(BuildContext context, {bool listen = true}) {
+  try {
+    final auth = listen
+        ? context.watch<AuthState>()
+        : context.read<AuthState>();
+    return auth.isAdmin;
+  } on ProviderNotFoundException {
+    return true;
+  }
+}

@@ -103,10 +103,10 @@ ValidationResult validatePurchase(SecondHandDevice d) {
   if (d.purchasePrice <= 0) {
     errors['purchasePrice'] = 'What was paid for it is needed';
   }
+  // No selling price is allowed: the phone waits, and cannot be sold, until
+  // an admin sets one (owner, 2026-12-21).
   if (d.askingPrice < 0) {
     errors['askingPrice'] = 'A selling price cannot be negative';
-  } else if (d.askingPrice == 0) {
-    errors['askingPrice'] = 'The selling price is needed';
   }
   if (d.purchasedAt == null) {
     errors['purchasedAt'] = 'The purchase date is needed';

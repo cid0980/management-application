@@ -323,7 +323,14 @@ class SecondHandDevice {
       [brand, model, memory].where((p) => p.isNotEmpty).join(' ');
 
   String get stockState => stock.stockStateOf(status);
-  bool get isSellable => stock.isSellable(status);
+
+  /// Whether it can go on a bill today: on the shelf, and with a selling
+  /// price. Staff buy a phone with no price; it waits until an admin sets
+  /// one (owner, 2026-12-21). An old record with no price waits too.
+  bool get isSellable => stock.isSellable(status) && askingPrice > 0;
+
+  /// Still the shop's, with no selling price yet: waits for an admin.
+  bool get needsPrice => !isSold && askingPrice <= 0;
   bool get isBeingRepaired => stock.isBeingRepaired(status);
   bool get isSold => stockState == stock.kSold;
 

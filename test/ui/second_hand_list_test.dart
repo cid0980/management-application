@@ -208,4 +208,41 @@ void main() {
     expect(find.text(kStockLabels[kRepairing]!), findsOneWidget);
     expect(find.text('Xiaomi Redmi Note 12 · 6/128'), findsOneWidget);
   });
+
+  // Owner's pick C, 2026-12-21: phones with no selling price wait; a strip
+  // on top says how many, Show lists only them, and they are not In stock.
+  testWidgets('phones waiting for a price: a strip, Show, and not In stock', (
+    tester,
+  ) async {
+    final repo = InMemorySecondHandStore(
+      seed: const [
+        SecondHandDevice(
+          id: 'p',
+          brand: 'Vivo',
+          model: 'Y21',
+          askingPrice: 9500,
+        ),
+        SecondHandDevice(id: 'w', brand: 'Realme', model: 'Narzo 50'),
+      ],
+    );
+    addTearDown(repo.dispose);
+    await pumpList(tester, repo);
+
+    expect(find.text('1 phone waits for a price'), findsOneWidget);
+    expect(tab('In stock 1'), findsOneWidget);
+    expect(tab('All 2'), findsOneWidget);
+    // Named on the strip, but no card of its own under In stock.
+    expect(find.byKey(const Key('no-price-w')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('waiting-for-price')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('no-price-w')), findsOneWidget);
+    expect(find.text('Needs price'), findsOneWidget);
+    expect(find.textContaining('Vivo'), findsNothing);
+    expect(find.text('Show all'), findsOneWidget);
+
+    await tapTab(tester, 'In stock 1');
+    expect(find.textContaining('Vivo'), findsWidgets);
+    expect(find.text('Show'), findsOneWidget);
+  });
 }

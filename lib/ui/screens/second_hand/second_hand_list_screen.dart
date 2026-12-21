@@ -13,6 +13,7 @@ import '../../../data/second_hand_repository.dart';
 import '../../../domain/inventory/second_hand_device.dart';
 import '../../../domain/labels/intake_prefill.dart';
 import '../../../domain/inventory/stock_list.dart';
+import '../../../domain/inventory/stock_state.dart' show kAvailable;
 import '../../theme/app_theme.dart';
 import '../../widgets/field_help.dart';
 import 'purchase_drafts.dart';
@@ -46,6 +47,9 @@ class SecondHandListScreen extends StatefulWidget {
 
 class _SecondHandListScreenState extends State<SecondHandListScreen> {
   StockTab _tab = StockTab.available;
+
+  /// The strip's Show: only the phones waiting for a selling price.
+  bool _waitingOnly = false;
   String _query = SearchMemory.read('mobiles');
 
   /// A scan that lands here with an IMEI on the route opens the intake form
@@ -82,7 +86,16 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
 
     final all = repo.devices;
     final counts = stockTabCounts(all, query: _query);
-    final rows = stockRows(all, tab: _tab, query: _query);
+    // Phones bought with no selling price wait for an admin to set one
+    // (owner, 2026-12-21): a strip on top says how many, Show lists them.
+    final waiting = [
+      for (final d in stockRows(all, tab: StockTab.all, query: _query))
+        if (d.needsPrice) d,
+    ];
+    final waitingOnly = _waitingOnly && waiting.isNotEmpty;
+    final rows = waitingOnly
+        ? waiting
+        : stockRows(all, tab: _tab, query: _query);
     final value = stockValue(all);
     final now = DateTime.now();
 
@@ -125,8 +138,11 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
                           key: Key('stock-tab-${t.name}'),
                           label: stockTabLabel(context, t),
                           count: counts[t] ?? 0,
-                          selected: t == _tab,
-                          onTap: () => setState(() => _tab = t),
+                          selected: t == _tab && !waitingOnly,
+                          onTap: () => setState(() {
+                            _tab = t;
+                            _waitingOnly = false;
+                          }),
                         ),
                     ],
                   ),
@@ -140,6 +156,12 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
             ),
             const SizedBox(height: 12),
             const PurchaseDraftsLine(),
+            if (waiting.isNotEmpty)
+              _WaitingForPriceLine(
+                phones: waiting,
+                showing: waitingOnly,
+                onTap: () => setState(() => _waitingOnly = !waitingOnly),
+              ),
             if (rows.isEmpty)
               EmptyState(
                 icon: _query.isEmpty
@@ -489,13 +511,24 @@ class _StockCard extends StatelessWidget {
                         else ...[
                           // The price on its own line, the small facts under it
                           // (board Mobiles).
-                          Text(
-                            rupees(costing.askingPrice),
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                          if (device.needsPrice)
+                            Text(
+                              l10n.noPriceYet,
+                              key: Key('no-price-${device.id}'),
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: colours.wait,
+                              ),
+                            )
+                          else
+                            Text(
+                              rupees(costing.askingPrice),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
                           const SizedBox(height: 2),
                           Wrap(
                             spacing: 4,
@@ -508,7 +541,16 @@ class _StockCard extends StatelessWidget {
                                 _BatteryPill(percent: device.batteryHealth!),
                               // On the shelf it goes without saying; any other
                               // state is said in words.
-                              if (!device.isSellable)
+                              if (device.needsPrice)
+                                StatusPill(
+                                  l10n.needsPrice,
+                                  color: colours.wait,
+                                  soft: colours.waitSoft,
+                                  icon: SolarIconsOutline.tagPrice,
+                                ),
+                              // On the shelf it goes without saying; any other
+                              // state (being repaired) is said in words.
+                              if (device.stockState != kAvailable)
                                 StateChip(status: device.status),
                               if (days != null)
                                 StatusPill(
@@ -585,6 +627,83 @@ class _BatteryPill extends StatelessWidget {
       color: fg,
       soft: soft,
       icon: SolarIconsOutline.batteryHalf,
+    );
+  }
+}
+
+/// "2 phones wait for a price": the same strip as the kept drafts above it,
+/// in amber. Tapped, the list shows only those phones; tapped again, or a tab
+/// tapped, it goes back (owner's pick C, 2026-12-21).
+class _WaitingForPriceLine extends StatelessWidget {
+  const _WaitingForPriceLine({
+    required this.phones,
+    required this.showing,
+    required this.onTap,
+  });
+
+  final List<SecondHandDevice> phones;
+  final bool showing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colours = context.shopColors;
+    final names = phones.map((d) => d.title).join(', ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: colours.waitSoft,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          key: const Key('waiting-for-price'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+            child: Row(
+              children: [
+                Icon(SolarIconsOutline.tagPrice, size: 20, color: colours.wait),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.phonesWaitForPrice(phones.length),
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: colours.wait,
+                        ),
+                      ),
+                      Text(
+                        names,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: GreenWhite.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  showing ? l10n.showAllPhones : l10n.showWord,
+                  key: const Key('waiting-for-price-show'),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: colours.wait,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

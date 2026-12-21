@@ -18086,6 +18086,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'optional'**
   String get optionalWord;
+
+  /// No description provided for @askingPriceLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty: it waits for a price'**
+  String get askingPriceLater;
+
+  /// No description provided for @noPriceYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No price yet'**
+  String get noPriceYet;
+
+  /// No description provided for @needsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs price'**
+  String get needsPrice;
+
+  /// No description provided for @showWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showWord;
+
+  /// No description provided for @showAllPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAllPhones;
+
+  /// No description provided for @waitsForPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a selling price'**
+  String get waitsForPrice;
+
+  /// No description provided for @phonesWaitForPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phone waits for a price} other{{count} phones wait for a price}}'**
+  String phonesWaitForPrice(int count);
 }
 
 class _AppLocalizationsDelegate

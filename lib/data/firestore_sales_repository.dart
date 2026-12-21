@@ -252,6 +252,8 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
                 line,
                 device.isSold
                     ? 'already sold'
+                    : device.needsPrice && !device.isBeingRepaired
+                    ? 'no selling price yet'
                     : 'on the bench, not ready to sell',
               ),
             );
@@ -382,9 +384,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       return (
         check,
         <String, Object?>{
-          'amountPaid': offline
-              ? FieldValue.increment(collected.amount)
-              : paid,
+          'amountPaid': offline ? FieldValue.increment(collected.amount) : paid,
           // Kept in step with what was paid: Due Payments and the customer
           // page read the stored figure (S13).
           'balanceDue': offline

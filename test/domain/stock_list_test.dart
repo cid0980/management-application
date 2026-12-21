@@ -14,7 +14,7 @@ SecondHandDevice _d(
   String sellerName = '',
   String sellerPhone = '',
   num purchasePrice = 0,
-  num askingPrice = 0,
+  num askingPrice = 9000,
   num? soldPrice,
   List<RepairCost> repairs = const [],
   DateTime? purchasedAt,
@@ -55,6 +55,19 @@ void main() {
       });
       expect(stockRows(all, tab: StockTab.sold).single.id, 'c');
       expect(stockRows(all, tab: StockTab.all), hasLength(3));
+    });
+    // Owner, 2026-12-21: no selling price yet, not in stock yet; All still
+    // has it, and the sale picker does not.
+    test('a phone waiting for its price is in All only, never on a bill', () {
+      final all = [
+        _d('a'),
+        _d('w', askingPrice: 0),
+        _d('r', status: kRepairing, askingPrice: 0),
+      ];
+      expect(stockRows(all, tab: StockTab.available).map((d) => d.id), ['a']);
+      expect(stockRows(all, tab: StockTab.all), hasLength(3));
+      expect(stockTabCounts(all)[StockTab.available], 1);
+      expect(sellableStock(all).map((d) => d.id), ['a']);
     });
   });
 

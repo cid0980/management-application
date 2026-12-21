@@ -23,8 +23,10 @@ const Map<StockTab, String> kStockTabLabels = {
 };
 
 bool inTab(SecondHandDevice d, StockTab tab) => switch (tab) {
+  // A phone waiting for its selling price is not in stock yet: it moves
+  // here once an admin sets one (owner, 2026-12-21). All still shows it.
   StockTab.available =>
-    d.stockState == kAvailable || d.stockState == kRepairing,
+    (d.stockState == kAvailable || d.stockState == kRepairing) && !d.needsPrice,
   StockTab.sold => d.stockState == kSold,
   StockTab.all => true,
 };

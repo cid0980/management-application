@@ -10745,4 +10745,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get optionalWord => 'optional';
+
+  @override
+  String get askingPriceLater => 'Empty: it waits for a price';
+
+  @override
+  String get noPriceYet => 'No price yet';
+
+  @override
+  String get needsPrice => 'Needs price';
+
+  @override
+  String get showWord => 'Show';
+
+  @override
+  String get showAllPhones => 'Show all';
+
+  @override
+  String get waitsForPrice => 'Waiting for a selling price';
+
+  @override
+  String phonesWaitForPrice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count phones wait for a price',
+      one: '1 phone waits for a price',
+    );
+    return '$_temp0';
+  }
 }

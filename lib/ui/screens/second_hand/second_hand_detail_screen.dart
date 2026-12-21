@@ -1,5 +1,6 @@
 import '../../../domain/inventory/cost_check.dart';
 import '../../widgets/cost_check.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../domain/inventory/imei_reuse.dart';
@@ -659,6 +660,7 @@ class _Actions extends StatelessWidget {
       builder: (_) => _RepairDoneSheet(
         device: device,
         showMargins: canSeeMargins(context),
+        setsPrice: isShopAdmin(context, listen: false),
         fromJob: fromJob,
         // With no job (marked by the old switch), what the purchase found
         // and no repair line names yet: not picked a second time either.
@@ -893,10 +895,7 @@ class _BenchCard extends StatelessWidget {
     final l10n = context.l10n;
     // The open job, or the newest one it went through: a job already handed
     // over still shows, with the way to it, instead of "no job" (P9).
-    final job = currentJobOf(
-      device,
-      context.watch<ServiceRepository>().orders,
-    );
+    final job = currentJobOf(device, context.watch<ServiceRepository>().orders);
     final theme = Theme.of(context);
     return Card(
       key: const Key('bench-card'),
@@ -1191,9 +1190,14 @@ class _RepairDoneSheet extends StatefulWidget {
     required this.showMargins,
     this.fromJob,
     this.jobWork = const [],
+    this.setsPrice = true,
   });
 
   final SecondHandDevice device;
+
+  /// An admin: the selling price box shows. Staff finish the repair and the
+  /// price stays as it is; only an admin sets it (owner, 2026-12-21).
+  final bool setsPrice;
   final bool showMargins;
 
   /// The cost of the phone's own repair job, added to it on save.
@@ -1215,9 +1219,11 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
   /// What the repair job already put on the phone.
   num get _jobCost => widget.fromJob?.amount ?? 0;
 
-  late final _price = TextEditingController(
-    text: _money(widget.device.askingPrice + _jobCost),
-  );
+  late final _price = TextEditingController(text: _followedPrice());
+
+  /// No price yet: the repair cost is not a selling price, so the box starts
+  /// empty and nothing is filled in for it (owner, 2026-12-21).
+  bool get _waitsForPrice => widget.device.askingPrice <= 0;
 
   /// The price follows the cost until somebody types a price of their own.
   bool _priceTouched = false;
@@ -1227,13 +1233,15 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
   bool _addToPrice = true;
 
   /// The selling price the boxes add up to now.
-  String _followedPrice() => _money(
-    priceWithCost(
-      widget.device.askingPrice,
-      _jobCost + asAmount(_cost.text),
-      add: _addToPrice,
-    ),
-  );
+  String _followedPrice() => _waitsForPrice
+      ? ''
+      : _money(
+          priceWithCost(
+            widget.device.askingPrice,
+            _jobCost + asAmount(_cost.text),
+            add: _addToPrice,
+          ),
+        );
   String? _whatError;
   String? _priceError;
 
@@ -1257,7 +1265,11 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
     final price = asAmount(_price.text);
     setState(() {
       _whatError = cost > 0 && _what.isEmpty ? l10n.repairDoneWhatNeeded : null;
-      _priceError = price <= 0 ? l10n.repairDonePriceNeeded : null;
+      // A phone that had a price keeps needing one; one still waiting for
+      // its price may stay waiting. Staff are never asked.
+      _priceError = widget.setsPrice && !_waitsForPrice && price <= 0
+          ? l10n.repairDonePriceNeeded
+          : null;
     });
     if (_whatError != null || _priceError != null) return;
     // A repair as big as what the phone cost is asked about first.
@@ -1269,7 +1281,11 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
       return;
     }
     if (!mounted) return;
-    Navigator.of(context).pop((_what.join(', '), cost, price));
+    Navigator.of(context).pop((
+      _what.join(', '),
+      cost,
+      widget.setsPrice ? price : widget.device.askingPrice,
+    ));
   }
 
   @override
@@ -1337,7 +1353,7 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
                 ),
               ),
             ),
-          if (_jobCost + cost > 0)
+          if (widget.setsPrice && !_waitsForPrice && _jobCost + cost > 0)
             AddToPriceTick(
               key: const Key('repair-done-add-to-price'),
               amount: _jobCost + cost,
@@ -1348,23 +1364,31 @@ class _RepairDoneSheetState extends State<_RepairDoneSheet> {
                 _price.text = _followedPrice();
               }),
             ),
-          const SizedBox(height: 14),
-          TextField(
-            key: const Key('repair-done-price'),
-            controller: _price,
-            keyboardType: keyboardFor('askingPrice'),
-            inputFormatters: inputRuleFor('askingPrice'),
-            onChanged: (_) => setState(() => _priceTouched = true),
-            decoration: InputDecoration(
-              labelText: l10n.repairDonePrice,
-              prefixIcon: boxIcon(const Icon(SolarIconsOutline.tagPrice)),
-              prefixText: '₹ ',
-              helperText: _priceTouched ? null : l10n.repairDonePriceHint,
-              helperMaxLines: 2,
-              errorText: _priceError,
+          if (widget.setsPrice) ...[
+            const SizedBox(height: 14),
+            TextField(
+              key: const Key('repair-done-price'),
+              controller: _price,
+              keyboardType: keyboardFor('askingPrice'),
+              inputFormatters: inputRuleFor('askingPrice'),
+              onChanged: (_) => setState(() => _priceTouched = true),
+              decoration: InputDecoration(
+                labelText: l10n.repairDonePrice,
+                prefixIcon: boxIcon(const Icon(SolarIconsOutline.tagPrice)),
+                prefixText: '₹ ',
+                helperText: _waitsForPrice
+                    ? l10n.askingPriceLater
+                    : _priceTouched
+                    ? null
+                    : l10n.repairDonePriceHint,
+                helperMaxLines: 2,
+                errorText: _priceError,
+              ),
             ),
-          ),
-          if (widget.showMargins)
+          ],
+          if (widget.setsPrice &&
+              widget.showMargins &&
+              !(_waitsForPrice && asAmount(_price.text) <= 0))
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
               child: Row(

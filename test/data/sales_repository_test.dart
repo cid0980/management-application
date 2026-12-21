@@ -177,6 +177,17 @@ void main() {
       expect(f.stock.byId('sh-1')!.soldPrice, 9700);
     });
 
+    // Owner, 2026-12-21: a phone with no selling price waits for an admin
+    // and is not sold, even if it reached a bill.
+    test('a phone with no selling price yet is refused', () async {
+      final f = _Fixture(devices: [_device('sh-1').copyWith(askingPrice: 0)]);
+      addTearDown(f.dispose);
+      final outcome = await f.sales.completeSale(_bill());
+      expect(outcome.completed, isFalse);
+      expect(outcome.message, contains('no selling price yet'));
+      expect(f.stock.byId('sh-1')!.isSold, isFalse);
+    });
+
     test('and the invoice number is assigned then, not before', () async {
       final f = _Fixture();
       addTearDown(f.dispose);

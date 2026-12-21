@@ -149,7 +149,7 @@
   "completedBillsOnly": "सिर्फ़ पूरे हुए बिल",
   "quickActions": "तुरंत काम",
   "newServiceOrder": "नया सर्विस ऑर्डर",
-  "newPurchase": "नई खरीद",
+  "newPurchase": "नई ख़रीद",
   "newSale": "नई बिक्री",
   "tilePendingOrders": "बाकी ऑर्डर",
   "tileOverdue": "देरी",
@@ -1141,7 +1141,7 @@
   "printNow": "प्रिंट करें",
   "printShare": "भेजें (WhatsApp और अन्य)",
   "printFailed": "प्रिंट नहीं हो सका: {error}",
-  "printEnglishNote": "हर प्रिंटर पर दिखे, इसलिए अंग्रेज़ी में प्रिंट होगा।",
+  "printEnglishNote": "कागज़ पर अंग्रेज़ी अक्षर ही छपते हैं: यहाँ तमिल या हिंदी लिखने पर वह कागज़ पर नहीं दिखेगा।",
   "printLockCode": "PIN या पैटर्न प्रिंट करें",
   "printLockCodeHint": "सिर्फ़ ग्राहक की सहमति हो तो। कार्ड काउंटर पर पड़ा रह सकता है।",
   "printJobCardTitle": "जॉब कार्ड",
@@ -2056,7 +2056,6 @@
   "suppliersOwedTotal": "सप्लायरों को ₹{amount} देना है · {count}",
   "suppliersNothingOwed": "सप्लायरों का कुछ बकाया नहीं",
   "suppliersNone": "अभी कोई सप्लायर ख़रीद नहीं। यहाँ जोड़ें, या प्रोडक्ट पर माल लेकर लागत बताएँ।",
-  "newPurchase": "नई ख़रीद",
   "supplierBought": "ख़रीदा",
   "supplierPaid": "चुकाया",
   "supplierOwed": "बाक़ी",
@@ -2146,7 +2145,6 @@
   "setPrintDetails": "बिल और प्रिंट की जानकारी",
   "printDetailsSub": "लोगो, समय, शर्तें, वारंटी का शब्द",
   "printDetailsHint": "आपके छपे बिल, जॉब शीट और खरीद फॉर्म पर दुकान के नाम और पते के अलावा क्या छपे (वे दुकान की जानकारी में हैं)। खाली छोड़ने पर मानक शब्द छपेंगे।",
-  "printEnglishNote": "कागज़ पर अंग्रेज़ी अक्षर ही छपते हैं: यहाँ तमिल या हिंदी लिखने पर वह कागज़ पर नहीं दिखेगा।",
   "printLogoTitle": "दुकान का लोगो",
   "printLogoHint": "हर बिल और शीट के ऊपर बाईं ओर छपता है। चौकोर तस्वीर सबसे अच्छी रहती है।",
   "printLogoNone": "अभी लोगो नहीं है",
@@ -2497,12 +2495,12 @@
   "billDiscountNewTotal": "{off} छूट · नया कुल {total}",
   "pickSearchBrand": "ब्रांड खोजें या लिखें",
   "pickSearchModels": "{brand} के मॉडल खोजें",
-  "salePaidBy": "भुगतान का तरीका"
-  ,"homeRowEnquiries": "खुली पूछताछ"
-  ,"homeRowLowStock": "कम स्टॉक"
-  ,"homeRowPendingBills": "अधूरे बिल"
-  ,"homeRowCreditDue": "बकाया भुगतान"
-  ,"homeSpentShort": "{amount} खर्च",
+  "salePaidBy": "भुगतान का तरीका",
+  "homeRowEnquiries": "खुली पूछताछ",
+  "homeRowLowStock": "कम स्टॉक",
+  "homeRowPendingBills": "अधूरे बिल",
+  "homeRowCreditDue": "बकाया भुगतान",
+  "homeSpentShort": "{amount} खर्च",
   "rowTodayAt": "आज {time}",
   "stkAcross": "आड़ी",
   "stkAdd": "स्टिकर पर जोड़ें",
@@ -2664,7 +2662,6 @@
   "wizPhotosTaken": "{total} में से {taken} ली गईं · आगे की फ़ोटो ज़रूरी है, बाकी फ़ोन लौटने पर काम आती हैं।",
   "wizHow": "कैसे",
   "wizSaveBuyAnother": "सेव, प्रिंट और एक और खरीदें",
-  "helpGotIt": "समझ गया",
   "wizBuyAnother": "एक और खरीदें",
   "stkNoLogoTitle": "दुकान का लोगो अभी नहीं है",
   "stkNoLogoBody": "सेटिंग्स › बिल और प्रिंट विवरण में अपना लोगो एक बार जोड़ें। यह बिलों पर छपता है और हर स्टिकर पर लग सकता है।",
@@ -2993,5 +2990,12 @@
   "buyWhatSell": "इसे कितने में बेचेंगे?",
   "walkInSeller": "कोई नहीं, सीधे आया विक्रेता",
   "photoNOfM": "फ़ोटो {n} / {total}",
-  "optionalWord": "वैकल्पिक"
+  "optionalWord": "वैकल्पिक",
+  "askingPriceLater": "ख़ाली छोड़ें: यह क़ीमत का इंतज़ार करेगा",
+  "noPriceYet": "अभी क़ीमत नहीं",
+  "needsPrice": "क़ीमत चाहिए",
+  "showWord": "दिखाएँ",
+  "showAllPhones": "सब दिखाएँ",
+  "waitsForPrice": "बिक्री क़ीमत का इंतज़ार",
+  "phonesWaitForPrice": "{count, plural, =1{1 फ़ोन क़ीमत का इंतज़ार कर रहा है} other{{count} फ़ोन क़ीमत का इंतज़ार कर रहे हैं}}"
 }

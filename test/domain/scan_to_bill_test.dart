@@ -11,6 +11,7 @@ void main() {
     imei: '354879104523681',
     imei2: '354879104523699',
     labelNumber: 26001,
+    askingPrice: 9500,
   );
   const gone = SecondHandDevice(
     id: 'b',

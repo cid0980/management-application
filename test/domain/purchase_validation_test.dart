@@ -207,9 +207,14 @@ void main() {
       expect(validatePurchase(_good()).errors, isNot(contains('serial')));
     });
 
-    test('a selling price is needed', () {
+    // Owner, 2026-12-21: staff buy with no selling price; the phone waits
+    // until an admin sets one. A price below nothing is still wrong.
+    test('no selling price is allowed: the phone waits for one', () {
+      final r = validatePurchase(_good(askingPrice: 0));
+      expect(r.errors, isNot(contains('askingPrice')));
+      expect(r.warnings, isNot(contains('askingPrice')));
       expect(
-        validatePurchase(_good(askingPrice: 0)).errors,
+        validatePurchase(_good(askingPrice: -5)).errors,
         contains('askingPrice'),
       );
     });
