@@ -2075,13 +2075,11 @@ class _PurchaseFormState extends State<PurchaseForm>
             ),
             optionKey: (c) => Key('customer-${c.id}'),
             onSelected: _pickCustomer,
-            // The same person is the same number, and a name typed exactly
-            // is somebody already on the books: no second record either way.
-            isExisting: (q) =>
-                findByPhone(customers.customers, q) != null ||
-                customers.customers.any(
-                  (c) => c.name.trim().toLowerCase() == q.trim().toLowerCase(),
-                ),
+            // The same person is the same number: no second record. A name
+            // is not: a second Asen with another number is a new customer,
+            // so "Add" stays offered (owner, 2026-12-21). The new
+            // customer's number box still refuses a number already in use.
+            isExisting: (q) => findByPhone(customers.customers, q) != null,
             createKey: const Key('add-customer'),
             createLabel: context.l10n.addAsNewCustomer,
             onCreate: (q) => setState(() {
@@ -4048,6 +4046,8 @@ class _NewCustomer extends StatefulWidget {
 class _NewCustomerState extends State<_NewCustomer> {
   late final _name = TextEditingController(text: widget.name);
   late final _phone = TextEditingController(text: widget.phone);
+  final _nameFocus = FocusNode();
+  final _phoneFocus = FocusNode();
   // "Aadhaar" to start: the number pad is open from the first tap.
   final _idProof = TextEditingController(text: kAadhaar);
   final _address = TextEditingController();
@@ -4056,11 +4056,24 @@ class _NewCustomerState extends State<_NewCustomer> {
   bool _saving = false;
 
   @override
+  void initState() {
+    super.initState();
+    // The cursor goes on where typing left off: a name typed in the search
+    // waits for its number, a number for its name.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      (widget.phone.isEmpty ? _phoneFocus : _nameFocus).requestFocus();
+    });
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
     _idProof.dispose();
     _address.dispose();
+    _nameFocus.dispose();
+    _phoneFocus.dispose();
     super.dispose();
   }
 
@@ -4129,6 +4142,7 @@ class _NewCustomerState extends State<_NewCustomer> {
               textInputAction: TextInputAction.next,
               key: const Key('new-customer-name'),
               controller: _name,
+              focusNode: _nameFocus,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 labelText: context.l10n.fieldSellerName,
@@ -4143,6 +4157,7 @@ class _NewCustomerState extends State<_NewCustomer> {
                 textInputAction: TextInputAction.next,
                 key: const Key('new-customer-phone'),
                 controller: _phone,
+                focusNode: _phoneFocus,
                 keyboardType: TextInputType.phone,
                 inputFormatters: phoneInput(),
                 maxLength: kPhoneDigits,
