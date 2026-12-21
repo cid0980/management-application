@@ -9,6 +9,7 @@ import '../../domain/common/laptop_draft.dart';
 import '../../l10n/l10n.dart';
 import '../screens/service/laptop_check.dart' show checkupWatchOf;
 import '../screens/service/service_list_screen.dart' show spacedPhone;
+import '../theme/form_look.dart' show GreenWhitePage;
 import '../theme/green_white.dart';
 import 'contact_buttons.dart';
 import 'input_sheet.dart';
@@ -145,7 +146,9 @@ class _DraftsLineState<T extends LaptopDraft> extends State<DraftsLine<T>>
           key: Key('${kind.name}-drafts'),
           borderRadius: BorderRadius.circular(14),
           onTap: () => Navigator.of(context, rootNavigator: true).push(
-            MaterialPageRoute<void>(builder: (_) => DraftsPage<T>(kind: kind)),
+            MaterialPageRoute<void>(
+              builder: (_) => GreenWhitePage(child: DraftsPage<T>(kind: kind)),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
@@ -216,6 +219,16 @@ class _DraftsPageState<T extends LaptopDraft> extends State<DraftsPage<T>>
     if (mounted && drafts.every((x) => x.key == d.key)) {
       Navigator.of(context).pop();
     }
+  }
+
+  Future<void> _throw(T d) async {
+    final store = context.read<DraftStore>();
+    final laptop = checkupWatchOf(context);
+    if (!await confirmThrowDraft(context)) return;
+    laptop?.stop(d.key);
+    await store.clear(d.key);
+    // This page and the line on the list read what is left.
+    kind.tick.value++;
   }
 
   @override
@@ -297,6 +310,7 @@ class _DraftsPageState<T extends LaptopDraft> extends State<DraftsPage<T>>
                               LaptopStand.values.asNameMap()[d.laptop] ??
                               LaptopStand.none,
                     onTap: () => _finish(d),
+                    onThrow: () => _throw(d),
                   );
                 },
               ),
@@ -316,6 +330,7 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
     required this.draft,
     required this.stand,
     required this.onTap,
+    required this.onThrow,
   });
 
   final DraftKind<T> kind;
@@ -326,6 +341,7 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
   /// Where its laptop check stands.
   final LaptopStand stand;
   final VoidCallback onTap;
+  final VoidCallback onThrow;
 
   @override
   Widget build(BuildContext context) {
@@ -443,13 +459,46 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                l10n.repDraftFinish,
-                style: const TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                  color: GreenWhite.greenInk,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    l10n.repDraftFinish,
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      color: GreenWhite.greenInk,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  InkWell(
+                    key: Key('${kind.name}-draft-throw-$index'),
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: onThrow,
+                    child: SizedBox(
+                      height: 44,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            SolarIconsOutline.trashBinMinimalistic,
+                            size: 16,
+                            color: GreenWhite.lossInk,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            l10n.discardChangesYes,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: GreenWhite.lossInk,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -470,54 +519,15 @@ class _DraftCard<T extends LaptopDraft> extends StatelessWidget {
   }
 }
 
-/// The X on a form that can wait: true to keep it, false to throw it away,
-/// null to go on with it.
-Future<bool?> askKeepDraft(
-  BuildContext context, {
-  required String title,
-  required String body,
-}) {
+/// Asked before a draft is thrown away; it cannot be brought back.
+Future<bool> confirmThrowDraft(BuildContext context) {
   final l10n = context.l10n;
-  return showInputSheet<bool>(
-    context: context,
-    builder: (sheet) {
-      final error = Theme.of(sheet).colorScheme.error;
-      final size = const Size.fromHeight(52);
-      return InputSheet(
-        title: Text(title),
-        closable: true,
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(body),
-            const SizedBox(height: 18),
-            FilledButton(
-              key: const Key('draft-keep'),
-              style: FilledButton.styleFrom(minimumSize: size),
-              onPressed: () => Navigator.of(sheet).pop(true),
-              child: Text(l10n.keepAsDraft),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              key: const Key('discard-confirm'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: size,
-                foregroundColor: error,
-              ),
-              onPressed: () => Navigator.of(sheet).pop(false),
-              child: Text(l10n.discardChangesYes),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              key: const Key('confirm-no'),
-              style: OutlinedButton.styleFrom(minimumSize: size),
-              onPressed: () => Navigator.of(sheet).pop(),
-              child: Text(l10n.keepEditing),
-            ),
-          ],
-        ),
-      );
-    },
+  return confirmSheet(
+    context,
+    title: l10n.draftThrowTitle,
+    body: l10n.draftThrowBody,
+    yes: l10n.discardChangesYes,
+    no: l10n.draftThrowNo,
+    yesKey: const Key('discard-confirm'),
   );
 }

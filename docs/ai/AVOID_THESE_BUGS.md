@@ -839,3 +839,5 @@ For **every bug** you fixed:
 | A dead phone could not be bought at all: model and IMEI were always asked for | §5 ask first what the phone can still tell you, then only for that |
 | White pages showed no clock or Wi-Fi after Home: a page without an app bar kept Home's white icons | §15 one default for the whole app, and only dark pages say otherwise |
 | A dead phone's draft said only the money was missing, though its two photos were too | §5 a list of what is missing follows the same rule as Save |
+| A repair promised for earlier today and now past was listed on Home twice, under Late and under Due today | §5 a record goes in one alert list; the more urgent one wins |
+| A repair form left open past the minute asked "Leave this form?" though nothing was changed: the check compared a time the form itself stamps with "now" | §5 compare only what the person typed or picked, never a time the form fills in |

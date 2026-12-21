@@ -315,8 +315,9 @@ class _AboveBarEnd extends FloatingActionButtonLocation {
   );
 }
 
-/// The bar without the phone's own buttons under it: 68 and its top line.
-const double _kBarHeight = 69;
+/// The bar without the phone's own buttons under it, its top line
+/// included.
+const double _kBarHeight = 55;
 
 /// The bar on its way off the bottom edge. Its room shrinks with it, which
 /// is what carries the +'s tab (and any message) down into its place.
@@ -394,7 +395,9 @@ class _BottomBar extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: SizedBox(
-          height: 68,
+          // Just the icon and its name (50), with little room round them
+          // (owner, 2026-12-19).
+          height: _kBarHeight - 1,
           child: Row(
             children: [
               for (final (i, dest) in _tabs.indexed)

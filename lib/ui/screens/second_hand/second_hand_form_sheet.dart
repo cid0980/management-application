@@ -9,7 +9,6 @@ import '../../../l10n/value_labels.dart';
 import '../../../domain/common/dates.dart';
 import '../../widgets/discard_guard.dart';
 import '../../widgets/id_details_editor.dart';
-import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
 import '../../../l10n/rule_messages.dart';
 
@@ -81,11 +80,12 @@ import '../../../app/checkup_watch.dart';
 import '../../../domain/checkup/checkup.dart';
 import '../../../domain/inventory/purchase_draft.dart';
 import '../../../domain/service/intake_condition.dart';
-import '../../widgets/kept_drafts.dart' show askKeepDraft;
+import '../../widgets/kept_drafts.dart' show confirmThrowDraft;
 import '../../../domain/service/service_order.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/signature_pad.dart';
 import '../../widgets/smart_autocomplete.dart';
+import '../../widgets/typing_to_top.dart';
 import '../../../domain/inventory/stock_list.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/settings/model_choices.dart';
@@ -543,7 +543,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       case LockedAnswer.again:
         _checkAgain();
       case LockedAnswer.dontBuy:
-        await _discard();
+        await _dontBuy();
       case LockedAnswer.carryOn || null:
     }
   }
@@ -657,12 +657,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   };
 
   /// The optional ones, kept folded away until someone wants them.
-  static const Set<String> _folded = {
-    'colour',
-    'otherCost',
-    'repairs',
-    'sellerIdProof',
-  };
+  static const Set<String> _folded = {'colour', 'otherCost', 'repairs'};
 
   int _stepOf(String field) => field == 'cameIn'
       ? _cameInStep
@@ -1461,8 +1456,9 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// The X: asks only when something was changed (report 2 #8).
   ///
-  /// A new purchase can also be kept for later. One that was already a draft
-  /// always asks: closing it must not quietly throw it away.
+  /// A new purchase asks "Leave this form?", and leaving keeps it as a draft
+  /// (owner, 2026-12-19: the same one question as a repair). Throwing it away
+  /// is on the drafts page.
   Future<void> _discard() async {
     final drafts = context.read<DraftStore>();
     final keepable =
@@ -1476,13 +1472,15 @@ class _PurchaseFormState extends State<PurchaseForm>
         },
       );
     }
-    final keep = await askKeepDraft(
-      context,
-      title: context.l10n.buyKeepDraftQ,
-      body: context.l10n.buyKeepDraftBody,
-    );
-    if (keep == null || !mounted) return;
-    if (keep) return _keepAsDraft();
+    // Nothing new in it: the draft stays as it was, nothing to ask.
+    if (!changedSinceOpen) return _keepAsDraft();
+    return askToLeave(onLeave: _keepAsDraft);
+  }
+
+  /// "Don't buy this phone": the draft goes too, once that is confirmed.
+  Future<void> _dontBuy() async {
+    final drafts = context.read<DraftStore>();
+    if (!await confirmThrowDraft(context) || !mounted) return;
     _finished = true;
     _watch?.stop(_draftKey);
     await drafts.clear(_draftKey);
@@ -1497,8 +1495,8 @@ class _PurchaseFormState extends State<PurchaseForm>
   @override
   String formState() => formFingerprint(_asDevice().toMap());
 
-  /// Back, or a tap outside, asks exactly what the X asks (keep it as a
-  /// draft, throw it away, or keep editing) instead of closing quietly
+  /// Back, or a tap outside, asks exactly what the X asks instead of closing
+  /// quietly
   /// (owner, 2026-12-17: the ID card details "can be closed accidentally").
   /// What is typed is still written to the draft as it changes (_saveDraft).
   @override
@@ -1599,6 +1597,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                   : context.l10n.editPurchase,
               step: _step,
               steps: steps.length,
+              closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
               onClose: _discard,
               bar: FormStepBar(
                 step: _step,
@@ -1618,74 +1617,76 @@ class _PurchaseFormState extends State<PurchaseForm>
             Expanded(
               child: Theme(
                 data: fields,
-                child: ListView(
-                  // A fresh scroll position per step: Next lands at the top.
-                  key: ValueKey('step-body-$_step'),
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  children: [
-                    if (_locks.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4, bottom: 8),
-                        child: LockedCard(
-                          locks: _locks,
-                          onSee: _openLocked,
-                          onAgain:
-                              _watch == null || _laptop == LaptopStand.waiting
-                              ? null
-                              : _checkAgain,
-                        ),
-                      ),
-                    if (_showsStrip)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4, bottom: 8),
-                        child: LaptopStrip(
-                          stand: _laptop,
-                          check: _watch?.of(_draftKey),
-                          now: _watch?.now ?? DateTime.now,
-                          filled: _laptopRead.keys.where(_measured).length,
-                          step: _step,
-                          phoneStep: _kPhone,
-                          lastStep: _kSign,
-                          elsewhere: context.l10n.buyFillPhone,
-                          readTitle: _locksClear
-                              ? context.l10n.buyNoLocks
-                              : context.l10n.buyLocksUnread,
-                          readBody: _locksClear
-                              ? null
-                              : context.l10n.buyLocksUnreadB,
-                          good: _locksClear,
-                          onOpen: _openLaptopSheet,
-                          onSkip: _skipLaptop,
-                          onKeep: _keepAsDraft,
-                          onSee: () => _goTo(_kPhone),
-                          onAgain: _checkAgain,
-                        ),
-                      ),
-                    if (_resumed)
-                      Card(
-                        key: const Key('purchase-resumed'),
-                        color: theme.colorScheme.secondaryContainer,
-                        child: ListTile(
-                          leading: const Icon(SolarIconsOutline.history),
-                          title: Text(context.l10n.purchaseResumed),
-                          trailing: TextButton(
-                            key: const Key('purchase-start-fresh'),
-                            onPressed: _startFresh,
-                            child: Text(context.l10n.startFresh),
+                child: TypingToTop(
+                  builder: (context, room) => ListView(
+                    // A fresh scroll position per step: Next lands at the top.
+                    key: ValueKey('step-body-$_step'),
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + room),
+                    children: [
+                      if (_locks.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4, bottom: 8),
+                          child: LockedCard(
+                            locks: _locks,
+                            onSee: _openLocked,
+                            onAgain:
+                                _watch == null || _laptop == LaptopStand.waiting
+                                ? null
+                                : _checkAgain,
                           ),
                         ),
-                      ),
-                    // Scan first: the IMEI, brand and model below fill in
-                    // from it. Not for a phone that cannot show its IMEI, nor
-                    // when the laptop brings it or has brought it (the box
-                    // keeps its own scan button).
-                    if (_step == _kPhone &&
-                        !_untestable &&
-                        !_laptopToFill &&
-                        !_measured('imei'))
-                      _imeiCard(),
-                    ...steps[_step],
-                  ],
+                      if (_showsStrip)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4, bottom: 8),
+                          child: LaptopStrip(
+                            stand: _laptop,
+                            check: _watch?.of(_draftKey),
+                            now: _watch?.now ?? DateTime.now,
+                            filled: _laptopRead.keys.where(_measured).length,
+                            step: _step,
+                            phoneStep: _kPhone,
+                            lastStep: _kSign,
+                            elsewhere: context.l10n.buyFillPhone,
+                            readTitle: _locksClear
+                                ? context.l10n.buyNoLocks
+                                : context.l10n.buyLocksUnread,
+                            readBody: _locksClear
+                                ? null
+                                : context.l10n.buyLocksUnreadB,
+                            good: _locksClear,
+                            onOpen: _openLaptopSheet,
+                            onSkip: _skipLaptop,
+                            onKeep: _keepAsDraft,
+                            onSee: () => _goTo(_kPhone),
+                            onAgain: _checkAgain,
+                          ),
+                        ),
+                      if (_resumed)
+                        Card(
+                          key: const Key('purchase-resumed'),
+                          color: theme.colorScheme.secondaryContainer,
+                          child: ListTile(
+                            leading: const Icon(SolarIconsOutline.history),
+                            title: Text(context.l10n.purchaseResumed),
+                            trailing: TextButton(
+                              key: const Key('purchase-start-fresh'),
+                              onPressed: _startFresh,
+                              child: Text(context.l10n.startFresh),
+                            ),
+                          ),
+                        ),
+                      // Scan first: the IMEI, brand and model below fill in
+                      // from it. Not for a phone that cannot show its IMEI, nor
+                      // when the laptop brings it or has brought it (the box
+                      // keeps its own scan button).
+                      if (_step == _kPhone &&
+                          !_untestable &&
+                          !_laptopToFill &&
+                          !_measured('imei'))
+                        _imeiCard(),
+                      ...steps[_step],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1888,7 +1889,6 @@ class _PurchaseFormState extends State<PurchaseForm>
   // First, as on the counter: the person is standing there, and someone who
   // has sold or bought here before fills the whole step with one tap.
   List<Widget> _sellerStep(Map<String, String> errors) {
-    final theme = Theme.of(context);
     final customers = _maybe<CustomerRepository>(context);
     final picked = _sellerCustomerId != null;
     return [
@@ -1950,101 +1950,114 @@ class _PurchaseFormState extends State<PurchaseForm>
             onEdit: picked ? () => _editSeller(customers) : null,
           ),
           const SizedBox(height: 12),
-          _altPhone(errors),
+          _altPhone(
+            errors,
+            who: picked ? customers.byId(_sellerCustomerId!) : null,
+          ),
         ])
       else
         _Panel([
           // Search first, select if they are there, add if they are not.
-          SmartAutocomplete<Customer>(
-            fieldKey: const Key('purchase-sellerSearch'),
-            controller: _sellerQuery,
-            loading: customers.loading,
-            keyboardType: TextInputType.text,
-            search: (q) => suggestCustomers(customers.customers, q, limit: 5),
-            titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
-            subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
-            leadingOf: (c) => CircleAvatar(
-              backgroundColor: theme.colorScheme.primaryContainer,
-              foregroundColor: theme.colorScheme.onPrimaryContainer,
-              child: Text(c.initials),
-            ),
-            optionKey: (c) => Key('customer-${c.id}'),
-            onSelected: _pickCustomer,
-            // The same person is the same number, and a name typed exactly
-            // is somebody already on the books: no second record either way.
-            isExisting: (q) =>
-                findByPhone(customers.customers, q) != null ||
-                customers.customers.any(
-                  (c) => c.name.trim().toLowerCase() == q.trim().toLowerCase(),
+          HelpAbove(
+            title: context.l10n.sellerSearchLabel,
+            body: context.l10n.helpSellerSearch,
+            child: SmartAutocomplete<Customer>(
+              fieldKey: const Key('purchase-sellerSearch'),
+              typeAtOnce: _typeSellerNow,
+              controller: _sellerQuery,
+              loading: customers.loading,
+              keyboardType: TextInputType.text,
+              search: (q) => suggestCustomers(customers.customers, q, limit: 5),
+              titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
+              subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
+              leadingOf: (c) => const Icon(SolarIconsOutline.user, size: 20),
+              optionKey: (c) => Key('customer-${c.id}'),
+              onSelected: _pickCustomer,
+              // Only the number says who it is. Two people can have the same name,
+              // so a name already in the book can still be added (owner,
+              // 2026-12-19).
+              isExisting: (q) => findByPhone(customers.customers, q) != null,
+              createKey: const Key('add-customer'),
+              createLabel: context.l10n.addAsNewCustomer,
+              onCreate: (q) => setState(() {
+                _newCustomerSeed = q;
+                _addingCustomer = true;
+              }),
+              decoration: InputDecoration(
+                label: FieldLabel(
+                  context.l10n.sellerSearchLabel,
+                  required: true,
                 ),
-            createKey: const Key('add-customer'),
-            createLabel: context.l10n.addAsNewCustomer,
-            onCreate: (q) => setState(() {
-              _newCustomerSeed = q;
-              _addingCustomer = true;
-            }),
-            decoration: InputDecoration(
-              label: FieldLabel(context.l10n.sellerSearchLabel, required: true),
-              hintText: context.l10n.sellerSearchHint,
-              prefixIcon: boxIcon(
-                const Icon(SolarIconsOutline.magnifier, size: 20),
-              ),
-              errorText: errors['sellerName'] ?? errors['sellerPhone'],
-              suffixIcon: boxIcon(
-                HelpButton(
-                  title: context.l10n.sellerSearchLabel,
-                  body: context.l10n.helpSellerSearch,
+                hintText: context.l10n.sellerSearchHint,
+                prefixIcon: boxIcon(
+                  const Icon(SolarIconsOutline.magnifier, size: 20),
                 ),
+                errorText: errors['sellerName'] ?? errors['sellerPhone'],
               ),
             ),
           ),
         ]),
-      _MoreDetails(
-        step: _kSeller,
-        title: context.l10n.wizIdDetails,
-        icon: SolarIconsOutline.userId,
-        open: _open.contains(_kSeller),
-        onToggle: () => _toggleMore(_kSeller),
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: IdProofField(
-              controller: _c['sellerIdProof']!,
-              keyPrefix: 'purchase-sellerIdProof',
-              errorText: errors['sellerIdProof'],
-              onScanned: _idCardRead,
-              savedTo: context.l10n.idScanSavesPurchase,
-            ),
-          ),
-          // What the scan read, kept with this purchase until it is saved:
-          // every line as a box to correct, and where it goes (owner,
-          // 2026-12-17: "not showing where we store").
-          if (_scannedIdText.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: IdDetailsEditor(
-                keyPrefix: 'purchase-seller',
-                text: _scannedIdText,
-                savedTo: context.l10n.idScanSavesPurchase,
-                onChanged: (t) {
-                  _scannedIdText = t;
-                  _saveDraft();
-                },
-                onRemove: () {
-                  setState(() => _scannedIdText = '');
-                  _saveDraft();
-                },
-              ),
-            ),
-        ],
-      ),
       // The ID card and a photo of the seller, here at the start, while
       // the card is in hand. The same photos step 6 asks for: taken here,
       // they show as done there (fix prompt 108, B6).
+      // The card's kind and number sit with them, in the open (look B, owner,
+      // 2026-12-19). While a new customer is typed in, their own form asks
+      // for the ID.
       if (!_addingCustomer) ...[
-        const SizedBox(height: 12),
-        Text(context.l10n.sellerIdAndPhoto, style: theme.textTheme.titleSmall),
-        const SizedBox(height: 6),
+        const SizedBox(height: 18),
+        // Bought from a repair customer the ID is needed, so it is not
+        // called optional there.
+        // Its (i) is here, small; the scanner has its place in the box
+        // (owner, 2026-12-19).
+        Row(
+          children: [
+            Expanded(
+              child: IntakeQuestion(
+                widget.existing == null && _fromRepair
+                    ? context.l10n.sellerIdAndPhoto
+                    : context.l10n.wizIdDetails,
+              ),
+            ),
+            HelpButton(
+              title: context.l10n.idNumberLabel,
+              body: context.l10n.helpIdNumber,
+              size: 18,
+            ),
+            // In line with the marks inside the boxes.
+            const SizedBox(width: 6),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 10, bottom: 12),
+          child: IdProofField(
+            controller: _c['sellerIdProof']!,
+            keyPrefix: 'purchase-sellerIdProof',
+            helpInside: false,
+            errorText: errors['sellerIdProof'],
+            onScanned: _idCardRead,
+            savedTo: context.l10n.idScanSavesPurchase,
+          ),
+        ),
+        // What the scan read, kept with this purchase until it is saved:
+        // every line as a box to correct, and where it goes (owner,
+        // 2026-12-17: "not showing where we store").
+        if (_scannedIdText.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: IdDetailsEditor(
+              keyPrefix: 'purchase-seller',
+              text: _scannedIdText,
+              savedTo: context.l10n.idScanSavesPurchase,
+              onChanged: (t) {
+                _scannedIdText = t;
+                _saveDraft();
+              },
+              onRemove: () {
+                setState(() => _scannedIdText = '');
+                _saveDraft();
+              },
+            ),
+          ),
         _PhotoGrid(
           across: 3,
           prefix: 'step1-idcard',
@@ -2084,25 +2097,46 @@ class _PurchaseFormState extends State<PurchaseForm>
   static bool _looksLikePhone(String s) =>
       RegExp(r'^[+\d][\d\s-]*$').hasMatch(s.trim());
 
-  Widget _altPhone(Map<String, String> errors) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _field(
-        'sellerAltPhone',
-        context.l10n.fieldAltPhone,
-        context.l10n.helpAltPhone,
-        errors,
-        keyboard: TextInputType.phone,
-      ),
-      // Where the seller lives: on the declaration, and filed on their
-      // record so the next purchase and every other form already has it.
-      AddressFields(
-        controller: _c['sellerAddress']!,
-        keyPrefix: 'purchase-sellerAddress',
-        onChanged: _recompute,
-      ),
-    ],
-  );
+  /// The second number and the address. What the picked customer [who]
+  /// already has on their record is not asked again (owner, 2026-12-19): it
+  /// is in this purchase all the same, and Edit changes it. A box stays when
+  /// this purchase says something else, or has something to fix.
+  Widget _altPhone(Map<String, String> errors, {Customer? who}) {
+    bool onRecord(String key, String? saved) =>
+        who != null &&
+        !errors.containsKey(key) &&
+        _c[key]!.text.trim() == saved!.trim();
+    final hasAddress =
+        onRecord('sellerAddress', who?.address) && who!.address.trim() != '';
+    // No second number is nothing missing, once the address is there.
+    final hasNumber =
+        onRecord('sellerAltPhone', who?.altPhone) &&
+        (hasAddress || who!.altPhone.trim() != '');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!hasNumber)
+          _field(
+            'sellerAltPhone',
+            context.l10n.fieldAltPhone,
+            context.l10n.helpAltPhone,
+            errors,
+            keyboard: TextInputType.phone,
+          ),
+        if (!hasAddress) ...[
+          // Where the seller lives: on the declaration, and filed on their
+          // record so the next purchase and every other form already has it.
+          const SizedBox(height: 12),
+          AddressFields(
+            roomy: true,
+            controller: _c['sellerAddress']!,
+            keyPrefix: 'purchase-sellerAddress',
+            onChanged: _recompute,
+          ),
+        ],
+      ],
+    );
+  }
 
   /// "Change": back to an empty search box. What came with a picked customer
   /// goes with them, so the next seller does not inherit their ID.
@@ -2143,9 +2177,14 @@ class _PurchaseFormState extends State<PurchaseForm>
     _pickCustomer(saved);
   }
 
+  /// "Change" was just tapped: the search box opens ready to type in (owner,
+  /// 2026-12-19). Only that once, not each time the step is shown.
+  bool _typeSellerNow = false;
+
   void _clearSeller() {
     final fromCustomer = _sellerCustomerId != null;
     setState(() {
+      _typeSellerNow = true;
       _sellerCustomerId = null;
       _scannedIdText = '';
       _sellerQuery.clear();
@@ -2156,6 +2195,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (fromCustomer) _c['sellerIdProof']!.clear();
     });
     _recompute();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _typeSellerNow = false);
   }
 
   /// Someone who has been to the shop before: their name, numbers and ID
@@ -2852,6 +2892,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             HelpTitle(
               text: context.l10n.otherCosts,
               help: context.l10n.helpOtherCost,
+              size: 18,
               style: Theme.of(context).textTheme.titleSmall,
             ),
             for (final c in _otherCosts)
@@ -2879,6 +2920,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           HelpTitle(
             text: context.l10n.repairs,
             help: context.l10n.helpRepairs,
+            size: 18,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           for (final r in _repairs)
@@ -3480,50 +3522,51 @@ class _PurchaseFormState extends State<PurchaseForm>
         padding: const EdgeInsets.only(bottom: 12),
         child: _withSays(
           key,
-          NextWhenFull(
-            digits: maxDigitsFor(key),
-            controller: _c[key]!,
-            child: TextField(
-              textInputAction: lines == 1
-                  ? TextInputAction.next
-                  : TextInputAction.newline,
-              // Keyed so a test can drive the field by name. The label alone is not
-              // enough: Material renders it in more than one place.
-              key: Key('purchase-$key'),
-              controller: _c[key],
-              keyboardType: keyboardFor(key) ?? keyboard,
-              textCapitalization: capitalizationFor(key),
-              maxLines: lines,
-              // The app-wide typing rule for this kind of box (input_rules.dart).
-              inputFormatters: inputRuleFor(key),
-              maxLength: maxDigitsFor(key),
-              // Money is the number people check twice, so it is written big.
-              style: money
-                  ? Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800)
-                  : null,
-              decoration: InputDecoration(
-                label: FieldLabel(label, required: required, mark: _mark(key)),
-                floatingLabelBehavior: money
-                    ? FloatingLabelBehavior.always
+          HelpAbove(
+            title: label,
+            body: help,
+            child: NextWhenFull(
+              digits: maxDigitsFor(key),
+              controller: _c[key]!,
+              child: TextField(
+                textInputAction: lines == 1
+                    ? TextInputAction.next
+                    : TextInputAction.newline,
+                // Keyed so a test can drive the field by name. The label alone is not
+                // enough: Material renders it in more than one place.
+                key: Key('purchase-$key'),
+                controller: _c[key],
+                keyboardType: keyboardFor(key) ?? keyboard,
+                textCapitalization: capitalizationFor(key),
+                maxLines: lines,
+                // The app-wide typing rule for this kind of box (input_rules.dart).
+                inputFormatters: inputRuleFor(key),
+                maxLength: maxDigitsFor(key),
+                // Money is the number people check twice, so it is written big.
+                style: money
+                    ? Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800)
                     : null,
-                // The ₹ in front says "money" before the label is read.
-                prefixText: money ? '₹ ' : null,
-                errorText: errors[key],
-                helperText: hint,
-                hintText: example,
-                prefixIcon: boxIcon(icon == null ? null : Icon(icon, size: 20)),
-                suffixText: suffix,
-                suffixIcon: boxIcon(
-                  action == null
-                      ? HelpButton(title: label, body: help)
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            action,
-                            HelpButton(title: label, body: help),
-                          ],
-                        ),
+                decoration: InputDecoration(
+                  label: FieldLabel(
+                    label,
+                    required: required,
+                    mark: _mark(key),
+                  ),
+                  floatingLabelBehavior: money
+                      ? FloatingLabelBehavior.always
+                      : null,
+                  // The ₹ in front says "money" before the label is read.
+                  prefixText: money ? '₹ ' : null,
+                  errorText: errors[key],
+                  helperText: hint,
+                  hintText: example,
+                  prefixIcon: boxIcon(
+                    icon == null ? null : Icon(icon, size: 20),
+                  ),
+                  suffixText: suffix,
+                  suffixIconConstraints: action == null ? kBareBoxEnd : null,
+                  suffixIcon: boxIcon(action ?? kBareEnd),
                 ),
               ),
             ),
@@ -3627,28 +3670,29 @@ class _SellerFieldState extends State<_SellerField> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            NextWhenFull(
-              digits: maxDigitsFor(widget.fieldKey),
-              controller: widget.controller,
-              stay: () => _matches.isNotEmpty,
-              child: TextField(
-                textInputAction: TextInputAction.search,
-                key: Key('purchase-${widget.fieldKey}'),
+            HelpAbove(
+              title: widget.label,
+              body: widget.help,
+              child: NextWhenFull(
+                digits: maxDigitsFor(widget.fieldKey),
                 controller: widget.controller,
-                focusNode: _focus,
-                keyboardType: keyboardFor(widget.fieldKey) ?? widget.keyboard,
-                textCapitalization: TextCapitalization.words,
-                inputFormatters: inputRuleFor(widget.fieldKey),
-                maxLength: maxDigitsFor(widget.fieldKey),
-                decoration: InputDecoration(
-                  label: FieldLabel(widget.label, required: true),
-                  hintText: context.l10n.sellerSearch,
-                  prefixIcon: boxIcon(
-                    const Icon(SolarIconsOutline.magnifier, size: 20),
-                  ),
-                  errorText: widget.error,
-                  suffixIcon: boxIcon(
-                    HelpButton(title: widget.label, body: widget.help),
+                stay: () => _matches.isNotEmpty,
+                child: TextField(
+                  textInputAction: TextInputAction.search,
+                  key: Key('purchase-${widget.fieldKey}'),
+                  controller: widget.controller,
+                  focusNode: _focus,
+                  keyboardType: keyboardFor(widget.fieldKey) ?? widget.keyboard,
+                  textCapitalization: TextCapitalization.words,
+                  inputFormatters: inputRuleFor(widget.fieldKey),
+                  maxLength: maxDigitsFor(widget.fieldKey),
+                  decoration: InputDecoration(
+                    label: FieldLabel(widget.label, required: true),
+                    hintText: context.l10n.sellerSearch,
+                    prefixIcon: boxIcon(
+                      const Icon(SolarIconsOutline.magnifier, size: 20),
+                    ),
+                    errorText: widget.error,
                   ),
                 ),
               ),
@@ -3727,84 +3771,91 @@ class _SellerCard extends StatelessWidget {
   /// Changes the picked customer's own record; null for a seller typed in.
   final VoidCallback? onEdit;
 
+  /// Drawn like the "Works" card above it (look B, owner, 2026-12-19): the
+  /// green line says picked, Change is at the right, and what the shop knows
+  /// of them has a line of its own, with Edit.
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final c = context.shopColors;
+    final l10n = context.l10n;
+    final look = context.look;
     final title = name.isEmpty ? phone : name;
-    final initials = initialsOf(name, fallback: '');
+    final small = TextStyle(fontSize: 13, color: look.inkMuted);
+    final plain = TextButton.styleFrom(
+      alignment: AlignmentDirectional.centerEnd,
+      side: BorderSide.none,
+      backgroundColor: Colors.transparent,
+    );
     return Container(
       key: const Key('seller-card'),
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      padding: const EdgeInsets.fromLTRB(18, 8, 6, 8),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.look.stepOff),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: look.brand, width: 2),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: theme.colorScheme.primaryContainer,
-            foregroundColor: theme.colorScheme.onPrimaryContainer,
-            child: Text(
-              initials.isEmpty ? '?' : initials,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+          Row(
+            children: [
+              Icon(SolarIconsOutline.user, size: 24, color: look.ink),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: look.ink,
+                      ),
+                    ),
+                    if (name.isNotEmpty && phone.isNotEmpty)
+                      Text(phone, style: small.copyWith(fontSize: 14)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                key: const Key('change-seller'),
+                style: plain,
+                onPressed: onChange,
+                child: Text(l10n.changeSeller),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (fromCustomers || soldBefore > 0 || onEdit != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 6, right: 12),
+              child: Divider(height: 1, thickness: 1, color: look.line),
+            ),
+            Row(
               children: [
-                Text(title, style: theme.textTheme.titleMedium),
-                if (name.isNotEmpty && phone.isNotEmpty)
-                  Text(phone, style: theme.textTheme.bodyMedium),
-                if (soldBefore > 0)
-                  Text(
-                    context.l10n.sellerSoldBefore(soldBefore),
-                    key: const Key('seller-sold-before'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: context.look.accentInk,
-                      fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      [
+                        if (fromCustomers) l10n.sellerPicked,
+                        if (soldBefore > 0) l10n.sellerSoldBefore(soldBefore),
+                      ].join(' · '),
+                      key: const Key('seller-facts'),
+                      style: small,
                     ),
                   ),
-                if (fromCustomers)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(
-                      children: [
-                        Icon(
-                          SolarIconsBold.shieldCheck,
-                          size: 16,
-                          color: c.good,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            context.l10n.sellerPicked,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: c.good,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                ),
+                if (onEdit != null)
+                  TextButton(
+                    key: const Key('edit-seller'),
+                    style: plain,
+                    onPressed: onEdit,
+                    child: Text(l10n.edit),
                   ),
               ],
             ),
-          ),
-          if (onEdit != null)
-            TextButton(
-              key: const Key('edit-seller'),
-              onPressed: onEdit,
-              child: Text(context.l10n.edit),
-            ),
-          TextButton(
-            key: const Key('change-seller'),
-            onPressed: onChange,
-            child: Text(context.l10n.changeSeller),
-          ),
+          ],
         ],
       ),
     );
@@ -3917,11 +3968,11 @@ class _NewCustomerState extends State<_NewCustomer> {
               controller: _name,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: context.l10n.fieldSellerName,
+                label: FieldLabel(context.l10n.fieldSellerName, lift: true),
                 errorText: _errors.containsKey('name') ? _errors['name'] : null,
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 20),
             NextWhenFull(
               digits: kPhoneDigits,
               controller: _phone,
@@ -3933,22 +3984,27 @@ class _NewCustomerState extends State<_NewCustomer> {
                 inputFormatters: phoneInput(),
                 maxLength: kPhoneDigits,
                 decoration: InputDecoration(
-                  labelText: context.l10n.fieldSellerPhone,
+                  label: FieldLabel(context.l10n.fieldSellerPhone, lift: true),
                   errorText: _errors['phone'],
                 ),
               ),
             ),
             const SizedBox(height: 12),
-            IdProofField(
-              controller: _idProof,
-              keyPrefix: 'new-customer-id',
-              errorText: _errors['id'],
-              savedTo: context.l10n.idScanSavesCustomer,
-              onScanned: (d) => setState(() {
-                _idDetails = d.toText();
-                if (_name.text.trim().isEmpty) _name.text = d.name;
-                if (_address.text.trim().isEmpty) _address.text = d.address;
-              }),
+            HelpAbove(
+              title: context.l10n.idNumberLabel,
+              body: context.l10n.helpIdNumber,
+              child: IdProofField(
+                controller: _idProof,
+                keyPrefix: 'new-customer-id',
+                helpInside: false,
+                errorText: _errors['id'],
+                savedTo: context.l10n.idScanSavesCustomer,
+                onScanned: (d) => setState(() {
+                  _idDetails = d.toText();
+                  if (_name.text.trim().isEmpty) _name.text = d.name;
+                  if (_address.text.trim().isEmpty) _address.text = d.address;
+                }),
+              ),
             ),
             if (_idDetails.isNotEmpty) ...[
               const SizedBox(height: 10),
@@ -3960,8 +4016,9 @@ class _NewCustomerState extends State<_NewCustomer> {
                 onRemove: () => setState(() => _idDetails = ''),
               ),
             ],
-            const SizedBox(height: 10),
+            const SizedBox(height: 20),
             AddressFields(
+              roomy: true,
               controller: _address,
               keyPrefix: 'new-customer-address',
             ),
@@ -4271,6 +4328,7 @@ class _GradePicker extends StatelessWidget {
           child: HelpButton(
             title: context.l10n.gradeTitle,
             body: '${context.l10n.helpGrade}\n\n${context.l10n.helpChecklist}',
+            size: 18,
           ),
         ),
       ],
@@ -4310,20 +4368,23 @@ class _DateTile extends StatelessWidget {
         );
         if (picked != null) onChanged(picked);
       },
-      child: InputDecorator(
-        decoration: InputDecoration(
-          label: FieldLabel(label, required: true),
-          errorText: error,
-          prefixIcon: boxIcon(const Icon(SolarIconsOutline.calendar)),
-          suffixIcon: boxIcon(HelpButton(title: label, body: help)),
-        ),
-        // "Mon 7 Dec 2026" on the board: the day of the week helps.
-        child: Text(
-          DateFormat(
-            'EEE d MMM y',
-            Localizations.localeOf(context).toLanguageTag(),
-          ).format(value),
-          style: theme.textTheme.bodyLarge,
+      child: HelpAbove(
+        title: label,
+        body: help,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            label: FieldLabel(label, required: true),
+            errorText: error,
+            prefixIcon: boxIcon(const Icon(SolarIconsOutline.calendar)),
+          ),
+          // "Mon 7 Dec 2026" on the board: the day of the week helps.
+          child: Text(
+            DateFormat(
+              'EEE d MMM y',
+              Localizations.localeOf(context).toLanguageTag(),
+            ).format(value),
+            style: theme.textTheme.bodyLarge,
+          ),
         ),
       ),
     );
@@ -5011,42 +5072,42 @@ class _PickField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            textInputAction: TextInputAction.next,
-            // Keyed so a test can drive the field by name.
-            key: Key('purchase-$fieldKey'),
-            controller: controller,
-            enabled: waiting == null,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              label: FieldLabel(label, required: required, mark: mark),
-              hintText: searchHint ?? context.l10n.exampleHint(example),
-              prefixIcon: boxIcon(
-                searchHint == null
-                    ? null
-                    : const Icon(SolarIconsOutline.magnifier, size: 20),
-              ),
-              errorText: error,
-              helperText:
-                  waiting ??
-                  (values.isEmpty && typed.isEmpty ? emptyHint : null) ??
-                  // The "+ Add" button under the box already says it is new:
-                  // one message, not two (owner, 2026-12-15).
-                  (anyMatch || create != null ? null : newHint),
-              helperMaxLines: 2,
-              helperStyle: waiting != null
-                  ? theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    )
-                  : theme.textTheme.bodySmall?.copyWith(color: c.wait),
-              suffixIcon: boxIcon(
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (matched)
-                      Icon(SolarIconsBold.checkCircle, color: c.good),
-                    HelpButton(title: label, body: help),
-                  ],
+          HelpAbove(
+            title: label,
+            body: help,
+            child: TextField(
+              textInputAction: TextInputAction.next,
+              // Keyed so a test can drive the field by name.
+              key: Key('purchase-$fieldKey'),
+              controller: controller,
+              enabled: waiting == null,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                label: FieldLabel(label, required: required, mark: mark),
+                hintText: searchHint ?? context.l10n.exampleHint(example),
+                prefixIcon: boxIcon(
+                  searchHint == null
+                      ? null
+                      : const Icon(SolarIconsOutline.magnifier, size: 20),
+                ),
+                errorText: error,
+                helperText:
+                    waiting ??
+                    (values.isEmpty && typed.isEmpty ? emptyHint : null) ??
+                    // The "+ Add" button under the box already says it is new:
+                    // one message, not two (owner, 2026-12-15).
+                    (anyMatch || create != null ? null : newHint),
+                helperMaxLines: 2,
+                helperStyle: waiting != null
+                    ? theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      )
+                    : theme.textTheme.bodySmall?.copyWith(color: c.wait),
+                suffixIconConstraints: matched ? null : kBareBoxEnd,
+                suffixIcon: boxIcon(
+                  matched
+                      ? Icon(SolarIconsBold.checkCircle, color: c.good)
+                      : kBareEnd,
                 ),
               ),
             ),
@@ -5157,7 +5218,7 @@ class _StepTitle extends StatelessWidget {
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
         ),
-        if (help != null) HelpButton(title: title, body: help!),
+        if (help != null) HelpButton(title: title, body: help!, size: 18),
       ],
     ),
   );
@@ -5193,7 +5254,6 @@ class _MoreDetails extends StatelessWidget {
     required this.onToggle,
     required this.children,
     this.title,
-    this.icon,
   });
 
   final int step;
@@ -5204,7 +5264,6 @@ class _MoreDetails extends StatelessWidget {
   /// The board's name for what is folded here ("ID details (optional)").
   /// Null keeps the general "Add more details" / "Hide extra details".
   final String? title;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -5233,10 +5292,9 @@ class _MoreDetails extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      icon ??
-                          (open
-                              ? SolarIconsOutline.minusCircle
-                              : SolarIconsOutline.addCircle),
+                      open
+                          ? SolarIconsOutline.minusCircle
+                          : SolarIconsOutline.addCircle,
                       size: 20,
                       color: Forest.ink900,
                     ),
@@ -5308,7 +5366,7 @@ class _HelpSwitch extends StatelessWidget {
             onChanged: onChanged,
           ),
         ),
-        HelpButton(title: title, body: help),
+        HelpButton(title: title, body: help, size: 18),
       ],
     );
   }
@@ -5367,6 +5425,7 @@ class _ProfitLine extends StatelessWidget {
                 title: context.l10n.profitTitle,
                 body: context.l10n.helpProfit,
                 onDark: true,
+                size: 18,
               ),
             ],
           ),
@@ -5545,6 +5604,7 @@ class _Declaration extends StatelessWidget {
           HelpTitle(
             text: l10n.declarationTitle,
             help: l10n.helpDeclaration,
+            size: 18,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),

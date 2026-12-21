@@ -4810,6 +4810,18 @@ abstract class AppLocalizations {
   /// **'ID type'**
   String get idTypeLabel;
 
+  /// No description provided for @idTypeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'ID type'**
+  String get idTypeShort;
+
+  /// No description provided for @idLicenceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get idLicenceShort;
+
   /// No description provided for @idNumberLabel.
   ///
   /// In en, this message translates to:
@@ -4825,7 +4837,7 @@ abstract class AppLocalizations {
   /// No description provided for @sellerPicked.
   ///
   /// In en, this message translates to:
-  /// **'From your customers'**
+  /// **'Your customer'**
   String get sellerPicked;
 
   /// No description provided for @changeSeller.
@@ -8535,7 +8547,7 @@ abstract class AppLocalizations {
   /// No description provided for @sellerSoldBefore.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Sold you 1 phone before} other{Sold you {count} phones before}}'**
+  /// **'{count, plural, =1{Sold you 1 phone} other{Sold you {count} phones}}'**
   String sellerSoldBefore(int count);
 
   /// No description provided for @igstTitle.
@@ -13317,6 +13329,12 @@ abstract class AppLocalizations {
   /// **'A pincode has 6 digits'**
   String get addressPincodeBad;
 
+  /// No description provided for @idScanPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading a card works only on the phone'**
+  String get idScanPhoneOnly;
+
   /// UI text
   ///
   /// In en, this message translates to:
@@ -16032,7 +16050,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizIdDetails.
   ///
   /// In en, this message translates to:
-  /// **'ID details (optional)'**
+  /// **'Seller\'s ID (optional)'**
   String get wizIdDetails;
 
   /// No description provided for @wizMoreMoney.
@@ -17151,18 +17169,6 @@ abstract class AppLocalizations {
   /// **'No drafts'**
   String get repNoDrafts;
 
-  /// No description provided for @repKeepDraftQ.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish this repair later?'**
-  String get repKeepDraftQ;
-
-  /// No description provided for @repKeepDraftBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A draft waits on the Repairs page, only on this phone.'**
-  String get repKeepDraftBody;
-
   /// No description provided for @tourRepairDraftT.
   ///
   /// In en, this message translates to:
@@ -17172,7 +17178,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourRepairDraftB.
   ///
   /// In en, this message translates to:
-  /// **'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Repairs, as many as you need.'**
+  /// **'Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Repairs, as many as you need.'**
   String get tourRepairDraftB;
 
   /// No description provided for @repDraftsCount.
@@ -17565,18 +17571,6 @@ abstract class AppLocalizations {
   /// **'Kept as a draft. Find it on Mobiles.'**
   String get buyDraftKept;
 
-  /// No description provided for @buyKeepDraftQ.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish this purchase later?'**
-  String get buyKeepDraftQ;
-
-  /// No description provided for @buyKeepDraftBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A draft waits on the Mobiles page, only on this phone.'**
-  String get buyKeepDraftBody;
-
   /// No description provided for @tourBuyWorksT.
   ///
   /// In en, this message translates to:
@@ -17589,6 +17583,24 @@ abstract class AppLocalizations {
   /// **'Works gives a code: type it on the laptop, and the phone’s details and locks are read while you go on. If the phone is locked you see a red warning before you pay. No display or Dead asks for less: no IMEI, and Model can be Not sure.'**
   String get tourBuyWorksB;
 
+  /// No description provided for @draftThrowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Throw away this draft?'**
+  String get draftThrowTitle;
+
+  /// No description provided for @draftThrowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is deleted from this phone. You cannot get it back.'**
+  String get draftThrowBody;
+
+  /// No description provided for @draftThrowNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get draftThrowNo;
+
   /// No description provided for @tourBuyDraftT.
   ///
   /// In en, this message translates to:
@@ -17598,7 +17610,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourBuyDraftB.
   ///
   /// In en, this message translates to:
-  /// **'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Mobiles, as many as you need.'**
+  /// **'Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Mobiles, as many as you need.'**
   String get tourBuyDraftB;
 
   /// No description provided for @lockTwo.

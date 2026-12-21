@@ -2695,13 +2695,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get idTypeLabel => 'पहचान पत्र का प्रकार';
 
   @override
+  String get idTypeShort => 'प्रकार';
+
+  @override
+  String get idLicenceShort => 'लाइसेंस';
+
+  @override
   String get idNumberLabel => 'पहचान पत्र नंबर';
 
   @override
   String get fieldAltPhone => 'दूसरा फ़ोन नंबर (वैकल्पिक)';
 
   @override
-  String get sellerPicked => 'आपके ग्राहकों में से';
+  String get sellerPicked => 'आपके ग्राहक';
 
   @override
   String get changeSeller => 'बदलें';
@@ -7748,6 +7754,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addressPincodeBad => 'पिनकोड 6 अंकों का होता है';
 
   @override
+  String get idScanPhoneOnly => 'कार्ड पढ़ना सिर्फ़ फ़ोन पर काम करता है';
+
+  @override
   String get idScanButton => 'कैमरे से कार्ड पढ़ें';
 
   @override
@@ -9322,7 +9331,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'हमेशा के लिए हटाएँ दबाएं, फिर पुष्टि के लिए अपना Google खाता चुनें।';
 
   @override
-  String get wizIdDetails => 'पहचान विवरण (वैकल्पिक)';
+  String get wizIdDetails => 'बेचने वाले का पहचान पत्र (वैकल्पिक)';
 
   @override
   String get wizMoreMoney => 'और: मरम्मत खर्च, अन्य खर्च';
@@ -9945,18 +9954,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get repNoDrafts => 'कोई ड्राफ़्ट नहीं';
 
   @override
-  String get repKeepDraftQ => 'यह रिपेयर बाद में पूरा करें?';
-
-  @override
-  String get repKeepDraftBody =>
-      'ड्राफ़्ट रिपेयर पेज पर, सिर्फ़ इसी फ़ोन में रहेगा।';
-
-  @override
   String get tourRepairDraftT => 'बाद में पूरा करें';
 
   @override
   String get tourRepairDraftB =>
-      'व्यस्त हैं? यहाँ बंद करें और ड्राफ़्ट रखें दबाएँ। जितने चाहें ड्राफ़्ट, रिपेयर पेज पर एक लाइन में रहते हैं।';
+      'व्यस्त हैं? यहाँ बंद करें और छोड़ें दबाएँ। यह ड्राफ़्ट में रहेगा। जितने चाहें ड्राफ़्ट, रिपेयर पेज पर एक लाइन में रहते हैं।';
 
   @override
   String repDraftsCount(int count) {
@@ -10190,13 +10192,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get buyDraftKept => 'ड्राफ़्ट में रखा गया। मोबाइल पेज पर मिलेगा।';
 
   @override
-  String get buyKeepDraftQ => 'यह खरीद बाद में पूरी करें?';
-
-  @override
-  String get buyKeepDraftBody =>
-      'ड्राफ़्ट मोबाइल पेज पर रहेगा, सिर्फ़ इसी फ़ोन में।';
-
-  @override
   String get tourBuyWorksT => 'क्या फ़ोन काम करता है?';
 
   @override
@@ -10204,11 +10199,20 @@ class AppLocalizationsHi extends AppLocalizations {
       'काम करता है चुनने पर एक कोड आता है: उसे लैपटॉप पर लिखें, और आप आगे बढ़ें तब तक फ़ोन की जानकारी और लॉक पढ़ लिए जाते हैं। फ़ोन लॉक हो तो पैसे देने से पहले लाल चेतावनी दिखती है। डिस्प्ले नहीं या डेड में कम पूछा जाता है: IMEI नहीं चाहिए, और मॉडल पक्का नहीं चल सकता है।';
 
   @override
+  String get draftThrowTitle => 'यह ड्राफ़्ट हटा दें?';
+
+  @override
+  String get draftThrowBody => 'यह इस फ़ोन से मिट जाएगा। वापस नहीं मिलेगा।';
+
+  @override
+  String get draftThrowNo => 'रखें';
+
+  @override
   String get tourBuyDraftT => 'बाद में पूरा करें';
 
   @override
   String get tourBuyDraftB =>
-      'व्यस्त हैं? यहाँ बंद करें और ड्राफ़्ट में रखें पर टैप करें। ड्राफ़्ट मोबाइल पेज पर एक लाइन में रहते हैं, जितने चाहें।';
+      'व्यस्त हैं? यहाँ बंद करें और छोड़ें पर टैप करें। यह ड्राफ़्ट में रहेगा। ड्राफ़्ट मोबाइल पेज पर एक लाइन में रहते हैं, जितने चाहें।';
 
   @override
   String lockTwo(String first, String second) {

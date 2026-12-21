@@ -191,7 +191,9 @@ void main() {
     expect(find.text('Locks not read'), findsOneWidget);
   });
 
-  testWidgets('Don\'t buy this phone asks like the X', (tester) async {
+  testWidgets('Don\'t buy this phone asks, then throws the draft away', (
+    tester,
+  ) async {
     server.findings = findings(google: 'fail');
     final drafts = InMemoryDraftStore();
     await pumpForm(tester, laptop: server.watch, drafts: drafts, home: list);
@@ -200,6 +202,7 @@ void main() {
     server.stage = 'submitted';
     await later(tester);
     await tap(tester, 'locked-dont-buy');
+    expect(find.text('Throw away this draft?'), findsOneWidget);
     await tap(tester, 'discard-confirm');
     expect(find.byType(PurchaseForm), findsNothing);
     expect(await drafts.list(kPurchaseDraftPrefix), isEmpty);
@@ -280,14 +283,14 @@ void main() {
     // Only looked at: nothing kept.
     await tap(tester, 'plus');
     await tap(tester, 'form-close');
-    expect(k('draft-keep'), findsNothing);
+    expect(k('leave-confirm'), findsNothing);
 
     await tap(tester, 'plus');
     await tap(tester, 'intake-dead');
     await fill(tester, 'brand', 'Vivo');
     await tap(tester, 'form-close');
-    expect(find.text('Finish this purchase later?'), findsOneWidget);
-    await tap(tester, 'draft-keep');
+    expect(find.text('Leave this form?'), findsOneWidget);
+    await tap(tester, 'leave-confirm');
     expect(find.text('Kept as a draft. Find it on Mobiles.'), findsOneWidget);
     expect(find.text('1 draft'), findsOneWidget);
 
@@ -314,13 +317,26 @@ void main() {
     await step(tester, 1);
     expect(box(tester, 'brand'), 'Samsung');
     await tap(tester, 'form-close');
-    await tap(tester, 'draft-keep');
+    // Closes at once when the draft was not changed; kept either way.
+    if (k('leave-confirm').evaluate().isNotEmpty) {
+      await tap(tester, 'leave-confirm');
+    }
     await tap(tester, 'buy-drafts');
     // Both still there, each its own; the lock is remembered.
     expect(k('buy-draft-1'), findsOneWidget);
     expect(find.text('Locked'), findsOneWidget);
     final left = await drafts.list(kPurchaseDraftPrefix);
     expect({for (final d in left) d.values['brand']}, {'Samsung', 'Vivo'});
+
+    // Thrown away from the page, after asking; the other one stays.
+    await tap(tester, 'buy-draft-throw-0');
+    await tap(tester, 'confirm-no');
+    expect(await drafts.list(kPurchaseDraftPrefix), hasLength(2));
+    await tap(tester, 'buy-draft-throw-0');
+    await tap(tester, 'discard-confirm');
+    expect(await drafts.list(kPurchaseDraftPrefix), hasLength(1));
+    expect(k('buy-draft-0'), findsOneWidget);
+    expect(k('buy-draft-1'), findsNothing);
   });
 
   for (final lang in ['en', 'ta', 'hi']) {

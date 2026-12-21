@@ -24,6 +24,10 @@ abstract final class GreenWhite {
   static const Color ink = Color(0xFF111111);
   static const Color inkMuted = Color(0xFF5F6461);
 
+  /// Behind the letters that match what was typed, as in Chrome (owner,
+  /// 2026-12-19).
+  static const Color mark = Color(0xFFFFE45C);
+
   /// The grade C corner, as drawn on the canvas.
   static const Color gradeC = Color(0xFFB45309);
 

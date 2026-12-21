@@ -21,6 +21,7 @@ class FormSheetHeader extends StatelessWidget {
     this.steps,
     this.bar,
     this.draftSaved = true,
+    this.closeLabel,
   });
 
   final String title;
@@ -34,6 +35,9 @@ class FormSheetHeader extends StatelessWidget {
 
   /// Says "draft saved": the half-typed form is kept when closed.
   final bool draftSaved;
+
+  /// What the × is called; "Throw away this draft" when null.
+  final String? closeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +72,7 @@ class FormSheetHeader extends StatelessWidget {
             closable: false,
           ).withClose(
             Tooltip(
-              message: l10n.discardThisDraft,
+              message: closeLabel ?? l10n.discardThisDraft,
               child: Material(
                 color: AppTheme.surface,
                 shape: CircleBorder(

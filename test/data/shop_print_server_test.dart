@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/printing/bluetooth_label_printer.dart';
@@ -172,6 +174,62 @@ void main() {
       expect(result.sent, isTrue);
       expect(link.sent.single, 'LABEL 26042');
     });
+
+    test(
+      'R-5: a label still printing is not let go of by an earlier one',
+      () async {
+        final link = FakeLink();
+        final slow = Completer<void>();
+        final printer = BluetoothLabelPrinter(
+          prefs: await _bluetoothPrefs(),
+          link: link,
+          reconnectPause: Duration.zero,
+          holdFor: const Duration(milliseconds: 30),
+          encode: (job, _) async {
+            if (job.number == 2) await slow.future;
+            return 'LABEL ${job.number}'.codeUnits;
+          },
+        );
+        final second = printer.printLabel(
+          const LabelPrintJob(number: 2, title: 'Slow', price: 1),
+        );
+        await printer.printLabel(job);
+        // The first is out; the second still goes on, past the hold time.
+        await Future<void>.delayed(const Duration(milliseconds: 90));
+        expect(link.connected, isTrue);
+        slow.complete();
+        expect((await second).sent, isTrue);
+        expect(link.connected, isTrue);
+        await Future<void>.delayed(const Duration(milliseconds: 90));
+        expect(link.connected, isFalse);
+      },
+    );
+
+    test(
+      'R-4: put away during a label, it lets go once the label is out',
+      () async {
+        final link = FakeLink();
+        final slow = Completer<void>();
+        final printer = BluetoothLabelPrinter(
+          prefs: await _bluetoothPrefs(),
+          link: link,
+          reconnectPause: Duration.zero,
+          encode: (job, _) async {
+            await slow.future;
+            return 'LABEL ${job.number}'.codeUnits;
+          },
+        );
+        final printing = printer.printLabel(job);
+        await Future<void>.delayed(Duration.zero);
+        await printer.release();
+        expect(link.connected, isTrue);
+        slow.complete();
+        expect((await printing).sent, isTrue);
+        await Future<void>.delayed(Duration.zero);
+        expect(link.sent.single, 'LABEL 26042');
+        expect(link.connected, isFalse);
+      },
+    );
 
     test('a dropped link is reconnected once', () async {
       final link = FakeLink()

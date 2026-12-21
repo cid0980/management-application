@@ -111,7 +111,13 @@ ServiceAlerts serviceAlerts(
   required DateTime now,
 }) => ServiceAlerts(
   overdue: orderRows(all, tab: 'Overdue', now: now),
-  dueToday: orderRows(all, tab: 'Due Today', now: now),
+  // A job already late is in [overdue] only: listing it again under "due
+  // today" showed the same repair twice on Home.
+  dueToday: orderRows(
+    all,
+    tab: 'Due Today',
+    now: now,
+  ).where((o) => !isOverdue(o.asState, now: now)).toList(),
 );
 
 /// What finished service work has brought in.

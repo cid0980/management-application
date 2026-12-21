@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/ui/theme/label_above_border.dart';
+
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/app/checkup_watch.dart';
 import 'package:fm_shop/data/customer_repository.dart';
@@ -23,6 +25,7 @@ import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/ui/screens/customers/customer_form_sheet.dart';
+import 'package:fm_shop/ui/widgets/field_help.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 import 'package:fm_shop/ui/widgets/signature_pad.dart';
 
@@ -645,7 +648,7 @@ void main() {
         find.descendant(of: card, matching: find.text('9876543210')),
         findsOneWidget,
       );
-      expect(find.text('From your customers'), findsOneWidget);
+      expect(find.textContaining('Your customer'), findsOneWidget);
 
       await fill(tester, 'brand', 'Vivo');
       await fill(tester, 'model', 'Y21');
@@ -662,6 +665,153 @@ void main() {
       expect(saved.sellerCustomerId, 'c-ramesh');
       expect(saved.sellerAltPhone, '9123456780');
       expect(saved.sellerIdProof, 'Aadhaar 4412');
+    });
+
+    testWidgets('typing a seller with the keyboard up: the box moves to the '
+        'top, Add new is first, and nothing is behind the keyboard', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      // A phone, not the tall page the other tests use.
+      tester.view.physicalSize = const Size(400, 860);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      final box = find.byKey(const Key('purchase-sellerSearch'));
+      final before = tester.getTopLeft(box).dy;
+      await tester.tap(box);
+      await tester.pump();
+      for (final up in [120.0, 260.0, 380.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: up);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+      final top = tester.getTopLeft(find.byType(ListView).first).dy;
+      expect(tester.getTopLeft(box).dy, lessThan(before));
+
+      await tester.enterText(box, 'Ram');
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(box).dy, lessThan(top + 40));
+      final add = tester.getRect(find.byKey(const Key('add-customer')));
+      final who = tester.getRect(find.byKey(const Key('customer-c-ramesh')));
+      // The list starts close under the white box.
+      expect(
+        add.top - tester.getRect(box).bottom,
+        inInclusiveRange(-LabelAboveBorder.belowSpace, 2),
+      );
+      expect(add.bottom, lessThanOrEqualTo(who.top + 1));
+      expect(who.bottom, lessThanOrEqualTo(860 - 380));
+      await tester.tap(find.byKey(const Key('customer-c-ramesh')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('purchase-sellerSearch')), findsNothing);
+    });
+
+    testWidgets('every text box on every step goes to the top when the '
+        'keyboard opens', (tester) async {
+      await pumpForm(tester);
+      tester.view.physicalSize = const Size(400, 860);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'intake-works');
+
+      final list = find.byWidgetPredicate(
+        (w) =>
+            w is ListView &&
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('step-body-'),
+      );
+      final seen = <Key>{};
+      Future<void> check() async {
+        // A phone builds only what is near the screen: walk down the step.
+        final inner = find
+            .descendant(of: list, matching: find.byType(Scrollable))
+            .first;
+        ScrollPosition page() => tester.state<ScrollableState>(inner).position;
+        page().jumpTo(0);
+        await tester.pumpAndSettle();
+        while (true) {
+          final boxes = find.descendant(
+            of: list,
+            matching: find.byType(TextField),
+          );
+          final keys = [
+            for (final e in boxes.evaluate())
+              if ((e.widget as TextField).enabled != false &&
+                  !(e.widget as TextField).readOnly)
+                e.widget.key,
+          ].nonNulls.where((k) => !seen.contains(k)).toList();
+          for (final key in keys) {
+            seen.add(key);
+            final box = find.byKey(key);
+            if (box.evaluate().isEmpty) continue;
+            await tester.ensureVisible(box);
+            await tester.pumpAndSettle();
+            await tester.showKeyboard(box);
+            for (final up in [150.0, 380.0]) {
+              tester.view.viewInsets = FakeViewPadding(bottom: up);
+              await tester.pump(const Duration(milliseconds: 16));
+            }
+            await tester.pumpAndSettle();
+            final from = tester.getTopLeft(list).dy;
+            final at = tester.getTopLeft(box).dy - from;
+            // A box near the start of a step is already as high as it goes.
+            expect(
+              at <= 9 || page().pixels == 0,
+              isTrue,
+              reason: '$key is $at under the top',
+            );
+            expect(at, greaterThanOrEqualTo(-1), reason: '$key');
+            FocusManager.instance.primaryFocus?.unfocus();
+            tester.view.viewInsets = FakeViewPadding.zero;
+            await tester.pumpAndSettle();
+          }
+          if (page().pixels >= page().maxScrollExtent - 1) break;
+          page().jumpTo((page().pixels + 200).clamp(0, page().maxScrollExtent));
+          await tester.pumpAndSettle();
+        }
+      }
+
+      for (var n = 0; n < 6; n++) {
+        await step(tester, n);
+        final more = find.byKey(Key('more-$n'));
+        if (more.evaluate().isNotEmpty) {
+          await tester.ensureVisible(more);
+          await tester.tap(more);
+          await tester.pumpAndSettle();
+        }
+        await check();
+      }
+      // ignore: avoid_print
+      print('BOXES ${seen.length}: $seen');
+      expect(seen.length, greaterThan(10));
+    });
+
+    testWidgets('a second person with the same name can be added; the same '
+        'number cannot', (tester) async {
+      await pumpForm(tester);
+      final known = tester
+          .element(find.byKey(const Key('purchase-sellerSearch')))
+          .read<CustomerRepository>();
+      final ramesh = known.byId('c-ramesh')!;
+      final count = known.customers.length;
+
+      await fill(tester, 'sellerSearch', ramesh.phone);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('add-customer')), findsNothing);
+
+      await fill(tester, 'sellerSearch', ramesh.name.toLowerCase());
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('customer-c-ramesh')), findsOneWidget);
+      await tapKey(tester, 'add-customer');
+      await tester.enterText(
+        find.byKey(const Key('new-customer-phone')),
+        '9000022222',
+      );
+      await tapKey(tester, 'new-customer-save');
+      expect(known.customers, hasLength(count + 1));
+      expect(known.byId('c-ramesh')!.phone, ramesh.phone);
+      expect(known.byPhone('9000022222')!.id, isNot('c-ramesh'));
     });
 
     testWidgets('a new seller is added to the customers and picked', (
@@ -684,7 +834,8 @@ void main() {
         find.byKey(const Key('new-customer-phone')),
         '9000011111',
       );
-      await tester.tap(find.text('PAN'));
+      await tapKey(tester, 'new-customer-id-type');
+      await tapKey(tester, 'new-customer-id-type-PAN');
       await tester.enterText(
         find.byKey(const Key('new-customer-id')),
         'ABCDE1234F',
@@ -695,7 +846,7 @@ void main() {
       final added = lastCustomers.customers.firstWhere((c) => c.name == 'Anbu');
       expect(added.idType, 'PAN');
       expect(added.idNumber, 'ABCDE1234F');
-      expect(find.text('From your customers'), findsOneWidget);
+      expect(find.textContaining('Your customer'), findsOneWidget);
     });
 
     testWidgets('search finds a seller by phone number as well as by name', (
@@ -771,7 +922,7 @@ void main() {
         find.descendant(of: card, matching: find.text('9000033333')),
         findsOneWidget,
       );
-      expect(find.text('From your customers'), findsOneWidget);
+      expect(find.textContaining('Your customer'), findsOneWidget);
     });
 
     testWidgets('a seller typed in, not picked, has no Edit', (tester) async {
@@ -786,7 +937,18 @@ void main() {
       await pickSeller(tester, 'rames', 'c-ramesh');
       await tapKey(tester, 'change-seller');
       expect(find.byKey(const Key('seller-card')), findsNothing);
-      expect(find.byKey(const Key('purchase-sellerSearch')), findsOneWidget);
+      final search = find.byKey(const Key('purchase-sellerSearch'));
+      expect(search, findsOneWidget);
+      // Ready to type in, with no tap on the box (owner, 2026-12-19).
+      final box = find.descendant(
+        of: search,
+        matching: find.byType(EditableText),
+      );
+      expect(tester.widget<EditableText>(box).focusNode.hasFocus, isTrue);
+      // Only that once: coming back to the step does not open the keyboard.
+      await step(tester, 1);
+      await step(tester, 0);
+      expect(tester.widget<EditableText>(box).focusNode.hasFocus, isFalse);
     });
   });
 
@@ -800,9 +962,19 @@ void main() {
     }
 
     await step(tester, 1);
+    // On the name line over the box, not in it (owner, 2026-12-19).
     final imeiHelp = find.descendant(
-      of: find.byKey(const Key('purchase-imei')),
+      of: find
+          .ancestor(
+            of: find.byKey(const Key('purchase-imei')),
+            matching: find.byType(HelpAbove),
+          )
+          .first,
       matching: find.byTooltip('What is this?'),
+    );
+    expect(
+      tester.getRect(imeiHelp).center.dy,
+      lessThan(tester.getRect(find.byKey(const Key('purchase-imei'))).top + 4),
     );
     await tester.tap(imeiHelp);
     await tester.pumpAndSettle();
@@ -1360,7 +1532,7 @@ void main() {
       expect(draft.values['brand'], 'Vivo');
     });
 
-    testWidgets('half-filled, Back asks what the X asks, and "Keep as draft" '
+    testWidgets('half-filled, Back asks what the X asks, and leaving '
         'keeps it', (tester) async {
       final drafts = InMemoryDraftStore();
       await pumpForm(
@@ -1385,33 +1557,32 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Finish this purchase later?'), findsOneWidget);
+      expect(find.text('Leave this form?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('confirm-no')));
       await tester.pumpAndSettle();
       expect(find.byType(PurchaseForm), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('draft-keep')));
+      await tester.tap(find.byKey(const Key('leave-confirm')));
       await tester.pumpAndSettle();
       expect(find.byType(PurchaseForm), findsNothing);
       final draft = (await drafts.list(kPurchaseDraftPrefix)).single;
       expect(draft.values['brand'], 'Vivo');
     });
 
-    testWidgets('the X asks once, then discards it (FM #20)', (tester) async {
+    testWidgets('the X asks once, and leaving keeps the draft', (tester) async {
       final drafts = InMemoryDraftStore();
       await pumpForm(tester, drafts: drafts);
       await fill(tester, 'brand', 'Vivo');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Throw away this draft'));
+      await tester.tap(find.byKey(const Key('form-close')));
       await tester.pumpAndSettle();
-      // Not on one tap: asked first, and it can also be kept.
-      expect(find.text('Finish this purchase later?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('discard-confirm')));
+      expect(find.text('Leave this form?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('leave-confirm')));
       await tester.pumpAndSettle();
-      expect(await drafts.list(kPurchaseDraftPrefix), isEmpty);
+      expect(await drafts.list(kPurchaseDraftPrefix), hasLength(1));
     });
 
     testWidgets('opening a new form is not "carried on" from anything', (
@@ -1630,6 +1801,17 @@ void main() {
       expect(lastCustomers.byId('c-ramesh')!.address, '12 Main Road, Salem');
     });
 
+    testWidgets('no address on their record: the boxes are there, and stay '
+        'while it is typed', (tester) async {
+      await pumpForm(tester);
+      await pickSeller(tester, 'rames', 'c-ramesh');
+      // The second number is on the record, the address is not.
+      expect(find.byKey(const Key('purchase-sellerAltPhone')), findsNothing);
+      await fill(tester, 'sellerAddress-line', '12 Main Road');
+      await fill(tester, 'sellerAddress-city', 'Salem');
+      expect(_addressBoxes(tester), ('12 Main Road', 'Salem', ''));
+    });
+
     testWidgets('a seller picked from the book comes with their address', (
       tester,
     ) async {
@@ -1643,10 +1825,27 @@ void main() {
         ),
       );
       await pickSeller(tester, 'meena', 'c-meena');
-      expect(_addressBoxes(tester), ('5 Temple Street', 'Erode', ''));
+      // On their record already, so not asked again (owner, 2026-12-19).
+      for (final box in [
+        'purchase-sellerAddress-line',
+        'purchase-sellerAddress-city',
+        'purchase-sellerAddress-pincode',
+        'purchase-sellerAltPhone',
+      ]) {
+        expect(find.byKey(Key(box)), findsNothing, reason: box);
+      }
+      // Edit still has all of it.
+      await tapKey(tester, 'edit-seller');
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('customer-address-line')))
+            .controller!
+            .text,
+        '5 Temple Street',
+      );
     });
 
-    testWidgets('leaving the box empty never wipes a saved address', (
+    testWidgets('a saved address is on the phone, and is not wiped', (
       tester,
     ) async {
       final store = await pumpForm(tester);
@@ -1660,17 +1859,9 @@ void main() {
         ),
       );
       await fillValid(tester, brand: 'Samsung', model: 'Galaxy A54');
-      await step(tester, 0);
-      expect(_addressBoxes(tester), ('5 Temple Street', 'Erode', ''));
-      for (final box in ['line', 'city', 'pincode']) {
-        await tester.enterText(
-          find.byKey(Key('purchase-sellerAddress-$box')),
-          '',
-        );
-      }
       await tapText(tester, 'Save');
       await tester.pumpAndSettle();
-      expect(store.devices, hasLength(1));
+      expect(store.devices.single.sellerAddress, '5 Temple Street, Erode');
       expect(lastCustomers.byId('c-ramesh')!.address, '5 Temple Street, Erode');
     });
   });

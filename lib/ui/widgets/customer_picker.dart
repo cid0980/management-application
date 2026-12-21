@@ -162,7 +162,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
   }
 
   Widget _search(BuildContext context, CustomerRepository customers) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     final k = widget.keyPrefix;
     return Column(
@@ -176,23 +175,16 @@ class _CustomerPickerState extends State<CustomerPicker> {
           search: (q) => suggestCustomers(customers.customers, q, limit: 5),
           titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
           subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
-          leadingOf: (c) => CircleAvatar(
-            backgroundColor: theme.colorScheme.primaryContainer,
-            foregroundColor: theme.colorScheme.onPrimaryContainer,
-            child: Text(c.initials),
-          ),
+          leadingOf: (c) => const Icon(SolarIconsOutline.user, size: 20),
           optionKey: (c) => Key('customer-${c.id}'),
           onSelected: (c) {
             _query.clear();
             widget.onPicked(c);
           },
-          // The same number is the same person, and a name typed exactly is
-          // somebody already in the book: no second record either way.
-          isExisting: (q) =>
-              findByPhone(customers.customers, q) != null ||
-              customers.customers.any(
-                (c) => c.name.trim().toLowerCase() == q.trim().toLowerCase(),
-              ),
+          // Only the number says who it is. Two people can have the same name,
+          // so a name already in the book can still be added (owner,
+          // 2026-12-19).
+          isExisting: (q) => findByPhone(customers.customers, q) != null,
           createKey: Key('$k-add-customer'),
           createLabel: l10n.addAsNewCustomer,
           onCreate: (q) => setState(() {

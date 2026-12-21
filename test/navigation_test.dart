@@ -1949,7 +1949,7 @@ void main() {
     await tap('enquiry-start-repair');
     await tap('intake-noDisplay');
     await tap('form-close');
-    await tap('draft-keep');
+    await tap('leave-confirm');
     expect(enquiries.byId('enq-2')!.status, isNot('Won'));
 
     router.go('/service');

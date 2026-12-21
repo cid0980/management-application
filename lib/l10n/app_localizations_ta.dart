@@ -2752,13 +2752,19 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idTypeLabel => 'அடையாள வகை';
 
   @override
+  String get idTypeShort => 'அட்டை வகை';
+
+  @override
+  String get idLicenceShort => 'உரிமம்';
+
+  @override
   String get idNumberLabel => 'அடையாள எண்';
 
   @override
   String get fieldAltPhone => 'மற்றொரு தொலைபேசி எண் (விருப்பம்)';
 
   @override
-  String get sellerPicked => 'உங்கள் வாடிக்கையாளர்களிலிருந்து';
+  String get sellerPicked => 'உங்கள் வாடிக்கையாளர்';
 
   @override
   String get changeSeller => 'மாற்று';
@@ -7879,6 +7885,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get addressPincodeBad => 'அஞ்சல் குறியீடு 6 இலக்கம்';
 
   @override
+  String get idScanPhoneOnly =>
+      'அட்டையைப் படிப்பது ஃபோனில் மட்டுமே வேலை செய்யும்';
+
+  @override
   String get idScanButton => 'கேமராவால் கார்டைப் படிக்கவும்';
 
   @override
@@ -9476,7 +9486,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'நிரந்தரமாக நீக்கு என்பதைத் தட்டி, உறுதிசெய்ய உங்கள் Google கணக்கைத் தேர்வுசெய்யவும்.';
 
   @override
-  String get wizIdDetails => 'அடையாள விவரங்கள் (விருப்பம்)';
+  String get wizIdDetails => 'விற்பவரின் அடையாள அட்டை (விருப்பம்)';
 
   @override
   String get wizMoreMoney => 'மேலும்: பழுது செலவு, மற்ற செலவு';
@@ -10106,18 +10116,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get repNoDrafts => 'வரைவுகள் இல்லை';
 
   @override
-  String get repKeepDraftQ => 'இந்த ரிப்பேரைப் பிறகு முடிக்கவா?';
-
-  @override
-  String get repKeepDraftBody =>
-      'வரைவு ரிப்பேர்கள் பக்கத்தில், இந்த போனில் மட்டும் இருக்கும்.';
-
-  @override
   String get tourRepairDraftT => 'பிறகு முடிக்க';
 
   @override
   String get tourRepairDraftB =>
-      'வேலை இருக்கா? இங்கே மூடி, வரைவாக வை என்பதைத் தட்டவும். எத்தனை வரைவுகளும் ரிப்பேர்கள் பக்கத்தில் ஒரே வரியில் இருக்கும்.';
+      'வேலை இருக்கா? இங்கே மூடி, வெளியேறு என்பதைத் தட்டவும். அது வரைவாக வைக்கப்படும். எத்தனை வரைவுகளும் ரிப்பேர்கள் பக்கத்தில் ஒரே வரியில் இருக்கும்.';
 
   @override
   String repDraftsCount(int count) {
@@ -10354,13 +10357,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'வரைவாக வைக்கப்பட்டது. மொபைல்கள் பக்கத்தில் உள்ளது.';
 
   @override
-  String get buyKeepDraftQ => 'இந்த வாங்குதலைப் பிறகு முடிக்கவா?';
-
-  @override
-  String get buyKeepDraftBody =>
-      'வரைவு மொபைல்கள் பக்கத்தில் காத்திருக்கும், இந்தப் போனில் மட்டும்.';
-
-  @override
   String get tourBuyWorksT => 'போன் வேலை செய்கிறதா?';
 
   @override
@@ -10368,11 +10364,21 @@ class AppLocalizationsTa extends AppLocalizations {
       'வேலை செய்கிறது என்றால் ஒரு குறியீடு வரும்: அதை லேப்டாப்பில் எழுதுங்கள், நீங்கள் தொடரும்போது போனின் விவரங்களும் பூட்டுகளும் படிக்கப்படும். போன் பூட்டப்பட்டிருந்தால் பணம் கொடுக்கும் முன் சிவப்பு எச்சரிக்கை வரும். டிஸ்ப்ளே இல்லை அல்லது டெட் என்றால் குறைவாகவே கேட்கும்: IMEI வேண்டாம், மாடல் தெரியவில்லை என்று சொல்லலாம்.';
 
   @override
+  String get draftThrowTitle => 'இந்த வரைவைக் கைவிடவா?';
+
+  @override
+  String get draftThrowBody =>
+      'இது இந்தப் போனிலிருந்து நீக்கப்படும். திரும்பப் பெற முடியாது.';
+
+  @override
+  String get draftThrowNo => 'வைத்திரு';
+
+  @override
   String get tourBuyDraftT => 'பிறகு முடிக்க';
 
   @override
   String get tourBuyDraftB =>
-      'வேலையாக உள்ளதா? இங்கே மூடி, வரைவாக வை என்பதைத் தட்டுங்கள். வரைவுகள் மொபைல்கள் பக்கத்தில் ஒரே வரியில் காத்திருக்கும், எத்தனை வேண்டுமானாலும்.';
+      'வேலையாக உள்ளதா? இங்கே மூடி, வெளியேறு என்பதைத் தட்டுங்கள். அது வரைவாக வைக்கப்படும். வரைவுகள் மொபைல்கள் பக்கத்தில் ஒரே வரியில் காத்திருக்கும், எத்தனை வேண்டுமானாலும்.';
 
   @override
   String lockTwo(String first, String second) {

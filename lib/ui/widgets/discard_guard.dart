@@ -110,7 +110,7 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
             return;
           }
           if (keepsDraftOnClose) {
-            _askToLeave();
+            askToLeave();
             return;
           }
           onClose();
@@ -120,7 +120,9 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
 
   bool _asking = false;
 
-  Future<void> _askToLeave() async {
+  /// "Leave this form?": leaving keeps what was typed as a draft. [onLeave]
+  /// closes the form when it has more to do than close.
+  Future<void> askToLeave({Future<void> Function()? onLeave}) async {
     if (_asking) return;
     _asking = true;
     final l10n = context.l10n;
@@ -134,7 +136,9 @@ mixin DiscardGuard<T extends StatefulWidget> on State<T> {
       destructive: false,
     );
     _asking = false;
-    if (leave && mounted) Navigator.of(context).pop();
+    if (!leave || !mounted) return;
+    if (onLeave != null) return onLeave();
+    Navigator.of(context).pop();
   }
 
   /// The X: asks first when something changed, then [onDiscard] (clear the

@@ -7,6 +7,13 @@
   turns up, stop and ask the owner first, and keep it as its own commit.
   (Owner, 2026-12-13. Details: `.claude/memory/ui-keep-behaviour.md`.)
 
+- **Follow the owner's conditions** in `docs/CONDITIONS.md`. Read it before any
+  work. Add each new condition the owner gives to it.
+- **Found a bug while doing something else? Write it in
+  `docs/RUNTIME_BUGS.md` at once** and tell the owner. Ask before fixing it,
+  unless the owner asked for the fix. (Owner, 2026-12-19.)
+- When a feature is added or changed, update `docs/FEATURES.md`.
+
 The project's notes are in `.claude/memory/`. Read
 `.claude/memory/MEMORY.md` first.
 

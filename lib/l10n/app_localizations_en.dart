@@ -2805,13 +2805,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idTypeLabel => 'ID type';
 
   @override
+  String get idTypeShort => 'ID type';
+
+  @override
+  String get idLicenceShort => 'License';
+
+  @override
   String get idNumberLabel => 'ID number';
 
   @override
   String get fieldAltPhone => 'Another phone number (optional)';
 
   @override
-  String get sellerPicked => 'From your customers';
+  String get sellerPicked => 'Your customer';
 
   @override
   String get changeSeller => 'Change';
@@ -5065,8 +5071,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Sold you $count phones before',
-      one: 'Sold you 1 phone before',
+      other: 'Sold you $count phones',
+      one: 'Sold you 1 phone',
     );
     return '$_temp0';
   }
@@ -7962,6 +7968,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressPincodeBad => 'A pincode has 6 digits';
 
   @override
+  String get idScanPhoneOnly => 'Reading a card works only on the phone';
+
+  @override
   String get idScanButton => 'Read the card with the camera';
 
   @override
@@ -9558,7 +9567,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap Delete for ever, then pick your Google account to confirm.';
 
   @override
-  String get wizIdDetails => 'ID details (optional)';
+  String get wizIdDetails => 'Seller\'s ID (optional)';
 
   @override
   String get wizMoreMoney => 'More: repair cost, other cost';
@@ -10183,18 +10192,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repNoDrafts => 'No drafts';
 
   @override
-  String get repKeepDraftQ => 'Finish this repair later?';
-
-  @override
-  String get repKeepDraftBody =>
-      'A draft waits on the Repairs page, only on this phone.';
-
-  @override
   String get tourRepairDraftT => 'Finish later';
 
   @override
   String get tourRepairDraftB =>
-      'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Repairs, as many as you need.';
+      'Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Repairs, as many as you need.';
 
   @override
   String repDraftsCount(int count) {
@@ -10427,13 +10429,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buyDraftKept => 'Kept as a draft. Find it on Mobiles.';
 
   @override
-  String get buyKeepDraftQ => 'Finish this purchase later?';
-
-  @override
-  String get buyKeepDraftBody =>
-      'A draft waits on the Mobiles page, only on this phone.';
-
-  @override
   String get tourBuyWorksT => 'Does the phone work?';
 
   @override
@@ -10441,11 +10436,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Works gives a code: type it on the laptop, and the phone’s details and locks are read while you go on. If the phone is locked you see a red warning before you pay. No display or Dead asks for less: no IMEI, and Model can be Not sure.';
 
   @override
+  String get draftThrowTitle => 'Throw away this draft?';
+
+  @override
+  String get draftThrowBody =>
+      'It is deleted from this phone. You cannot get it back.';
+
+  @override
+  String get draftThrowNo => 'Keep it';
+
+  @override
   String get tourBuyDraftT => 'Finish later';
 
   @override
   String get tourBuyDraftB =>
-      'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Mobiles, as many as you need.';
+      'Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Mobiles, as many as you need.';
 
   @override
   String lockTwo(String first, String second) {

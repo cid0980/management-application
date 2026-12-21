@@ -28,6 +28,7 @@ class HelpButton extends StatefulWidget {
     required this.body,
     this.icon,
     this.onDark = false,
+    this.size = 22,
   });
 
   final String title;
@@ -35,6 +36,9 @@ class HelpButton extends StatefulWidget {
 
   /// On a dark card: a faint light circle instead of the forest one.
   final bool onDark;
+
+  /// How big the mark is drawn; the place to tap stays 36.
+  final double size;
 
   /// In place of the "?": the (i) at the end of a tab row (the design).
   final IconData? icon;
@@ -99,7 +103,7 @@ class _HelpButtonState extends State<HelpButton> {
                 // 2026-12-15).
                 : Icon(
                     SolarIconsOutline.infoCircle,
-                    size: 22,
+                    size: widget.size,
                     color: widget.onDark
                         ? context.look.onBrand
                         : context.look.greenWhite
@@ -154,7 +158,10 @@ class _Bubble extends StatelessWidget {
     // right edge, and the bubble lines up with that edge.
     final pointer = Padding(
       padding: EdgeInsets.only(right: 11 + shift),
-      child: CustomPaint(size: const Size(14, 7), painter: _Pointer(ground)),
+      child: RotatedBox(
+        quarterTurns: above ? 2 : 0,
+        child: CustomPaint(size: const Size(14, 7), painter: _Pointer(ground)),
+      ),
     );
     final card = Container(
       width: width,
@@ -251,9 +258,7 @@ class _Bubble extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: above
-                    ? [card, RotatedBox(quarterTurns: 2, child: pointer)]
-                    : [pointer, card],
+                children: above ? [card, pointer] : [pointer, card],
               ),
             ),
           ),
@@ -292,12 +297,16 @@ class HelpTitle extends StatelessWidget {
     required this.help,
     this.icon,
     this.style,
+    this.size = 22,
   });
 
   final String text;
   final String help;
   final IconData? icon;
   final TextStyle? style;
+
+  /// How big the (i) is drawn.
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -311,8 +320,53 @@ class HelpTitle extends StatelessWidget {
         Expanded(
           child: Text(text, style: style ?? theme.textTheme.titleMedium),
         ),
-        HelpButton(title: text, body: help),
+        HelpButton(title: text, body: help, size: size),
       ],
     );
   }
 }
+
+/// A field with its (i) small, at the right end of its name line instead of
+/// inside the box (Buy phone; owner, 2026-12-19). The box keeps its room for
+/// what is typed, and for a scanner where it has one.
+class HelpAbove extends StatelessWidget {
+  const HelpAbove({
+    super.key,
+    required this.title,
+    required this.body,
+    required this.child,
+  });
+
+  final String title;
+  final String body;
+
+  /// The field. Its name leaves room for the mark (FieldLabel looks for this
+  /// widget above it).
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      // Room over the name: the box before it stands apart (owner,
+      // 2026-12-19), and the mark is easy to hit.
+      // Its own node, so a screen reader finds the box where it is drawn.
+      Padding(
+        padding: const EdgeInsets.only(top: 22),
+        child: Semantics(container: true, child: child),
+      ),
+      // Level with the name; in line with the marks inside other boxes.
+      Positioned(
+        top: -1,
+        right: 6,
+        child: HelpButton(title: title, body: body, size: 18),
+      ),
+    ],
+  );
+}
+
+/// The end of a box with nothing in it, as high as one with a mark.
+const BoxConstraints kBareBoxEnd = BoxConstraints(minHeight: 48);
+
+/// Keeps the words and a "%" off the box's edge.
+const Widget kBareEnd = SizedBox(width: 16);

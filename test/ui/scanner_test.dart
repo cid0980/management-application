@@ -254,7 +254,7 @@ void main() {
       await pumpRouted(tester, '/service?imei=354879104523681&brand=Samsung');
       expect(find.text('Take in a repair'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Throw away this draft'));
+      await tester.tap(find.byKey(const Key('form-close')));
       await tester.pumpAndSettle();
       expect(find.text('Take in a repair'), findsNothing);
     });

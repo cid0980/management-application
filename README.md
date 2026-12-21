@@ -2,6 +2,8 @@
 
 > **New here? Read [HANDOFF.md](HANDOFF.md) first** — setup on your own computer,
 > how to run/test/build/deploy, the rules the tests enforce, and what is open.
+>
+> **What the app does, in simple words:** [docs/FEATURES.md](docs/FEATURES.md).
 
 The French Mobiles shop management app, in Flutter.
 

@@ -3234,9 +3234,11 @@
   "addNewCustomer": "Add new customer",
   "saveAndSelect": "Save & select",
   "idTypeLabel": "ID type",
+  "idTypeShort": "ID type",
+  "idLicenceShort": "License",
   "idNumberLabel": "ID number",
   "fieldAltPhone": "Another phone number (optional)",
-  "sellerPicked": "From your customers",
+  "sellerPicked": "Your customer",
   "changeSeller": "Change",
   "photoSlotFront": "Front view",
   "photoSlotBack": "Back view",
@@ -5428,7 +5430,7 @@
   "trackReceived": "Received",
   "trackWorking": "Working",
   "trackHandedBack": "Handed back",
-  "sellerSoldBefore": "{count, plural, =1{Sold you 1 phone before} other{Sold you {count} phones before}}",
+  "sellerSoldBefore": "{count, plural, =1{Sold you 1 phone} other{Sold you {count} phones}}",
   "@sellerSoldBefore": {
     "placeholders": {
       "count": {
@@ -9424,6 +9426,7 @@
   "@addressPincodeBad": {
     "description": "UI text"
   },
+  "idScanPhoneOnly": "Reading a card works only on the phone",
   "idScanButton": "Read the card with the camera",
   "@idScanButton": {
     "description": "UI text"
@@ -10777,7 +10780,7 @@
   "@deleteConfirmWithGoogle": {
     "description": "UI text"
   },
-  "wizIdDetails": "ID details (optional)",
+  "wizIdDetails": "Seller's ID (optional)",
   "wizMoreMoney": "More: repair cost, other cost",
   "photoIdFront": "ID front",
   "photoIdBack": "ID back",
@@ -11235,10 +11238,8 @@
   "repDraftReady": "Everything is filled. Open it and save.",
   "repDraftKept": "Kept as a draft. Find it on Repairs.",
   "repNoDrafts": "No drafts",
-  "repKeepDraftQ": "Finish this repair later?",
-  "repKeepDraftBody": "A draft waits on the Repairs page, only on this phone.",
   "tourRepairDraftT": "Finish later",
-  "tourRepairDraftB": "Busy? Close it here and tap Keep as draft. Drafts wait in one line on Repairs, as many as you need.",
+  "tourRepairDraftB": "Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Repairs, as many as you need.",
   "repDraftsCount": "{count, plural, =1{1 draft} other{{count} drafts}}",
   "@repDraftsCount": {
     "placeholders": {
@@ -11353,12 +11354,13 @@
   "buyDontBuy": "Don’t buy this phone",
   "buyCarryOnAnyway": "Carry on anyway",
   "buyDraftKept": "Kept as a draft. Find it on Mobiles.",
-  "buyKeepDraftQ": "Finish this purchase later?",
-  "buyKeepDraftBody": "A draft waits on the Mobiles page, only on this phone.",
   "tourBuyWorksT": "Does the phone work?",
   "tourBuyWorksB": "Works gives a code: type it on the laptop, and the phone’s details and locks are read while you go on. If the phone is locked you see a red warning before you pay. No display or Dead asks for less: no IMEI, and Model can be Not sure.",
+  "draftThrowTitle": "Throw away this draft?",
+  "draftThrowBody": "It is deleted from this phone. You cannot get it back.",
+  "draftThrowNo": "Keep it",
   "tourBuyDraftT": "Finish later",
-  "tourBuyDraftB": "Busy? Close it here and tap Keep as draft. Drafts wait in one line on Mobiles, as many as you need.",
+  "tourBuyDraftB": "Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Mobiles, as many as you need.",
   "lockTwo": "{first} and {second}",
   "@lockTwo": {
     "placeholders": {

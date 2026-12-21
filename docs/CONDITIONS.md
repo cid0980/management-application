@@ -1,0 +1,108 @@
+# The owner's conditions
+
+Last updated: 19 December 2026.
+
+These are the conditions the owner gave for working on Shop Manager. Anyone who
+works on this app, a person or an AI, must read this first and follow it.
+
+**When the owner gives a new condition,** add it here the same day. If a new
+condition changes an old one, change the old one too.
+
+## 1. How to talk to the owner
+
+- Use short, simple English. Anyone should understand it.
+- Say clearly what was done, what was not done, and what was not tested.
+- Say so when something was not tried on a real phone.
+
+## 2. Never break what works
+
+- **Changing how a page looks never changes how it works.** Every button, save,
+  check, sum and page link stays the same.
+- **Never hide or remove a button** while designing.
+- Before changing a page, write down its buttons and what they do. Compare with
+  the new page after.
+- If a look change needs a change in how something works, stop and ask first.
+  Put it in its own commit.
+
+## 3. When you find a bug
+
+- **While doing any work, if you find a bug, write it in
+  [RUNTIME_BUGS.md](RUNTIME_BUGS.md) at once.** Do this even if the bug is small,
+  old, or not part of the work you are doing.
+- Tell the owner about it in your reply.
+- Ask before fixing a bug that the owner did not ask you to fix.
+- When it is fixed, change it to Fixed in that file. Do not delete it.
+- Every fixed bug gets a test that would have caught it.
+- If the bug teaches a lesson any app can use, add it to
+  [AVOID_THESE_BUGS.md](ai/AVOID_THESE_BUGS.md) too.
+
+## 4. Design
+
+- **New design:** draw 2 or 3 options, and the owner picks one. Never choose
+  alone.
+- **Small corrections** the owner describes: just do them.
+- The look is **green and white** on every page.
+- Keep the app simple. Ask before adding anything the owner did not ask for.
+- No emoji anywhere. Use real icons.
+- Icons go with words, so people know what they mean.
+- Buttons must look like buttons, and their words must fit.
+- Forms, lists and questions open from the bottom of the screen, not in the
+  middle. They slide in.
+- Choices sit in one row that slides sideways. No drop-down lists.
+- Only a picked card has a green outline. A box also turns green while you type
+  in it.
+- Do not put a box inside a box when it is not needed.
+- Keep clear space between boxes, and between a box and its icons.
+- Too much in one column is hard to read. Show only what is needed.
+- **Swipe a row:** right to call, left for WhatsApp. Filters sit in one white
+  rounded box.
+- **The ⓘ help icon:** in Buy phone it is small, at the right end of the name
+  line, outside the box. In other forms it stays inside the box until the owner
+  says to change it.
+
+## 5. Forms
+
+- Do not ask again for details the customer already has.
+- After "Change", the box is ready to type in.
+- The box being typed in moves to the top, so the keyboard does not cover it.
+  This is only in Buy phone now. The owner will say when to add it to others.
+- In a search list, "Add new" comes first, and the matching letters are marked.
+- Two customers can have the same name. Only the **phone number** shows that
+  they are the same person.
+- Ask only one question when leaving a form.
+- A needed box that is empty stops the save, and the app goes to that box.
+- Show errors in plain words, never in code words.
+- Password boxes have a show / hide button.
+- Show time as 12-hour, like 5:30 PM.
+
+## 6. Languages
+
+- Every new word on the screen goes in **English, Tamil and Hindi**.
+- Add new lines to the language files by hand. Never rewrite the whole file
+  with a script.
+
+## 7. Building and testing
+
+- Do not build the app for every small correction. Use the live preview, or the
+  **Shop TEST** app on the phone, which show a change in seconds.
+- Never build the real APK on a computer. GitHub builds it when work is pushed
+  to `main`.
+- Run all the tests before pushing.
+- Never uninstall an app from the owner's phone.
+
+## 8. Saving and sharing the work
+
+- **Commit or push only when the owner says so.**
+- Commit in the owner's name, with no AI name and no "Co-Authored-By" line. The
+  exact command is in [NEXT_STEPS.md](../NEXT_STEPS.md).
+- The code is public. **Never** put in passwords, keys, signing files or private
+  details.
+- Firebase: use only the project `fm-shop-dev-71842`. Never `fren-75087`: that
+  one is live for another app.
+- Leave another person's or session's unfinished work alone.
+
+## 9. Documents
+
+- When a feature is added or changed, update [FEATURES.md](FEATURES.md) too.
+- When a bug is found, update [RUNTIME_BUGS.md](RUNTIME_BUGS.md).
+- When the owner gives a condition, update this file.

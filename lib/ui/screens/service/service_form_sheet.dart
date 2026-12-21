@@ -58,7 +58,6 @@ import '../../../l10n/rule_messages.dart';
 import '../../../domain/settings/model_choices.dart';
 import '../../widgets/model_records.dart';
 import '../../widgets/date_sheet.dart';
-import '../../widgets/kept_drafts.dart' show askKeepDraft;
 import '../../widgets/photo_strip.dart';
 import '../../../data/photo_uploader.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
@@ -943,7 +942,11 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     final live = context.read<ServiceRepository>().orders;
     final ids = {for (final o in live) o.id};
     return earlierRepairs(
-      [...live, for (final o in _older) if (!ids.contains(o.id)) o],
+      [
+        ...live,
+        for (final o in _older)
+          if (!ids.contains(o.id)) o,
+      ],
       _c['customerPhone']!.text,
       excludeId: widget.existing?.id,
     );
@@ -958,7 +961,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     setState(() {
       _previousId = o.id;
       _previousNumber = o.orderNumber;
-      for (final f in const ['brand', 'model', 'imei', 'ram', 'storage', 'serial']) {
+      for (final f in const [
+        'brand',
+        'model',
+        'imei',
+        'ram',
+        'storage',
+        'serial',
+      ]) {
         final v = switch (f) {
           'brand' => o.brand,
           'model' => o.model,
@@ -1191,7 +1201,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   });
 
   @override
-  String formState() => formFingerprint(_asOrder().toMap());
+  String formState() => repairFormState(_asOrder());
 
   /// A saved repair, a kept draft, or a new one with repair work on it is
   /// written to its draft as it changes (_saveDraft); anything else would
@@ -1204,8 +1214,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   /// The X: asks only when something was changed (report 2 #8).
   ///
-  /// A new repair can also be kept for later. One that was already a draft
-  /// always asks: closing it must not quietly throw it away.
+  /// A new repair asks what Back and a tap outside ask, "Leave this form?",
+  /// and leaving keeps it as a draft (owner, 2026-12-19: one question, not
+  /// two).
   Future<void> _discard() async {
     final drafts = context.read<DraftStore>();
     final keepable =
@@ -1220,18 +1231,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         },
       );
     }
-    final l10n = context.l10n;
-    final keep = await askKeepDraft(
-      context,
-      title: l10n.repKeepDraftQ,
-      body: l10n.repKeepDraftBody,
-    );
-    if (keep == null || !mounted) return;
-    if (keep) return _keepAsDraft();
-    _finished = true;
-    _watch?.stop(_draftKey);
-    await drafts.clear(_draftKey);
-    if (mounted) Navigator.of(context).pop();
+    // Nothing new in it: the draft stays as it was, nothing to ask.
+    if (!changedSinceOpen) return _keepAsDraft();
+    return askToLeave(onLeave: _keepAsDraft);
   }
 
   Future<void> _keepAsDraft() async {
@@ -1982,6 +1984,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   : context.l10n.editNamed(widget.existing!.orderNumber),
               step: _step,
               steps: steps.length,
+              closeLabel: MaterialLocalizations.of(context).closeButtonTooltip,
               onClose: _discard,
               bar: FormStepBar(
                 step: _step,
@@ -2446,3 +2449,16 @@ class _ErrorText extends StatelessWidget {
     );
   }
 }
+
+/// What the person typed or picked on a repair form, as one comparable
+/// string.
+///
+/// When the job was given to someone, and the day of the advance, are left
+/// out: the form stamps them with "now" each time it is read, so one left
+/// open past the minute looked changed. Who it was given to, the advance and
+/// how it was paid are all still compared.
+String repairFormState(ServiceOrder order) => formFingerprint(
+  Map.of(order.toMap())
+    ..remove('assignedAt')
+    ..remove('payments'),
+);

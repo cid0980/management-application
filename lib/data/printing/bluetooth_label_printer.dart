@@ -201,11 +201,28 @@ class BluetoothLabelPrinter implements PrintServer {
 
   Timer? _letGo;
 
-  /// Lets go of the printer now (the app was put away), so another phone
-  /// can have it.
+  /// Labels still on their way: one stopped on the screen goes on behind it.
+  /// The printer is never let go while this is above 0 (R-4, R-5).
+  int _printing = 0;
+
+  /// The app was put away during a label: let go as soon as the last one is
+  /// out, without the [holdFor] wait.
+  bool _letGoWhenDone = false;
+
+  /// Lets go of the printer (the app was put away), so another phone can
+  /// have it: now, or when the labels still printing are out (hanging up
+  /// between the parts of a label left the printer half way through a job).
   Future<void> release() async {
     _letGo?.cancel();
     _letGo = null;
+    if (_printing > 0) {
+      _letGoWhenDone = true;
+      return;
+    }
+    await _hangUp();
+  }
+
+  Future<void> _hangUp() async {
     try {
       if (isNiimbotPrinter(prefs.name)) {
         await niimbot.disconnect();
@@ -222,6 +239,20 @@ class BluetoothLabelPrinter implements PrintServer {
       _letGo = null;
       release();
     });
+  }
+
+  /// One label is out (or gave up): with none left on their way, the
+  /// printer is kept [holdFor] for the next, or let go now if the app was
+  /// put away meanwhile.
+  void _done() {
+    _printing--;
+    if (_printing > 0) return;
+    if (_letGoWhenDone) {
+      _letGoWhenDone = false;
+      _hangUp();
+    } else {
+      _holdThenLetGo();
+    }
   }
 
   /// Connects, trying again for [busyWait]: the printer may still be held by
@@ -248,16 +279,19 @@ class BluetoothLabelPrinter implements PrintServer {
   NiimbotRoll? niimbotRollNow;
 
   @override
-  Future<PrintResult> printLabel(LabelPrintJob job) async {
-    // Not let go in the middle of this label.
+  Future<PrintResult> printLabel(LabelPrintJob job) {
+    // Not let go in the middle of this label, nor of any other still going.
     _letGo?.cancel();
     _letGo = null;
-    final result = await _print(job).timeout(
+    _printing++;
+    final work = _print(job);
+    // Counted until the label itself ends, not when the screen stops waiting
+    // for it: it goes on after a time-out or Stop.
+    work.whenComplete(_done).ignore();
+    return work.timeout(
       kBluetoothPrintTimeout,
       onTimeout: () => const PrintResult.failed(BluetoothPrintError.timeout),
     );
-    _holdThenLetGo();
-    return result;
   }
 
   /// The bytes to the printer. A PSF-20 job starts with its maker's header,
