@@ -217,8 +217,7 @@ class _IdProofFieldState extends State<IdProofField> {
 
   /// A gallery photo can be read where the phone reads text, or where a
   /// test gives its own reader.
-  bool get _canUseGallery =>
-      widget.readCardFromGallery != null || canReadText;
+  bool get _canUseGallery => widget.readCardFromGallery != null || canReadText;
 
   Future<void> _scan() async {
     final read = widget.readCard ?? readTextWithCamera;
@@ -358,6 +357,9 @@ class _IdProofFieldState extends State<IdProofField> {
                 _IdFormatter(() => _type),
               ],
               maxLength: idMaxLength(_type),
+              // "12/12" only while it is being typed and is not full yet
+              // (owner, 2026-12-21: it stayed on screen for good).
+              buildCounter: idCounter,
               onChanged: (_) {
                 setState(() => _touched = true);
                 _write();
@@ -563,6 +565,7 @@ class _ScanReviewState extends State<_ScanReview> {
                     : TextInputType.text,
                 textCapitalization: TextCapitalization.characters,
                 maxLength: idMaxLength(type),
+                buildCounter: idCounter,
                 inputFormatters: [
                   if (idIsNumeric(type)) FilteringTextInputFormatter.digitsOnly,
                   _IdFormatter(() => type),
@@ -601,3 +604,17 @@ class _ScanReviewState extends State<_ScanReview> {
     );
   }
 }
+
+/// The letter count under an ID number box: while it is typed in and not
+/// yet full, and nothing otherwise.
+Widget? idCounter(
+  BuildContext context, {
+  required int currentLength,
+  required bool isFocused,
+  required int? maxLength,
+}) => !isFocused || maxLength == null || currentLength >= maxLength
+    ? null
+    : Text(
+        '$currentLength/$maxLength',
+        style: Theme.of(context).textTheme.bodySmall,
+      );

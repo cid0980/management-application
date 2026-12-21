@@ -48,6 +48,10 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
   final _extra = TextEditingController();
   String _written = '';
 
+  /// Folded away by a tap on the title, and opened again the same way
+  /// (owner, 2026-12-21: closed, there was no way back to it).
+  bool _open = true;
+
   @override
   void initState() {
     super.initState();
@@ -104,9 +108,29 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    l10n.idDetailsTitle,
-                    style: theme.textTheme.titleSmall,
+                  child: InkWell(
+                    key: Key('$k-id-details-toggle'),
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => setState(() => _open = !_open),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.idDetailsTitle,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                          ),
+                          Icon(
+                            _open
+                                ? SolarIconsOutline.altArrowUp
+                                : SolarIconsOutline.altArrowDown,
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 if (widget.onRemove != null)
@@ -118,7 +142,7 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
                   ),
               ],
             ),
-            if (widget.savedTo != null) ...[
+            if (_open && widget.savedTo != null) ...[
               Text(
                 widget.savedTo!,
                 key: Key('$k-id-details-saved-to'),
@@ -126,43 +150,44 @@ class _IdDetailsEditorState extends State<IdDetailsEditor> {
               ),
               const SizedBox(height: 10),
             ],
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < _lines.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: TextField(
-                        key: Key('$k-id-detail-$i'),
-                        controller: _lines[i].$2,
-                        minLines: 1,
-                        maxLines: 4,
-                        onChanged: (_) => _changed(),
-                        decoration: InputDecoration(
-                          labelText: _lines[i].$1.isEmpty
-                              ? null
-                              : _lines[i].$1,
+            if (_open)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < _lines.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: TextField(
+                          key: Key('$k-id-detail-$i'),
+                          controller: _lines[i].$2,
+                          minLines: 1,
+                          maxLines: 4,
+                          onChanged: (_) => _changed(),
+                          decoration: InputDecoration(
+                            labelText: _lines[i].$1.isEmpty
+                                ? null
+                                : _lines[i].$1,
+                          ),
                         ),
                       ),
-                    ),
-                  if (widget.canAdd)
-                    TextField(
-                      key: Key('$k-id-detail-new'),
-                      controller: _extra,
-                      minLines: 1,
-                      maxLines: 4,
-                      keyboardType: TextInputType.multiline,
-                      textCapitalization: TextCapitalization.sentences,
-                      onChanged: (_) => _changed(),
-                      decoration: InputDecoration(
-                        labelText: l10n.idDetailsAddLine,
+                    if (widget.canAdd)
+                      TextField(
+                        key: Key('$k-id-detail-new'),
+                        controller: _extra,
+                        minLines: 1,
+                        maxLines: 4,
+                        keyboardType: TextInputType.multiline,
+                        textCapitalization: TextCapitalization.sentences,
+                        onChanged: (_) => _changed(),
+                        decoration: InputDecoration(
+                          labelText: l10n.idDetailsAddLine,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),

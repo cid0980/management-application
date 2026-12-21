@@ -346,4 +346,35 @@ void main() {
       expect(book.byId('c1')!.idDetails, 'Name: Ravi\nnear the temple');
     });
   });
+
+  // R-9 (owner, 2026-12-21): closed, the card had no way back.
+  testWidgets('the ID details card folds from its title and opens again', (
+    tester,
+  ) async {
+    var removed = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: IdDetailsEditor(
+            keyPrefix: 'p',
+            text: 'Name: Ravi\nGender: Male',
+            savedTo: 'Kept with this purchase',
+            onChanged: (_) {},
+            onRemove: () => removed = true,
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('p-id-detail-0')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('p-id-details-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('p-id-detail-0')), findsNothing);
+    expect(find.byKey(const Key('p-id-details-saved-to')), findsNothing);
+    // Still there, still removable.
+    expect(find.byKey(const Key('p-id-details-remove')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('p-id-details-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('p-id-detail-0')), findsOneWidget);
+    expect(removed, isFalse);
+  });
 }

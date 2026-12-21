@@ -95,6 +95,21 @@ void main() {
     expect(_box(tester).controller!.text, '123456789012');
   });
 
+  // R-9 (owner, 2026-12-21): "12/12" stayed on screen for good.
+  testWidgets('the count shows while typing and goes once the number is '
+      'full', (tester) async {
+    await _pump(tester);
+    await _type(tester, 'Aadhaar');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('idp')));
+    await tester.enterText(find.byKey(const Key('idp')), '12345');
+    await tester.pumpAndSettle();
+    expect(find.text('5/12'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('idp')), '123456789012');
+    await tester.pumpAndSettle();
+    expect(find.text('12/12'), findsNothing);
+  });
+
   testWidgets('a short Aadhaar says so while typing; twelve is accepted', (
     tester,
   ) async {
