@@ -823,6 +823,36 @@ void main() {
       );
     });
 
+    // R-10 (owner, 2026-12-21), every row of choices under a box.
+    testWidgets('a brand picked while typing moves to the model box; '
+        'tapped again it is taken off', (tester) async {
+      await pumpForm(tester);
+      await step(tester, 1);
+      final brand = find.byKey(const Key('purchase-brand'));
+      await tester.ensureVisible(brand);
+      await tester.tap(brand);
+      await tester.enterText(brand, 'sam');
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'option-brand-Samsung');
+      String text(String k) => tester
+          .widget<TextField>(find.byKey(Key('purchase-$k')))
+          .controller!
+          .text;
+      expect(text('brand'), 'Samsung');
+      bool typingIn(String k) => tester
+          .widgetList<EditableText>(
+            find.descendant(
+              of: find.byKey(Key('purchase-$k')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .any((e) => e.focusNode.hasFocus);
+      expect(typingIn('model'), isTrue);
+      expect(typingIn('brand'), isFalse);
+      await tapKey(tester, 'option-brand-Samsung');
+      expect(text('brand'), '');
+    });
+
     testWidgets('an iPhone gets the iCloud check', (tester) async {
       await pumpForm(tester);
       await fill(tester, 'brand', 'Apple');

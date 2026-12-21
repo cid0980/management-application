@@ -1100,7 +1100,9 @@ class _FindAboveState extends State<FindAbove> {
 ///
 /// Typing narrows the row, what starts with the typing first. When the box
 /// holds one of the choices, the whole row is back with that one marked, so a
-/// wrong tap is put right with one more tap. [onAdd] puts "+ Add …" at the end
+/// wrong tap is put right with one more tap. A tap on the marked one gives
+/// [onPicked] an empty value: nothing picked. A pick made while typing in the
+/// box above moves on to the next box. [onAdd] puts "+ Add …" at the end
 /// for something typed that is not on the list.
 ///
 /// Keys, for tests: `option-<keyPrefix>-<value>` and `create-<keyPrefix>`.
@@ -1163,6 +1165,43 @@ class PickRow extends StatelessWidget {
     }
   }
 
+  /// From the box being typed in to the next box below it on the same page,
+  /// as the keyboard's Next would (past the chips and buttons in between).
+  /// Not typing: nothing moves.
+  static void _toNextBox() {
+    // A text box's own node is the one its EditableText holds.
+    bool isBox(FocusNode n) =>
+        n.context?.findAncestorWidgetOfExactType<EditableText>()?.focusNode ==
+        n;
+
+    final start = FocusManager.instance.primaryFocus;
+    if (start == null || !isBox(start)) return;
+    // After the pick has been drawn: the next box may only open once this
+    // one is filled (a model waits for its brand).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (FocusManager.instance.primaryFocus != start) return;
+      final page = Scrollable.maybeOf(start.context!);
+      final from = start.rect;
+      final below =
+          [
+            for (final n
+                in start.nearestScope?.traversalDescendants ?? <FocusNode>[])
+              if (n != start &&
+                  isBox(n) &&
+                  Scrollable.maybeOf(n.context!) == page &&
+                  n.rect.top > from.top + 1)
+                n,
+          ]..sort((a, b) {
+            final byTop = a.rect.top.compareTo(b.rect.top);
+            return byTop != 0 ? byTop : a.rect.left.compareTo(b.rect.left);
+          });
+      if (below.isEmpty) return;
+      // Focused, the box brings itself into sight (and Buy phone moves the
+      // box being typed in to the top).
+      below.first.requestFocus();
+    });
+  }
+
   /// What is in the box now (null: the row has no box over it).
   final String? typed;
   final String? keyPrefix;
@@ -1180,6 +1219,11 @@ class PickRow extends StatelessWidget {
         builder: (context, find, clear) =>
             _row(context, find: find, clear: clear),
       );
+    }
+    // Under a box: a tap on the row counts as inside the box, so the
+    // keyboard stays and a pick can move on to the next box (R-10).
+    if (typed != null && findBox != true) {
+      return TextFieldTapRegion(child: _row(context));
     }
     return _row(context);
   }
@@ -1262,7 +1306,18 @@ class PickRow extends StatelessWidget {
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onSelected: (_) {
             clear?.call();
+            // R-10 (owner, 2026-12-21), every form: a tap on the one already
+            // picked takes it off again.
+            if (v == picked) {
+              onPicked('');
+              return;
+            }
             onPicked(v);
+            // Picked while typing in the box above: on to the next box, as
+            // the keyboard's Next would.
+            if (typed != null && findBox != true && clear == null) {
+              _toNextBox();
+            }
           },
         ),
     ];
