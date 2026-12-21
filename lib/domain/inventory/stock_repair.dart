@@ -10,6 +10,7 @@ library;
 import '../common/money.dart';
 import '../service/intake_condition.dart';
 import '../service/service_order.dart';
+import '../settings/option_set.dart' show normalizeOption;
 import 'condition_grade.dart';
 import 'purchase_costing.dart';
 import 'second_hand_device.dart';
@@ -145,20 +146,62 @@ const Map<String, String> kChecklistComplaints = {
 };
 
 /// The complaints a phone goes to the bench with before anything is tapped:
-/// "Dead / no power" when it was bought dead, then each fault ticked on the
-/// purchase's Condition step that is one of the shop's complaints, in the
-/// checklist's order, each once.
-List<String> complaintsFromPurchase(SecondHandDevice device) {
+/// what was found when it was bought ([complaintsFromCondition]), less what
+/// a repair line on the phone already names (it was fixed: a repair done
+/// before resale, or an earlier "Repair done"). So nothing found or fixed
+/// once is asked a second time.
+List<String> complaintsFromPurchase(SecondHandDevice device) =>
+    notYetRepaired(
+      complaintsFromCondition(
+        brand: device.brand,
+        cameIn: device.cameIn,
+        answers: device.conditionAnswers,
+      ),
+      device.repairs,
+    );
+
+/// What a phone was found to have when it was bought, as the shop's
+/// complaints: the issue its "does it work" answer always means ("Dead / no
+/// power" for a dead phone, "Display broken" for one that shows nothing,
+/// the same as Take in a repair ticks), then each fault ticked on the
+/// Condition step that is one of the shop's complaints, in the checklist's
+/// order, each once.
+List<String> complaintsFromCondition({
+  required String brand,
+  required String cameIn,
+  required Map<String, bool?> answers,
+}) {
   final out = <String>[];
   void add(String complaint) {
     if (!out.contains(complaint)) out.add(complaint);
   }
 
-  if (device.cameIn == kIntakeDead) add('Dead / no power');
-  for (final item in checklistFor(device.brand)) {
-    if (passed(item, device.conditionAnswers)) continue;
+  if (issueForCondition(cameIn) case final issue?) add(issue);
+  for (final item in checklistFor(brand)) {
+    if (passed(item, answers)) continue;
     final complaint = kChecklistComplaints[item.key];
     if (complaint != null) add(complaint);
   }
   return out;
+}
+
+/// [complaints] without those a line of [repairs] already names. A repair
+/// line picked from the issues list is the names joined with ", ", so each
+/// part of it is a complaint that was seen to (case and spaces aside). The
+/// whole line counts too, for an issue whose own name has a comma.
+List<String> notYetRepaired(
+  List<String> complaints,
+  Iterable<RepairCost> repairs,
+) {
+  final done = <String>{
+    for (final r in repairs) ...[
+      normalizeOption(r.description),
+      for (final part in r.description.split(',')) normalizeOption(part),
+    ],
+  }..remove('');
+  if (done.isEmpty) return complaints;
+  return [
+    for (final c in complaints)
+      if (!done.contains(normalizeOption(c))) c,
+  ];
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/domain/inventory/condition_grade.dart';
+import 'package:fm_shop/domain/inventory/purchase_costing.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/inventory/stock_repair.dart';
 import 'package:fm_shop/domain/service/complaints.dart';
@@ -9,12 +10,14 @@ SecondHandDevice _phone({
   String brand = 'Redmi',
   String cameIn = '',
   Map<String, bool?> answers = const {},
+  List<RepairCost> repairs = const [],
 }) => SecondHandDevice(
   id: 'sh-1',
   brand: brand,
   model: 'Note 12',
   cameIn: cameIn,
   conditionAnswers: answers,
+  repairs: repairs,
 );
 
 void main() {
@@ -80,5 +83,56 @@ void main() {
     expect(complaintsFromPurchase(_phone(cameIn: kIntakeDead)), [
       'Dead / no power',
     ]);
+  });
+
+  test('bought showing nothing: goes to the bench with the display broken, '
+      'as Take in a repair ticks it', () {
+    expect(complaintsFromPurchase(_phone(cameIn: kIntakeNoDisplay)), [
+      'Display broken',
+    ]);
+    expect(complaintsFromPurchase(_phone(cameIn: kIntakeWorks)), isEmpty);
+  });
+
+  test('a fault a repair line already names was fixed: not ticked again', () {
+    final complaints = complaintsFromPurchase(
+      _phone(
+        cameIn: kIntakeNoDisplay,
+        answers: const {'rear_camera': false, 'wifi': false},
+        repairs: const [
+          RepairCost(description: 'display broken, Wi-Fi not working', amount: 900),
+          RepairCost(description: 'Battery', amount: 300),
+        ],
+      ),
+    );
+    expect(complaints, ['Rear camera fault']);
+  });
+
+  test('the purchase form asks the same way before the phone is saved', () {
+    expect(
+      complaintsFromCondition(
+        brand: 'Apple',
+        cameIn: kIntakeDead,
+        answers: const {'sim_slot': false, 'front_camera': true},
+      ),
+      ['Dead / no power', 'SIM not detected'],
+    );
+  });
+
+  test('notYetRepaired keeps the order and matches whole names only', () {
+    expect(
+      notYetRepaired(
+        ['Display broken', 'Battery draining', 'Not charging'],
+        const [RepairCost(description: 'Battery', amount: 400)],
+      ),
+      ['Display broken', 'Battery draining', 'Not charging'],
+    );
+    expect(
+      notYetRepaired(
+        ['Display broken', 'Back glass, frame'],
+        const [RepairCost(description: 'Back glass, frame', amount: 400)],
+      ),
+      ['Display broken'],
+    );
+    expect(notYetRepaired(['Other'], const []), ['Other']);
   });
 }

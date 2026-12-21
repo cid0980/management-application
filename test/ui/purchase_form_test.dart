@@ -23,6 +23,7 @@ import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/ui/screens/customers/customer_form_sheet.dart';
+import 'package:fm_shop/ui/widgets/issue_picker.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
 import 'package:fm_shop/ui/widgets/signature_pad.dart';
 
@@ -259,6 +260,38 @@ void main() {
       await tester.tap(find.byKey(const Key('repair-add')));
       await tester.pumpAndSettle();
       expect(find.text('Display broken'), findsWidgets);
+    });
+
+    testWidgets('a repair before resale starts with what the purchase '
+        'found, and a fault already on a repair line is not picked again', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      // "Turns on, nothing to see": the display is broken.
+      await tapKey(tester, 'intake-noDisplay');
+      final add = find.byKey(const Key('purchase-add-repair'));
+      Future<void> openRepair() async {
+        await reveal(tester, add);
+        await tester.ensureVisible(add);
+        await tester.pumpAndSettle();
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+      }
+
+      List<String> picked() => tester
+          .widget<IssuePicker>(find.byKey(const Key('repair-description')))
+          .picked;
+
+      await openRepair();
+      expect(picked(), ['Display broken']);
+      await tester.enterText(find.byKey(const Key('repair-amount')), '1500');
+      await tester.tap(find.byKey(const Key('repair-add')));
+      await tester.pumpAndSettle();
+      expect(find.text('Display broken'), findsWidgets);
+
+      // A second repair: the display is on a repair line already.
+      await openRepair();
+      expect(picked(), isEmpty);
     });
 
     testWidgets('an empty form saves nothing and goes back to the seller', (
