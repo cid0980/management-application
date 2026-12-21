@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/domain/customers/customer.dart';
 
 import 'purchase_form_test.dart' as pf;
 
@@ -8,7 +9,11 @@ void main() {
       '(report 2 #14)', (tester) async {
     final handle = tester.ensureSemantics();
     await pf.pumpForm(tester);
-    await pf.pickSeller(tester, 'rames', 'c-ramesh');
+    // Nothing but a number on their record, so the box is there.
+    await pf.lastCustomers.save(
+      const Customer(id: 'c-mani', name: 'Ramesh Mani', phone: '9000011112'),
+    );
+    await pf.pickSeller(tester, 'mani', 'c-mani');
     final box = find.byKey(const Key('purchase-sellerAltPhone'));
     final editable = find.descendant(
       of: box,
@@ -26,7 +31,7 @@ void main() {
     // It used to be merged with the seller card above and start ~105 px
     // higher than the box.
     expect(rect.top, closeTo(tester.getRect(box).top, 1));
-    expect(node.label, isNot(contains('RK')));
+    expect(node.label, isNot(contains('Ramesh')));
     handle.dispose();
   });
 }

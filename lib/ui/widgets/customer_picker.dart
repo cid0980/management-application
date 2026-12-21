@@ -198,7 +198,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
   }
 
   Widget _search(BuildContext context, CustomerRepository customers) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     final k = widget.keyPrefix;
     return Column(
@@ -215,11 +214,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
           search: (q) => suggestCustomers(customers.customers, q, limit: 5),
           titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
           subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
-          leadingOf: (c) => CircleAvatar(
-            backgroundColor: theme.colorScheme.primaryContainer,
-            foregroundColor: theme.colorScheme.onPrimaryContainer,
-            child: Text(c.initials),
-          ),
+          leadingOf: (c) => const Icon(SolarIconsOutline.user, size: 20),
           optionKey: (c) => Key('customer-${c.id}'),
           onSelected: (c) {
             _query.clear();

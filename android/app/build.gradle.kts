@@ -75,6 +75,12 @@ android {
     }
 
     buildTypes {
+        // The try-out app for hot reload on the owner's phone (2026-12-19): an
+        // app of its own beside the real one, never over it. Its name and its
+        // google-services.json are in src/debug.
+        debug {
+            applicationIdSuffix = ".test"
+        }
         release {
             // Flutter's own shrinker rules, plus the app's (proguard-rules.pro).
             proguardFiles(

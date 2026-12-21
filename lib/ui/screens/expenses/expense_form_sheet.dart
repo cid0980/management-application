@@ -29,6 +29,7 @@ import '../../widgets/money_calculator.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
 import 'expense_labels.dart';
+import '../../widgets/bar_safe_area.dart';
 
 /// Open the add / edit expense form over the whole screen.
 Future<void> openExpenseSheet(BuildContext context, {Expense? editing}) async {
@@ -429,7 +430,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
       ),
       bottomNavigationBar: locked
           ? null
-          : SafeArea(
+          : BarSafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: SizedBox(

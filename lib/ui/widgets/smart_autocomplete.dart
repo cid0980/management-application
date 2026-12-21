@@ -4,8 +4,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../domain/common/search.dart';
+import 'typing_to_top.dart' show kRoomAboveBox;
 import '../theme/app_theme.dart';
-import '../theme/form_look.dart';
+import '../theme/green_white.dart';
+import '../theme/label_above_border.dart';
 
 /// SEARCH FIRST, SELECT IF IT IS THERE, CREATE IF IT IS NOT
 ///
@@ -56,7 +59,11 @@ class SmartAutocomplete<T> extends StatefulWidget {
     this.emptyText,
     this.helperWhenClosed,
     this.maxResults = 5,
+    this.typeAtOnce = false,
   });
+
+  /// Opens with the cursor in the box and the keyboard up.
+  final bool typeAtOnce;
 
   /// The key on the text box, so a test or a draft can find it by name.
   final Key fieldKey;
@@ -123,15 +130,24 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
   /// How tall the keyboard was at the last look, to see it opening.
   double _keyboard = 0;
 
+  /// The form and where it stood before the box moved up (see [_takeBack]).
+  ScrollPosition? _movedIn;
+  double? _before;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // The list belongs to the box being typed in, so it comes and goes with
     // the focus and follows every keystroke.
     _focus.addListener(_changed);
     widget.controller.addListener(_changed);
-    WidgetsBinding.instance.addObserver(this);
     _keyboard = _keyboardHeight();
+    if (widget.typeAtOnce) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
   }
 
   static double _keyboardHeight() {
@@ -157,9 +173,23 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
   void _reveal({bool animate = true}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_focus.hasFocus) return;
+      // Where the form was before the box first moved up, to go back to
+      // once a name is picked.
+      if (_before == null) {
+        final at = Scrollable.maybeOf(context)?.position;
+        if (at != null && at.hasPixels) {
+          _movedIn = at;
+          _before = at.pixels;
+        }
+      }
+      // Room above the box for the name over it (owner, 2026-12-21).
+      final seen = Scrollable.maybeOf(context)?.position.viewportDimension;
+      final alignment = seen == null || seen <= 0
+          ? 0.02
+          : (kRoomAboveBox / seen).clamp(0.02, 0.3);
       Scrollable.ensureVisible(
         context,
-        alignment: 0.02,
+        alignment: alignment,
         duration: animate ? const Duration(milliseconds: 200) : Duration.zero,
         curve: Curves.easeOut,
       );
@@ -189,16 +219,49 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
     // The cursor came in, or a letter was typed: the box and its list go up
     // above the keyboard.
     if (_focus.hasFocus && widget.enabled) _reveal();
+    // Left without a pick: the form stays where the person has it now.
+    if (!_focus.hasFocus) {
+      _movedIn = null;
+      _before = null;
+    }
   }
 
   void _select(T item) {
+    final back = _takeBack();
     widget.onSelected(item);
     _focus.unfocus();
+    back();
+  }
+
+  /// The form scrolled up for typing; after a pick it goes back to where it
+  /// was, so the picked card and what is over it show again, not cut off at
+  /// the top (owner, 2026-12-21). Taken before the pick: the box is gone
+  /// from the form once a card takes its place.
+  VoidCallback _takeBack() {
+    final at = _movedIn;
+    final to = _before;
+    _movedIn = null;
+    _before = null;
+    return () {
+      if (at == null || to == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!(at.context.notificationContext?.mounted ?? false) ||
+            !at.hasContentDimensions) {
+          return;
+        }
+        at.animateTo(
+          to.clamp(at.minScrollExtent, at.maxScrollExtent),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      });
+    };
   }
 
   Future<void> _create(String query) async {
     final create = widget.onCreate;
     if (create == null || _creating) return;
+    final back = _takeBack();
     setState(() => _creating = true);
     try {
       await create(query);
@@ -207,6 +270,7 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
         setState(() => _creating = false);
         _focus.unfocus();
       }
+      back();
     }
   }
 
@@ -230,6 +294,25 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
         widget.createLabel != null &&
         !_exists(query, results);
 
+    final listed =
+        open &&
+        (widget.loading ||
+            results.isNotEmpty ||
+            canCreate ||
+            widget.emptyText != null);
+    // The line goes round the search box only; the rows sit close under it
+    // with no line of their own (owner, 2026-12-19).
+    final theme = Theme.of(context);
+    final given = widget.decoration;
+    final wrong = given.errorText != null;
+    final edge =
+        (wrong
+            ? theme.inputDecorationTheme.focusedErrorBorder
+            : theme.inputDecorationTheme.focusedBorder) ??
+        const OutlineInputBorder();
+    // What the box says under itself goes under the list while it is open.
+    final note = given.errorText ?? given.helperText;
+
     return TextFieldTapRegion(
       // One tap region for the box and its list, so tapping a result does
       // not count as tapping away from the box.
@@ -244,18 +327,28 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
             enabled: widget.enabled,
             keyboardType: widget.keyboardType,
             textCapitalization: widget.textCapitalization,
-            decoration: widget.helperWhenClosed == null
-                ? widget.decoration
-                : widget.decoration.copyWith(
+            decoration: listed
+                ? InputDecoration(
+                    label: given.label,
+                    labelText: given.labelText,
+                    hintText: given.hintText,
+                    prefixIcon: given.prefixIcon,
+                    suffixIcon: given.suffixIcon,
+                    focusedBorder: edge,
+                  )
+                : widget.helperWhenClosed == null
+                ? given
+                : given.copyWith(
                     helperText: open ? null : widget.helperWhenClosed,
                   ),
           ),
-          if (open &&
-              (widget.loading ||
-                  results.isNotEmpty ||
-                  canCreate ||
-                  widget.emptyText != null))
+          if (listed)
             _Dropdown(
+              // Into the strip the border leaves under the box, all but a
+              // little; as much is then left under the list.
+              lift: edge is LabelAboveBorder
+                  ? LabelAboveBorder.belowSpace - 3
+                  : 0,
               children: [
                 // "Add" first: never below the keyboard, and never pushed
                 // down by people with the same name.
@@ -270,6 +363,7 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
                 for (final item in results)
                   _ResultRow(
                     key: widget.optionKey(item),
+                    query: query,
                     title: widget.titleOf(item),
                     subtitle: widget.subtitleOf?.call(item),
                     leading: widget.leadingOf?.call(item),
@@ -282,6 +376,16 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
                   _EmptyRow(text: widget.emptyText!),
               ],
             ),
+          if (listed && note != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+              child: Text(
+                note,
+                style: wrong
+                    ? theme.inputDecorationTheme.errorStyle
+                    : theme.inputDecorationTheme.helperStyle,
+              ),
+            ),
         ],
       ),
     );
@@ -289,50 +393,70 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
 }
 
 class _Dropdown extends StatelessWidget {
-  const _Dropdown({required this.children});
+  const _Dropdown({required this.children, required this.lift});
 
   final List<Widget> children;
+  final double lift;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      // A Material of its own, so a row's tap ripple shows.
-      child: Material(
-        color: AppTheme.surface,
-        elevation: 4,
-        shadowColor: AppTheme.secondary.withValues(alpha: 0.25),
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: context.look.stepOff),
-        ),
-        child: Column(
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
-              children[i],
-            ],
+  Widget build(BuildContext context) => Transform.translate(
+    offset: Offset(0, -lift),
+    // A Material of its own, so a row's tap ripple shows.
+    child: Material(
+      color: AppTheme.surface,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(height: 1, indent: 14, endIndent: 14),
+            children[i],
           ],
-        ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _ResultRow extends StatelessWidget {
   const _ResultRow({
     super.key,
+    required this.query,
     required this.title,
     required this.onTap,
     this.subtitle,
     this.leading,
   });
 
+  /// What was typed: the letters that match it are coloured.
+  final String query;
   final String title;
   final String? subtitle;
   final Widget? leading;
   final VoidCallback onTap;
+
+  Widget _marked(String text, TextStyle? style) {
+    final ranges = matchRanges(text, query);
+    if (ranges.isEmpty) return Text(text, style: style);
+    var at = 0;
+    final spans = <TextSpan>[];
+    for (final r in ranges) {
+      spans
+        ..add(TextSpan(text: text.substring(at, r.start)))
+        ..add(
+          TextSpan(
+            text: text.substring(r.start, r.end),
+            style: const TextStyle(
+              backgroundColor: GreenWhite.mark,
+              color: GreenWhite.ink,
+            ),
+          ),
+        );
+      at = r.end;
+    }
+    spans.add(TextSpan(text: text.substring(at)));
+    return Text.rich(TextSpan(children: spans), style: style);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -344,27 +468,22 @@ class _ResultRow extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           // Tall rows: a thumb, not a mouse pointer.
-          constraints: const BoxConstraints(minHeight: 56),
+          constraints: const BoxConstraints(minHeight: 52),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             child: Row(
               children: [
-                if (leading != null) ...[leading!, const SizedBox(width: 12)],
+                if (leading != null) ...[leading!, const SizedBox(width: 14)],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(title, style: theme.textTheme.bodyLarge),
+                      _marked(title, theme.textTheme.bodyLarge),
                       if (subtitle != null && subtitle!.isNotEmpty)
-                        Text(subtitle!, style: theme.textTheme.bodySmall),
+                        _marked(subtitle!, theme.textTheme.bodySmall),
                     ],
                   ),
-                ),
-                Icon(
-                  SolarIconsOutline.arrowLeftUp,
-                  size: 18,
-                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -390,34 +509,33 @@ class _CreateRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colour = context.look.accentInk;
+    final colour = theme.colorScheme.onSurface;
     return Semantics(
       button: true,
       child: InkWell(
         onTap: busy ? null : onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           child: Row(
             children: [
               busy
                   ? SizedBox(
-                      width: 22,
-                      height: 22,
+                      width: 20,
+                      height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
                         color: colour,
                       ),
                     )
-                  : Icon(SolarIconsBold.addCircle, color: colour),
-              const SizedBox(width: 12),
+                  : Icon(SolarIconsOutline.addCircle, size: 20, color: colour),
+              const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   label,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: colour,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

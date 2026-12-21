@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'input_sheet.dart';
 import '../theme/form_look.dart';
+import 'bar_safe_area.dart';
 
 /// THE TOP OF A FORM IN STEPS (Sheet 1 style, owner's pick 2026-12-08)
 ///
@@ -21,6 +22,7 @@ class FormSheetHeader extends StatelessWidget {
     this.steps,
     this.bar,
     this.draftSaved = true,
+    this.closeLabel,
   });
 
   final String title;
@@ -34,6 +36,9 @@ class FormSheetHeader extends StatelessWidget {
 
   /// Says "draft saved": the half-typed form is kept when closed.
   final bool draftSaved;
+
+  /// What the × is called; "Throw away this draft" when null.
+  final String? closeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +73,7 @@ class FormSheetHeader extends StatelessWidget {
             closable: false,
           ).withClose(
             Tooltip(
-              message: l10n.discardThisDraft,
+              message: closeLabel ?? l10n.discardThisDraft,
               child: Material(
                 color: AppTheme.surface,
                 shape: CircleBorder(
@@ -248,7 +253,7 @@ class FormFooter extends StatelessWidget {
           ? Border(top: BorderSide(color: context.look.line))
           : null,
     ),
-    child: SafeArea(
+    child: BarSafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: child,

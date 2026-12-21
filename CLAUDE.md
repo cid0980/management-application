@@ -43,6 +43,13 @@
   including fields edited from inside another form (a customer's ID from
   the repair, bill or phone form). (Owner, 2026-12-19.)
 
+- **Follow the owner's conditions** in `docs/CONDITIONS.md`. Read it before any
+  work. Add each new condition the owner gives to it.
+- **Found a bug while doing something else? Write it in
+  `docs/RUNTIME_BUGS.md` at once** and tell the owner. Ask before fixing it,
+  unless the owner asked for the fix. (Owner, 2026-12-19.)
+- When a feature is added or changed, update `docs/FEATURES.md`.
+
 The project's notes are in `.claude/memory/`. Read
 `.claude/memory/MEMORY.md` first.
 

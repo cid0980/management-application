@@ -86,7 +86,14 @@ void main() {
     // Retake is one photo: the gallery offers one, not several.
     await tester.tap(find.byKey(const Key('photo-back-retake')));
     await tester.pumpAndSettle();
-    expect(find.text('Choose from gallery'), findsOneWidget);
+    // The next photo's card has the same words; this is the sheet's button.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('photo-choose')),
+        matching: find.text('Choose from gallery'),
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('up to'), findsNothing);
   });
 

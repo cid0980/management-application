@@ -24,7 +24,10 @@ final list = Scaffold(
 
 Future<void> keep(WidgetTester tester) async {
   await tap(tester, 'form-close');
-  await tap(tester, 'draft-keep');
+  // A draft opened and not changed closes at once, still kept.
+  if (k('leave-confirm').evaluate().isNotEmpty) {
+    await tap(tester, 'leave-confirm');
+  }
 }
 
 Future<void> start(
@@ -56,7 +59,7 @@ void main() {
     expect(k('service-customer-card'), findsNothing);
     await tap(tester, 'form-close');
     // Only looked at: nothing asked, nothing kept.
-    expect(k('draft-keep'), findsNothing);
+    expect(k('leave-confirm'), findsNothing);
     expect(find.text('1 draft'), findsOneWidget);
 
     await start(tester, '9000000001', brand: 'Vivo');
@@ -107,23 +110,44 @@ void main() {
     expect(find.text('1 draft'), findsOneWidget);
   });
 
-  testWidgets('a draft opened and closed is asked about, never lost; Throw '
-      'away removes only it', (tester) async {
+  testWidgets('the X and Back ask the same one question, and leaving keeps '
+      'the draft', (tester) async {
     await show(tester, list);
     await start(tester, '9876543210');
-    await keep(tester);
-    await start(tester, '9000000001', brand: 'Vivo');
-    await keep(tester);
+    for (final close in [
+      () => tap(tester, 'form-close'),
+      () async {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      },
+    ]) {
+      await close();
+      expect(find.text('Leave this form?'), findsOneWidget);
+      expect(find.text('Finish this repair later?'), findsNothing);
+      await tap(tester, 'confirm-no');
+      expect(find.byType(ServiceIntakeForm), findsOneWidget);
+    }
+    await tap(tester, 'form-close');
+    await tap(tester, 'leave-confirm');
+    expect(find.byType(ServiceIntakeForm), findsNothing);
+    expect(find.text('1 draft'), findsOneWidget);
+
+    // Opened and only looked at: closes at once, and is not lost.
     await tap(tester, 'repair-drafts');
     await tap(tester, 'repair-draft-0');
     await tap(tester, 'form-close');
-    await tap(tester, 'confirm-no');
-    expect(find.byType(ServiceIntakeForm), findsOneWidget);
-    await tap(tester, 'form-close');
-    await tap(tester, 'discard-confirm');
+    expect(find.byType(ServiceIntakeForm), findsNothing);
     final left = await drafts.list(kRepairDraftPrefix);
     expect(left.single.values['brand'], 'Samsung');
-    expect(k('repair-draft-1'), findsNothing);
+
+    // Throw away, on the page itself: asked first, and then it is gone.
+    await tap(tester, 'repair-draft-throw-0');
+    await tap(tester, 'confirm-no');
+    expect(k('repair-draft-0'), findsOneWidget);
+    await tap(tester, 'repair-draft-throw-0');
+    await tap(tester, 'discard-confirm');
+    expect(k('repair-draft-0'), findsNothing);
+    expect(await drafts.list(kRepairDraftPrefix), isEmpty);
   });
 
   testWidgets('it comes back on its step, with the day it came in and the '
@@ -219,7 +243,7 @@ void main() {
       await start(tester, '9876543210');
       await tap(tester, 'form-close');
       expect(tester.takeException(), isNull);
-      await tap(tester, 'draft-keep');
+      await tap(tester, 'leave-confirm');
       expect(tester.takeException(), isNull);
       await tap(tester, 'repair-drafts');
       expect(k('repair-draft-0'), findsOneWidget);

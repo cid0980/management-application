@@ -1122,11 +1122,18 @@ class TourDriver {
       // Left unanswered, that sheet sat over the next page of the tour.
       for (final yes in const [
         'discard-confirm',
+        'leave-confirm',
         'discard-bill-confirm',
         'confirm-yes',
       ]) {
         if (_find(yes) != null) {
           await tap(yes);
+          if (yes == 'leave-confirm' && _rootNavigator.mounted) {
+            // "Kept as a draft" would lie over the buttons the next step
+            // of the tour points at.
+            ScaffoldMessenger.maybeOf(_rootNavigator.context)
+                ?.removeCurrentSnackBar();
+          }
           break;
         }
       }

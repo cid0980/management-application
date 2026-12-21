@@ -37,6 +37,7 @@ import '../../../domain/settings/option_set.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/form_jump.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../widgets/bar_safe_area.dart';
 
 /// ADDING A PRODUCT
 ///
@@ -559,7 +560,7 @@ class _ProductFormState extends State<ProductForm>
           if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
         ],
       ),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: BarSafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: FilledButton(onPressed: _save, child: Text(context.l10n.save)),

@@ -172,6 +172,8 @@ Future<bool> confirmSheet(
         actions: [
           TextButton(
             key: const Key('confirm-no'),
+            // Plain words, no line round them (owner, 2026-12-19).
+            style: TextButton.styleFrom(side: BorderSide.none),
             onPressed: () => Navigator.of(sheet).pop(false),
             child: Text(no),
           ),

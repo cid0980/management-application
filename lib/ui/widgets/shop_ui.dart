@@ -14,6 +14,7 @@ import '../theme/green_white.dart';
 import 'fact_icons.dart';
 import '../theme/form_look.dart';
 import '../theme/label_above_border.dart' show boxIcon;
+import 'field_help.dart' show HelpAbove;
 
 /// THE SHOP'S BUILDING BLOCKS
 ///
@@ -1498,10 +1499,20 @@ class RequiredMark extends StatelessWidget {
 ///
 /// The words stay a Text of their own, so a field is still found by them.
 class FieldLabel extends StatelessWidget {
-  const FieldLabel(this.text, {super.key, this.required = false, this.mark});
+  const FieldLabel(
+    this.text, {
+    super.key,
+    this.required = false,
+    this.mark,
+    this.lift = false,
+  });
 
   final String text;
   final bool required;
+
+  /// Stands clear of the box under it (Buy phone; owner, 2026-12-19). Always
+  /// so inside a [HelpAbove].
+  final bool lift;
 
   /// Something small after the name ("Measured").
   final Widget? mark;
@@ -1524,7 +1535,23 @@ class FieldLabel extends StatelessWidget {
       // The boards start the name at the box's left edge, not at the typed
       // words' (owner, 2026-12-14). Drawn at 3/4 size, so 15 on screen is
       // 20 here.
-      return Transform.translate(offset: const Offset(-20, 0), child: label);
+      final marked = context.findAncestorWidgetOfExactType<HelpAbove>() != null;
+      final named = !marked
+          ? label
+          // Its (i) sits at the end of this line: a long name stops short.
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(end: 36),
+              child: DefaultTextStyle.merge(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                child: label,
+              ),
+            );
+      // 8 here is 6 on screen.
+      return Transform.translate(
+        offset: Offset(-20, lift || marked ? -8 : 0),
+        child: named,
+      );
     }
     return DefaultTextStyle.merge(
       style: const TextStyle(

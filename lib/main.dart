@@ -108,7 +108,7 @@ void main() async {
   // Only in the practice web build: Flutter paints the page as one picture,
   // so the preview's picker could only select all of it. With semantics on,
   // each row and button is an element of its own.
-  if (const bool.fromEnvironment('SAMPLE_HOME')) {
+  if (kIsWeb && const bool.fromEnvironment('SAMPLE_HOME')) {
     SemanticsBinding.instance.ensureSemantics();
   }
   // One upright view: the app never turns sideways (owner's call, 2026-12-09).
@@ -122,6 +122,11 @@ void main() async {
     ),
   );
   try {
+    // The try-out app on a phone, with sample records: no sign-in, and no way
+    // to the shop's real ones. No other build sets it.
+    if (const bool.fromEnvironment('NO_SERVER')) {
+      throw 'This try-out app works without the server.';
+    }
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );

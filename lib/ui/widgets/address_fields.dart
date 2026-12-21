@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../domain/common/address.dart';
 import '../../l10n/l10n.dart';
+import 'shop_ui.dart' show FieldLabel;
 
 /// AN ADDRESS THE WAY EVERY APP ASKS FOR IT: LINE, CITY, PINCODE
 ///
@@ -14,6 +15,7 @@ import '../../l10n/l10n.dart';
 /// Keys: `<keyPrefix>-line`, `<keyPrefix>-city`, `<keyPrefix>-pincode`.
 class AddressFields extends StatefulWidget {
   const AddressFields({
+    this.roomy = false,
     super.key,
     required this.controller,
     this.keyPrefix = 'address',
@@ -25,6 +27,9 @@ class AddressFields extends StatefulWidget {
 
   /// Called after the text changed because a box was typed in.
   final VoidCallback? onChanged;
+
+  /// More space between the boxes, and the names clear of them (Buy phone).
+  final bool roomy;
 
   @override
   State<AddressFields> createState() => _AddressFieldsState();
@@ -79,6 +84,10 @@ class _AddressFieldsState extends State<AddressFields> {
     setState(() {});
   }
 
+  InputDecoration _named(String name) => widget.roomy
+      ? InputDecoration(label: FieldLabel(name, lift: true))
+      : InputDecoration(labelText: name);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -93,10 +102,10 @@ class _AddressFieldsState extends State<AddressFields> {
           textInputAction: TextInputAction.next,
           textCapitalization: TextCapitalization.words,
           keyboardType: TextInputType.streetAddress,
-          decoration: InputDecoration(labelText: l10n.addressLineLabel),
+          decoration: _named(l10n.addressLineLabel),
           onChanged: (_) => _typed(),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: widget.roomy ? 24 : 10),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -107,7 +116,7 @@ class _AddressFieldsState extends State<AddressFields> {
                 controller: _city,
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(labelText: l10n.addressCityLabel),
+                decoration: _named(l10n.addressCityLabel),
                 onChanged: (_) => _typed(),
               ),
             ),
@@ -122,8 +131,7 @@ class _AddressFieldsState extends State<AddressFields> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(6),
                 ],
-                decoration: InputDecoration(
-                  labelText: l10n.addressPincodeLabel,
+                decoration: _named(l10n.addressPincodeLabel).copyWith(
                   counterText: '',
                   errorText: pin.isNotEmpty && !isValidPincode(pin)
                       ? l10n.addressPincodeBad

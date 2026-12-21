@@ -1,4 +1,5 @@
 import 'package:solar_icons/solar_icons.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,15 +12,16 @@ import '../../l10n/l10n.dart';
 import '../../l10n/rule_messages.dart';
 import '../../l10n/value_labels.dart';
 import 'field_help.dart';
-import 'input_sheet.dart' show confirmSheet;
+import 'input_sheet.dart' show PickSheet, confirmSheet, showInputSheet;
 import 'shop_ui.dart';
 import '../theme/label_above_border.dart' show boxIcon;
 
 /// AN ID PROOF: WHICH CARD, THEN ITS NUMBER
 ///
 /// Reads and writes ONE text ([controller], "Aadhaar 123456789012"), the way
-/// every record keeps it, but asks for it in two steps: tap the kind of card,
-/// then type its number. The number box takes what that card can have:
+/// every record keeps it, but asks for it in one box (look B, owner,
+/// 2026-12-19): the kind of card at its start, a tap opens the list of them,
+/// and its number beside it. The number box takes what that card can have:
 /// Aadhaar is twelve digits on the number pad and nothing else; PAN is
 /// capital letters and digits; "Other" is free.
 ///
@@ -28,7 +30,8 @@ import '../theme/label_above_border.dart' show boxIcon;
 /// date, parent and address to [onScanned] after the person has checked them.
 /// The number is the dependable part; the rest depends on the card's layout.
 ///
-/// Keys: `<keyPrefix>-type-<kind>` for the kinds, `<keyPrefix>` for the
+/// Keys: `<keyPrefix>-type` opens the kinds, `<keyPrefix>-type-<kind>` for
+/// each of them, `<keyPrefix>` for the
 /// number box, `<keyPrefix>-scan` for the camera button.
 class IdProofField extends StatefulWidget {
   const IdProofField({
@@ -40,6 +43,7 @@ class IdProofField extends StatefulWidget {
     this.readCard,
     this.readCardFromGallery,
     this.savedTo,
+    this.helpInside = true,
   });
 
   final TextEditingController controller;
@@ -51,6 +55,9 @@ class IdProofField extends StatefulWidget {
   /// The checked details of a scanned card (its `type` says which kind). Null:
   /// no camera button.
   final ValueChanged<AadhaarDetails>? onScanned;
+
+  /// False where the form puts the (i) beside its own heading.
+  final bool helpInside;
 
   /// Reads one photo's text; the phone camera unless a test gives its own.
   final Future<String?> Function()? readCard;
@@ -115,6 +122,89 @@ class _IdProofFieldState extends State<IdProofField> {
     _write();
   }
 
+  /// The kinds of card, from the bottom. The ticked one tapped again clears
+  /// it, as tapping a picked pill did.
+  Future<void> _askType() async {
+    final l10n = context.l10n;
+    final picked = await showInputSheet<String>(
+      context: context,
+      builder: (sheet) => PickSheet(
+        title: Text(l10n.idTypeLabel),
+        children: [
+          for (final t in kIdTypes)
+            ListTile(
+              key: Key('${widget.keyPrefix}-type-$t'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+              title: Text(shopValue(sheet, t)),
+              selected: t == _type,
+              trailing: t == _type
+                  ? const Icon(SolarIconsOutline.checkCircle, size: 22)
+                  : null,
+              onTap: () => Navigator.of(sheet).pop(t),
+            ),
+        ],
+      ),
+    );
+    if (picked != null && mounted) _pickType(picked);
+  }
+
+  /// The kind of card at the start of the number box.
+  Widget _kind(BuildContext context, double width) {
+    final scheme = Theme.of(context).colorScheme;
+    // Short words here, so a whole licence number fits beside them; the
+    // list has the full names.
+    final name = switch (_type) {
+      '' => context.l10n.idTypeShort,
+      'Driving License' => context.l10n.idLicenceShort,
+      final t => shopValue(context, t),
+    };
+    return Semantics(
+      button: true,
+      label: context.l10n.idTypeLabel,
+      child: InkWell(
+        key: Key('${widget.keyPrefix}-type'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: _askType,
+        child: ConstrainedBox(
+          // The number keeps the bigger half of the box.
+          constraints: BoxConstraints(maxWidth: width * 0.42, minHeight: 46),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 14, right: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  SolarIconsOutline.altArrowDown,
+                  size: 16,
+                  color: scheme.onSurface,
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 1,
+                  height: 24,
+                  child: ColoredBox(color: scheme.outlineVariant),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   String _cardName(String type) {
     final l10n = context.l10n;
     return switch (type) {
@@ -134,6 +224,10 @@ class _IdProofFieldState extends State<IdProofField> {
     final read = widget.readCard ?? readTextWithCamera;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    if (widget.readCard == null && !canReadText) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.idScanPhoneOnly)));
+      return;
+    }
     final type = _type;
     final front = await _askAndRead(
       l10n.idScanFrontOf(_cardName(type)),
@@ -242,56 +336,80 @@ class _IdProofFieldState extends State<IdProofField> {
     final canScan =
         widget.onScanned != null &&
         idCanBeRead(_type) &&
-        (widget.readCard != null || canReadText);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // The boards' small bold name, like every other field's.
-        FieldLabel(l10n.idTypeLabel),
-        const SizedBox(height: 6),
-        ChoiceRow<String>(
-          values: kIdTypes,
-          selected: _type.isEmpty ? null : _type,
-          labelOf: (t) => shopValue(context, t),
-          keyOf: (t) => Key('$k-type-$t'),
-          onPicked: _pickType,
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          key: Key(k),
-          controller: _number,
-          textInputAction: TextInputAction.next,
-          keyboardType: numeric ? TextInputType.number : TextInputType.text,
-          textCapitalization: _type == kPan || _type == 'Voter ID'
-              ? TextCapitalization.characters
-              : TextCapitalization.none,
-          inputFormatters: [
-            if (numeric) FilteringTextInputFormatter.digitsOnly,
-            _IdFormatter(() => _type),
-          ],
-          maxLength: idMaxLength(_type),
-          onChanged: (_) {
-            setState(() => _touched = true);
-            _write();
-          },
-          decoration: InputDecoration(
-            label: FieldLabel(l10n.idNumberLabel),
-            errorText: shownError,
-            suffixIcon: boxIcon(
-              HelpButton(title: l10n.idNumberLabel, body: l10n.helpIdNumber),
+        // The preview on a computer cannot read a card; the icon is there so
+        // the form looks as it does on the phone, and a tap says why.
+        (widget.readCard != null || canReadText || kIsWeb);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: Key(k),
+              controller: _number,
+              textInputAction: TextInputAction.next,
+              keyboardType: numeric ? TextInputType.number : TextInputType.text,
+              textCapitalization: _type == kPan || _type == 'Voter ID'
+                  ? TextCapitalization.characters
+                  : TextCapitalization.none,
+              inputFormatters: [
+                if (numeric) FilteringTextInputFormatter.digitsOnly,
+                _IdFormatter(() => _type),
+              ],
+              maxLength: idMaxLength(_type),
+              onChanged: (_) {
+                setState(() => _touched = true);
+                _write();
+              },
+              decoration: InputDecoration(
+                label: FieldLabel(l10n.idNumberLabel, lift: !widget.helpInside),
+                prefixIconConstraints: const BoxConstraints(minHeight: 48),
+                prefixIcon: boxIcon(_kind(context, width)),
+                errorText: shownError,
+                suffixIcon: !canScan && !widget.helpInside
+                    ? null
+                    : boxIcon(
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (canScan)
+                              IconButton(
+                                key: Key('$k-scan'),
+                                tooltip: l10n.idScanButton,
+                                constraints: const BoxConstraints.tightFor(
+                                  width: 36,
+                                  height: 36,
+                                ),
+                                padding: EdgeInsets.zero,
+                                style: IconButton.styleFrom(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                icon: Icon(
+                                  SolarIconsOutline.scanner_2,
+                                  size: 22,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
+                                ),
+                                onPressed: _scan,
+                              ),
+                            if (widget.helpInside)
+                              HelpButton(
+                                title: l10n.idNumberLabel,
+                                body: l10n.helpIdNumber,
+                              ),
+                            const SizedBox(width: 6),
+                          ],
+                        ),
+                      ),
+              ),
             ),
-          ),
-        ),
-        if (canScan) ...[
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            key: Key('$k-scan'),
-            onPressed: _scan,
-            icon: const Icon(SolarIconsOutline.scanner_2),
-            label: Text(l10n.idScanButton),
-          ),
-        ],
-      ],
+          ],
+        );
+      },
     );
   }
 }
@@ -407,12 +525,17 @@ class _ScanReviewState extends State<_ScanReview> {
         if (!didPop) _askToLeave();
       },
       child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
           children: [
-            Text(l10n.idScanTitle, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              l10n.idScanTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 4),
             Text(l10n.idScanHint),
             if (widget.savedTo != null) ...[

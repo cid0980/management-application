@@ -22,6 +22,7 @@ import '../../widgets/input_sheet.dart';
 import '../../../domain/common/form_draft.dart';
 import '../../widgets/date_sheet.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../widgets/bar_safe_area.dart';
 
 /// Open the add / edit task form over the whole screen, bottom bar included.
 Future<void> openTaskSheet(BuildContext context, {ShopTask? editing}) async {
@@ -394,7 +395,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
             ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: BarSafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: SizedBox(

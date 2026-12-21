@@ -30,6 +30,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/margins.dart';
 import 'service_detail_screen.dart' show OutsidePersonRow;
+import '../../widgets/bar_safe_area.dart';
 
 /// Opens the hand-over page for [orderId] over the whole app.
 ///
@@ -816,7 +817,7 @@ class _HandOverPageState extends State<HandOverPage>
           ],
         ],
       ),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: BarSafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: SizedBox(

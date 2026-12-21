@@ -2752,13 +2752,19 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idTypeLabel => 'அடையாள வகை';
 
   @override
+  String get idTypeShort => 'அட்டை வகை';
+
+  @override
+  String get idLicenceShort => 'உரிமம்';
+
+  @override
   String get idNumberLabel => 'அடையாள எண்';
 
   @override
   String get fieldAltPhone => 'மற்றொரு தொலைபேசி எண் (விருப்பம்)';
 
   @override
-  String get sellerPicked => 'உங்கள் வாடிக்கையாளர்களிலிருந்து';
+  String get sellerPicked => 'உங்கள் வாடிக்கையாளர்';
 
   @override
   String get changeSeller => 'மாற்று';
@@ -7884,6 +7890,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get addressPincodeBad => 'அஞ்சல் குறியீடு 6 இலக்கம்';
 
   @override
+  String get idScanPhoneOnly =>
+      'அட்டையைப் படிப்பது ஃபோனில் மட்டுமே வேலை செய்யும்';
+
+  @override
   String get idScanButton => 'கேமராவால் கார்டைப் படிக்கவும்';
 
   @override
@@ -9481,7 +9491,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'நிரந்தரமாக நீக்கு என்பதைத் தட்டி, உறுதிசெய்ய உங்கள் Google கணக்கைத் தேர்வுசெய்யவும்.';
 
   @override
-  String get wizIdDetails => 'அடையாள விவரங்கள் (விருப்பம்)';
+  String get wizIdDetails => 'விற்பவரின் அடையாள அட்டை (விருப்பம்)';
 
   @override
   String get wizMoreMoney => 'மேலும்: பழுது செலவு, மற்ற செலவு';
@@ -10111,18 +10121,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get repNoDrafts => 'வரைவுகள் இல்லை';
 
   @override
-  String get repKeepDraftQ => 'இந்த ரிப்பேரைப் பிறகு முடிக்கவா?';
-
-  @override
-  String get repKeepDraftBody =>
-      'வரைவு ரிப்பேர்கள் பக்கத்தில், இந்த போனில் மட்டும் இருக்கும்.';
-
-  @override
   String get tourRepairDraftT => 'பிறகு முடிக்க';
 
   @override
   String get tourRepairDraftB =>
-      'வேலை இருக்கா? இங்கே மூடி, வரைவாக வை என்பதைத் தட்டவும். எத்தனை வரைவுகளும் ரிப்பேர்கள் பக்கத்தில் ஒரே வரியில் இருக்கும்.';
+      'வேலை இருக்கா? இங்கே மூடி, வெளியேறு என்பதைத் தட்டவும். அது வரைவாக வைக்கப்படும். எத்தனை வரைவுகளும் ரிப்பேர்கள் பக்கத்தில் ஒரே வரியில் இருக்கும்.';
 
   @override
   String repDraftsCount(int count) {
@@ -10359,13 +10362,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'வரைவாக வைக்கப்பட்டது. மொபைல்கள் பக்கத்தில் உள்ளது.';
 
   @override
-  String get buyKeepDraftQ => 'இந்த வாங்குதலைப் பிறகு முடிக்கவா?';
-
-  @override
-  String get buyKeepDraftBody =>
-      'வரைவு மொபைல்கள் பக்கத்தில் காத்திருக்கும், இந்தப் போனில் மட்டும்.';
-
-  @override
   String get tourBuyWorksT => 'போன் வேலை செய்கிறதா?';
 
   @override
@@ -10373,11 +10369,21 @@ class AppLocalizationsTa extends AppLocalizations {
       'வேலை செய்கிறது என்றால் ஒரு குறியீடு வரும்: அதை லேப்டாப்பில் எழுதுங்கள், நீங்கள் தொடரும்போது போனின் விவரங்களும் பூட்டுகளும் படிக்கப்படும். போன் பூட்டப்பட்டிருந்தால் பணம் கொடுக்கும் முன் சிவப்பு எச்சரிக்கை வரும். டிஸ்ப்ளே இல்லை அல்லது டெட் என்றால் குறைவாகவே கேட்கும்: IMEI வேண்டாம், மாடல் தெரியவில்லை என்று சொல்லலாம்.';
 
   @override
+  String get draftThrowTitle => 'இந்த வரைவைக் கைவிடவா?';
+
+  @override
+  String get draftThrowBody =>
+      'இது இந்தப் போனிலிருந்து நீக்கப்படும். திரும்பப் பெற முடியாது.';
+
+  @override
+  String get draftThrowNo => 'வைத்திரு';
+
+  @override
   String get tourBuyDraftT => 'பிறகு முடிக்க';
 
   @override
   String get tourBuyDraftB =>
-      'வேலையாக உள்ளதா? இங்கே மூடி, வரைவாக வை என்பதைத் தட்டுங்கள். வரைவுகள் மொபைல்கள் பக்கத்தில் ஒரே வரியில் காத்திருக்கும், எத்தனை வேண்டுமானாலும்.';
+      'வேலையாக உள்ளதா? இங்கே மூடி, வெளியேறு என்பதைத் தட்டுங்கள். அது வரைவாக வைக்கப்படும். வரைவுகள் மொபைல்கள் பக்கத்தில் ஒரே வரியில் காத்திருக்கும், எத்தனை வேண்டுமானாலும்.';
 
   @override
   String lockTwo(String first, String second) {
@@ -10418,7 +10424,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get customerIdPhotosTitle => 'அடையாள அட்டை படங்கள்';
 
   @override
-  String get customerIdPhotosNote => 'அவர்களின் ஆதார் அல்லது பிற அடையாள அட்டைகளின் படங்கள். கேலரியிலிருந்து பலவற்றை ஒரே நேரத்தில் தேர்வு செய்யலாம், அல்லது கேமராவைப் பயன்படுத்தலாம்.';
+  String get customerIdPhotosNote =>
+      'அவர்களின் ஆதார் அல்லது பிற அடையாள அட்டைகளின் படங்கள். கேலரியிலிருந்து பலவற்றை ஒரே நேரத்தில் தேர்வு செய்யலாம், அல்லது கேமராவைப் பயன்படுத்தலாம்.';
 
   @override
   String customerOwesTotal(String amount) {
@@ -10451,7 +10458,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get areaSupplierPurchases => 'சப்ளையர் கொள்முதல்கள்';
 
   @override
-  String get idDetailsAddLine => 'அட்டையில் உள்ள விவரத்தை தட்டச்சு செய்யவும் (ஒரு வரிக்கு ஒன்று)';
+  String get idDetailsAddLine =>
+      'அட்டையில் உள்ள விவரத்தை தட்டச்சு செய்யவும் (ஒரு வரிக்கு ஒன்று)';
 
   @override
   String technicianOutside(String name) {
@@ -10497,10 +10505,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get reportProfitExpenses => 'கழித்த செலவுகள்';
 
   @override
-  String get reportProfitNote => 'வசூலித்ததிலிருந்து அதன் செலவைக் கழித்து, பிறகு செலவுகளைக் கழித்தது. வாங்கிய போன்களும் சப்ளையர் பில்களும் அந்த போன் அல்லது பொருள் விற்கும்போது கணக்கில் வரும்.';
+  String get reportProfitNote =>
+      'வசூலித்ததிலிருந்து அதன் செலவைக் கழித்து, பிறகு செலவுகளைக் கழித்தது. வாங்கிய போன்களும் சப்ளையர் பில்களும் அந்த போன் அல்லது பொருள் விற்கும்போது கணக்கில் வரும்.';
 
   @override
-  String get reportProfitEstimate => 'சில பழைய பில்களில் அடக்க விலை சேமிக்கப்படவில்லை, அதனால் இன்றைய அடக்க விலை பயன்படுத்தப்பட்டது.';
+  String get reportProfitEstimate =>
+      'சில பழைய பில்களில் அடக்க விலை சேமிக்கப்படவில்லை, அதனால் இன்றைய அடக்க விலை பயன்படுத்தப்பட்டது.';
 
   @override
   String staffOpenRepairs(String count) {
@@ -10511,16 +10521,20 @@ class AppLocalizationsTa extends AppLocalizations {
   String get billsWalkIn => 'பெயரில்லா வாடிக்கையாளர்';
 
   @override
-  String get billsWalkInHint => 'வாடிக்கையாளர் இல்லை. முழுதும் பணம் கட்டிய, போன் அல்லது IMEI இல்லாத பில்லுக்கு மட்டும்.';
+  String get billsWalkInHint =>
+      'வாடிக்கையாளர் இல்லை. முழுதும் பணம் கட்டிய, போன் அல்லது IMEI இல்லாத பில்லுக்கு மட்டும்.';
 
   @override
-  String get billsWalkInOwed => 'இன்னும் பாக்கி உள்ளது. முழுத் தொகையையும் வாங்குங்கள், அல்லது ஒரு வாடிக்கையாளரைத் தேர்வுசெய்யுங்கள்.';
+  String get billsWalkInOwed =>
+      'இன்னும் பாக்கி உள்ளது. முழுத் தொகையையும் வாங்குங்கள், அல்லது ஒரு வாடிக்கையாளரைத் தேர்வுசெய்யுங்கள்.';
 
   @override
-  String get billsWalkInPhone => 'போன் அல்லது IMEI உள்ள பில்லுக்கு வாடிக்கையாளர் தேவை.';
+  String get billsWalkInPhone =>
+      'போன் அல்லது IMEI உள்ள பில்லுக்கு வாடிக்கையாளர் தேவை.';
 
   @override
-  String get billsWalkInWallet => 'வாலட்டிலிருந்து பணம் எடுக்க வாடிக்கையாளர் தேவை.';
+  String get billsWalkInWallet =>
+      'வாலட்டிலிருந்து பணம் எடுக்க வாடிக்கையாளர் தேவை.';
 
   @override
   String get billsWalkInFinanced => 'ஃபைனான்ஸ் பில்லுக்கு வாடிக்கையாளர் தேவை.';
@@ -10535,10 +10549,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get billsDoneThanks => 'வாட்ஸ்அப்பில் நன்றி சொல்';
 
   @override
-  String get billsCollectOldestFirst => 'பழைய பில்களும் பழுதுபார்ப்புகளும் முதலில் கட்டப்படும்';
+  String get billsCollectOldestFirst =>
+      'பழைய பில்களும் பழுதுபார்ப்புகளும் முதலில் கட்டப்படும்';
 
   @override
-  String get billsCollectTooMuch => 'இது அவர்கள் கொடுக்க வேண்டியதை விட அதிகம். கூடுதல் தொகையை அவர்களின் வாலட்டில் சேருங்கள்.';
+  String get billsCollectTooMuch =>
+      'இது அவர்கள் கொடுக்க வேண்டியதை விட அதிகம். கூடுதல் தொகையை அவர்களின் வாலட்டில் சேருங்கள்.';
 
   @override
   String get billsDueBills => 'பில்கள்';
@@ -10556,10 +10572,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navDialExpense => 'செலவு';
 
   @override
-  String get navStartNew => 'புதிய விற்பனை, பழுது, போன் வாங்குதல், விசாரணை அல்லது செலவு';
+  String get navStartNew =>
+      'புதிய விற்பனை, பழுது, போன் வாங்குதல், விசாரணை அல்லது செலவு';
 
   @override
-  String get navTourActionsBody => 'கவுண்டரின் வேலைகள்: புதிய விற்பனை, புதிய பழுதுபார்ப்பு, போன் வாங்குதல், விசாரணையைக் குறித்தல், செலவைக் குறித்தல். ஒவ்வொன்றின் பெயரும் அதன் அருகில் தெரியும்.';
+  String get navTourActionsBody =>
+      'கவுண்டரின் வேலைகள்: புதிய விற்பனை, புதிய பழுதுபார்ப்பு, போன் வாங்குதல், விசாரணையைக் குறித்தல், செலவைக் குறித்தல். ஒவ்வொன்றின் பெயரும் அதன் அருகில் தெரியும்.';
 
   @override
   String get navNewEnquiry => 'புதிய விசாரணை';
@@ -10571,7 +10589,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navNewCustomer => 'புதிய வாடிக்கையாளர்';
 
   @override
-  String get phonesIdFromCustomer => 'அடையாள அட்டை படங்கள் அவர்களின் வாடிக்கையாளர் பதிவிலிருந்து';
+  String get phonesIdFromCustomer =>
+      'அடையாள அட்டை படங்கள் அவர்களின் வாடிக்கையாளர் பதிவிலிருந்து';
 
   @override
   String get repairsAfterSaveWhatsApp => 'வாடிக்கையாளருக்கு WhatsApp அனுப்பு';
@@ -10591,7 +10610,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get repairsHandOverOffline => 'இணையம் இல்லை. முழுத் தொகையையும் பெற இணையம் தேவை. இப்போது ஒரு பகுதியைப் பெற்று மீதியை நிலுவையாக விடலாம்; போன் மீண்டும் இணையத்தில் வந்ததும் அது அனுப்பப்படும்.';
+  String get repairsHandOverOffline =>
+      'இணையம் இல்லை. முழுத் தொகையையும் பெற இணையம் தேவை. இப்போது ஒரு பகுதியைப் பெற்று மீதியை நிலுவையாக விடலாம்; போன் மீண்டும் இணையத்தில் வந்ததும் அது அனுப்பப்படும்.';
 
   @override
   String get repairsSearchOlder => 'பழைய வேலைகளில் தேடு';
@@ -10623,4 +10643,34 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get faultsFindInList => 'தேட தட்டச்சு செய்யவும்';
+
+  @override
+  String get checkThePhone => 'போனைச் சோதிக்கவும்';
+
+  @override
+  String get allFine => 'எல்லாம் சரி';
+
+  @override
+  String toCheckCount(int n) {
+    return '$n சோதிக்க வேண்டும்';
+  }
+
+  @override
+  String notWorkingCount(int n) {
+    return '$n வேலை செய்யவில்லை';
+  }
+
+  @override
+  String get buyWhatPaid => 'எவ்வளவு கொடுத்தீர்கள்?';
+
+  @override
+  String get buyWhatSell => 'எவ்வளவுக்கு விற்பீர்கள்?';
+
+  @override
+  String get walkInSeller => 'இல்லை, நேரில் வந்த விற்பனையாளர்';
+
+  @override
+  String photoNOfM(int n, int total) {
+    return 'புகைப்படம் $n / $total';
+  }
 }

@@ -53,15 +53,39 @@ Future<TextEditingController> _pump(
   return c;
 }
 
+/// The kind of card, the way a person picks it: the start of the box, then
+/// the list.
+Future<void> _type(WidgetTester tester, String type) async {
+  final kind = find.byKey(const Key('idp-type'));
+  await tester.ensureVisible(kind);
+  await tester.tap(kind);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key('idp-type-$type')));
+  await tester.pumpAndSettle();
+}
+
 TextField _box(WidgetTester tester) =>
     tester.widget<TextField>(find.byKey(const Key('idp')));
 
 void main() {
+  testWidgets('the kind is at the start of the number box; picked again, it '
+      'is cleared and the number stays', (tester) async {
+    final c = await _pump(tester);
+    expect(find.text('ID type'), findsOneWidget);
+    await _type(tester, 'PAN');
+    expect(find.text('PAN'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('idp')), 'ABCDE1234F');
+    expect(c.text, 'PAN ABCDE1234F');
+    await _type(tester, 'PAN');
+    expect(find.text('ID type'), findsOneWidget);
+    expect(c.text, 'ABCDE1234F');
+  });
+
   testWidgets('Aadhaar: number pad, digits only, twelve at most', (
     tester,
   ) async {
     await _pump(tester);
-    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+    await _type(tester, 'Aadhaar');
     await tester.pumpAndSettle();
     expect(_box(tester).keyboardType, TextInputType.number);
 
@@ -75,7 +99,7 @@ void main() {
     tester,
   ) async {
     final c = await _pump(tester);
-    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+    await _type(tester, 'Aadhaar');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('idp')), '12345');
     await tester.pumpAndSettle();
@@ -90,7 +114,7 @@ void main() {
     tester,
   ) async {
     final c = await _pump(tester);
-    await tester.tap(find.byKey(const Key('idp-type-PAN')));
+    await _type(tester, 'PAN');
     await tester.pumpAndSettle();
     expect(_box(tester).keyboardType, TextInputType.text);
     await tester.enterText(find.byKey(const Key('idp')), 'abcde1234f');
@@ -126,7 +150,7 @@ void main() {
       readCard: () async => reads++ == 0 ? _front : _back,
       onScanned: (d) => got = d,
     );
-    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+    await _type(tester, 'Aadhaar');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('idp-scan')));
     await tester.pumpAndSettle();
@@ -155,9 +179,7 @@ void main() {
     expect(got!.toText(), contains('Date of birth: 12/05/1990'));
   });
 
-  testWidgets('a card photo can be read from the gallery too', (
-    tester,
-  ) async {
+  testWidgets('a card photo can be read from the gallery too', (tester) async {
     var camera = 0;
     var gallery = 0;
     AadhaarDetails? got;
@@ -173,8 +195,7 @@ void main() {
       },
       onScanned: (d) => got = d,
     );
-    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
-    await tester.pumpAndSettle();
+    await _type(tester, 'Aadhaar');
     await tester.tap(find.byKey(const Key('idp-scan')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('idp-scan-gallery'))); // front
@@ -199,7 +220,7 @@ void main() {
       readCard: () async => '~~ ##',
       onScanned: (d) => got = d,
     );
-    await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+    await _type(tester, 'Aadhaar');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('idp-scan')));
     await tester.pumpAndSettle();
@@ -218,8 +239,7 @@ void main() {
       String type, {
       int photos = 2,
     }) async {
-      await tester.ensureVisible(find.byKey(Key('idp-type-$type')));
-      await tester.tap(find.byKey(Key('idp-type-$type')));
+      await _type(tester, type);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('idp-scan')));
       await tester.pumpAndSettle();
@@ -289,8 +309,7 @@ void main() {
         readCard: () async => 'ABC1234567\nElector\'s Name : Ramesh Kumar',
         onScanned: (_) {},
       );
-      await tester.ensureVisible(find.byKey(const Key('idp-type-Voter ID')));
-      await tester.tap(find.byKey(const Key('idp-type-Voter ID')));
+      await _type(tester, 'Voter ID');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('idp-scan')));
       await tester.pumpAndSettle();
@@ -302,8 +321,7 @@ void main() {
 
     testWidgets('Other has no camera button', (tester) async {
       await _pump(tester, readCard: () async => '', onScanned: (_) {});
-      await tester.ensureVisible(find.byKey(const Key('idp-type-Other')));
-      await tester.tap(find.byKey(const Key('idp-type-Other')));
+      await _type(tester, 'Other');
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('idp-scan')), findsNothing);
     });
@@ -335,7 +353,7 @@ void main() {
         onScanned: onScanned,
         savedTo: 'Saved on the seller record',
       );
-      await tester.tap(find.byKey(const Key('idp-type-Aadhaar')));
+      await _type(tester, 'Aadhaar');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('idp-scan')));
       await tester.pumpAndSettle();

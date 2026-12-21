@@ -143,6 +143,14 @@ void main() {
       expect(alerts.any, isTrue);
     });
 
+    test('a job late today is late, not also due today', () {
+      final alerts = serviceAlerts([
+        _o('late_today', expected: _now.subtract(const Duration(hours: 1))),
+      ], now: _now);
+      expect(alerts.overdue.map((o) => o.id), ['late_today']);
+      expect(alerts.dueToday, isEmpty);
+    });
+
     test('a quiet shop has no alerts', () {
       final alerts = serviceAlerts([
         _o('later', expected: DateTime(2026, 3, 10)),

@@ -1,0 +1,449 @@
+# Shop Manager: everything the app does
+
+Last updated: 19 December 2026.
+
+This one file lists every feature we added, what changed lately, what is not
+finished, and the bugs we know about. It is written in simple English.
+
+**Keep it up to date:** when a feature is added, changed or fixed, change it
+here in the same commit.
+
+## What is in this file
+
+1. [What the app is](#1-what-the-app-is)
+2. [Who can see what](#2-who-can-see-what)
+3. [Features, page by page](#3-features-page-by-page)
+4. [Things that work on every page](#4-things-that-work-on-every-page)
+5. [Newest changes (not on GitHub yet)](#5-newest-changes-not-on-github-yet)
+6. [When each big thing was added](#6-when-each-big-thing-was-added)
+7. [Not finished](#7-not-finished)
+8. [Bugs we know about](#8-bugs-we-know-about)
+9. [Other documents](#9-other-documents)
+
+---
+
+## 1. What the app is
+
+An app to run a mobile phone shop: buy and sell used phones, take in repairs,
+make bills, keep stock, and see the money.
+
+- It works in **English, Tamil and Hindi**. The shop picks the language.
+- **Many shops** can use it. One shop can never see another shop's data.
+- It keeps working when the **internet is off**. Work is saved on the phone
+  and sent when the internet is back. Only some things need internet, like
+  staff invites.
+
+## 2. Who can see what
+
+There are two kinds of people: **Admin** (the owner) and **Staff**.
+
+| Page | Who |
+|---|---|
+| Home, Mobiles, Repairs, Sales | Everyone |
+| Customers, Products, Enquiries, Due payments, Expenses, Scanner, Labels | Everyone |
+| Attendance | Everyone, when the shop has turned it on |
+| My Tasks, Label printer | Staff |
+| Reports, Suppliers, Outside labour, Owed to sellers | Admin only |
+| Staff, Ratings, Tasks, Settings, Import contacts | Admin only |
+
+The owner can choose if staff see cost prices and profit. It is off at first.
+
+---
+
+## 3. Features, page by page
+
+### Sign in and shop setup
+
+- Sign in with email and password, or with Google.
+- "Forgotten password" and show / hide password.
+- The first person to sign up makes the shop and is its owner.
+- The owner invites staff by email. They join when they sign in.
+- Delete my account, inside the app.
+
+### Home
+
+- Today's sales in a black box. The numbers count up on each visit.
+- An eye button hides the amounts.
+- Repairs that are late or due today.
+- Phones ready for pickup, and customers to call back today.
+- Swipe a customer right to **call**, left for **WhatsApp**.
+- Open enquiries, low stock, money customers owe, and for the owner, money
+  owed to sellers and suppliers.
+- **Search everything** from Home: customers, phones, repairs, bills. The
+  results show under the box.
+- A scan button in the search box.
+- The round **+** button: New sale, New repair, Buy phone, New enquiry.
+- "Get your shop ready": a list of first steps for a new owner.
+
+### Mobiles (used phones)
+
+- A list with photo, grade, price, profit and battery health.
+- Tabs for In stock, Sold and All.
+
+**Buy phone** has 6 steps: Seller, Phone, Condition, Money, Photos, Sign.
+
+- **First question:** does the phone work, is the display gone, or is it dead?
+  A dead phone needs no IMEI.
+- **Check with the laptop:** a laptop reads the phone's locks, IMEI, model,
+  storage and battery while you fill in the form. It warns about a locked
+  phone.
+- **Seller:** find a saved customer by name or number, or add a new one.
+- **Seller's ID:** Aadhaar, PAN, voter ID or licence. The phone can read the
+  card with its camera. Photos of both sides and of the seller.
+- **IMEI:** scan it, read it from the screen, or type it. The app finds the
+  model from the IMEI.
+- **Condition:** a checklist. The grade comes from it.
+- **Money:** price, paid now, pay the rest later, repairs and other costs.
+  It shows the profit, and what the same model was bought and sold for before.
+- **Sign:** the seller reads the declaration and signs on the screen.
+- **Several drafts:** leave a form half done and finish it later.
+- **Buy another** phone from the same seller in one go.
+
+**After buying:**
+
+- Sell the phone from its own page. That makes a bill.
+- Send a stock phone to repair. The repair's cost is added to the phone.
+- Take back a sold phone, with all or part of the money returned.
+- Mark a phone as sold elsewhere, with how it was paid.
+- Buy a repair customer's phone into stock, after the repair is closed. The
+  seller's ID is needed for this.
+
+### Repairs
+
+**Take in a repair** has 3 steps: customer and phone, lock and problems, money
+and dates.
+
+- Asks first if the phone works, has no display, or is dead.
+- The laptop check works here too.
+- Pick the problems from a list, and add your own.
+- Save the PIN or draw the pattern lock.
+- Photos, and what was left with the phone.
+- Estimate, advance paid, and the day it is promised.
+- Pick the technician.
+- Several phones from one customer in one visit.
+- **Repeat repair:** see a customer's old repairs, and fill in the same phone
+  again.
+- Several drafts.
+
+**On the repair's page:**
+
+- A track shows where the repair is now, with one button for the next step.
+- Use a part from stock on the repair. The stock goes down.
+- Write down work done outside the shop, who did it, and what was paid.
+- Message the customer on WhatsApp when it is ready.
+- The shop's repair warranty is printed on the bill.
+
+**Give the phone back:**
+
+- A checklist must be done first. Tick all and Untick all are there.
+- A discount, with the reason and who gave it.
+- Pay from the customer's wallet, in part or in full.
+- Give it back with some money still owed, and collect it later.
+- Give it back unrepaired: return the advance, or keep some as a fee.
+
+### Sales
+
+**New sale** has 2 steps: Bill and Payment.
+
+- Sell a phone from stock, a product, or anything else you type.
+- Scan to add an item.
+- A discount on one item or the whole bill, in rupees or percent.
+- Pay by Cash, UPI, Card or Split.
+- Finance: Bajaj Finance, IDFC Finance, Samsung Finance, Poonawalla, TVS
+  Credit.
+- Pay from the customer's wallet, and earn points.
+- GST, with IGST for a customer in another state.
+- Keep a bill as a draft.
+- Cancel a bill. Stock goes back, and the money goes back the way it was paid.
+- Send a thank-you on WhatsApp.
+- It asks before saving a bill with nothing paid.
+
+### Customers
+
+- A list with search. The same number cannot be saved twice.
+- A customer's page shows their repairs, bills, enquiries, ID and wallet.
+- Add or take off wallet credit, with a reason.
+- Import contacts from the phone, or from a CSV or VCF file.
+
+### Products (parts and accessories)
+
+- Stock goes down with each sale or repair, and every change is listed.
+- A low stock warning for each product.
+- Which phone models a product fits.
+- Send the order list to the supplier on WhatsApp.
+
+### Enquiries
+
+- Write down what a customer asked for: model, budget, and when to call back.
+- Turn an enquiry into a repair in one tap.
+
+### Money
+
+- **Due payments:** what customers owe. Collect it in parts.
+- **Owed to sellers:** what is left to pay for phones we bought.
+- **Suppliers:** a page for each one, with what we bought, paid and owe.
+- **Outside labour:** what each outside worker earned, got paid and is still
+  owed. Pay one job or all.
+- **Expenses:** write down money going out. The amount box has a calculator.
+- **Reports:** every rupee in and out, how it was paid, what sold, and what is
+  not settled. Share it as a PDF, or export bills, repairs or stock as a
+  spreadsheet.
+
+### Staff
+
+- **Staff page:** invite people, set their role, pay and work hours.
+- **Attendance:** punch in and out at the shop, checked by location. Staff can
+  ask to fix a missed punch, and the owner says yes or no.
+- **Month calendar:** a tick for present, a cross for absent, and an empty day
+  for leave.
+- **Salary:** monthly, daily or hourly pay, with overtime, late rules,
+  advances, bonus and deductions. Save the month, mark it paid, and print a
+  pay slip.
+- **Tasks:** the owner gives a task, and staff see only their own.
+- **Ratings:** a customer rates a repair on this phone or from a link. Each
+  rating counts for the technician who did the job.
+
+### Labels and scanning
+
+- **Scan** opens a full-screen camera at once, with torch, zoom, a photo from
+  the gallery, and a box to type the number.
+- **Sticker editor:** a design each for products, used phones and repairs. Add
+  text, barcode, QR code, lines, boxes and the shop's logo.
+- **Label printers:** Bluetooth printers, including Seznik PSF-20, Seznik Josh
+  and NIIMBOT B1.
+- **One printer, several phones (19 Dec):** a phone keeps the printer for 15
+  seconds after its last label, then lets it go, and at once when the app is
+  put away. A phone that finds the printer busy keeps trying for about 20
+  seconds, then says another phone may be using it.
+- A list of all labels made, with print again.
+
+### Printing
+
+- Bill, job card, final repair bill, seller's declaration and pay slip.
+- Several designs to pick from, with the shop's logo, timings and terms.
+- Full-screen preview with zoom before printing.
+
+### Settings
+
+- Shop details, language, GST, printing and label printer.
+- Lists the shop can change: brands and models, RAM and storage, colours,
+  accessories, product types, suppliers, problems, locks, expense types and
+  outside workers.
+- Hand-over checklist, repair warranty, discounts, wallet points, reminders
+  and attendance rules.
+- A search box at the top.
+
+### Outside the app's pages
+
+- **Home-screen widget:** today's sales, repairs waiting and money owed.
+- **Icon shortcuts:** press and hold the app icon.
+- **Reminders:** a morning summary and repair alarms.
+- **Notifications:** a new repair, phone, bill or punch request by someone
+  else, also when the app is closed.
+
+---
+
+## 4. Things that work on every page
+
+- **One look:** green and white, with the same cards, boxes and buttons.
+- **App tour:** shows how each page works. Skip it, or start it again later.
+- **The small ⓘ:** explains a box in simple words.
+- **Forms remember:** half-filled repair, sale and buy forms are kept as drafts.
+- **"Leave this form?"** is asked only when something would be lost or was
+  changed.
+- **Save goes to the missing box** and says what is wrong.
+- **Calls and WhatsApp** from customers, repairs and dues.
+- **Photos** open only when tapped, to save mobile data.
+- **Add new** from where you pick: a new brand, model, colour or problem is
+  saved to the shop's list. The app asks if it looks like one you already have.
+
+---
+
+## 5. Newest changes (not on GitHub yet)
+
+These are finished on the computer but **not pushed**. They are not in the APK
+people download.
+
+On 21 December they were joined with GitHub's newest work. Where both sides
+built the same thing, GitHub's way was kept:
+
+- Adding a customer with the same name and another number: GitHub's way.
+- The box you type in moving up above the keyboard: GitHub's way.
+- The customer form keeps GitHub's ID details box and ID photos, inside our
+  sliding sheet.
+
+### Buy phone: the seller
+
+- Saved names show inside the seller box's own list. "Add new customer" is at
+  the top.
+- The letters you typed are marked in yellow in the names.
+- You can add a new customer with the **same name** as an old one, if the
+  number is different.
+- The picked seller is one tidy card: name, number, how many phones they sold
+  you, **Change** and **Edit**.
+- **Change** opens the box ready to type.
+- **Edit** opens a form that slides up from the bottom.
+- The second number and address are not asked again when the customer already
+  has them. They are still saved with the phone.
+
+### Buy phone: the ID and the boxes
+
+- ID type and number are in one box, with the card scanner inside it.
+- Every ⓘ is small and sits on the name line, away from the box.
+- More space between boxes.
+- The box you type in moves up, so the keyboard does not cover it (GitHub's
+  way, see above).
+
+### Closing a form
+
+- One question, "Leave this form?", in place of two different ones.
+- "Throw away" is now on the draft's own card, on the drafts page.
+
+### Other
+
+- The customer form is now a sheet in the new look, on the Customers page too.
+- The bottom bar is a little shorter. Its icons and words are the same size.
+- A repair that is late no longer shows again under "Due today" on Home.
+- **Bug fixed:** a repair form left open for over a minute asked "Leave this
+  form?" even when nothing was changed.
+
+### Typing with the keyboard up (21 December)
+
+- In every form, Save sits right on the keyboard, with no empty gap under it.
+- When a box moves up for the keyboard, its name stays in sight above it.
+- After picking a name in a search box, the form goes back to where it was.
+
+### Buy phone: the last four steps (21 December)
+
+These follow the boards the owner picked on 17 December.
+
+- **Phone:** once the laptop has read the phone, its name and details show in
+  one card with Edit. Only the colour is left to pick. Any problem, or Edit,
+  brings the boxes back.
+- **Condition:** one closed line for each part of the phone (Display,
+  Physical, SIM, Camera, Audio, Connectivity, Security). Each line says
+  "3 to check", "All fine" or "1 not working". A new phone opens on Display.
+  All fine (or Done) closes the line and opens the next. A phone being edited
+  opens with every line closed.
+- **Money:** two questions, "What did you pay?" and "What will you sell it
+  for?". The price history sits just above the selling price. Supplier is a
+  closed line that says "None, walk-in seller" until it is tapped. The profit
+  card stays on top.
+- **Photos:** a big card for the next photo, "Photo 2 of 6", with Take a photo
+  and Choose from gallery. The six small boxes sit under it.
+
+### For testing only
+
+- **Shop TEST:** a second app on the phone with practice data. Changes show in
+  seconds. It sits beside the real app and does not touch it.
+
+---
+
+## 6. When each big thing was added
+
+| When (2026) | What |
+|---|---|
+| 21 Nov | First version. Customer ratings, repair warranty, Tamil and Hindi words, account delete |
+| 22 Nov | Search everything, GST, parts used on repairs, Bluetooth labels, works offline, app tour |
+| 23 Nov | Expenses, spreadsheet export, shortcuts, morning reminder, many phones in one visit |
+| 24 Nov | Home-screen widget, import contacts, 58 bug fixes |
+| 25–26 Nov | Pick a technician, repair alarms, private photo storage, new Reports page |
+| 27 Nov | Pay a seller in parts, return a sold phone, wallet points |
+| 30 Nov – 1 Dec | Attendance and salary |
+| 2–4 Dec | Suppliers, cash book, repairs on credit, outside labour, notifications, print designs, ID card reading |
+| 6–7 Dec | Scan the IMEI first, help boxes, moving pictures on empty pages |
+| 8–9 Dec | New icons, new Home, the + button |
+| 12 Dec | Sticker editor, printing labels from the app, several photos at once |
+| 13–14 Dec | Buy a repair customer's phone, new detail pages, supplier pages, Google sign-in inside the app |
+| 15 Dec | Green and white look starts, NIIMBOT printer |
+| 16–17 Dec | Laptop check, dead phones, several drafts, repeat repair, outside labour page, calculator, month calendar, wallet and discount at hand-over |
+| 19 Dec | Green and white on every page, full-screen scan camera, search on Home, Buy phone polish |
+
+Every change, with its date: `git log`.
+
+---
+
+## 7. Not finished
+
+**To build**
+
+- A reward wallet for technicians, from customer ratings. The owner sets the
+  amount. The plan is in [NEXT_STEPS.md](../NEXT_STEPS.md).
+- The small ⓘ outside the box, and "the box moves to the top", in the other
+  forms. They are only in Buy phone now. The owner will decide.
+
+**To try on a real phone**
+
+- The full-screen scan camera: a real sticker, torch, gallery and zoom.
+- Reading a real ID card from the new ID box.
+
+**Only the owner can do**
+
+- A permanent signing key, so that updates always install over the old app.
+
+**To fix before the next release**
+
+- The last build check on GitHub failed: one Hindi form test on a narrow
+  screen. See R-2 in [RUNTIME_BUGS.md](RUNTIME_BUGS.md).
+
+---
+
+## 8. Bugs we know about
+
+Found on 18 December 2026 by using the app like a shop worker. Number 1 is
+fixed but not pushed. The others were open on that day and have **not been
+checked again since**. Steps for each one are in
+[BUGS_FOUND_2026-12-18.md](BUGS_FOUND_2026-12-18.md).
+
+**About money (fix these first)**
+
+- **6.** A repair advance bigger than the estimate is saved with no warning.
+- **10.** Paying too much by UPI or card says "Change to give back".
+- **21.** A cancelled bill still shows money due.
+- **23.** The thank-you WhatsApp does not say that money is still owed.
+
+**Can stop or confuse someone**
+
+- **2, 7.** New sale and Take in a repair let you go to the next step with
+  nothing filled in.
+- **8, 30, 32.** The "bill done" message stays on screen and covers buttons.
+- **9, 18.** The Add button can be hidden, or two show at once.
+- **13.** The + menu stays open when you change page.
+- **26.** A task marked Done cannot be undone.
+- **27, 34.** Attendance and "Not found" can leave you with nowhere to go.
+- **33.** "Use a part from stock" takes the part with one tap, with no question.
+
+**Small things (words and looks)**
+
+- **3, 15, 29.** An error is in the wrong place, has the wrong words, or the
+  star for a needed box is missing.
+- **4.** The + button covers a number on Home.
+- **5, 20, 28.** The same thing has different names.
+- **11, 12, 31.** Repair: the picked problem, the track and the present status
+  are not clear.
+- **14.** The practice phones have wrong IMEIs.
+- **16, 17.** Enquiries: late calls show twice, and "12:00 AM" shows when no
+  time was picked.
+- **19.** Pages under More light up "Repairs" in the bottom bar.
+- **22, 24, 25.** Cancel wording, two item counts, and a filter that is hard to
+  read.
+
+---
+
+## 9. Other documents
+
+| File | What it is for |
+|---|---|
+| [CONDITIONS.md](CONDITIONS.md) | The owner's conditions. Read this first |
+| [RUNTIME_BUGS.md](RUNTIME_BUGS.md) | Bugs found while doing other work |
+| [NEXT_STEPS.md](../NEXT_STEPS.md) | What to build next, and the rules |
+| [HANDOFF.md](../HANDOFF.md) | Set up a computer, run, test and build |
+| [README.md](../README.md) | How the code is arranged |
+| [FLOW.md](FLOW.md) | Every rule, and why it is that way |
+| [BUGS_FOUND_2026-12-18.md](BUGS_FOUND_2026-12-18.md) | Steps for each open bug |
+| [PHONE_FINDINGS_2026-12-15.md](PHONE_FINDINGS_2026-12-15.md) | What the owner found on the phone |
+| [UI_ALL_SCREENS_2026-12-19.md](UI_ALL_SCREENS_2026-12-19.md) | Every button on every screen |
+| [ATTENDANCE_DESIGN.md](ATTENDANCE_DESIGN.md) | How attendance and salary work |
+| [AVOID_THESE_BUGS.md](ai/AVOID_THESE_BUGS.md) | Lessons from old bugs |
+| [PLAY_STORE.md](PLAY_STORE.md), [SIGNING.md](SIGNING.md) | Putting the app on the Play Store |
+| [PHOTOS_SETUP.md](PHOTOS_SETUP.md), [PUSH_SETUP.md](PUSH_SETUP.md) | Setting up photos and notifications |

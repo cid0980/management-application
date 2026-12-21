@@ -2695,13 +2695,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get idTypeLabel => 'पहचान पत्र का प्रकार';
 
   @override
+  String get idTypeShort => 'प्रकार';
+
+  @override
+  String get idLicenceShort => 'लाइसेंस';
+
+  @override
   String get idNumberLabel => 'पहचान पत्र नंबर';
 
   @override
   String get fieldAltPhone => 'दूसरा फ़ोन नंबर (वैकल्पिक)';
 
   @override
-  String get sellerPicked => 'आपके ग्राहकों में से';
+  String get sellerPicked => 'आपके ग्राहक';
 
   @override
   String get changeSeller => 'बदलें';
@@ -7753,6 +7759,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addressPincodeBad => 'पिनकोड 6 अंकों का होता है';
 
   @override
+  String get idScanPhoneOnly => 'कार्ड पढ़ना सिर्फ़ फ़ोन पर काम करता है';
+
+  @override
   String get idScanButton => 'कैमरे से कार्ड पढ़ें';
 
   @override
@@ -9327,7 +9336,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'हमेशा के लिए हटाएँ दबाएं, फिर पुष्टि के लिए अपना Google खाता चुनें।';
 
   @override
-  String get wizIdDetails => 'पहचान विवरण (वैकल्पिक)';
+  String get wizIdDetails => 'बेचने वाले का पहचान पत्र (वैकल्पिक)';
 
   @override
   String get wizMoreMoney => 'और: मरम्मत खर्च, अन्य खर्च';
@@ -9950,18 +9959,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get repNoDrafts => 'कोई ड्राफ़्ट नहीं';
 
   @override
-  String get repKeepDraftQ => 'यह रिपेयर बाद में पूरा करें?';
-
-  @override
-  String get repKeepDraftBody =>
-      'ड्राफ़्ट रिपेयर पेज पर, सिर्फ़ इसी फ़ोन में रहेगा।';
-
-  @override
   String get tourRepairDraftT => 'बाद में पूरा करें';
 
   @override
   String get tourRepairDraftB =>
-      'व्यस्त हैं? यहाँ बंद करें और ड्राफ़्ट रखें दबाएँ। जितने चाहें ड्राफ़्ट, रिपेयर पेज पर एक लाइन में रहते हैं।';
+      'व्यस्त हैं? यहाँ बंद करें और छोड़ें दबाएँ। यह ड्राफ़्ट में रहेगा। जितने चाहें ड्राफ़्ट, रिपेयर पेज पर एक लाइन में रहते हैं।';
 
   @override
   String repDraftsCount(int count) {
@@ -10195,13 +10197,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get buyDraftKept => 'ड्राफ़्ट में रखा गया। मोबाइल पेज पर मिलेगा।';
 
   @override
-  String get buyKeepDraftQ => 'यह खरीद बाद में पूरी करें?';
-
-  @override
-  String get buyKeepDraftBody =>
-      'ड्राफ़्ट मोबाइल पेज पर रहेगा, सिर्फ़ इसी फ़ोन में।';
-
-  @override
   String get tourBuyWorksT => 'क्या फ़ोन काम करता है?';
 
   @override
@@ -10209,11 +10204,20 @@ class AppLocalizationsHi extends AppLocalizations {
       'काम करता है चुनने पर एक कोड आता है: उसे लैपटॉप पर लिखें, और आप आगे बढ़ें तब तक फ़ोन की जानकारी और लॉक पढ़ लिए जाते हैं। फ़ोन लॉक हो तो पैसे देने से पहले लाल चेतावनी दिखती है। डिस्प्ले नहीं या डेड में कम पूछा जाता है: IMEI नहीं चाहिए, और मॉडल पक्का नहीं चल सकता है।';
 
   @override
+  String get draftThrowTitle => 'यह ड्राफ़्ट हटा दें?';
+
+  @override
+  String get draftThrowBody => 'यह इस फ़ोन से मिट जाएगा। वापस नहीं मिलेगा।';
+
+  @override
+  String get draftThrowNo => 'रखें';
+
+  @override
   String get tourBuyDraftT => 'बाद में पूरा करें';
 
   @override
   String get tourBuyDraftB =>
-      'व्यस्त हैं? यहाँ बंद करें और ड्राफ़्ट में रखें पर टैप करें। ड्राफ़्ट मोबाइल पेज पर एक लाइन में रहते हैं, जितने चाहें।';
+      'व्यस्त हैं? यहाँ बंद करें और छोड़ें पर टैप करें। यह ड्राफ़्ट में रहेगा। ड्राफ़्ट मोबाइल पेज पर एक लाइन में रहते हैं, जितने चाहें।';
 
   @override
   String lockTwo(String first, String second) {
@@ -10254,7 +10258,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get customerIdPhotosTitle => 'पहचान-पत्र की फ़ोटो';
 
   @override
-  String get customerIdPhotosNote => 'उनके आधार या दूसरे पहचान-पत्रों की फ़ोटो। गैलरी से एक साथ कई चुनें, या कैमरा इस्तेमाल करें।';
+  String get customerIdPhotosNote =>
+      'उनके आधार या दूसरे पहचान-पत्रों की फ़ोटो। गैलरी से एक साथ कई चुनें, या कैमरा इस्तेमाल करें।';
 
   @override
   String customerOwesTotal(String amount) {
@@ -10333,10 +10338,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportProfitExpenses => 'घटाए गए खर्च';
 
   @override
-  String get reportProfitNote => 'जो लिया उसमें से उसकी लागत घटाकर, फिर खर्च घटाए गए। खरीदे फ़ोन और सप्लायर के बिल तब गिने जाते हैं जब वह फ़ोन या सामान बिकता है।';
+  String get reportProfitNote =>
+      'जो लिया उसमें से उसकी लागत घटाकर, फिर खर्च घटाए गए। खरीदे फ़ोन और सप्लायर के बिल तब गिने जाते हैं जब वह फ़ोन या सामान बिकता है।';
 
   @override
-  String get reportProfitEstimate => 'कुछ पुराने बिलों में लागत मूल्य नहीं था, इसलिए उनके लिए आज का लागत मूल्य लिया गया।';
+  String get reportProfitEstimate =>
+      'कुछ पुराने बिलों में लागत मूल्य नहीं था, इसलिए उनके लिए आज का लागत मूल्य लिया गया।';
 
   @override
   String staffOpenRepairs(String count) {
@@ -10347,10 +10354,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billsWalkIn => 'वॉक-इन ग्राहक';
 
   @override
-  String get billsWalkInHint => 'कोई ग्राहक नहीं। सिर्फ़ पूरे पैसे वाले बिल के लिए, जिसमें कोई फ़ोन या IMEI न हो।';
+  String get billsWalkInHint =>
+      'कोई ग्राहक नहीं। सिर्फ़ पूरे पैसे वाले बिल के लिए, जिसमें कोई फ़ोन या IMEI न हो।';
 
   @override
-  String get billsWalkInOwed => 'अभी कुछ बाकी है। पूरी रकम लें, या कोई ग्राहक चुनें।';
+  String get billsWalkInOwed =>
+      'अभी कुछ बाकी है। पूरी रकम लें, या कोई ग्राहक चुनें।';
 
   @override
   String get billsWalkInPhone => 'फ़ोन या IMEI वाले बिल के लिए ग्राहक चाहिए।';
@@ -10371,10 +10380,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billsDoneThanks => 'WhatsApp पर धन्यवाद भेजें';
 
   @override
-  String get billsCollectOldestFirst => 'सबसे पुराने बिल और रिपेयर पहले चुकाए जाते हैं';
+  String get billsCollectOldestFirst =>
+      'सबसे पुराने बिल और रिपेयर पहले चुकाए जाते हैं';
 
   @override
-  String get billsCollectTooMuch => 'यह उनके बकाया से ज़्यादा है। बाकी पैसे उनके वॉलेट में डालें।';
+  String get billsCollectTooMuch =>
+      'यह उनके बकाया से ज़्यादा है। बाकी पैसे उनके वॉलेट में डालें।';
 
   @override
   String get billsDueBills => 'बिल';
@@ -10395,7 +10406,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navStartNew => 'नई बिक्री, मरम्मत, फ़ोन ख़रीद, पूछताछ या खर्च';
 
   @override
-  String get navTourActionsBody => 'काउंटर के काम: नई बिक्री, नया रिपेयर, फ़ोन ख़रीदना, पूछताछ लिखना और खर्च लिखना। हर एक का नाम उसके पास दिखता है।';
+  String get navTourActionsBody =>
+      'काउंटर के काम: नई बिक्री, नया रिपेयर, फ़ोन ख़रीदना, पूछताछ लिखना और खर्च लिखना। हर एक का नाम उसके पास दिखता है।';
 
   @override
   String get navNewEnquiry => 'नई पूछताछ';
@@ -10407,7 +10419,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navNewCustomer => 'नया ग्राहक';
 
   @override
-  String get phonesIdFromCustomer => 'पहचान पत्र की फ़ोटो उनके ग्राहक रिकॉर्ड से';
+  String get phonesIdFromCustomer =>
+      'पहचान पत्र की फ़ोटो उनके ग्राहक रिकॉर्ड से';
 
   @override
   String get repairsAfterSaveWhatsApp => 'ग्राहक को WhatsApp करें';
@@ -10427,7 +10440,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get repairsHandOverOffline => 'इंटरनेट नहीं है। पूरी रकम लेने के लिए इंटरनेट चाहिए। अभी कुछ हिस्सा लेकर बाकी उधार छोड़ सकते हैं; फ़ोन के फिर ऑनलाइन होने पर वह भेज दिया जाएगा।';
+  String get repairsHandOverOffline =>
+      'इंटरनेट नहीं है। पूरी रकम लेने के लिए इंटरनेट चाहिए। अभी कुछ हिस्सा लेकर बाकी उधार छोड़ सकते हैं; फ़ोन के फिर ऑनलाइन होने पर वह भेज दिया जाएगा।';
 
   @override
   String get repairsSearchOlder => 'पुराने काम में खोजें';
@@ -10459,4 +10473,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get faultsFindInList => 'खोजने के लिए लिखें';
+
+  @override
+  String get checkThePhone => 'फ़ोन जाँचें';
+
+  @override
+  String get allFine => 'सब ठीक है';
+
+  @override
+  String toCheckCount(int n) {
+    return '$n जाँचना बाकी';
+  }
+
+  @override
+  String notWorkingCount(int n) {
+    return '$n काम नहीं कर रहे';
+  }
+
+  @override
+  String get buyWhatPaid => 'आपने कितना दिया?';
+
+  @override
+  String get buyWhatSell => 'इसे कितने में बेचेंगे?';
+
+  @override
+  String get walkInSeller => 'कोई नहीं, सीधे आया विक्रेता';
+
+  @override
+  String photoNOfM(int n, int total) {
+    return 'फ़ोटो $n / $total';
+  }
 }

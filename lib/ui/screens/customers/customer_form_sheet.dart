@@ -1,5 +1,3 @@
-import 'package:solar_icons/solar_icons.dart';
-
 import '../../widgets/discard_guard.dart';
 import '../../widgets/id_details_editor.dart';
 import '../../widgets/address_fields.dart';
@@ -22,6 +20,10 @@ import '../../widgets/form_jump.dart';
 import '../../widgets/photo_strip.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../data/photo_uploader.dart';
+import '../../widgets/field_help.dart' show HelpAbove;
+import '../../widgets/form_steps.dart' show FormSheetHeader;
+import '../../theme/form_look.dart' show GreenWhiteForm;
+import '../../widgets/bar_safe_area.dart';
 
 /// ADDING SOMEONE TO THE BOOK
 ///
@@ -59,13 +61,26 @@ Future<Customer?> openCustomerSheet(
     // Over the whole app, not inside the tab, so the bottom bar does not
     // sit under the form's own buttons.
     useRootNavigator: true,
+    // Slow enough to see it come up from the bottom (owner, 2026-12-19).
+    sheetAnimationStyle: const AnimationStyle(
+      duration: Duration(milliseconds: 420),
+      reverseDuration: Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    ),
     builder: (_) => MultiProvider(
       providers: [
         Provider<DraftStore>.value(value: drafts),
         ChangeNotifierProvider<CustomerRepository>.value(value: repo),
         if (photos != null) Provider<PhotoUploader>.value(value: photos),
       ],
-      child: CustomerForm(existing: existing, initialPhone: phone),
+      // A sheet like the other forms: what it was opened from shows above.
+      child: FractionallySizedBox(
+        heightFactor: 0.88,
+        child: GreenWhiteForm(
+          child: CustomerForm(existing: existing, initialPhone: phone),
+        ),
+      ),
     ),
   );
 }
@@ -315,103 +330,112 @@ class _CustomerFormState extends State<CustomerForm>
         // makes room for it too by itself, so the form lost the keyboard's
         // height twice and the boxes being typed in had a sliver to show in.
         resizeToAvoidBottomInset: false,
-        appBar: AppBar(
-          title: Text(
-            widget.existing == null
-                ? context.l10n.addACustomer
-                : context.l10n.edit,
-          ),
-          leading: IconButton(
-            key: const Key('form-close'),
-            icon: const Icon(SolarIconsOutline.closeCircle),
-            tooltip: context.l10n.discardThisDraft,
-            onPressed: _discard,
-          ),
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _field(
-              'phone',
-              context.l10n.phoneNumber,
-              errors,
-              keyboard: TextInputType.phone,
-              help: context.l10n.howTheShopFindsThem,
-              required: true,
+            FormSheetHeader(
+              title: widget.existing == null
+                  ? context.l10n.addACustomer
+                  : context.l10n.edit,
+              draftSaved: false,
+              onClose: _discard,
             ),
-            _field(
-              'name',
-              context.l10n.name,
-              errors,
-              help: context.l10n.nameOptionalHelp,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                children: [
+                  _field(
+                    'phone',
+                    context.l10n.phoneNumber,
+                    errors,
+                    keyboard: TextInputType.phone,
+                    help: context.l10n.howTheShopFindsThem,
+                    required: true,
+                  ),
+                  _field(
+                    'name',
+                    context.l10n.name,
+                    errors,
+                    help: context.l10n.nameOptionalHelp,
+                  ),
+                  _field(
+                    'altPhone',
+                    context.l10n.secondNumber,
+                    errors,
+                    keyboard: TextInputType.phone,
+                  ),
+                  _field(
+                    'email',
+                    context.l10n.email,
+                    errors,
+                    keyboard: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 4),
+                  AddressFields(
+                    roomy: true,
+                    controller: _c['address']!,
+                    keyPrefix: 'customer-address',
+                  ),
+                  HelpAbove(
+                    title: context.l10n.idNumberLabel,
+                    body: context.l10n.helpIdNumber,
+                    child: IdProofField(
+                      controller: _idProof,
+                      keyPrefix: 'customer-id',
+                      helpInside: false,
+                      errorText: errors['id'],
+                      savedTo: context.l10n.idScanSavesCustomer,
+                      onScanned: (d) => setState(() {
+                        _idDetails = d.toText();
+                        if (_c['name']!.text.trim().isEmpty) {
+                          _c['name']!.text = d.name;
+                        }
+                        if (_c['address']!.text.trim().isEmpty) {
+                          _c['address']!.text = d.address;
+                        }
+                      }),
+                    ),
+                  ),
+                  // Always here, so the card's details can be typed or fixed on
+                  // an edit even when no card was scanned (an empty box saves
+                  // nothing; Remove clears them on the record).
+                  const SizedBox(height: 10),
+                  IdDetailsEditor(
+                    keyPrefix: 'customer',
+                    text: _idDetails,
+                    savedTo: context.l10n.idScanSavesCustomer,
+                    canAdd: true,
+                    onChanged: (t) => setState(() => _idDetails = t),
+                    onRemove: _idDetails.isEmpty
+                        ? null
+                        : () => setState(() => _idDetails = ''),
+                  ),
+                  const SizedBox(height: 10),
+                  // Aadhaar and other ID cards: several photos at once from the
+                  // gallery, or the camera kept open (owner, 2026-12-19).
+                  PhotoStrip(
+                    keyPrefix: 'customer-id-photos',
+                    title: context.l10n.customerIdPhotosTitle,
+                    note: context.l10n.customerIdPhotosNote,
+                    photos: _idPhotos,
+                    slots: 2,
+                    onAdd: (url) async {
+                      if (!mounted) {
+                        await _keepPhotoAfterClose(url);
+                        return;
+                      }
+                      setState(() => _idPhotos.add(url));
+                    },
+                    onRemove: (url) => setState(() => _idPhotos.remove(url)),
+                  ),
+                  const SizedBox(height: 24),
+                  _field('notes', context.l10n.notes, errors, lines: 3),
+                ],
+              ),
             ),
-            _field(
-              'altPhone',
-              context.l10n.secondNumber,
-              errors,
-              keyboard: TextInputType.phone,
-            ),
-            _field(
-              'email',
-              context.l10n.email,
-              errors,
-              keyboard: TextInputType.emailAddress,
-            ),
-            AddressFields(
-              controller: _c['address']!,
-              keyPrefix: 'customer-address',
-            ),
-            const SizedBox(height: 10),
-            IdProofField(
-              controller: _idProof,
-              keyPrefix: 'customer-id',
-              errorText: errors['id'],
-              savedTo: context.l10n.idScanSavesCustomer,
-              onScanned: (d) => setState(() {
-                _idDetails = d.toText();
-                if (_c['name']!.text.trim().isEmpty) _c['name']!.text = d.name;
-                if (_c['address']!.text.trim().isEmpty) {
-                  _c['address']!.text = d.address;
-                }
-              }),
-            ),
-            // Always here, so the card's details can be typed or fixed on
-            // an edit even when no card was scanned (an empty box saves
-            // nothing; Remove clears them on the record).
-            const SizedBox(height: 10),
-            IdDetailsEditor(
-              keyPrefix: 'customer',
-              text: _idDetails,
-              savedTo: context.l10n.idScanSavesCustomer,
-              canAdd: true,
-              onChanged: (t) => setState(() => _idDetails = t),
-              onRemove: _idDetails.isEmpty
-                  ? null
-                  : () => setState(() => _idDetails = ''),
-            ),
-            const SizedBox(height: 10),
-            // Aadhaar and other ID cards: several photos at once from the
-            // gallery, or the camera kept open (owner, 2026-12-19).
-            PhotoStrip(
-              keyPrefix: 'customer-id-photos',
-              title: context.l10n.customerIdPhotosTitle,
-              note: context.l10n.customerIdPhotosNote,
-              photos: _idPhotos,
-              slots: 2,
-              onAdd: (url) async {
-                if (!mounted) {
-                  await _keepPhotoAfterClose(url);
-                  return;
-                }
-                setState(() => _idPhotos.add(url));
-              },
-              onRemove: (url) => setState(() => _idPhotos.remove(url)),
-            ),
-            const SizedBox(height: 10),
-            _field('notes', context.l10n.notes, errors, lines: 3),
           ],
         ),
-        bottomNavigationBar: SafeArea(
+        bottomNavigationBar: BarSafeArea(
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: FilledButton(
@@ -437,7 +461,7 @@ class _CustomerFormState extends State<CustomerForm>
     // Each box its own node, reported where it is drawn (report 2 #14).
     container: true,
     child: Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 20),
       child: NextWhenFull(
         digits: maxDigitsFor(key),
         controller: _c[key]!,
@@ -454,7 +478,7 @@ class _CustomerFormState extends State<CustomerForm>
           inputFormatters: inputRuleFor(key),
           maxLength: maxDigitsFor(key),
           decoration: InputDecoration(
-            label: FieldLabel(label, required: required),
+            label: FieldLabel(label, required: required, lift: true),
             errorText: errors[key],
             helperText: help,
           ),

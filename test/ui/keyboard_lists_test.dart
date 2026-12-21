@@ -212,10 +212,108 @@ void main() {
     // Before: the keyboard's height was taken twice, leaving under 100.
     expect(list.height, greaterThan(200));
     expect(list.bottom, lessThanOrEqualTo(_keyboardTop + 0.5));
-    final save = tester.getRect(
-      find.widgetWithText(FilledButton, 'Save').last,
-    );
+    final save = tester.getRect(find.widgetWithText(FilledButton, 'Save').last);
     expect(save.bottom, lessThanOrEqualTo(_keyboardTop + 0.5));
     expect(save.top, greaterThanOrEqualTo(list.bottom - 0.5));
+  });
+
+  testWidgets('buy form, seller step: the box moved up for the keyboard '
+      'still shows its name above it', (tester) async {
+    await pumpForm(tester);
+    await _smallPhoneWithKeyboard(tester);
+    final search = find.byKey(
+      const Key('purchase-sellerSearch'),
+      skipOffstage: false,
+    );
+    await tester.enterText(search, 'Ram');
+    await tester.pumpAndSettle();
+    final list = find.byKey(const ValueKey('step-body-0'));
+    final name = find.descendant(
+      of: list,
+      matching: find.byWidgetPredicate((w) {
+        if (w is! RichText) return false;
+        final words = w.text.toPlainText().trim();
+        return words.startsWith('Seller') && !words.startsWith("Seller's");
+      }),
+    );
+    expect(name, findsOneWidget);
+    // "Seller *" is drawn whole inside the form, not cut off by its top edge
+    // as it was on the owner's phone (2026-12-21).
+    expect(
+      tester.getRect(name).top,
+      greaterThanOrEqualTo(tester.getRect(list).top),
+    );
+    expect(tester.getRect(search).bottom, lessThan(_keyboardTop));
+  });
+
+  testWidgets('add a customer form: with the keyboard up, Save sits right on '
+      'it, with no room kept for the phone\'s own buttons under it', (
+    tester,
+  ) async {
+    await _smallPhoneWithKeyboard(tester);
+    // The phone's own bottom buttons, under the keyboard while it is up.
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.resetPadding);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.resetViewPadding);
+    final customers = InMemoryCustomerStore();
+    addTearDown(customers.dispose);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<CustomerRepository>.value(value: customers),
+          Provider<DraftStore>.value(value: InMemoryDraftStore()),
+        ],
+        child: const MaterialApp(home: CustomerForm()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final save = tester.getRect(find.widgetWithText(FilledButton, 'Save').last);
+    // Only the bar's own 12 under the button: no empty gap (R-6).
+    expect(save.bottom, greaterThanOrEqualTo(_keyboardTop - 12.5));
+    expect(save.bottom, lessThanOrEqualTo(_keyboardTop + 0.5));
+  });
+
+  testWidgets('buy form, seller step: after a pick the form goes back to '
+      'where it was, so the picked card is not cut off at the top', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+    // A small phone, the keyboard down as the form opens.
+    tester.view.physicalSize = _screen;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    final search = find.byKey(
+      const Key('purchase-sellerSearch'),
+      skipOffstage: false,
+    );
+    await tester.ensureVisible(search);
+    await tester.pumpAndSettle();
+    final form = Scrollable.of(tester.element(search)).position;
+    final before = form.pixels;
+
+    // Tap: the keyboard comes up and the box goes up with it.
+    await tester.showKeyboard(search);
+    tester.view.viewInsets = const FakeViewPadding(bottom: _keyboard);
+    await tester.pumpAndSettle();
+    await tester.enterText(search, 'Ram');
+    await tester.pumpAndSettle();
+    expect((form.pixels - before).abs(), greaterThan(1));
+
+    // Pick: the keyboard goes down and the form back to where it was.
+    await tester.tap(find.byKey(const Key('customer-c-ramesh')));
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    final card = find.byKey(const Key('seller-card'));
+    expect(card, findsOneWidget);
+    // It stayed up and cut the card off at the top (owner, 2026-12-21).
+    expect(form.pixels, closeTo(before, 1));
+    final list = find.byKey(const ValueKey('step-body-0'));
+    expect(
+      tester.getRect(card).top,
+      greaterThanOrEqualTo(tester.getRect(list).top),
+    );
   });
 }

@@ -45,9 +45,8 @@ Future<void> _pumpProbe(WidgetTester tester) async {
         builder: (context) => Scaffold(
           body: TextButton(
             key: const Key('open-probe'),
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute<void>(builder: (_) => const _Probe())),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => const _Probe())),
             child: const Text('Open'),
           ),
         ),
@@ -112,16 +111,9 @@ void main() {
     test('each "Label: value" line is a box, and back again', () {
       const text = 'Name: Ravi\nAadhaar number: 1234 5678 9012\nloose words';
       final boxes = splitIdDetails(text);
-      expect([for (final b in boxes) b.$1], [
-        'Name',
-        'Aadhaar number',
-        '',
-      ]);
+      expect([for (final b in boxes) b.$1], ['Name', 'Aadhaar number', '']);
       expect(boxes[1].$2.text, '1234 5678 9012');
-      expect(
-        joinIdDetails([for (final b in boxes) (b.$1, b.$2.text)]),
-        text,
-      );
+      expect(joinIdDetails([for (final b in boxes) (b.$1, b.$2.text)]), text);
       for (final b in boxes) {
         b.$2.dispose();
       }
@@ -162,8 +154,7 @@ void main() {
                 builder: (context) => Scaffold(
                   body: TextButton(
                     key: const Key('open'),
-                    onPressed: () =>
-                        openCustomerSheet(context, existing: who),
+                    onPressed: () => openCustomerSheet(context, existing: who),
                     child: const Text('Open'),
                   ),
                 ),
@@ -252,8 +243,7 @@ void main() {
                 builder: (context) => Scaffold(
                   body: TextButton(
                     key: const Key('open'),
-                    onPressed: () =>
-                        openCustomerSheet(context, existing: who),
+                    onPressed: () => openCustomerSheet(context, existing: who),
                     child: const Text('Open'),
                   ),
                 ),
@@ -309,6 +299,8 @@ void main() {
 
     testWidgets('a new kind and number go on their record', (tester) async {
       final book = await _openEdit(tester, who);
+      // The kind is picked from the list the box opens (look B).
+      await _tapKey(tester, 'customer-id-type');
       await _tapKey(tester, 'customer-id-type-PAN');
       final number = find.byKey(const Key('customer-id'));
       await tester.ensureVisible(number);
@@ -322,8 +314,9 @@ void main() {
       expect(saved.idDetails, who.idDetails);
     });
 
-    testWidgets('an emptied ID and removed details are cleared on the record',
-        (tester) async {
+    testWidgets('an emptied ID and removed details are cleared on the record', (
+      tester,
+    ) async {
       final book = await _openEdit(tester, who);
       final number = find.byKey(const Key('customer-id'));
       await tester.ensureVisible(number);

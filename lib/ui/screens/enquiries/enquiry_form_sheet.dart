@@ -37,6 +37,7 @@ import '../../../domain/settings/model_choices.dart';
 import '../../widgets/model_records.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/date_sheet.dart';
+import '../../widgets/bar_safe_area.dart';
 
 /// RECORDING A WALK-IN QUESTION
 ///
@@ -641,7 +642,7 @@ class _EnquiryFormState extends State<EnquiryForm>
           if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
         ],
       ),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: BarSafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: FilledButton(onPressed: _save, child: Text(context.l10n.save)),

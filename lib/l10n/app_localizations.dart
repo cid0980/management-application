@@ -4810,6 +4810,18 @@ abstract class AppLocalizations {
   /// **'ID type'**
   String get idTypeLabel;
 
+  /// No description provided for @idTypeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'ID type'**
+  String get idTypeShort;
+
+  /// No description provided for @idLicenceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get idLicenceShort;
+
   /// No description provided for @idNumberLabel.
   ///
   /// In en, this message translates to:
@@ -4825,7 +4837,7 @@ abstract class AppLocalizations {
   /// No description provided for @sellerPicked.
   ///
   /// In en, this message translates to:
-  /// **'From your customers'**
+  /// **'Your customer'**
   String get sellerPicked;
 
   /// No description provided for @changeSeller.
@@ -8541,7 +8553,7 @@ abstract class AppLocalizations {
   /// No description provided for @sellerSoldBefore.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Sold you 1 phone before} other{Sold you {count} phones before}}'**
+  /// **'{count, plural, =1{Sold you 1 phone} other{Sold you {count} phones}}'**
   String sellerSoldBefore(int count);
 
   /// No description provided for @igstTitle.
@@ -13323,6 +13335,12 @@ abstract class AppLocalizations {
   /// **'A pincode has 6 digits'**
   String get addressPincodeBad;
 
+  /// No description provided for @idScanPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading a card works only on the phone'**
+  String get idScanPhoneOnly;
+
   /// UI text
   ///
   /// In en, this message translates to:
@@ -16038,7 +16056,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizIdDetails.
   ///
   /// In en, this message translates to:
-  /// **'ID details (optional)'**
+  /// **'Seller\'s ID (optional)'**
   String get wizIdDetails;
 
   /// No description provided for @wizMoreMoney.
@@ -17157,18 +17175,6 @@ abstract class AppLocalizations {
   /// **'No drafts'**
   String get repNoDrafts;
 
-  /// No description provided for @repKeepDraftQ.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish this repair later?'**
-  String get repKeepDraftQ;
-
-  /// No description provided for @repKeepDraftBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A draft waits on the Repairs page, only on this phone.'**
-  String get repKeepDraftBody;
-
   /// No description provided for @tourRepairDraftT.
   ///
   /// In en, this message translates to:
@@ -17178,7 +17184,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourRepairDraftB.
   ///
   /// In en, this message translates to:
-  /// **'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Repairs, as many as you need.'**
+  /// **'Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Repairs, as many as you need.'**
   String get tourRepairDraftB;
 
   /// No description provided for @repDraftsCount.
@@ -17571,18 +17577,6 @@ abstract class AppLocalizations {
   /// **'Kept as a draft. Find it on Mobiles.'**
   String get buyDraftKept;
 
-  /// No description provided for @buyKeepDraftQ.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish this purchase later?'**
-  String get buyKeepDraftQ;
-
-  /// No description provided for @buyKeepDraftBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A draft waits on the Mobiles page, only on this phone.'**
-  String get buyKeepDraftBody;
-
   /// No description provided for @tourBuyWorksT.
   ///
   /// In en, this message translates to:
@@ -17595,6 +17589,24 @@ abstract class AppLocalizations {
   /// **'Works gives a code: type it on the laptop, and the phone’s details and locks are read while you go on. If the phone is locked you see a red warning before you pay. No display or Dead asks for less: no IMEI, and Model can be Not sure.'**
   String get tourBuyWorksB;
 
+  /// No description provided for @draftThrowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Throw away this draft?'**
+  String get draftThrowTitle;
+
+  /// No description provided for @draftThrowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is deleted from this phone. You cannot get it back.'**
+  String get draftThrowBody;
+
+  /// No description provided for @draftThrowNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get draftThrowNo;
+
   /// No description provided for @tourBuyDraftT.
   ///
   /// In en, this message translates to:
@@ -17604,7 +17616,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourBuyDraftB.
   ///
   /// In en, this message translates to:
-  /// **'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Mobiles, as many as you need.'**
+  /// **'Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Mobiles, as many as you need.'**
   String get tourBuyDraftB;
 
   /// No description provided for @lockTwo.
@@ -17730,7 +17742,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'{name}'s number'**
+  /// **'{name}\'s number'**
   String outsideLabourPhoneOf(String name);
 
   /// UI text
@@ -17748,7 +17760,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Today's profit'**
+  /// **'Today\'s profit'**
   String get reportProfitToday;
 
   /// UI text
@@ -17790,7 +17802,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Some older bills had no cost price saved, so today's cost price was used for them.'**
+  /// **'Some older bills had no cost price saved, so today\'s cost price was used for them.'**
   String get reportProfitEstimate;
 
   /// UI text
@@ -17904,7 +17916,7 @@ abstract class AppLocalizations {
   /// App tour step that points at Home's + button and its menu
   ///
   /// In en, this message translates to:
-  /// **'The jobs of the counter: a new sale, a new repair, buying a phone, noting an enquiry, and noting an expense. Each one's name shows beside it.'**
+  /// **'The jobs of the counter: a new sale, a new repair, buying a phone, noting an enquiry, and noting an expense. Each one\'s name shows beside it.'**
   String get navTourActionsBody;
 
   /// Tooltip and screen-reader name of the + on the Enquiries page, which opens the enquiry form
@@ -18000,7 +18012,7 @@ abstract class AppLocalizations {
   /// Keeps the big cost
   ///
   /// In en, this message translates to:
-  /// **'Yes, it's right'**
+  /// **'Yes, it\'s right'**
   String get phonesCostCheckYes;
 
   /// Goes back to the cost box
@@ -18020,10 +18032,55 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type to find'**
   String get faultsFindInList;
+
+  /// Title of the card on the Buy phone Condition step that holds one closed line per part of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Check the phone'**
+  String get checkThePhone;
+
+  /// On a closed line of checks: nothing in it is wrong. Also the button that marks every check in the line as working
+  ///
+  /// In en, this message translates to:
+  /// **'All fine'**
+  String get allFine;
+
+  /// On a closed line of checks not looked at yet: how many checks it holds
+  ///
+  /// In en, this message translates to:
+  /// **'{n} to check'**
+  String toCheckCount(int n);
+
+  /// On a closed line of checks: how many of them were marked not working
+  ///
+  /// In en, this message translates to:
+  /// **'{n} not working'**
+  String notWorkingCount(int n);
+
+  /// Heading on the Buy phone Money step, above what was paid to the seller
+  ///
+  /// In en, this message translates to:
+  /// **'What did you pay?'**
+  String get buyWhatPaid;
+
+  /// Heading on the Buy phone Money step, above the selling price
+  ///
+  /// In en, this message translates to:
+  /// **'What will you sell it for?'**
+  String get buyWhatSell;
+
+  /// On the closed Supplier line of the Buy phone Money step when no supplier is picked
+  ///
+  /// In en, this message translates to:
+  /// **'None, walk-in seller'**
+  String get walkInSeller;
+
+  /// On the Buy phone Photos step, the card for the next photo to take: which one of how many
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {n} of {total}'**
+  String photoNOfM(int n, int total);
 }
-
-
-
 
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {

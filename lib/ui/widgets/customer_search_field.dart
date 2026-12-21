@@ -48,7 +48,6 @@ class _CustomerSearchFieldState extends State<CustomerSearchField> {
   Widget build(BuildContext context) {
     final customers = context.watch<CustomerRepository>();
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     return SmartAutocomplete<Customer>(
       fieldKey: widget.fieldKey,
       controller: _query,
@@ -57,11 +56,7 @@ class _CustomerSearchFieldState extends State<CustomerSearchField> {
       search: (q) => suggestCustomers(customers.customers, q, limit: 5),
       titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
       subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
-      leadingOf: (c) => CircleAvatar(
-        backgroundColor: theme.colorScheme.primaryContainer,
-        foregroundColor: theme.colorScheme.onPrimaryContainer,
-        child: Text(c.initials),
-      ),
+      leadingOf: (c) => const Icon(SolarIconsOutline.user, size: 20),
       optionKey: (c) => Key('customer-${c.id}'),
       onSelected: (c) {
         _query.clear();

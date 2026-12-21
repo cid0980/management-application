@@ -2805,13 +2805,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idTypeLabel => 'ID type';
 
   @override
+  String get idTypeShort => 'ID type';
+
+  @override
+  String get idLicenceShort => 'License';
+
+  @override
   String get idNumberLabel => 'ID number';
 
   @override
   String get fieldAltPhone => 'Another phone number (optional)';
 
   @override
-  String get sellerPicked => 'From your customers';
+  String get sellerPicked => 'Your customer';
 
   @override
   String get changeSeller => 'Change';
@@ -5070,8 +5076,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Sold you $count phones before',
-      one: 'Sold you 1 phone before',
+      other: 'Sold you $count phones',
+      one: 'Sold you 1 phone',
     );
     return '$_temp0';
   }
@@ -7967,6 +7973,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressPincodeBad => 'A pincode has 6 digits';
 
   @override
+  String get idScanPhoneOnly => 'Reading a card works only on the phone';
+
+  @override
   String get idScanButton => 'Read the card with the camera';
 
   @override
@@ -9563,7 +9572,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap Delete for ever, then pick your Google account to confirm.';
 
   @override
-  String get wizIdDetails => 'ID details (optional)';
+  String get wizIdDetails => 'Seller\'s ID (optional)';
 
   @override
   String get wizMoreMoney => 'More: repair cost, other cost';
@@ -10188,18 +10197,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repNoDrafts => 'No drafts';
 
   @override
-  String get repKeepDraftQ => 'Finish this repair later?';
-
-  @override
-  String get repKeepDraftBody =>
-      'A draft waits on the Repairs page, only on this phone.';
-
-  @override
   String get tourRepairDraftT => 'Finish later';
 
   @override
   String get tourRepairDraftB =>
-      'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Repairs, as many as you need.';
+      'Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Repairs, as many as you need.';
 
   @override
   String repDraftsCount(int count) {
@@ -10432,13 +10434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buyDraftKept => 'Kept as a draft. Find it on Mobiles.';
 
   @override
-  String get buyKeepDraftQ => 'Finish this purchase later?';
-
-  @override
-  String get buyKeepDraftBody =>
-      'A draft waits on the Mobiles page, only on this phone.';
-
-  @override
   String get tourBuyWorksT => 'Does the phone work?';
 
   @override
@@ -10446,11 +10441,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Works gives a code: type it on the laptop, and the phone’s details and locks are read while you go on. If the phone is locked you see a red warning before you pay. No display or Dead asks for less: no IMEI, and Model can be Not sure.';
 
   @override
+  String get draftThrowTitle => 'Throw away this draft?';
+
+  @override
+  String get draftThrowBody =>
+      'It is deleted from this phone. You cannot get it back.';
+
+  @override
+  String get draftThrowNo => 'Keep it';
+
+  @override
   String get tourBuyDraftT => 'Finish later';
 
   @override
   String get tourBuyDraftB =>
-      'Busy? Close it here and tap Keep as draft. Drafts wait in one line on Mobiles, as many as you need.';
+      'Busy? Close it here and tap Leave. It is kept as a draft. Drafts wait in one line on Mobiles, as many as you need.';
 
   @override
   String lockTwo(String first, String second) {
@@ -10491,7 +10496,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerIdPhotosTitle => 'ID photos';
 
   @override
-  String get customerIdPhotosNote => 'Photos of their Aadhaar or other ID cards. Pick several from the gallery at once, or use the camera.';
+  String get customerIdPhotosNote =>
+      'Photos of their Aadhaar or other ID cards. Pick several from the gallery at once, or use the camera.';
 
   @override
   String customerOwesTotal(String amount) {
@@ -10570,10 +10576,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportProfitExpenses => 'Expenses taken off';
 
   @override
-  String get reportProfitNote => 'What was charged less what it cost, then expenses taken off. Phones bought and supplier bills count when the phone or product is sold.';
+  String get reportProfitNote =>
+      'What was charged less what it cost, then expenses taken off. Phones bought and supplier bills count when the phone or product is sold.';
 
   @override
-  String get reportProfitEstimate => 'Some older bills had no cost price saved, so today\'s cost price was used for them.';
+  String get reportProfitEstimate =>
+      'Some older bills had no cost price saved, so today\'s cost price was used for them.';
 
   @override
   String staffOpenRepairs(String count) {
@@ -10584,13 +10592,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billsWalkIn => 'Walk-in';
 
   @override
-  String get billsWalkInHint => 'No customer. Only for a bill paid in full, with no phone or IMEI on it.';
+  String get billsWalkInHint =>
+      'No customer. Only for a bill paid in full, with no phone or IMEI on it.';
 
   @override
-  String get billsWalkInOwed => 'Something is still owed. Take the full amount, or pick a customer.';
+  String get billsWalkInOwed =>
+      'Something is still owed. Take the full amount, or pick a customer.';
 
   @override
-  String get billsWalkInPhone => 'A bill with a phone or an IMEI needs a customer.';
+  String get billsWalkInPhone =>
+      'A bill with a phone or an IMEI needs a customer.';
 
   @override
   String get billsWalkInWallet => 'Money from a wallet needs a customer.';
@@ -10608,10 +10619,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billsDoneThanks => 'Thank on WhatsApp';
 
   @override
-  String get billsCollectOldestFirst => 'The oldest bills and repairs are paid first';
+  String get billsCollectOldestFirst =>
+      'The oldest bills and repairs are paid first';
 
   @override
-  String get billsCollectTooMuch => 'That is more than they owe. Put the extra in their wallet instead.';
+  String get billsCollectTooMuch =>
+      'That is more than they owe. Put the extra in their wallet instead.';
 
   @override
   String get billsDueBills => 'Bills';
@@ -10632,7 +10645,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navStartNew => 'New sale, repair, phone buy, enquiry or expense';
 
   @override
-  String get navTourActionsBody => 'The jobs of the counter: a new sale, a new repair, buying a phone, noting an enquiry, and noting an expense. Each one\'s name shows beside it.';
+  String get navTourActionsBody =>
+      'The jobs of the counter: a new sale, a new repair, buying a phone, noting an enquiry, and noting an expense. Each one\'s name shows beside it.';
 
   @override
   String get navNewEnquiry => 'New enquiry';
@@ -10644,7 +10658,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navNewCustomer => 'New customer';
 
   @override
-  String get phonesIdFromCustomer => 'ID card photos from their customer record';
+  String get phonesIdFromCustomer =>
+      'ID card photos from their customer record';
 
   @override
   String get repairsAfterSaveWhatsApp => 'WhatsApp the customer';
@@ -10664,7 +10679,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get repairsHandOverOffline => 'No internet. Taking the whole amount needs internet. Taking part now and leaving the rest due works, and is sent when the phone is back online.';
+  String get repairsHandOverOffline =>
+      'No internet. Taking the whole amount needs internet. Taking part now and leaving the rest due works, and is sent when the phone is back online.';
 
   @override
   String get repairsSearchOlder => 'Search older jobs';
@@ -10696,4 +10712,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faultsFindInList => 'Type to find';
+
+  @override
+  String get checkThePhone => 'Check the phone';
+
+  @override
+  String get allFine => 'All fine';
+
+  @override
+  String toCheckCount(int n) {
+    return '$n to check';
+  }
+
+  @override
+  String notWorkingCount(int n) {
+    return '$n not working';
+  }
+
+  @override
+  String get buyWhatPaid => 'What did you pay?';
+
+  @override
+  String get buyWhatSell => 'What will you sell it for?';
+
+  @override
+  String get walkInSeller => 'None, walk-in seller';
+
+  @override
+  String photoNOfM(int n, int total) {
+    return 'Photo $n of $total';
+  }
 }
