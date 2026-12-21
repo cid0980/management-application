@@ -796,6 +796,33 @@ void main() {
       expect(store.devices.single.gradeDetails[kAccessories], 'Pouch, Charger');
     });
 
+    // R-12 (owner, 2026-12-21): one accessories box, not a second find
+    // box under it; typing in the box narrows the row.
+    testWidgets('typing in the accessories box narrows the row; a tap '
+        'finishes the word', (tester) async {
+      await pumpForm(tester);
+      await fillValid(tester);
+      await fill(tester, 'accessories', 'Pouch, cha');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('purchase-accessory-find')), findsNothing);
+      expect(
+        find.byKey(const Key('option-purchase-accessory-Charger')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('option-purchase-accessory-Box')),
+        findsNothing,
+      );
+      await tapKey(tester, 'option-purchase-accessory-Charger');
+      final box = find.byKey(const Key('purchase-accessories'));
+      expect(tester.widget<TextField>(box).controller!.text, 'Pouch, Charger');
+      // Finished, the whole row is back.
+      expect(
+        find.byKey(const Key('option-purchase-accessory-Box')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('an iPhone gets the iCloud check', (tester) async {
       await pumpForm(tester);
       await fill(tester, 'brand', 'Apple');

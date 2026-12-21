@@ -2988,6 +2988,9 @@ class _PurchaseFormState extends State<PurchaseForm>
                   v,
             },
             keyPrefix: 'purchase-accessory',
+            // The accessories box above is the find box.
+            typed: _accessoryTyped(_accessoryList),
+            findBox: false,
             onToggle: (v, on) => _pick(kAccessories, _accessoriesWith(v, on)),
             onAdd: (v) {
               // Commas part one accessory from the next in the box.
@@ -3666,6 +3669,17 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   OptionSet get _accessoryList => _shopSettings.list(OptionKind.accessories);
 
+  /// The word being typed after the last comma in the accessories box,
+  /// which narrows the row under it (R-12, owner 2026-12-21: one box, not a
+  /// second find box). A word already on [list] narrows nothing.
+  String _accessoryTyped(OptionSet list) {
+    final text = _c[kAccessories]!.text;
+    final last = text.split(',').last.trim();
+    if (last.isEmpty) return '';
+    final key = normalizeOption(last);
+    return list.values.any((v) => normalizeOption(v) == key) ? '' : last;
+  }
+
   /// What the accessories box holds, one by one.
   List<String> get _accessoryParts => [
     for (final p in _c[kAccessories]!.text.split(','))
@@ -3674,7 +3688,19 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// The box's words with [value] in or out; anything typed by hand stays.
   String _accessoriesWith(String value, bool on) {
-    final rest = _accessoryParts.where(
+    // Picked while the start of it was typed ("cha" for Charger): the pick
+    // takes its place. Any other word typed by hand stays.
+    // read, not watch: this runs from a tap, outside a build.
+    final list = context.read<SettingsRepository>().settings.list(
+      OptionKind.accessories,
+    );
+    final half = on ? _accessoryTyped(list) : '';
+    final parts =
+        half.isEmpty ||
+            !normalizeOption(value).startsWith(normalizeOption(half))
+        ? _accessoryParts
+        : _accessoryParts.sublist(0, _accessoryParts.length - 1);
+    final rest = parts.where(
       (p) => normalizeOption(p) != normalizeOption(value),
     );
     return [...rest, if (on) value].join(', ');
