@@ -526,19 +526,19 @@ service cloud.firestore {
       // no to known questions only, and reasons from the known lists only,
       // so the public write cannot store anything else. Matched by
       // lib/domain/ratings/rating.dart and hosting/rate-core.js.
-      function goodAnswers(a) {
-        return a is map
-          && a.keys().hasOnly(['service', 'staff', 'onTime', 'price'])
-          && (!('service' in a) || a.service is bool)
-          && (!('staff' in a) || a.staff is bool)
-          && (!('onTime' in a) || a.onTime is bool)
-          && (!('price' in a) || a.price is bool);
+      function goodAnswers(given) {
+        return given is map
+          && given.keys().hasOnly(['service', 'staff', 'onTime', 'price'])
+          && given.get('service', true) is bool
+          && given.get('staff', true) is bool
+          && given.get('onTime', true) is bool
+          && given.get('price', true) is bool;
       }
-      function goodReasons(r) {
-        return r is list
-          && r.size() <= 8
-          && r.hasOnly(['late', 'notFixed', 'rude', 'tooCostly',
-                        'fast', 'friendly', 'goodWork', 'fairPrice']);
+      function goodReasons(picked) {
+        return picked is list
+          && picked.size() <= 8
+          && picked.hasOnly(['late', 'notFixed', 'rude', 'tooCostly',
+                             'fast', 'friendly', 'goodWork', 'fairPrice']);
       }
 
       allow update: if resource.data.stars == null
