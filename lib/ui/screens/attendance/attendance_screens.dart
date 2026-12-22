@@ -1329,15 +1329,15 @@ class _TeamRowTile extends StatelessWidget {
                           tag(
                             row.todayCut != null && !early
                                 ? l10n.attLateCutToday(
-                                    day!.lateByMin,
+                                    day.lateByMin,
                                     rupees(row.todayCut),
                                   )
-                                : l10n.attLateBy(day!.lateByMin),
+                                : l10n.attLateBy(day.lateByMin),
                             Key('att-late-${m.uid}'),
                           ),
                         if (early)
                           tag(
-                            l10n.attLeftEarlyBy(day!.earlyByMin),
+                            l10n.attLeftEarlyBy(day.earlyByMin),
                             Key('att-early-${m.uid}'),
                           ),
                       ],
