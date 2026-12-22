@@ -11224,4 +11224,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffPayReward => 'Pay rating reward';
+
+  @override
+  String attInNowOf(int inNow, int total) {
+    return '$inNow of $total in now';
+  }
+
+  @override
+  String attPayDueMonth(String amount) {
+    return '$amount pay due this month';
+  }
+
+  @override
+  String get attRowDue => 'due';
+
+  @override
+  String get attRowPaid => 'Paid';
+
+  @override
+  String get attLegendOpen => 'No punch out';
+
+  @override
+  String get attLegendLate => 'Late or left early';
+
+  @override
+  String get attLateEarlyMin => 'Late and left early';
+
+  @override
+  String attLateCutToday(int min, String amount) {
+    return '$min min late today, $amount cut';
+  }
+
+  @override
+  String attDayLateCut(int min, String amount) {
+    return 'Came in $min min late, so $amount is cut.';
+  }
+
+  @override
+  String attDayEarlyCut(int min, String amount) {
+    return 'Left $min min early, so $amount is cut.';
+  }
+
+  @override
+  String attDayBothCut(int late, int early, String amount) {
+    return 'Came in $late min late and left $early min early, so $amount is cut.';
+  }
+
+  @override
+  String get attDayOpenHint => 'There is no punch out yet. Add one so this day\'s hours count.';
+
+  @override
+  String attMonthCutLine(int min, String amount) {
+    return '$min min late or early this month, so $amount is cut from pay.';
+  }
+
+  @override
+  String get attMonthOnTime => 'No late or early minutes this month.';
 }

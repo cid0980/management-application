@@ -30,6 +30,15 @@ owner already asked for the fix.
 
 ## Open
 
+### R-26: a day with only a punch in counts as a full day worked, and on a weekly off as an extra paid day
+- **Found:** 22 Dec 2026, redesigning the month page (owner's screenshot, 8 Dec)
+- **Where:** `day_sheet.dart` (`monthSummary`), `salary.dart` (`calculateSalary`, `offsWorked`)
+- **Steps:** a request for a punch in at 1:07 AM is approved on a weekly off; no punch out is ever added
+- **Seen:** the day shows 0.0 h and "Open: no punch out", but Days worked counts it as 1, and a monthly salary adds a day's pay for a weekly off worked
+- **Should be:** the owner's choice (not changed yet): count it only once a punch out is added, or count it and keep the warning
+- **Cause:** an open day counts as present by design ("an open day counts as a day, flagged", salary_test); a weekly off that is present is paid as an extra day
+- **Harm:** money (a day paid for no hours until the owner settles it; the salary card does say to settle open days first)
+
 ### R-25: the address read off an ID card stays out of the customer's address
 - **Found:** 22 Dec 2026, by the owner
 - **Where:** customer form, Buy phone (seller and new customer)

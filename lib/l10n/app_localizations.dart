@@ -18318,6 +18318,90 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
+  /// **'{min} min late today, {amount} cut'**
+  String attLateCutToday(int min, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Came in {min} min late, so {amount} is cut.'**
+  String attDayLateCut(int min, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Left {min} min early, so {amount} is cut.'**
+  String attDayEarlyCut(int min, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Came in {late} min late and left {early} min early, so {amount} is cut.'**
+  String attDayBothCut(int late, int early, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'There is no punch out yet. Add one so this day's hours count.'**
+  String get attDayOpenHint;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{min} min late or early this month, so {amount} is cut from pay.'**
+  String attMonthCutLine(int min, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'No late or early minutes this month.'**
+  String get attMonthOnTime;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{inNow} of {total} in now'**
+  String attInNowOf(int inNow, int total);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} pay due this month'**
+  String attPayDueMonth(String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'due'**
+  String get attRowDue;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get attRowPaid;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'No punch out'**
+  String get attLegendOpen;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Late or left early'**
+  String get attLegendLate;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Late and left early'**
+  String get attLateEarlyMin;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
   /// **'Cut by the minute'**
   String get attLatePerMinute;
 

@@ -10983,4 +10983,60 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get staffPayReward => 'रेटिंग इनाम दें';
+
+  @override
+  String attInNowOf(int inNow, int total) {
+    return '$total में से $inNow अभी अंदर';
+  }
+
+  @override
+  String attPayDueMonth(String amount) {
+    return 'इस महीने देय वेतन $amount';
+  }
+
+  @override
+  String get attRowDue => 'देय';
+
+  @override
+  String get attRowPaid => 'दे दिया';
+
+  @override
+  String get attLegendOpen => 'आउट पंच नहीं';
+
+  @override
+  String get attLegendLate => 'देर या जल्दी गए';
+
+  @override
+  String get attLateEarlyMin => 'देरी और जल्दी जाना';
+
+  @override
+  String attLateCutToday(int min, String amount) {
+    return 'आज $min मिनट देर, $amount कटे';
+  }
+
+  @override
+  String attDayLateCut(int min, String amount) {
+    return '$min मिनट देर से आए, इसलिए $amount कटेगा।';
+  }
+
+  @override
+  String attDayEarlyCut(int min, String amount) {
+    return '$min मिनट पहले गए, इसलिए $amount कटेगा।';
+  }
+
+  @override
+  String attDayBothCut(int late, int early, String amount) {
+    return '$late मिनट देर से आए और $early मिनट पहले गए, इसलिए $amount कटेगा।';
+  }
+
+  @override
+  String get attDayOpenHint => 'अभी आउट पंच नहीं है। इस दिन के घंटे गिने जाएँ, इसके लिए एक जोड़ें।';
+
+  @override
+  String attMonthCutLine(int min, String amount) {
+    return 'इस महीने $min मिनट देर या जल्दी, इसलिए वेतन से $amount कटेगा।';
+  }
+
+  @override
+  String get attMonthOnTime => 'इस महीने कोई देरी या जल्दी जाना नहीं।';
 }

@@ -3129,5 +3129,19 @@
   "expenseKindStaffReward": "स्टाफ़ इनाम",
   "expenseLinkedReward": "यह स्टाफ़ का रेटिंग इनाम है। इसे रेटिंग पेज या स्टाफ़ पेज पर वापस लें।",
   "staffRewardDue": "रेटिंग इनाम के {amount} अभी देने हैं।",
-  "staffPayReward": "रेटिंग इनाम दें"
+  "staffPayReward": "रेटिंग इनाम दें",
+  "attInNowOf": "{total} में से {inNow} अभी अंदर",
+  "attPayDueMonth": "इस महीने देय वेतन {amount}",
+  "attRowDue": "देय",
+  "attRowPaid": "दे दिया",
+  "attLegendOpen": "आउट पंच नहीं",
+  "attLegendLate": "देर या जल्दी गए",
+  "attLateEarlyMin": "देरी और जल्दी जाना",
+  "attLateCutToday": "आज {min} मिनट देर, {amount} कटे",
+  "attDayLateCut": "{min} मिनट देर से आए, इसलिए {amount} कटेगा।",
+  "attDayEarlyCut": "{min} मिनट पहले गए, इसलिए {amount} कटेगा।",
+  "attDayBothCut": "{late} मिनट देर से आए और {early} मिनट पहले गए, इसलिए {amount} कटेगा।",
+  "attDayOpenHint": "अभी आउट पंच नहीं है। इस दिन के घंटे गिने जाएँ, इसके लिए एक जोड़ें।",
+  "attMonthCutLine": "इस महीने {min} मिनट देर या जल्दी, इसलिए वेतन से {amount} कटेगा।",
+  "attMonthOnTime": "इस महीने कोई देरी या जल्दी जाना नहीं।"
 }

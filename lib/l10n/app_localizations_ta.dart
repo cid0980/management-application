@@ -11156,4 +11156,60 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get staffPayReward => 'மதிப்பீட்டு வெகுமதி கொடு';
+
+  @override
+  String attInNowOf(int inNow, int total) {
+    return '$total பேரில் $inNow பேர் இப்போது உள்ளே';
+  }
+
+  @override
+  String attPayDueMonth(String amount) {
+    return 'இந்த மாதம் தர வேண்டிய சம்பளம் $amount';
+  }
+
+  @override
+  String get attRowDue => 'தர வேண்டியது';
+
+  @override
+  String get attRowPaid => 'கொடுத்தாயிற்று';
+
+  @override
+  String get attLegendOpen => 'வெளியேற்றப் பதிவு இல்லை';
+
+  @override
+  String get attLegendLate => 'தாமதம் / முன்பே கிளம்பியது';
+
+  @override
+  String get attLateEarlyMin => 'தாமதம், முன்பே கிளம்பியது';
+
+  @override
+  String attLateCutToday(int min, String amount) {
+    return 'இன்று $min நிமி தாமதம், $amount பிடித்தம்';
+  }
+
+  @override
+  String attDayLateCut(int min, String amount) {
+    return '$min நிமி தாமதமாக வந்தார், அதனால் $amount பிடிக்கப்படும்.';
+  }
+
+  @override
+  String attDayEarlyCut(int min, String amount) {
+    return '$min நிமி முன்பே கிளம்பினார், அதனால் $amount பிடிக்கப்படும்.';
+  }
+
+  @override
+  String attDayBothCut(int late, int early, String amount) {
+    return '$late நிமி தாமதமாக வந்து, $early நிமி முன்பே கிளம்பினார், அதனால் $amount பிடிக்கப்படும்.';
+  }
+
+  @override
+  String get attDayOpenHint => 'இன்னும் வெளியேற்றப் பதிவு இல்லை. இந்த நாளின் நேரம் கணக்கில் வர ஒன்றைச் சேர்க்கவும்.';
+
+  @override
+  String attMonthCutLine(int min, String amount) {
+    return 'இந்த மாதம் $min நிமி தாமதம் அல்லது முன்பே கிளம்பியது, அதனால் சம்பளத்தில் $amount பிடிக்கப்படும்.';
+  }
+
+  @override
+  String get attMonthOnTime => 'இந்த மாதம் தாமதமோ முன்பே கிளம்பியதோ இல்லை.';
 }
