@@ -30,6 +30,16 @@ owner already asked for the fix.
 
 ## Open
 
+### R-15: a message covers the page's own bottom buttons for a few seconds
+- **Found:** 22 Dec 2026, trying message look A on the owner's phone
+- **Where:** pages with buttons at the bottom and no tab bar (repair, bill, phone and product details)
+- **Steps:** open a repair and tap "Start the repair" or "Mark ready"
+- **Seen:** the message sits over "Hand the phone back" and "More" until it goes. The old white message sat there too.
+- **Should be:** it stands on top of the buttons, as it stands on the tab bar on the list pages
+- **Cause:** the message is drawn by the shell (`app_shell.dart`), which does not know the page inside it has buttons of its own
+- **Harm:** confusing; the button cannot be tapped for about 4 seconds
+- **Fixed:** not yet; waiting for the owner
+
 ### Owner's asks for Buy phone, noted 21 Dec 2026 (not bugs; do later)
 - **Step 2, "Add more details":** it has only colour now. Needs a new design.
   **Picked 21 Dec: canvas page "Option B", one "Colour · optional" line that
@@ -91,6 +101,16 @@ The bugs found on 18 December by using the app like a shop worker are in
 ---
 
 ## Fixed
+
+### R-14: the seller box jumps when tapped, and the keyboard shuts on "Add as a new customer"
+- **Found:** 22 Dec 2026, owner filling Buy phone on the phone (app 259)
+- **Where:** every search box inside Buy phone and the repair form (seller, customer, brand); `typing_to_top.dart`, `smart_autocomplete.dart`
+- **Steps:** tap the Seller box; type a name and pick it; or type a new name and tap "Add ... as a new customer"
+- **Seen:** on a tap the form went up, came back down, and went up again (seen frame by frame in a screen recording). On "Add", the keyboard closed and opened again, and sometimes stayed shut with the cursor nowhere.
+- **Should be:** the box goes up once and stays; on Add the keyboard changes to numbers and the cursor stays in the number box
+- **Cause:** three things moved the same form: the form's own helper, the search box's helper, and Flutter's text box. The helper also made its empty room at the bottom smaller for a frame. On Add, the search box let go of the cursor one frame before the number box took it.
+- **Harm:** confusing (looks broken), and lost typing on Add
+- **Fixed 22 Dec 2026 (not committed yet):** inside a form with the helper, only the helper moves it; the room only grows while the keyboard is up; a keyboard swap keeps the room a moment; the search box lets go of the cursor only if nothing took it. Test "tapping the seller box moves the form one way only" fails on the old code (it went to 396, then back to 199). Tried on the owner's phone (Shop TEST) by screen recording: one move up, picking goes down once, Add keeps the keyboard and the cursor.
 
 ### R-13: a message with "Open" never goes away and covers the bottom buttons
 - **Found:** 21 Dec 2026, trying the selling-price-later rule on the owner's phone

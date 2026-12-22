@@ -568,6 +568,17 @@ void main() {
         expect(saved.owedToSeller, 1000);
       });
 
+      // Owner, 2026-12-22: the seller can be paid by card too.
+      testWidgets('paid by card saves a card payment', (tester) async {
+        final store = await pumpForm(tester);
+        await fillValid(tester);
+        await step(tester, 3);
+        await tapKey(tester, 'purchase-pay-Card');
+        await tapText(tester, 'Save');
+        final saved = store.devices.single;
+        expect(saved.paymentsToSeller.single.method, 'Card');
+      });
+
       testWidgets('split with nothing typed, or more than the price, is '
           'stopped', (tester) async {
         final store = await pumpForm(tester);
@@ -1238,7 +1249,7 @@ void main() {
 
       await tester.enterText(box, 'Ram');
       await tester.pumpAndSettle();
-      expect(tester.getTopLeft(box).dy, lessThan(top + 40));
+      expect(tester.getTopLeft(box).dy, lessThan(top + kRoomAboveBox + 1));
       final add = tester.getRect(find.byKey(const Key('add-customer')));
       final who = tester.getRect(find.byKey(const Key('customer-c-ramesh')));
       // The list starts close under the white box.
@@ -1251,6 +1262,50 @@ void main() {
       await tester.tap(find.byKey(const Key('customer-c-ramesh')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('purchase-sellerSearch')), findsNothing);
+    });
+
+    testWidgets('tapping the seller box moves the form one way only, once '
+        '(owner, 2026-12-22: it jumped twice on every tap)', (tester) async {
+      await pumpForm(tester);
+      tester.view.physicalSize = const Size(400, 860);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      final box = find.byKey(const Key('purchase-sellerSearch'));
+      final page = tester
+          .state<ScrollableState>(
+            find.ancestor(of: box, matching: find.byType(Scrollable)).first,
+          )
+          .position;
+      final seen = <double>[page.pixels];
+      await tester.tap(box);
+      await tester.pump();
+      seen.add(page.pixels);
+      for (final up in [120.0, 260.0, 380.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: up);
+        await tester.pump(const Duration(milliseconds: 16));
+        seen.add(page.pixels);
+      }
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        seen.add(page.pixels);
+      }
+      // Never back down on the way up.
+      for (var i = 1; i < seen.length; i++) {
+        expect(
+          seen[i],
+          greaterThanOrEqualTo(seen[i - 1] - 0.5),
+          reason: '$seen',
+        );
+      }
+      // And it ends where it was going, with the name over the box.
+      final top = tester.getTopLeft(find.byType(ListView).first).dy;
+      expect(tester.getTopLeft(box).dy, lessThan(top + kRoomAboveBox + 1));
+      // Typing does not move it again.
+      final at = page.pixels;
+      await tester.enterText(box, 'Ram');
+      await tester.pumpAndSettle();
+      expect(page.pixels, closeTo(at, 1));
     });
 
     testWidgets('every text box on every step goes to the top when the '

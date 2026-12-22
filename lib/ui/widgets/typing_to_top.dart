@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -26,8 +27,21 @@ class TypingToTop extends StatefulWidget {
 
   final Widget Function(BuildContext context, double room) builder;
 
+  /// Whether [context] is inside a form that moves its boxes up itself.
+  /// A search box there leaves the scrolling to it: two of them moving the
+  /// same form made it jump twice on every tap (owner, 2026-12-22).
+  static bool isAround(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_TypingToTopScope>() != null;
+
   @override
   State<TypingToTop> createState() => _TypingToTopState();
+}
+
+class _TypingToTopScope extends InheritedWidget {
+  const _TypingToTopScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_TypingToTopScope old) => false;
 }
 
 class _TypingToTopState extends State<TypingToTop> with WidgetsBindingObserver {
@@ -37,6 +51,7 @@ class _TypingToTopState extends State<TypingToTop> with WidgetsBindingObserver {
   double _room = 0;
   double _keyboard = 0;
   FocusNode? _last;
+  Timer? _drop;
 
   @override
   void initState() {
@@ -47,6 +62,7 @@ class _TypingToTopState extends State<TypingToTop> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _drop?.cancel();
     FocusManager.instance.removeListener(_focusMoved);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -67,7 +83,21 @@ class _TypingToTopState extends State<TypingToTop> with WidgetsBindingObserver {
     final was = _keyboard;
     _keyboard = keyboard;
     if (keyboard == 0) {
-      if (_room != 0) setState(() => _room = 0);
+      // Still typing in a box here: Android is changing keyboards (letters
+      // to numbers), which closes one and opens the other. The room stays
+      // a moment, or the form drops and comes back up (owner, 2026-12-22).
+      if (_room != 0) {
+        if (_box() == null) {
+          setState(() => _room = 0);
+        } else {
+          _drop?.cancel();
+          _drop = Timer(const Duration(milliseconds: 400), () {
+            if (mounted && _keyboard == 0 && _room != 0) {
+              setState(() => _room = 0);
+            }
+          });
+        }
+      }
     } else if (keyboard > was) {
       // It slides up over a few frames: the box follows each one.
       _toTop(follow: true);
@@ -106,9 +136,19 @@ class _TypingToTopState extends State<TypingToTop> with WidgetsBindingObserver {
         position.minScrollExtent,
         view.getOffsetToReveal(drawn, 0).offset - _gap,
       );
-      final room = math.max(0.0, to - (position.maxScrollExtent - _room));
+      // Only more room while the keyboard is up, never less: a list made
+      // shorter under the box pulls the form down for a frame before it
+      // goes up again (owner, 2026-12-22). It all goes with the keyboard.
+      final room = math.max(_room, to - (position.maxScrollExtent - _room));
       if (tries > 0 && (room - _room).abs() > 1) {
-        // The room first; the list is that long on the next frame.
+        // As far as it goes now, in this frame: left under the keyboard
+        // for a frame, the text box scrolls itself to just above it, and
+        // the form went down before it went up (owner, 2026-12-22).
+        if (follow) {
+          final now = math.min(to, position.maxScrollExtent);
+          if (now > position.pixels + 1) position.jumpTo(now);
+        }
+        // The room next; the list is that long on the next frame.
         setState(() => _room = room);
         _toTop(follow: follow, tries: tries - 1);
         return;
@@ -128,5 +168,6 @@ class _TypingToTopState extends State<TypingToTop> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context, _room);
+  Widget build(BuildContext context) =>
+      _TypingToTopScope(child: widget.builder(context, _room));
 }

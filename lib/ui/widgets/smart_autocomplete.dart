@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../domain/common/search.dart';
-import 'typing_to_top.dart' show kRoomAboveBox;
+import 'typing_to_top.dart' show TypingToTop, kRoomAboveBox;
 import '../theme/app_theme.dart';
 import '../theme/green_white.dart';
 import '../theme/label_above_border.dart';
@@ -182,6 +182,9 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
           _before = at.pixels;
         }
       }
+      // A form that moves its boxes up itself does it alone: both moving
+      // it made the box jump twice on a tap (owner, 2026-12-22).
+      if (TypingToTop.isAround(context)) return;
       // Room above the box for the name over it (owner, 2026-12-21).
       final seen = Scrollable.maybeOf(context)?.position.viewportDimension;
       final alignment = seen == null || seen <= 0
@@ -268,7 +271,15 @@ class _SmartAutocompleteState<T> extends State<SmartAutocomplete<T>>
     } finally {
       if (mounted) {
         setState(() => _creating = false);
-        _focus.unfocus();
+        // Let go of the cursor only once what Add opened has had its turn
+        // to take it: let go first, the keyboard closed and opened again
+        // for the next box, and on a phone it sometimes stayed shut with
+        // the cursor nowhere (owner, 2026-12-22).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _focus.hasFocus) _focus.unfocus();
+          });
+        });
       }
       back();
     }
