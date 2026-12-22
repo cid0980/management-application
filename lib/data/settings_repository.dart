@@ -116,6 +116,14 @@ abstract class SettingsRepository extends ChangeNotifier {
 
   Future<OptionWriteResult> setRepairWarrantyDays(int days);
 
+  /// The card charge: per cent for debit and credit cards (0 is none, at
+  /// most 20), and whether a cancelled bill gives it back.
+  Future<OptionWriteResult> setCardCharges({
+    required num debitPct,
+    required num creditPct,
+    required bool refundOnCancel,
+  });
+
   /// The language this shop works in, as a code. Everyone in the shop sees
   /// the same one, which is why it lives here and not on the device.
   Future<OptionWriteResult> setLanguage(String code);
@@ -325,6 +333,22 @@ class InMemorySettingsStore extends ChangeNotifier
   Future<OptionWriteResult> setDiscountTypes(Map<String, num> types) async {
     _settings = _settings.copyWith(
       discountTypes: Map.of(types),
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setCardCharges({
+    required num debitPct,
+    required num creditPct,
+    required bool refundOnCancel,
+  }) async {
+    _settings = _settings.copyWith(
+      cardDebitPct: debitPct.clamp(0, 20),
+      cardCreditPct: creditPct.clamp(0, 20),
+      cardChargeRefund: refundOnCancel,
       updatedAt: DateTime.now(),
     );
     notifyListeners();

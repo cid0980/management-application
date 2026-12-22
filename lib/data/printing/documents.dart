@@ -37,6 +37,7 @@ import '../../domain/reports/position.dart';
 import '../../domain/reports/sales_breakdown.dart';
 import '../../domain/reports/shop_report.dart';
 import '../../domain/sales/gst.dart';
+import '../../domain/sales/card_charge.dart' show pctText;
 import '../../domain/sales/sale.dart';
 import '../../domain/service/intake_condition.dart';
 import '../../domain/service/service_order.dart';
@@ -1010,7 +1011,9 @@ List<(String, String)> billPaymentLines(Sale sale) {
   final split = sale.paidBy ?? const <String, num>{};
   if (split.isNotEmpty) {
     for (final e in split.entries) {
-      if (e.value > 0) out.add((e.key, rupees(e.value)));
+      // What the card paid, its charge with it (owner, 2026-12-22).
+      final paid = e.key == 'Card' ? e.value + sale.cardCharge : e.value;
+      if (paid > 0) out.add((e.key, rupees(paid)));
     }
   } else {
     // A bill written before the split was kept: the counter money less
@@ -1113,7 +1116,8 @@ Future<Uint8List> buildInvoicePdf({
                 ),
               ),
             ] else ...[
-              _row('Amount Paid', rupees(sale.amountPaid), labelWidth: 70),
+              // With any card charge: what the customer handed over.
+              _row('Amount Paid', rupees(sale.paidWithCharge), labelWidth: 70),
               // Each way it came in, collected later included (S7), when
               // there is more than one. The credit left is said just below.
               if (_paidParts(sale).length > 1)
@@ -1206,6 +1210,20 @@ Future<Uint8List> buildInvoicePdf({
                 ),
                 pw.SizedBox(height: 2),
                 _netTotal('Net Total', rupees(totals.total)),
+                // Paid by card (owner, 2026-12-22): the charge on its own
+                // line, no GST on it, and what the customer paid with it.
+                if (sale.cardCharge > 0) ...[
+                  pw.SizedBox(height: 2),
+                  _totalRow(
+                    'Card charge (${sale.cardKind} card '
+                    '${pctText(sale.cardChargePct)}%)',
+                    rupees(sale.cardCharge),
+                  ),
+                  _netTotal(
+                    'Total + Card Charge',
+                    rupees(totals.total + sale.cardCharge),
+                  ),
+                ],
               ],
             ),
           ),
@@ -1279,10 +1297,7 @@ Future<Uint8List> buildInvoicePdf({
                 'Amount in Words: ${amountInWords(totals.total)}',
                 style: _bold8,
               ),
-              pw.Text(
-                'Payment Info: ${billPaymentInfo(sale)}',
-                style: _small,
-              ),
+              pw.Text('Payment Info: ${billPaymentInfo(sale)}', style: _small),
               if (totals.discount > 0)
                 pw.Text(
                   'Discount Applied: ${rupees(totals.discount)}',
@@ -1441,6 +1456,20 @@ Future<Uint8List> buildFinalBillPdf({
               ),
               pw.SizedBox(height: 2),
               _netTotal('Total Amount', rupees(total)),
+              // Paid at pickup by card (owner, 2026-12-22): the charge on
+              // top, on its own line, no GST on it.
+              if (order.cardCharge > 0) ...[
+                pw.SizedBox(height: 2),
+                _totalRow(
+                  'Card charge (${order.cardKind} card '
+                  '${pctText(order.cardChargePct)}%)',
+                  rupees(order.cardCharge),
+                ),
+                _netTotal(
+                  'Total + Card Charge',
+                  rupees(total + order.cardCharge),
+                ),
+              ],
               pw.SizedBox(height: 4),
               // More was paid in advance than the charge: the bill says the
               // difference went back, so it adds up. On a phone returned
@@ -1526,6 +1555,7 @@ Future<Uint8List> buildVisitFinalBillPdf({
   final advance = orders.fold<num>(0, (t, o) => t + o.advancePaid);
   final atPickup = orders.fold<num>(0, (t, o) => t + paidAtPickup(o));
   final since = orders.fold<num>(0, (t, o) => t + paidAfterPickup(o));
+  final cardCharge = orders.fold<num>(0, (t, o) => t + o.cardCharge);
   final balance = orders.fold<num>(0, (t, o) => t + billBalanceDue(o));
   doc.addPage(
     pw.MultiPage(
@@ -1596,6 +1626,12 @@ Future<Uint8List> buildVisitFinalBillPdf({
                 ),
                 pw.SizedBox(height: 2),
                 _netTotal('Total Amount', rupees(total)),
+                // Paid at pickup by card: the charge on top (no GST).
+                if (cardCharge > 0) ...[
+                  pw.SizedBox(height: 2),
+                  _totalRow('Card charge', rupees(cardCharge)),
+                  _netTotal('Total + Card Charge', rupees(total + cardCharge)),
+                ],
                 pw.SizedBox(height: 4),
                 if (advance > total)
                   _totalRow(

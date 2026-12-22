@@ -240,6 +240,9 @@ void main() {
         'homeWhatsApp',
         // Just two placeholders and a colon (salary: "Monthly: ₹15,000").
         'salRateIs',
+        // "Debit card · 2.5%": the card's name and its rate, nothing to
+        // translate between them.
+        'cardChip',
       };
 
       final en = jsonDecode(

@@ -102,6 +102,9 @@ class ShopSettings {
     this.rewardEvery = 0,
     this.rewardPoints = 1,
     this.pointValue = 1,
+    this.cardDebitPct = 0,
+    this.cardCreditPct = 0,
+    this.cardChargeRefund = true,
     this.language = '',
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
@@ -179,6 +182,25 @@ class ShopSettings {
   final num rewardPoints;
   final num pointValue;
 
+  /// CARD CHARGE (owner, 2026-12-22)
+  ///
+  /// What a customer paying by card pays on top, in per cent of the part
+  /// paid by card: one rate for debit cards, one for credit cards. 0 is no
+  /// charge, which is how every shop starts until the owner types a rate.
+  /// Only on bills and a repair's payment at hand-over, never an advance.
+  final num cardDebitPct;
+  final num cardCreditPct;
+
+  /// Whether a cancelled bill gives the card charge back with the rest
+  /// (the owner's choice in Settings). On by default.
+  final bool cardChargeRefund;
+
+  /// The rate for a card [kind] ('Debit' or 'Credit').
+  num cardPct(String kind) => kind == 'Credit' ? cardCreditPct : cardDebitPct;
+
+  /// Any card charge is set at all.
+  bool get chargesForCards => cardDebitPct > 0 || cardCreditPct > 0;
+
   /// What a bill paid at [paid] puts on the customer's wallet, in rupees.
   num rewardFor(num paid) {
     if (rewardEvery <= 0 || paid <= 0) return 0;
@@ -222,8 +244,7 @@ class ShopSettings {
       supplierPhones[normalizeOption(supplier)] ?? '';
 
   /// The number for outside labour person [name], or empty when none.
-  String labourPhone(String? name) =>
-      labourPhones[normalizeOption(name)] ?? '';
+  String labourPhone(String? name) => labourPhones[normalizeOption(name)] ?? '';
 
   final DateTime? updatedAt;
 
@@ -270,6 +291,9 @@ class ShopSettings {
     num? rewardEvery,
     num? rewardPoints,
     num? pointValue,
+    num? cardDebitPct,
+    num? cardCreditPct,
+    bool? cardChargeRefund,
     String? language,
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
@@ -287,6 +311,9 @@ class ShopSettings {
     rewardEvery: rewardEvery ?? this.rewardEvery,
     rewardPoints: rewardPoints ?? this.rewardPoints,
     pointValue: pointValue ?? this.pointValue,
+    cardDebitPct: cardDebitPct ?? this.cardDebitPct,
+    cardCreditPct: cardCreditPct ?? this.cardCreditPct,
+    cardChargeRefund: cardChargeRefund ?? this.cardChargeRefund,
     language: language ?? this.language,
     supplierPhones: supplierPhones ?? this.supplierPhones,
     labourPhones: labourPhones ?? this.labourPhones,
@@ -355,6 +382,14 @@ class ShopSettings {
       pointValue: map['pointValue'] is num
           ? (map['pointValue'] as num).clamp(0, 100000)
           : 1,
+      // Never set: no charge, and given back on a cancel.
+      cardDebitPct: map['cardDebitPct'] is num
+          ? (map['cardDebitPct'] as num).clamp(0, 20)
+          : 0,
+      cardCreditPct: map['cardCreditPct'] is num
+          ? (map['cardCreditPct'] as num).clamp(0, 20)
+          : 0,
+      cardChargeRefund: map['cardChargeRefund'] != false,
       language: (map['language'] ?? '').toString().trim(),
       supplierPhones: {
         if (map['supplierPhones'] is Map)
@@ -394,6 +429,9 @@ class ShopSettings {
     'rewardEvery': rewardEvery,
     'rewardPoints': rewardPoints,
     'pointValue': pointValue,
+    'cardDebitPct': cardDebitPct,
+    'cardCreditPct': cardCreditPct,
+    'cardChargeRefund': cardChargeRefund,
     'language': language,
     'supplierPhones': supplierPhones,
     'labourPhones': labourPhones,

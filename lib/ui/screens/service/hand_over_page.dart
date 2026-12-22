@@ -1,3 +1,8 @@
+import '../../../data/settings_repository.dart';
+import '../../../domain/sales/card_charge.dart';
+import '../../../domain/settings/shop_settings.dart';
+import '../../widgets/card_charge_text.dart';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/busy_button.dart';
@@ -103,6 +108,21 @@ class _HandOverPageState extends State<HandOverPage>
 
   /// How the change went back (report 2, #2): asked, Cash first.
   String _changeMethod = 'Cash';
+
+  /// Paid by card: which card, for the card charge (owner, 2026-12-22).
+  String _cardKind = 'Debit';
+
+  /// The shop's settings, or null where there are none (some tests).
+  ShopSettings? get _shop {
+    try {
+      return context.read<SettingsRepository>().settings;
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  /// The card charge rate for what is paid now: only by card.
+  num get _cardPct => _method == 'Card' ? _shop?.cardPct(_cardKind) ?? 0 : 0;
   bool _showMissing = false;
   bool _priceMissing = false;
 
@@ -343,6 +363,8 @@ class _HandOverPageState extends State<HandOverPage>
           discount: discount,
           discountReason: discount > 0 ? _discountReason : '',
           discountBy: discount > 0 ? who : '',
+          cardKind: _cardKind,
+          cardChargePct: stock ? 0 : _cardPct,
         );
         if (!check.allowed) await putBack();
         return check;
@@ -813,6 +835,40 @@ class _HandOverPageState extends State<HandOverPage>
                 keyOf: (m) => Key('handover-pay-$m'),
                 onPicked: (m) => setState(() => _method = m),
               ),
+              // Card charge (owner, 2026-12-22, look A): which card, then
+              // the charge and what the card pays, on what is paid now.
+              if (_method == 'Card' && (_shop?.chargesForCards ?? false)) ...[
+                const SizedBox(height: 10),
+                Text(l10n.whichCard, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 6),
+                ChoiceRow<String>(
+                  key: const Key('handover-card-kind'),
+                  values: kCardKinds,
+                  selected: _cardKind,
+                  labelOf: (k) => l10n.cardChip(
+                    cardKindName(l10n, k),
+                    pctText(_shop?.cardPct(k) ?? 0),
+                  ),
+                  keyOf: (k) => Key('handover-card-$k'),
+                  onPicked: (k) => setState(() => _cardKind = k),
+                ),
+                if (cardChargeFor(paidNowValue, _cardPct) > 0) ...[
+                  const SizedBox(height: 6),
+                  _MoneyLine(
+                    cardChargeWords(l10n, _cardKind, _cardPct),
+                    '+ ${rupees(cardChargeFor(paidNowValue, _cardPct))}',
+                    key: const Key('handover-card-charge'),
+                  ),
+                  _MoneyLine(
+                    l10n.toPayWithCard,
+                    rupees(
+                      paidNowValue + cardChargeFor(paidNowValue, _cardPct),
+                    ),
+                    key: const Key('handover-card-total'),
+                    bold: true,
+                  ),
+                ],
+              ],
             ],
           ],
         ],
@@ -837,7 +893,17 @@ class _HandOverPageState extends State<HandOverPage>
                               ? (leftDue > 0
                                     ? l10n.handOverLeaveDue(rupees(leftDue))
                                     : l10n.handOverAndCollect(
-                                        rupees(paidNowValue),
+                                        // What the card machine must take:
+                                        // the charge is in it.
+                                        rupees(
+                                          paidNowValue +
+                                              (_method == 'Card'
+                                                  ? cardChargeFor(
+                                                      paidNowValue,
+                                                      _cardPct,
+                                                    )
+                                                  : 0),
+                                        ),
                                       ))
                               : l10n.handOverButton)
                   : l10n.handOverChecksLeft(entries.length - ticked),

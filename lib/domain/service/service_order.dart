@@ -17,6 +17,7 @@ import '../common/money_months.dart';
 import '../common/phone.dart';
 import '../common/search.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
+import '../sales/card_charge.dart';
 import '../sales/sale.dart' show Collection;
 import '../sales/payment_methods.dart';
 import 'order_state.dart';
@@ -55,6 +56,9 @@ class ServiceOrder {
     this.advancePaid = 0,
     this.advanceMethod = 'Cash',
     this.pickupPayment,
+    this.cardCharge = 0,
+    this.cardKind = '',
+    this.cardChargePct = 0,
     this.partsUsed = const [],
     this.warrantyDays = 0,
     this.status = 'Received',
@@ -260,6 +264,17 @@ class ServiceOrder {
   /// then, or when nothing was left to pay.
   final Collection? pickupPayment;
 
+  /// CARD CHARGE (owner, 2026-12-22)
+  ///
+  /// What the customer paid on top for paying at hand-over by card:
+  /// [cardChargePct] per cent of [pickupPayment], by a [cardKind] card
+  /// ('Debit' or 'Credit'). Paid with that payment, so it is never owed and
+  /// is not in the charge, the profit or what is still to collect. Never on
+  /// an advance. 0 and empty when there is none.
+  final num cardCharge;
+  final String cardKind;
+  final num cardChargePct;
+
   /// Parts taken from the shop's stock for this job. Their cost is part of
   /// [costs], so the job's profit counts the battery that went into it.
   final List<PartUse> partsUsed;
@@ -420,6 +435,9 @@ class ServiceOrder {
     num? advancePaid,
     String? advanceMethod,
     Collection? pickupPayment,
+    num? cardCharge,
+    String? cardKind,
+    num? cardChargePct,
     List<PartUse>? partsUsed,
     int? warrantyDays,
     String? status,
@@ -486,6 +504,9 @@ class ServiceOrder {
     advancePaid: advancePaid ?? this.advancePaid,
     advanceMethod: advanceMethod ?? this.advanceMethod,
     pickupPayment: pickupPayment ?? this.pickupPayment,
+    cardCharge: cardCharge ?? this.cardCharge,
+    cardKind: cardKind ?? this.cardKind,
+    cardChargePct: cardChargePct ?? this.cardChargePct,
     partsUsed: partsUsed ?? this.partsUsed,
     warrantyDays: warrantyDays ?? this.warrantyDays,
     status: status ?? this.status,
@@ -547,6 +568,9 @@ class ServiceOrder {
             Map<String, Object?>.from(map['pickupPayment'] as Map),
           )
         : null,
+    cardCharge: asAmount(map['cardCharge']),
+    cardKind: (map['cardKind'] ?? '').toString().trim(),
+    cardChargePct: asAmount(map['cardChargePct']),
     partsUsed: map['partsUsed'] is Iterable
         ? [
             for (final e in map['partsUsed'] as Iterable)
@@ -649,6 +673,10 @@ class ServiceOrder {
     'advancePaid': advancePaid,
     'advanceMethod': advanceMethod,
     'pickupPayment': pickupPayment?.toMap(),
+    // Always written, 0 and empty too, so a merged save can clear them.
+    'cardCharge': cardCharge,
+    'cardKind': cardKind,
+    'cardChargePct': cardChargePct,
     kMoneyMonths: moneyMonths,
     'partsUsed': [for (final p in partsUsed) p.toMap()],
     'warrantyDays': warrantyDays,
@@ -740,6 +768,11 @@ List<Collection> repairPayments(ServiceOrder o) => [
   if (o.pickupPayment != null && o.pickupPayment!.amount > 0) o.pickupPayment!,
   ...o.duePayments,
 ];
+
+/// The card charge on [paidNow] taken at hand-over by [method] at [pct] per
+/// cent: only when it was paid by card (owner, 2026-12-22).
+num handOverCardCharge(String method, num paidNow, num pct) =>
+    method == 'Card' ? cardChargeFor(paidNow, pct) : 0;
 
 /// The stored copy of [repairBalanceDue] on a job's document.
 const String kBalanceDue = 'balanceDue';
@@ -974,6 +1007,16 @@ num repairTakingsOn(Iterable<ServiceOrder> orders, DateTime day) {
           at.day == day.day) {
         sum += p.amount;
       }
+    }
+    // The card charge came in with the pickup payment, as the cash book
+    // counts it (owner, 2026-12-22).
+    final at = o.pickupPayment?.at;
+    if (o.cardCharge > 0 &&
+        at != null &&
+        at.year == day.year &&
+        at.month == day.month &&
+        at.day == day.day) {
+      sum += o.cardCharge;
     }
   }
   return sum;

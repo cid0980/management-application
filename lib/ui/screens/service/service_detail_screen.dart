@@ -1,3 +1,4 @@
+import '../../widgets/card_charge_text.dart';
 import '../../widgets/cost_check.dart';
 import '../../widgets/person_label.dart';
 import '../../../data/firestore_errors.dart';
@@ -1487,6 +1488,14 @@ class _RepairMoney extends StatelessWidget {
           amount: order.pickupPayment!.amount,
           method: order.pickupPayment!.method,
           at: order.pickupPayment!.at,
+        ),
+      // Paid by card at hand-over: the charge on top (owner, 2026-12-22).
+      if (order.cardCharge > 0)
+        LedgerEntry(
+          what: cardChargeWords(l10n, order.cardKind, order.cardChargePct),
+          amount: order.cardCharge,
+          method: 'Card',
+          at: order.pickupPayment?.at,
         ),
       // Taken from their wallet at hand-over: no new money, but paid.
       if (order.walletUsed > 0)

@@ -450,8 +450,11 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     // (a deduction for wear or a missing box). Never more than was paid.
     // Checked before anything moves, so a refused cancel leaves the stock
     // where it was.
-    if (refundAmount != null && refundAmount > sale.counterPaid) {
-      throw 'The refund cannot be more than was paid (${sale.counterPaid})';
+    // What was paid includes any card charge (Settings says whether it
+    // goes back; the cancel sheet starts at that).
+    if (refundAmount != null && refundAmount > sale.paidAtCounterAll) {
+      throw 'The refund cannot be more than was paid '
+          '(${sale.paidAtCounterAll})';
     }
 
     // Put the stock back. Handsets go through the one door that can un-sell
@@ -484,7 +487,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     final now = DateTime.now();
     final customerId = sale.customerId;
     final paidBack = roundMoney(refundAmount ?? sale.counterPaid);
-    final kept = roundMoney(sale.counterPaid - paidBack);
+    final kept = roundMoney(sale.paidAtCounterAll - paidBack);
     if (customerId != null) {
       final toWallet =
           sale.walletUsed + (refundMethod == 'Wallet' ? paidBack : 0);

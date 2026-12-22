@@ -42,6 +42,8 @@ import '../../../domain/products/product.dart';
 import '../../../domain/products/product_list.dart';
 import '../../../domain/sales/payment_methods.dart';
 import '../../../data/last_payment_method.dart';
+import '../../../domain/sales/card_charge.dart';
+import '../../widgets/card_charge_text.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../../../l10n/l10n.dart';
@@ -155,7 +157,12 @@ Future<void> showBillDoneSheet(
   }
   final thanks = whatsAppUri(
     sale.customerPhone,
-    l10n.thankYouSale(shop, sale.invoiceNumber, rupees(sale.total)),
+    l10n.thankYouSale(
+      shop,
+      sale.invoiceNumber,
+      // What the customer paid: the card charge is part of it.
+      rupees(sale.total + sale.cardCharge),
+    ),
   );
   final router = GoRouter.maybeOf(context);
   final next = await showInputSheet<String>(
@@ -170,7 +177,7 @@ Future<void> showBillDoneSheet(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${sale.invoiceNumber} — ${rupees(sale.total)}'
+            '${sale.invoiceNumber} — ${rupees(sale.total + sale.cardCharge)}'
             '${sale.balanceDue > 0 ? sheet.l10n.billStillOwed(formatIndianNumber(sale.balanceDue)) : ''}',
             key: const Key('bill-done-summary'),
           ),
@@ -279,6 +286,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 
   /// Financed: how the down payment was paid.
   String _downMethod = 'Cash';
+
+  /// The kind of card paid with, for the card charge: 'Debit' or 'Credit'.
+  String _cardKind = 'Debit';
   final _items = <SaleItem>[];
 
   /// Who made the sale: whoever is signed in, unless another is picked.
@@ -473,10 +483,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _paid.text = e.status == SaleStatus.draft && e.paidBy == null
           // A draft with nothing taken yet starts at 0, as a new bill does.
           ? '0'
-          : '${counter ?? (e.amountPaid - e.walletUsed)}';
+          // What the card machine took includes the card charge.
+          : '${roundMoney((counter ?? (e.amountPaid - e.walletUsed)) + e.cardCharge)}';
       if (e.paymentMethod == 'Split') {
         for (final m in e.paidBy?.entries ?? const <MapEntry<String, num>>[]) {
-          _split[m.key]?.text = '${m.value}';
+          _split[m.key]?.text =
+              '${m.key == 'Card' ? roundMoney(m.value + e.cardCharge) : m.value}';
         }
         _paid.text = '0';
       }
@@ -485,6 +497,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       }
       _wallet.text = e.walletUsed == 0 ? '' : e.walletUsed.toString();
       _method = e.paymentMethod;
+      if (kCardKinds.contains(e.cardKind)) _cardKind = e.cardKind;
       _interState = e.interState;
       _items.addAll(e.items);
       _ownDiscount.addAll(e.items.map((i) => i.discount));
@@ -608,16 +621,65 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     billDiscount: _billDiscount,
     billDiscountReason: _billDiscountReason,
     billDiscountBy: _billDiscountBy,
+    cardCharge: _cardCharge,
+    cardKind: _cardCharge > 0 ? _cardKind : '',
+    cardChargePct: _cardCharge > 0 ? _cardPct : 0,
   );
+
+  /// Card money is taken at the counter: paid by card, or a split with a
+  /// card part. A financed bill's down payment is not charged.
+  bool get _byCard => _method == 'Card' || _method == 'Split';
+
+  /// The rate for the card picked: the one this bill was saved at when it
+  /// is the same card, else the shop's rate today.
+  num get _cardPct {
+    final e = widget.existing;
+    if (e != null && e.cardKind == _cardKind && e.cardChargePct > 0) {
+      return e.cardChargePct;
+    }
+    return _settings?.cardPct(_cardKind) ?? 0;
+  }
+
+  /// "Which card?" is asked: money by card and a rate set (or this bill
+  /// already has a charge).
+  bool get _asksCard =>
+      _byCard &&
+      ((_settings?.chargesForCards ?? false) ||
+          (widget.existing?.cardChargePct ?? 0) > 0);
+
+  /// The rate that applies to what is typed now: only when card money is
+  /// asked about.
+  num get _activePct => _asksCard ? _cardPct : 0;
+
+  /// What the card machine took, typed in a box, less its charge: the part
+  /// that pays the goods. Typed as the machine shows it (board A), so the
+  /// charge is never read as change to give back.
+  String _goodsOf(String typed) {
+    final pct = _activePct;
+    if (pct <= 0 || typed.trim().isEmpty) return typed;
+    final goods = roundMoney(asAmount(typed) * 100 / (100 + pct));
+    return '$goods';
+  }
+
+  /// The card charge on this bill: on the card money kept, after any change.
+  num get _cardCharge =>
+      _byCard ? cardChargeFor(_payment.paidBy['Card'] ?? 0, _cardPct) : 0;
 
   /// What the typed boxes come to: paid, by method, and any change.
   BillPayment get _payment => settleBill(
     total: billTotals(_items, billDiscount: _billDiscount).total,
     method: _method,
     // A box wiped clean reads as the 0 it started with, never as paid in full.
-    typed: _paid.text.trim().isEmpty ? '0' : _paid.text,
+    typed: _paid.text.trim().isEmpty
+        ? '0'
+        : _method == 'Card'
+        ? _goodsOf(_paid.text)
+        : _paid.text,
     wallet: asAmount(_wallet.text),
-    splitTyped: {for (final e in _split.entries) e.key: e.value.text},
+    splitTyped: {
+      for (final e in _split.entries)
+        e.key: e.key == 'Card' ? _goodsOf(e.value.text) : e.value.text,
+    },
     downPaymentMethod: _downMethod,
   );
 
@@ -654,7 +716,11 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   void _recompute() {
     if (_filled != null && _paid.text != _filled) _filled = null;
     if (_filled != null && _paidInOneBox) {
-      final owed = roundMoney(_owedAtCounter);
+      // By card, what the machine takes: the bill and its charge.
+      final owed = roundMoney(
+        _owedAtCounter +
+            (_method == 'Card' ? cardChargeFor(_owedAtCounter, _activePct) : 0),
+      );
       final exact = owed == owed.truncate() ? '${owed.truncate()}' : '$owed';
       if (_paid.text != exact) {
         // Set first: changing the box runs this again.
@@ -1259,6 +1325,35 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             },
           ),
           const SizedBox(height: 10),
+          // Card charge (owner, 2026-12-22, look A): which card, each with
+          // the shop's rate; the charge is a line in the summary below.
+          if (_asksCard) ...[
+            Text(
+              context.l10n.whichCard,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
+            ChoiceRow<String>(
+              key: const Key('sale-card-kind'),
+              values: kCardKinds,
+              selected: _cardKind,
+              labelOf: (k) => context.l10n.cardChip(
+                cardKindName(context.l10n, k),
+                pctText(
+                  widget.existing?.cardKind == k &&
+                          (widget.existing?.cardChargePct ?? 0) > 0
+                      ? widget.existing!.cardChargePct
+                      : _settings?.cardPct(k) ?? 0,
+                ),
+              ),
+              keyOf: (k) => Key('sale-card-$k'),
+              onPicked: (k) {
+                setState(() => _cardKind = k);
+                _recompute();
+              },
+            ),
+            const SizedBox(height: 10),
+          ],
           if (_method == 'Split')
             // How much came in by each way: each goes to its own row in
             // Reports, cash into the drawer figure.
@@ -1485,7 +1580,29 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
               _SummaryRow(context.l10n.discount, rupees(totals.discount)),
               const Divider(height: 14),
               _SummaryRow(context.l10n.total, rupees(totals.total), bold: true),
-              _SummaryRow(context.l10n.paid, rupees(sale.amountPaid)),
+              // The card charge, its own line, then what the card pays.
+              if (sale.cardCharge > 0) ...[
+                _SummaryRow(
+                  cardChargeWords(
+                    context.l10n,
+                    sale.cardKind,
+                    sale.cardChargePct,
+                  ),
+                  '+ ${rupees(sale.cardCharge)}',
+                  key: const Key('sale-card-charge'),
+                ),
+                _SummaryRow(
+                  context.l10n.toPayWithCard,
+                  rupees(totals.total + sale.cardCharge),
+                  bold: true,
+                ),
+              ],
+              // With the card charge in it, so it matches "To pay" above.
+              _SummaryRow(
+                context.l10n.paid,
+                rupees(sale.paidWithCharge),
+                key: const Key('sale-sum-paid'),
+              ),
               if (sale.walletUsed > 0)
                 _SummaryRow(
                   context.l10n.fromTheWallet,
@@ -1598,7 +1715,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       Text(
-                        rupees(totals.total),
+                        rupees(totals.total + _cardCharge),
                         key: const Key('sale-bar-total'),
                         style: const TextStyle(
                           fontSize: 20,
@@ -1650,7 +1767,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         Text(
-                          rupees(totals.total),
+                          rupees(totals.total + _cardCharge),
                           key: const Key('sale-bar-total'),
                           style: const TextStyle(
                             fontSize: 20,
@@ -2512,7 +2629,7 @@ class _Section extends StatelessWidget {
 }
 
 class _SummaryRow extends StatelessWidget {
-  const _SummaryRow(this.label, this.value, {this.bold = false});
+  const _SummaryRow(this.label, this.value, {this.bold = false, super.key});
 
   final String label;
   final String value;

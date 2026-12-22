@@ -352,6 +352,7 @@ class _SearchResultsState extends State<SearchResults> {
     SettingsPage.warranty: 'guarantee days',
     SettingsPage.checklist: 'delivery test check',
     SettingsPage.brands: 'models phone make',
+    SettingsPage.cardCharge: 'card debit credit swipe surcharge percent',
   };
 
   static String kindLabel(AppLocalizations l10n, HitKind k) => switch (k) {

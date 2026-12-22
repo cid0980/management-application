@@ -899,6 +899,234 @@ void main() {
     });
   });
 
+  // Owner, 2026-12-22 (look A): a customer paying by card pays the shop's
+  // rate on top, its own line on the bill; debit and credit each have one.
+  group('the card charge', () {
+    Future<(Harness, InMemorySettingsStore)> cardBill(
+      WidgetTester tester, {
+      Sale? existing,
+    }) async {
+      final settings = InMemorySettingsStore();
+      addTearDown(settings.dispose);
+      await settings.setCardCharges(
+        debitPct: 2.5,
+        creditPct: 1.5,
+        refundOnCancel: true,
+      );
+      final h = await pumpSales(
+        tester,
+        SaleForm(existing: existing),
+        settings: settings,
+        seed: existing == null ? null : [existing],
+      );
+      return (h, settings);
+    }
+
+    Future<void> pickPhoneAndCard(WidgetTester tester) async {
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('pick-sh-1')));
+      await tester.tap(find.byKey(const Key('pick-sh-1')));
+      await tester.pumpAndSettle();
+      final card = find.byKey(const Key('sale-method-Card'));
+      await reveal(tester, card);
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('paid in full by debit card: 2.5% on top, saved on the bill', (
+      tester,
+    ) async {
+      final (h, _) = await cardBill(tester);
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await pickPhoneAndCard(tester);
+      expect(find.text('Which card?'), findsOneWidget);
+      expect(find.text('Debit card · 2.5%'), findsOneWidget);
+      expect(find.text('Credit card · 1.5%'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('sale-fill-exact')));
+      await tester.tap(find.byKey(const Key('sale-fill-exact')));
+      await tester.pumpAndSettle();
+      // Filled with what the card machine takes: the bill and its charge.
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('sale-paid')))
+            .controller!
+            .text,
+        '18962.5',
+      );
+      // ₹18,500 × 2.5% = ₹462.50 on its own line, then what the card pays.
+      expect(find.text('Card charge (Debit card 2.5%)'), findsOneWidget);
+      expect(find.text('+ ₹462.50'), findsOneWidget);
+      expect(find.text('₹18,962.50'), findsWidgets);
+      // "Paid" in the summary counts the charge too, as "To pay" does.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('sale-sum-paid')),
+          matching: find.text('₹18,962.50'),
+        ),
+        findsOneWidget,
+      );
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      final sale = h.sales.sales.single;
+      expect(sale.cardCharge, 462.5);
+      expect(sale.cardKind, 'Debit');
+      expect(sale.cardChargePct, 2.5);
+      // The goods are paid; the charge is never owed.
+      expect(sale.total, 18500);
+      expect(sale.balanceDue, 0);
+    });
+
+    testWidgets('the amount the card machine shows is typed: no change to '
+        'give back', (tester) async {
+      final (h, _) = await cardBill(tester);
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await pickPhoneAndCard(tester);
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18962.50');
+      await tester.pumpAndSettle();
+      expect(find.text('Change to give back'), findsNothing);
+      expect(find.text('+ ₹462.50'), findsOneWidget);
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      final sale = h.sales.sales.single;
+      expect(sale.amountPaid, 18500);
+      expect(sale.cardCharge, 462.5);
+      expect(sale.balanceDue, 0);
+    });
+
+    testWidgets('a credit card takes its own rate; cash takes none', (
+      tester,
+    ) async {
+      final (h, _) = await cardBill(tester);
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await pickPhoneAndCard(tester);
+      await tester.tap(find.byKey(const Key('sale-card-Credit')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-fill-exact')));
+      await tester.tap(find.byKey(const Key('sale-fill-exact')));
+      await tester.pumpAndSettle();
+      expect(find.text('Card charge (Credit card 1.5%)'), findsOneWidget);
+      expect(find.text('+ ₹277.50'), findsOneWidget);
+      // Back to cash: no card question, no charge.
+      final cash = find.byKey(const Key('sale-method-Cash'));
+      await reveal(tester, cash);
+      await tester.ensureVisible(cash);
+      await tester.tap(cash);
+      await tester.pumpAndSettle();
+      expect(find.text('Which card?'), findsNothing);
+      expect(find.byKey(const Key('sale-card-charge')), findsNothing);
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      final sale = h.sales.sales.single;
+      expect(sale.cardCharge, 0);
+      expect(sale.cardKind, '');
+    });
+
+    testWidgets('no rate set: no card question and no charge', (tester) async {
+      final settings = InMemorySettingsStore();
+      addTearDown(settings.dispose);
+      await pumpSales(tester, const SaleForm(), settings: settings);
+      await pickPhoneAndCard(tester);
+      expect(find.text('Which card?'), findsNothing);
+      expect(find.byKey(const Key('sale-card-charge')), findsNothing);
+    });
+
+    testWidgets('a split charges only the card part', (tester) async {
+      final (h, _) = await cardBill(tester);
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await pickPhoneAndCard(tester);
+      final split = find.byKey(const Key('sale-method-Split'));
+      await reveal(tester, split);
+      await tester.ensureVisible(split);
+      await tester.tap(split);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-split-Cash')));
+      await tester.enterText(find.byKey(const Key('sale-split-Cash')), '8500');
+      // The card part as the machine took it: ₹10,000 of goods + ₹250.
+      await tester.enterText(find.byKey(const Key('sale-split-Card')), '10250');
+      await tester.pumpAndSettle();
+      expect(find.text('+ ₹250'), findsOneWidget);
+      expect(find.byKey(const Key('sale-card-change')), findsNothing);
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      final sale = h.sales.sales.single;
+      expect(sale.cardCharge, 250);
+      expect(sale.paidBy, {'Cash': 8500, 'Card': 10000});
+      expect(sale.balanceDue, 0);
+    });
+
+    testWidgets('an edited bill loads its card back and keeps its rate', (
+      tester,
+    ) async {
+      final draft = Sale(
+        id: 'd-1',
+        customerId: 'c-1',
+        customerName: 'Ramesh K',
+        customerPhone: '9876543210',
+        items: const [SaleItem(description: 'Cover', unitPrice: 1000)],
+        paymentMethod: 'Card',
+        amountPaid: 1000,
+        paidBy: const {'Card': 1000},
+        cardCharge: 20,
+        cardKind: 'Credit',
+        cardChargePct: 2,
+      );
+      final (h, settings) = await cardBill(tester, existing: draft);
+      await reveal(tester, find.byKey(const Key('sale-next')));
+      await tester.tap(find.byKey(const Key('sale-next')));
+      await tester.pumpAndSettle();
+      // The rate in Settings moved since; the bill keeps its own 2%.
+      expect(find.text('Credit card · 2%'), findsOneWidget);
+      expect(find.text('Card charge (Credit card 2%)'), findsOneWidget);
+      expect(find.text('+ ₹20'), findsOneWidget);
+      // The paid box shows what the machine took: ₹1,000 + ₹20.
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('sale-paid')))
+            .controller!
+            .text,
+        '1020',
+      );
+      // Debit: today's rate.
+      await reveal(tester, find.byKey(const Key('sale-card-Debit')));
+      await tester.tap(find.byKey(const Key('sale-card-Debit')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-fill-exact')));
+      await tester.tap(find.byKey(const Key('sale-fill-exact')));
+      await tester.pumpAndSettle();
+      expect(find.text('+ ₹25'), findsOneWidget);
+      expect(settings.settings.cardDebitPct, 2.5);
+      // Changed to cash and saved: the charge comes off the bill.
+      final cash = find.byKey(const Key('sale-method-Cash'));
+      await reveal(tester, cash);
+      await tester.ensureVisible(cash);
+      await tester.tap(cash);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-fill-exact')));
+      await tester.tap(find.byKey(const Key('sale-fill-exact')));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      final saved = h.sales.sales.single;
+      expect(saved.paymentMethod, 'Cash');
+      expect(saved.cardCharge, 0);
+      expect(saved.cardKind, '');
+      expect(saved.cardChargePct, 0);
+    });
+  });
+
   group('a typed line', () {
     testWidgets('goes on the bill and touches no stock', (tester) async {
       final h = await pumpSales(tester, const SaleForm());
@@ -1213,6 +1441,30 @@ void main() {
           reason: text,
         );
       }
+    });
+
+    testWidgets('a card charge is in the payments list, so it adds up to what '
+        'the card machine took', (tester) async {
+      await pumpSales(
+        tester,
+        const SaleDetailScreen(id: 's-1'),
+        seed: [
+          _completed(
+            total: 1000,
+            paid: 1000,
+            method: 'Card',
+          ).copyWith(cardCharge: 25, cardKind: 'Debit', cardChargePct: 2.5),
+        ],
+      );
+      final card = find.byKey(const Key('bill-payments'));
+      for (final text in ['Card charge (Debit card 2.5%)', '₹25', '₹1,025']) {
+        expect(
+          find.descendant(of: card, matching: find.text(text)),
+          findsWidgets,
+          reason: text,
+        );
+      }
+      expect(find.text('Still to collect'), findsNothing);
     });
 
     testWidgets('a bill paid in one go shows the method and the day', (

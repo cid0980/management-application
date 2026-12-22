@@ -50,6 +50,9 @@ class Sale {
     this.walletUsed = 0,
     this.paidBy,
     this.refund,
+    this.cardCharge = 0,
+    this.cardKind = '',
+    this.cardChargePct = 0,
     this.collections = const [],
     this.status = SaleStatus.draft,
     this.notes = '',
@@ -154,6 +157,27 @@ class Sale {
   /// on the day it went out, so a cancel does not rewrite last week.
   final Collection? refund;
 
+  /// CARD CHARGE (owner, 2026-12-22)
+  ///
+  /// What the customer paid on top for paying by card: [cardChargePct] per
+  /// cent of the card money kept at the counter (`paidBy['Card']`), by a
+  /// [cardKind] card ('Debit' or 'Credit'). Paid with that card money, so
+  /// it is never owed: [total], [amountPaid] and [balanceDue] are the goods
+  /// alone, and the charge is its own line on the bill. The per cent is
+  /// kept on the bill, so a later change in Settings does not rewrite it.
+  /// 0 and empty on bills without one, and on bills before it existed.
+  final num cardCharge;
+  final String cardKind;
+  final num cardChargePct;
+
+  /// Everything the customer handed over at the counter for this bill:
+  /// the goods paid and the card charge.
+  num get paidWithCharge => roundMoney(amountPaid + cardCharge);
+
+  /// What the customer paid at the counter, card charge included: the most
+  /// a cancel can give back.
+  num get paidAtCounterAll => roundMoney(counterPaid + cardCharge);
+
   /// What the customer paid at the counter, collections included — not the
   /// wallet part.
   num get counterPaid {
@@ -251,6 +275,9 @@ class Sale {
     num? walletUsed,
     Map<String, num>? paidBy,
     Collection? refund,
+    num? cardCharge,
+    String? cardKind,
+    num? cardChargePct,
     List<Collection>? collections,
     SaleStatus? status,
     String? notes,
@@ -279,6 +306,9 @@ class Sale {
     walletUsed: walletUsed ?? this.walletUsed,
     paidBy: paidBy ?? this.paidBy,
     refund: refund ?? this.refund,
+    cardCharge: cardCharge ?? this.cardCharge,
+    cardKind: cardKind ?? this.cardKind,
+    cardChargePct: cardChargePct ?? this.cardChargePct,
     collections: collections ?? this.collections,
     status: status ?? this.status,
     notes: notes ?? this.notes,
@@ -322,6 +352,9 @@ class Sale {
     refund: map['refund'] is Map
         ? Collection.fromMap(Map<String, Object?>.from(map['refund'] as Map))
         : null,
+    cardCharge: asAmount(map['cardCharge']),
+    cardKind: (map['cardKind'] ?? '').toString().trim(),
+    cardChargePct: asAmount(map['cardChargePct']),
     collections: map['collections'] is Iterable
         ? [
             for (final e in map['collections'] as Iterable)
@@ -370,6 +403,11 @@ class Sale {
     // bills that never had it, which Reports read the old way.
     if (paidBy != null) 'paidBy': paidBy,
     if (refund != null) 'refund': refund!.toMap(),
+    // Always written, 0 and empty too: a merged save must be able to take
+    // a charge off a bill that is no longer paid by card.
+    'cardCharge': cardCharge,
+    'cardKind': cardKind,
+    'cardChargePct': cardChargePct,
     kMoneyMonths: moneyMonths,
     'collections': [for (final c in collections) c.toMap()],
     'status': status.name,

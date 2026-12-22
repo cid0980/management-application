@@ -295,7 +295,8 @@ service cloud.firestore {
                             'rewardPoints', 'pointValue', 'publicWebAddress',
                             'repairWarrantyDays', 'preDeliveryChecklist',
                             'language', 'printDetails', 'printLooks',
-                            'logoData'])))
+                            'logoData', 'cardDebitPct', 'cardCreditPct',
+                            'cardChargeRefund'])))
           // The logo is a small picture kept in its own document
           // (settings/printLogo): at most ~120 KB of text, so nobody — the
           // owner included — can fill the database through it.

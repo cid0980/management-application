@@ -458,6 +458,8 @@ class FirestoreServiceStore extends ChangeNotifier
     num discount = 0,
     String discountReason = '',
     String discountBy = '',
+    String cardKind = '',
+    num cardChargePct = 0,
   }) async {
     final ref = scope.serviceOrders.doc(id);
     // What the hand-over writes to the job stored as [data]; null updates
@@ -506,6 +508,21 @@ class FirestoreServiceStore extends ChangeNotifier
             method: method,
             at: now,
           ).toMap(),
+        // Paid by card: the charge on what was paid now (owner,
+        // 2026-12-22). Written on every first hand-over, 0 too.
+        if (first)
+          ...() {
+            final charge = handOverCardCharge(
+              method,
+              split.paidNow,
+              cardChargePct,
+            );
+            return {
+              'cardCharge': charge,
+              'cardKind': charge > 0 ? cardKind : '',
+              'cardChargePct': charge > 0 ? cardChargePct : 0,
+            };
+          }(),
         // Part left unpaid: owed on their account until collected.
         if (order.completedAt == null && split.creditLeft > 0)
           'creditLeft': split.creditLeft,

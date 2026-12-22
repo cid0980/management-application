@@ -315,6 +315,27 @@ class FirestoreSettingsStore extends ChangeNotifier
   }
 
   @override
+  Future<OptionWriteResult> setCardCharges({
+    required num debitPct,
+    required num creditPct,
+    required bool refundOnCancel,
+  }) async {
+    try {
+      await localWrite(
+        _ref.set({
+          'cardDebitPct': debitPct.clamp(0, 20),
+          'cardCreditPct': creditPct.clamp(0, 20),
+          'cardChargeRefund': refundOnCancel,
+          'updatedAt': DateTime.now().toIso8601String(),
+        }, SetOptions(merge: true)),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed('Could not save. ${plainError(e)}');
+    }
+  }
+
+  @override
   Future<OptionWriteResult> setRewards({
     required num every,
     required num points,

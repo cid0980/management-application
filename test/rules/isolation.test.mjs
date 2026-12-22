@@ -217,6 +217,15 @@ await check('staff cannot change which paper design the shop prints with', () =>
 await check('the admin can choose the paper designs for everyone', () =>
   assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
     { printLooks: { print_chosen_bill: 2 } })));
+await check('staff cannot change the card charge (owner, 2026-12-22)', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { cardDebitPct: 0 })));
+await check('nor whether a cancel gives it back', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { cardChargeRefund: false })));
+await check('the admin can set the card charge', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { cardDebitPct: 2.5, cardCreditPct: 1.5, cardChargeRefund: true })));
 await check('nor set its logo', () =>
   assertFails(setDoc(doc(staffDb, 'shops/shop-a/settings/printLogo'),
     { logoData: 'AAAA' })));

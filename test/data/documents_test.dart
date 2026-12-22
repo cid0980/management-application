@@ -226,6 +226,42 @@ void main() {
     },
   );
 
+  test('the bills build with a card charge on them', () async {
+    final done = order.copyWith(
+      status: 'Completed',
+      finalPrice: 2600,
+      pickupPayment: Collection(
+        amount: 2600,
+        method: 'Card',
+        at: DateTime(2026, 11, 13, 17),
+      ),
+      cardCharge: 65,
+      cardKind: 'Debit',
+      cardChargePct: 2.5,
+      completedAt: DateTime(2026, 11, 13, 17),
+    );
+    const sale = Sale(
+      id: 's',
+      invoiceNumber: 'INV-1',
+      paymentMethod: 'Card',
+      amountPaid: 1899,
+      paidBy: {'Card': 1899},
+      cardCharge: 28.49,
+      cardKind: 'Credit',
+      cardChargePct: 1.5,
+      status: SaleStatus.completed,
+      items: [SaleItem(description: 'Earbuds', unitPrice: 1899)],
+    );
+    final prints = {
+      'final': await buildFinalBillPdf(order: done, shop: _shop),
+      'visit': await buildVisitFinalBillPdf(orders: [done, done], shop: _shop),
+      'sale': await buildInvoicePdf(sale: sale, shop: _shop),
+    };
+    for (final MapEntry(:key, :value) in prints.entries) {
+      expect(_isPdf(value), isTrue, reason: key);
+    }
+  });
+
   group('the printed bill says how it was paid (S7)', () {
     test('a split lists each way with its amount', () {
       const sale = Sale(
@@ -250,6 +286,21 @@ void main() {
       );
       expect(sale.paymentLabel, 'Credit');
       expect(billPaymentInfo(sale), 'Credit ₹300');
+    });
+
+    test('a card payment reads as what the card machine took', () {
+      const sale = Sale(
+        id: 's',
+        paymentMethod: 'Split',
+        amountPaid: 1000,
+        paidBy: {'Cash': 200, 'Card': 800},
+        cardCharge: 20,
+        cardKind: 'Debit',
+        cardChargePct: 2.5,
+        status: SaleStatus.completed,
+        items: [SaleItem(description: 'Cover', unitPrice: 1000)],
+      );
+      expect(billPaymentLines(sale), [('Cash', '₹200'), ('Card', '₹820')]);
     });
 
     test('a balance collected later is listed with its way', () {

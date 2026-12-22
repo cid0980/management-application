@@ -400,11 +400,11 @@ void main() {
   group('searching older jobs', () {
     testWidgets('a phone number: Search older jobs finds a job the list does '
         'not hold', (tester) async {
-      final old = _o('old', status: 'Completed', finalPrice: 1400).copyWith(
-        customerPhone: '9000000009',
-        brand: 'Vivo',
-        model: 'T2x',
-      );
+      final old = _o(
+        'old',
+        status: 'Completed',
+        finalPrice: 1400,
+      ).copyWith(customerPhone: '9000000009', brand: 'Vivo', model: 'T2x');
       await pumpService(
         tester,
         const ServiceListScreen(),
@@ -897,6 +897,72 @@ void main() {
       expect(find.textContaining('Handed back'), findsWidgets);
     });
 
+    // Owner, 2026-12-22: paid at hand-over by card, the shop's rate on top.
+    testWidgets('paid by credit card: the charge is shown and saved', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await lastSettings.setCardCharges(
+        debitPct: 2.5,
+        creditPct: 1.5,
+        refundOnCancel: true,
+      );
+      await tester.pumpAndSettle();
+      await openHandOver(tester);
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-pay-Card')));
+      await tester.tap(find.byKey(const Key('handover-pay-Card')));
+      await tester.pumpAndSettle();
+      expect(find.text('Debit card · 2.5%'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('handover-card-Credit')));
+      await tester.tap(find.byKey(const Key('handover-card-Credit')));
+      await tester.pumpAndSettle();
+      // ₹1,800 × 1.5% = ₹27.
+      expect(find.text('Card charge (Credit card 1.5%)'), findsOneWidget);
+      expect(find.text('+ ₹27'), findsOneWidget);
+      expect(find.text('₹1,827'), findsOneWidget);
+      // The button says what the card machine must take.
+      expect(find.text('Hand over · collect ₹1,827'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      final o = store.byId('a')!;
+      expect(o.status, 'Completed');
+      expect(o.pickupPayment!.amount, 1800);
+      expect(o.cardCharge, 27);
+      expect(o.cardKind, 'Credit');
+      expect(o.cardChargePct, 1.5);
+      // Nothing is owed because of it.
+      expect(repairBalanceDue(o), 0);
+    });
+
+    testWidgets('paid by UPI: no card question and no charge', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await lastSettings.setCardCharges(
+        debitPct: 2.5,
+        creditPct: 1.5,
+        refundOnCancel: true,
+      );
+      await openHandOver(tester);
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-pay-UPI')));
+      await tester.tap(find.byKey(const Key('handover-pay-UPI')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('handover-card-kind')), findsNothing);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.cardCharge, 0);
+    });
+
     testWidgets('the hand-over starts at the method last used on this phone', (
       tester,
     ) async {
@@ -1123,8 +1189,14 @@ void main() {
       await reveal(tester, find.byKey(const Key('handover-discount')));
       await tester.tap(find.byKey(const Key('handover-discount')));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('bill-discount-amount')), amount);
-      await tester.enterText(find.byKey(const Key('bill-discount-why')), 'Regular');
+      await tester.enterText(
+        find.byKey(const Key('bill-discount-amount')),
+        amount,
+      );
+      await tester.enterText(
+        find.byKey(const Key('bill-discount-why')),
+        'Regular',
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('bill-discount-save')));
       await tester.pumpAndSettle();
@@ -1283,7 +1355,9 @@ void main() {
       await openHandOver(tester);
       await reveal(tester, find.byKey(const Key('outside-person-picked')));
       expect(
-        tester.widget<Text>(find.byKey(const Key('outside-person-picked'))).data,
+        tester
+            .widget<Text>(find.byKey(const Key('outside-person-picked')))
+            .data,
         'Raju',
       );
       await tickAll(tester);
@@ -2511,6 +2585,32 @@ void main() {
     expect(kept?.values['brand'], 'Samsung');
   });
 
+  testWidgets('a draft keeps a split advance', (tester) async {
+    final drafts = InMemoryDraftStore();
+    await drafts.write(draftKey('service'), {
+      'brand': 'Samsung',
+      'advanceMethod': 'Split',
+      'splitCash': '300',
+      'splitUpi': '200',
+    });
+    await pumpService(
+      tester,
+      ServiceIntakeForm(draft: draftKey('service')),
+      drafts: drafts,
+    );
+    final cash = find.byKey(const Key('service-splitCash'));
+    await reveal(tester, cash);
+    expect(tester.widget<TextField>(cash).controller!.text, '300');
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('service-splitUpi')))
+          .controller!
+          .text,
+      '200',
+    );
+    expect(find.byKey(const Key('service-advancePaid')), findsNothing);
+  });
+
   // The owner, 2026-12-14: a new repair's advance starts at the method used
   // last time on this phone, not always at Cash.
   testWidgets('a new repair\'s advance starts at the method remembered', (
@@ -2599,6 +2699,92 @@ void main() {
       expect(store.orders.map((o) => o.brand).toSet(), {'Honor', 'Vivo'});
       // The number was typed once, for the first phone only.
       expect(store.orders.map((o) => o.customerPhone).toSet(), {'9876543210'});
+    });
+
+    // Board A, owner 2026-12-22: the advance in cash and UPI at once, as
+    // in Buy phone. Each part is its own payment; the job keeps a real way
+    // of paying, never "Split".
+    testWidgets('a split advance saves a cash and a UPI payment', (
+      tester,
+    ) async {
+      final store = await pumpService(tester, const ServiceListScreen());
+      await openNewRepair(tester);
+      await fillPhone(tester, 'Honor', 'X9b');
+      final advance = find.byKey(const Key('service-advancePaid'));
+      await reveal(tester, advance);
+      await tester.enterText(advance, '500');
+      await tester.pumpAndSettle();
+      final split = find.byKey(const Key('advance-Split'));
+      await reveal(tester, split);
+      await tester.tap(split);
+      await tester.pumpAndSettle();
+      // What was typed starts as the cash part; the one box is gone.
+      expect(advance, findsNothing);
+      final cash = find.byKey(const Key('service-splitCash'));
+      final upi = find.byKey(const Key('service-splitUpi'));
+      expect(tester.widget<TextField>(cash).controller!.text, '500');
+      await tester.enterText(cash, '300');
+      await reveal(tester, upi);
+      await tester.enterText(upi, '200');
+      await tester.pumpAndSettle();
+      // Left to pay counts both parts.
+      expect(
+        tester.widget<Text>(find.byKey(const Key('service-leftToPay'))).data,
+        '₹1,000',
+      );
+      final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
+      await tester.ensureVisible(save);
+      await reveal(tester, save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final o = store.orders.single;
+      expect(o.advancePaid, 500);
+      expect(o.advanceMethod, 'Cash');
+      expect(
+        [for (final p in o.payments) (p.method, p.amount)],
+        [('Cash', 300), ('UPI', 200)],
+      );
+    });
+
+    testWidgets('leaving Split puts the parts back in one advance; an '
+        'edit has no Split', (tester) async {
+      final store = await pumpService(tester, const ServiceListScreen());
+      await openNewRepair(tester);
+      await fillPhone(tester, 'Honor', 'X9b');
+      final advance = find.byKey(const Key('service-advancePaid'));
+      await reveal(tester, advance);
+      await tester.enterText(advance, '400');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('advance-Split')));
+      await tester.tap(find.byKey(const Key('advance-Split')));
+      await tester.pumpAndSettle();
+      final upi = find.byKey(const Key('service-splitUpi'));
+      await reveal(tester, upi);
+      await tester.enterText(upi, '100');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('advance-UPI')));
+      await tester.tap(find.byKey(const Key('advance-UPI')));
+      await tester.pumpAndSettle();
+      await reveal(tester, advance);
+      expect(tester.widget<TextField>(advance).controller!.text, '500');
+      final save = find.widgetWithText(FilledButton, 'Save');
+      await reveal(tester, save);
+      await tester.ensureVisible(save);
+      await reveal(tester, save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final o = store.orders.single;
+      expect(o.advancePaid, 500);
+      expect(o.advanceMethod, 'UPI');
+      expect(o.payments.single.method, 'UPI');
+
+      // Editing it: Cash, UPI and Card, no Split.
+      await tester.pumpWidget(const SizedBox());
+      await pumpService(tester, ServiceIntakeForm(existing: o), seed: [o]);
+      await reveal(tester, find.byKey(const Key('advance-UPI')));
+      expect(find.byKey(const Key('advance-Split')), findsNothing);
     });
 
     testWidgets("a known number fills the customer's name without tapping the "
@@ -2949,10 +3135,7 @@ void main() {
         const OutsideLabourScreen(),
         isAdmin: true,
         seed: [
-          _o('a').copyWith(
-            outsideLabourCost: 300,
-            outsideLabourBy: 'Raju',
-          ),
+          _o('a').copyWith(outsideLabourCost: 300, outsideLabourBy: 'Raju'),
           _o('b').copyWith(
             orderNumber: 'SO-20260304-002',
             outsideLabourCost: 200,
@@ -2967,8 +3150,10 @@ void main() {
           _o('d').copyWith(orderNumber: 'SO-20260304-004'),
         ],
       );
-      expect(find.text('You owe ₹650 for outside work · 2 to pay'),
-          findsOneWidget);
+      expect(
+        find.text('You owe ₹650 for outside work · 2 to pay'),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('outside-person-Raju')), findsOneWidget);
       expect(find.byKey(const Key('outside-person-Mani')), findsOneWidget);
       expect(find.byKey(const Key('outside-job-d')), findsNothing);
@@ -2986,8 +3171,10 @@ void main() {
       expect(store.byId('c')!.outsideLabourOwed, 150);
       expect(store.byId('a')!.payments, isEmpty);
       expect(store.byId('a')!.closed, isFalse);
-      expect(find.text('You owe ₹150 for outside work · 1 to pay'),
-          findsOneWidget);
+      expect(
+        find.text('You owe ₹150 for outside work · 1 to pay'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('nothing sent outside: says so', (tester) async {

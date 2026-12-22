@@ -143,6 +143,15 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
       for (final e in (sale.paidBy ?? const <String, num>{}).entries) {
         yield make(sale.completedAt, e.key, e.value, CashSource.billPaid);
       }
+      if (sale.cardCharge > 0) {
+        yield make(
+          sale.completedAt,
+          'Card',
+          sale.cardCharge,
+          CashSource.billPaid,
+          bill: false,
+        );
+      }
     }
     // Left on the wallet: no money went out. "Split": each part back the way
     // it came, in proportion.
@@ -150,6 +159,10 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
     // later. Split over the counter payment alone, a bill part-paid in
     // cash and settled by UPI went back mostly by the wrong way.
     final parts = <String, num>{...?sale.paidBy};
+    // The card charge came in by card with the rest.
+    if (sale.cardCharge > 0) {
+      parts['Card'] = (parts['Card'] ?? 0) + sale.cardCharge;
+    }
     for (final c in sale.collections) {
       if (c.amount > 0) parts[c.method] = (parts[c.method] ?? 0) + c.amount;
     }
@@ -196,6 +209,17 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
     for (final e in paidBy.entries) {
       yield make(sale.completedAt, e.key, e.value, CashSource.billPaid);
     }
+    // The card charge (owner, 2026-12-22): paid by card on top of the
+    // bill, so it is in the card row; the bank keeps it.
+    if (sale.cardCharge > 0) {
+      yield make(
+        sale.completedAt,
+        'Card',
+        sale.cardCharge,
+        CashSource.billPaid,
+        bill: false,
+      );
+    }
     if (isFinanceMethod(method)) {
       yield make(
         sale.completedAt,
@@ -236,6 +260,19 @@ Iterable<CashEntry> repairCashEntries(
       title: order.title,
       refId: order.id,
       countsAsBill: true,
+    );
+  }
+  // The card charge at hand-over (owner, 2026-12-22): in by card with the
+  // payment, not a job of its own.
+  final pickup = order.pickupPayment;
+  if (order.cardCharge > 0 && pickup != null && range.contains(pickup.at)) {
+    yield CashEntry(
+      at: pickup.at!,
+      amount: order.cardCharge,
+      method: 'Card',
+      source: CashSource.repair,
+      title: order.title,
+      refId: order.id,
     );
   }
 }

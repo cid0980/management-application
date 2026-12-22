@@ -138,6 +138,8 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// [walletUsed]: the part of the balance taken from the customer's wallet
   /// (the page moves the wallet; this records it). [discount], with why and
   /// who: what was taken off the charge, already out of the final price.
+  /// [cardKind] and [cardChargePct]: paid by card, the card charge on what
+  /// is paid now ([ServiceOrder.cardCharge]; owner, 2026-12-22).
   /// All of these are written once, the first time the phone goes back.
   Future<CompletionCheck> complete(
     String id, {
@@ -148,6 +150,8 @@ abstract class ServiceRepository extends ChangeNotifier {
     num discount = 0,
     String discountReason = '',
     String discountBy = '',
+    String cardKind = '',
+    num cardChargePct = 0,
   });
 
   /// Money collected, after hand-over, against what was left due. Recorded
@@ -517,6 +521,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     num discount = 0,
     String discountReason = '',
     String discountBy = '',
+    String cardKind = '',
+    num cardChargePct = 0,
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -526,11 +532,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
 
     final now = DateTime.now();
     final first = order.completedAt == null;
-    final split = handOverSplit(
-      order,
-      paidNow,
-      wallet: first ? walletUsed : 0,
-    );
+    final split = handOverSplit(order, paidNow, wallet: first ? walletUsed : 0);
+    final charge = handOverCardCharge(method, split.paidNow, cardChargePct);
     _replace(
       order.copyWith(
         status: 'Completed',
@@ -549,6 +552,10 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
         pickupPayment: order.completedAt == null && split.paidNow > 0
             ? Collection(amount: split.paidNow, method: method, at: now)
             : order.pickupPayment,
+        // The card charge on what was paid by card now: once.
+        cardCharge: first ? charge : null,
+        cardKind: first ? (charge > 0 ? cardKind : '') : null,
+        cardChargePct: first ? (charge > 0 ? cardChargePct : 0) : null,
         // An advance more than the charge: the difference went back.
         payments: order.completedAt == null && changeOnHandover(order) > 0
             ? withPayment(

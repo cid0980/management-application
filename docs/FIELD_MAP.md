@@ -38,7 +38,7 @@ Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),
 | Condition, front/back photo, photos | `condition`, `frontPhoto`, `backPhoto`, `photos` | details | OK; camera or gallery (several at once), also from the gallery button inside the camera |
 | Lock type and value | `lockType`, `lockValue` | details, job sheet | OK |
 | Accessories, complaints, complaint notes | `accessories`, `complaints`, `complaintNotes` | details, list, job sheet | OK |
-| Estimated price, advance, advance method | `estimatedPrice`, `advancePaid`, `advanceMethod`, `payments` | details, job sheet, cash book | OK; a later advance is taken from the details Money card ("Take advance", `addAdvance`): added to `advancePaid` and one more entry in `payments` |
+| Estimated price, advance, advance method | `estimatedPrice`, `advancePaid`, `advanceMethod`, `payments` | details, job sheet, cash book | OK; a later advance is taken from the details Money card ("Take advance", `addAdvance`): added to `advancePaid` and one more entry in `payments`. Split (new job only, 22 Dec): the form's `splitCash`/`splitUpi` boxes (kept in the draft, not on the job) save one `payments` entry each, `advancePaid` is their sum and `advanceMethod` is the bigger part (Cash or UPI, never "Split") |
 | Technician (staff or outside) | `technician`, `technicianUid`, `assignedAt`, `assignedBy`; outside: `outsideLabourBy` | details Technician fold and card, list card, home, job sheet, repair bill, sticker, stock phone bench card (all through `workedBy`) | OK (R1 fixed: the Technician picker offers "Outside: <name>" on the repair form, details change sheet and send-to-repair; shown everywhere instead of "Nobody yet") |
 | Outside labour person | `outsideLabourBy` (name only, no id) | Technician fold and card (everyone), Money card, Outside labour page, list, job sheet, search | OK (R1, R2, R6 fixed) |
 | Outside labour cost | `outsideLabourCost` | details Money card, Outside labour page, cash book | OK |
@@ -46,6 +46,7 @@ Forms: `lib/ui/screens/service/service_form_sheet.dart` (new and edit),
 | Raw material cost, parts used | `rawMaterialCost`, `partsUsed` | details Money card; product page links back | OK |
 | Final price, discount (reason, by), wallet used | `finalPrice`, `discount`, `discountReason`, `discountBy`, `walletUsed` | details, bill, reports (service revenue) | OK |
 | Credit and later payments | `creditLeft`, `duePayments` | details, due payments, cash book | OK |
+| Card charge at hand-over (owner, 22 Dec) | `cardCharge`, `cardKind`, `cardChargePct` | hand-over page (Which card?, the charge line, and the amount on the button, only when paid by Card and a rate is set), details Money card (its own line), final bill and visit bill (line under Total Amount, then Total + Card Charge; no GST), cash book (in by Card with the pickup payment) | OK; written once at the first hand-over, 0 and empty when not by card; never in the charge, profit or what is owed; never on an advance |
 | Received and promised dates | `receivedAt`, `expectedCompletionAt` | details, list | OK |
 | Checklist, warranty | `checklist`, `warrantyDays` | details, bill | OK |
 | Repair profit | worked out (`realisedProfit`) | details Money card, Reports profit card | OK (R7 fixed: `lib/domain/reports/profit.dart`) |
@@ -67,6 +68,7 @@ Form: `lib/ui/screens/sales/sale_form_sheet.dart`. Details:
 | Discount group (e.g. Family) | `discountGroup` | bill form (picked again on edit) | OK (S14 fixed; '' when none) |
 | Payment method, amount paid, wallet used | `paymentMethod`, `amountPaid`, `walletUsed` | bill page, cash book | OK |
 | Payment split | `paidBy` | bill page, cash book, printed bill | OK (S1: the field is replaced whole on save, {} when nothing paid; S6: bill page counter line is counter money less later collections; S7: printed bill says Credit / each split part / later collections) |
+| Card charge (owner, 22 Dec) | `cardCharge`, `cardKind`, `cardChargePct` | bill form (Which card? under Paid by; charge line and To pay in the summary; bottom bar total), bill page (Bill fold and the Paid list), the Bill done box and thank-you message (the amount with it), printed bill (line under Net Total, no GST; the Card payment line includes it), cash book (in by Card, not another bill), cancel (given back when Settings says so) | OK; on the card money kept (`paidBy['Card']`), split too; always written; the rate is kept on the bill, so an edit with the same card keeps it; edit loads the card back; never in `total` or `balanceDue` |
 | Taken by | `soldBy`, `soldByUid` | bill page, printed bill | OK (S2 fixed: always written) |
 | Finance loan number | `financeRef` | bill page, printed bill | OK (S2 fixed: always written) |
 | Balance due | `balanceDue` | due payments, customer page (each bill's due and the total owed) | OK (S11 and S13 fixed) |
@@ -85,7 +87,7 @@ Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
 | Brand, model, RAM, storage, colour, IMEI 1/2, serial | same names | details, list, label, declaration | OK |
 | Battery, checklist, grade, warranty, accessories, condition | same names | details | OK |
 | Purchase price, other costs, asking price | same names | details, list, reports (margin), bill picker | OK; only an admin sees the selling price box, and may leave it empty (21 Dec). With no price (`needsPrice`) the phone is not in In stock, is not sellable (bill picker, sale check) and the Mobiles list shows "N phones wait for a price" with Show. For an admin, a new purchase is started at the average this brand and model sold for before (`price_suggestion.dart`), never over a typed price; staff get no guess and no "add to the selling price". Repair done: staff keep the price as it is; a phone with no price is not given the repair cost as one. Old records with no price wait too; nothing stored is rewritten |
-| Payments to the seller, amount owed | `sellerPayments` | details, owed to sellers, cash book, Money out | OK; "Paid now" can be Split (owner, 2026-12-21): a Cash box and a UPI box, saved as two payments (one each way, same day), so each is counted in its own place. Draft keeps `payMethod`, `splitCash`, `splitUpi` |
+| Payments to the seller, amount owed | `sellerPayments` | details, owed to sellers, cash book, Money out | OK; "Paid now" can be Split (owner, 2026-12-21): a Cash box and a UPI box, saved as two payments (one each way, same day), so each is counted in its own place. Draft keeps `payMethod`, `splitCash`, `splitUpi`. Card (owner, 2026-12-22) in Buy phone, Pay seller and the Sold box: saved as method `Card`, in the total paid and out of the cash figure |
 | Seller name, phone, address, ID text | `sellerName`, `sellerPhone`, `sellerAddress`, `sellerIdProof` | details, declaration, seller's customer record (`idType`, `idNumber`, `idDetails`) | OK (C7: a picked seller brings their card details; an ID changed or emptied here, or with Edit, goes on their record as typed and the purchase no longer writes the old one back) |
 | Seller link | `sellerCustomerId` | customer page, details (opens the customer) | OK P4: a typed seller filed as a customer is linked back (`linkSeller`); P5 is the customer page's |
 | Seller second number | `sellerAltPhone` | details, customer record (`altPhone`) | OK P6: passed to `fileCustomer`, kept on a customer who has none |
@@ -135,6 +137,12 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 | Edit or delete a purchase | - | - | BROKEN U15 |
 | Supplier phone | settings (`supplierPhones`, by supplier name) | supplier page call buttons; add or change it on the supplier page | OK (U16) |
 | Products and phones from a supplier | product `supplier` (text) | supplier page lists their products (tap to open); product page opens the supplier (owner only) | OK for products (U17); second-hand phones still P10 |
+
+## Settings (`settings/options`)
+
+| Form, field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Card charge: debit %, credit %, give back on cancel (owner, 22 Dec) | `cardDebitPct`, `cardCreditPct`, `cardChargeRefund` | Settings menu row, the bill form and hand-over (the rate on each card choice), the cancel sheet (what goes back) | OK; never set reads as 0, 0 and give back; at most 20%; owner only (firestore.rules) |
 
 ## Products (`products`), expenses (`expenses`), tasks (`tasks`)
 

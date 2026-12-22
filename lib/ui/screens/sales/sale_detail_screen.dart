@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
 
+import '../../widgets/card_charge_text.dart';
 import '../../widgets/money_ledger.dart';
 
 import '../../../l10n/value_labels.dart';
@@ -21,6 +22,7 @@ import '../../widgets/detail_layout.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state.dart';
 import '../../../data/sales_repository.dart';
+import '../../../data/settings_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
@@ -118,6 +120,17 @@ class SaleDetailScreen extends StatelessWidget {
               context.l10n.gross: rupees(totals.gross),
               context.l10n.discount: rupees(totals.discount),
               context.l10n.total: rupees(totals.total),
+              // Paid by card: the charge on top, and what the card paid.
+              if (sale.cardCharge > 0) ...{
+                cardChargeWords(
+                  context.l10n,
+                  sale.cardKind,
+                  sale.cardChargePct,
+                ): '+ ${rupees(sale.cardCharge)}',
+                context.l10n.toPayWithCard: rupees(
+                  totals.total + sale.cardCharge,
+                ),
+              },
               if (sale.soldBy.isNotEmpty) context.l10n.takenBy: sale.soldBy,
               // Who gave a discount on the whole bill, and why (B8).
               if (sale.billDiscount > 0)
@@ -314,7 +327,13 @@ class _Actions extends StatelessWidget {
       builder: (_) => _CancelDialog(
         completed: sale.completed,
         // What was paid at the counter has to go back somehow: asked.
-        toRefund: sale.completed ? sale.counterPaid : 0,
+        // The card charge too, when Settings says it goes back.
+        toRefund: !sale.completed
+            ? 0
+            : sale.cardCharge > 0 &&
+                  !context.read<SettingsRepository>().settings.cardChargeRefund
+            ? sale.counterPaid
+            : sale.paidAtCounterAll,
         // Back the way it came in, until somebody picks otherwise (#26).
         // A finance or credit bill's own method is not how money moved: its
         // one payment's method is (report 2 #11).
@@ -662,6 +681,15 @@ class _BillPayments extends StatelessWidget {
           what: l10n.ledgerAtCounter,
           amount: atCounterTotal,
           method: sale.paymentLabel,
+          at: sale.completedAt,
+        ),
+      // The card charge the customer paid on top: real money taken, so the
+      // list adds up to what the card machine took.
+      if (sale.cardCharge > 0)
+        LedgerEntry(
+          what: cardChargeWords(l10n, sale.cardKind, sale.cardChargePct),
+          amount: sale.cardCharge,
+          method: 'Card',
           at: sale.completedAt,
         ),
       if (sale.walletUsed > 0)

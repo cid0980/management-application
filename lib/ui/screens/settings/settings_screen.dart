@@ -35,6 +35,7 @@ import '../../../l10n/rule_messages.dart';
 import '../../../domain/service/checklist.dart';
 import '../../../domain/settings/option_set.dart';
 import '../../../domain/settings/languages.dart';
+import '../../../domain/sales/card_charge.dart' show pctText;
 import '../../../domain/settings/shop_settings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
@@ -234,6 +235,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     '${settings.rewardPoints}',
                     formatIndianNumber(settings.pointValue),
                   ),
+          ),
+          item(
+            SettingsPage.cardCharge,
+            SolarIconsOutline.card,
+            l10n.setCardCharge,
+            settings.chargesForCards
+                ? l10n.setCardChargeRule(
+                    pctText(settings.cardDebitPct),
+                    pctText(settings.cardCreditPct),
+                  )
+                : l10n.setCardChargeOff,
           ),
         ],
       ),
@@ -483,6 +495,7 @@ enum SettingsPage {
   attendance,
   discounts,
   rewards,
+  cardCharge,
   papers,
   labelDesign,
   web;
@@ -545,6 +558,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.discounts => l10n.setDiscounts,
     SettingsPage.attendance => l10n.navAttendance,
     SettingsPage.rewards => l10n.setRewards,
+    SettingsPage.cardCharge => l10n.setCardCharge,
     _ => optionKindLabel(context, page.kind!),
   };
 }
@@ -655,6 +669,7 @@ class SettingsPageScreen extends StatelessWidget {
         _DiscountsSection(types: settings.discountTypes),
       ],
       SettingsPage.rewards => [_RewardsSection(settings: settings)],
+      SettingsPage.cardCharge => [_CardChargeSection(settings: settings)],
       // Its own scrolling page (below).
       SettingsPage.attendance => const <Widget>[],
       SettingsPage.reminders => [const _RemindersSection()],
@@ -939,6 +954,120 @@ class _RewardsSectionState extends State<_RewardsSection> {
               every: every,
               points: points,
               value: value,
+            );
+            messenger.showSnackBar(SnackBar(content: Text(l10n.saved)));
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// CARD CHARGE (owner, 2026-12-22): what a customer paying by card pays on
+/// top, one rate for debit cards and one for credit cards, and whether a
+/// cancelled bill gives it back.
+class _CardChargeSection extends StatefulWidget {
+  const _CardChargeSection({required this.settings});
+
+  final ShopSettings settings;
+
+  @override
+  State<_CardChargeSection> createState() => _CardChargeSectionState();
+}
+
+class _CardChargeSectionState extends State<_CardChargeSection> {
+  late final _debit = TextEditingController(
+    text: widget.settings.cardDebitPct > 0
+        ? pctText(widget.settings.cardDebitPct)
+        : '',
+  );
+  late final _credit = TextEditingController(
+    text: widget.settings.cardCreditPct > 0
+        ? pctText(widget.settings.cardCreditPct)
+        : '',
+  );
+  late bool _refund = widget.settings.cardChargeRefund;
+  String? _error;
+
+  @override
+  void dispose() {
+    _debit.dispose();
+    _credit.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final debit = asAmount(_debit.text);
+    final credit = asAmount(_credit.text);
+    Widget box(Key key, TextEditingController c, String label) => Expanded(
+      child: TextField(
+        key: key,
+        controller: c,
+        keyboardType: moneyKeyboard,
+        inputFormatters: moneyInput(),
+        onChanged: (_) => setState(() => _error = null),
+        decoration: InputDecoration(labelText: label, suffixText: '%'),
+      ),
+    );
+    return _Section(
+      title: l10n.setCardCharge,
+      hint: l10n.setCardChargeHint,
+      example: l10n.setCardChargeExample,
+      children: [
+        Row(
+          children: [
+            box(const Key('card-debit-pct'), _debit, l10n.cardDebit),
+            const SizedBox(width: 10),
+            box(const Key('card-credit-pct'), _credit, l10n.cardCredit),
+          ],
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        const SizedBox(height: 10),
+        Text(
+          debit <= 0 && credit <= 0
+              ? l10n.setCardChargeOff
+              : l10n.setCardChargeSample(
+                  rupees(10000 + debit * 100),
+                  rupees(10000 + credit * 100),
+                ),
+          key: const Key('card-charge-sample'),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 6),
+        SwitchListTile(
+          key: const Key('card-charge-refund'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.setCardChargeRefund),
+          subtitle: Text(
+            _refund ? l10n.setCardChargeRefundOn : l10n.setCardChargeRefundOff,
+          ),
+          value: _refund,
+          onChanged: (v) => setState(() => _refund = v),
+        ),
+        const SizedBox(height: 12),
+        FilledButton(
+          key: const Key('card-charge-save'),
+          onPressed: () async {
+            if (debit > 20 || credit > 20) {
+              setState(() => _error = l10n.setCardChargeTooHigh);
+              return;
+            }
+            await context.read<SettingsRepository>().setCardCharges(
+              debitPct: debit,
+              creditPct: credit,
+              refundOnCancel: _refund,
             );
             messenger.showSnackBar(SnackBar(content: Text(l10n.saved)));
           },

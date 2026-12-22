@@ -61,6 +61,66 @@ Future<void> addVia(WidgetTester tester, String fieldKey, String value) async {
 }
 
 void main() {
+  // Owner, 2026-12-22: the card charge rates, and whether a cancel gives
+  // the charge back, are the owner's to set.
+  testWidgets('the card charge page saves both rates and the cancel choice', (
+    tester,
+  ) async {
+    final store = await pumpSettings(
+      tester,
+      screen: const SettingsPageScreen(page: SettingsPage.cardCharge),
+    );
+    expect(find.text('No card charge'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('card-debit-pct')), '2.5');
+    await tester.enterText(find.byKey(const Key('card-credit-pct')), '1.5');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('₹10,000 by card: ₹10,250 by debit, ₹10,150 by credit'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('card-charge-refund')));
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('card-charge-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(store.settings.cardDebitPct, 2.5);
+    expect(store.settings.cardCreditPct, 1.5);
+    expect(store.settings.cardChargeRefund, isFalse);
+  });
+
+  testWidgets('the card charge page loads what was saved, and a box '
+      'emptied saves as no charge', (tester) async {
+    final store = await pumpSettings(
+      tester,
+      seed: ShopSettings(
+        cardDebitPct: 2.5,
+        cardCreditPct: 1.5,
+        cardChargeRefund: false,
+      ),
+      screen: const SettingsPageScreen(page: SettingsPage.cardCharge),
+    );
+    String text(String key) =>
+        tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+    expect(text('card-debit-pct'), '2.5');
+    expect(text('card-credit-pct'), '1.5');
+    expect(
+      tester
+          .widget<SwitchListTile>(find.byKey(const Key('card-charge-refund')))
+          .value,
+      isFalse,
+    );
+    await tester.enterText(find.byKey(const Key('card-credit-pct')), '');
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('card-charge-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(store.settings.cardDebitPct, 2.5);
+    expect(store.settings.cardCreditPct, 0);
+    expect(store.settings.cardChargeRefund, isFalse);
+  });
+
   group('the menu', () {
     testWidgets('a search finds a setting in any group, and says when none', (
       tester,
