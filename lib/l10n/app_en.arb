@@ -9662,6 +9662,30 @@
   "@idScanSavesCustomer": {
     "description": "UI text"
   },
+  "idAddressUseTitle": "Use the address from the ID card?",
+  "@idAddressUseTitle": {
+    "description": "Asked when a scanned ID card has an address different from the customer's (owner, 2026-12-22)"
+  },
+  "idAddressUseBody": "Now: {current}\nID card: {fromCard}",
+  "@idAddressUseBody": {
+    "description": "The two addresses, the customer's and the card's",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "fromCard": {
+        "type": "String"
+      }
+    }
+  },
+  "idAddressUseYes": "Use the ID card's",
+  "@idAddressUseYes": {
+    "description": "Replace the customer's address with the card's"
+  },
+  "idAddressUseNo": "Keep the old one",
+  "@idAddressUseNo": {
+    "description": "Keep the customer's address"
+  },
   "idScanPincode": "Pincode",
   "@idScanPincode": {
     "description": "UI text"

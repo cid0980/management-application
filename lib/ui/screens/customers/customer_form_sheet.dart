@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import '../../widgets/discard_guard.dart';
 import '../../widgets/id_details_editor.dart';
 import '../../widgets/address_fields.dart';
 import '../../widgets/id_proof_field.dart';
+import '../../widgets/id_card_address.dart';
 import '../../../domain/customers/id_proof.dart';
 
 import 'package:flutter/material.dart';
@@ -385,15 +388,19 @@ class _CustomerFormState extends State<CustomerForm>
                       helpInside: false,
                       errorText: errors['id'],
                       savedTo: context.l10n.idScanSavesCustomer,
-                      onScanned: (d) => setState(() {
-                        _idDetails = d.toText();
-                        if (_c['name']!.text.trim().isEmpty) {
-                          _c['name']!.text = d.name;
-                        }
-                        if (_c['address']!.text.trim().isEmpty) {
-                          _c['address']!.text = d.address;
-                        }
-                      }),
+                      onScanned: (d) {
+                        setState(() {
+                          _idDetails = d.toText();
+                          if (_c['name']!.text.trim().isEmpty) {
+                            _c['name']!.text = d.name;
+                          }
+                        });
+                        // Address, City and Pincode from the card: filled
+                        // when empty, asked about when different.
+                        unawaited(
+                          takeIdCardAddress(context, _c['address']!, d),
+                        );
+                      },
                     ),
                   ),
                   // Always here, so the card's details can be typed or fixed on

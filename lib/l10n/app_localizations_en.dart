@@ -8028,6 +8028,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'When you save, these details go on this customer\'s record.';
 
   @override
+  String get idAddressUseTitle => 'Use the address from the ID card?';
+
+  @override
+  String idAddressUseBody(String current, String fromCard) {
+    return 'Now: $current\nID card: $fromCard';
+  }
+
+  @override
+  String get idAddressUseYes => 'Use the ID card\'s';
+
+  @override
+  String get idAddressUseNo => 'Keep the old one';
+
+  @override
   String get idScanPincode => 'Pincode';
 
   @override

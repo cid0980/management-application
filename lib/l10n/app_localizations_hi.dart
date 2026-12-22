@@ -7813,6 +7813,20 @@ class AppLocalizationsHi extends AppLocalizations {
       'सेव करने पर, ये जानकारी इस ग्राहक के रिकॉर्ड में जाएगी।';
 
   @override
+  String get idAddressUseTitle => 'आईडी कार्ड वाला पता इस्तेमाल करें?';
+
+  @override
+  String idAddressUseBody(String current, String fromCard) {
+    return 'अभी: $current\nआईडी कार्ड: $fromCard';
+  }
+
+  @override
+  String get idAddressUseYes => 'आईडी कार्ड वाला पता';
+
+  @override
+  String get idAddressUseNo => 'पुराना रखें';
+
+  @override
   String get idScanPincode => 'पिनकोड';
 
   @override

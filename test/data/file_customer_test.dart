@@ -115,6 +115,44 @@ void main() {
       expect(who.idNumber, '123456789012');
     });
 
+    test('a seller with no address gets the one on the card', () async {
+      final book = InMemoryCustomerStore(
+        seed: const [Customer(id: 'c1', name: 'Ravi', phone: '9876543210')],
+      );
+      await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        idDetails:
+            'Name: Ravi\nAddress: 3 Bazaar Street, Erode, Tamil Nadu\n'
+            'Pincode: 638001',
+      );
+      expect(
+        book.byPhone('9876543210')!.address,
+        '3 Bazaar Street, Erode - 638001',
+      );
+    });
+
+    test('an address they have is not replaced by the card', () async {
+      final book = InMemoryCustomerStore(
+        seed: const [
+          Customer(
+            id: 'c1',
+            name: 'Ravi',
+            phone: '9876543210',
+            address: '7 Lake Road, Salem',
+          ),
+        ],
+      );
+      await fileCustomer(
+        book,
+        name: 'Ravi',
+        phone: '9876543210',
+        idDetails: 'Address: 3 Bazaar Street, Erode - 638001',
+      );
+      expect(book.byPhone('9876543210')!.address, '7 Lake Road, Salem');
+    });
+
     test('no ID given leaves their ID alone', () async {
       final book = InMemoryCustomerStore(
         seed: const [
