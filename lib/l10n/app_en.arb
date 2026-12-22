@@ -12327,11 +12327,7 @@
   "@myDayRating": {
     "description": "My day card: this person's customer rating"
   },
-  "myDayWhoIsIn": "Who's in now",
-  "@myDayWhoIsIn": {
-    "description": "My day card, owner: heading over who is in"
-  },
-  "myDayInCount": "{inNow} of {total} in",
+  "myDayInCount": "{inNow} of {total} are in now",
   "@myDayInCount": {
     "description": "My day card, owner: how many of the staff are in",
     "placeholders": {
@@ -12339,6 +12335,50 @@
         "type": "int"
       },
       "total": {
+        "type": "int"
+      }
+    }
+  },
+  "myDayAllIn": "All {total} are in now",
+  "@myDayAllIn": {
+    "description": "My day card, owner: every member of staff is in",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "myDayNobodyIn": "Nobody is in yet",
+  "@myDayNobodyIn": {
+    "description": "My day card, owner: no member of staff is in"
+  },
+  "myDayYouAreIn": "You're in since {time}",
+  "@myDayYouAreIn": {
+    "description": "My day card, staff: in, since the time of the last punch in",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myDayYouLeft": "You left at {time}",
+  "@myDayYouLeft": {
+    "description": "My day card, staff: punched out",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myDayNotInYet": "You're not in yet",
+  "@myDayNotInYet": {
+    "description": "My day card, staff: no punch today"
+  },
+  "myDayLateBy": "You came in {min} min late",
+  "@myDayLateBy": {
+    "description": "My day card, staff: how late the first punch in was",
+    "placeholders": {
+      "min": {
         "type": "int"
       }
     }

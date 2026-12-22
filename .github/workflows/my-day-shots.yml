@@ -3,6 +3,8 @@ name: My day check
 on:
   push:
     branches: [my-day-check]
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -20,11 +22,14 @@ jobs:
       - name: Pictures
         if: always()
         run: flutter test test/ui/my_day_shots_test.dart --update-goldens
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pictures on this branch
         if: always()
-        with:
-          name: my-day-shots
-          path: test/ui/goldens/*.png
+        run: |
+          git config user.name Asen
+          git config user.email asencid07@gmail.com
+          git add -f test/ui/goldens/*.png
+          git commit -m "Pictures of the My day card" || true
+          git push
       - name: All tests
         if: always()
         run: |

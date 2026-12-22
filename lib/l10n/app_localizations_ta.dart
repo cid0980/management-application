@@ -10870,11 +10870,34 @@ class AppLocalizationsTa extends AppLocalizations {
   String get myDayRating => 'மதிப்பீடு';
 
   @override
-  String get myDayWhoIsIn => 'இப்போது உள்ளவர்கள்';
+  String myDayInCount(int inNow, int total) {
+    return '$total பேரில் $inNow பேர் இப்போது உள்ளனர்';
+  }
 
   @override
-  String myDayInCount(int inNow, int total) {
-    return '$total பேரில் $inNow பேர் உள்ளனர்';
+  String myDayAllIn(int total) {
+    return '$total பேரும் இப்போது உள்ளனர்';
+  }
+
+  @override
+  String get myDayNobodyIn => 'இன்னும் யாரும் வரவில்லை';
+
+  @override
+  String myDayYouAreIn(String time) {
+    return '$time முதல் நீங்கள் உள்ளே இருக்கிறீர்கள்';
+  }
+
+  @override
+  String myDayYouLeft(String time) {
+    return 'நீங்கள் கிளம்பிய நேரம் $time';
+  }
+
+  @override
+  String get myDayNotInYet => 'நீங்கள் இன்னும் வரவில்லை';
+
+  @override
+  String myDayLateBy(int min) {
+    return 'நீங்கள் $min நிமி தாமதமாக வந்தீர்கள்';
   }
 
   @override

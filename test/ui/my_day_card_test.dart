@@ -130,9 +130,9 @@ void main() {
         ],
       );
       expect(find.byKey(const Key('my-day-punch')), findsOneWidget);
-      expect(find.text('Out at 1:00\u00A0PM'), findsOneWidget);
+      expect(find.text('You left at 1:00\u00A0PM'), findsOneWidget);
       expect(find.byKey(const Key('my-day-late')), findsOneWidget);
-      expect(find.text('Late 8 min'), findsOneWidget);
+      expect(find.text('You came in 8 min late'), findsOneWidget);
       // Out for now: the button punches in again.
       expect(
         find.descendant(
@@ -148,7 +148,7 @@ void main() {
       tester,
     ) async {
       await pumpMyDay(tester, role: Role.staff);
-      expect(find.text('Not in yet'), findsOneWidget);
+      expect(find.text("You're not in yet"), findsOneWidget);
       expect(find.byKey(const Key('my-day-late')), findsNothing);
       await tester.tap(find.byKey(const Key('my-day-punch-button')));
       await tester.pumpAndSettle();
@@ -210,7 +210,7 @@ void main() {
           punchOf('mani', PunchKind.pout, at(10)),
         ],
       );
-      expect(find.text('1 of 2 in'), findsOneWidget);
+      expect(find.text('1 of 2 are in now'), findsOneWidget);
       expect(find.byKey(const Key('my-day-face-ravi-in')), findsOneWidget);
       expect(find.byKey(const Key('my-day-face-mani-out')), findsOneWidget);
       // No punch and no figures for the owner here: Home has them.

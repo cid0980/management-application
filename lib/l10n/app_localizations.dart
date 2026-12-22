@@ -18387,17 +18387,47 @@ abstract class AppLocalizations {
   /// **'Rating'**
   String get myDayRating;
 
-  /// My day card, owner: heading over who is in
-  ///
-  /// In en, this message translates to:
-  /// **'Who\'s in now'**
-  String get myDayWhoIsIn;
-
   /// My day card, owner: how many of the staff are in
   ///
   /// In en, this message translates to:
-  /// **'{inNow} of {total} in'**
+  /// **'{inNow} of {total} are in now'**
   String myDayInCount(int inNow, int total);
+
+  /// My day card, owner: every member of staff is in
+  ///
+  /// In en, this message translates to:
+  /// **'All {total} are in now'**
+  String myDayAllIn(int total);
+
+  /// My day card, owner: no member of staff is in
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is in yet'**
+  String get myDayNobodyIn;
+
+  /// My day card, staff: in, since the time of the last punch in
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in since {time}'**
+  String myDayYouAreIn(String time);
+
+  /// My day card, staff: punched out
+  ///
+  /// In en, this message translates to:
+  /// **'You left at {time}'**
+  String myDayYouLeft(String time);
+
+  /// My day card, staff: no punch today
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not in yet'**
+  String get myDayNotInYet;
+
+  /// My day card, staff: how late the first punch in was
+  ///
+  /// In en, this message translates to:
+  /// **'You came in {min} min late'**
+  String myDayLateBy(int min);
 
   /// My day card, owner: the shop has nobody else
   ///

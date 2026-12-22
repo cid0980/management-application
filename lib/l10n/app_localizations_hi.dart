@@ -10697,11 +10697,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get myDayRating => 'रेटिंग';
 
   @override
-  String get myDayWhoIsIn => 'अभी कौन है';
+  String myDayInCount(int inNow, int total) {
+    return '$total में से $inNow अभी अंदर हैं';
+  }
 
   @override
-  String myDayInCount(int inNow, int total) {
-    return '$total में से $inNow अंदर';
+  String myDayAllIn(int total) {
+    return 'सभी $total अभी अंदर हैं';
+  }
+
+  @override
+  String get myDayNobodyIn => 'अभी कोई अंदर नहीं है';
+
+  @override
+  String myDayYouAreIn(String time) {
+    return 'आप $time से अंदर हैं';
+  }
+
+  @override
+  String myDayYouLeft(String time) {
+    return 'आप $time पर निकले';
+  }
+
+  @override
+  String get myDayNotInYet => 'आप अभी अंदर नहीं आए';
+
+  @override
+  String myDayLateBy(int min) {
+    return 'आप $min मिनट देर से आए';
   }
 
   @override

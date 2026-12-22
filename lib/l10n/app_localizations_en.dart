@@ -10938,11 +10938,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myDayRating => 'Rating';
 
   @override
-  String get myDayWhoIsIn => 'Who\'s in now';
+  String myDayInCount(int inNow, int total) {
+    return '$inNow of $total are in now';
+  }
 
   @override
-  String myDayInCount(int inNow, int total) {
-    return '$inNow of $total in';
+  String myDayAllIn(int total) {
+    return 'All $total are in now';
+  }
+
+  @override
+  String get myDayNobodyIn => 'Nobody is in yet';
+
+  @override
+  String myDayYouAreIn(String time) {
+    return 'You\'re in since $time';
+  }
+
+  @override
+  String myDayYouLeft(String time) {
+    return 'You left at $time';
+  }
+
+  @override
+  String get myDayNotInYet => 'You\'re not in yet';
+
+  @override
+  String myDayLateBy(int min) {
+    return 'You came in $min min late';
   }
 
   @override

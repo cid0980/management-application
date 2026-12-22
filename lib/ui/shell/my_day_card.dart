@@ -317,33 +317,25 @@ class _WhoIsIn extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
             child: Row(
               children: [
+                // One sentence from the punches: "2 of 3 are in now".
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.myDayWhoIsIn,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: GreenWhite.inkMuted,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        others.isEmpty
-                            ? l10n.myDayNoStaff
-                            : l10n.myDayInCount(
-                                split.inNow.length,
-                                others.length,
-                              ),
-                        key: const Key('my-day-in-count'),
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: Forest.ink900,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    others.isEmpty
+                        ? l10n.myDayNoStaff
+                        : split.inNow.isEmpty
+                        ? l10n.myDayNobodyIn
+                        : split.out.isEmpty
+                        ? l10n.myDayAllIn(others.length)
+                        : l10n.myDayInCount(
+                            split.inNow.length,
+                            others.length,
+                          ),
+                    key: const Key('my-day-in-count'),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Forest.ink900,
+                    ),
                   ),
                 ),
                 if (ordered.isNotEmpty) ...[

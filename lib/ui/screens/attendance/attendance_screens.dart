@@ -735,12 +735,12 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
     final today = mine.where((p) => isSameDay(p.at.toLocal(), now)).toList()
       ..sort((a, b) => a.at.compareTo(b.at));
     final inNow = isInNow(mine, now);
-    // The same words as Home's card.
+    // Home's card's facts, said to the person: "You're in since 10:04".
     final status = today.isEmpty
-        ? l10n.attNotInYet
+        ? l10n.myDayNotInYet
         : inNow
-        ? l10n.attInSince(formatTime12(today.last.at.toLocal()))
-        : l10n.attOutAt(formatTime12(today.last.at.toLocal()));
+        ? l10n.myDayYouAreIn(formatTime12(today.last.at.toLocal()))
+        : l10n.myDayYouLeft(formatTime12(today.last.at.toLocal()));
     // Late by the person's own hours, as on the owner's Attendance list.
     final day = workDays(
       today,
@@ -779,7 +779,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             children: [
               if (lateMin > 0) ...[
                 Text(
-                  l10n.attLateBy(lateMin),
+                  l10n.myDayLateBy(lateMin),
                   key: const Key('my-day-late'),
                   style: const TextStyle(
                     fontSize: 13,
