@@ -76,7 +76,11 @@ abstract class ServiceRepository extends ChangeNotifier {
   ///
   /// A new order gets its number here. A status of 'Completed' passed in is
   /// ignored: completion is [complete]'s job and nothing else's.
-  Future<ServiceOrder> save(ServiceOrder order);
+  ///
+  /// An edit passes [opened], the record as its form or page had it: then
+  /// only what was changed there is written, on the record as it is now, so
+  /// a sale, a payment or a tick from another phone stays (B-6, B-7).
+  Future<ServiceOrder> save(ServiceOrder order, {ServiceOrder? opened});
 
   /// Move the status, within what `statusOptionsFor` allows for this role.
   ///
@@ -360,9 +364,30 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   ServiceOrder? byId(String id) => _orders.where((o) => o.id == id).firstOrNull;
 
   @override
-  Future<ServiceOrder> save(ServiceOrder order) async {
+  Future<ServiceOrder> save(ServiceOrder order, {ServiceOrder? opened}) async {
     final existing = byId(order.id);
     final now = DateTime.now();
+    if (opened != null && existing != null) {
+      final edit = repairEdit(
+        opened: opened,
+        edited: order.copyWith(
+          customerPhone: normalizePhone(order.customerPhone),
+        ),
+        current: existing,
+      );
+      final merged = ServiceOrder.fromMap(existing.id, {
+        ...edit.on(existing.toMap()),
+        'updatedAt': now.toIso8601String(),
+      });
+      final stored = withHistory(
+        existing,
+        merged.copyWith(checklist: carryOver(_checklist, merged.checklist)),
+        now,
+      );
+      _orders[_orders.indexWhere((o) => o.id == stored.id)] = stored;
+      notifyListeners();
+      return stored;
+    }
 
     // Assigned once, off the counter, on first save only. A reissued number is
     // two job cards the shop cannot tell apart.

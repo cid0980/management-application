@@ -10,6 +10,8 @@
 /// `checklist.dart` owns the pre-delivery keys. This is the record they read.
 library;
 
+import '../common/form_edit.dart';
+
 import 'dart:math' as math;
 
 import 'repair_history.dart';
@@ -1112,4 +1114,52 @@ List<ServiceOrder> visitOf(ServiceOrder order, Iterable<ServiceOrder> all) {
     ),
   );
   return jobs;
+}
+
+/// [edited], made from [opened] in a form or a sheet, saved over the job as
+/// it is now ([current]): only what was changed there (form_edit.dart).
+///
+/// - A closed job stays closed. A status asked for on an open job is taken,
+///   except Completed and Returned, which have doors of their own.
+/// - The ticks, the history and what is still owed are the job's own.
+/// - The advance is money: what the form ADDED to it (or took off) is added
+///   to the advance as it is now, with its payment line.
+FormEdit repairEdit({
+  required ServiceOrder opened,
+  required ServiceOrder edited,
+  required ServiceOrder current,
+}) {
+  final before = opened.toMap();
+  final after = edited.toMap();
+  final edit = formEdit(
+    opened: before,
+    edited: after,
+    current: current.toMap(),
+    skip: {
+      'orderNumber',
+      'history',
+      'checklist',
+      'payments',
+      'advancePaid',
+      kBalanceDue,
+      kMoneyMonths,
+      'createdAt',
+      'updatedAt',
+      if (current.closed || isClosed(edited.status)) 'status',
+    },
+  );
+  final set = {...edit.set};
+  final delta = roundMoney(edited.advancePaid - opened.advancePaid);
+  if (delta != 0) {
+    // The lines the form added to the ones it opened with.
+    final had = advanceLedger(opened).length;
+    final added = edited.payments.length > had
+        ? edited.payments.sublist(had)
+        : const <Collection>[];
+    set['advancePaid'] = roundMoney(current.advancePaid + delta);
+    set['payments'] = [
+      for (final p in [...advanceLedger(current), ...added]) p.toMap(),
+    ];
+  }
+  return FormEdit(set, edit.cleared);
 }

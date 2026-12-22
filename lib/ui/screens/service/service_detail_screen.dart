@@ -240,6 +240,7 @@ class ServiceDetailScreen extends StatelessWidget {
                   ? null
                   : (url) => repo.save(
                       order.copyWith(photos: [...order.photos, url]),
+                      opened: order,
                     ),
             ),
           ),
@@ -2835,6 +2836,7 @@ class _TechnicianCard extends StatelessWidget {
           assignedAt: uid.isEmpty ? null : DateTime.now(),
           assignedBy: context.read<AuthState>().user?.uid ?? '',
         ),
+        opened: order,
       ),
     );
     if (!ok) return;
@@ -2861,6 +2863,7 @@ class _TechnicianCard extends StatelessWidget {
             technicianUid: '',
             assignedBy: context.read<AuthState>().user?.uid ?? '',
           ),
+          opened: order,
         );
       }
       // Through the costs write: a save merges and cannot take a name off.

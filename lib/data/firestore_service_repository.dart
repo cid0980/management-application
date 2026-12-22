@@ -267,7 +267,28 @@ class FirestoreServiceStore extends ChangeNotifier
   }
 
   @override
-  Future<ServiceOrder> save(ServiceOrder order) async {
+  Future<ServiceOrder> save(ServiceOrder order, {ServiceOrder? opened}) async {
+    if (opened != null) {
+      return _transact(order.id, (current) {
+        final edit = repairEdit(
+          opened: opened,
+          edited: order.copyWith(
+            customerPhone: normalizePhone(order.customerPhone),
+          ),
+          current: current,
+        );
+        // The list from settings may have changed since this order was
+        // taken in: carry the ticks that still have an item.
+        final ticks = carryOver(_checklist, current.checklist);
+        final updates = {
+          ...edit.set,
+          for (final key in edit.cleared) key: FieldValue.delete(),
+          if (!mapEquals(ticks, current.checklist)) 'checklist': ticks,
+        };
+        if (updates.isEmpty) return const {};
+        return {...updates, 'updatedAt': DateTime.now().toIso8601String()};
+      });
+    }
     final ref = scope.serviceOrders.doc(order.id);
     ServiceOrder? existing;
     try {
@@ -822,6 +843,11 @@ class FirestoreServiceStore extends ChangeNotifier
     final merged = {...data};
     for (final entry in updates.entries) {
       final dot = entry.key.indexOf('.');
+      if (entry.value is FieldValue) {
+        // Taken off the record (an edit that emptied it).
+        merged.remove(entry.key);
+        continue;
+      }
       if (dot < 0) {
         merged[entry.key] = entry.value;
         continue;

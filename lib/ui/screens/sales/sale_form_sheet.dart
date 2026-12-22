@@ -584,18 +584,25 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// Walk-in picked and no number typed since: the bill carries nobody.
   bool get _isWalkIn => _walkIn && _phone.text.trim().isEmpty;
 
+  /// Still the number the draft was saved with: a changed one is another
+  /// person, who does not get the old customer's link (B-8).
+  bool get _sameNumber =>
+      keepsCustomerLink(widget.existing?.customerPhone, _phone.text);
+
   Sale _asSale() => Sale(
     id: widget.existing?.id ?? 'new',
     invoiceNumber: widget.existing?.invoiceNumber ?? '',
     customerId: _isWalkIn
         ? null
-        : _bookMatch?.id ?? widget.existing?.customerId,
+        : _bookMatch?.id ?? (_sameNumber ? widget.existing?.customerId : null),
     customerName: _isWalkIn
         ? ''
         : _customer?.name ??
               (_name.text.trim().isNotEmpty
                   ? _name.text.trim()
-                  : _bookMatch?.name ?? widget.existing?.customerName ?? ''),
+                  : _bookMatch?.name ??
+                        (_sameNumber ? widget.existing?.customerName : null) ??
+                        ''),
     customerPhone: _phone.text.trim(),
     customerAddress: _isWalkIn ? '' : _address.text.trim(),
     walkIn: _isWalkIn,

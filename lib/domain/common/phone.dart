@@ -45,3 +45,8 @@ String formatPhone(String? raw) {
   if (n.length != 10) return n;
   return '${n.substring(0, 5)} ${n.substring(5)}';
 }
+
+/// Whether a record saved under [saved] may keep its customer when the form
+/// says [typed]: the same number, or none in either (B-8).
+bool keepsCustomerLink(String? saved, String? typed) =>
+    normalizePhone(saved) == normalizePhone(typed);

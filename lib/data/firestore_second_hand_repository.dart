@@ -263,7 +263,35 @@ class FirestoreSecondHandStore extends ChangeNotifier
   }
 
   @override
-  Future<SecondHandDevice> save(SecondHandDevice device) async {
+  Future<SecondHandDevice> save(
+    SecondHandDevice device, {
+    SecondHandDevice? opened,
+  }) async {
+    if (opened != null) {
+      return _transact(device.id, (current) {
+        final edit = phoneEdit(
+          opened: opened,
+          edited: device.copyWith(
+            sellerPhone: normalizePhone(device.sellerPhone),
+            imei: normalizeImei(device.imei),
+          ),
+          current: current,
+        );
+        if (edit.set.isEmpty && edit.cleared.isEmpty) return const {};
+        // A changed price changes what the seller is owed.
+        final after = SecondHandDevice.fromMap(
+          device.id,
+          edit.on(current.toMap()),
+        );
+        return {
+          ...edit.set,
+          for (final key in edit.cleared) key: FieldValue.delete(),
+          'owedToSeller': after.owedToSeller,
+          kMoneyMonths: after.moneyMonths,
+          'updatedAt': DateTime.now().toIso8601String(),
+        };
+      });
+    }
     final existing = byId(device.id);
     // The one function that knows sold wins. A form cannot talk its way past
     // it by writing a status directly.

@@ -10,6 +10,7 @@
 /// place that has to know, and nothing downstream carries a `dynamic`.
 library;
 
+import '../common/form_edit.dart';
 import '../common/dates.dart';
 import '../common/money_months.dart';
 import '../common/phone.dart';
@@ -759,4 +760,37 @@ List<String> withPhotoAdded(List<String> photos, String url) {
     out.add(url);
   }
   return out;
+}
+
+/// [edited], made from [opened] in the form or on the phone's page, saved
+/// over the phone as it is now ([current]): only what was changed there
+/// (form_edit.dart). Whether it is sold, on the bench, who added it and what
+/// the seller is owed are the phone's own, never the form's.
+FormEdit phoneEdit({
+  required SecondHandDevice opened,
+  required SecondHandDevice edited,
+  required SecondHandDevice current,
+}) {
+  final edit = formEdit(
+    opened: opened.toMap(),
+    edited: edited.toMap(),
+    current: current.toMap(),
+    skip: {
+      'status',
+      'owedToSeller',
+      'addedByUid',
+      'addedByName',
+      kMoneyMonths,
+      'createdAt',
+      'updatedAt',
+      if (edited.purchasedAt == null) 'purchasedAt',
+    },
+  );
+  final set = {...edit.set};
+  if (set.containsKey('otherCosts')) {
+    set['otherCost'] = repairTotalOf(
+      SecondHandDevice.fromMap(current.id, edit.on(current.toMap())).otherCosts,
+    );
+  }
+  return FormEdit(set, edit.cleared);
 }

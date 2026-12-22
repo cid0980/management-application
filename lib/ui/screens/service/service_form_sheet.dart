@@ -12,6 +12,7 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../widgets/new_option.dart';
 
 import '../../../domain/common/money.dart';
+import '../../../domain/common/phone.dart';
 
 import '../../widgets/next_when_full.dart';
 import '../../widgets/input_rules.dart';
@@ -930,7 +931,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   ServiceOrder _asOrder() => ServiceOrder(
     id: widget.existing?.id ?? 'new',
     orderNumber: widget.existing?.orderNumber ?? '',
-    customerId: _bookMatch?.id ?? widget.existing?.customerId,
+    customerId:
+        _bookMatch?.id ??
+        (keepsCustomerLink(
+              widget.existing?.customerPhone,
+              _c['customerPhone']!.text,
+            )
+            ? widget.existing?.customerId
+            : null),
     customerName: _c['customerName']!.text.trim().isNotEmpty
         ? _c['customerName']!.text.trim()
         : _bookMatch?.name ?? '',
@@ -971,6 +979,15 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     // the hand-over and Collect pages, kept through an edit.
     creditLeft: widget.existing?.creditLeft ?? 0,
     duePayments: widget.existing?.duePayments ?? const [],
+    cardCharge: widget.existing?.cardCharge ?? 0,
+    cardKind: widget.existing?.cardKind ?? '',
+    cardChargePct: widget.existing?.cardChargePct ?? 0,
+    discount: widget.existing?.discount ?? 0,
+    discountReason: widget.existing?.discountReason ?? '',
+    discountBy: widget.existing?.discountBy ?? '',
+    walletUsed: widget.existing?.walletUsed ?? 0,
+    stockDeviceId: widget.existing?.stockDeviceId ?? '',
+    history: widget.existing?.history ?? const [],
     advancePaid: _advanceNow,
     advanceMethod: _advanceKept,
     // Each change to the advance is an entry on the day it was made.
@@ -1193,7 +1210,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     final stored = await guardSave(context, () async {
       // The job this one was added to joins the visit too, if it was alone.
       if (visit != null && !visit.inVisit) {
-        await repo.save(visit.copyWith(visitId: visit.id));
+        await repo.save(visit.copyWith(visitId: visit.id), opened: visit);
       }
       final saved = await repo.save(
         order.id == 'new'
@@ -1202,6 +1219,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 'createdAt': DateTime.now().toIso8601String(),
               })
             : order,
+        opened: widget.existing,
       );
       // An edit that changed who did the outside work, a name taken off
       // included: a save merges, so the name goes through the costs write.

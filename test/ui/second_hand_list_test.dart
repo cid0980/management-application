@@ -76,7 +76,10 @@ class _BrokenStore extends ChangeNotifier implements SecondHandRepository {
     DateTime to,
   ) async => const [];
   @override
-  Future<SecondHandDevice> save(SecondHandDevice device) async => device;
+  Future<SecondHandDevice> save(
+    SecondHandDevice device, {
+    SecondHandDevice? opened,
+  }) async => device;
   @override
   Future<SecondHandDevice> setRepairing(String id, {required bool repairing}) =>
       throw UnimplementedError();

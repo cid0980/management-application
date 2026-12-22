@@ -213,6 +213,7 @@ Future<ServiceOrder?> fillMissingDetails(
               serial: read['serial'],
               checkupId: check!.sessionId,
             ),
+      opened: order,
     ),
   );
   if (saved != null && read.isNotEmpty) watch?.stop(_jobCheck(order));
@@ -474,6 +475,7 @@ class FoundAfterCard extends StatelessWidget {
           finalPrice: asks && order.finalPrice != null ? price : null,
           status: asks ? 'Awaiting Customer Approval' : null,
         ),
+        opened: order,
       ),
     );
     if (saved == null || !context.mounted) return;

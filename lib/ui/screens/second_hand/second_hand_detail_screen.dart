@@ -323,6 +323,7 @@ class SecondHandDetailScreen extends StatelessWidget {
                       final now = repo.byId(device.id) ?? device;
                       return repo.save(
                         now.copyWith(photos: withPhotoAdded(now.photos, url)),
+                        opened: now,
                       );
                     },
             ),
@@ -702,6 +703,7 @@ class _Actions extends StatelessWidget {
           ],
           askingPrice: price,
         ),
+        opened: device,
       );
       await repo.setRepairing(device.id, repairing: false);
       if (job != null) await service.complete(job.id);

@@ -1467,7 +1467,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     final stored = await guardSave(context, () async {
       // The phone this one was added to joins the batch too, if it was alone.
       if (earlier != null && !earlier.inBatch) {
-        await repo.save(earlier.copyWith(batchId: earlier.id));
+        await repo.save(earlier.copyWith(batchId: earlier.id), opened: earlier);
       }
       return repo.save(
         device.id == 'new'
@@ -1476,6 +1476,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                 'createdAt': DateTime.now().toIso8601String(),
               })
             : device,
+        opened: widget.existing,
       );
     });
     if (stored == null) return;

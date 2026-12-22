@@ -68,7 +68,14 @@ abstract class SecondHandRepository extends ChangeNotifier {
 
   /// Save a new record or an existing one. Returns what was stored, which is
   /// not always what was passed: [statusForSave] may hold a sold device sold.
-  Future<SecondHandDevice> save(SecondHandDevice device);
+  ///
+  /// An edit passes [opened], the record as its form or page had it: then
+  /// only what was changed there is written, on the record as it is now, so
+  /// a sale, a payment or a tick from another phone stays (B-6, B-7).
+  Future<SecondHandDevice> save(
+    SecondHandDevice device, {
+    SecondHandDevice? opened,
+  });
 
   /// Put a handset on the bench, or take it off.
   ///
@@ -255,8 +262,20 @@ class InMemorySecondHandStore extends ChangeNotifier
   }
 
   @override
-  Future<SecondHandDevice> save(SecondHandDevice device) async {
+  Future<SecondHandDevice> save(
+    SecondHandDevice device, {
+    SecondHandDevice? opened,
+  }) async {
     final existing = byId(device.id);
+    if (opened != null && existing != null) {
+      final edit = phoneEdit(opened: opened, edited: device, current: existing);
+      return _replace(
+        SecondHandDevice.fromMap(existing.id, {
+          ...edit.on(existing.toMap()),
+          'updatedAt': DateTime.now().toIso8601String(),
+        }),
+      );
+    }
     // The form's answer to "is this ready to sell" goes through the one
     // function that knows sold wins.
     final status = statusForSave(
