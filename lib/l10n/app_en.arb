@@ -13078,5 +13078,121 @@
         "type": "String"
       }
     }
+  },
+  "myDayRepairsDone": "Repairs done",
+  "@myDayRepairsDone": {
+    "description": "My day card: repairs this person finished today"
+  },
+  "myDayPhonesSold": "Phones sold",
+  "@myDayPhonesSold": {
+    "description": "My day card: phones this person sold today"
+  },
+  "myDayRating": "Rating",
+  "@myDayRating": {
+    "description": "My day card: this person's customer rating"
+  },
+  "myDayInCount": "{inNow} of {total} are in now",
+  "@myDayInCount": {
+    "description": "My day card, owner: how many of the staff are in",
+    "placeholders": {
+      "inNow": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "myDayAllIn": "All {total} are in now",
+  "@myDayAllIn": {
+    "description": "My day card, owner: every member of staff is in",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "myDayNobodyIn": "Nobody is in yet",
+  "@myDayNobodyIn": {
+    "description": "My day card, owner: no member of staff is in"
+  },
+  "myDayYouAreIn": "You're in since {time}",
+  "@myDayYouAreIn": {
+    "description": "My day card, staff: in, since the time of the last punch in",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myDayYouLeft": "You left at {time}",
+  "@myDayYouLeft": {
+    "description": "My day card, staff: punched out",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myDayNotInYet": "You're not in yet",
+  "@myDayNotInYet": {
+    "description": "My day card, staff: no punch today"
+  },
+  "myDayLateBy": "You came in {min} min late",
+  "@myDayLateBy": {
+    "description": "My day card, staff: how late the first punch in was",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "myDayNoStaff": "No staff added yet",
+  "@myDayNoStaff": {
+    "description": "My day card, owner: the shop has nobody else"
+  },
+  "myDayOpenProfile": "Open my profile",
+  "@myDayOpenProfile": {
+    "description": "My day card: what tapping it does"
+  },
+  "profileTitle": "My profile",
+  "@profileTitle": {
+    "description": "Profile page title"
+  },
+  "profileShop": "Shop",
+  "@profileShop": {
+    "description": "Profile page: the shop row"
+  },
+  "profileRole": "Role",
+  "@profileRole": {
+    "description": "Profile page: owner or staff"
+  },
+  "profileAccount": "Account",
+  "@profileAccount": {
+    "description": "Profile page: heading over sign out and delete"
+  },
+  "profilePayslips": "Payslips",
+  "@profilePayslips": {
+    "description": "Profile page: the payslips row"
+  },
+  "profilePayslipsStaff": "Your month, pay and payslips",
+  "@profilePayslipsStaff": {
+    "description": "Profile page, staff: what the payslips row opens"
+  },
+  "profilePayslipsOwner": "Everybody's month and payslips",
+  "@profilePayslipsOwner": {
+    "description": "Profile page, owner: what the payslips row opens"
+  },
+  "profileLanguageShop": "Set for the whole shop by the owner",
+  "@profileLanguageShop": {
+    "description": "Profile page, staff: why the language cannot be changed here"
+  },
+  "tourMyDayTitle": "Your day",
+  "@tourMyDayTitle": {
+    "description": "Tour step on the My day card at the top of More"
+  },
+  "tourMyDayBody": "Staff punch in here and see today's repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.",
+  "@tourMyDayBody": {
+    "description": "Tour step on the My day card at the top of More"
   }
 }

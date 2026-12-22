@@ -20,6 +20,7 @@ import '../tour/app_tour.dart';
 import '../screens/attendance/attendance_screens.dart';
 import '../widgets/input_sheet.dart';
 import '../theme/label_above_border.dart' show boxIcon;
+import 'my_day_card.dart';
 import 'plus_room.dart';
 
 /// The More tab: every area the bottom bar has no room for, then logout.
@@ -33,7 +34,6 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
-    final user = auth.user;
     final onBar = kBottomNav.map((d) => d.path).toSet();
     final items = kNavItems
         .where((i) => i.visibleTo(isAdmin: auth.isAdmin))
@@ -111,37 +111,9 @@ class MoreScreen extends StatelessWidget {
         const EdgeInsets.fromLTRB(16, 16, 16, 24),
       ),
       children: riseEach([
-        // Who is signed in, and as what.
-        Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 6,
-            ),
-            leading: CircleAvatar(
-              backgroundColor: GreenWhite.green,
-              foregroundColor: Colors.white,
-              child: Text(
-                user?.initials ?? '?',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-            title: Text(
-              user?.label ?? context.l10n.signedOut,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            subtitle: Text(
-              [
-                if (auth.shopName != null) auth.shopName!,
-                // In the shop's language, not "admin" (#43).
-                if (user != null)
-                  user.isAdmin
-                      ? context.l10n.roleAdmin
-                      : context.l10n.roleStaff,
-              ].where((p) => p.isNotEmpty).join(' · '),
-            ),
-          ),
-        ),
+        // Who is signed in, and their day: punch and work for staff, who
+        // is in for the owner. Tapped, it opens the profile (2026-12-22).
+        const MyDayCard(),
         const SizedBox(height: 12),
         for (final (title, paths) in sections)
           ...section(title, [
@@ -178,19 +150,7 @@ class MoreScreen extends StatelessWidget {
             title: Text(context.l10n.navLogout),
             key: const Key('more-logout'),
             // Asked first: it sits right above "Delete my account" (report 2).
-            onTap: () async {
-              final auth = context.read<AuthState>();
-              final sure = await confirmSheet(
-                context,
-                title: context.l10n.logoutQuestion,
-                body: context.l10n.logoutBody,
-                yes: context.l10n.navLogout,
-                no: context.l10n.stayLoggedIn,
-                yesKey: const Key('logout-confirm'),
-                destructive: false,
-              );
-              if (sure) await auth.signOut();
-            },
+            onTap: () => confirmSignOut(context),
           ),
           // A Google Play requirement for any app with sign-up. Last, and
           // red, so it is findable without being tapped by accident.
@@ -212,6 +172,21 @@ class MoreScreen extends StatelessWidget {
   /// said under the box and the sheet stays open (report 3 #3).
   Future<void> _confirmDelete(BuildContext context) =>
       openDeleteAccountSheet(context);
+}
+
+/// Logout, asked first: from More, and from the profile page.
+Future<void> confirmSignOut(BuildContext context) async {
+  final auth = context.read<AuthState>();
+  final sure = await confirmSheet(
+    context,
+    title: context.l10n.logoutQuestion,
+    body: context.l10n.logoutBody,
+    yes: context.l10n.navLogout,
+    no: context.l10n.stayLoggedIn,
+    yesKey: const Key('logout-confirm'),
+    destructive: false,
+  );
+  if (sure) await auth.signOut();
 }
 
 /// The Delete my account sheet: from More, and from "Set up your shop" for

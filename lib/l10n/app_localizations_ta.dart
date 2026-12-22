@@ -11439,4 +11439,81 @@ class AppLocalizationsTa extends AppLocalizations {
   String talkSellersOwed(String amount) {
     return 'போன் விற்றவர்களுக்கு நீங்கள் இன்னும் ${amount} தர வேண்டும்.';
   }
+
+  @override
+  String get myDayRepairsDone => 'முடிந்த ரிப்பேர்';
+
+  @override
+  String get myDayPhonesSold => 'விற்ற போன்கள்';
+
+  @override
+  String get myDayRating => 'மதிப்பீடு';
+
+  @override
+  String myDayInCount(int inNow, int total) {
+    return '$total பேரில் $inNow பேர் இப்போது உள்ளனர்';
+  }
+
+  @override
+  String myDayAllIn(int total) {
+    return '$total பேரும் இப்போது உள்ளனர்';
+  }
+
+  @override
+  String get myDayNobodyIn => 'இன்னும் யாரும் வரவில்லை';
+
+  @override
+  String myDayYouAreIn(String time) {
+    return '$time முதல் நீங்கள் உள்ளே இருக்கிறீர்கள்';
+  }
+
+  @override
+  String myDayYouLeft(String time) {
+    return 'நீங்கள் கிளம்பிய நேரம் $time';
+  }
+
+  @override
+  String get myDayNotInYet => 'நீங்கள் இன்னும் வரவில்லை';
+
+  @override
+  String myDayLateBy(int min) {
+    return 'நீங்கள் $min நிமி தாமதமாக வந்தீர்கள்';
+  }
+
+  @override
+  String get myDayNoStaff => 'இன்னும் ஊழியர்கள் சேர்க்கப்படவில்லை';
+
+  @override
+  String get myDayOpenProfile => 'என் சுயவிவரத்தைத் திற';
+
+  @override
+  String get profileTitle => 'என் சுயவிவரம்';
+
+  @override
+  String get profileShop => 'கடை';
+
+  @override
+  String get profileRole => 'பணி';
+
+  @override
+  String get profileAccount => 'கணக்கு';
+
+  @override
+  String get profilePayslips => 'சம்பளச் சீட்டுகள்';
+
+  @override
+  String get profilePayslipsStaff => 'உங்கள் மாதம், சம்பளம், சம்பளச் சீட்டுகள்';
+
+  @override
+  String get profilePayslipsOwner => 'எல்லோரின் மாதமும் சம்பளச் சீட்டுகளும்';
+
+  @override
+  String get profileLanguageShop => 'முழு கடைக்கும் உரிமையாளர் அமைத்தது';
+
+  @override
+  String get tourMyDayTitle => 'உங்கள் நாள்';
+
+  @override
+  String get tourMyDayBody =>
+      'ஊழியர்கள் இங்கே வருகையைப் பதிந்து, இன்றைய ரிப்பேர், விற்ற போன்கள், மதிப்பீட்டைப் பார்க்கலாம். யார் உள்ளனர் என்று உரிமையாளர் பார்க்கலாம். உங்கள் சுயவிவரத்தைத் திறக்க பெயரைத் தொடவும்.';
 }

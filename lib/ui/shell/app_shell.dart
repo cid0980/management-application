@@ -132,6 +132,8 @@ class AppShell extends StatelessWidget {
     final tab = kBottomNav.where((d) => _isActive(location, d.path));
     final title = location == kMorePath
         ? context.l10n.tabMore
+        : location == kProfilePath
+        ? context.l10n.profileTitle
         : settingsTitleFor(context, location) ??
               (tab.isNotEmpty
                   ? tab.first.labelIn(context.l10n)

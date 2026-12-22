@@ -19399,6 +19399,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You still owe phone sellers {amount}.'**
   String talkSellersOwed(String amount);
+
+  /// My day card: repairs this person finished today
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs done'**
+  String get myDayRepairsDone;
+
+  /// My day card: phones this person sold today
+  ///
+  /// In en, this message translates to:
+  /// **'Phones sold'**
+  String get myDayPhonesSold;
+
+  /// My day card: this person's customer rating
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get myDayRating;
+
+  /// My day card, owner: how many of the staff are in
+  ///
+  /// In en, this message translates to:
+  /// **'{inNow} of {total} are in now'**
+  String myDayInCount(int inNow, int total);
+
+  /// My day card, owner: every member of staff is in
+  ///
+  /// In en, this message translates to:
+  /// **'All {total} are in now'**
+  String myDayAllIn(int total);
+
+  /// My day card, owner: no member of staff is in
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is in yet'**
+  String get myDayNobodyIn;
+
+  /// My day card, staff: in, since the time of the last punch in
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in since {time}'**
+  String myDayYouAreIn(String time);
+
+  /// My day card, staff: punched out
+  ///
+  /// In en, this message translates to:
+  /// **'You left at {time}'**
+  String myDayYouLeft(String time);
+
+  /// My day card, staff: no punch today
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not in yet'**
+  String get myDayNotInYet;
+
+  /// My day card, staff: how late the first punch in was
+  ///
+  /// In en, this message translates to:
+  /// **'You came in {min} min late'**
+  String myDayLateBy(int min);
+
+  /// My day card, owner: the shop has nobody else
+  ///
+  /// In en, this message translates to:
+  /// **'No staff added yet'**
+  String get myDayNoStaff;
+
+  /// My day card: what tapping it does
+  ///
+  /// In en, this message translates to:
+  /// **'Open my profile'**
+  String get myDayOpenProfile;
+
+  /// Profile page title
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get profileTitle;
+
+  /// Profile page: the shop row
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get profileShop;
+
+  /// Profile page: owner or staff
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get profileRole;
+
+  /// Profile page: heading over sign out and delete
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get profileAccount;
+
+  /// Profile page: the payslips row
+  ///
+  /// In en, this message translates to:
+  /// **'Payslips'**
+  String get profilePayslips;
+
+  /// Profile page, staff: what the payslips row opens
+  ///
+  /// In en, this message translates to:
+  /// **'Your month, pay and payslips'**
+  String get profilePayslipsStaff;
+
+  /// Profile page, owner: what the payslips row opens
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody\'s month and payslips'**
+  String get profilePayslipsOwner;
+
+  /// Profile page, staff: why the language cannot be changed here
+  ///
+  /// In en, this message translates to:
+  /// **'Set for the whole shop by the owner'**
+  String get profileLanguageShop;
+
+  /// Tour step on the My day card at the top of More
+  ///
+  /// In en, this message translates to:
+  /// **'Your day'**
+  String get tourMyDayTitle;
+
+  /// Tour step on the My day card at the top of More
+  ///
+  /// In en, this message translates to:
+  /// **'Staff punch in here and see today\'s repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.'**
+  String get tourMyDayBody;
 }
 
 class _AppLocalizationsDelegate

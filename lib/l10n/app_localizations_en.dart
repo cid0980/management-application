@@ -11506,4 +11506,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String talkSellersOwed(String amount) {
     return 'You still owe phone sellers ${amount}.';
   }
+
+  @override
+  String get myDayRepairsDone => 'Repairs done';
+
+  @override
+  String get myDayPhonesSold => 'Phones sold';
+
+  @override
+  String get myDayRating => 'Rating';
+
+  @override
+  String myDayInCount(int inNow, int total) {
+    return '$inNow of $total are in now';
+  }
+
+  @override
+  String myDayAllIn(int total) {
+    return 'All $total are in now';
+  }
+
+  @override
+  String get myDayNobodyIn => 'Nobody is in yet';
+
+  @override
+  String myDayYouAreIn(String time) {
+    return 'You\'re in since $time';
+  }
+
+  @override
+  String myDayYouLeft(String time) {
+    return 'You left at $time';
+  }
+
+  @override
+  String get myDayNotInYet => 'You\'re not in yet';
+
+  @override
+  String myDayLateBy(int min) {
+    return 'You came in $min min late';
+  }
+
+  @override
+  String get myDayNoStaff => 'No staff added yet';
+
+  @override
+  String get myDayOpenProfile => 'Open my profile';
+
+  @override
+  String get profileTitle => 'My profile';
+
+  @override
+  String get profileShop => 'Shop';
+
+  @override
+  String get profileRole => 'Role';
+
+  @override
+  String get profileAccount => 'Account';
+
+  @override
+  String get profilePayslips => 'Payslips';
+
+  @override
+  String get profilePayslipsStaff => 'Your month, pay and payslips';
+
+  @override
+  String get profilePayslipsOwner => 'Everybody\'s month and payslips';
+
+  @override
+  String get profileLanguageShop => 'Set for the whole shop by the owner';
+
+  @override
+  String get tourMyDayTitle => 'Your day';
+
+  @override
+  String get tourMyDayBody =>
+      'Staff punch in here and see today\'s repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.';
 }

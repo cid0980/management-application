@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../ui/theme/form_look.dart';
 
 import '../ui/screens/login_screen.dart';
+import '../ui/shell/profile_screen.dart';
 import '../ui/screens/customers/customer_detail_screen.dart';
 import '../ui/screens/customers/import_contacts_screen.dart';
 import '../ui/screens/enquiries/enquiry_detail_screen.dart';
@@ -391,6 +392,10 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: kMorePath,
             pageBuilder: (_, s) => _tab(s, 4, const MoreScreen()),
+          ),
+          GoRoute(
+            path: kProfilePath,
+            pageBuilder: (_, s) => _page(s, const ProfileScreen()),
           ),
         ],
       ),

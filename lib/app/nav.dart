@@ -181,6 +181,9 @@ class BottomDestination {
 /// The More page. Not a [NavItem]: it is the list of areas, not one of them.
 const String kMorePath = '/more';
 
+/// The profile page, opened from the My day card on More.
+const String kProfilePath = '/profile';
+
 const List<BottomDestination> kBottomNav = [
   BottomDestination('Home', '/dashboard', SolarIconsOutline.home2),
   BottomDestination(
@@ -216,6 +219,8 @@ String? backTarget(String location) {
   if (location == '/dashboard') return null;
   // The scanner is opened from Home's search box, so Back returns there.
   if (location == '/scanner') return '/dashboard';
+  // The profile is opened from the card at the top of More.
+  if (location == kProfilePath) return kMorePath;
   // A brand's models were opened from the brands page.
   if (location.startsWith('/admin/settings/models/')) {
     return '/admin/settings/brands';

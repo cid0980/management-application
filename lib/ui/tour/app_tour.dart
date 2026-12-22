@@ -94,7 +94,8 @@ TourChapter gettingAround(AppLocalizations l) => TourChapter(
   icon: SolarIconsOutline.compass,
   title: l.tourChAroundTitle,
   blurb: l.tourChAroundBlurb,
-  pages: const ['/dashboard', '/more'],
+  // The profile is opened from the My day card, which this tour shows.
+  pages: const ['/dashboard', '/more', '/profile'],
   steps: [
     TourStep(null, l.tourWelcomeTitle, l.tourWelcomeBody, route: '/dashboard'),
     TourStep('home-search', l.tourSearchTitle, l.tourSearchBody),
@@ -122,6 +123,12 @@ TourChapter gettingAround(AppLocalizations l) => TourChapter(
     TourStep('repairs-new', l.tourNewRepairTitle, l.tourNewRepairBody),
     TourStep('sales-tabs', l.tourBillsTitle, l.tourBillsBody, route: '/sales'),
     TourStep('sales-new', l.tourNewBillTitle, l.tourNewBillBody),
+    TourStep(
+      'my-day-card',
+      l.tourMyDayTitle,
+      l.tourMyDayBody,
+      route: '/more',
+    ),
     TourStep(
       'more-/admin/settings',
       l.tourSettingsTitle,
