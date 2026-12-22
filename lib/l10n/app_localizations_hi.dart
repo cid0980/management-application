@@ -10983,4 +10983,81 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get staffPayReward => 'रेटिंग इनाम दें';
+
+  @override
+  String get myDayRepairsDone => 'पूरी हुई रिपेयर';
+
+  @override
+  String get myDayPhonesSold => 'बिके फ़ोन';
+
+  @override
+  String get myDayRating => 'रेटिंग';
+
+  @override
+  String myDayInCount(int inNow, int total) {
+    return '$total में से $inNow अभी अंदर हैं';
+  }
+
+  @override
+  String myDayAllIn(int total) {
+    return 'सभी $total अभी अंदर हैं';
+  }
+
+  @override
+  String get myDayNobodyIn => 'अभी कोई अंदर नहीं है';
+
+  @override
+  String myDayYouAreIn(String time) {
+    return 'आप $time से अंदर हैं';
+  }
+
+  @override
+  String myDayYouLeft(String time) {
+    return 'आप $time पर निकले';
+  }
+
+  @override
+  String get myDayNotInYet => 'आप अभी अंदर नहीं आए';
+
+  @override
+  String myDayLateBy(int min) {
+    return 'आप $min मिनट देर से आए';
+  }
+
+  @override
+  String get myDayNoStaff => 'अभी कोई स्टाफ़ नहीं जोड़ा गया';
+
+  @override
+  String get myDayOpenProfile => 'मेरी प्रोफ़ाइल खोलें';
+
+  @override
+  String get profileTitle => 'मेरी प्रोफ़ाइल';
+
+  @override
+  String get profileShop => 'दुकान';
+
+  @override
+  String get profileRole => 'भूमिका';
+
+  @override
+  String get profileAccount => 'खाता';
+
+  @override
+  String get profilePayslips => 'पे-स्लिप';
+
+  @override
+  String get profilePayslipsStaff => 'आपका महीना, वेतन और पे-स्लिप';
+
+  @override
+  String get profilePayslipsOwner => 'सबका महीना और पे-स्लिप';
+
+  @override
+  String get profileLanguageShop => 'पूरी दुकान के लिए मालिक ने चुनी';
+
+  @override
+  String get tourMyDayTitle => 'आपका दिन';
+
+  @override
+  String get tourMyDayBody =>
+      'स्टाफ़ यहाँ पंच करता है और आज की रिपेयर, बिके फ़ोन और रेटिंग देखता है। मालिक देखता है कि कौन अंदर है। अपनी प्रोफ़ाइल खोलने के लिए नाम पर टैप करें।';
 }

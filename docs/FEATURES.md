@@ -232,6 +232,13 @@ and dates.
   a payment is also a "Staff reward" expense, so Money out, the cash book and
   Reports count it once. Undo takes back both. Outside labour and jobs with
   nobody named earn for nobody (owner, 22 Dec).
+- **My day card (top of More, 22 Dec):** staff see a punch row (the same
+  punch as Home: "You're in since 10:04", how late, time worked, Punch in or out),
+  then today's repairs done, phones sold and their rating. The owner sees who
+  is in now ("2 of 3 are in now", a letter for each person, green when in), which
+  opens Attendance. Tapping the name opens **My profile**: shop, role, the
+  shop's language, payslips, Logout and Delete my account (also still on
+  More).
 
 ### Labels and scanning
 
@@ -412,6 +419,7 @@ These follow the boards the owner picked on 17 December.
 | 16–17 Dec | Laptop check, dead phones, several drafts, repeat repair, outside labour page, calculator, month calendar, wallet and discount at hand-over |
 | 19 Dec | Green and white on every page, full-screen scan camera, search on Home, Buy phone polish |
 | 22 Dec | Simpler Reports page: top card with plain names, tap a number to see where it comes from, the rest under More details |
+| 22 Dec | My day card on More, My profile page |
 
 Every change, with its date: `git log`.
 
