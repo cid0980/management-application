@@ -12,14 +12,21 @@ import '../../data/settings_repository.dart';
 ///
 /// This hides the figures on the screen; it is not a security boundary. The
 /// records themselves are still the shop's, readable by its members.
-bool canSeeMargins(BuildContext context) {
+/// [listen] false for use in a tap or a save.
+bool canSeeMargins(BuildContext context, {bool listen = true}) {
   try {
-    if (context.watch<AuthState>().isAdmin) return true;
+    final auth = listen
+        ? context.watch<AuthState>()
+        : context.read<AuthState>();
+    if (auth.isAdmin) return true;
   } on ProviderNotFoundException {
     return true;
   }
   try {
-    return context.watch<SettingsRepository>().settings.staffSeeCosts;
+    final settings = listen
+        ? context.watch<SettingsRepository>()
+        : context.read<SettingsRepository>();
+    return settings.settings.staffSeeCosts;
   } on ProviderNotFoundException {
     return true;
   }

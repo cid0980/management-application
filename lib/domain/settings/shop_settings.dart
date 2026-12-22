@@ -31,6 +31,7 @@ import '../service/order_validation.dart' show kDefaultPreDeliveryChecklist;
 import 'rating_reward_rates.dart';
 import 'option_set.dart';
 import 'print_details.dart';
+import 'usual_prices.dart';
 
 /// Which of the shop's lists a value belongs to.
 /// The discounts a new shop starts with; changed in Settings.
@@ -110,11 +111,20 @@ class ShopSettings {
     this.language = '',
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
+    Map<String, String>? supplierNotes,
+    Map<String, String>? labourNotes,
+    Map<String, Map<String, UsualPrice>>? labourPrices,
     this.printDetails = const PrintDetails(),
     Map<String, Object?>? printLooks,
     this.updatedAt,
   }) : supplierPhones = {...?supplierPhones},
        labourPhones = {...?labourPhones},
+       supplierNotes = {...?supplierNotes},
+       labourNotes = {...?labourNotes},
+       labourPrices = {
+         for (final e in (labourPrices ?? const {}).entries)
+           e.key: {...e.value},
+       },
        printLooks = {...?printLooks},
        _lists = {
          for (final kind in OptionKind.values)
@@ -240,6 +250,17 @@ class ShopSettings {
   /// spells it (case and spacing ignored), like [supplierPhones].
   final Map<String, String> labourPhones;
 
+  /// A note kept with each supplier ("Sends on Mondays"), by the name as
+  /// [supplierPhones] keys it. Empty when none.
+  final Map<String, String> supplierNotes;
+
+  /// A note kept with each outside labour person, keyed as [labourPhones].
+  final Map<String, String> labourNotes;
+
+  /// What each outside labour person usually charges, by their name (keyed
+  /// as [labourPhones]) and then by the problem (usual_prices.dart).
+  final Map<String, Map<String, UsualPrice>> labourPrices;
+
   /// What the shop's paper says besides its name (hours, terms, warranty
   /// wording, watermark, footer). See print_details.dart.
   final PrintDetails printDetails;
@@ -259,6 +280,17 @@ class ShopSettings {
 
   /// The number for outside labour person [name], or empty when none.
   String labourPhone(String? name) => labourPhones[normalizeOption(name)] ?? '';
+
+  /// The note kept with [supplier], or empty.
+  String supplierNote(String? supplier) =>
+      supplierNotes[normalizeOption(supplier)] ?? '';
+
+  /// The note kept with outside labour person [name], or empty.
+  String labourNote(String? name) => labourNotes[normalizeOption(name)] ?? '';
+
+  /// What outside labour person [name] usually charges, by problem key.
+  Map<String, UsualPrice> usualPricesOf(String? name) =>
+      labourPrices[normalizeOption(name)] ?? const {};
 
   final DateTime? updatedAt;
 
@@ -312,6 +344,9 @@ class ShopSettings {
     String? language,
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
+    Map<String, String>? supplierNotes,
+    Map<String, String>? labourNotes,
+    Map<String, Map<String, UsualPrice>>? labourPrices,
     PrintDetails? printDetails,
     Map<String, Object?>? printLooks,
     DateTime? updatedAt,
@@ -333,6 +368,9 @@ class ShopSettings {
     language: language ?? this.language,
     supplierPhones: supplierPhones ?? this.supplierPhones,
     labourPhones: labourPhones ?? this.labourPhones,
+    supplierNotes: supplierNotes ?? this.supplierNotes,
+    labourNotes: labourNotes ?? this.labourNotes,
+    labourPrices: labourPrices ?? this.labourPrices,
     printDetails: printDetails ?? this.printDetails,
     printLooks: printLooks ?? this.printLooks,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -421,6 +459,15 @@ class ShopSettings {
             if (e.value != null && e.value.toString().trim().isNotEmpty)
               normalizeOption(e.key?.toString()): e.value.toString().trim(),
       },
+      supplierNotes: _notes(map['supplierNotes']),
+      labourNotes: _notes(map['labourNotes']),
+      labourPrices: {
+        if (map['labourPrices'] is Map)
+          for (final e in (map['labourPrices'] as Map).entries)
+            if (normalizeOption(e.key?.toString()).isNotEmpty &&
+                usualPricesFromMap(e.value).isNotEmpty)
+              normalizeOption(e.key?.toString()): usualPricesFromMap(e.value),
+      },
       printDetails: PrintDetails.fromMap(map['printDetails']),
       printLooks: map['printLooks'] is Map
           ? {
@@ -454,9 +501,25 @@ class ShopSettings {
     'language': language,
     'supplierPhones': supplierPhones,
     'labourPhones': labourPhones,
+    'supplierNotes': supplierNotes,
+    'labourNotes': labourNotes,
+    'labourPrices': {
+      for (final e in labourPrices.entries)
+        e.key: {for (final p in e.value.entries) p.key: p.value.toMap()},
+    },
     'printDetails': printDetails.toMap(),
     'printLooks': printLooks,
     'updatedAt': updatedAt?.toIso8601String(),
+  };
+
+  /// A name-to-note map as stored; empty notes are left out.
+  static Map<String, String> _notes(Object? v) => {
+    if (v is Map)
+      for (final e in v.entries)
+        if (e.value != null &&
+            e.value.toString().trim().isNotEmpty &&
+            normalizeOption(e.key?.toString()).isNotEmpty)
+          normalizeOption(e.key?.toString()): e.value.toString().trim(),
   };
 
   static List<String> _strings(Object? v) => v is Iterable

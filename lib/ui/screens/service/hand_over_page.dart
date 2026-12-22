@@ -37,6 +37,7 @@ import '../../widgets/margins.dart';
 import 'service_detail_screen.dart' show OutsidePersonRow;
 import '../../widgets/bar_safe_area.dart';
 import '../../widgets/page_buttons.dart';
+import '../../widgets/usual_price.dart';
 
 /// Opens the hand-over page for [orderId] over the whole app.
 ///
@@ -95,6 +96,9 @@ class _HandOverPageState extends State<HandOverPage>
 
   /// Who did the outside work, picked beside its cost.
   String _outsideBy = '';
+
+  /// The "Keep as usual price" tick: null until touched.
+  bool? _keepUsual;
 
   /// What they pay now when part is left due (blank = nothing now).
   final _paidNow = TextEditingController();
@@ -283,6 +287,7 @@ class _HandOverPageState extends State<HandOverPage>
       return;
     }
     final who = _me();
+    final settings = settingsOrNull(context);
     final customers = fromWallet > 0
         ? context.read<CustomerRepository>()
         : null;
@@ -381,6 +386,17 @@ class _HandOverPageState extends State<HandOverPage>
         LastPaymentMethod.remember(
           LastPaymentMethod.repairPay,
           _method,
+        ).ignore();
+      }
+      // The outside person's usual price for this problem, when the tick
+      // says so; nothing waits on it.
+      if (!stock && margins) {
+        keepUsualPriceIfTicked(
+          settings,
+          person: _outsideBy,
+          problems: order.complaints,
+          price: asAmount(_outside.text),
+          keep: _keepUsual,
         ).ignore();
       }
       navigator.pop(true);
@@ -693,7 +709,23 @@ class _HandOverPageState extends State<HandOverPage>
               const SizedBox(height: 8),
               OutsidePersonRow(
                 value: _outsideBy,
-                onChanged: (v) => setState(() => _outsideBy = v),
+                onChanged: (v) => setState(() {
+                  _outsideBy = v;
+                  fillUsualPrice(
+                    context,
+                    person: v,
+                    problems: order.complaints,
+                    cost: _outside,
+                  );
+                }),
+              ),
+              UsualPriceBox(
+                person: _outsideBy,
+                problems: order.complaints,
+                cost: _outside.text,
+                keep: _keepUsual,
+                onKeepChanged: (v) => setState(() => _keepUsual = v),
+                onUse: (v) => setState(() => _outside.text = formatMoneyInput(v)),
               ),
               const SizedBox(height: 8),
               _MoneyLine(

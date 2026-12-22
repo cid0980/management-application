@@ -232,9 +232,9 @@ class _PersonCard extends StatelessWidget {
       ],
     );
 
-    return Card(
+    final card = Card(
       key: Key('due-person-${person.key}'),
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -371,6 +371,18 @@ class _PersonCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+    // Swipe right to call them, left for WhatsApp
+    // (owner, 2026-12-22).
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SwipeToContact(
+        id: 'due-${person.key}',
+        phone: person.phone,
+        outline: AppTheme.borderSubtle,
+        message: () => l10n.waHello(person.name, shopNameOf(context)),
+        child: card,
       ),
     );
   }

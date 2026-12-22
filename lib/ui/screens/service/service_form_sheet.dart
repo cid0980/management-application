@@ -39,6 +39,7 @@ import '../../../app/auth_state.dart';
 import '../../../domain/service/intake_condition.dart';
 import '../../../domain/service/repair_draft.dart';
 import 'technician_picker.dart';
+import '../../widgets/usual_price.dart';
 import 'service_detail_screen.dart' show OutsidePersonRow;
 import '../../widgets/form_steps.dart';
 import '../../theme/app_theme.dart';
@@ -637,6 +638,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// existing job's person is changed on its own page (Costs), not here.
   String _outsideBy = '';
 
+  /// The "Keep as usual price" tick under the outside labour cost: null
+  /// until it is touched (usual_price.dart).
+  bool? _keepUsual;
+
   @override
   void initState() {
     super.initState();
@@ -1021,6 +1026,15 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         },
   );
 
+  /// The picked outside person's usual price for this job's problems, into
+  /// an empty outside labour box.
+  void _fillUsualPrice() => fillUsualPrice(
+    context,
+    person: _outsideBy,
+    problems: _complaints,
+    cost: _c['outsideLabourCost']!,
+  );
+
   void _recompute() {
     setState(() => _result = _check(_asOrder()));
     _saveDraft();
@@ -1200,6 +1214,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.maybeOf(context);
+    // Whoever may type the costs here may keep a usual price from them.
+    final mayCost =
+        canSeeMargins(context, listen: false) || widget.existing == null;
 
     final newId = 'so-${DateTime.now().millisecondsSinceEpoch}';
     // The first phone of a visit names it: its own id is the visit's.
@@ -1256,6 +1273,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         address: _c['customerAddress']!.text,
       ),
     );
+
+    // The outside person's usual price for this problem, when the tick says
+    // so: after the save, and nothing waits on it.
+    if (mayCost) {
+      unawaited(
+        keepUsualPriceIfTicked(
+          settings,
+          person: order.outsideLabourBy,
+          problems: order.complaints,
+          price: order.outsideLabourCost,
+          keep: _keepUsual,
+        ),
+      );
+    }
 
     // Filed AFTER the save, and nothing waits on it. A brand joining a
     // dropdown must never be able to fail the order that was just taken in.
@@ -2033,6 +2064,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   outsideBy: _outsideBy,
                   onOutsidePicked: (name) {
                     _outsideBy = name;
+                    _fillUsualPrice();
                     _recompute();
                   },
                 ),
@@ -2088,6 +2120,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                       value: _outsideBy,
                       onChanged: (v) {
                         _outsideBy = v;
+                        _fillUsualPrice();
+                        _recompute();
+                      },
+                    ),
+                    // Their usual price for this problem, and a tick to
+                    // keep a new one (owner, 2026-12-22).
+                    UsualPriceBox(
+                      person: _outsideBy,
+                      problems: _complaints,
+                      cost: _c['outsideLabourCost']!.text,
+                      keep: _keepUsual,
+                      onKeepChanged: (v) => setState(() => _keepUsual = v),
+                      onUse: (v) {
+                        _c['outsideLabourCost']!.text = formatMoneyInput(v);
                         _recompute();
                       },
                     ),

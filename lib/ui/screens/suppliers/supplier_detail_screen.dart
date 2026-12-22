@@ -18,6 +18,7 @@ import '../../widgets/contact_buttons.dart';
 import '../../widgets/detail_layout.dart';
 import '../../widgets/shop_ui.dart' show DetailList, NavySearchBlock;
 import '../../widgets/supplier_message.dart' show askSupplierNumber;
+import '../../widgets/contact_person_form.dart' show addOrEditSupplier;
 import 'suppliers_screen.dart'
     show addSupplierPurchase, openPurchase, supplierPurchaseTile;
 import '../../shell/plus_room.dart';
@@ -71,10 +72,12 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
       if (sameSupplierName(b.name, name)) balance = b;
     }
     String phone = '';
+    String note = '';
     SettingsRepository? settings;
     try {
       settings = context.watch<SettingsRepository>();
       phone = settings.settings.supplierPhone(name);
+      note = settings.settings.supplierNote(name);
     } on ProviderNotFoundException {
       phone = '';
     }
@@ -155,6 +158,12 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                     l10n.supplierOwedSince(formatDay(since)),
                     style: theme.textTheme.bodySmall,
                   ),
+                if (note.isNotEmpty)
+                  Text(
+                    note,
+                    key: const Key('supplier-note'),
+                    style: theme.textTheme.bodySmall,
+                  ),
                 if (phone.trim().isNotEmpty) ...[
                   const SizedBox(height: 10),
                   ContactButtons(
@@ -162,19 +171,34 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                     message: l10n.waHello(name, shopNameOf(context)),
                   ),
                 ],
-                // Their number, kept with the supplier in Settings: the same
-                // place the product form keeps it (U16).
+                // Edit: name, number and note in one form (owner,
+                // 2026-12-22). Their number alone, kept with the supplier in
+                // Settings: the same place the product form keeps it (U16).
                 if (settings != null) ...[
                   const SizedBox(height: ButtonGap.underBox),
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: BoxAction(
-                      key: const Key('supplier-phone-edit'),
-                      onPressed: () => _editPhone(phone),
-                      icon: SolarIconsOutline.phone,
-                      label: phone.trim().isEmpty
-                          ? l10n.supplierAddPhone
-                          : l10n.supplierChangePhone,
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: ButtonGap.between,
+                      runSpacing: ButtonGap.between,
+                      children: [
+                        BoxAction(
+                          key: const Key('supplier-edit'),
+                          onPressed: () =>
+                              addOrEditSupplier(context, name: name),
+                          icon: SolarIconsOutline.pen,
+                          label: l10n.contactEditSupplier,
+                        ),
+                        BoxAction(
+                          key: const Key('supplier-phone-edit'),
+                          onPressed: () => _editPhone(phone),
+                          icon: SolarIconsOutline.phone,
+                          label: phone.trim().isEmpty
+                              ? l10n.supplierAddPhone
+                              : l10n.supplierChangePhone,
+                        ),
+                      ],
                     ),
                   ),
                 ],

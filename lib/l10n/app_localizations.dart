@@ -12097,6 +12097,144 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
+  /// **'Add supplier'**
+  String get contactAddSupplier;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Edit supplier'**
+  String get contactEditSupplier;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add outside person'**
+  String get contactAddOutside;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Edit outside person'**
+  String get contactEditOutside;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number (optional)'**
+  String get contactPhoneOptional;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get contactNote;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name'**
+  String get contactNameNeeded;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already on your list. Open their card to change it.'**
+  String contactNameTaken(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'The name stays the same, so their old bills and repairs still match.'**
+  String get contactNameFixed;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is saved.'**
+  String contactSaved(String name);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Usual prices'**
+  String get usualPricesTitle;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'No usual prices yet. Add one here, or the app remembers one from a repair.'**
+  String get usualPricesNone;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a price to change it or take it off.'**
+  String get usualPriceHelp;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Add usual price'**
+  String get usualPriceAdd;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Change usual price'**
+  String get usualPriceChange;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get usualPriceProblem;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Like Display change. Join two with +'**
+  String get usualPriceProblemHint;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get usualPricePrice;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Type the problem'**
+  String get usualPriceNeedsProblem;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Type a price'**
+  String get usualPriceNeedsPrice;
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Usually {price} with {person} for {problem}.'**
+  String usualPriceFor(String person, String price, String problem);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Use {price}'**
+  String usualPriceUse(String price);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
+  /// **'Remember {price} as {person}'s price for {problem} next time'**
+  String usualPriceKeep(String price, String person, String problem);
+
+  /// UI text
+  ///
+  /// In en, this message translates to:
   /// **'Message {supplier}'**
   String messageSupplierName(Object supplier);
 

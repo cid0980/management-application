@@ -138,7 +138,9 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 | Supplier, amount, paid now, method, invoice, product, qty, selling price | same names | supplier page, suppliers list, stock | OK |
 | Note, purchase date | `note`, `boughtAt` (day picked, today by default) | supplier page, suppliers list (search) | OK (U14) |
 | Edit or delete a purchase | - | - | BROKEN U15 |
-| Supplier phone | settings (`supplierPhones`, by supplier name) | supplier page call buttons; add or change it on the supplier page | OK (U16) |
+| Supplier phone | settings (`supplierPhones`, by supplier name) | supplier page call buttons, suppliers list card (number, swipe to call); add or change it on the supplier page or with Add / Edit supplier | OK (U16; form 22 Dec) |
+| Supplier name (Add supplier form) | settings list `suppliers` | suppliers list (also with no purchase yet), every supplier picker | OK (22 Dec); the name is not changed on Edit, so purchases keep matching |
+| Supplier note | settings `supplierNotes` (by supplier name) | supplier page under the owed line, suppliers list card, suppliers search | OK (22 Dec) |
 | Products and phones from a supplier | product `supplier` (text) | supplier page lists their products (tap to open); product page opens the supplier (owner only) | OK for products (U17); second-hand phones still P10 |
 
 ## Settings (`settings/options`)
@@ -179,7 +181,9 @@ Cost and payments live on each repair. Page: `outside_labour_screen.dart`.
 | Field | Saved as | Shows on | Status |
 |---|---|---|---|
 | Name | settings list | Outside labour page, repair forms | OK |
-| Phone number | settings `labourPhones` (by name) | Outside labour page (Call, WhatsApp, add or change) | OK (R3 fixed; "Add an outside person" on the page) |
+| Phone number | settings `labourPhones` (by name) | Outside labour page (Call, WhatsApp, add or change, swipe to call), Add / Edit form | OK (R3 fixed; form 22 Dec) |
+| Note | settings `labourNotes` (by name) | Outside labour card under the name, Add / Edit form | OK (22 Dec) |
+| Usual price per problem | settings `labourPrices` (by name, then by problem key: `{problem, price}`) | Outside labour card (Usual prices), repair form Costs, job Costs sheet, hand-over ("Usual price", Use, Save as usual price tick) | OK (22 Dec); the job's own `outsideLabourCost` is still what is saved on the repair |
 | Agreed, paid, owed | worked out from repairs | Outside labour page | OK (R2 fixed: jobs with a person but no amount show as "No amount yet") |
 
 ## Reports

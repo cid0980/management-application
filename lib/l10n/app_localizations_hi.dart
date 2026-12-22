@@ -7043,6 +7043,87 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enterValidNumber => 'सही मोबाइल नंबर डालें';
 
   @override
+  String get contactAddSupplier => 'सप्लायर जोड़ें';
+
+  @override
+  String get contactEditSupplier => 'सप्लायर बदलें';
+
+  @override
+  String get contactAddOutside => 'बाहरी व्यक्ति जोड़ें';
+
+  @override
+  String get contactEditOutside => 'बाहरी व्यक्ति बदलें';
+
+  @override
+  String get contactPhoneOptional => 'फ़ोन नंबर (ज़रूरी नहीं)';
+
+  @override
+  String get contactNote => 'नोट (ज़रूरी नहीं)';
+
+  @override
+  String get contactNameNeeded => 'नाम लिखें';
+
+  @override
+  String contactNameTaken(String name) {
+    return '$name पहले से आपकी सूची में हैं। बदलने के लिए उनका कार्ड खोलें।';
+  }
+
+  @override
+  String get contactNameFixed =>
+      'नाम वही रहता है, ताकि उनके पुराने बिल और रिपेयर मिलते रहें।';
+
+  @override
+  String contactSaved(String name) {
+    return '$name सेव हो गए।';
+  }
+
+  @override
+  String get usualPricesTitle => 'सामान्य दाम';
+
+  @override
+  String get usualPricesNone =>
+      'अभी कोई सामान्य दाम नहीं। यहाँ जोड़ें, या ऐप किसी रिपेयर से याद रख लेगा।';
+
+  @override
+  String get usualPriceHelp => 'बदलने या हटाने के लिए दाम पर टैप करें।';
+
+  @override
+  String get usualPriceAdd => 'सामान्य दाम जोड़ें';
+
+  @override
+  String get usualPriceChange => 'सामान्य दाम बदलें';
+
+  @override
+  String get usualPriceProblem => 'समस्या';
+
+  @override
+  String get usualPriceProblemHint => 'जैसे डिस्प्ले बदलना। दो को + से जोड़ें';
+
+  @override
+  String get usualPricePrice => 'दाम';
+
+  @override
+  String get usualPriceNeedsProblem => 'समस्या लिखें';
+
+  @override
+  String get usualPriceNeedsPrice => 'दाम लिखें';
+
+  @override
+  String usualPriceFor(String person, String price, String problem) {
+    return '$problem के लिए $person के पास आमतौर पर $price।';
+  }
+
+  @override
+  String usualPriceUse(String price) {
+    return '$price लगाएँ';
+  }
+
+  @override
+  String usualPriceKeep(String price, String person, String problem) {
+    return 'अगली बार के लिए $problem पर $person का दाम $price याद रखें';
+  }
+
+  @override
   String messageSupplierName(Object supplier) {
     return '$supplier को संदेश';
   }

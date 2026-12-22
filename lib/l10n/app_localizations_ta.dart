@@ -7167,6 +7167,88 @@ class AppLocalizationsTa extends AppLocalizations {
   String get enterValidNumber => 'சரியான மொபைல் எண்ணை உள்ளிடவும்';
 
   @override
+  String get contactAddSupplier => 'சப்ளையரைச் சேர்';
+
+  @override
+  String get contactEditSupplier => 'சப்ளையரைத் திருத்து';
+
+  @override
+  String get contactAddOutside => 'வெளி ஆளைச் சேர்';
+
+  @override
+  String get contactEditOutside => 'வெளி ஆளைத் திருத்து';
+
+  @override
+  String get contactPhoneOptional => 'தொலைபேசி எண் (விருப்பம்)';
+
+  @override
+  String get contactNote => 'குறிப்பு (விருப்பம்)';
+
+  @override
+  String get contactNameNeeded => 'பெயரை உள்ளிடவும்';
+
+  @override
+  String contactNameTaken(String name) {
+    return '$name ஏற்கனவே உங்கள் பட்டியலில் உள்ளார். மாற்ற அவர்களின் அட்டையைத் திறக்கவும்.';
+  }
+
+  @override
+  String get contactNameFixed =>
+      'அவர்களின் பழைய பில்களும் பழுதுகளும் பொருந்த, பெயர் மாறாது.';
+
+  @override
+  String contactSaved(String name) {
+    return '$name சேமிக்கப்பட்டார்.';
+  }
+
+  @override
+  String get usualPricesTitle => 'வழக்கமான விலைகள்';
+
+  @override
+  String get usualPricesNone =>
+      'இன்னும் வழக்கமான விலை இல்லை. இங்கே சேர்க்கவும், அல்லது ஒரு பழுதிலிருந்து ஆப் நினைவில் வைக்கும்.';
+
+  @override
+  String get usualPriceHelp => 'மாற்ற அல்லது நீக்க விலையைத் தட்டவும்.';
+
+  @override
+  String get usualPriceAdd => 'வழக்கமான விலையைச் சேர்';
+
+  @override
+  String get usualPriceChange => 'வழக்கமான விலையை மாற்று';
+
+  @override
+  String get usualPriceProblem => 'பிரச்சனை';
+
+  @override
+  String get usualPriceProblemHint =>
+      'எ.கா. டிஸ்ப்ளே மாற்றம். இரண்டை + கொண்டு சேர்க்கவும்';
+
+  @override
+  String get usualPricePrice => 'விலை';
+
+  @override
+  String get usualPriceNeedsProblem => 'பிரச்சனையை உள்ளிடவும்';
+
+  @override
+  String get usualPriceNeedsPrice => 'விலையை உள்ளிடவும்';
+
+  @override
+  String usualPriceFor(String person, String price, String problem) {
+    return '$problemக்கு $person இடம் வழக்கமாக $price.';
+  }
+
+  @override
+  String usualPriceUse(String price) {
+    return '$price போடு';
+  }
+
+  @override
+  String usualPriceKeep(String price, String person, String problem) {
+    return 'அடுத்த முறைக்கு $problemக்கு $person இன் விலையாக $price ஐ நினைவில் வை';
+  }
+
+  @override
   String messageSupplierName(Object supplier) {
     return '$supplierக்கு செய்தி';
   }

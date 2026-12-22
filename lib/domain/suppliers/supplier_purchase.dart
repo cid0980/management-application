@@ -224,6 +224,25 @@ List<SupplierBalance> supplierBalances(Iterable<SupplierPurchase> all) {
   return out;
 }
 
+/// [balances] and, after them, every supplier on the shop's list ([names])
+/// with no purchase yet, in name order, so a supplier added with the form
+/// is on the Suppliers page before anything is bought from them. A name
+/// already on [balances] (case and spacing ignored) is not added twice.
+List<SupplierBalance> withListedSuppliers(
+  List<SupplierBalance> balances,
+  Iterable<String> names,
+) {
+  final have = {for (final b in balances) _norm(b.name)};
+  final more = <SupplierBalance>[];
+  for (final n in names) {
+    final k = _norm(n);
+    if (k.isEmpty || !have.add(k)) continue;
+    more.add(SupplierBalance(name: n.trim(), purchases: const []));
+  }
+  more.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  return [...balances, ...more];
+}
+
 /// What the shop owes all its suppliers together.
 num totalOwedToSuppliers(Iterable<SupplierPurchase> all) =>
     roundMoney(all.fold<num>(0, (t, p) => t + p.due));

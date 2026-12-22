@@ -7255,6 +7255,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterValidNumber => 'Enter a valid mobile number';
 
   @override
+  String get contactAddSupplier => 'Add supplier';
+
+  @override
+  String get contactEditSupplier => 'Edit supplier';
+
+  @override
+  String get contactAddOutside => 'Add outside person';
+
+  @override
+  String get contactEditOutside => 'Edit outside person';
+
+  @override
+  String get contactPhoneOptional => 'Phone number (optional)';
+
+  @override
+  String get contactNote => 'Note (optional)';
+
+  @override
+  String get contactNameNeeded => 'Type a name';
+
+  @override
+  String contactNameTaken(String name) {
+    return '$name is already on your list. Open their card to change it.';
+  }
+
+  @override
+  String get contactNameFixed =>
+      'The name stays the same, so their old bills and repairs still match.';
+
+  @override
+  String contactSaved(String name) {
+    return '$name is saved.';
+  }
+
+  @override
+  String get usualPricesTitle => 'Usual prices';
+
+  @override
+  String get usualPricesNone =>
+      'No usual prices yet. Add one here, or the app remembers one from a repair.';
+
+  @override
+  String get usualPriceHelp => 'Tap a price to change it or take it off.';
+
+  @override
+  String get usualPriceAdd => 'Add usual price';
+
+  @override
+  String get usualPriceChange => 'Change usual price';
+
+  @override
+  String get usualPriceProblem => 'Problem';
+
+  @override
+  String get usualPriceProblemHint => 'Like Display change. Join two with +';
+
+  @override
+  String get usualPricePrice => 'Price';
+
+  @override
+  String get usualPriceNeedsProblem => 'Type the problem';
+
+  @override
+  String get usualPriceNeedsPrice => 'Type a price';
+
+  @override
+  String usualPriceFor(String person, String price, String problem) {
+    return 'Usually $price with $person for $problem.';
+  }
+
+  @override
+  String usualPriceUse(String price) {
+    return 'Use $price';
+  }
+
+  @override
+  String usualPriceKeep(String price, String person, String problem) {
+    return 'Remember $price as $person\'s price for $problem next time';
+  }
+
+  @override
   String messageSupplierName(Object supplier) {
     return 'Message $supplier';
   }
