@@ -97,7 +97,8 @@ names a collection itself). Dev project: `fm-shop-dev-71842`.
 | `tasks` | task form, tick | tasks pages |
 | `members`, `invites` | staff page | technician picker, task assignee, attendance |
 | `settings/options` | settings, "add" in pickers | every picker list, including outside labour names |
-| `ratings` (top level) | repair hand-over, customer rating page | ratings page |
+| `ratings` (top level) | repair hand-over, customer rating page | ratings page, staff page (rating rewards earned) |
+| `ratingRewardPayouts` | Pay on the Ratings page or the Staff page (with a "Staff reward" expense in `payrollExpenses`) | ratings page, staff page |
 | `photoMoves` | the photo queue, once a photo taken offline is uploaded | any phone showing that photo's waiting address (`shop_photos.dart`) |
 
 Outside labour has no collection of its own today: the names are in
