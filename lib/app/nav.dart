@@ -265,6 +265,20 @@ Uri currentUri(GoRouter router) {
       : router.routerDelegate.currentConfiguration.uri;
 }
 
+/// The navigator the shell's pages sit in, or null outside the shell. Back
+/// asks the page on top of it first, so a page with unsaved work can say
+/// "Leave without saving?" (R-27).
+NavigatorState? shellNavigatorOf(GoRouter router) {
+  NavigatorState? found;
+  RouteMatchBase? m = router.routerDelegate.currentConfiguration.matches
+      .lastOrNull;
+  while (m is ShellRouteMatch) {
+    found = m.navigatorKey.currentState ?? found;
+    m = m.matches.lastOrNull;
+  }
+  return found;
+}
+
 RouteMatchBase? _topMatch(GoRouter router) {
   final matches = router.routerDelegate.currentConfiguration.matches;
   if (matches.isEmpty) return null;
