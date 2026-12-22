@@ -134,6 +134,45 @@ void main() {
     expect(book.moneyIn, 800);
   });
 
+  test('an old bill with no split on it, cancelled: what came in at the '
+      'counter is still counted in (R-17)', () {
+    num netOf(Sale bill, Collection refund, {String? method}) {
+      final entries = saleCashEntries(
+        bill.copyWith(status: SaleStatus.cancelled, refund: refund),
+        _range,
+      );
+      return entries
+          .where((e) => method == null || e.method == method)
+          .fold<num>(0, (t, e) => t + e.amount);
+    }
+
+    Collection back(num amount, String method) =>
+        Collection(amount: amount, method: method, at: _d(12));
+
+    // Part paid in cash, all of it given back.
+    final part = _bill('o1', 'Cash', 9500, paid: 6000);
+    expect(netOf(part, back(6000, 'Cash')), 0);
+    // Half kept by the shop.
+    expect(netOf(part, back(3000, 'Cash')), 3000);
+    // The balance came in later by UPI: each on its own row.
+    final later = _bill(
+      'o2',
+      'Cash',
+      9500,
+      collections: [Collection(amount: 3500, method: 'UPI', at: _d(11))],
+    );
+    expect(netOf(later, back(9500, 'Split'), method: 'Cash'), 0);
+    expect(netOf(later, back(9500, 'Split'), method: 'UPI'), 0);
+    // The wallet's part was never in the drawer.
+    final wallet = _bill('o3', 'UPI', 1000, paid: 1000, wallet: 200);
+    expect(netOf(wallet, back(800, 'UPI')), 0);
+    // Financed: only the down payment came in, taken as cash.
+    final loan = _bill('o4', 'Bajaj Finance', 20000, paid: 3000);
+    expect(netOf(loan, back(3000, 'Cash'), method: 'Cash'), 0);
+    // Nothing was paid: nothing in.
+    expect(netOf(_bill('o5', 'Cash', 500, paid: 0), back(0, 'Cash')), 0);
+  });
+
   test('a refund is money out on the day it went back, by its method', () {
     final cancelled = Sale(
       id: 'r',

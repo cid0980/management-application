@@ -633,6 +633,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     return _replace(
       order.copyWith(
         advancePaid: taken.advancePaid,
+        advanceMethod: taken.advanceMethod,
         payments: taken.payments,
         updatedAt: now,
       ),

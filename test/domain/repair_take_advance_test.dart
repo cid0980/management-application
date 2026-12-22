@@ -90,9 +90,8 @@ void main() {
 
     test('nothing to pay, or a phone already handed back, clears nothing', () {
       expect(handOverClears(_job(advance: 2000), null), isFalse);
-      final back = _job(status: 'Completed').copyWith(
-        completedAt: DateTime(2026, 3, 3),
-      );
+      final back = _job(status: 'Completed')
+          .copyWith(completedAt: DateTime(2026, 3, 3));
       expect(handOverClears(back, null), isFalse);
     });
 
@@ -111,10 +110,17 @@ void main() {
       expect(after.toCollect, 1000);
       expect(store.byId('a')!.payments.last.method, 'UPI');
       // Reports count both advances.
-      expect(
-        repairPayments(after).fold<num>(0, (t, p) => t + p.amount),
-        1000,
-      );
+      expect(repairPayments(after).fold<num>(0, (t, p) => t + p.amount), 1000);
+    });
+
+    test('the first advance says how it was paid; one added later leaves '
+        'that as it is (R-16)', () async {
+      final store = _store(_job());
+      final first = await store.addAdvance('a', amount: 500, method: 'Card');
+      expect(first.advanceMethod, 'Card');
+      final more = await store.addAdvance('a', amount: 200, method: 'UPI');
+      expect(more.advanceMethod, 'Card');
+      expect([for (final p in more.payments) p.method], ['Card', 'UPI']);
     });
 
     test('nothing is written for a closed job or a zero amount', () async {

@@ -134,13 +134,14 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
   // cancelled bills, with no refund recorded, are left out as before.)
   final refund = sale.refund;
   if (sale.cancelled && refund != null) {
+    final counter = sale.paidBy ?? _oldCounterMoney(sale);
     for (final c in sale.collections) {
       if (range.contains(c.at)) {
         yield make(c.at, c.method, c.withCharge, CashSource.billBalance);
       }
     }
     if (range.contains(sale.completedAt)) {
-      for (final e in (sale.paidBy ?? const <String, num>{}).entries) {
+      for (final e in counter.entries) {
         yield make(sale.completedAt, e.key, e.value, CashSource.billPaid);
       }
       if (sale.cardCharge > 0) {
@@ -158,7 +159,7 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
     // Every way it came in: at the counter and any balance collected
     // later. Split over the counter payment alone, a bill part-paid in
     // cash and settled by UPI went back mostly by the wrong way.
-    final parts = <String, num>{...?sale.paidBy};
+    final parts = <String, num>{...counter};
     // The card charge came in by card with the rest.
     if (sale.cardCharge > 0) {
       parts['Card'] = (parts['Card'] ?? 0) + sale.cardCharge;
@@ -243,6 +244,19 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
       bill: atCounter > 0,
     );
   }
+}
+
+/// What was paid at the counter on a bill written before `paidBy` (24 Nov
+/// 2026), by the bill's own method: the wallet's part and what was collected
+/// later are not in it. A financed bill never said how its down payment was
+/// paid, so that counts as cash.
+Map<String, num> _oldCounterMoney(Sale sale) {
+  final paid = roundMoney(
+    sale.amountPaid - sale.walletUsed - sale.collectedLater,
+  );
+  if (paid <= 0) return const {};
+  final method = sale.paymentMethod.trim();
+  return {method.isEmpty || isFinanceMethod(method) ? 'Cash' : method: paid};
 }
 
 /// The money a repair moved inside [range]: each advance and the payment at

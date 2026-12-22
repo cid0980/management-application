@@ -30,6 +30,26 @@ owner already asked for the fix.
 
 ## Open
 
+### R-17: cancelling an old bill makes the day's cash too low
+- **Found:** 22 Dec 2026, on the owner's phone (sample bill INV-003)
+- **Where:** cash book and Home's cash figure (`saleCashEntries`, `lib/domain/reports/cash_book.dart`)
+- **Steps:** cancel a finished bill that was saved before 24 Nov 2026 (no `paidBy` on it) and give the money back
+- **Seen:** the refund goes out, but what was paid at the counter is not counted in, so cash is too low by that much
+- **Should be:** in and out both counted, leaving nothing
+- **Cause:** the cancelled part reads only `paidBy`, which old bills do not have
+- **Harm:** wrong money in the report, for old bills only
+- **Fixed:** 22 Dec 2026, not pushed yet. An old bill's counter money is worked out from what was paid (`_oldCounterMoney`). A financed old bill's down payment counts as cash: the bill never said how it was paid. Tested in `test/domain/cash_book_test.dart`
+
+### R-16: an advance taken by card with "Take advance" shows as Cash in Edit
+- **Found:** 22 Dec 2026, on the owner's phone
+- **Where:** repair page, Take advance, then Edit, step 3
+- **Steps:** take an advance by Card on a repair that had none, then open Edit
+- **Seen:** "How the advance was paid" says Cash. The payments list on the repair page says Card, which is right
+- **Should be:** Card
+- **Cause:** `addAdvance` writes the payment but not the job's `advanceMethod`
+- **Harm:** confusing; "How did the advance go back?" also starts at Cash. The money records are right
+- **Fixed:** 22 Dec 2026, not pushed yet. The first advance now saves its method (`withAdvance`); one added to an earlier advance leaves it. Repairs saved before this keep what they have. Tested in `test/domain/repair_take_advance_test.dart`
+
 ### R-15: a message covers the page's own bottom buttons for a few seconds
 - **Found:** 22 Dec 2026, trying message look A on the owner's phone
 - **Where:** pages with buttons at the bottom and no tab bar (repair, bill, phone and product details)

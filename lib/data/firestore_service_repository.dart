@@ -638,6 +638,7 @@ class FirestoreServiceStore extends ChangeNotifier
       );
       return {
         'advancePaid': taken.advancePaid,
+        'advanceMethod': taken.advanceMethod,
         'payments': [for (final p in taken.payments) p.toMap()],
         'updatedAt': now.toIso8601String(),
       };

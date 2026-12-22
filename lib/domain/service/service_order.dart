@@ -923,7 +923,8 @@ String? advanceProblem(ServiceOrder o, num amount) {
 /// [o]'s advance and payments with one more advance of [amount] by [method]
 /// taken [at]: added to what was paid in advance, and kept as its own entry
 /// in the payments, so Reports counts it on the day it came in.
-({num advancePaid, List<Collection> payments}) withAdvance(
+({num advancePaid, String advanceMethod, List<Collection> payments})
+withAdvance(
   ServiceOrder o,
   num amount,
   String method,
@@ -932,6 +933,9 @@ String? advanceProblem(ServiceOrder o, num amount) {
   num cardChargePct = 0,
 }) => (
   advancePaid: roundMoney(o.advancePaid + amount),
+  // The first advance says how it was paid; one added to an earlier advance
+  // leaves that one's method as it is.
+  advanceMethod: o.advancePaid > 0 ? o.advanceMethod : method,
   payments: withPayment(
     o,
     Collection.taken(
