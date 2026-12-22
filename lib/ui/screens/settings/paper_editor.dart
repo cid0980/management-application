@@ -37,6 +37,7 @@ import '../../printing/print_sheet.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/green_white.dart';
 import '../../widgets/input_sheet.dart';
+import '../../widgets/page_buttons.dart';
 import 'paper_kinds.dart';
 import 'print_designs.dart' show paperName;
 
@@ -264,7 +265,7 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
         _words = _opened;
       }
     });
-    _say(result.ok ? l10n.printSaved : (result.error ?? ''));
+    _say(result.ok ? l10n.pprSavedNote : (result.error ?? ''));
   }
 
   void _undoAll() => setState(() => _words = _opened);
@@ -482,26 +483,32 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
               ),
             ),
             const SizedBox(height: 14),
-            OutlinedButton.icon(
+            WideButton(
               key: const Key('print-logo-gallery'),
+              compact: true,
               onPressed: () => Navigator.of(sheet).pop('gallery'),
-              icon: const Icon(SolarIconsOutline.gallery),
-              label: Text(l10n.printLogoGallery),
+              icon: SolarIconsOutline.gallery,
+              label: l10n.printLogoGallery,
             ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
+            const SizedBox(height: ButtonGap.between),
+            WideButton(
               key: const Key('print-logo-camera'),
+              compact: true,
               onPressed: () => Navigator.of(sheet).pop('camera'),
-              icon: const Icon(SolarIconsOutline.camera),
-              label: Text(l10n.printLogoCamera),
+              icon: SolarIconsOutline.camera,
+              label: l10n.printLogoCamera,
             ),
             if (_logo != null) ...[
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                key: const Key('print-logo-remove'),
-                onPressed: () => Navigator.of(sheet).pop('remove'),
-                icon: const Icon(SolarIconsOutline.trashBinMinimalistic),
-                label: Text(l10n.printLogoRemove),
+              const SizedBox(height: ButtonGap.section),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: BoxAction(
+                  key: const Key('print-logo-remove'),
+                  danger: true,
+                  onPressed: () => Navigator.of(sheet).pop('remove'),
+                  icon: SolarIconsOutline.trashBinMinimalistic,
+                  label: l10n.printLogoRemove,
+                ),
               ),
             ],
           ],
@@ -579,11 +586,11 @@ class _PaperEditorPageState extends State<PaperEditorPage> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(
+                  WideButton(
                     key: const Key('ppr-real-print'),
                     onPressed: _seeRealPrint,
-                    icon: const Icon(SolarIconsOutline.printer),
-                    label: Text(l10n.pprSeeRealPrint),
+                    icon: SolarIconsOutline.printer,
+                    label: l10n.pprSeeRealPrint,
                   ),
                 ],
               ),
@@ -1336,7 +1343,16 @@ class _TextSheetState extends State<_TextSheet> {
                 ),
               ),
             ),
-          TextField(
+          UnderBox(
+            after: 0,
+            action: standard == null
+                ? null
+                : BoxAction(
+                    key: Key('print-${widget.id}-standard'),
+                    onPressed: () => setState(() => _c.text = standard),
+                    label: l10n.printUseStandard,
+                  ),
+            child: TextField(
             key: Key('print-${widget.id}'),
             controller: _c,
             autofocus: true,
@@ -1353,16 +1369,7 @@ class _TextSheetState extends State<_TextSheet> {
                 : (_) => Navigator.of(context).pop(_c.text),
             decoration: InputDecoration(hintText: widget.hint),
           ),
-          if (standard != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                key: Key('print-${widget.id}-standard'),
-                style: TextButton.styleFrom(side: BorderSide.none),
-                onPressed: () => setState(() => _c.text = standard),
-                child: Text(l10n.printUseStandard),
-              ),
-            ),
+          ),
         ],
       ),
       actions: [
