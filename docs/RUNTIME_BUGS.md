@@ -30,6 +30,36 @@ owner already asked for the fix.
 
 ## Open
 
+### R-22: customer link, enquiry draft, parts list, and four test-build errors (B-1 to B-4, B-8, B-24, B-25)
+- **Found:** 21 Dec 2026, by agy reading the code (its numbers B-1 to B-25; B-16 is R-17)
+- **Seen:** A new number on a repair or bill kept the old customer's link; an enquiry draft lost its call-back time; the lower parts were under the keyboard; B-1 to B-4 were stops seen in test builds only
+- **Harm:** confusing
+- **Fixed:** 22 Dec 2026. All corrected. The parts list was tried on the owner's phone
+
+### R-21: profit, GST and prints (B-13 to B-15, B-17, B-18; 18 Dec no. 21)
+- **Found:** 21 Dec 2026, by agy reading the code (its numbers B-1 to B-25; B-16 is R-17)
+- **Seen:** Costs of a returned job missing from Profit; GST ignored a whole-bill discount; paise errors refused the exact last payment; a visit's bill left out wallet, discount and advance given back; a cancelled bill's page and print still showed money due
+- **Harm:** wrong money
+- **Fixed:** 22 Dec 2026. All corrected. An old GST bill with a whole-bill discount **prints a smaller GST now than on its first print**. Tests: `gst_test.dart`, `profit_test.dart`, `documents_test.dart`, `due_payments_test.dart`
+
+### R-20: without internet: payments, new bills, enquiries, shop details, photos and labels (B-10, B-11, B-19 to B-23)
+- **Found:** 21 Dec 2026, by agy reading the code (its numbers B-1 to B-25; B-16 is R-17)
+- **Seen:** Part payments overwrote each other's balance, first payment lines were lost, a new bill or enquiry could not be saved, shop and staff changes waited for ever, a photo could be lost, two stickers could get one number
+- **Harm:** money / lost work
+- **Fixed:** 22 Dec 2026. Amounts are sent as changes; new records save on the phone; shop and staff changes say at once that they need internet; a photo is deleted from the phone only when the server has it; labels are given one at a time. The rules are tested (`offline_write_test.dart`, `photo_queue_test.dart`); **two phones and no internet were not tried live**
+
+### R-19: a bill pressed twice, or cancelled twice, moves money and stock twice (B-5, B-9, B-12)
+- **Found:** 21 Dec 2026, by agy reading the code (its numbers B-1 to B-25; B-16 is R-17)
+- **Seen:** A slow or half done try was run again: wallet taken twice, two invoice numbers, stock and refund given back twice, points twice; one bad waiting bill held up the others
+- **Harm:** money
+- **Fixed:** 22 Dec 2026. Each wallet and stock line of a bill has a fixed name and is written once; tried again, only a changed amount moves. A finished or cancelled bill is never overwritten. Cancelling a bill that earned points now needs internet. Tests: `bill_once_test.dart`
+
+### R-18: a second-hand phone or repair edited on two phones loses the newer change (B-6, B-7)
+- **Found:** 21 Dec 2026, by agy reading the code (its numbers B-1 to B-25; B-16 is R-17)
+- **Seen:** A form left open wrote every field back over payments, sales, costs and ticks made meanwhile on another phone
+- **Harm:** money / lost work
+- **Fixed:** 22 Dec 2026. An edit now writes only what was changed in the form (`form_edit.dart`, `phoneEdit`, `repairEdit`). Photos are kept place by place. An edit no longer wipes a repair's card charge. An advance cannot be added to a job closed meanwhile. Tests: `form_edit_test.dart`, `service_test.dart`, `purchase_form_test.dart`
+
 ### R-17: cancelling an old bill makes the day's cash too low
 - **Found:** 22 Dec 2026, on the owner's phone (sample bill INV-003)
 - **Where:** cash book and Home's cash figure (`saleCashEntries`, `lib/domain/reports/cash_book.dart`)
@@ -38,7 +68,7 @@ owner already asked for the fix.
 - **Should be:** in and out both counted, leaving nothing
 - **Cause:** the cancelled part reads only `paidBy`, which old bills do not have
 - **Harm:** wrong money in the report, for old bills only
-- **Fixed:** 22 Dec 2026, not pushed yet. An old bill's counter money is worked out from what was paid (`_oldCounterMoney`). A financed old bill's down payment counts as cash: the bill never said how it was paid. Tested in `test/domain/cash_book_test.dart`
+- **Fixed:** 22 Dec 2026, pushed 22 Dec (d243494). An old bill's counter money is worked out from what was paid (`_oldCounterMoney`). A financed old bill's down payment counts as cash: the bill never said how it was paid. Tested in `test/domain/cash_book_test.dart`
 
 ### R-16: an advance taken by card with "Take advance" shows as Cash in Edit
 - **Found:** 22 Dec 2026, on the owner's phone
@@ -48,7 +78,7 @@ owner already asked for the fix.
 - **Should be:** Card
 - **Cause:** `addAdvance` writes the payment but not the job's `advanceMethod`
 - **Harm:** confusing; "How did the advance go back?" also starts at Cash. The money records are right
-- **Fixed:** 22 Dec 2026, not pushed yet. The first advance now saves its method (`withAdvance`); one added to an earlier advance leaves it. Repairs saved before this keep what they have. Tested in `test/domain/repair_take_advance_test.dart`
+- **Fixed:** 22 Dec 2026, pushed 22 Dec (d243494). The first advance now saves its method (`withAdvance`); one added to an earlier advance leaves it. Repairs saved before this keep what they have. Tested in `test/domain/repair_take_advance_test.dart`
 
 ### R-15: a message covers the page's own bottom buttons for a few seconds
 - **Found:** 22 Dec 2026, trying message look A on the owner's phone
