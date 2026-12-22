@@ -43,69 +43,25 @@ disagree, this file is newer.
 - Every bug you find becomes a rule in `docs/ai/AVOID_THESE_BUGS.md`, and the
   same rule, written generically, in the public repo `cid0980/ai-avoid-bugs`.
 
-## 1. Ratings: a technician's wallet and a reward the owner sets (owner said yes)
+## 1. Ratings: a technician's wallet and a reward the owner sets — DONE (22 Dec 2026)
 
-What it should do. When a customer rates a finished repair, the technician who
-did it earns a reward. The owner sets the reward per star count in Settings
-(for example ₹0 for 1–3 stars, ₹20 for 4, ₹50 for 5). Each technician has a
-wallet: earned, paid out, still due. The owner pays it out from the Ratings
-page; staff see their own wallet only.
+Built on branch `rating-rewards`, with the detailed rating page the owner
+asked for on 22 Dec. What differs from the old plan, and why:
 
-What exists today (checked 2026-12-14):
-- `lib/domain/ratings/rating.dart` — `Rating` has token, shopId, orderId,
-  orderNumber, shopName, device, customerFirstName, createdAt, stars, comment,
-  ratedAt. **No technician.** `ServiceOrder` (`lib/domain/service/service_order.dart`)
-  has `technician` (a name) and `technicianUid` (the account; empty when only a
-  name was typed).
-- A request is made in `requestFor` (`lib/data/rating_repository.dart` and
-  `lib/data/firestore_rating_repository.dart`), via `ratingRequestFor` in
-  `lib/domain/ratings/rating.dart`. The customer answers once; the first answer stands.
-- `firestore.rules`, `match /ratings/{token}` (about line 499): `allow get: if true`
-  (anyone with the link), `create` only with exactly the listed keys
-  (`hasOnly([...])`), `update` only stars/comment/ratedAt.
-- The pattern to copy for paying out: `SalaryAdvance` in
-  `lib/domain/attendance/salary.dart` and `lib/data/attendance/salary_repository.dart`.
-  An advance is a record **and** a "Salary" expense (`expenseId`), so the cash
-  drawer and Reports count it with no change to Reports. Its rules:
-  `match /salaryAdvances/{id}` in `firestore.rules` (owner only).
-
-Plan (test first, one commit per step):
-1. **Settings.** Reward per star count on `ShopSettings`, owner only, whole
-   rupees, 0 allowed, never negative. Default 0 for every shop, so nothing
-   changes until the owner sets it (AVOID §10: a new field needs a safe default).
-2. **Who earns it.** When the request is made, copy the job's `technicianUid`
-   onto the rating so a later reassignment does not move it. Jobs with no
-   `technicianUid` and old ratings without one count for nobody — never guess
-   from the name. **Privacy decision:** `ratings` is readable by anyone who has
-   the link, so copy only the opaque uid, never a name or phone. Add the new
-   field to the `create` `hasOnly` list in `firestore.rules`, update
-   `test/rules/rate_page.test.mjs`, run the rules tests (`test/rules/README.md`),
-   and deploy rules to `fm-shop-dev-71842` (HANDOFF section 4).
-3. **The wallet is worked out, never stored as a running total.** Earned = sum
-   of the reward for each *answered* rating of that technician's uid, at the
-   settings in force now. The customer writes the answer, and the rules let
-   them change only stars, comment and time, so the reward cannot be stamped
-   on the rating when it is answered. Say on the page that a changed reward
-   changes what older ratings are worth, and ask the owner if they want it
-   frozen at payout instead. Paid = payout records. Due = earned − paid, never
-   below 0 on screen.
-4. **Paying out.** A payout record (amount, day, method, who paid, `expenseId`)
-   plus a matching expense, like `SalaryAdvance`; owner only in the rules;
-   undo writes the reverse (`lib/data/attendance/salary_repository.dart` shows both). Add a
-   category such as "Reward" only after reading how "Salary" is defined in
-   `lib/domain/expenses/expense.dart` and `lib/ui/screens/expenses/expense_labels.dart`.
-   Check that the cash book and Reports show the payout once, and exactly once.
-5. **Screens.** Owner: Ratings page (`lib/ui/screens/ratings/ratings_screen.dart`)
-   gets each technician's earned / paid / due and a Pay button. Staff: their own
-   wallet on a page they already open (Tasks or More). Use the layout-B widgets
-   in `lib/ui/widgets/detail_layout.dart`. Tamil and Hindi at 360 wide must not
-   overflow (`test/ui/overflow_sweep_test.dart`).
-6. **Tests that must exist:** reward by stars; 0 reward earns 0; an unanswered
-   rating earns nothing; a rating answered twice earns once; a reassigned job
-   keeps the original technician; a payout moves due down and drawer money out
-   by the same amount, once; undo puts both back; staff cannot read another
-   technician's wallet or write a payout (rules test); an admin deleting a
-   rating lowers earned.
+- The technician is still read from the repair (`technicianKey`), not copied
+  onto the rating, so old ratings count and the public page carries no staff
+  id. A job reassigned after it was rated moves its reward with it.
+- The amounts are a history (`ratingRewards`, `settings/rating_reward_rates.dart`):
+  a rating earns the amounts in force when it was answered, so setting
+  rewards for the first time does not make old ratings worth money.
+- Earned is worked out from the ratings, never stored; payouts are
+  `ratingRewardPayouts` plus a "Staff reward" expense (`link`
+  `ratingReward:<id>`, so it goes to `payrollExpenses`, owner only).
+- Staff do not see their own wallet yet (the owner did not ask for it).
+- `firestore.rules` and `hosting/` changed: deploy both to
+  `fm-shop-dev-71842` (`firebase deploy --only firestore:rules,hosting`).
+  Until then the app and the web page still save the stars and comment; the
+  extra answers are dropped.
 
 ## 2. The 8 entry forms in the details layout (owner said yes) — look only
 

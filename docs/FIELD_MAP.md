@@ -147,6 +147,16 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 |---|---|---|---|
 | Attendance late rule "Cut by the minute" and own amount a minute (owner, 22 Dec) | `attendanceRules/current`: `lateRule` "perMinute", `lateRulePicked`, `minuteAmount` | Settings > Attendance (late card), the person's month (Late by / Left early by on each day, Left early count), salary card (total line, ₹ a minute, each day with minutes and amount), printed pay slip (deduction line and a by-day panel); saved on the month as `minuteCuts`, `minuteRate`, `earlyMarks` | OK; nothing saved or "none" never picked reads as "perMinute"; a paid month keeps what it was |
 | Card charge: debit %, credit %, give back on cancel (owner, 22 Dec) | `cardDebitPct`, `cardCreditPct`, `cardChargeRefund` | Settings menu row, the bill form and hand-over (the rate on each card choice), the cancel sheet (what goes back) | OK; never set reads as 0, 0 and give back; at most 20%; owner only (firestore.rules) |
+| Rating rewards: rupees per star count (owner, 22 Dec) | `ratingRewards`: a list of saves, each `{from, amounts[5]}` (index 0 = 1 star) | Settings menu row (the summary), the Rating rewards page (loads the latest save back), Ratings page (Rating rewards card, the reward on each rating), Staff page (Rating reward due, Pay rating reward) | OK; never set reads as nothing for every star; whole rupees 0 to 1,00,000; a save counts for ratings answered from then on; owner only (firestore.rules) |
+
+## Ratings (`ratings`, top level) and rating reward payouts (`ratingRewardPayouts`)
+
+| Form, field | Saved as | Shows on | Status |
+|---|---|---|---|
+| Stars, comment (customer) | `stars`, `comment`, `ratedAt` (server time) | Ratings page (average, bars, per technician, each rating) | OK |
+| Yes/no questions (customer, optional, owner 22 Dec) | `answers`: map of `service`, `staff`, `onTime`, `price` to true or false; a skipped question is left out | Ratings page "What customers said" (yes in per cent), each rating's line | OK; only those four keys and true/false (firestore.rules); old ratings have none |
+| Reasons (customer, optional, owner 22 Dec) | `reasons`: list of ids, bad (`late`, `notFixed`, `rude`, `tooCostly`) for 1 to 3 stars, good (`fast`, `friendly`, `goodWork`, `fairPrice`) for 4 or 5 | Ratings page (reasons tapped most), each rating's line | OK; only those ids (firestore.rules); the app and the web page keep only the reasons for the stars picked |
+| Pay a rating reward (owner) | `ratingRewardPayouts/<id>`: `staffKey` (`uid:<account>` or `name:<name>`), `staffName`, `amount`, `at`, `method`, `by`, `expenseId`; plus a `payrollExpenses` "Staff reward" expense with `link` `ratingReward:<id>` | Ratings page and Staff page (paid, due, Paid before with Undo), Money out, cash book, Reports | OK; owner only (firestore.rules); Undo deletes both; earned is never stored, it is worked out from the answered ratings |
 
 ## Products (`products`), expenses (`expenses`), tasks (`tasks`)
 

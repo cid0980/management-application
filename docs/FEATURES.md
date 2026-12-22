@@ -217,7 +217,21 @@ and dates.
   amount. A month already marked paid keeps what it was.
 - **Tasks:** the owner gives a task, and staff see only their own.
 - **Ratings:** a customer rates a repair on this phone or from a link. Each
-  rating counts for the technician who did the job.
+  rating counts for the technician who did the job. After the stars the
+  customer may answer four yes/no questions (liked the service, staff looked
+  after them, ready on time, fair price) and tap reasons: what went wrong
+  for 1 to 3 stars, what they liked for 4 or 5. All of it is optional; the
+  stars alone are a rating. The Ratings page shows the yes answers in per
+  cent and the reasons tapped most, for everyone or one technician (owner,
+  22 Dec).
+- **Rating rewards:** the owner sets rupees per star count in Settings >
+  Rating rewards (for example 5 stars ₹50, 4 stars ₹20). Each rating adds
+  that amount to the staff member who did the repair, stars alone are
+  enough. A change counts for ratings given after it is saved. The Ratings
+  page and the Staff page show each person's earned, paid and due, with Pay;
+  a payment is also a "Staff reward" expense, so Money out, the cash book and
+  Reports count it once. Undo takes back both. Outside labour and jobs with
+  nobody named earn for nobody (owner, 22 Dec).
 
 ### Labels and scanning
 
@@ -407,8 +421,6 @@ Every change, with its date: `git log`.
 
 **To build**
 
-- A reward wallet for technicians, from customer ratings. The owner sets the
-  amount. The plan is in [NEXT_STEPS.md](../NEXT_STEPS.md).
 - The small ⓘ outside the box, and "the box moves to the top", in the other
   forms. They are only in Buy phone now. The owner will decide.
 
