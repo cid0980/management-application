@@ -551,11 +551,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('ratings-details')), findsOneWidget);
       expect(find.textContaining('Friendly staff'), findsWidgets);
-      expect(find.text('100% yes (1 of 1)'), findsOneWidget);
+      expect(find.text('100% said yes (1 of 1)'), findsOneWidget);
       String sums() => tester
           .widget<Text>(find.byKey(const Key('reward-sums-uid:u1')))
           .data!;
-      expect(sums(), 'Earned ₹50 · Paid ₹0 · Due ₹50');
+      expect(
+        sums(),
+        'Earned ₹50 from ratings. ₹0 paid, so ₹50 is still to give.',
+      );
 
       await tester.tap(find.byKey(const Key('reward-pay-uid:u1')));
       await tester.pumpAndSettle();
@@ -572,7 +575,7 @@ void main() {
       expect(store.payouts.single.staffKey, 'uid:u1');
       expect(expenses.expenses.single.kind, 'Staff reward');
       expect(expenses.expenses.single.amount, 50);
-      expect(sums(), 'Earned ₹50 · Paid ₹50 · Due ₹0');
+      expect(sums(), 'Earned ₹50 from ratings. All of it is paid.');
 
       // Undo takes back the payment and its expense.
       await tester.tap(find.byKey(const Key('reward-pay-uid:u1')));
@@ -584,7 +587,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.payouts, isEmpty);
       expect(expenses.expenses, isEmpty);
-      expect(sums(), 'Earned ₹50 · Paid ₹0 · Due ₹50');
+      expect(
+        sums(),
+        'Earned ₹50 from ratings. ₹0 paid, so ₹50 is still to give.',
+      );
     });
 
     testWidgets('with no amounts set, the page says how to set them up', (

@@ -13,7 +13,6 @@ import '../../../domain/ratings/rating.dart';
 import '../../../domain/ratings/rating_rewards.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../domain/settings/rating_reward_rates.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import 'rate_screen.dart' show ratingQuestionText, ratingReasonText;
 import 'reward_pay_sheet.dart';
@@ -571,7 +570,7 @@ class _RewardsCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 subtitle: Text(
-                  rewardSumsLine(l10n, w),
+                  rewardSentence(l10n, w),
                   key: Key('reward-sums-${w.key}'),
                 ),
                 trailing: FilledButton(
@@ -590,13 +589,6 @@ class _RewardsCard extends StatelessWidget {
     );
   }
 }
-
-/// "Earned ₹120 · Paid ₹50 · Due ₹70".
-String rewardSumsLine(AppLocalizations l10n, RewardWallet w) => [
-  l10n.rewardEarned(rupees(w.earned)),
-  l10n.rewardPaid(rupees(w.paid)),
-  l10n.rewardDue(rupees(w.due)),
-].join(' · ');
 
 class _RatingTile extends StatelessWidget {
   const _RatingTile({

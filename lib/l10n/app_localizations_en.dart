@@ -11109,18 +11109,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String rewardEarned(String amount) {
-    return 'Earned $amount';
+  String rewardSums(String earned, String paid, String due) {
+    return 'Earned $earned from ratings. $paid paid, so $due is still to give.';
   }
 
   @override
-  String rewardPaid(String amount) {
-    return 'Paid $amount';
-  }
-
-  @override
-  String rewardDue(String amount) {
-    return 'Due $amount';
+  String rewardSumsAllPaid(String earned) {
+    return 'Earned $earned from ratings. All of it is paid.';
   }
 
   @override
@@ -11152,7 +11147,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rewardUndone => 'Payment taken back.';
 
   @override
-  String get rewardPaidSaved => 'Paid. It is in Money out as a staff reward.';
+  String rewardPaidSaved(String amount, String name) {
+    return 'Paid $amount to $name. It is in Money out as a staff reward.';
+  }
 
   @override
   String get rewardNotPaid => 'Could not pay. Try again.';
@@ -11174,7 +11171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ratingRewardOne(String amount) {
-    return 'Reward $amount';
+    return 'This rating earned the technician $amount.';
   }
 
   @override
@@ -11182,7 +11179,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ratingsYesShare(String pct, String yes, String asked) {
-    return '$pct% yes ($yes of $asked)';
+    return '$pct% said yes ($yes of $asked)';
   }
 
   @override
@@ -11222,7 +11219,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String staffRewardDue(String amount) {
-    return 'Rating reward due: $amount';
+    return '$amount in rating rewards is still to give.';
   }
 
   @override
