@@ -12527,5 +12527,76 @@
   "attLateEarlyMin": "Late and left early",
   "@attLateEarlyMin": {
     "description": "Attendance"
+  },
+  "attLateCutToday": "{min} min late today, {amount} cut",
+  "@attLateCutToday": {
+    "description": "Attendance",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "attDayLateCut": "Came in {min} min late, so {amount} is cut.",
+  "@attDayLateCut": {
+    "description": "Attendance",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "attDayEarlyCut": "Left {min} min early, so {amount} is cut.",
+  "@attDayEarlyCut": {
+    "description": "Attendance",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "attDayBothCut": "Came in {late} min late and left {early} min early, so {amount} is cut.",
+  "@attDayBothCut": {
+    "description": "Attendance",
+    "placeholders": {
+      "late": {
+        "type": "int"
+      },
+      "early": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "attDayOpenHint": "There is no punch out yet. Add one so this day's hours count.",
+  "@attDayOpenHint": {
+    "description": "Attendance"
+  },
+  "attMonthCutLine": "{min} min late or early this month, so {amount} is cut from pay.",
+  "@attMonthCutLine": {
+    "description": "Attendance",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "attMonthOnTime": "No late or early minutes this month.",
+  "@attMonthOnTime": {
+    "description": "Attendance"
   }
 }
