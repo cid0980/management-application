@@ -8626,7 +8626,80 @@ class AppLocalizationsTa extends AppLocalizations {
       'போன்கள், பொருட்களுக்கான சிறிய ஸ்டிக்கரில் என்ன அச்சிட வேண்டும் (பெயர், விலை, IMEI, பார்கோடு), எங்கே என்று தேர்ந்தெடுங்கள்.';
 
   @override
-  String get introGotIt => 'சரி';
+  String get helpStartTour => 'சுற்றிப் பார்க்கத் தொடங்கு';
+
+  @override
+  String get lineCustomers => 'இங்கே வாங்கிய, விற்ற, பழுது பார்த்த அனைவரும்';
+
+  @override
+  String get lineDuePayments => 'வாடிக்கையாளர்கள் தர வேண்டிய பணம்';
+
+  @override
+  String get lineEnquiries => 'வாடிக்கையாளர்கள் கேட்டவை';
+
+  @override
+  String get lineScanner =>
+      'குறியீட்டை வைத்து போன், பொருள், பழுதைக் கண்டுபிடிக்க';
+
+  @override
+  String get lineLabels => 'போன், பொருட்களுக்கான விலை ஸ்டிக்கர்கள்';
+
+  @override
+  String get lineExpenses => 'கடையிலிருந்து வெளியே போகும் பணம்';
+
+  @override
+  String get lineSuppliers => 'நீங்கள் சரக்கு வாங்கும் கடைகள்';
+
+  @override
+  String get lineReports => 'கடை எப்படி நடக்கிறது';
+
+  @override
+  String get lineRatings => 'வாடிக்கையாளர்கள் தந்த நட்சத்திரங்கள்';
+
+  @override
+  String get lineTasksAdmin => 'ஊழியர்களுக்கு நீங்கள் தரும் வேலைகள்';
+
+  @override
+  String get lineTasksStaff => 'உரிமையாளர் உங்களுக்குத் தந்த வேலைகள்';
+
+  @override
+  String get lineImportContacts =>
+      'இந்த போனின் தொடர்புகளிலிருந்து வாடிக்கையாளர்களைச் சேர்க்க';
+
+  @override
+  String get lineProducts => 'நீங்கள் விற்கும் பொருட்கள், மீதி எத்தனை';
+
+  @override
+  String get lineOutsideLabour => 'உங்களுக்காக பழுது பார்க்கும் வெளி ஆட்கள்';
+
+  @override
+  String get lineOwedToSellers => 'வாங்கிய போன்களுக்கு நீங்கள் தர வேண்டிய பணம்';
+
+  @override
+  String get lineStaff => 'கடையில் வேலை செய்பவர்கள்';
+
+  @override
+  String get lineAttendance => 'யார் எப்போது வேலைக்கு வந்தார்கள்';
+
+  @override
+  String get introProducts =>
+      'கவர், சார்ஜர், கண்ணாடி போன்ற நீங்கள் விற்கும் பொருட்கள். மீதி எத்தனை, எதை வாங்க வேண்டும் என்று பார்க்கலாம். விற்றால் இருப்பு தானாகக் குறையும்.';
+
+  @override
+  String get introOutsideLabour =>
+      'உங்களுக்காக பழுது பார்க்கும் வெளி ஆட்கள். ஒவ்வொருவரும் செய்த வேலை, தந்த பணம், இன்னும் தர வேண்டியது எல்லாம் பார்க்கலாம்.';
+
+  @override
+  String get introOwedToSellers =>
+      'கடைக்கு போன் விற்று, முழுப் பணம் இன்னும் பெறாதவர்கள். பணம் தரும்போது விற்றவருக்குப் பணம் தரும் பொத்தானைத் தட்டவும்.';
+
+  @override
+  String get introStaff =>
+      'கடையில் வேலை செய்பவர்கள். புதியவரைச் சேர்க்கலாம், ஒவ்வொருவரும் எதைப் பார்க்கலாம், செய்யலாம் என்று தேர்வு செய்யலாம்.';
+
+  @override
+  String get introAttendance =>
+      'யார் எப்போது வேலைக்கு வந்தார்கள். ஊழியர்கள் வரும்போதும் போகும்போதும் பதிவு செய்வார்கள்.';
 
   @override
   String get introCustomers =>

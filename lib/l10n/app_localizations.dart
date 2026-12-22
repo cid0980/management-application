@@ -14619,11 +14619,143 @@ abstract class AppLocalizations {
   /// **'Pick what is printed on the small sticker for phones and products (name, price, IMEI, barcode) and where it goes.'**
   String get setLabelDesignSubLong;
 
-  /// No description provided for @introGotIt.
+  /// No description provided for @helpStartTour.
   ///
   /// In en, this message translates to:
-  /// **'Got it'**
-  String get introGotIt;
+  /// **'Start the tour'**
+  String get helpStartTour;
+
+  /// No description provided for @lineCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who bought, sold or repaired here'**
+  String get lineCustomers;
+
+  /// No description provided for @lineDuePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Money customers still owe you'**
+  String get lineDuePayments;
+
+  /// No description provided for @lineEnquiries.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers asked for'**
+  String get lineEnquiries;
+
+  /// No description provided for @lineScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a phone, product or repair by its code'**
+  String get lineScanner;
+
+  /// No description provided for @lineLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Price stickers for phones and products'**
+  String get lineLabels;
+
+  /// No description provided for @lineExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Money going out of the shop'**
+  String get lineExpenses;
+
+  /// No description provided for @lineSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'The shops you buy stock from'**
+  String get lineSuppliers;
+
+  /// No description provided for @lineReports.
+  ///
+  /// In en, this message translates to:
+  /// **'How the shop is doing'**
+  String get lineReports;
+
+  /// No description provided for @lineRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars your customers gave'**
+  String get lineRatings;
+
+  /// No description provided for @lineTasksAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs you give to staff'**
+  String get lineTasksAdmin;
+
+  /// No description provided for @lineTasksStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs the owner gave you'**
+  String get lineTasksStaff;
+
+  /// No description provided for @lineImportContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring customers in from this phone\'s contacts'**
+  String get lineImportContacts;
+
+  /// No description provided for @lineProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Things you sell, and how many are left'**
+  String get lineProducts;
+
+  /// No description provided for @lineOutsideLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'People outside the shop who do repairs for you'**
+  String get lineOutsideLabour;
+
+  /// No description provided for @lineOwedToSellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you still owe for phones you bought'**
+  String get lineOwedToSellers;
+
+  /// No description provided for @lineStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'People who work in the shop'**
+  String get lineStaff;
+
+  /// No description provided for @lineAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Who came to work, and when'**
+  String get lineAttendance;
+
+  /// No description provided for @introProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Things you sell, like cases, chargers and glass. See how many are left and what to order. A sale takes the stock down by itself.'**
+  String get introProducts;
+
+  /// No description provided for @introOutsideLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'People outside the shop who do repairs for you. See what each one did, what you paid and what you still owe them.'**
+  String get introOutsideLabour;
+
+  /// No description provided for @introOwedToSellers.
+  ///
+  /// In en, this message translates to:
+  /// **'People who sold a phone to the shop and are not paid in full yet. Tap Pay seller when you give the money.'**
+  String get introOwedToSellers;
+
+  /// No description provided for @introStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'People who work in the shop. Add a person, and choose what each one can see and do.'**
+  String get introStaff;
+
+  /// No description provided for @introAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Who came to work, and when. Staff punch in when they come and punch out when they leave.'**
+  String get introAttendance;
 
   /// No description provided for @introCustomers.
   ///

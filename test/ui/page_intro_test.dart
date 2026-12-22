@@ -5,7 +5,6 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/shell/page_intro.dart';
 import 'package:fm_shop/ui/widgets/empty_state.dart';
 import 'package:fm_shop/ui/widgets/floating_art.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> pump(WidgetTester tester, String location, {Locale? locale}) =>
     tester.pumpWidget(
@@ -14,40 +13,61 @@ Future<void> pump(WidgetTester tester, String location, {Locale? locale}) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          appBar: AppBar(actions: [PageIntroButton(location: location)]),
-          body: Column(children: [PageIntro(location: location)]),
+          appBar: AppBar(
+            actions: [
+              PageHelpButton(location: location, onTour: () => tours++),
+            ],
+          ),
+          body: Column(children: [PageLine(location: location)]),
         ),
       ),
     );
 
-void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+int tours = 0;
 
-  testWidgets('a More page says what it is for, until Got it', (tester) async {
+void main() {
+  setUp(() => tours = 0);
+
+  testWidgets('one short line, one question mark, and nothing opens by '
+      'itself', (tester) async {
     await pump(tester, '/expenses');
     await tester.pumpAndSettle();
+    expect(find.text('Money going out of the shop'), findsOneWidget);
+    expect(find.text('What is this for?'), findsNothing);
+    expect(find.byType(IconButton), findsOneWidget);
+    // The question mark says more, and closes without starting the tour.
+    await tester.tap(find.byKey(const Key('page-tour')));
+    await tester.pumpAndSettle();
     expect(find.text('What is this for?'), findsOneWidget);
-    expect(find.textContaining('Money going out of the shop'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('page-intro-close')));
+    expect(find.textContaining('Every entry is counted'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('page-help-close')));
     await tester.pumpAndSettle();
     expect(find.text('What is this for?'), findsNothing);
-    // The i button brings it back.
-    await tester.tap(find.byKey(const Key('page-intro-open')));
+    expect(tours, 0);
+    // Its green button starts the tour, with the sheet gone.
+    await tester.tap(find.byKey(const Key('page-tour')));
     await tester.pumpAndSettle();
-    expect(find.text('What is this for?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('page-help-tour')));
+    await tester.pumpAndSettle();
+    expect(find.text('What is this for?'), findsNothing);
+    expect(tours, 1);
   });
 
-  testWidgets('a page that explains itself gets no box and no button', (
-    tester,
-  ) async {
+  testWidgets('a page that explains itself gets no line, and its question '
+      'mark starts the tour at once', (tester) async {
     await pump(tester, '/dashboard');
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('page-line-/dashboard')), findsNothing);
+    await tester.tap(find.byKey(const Key('page-tour')));
+    await tester.pumpAndSettle();
     expect(find.text('What is this for?'), findsNothing);
-    expect(find.byKey(const Key('page-intro-open')), findsNothing);
+    expect(tours, 1);
   });
 
   for (final lang in ['en', 'ta', 'hi']) {
-    testWidgets('every intro fits a small phone in $lang', (tester) async {
+    testWidgets('every line and its sheet fit a small phone in $lang', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(320, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -64,11 +84,21 @@ void main() {
         '/admin/tasks',
         '/tasks',
         '/admin/import-contacts',
+        '/products',
+        '/outside-labour',
+        '/owed-to-sellers',
+        '/admin/staff',
+        '/attendance',
       ]) {
         await pump(tester, l, locale: Locale(lang));
         await tester.pumpAndSettle();
-        expect(find.byKey(Key('page-intro-$l')), findsOneWidget, reason: l);
+        expect(find.byKey(Key('page-line-$l')), findsOneWidget, reason: l);
+        await tester.tap(find.byKey(const Key('page-tour')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('page-help-words')), findsOneWidget);
         expect(tester.takeException(), isNull, reason: l);
+        await tester.tap(find.byKey(const Key('page-help-close')));
+        await tester.pumpAndSettle();
       }
     });
   }

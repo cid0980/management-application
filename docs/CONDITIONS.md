@@ -72,6 +72,11 @@ condition changes an old one, change the old one too.
   money in above the line and out below it, a ring for how it was paid. Money
   in is green, money out is black. Every chart keeps its amounts in words.
   Days still to come are left empty, not drawn as zero.
+- **Page help:** nothing opens by itself. A page under More has one short
+  line under its name and one question mark; that opens what the page is for
+  and "Start the tour". Other pages: the question mark starts the tour at
+  once (`page_intro.dart`; owner's pick B, 2026-12-22). A new page under More
+  gets its line there, in all three languages.
 - **Pages under More** (Expenses, Suppliers, Outside labour, Owed to sellers,
   Products, Labels, Customers, Enquiries, Tasks, Ratings): the search box on
   top, then the page's number in a black box, then white cards with a thin

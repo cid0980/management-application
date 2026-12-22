@@ -8689,7 +8689,80 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick what is printed on the small sticker for phones and products (name, price, IMEI, barcode) and where it goes.';
 
   @override
-  String get introGotIt => 'Got it';
+  String get helpStartTour => 'Start the tour';
+
+  @override
+  String get lineCustomers => 'Everyone who bought, sold or repaired here';
+
+  @override
+  String get lineDuePayments => 'Money customers still owe you';
+
+  @override
+  String get lineEnquiries => 'What customers asked for';
+
+  @override
+  String get lineScanner => 'Find a phone, product or repair by its code';
+
+  @override
+  String get lineLabels => 'Price stickers for phones and products';
+
+  @override
+  String get lineExpenses => 'Money going out of the shop';
+
+  @override
+  String get lineSuppliers => 'The shops you buy stock from';
+
+  @override
+  String get lineReports => 'How the shop is doing';
+
+  @override
+  String get lineRatings => 'Stars your customers gave';
+
+  @override
+  String get lineTasksAdmin => 'Jobs you give to staff';
+
+  @override
+  String get lineTasksStaff => 'Jobs the owner gave you';
+
+  @override
+  String get lineImportContacts =>
+      'Bring customers in from this phone\'s contacts';
+
+  @override
+  String get lineProducts => 'Things you sell, and how many are left';
+
+  @override
+  String get lineOutsideLabour =>
+      'People outside the shop who do repairs for you';
+
+  @override
+  String get lineOwedToSellers => 'Money you still owe for phones you bought';
+
+  @override
+  String get lineStaff => 'People who work in the shop';
+
+  @override
+  String get lineAttendance => 'Who came to work, and when';
+
+  @override
+  String get introProducts =>
+      'Things you sell, like cases, chargers and glass. See how many are left and what to order. A sale takes the stock down by itself.';
+
+  @override
+  String get introOutsideLabour =>
+      'People outside the shop who do repairs for you. See what each one did, what you paid and what you still owe them.';
+
+  @override
+  String get introOwedToSellers =>
+      'People who sold a phone to the shop and are not paid in full yet. Tap Pay seller when you give the money.';
+
+  @override
+  String get introStaff =>
+      'People who work in the shop. Add a person, and choose what each one can see and do.';
+
+  @override
+  String get introAttendance =>
+      'Who came to work, and when. Staff punch in when they come and punch out when they leave.';
 
   @override
   String get introCustomers =>

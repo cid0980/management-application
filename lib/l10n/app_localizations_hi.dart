@@ -8486,7 +8486,79 @@ class AppLocalizationsHi extends AppLocalizations {
       'फोन और सामान के छोटे स्टिकर पर क्या छपे (नाम, कीमत, IMEI, बारकोड) और कहाँ, यह चुनें।';
 
   @override
-  String get introGotIt => 'समझ गया';
+  String get helpStartTour => 'टूर शुरू करें';
+
+  @override
+  String get lineCustomers => 'यहाँ खरीदने, बेचने या मरम्मत कराने वाले सभी';
+
+  @override
+  String get lineDuePayments => 'ग्राहकों से मिलने वाला बाकी पैसा';
+
+  @override
+  String get lineEnquiries => 'ग्राहकों ने क्या माँगा';
+
+  @override
+  String get lineScanner => 'कोड से फ़ोन, सामान या मरम्मत खोजें';
+
+  @override
+  String get lineLabels => 'फ़ोन और सामान के दाम वाले स्टिकर';
+
+  @override
+  String get lineExpenses => 'दुकान से जाने वाला पैसा';
+
+  @override
+  String get lineSuppliers => 'जिन दुकानों से आप माल खरीदते हैं';
+
+  @override
+  String get lineReports => 'दुकान कैसी चल रही है';
+
+  @override
+  String get lineRatings => 'ग्राहकों के दिए सितारे';
+
+  @override
+  String get lineTasksAdmin => 'स्टाफ़ को दिए गए काम';
+
+  @override
+  String get lineTasksStaff => 'मालिक के दिए हुए काम';
+
+  @override
+  String get lineImportContacts => 'इस फ़ोन के संपर्कों से ग्राहक जोड़ें';
+
+  @override
+  String get lineProducts => 'जो सामान आप बेचते हैं, और कितना बचा है';
+
+  @override
+  String get lineOutsideLabour => 'बाहर के लोग जो आपके लिए मरम्मत करते हैं';
+
+  @override
+  String get lineOwedToSellers =>
+      'खरीदे हुए फ़ोनों का बाकी पैसा जो आपको देना है';
+
+  @override
+  String get lineStaff => 'दुकान में काम करने वाले लोग';
+
+  @override
+  String get lineAttendance => 'कौन कब काम पर आया';
+
+  @override
+  String get introProducts =>
+      'कवर, चार्जर और ग्लास जैसा सामान जो आप बेचते हैं। देखें कितना बचा है और क्या मँगाना है। बिक्री होने पर स्टॉक अपने आप घटता है।';
+
+  @override
+  String get introOutsideLabour =>
+      'बाहर के लोग जो आपके लिए मरम्मत करते हैं। देखें किसने क्या किया, आपने कितना दिया और कितना बाकी है।';
+
+  @override
+  String get introOwedToSellers =>
+      'जिन्होंने दुकान को फ़ोन बेचा और जिन्हें पूरा पैसा नहीं मिला है। पैसा देते समय भुगतान बटन दबाएँ।';
+
+  @override
+  String get introStaff =>
+      'दुकान में काम करने वाले लोग। नया व्यक्ति जोड़ें और चुनें कि कौन क्या देख और कर सकता है।';
+
+  @override
+  String get introAttendance =>
+      'कौन कब काम पर आया। स्टाफ़ आते समय और जाते समय पंच करते हैं।';
 
   @override
   String get introCustomers =>

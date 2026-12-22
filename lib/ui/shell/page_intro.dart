@@ -1,140 +1,119 @@
-import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
-import '../widgets/info_box.dart';
+import '../theme/app_theme.dart';
+import '../widgets/input_sheet.dart';
 
-/// What a page under More is for, in one or two plain sentences, or null for
-/// a page that explains itself (Home, the tabs, Settings, Attendance, Staff).
-String? pageIntroFor(AppLocalizations l10n, String location) =>
-    switch (location) {
-      '/customers' => l10n.introCustomers,
-      '/due-payments' => l10n.introDuePayments,
-      '/enquiries' => l10n.introEnquiries,
-      '/scanner' => l10n.introScanner,
-      '/admin/labels' => l10n.introLabels,
-      '/expenses' => l10n.introExpenses,
-      '/suppliers' => l10n.introSuppliers,
-      '/reports' => l10n.introReports,
-      '/admin/ratings' => l10n.introRatings,
-      '/admin/tasks' => l10n.introTasksAdmin,
-      '/tasks' => l10n.introTasksStaff,
-      '/admin/import-contacts' => l10n.introImportContacts,
-      _ => null,
-    };
+/// What a page under More is for: one short line, shown under the page name,
+/// and the fuller words behind the question mark. Null for a page that
+/// explains itself (Home, the tabs, Settings, a record).
+({String line, String more})? pageIntroFor(
+  AppLocalizations l10n,
+  String location,
+) => switch (location) {
+  '/customers' => (line: l10n.lineCustomers, more: l10n.introCustomers),
+  '/due-payments' => (line: l10n.lineDuePayments, more: l10n.introDuePayments),
+  '/enquiries' => (line: l10n.lineEnquiries, more: l10n.introEnquiries),
+  '/scanner' => (line: l10n.lineScanner, more: l10n.introScanner),
+  '/admin/labels' => (line: l10n.lineLabels, more: l10n.introLabels),
+  '/expenses' => (line: l10n.lineExpenses, more: l10n.introExpenses),
+  '/suppliers' => (line: l10n.lineSuppliers, more: l10n.introSuppliers),
+  '/reports' => (line: l10n.lineReports, more: l10n.introReports),
+  '/admin/ratings' => (line: l10n.lineRatings, more: l10n.introRatings),
+  '/admin/tasks' => (line: l10n.lineTasksAdmin, more: l10n.introTasksAdmin),
+  '/tasks' => (line: l10n.lineTasksStaff, more: l10n.introTasksStaff),
+  '/admin/import-contacts' => (
+    line: l10n.lineImportContacts,
+    more: l10n.introImportContacts,
+  ),
+  '/products' => (line: l10n.lineProducts, more: l10n.introProducts),
+  '/outside-labour' => (
+    line: l10n.lineOutsideLabour,
+    more: l10n.introOutsideLabour,
+  ),
+  '/owed-to-sellers' => (
+    line: l10n.lineOwedToSellers,
+    more: l10n.introOwedToSellers,
+  ),
+  '/admin/staff' => (line: l10n.lineStaff, more: l10n.introStaff),
+  '/attendance' => (line: l10n.lineAttendance, more: l10n.introAttendance),
+  _ => null,
+};
 
-/// Which intros this phone has closed with "Got it". Read once, kept in
-/// memory, saved on the phone. It never stops the page from working: if the
-/// phone's storage cannot be read, the box simply shows.
-class PageIntroMemory {
-  PageIntroMemory._();
-
-  static final Set<String> _closed = {};
-  static bool _loaded = false;
-  static const _key = 'page-intros-closed';
-
-  static Future<void> load() async {
-    if (_loaded) return;
-    _loaded = true;
-    try {
-      final p = await SharedPreferences.getInstance();
-      _closed.addAll(p.getStringList(_key) ?? const []);
-    } catch (_) {}
-  }
-
-  static bool isClosed(String location) => _closed.contains(location);
-
-  /// Bumped on every change, so the box and the button stay in step.
-  static final changes = ValueNotifier<int>(0);
-
-  static Future<void> setClosed(String location, bool closed) async {
-    closed ? _closed.add(location) : _closed.remove(location);
-    changes.value++;
-    try {
-      final p = await SharedPreferences.getInstance();
-      await p.setStringList(_key, _closed.toList());
-    } catch (_) {}
-  }
-
-  /// For tests.
-  static void reset() {
-    _closed.clear();
-    _loaded = false;
-  }
-}
-
-/// The "What is this for?" box above a More page, until "Got it".
-class PageIntro extends StatefulWidget {
-  const PageIntro({super.key, required this.location});
-
-  final String location;
-
-  @override
-  State<PageIntro> createState() => _PageIntroState();
-}
-
-class _PageIntroState extends State<PageIntro> {
-  @override
-  void initState() {
-    super.initState();
-    PageIntroMemory.load().then((_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<int>(
-    valueListenable: PageIntroMemory.changes,
-    builder: (context, _, _) => _box(context),
-  );
-
-  Widget _box(BuildContext context) {
-    final text = pageIntroFor(context.l10n, widget.location);
-    final show = text != null && !PageIntroMemory.isClosed(widget.location);
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
-      child: !show
-          ? const SizedBox(width: double.infinity)
-          : Padding(
-              key: Key('page-intro-${widget.location}'),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: InfoBox(
-                title: context.l10n.setWhatIsThis,
-                body: text,
-                action: TextButton(
-                  key: const Key('page-intro-close'),
-                  onPressed: () async {
-                    await PageIntroMemory.setClosed(widget.location, true);
-                  },
-                  child: Text(context.l10n.introGotIt),
-                ),
-              ),
-            ),
-    );
-  }
-}
-
-/// The ⓘ button in the top bar that brings a closed intro back.
-class PageIntroButton extends StatelessWidget {
-  const PageIntroButton({super.key, required this.location});
+/// The one short line under a page's name (owner's pick B, 22 Dec 2026:
+/// nothing opens by itself any more).
+class PageLine extends StatelessWidget {
+  const PageLine({super.key, required this.location});
 
   final String location;
 
   @override
   Widget build(BuildContext context) {
-    if (pageIntroFor(context.l10n, location) == null) {
-      return const SizedBox.shrink();
-    }
+    final intro = pageIntroFor(context.l10n, location);
+    if (intro == null) return const SizedBox.shrink();
+    return Padding(
+      key: Key('page-line-$location'),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          intro.line,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: AppTheme.textSecondary),
+        ),
+      ),
+    );
+  }
+}
+
+/// The one question mark in a page's top bar. On a page with words of its
+/// own it opens a small sheet: what the page is for, and the tour. On any
+/// other page it starts the tour at once, as before.
+class PageHelpButton extends StatelessWidget {
+  const PageHelpButton({
+    super.key,
+    required this.location,
+    required this.onTour,
+  });
+
+  final String location;
+  final VoidCallback onTour;
+
+  @override
+  Widget build(BuildContext context) {
+    final intro = pageIntroFor(context.l10n, location);
     return IconButton(
-      key: const Key('page-intro-open'),
-      tooltip: context.l10n.setWhatIsThis,
-      icon: const Icon(SolarIconsOutline.infoCircle),
-      onPressed: () async {
-        await PageIntroMemory.setClosed(location, false);
-      },
+      key: const Key('page-tour'),
+      tooltip: intro == null
+          ? context.l10n.tourThisPage
+          : context.l10n.setWhatIsThis,
+      icon: const Icon(SolarIconsOutline.questionCircle),
+      onPressed: intro == null
+          ? onTour
+          : () async {
+              final tour = await showInputSheet<bool>(
+                context: context,
+                builder: (sheet) => InputSheet(
+                  title: Text(sheet.l10n.setWhatIsThis),
+                  content: Text(intro.more, key: const Key('page-help-words')),
+                  actions: [
+                    TextButton(
+                      key: const Key('page-help-close'),
+                      onPressed: () => Navigator.of(sheet).pop(false),
+                      child: Text(sheet.l10n.homeCloseMenu),
+                    ),
+                    FilledButton(
+                      key: const Key('page-help-tour'),
+                      onPressed: () => Navigator.of(sheet).pop(true),
+                      child: Text(sheet.l10n.helpStartTour),
+                    ),
+                  ],
+                ),
+              );
+              if (tour == true && context.mounted) onTour();
+            },
     );
   }
 }

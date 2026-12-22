@@ -165,7 +165,6 @@ class AppShell extends StatelessWidget {
                         ? null
                         : BackButton(onPressed: () => _back(context, up)),
                     title: Text(title),
-                    // The tour for this page, on practice data.
                     actions: [
                       // More left the dock for the +: each tab keeps a way in.
                       if (_isTabRoot(location) &&
@@ -177,13 +176,10 @@ class AppShell extends StatelessWidget {
                           icon: const Icon(SolarIconsOutline.hamburgerMenu),
                           onPressed: () => openMorePage(context),
                         ),
-                      // Brings back the "What is this for?" box once closed.
-                      PageIntroButton(location: location),
-                      IconButton(
-                        key: const Key('page-tour'),
-                        tooltip: context.l10n.tourThisPage,
-                        icon: const Icon(SolarIconsOutline.questionCircle),
-                        onPressed: () => runTourHere(context, location),
+                      // One question mark: what the page is for, and its tour.
+                      PageHelpButton(
+                        location: location,
+                        onTour: () => runTourHere(context, location),
                       ),
                     ],
                   ),
@@ -213,8 +209,8 @@ class AppShell extends StatelessWidget {
                 const ShopWidgetSync(),
                 // An account with no name is asked for one, once per session.
                 const _AskName(),
-                // What a page under More is for, until "Got it".
-                PageIntro(location: location),
+                // What a page under More is for, in one short line.
+                PageLine(location: location),
                 Expanded(
                   child: _ownTop(location)
                       // The body's own MediaQuery (Builder), not the shell's:
