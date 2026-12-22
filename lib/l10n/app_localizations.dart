@@ -18456,6 +18456,24 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
+  /// **'Punched out at closing'**
+  String get attAutoOutTag;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'automatic'**
+  String get attAutomatic;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'No punch out, so the app punched out at {time}, closing time. Add a punch out by hand if they left at another time.'**
+  String attDayAutoOut(String time);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
   /// **'{min} min late today, {amount} cut'**
   String attLateCutToday(int min, String amount);
 
@@ -18480,7 +18498,7 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'There is no punch out yet. Add one so this day's hours count.'**
+  /// **'There is no punch out yet, so this day is not paid. Add the punch out to count it.'**
   String get attDayOpenHint;
 
   /// Attendance

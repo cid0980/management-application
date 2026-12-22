@@ -1255,7 +1255,11 @@ class _TeamRow {
     this.due,
     this.paid = false,
     this.todayCut,
+    this.autoOut = false,
   });
+
+  /// Today's punch out was made by the app at closing time.
+  final bool autoOut;
 
   /// What being late or leaving early today takes off, under "Cut by the
   /// minute"; null when nothing is cut.
@@ -1294,11 +1298,15 @@ _TeamRow _teamRowOf(
     rulesForPerson(repo.rules, salary?.rates[m.uid]),
     now: now,
   ).firstOrNull;
-  final inNow = isInNow(theirs, now);
+  // Past closing with no punch out, the app has punched them out
+  // (owner, 22 Dec 2026).
+  final auto = day?.autoOut;
+  final inNow = isInNow(theirs, now) && auto == null;
   final firstIn = today.where((p) => p.isIn).firstOrNull?.at.toLocal();
-  final lastOut = !inNow && today.isNotEmpty && !today.last.isIn
-      ? today.last.at.toLocal()
-      : null;
+  final lastOut = auto ??
+      (!inNow && today.isNotEmpty && !today.last.isIn
+          ? today.last.at.toLocal()
+          : null);
   // The same sum as the payslip: a paid month as it was paid, any other
   // worked out now (payslipsFor).
   final slip = salary == null
@@ -1320,6 +1328,7 @@ _TeamRow _teamRowOf(
     day: day,
     due: slip == null || slip.month.paid ? null : slip.month.net,
     paid: slip?.month.paid ?? false,
+    autoOut: auto != null,
     todayCut: slip?.month.minuteCuts
         .where((c) => c.day == PayRate.leaveKey(now))
         .firstOrNull
@@ -1519,9 +1528,14 @@ class _TeamRowTile extends StatelessWidget {
                         ),
                       ],
                     ),
-                  if (late || early)
+                  if (late || early || row.autoOut)
                     Wrap(
                       children: [
+                        if (row.autoOut)
+                          tag(
+                            l10n.attAutoOutTag,
+                            Key('att-auto-${m.uid}'),
+                          ),
                         // Said as a sentence when money is cut (owner, 22 Dec
                         // 2026: the app talks, the sums stay exact).
                         if (late)
@@ -2073,6 +2087,8 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
           ),
         if (d.halfDay) chip(l10n.attHalfDay, colours.info, colours.infoSoft),
         if (d.open) chip(l10n.attOpenDay, colours.wait, colours.waitSoft),
+        if (d.autoOut != null)
+          chip(l10n.attAutoOutTag, colours.info, colours.infoSoft),
         if (d.strayOut) chip(l10n.attStrayOut, colours.stop, colours.stopSoft),
         if (d.weeklyOff) chip(l10n.attWeeklyOff, look.inkMuted, look.track),
       ],
@@ -2131,12 +2147,12 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               Wrap(spacing: 6, runSpacing: 6, children: chips),
             ],
             // What the day means, in a sentence worked out from its numbers.
-            if (_daySentence(l10n, d, cut) case final line?)
+            for (final (i, line) in _daySentence(l10n, d, cut).indexed)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   line,
-                  key: const Key('att-day-sentence'),
+                  key: Key('att-day-sentence-$i'),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: look.ink,
                   ),
@@ -2216,6 +2232,49 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                   ),
                 ),
             ],
+            // The punch out the app made at closing: shown like a punch,
+            // marked automatic. Adding a punch out by hand replaces it.
+            if (d?.autoOut case final auto?)
+              Padding(
+                key: const Key('att-auto-out'),
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: colours.infoSoft,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        SolarIconsOutline.clockCircle,
+                        size: 16,
+                        color: colours.info,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '${l10n.attOut} · ${formatTime12(auto)}',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: look.ink,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.attAutomatic,
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: look.inkMuted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ),
+              ),
             if (leaveButton != null) ...[
               const SizedBox(height: 8),
               leaveButton,
@@ -2236,21 +2295,23 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
   }
 
   /// "Came in 12 min late, so ₹5 is cut." Only facts from the day itself.
-  static String? _daySentence(
+  static List<String> _daySentence(
     AppLocalizations l10n,
     WorkDay? d,
     MinuteCut? cut,
   ) {
-    if (d == null) return null;
-    if (d.open) return l10n.attDayOpenHint;
-    if (cut == null || cut.amount <= 0) return null;
-    final amount = rupees(cut.amount);
-    if (cut.lateMin > 0 && cut.earlyMin > 0) {
-      return l10n.attDayBothCut(cut.lateMin, cut.earlyMin, amount);
-    }
-    return cut.lateMin > 0
-        ? l10n.attDayLateCut(cut.lateMin, amount)
-        : l10n.attDayEarlyCut(cut.earlyMin, amount);
+    if (d == null) return const [];
+    if (d.open) return [l10n.attDayOpenHint];
+    final auto = d.autoOut;
+    return [
+      if (auto != null) l10n.attDayAutoOut(formatTime12(auto)),
+      if (cut != null && cut.amount > 0)
+        cut.lateMin > 0 && cut.earlyMin > 0
+            ? l10n.attDayBothCut(cut.lateMin, cut.earlyMin, rupees(cut.amount))
+            : cut.lateMin > 0
+            ? l10n.attDayLateCut(cut.lateMin, rupees(cut.amount))
+            : l10n.attDayEarlyCut(cut.earlyMin, rupees(cut.amount)),
+    ];
   }
 
   static bool _hasSalary(BuildContext context) {

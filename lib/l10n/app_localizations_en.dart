@@ -11352,7 +11352,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get attDayOpenHint => 'There is no punch out yet. Add one so this day\'s hours count.';
+  String get attDayOpenHint => 'There is no punch out yet, so this day is not paid. Add the punch out to count it.';
 
   @override
   String attMonthCutLine(int min, String amount) {
@@ -11868,5 +11868,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String asstRewards(String who, String amount) {
     return '$who has $amount in rating rewards still to be given.';
+  }
+
+  @override
+  String get attAutoOutTag => 'Punched out at closing';
+
+  @override
+  String get attAutomatic => 'automatic';
+
+  @override
+  String attDayAutoOut(String time) {
+    return 'No punch out, so the app punched out at $time, closing time. Add a punch out by hand if they left at another time.';
   }
 }

@@ -12844,7 +12844,7 @@
       }
     }
   },
-  "attDayOpenHint": "There is no punch out yet. Add one so this day's hours count.",
+  "attDayOpenHint": "There is no punch out yet, so this day is not paid. Add the punch out to count it.",
   "@attDayOpenHint": {
     "description": "Attendance"
   },
@@ -13778,6 +13778,23 @@
         "type": "String"
       },
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "attAutoOutTag": "Punched out at closing",
+  "@attAutoOutTag": {
+    "description": "Attendance"
+  },
+  "attAutomatic": "automatic",
+  "@attAutomatic": {
+    "description": "Attendance"
+  },
+  "attDayAutoOut": "No punch out, so the app punched out at {time}, closing time. Add a punch out by hand if they left at another time.",
+  "@attDayAutoOut": {
+    "description": "Attendance",
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }

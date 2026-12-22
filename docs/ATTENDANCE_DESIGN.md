@@ -93,6 +93,13 @@ owner confirms (they can adjust it).
 - Cut by the minute: (minutes late + minutes left early) × (a day's pay ÷
   the person's working minutes), or × `minuteAmount`; at most a day's pay;
   not on a half day; not for hourly pay (it already stops for those minutes).
+- No punch out (owner, 22 Dec 2026): at closing time the app punches out by
+  itself (`WorkDay.autoOut`, not stored; a punch out added by hand replaces
+  it) when the punch in was on a working day, opening and closing are set,
+  and it was no earlier than 2 hours before opening and before closing; the
+  hours count from opening at the earliest. Otherwise the day stays open and
+  is not paid (not in days worked; a monthly salary misses it like an absent
+  day; a weekly off left open adds no day) until the punch out is added.
 - Half day: closed day with hours < `halfDayHours` (only when set).
 - Overtime: hours after `closesAt` (only when set and the rate is > 0).
 - Weekly off days are never late or absent.

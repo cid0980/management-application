@@ -11285,7 +11285,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get attDayOpenHint => 'இன்னும் வெளியேற்றப் பதிவு இல்லை. இந்த நாளின் நேரம் கணக்கில் வர ஒன்றைச் சேர்க்கவும்.';
+  String get attDayOpenHint => 'இன்னும் வெளியேற்றப் பதிவு இல்லை, அதனால் இந்த நாளுக்கு சம்பளம் இல்லை. கணக்கில் வர வெளியேற்றப் பதிவைச் சேர்க்கவும்.';
 
   @override
   String attMonthCutLine(int min, String amount) {
@@ -11801,5 +11801,16 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String asstRewards(String who, String amount) {
     return '$who அவர்களுக்கு ரேட்டிங் பரிசாக இன்னும் $amount கொடுக்க வேண்டும்.';
+  }
+
+  @override
+  String get attAutoOutTag => 'மூடும் நேரத்தில் தானாக வெளியேற்றம்';
+
+  @override
+  String get attAutomatic => 'தானாக';
+
+  @override
+  String attDayAutoOut(String time) {
+    return 'வெளியேற்றப் பதிவு இல்லை, அதனால் மூடும் நேரமான $time-க்கு ஆப் தானாக வெளியேற்றியது. வேறு நேரத்தில் கிளம்பியிருந்தால் கையால் ஒரு வெளியேற்றப் பதிவைச் சேர்க்கவும்.';
   }
 }

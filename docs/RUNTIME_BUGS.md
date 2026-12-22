@@ -30,15 +30,6 @@ owner already asked for the fix.
 
 ## Open
 
-### R-26: a day with only a punch in counts as a full day worked, and on a weekly off as an extra paid day
-- **Found:** 22 Dec 2026, redesigning the month page (owner's screenshot, 8 Dec)
-- **Where:** `day_sheet.dart` (`monthSummary`), `salary.dart` (`calculateSalary`, `offsWorked`)
-- **Steps:** a request for a punch in at 1:07 AM is approved on a weekly off; no punch out is ever added
-- **Seen:** the day shows 0.0 h and "Open: no punch out", but Days worked counts it as 1, and a monthly salary adds a day's pay for a weekly off worked
-- **Should be:** the owner's choice (not changed yet): count it only once a punch out is added, or count it and keep the warning
-- **Cause:** an open day counts as present by design ("an open day counts as a day, flagged", salary_test); a weekly off that is present is paid as an extra day
-- **Harm:** money (a day paid for no hours until the owner settles it; the salary card does say to settle open days first)
-
 ### R-27: the arrow at the top of the sticker editor may close it without asking
 - **Found:** 22 Dec 2026, while making Bill and print details ask before leaving
 - **Where:** Settings > Sticker label design > a sticker; the shell's back arrow (`app_shell.dart`, `_back`)
@@ -182,6 +173,16 @@ The bugs found on 18 December by using the app like a shop worker are in
 ---
 
 ## Fixed
+
+### R-26: a day with only a punch in counts as a full day worked, and on a weekly off as an extra paid day
+- **Found:** 22 Dec 2026, redesigning the month page (owner's screenshot, 8 Dec)
+- **Where:** `day_sheet.dart` (`monthSummary`), `salary.dart` (`calculateSalary`, `offsWorked`)
+- **Steps:** a request for a punch in at 1:07 AM is approved on a weekly off; no punch out is ever added
+- **Seen:** the day shows 0.0 h and "Open: no punch out", but Days worked counts it as 1, and a monthly salary adds a day's pay for a weekly off worked
+- **Should be:** the owner's choice (not changed yet): count it only once a punch out is added, or count it and keep the warning
+- **Cause:** an open day counts as present by design ("an open day counts as a day, flagged", salary_test); a weekly off that is present is paid as an extra day
+- **Harm:** money (a day paid for no hours until the owner settles it; the salary card does say to settle open days first)
+- **Fixed:** 22 Dec 2026, owner's choice: a day left open is not paid until its punch out is added, and at closing time the app punches out by itself when the punch in was part of the shop's day (a working day, not more than 2 hours before opening, before closing). Tested in test/domain/auto_out_test.dart.
 
 ### R-24: two Add buttons on the owner's Tasks page
 - **Found:** 22 Dec 2026, owner's screenshot (app 26x)

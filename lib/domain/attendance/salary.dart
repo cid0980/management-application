@@ -645,13 +645,18 @@ SalaryMonth calculateSalary({
   final unpaidOutside = rules.payDays == PayDays.d26
       ? summary.workingBefore + summary.workingAfter
       : summary.daysBefore + summary.daysAfter;
-  final offsWorked = summary.days.where((w) => w.weeklyOff && w.present).length;
+  // A weekly off counts as worked only once it is closed (a punch in left
+  // open on a day off is not paid, owner 22 Dec 2026).
+  final offsWorked = summary.days.where((w) => w.weeklyOff && w.counts).length;
   final num dayRate = switch (rate.basis) {
     PayBasis.monthly => rate.rate / divisor,
     PayBasis.daily => rate.rate,
     PayBasis.hourly => 0,
   };
-  final double missed = summary.absent + summary.halfDays / 2;
+  // A working day left open (no punch out) is not paid until the punch
+  // out is added: missed like an absent day (owner, 22 Dec 2026).
+  final double missed =
+      summary.absent + summary.halfDays / 2 + summary.openWorking;
   final num gross = summary.noPay
       ? 0
       : switch (rate.basis) {

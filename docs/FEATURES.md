@@ -232,6 +232,10 @@ and dates.
   and hourly pay are not cut again; a day never loses more than its pay. The
   salary card and the printed pay slip list each day with its minutes and
   amount. A month already marked paid keeps what it was.
+- **Punched out at closing:** a punch in with no punch out is closed by the
+  app at closing time and marked "automatic"; adding a punch out by hand
+  replaces it. A punch in outside the shop's day (at night, after closing,
+  on a day off) stays open and is not paid until the punch out is added.
 - **Tasks:** the owner gives a task, and staff see only their own.
 - **Ratings:** a customer rates a repair on this phone or from a link. Each
   rating counts for the technician who did the job. After the stars the

@@ -45,11 +45,21 @@ class WorkDay {
 
   /// When the day's last stretch ended; null while a stretch is still open.
   DateTime? lastOut;
+
+  /// The punch out the app made at closing time for a punch in left
+  /// without one (owner, 22 Dec 2026). Not stored: a punch out the owner
+  /// adds by hand takes its place.
+  DateTime? autoOut;
   bool halfDay = false;
   int overtimeMin = 0;
   bool weeklyOff = false;
 
   bool get present => punches.any((p) => p.isIn);
+
+  /// Counted as a day worked: they came in and the day is closed (a day
+  /// left open is not paid until its punch out is added, owner 22 Dec
+  /// 2026).
+  bool get counts => present && !open;
 
   /// Something the owner should look at.
   bool get flagged => open || strayOut;
@@ -83,6 +93,36 @@ List<WorkDay> workDays(
   }
 
   final closes = rules.closesMinute;
+  final opens = rules.opensMinute;
+
+  // A punch in left without a punch out is closed by the app at closing
+  // time, when the in was part of the shop's day: a working day with
+  // opening and closing times set, no earlier than two hours before
+  // opening and before closing. Counted from opening at the earliest, so
+  // a stray tap in the night is not paid as hours. Anything else stays
+  // open (not paid) for the owner to settle.
+  bool autoClose(Punch start) {
+    if (opens == null || closes == null) return false;
+    final d = _day(start.at);
+    if (rules.weeklyOff.contains(d.weekday)) return false;
+    final local = start.at.toLocal();
+    final minute = local.hour * 60 + local.minute;
+    if (minute < opens - 120 || minute >= closes) return false;
+    final closeAt = d.add(Duration(minutes: closes));
+    if (now.isBefore(closeAt)) return false;
+    final openAt = d.add(Duration(minutes: opens));
+    final from = local.isAfter(openAt) ? local : openAt;
+    final w = dayOf(start.at);
+    w.minutes += closeAt.difference(from).inMinutes;
+    w.autoOut = closeAt;
+    w.lastOut = closeAt;
+    return true;
+  }
+
+  void leftOpen(Punch start) {
+    if (!autoClose(start)) dayOf(start.at).open = true;
+  }
+
   Punch? openIn;
   for (final p in sorted) {
     dayOf(p.at).punches.add(p);
@@ -91,7 +131,7 @@ List<WorkDay> workDays(
         // Same day: a second tap, the first stands. Another day: the
         // earlier one was never closed.
         if (_day(openIn.at) == _day(p.at)) continue;
-        dayOf(openIn.at).open = true;
+        leftOpen(openIn);
       }
       openIn = p;
       // A new stretch: the day has not ended until it is closed.
@@ -99,7 +139,7 @@ List<WorkDay> workDays(
     } else {
       final start = openIn;
       if (start == null || p.at.difference(start.at) > kMaxShift) {
-        if (start != null) dayOf(start.at).open = true;
+        if (start != null) leftOpen(start);
         dayOf(p.at).strayOut = true;
         openIn = null;
         continue;
@@ -125,10 +165,15 @@ List<WorkDay> workDays(
   }
   if (openIn != null) {
     final d = _day(openIn.at);
-    if (d != _day(now)) dayOf(openIn.at).open = true;
+    // Today: still in, until closing time passes (then the app punches
+    // them out at closing, when it may).
+    if (d != _day(now)) {
+      leftOpen(openIn);
+    } else {
+      autoClose(openIn);
+    }
   }
 
-  final opens = rules.opensMinute;
   for (final w in days.values) {
     final firstIn = w.punches.where((p) => p.isIn).firstOrNull;
     if (opens != null && firstIn != null && !w.weeklyOff) {
@@ -186,7 +231,13 @@ class MonthSummary {
     this.leave = const {},
     this.marks = const {},
     this.earlyMarks = 0,
+    this.openWorking = 0,
   });
+
+  /// Days left open (no punch out) on working days: not paid until the
+  /// punch out is added, so a monthly salary misses them like an absent
+  /// day (owner, 22 Dec 2026).
+  final int openWorking;
 
   /// Days they left before closing time (see [WorkDay.early]).
   final int earlyMarks;
@@ -224,7 +275,8 @@ class MonthSummary {
   /// "Mark paid" (fix prompt 113, A1).
   final bool noPay;
 
-  /// Days they came in (a half day counts here too, see [halfDays]).
+  /// Days they came in and that are closed (a half day counts here too,
+  /// see [halfDays]; a day left open does not, see [openWorking]).
   final int present;
   final int halfDays;
   final int minutes;
@@ -338,13 +390,14 @@ MonthSummary monthSummary(
       daysBefore + daysAfter >= monthDays;
   return MonthSummary(
     days: inMonth,
-    present: inMonth.where((w) => w.present).length,
+    present: inMonth.where((w) => w.counts).length,
     halfDays: inMonth.where((w) => w.halfDay).length,
     minutes: inMonth.fold(0, (t, w) => t + w.minutes),
     lateMarks: inMonth.where((w) => w.late).length,
     earlyMarks: inMonth.where((w) => w.early).length,
     overtimeMin: inMonth.fold(0, (t, w) => t + w.overtimeMin),
     openDays: inMonth.where((w) => w.open).length,
+    openWorking: inMonth.where((w) => w.open && !w.weeklyOff).length,
     absent: absent,
     weeklyOffs: weeklyOffs,
     start: start,

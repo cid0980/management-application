@@ -11111,7 +11111,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get attDayOpenHint => 'अभी आउट पंच नहीं है। इस दिन के घंटे गिने जाएँ, इसके लिए एक जोड़ें।';
+  String get attDayOpenHint => 'अभी आउट पंच नहीं है, इसलिए इस दिन का वेतन नहीं गिना जाता। गिनने के लिए आउट पंच जोड़ें।';
 
   @override
   String attMonthCutLine(int min, String amount) {
@@ -11627,5 +11627,16 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String asstRewards(String who, String amount) {
     return '$who को रेटिंग इनाम के $amount अभी देने हैं।';
+  }
+
+  @override
+  String get attAutoOutTag => 'बंद होने पर अपने आप आउट';
+
+  @override
+  String get attAutomatic => 'अपने आप';
+
+  @override
+  String attDayAutoOut(String time) {
+    return 'आउट पंच नहीं था, इसलिए ऐप ने बंद होने के समय $time पर अपने आप आउट किया। अगर वे किसी और समय गए थे, तो हाथ से आउट पंच जोड़ें।';
   }
 }

@@ -109,7 +109,7 @@ void main() {
       expect(s.gross, 750); // 15000 / 30 * 1.5
     });
 
-    test('an open day (no punch out) counts as a day, flagged', () {
+    test('an open day (no punch out) is not paid until its punch out', () {
       const r = AttendanceRules(payDays: PayDays.month);
       final s = calc(
         [
@@ -124,7 +124,8 @@ void main() {
         monthly,
       );
       expect(s.openDays, 1);
-      expect(s.daysWorked, 1);
+      // Owner, 22 Dec 2026: wait for the punch out before it counts.
+      expect(s.daysWorked, 0);
     });
   });
 
