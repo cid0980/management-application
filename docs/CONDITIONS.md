@@ -52,6 +52,10 @@ condition changes an old one, change the old one too.
   box's right end, just under it, with clear space before the next box. No
   half-width pills floating on their own. Use
   `lib/ui/widgets/page_buttons.dart` (`WideButton`, `BoxAction`, `UnderBox`).
+- **The app talks in short, friendly sentences** (22 December), built only
+  from the shop's own numbers by fixed rules, never AI: "3 repairs are ready
+  to hand over", "Puagl came in 12 min late today, so 5 rupees is cut".
+  Buttons say what they do in a short verb.
 - Forms, lists and questions open from the bottom of the screen, not in the
   middle. They slide in.
 - Choices sit in one row that slides sideways. No drop-down lists.

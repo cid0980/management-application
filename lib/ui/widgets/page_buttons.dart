@@ -18,6 +18,15 @@
 /// 5. **Taking something away** (Remove logo): a [BoxAction] with `danger`,
 ///    red words, never a big button.
 ///
+/// **Words** (owner, 2026-12-22: the app should feel like it talks to you,
+/// from plain sums, no AI): a button says what it does in a short verb
+/// ("Print all payslips", "Clear the hours"); a line near it is one short,
+/// friendly sentence built from the shop's own numbers ("Puagl came in 12
+/// min late today"). Every new word in English, Tamil and Hindi.
+///
+/// The bottom-left corner is kept for the helper bubble: nothing here is
+/// placed to sit there on its own.
+///
 /// Every button keeps its words, icon, key and what it does: only where it
 /// sits and how it looks changes.
 library;
