@@ -8,8 +8,11 @@ import '../../data/attendance/attendance_repository.dart';
 import '../../data/rating_repository.dart';
 import '../../data/sales_repository.dart';
 import '../../data/service_repository.dart';
+import '../../data/settings_repository.dart';
 import '../../domain/common/initials.dart';
+import '../../domain/common/money.dart';
 import '../../domain/dashboard/my_day.dart';
+import '../../domain/ratings/rating_rewards.dart';
 import '../../domain/shops/membership.dart';
 import '../../l10n/l10n.dart';
 import '../screens/attendance/attendance_screens.dart';
@@ -23,22 +26,14 @@ import '../theme/green_white.dart';
 ///
 /// - **Everybody:** the photo letter, name, shop and role. Tapping that part
 ///   opens the profile page.
-/// - **Staff:** the punch row (the same punch as Home's card) with "In since
-///   10:04" and how late, then today's repairs done, phones sold and their
-///   rating, as a row of small figures.
+/// - **Staff:** the punch row (the same punch as Home's card) with "You're
+///   in since 10:04" and how late, then today's repairs done, phones sold,
+///   their rating and, once they have earned some, the rating reward still
+///   to collect, as a row of small figures.
 /// - **The owner:** who is in now ("2 of 3 in") with each person's letter,
 ///   green when in. Tapping it opens Attendance. No money here: Home has it.
 class MyDayCard extends StatelessWidget {
   const MyDayCard({super.key});
-
-  /// A fourth figure for staff, once staff rewards exist: what they have to
-  /// collect ("₹350", "To collect"). Null shows nothing. Set by the rewards
-  /// work; the card asks it with the person's account id.
-  static ({String value, String label})? Function(
-    BuildContext context,
-    String uid,
-  )?
-  rewardOf;
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +159,10 @@ class _StaffFiguresState extends State<_StaffFigures> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       try {
-        context.read<RatingRepository>().load();
+        final ratings = context.read<RatingRepository>();
+        ratings.load();
+        // Only their own payouts: what is left to collect.
+        ratings.loadMyPayouts(widget.uid);
       } on ProviderNotFoundException {
         // No ratings in this build: the figure shows a dash.
       }
@@ -179,7 +177,25 @@ class _StaffFiguresState extends State<_StaffFigures> {
     final sales = _maybe<SalesRepository>(context)?.sales ?? const [];
     final ratings = _maybe<RatingRepository>(context)?.ratings ?? const [];
     final rating = ratingOf(ratings, orders, widget.uid);
-    final reward = MyDayCard.rewardOf?.call(context, widget.uid);
+    // Rating rewards still to collect: earned less paid, as on the Staff
+    // page. Shown only once their payouts are read, and only when they
+    // have earned something.
+    final ratingStore = _maybe<RatingRepository>(context);
+    final rates =
+        _maybe<SettingsRepository>(context)?.settings.ratingRewards ??
+        const [];
+    final byId = {for (final o in orders) o.id: o};
+    final wallet = ratingStore == null || !ratingStore.payoutsRead
+        ? null
+        : walletFor(
+            'uid:${widget.uid}',
+            rewardWallets(
+              ratings: ratings,
+              orderOf: (id) => byId[id],
+              rates: rates,
+              payouts: ratingStore.payouts,
+            ),
+          );
     final cells = <Widget>[
       _Figure(
         key: const Key('my-day-repairs'),
@@ -199,11 +215,11 @@ class _StaffFiguresState extends State<_StaffFigures> {
         star: rating.average != null,
         label: l10n.myDayRating,
       ),
-      if (reward != null)
+      if (wallet != null && wallet.earned > 0)
         _Figure(
           key: const Key('my-day-reward'),
-          value: reward.value,
-          label: reward.label,
+          value: rupees(wallet.due),
+          label: l10n.myDayToCollect,
         ),
     ];
     return Padding(

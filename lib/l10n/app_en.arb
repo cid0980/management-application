@@ -13798,5 +13798,9 @@
         "type": "String"
       }
     }
+  },
+  "myDayToCollect": "To collect",
+  "@myDayToCollect": {
+    "description": "My day card, staff: rating reward earned and not yet paid"
   }
 }

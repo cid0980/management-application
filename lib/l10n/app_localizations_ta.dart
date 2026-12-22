@@ -11813,4 +11813,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String attDayAutoOut(String time) {
     return 'வெளியேற்றப் பதிவு இல்லை, அதனால் மூடும் நேரமான $time-க்கு ஆப் தானாக வெளியேற்றியது. வேறு நேரத்தில் கிளம்பியிருந்தால் கையால் ஒரு வெளியேற்றப் பதிவைச் சேர்க்கவும்.';
   }
+
+  @override
+  String get myDayToCollect => 'பெற வேண்டியது';
 }

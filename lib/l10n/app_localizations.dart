@@ -19933,6 +19933,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{who} has {amount} in rating rewards still to be given.'**
   String asstRewards(String who, String amount);
+
+  /// My day card, staff: rating reward earned and not yet paid
+  ///
+  /// In en, this message translates to:
+  /// **'To collect'**
+  String get myDayToCollect;
 }
 
 

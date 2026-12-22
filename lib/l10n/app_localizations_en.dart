@@ -11880,4 +11880,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String attDayAutoOut(String time) {
     return 'No punch out, so the app punched out at $time, closing time. Add a punch out by hand if they left at another time.';
   }
+
+  @override
+  String get myDayToCollect => 'To collect';
 }

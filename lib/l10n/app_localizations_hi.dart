@@ -11639,4 +11639,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String attDayAutoOut(String time) {
     return 'आउट पंच नहीं था, इसलिए ऐप ने बंद होने के समय $time पर अपने आप आउट किया। अगर वे किसी और समय गए थे, तो हाथ से आउट पंच जोड़ें।';
   }
+
+  @override
+  String get myDayToCollect => 'लेना बाकी';
 }
