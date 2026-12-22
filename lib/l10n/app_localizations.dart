@@ -18458,6 +18458,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set for the whole shop by the owner'**
   String get profileLanguageShop;
+
+  /// Tour step on the My day card at the top of More
+  ///
+  /// In en, this message translates to:
+  /// **'Your day'**
+  String get tourMyDayTitle;
+
+  /// Tour step on the My day card at the top of More
+  ///
+  /// In en, this message translates to:
+  /// **'Staff punch in here and see today\'s repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.'**
+  String get tourMyDayBody;
 }
 
 class _AppLocalizationsDelegate

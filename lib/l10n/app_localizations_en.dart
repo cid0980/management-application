@@ -10974,4 +10974,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileLanguageShop => 'Set for the whole shop by the owner';
+
+  @override
+  String get tourMyDayTitle => 'Your day';
+
+  @override
+  String get tourMyDayBody =>
+      'Staff punch in here and see today\'s repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.';
 }

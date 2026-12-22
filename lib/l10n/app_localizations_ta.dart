@@ -10906,4 +10906,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get profileLanguageShop => 'முழு கடைக்கும் உரிமையாளர் அமைத்தது';
+
+  @override
+  String get tourMyDayTitle => 'உங்கள் நாள்';
+
+  @override
+  String get tourMyDayBody =>
+      'ஊழியர்கள் இங்கே வருகையைப் பதிந்து, இன்றைய ரிப்பேர், விற்ற போன்கள், மதிப்பீட்டைப் பார்க்கலாம். யார் உள்ளனர் என்று உரிமையாளர் பார்க்கலாம். உங்கள் சுயவிவரத்தைத் திறக்க பெயரைத் தொடவும்.';
 }

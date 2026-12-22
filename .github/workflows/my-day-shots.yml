@@ -27,4 +27,6 @@ jobs:
           path: test/ui/goldens/*.png
       - name: All tests
         if: always()
-        run: flutter test
+        run: |
+          rm test/ui/my_day_shots_test.dart
+          flutter test

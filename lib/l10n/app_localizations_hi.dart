@@ -10733,4 +10733,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profileLanguageShop => 'पूरी दुकान के लिए मालिक ने चुनी';
+
+  @override
+  String get tourMyDayTitle => 'आपका दिन';
+
+  @override
+  String get tourMyDayBody =>
+      'स्टाफ़ यहाँ पंच करता है और आज की रिपेयर, बिके फ़ोन और रेटिंग देखता है। मालिक देखता है कि कौन अंदर है। अपनी प्रोफ़ाइल खोलने के लिए नाम पर टैप करें।';
 }

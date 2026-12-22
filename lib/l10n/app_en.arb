@@ -12382,5 +12382,13 @@
   "profileLanguageShop": "Set for the whole shop by the owner",
   "@profileLanguageShop": {
     "description": "Profile page, staff: why the language cannot be changed here"
+  },
+  "tourMyDayTitle": "Your day",
+  "@tourMyDayTitle": {
+    "description": "Tour step on the My day card at the top of More"
+  },
+  "tourMyDayBody": "Staff punch in here and see today's repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.",
+  "@tourMyDayBody": {
+    "description": "Tour step on the My day card at the top of More"
   }
 }
