@@ -55,6 +55,8 @@ import '../second_hand/second_hand_form_sheet.dart';
 import '../service/service_form_sheet.dart';
 import '../../../app/nav.dart';
 import '../../tour/app_tour.dart';
+import '../../widgets/contact_person_form.dart'
+    show addOrEditOutsidePerson, addOrEditSupplier;
 
 /// HOME
 ///
@@ -938,6 +940,8 @@ Future<void> startQuickAction(BuildContext context, QuickAction action) =>
       QuickAction.customer => openCustomerSheet(context),
       QuickAction.supplierPurchase => addSupplierPurchase(context),
       QuickAction.task => openTaskSheet(context),
+      QuickAction.supplier => addOrEditSupplier(context),
+      QuickAction.outsidePerson => addOrEditOutsidePerson(context),
       QuickAction.scan => Future.sync(
         () => openPage(context, kQuickActionRoutes[QuickAction.scan]!),
       ),

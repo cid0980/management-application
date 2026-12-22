@@ -185,8 +185,22 @@ and dates.
 - **Due payments:** what customers owe. Collect it in parts.
 - **Owed to sellers:** what is left to pay for phones we bought.
 - **Suppliers:** a page for each one, with what we bought, paid and owe.
+  The + adds a supplier with a form (name, phone number, note); **Edit** on
+  their page changes the number and note. A supplier added this way shows on
+  the list before anything is bought from them. New purchase is a button on
+  the list and on each supplier's page (22 December).
 - **Outside labour:** what each outside worker earned, got paid and is still
-  owed. Pay one job or all.
+  owed. Pay one job or all. The + adds a person with the same form, and
+  **Edit** on their card changes the number and note. The name stays as it
+  is once added, so old repairs still find the person (22 December).
+- **Usual prices for outside work (22 December):** each outside person's
+  card has a list like "Display change ₹1,500". Add, change or take off a
+  price there. On the repair form, the job's Costs sheet and the hand-over,
+  picking that person for a job with that problem shows the usual price and
+  fills an empty box with it; **Use** puts it in a box that has another
+  number. The price on the job can always be changed. When a new price is
+  typed, a tick asks to save it as the usual price: ticked the first time,
+  unticked when another usual price is already kept.
 - **Expenses:** write down money going out. The amount box has a calculator.
 - **Reports:** a top card that talks first, in short sentences made from the
   numbers by fixed rules ("You made ₹5,000 profit today. Most of it came from
@@ -303,7 +317,12 @@ and dates.
   Expenses, Enquiries, Products, Customers, Suppliers and the owner's Tasks it
   is that page's own Add; elsewhere it opens the menu. Every page scrolls on
   under it to the bar, and the last row can still be scrolled up clear of it
-  (22 December).
+  (22 December). On Suppliers and Outside labour it adds a supplier or a
+  person (22 December).
+- **Swipe a row to call:** right to call, left for WhatsApp, on every list
+  that has a phone number: Repairs, Customers, Enquiries, Mobiles (the
+  seller), Sales (the customer), Suppliers, Outside labour, Owed to sellers
+  and Due payments. A row with no number does not slide (22 December).
 
 ---
 

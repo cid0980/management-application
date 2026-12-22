@@ -267,6 +267,9 @@ void main() {
       // Matches a brand the laptop read with the shop's own; nothing to pick.
       'repair_drafts.dart',
       'purchase_drafts.dart',
+      // Lists the people; a new one is added with the outside person form
+      // (contact_person_form.dart), which files the name.
+      'outside_labour_screen.dart',
     };
     for (final f
         in Directory('lib/ui')

@@ -14,14 +14,17 @@ import '../../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../../l10n/l10n.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/new_option.dart';
 import '../../widgets/rise_in.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/supplier_message.dart' show askSupplierNumber;
+import '../../widgets/contact_person_form.dart';
+import '../../shell/shell_plus_scope.dart';
+import 'usual_prices_section.dart';
 import 'service_detail_screen.dart'
     show askPaymentMethod, payOutsideLabourSheet;
 import '../../shell/plus_room.dart';
 import '../../widgets/page_buttons.dart';
+import '../../theme/app_theme.dart' show AppTheme;
 
 /// OUTSIDE LABOUR: WHO DID OUTSIDE WORK, AND WHAT THE SHOP STILL OWES THEM
 ///
@@ -68,28 +71,9 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
     }
   }
 
-  /// A new outside person: their name joins the shop's list, then their
-  /// number if one is typed.
-  Future<void> _addPerson(
-    SettingsRepository? settings,
-    List<String> names,
-  ) async {
-    if (settings == null) return;
-    final picked = await askNewOption(context, existing: names);
-    if (picked == null || !mounted) return;
-    if (picked.isNew) {
-      await settings.addOption(OptionKind.outsideLabour, picked.value);
-    }
-    if (!mounted) return;
-    final phone = await askSupplierNumber(
-      context,
-      supplier: picked.value,
-      title: context.l10n.outsideLabourPhoneOf(picked.value),
-      canClear: true,
-    );
-    if (phone == null || phone.isEmpty || !mounted) return;
-    await settings.setLabourPhone(picked.value, phone);
-  }
+  /// A new outside person: name, number and a note, in one form; the name
+  /// joins the shop's list.
+  Future<void> _addPerson() => addOrEditOutsidePerson(context);
 
   @override
   Widget build(BuildContext context) {
@@ -157,17 +141,18 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: OutlinedButton.icon(
-                      key: const Key('outside-add-person'),
-                      onPressed: settings == null
-                          ? null
-                          : () => _addPerson(settings, names),
-                      icon: const Icon(SolarIconsOutline.userPlus),
-                      label: Text(l10n.outsideLabourAddPerson),
+                  // In the frame the + above the bar adds a person
+                  // (ShellPlusScope).
+                  if (!ShellPlusScope.covers(context))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: OutlinedButton.icon(
+                        key: const Key('outside-add-person'),
+                        onPressed: settings == null ? null : _addPerson,
+                        icon: const Icon(SolarIconsOutline.userPlus),
+                        label: Text(l10n.outsideLabourAddPerson),
+                      ),
                     ),
-                  ),
                   if (_olderFailed)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
@@ -188,6 +173,7 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
                       balance: b,
                       onPaid: _load,
                       phone: settings?.settings.labourPhone(b.name) ?? '',
+                      note: settings?.settings.labourNote(b.name) ?? '',
                     ),
                 ]),
               ),
@@ -201,6 +187,7 @@ class _PersonCard extends StatelessWidget {
     required this.balance,
     required this.onPaid,
     this.phone = '',
+    this.note = '',
   });
 
   final OutsideLabourBalance balance;
@@ -208,6 +195,9 @@ class _PersonCard extends StatelessWidget {
 
   /// Their number from the shop's settings ('' when none is kept).
   final String phone;
+
+  /// The note kept with them ('' when none).
+  final String note;
 
   Future<void> _editPhone(BuildContext context) async {
     final SettingsRepository settings;
@@ -277,20 +267,65 @@ class _PersonCard extends StatelessWidget {
         ],
       ),
     );
+    // Swipe right to call them, left for WhatsApp, as on every list with a
+    // number (owner, 2026-12-22).
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: SwipeToContact(
+        id: 'outside-${balance.name}',
+        phone: phone,
+        outline: AppTheme.borderSubtle,
+        message: () => l10n.waHello(balance.name, shopNameOf(context)),
+        child: _card(context, name, stat),
+      ),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    String name,
+    Widget Function(String, num, {bool bad}) stat,
+  ) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
     return Card(
       key: Key('outside-person-${balance.name}'),
-      margin: const EdgeInsets.only(top: 12),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              name,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                // Their name, number and note in one form.
+                if (balance.name.isNotEmpty)
+                  BoxAction(
+                    key: Key('outside-edit-${balance.name}'),
+                    onPressed: () =>
+                        addOrEditOutsidePerson(context, name: balance.name),
+                    icon: SolarIconsOutline.pen,
+                    label: l10n.edit,
+                  ),
+              ],
             ),
+            if (note.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  note,
+                  key: Key('outside-note-${balance.name}'),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
             // Their number, with Call and WhatsApp; or a way to add one.
             if (balance.name.isNotEmpty) ...[
               if (phone.isNotEmpty) ...[
@@ -347,6 +382,9 @@ class _PersonCard extends StatelessWidget {
                   style: theme.textTheme.bodySmall,
                 ),
               ),
+            // What they usually charge, by problem (owner, 2026-12-22).
+            if (balance.name.isNotEmpty)
+              UsualPricesSection(person: balance.name),
             const SizedBox(height: 6),
             for (final o in balance.jobs) _JobRow(order: o, onPaid: onPaid),
           ],

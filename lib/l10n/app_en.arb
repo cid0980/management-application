@@ -8580,6 +8580,135 @@
   "@enterValidNumber": {
     "description": "UI text"
   },
+  "contactAddSupplier": "Add supplier",
+  "@contactAddSupplier": {
+    "description": "UI text"
+  },
+  "contactEditSupplier": "Edit supplier",
+  "@contactEditSupplier": {
+    "description": "UI text"
+  },
+  "contactAddOutside": "Add outside person",
+  "@contactAddOutside": {
+    "description": "UI text"
+  },
+  "contactEditOutside": "Edit outside person",
+  "@contactEditOutside": {
+    "description": "UI text"
+  },
+  "contactPhoneOptional": "Phone number (optional)",
+  "@contactPhoneOptional": {
+    "description": "UI text"
+  },
+  "contactNote": "Note (optional)",
+  "@contactNote": {
+    "description": "UI text"
+  },
+  "contactNameNeeded": "Type a name",
+  "@contactNameNeeded": {
+    "description": "UI text"
+  },
+  "contactNameTaken": "{name} is already on your list. Open their card to change it.",
+  "@contactNameTaken": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactNameFixed": "The name stays the same, so their old bills and repairs still match.",
+  "@contactNameFixed": {
+    "description": "UI text"
+  },
+  "contactSaved": "{name} is saved.",
+  "@contactSaved": {
+    "description": "UI text",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualPricesTitle": "Usual prices",
+  "@usualPricesTitle": {
+    "description": "UI text"
+  },
+  "usualPricesNone": "No usual prices yet. Add one here, or the app remembers one from a repair.",
+  "@usualPricesNone": {
+    "description": "UI text"
+  },
+  "usualPriceHelp": "Tap a price to change it or take it off.",
+  "@usualPriceHelp": {
+    "description": "UI text"
+  },
+  "usualPriceAdd": "Add usual price",
+  "@usualPriceAdd": {
+    "description": "UI text"
+  },
+  "usualPriceChange": "Change usual price",
+  "@usualPriceChange": {
+    "description": "UI text"
+  },
+  "usualPriceProblem": "Problem",
+  "@usualPriceProblem": {
+    "description": "UI text"
+  },
+  "usualPriceProblemHint": "Like Display change. Join two with +",
+  "@usualPriceProblemHint": {
+    "description": "UI text"
+  },
+  "usualPricePrice": "Price",
+  "@usualPricePrice": {
+    "description": "UI text"
+  },
+  "usualPriceNeedsProblem": "Type the problem",
+  "@usualPriceNeedsProblem": {
+    "description": "UI text"
+  },
+  "usualPriceNeedsPrice": "Type a price",
+  "@usualPriceNeedsPrice": {
+    "description": "UI text"
+  },
+  "usualPriceFor": "Usually {price} with {person} for {problem}.",
+  "@usualPriceFor": {
+    "description": "UI text",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "usualPriceUse": "Use {price}",
+  "@usualPriceUse": {
+    "description": "UI text",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "usualPriceKeep": "Remember {price} as {person}'s price for {problem} next time",
+  "@usualPriceKeep": {
+    "description": "UI text",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      },
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
   "messageSupplierName": "Message {supplier}",
   "@messageSupplierName": {
     "description": "UI text"

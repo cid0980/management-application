@@ -25,6 +25,7 @@ import '../../widgets/loading.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/tab_header.dart';
 import '../../theme/green_white.dart';
+import '../../widgets/contact_buttons.dart' show SwipeToContact, shopNameOf;
 import '../../../domain/dashboard/board.dart' show takingsOn, billsOn;
 
 /// BILLS RAISED AT THE COUNTER
@@ -207,7 +208,17 @@ class _SaleListScreenState extends State<SaleListScreen> {
             else
               for (final (i, sale) in rows.indexed) ...[
                 if (i > 0) const SizedBox(height: 8),
-                _SaleRow(sale: sale),
+                // Swipe right to call the customer, left for WhatsApp
+                // (owner, 2026-12-22). A walk-in bill with no number does
+                // not slide.
+                SwipeToContact(
+                  id: sale.id,
+                  phone: sale.customerPhone,
+                  outline: GreenWhite.line,
+                  message: () =>
+                      l10n.waHello(sale.customerName, shopNameOf(context)),
+                  child: _SaleRow(sale: sale),
+                ),
               ],
           ]),
         ),
@@ -302,12 +313,10 @@ class _SaleRow extends StatelessWidget {
       ),
       SaleStatus.completed => null,
     };
+    // Square: the swipe around it gives the card its round corners and its
+    // outline (as on Repairs).
     return Material(
       color: GreenWhite.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: GreenWhite.line),
-      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.go('/sales/${sale.id}'),

@@ -12,10 +12,12 @@ import '../../../domain/common/search.dart';
 import '../../../domain/inventory/seller_dues.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../l10n/l10n.dart';
-import '../../widgets/contact_buttons.dart' show openContactLink;
+import '../../widgets/contact_buttons.dart'
+    show SwipeToContact, openContactLink, shopNameOf;
 import '../../widgets/shop_ui.dart';
 import 'pay_seller.dart';
 import '../../shell/plus_room.dart';
+import '../../theme/app_theme.dart' show AppTheme;
 
 /// OWED TO SELLERS
 ///
@@ -95,79 +97,90 @@ class _OwedToSellersScreenState extends State<OwedToSellersScreen> {
             ),
           ),
         for (final due in shown)
-          Card(
-            key: Key('owed-seller-${due.key}'),
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+          // Swipe right to call the seller, left for WhatsApp (owner,
+          // 2026-12-22).
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SwipeToContact(
+              id: 'owed-${due.key}',
+              phone: due.phone,
+              outline: AppTheme.borderSubtle,
+              message: () => l10n.waHello(due.name, shopNameOf(context)),
+              child: Card(
+                key: Key('owed-seller-${due.key}'),
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(
-                          due.name.isEmpty
-                              ? (due.phone.isEmpty
-                                    ? l10n.owedSellerUnnamed
-                                    : formatPhone(due.phone))
-                              : due.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              due.name.isEmpty
+                                  ? (due.phone.isEmpty
+                                        ? l10n.owedSellerUnnamed
+                                        : formatPhone(due.phone))
+                                  : due.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(rupees(due.owed), style: theme.textTheme.titleSmall),
+                          // Ring the seller from here, with the app's one way of
+                          // opening the dialler.
+                          if (due.phone.isNotEmpty)
+                            IconButton(
+                              key: Key('owed-call-${due.key}'),
+                              tooltip: l10n.contactCall,
+                              onPressed: () =>
+                                  openContactLink(context, callUri(due.phone)),
+                              icon: const Icon(SolarIconsOutline.phone),
+                            ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Text(rupees(due.owed), style: theme.textTheme.titleSmall),
-                      // Ring the seller from here, with the app's one way of
-                      // opening the dialler.
-                      if (due.phone.isNotEmpty)
-                        IconButton(
-                          key: Key('owed-call-${due.key}'),
-                          tooltip: l10n.contactCall,
-                          onPressed: () =>
-                              openContactLink(context, callUri(due.phone)),
-                          icon: const Icon(SolarIconsOutline.phone),
+                      if (due.phone.isNotEmpty && due.name.isNotEmpty)
+                        Text(
+                          formatPhone(due.phone),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      const SizedBox(height: 4),
+                      for (final d in due.phones)
+                        ListTile(
+                          key: Key('owed-phone-${d.id}'),
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            d.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            [
+                              l10n.owedPhoneOfPrice(
+                                rupees(d.owedToSeller),
+                                rupees(d.purchasePrice),
+                              ),
+                              if ((d.purchasedAt ?? d.createdAt) != null)
+                                formatDay((d.purchasedAt ?? d.createdAt)!),
+                            ].join(' · '),
+                          ),
+                          // Pay here, with the same sheet as the phone's page;
+                          // tap the row to open the phone.
+                          trailing: FilledButton.tonal(
+                            key: Key('owed-pay-${d.id}'),
+                            onPressed: () => paySeller(context, d),
+                            child: Text(l10n.paySeller),
+                          ),
+                          onTap: () =>
+                              context.push('/inventory/second-hand/${d.id}'),
                         ),
                     ],
                   ),
-                  if (due.phone.isNotEmpty && due.name.isNotEmpty)
-                    Text(
-                      formatPhone(due.phone),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  const SizedBox(height: 4),
-                  for (final d in due.phones)
-                    ListTile(
-                      key: Key('owed-phone-${d.id}'),
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        d.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        [
-                          l10n.owedPhoneOfPrice(
-                            rupees(d.owedToSeller),
-                            rupees(d.purchasePrice),
-                          ),
-                          if ((d.purchasedAt ?? d.createdAt) != null)
-                            formatDay((d.purchasedAt ?? d.createdAt)!),
-                        ].join(' · '),
-                      ),
-                      // Pay here, with the same sheet as the phone's page;
-                      // tap the row to open the phone.
-                      trailing: FilledButton.tonal(
-                        key: Key('owed-pay-${d.id}'),
-                        onPressed: () => paySeller(context, d),
-                        child: Text(l10n.paySeller),
-                      ),
-                      onTap: () =>
-                          context.push('/inventory/second-hand/${d.id}'),
-                    ),
-                ],
+                ),
               ),
             ),
           ),

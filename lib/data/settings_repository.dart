@@ -30,6 +30,8 @@ import '../domain/settings/option_set.dart';
 import '../domain/settings/print_details.dart';
 import '../domain/settings/rating_reward_rates.dart';
 import '../domain/settings/shop_settings.dart';
+import '../domain/settings/usual_prices.dart';
+import '../domain/common/money.dart' show roundMoney;
 
 /// What came of an append.
 class OptionWriteResult {
@@ -138,6 +140,22 @@ abstract class SettingsRepository extends ChangeNotifier {
 
   /// Save [phone] as outside labour person [name]'s number (empty clears it).
   Future<OptionWriteResult> setLabourPhone(String name, String phone);
+
+  /// Save [note] with [supplier] (empty clears it).
+  Future<OptionWriteResult> setSupplierNote(String supplier, String note);
+
+  /// Save [note] with outside labour person [name] (empty clears it).
+  Future<OptionWriteResult> setLabourNote(String name, String note);
+
+  /// Keep [price] as what outside labour person [name] usually charges for
+  /// [problem] ("Display change", or several joined with "+"). A price of
+  /// null or 0 takes it off. Only that one price is written, so two phones
+  /// keeping prices for different problems do not undo each other.
+  Future<OptionWriteResult> setLabourPrice(
+    String name,
+    String problem,
+    num? price,
+  );
 
   /// What the shop's paper says besides its name: hours, terms, warranty
   /// wording, watermark, footer (see print_details.dart).
@@ -454,6 +472,67 @@ class InMemorySettingsStore extends ChangeNotifier
       labourPhones: phones,
       updatedAt: DateTime.now(),
     );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setSupplierNote(String supplier, String note) async {
+    final key = normalizeOption(supplier);
+    if (key.isEmpty) return const OptionWriteResult.written(0);
+    final notes = {..._settings.supplierNotes};
+    if (note.trim().isEmpty) {
+      notes.remove(key);
+    } else {
+      notes[key] = note.trim();
+    }
+    _settings = _settings.copyWith(
+      supplierNotes: notes,
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setLabourNote(String name, String note) async {
+    final key = normalizeOption(name);
+    if (key.isEmpty) return const OptionWriteResult.written(0);
+    final notes = {..._settings.labourNotes};
+    if (note.trim().isEmpty) {
+      notes.remove(key);
+    } else {
+      notes[key] = note.trim();
+    }
+    _settings = _settings.copyWith(labourNotes: notes, updatedAt: DateTime.now());
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setLabourPrice(
+    String name,
+    String problem,
+    num? price,
+  ) async {
+    if (failWith != null) return OptionWriteResult.failed(failWith!);
+    final who = normalizeOption(name);
+    final what = problemKeyOf(problemsTyped(problem));
+    if (who.isEmpty || what.isEmpty) return const OptionWriteResult.written(0);
+    final all = {
+      for (final e in _settings.labourPrices.entries) e.key: {...e.value},
+    };
+    final theirs = all.putIfAbsent(who, () => {});
+    if (price == null || price <= 0) {
+      theirs.remove(what);
+      if (theirs.isEmpty) all.remove(who);
+    } else {
+      theirs[what] = UsualPrice(
+        problem: problemLabelOf(problemsTyped(problem)),
+        price: roundMoney(price),
+      );
+    }
+    _settings = _settings.copyWith(labourPrices: all, updatedAt: DateTime.now());
     notifyListeners();
     return const OptionWriteResult.written(1);
   }

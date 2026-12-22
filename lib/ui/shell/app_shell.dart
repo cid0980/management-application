@@ -292,7 +292,11 @@ class AppShell extends StatelessWidget {
                         '/enquiries' => QuickAction.enquiry,
                         '/products' => QuickAction.product,
                         '/customers' => QuickAction.customer,
-                        '/suppliers' => QuickAction.supplierPurchase,
+                        // The + adds a supplier or an outside person;
+                        // New purchase is a button on Suppliers
+                        // (owner, 2026-12-22).
+                        '/suppliers' => QuickAction.supplier,
+                        '/outside-labour' => QuickAction.outsidePerson,
                         // Add task stood over the + and the last job's
                         // Done (owner, 2026-12-22). Only the owner adds
                         // tasks; a staff member's My Tasks keeps the menu.

@@ -329,6 +329,13 @@ enum QuickAction {
 
   /// The owner's Tasks page: its + adds a task.
   task,
+
+  /// Suppliers: the + adds a supplier (owner, 2026-12-22). A new purchase
+  /// stays a button on the page and on each supplier's page.
+  supplier,
+
+  /// Outside labour: the + adds an outside person.
+  outsidePerson,
 }
 
 const Map<QuickAction, String> kQuickActionLabels = {
@@ -342,6 +349,8 @@ const Map<QuickAction, String> kQuickActionLabels = {
   QuickAction.customer: 'New customer',
   QuickAction.supplierPurchase: 'New supplier purchase',
   QuickAction.task: 'New task',
+  QuickAction.supplier: 'New supplier',
+  QuickAction.outsidePerson: 'New outside labour person',
 };
 
 const Map<QuickAction, String> kQuickActionRoutes = {
@@ -355,6 +364,8 @@ const Map<QuickAction, String> kQuickActionRoutes = {
   QuickAction.customer: '/customers',
   QuickAction.supplierPurchase: '/suppliers',
   QuickAction.task: '/admin/tasks',
+  QuickAction.supplier: '/suppliers',
+  QuickAction.outsidePerson: '/outside-labour',
 };
 
 /// The query parameter a list screen reads to open on a given tab.

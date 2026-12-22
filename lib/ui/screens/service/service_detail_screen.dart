@@ -82,6 +82,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/loading.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../widgets/page_buttons.dart';
+import '../../widgets/usual_price.dart';
 
 /// ONE JOB ON THE BENCH
 ///
@@ -1916,11 +1917,12 @@ class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
 /// Raw material and outside labour for one job, in a small sheet.
 Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
   final repo = context.read<ServiceRepository>();
-  final picked = await showInputSheet<(num, num, String)>(
+  final picked = await showInputSheet<(num, num, String, bool?)>(
     context: context,
     builder: (_) => _CostsSheet(order: order),
   );
   if (picked == null || !context.mounted) return;
+  final settings = settingsOrNull(context);
   // The shop's own phone: a job cost as big as what the phone was bought
   // for is asked about before it is kept (cost_check.dart).
   if (order.isShopStock) {
@@ -1940,7 +1942,7 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
     }
     if (!context.mounted) return;
   }
-  await guardRun(
+  final done = await guardRun(
     context,
     () => repo.setCosts(
       order.id,
@@ -1949,6 +1951,15 @@ Future<void> _editCosts(BuildContext context, ServiceOrder order) async {
       outsideBy: picked.$3,
     ),
   );
+  if (done) {
+    await keepUsualPriceIfTicked(
+      settings,
+      person: picked.$3,
+      problems: order.complaints,
+      price: picked.$2,
+      keep: picked.$4,
+    );
+  }
 }
 
 /// The row of the shop's outside-labour people: tap one, or "+ New" to add a
@@ -2034,6 +2045,7 @@ class _CostsSheetState extends State<_CostsSheet> {
   );
   late String _by = widget.order.outsideLabourBy;
   String? _outsideError;
+  bool? _keepUsual;
 
   @override
   void dispose() {
@@ -2074,14 +2086,28 @@ class _CostsSheetState extends State<_CostsSheet> {
               prefixIcon: const Icon(Icons.currency_rupee, size: 20),
               errorText: _outsideError,
             ),
-            onChanged: (_) {
-              if (_outsideError != null) setState(() => _outsideError = null);
-            },
+            onChanged: (_) => setState(() => _outsideError = null),
           ),
           const SizedBox(height: 10),
           OutsidePersonRow(
             value: _by,
-            onChanged: (v) => setState(() => _by = v),
+            onChanged: (v) => setState(() {
+              _by = v;
+              fillUsualPrice(
+                context,
+                person: v,
+                problems: widget.order.complaints,
+                cost: _outside,
+              );
+            }),
+          ),
+          UsualPriceBox(
+            person: _by,
+            problems: widget.order.complaints,
+            cost: _outside.text,
+            keep: _keepUsual,
+            onKeepChanged: (v) => setState(() => _keepUsual = v),
+            onUse: (v) => setState(() => _outside.text = formatMoneyInput(v)),
           ),
         ],
       ),
@@ -2100,7 +2126,9 @@ class _CostsSheetState extends State<_CostsSheet> {
               );
               return;
             }
-            Navigator.of(context).pop((asAmount(_raw.text), outside, _by));
+            Navigator.of(
+              context,
+            ).pop((asAmount(_raw.text), outside, _by, _keepUsual));
           },
           child: Text(l10n.save),
         ),

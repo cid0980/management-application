@@ -28,6 +28,7 @@ import '../../../domain/common/money.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/tab_header.dart';
 import '../../theme/green_white.dart';
+import '../../widgets/contact_buttons.dart' show SwipeToContact, shopNameOf;
 
 /// THE STOCK LIST
 ///
@@ -177,7 +178,16 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
             else
               for (final (i, d) in rows.indexed) ...[
                 if (i > 0) const SizedBox(height: 8),
-                _StockCard(device: d, now: now),
+                // Swipe right to call the seller, left for WhatsApp, as on
+                // Repairs (owner, 2026-12-22).
+                SwipeToContact(
+                  id: d.id,
+                  phone: d.sellerPhone,
+                  outline: GreenWhite.line,
+                  message: () =>
+                      l10n.waHello(d.sellerName, shopNameOf(context)),
+                  child: _StockCard(device: d, now: now),
+                ),
               ],
           ]),
         ),
@@ -390,12 +400,10 @@ class _StockCard extends StatelessWidget {
     // phone screen shows five or six handsets at once.
     // Board Mobiles: white, radius 16, the board's line height; a thin
     // outline now the page is white too (pick D).
+    // Square: the swipe around it gives the card its round corners and its
+    // outline, so the colour slides out of the same card (as on Repairs).
     return Material(
       color: GreenWhite.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: GreenWhite.line),
-      ),
       clipBehavior: Clip.antiAlias,
       textStyle: theme.textTheme.bodyMedium?.copyWith(height: 1.21),
       child: InkWell(

@@ -47,6 +47,8 @@ import '../domain/settings/option_set.dart';
 import '../domain/settings/print_details.dart';
 import '../domain/settings/rating_reward_rates.dart';
 import '../domain/settings/shop_settings.dart';
+import '../domain/settings/usual_prices.dart';
+import '../domain/common/money.dart' show roundMoney;
 import 'firestore_errors.dart';
 import 'offline_write.dart';
 import 'firestore_paths.dart';
@@ -490,6 +492,72 @@ class FirestoreSettingsStore extends ChangeNotifier
     } catch (e) {
       return OptionWriteResult.failed(
         'Could not save the number. ${plainError(e)}',
+      );
+    }
+  }
+
+  /// One name's note under [field], merged as for a number.
+  Future<OptionWriteResult> _setNote(
+    String field,
+    String name,
+    String note,
+  ) async {
+    final key = normalizeOption(name);
+    if (key.isEmpty) return const OptionWriteResult.written(0);
+    try {
+      await localWrite(
+        _ref.set({
+          field: {key: note.trim().isEmpty ? FieldValue.delete() : note.trim()},
+          'updatedAt': DateTime.now().toIso8601String(),
+        }, SetOptions(merge: true)),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed(
+        'Could not save the note. ${plainError(e)}',
+      );
+    }
+  }
+
+  @override
+  Future<OptionWriteResult> setSupplierNote(String supplier, String note) =>
+      _setNote('supplierNotes', supplier, note);
+
+  @override
+  Future<OptionWriteResult> setLabourNote(String name, String note) =>
+      _setNote('labourNotes', name, note);
+
+  @override
+  Future<OptionWriteResult> setLabourPrice(
+    String name,
+    String problem,
+    num? price,
+  ) async {
+    final who = normalizeOption(name);
+    final what = problemKeyOf(problemsTyped(problem));
+    if (who.isEmpty || what.isEmpty) return const OptionWriteResult.written(0);
+    try {
+      // Only this person's one problem, merged: a price kept on another
+      // phone for another problem stays.
+      await localWrite(
+        _ref.set({
+          'labourPrices': {
+            who: {
+              what: price == null || price <= 0
+                  ? FieldValue.delete()
+                  : UsualPrice(
+                      problem: problemLabelOf(problemsTyped(problem)),
+                      price: roundMoney(price),
+                    ).toMap(),
+            },
+          },
+          'updatedAt': DateTime.now().toIso8601String(),
+        }, SetOptions(merge: true)),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed(
+        'Could not save the price. ${plainError(e)}',
       );
     }
   }

@@ -27,6 +27,9 @@ import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
 import 'supplier_detail_screen.dart' show openSupplier;
 import '../../shell/shell_plus_scope.dart';
+import '../../../domain/common/phone.dart' show formatPhone;
+import '../../widgets/contact_buttons.dart' show SwipeToContact, shopNameOf;
+import '../../widgets/contact_person_form.dart';
 import '../../shell/plus_room.dart';
 
 /// SUPPLIERS: WHAT WAS BOUGHT, WHAT WAS PAID, WHAT IS STILL OWED
@@ -49,7 +52,18 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final repo = context.watch<SupplierRepository>();
-    final balances = supplierBalances(repo.purchases);
+    SettingsRepository? settings;
+    try {
+      settings = context.watch<SettingsRepository>();
+    } on ProviderNotFoundException {
+      settings = null;
+    }
+    // Every supplier with a purchase, then the ones on the shop's list with
+    // none yet (added with the form, or from a product).
+    final balances = withListedSuppliers(
+      supplierBalances(repo.purchases),
+      settings?.settings.list(OptionKind.suppliers).values ?? const [],
+    );
     final owed = totalOwedToSuppliers(repo.purchases);
     final owing = balances.where((b) => b.due > 0).length;
     // The search box finds a supplier by name, or by a bill number, product
@@ -58,6 +72,8 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         .where(
           (b) => matchesQuery(_query, [
             b.name,
+            settings?.settings.supplierPhone(b.name) ?? '',
+            settings?.settings.supplierNote(b.name) ?? '',
             for (final p in b.purchases) ...[
               p.invoiceNo,
               p.productName,
@@ -105,11 +121,35 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     ),
                   ),
                 ),
-                if (balances.isEmpty)
+                // Nothing bought yet (suppliers on the list may still show,
+                // with nothing owed).
+                if (repo.purchases.isEmpty)
                   EmptyState(
                     key: const Key('suppliers-none'),
                     icon: SolarIconsOutline.delivery,
                     title: l10n.suppliersNone,
+                  ),
+                // In the frame the + adds a supplier, so a new purchase is
+                // here (and on each supplier's page).
+                if (ShellPlusScope.covers(context))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: OutlinedButton.icon(
+                      key: const Key('suppliers-new-purchase'),
+                      onPressed: () => addSupplierPurchase(context),
+                      icon: const Icon(SolarIconsOutline.addCircle),
+                      label: Text(l10n.newPurchase),
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: OutlinedButton.icon(
+                      key: const Key('suppliers-add'),
+                      onPressed: () => addOrEditSupplier(context),
+                      icon: const Icon(SolarIconsOutline.userPlus),
+                      label: Text(l10n.contactAddSupplier),
+                    ),
                   ),
                 if (balances.isNotEmpty && shown.isEmpty)
                   Padding(
@@ -120,7 +160,12 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-                for (final b in shown) _SupplierCard(balance: b),
+                for (final b in shown)
+                  _SupplierCard(
+                    balance: b,
+                    phone: settings?.settings.supplierPhone(b.name) ?? '',
+                    note: settings?.settings.supplierNote(b.name) ?? '',
+                  ),
               ]),
             ),
       // In the frame the + above the bar is this page's Add (ShellPlusScope).
@@ -138,9 +183,17 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
 }
 
 class _SupplierCard extends StatelessWidget {
-  const _SupplierCard({required this.balance});
+  const _SupplierCard({
+    required this.balance,
+    this.phone = '',
+    this.note = '',
+  });
 
   final SupplierBalance balance;
+
+  /// Their number and note, kept with them in the shop's settings.
+  final String phone;
+  final String note;
 
   @override
   Widget build(BuildContext context) {
@@ -163,9 +216,30 @@ class _SupplierCard extends StatelessWidget {
       ),
     );
     final since = balance.owedSince;
+    // Swipe right to call them, left for WhatsApp, as on every list with a
+    // number (owner, 2026-12-22).
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: SwipeToContact(
+        id: 'supplier-${balance.name}',
+        phone: phone,
+        outline: AppTheme.borderSubtle,
+        message: () => l10n.waHello(balance.name, shopNameOf(context)),
+        child: _card(context, stat, since),
+      ),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    Widget Function(String, num, {bool bad}) stat,
+    DateTime? since,
+  ) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
     return Card(
       key: Key('supplier-${balance.name}'),
-      margin: const EdgeInsets.only(top: 12),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -191,6 +265,17 @@ class _SupplierCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (phone.isNotEmpty || note.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  [if (phone.isNotEmpty) formatPhone(phone), note]
+                      .where((t) => t.isNotEmpty)
+                      .join(' · '),
+                  key: Key('supplier-contact-${balance.name}'),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
             const SizedBox(height: 10),
             Row(
               children: [

@@ -1,6 +1,6 @@
 # The owner's conditions
 
-Last updated: 19 December 2026.
+Last updated: 22 December 2026.
 
 These are the conditions the owner gave for working on Shop Manager. Anyone who
 works on this app, a person or an AI, must read this first and follow it.
@@ -65,7 +65,12 @@ condition changes an old one, change the old one too.
 - Keep clear space between boxes, and between a box and its icons.
 - Too much in one column is hard to read. Show only what is needed.
 - **Swipe a row:** right to call, left for WhatsApp. Filters sit in one white
-  rounded box.
+  rounded box. Every list with a phone number slides this way: repairs,
+  customers, enquiries, phones (the seller), bills, suppliers, outside
+  labour, owed to sellers, due payments (owner, 22 December 2026).
+- **A remembered price is only a start.** A usual price (like what an outside
+  person charges for a display change) fills the box, but it can always be
+  changed on the job and on the person's card (owner, 22 December 2026).
 - **The ⓘ help icon:** in Buy phone it is small, at the right end of the name
   line, outside the box. In other forms it stays inside the box until the owner
   says to change it.
