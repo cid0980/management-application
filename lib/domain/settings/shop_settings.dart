@@ -28,6 +28,7 @@ import '../inventory/second_hand_device.dart' show kLockTypes;
 import '../products/product.dart' show kProductCategories;
 import '../service/complaints.dart' show kAccessories, kComplaintTypes;
 import '../service/order_validation.dart' show kDefaultPreDeliveryChecklist;
+import '../ratings/rating_parts.dart';
 import 'option_set.dart';
 import 'print_details.dart';
 
@@ -106,6 +107,7 @@ class ShopSettings {
     this.cardCreditPct = 0,
     this.cardChargeRefund = true,
     this.language = '',
+    this.ratingChoices = kUsualRatingChoices,
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
     this.printDetails = const PrintDetails(),
@@ -208,6 +210,10 @@ class ShopSettings {
     return roundMoney(points * pointValue);
   }
 
+  /// The ready answers a customer can tap when rating (rating_parts.dart).
+  /// The usual ones until the owner changes them; an empty list stays empty.
+  final List<String> ratingChoices;
+
   /// The language code this shop works in — `ta`, `hi`, `en`. Empty until
   /// somebody picks one, which is not the same as English: an empty setting
   /// falls back to the device's own language, and a stored one does not.
@@ -295,6 +301,7 @@ class ShopSettings {
     num? cardCreditPct,
     bool? cardChargeRefund,
     String? language,
+    List<String>? ratingChoices,
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
     PrintDetails? printDetails,
@@ -315,6 +322,7 @@ class ShopSettings {
     cardCreditPct: cardCreditPct ?? this.cardCreditPct,
     cardChargeRefund: cardChargeRefund ?? this.cardChargeRefund,
     language: language ?? this.language,
+    ratingChoices: ratingChoices ?? this.ratingChoices,
     supplierPhones: supplierPhones ?? this.supplierPhones,
     labourPhones: labourPhones ?? this.labourPhones,
     printDetails: printDetails ?? this.printDetails,
@@ -391,6 +399,10 @@ class ShopSettings {
           : 0,
       cardChargeRefund: map['cardChargeRefund'] != false,
       language: (map['language'] ?? '').toString().trim(),
+      // Never set: the usual ones. Saved empty: none.
+      ratingChoices: map['ratingChoices'] is Iterable
+          ? _strings(map['ratingChoices'])
+          : kUsualRatingChoices,
       supplierPhones: {
         if (map['supplierPhones'] is Map)
           for (final e in (map['supplierPhones'] as Map).entries)
@@ -433,6 +445,7 @@ class ShopSettings {
     'cardCreditPct': cardCreditPct,
     'cardChargeRefund': cardChargeRefund,
     'language': language,
+    'ratingChoices': ratingChoices,
     'supplierPhones': supplierPhones,
     'labourPhones': labourPhones,
     'printDetails': printDetails.toMap(),

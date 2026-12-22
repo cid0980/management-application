@@ -19,6 +19,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/ratings/rating.dart';
+import '../domain/ratings/rating_parts.dart';
+import '../domain/sales/sale.dart';
 import '../domain/service/service_order.dart';
 import 'firestore_errors.dart';
 import 'firestore_paths.dart';
@@ -77,6 +79,7 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
   Future<Rating> requestFor(
     ServiceOrder order, {
     required String shopName,
+    List<String>? choices,
   }) async {
     if (!canRequestRating(order)) throw RatingNotAllowed(order.status);
     final loaded = forOrder(order.id);
@@ -94,6 +97,39 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
       shopId: scope.shopId,
       shopName: shopName,
       now: DateTime.now(),
+      choices: choices,
+    );
+    await localWrite(scope.rating(request.token).set(request.toRequestMap()));
+    return request;
+  }
+
+  @override
+  Rating? forSale(String saleId) =>
+      _ratings.where((r) => r.isSale && r.saleId == saleId).firstOrNull;
+
+  @override
+  Future<Rating> requestForSale(
+    Sale sale, {
+    required String shopName,
+    List<String>? choices,
+  }) async {
+    if (!canRateSale(sale)) throw const SaleRatingNotAllowed();
+    final loaded = forSale(sale.id);
+    if (loaded != null) return loaded;
+    final existing = await scope.ratings
+        .where('saleId', isEqualTo: sale.id)
+        .limit(1)
+        .get();
+    if (existing.docs.isNotEmpty) {
+      final d = existing.docs.first;
+      return Rating.fromMap(d.id, d.data());
+    }
+    final request = ratingRequestForSale(
+      sale: sale,
+      shopId: scope.shopId,
+      shopName: shopName,
+      now: DateTime.now(),
+      choices: choices,
     );
     await localWrite(scope.rating(request.token).set(request.toRequestMap()));
     return request;
@@ -119,7 +155,13 @@ class FirestorePublicRatings implements PublicRatings {
   }
 
   @override
-  Future<RatingRefusal?> answer(String token, int? stars, String comment) {
+  Future<RatingRefusal?> answer(
+    String token,
+    int? stars,
+    String comment, {
+    Map<RatingPart, int> partStars = const {},
+    List<String> picked = const [],
+  }) {
     final ref = publicRating(firestore, token);
     return firestore.runTransaction((tx) async {
       final snap = await tx.get(ref);
@@ -135,6 +177,9 @@ class FirestorePublicRatings implements PublicRatings {
         'stars': stars,
         'comment': comment.trim(),
         'ratedAt': FieldValue.serverTimestamp(),
+        if (partStars.isNotEmpty)
+          'partStars': {for (final e in partStars.entries) e.key.name: e.value},
+        if (picked.isNotEmpty) 'picked': picked,
       });
       return null;
     });

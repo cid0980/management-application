@@ -170,6 +170,16 @@ Cost and payments live on each repair. Page: `outside_labour_screen.dart`.
 | Phone number | settings `labourPhones` (by name) | Outside labour page (Call, WhatsApp, add or change) | OK (R3 fixed; "Add an outside person" on the page) |
 | Agreed, paid, owed | worked out from repairs | Outside labour page | OK (R2 fixed: jobs with a person but no amount show as "No amount yet") |
 
+## Ratings (top-level `ratings`)
+
+| Field | Saved as | Shown on | State |
+|---|---|---|---|
+| Rating for everything | `stars` (needed), `comment` | Ratings page, "Customer rated" on the repair and the bill | OK |
+| Stars for each part | `partStars`: `who`, `repair` or `sale`, `time`; a skipped part has no key | Ratings page: "Which part is weak", each rating; `repair` counts for the technician, `who` on a bill for the salesperson | OK |
+| Ready answers tapped | `picked`: `part/level/word` (`rating_parts.dart`) | Ratings page: under a weak part, each rating, search | OK |
+| What is rated | `orderId`; or `kind: sale` and `saleId` | Ratings page (job or bill number, who sold it) | OK |
+| Ready answers offered | `settings/options.ratingChoices`, copied to the request as `choices` only when changed | Settings > Ready answers; the customer's page, app and web | OK |
+
 ## Reports
 
 `lib/ui/screens/reports/reports_screen.dart`, `report_parts.dart`,

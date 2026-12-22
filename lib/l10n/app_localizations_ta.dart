@@ -8702,6 +8702,176 @@ class AppLocalizationsTa extends AppLocalizations {
       'யார் எப்போது வேலைக்கு வந்தார்கள். ஊழியர்கள் வரும்போதும் போகும்போதும் பதிவு செய்வார்கள்.';
 
   @override
+  String get rateSayFriendly => 'அன்பாகப் பேசினார்';
+
+  @override
+  String get rateSayExplained => 'நன்றாக விளக்கினார்';
+
+  @override
+  String get rateSayQuick => 'உடனே உதவினார்';
+
+  @override
+  String get rateSayRude => 'மரியாதை இல்லை';
+
+  @override
+  String get rateSayUnexplained => 'விளக்கவில்லை';
+
+  @override
+  String get rateSayWaited => 'காத்திருக்க வைத்தார்';
+
+  @override
+  String get rateSayWorks => 'நன்றாக வேலை செய்கிறது';
+
+  @override
+  String get rateSayNeat => 'நேர்த்தியான வேலை';
+
+  @override
+  String get rateSaySafe => 'தகவல்கள் பாதுகாப்பாக இருந்தன';
+
+  @override
+  String get rateSayNotfixed => 'பிரச்சனை சரியாகவில்லை';
+
+  @override
+  String get rateSayNewproblem => 'புதிய பிரச்சனை வந்தது';
+
+  @override
+  String get rateSayUntidy => 'நேர்த்தியாக இல்லை';
+
+  @override
+  String get rateSayQuality => 'நல்ல தரம்';
+
+  @override
+  String get rateSayWanted => 'நான் தேடியது கிடைத்தது';
+
+  @override
+  String get rateSayChoice => 'நிறைய வகைகள்';
+
+  @override
+  String get rateSayNotastold => 'சொன்னபடி இல்லை';
+
+  @override
+  String get rateSayFault => 'பிரச்சனை உள்ளது';
+
+  @override
+  String get rateSayFewchoices => 'வகைகள் குறைவு';
+
+  @override
+  String get rateSayOntime => 'சொன்ன நேரத்தில் கிடைத்தது';
+
+  @override
+  String get rateSayGoodprice => 'நல்ல விலை';
+
+  @override
+  String get rateSaySlow => 'நிறைய நேரம் ஆனது';
+
+  @override
+  String get rateSayCostly => 'விலை அதிகம்';
+
+  @override
+  String get rateSaySurprise => 'செலவை முன்பே சொல்லவில்லை';
+
+  @override
+  String get ratePartWho => 'உங்களுக்கு உதவியவர்';
+
+  @override
+  String get ratePartRepair => 'பழுதுபார்ப்பு';
+
+  @override
+  String get ratePartSale => 'நீங்கள் வாங்கியது';
+
+  @override
+  String get ratePartTime => 'நேரமும் விலையும்';
+
+  @override
+  String get rateStepPick => 'நட்சத்திரங்களைத் தட்டவும்';
+
+  @override
+  String get rateLike => 'எது பிடித்தது?';
+
+  @override
+  String get rateBetter => 'எதை இன்னும் நன்றாகச் செய்யலாம்?';
+
+  @override
+  String get rateWrong => 'என்ன தவறு நடந்தது?';
+
+  @override
+  String get rateMany => 'எத்தனை வேண்டுமானாலும் தேர்வு செய்யலாம்';
+
+  @override
+  String get rateNext => 'அடுத்து';
+
+  @override
+  String get rateSkip => 'தவிர்';
+
+  @override
+  String get rateTitleAny => 'எங்களை மதிப்பிடுங்கள்';
+
+  @override
+  String get ratingsWeakTitle => 'எந்தப் பகுதி பலவீனம்';
+
+  @override
+  String get ratingsNobody => 'பெயர் இல்லை';
+
+  @override
+  String get ratingsByPerson => 'ஆள் வாரியாக';
+
+  @override
+  String get ratingsSells => 'விற்பனை';
+
+  @override
+  String get ratingsPartWho => 'உதவியவர்';
+
+  @override
+  String get ratingsPartSale => 'வாங்கிய பொருள்';
+
+  @override
+  String get setRatingAnswers => 'தயார் பதில்கள்';
+
+  @override
+  String get setRatingAnswersSub =>
+      'மதிப்பிடும்போது வாடிக்கையாளர் தட்டும் பதில்கள்';
+
+  @override
+  String get setRatingAnswersHelp =>
+      'நட்சத்திரம் தந்த பிறகு வாடிக்கையாளர் இவற்றில் ஒன்றைத் தட்டலாம். அதிக நட்சத்திரத்துக்கும் குறைந்த நட்சத்திரத்துக்கும் தனிப் பட்டியல். மாற்றம் அடுத்து கேட்கும் மதிப்பீட்டிலிருந்து வரும்.';
+
+  @override
+  String get setRatingHigh => '4 அல்லது 5 நட்சத்திரம்';
+
+  @override
+  String get setRatingLow => '1 முதல் 3 நட்சத்திரம்';
+
+  @override
+  String get setRatingAdd => 'பதிலைச் சேர்';
+
+  @override
+  String get setRatingReset => 'வழக்கமான பதில்களை மீண்டும் வை';
+
+  @override
+  String get setRatingLong => '40 எழுத்துகளுக்குள் வைக்கவும்.';
+
+  @override
+  String get setRatingFull =>
+      'ஒரு பட்டியலில் 8 பதில்கள் வரை. முதலில் ஒன்றை நீக்கவும்.';
+
+  @override
+  String get setRatingHave => 'இந்தப் பதில் ஏற்கனவே பட்டியலில் உள்ளது.';
+
+  @override
+  String get setRatingNone =>
+      'இங்கே பதில்கள் இல்லை. வாடிக்கையாளர் நட்சத்திரங்களை மட்டும் பார்ப்பார்.';
+
+  @override
+  String ratingBill(String number) {
+    return 'பில் $number';
+  }
+
+  @override
+  String rateStepOf(int step, int total) {
+    return 'படி $step / $total';
+  }
+
+  @override
   String get introCustomers =>
       'உங்களிடம் போன் வாங்கிய, விற்ற அல்லது பழுது பார்த்த அனைவரும். ஒருவரைத் தட்டினால் அவரின் பில்கள், பழுதுகள், வாலட், நிலுவை தெரியும். இங்கே சேர்க்கலாம், அல்லது பில் போடும்போதும் பழுது எடுக்கும்போதும் ‘புதியது சேர்’ மூலம் சேர்க்கலாம்.';
 

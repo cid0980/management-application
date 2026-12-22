@@ -28,11 +28,13 @@ import '../../../domain/common/dates.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/ratings/rating.dart' show canRateSale;
 import '../../../domain/sales/card_charge.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
+import '../ratings/rating_button.dart';
 import 'sale_form_sheet.dart';
 import '../../../l10n/l10n.dart';
 import 'bill_print.dart';
@@ -269,6 +271,8 @@ class _Actions extends StatelessWidget {
               onTap: () => _cancel(context),
             ),
         ],
+        // A finished bill: ask the customer for a rating, as on a repair.
+        extra: [if (canRateSale(sale)) RatingButton.sale(sale: sale)],
       ),
     );
   }

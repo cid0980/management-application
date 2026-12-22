@@ -93,6 +93,9 @@ abstract class SettingsRepository extends ChangeNotifier {
   /// order somebody works through a phone before handing it back.
   Future<OptionWriteResult> setChecklist(List<String> items);
 
+  /// Replace the ready answers a customer can tap when rating, all of them.
+  Future<OptionWriteResult> setRatingChoices(List<String> choices);
+
   /// Move one checklist item, for the arrows on the settings page.
   Future<OptionWriteResult> moveChecklistItem(String item, int toIndex);
 
@@ -304,6 +307,16 @@ class InMemorySettingsStore extends ChangeNotifier
         'Could not save the checklist. ${plainError(e)}',
       );
     }
+  }
+
+  @override
+  Future<OptionWriteResult> setRatingChoices(List<String> choices) async {
+    _settings = _settings.copyWith(
+      ratingChoices: [...choices],
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    return OptionWriteResult.written(choices.length);
   }
 
   @override

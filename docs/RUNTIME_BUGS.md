@@ -30,6 +30,14 @@ owner already asked for the fix.
 
 ## Open
 
+### R-24: rating on this phone said "link is not valid" in the app tour
+- **Found:** 22 Dec 2026, trying the new rating in the test app on the owner's phone
+- **Where:** Ask for a rating, Customer rates on this phone, in the tour or with no server
+- **Seen:** "This rating link is not valid"
+- **Cause:** the practice data kept the request in one list and looked for it in another. Real shop data was never affected
+- **Harm:** confusing
+- **Fixed:** 22 Dec 2026, not pushed yet (`main.dart`). Tried on the phone; there is no test that starts the whole app
+
 ### R-23: the photo camera's buttons are white with no words
 - **Found:** 22 Dec 2026, by the owner in the real app (build 260); seen there again
 - **Where:** Buy phone, Photos, Take a photo, and every page that opens the same camera (`shots_camera.dart`)

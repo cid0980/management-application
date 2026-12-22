@@ -1,15 +1,23 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
+import 'package:fm_shop/data/customer_repository.dart';
+import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/rating_page.dart';
 import 'package:fm_shop/data/rating_repository.dart';
+import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/ui/screens/ratings/rating_button.dart';
 import 'package:fm_shop/domain/ratings/rating.dart';
+import 'package:fm_shop/domain/ratings/rating_parts.dart';
+import 'package:fm_shop/domain/sales/sale.dart';
+import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/ratings/rate_screen.dart';
@@ -83,6 +91,27 @@ class _Host implements RatingPageHost {
   }
 }
 
+/// Past the parts, to the rating for everything.
+Future<void> _toTheLast(WidgetTester tester) async {
+  while (find.byKey(const Key('rate-skip')).evaluate().isNotEmpty) {
+    await tester.tap(find.byKey(const Key('rate-skip')));
+    await tester.pumpAndSettle();
+  }
+}
+
+Sale _sale(String id, {String soldBy = '', bool waiting = false}) => Sale(
+  id: id,
+  invoiceNumber: 'INV-$id',
+  customerName: 'Priya S',
+  customerPhone: '9123456780',
+  status: SaleStatus.completed,
+  soldBy: soldBy,
+  pendingCompletion: waiting,
+  items: const [
+    SaleItem(description: 'Honor X9b (356789012345678)', unitPrice: 24000),
+  ],
+);
+
 void main() {
   group('where a rating link points', () {
     test("the shop's own address first, else the project's free one", () {
@@ -153,6 +182,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('French Mobiles'), findsOneWidget);
+      await _toTheLast(tester);
       expect(find.text('How did we do?'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('star-4')));
@@ -167,13 +197,137 @@ void main() {
       final saved = await store.fetch(r.token);
       expect(saved!.stars, 4);
       expect(saved.comment, 'Quick');
+      // Every part was skipped: nothing is made up for them.
+      expect(saved.partStars, isEmpty);
+      expect(saved.picked, isEmpty);
     });
+
+    testWidgets('part by part: the answers follow the stars, a change of '
+        'stars drops the old ones, and all of it is saved', (tester) async {
+      final store = InMemoryRatingStore(shopId: 's1');
+      final r = await store.requestFor(_order('o1'), shopName: 'FM');
+      await tester.pumpWidget(_app(RateScreen(token: r.token), store));
+      await tester.pumpAndSettle();
+      Future<void> tap(String key) async {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text('The person who helped you'), findsOneWidget);
+      // No stars yet: Next waits.
+      final next = find.byKey(const Key('rate-next'));
+      expect(tester.widget<FilledButton>(next).onPressed, isNull);
+      await tap('star-5');
+      expect(find.text('What did you like?'), findsOneWidget);
+      expect(find.text('Not polite'), findsNothing);
+      await tap('rate-say-who/high/@friendly');
+      await tap('rate-next');
+
+      expect(find.text('The repair'), findsOneWidget);
+      await tap('star-1');
+      expect(find.text('What went wrong?'), findsOneWidget);
+      await tap('rate-say-repair/low/@notfixed');
+      await tap('star-4');
+      expect(find.text('Problem not fixed'), findsNothing);
+      await tap('rate-next');
+
+      await tap('star-2');
+      await tap('rate-say-time/low/@slow');
+      // Back to the first part by its picture: what was said is still there.
+      await tap('rate-step-0');
+      expect(find.text('The person who helped you'), findsOneWidget);
+      await tap('rate-next');
+      await tap('rate-next');
+      await tap('rate-next');
+
+      await tap('star-4');
+      await tap('rate-send');
+      final saved = (await store.fetch(r.token))!;
+      expect(saved.stars, 4);
+      expect(saved.partStars, {
+        RatingPart.who: 5,
+        RatingPart.repair: 4,
+        RatingPart.time: 2,
+      });
+      expect(saved.picked, ['who/high/@friendly', 'time/low/@slow']);
+    });
+
+    testWidgets("the phone's Back goes back one part", (tester) async {
+      final store = InMemoryRatingStore(shopId: 's1');
+      final r = await store.requestFor(_order('o1'), shopName: 'FM');
+      await tester.pumpWidget(_app(RateScreen(token: r.token), store));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('rate-skip')));
+      await tester.pumpAndSettle();
+      expect(find.text('The repair'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('The person who helped you'), findsOneWidget);
+    });
+
+    testWidgets("a bill's rating asks about what was bought, with the shop's "
+        'own answers as typed', (tester) async {
+      final store = InMemoryRatingStore(shopId: 's1');
+      final r = await store.requestForSale(
+        _sale('1'),
+        shopName: 'FM',
+        choices: ['sale/low/Box was open', 'time/high/@goodprice'],
+      );
+      await tester.pumpWidget(_app(RateScreen(token: r.token), store));
+      await tester.pumpAndSettle();
+      expect(find.text('Rate us'), findsOneWidget);
+      // The name on the bill's first line, never the IMEI typed in it.
+      expect(find.text('Honor X9b, Bill INV-1'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('star-5')));
+      await tester.pumpAndSettle();
+      // The shop took these off: stars only.
+      expect(find.text('What did you like?'), findsNothing);
+      await tester.tap(find.byKey(const Key('rate-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('What you bought'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('star-2')));
+      await tester.pumpAndSettle();
+      expect(find.text('Box was open'), findsOneWidget);
+    });
+
+    for (final lang in ['en', 'ta', 'hi']) {
+      testWidgets('every part fits a small phone in $lang', (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final store = InMemoryRatingStore(shopId: 's1');
+        final r = await store.requestFor(_order('o1'), shopName: 'FM');
+        await tester.pumpWidget(_app(RateScreen(token: r.token), store));
+        await tester.pumpAndSettle();
+        // The customer picks the language here.
+        await tester.tap(find.byKey(Key('rate-lang-$lang')));
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(find.byKey(const Key('star-1')));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.byKey(const Key('rate-next')));
+          await tester.pumpAndSettle();
+        }
+        expect(
+          find.text(switch (lang) {
+            'ta' => 'மதிப்பீட்டை அனுப்பு',
+            'hi' => 'रेटिंग भेजें',
+            _ => 'Send rating',
+          }),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('sending with no stars says to pick them', (tester) async {
       final store = InMemoryRatingStore(shopId: 's1');
       final r = await store.requestFor(_order('o1'), shopName: 'FM');
       await tester.pumpWidget(_app(RateScreen(token: r.token), store));
       await tester.pumpAndSettle();
+      await _toTheLast(tester);
       await tester.tap(find.byKey(const Key('rate-send')));
       await tester.pumpAndSettle();
       expect(find.text('Tap the stars to choose a rating.'), findsOneWidget);
@@ -266,7 +420,9 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('By technician'), findsOneWidget);
+      expect(find.text('By person'), findsOneWidget);
+      // Nobody rated the parts: no card for them.
+      expect(find.byKey(const Key('ratings-parts')), findsNothing);
       expect(find.byKey(const Key('tech-uid:u1')), findsOneWidget);
       expect(find.byKey(const Key('tech-name:selvi')), findsOneWidget);
       expect(find.byKey(const Key('tech-none')), findsOneWidget);
@@ -321,6 +477,61 @@ void main() {
       expect(find.text('Ratings for Kumar'), findsOneWidget);
     });
 
+    testWidgets('which part is weak, and why; the repair stars count for the '
+        'technician, the help stars for the salesperson', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final store = InMemoryRatingStore(shopId: 's1');
+      final a = await store.requestFor(jobs[0], shopName: 'FM');
+      final b = await store.requestForSale(
+        _sale('1', soldBy: 'Suresh'),
+        shopName: 'FM',
+      );
+      await store.answer(
+        a.token,
+        3,
+        '',
+        partStars: {RatingPart.repair: 5, RatingPart.time: 1},
+        picked: ['time/low/@slow'],
+      );
+      await store.answer(
+        b.token,
+        5,
+        '',
+        partStars: {RatingPart.who: 4, RatingPart.time: 2},
+        picked: ['time/low/@slow', 'time/low/@costly'],
+      );
+      await tester.pumpWidget(
+        ChangeNotifierProvider<SalesRepository>.value(
+          value: InMemorySalesStore(
+            seed: [_sale('1', soldBy: 'Suresh')],
+            stock: InMemorySecondHandStore(),
+            products: InMemoryProductStore(),
+            customers: InMemoryCustomerStore(),
+          ),
+          child: _app(
+            const RatingsScreen(),
+            store,
+            jobs: InMemoryServiceStore(seed: jobs),
+          ),
+        ),
+      );
+      await tester.pump();
+      Finder inside(String key, String text) =>
+          find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+      expect(inside('rating-part-time', '1.5'), findsOneWidget);
+      expect(inside('rating-part-time', 'Took too long · 2'), findsOneWidget);
+      expect(inside('rating-part-time', 'Price too high · 1'), findsOneWidget);
+      expect(inside('rating-part-repair', '5.0'), findsOneWidget);
+      expect(inside('tech-uid:u1', '5.0'), findsOneWidget);
+      expect(inside('tech-name:suresh', '4.0'), findsOneWidget);
+      expect(
+        inside('tech-name:suresh', 'Sales · 1 of 1 answered'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('no technician on any job: no per-technician card', (
       tester,
     ) async {
@@ -337,6 +548,24 @@ void main() {
       await tester.pump();
       expect(find.byKey(const Key('ratings-by-technician')), findsNothing);
     });
+  });
+
+  test('only a finished bill is rated, once', () async {
+    final store = InMemoryRatingStore();
+    expect(
+      () => store.requestForSale(_sale('1', waiting: true), shopName: 'FM'),
+      throwsA(isA<SaleRatingNotAllowed>()),
+    );
+    expect(
+      () => store.requestForSale(
+        _sale('1').copyWith(status: SaleStatus.cancelled),
+        shopName: 'FM',
+      ),
+      throwsA(isA<SaleRatingNotAllowed>()),
+    );
+    final first = await store.requestForSale(_sale('1'), shopName: 'FM');
+    final again = await store.requestForSale(_sale('1'), shopName: 'FM');
+    expect(again.token, first.token);
   });
 
   group('the button on a service order', () {
@@ -374,6 +603,7 @@ void main() {
       final store = InMemoryRatingStore();
       await pump(tester, store, InMemorySettingsStore(), _order('o1'));
       await choose(tester, 'rate-here');
+      await _toTheLast(tester);
       expect(find.text('How did we do?'), findsOneWidget);
       await tester.tap(find.byKey(const Key('star-5')));
       await tester.pump();
@@ -406,6 +636,46 @@ void main() {
       expect(host.asked, ['https://demo-shop.web.app/']);
       expect(find.textContaining('not set up yet'), findsOneWidget);
       expect(store.ratings, isEmpty);
+    });
+
+    testWidgets('a bill with no phone number: the link is copied, not sent to '
+        'nobody', (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final store = InMemoryRatingStore();
+      final settings = InMemorySettingsStore();
+      await settings.setPublicWebAddress('https://shop.example');
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthState>.value(value: auth),
+            ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+          ],
+          child: _app(
+            RatingButton.sale(sale: _sale('1').copyWith(customerPhone: '')),
+            store,
+          ),
+        ),
+      );
+      await choose(tester, 'rate-link');
+      expect(store.ratings.single.saleId, '1');
+      expect(copied.single, contains(store.ratings.single.token));
     });
 
     testWidgets("the shop's own web address is used as it is: no check, "

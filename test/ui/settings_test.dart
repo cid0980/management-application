@@ -7,6 +7,7 @@ import 'package:fm_shop/domain/printing/sticker_commands.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/data/settings_repository.dart';
+import 'package:fm_shop/domain/ratings/rating_parts.dart';
 import 'package:fm_shop/domain/settings/option_set.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/settings/settings_screen.dart';
@@ -625,6 +626,38 @@ void main() {
     });
   });
 
+  testWidgets('ready answers: add one, no doubles, take one off, and the '
+      'usual ones come back', (tester) async {
+    final store = await pumpSettings(
+      tester,
+      screen: const SettingsPageScreen(page: SettingsPage.ratingAnswers),
+    );
+    tester.view.physicalSize = const Size(400, 6000);
+    await tester.pumpAndSettle();
+    Future<void> add(String words) async {
+      await tester.enterText(
+        find.byKey(const Key('add-rating-time-low')),
+        words,
+      );
+      await tester.tap(find.byKey(const Key('add-rating-time-low-go')));
+      await tester.pumpAndSettle();
+    }
+
+    await add('Parking is hard');
+    expect(store.settings.ratingChoices.last, 'time/low/Parking is hard');
+    final many = store.settings.ratingChoices.length;
+    await add('took too long');
+    expect(store.settings.ratingChoices.length, many);
+    await tester.tap(
+      find.byKey(const Key('rating-answer-remove-time/low/@slow')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.settings.ratingChoices, isNot(contains('time/low/@slow')));
+    await tester.tap(find.byKey(const Key('rating-answers-usual')));
+    await tester.pumpAndSettle();
+    expect(store.settings.ratingChoices, kUsualRatingChoices);
+  });
+
   group('every Settings page says what it is for', () {
     // Shop details needs the shop's record, which these tests do not have.
     for (final page in [
@@ -637,6 +670,7 @@ void main() {
       SettingsPage.discounts,
       SettingsPage.rewards,
       SettingsPage.web,
+      SettingsPage.ratingAnswers,
     ]) {
       testWidgets('${page.name}: a "What is this for?" box, and it fits a '
           'small phone', (tester) async {

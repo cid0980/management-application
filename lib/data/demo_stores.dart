@@ -5,6 +5,7 @@ import '../domain/inventory/second_hand_device.dart';
 import '../domain/inventory/stock_state.dart';
 import '../domain/labels/label_target.dart';
 import '../domain/ratings/rating.dart';
+import '../domain/ratings/rating_parts.dart';
 import '../domain/sales/sale.dart';
 import '../domain/service/service_order.dart';
 import '../domain/sales/sale_item.dart';
@@ -188,6 +189,12 @@ class DemoStores {
             stars: 5,
             comment: 'Quick and honest',
             ratedAt: now.subtract(const Duration(days: 2)),
+            partStars: const {
+              RatingPart.who: 5,
+              RatingPart.repair: 5,
+              RatingPart.time: 4,
+            },
+            picked: const ['who/high/@friendly', 'repair/high/@works'],
           ),
           Rating(
             token: 'demo-r2',
@@ -199,6 +206,8 @@ class DemoStores {
             createdAt: now.subtract(const Duration(days: 6)),
             stars: 4,
             ratedAt: now.subtract(const Duration(days: 5)),
+            partStars: const {RatingPart.repair: 4, RatingPart.time: 2},
+            picked: const ['time/low/@slow'],
           ),
         ],
       ),

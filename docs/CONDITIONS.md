@@ -72,6 +72,19 @@ condition changes an old one, change the old one too.
   money in above the line and out below it, a ring for how it was paid. Money
   in is green, money out is black. Every chart keeps its amounts in words.
   Days still to come are left empty, not drawn as zero.
+- **Rating, part by part** (owner, 2026-12-22): the person who helped, the
+  repair or what was bought, time and price, then everything together. Only
+  the last one is needed; the rest can be skipped. It is sent once, at the
+  end. 4 or 5 stars offer the good answers, 1 to 3 the others; changing the
+  stars from one to the other drops what was tapped.
+- **Who a rating counts for:** the repair's stars go to the technician (or the
+  outside person), the "who helped" stars on a bill to the salesperson.
+  Without that part, the rating for everything counts. On a repair the "who
+  helped" stars count for no one person: a repair does not say who took it in.
+- **Low ratings are never hidden**, and the customer never sees a staff name.
+- **Which bills can be rated:** finished ones, not cancelled and not still
+  waiting on the phone. The usual ready answers are in three places that must
+  match: `rating_parts.dart`, `hosting/rate-core.js`, `firestore.rules`.
 - **Page help:** nothing opens by itself. A page under More has one short
   line under its name and one question mark; that opens what the page is for
   and "Start the tour". Other pages: the question mark starts the tour at

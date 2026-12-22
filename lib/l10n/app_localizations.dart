@@ -14757,6 +14757,330 @@ abstract class AppLocalizations {
   /// **'Who came to work, and when. Staff punch in when they come and punch out when they leave.'**
   String get introAttendance;
 
+  /// No description provided for @rateSayFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly'**
+  String get rateSayFriendly;
+
+  /// No description provided for @rateSayExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Explained well'**
+  String get rateSayExplained;
+
+  /// No description provided for @rateSayQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick to help'**
+  String get rateSayQuick;
+
+  /// No description provided for @rateSayRude.
+  ///
+  /// In en, this message translates to:
+  /// **'Not polite'**
+  String get rateSayRude;
+
+  /// No description provided for @rateSayUnexplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not explain'**
+  String get rateSayUnexplained;
+
+  /// No description provided for @rateSayWaited.
+  ///
+  /// In en, this message translates to:
+  /// **'Made me wait'**
+  String get rateSayWaited;
+
+  /// No description provided for @rateSayWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Works perfectly'**
+  String get rateSayWorks;
+
+  /// No description provided for @rateSayNeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Neat work'**
+  String get rateSayNeat;
+
+  /// No description provided for @rateSaySafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Data was safe'**
+  String get rateSaySafe;
+
+  /// No description provided for @rateSayNotfixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem not fixed'**
+  String get rateSayNotfixed;
+
+  /// No description provided for @rateSayNewproblem.
+  ///
+  /// In en, this message translates to:
+  /// **'New problem came'**
+  String get rateSayNewproblem;
+
+  /// No description provided for @rateSayUntidy.
+  ///
+  /// In en, this message translates to:
+  /// **'Not neat'**
+  String get rateSayUntidy;
+
+  /// No description provided for @rateSayQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Good quality'**
+  String get rateSayQuality;
+
+  /// No description provided for @rateSayWanted.
+  ///
+  /// In en, this message translates to:
+  /// **'Just what I wanted'**
+  String get rateSayWanted;
+
+  /// No description provided for @rateSayChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Many choices'**
+  String get rateSayChoice;
+
+  /// No description provided for @rateSayNotastold.
+  ///
+  /// In en, this message translates to:
+  /// **'Not as told'**
+  String get rateSayNotastold;
+
+  /// No description provided for @rateSayFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a problem'**
+  String get rateSayFault;
+
+  /// No description provided for @rateSayFewchoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Few choices'**
+  String get rateSayFewchoices;
+
+  /// No description provided for @rateSayOntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready on time'**
+  String get rateSayOntime;
+
+  /// No description provided for @rateSayGoodprice.
+  ///
+  /// In en, this message translates to:
+  /// **'Good price'**
+  String get rateSayGoodprice;
+
+  /// No description provided for @rateSaySlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Took too long'**
+  String get rateSaySlow;
+
+  /// No description provided for @rateSayCostly.
+  ///
+  /// In en, this message translates to:
+  /// **'Price too high'**
+  String get rateSayCostly;
+
+  /// No description provided for @rateSaySurprise.
+  ///
+  /// In en, this message translates to:
+  /// **'Not told about the cost'**
+  String get rateSaySurprise;
+
+  /// No description provided for @ratePartWho.
+  ///
+  /// In en, this message translates to:
+  /// **'The person who helped you'**
+  String get ratePartWho;
+
+  /// No description provided for @ratePartRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'The repair'**
+  String get ratePartRepair;
+
+  /// No description provided for @ratePartSale.
+  ///
+  /// In en, this message translates to:
+  /// **'What you bought'**
+  String get ratePartSale;
+
+  /// No description provided for @ratePartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and price'**
+  String get ratePartTime;
+
+  /// No description provided for @rateStepPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the stars'**
+  String get rateStepPick;
+
+  /// No description provided for @rateLike.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you like?'**
+  String get rateLike;
+
+  /// No description provided for @rateBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'What could be better?'**
+  String get rateBetter;
+
+  /// No description provided for @rateWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong?'**
+  String get rateWrong;
+
+  /// No description provided for @rateMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick as many as you want'**
+  String get rateMany;
+
+  /// No description provided for @rateNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get rateNext;
+
+  /// No description provided for @rateSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get rateSkip;
+
+  /// No description provided for @rateTitleAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate us'**
+  String get rateTitleAny;
+
+  /// No description provided for @ratingsWeakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which part is weak'**
+  String get ratingsWeakTitle;
+
+  /// No description provided for @ratingsNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody named'**
+  String get ratingsNobody;
+
+  /// No description provided for @ratingsByPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'By person'**
+  String get ratingsByPerson;
+
+  /// No description provided for @ratingsSells.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get ratingsSells;
+
+  /// No description provided for @ratingsPartWho.
+  ///
+  /// In en, this message translates to:
+  /// **'The person who helped'**
+  String get ratingsPartWho;
+
+  /// No description provided for @ratingsPartSale.
+  ///
+  /// In en, this message translates to:
+  /// **'What was bought'**
+  String get ratingsPartSale;
+
+  /// No description provided for @setRatingAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready answers'**
+  String get setRatingAnswers;
+
+  /// No description provided for @setRatingAnswersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers can tap when they rate'**
+  String get setRatingAnswersSub;
+
+  /// No description provided for @setRatingAnswersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'After the stars, the customer can tap one of these. High stars and low stars have their own list. A change is used for the next rating you ask for.'**
+  String get setRatingAnswersHelp;
+
+  /// No description provided for @setRatingHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'4 or 5 stars'**
+  String get setRatingHigh;
+
+  /// No description provided for @setRatingLow.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 3 stars'**
+  String get setRatingLow;
+
+  /// No description provided for @setRatingAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an answer'**
+  String get setRatingAdd;
+
+  /// No description provided for @setRatingReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back the usual answers'**
+  String get setRatingReset;
+
+  /// No description provided for @setRatingLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it under 40 letters.'**
+  String get setRatingLong;
+
+  /// No description provided for @setRatingFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 8 answers in one list. Take one off first.'**
+  String get setRatingFull;
+
+  /// No description provided for @setRatingHave.
+  ///
+  /// In en, this message translates to:
+  /// **'This answer is already in the list.'**
+  String get setRatingHave;
+
+  /// No description provided for @setRatingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No answers here. The customer sees only the stars.'**
+  String get setRatingNone;
+
+  /// No description provided for @ratingBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {number}'**
+  String ratingBill(String number);
+
+  /// No description provided for @rateStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String rateStepOf(int step, int total);
+
   /// No description provided for @introCustomers.
   ///
   /// In en, this message translates to:

@@ -14,6 +14,7 @@ import '../../../data/rating_repository.dart';
 import '../../../data/settings_repository.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/ratings/rating.dart';
+import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import 'rate_screen.dart';
@@ -37,9 +38,31 @@ import 'rate_screen.dart';
 /// Draws nothing when the app has no ratings store above it, so screens
 /// pumped bare in a test are unaffected.
 class RatingButton extends StatelessWidget {
-  const RatingButton({super.key, required this.order});
+  const RatingButton({super.key, required ServiceOrder this.order})
+    : sale = null;
 
-  final ServiceOrder order;
+  /// The same button on a finished bill (owner, 2026-12-22).
+  const RatingButton.sale({super.key, required Sale this.sale}) : order = null;
+
+  final ServiceOrder? order;
+  final Sale? sale;
+
+  Rating? _existing(RatingRepository repo) =>
+      order != null ? repo.forOrder(order!.id) : repo.forSale(sale!.id);
+
+  /// The one request for this job or bill, with the shop's ready answers.
+  Future<Rating> _request(BuildContext context, RatingRepository repo) {
+    final shopName = context.read<AuthState>().shopName ?? '';
+    List<String>? choices;
+    try {
+      choices = context.read<SettingsRepository>().settings.ratingChoices;
+    } on ProviderNotFoundException {
+      choices = null;
+    }
+    return order != null
+        ? repo.requestFor(order!, shopName: shopName, choices: choices)
+        : repo.requestForSale(sale!, shopName: shopName, choices: choices);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,9 +72,12 @@ class RatingButton extends StatelessWidget {
     } on ProviderNotFoundException {
       return const SizedBox.shrink();
     }
-    if (!canRequestRating(order)) return const SizedBox.shrink();
+    final allowed = order != null
+        ? canRequestRating(order!)
+        : canRateSale(sale!);
+    if (!allowed) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final existing = repo.forOrder(order.id);
+    final existing = _existing(repo);
     if (existing != null && existing.answered) {
       return OutlinedButton.icon(
         key: const Key('rating-received'),
@@ -122,9 +148,8 @@ class RatingButton extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final navigator = Navigator.of(context, rootNavigator: true);
-    final shopName = context.read<AuthState>().shopName ?? '';
     try {
-      final rating = await repo.requestFor(order, shopName: shopName);
+      final rating = await _request(context, repo);
       await navigator.push(
         MaterialPageRoute<void>(
           fullscreenDialog: true,
@@ -149,7 +174,6 @@ class RatingButton extends StatelessWidget {
       host = const RatingPageHost();
     }
     final own = context.read<SettingsRepository>().settings.publicWebAddress;
-    final shopName = context.read<AuthState>().shopName ?? '';
     final address = ratingAddress(shopAddress: own, projectId: host.projectId);
     if (address == null || ratingLink(address, 'x') == null) {
       messenger.showSnackBar(
@@ -174,16 +198,18 @@ class RatingButton extends StatelessWidget {
         return;
       }
     }
+    if (!context.mounted) return;
     try {
-      final rating = await repo.requestFor(order, shopName: shopName);
+      final rating = await _request(context, repo);
       final link = ratingLink(address, rating.token)!;
       final wa = whatsAppUri(
-        order.customerPhone,
+        order?.customerPhone ?? sale?.customerPhone ?? '',
         ratingMessage(
           shopName: rating.shopName,
           firstName: rating.customerFirstName,
           device: rating.device,
           link: link,
+          sale: rating.isSale,
         ),
       );
       if (wa != null &&

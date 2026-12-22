@@ -159,6 +159,13 @@ await check('a request cannot carry private fields', () =>
     { ...request('shop-a'), customerPhone: '9876543210' })));
 await check('a request cannot arrive already answered', () =>
   assertFails(setDoc(doc(a, 'ratings/tok-z'), { ...request('shop-a'), stars: 5 })));
+await check('a member asks for a rating on a bill, with the shop\'s own answers', () =>
+  assertSucceeds(setDoc(doc(a, 'ratings/tok-sale'), {
+    ...request('shop-a'), kind: 'sale', saleId: 's1', choices: ['time/low/Parking'] })));
+await check('a rating is for a repair or a bill, nothing else', () =>
+  assertFails(setDoc(doc(a, 'ratings/tok-kind'), { ...request('shop-a'), kind: 'visit' })));
+await check('a request cannot arrive with stars for a part', () =>
+  assertFails(setDoc(doc(a, 'ratings/tok-part'), { ...request('shop-a'), partStars: { who: 5 } })));
 await check('a stranger opens one rating by its token', () =>
   assertSucceeds(getDoc(doc(anon, 'ratings/tok-a'))));
 await check('a stranger cannot list ratings', () =>
@@ -226,6 +233,12 @@ await check('nor whether a cancel gives it back', () =>
 await check('the admin can set the card charge', () =>
   assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
     { cardDebitPct: 2.5, cardCreditPct: 1.5, cardChargeRefund: true })));
+await check('staff cannot change the ready answers for ratings', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { ratingChoices: [] })));
+await check('the admin can change the ready answers for ratings', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { ratingChoices: ['time/low/@slow', 'time/low/Parking'] })));
 await check('nor set its logo', () =>
   assertFails(setDoc(doc(staffDb, 'shops/shop-a/settings/printLogo'),
     { logoData: 'AAAA' })));

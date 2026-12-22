@@ -204,8 +204,11 @@ and dates.
   advances, bonus and deductions. Save the month, mark it paid, and print a
   pay slip.
 - **Tasks:** the owner gives a task, and staff see only their own.
-- **Ratings:** a customer rates a repair on this phone or from a link. Each
-  rating counts for the technician who did the job.
+- **Ratings:** a customer rates a repair or a bill, on this phone or from a
+  link, in English, Tamil or Hindi. Part by part: the person, the work, time
+  and price, each with stars and ready answers to tap. The Ratings page shows
+  which part is weak and each person's stars. The owner changes the ready
+  answers in Settings.
 
 ### Labels and scanning
 

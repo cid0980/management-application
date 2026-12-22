@@ -65,6 +65,7 @@ const _settingsWords = {
   SettingsPage.printer: 'label print bluetooth sticker',
   SettingsPage.reminders: 'notification alarm morning alert',
   SettingsPage.web: 'rating review link website',
+  SettingsPage.ratingAnswers: 'rating review stars feedback customer',
   SettingsPage.warranty: 'guarantee days',
   SettingsPage.checklist: 'delivery test check',
   SettingsPage.brands: 'models phone make',

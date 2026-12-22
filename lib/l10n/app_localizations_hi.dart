@@ -8561,6 +8561,174 @@ class AppLocalizationsHi extends AppLocalizations {
       'कौन कब काम पर आया। स्टाफ़ आते समय और जाते समय पंच करते हैं।';
 
   @override
+  String get rateSayFriendly => 'अच्छा व्यवहार';
+
+  @override
+  String get rateSayExplained => 'ठीक से समझाया';
+
+  @override
+  String get rateSayQuick => 'तुरंत मदद की';
+
+  @override
+  String get rateSayRude => 'ठीक से बात नहीं की';
+
+  @override
+  String get rateSayUnexplained => 'समझाया नहीं';
+
+  @override
+  String get rateSayWaited => 'इंतज़ार कराया';
+
+  @override
+  String get rateSayWorks => 'बढ़िया चल रहा है';
+
+  @override
+  String get rateSayNeat => 'साफ़ काम';
+
+  @override
+  String get rateSaySafe => 'डेटा सुरक्षित रहा';
+
+  @override
+  String get rateSayNotfixed => 'खराबी ठीक नहीं हुई';
+
+  @override
+  String get rateSayNewproblem => 'नई खराबी आ गई';
+
+  @override
+  String get rateSayUntidy => 'काम साफ़ नहीं';
+
+  @override
+  String get rateSayQuality => 'अच्छी क्वालिटी';
+
+  @override
+  String get rateSayWanted => 'जो चाहिए था वही मिला';
+
+  @override
+  String get rateSayChoice => 'बहुत विकल्प';
+
+  @override
+  String get rateSayNotastold => 'जैसा बताया वैसा नहीं';
+
+  @override
+  String get rateSayFault => 'खराबी है';
+
+  @override
+  String get rateSayFewchoices => 'कम विकल्प';
+
+  @override
+  String get rateSayOntime => 'समय पर मिला';
+
+  @override
+  String get rateSayGoodprice => 'अच्छी कीमत';
+
+  @override
+  String get rateSaySlow => 'बहुत समय लगा';
+
+  @override
+  String get rateSayCostly => 'कीमत ज़्यादा';
+
+  @override
+  String get rateSaySurprise => 'खर्च पहले नहीं बताया';
+
+  @override
+  String get ratePartWho => 'जिसने आपकी मदद की';
+
+  @override
+  String get ratePartRepair => 'मरम्मत';
+
+  @override
+  String get ratePartSale => 'जो आपने खरीदा';
+
+  @override
+  String get ratePartTime => 'समय और कीमत';
+
+  @override
+  String get rateStepPick => 'सितारों पर टैप करें';
+
+  @override
+  String get rateLike => 'क्या अच्छा लगा?';
+
+  @override
+  String get rateBetter => 'क्या बेहतर हो सकता है?';
+
+  @override
+  String get rateWrong => 'क्या गलत हुआ?';
+
+  @override
+  String get rateMany => 'जितने चाहें उतने चुनें';
+
+  @override
+  String get rateNext => 'आगे';
+
+  @override
+  String get rateSkip => 'छोड़ें';
+
+  @override
+  String get rateTitleAny => 'हमें रेट करें';
+
+  @override
+  String get ratingsWeakTitle => 'कौन सा हिस्सा कमज़ोर है';
+
+  @override
+  String get ratingsNobody => 'किसी का नाम नहीं';
+
+  @override
+  String get ratingsByPerson => 'व्यक्ति के अनुसार';
+
+  @override
+  String get ratingsSells => 'बिक्री';
+
+  @override
+  String get ratingsPartWho => 'मदद करने वाला';
+
+  @override
+  String get ratingsPartSale => 'खरीदा हुआ सामान';
+
+  @override
+  String get setRatingAnswers => 'तैयार जवाब';
+
+  @override
+  String get setRatingAnswersSub => 'रेटिंग देते समय ग्राहक जो चुन सकते हैं';
+
+  @override
+  String get setRatingAnswersHelp =>
+      'सितारे देने के बाद ग्राहक इनमें से चुन सकता है। ज़्यादा और कम सितारों की अपनी सूची है। बदलाव अगली रेटिंग से लागू होगा।';
+
+  @override
+  String get setRatingHigh => '4 या 5 सितारे';
+
+  @override
+  String get setRatingLow => '1 से 3 सितारे';
+
+  @override
+  String get setRatingAdd => 'जवाब जोड़ें';
+
+  @override
+  String get setRatingReset => 'सामान्य जवाब वापस लाएँ';
+
+  @override
+  String get setRatingLong => '40 अक्षरों से कम रखें।';
+
+  @override
+  String get setRatingFull => 'एक सूची में 8 जवाब तक। पहले एक हटाएँ।';
+
+  @override
+  String get setRatingHave => 'यह जवाब पहले से सूची में है।';
+
+  @override
+  String get setRatingNone =>
+      'यहाँ कोई जवाब नहीं। ग्राहक को सिर्फ़ सितारे दिखेंगे।';
+
+  @override
+  String ratingBill(String number) {
+    return 'बिल $number';
+  }
+
+  @override
+  String rateStepOf(int step, int total) {
+    return 'चरण $step / $total';
+  }
+
+  @override
   String get introCustomers =>
       'हर वह व्यक्ति जिसने आपसे फोन खरीदा, बेचा या रिपेयर कराया। किसी पर टैप करें तो उसके बिल, रिपेयर, वॉलेट और बकाया दिखेंगे। आप यहाँ जोड़ सकते हैं, या बिल बनाते या रिपेयर लेते समय ‘नया जोड़ें’ से।';
 

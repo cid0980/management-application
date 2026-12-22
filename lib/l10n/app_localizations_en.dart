@@ -8765,6 +8765,175 @@ class AppLocalizationsEn extends AppLocalizations {
       'Who came to work, and when. Staff punch in when they come and punch out when they leave.';
 
   @override
+  String get rateSayFriendly => 'Friendly';
+
+  @override
+  String get rateSayExplained => 'Explained well';
+
+  @override
+  String get rateSayQuick => 'Quick to help';
+
+  @override
+  String get rateSayRude => 'Not polite';
+
+  @override
+  String get rateSayUnexplained => 'Did not explain';
+
+  @override
+  String get rateSayWaited => 'Made me wait';
+
+  @override
+  String get rateSayWorks => 'Works perfectly';
+
+  @override
+  String get rateSayNeat => 'Neat work';
+
+  @override
+  String get rateSaySafe => 'Data was safe';
+
+  @override
+  String get rateSayNotfixed => 'Problem not fixed';
+
+  @override
+  String get rateSayNewproblem => 'New problem came';
+
+  @override
+  String get rateSayUntidy => 'Not neat';
+
+  @override
+  String get rateSayQuality => 'Good quality';
+
+  @override
+  String get rateSayWanted => 'Just what I wanted';
+
+  @override
+  String get rateSayChoice => 'Many choices';
+
+  @override
+  String get rateSayNotastold => 'Not as told';
+
+  @override
+  String get rateSayFault => 'Has a problem';
+
+  @override
+  String get rateSayFewchoices => 'Few choices';
+
+  @override
+  String get rateSayOntime => 'Ready on time';
+
+  @override
+  String get rateSayGoodprice => 'Good price';
+
+  @override
+  String get rateSaySlow => 'Took too long';
+
+  @override
+  String get rateSayCostly => 'Price too high';
+
+  @override
+  String get rateSaySurprise => 'Not told about the cost';
+
+  @override
+  String get ratePartWho => 'The person who helped you';
+
+  @override
+  String get ratePartRepair => 'The repair';
+
+  @override
+  String get ratePartSale => 'What you bought';
+
+  @override
+  String get ratePartTime => 'Time and price';
+
+  @override
+  String get rateStepPick => 'Tap the stars';
+
+  @override
+  String get rateLike => 'What did you like?';
+
+  @override
+  String get rateBetter => 'What could be better?';
+
+  @override
+  String get rateWrong => 'What went wrong?';
+
+  @override
+  String get rateMany => 'Pick as many as you want';
+
+  @override
+  String get rateNext => 'Next';
+
+  @override
+  String get rateSkip => 'Skip';
+
+  @override
+  String get rateTitleAny => 'Rate us';
+
+  @override
+  String get ratingsWeakTitle => 'Which part is weak';
+
+  @override
+  String get ratingsNobody => 'Nobody named';
+
+  @override
+  String get ratingsByPerson => 'By person';
+
+  @override
+  String get ratingsSells => 'Sales';
+
+  @override
+  String get ratingsPartWho => 'The person who helped';
+
+  @override
+  String get ratingsPartSale => 'What was bought';
+
+  @override
+  String get setRatingAnswers => 'Ready answers';
+
+  @override
+  String get setRatingAnswersSub => 'What customers can tap when they rate';
+
+  @override
+  String get setRatingAnswersHelp =>
+      'After the stars, the customer can tap one of these. High stars and low stars have their own list. A change is used for the next rating you ask for.';
+
+  @override
+  String get setRatingHigh => '4 or 5 stars';
+
+  @override
+  String get setRatingLow => '1 to 3 stars';
+
+  @override
+  String get setRatingAdd => 'Add an answer';
+
+  @override
+  String get setRatingReset => 'Put back the usual answers';
+
+  @override
+  String get setRatingLong => 'Keep it under 40 letters.';
+
+  @override
+  String get setRatingFull =>
+      'Up to 8 answers in one list. Take one off first.';
+
+  @override
+  String get setRatingHave => 'This answer is already in the list.';
+
+  @override
+  String get setRatingNone =>
+      'No answers here. The customer sees only the stars.';
+
+  @override
+  String ratingBill(String number) {
+    return 'Bill $number';
+  }
+
+  @override
+  String rateStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
   String get introCustomers =>
       'Everyone who bought, sold or repaired a phone with you. Tap a person to see their bills, repairs, wallet and what they owe. You can add a person here, or with Add new while making a bill or taking a repair.';
 

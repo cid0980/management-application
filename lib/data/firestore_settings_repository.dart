@@ -277,6 +277,24 @@ class FirestoreSettingsStore extends ChangeNotifier
   }
 
   @override
+  Future<OptionWriteResult> setRatingChoices(List<String> choices) async {
+    try {
+      // Written whole, like the checklist: an answer taken off has to go.
+      await localWrite(
+        _ref.set({
+          'ratingChoices': choices,
+          'updatedAt': DateTime.now().toIso8601String(),
+        }, SetOptions(merge: true)),
+      );
+      return OptionWriteResult.written(choices.length);
+    } catch (e) {
+      return OptionWriteResult.failed(
+        'Could not save the ready answers. ${plainError(e)}',
+      );
+    }
+  }
+
+  @override
   Future<OptionWriteResult> moveChecklistItem(String item, int toIndex) async {
     // Worked out on a copy of the list as it stands, then written whole — for
     // the same reason as [setChecklist].
