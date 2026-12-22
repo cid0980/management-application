@@ -222,6 +222,9 @@ class Sale {
   num get balanceDue =>
       balanceDueFor(total: total, paid: amountPaid, method: paymentMethod);
 
+  /// Why a bill cancelled on another phone is not completed or kept here.
+  static const kCancelledElsewhere = 'This bill was cancelled. Make a new one.';
+
   /// [balanceDue] on a bill that stands: a cancelled one is owed nothing.
   num get stillOwed => cancelled ? 0 : balanceDue;
 

@@ -1123,7 +1123,9 @@ List<(String, String)> _paidParts(Sale sale) => [
 /// The one line under the amount in words: how the bill was paid.
 String billPaymentInfo(Sale sale) {
   if (sale.isFinanced) return '${sale.paymentMethod} ${rupees(sale.total)}';
-  final lines = billPaymentLines(sale);
+  // Cancelled: nothing is still owed on credit.
+  final lines = sale.cancelled ? _paidParts(sale) : billPaymentLines(sale);
+  if (sale.cancelled && lines.isEmpty) return 'Nothing paid';
   if (lines.isEmpty) return '${sale.paymentLabel} ${rupees(sale.total)}';
   return [for (final (what, amount) in lines) '$what $amount'].join(', ');
 }

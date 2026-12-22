@@ -186,7 +186,12 @@ WalletMoveResult applyMove(num balance, WalletMove move) {
 WalletMoveResult applyOnce(num balance, WalletMove? previous, WalletMove move) {
   if (previous == null) return applyMove(balance, move);
   final before = roundMoney(balance - previous.signed);
-  if (move.amount == 0) return WalletMoveResult.allowed(before);
+  if (move.amount == 0) {
+    // Taking back money that has been spent since is refused, as any other.
+    return before < 0
+        ? WalletMoveResult.refused(WalletRefusal.insufficientBalance, balance)
+        : WalletMoveResult.allowed(before);
+  }
   // The same as last time: done already, whatever the balance is now.
   if (previous.signed == move.signed) return WalletMoveResult.allowed(balance);
   final result = applyMove(before, move);

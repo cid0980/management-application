@@ -1159,6 +1159,11 @@ FormEdit repairEdit({
   final set = {...edit.set};
   final delta = roundMoney(edited.advancePaid - opened.advancePaid);
   if (delta != 0) {
+    // Closed on another phone since: its money is settled there.
+    final problem = current.closed && !opened.closed
+        ? advanceProblem(current, delta)
+        : null;
+    if (problem != null) throw problem;
     // The lines the form added to the ones it opened with.
     final had = advanceLedger(opened).length;
     final added = edited.payments.length > had

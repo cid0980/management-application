@@ -73,6 +73,32 @@ void main() {
     });
   });
 
+  group('photos in their places', () {
+    test('two phones each add one: both are kept', () {
+      const opened = ['a', '', ''];
+      expect(
+        photosAfterEdit(
+          opened,
+          withPhotoAdded(opened, 'mine'),
+          withPhotoAdded(opened, 'theirs'),
+        ),
+        ['a', 'theirs', 'mine'],
+      );
+    });
+
+    test('the form fills up the empty places; that is no change', () {
+      expect(photosAfterEdit(['a'], ['a', '', '', ''], ['a', 'b']), isNull);
+    });
+
+    test('one changed, one taken off', () {
+      expect(photosAfterEdit(['a', 'b'], ['x', ''], ['a', 'b', 'c']), [
+        'x',
+        '',
+        'c',
+      ]);
+    });
+  });
+
   group('a repair', () {
     final opened = ServiceOrder(
       id: 'so-1',
@@ -118,15 +144,31 @@ void main() {
     });
 
     test('an advance changed in the form adds its difference', () {
-      final after = saved(
-        opened.copyWith(
+      final open = now.copyWith(status: 'Ready');
+      final edit = repairEdit(
+        opened: opened,
+        edited: opened.copyWith(
           advancePaid: 250,
           payments: advanceAfterEdit(opened, 250, 'Card', day),
         ),
+        current: open,
       );
+      final after = ServiceOrder.fromMap('so-1', edit.on(open.toMap()));
       expect(after.advancePaid, 350);
       expect(after.payments.map((p) => p.amount), [200, 100, 50]);
       expect(after.payments.last.method, 'Card');
+    });
+
+    test('an advance is not added to a job closed since', () {
+      expect(
+        () => saved(
+          opened.copyWith(
+            advancePaid: 250,
+            payments: advanceAfterEdit(opened, 250, 'Cash', day),
+          ),
+        ),
+        throwsA(isA<String>()),
+      );
     });
 
     test('a name emptied in the form comes off', () {

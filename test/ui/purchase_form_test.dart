@@ -16,6 +16,7 @@ import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/customers/customer.dart';
+import 'package:fm_shop/domain/inventory/purchase_costing.dart';
 import 'package:fm_shop/domain/inventory/purchase_draft.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/labels/intake_prefill.dart';
@@ -976,6 +977,51 @@ void main() {
       expect(says(tester, 'Display'), contains('All fine'));
       expect(says(tester, 'Physical'), contains('1 not working'));
     });
+  });
+
+  testWidgets('Edit saved with nothing changed writes nothing over the phone '
+      '(B-6)', (tester) async {
+    final store = await pumpForm(tester);
+    await fillValid(tester);
+    await tapText(tester, 'Save');
+    final full = store.devices.single.copyWith(
+      photos: const ['fs://shops/s/photos/202612/1.jpg'],
+      labelNumber: 26010,
+      batchId: 'b-1',
+      locks: const ['iCloud'],
+      checkupId: 'chk-1',
+      notes: 'Scratched',
+      otherCosts: const [RepairCost(description: 'Case', amount: 50)],
+      otherCost: 50,
+      addedByUid: 'u-9',
+      addedByName: 'Asen',
+    );
+    await tester.pumpWidget(const SizedBox());
+    final again = await pumpForm(
+      tester,
+      seed: [full],
+      home: PurchaseForm(existing: full),
+    );
+    // Sold at the other counter while the form was open.
+    await again.markSold(full.id, soldPrice: 9000, saleId: 's-1');
+    final before = {...again.byId(full.id)!.toMap()}..remove('updatedAt');
+    // The photo goes on loading here, so the page never comes to rest.
+    for (var at = 0; at < 6 && find.text('Save').evaluate().isEmpty; at++) {
+      final dot = find.byKey(Key('step-$at'));
+      if (dot.evaluate().isEmpty) break;
+      await tester.tap(dot);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+    await tester.ensureVisible(find.text('Save').first);
+    await tester.tap(find.text('Save').first);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // It did save, and closed.
+    expect(find.byType(PurchaseForm), findsNothing);
+    expect({...again.byId(full.id)!.toMap()}..remove('updatedAt'), before);
   });
 
   // Owner, 2026-12-21: staff buy with the buy price and paid now only; the

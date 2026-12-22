@@ -206,6 +206,25 @@ StockMoveResult applyStockMove(int count, StockMovement move) {
   return StockMoveResult.allowed(next);
 }
 
+/// [move] made again over [previous], the line it wrote the first time: the
+/// count as if only the new one had been made. The same quantity twice moves
+/// nothing; a quantity of 0 puts the first one back (a line taken off the
+/// bill before it was completed).
+StockMoveResult applyStockOnce(
+  int count,
+  StockMovement? previous,
+  StockMovement move,
+) {
+  if (previous == null) return applyStockMove(count, move);
+  if (previous.quantity == move.quantity) return StockMoveResult.allowed(count);
+  final before = count - previous.signed;
+  if (move.quantity == 0) return StockMoveResult.allowed(before);
+  final result = applyStockMove(before, move);
+  return result.allowed
+      ? result
+      : StockMoveResult.refused(result.refusal!, count);
+}
+
 /// The count the history adds up to.
 ///
 /// Used to check the stored count rather than replace it: the stored value is

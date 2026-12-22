@@ -385,7 +385,7 @@ class _SaleRow extends StatelessWidget {
                       ),
                     ),
                     if (note == null)
-                      sale.balanceDue > 0
+                      sale.stillOwed > 0
                           ? StatusPill(
                               l10n.tabHeaderOwed(
                                 formatIndianNumber(sale.balanceDue),

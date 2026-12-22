@@ -3161,6 +3161,7 @@ void main() {
       outsideLabour: 222,
       outsideBy: 'Kumar',
     );
+    final before = {...store.byId('a')!.toMap()};
     await reveal(tester, find.byKey(const Key('service-complaintNotes')));
     await tester.enterText(
       find.byKey(const Key('service-complaintNotes')),
@@ -3180,6 +3181,12 @@ void main() {
     expect(after.cardCharge, 25);
     expect(after.discount, 40);
     expect(after.walletUsed, 30);
+    // And nothing else at all (the shop's check list is filled in unticked).
+    const changed = {'complaintNotes', 'updatedAt', 'checklist'};
+    expect(
+      {...after.toMap()}..removeWhere((k, _) => changed.contains(k)),
+      before..removeWhere((k, _) => changed.contains(k)),
+    );
   });
 
   testWidgets('a new number on an Edit lets go of the old customer (B-8)', (

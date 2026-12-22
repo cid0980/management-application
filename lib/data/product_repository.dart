@@ -57,10 +57,10 @@ abstract class ProductRepository extends ChangeNotifier {
     required String saleId,
   });
 
-  /// Whether bill [saleId] has already taken its pieces of this product: a
-  /// bill that stopped half way is completed again without being told the
-  /// shelf is short of what it took itself.
-  Future<bool> soldOn(String id, String saleId);
+  /// How many pieces of this product bill [saleId] has already taken: a bill
+  /// that stopped half way is completed again without being told the shelf is
+  /// short of what it took itself. 0 when none.
+  Future<int> soldOn(String id, String saleId);
 
   /// Put [quantity] back, because a bill was cancelled or a customer returned
   /// something. [once]: [reference] does it one time only (a cancelled bill).
@@ -180,17 +180,15 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
     // A bill takes its stock off ONCE: asked again for the same bill (a second
     // till, a retry), nothing moves a second time.
     final key = movement.onceKey;
-    if (key != null && !_once.add('$id/$key')) {
+    final previous = key == null ? null : _once['$id/$key'];
+    if (previous?.quantity == movement.quantity && previous != null) {
       return StockMoveResult.allowed(product.stockCount);
     }
 
     // Read, check, write. In Firestore this is the body of a transaction; the
     // decision itself is the same function either way.
-    final result = applyStockMove(product.stockCount, movement);
-    if (!result.allowed) {
-      if (key != null) _once.remove('$id/$key');
-      return result;
-    }
+    final result = applyStockOnce(product.stockCount, previous, movement);
+    if (!result.allowed) return result;
 
     final index = _products.indexWhere((p) => p.id == id);
     _products[index] = product.copyWith(
@@ -199,30 +197,32 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
       // changed.
       updatedAt: DateTime.now(),
     );
-    (_history[id] ??= []).add(
-      StockMovement(
-        kind: movement.kind,
-        quantity: movement.quantity,
-        reason: movement.reason,
-        reference: movement.reference,
-        at: movement.at ?? DateTime.now(),
-        // Every row says who (report 2 #13): a bill or a repair part moves
-        // stock without naming anybody, so whoever is signed in did it.
-        by: (movement.by ?? '').isNotEmpty
-            ? movement.by
-            : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
-      ),
+    final line = StockMovement(
+      kind: movement.kind,
+      quantity: movement.quantity,
+      reason: movement.reason,
+      reference: movement.reference,
+      at: movement.at ?? DateTime.now(),
+      // Every row says who (report 2 #13): a bill or a repair part moves
+      // stock without naming anybody, so whoever is signed in did it.
+      by: (movement.by ?? '').isNotEmpty
+          ? movement.by
+          : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
     );
+    (_history[id] ??= [])
+      ..remove(previous)
+      ..add(line);
+    if (key != null) _once['$id/$key'] = line;
     notifyListeners();
     return result;
   }
 
   /// The moves made once, by product and line name.
-  final Set<String> _once = {};
+  final Map<String, StockMovement> _once = {};
 
   @override
-  Future<bool> soldOn(String id, String saleId) async =>
-      _once.contains('$id/sold_$saleId');
+  Future<int> soldOn(String id, String saleId) async =>
+      _once['$id/sold_$saleId']?.quantity ?? 0;
 
   @override
   Future<StockMoveResult> sell(

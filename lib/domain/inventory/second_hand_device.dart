@@ -762,6 +762,45 @@ List<String> withPhotoAdded(List<String> photos, String url) {
   return out;
 }
 
+/// A phone's photos after an edit, or null when the edit changed none. Each
+/// photo has its place (front, back, …; '' is an empty one), so they are
+/// compared place by place, and a photo put meanwhile by another phone in
+/// the same place goes to the next empty one.
+List<String>? photosAfterEdit(
+  List<String> opened,
+  List<String> edited,
+  List<String> current,
+) {
+  String at(List<String> of, int i) => i < of.length ? of[i] : '';
+  final places = [
+    opened.length,
+    edited.length,
+    current.length,
+  ].reduce((a, b) => a > b ? a : b);
+  var out = [for (var i = 0; i < places; i++) at(current, i)];
+  final moved = <String>[];
+  var changed = false;
+  for (var i = 0; i < places; i++) {
+    final was = at(opened, i);
+    final now = at(edited, i);
+    if (was == now) continue;
+    changed = true;
+    if (out[i] == was || out[i].isEmpty) {
+      out[i] = now;
+    } else if (now.isNotEmpty) {
+      moved.add(now);
+    }
+  }
+  if (!changed) return null;
+  for (final photo in moved) {
+    if (!out.contains(photo)) out = withPhotoAdded(out, photo);
+  }
+  while (out.isNotEmpty && out.last.isEmpty) {
+    out.removeLast();
+  }
+  return out;
+}
+
 /// [edited], made from [opened] in the form or on the phone's page, saved
 /// over the phone as it is now ([current]): only what was changed there
 /// (form_edit.dart). Whether it is sold, on the bench, who added it and what
@@ -784,9 +823,12 @@ FormEdit phoneEdit({
       'createdAt',
       'updatedAt',
       if (edited.purchasedAt == null) 'purchasedAt',
+      'photos',
     },
   );
   final set = {...edit.set};
+  final photos = photosAfterEdit(opened.photos, edited.photos, current.photos);
+  if (photos != null) set['photos'] = photos;
   if (set.containsKey('otherCosts')) {
     set['otherCost'] = repairTotalOf(
       SecondHandDevice.fromMap(current.id, edit.on(current.toMap())).otherCosts,

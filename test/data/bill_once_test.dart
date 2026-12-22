@@ -48,11 +48,16 @@ class _Book extends InMemoryCustomerStore {
 
   bool down = false;
 
+  /// Only this line's answer is lost, when set.
+  String? losing;
+
   @override
   Future<WalletMoveResult> moveWallet(String id, WalletMove move) async {
     final result = await super.moveWallet(id, move);
     // Written, but the answer never came back.
-    if (down) throw StateError('connection lost');
+    if (down || (losing != null && move.onceKey == losing)) {
+      throw StateError('connection lost');
+    }
     return result;
   }
 }
@@ -186,5 +191,62 @@ void main() {
     expect(shelf(), 2);
     expect(wallet('c-1'), 500 + 9000);
     expect(stock.byId('sh-1')!.isSold, isTrue);
+  });
+
+  test('a line changed or taken off before it is pressed again', () async {
+    await failOnce(bill());
+    expect(shelf(), 0);
+    expect(stock.byId('sh-1')!.isSold, isTrue);
+    // One glass, no phone.
+    final less = Sale(
+      id: 's-1',
+      customerId: 'c-1',
+      items: [glass()],
+      amountPaid: 100,
+    );
+    final done = await sales.completeSale(less);
+    expect(done.completed, isTrue, reason: done.message);
+    expect(shelf(), 1);
+    expect(stock.byId('sh-1')!.isSold, isFalse);
+    expect(wallet('c-1'), 500);
+  });
+
+  test('more pieces than the shelf has is still refused', () async {
+    await failOnce(bill());
+    final more = bill().copyWith(
+      items: [glass().copyWith(quantity: 50)],
+      amountPaid: 5000,
+    );
+    final outcome = await sales.completeSale(more);
+    expect(outcome.completed, isFalse);
+    expect(shelf(), 0);
+  });
+
+  test('a cancel pressed again with cash takes the wallet refund back, and '
+      'the points come off once', () async {
+    final done = (await sales.completeSale(bill())).sale!;
+    await givePoints(
+      customers: book,
+      settings: ShopSettings(rewardEvery: 100, rewardPoints: 1, pointValue: 1),
+      done: done,
+    );
+    expect(wallet('c-1'), 390);
+    book.losing = walletPointsBackKey('s-1');
+    await expectLater(
+      sales.cancelSale('s-1', reason: 'x', refundMethod: 'Wallet'),
+      throwsStateError,
+    );
+    expect(wallet('c-1'), 500 + 9000);
+    book.losing = null;
+    await sales.cancelSale('s-1', reason: 'x', refundMethod: 'Cash');
+    // Only the wallet part of the bill is back; the rest went in cash.
+    expect(wallet('c-1'), 500);
+  });
+
+  test('a bill cancelled on another phone is not completed', () async {
+    await sales.saveDraft(bill());
+    await sales.cancelSale('s-1', reason: 'x');
+    await expectLater(sales.completeSale(bill()), throwsA(isA<String>()));
+    expect(shelf(), 2);
   });
 }

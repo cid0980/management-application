@@ -30,6 +30,7 @@ import '../domain/sales/sale.dart';
 import '../domain/sales/sale_item.dart';
 import 'customer_repository.dart';
 import '../domain/common/money_months.dart' show hasMoneyBetween;
+import 'offline_write.dart' show NeedsInternet, ShopOnline;
 import 'product_repository.dart';
 import 'second_hand_repository.dart';
 
@@ -312,12 +313,19 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
   /// complete: a bill changed after a failed try gives it back.
   final Map<String, String> _walletTaken = {};
 
+  /// The same for the phones and products such a try took off the shelf.
+  final Map<String, ({Set<String> phones, Set<String> products})> _stockTaken =
+      {};
+
   @override
   Future<SaleCompletion> completeSale(Sale sale) async {
     final existing = byId(sale.id);
     if (existing != null && existing.completed) {
       // Already done. Completing twice would take the stock down twice.
       return SaleCompletion.done(existing);
+    }
+    if (existing != null && existing.cancelled) {
+      throw Sale.kCancelledElsewhere;
     }
 
     // What each product piece cost the shop, kept on its line (S12).
@@ -362,8 +370,8 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
           if (product == null) {
             unavailable.add(UnavailableLine(line, 'the product is gone'));
           } else if (product.stockCount <
-                  (wanted[line.recordId ?? ''] ?? line.effectiveQuantity) &&
-              !await products.soldOn(product.id, sale.id)) {
+              (wanted[line.recordId ?? ''] ?? line.effectiveQuantity) -
+                  await products.soldOn(product.id, sale.id)) {
             // The whole bill's quantity of it, every line together.
             unavailable.add(
               UnavailableLine(
@@ -380,6 +388,28 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     }
     if (unavailable.isNotEmpty) {
       return SaleCompletion.unavailable(unavailable);
+    }
+
+    // What a try that stopped half way took for a line no longer on the
+    // bill goes back.
+    final took = _stockTaken[sale.id];
+    if (took != null) {
+      final phones = {
+        for (final line in sale.stockLines)
+          if (line.source == LineSource.secondHand) line.recordId,
+      };
+      for (final id in took.phones.difference(phones)) {
+        if (stock.byId(id)?.saleId == sale.id) {
+          await stock.returnToStock(id, reason: 'taken off the bill');
+        }
+        took.phones.remove(id);
+      }
+      for (final id in took.products.difference(wanted.keys.toSet())) {
+        if (await products.soldOn(id, sale.id) > 0) {
+          await products.sell(id, quantity: 0, saleId: sale.id);
+        }
+        took.products.remove(id);
+      }
     }
 
     // 2. The wallet, which can also refuse. Still nothing written to the sale.
@@ -418,6 +448,10 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
           onceKey: walletPaidKey(sale.id),
         ),
       );
+      if (result.refusal == WalletRefusal.needsInternet) {
+        // Not refused, only too early: the bill waits (pending_bills.dart).
+        throw NeedsInternet(result.refusalMessage!);
+      }
       if (!result.allowed) {
         return SaleCompletion.walletRefused(result.refusalMessage!);
       }
@@ -427,8 +461,10 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     // 3. Mark the handsets sold at the price they went out at, and take the
     //    product quantities off the shelf. Both only now, and both for the
     //    same reason: a bill being built must move nothing.
+    final taking = _stockTaken[sale.id] ??= (phones: {}, products: {});
     for (final line in sale.stockLines) {
       if (line.source == LineSource.secondHand) {
+        taking.phones.add(line.recordId!);
         await stock.markSold(
           line.recordId!,
           soldPrice: lineNetOfBillDiscount(sale, line),
@@ -445,7 +481,14 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     // first and moves nothing, so a product scanned twice (two lines) came
     // off the shelf once.
     for (final e in productQuantities(sale).entries) {
-      await products.sell(e.key, quantity: e.value, saleId: sale.id);
+      taking.products.add(e.key);
+      final result = await products.sell(
+        e.key,
+        quantity: e.value,
+        saleId: sale.id,
+      );
+      // The last pieces went on another phone since the check above.
+      if (!result.allowed) throw result.message!;
     }
 
     // 4. Only now does the sale become a sale, and only now does it get a
@@ -462,6 +505,7 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     );
     _put(completed);
     _walletTaken.remove(sale.id);
+    _stockTaken.remove(sale.id);
     return SaleCompletion.done(completed);
   }
 
@@ -535,6 +579,23 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
           '(${sale.paidAtCounterAll})';
     }
 
+    // Points this bill earned come off the wallet again. Money out of a
+    // wallet needs internet, so that is said before anything moves (B-9).
+    num earned = 0;
+    final pointsOf = sale.customerId;
+    if (pointsOf != null) {
+      try {
+        earned = await customers.pointsEarnedOn(pointsOf, sale.id);
+      } catch (_) {
+        // Not readable here: the points stay; the bill is still cancelled.
+      }
+      if (earned > 0 && ShopOnline.isOffline) {
+        throw NeedsInternet(
+          kWalletRefusalMessages[WalletRefusal.needsInternet]!,
+        );
+      }
+    }
+
     // Put the stock back. Handsets go through the one door that can un-sell
     // them — an ordinary save cannot, because `statusForSave` leaves a sold
     // device sold, which is the whole point of it. Product quantities go back
@@ -572,41 +633,38 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     if (customerId != null) {
       final toWallet =
           sale.walletUsed + (refundMethod == 'Wallet' ? paidBack : 0);
-      if (toWallet > 0) {
-        await customers.moveWallet(
-          customerId,
-          WalletMove(
-            kind: WalletMoveKind.credit,
-            amount: toWallet,
-            reason: 'Bill ${sale.invoiceNumber} cancelled',
-            reference: sale.id,
-            onceKey: walletRefundKey(sale.id),
-            at: now,
-          ),
-        );
-      }
+      // Sent even when it is nothing: a cancel that stopped half way and is
+      // pressed again with the money going back in cash takes the first
+      // refund off the wallet.
+      final back = await customers.moveWallet(
+        customerId,
+        WalletMove(
+          kind: WalletMoveKind.credit,
+          amount: toWallet,
+          reason: 'Bill ${sale.invoiceNumber} cancelled',
+          reference: sale.id,
+          onceKey: walletRefundKey(sale.id),
+          at: now,
+        ),
+      );
+      if (!back.allowed) throw back.refusalMessage!;
     }
     // Points this bill earned come off the wallet again (if they are still
     // there to take).
-    if (customerId != null) {
-      num earned = 0;
-      try {
-        earned = await customers.pointsEarnedOn(customerId, sale.id);
-      } catch (_) {
-        // Offline: the points stay; the bill is still cancelled.
-      }
-      if (earned > 0) {
-        await customers.moveWallet(
-          customerId,
-          WalletMove(
-            kind: WalletMoveKind.debit,
-            amount: earned,
-            reason: 'Points taken back: bill ${sale.invoiceNumber} cancelled',
-            reference: sale.id,
-            onceKey: walletPointsBackKey(sale.id),
-            at: now,
-          ),
-        );
+    if (customerId != null && earned > 0) {
+      final taken = await customers.moveWallet(
+        customerId,
+        WalletMove(
+          kind: WalletMoveKind.debit,
+          amount: earned,
+          reason: 'Points taken back: bill ${sale.invoiceNumber} cancelled',
+          reference: sale.id,
+          onceKey: walletPointsBackKey(sale.id),
+          at: now,
+        ),
+      );
+      if (taken.refusal == WalletRefusal.needsInternet) {
+        throw NeedsInternet(taken.refusalMessage!);
       }
     }
     final cancelled = sale.copyWith(

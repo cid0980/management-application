@@ -148,8 +148,10 @@ class FirestoreProductStore extends ChangeNotifier
       _transactMove(id, (_) => movement);
 
   @override
-  Future<bool> soldOn(String id, String saleId) async =>
-      (await scope.stockMovements(id).doc('sold_$saleId').get()).exists;
+  Future<int> soldOn(String id, String saleId) async {
+    final line = await storedData(scope.stockMovements(id).doc('sold_$saleId'));
+    return line == null ? 0 : StockMovement.fromMap(line).quantity;
+  }
 
   @override
   Future<StockMoveResult> sell(
@@ -352,10 +354,13 @@ class FirestoreProductStore extends ChangeNotifier
       // nothing: the stock would otherwise come off twice (backend hunt,
       // after fix prompt 113).
       DocumentReference<Map<String, dynamic>>? saleLine;
+      StockMovement? previous;
       final key = movement?.onceKey;
       if (key != null) {
         saleLine = scope.stockMovements(id).doc(key);
-        if ((await transaction.get(saleLine)).exists) {
+        final was = (await transaction.get(saleLine)).data();
+        previous = was == null ? null : StockMovement.fromMap(was);
+        if (previous != null && previous.quantity == movement?.quantity) {
           return StockMoveResult.allowed(product.stockCount);
         }
       }
@@ -370,7 +375,7 @@ class FirestoreProductStore extends ChangeNotifier
 
       // The decision is the same function the in-memory store runs. Only
       // the read and the write around it differ.
-      final result = applyStockMove(product.stockCount, movement);
+      final result = applyStockOnce(product.stockCount, previous, movement);
       // A refusal writes nothing at all — no count, no history line.
       if (!result.allowed) return result;
 

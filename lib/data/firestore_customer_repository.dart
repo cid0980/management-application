@@ -279,7 +279,9 @@ class FirestoreCustomerStore extends ChangeNotifier
     final result = applyOnce(customer.walletBalance, previous, move);
     if (!result.allowed) return result;
     if (previous != null && previous.signed == move.signed) return result;
-    if (move.kind == WalletMoveKind.debit) {
+    // Any money out waits for internet, a smaller refund than before too.
+    if (move.kind == WalletMoveKind.debit ||
+        result.newBalance < customer.walletBalance) {
       return WalletMoveResult.refused(
         WalletRefusal.needsInternet,
         customer.walletBalance,
