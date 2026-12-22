@@ -25,6 +25,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../shell/shell_plus_scope.dart';
+import '../../shell/plus_room.dart';
 
 /// THE ENQUIRIES LIST
 ///
@@ -138,7 +139,10 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
                         : context.l10n.noMatchFor(_query),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    padding: PlusRoom.under(
+                      context,
+                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    ),
                     itemCount: rows.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (_, i) => rise(

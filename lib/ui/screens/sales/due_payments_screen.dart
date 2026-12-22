@@ -24,6 +24,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
 import 'collect_dues.dart';
+import '../../shell/plus_room.dart';
 
 /// DUE PAYMENTS
 ///
@@ -85,7 +86,7 @@ class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
         .toList();
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: PlusRoom.under(context, const EdgeInsets.all(16)),
       children: riseEach([
         // A type box needs Material above it; this page can be shown on
         // its own (as in a test), not only under the app's Scaffold.

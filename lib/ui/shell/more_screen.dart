@@ -20,6 +20,7 @@ import '../tour/app_tour.dart';
 import '../screens/attendance/attendance_screens.dart';
 import '../widgets/input_sheet.dart';
 import '../theme/label_above_border.dart' show boxIcon;
+import 'plus_room.dart';
 
 /// The More tab: every area the bottom bar has no room for, then logout.
 ///
@@ -105,7 +106,10 @@ class MoreScreen extends StatelessWidget {
     final error = Theme.of(context).colorScheme.error;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: PlusRoom.under(
+        context,
+        const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      ),
       children: riseEach([
         // Who is signed in, and as what.
         Card(

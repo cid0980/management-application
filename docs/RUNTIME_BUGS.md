@@ -152,6 +152,26 @@ The bugs found on 18 December by using the app like a shop worker are in
 
 ## Fixed
 
+### R-24: two Add buttons on the owner's Tasks page
+- **Found:** 22 Dec 2026, owner's screenshot (app 26x)
+- **Where:** Tasks (`/admin/tasks`), `task_list_screen.dart`, `app_shell.dart`
+- **Steps:** open More > Tasks with at least one task
+- **Seen:** the page's own "Add task" stood right over the green +, and covered the Done button of the last job. The + opened the menu.
+- **Should be:** one Add, as on Expenses, Products, Customers and the rest: the + adds a task
+- **Cause:** Tasks was left off the list of pages whose + is their own Add (20 Dec)
+- **Harm:** confusing; the last job's Done was hard to press
+- **Fixed:** 22 Dec 2026. On the owner's Tasks page the + opens a new task and the page's own Add task is gone. A staff member's My Tasks keeps the menu (staff do not add tasks). Tests in `navigation_test.dart`. Not tried on a phone yet.
+
+### R-23: an empty band over the bottom bar on pages under More
+- **Found:** 22 Dec 2026, owner's screenshot of More
+- **Where:** every page with the + and a title bar (More, Expenses, Tasks, Reports, Settings…), `app_shell.dart`
+- **Steps:** open More
+- **Seen:** the list stopped at Labels with a white strip under it, the height of the +, down to the bar
+- **Should be:** the page goes down to the bar and scrolls under the +
+- **Cause:** the shell kept a band as tall as the + clear at the foot of the page, so the page ended above it
+- **Harm:** looks only (the page looked cut off)
+- **Fixed:** 22 Dec 2026. The page goes down to the bar; each list adds the +'s room after its last row (`plus_room.dart`), so that row can still be scrolled clear of the +. A sheet opened from the page does not get that room. Tests in `navigation_test.dart`. Not tried on a phone yet. The Ratings page (built at the same time) still needs the same one line.
+
 ### R-14: the seller box jumps when tapped, and the keyboard shuts on "Add as a new customer"
 - **Found:** 22 Dec 2026, owner filling Buy phone on the phone (app 259)
 - **Where:** every search box inside Buy phone and the repair form (seller, customer, brand); `typing_to_top.dart`, `smart_autocomplete.dart`

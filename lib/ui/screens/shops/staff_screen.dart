@@ -28,6 +28,7 @@ import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart';
 import '../attendance/pay_terms_fields.dart';
+import '../../shell/plus_room.dart';
 
 /// STAFF
 ///
@@ -108,7 +109,7 @@ class StaffScreen extends StatelessWidget {
                 .firstWhere((_) => true, orElse: () => null);
 
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: PlusRoom.under(context, const EdgeInsets.all(16)),
               children: riseEach([
                 const _RolesCard(),
                 const SizedBox(height: 20),

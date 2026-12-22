@@ -46,6 +46,7 @@ import '../../../data/file_out.dart';
 
 import '../../../domain/reports/export_csv.dart';
 import '../../widgets/input_sheet.dart';
+import '../../shell/plus_room.dart';
 
 /// REPORTS
 ///
@@ -289,7 +290,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     ];
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: PlusRoom.under(context, const EdgeInsets.all(16)),
       children: riseEach([
         // Older bills and jobs on their way from the server.
         if (_fetchingOlder) ...[

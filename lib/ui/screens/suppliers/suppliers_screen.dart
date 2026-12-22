@@ -27,6 +27,7 @@ import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
 import 'supplier_detail_screen.dart' show openSupplier;
 import '../../shell/shell_plus_scope.dart';
+import '../../shell/plus_room.dart';
 
 /// SUPPLIERS: WHAT WAS BOUGHT, WHAT WAS PAID, WHAT IS STILL OWED
 ///
@@ -69,7 +70,10 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
       body: repo.loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: PlusRoom.under(
+                context,
+                const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              ),
               children: riseEach([
                 if (balances.isNotEmpty)
                   NavySearchBlock(

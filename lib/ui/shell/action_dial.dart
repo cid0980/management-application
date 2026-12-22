@@ -128,6 +128,7 @@ String _directLabel(BuildContext context, QuickAction a) {
     QuickAction.product => l10n.navNewProduct,
     QuickAction.customer => l10n.navNewCustomer,
     QuickAction.supplierPurchase => l10n.newPurchase,
+    QuickAction.task => l10n.taskAdd,
     _ => l10n.newSale,
   };
 }
@@ -373,6 +374,7 @@ class _ActionDialState extends State<ActionDial>
               QuickAction.product => const Key('products-new'),
               QuickAction.customer => const Key('customers-new'),
               QuickAction.supplierPurchase => const Key('suppliers-new'),
+              QuickAction.task => const Key('tasks-new'),
               _ => null,
             },
             child: _FabFace(turn: 0, tooltip: _directLabel(context, direct)),

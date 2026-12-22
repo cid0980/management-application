@@ -16,6 +16,7 @@ import '../../../domain/labels/scan_resolution.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/display_labels.dart';
 import '../../widgets/barcode_scan.dart';
+import '../../shell/plus_room.dart';
 
 /// THE SCANNER
 ///
@@ -140,7 +141,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: PlusRoom.under(context, const EdgeInsets.all(16)),
       children: riseEach([
         SegmentedButton<ScannerMode>(
           segments: [

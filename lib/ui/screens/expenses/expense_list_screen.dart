@@ -15,6 +15,7 @@ import '../../widgets/shop_ui.dart';
 import 'expense_form_sheet.dart';
 import 'expense_labels.dart';
 import '../../shell/shell_plus_scope.dart';
+import '../../shell/plus_room.dart';
 
 /// MONEY OUT — `/expenses`
 ///
@@ -85,7 +86,10 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                 Expanded(
                   child: FadeIn(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 96),
+                padding: PlusRoom.under(
+                  context,
+                  const EdgeInsets.fromLTRB(12, 0, 12, 96),
+                ),
                 children: riseEach([
                   Card(
                     key: const Key('expenses-totals'),

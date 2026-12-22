@@ -42,6 +42,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
+import '../../shell/plus_room.dart';
 
 /// The attendance store, or null when the module is off or not provided.
 AttendanceRepository? attendanceOf(BuildContext context, {bool listen = true}) {
@@ -967,7 +968,7 @@ class AttendanceScreen extends StatelessWidget {
     salary?.load();
     return _Members(
       builder: (members) => ListView(
-        padding: const EdgeInsets.all(16),
+        padding: PlusRoom.under(context, const EdgeInsets.all(16)),
         children: riseEach([
           Text(l10n.attWhoIsIn, style: Theme.of(context).textTheme.titleMedium),
           // The calendar is on each person's page; say so (owner, 17 Dec
@@ -1370,7 +1371,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     final hours = (s.minutes / 60).toStringAsFixed(1);
     return Scaffold(
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: PlusRoom.under(context, const EdgeInsets.all(16)),
         children: riseEach([
           // Whose month it is (A7: the page said only "Attendance").
           if (_whose(context).isNotEmpty)

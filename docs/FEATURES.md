@@ -259,6 +259,11 @@ and dates.
 - **Photos** open only when tapped, to save mobile data.
 - **Add new** from where you pick: a new brand, model, colour or problem is
   saved to the shop's list. The app asks if it looks like one you already have.
+- **The + button** stands above the bottom bar. On Mobiles, Repairs, Sales,
+  Expenses, Enquiries, Products, Customers, Suppliers and the owner's Tasks it
+  is that page's own Add; elsewhere it opens the menu. Every page scrolls on
+  under it to the bar, and the last row can still be scrolled up clear of it
+  (22 December).
 
 ---
 

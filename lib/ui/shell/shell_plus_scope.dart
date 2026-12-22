@@ -1,8 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 /// Says a page sits in the signed-in frame (AppShell), whose + above the bar
-/// opens the page's own form on Expenses, Enquiries, Products, Customers and
-/// Suppliers (owner, 2026-12-20; see `ActionDial.direct`). Those pages then
+/// opens the page's own form on Expenses, Enquiries, Products, Customers,
+/// Suppliers (owner, 2026-12-20) and the owner's Tasks (2026-12-22; see
+/// `ActionDial.direct`). Those pages then
 /// draw no Add button of their own, which used to stand right above the +
 /// and open something else. Pumped on its own (a test), a page keeps its Add.
 class ShellPlusScope extends InheritedWidget {

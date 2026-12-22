@@ -30,6 +30,7 @@ import 'reminder_scheduler.dart';
 import 'shop_widget_sync.dart';
 import 'action_dial.dart';
 import 'shell_plus_scope.dart';
+import 'plus_room.dart';
 import 'bar_hider.dart';
 import 'page_intro.dart';
 import '../widgets/press_dip.dart';
@@ -239,33 +240,30 @@ class AppShell extends StatelessWidget {
                             );
                           },
                         )
-                      // The + stands above the bar at the right, where a page
-                      // with buttons of its own at the bottom (Search) would
-                      // keep them under it; this band lifts the
-                      // page clear of it. The tab pages scroll on under the dock.
+                      // The page runs on to the bar, under the + (owner,
+                      // 2026-12-22: a band kept clear for the + cut the
+                      // More list off above an empty strip). Its list adds
+                      // the +'s room after its last row ([PlusRoom]).
                       : _LiftOverMessage(
                           // The page's own buttons go up over a message, as
                           // the + does (owner, 2026-12-22).
                           lift: _noDock(location),
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              // No + while the keyboard is up, so no room
-                              // for it.
-                              bottom:
-                                  _noDock(location) ||
-                                      MediaQuery.viewInsetsOf(context).bottom >
-                                          0
-                                  ? 0
-                                  : _kPlusOverhang,
-                            ),
+                          child: PlusRoom(
+                            // No + while the keyboard is up, so no room
+                            // for it.
+                            room:
+                                _noDock(location) ||
+                                    MediaQuery.viewInsetsOf(context).bottom > 0
+                                ? 0
+                                : _kPlusOverhang,
                             child: child,
                           ),
                         ),
                 ),
               ],
             ),
-            // The tab pages run on under the bar, so their lists' own bottom
-            // room (bar + 120) keeps the last row clear of the +.
+            // The tab pages run on under the bar too, so their lists' own
+            // bottom room (bar + 120) keeps the last row clear of the +.
             extendBody: _ownTop(location),
             bottomNavigationBar: _noDock(location)
                 ? null
@@ -295,6 +293,10 @@ class AppShell extends StatelessWidget {
                         '/products' => QuickAction.product,
                         '/customers' => QuickAction.customer,
                         '/suppliers' => QuickAction.supplierPurchase,
+                        // Add task stood over the + and the last job's
+                        // Done (owner, 2026-12-22). Only the owner adds
+                        // tasks; a staff member's My Tasks keeps the menu.
+                        '/admin/tasks' when isAdmin => QuickAction.task,
                         _ => null,
                       },
                     ),

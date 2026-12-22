@@ -25,6 +25,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart' show SearchMemory;
+import '../../shell/plus_room.dart';
 
 /// SEARCH EVERYTHING — `/search`
 ///
@@ -98,7 +99,11 @@ class _SearchScreenState extends State<SearchScreen> {
           onChanged: (_) => setState(() {}),
         ),
       ),
-      body: SearchResults(query: q),
+      body: SearchResults(
+        query: q,
+        // On to the bar, under the +: its room after the last row.
+        padding: PlusRoom.under(context, const EdgeInsets.only(bottom: 24)),
+      ),
     );
   }
 }

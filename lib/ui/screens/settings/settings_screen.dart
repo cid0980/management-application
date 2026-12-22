@@ -60,6 +60,7 @@ import '../../../data/reminders/phone_reminders.dart';
 import '../../../data/push/push_messaging.dart';
 import '../../widgets/info_box.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../shell/plus_room.dart';
 
 /// THE SHOP'S OWN VOCABULARY
 ///
@@ -410,7 +411,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: PlusRoom.under(
+        context,
+        const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      ),
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
@@ -681,7 +685,10 @@ class SettingsPageScreen extends StatelessWidget {
       ],
     };
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      padding: PlusRoom.under(
+        context,
+        const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      ),
       children: body,
     );
   }

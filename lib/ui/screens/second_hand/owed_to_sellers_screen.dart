@@ -15,6 +15,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/contact_buttons.dart' show openContactLink;
 import '../../widgets/shop_ui.dart';
 import 'pay_seller.dart';
+import '../../shell/plus_room.dart';
 
 /// OWED TO SELLERS
 ///
@@ -67,7 +68,7 @@ class _OwedToSellersScreenState extends State<OwedToSellersScreen> {
         )
         .toList();
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: PlusRoom.under(context, const EdgeInsets.all(16)),
       children: riseEach([
         NavySearchBlock(
           fieldKey: const Key('owed-sellers-search'),

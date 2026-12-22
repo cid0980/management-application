@@ -19,6 +19,7 @@ import '../../widgets/print_errors.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/shop_ui.dart' show SearchMemory;
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../shell/plus_room.dart';
 
 /// THE LABEL REGISTRY
 ///
@@ -136,6 +137,7 @@ class _LabelRegistryScreenState extends State<LabelRegistryScreen> {
                       : context.l10n.noLabelMatching(_query),
                 )
               : ListView.separated(
+                  padding: PlusRoom.under(context, EdgeInsets.zero),
                   itemCount: rows.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (_, i) => rise(_LabelRow(entry: rows[i])),

@@ -20,6 +20,7 @@ import '../../widgets/save_guard.dart';
 import '../../widgets/supplier_message.dart' show askSupplierNumber;
 import 'service_detail_screen.dart'
     show askPaymentMethod, payOutsideLabourSheet;
+import '../../shell/plus_room.dart';
 
 /// OUTSIDE LABOUR: WHO DID OUTSIDE WORK, AND WHAT THE SHOP STILL OWES THEM
 ///
@@ -127,7 +128,10 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                padding: PlusRoom.under(
+                  context,
+                  const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                ),
                 children: riseEach([
                   Card(
                     key: const Key('outside-total'),

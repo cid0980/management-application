@@ -326,6 +326,9 @@ enum QuickAction {
   product,
   customer,
   supplierPurchase,
+
+  /// The owner's Tasks page: its + adds a task.
+  task,
 }
 
 const Map<QuickAction, String> kQuickActionLabels = {
@@ -338,6 +341,7 @@ const Map<QuickAction, String> kQuickActionLabels = {
   QuickAction.product: 'New product',
   QuickAction.customer: 'New customer',
   QuickAction.supplierPurchase: 'New supplier purchase',
+  QuickAction.task: 'New task',
 };
 
 const Map<QuickAction, String> kQuickActionRoutes = {
@@ -350,6 +354,7 @@ const Map<QuickAction, String> kQuickActionRoutes = {
   QuickAction.product: '/products',
   QuickAction.customer: '/customers',
   QuickAction.supplierPurchase: '/suppliers',
+  QuickAction.task: '/admin/tasks',
 };
 
 /// The query parameter a list screen reads to open on a given tab.

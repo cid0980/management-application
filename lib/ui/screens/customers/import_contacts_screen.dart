@@ -13,6 +13,7 @@ import '../../../domain/customers/contact_import.dart';
 import '../../../domain/customers/customer.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/field_help.dart';
+import '../../shell/plus_room.dart';
 
 /// IMPORT CONTACTS — `/admin/import-contacts`
 ///
@@ -223,7 +224,7 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
     ];
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: PlusRoom.under(context, const EdgeInsets.all(16)),
       children: [
         HelpTitle(
           icon: SolarIconsOutline.userRounded,

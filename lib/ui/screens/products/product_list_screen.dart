@@ -27,6 +27,7 @@ import '../../widgets/margins.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/loading.dart';
 import '../../shell/shell_plus_scope.dart';
+import '../../shell/plus_room.dart';
 
 /// NEW GOODS
 ///
@@ -164,7 +165,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         : context.l10n.noMatchFor(_query),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    padding: PlusRoom.under(
+                      context,
+                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    ),
                     itemCount: rows.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (_, i) => rise(_ProductRow(product: rows[i])),

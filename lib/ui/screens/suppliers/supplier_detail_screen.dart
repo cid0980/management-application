@@ -20,6 +20,7 @@ import '../../widgets/shop_ui.dart' show DetailList, NavySearchBlock;
 import '../../widgets/supplier_message.dart' show askSupplierNumber;
 import 'suppliers_screen.dart'
     show addSupplierPurchase, openPurchase, supplierPurchaseTile;
+import '../../shell/plus_room.dart';
 
 /// Opens one supplier's page. Inside the app it is the `/suppliers/<name>`
 /// route, so Back and the page title work as on every details page; without
@@ -121,7 +122,10 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
     );
     return Scaffold(
       body: DetailList(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        padding: PlusRoom.under(
+          context,
+          const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        ),
         children: [
           DetailHero(
             icon: SolarIconsOutline.delivery,
@@ -255,12 +259,17 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('supplier-new-purchase'),
-        heroTag: 'supplier-detail-new',
-        onPressed: () => addSupplierPurchase(context, supplier: name),
-        icon: const Icon(SolarIconsOutline.addCircle),
-        label: Text(l10n.newPurchase),
+      // The page runs on under the shell's +, so this one stands above it,
+      // where it stood before (PlusRoom).
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: PlusRoom.of(context)),
+        child: FloatingActionButton.extended(
+          key: const Key('supplier-new-purchase'),
+          heroTag: 'supplier-detail-new',
+          onPressed: () => addSupplierPurchase(context, supplier: name),
+          icon: const Icon(SolarIconsOutline.addCircle),
+          label: Text(l10n.newPurchase),
+        ),
       ),
     );
   }

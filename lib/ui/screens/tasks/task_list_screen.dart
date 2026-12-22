@@ -18,6 +18,8 @@ import '../../widgets/fading_scroll.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
+import '../../shell/plus_room.dart';
+import '../../shell/shell_plus_scope.dart';
 
 /// THE TASK LIST — one screen behind two doors
 ///
@@ -151,7 +153,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
                       : l10n.noMatchFor(_query),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+                  padding: PlusRoom.under(
+                    context,
+                    const EdgeInsets.fromLTRB(12, 12, 12, 96),
+                  ),
                   itemCount: rows.length,
                   itemBuilder: (_, i) => rise(
                     _TaskCard(
@@ -178,7 +183,11 @@ class _TaskListScreenState extends State<TaskListScreen> {
               stream: shops.watchMembers(shopId),
               builder: (_, snapshot) => body(snapshot.data ?? const []),
             ),
-      floatingActionButton: widget.manage && auth.isAdmin
+      // In the frame the + above the bar is this page's Add task
+      // (ShellPlusScope); its own stood over the + and the last job's Done
+      // (owner, 2026-12-22).
+      floatingActionButton:
+          widget.manage && auth.isAdmin && !ShellPlusScope.covers(context)
           ? FloatingActionButton.extended(
               key: const Key('tasks-new'),
               heroTag: 'task-new',

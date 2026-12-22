@@ -54,6 +54,7 @@ import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
 import 'package:fm_shop/ui/screens/customers/customer_list_screen.dart';
 import 'package:fm_shop/ui/shell/more_screen.dart';
+import 'package:fm_shop/ui/shell/plus_room.dart';
 import 'package:fm_shop/ui/theme/app_theme.dart';
 
 import 'dart:async';
@@ -607,6 +608,120 @@ void main() {
       await tester.tap(add);
       await tester.pumpAndSettle();
       expect(find.byType(SaleForm), findsOneWidget);
+    });
+
+    testWidgets('a page under More runs on to the bar, under the +, with no '
+        'empty band; its last row still scrolls up clear of the +', (
+      tester,
+    ) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      // A phone short enough for More to scroll.
+      tester.view.physicalSize =
+          const Size(400, 700) * tester.view.devicePixelRatio;
+      router.go(kMorePath);
+      await tester.pumpAndSettle();
+      final bar = tester.getRect(find.byKey(const Key('nav-bar')));
+      final plus = tester.getRect(find.byKey(const Key('home-actions')));
+      final list = find
+          .descendant(
+            of: find.byType(MoreScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      // The list's window goes down to the bar: the + floats over it. It
+      // used to stop 68 above the bar, cut off at Labels over a white strip.
+      expect(tester.getRect(list).bottom, moreOrLessEquals(bar.top));
+      await tester.drag(list, const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      // At the end, the last row stands above the +, not under it.
+      expect(
+        tester.getRect(find.byKey(const Key('delete-account'))).bottom,
+        lessThanOrEqualTo(plus.top),
+      );
+    });
+
+    testWidgets('every page with the + runs on to the bar; a page with no + '
+        'keeps no room for it', (tester) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      for (final path in [
+        kMorePath,
+        '/search',
+        '/customers',
+        '/products',
+        '/enquiries',
+        '/owed-to-sellers',
+        '/due-payments',
+        '/scanner',
+        '/label-printer',
+        '/reports',
+        '/admin/labels',
+        '/admin/staff',
+        '/suppliers',
+        '/outside-labour',
+        '/expenses',
+        '/attendance',
+        '/admin/tasks',
+        '/admin/import-contacts',
+        '/admin/settings',
+      ]) {
+        router.go(path);
+        await tester.pumpAndSettle();
+        final room = find.byType(PlusRoom);
+        expect(room, findsOneWidget, reason: path);
+        expect(
+          tester.widget<PlusRoom>(room).room,
+          greaterThan(0),
+          reason: path,
+        );
+        expect(
+          tester.getRect(room).bottom,
+          moreOrLessEquals(
+            tester.getRect(find.byKey(const Key('nav-bar'))).top,
+          ),
+          reason: path,
+        );
+      }
+      router.go('/service/s1');
+      await tester.pumpAndSettle();
+      expect(tester.widget<PlusRoom>(find.byType(PlusRoom)).room, 0);
+    });
+
+    testWidgets("the owner's Tasks page has one Add: the +, above the bar, "
+        'and it opens a new task', (tester) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      router.go('/admin/tasks');
+      await tester.pumpAndSettle();
+      final add = find.byKey(const Key('tasks-new'));
+      expect(add, findsOneWidget);
+      // The page's own Add task, which stood over the + and the last job's
+      // Done, is gone.
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.byKey(const Key('home-actions')), findsNothing);
+      expect(
+        tester.getRect(add).bottom,
+        lessThan(tester.getRect(find.byKey(const Key('nav-bar'))).top),
+      );
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('task-title')), findsOneWidget);
+    });
+
+    testWidgets("a staff member's My Tasks keeps the + menu: staff add no "
+        'tasks', (tester) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.staff);
+      final router = await pumpApp(tester, auth);
+      router.go('/tasks');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tasks-new')), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.byKey(const Key('home-actions')), findsOneWidget);
     });
 
     testWidgets('scrolling down slides the bar away and the button off the '

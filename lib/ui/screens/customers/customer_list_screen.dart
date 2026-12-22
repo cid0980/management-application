@@ -19,6 +19,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/loading.dart';
 import '../../shell/shell_plus_scope.dart';
 import '../../widgets/contact_buttons.dart';
+import '../../shell/plus_room.dart';
 
 /// EVERYONE THE SHOP HAS SERVED
 ///
@@ -66,7 +67,10 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                 : rows.isEmpty
                 ? _NoMatch(query: _query)
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                    padding: PlusRoom.under(
+                      context,
+                      const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                    ),
                     itemCount: rows.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (_, i) => rise(
