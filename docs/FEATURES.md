@@ -212,6 +212,13 @@ and dates.
 - **Tasks:** the owner gives a task, and staff see only their own.
 - **Ratings:** a customer rates a repair on this phone or from a link. Each
   rating counts for the technician who did the job.
+- **My day card (top of More, 22 Dec):** staff see a punch row (the same
+  punch as Home: "In since 10:04", how late, time worked, Punch in or out),
+  then today's repairs done, phones sold and their rating. The owner sees who
+  is in now ("2 of 3 in", a letter for each person, green when in), which
+  opens Attendance. Tapping the name opens **My profile**: shop, role, the
+  shop's language, payslips, Logout and Delete my account (also still on
+  More). Staff reward balance shows as a fourth figure once rewards are built.
 
 ### Labels and scanning
 
@@ -387,6 +394,7 @@ These follow the boards the owner picked on 17 December.
 | 15 Dec | Green and white look starts, NIIMBOT printer |
 | 16–17 Dec | Laptop check, dead phones, several drafts, repeat repair, outside labour page, calculator, month calendar, wallet and discount at hand-over |
 | 19 Dec | Green and white on every page, full-screen scan camera, search on Home, Buy phone polish |
+| 22 Dec | My day card on More, My profile page |
 
 Every change, with its date: `git log`.
 

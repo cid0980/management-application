@@ -10686,4 +10686,51 @@ class AppLocalizationsHi extends AppLocalizations {
   String salCutEarly(int min) {
     return '$min मिनट पहले';
   }
+
+  @override
+  String get myDayRepairsDone => 'पूरी हुई रिपेयर';
+
+  @override
+  String get myDayPhonesSold => 'बिके फ़ोन';
+
+  @override
+  String get myDayRating => 'रेटिंग';
+
+  @override
+  String get myDayWhoIsIn => 'अभी कौन है';
+
+  @override
+  String myDayInCount(int inNow, int total) {
+    return '$total में से $inNow अंदर';
+  }
+
+  @override
+  String get myDayNoStaff => 'अभी कोई स्टाफ़ नहीं जोड़ा गया';
+
+  @override
+  String get myDayOpenProfile => 'मेरी प्रोफ़ाइल खोलें';
+
+  @override
+  String get profileTitle => 'मेरी प्रोफ़ाइल';
+
+  @override
+  String get profileShop => 'दुकान';
+
+  @override
+  String get profileRole => 'भूमिका';
+
+  @override
+  String get profileAccount => 'खाता';
+
+  @override
+  String get profilePayslips => 'पे-स्लिप';
+
+  @override
+  String get profilePayslipsStaff => 'आपका महीना, वेतन और पे-स्लिप';
+
+  @override
+  String get profilePayslipsOwner => 'सबका महीना और पे-स्लिप';
+
+  @override
+  String get profileLanguageShop => 'पूरी दुकान के लिए मालिक ने चुनी';
 }

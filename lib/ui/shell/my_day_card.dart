@@ -1,0 +1,441 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:solar_icons/solar_icons.dart';
+
+import '../../app/auth_state.dart';
+import '../../app/nav.dart';
+import '../../data/attendance/attendance_repository.dart';
+import '../../data/rating_repository.dart';
+import '../../data/sales_repository.dart';
+import '../../data/service_repository.dart';
+import '../../domain/common/initials.dart';
+import '../../domain/dashboard/my_day.dart';
+import '../../domain/shops/membership.dart';
+import '../../l10n/l10n.dart';
+import '../screens/attendance/attendance_screens.dart';
+import '../theme/forest.dart';
+import '../theme/green_white.dart';
+
+/// THE MY DAY CARD AT THE TOP OF MORE (owner, 2026-12-22)
+///
+/// One card, read top to bottom: who you are, then where your day stands,
+/// then what it has come to.
+///
+/// - **Everybody:** the photo letter, name, shop and role. Tapping that part
+///   opens the profile page.
+/// - **Staff:** the punch row (the same punch as Home's card) with "In since
+///   10:04" and how late, then today's repairs done, phones sold and their
+///   rating, as a row of small figures.
+/// - **The owner:** who is in now ("2 of 3 in") with each person's letter,
+///   green when in. Tapping it opens Attendance. No money here: Home has it.
+class MyDayCard extends StatelessWidget {
+  const MyDayCard({super.key});
+
+  /// A fourth figure for staff, once staff rewards exist: what they have to
+  /// collect ("₹350", "To collect"). Null shows nothing. Set by the rewards
+  /// work; the card asks it with the person's account id.
+  static ({String value, String label})? Function(
+    BuildContext context,
+    String uid,
+  )?
+  rewardOf;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthState>();
+    final user = auth.user;
+    final l10n = context.l10n;
+    final attendance = attendanceOf(context);
+    final header = InkWell(
+      key: const Key('my-day-open-profile'),
+      onTap: user == null ? null : () => openPage(context, kProfilePath),
+      child: Semantics(
+        button: true,
+        label: l10n.myDayOpenProfile,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: GreenWhite.green,
+                foregroundColor: GreenWhite.onGreen,
+                child: Text(
+                  user?.initials ?? '?',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user?.label ?? l10n.signedOut,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: Forest.ink900,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        if (auth.shopName != null) auth.shopName!,
+                        // In the shop's language, not "admin" (#43).
+                        if (user != null)
+                          user.isAdmin ? l10n.roleAdmin : l10n.roleStaff,
+                      ].where((p) => p.isNotEmpty).join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: GreenWhite.inkMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                SolarIconsOutline.altArrowRight,
+                size: 20,
+                color: GreenWhite.inkMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    const line = Divider(height: 1, thickness: 1, color: GreenWhite.line);
+    return Card(
+      key: const Key('my-day-card'),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          if (user != null && !user.isAdmin) ...[
+            if (attendance != null) ...[
+              line,
+              const PunchCard(inline: true),
+            ],
+            line,
+            _StaffFigures(uid: user.uid),
+          ],
+          if (user != null && user.isAdmin && attendance != null) ...[
+            line,
+            _WhoIsIn(repo: attendance, myUid: user.uid),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+T? _maybe<T>(BuildContext context) {
+  try {
+    return Provider.of<T>(context);
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
+/// Today's repairs done, phones sold and the rating, side by side.
+class _StaffFigures extends StatefulWidget {
+  const _StaffFigures({required this.uid});
+
+  final String uid;
+
+  @override
+  State<_StaffFigures> createState() => _StaffFiguresState();
+}
+
+class _StaffFiguresState extends State<_StaffFigures> {
+  @override
+  void initState() {
+    super.initState();
+    // Ratings are read when somebody first asks for them.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        context.read<RatingRepository>().load();
+      } on ProviderNotFoundException {
+        // No ratings in this build: the figure shows a dash.
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final now = DateTime.now();
+    final orders = _maybe<ServiceRepository>(context)?.orders ?? const [];
+    final sales = _maybe<SalesRepository>(context)?.sales ?? const [];
+    final ratings = _maybe<RatingRepository>(context)?.ratings ?? const [];
+    final rating = ratingOf(ratings, orders, widget.uid);
+    final reward = MyDayCard.rewardOf?.call(context, widget.uid);
+    final cells = <Widget>[
+      _Figure(
+        key: const Key('my-day-repairs'),
+        value: '${repairsDoneToday(orders, widget.uid, now: now)}',
+        label: l10n.myDayRepairsDone,
+      ),
+      _Figure(
+        key: const Key('my-day-phones'),
+        value: '${phonesSoldToday(sales, widget.uid, now: now)}',
+        label: l10n.myDayPhonesSold,
+      ),
+      _Figure(
+        key: const Key('my-day-rating'),
+        value: rating.average == null
+            ? '–'
+            : rating.average!.toStringAsFixed(1),
+        star: rating.average != null,
+        label: l10n.myDayRating,
+      ),
+      if (reward != null)
+        _Figure(
+          key: const Key('my-day-reward'),
+          value: reward.value,
+          label: reward.label,
+        ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            for (final (i, c) in cells.indexed) ...[
+              if (i > 0)
+                const VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: GreenWhite.line,
+                ),
+              Expanded(child: c),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One figure: the number large, what it is small under it.
+class _Figure extends StatelessWidget {
+  const _Figure({
+    super.key,
+    required this.value,
+    required this.label,
+    this.star = false,
+  });
+
+  final String value;
+  final String label;
+
+  /// A gold star after the number, for the rating.
+  final bool star;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Forest.ink900,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (star) ...[
+                const SizedBox(width: 3),
+                const Icon(
+                  SolarIconsBold.star,
+                  size: 16,
+                  color: Forest.amber,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: const TextStyle(fontSize: 12, color: GreenWhite.inkMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The owner's row: how many are in, each person's letter, to Attendance.
+class _WhoIsIn extends StatelessWidget {
+  const _WhoIsIn({required this.repo, required this.myUid});
+
+  final AttendanceRepository repo;
+  final String myUid;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ShopMembers(
+      builder: (members) {
+        final others = [
+          for (final m in members)
+            if (m.uid != myUid) m,
+        ];
+        final byUid = {for (final m in others) m.uid: m};
+        final split = whoIsIn(
+          others.map((m) => m.uid),
+          repo.punches,
+          now: DateTime.now(),
+        );
+        final ordered = [
+          for (final u in split.inNow) (byUid[u]!, true),
+          for (final u in split.out) (byUid[u]!, false),
+        ];
+        return InkWell(
+          key: const Key('my-day-who-is-in'),
+          onTap: () => openPage(context, '/attendance'),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.myDayWhoIsIn,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: GreenWhite.inkMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        others.isEmpty
+                            ? l10n.myDayNoStaff
+                            : l10n.myDayInCount(
+                                split.inNow.length,
+                                others.length,
+                              ),
+                        key: const Key('my-day-in-count'),
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: Forest.ink900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (ordered.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  _Faces(people: ordered),
+                ],
+                const SizedBox(width: 8),
+                const Icon(
+                  SolarIconsOutline.altArrowRight,
+                  size: 20,
+                  color: GreenWhite.inkMuted,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Each person's letter in a small circle, overlapping: green when in,
+/// grey when not. Five at most, then "+2".
+class _Faces extends StatelessWidget {
+  const _Faces({required this.people});
+
+  final List<(ShopMember, bool)> people;
+
+  static const double _size = 32;
+  static const double _step = 22;
+  static const int _most = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = people.take(_most).toList();
+    final more = people.length - shown.length;
+    final count = shown.length + (more > 0 ? 1 : 0);
+    Widget dot({
+      required String text,
+      required Color bg,
+      required Color ink,
+      Key? key,
+    }) => Container(
+      key: key,
+      width: _size,
+      height: _size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bg,
+        shape: BoxShape.circle,
+        border: Border.all(color: GreenWhite.surface, width: 2),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: ink,
+        ),
+      ),
+    );
+    return SizedBox(
+      width: _size + _step * (count - 1),
+      height: _size,
+      child: Stack(
+        children: [
+          // Drawn last-first so the first face sits on top.
+          for (var i = count - 1; i >= 0; i--)
+            Positioned(
+              left: _step * i,
+              child: i < shown.length
+                  ? dot(
+                      key: Key(
+                        'my-day-face-${shown[i].$1.uid}-'
+                        '${shown[i].$2 ? 'in' : 'out'}',
+                      ),
+                      text: initialsOf(shown[i].$1.label),
+                      bg: shown[i].$2
+                          ? GreenWhite.green
+                          : GreenWhite.surfaceMuted,
+                      ink: shown[i].$2
+                          ? GreenWhite.onGreen
+                          : GreenWhite.inkMuted,
+                    )
+                  : dot(
+                      text: '+$more',
+                      bg: GreenWhite.soft,
+                      ink: GreenWhite.greenInk,
+                    ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -3037,5 +3037,20 @@
   "salMinuteCutLine": "தாமதம், முன்பே கிளம்பியது ({min} நிமி)",
   "salMinuteRate": "நிமிடத்திற்கு {amount}",
   "salCutLate": "{min} நிமி தாமதம்",
-  "salCutEarly": "{min} நிமி முன்பே"
+  "salCutEarly": "{min} நிமி முன்பே",
+  "myDayRepairsDone": "முடிந்த ரிப்பேர்",
+  "myDayPhonesSold": "விற்ற போன்கள்",
+  "myDayRating": "மதிப்பீடு",
+  "myDayWhoIsIn": "இப்போது உள்ளவர்கள்",
+  "myDayInCount": "{total} பேரில் {inNow} பேர் உள்ளனர்",
+  "myDayNoStaff": "இன்னும் ஊழியர்கள் சேர்க்கப்படவில்லை",
+  "myDayOpenProfile": "என் சுயவிவரத்தைத் திற",
+  "profileTitle": "என் சுயவிவரம்",
+  "profileShop": "கடை",
+  "profileRole": "பணி",
+  "profileAccount": "கணக்கு",
+  "profilePayslips": "சம்பளச் சீட்டுகள்",
+  "profilePayslipsStaff": "உங்கள் மாதம், சம்பளம், சம்பளச் சீட்டுகள்",
+  "profilePayslipsOwner": "எல்லோரின் மாதமும் சம்பளச் சீட்டுகளும்",
+  "profileLanguageShop": "முழு கடைக்கும் உரிமையாளர் அமைத்தது"
 }

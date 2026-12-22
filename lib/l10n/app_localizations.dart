@@ -18368,6 +18368,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'left early {min} min'**
   String salCutEarly(int min);
+
+  /// My day card: repairs this person finished today
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs done'**
+  String get myDayRepairsDone;
+
+  /// My day card: phones this person sold today
+  ///
+  /// In en, this message translates to:
+  /// **'Phones sold'**
+  String get myDayPhonesSold;
+
+  /// My day card: this person's customer rating
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get myDayRating;
+
+  /// My day card, owner: heading over who is in
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s in now'**
+  String get myDayWhoIsIn;
+
+  /// My day card, owner: how many of the staff are in
+  ///
+  /// In en, this message translates to:
+  /// **'{inNow} of {total} in'**
+  String myDayInCount(int inNow, int total);
+
+  /// My day card, owner: the shop has nobody else
+  ///
+  /// In en, this message translates to:
+  /// **'No staff added yet'**
+  String get myDayNoStaff;
+
+  /// My day card: what tapping it does
+  ///
+  /// In en, this message translates to:
+  /// **'Open my profile'**
+  String get myDayOpenProfile;
+
+  /// Profile page title
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get profileTitle;
+
+  /// Profile page: the shop row
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get profileShop;
+
+  /// Profile page: owner or staff
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get profileRole;
+
+  /// Profile page: heading over sign out and delete
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get profileAccount;
+
+  /// Profile page: the payslips row
+  ///
+  /// In en, this message translates to:
+  /// **'Payslips'**
+  String get profilePayslips;
+
+  /// Profile page, staff: what the payslips row opens
+  ///
+  /// In en, this message translates to:
+  /// **'Your month, pay and payslips'**
+  String get profilePayslipsStaff;
+
+  /// Profile page, owner: what the payslips row opens
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody\'s month and payslips'**
+  String get profilePayslipsOwner;
+
+  /// Profile page, staff: why the language cannot be changed here
+  ///
+  /// In en, this message translates to:
+  /// **'Set for the whole shop by the owner'**
+  String get profileLanguageShop;
 }
 
 class _AppLocalizationsDelegate

@@ -10859,4 +10859,51 @@ class AppLocalizationsTa extends AppLocalizations {
   String salCutEarly(int min) {
     return '$min நிமி முன்பே';
   }
+
+  @override
+  String get myDayRepairsDone => 'முடிந்த ரிப்பேர்';
+
+  @override
+  String get myDayPhonesSold => 'விற்ற போன்கள்';
+
+  @override
+  String get myDayRating => 'மதிப்பீடு';
+
+  @override
+  String get myDayWhoIsIn => 'இப்போது உள்ளவர்கள்';
+
+  @override
+  String myDayInCount(int inNow, int total) {
+    return '$total பேரில் $inNow பேர் உள்ளனர்';
+  }
+
+  @override
+  String get myDayNoStaff => 'இன்னும் ஊழியர்கள் சேர்க்கப்படவில்லை';
+
+  @override
+  String get myDayOpenProfile => 'என் சுயவிவரத்தைத் திற';
+
+  @override
+  String get profileTitle => 'என் சுயவிவரம்';
+
+  @override
+  String get profileShop => 'கடை';
+
+  @override
+  String get profileRole => 'பணி';
+
+  @override
+  String get profileAccount => 'கணக்கு';
+
+  @override
+  String get profilePayslips => 'சம்பளச் சீட்டுகள்';
+
+  @override
+  String get profilePayslipsStaff => 'உங்கள் மாதம், சம்பளம், சம்பளச் சீட்டுகள்';
+
+  @override
+  String get profilePayslipsOwner => 'எல்லோரின் மாதமும் சம்பளச் சீட்டுகளும்';
+
+  @override
+  String get profileLanguageShop => 'முழு கடைக்கும் உரிமையாளர் அமைத்தது';
 }

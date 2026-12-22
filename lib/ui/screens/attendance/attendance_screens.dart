@@ -76,7 +76,12 @@ String _reasonText(BuildContext context, RequestReason r) => switch (r) {
 /// Your own day: in since when, and one big button. Shown only when the
 /// shop has attendance switched on.
 class PunchCard extends StatefulWidget {
-  const PunchCard({super.key});
+  const PunchCard({super.key, this.inline = false});
+
+  /// Drawn as one row inside another card (the My day card on More), with
+  /// no heading, border or "Forgot to punch?" row: Home keeps those. The
+  /// punch itself is this same one, so it works the same from both places.
+  final bool inline;
 
   @override
   State<PunchCard> createState() => _PunchCardState();
@@ -417,6 +422,7 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.inline) return _inline(context);
     final card = _card(context);
     if (card is SizedBox) return card;
     // Home's first block, under its own heading (owner's call, 2026-12-07).
@@ -643,6 +649,180 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             ),
           ),
         ],
+      ),
+    );
+  }
+  /// THE PUNCH ROW INSIDE THE MY DAY CARD
+  ///
+  /// The same day and the same button as the card on Home, laid out as one
+  /// row: a round state mark, what the day is ("In since 10:04"), how late
+  /// and how long under it, and the punch pill on the right.
+  Widget _inline(BuildContext context) {
+    final repo = attendanceOf(context);
+    final me = context.watch<AuthState>().user;
+    if (repo == null || me == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    Widget row({
+      required IconData icon,
+      required Color bg,
+      required Color ink,
+      required String title,
+      List<Widget> under = const [],
+      Widget? trailing,
+      Key? key,
+    }) => Padding(
+      key: key,
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+            child: Icon(icon, size: 18, color: ink),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Forest.ink900,
+                  ),
+                ),
+                ...under,
+              ],
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 10), trailing],
+        ],
+      ),
+    );
+    if (repo.loading) {
+      return row(
+        key: const Key('my-day-punch-loading'),
+        icon: SolarIconsOutline.clockCircle,
+        bg: context.look.track,
+        ink: context.look.accentInk,
+        title: l10n.attLoadingDay,
+      );
+    }
+    final gaps = _gaps(repo);
+    if (gaps.isNotEmpty) {
+      return row(
+        key: const Key('my-day-punch-not-ready'),
+        icon: SolarIconsOutline.infoCircle,
+        bg: context.look.track,
+        ink: context.look.accentInk,
+        title: l10n.punchNotReadyTitle,
+        under: [
+          const SizedBox(height: 2),
+          Text(
+            context.read<AuthState>().isAdmin
+                ? l10n.punchOpenSetup
+                : l10n.punchAskOwner,
+            style: const TextStyle(fontSize: 13, color: Forest.ink600),
+          ),
+        ],
+      );
+    }
+    final now = DateTime.now();
+    final mine = repo.punches.where((p) => p.uid == me.uid && !p.voided);
+    final today = mine.where((p) => isSameDay(p.at.toLocal(), now)).toList()
+      ..sort((a, b) => a.at.compareTo(b.at));
+    final inNow = isInNow(mine, now);
+    // The same words as Home's card.
+    final status = today.isEmpty
+        ? l10n.attNotInYet
+        : inNow
+        ? l10n.attInSince(formatTime12(today.last.at.toLocal()))
+        : l10n.attOutAt(formatTime12(today.last.at.toLocal()));
+    // Late by the person's own hours, as on the owner's Attendance list.
+    final day = workDays(
+      today,
+      rulesForPerson(repo.rules, _salaryOrNull(context)?.rates[me.uid]),
+      now: now,
+    ).firstOrNull;
+    final lateMin = (day?.late ?? false) ? day!.lateByMin : 0;
+    final pending = repo.requests.where((r) => r.uid == me.uid && r.pending);
+    final waiting = pending.isNotEmpty && !inNow;
+    final (IconData icon, Color bg, Color ink) = inNow
+        ? (SolarIconsOutline.userCheckRounded, Forest.readyBg, Forest.readyInk)
+        : waiting
+        ? (SolarIconsOutline.clockCircle, Forest.dueBg, Forest.dueInk)
+        : today.isNotEmpty
+        ? (
+            SolarIconsOutline.checkCircle,
+            context.look.track,
+            context.look.accentInk,
+          )
+        : (
+            SolarIconsOutline.clockCircle,
+            context.look.track,
+            context.look.accentInk,
+          );
+    return row(
+      key: const Key('my-day-punch'),
+      icon: icon,
+      bg: bg,
+      ink: ink,
+      title: status,
+      under: [
+        if (lateMin > 0 || today.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (lateMin > 0) ...[
+                Text(
+                  l10n.attLateBy(lateMin),
+                  key: const Key('my-day-late'),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Forest.lateInk,
+                  ),
+                ),
+                if (today.isNotEmpty)
+                  const Text(
+                    ' · ',
+                    style: TextStyle(fontSize: 13, color: Forest.ink400),
+                  ),
+              ],
+              if (today.isNotEmpty)
+                _WorkedClock(punches: today, running: inNow),
+            ],
+          ),
+        ],
+        if (pending.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            l10n.attWaitingOwner(pending.length),
+            style: const TextStyle(fontSize: 13, color: Forest.dueInk),
+          ),
+        ],
+      ],
+      trailing: BusyButton(
+        key: const Key('my-day-punch-button'),
+        style: FilledButton.styleFrom(
+          // In: the shop's green. Out: a quiet pill, so the two read apart.
+          backgroundColor: inNow ? context.look.track : context.look.brand,
+          foregroundColor: inNow ? Forest.ink900 : context.look.onBrand,
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          shape: const StadiumBorder(),
+        ),
+        busy: _busy,
+        busyLabel: _stage == PunchStage.saving
+            ? l10n.busySavingPunch
+            : l10n.busyFindingLocation,
+        onPressed: () => _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
+        label: inNow ? l10n.attPunchOut : l10n.attPunchIn,
       ),
     );
   }
@@ -898,8 +1078,8 @@ class _RequestSheetState extends State<_RequestSheet> {
 }
 
 /// The shop's people, from the members list (or just me without it).
-class _Members extends StatelessWidget {
-  const _Members({required this.builder});
+class ShopMembers extends StatelessWidget {
+  const ShopMembers({super.key, required this.builder});
 
   final Widget Function(List<ShopMember> members) builder;
 
@@ -966,7 +1146,7 @@ class AttendanceScreen extends StatelessWidget {
     // Each person's own hours decide "late by" (their pay holds them).
     final salary = _PunchCardState._salaryOrNull(context, watch: true);
     salary?.load();
-    return _Members(
+    return ShopMembers(
       builder: (members) => ListView(
         padding: PlusRoom.under(context, const EdgeInsets.all(16)),
         children: riseEach([

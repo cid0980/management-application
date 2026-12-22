@@ -3037,5 +3037,20 @@
   "salMinuteCutLine": "देरी और जल्दी जाना ({min} मिनट)",
   "salMinuteRate": "{amount} प्रति मिनट",
   "salCutLate": "{min} मिनट देर",
-  "salCutEarly": "{min} मिनट पहले"
+  "salCutEarly": "{min} मिनट पहले",
+  "myDayRepairsDone": "पूरी हुई रिपेयर",
+  "myDayPhonesSold": "बिके फ़ोन",
+  "myDayRating": "रेटिंग",
+  "myDayWhoIsIn": "अभी कौन है",
+  "myDayInCount": "{total} में से {inNow} अंदर",
+  "myDayNoStaff": "अभी कोई स्टाफ़ नहीं जोड़ा गया",
+  "myDayOpenProfile": "मेरी प्रोफ़ाइल खोलें",
+  "profileTitle": "मेरी प्रोफ़ाइल",
+  "profileShop": "दुकान",
+  "profileRole": "भूमिका",
+  "profileAccount": "खाता",
+  "profilePayslips": "पे-स्लिप",
+  "profilePayslipsStaff": "आपका महीना, वेतन और पे-स्लिप",
+  "profilePayslipsOwner": "सबका महीना और पे-स्लिप",
+  "profileLanguageShop": "पूरी दुकान के लिए मालिक ने चुनी"
 }

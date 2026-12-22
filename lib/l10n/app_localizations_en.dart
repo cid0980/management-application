@@ -10927,4 +10927,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String salCutEarly(int min) {
     return 'left early $min min';
   }
+
+  @override
+  String get myDayRepairsDone => 'Repairs done';
+
+  @override
+  String get myDayPhonesSold => 'Phones sold';
+
+  @override
+  String get myDayRating => 'Rating';
+
+  @override
+  String get myDayWhoIsIn => 'Who\'s in now';
+
+  @override
+  String myDayInCount(int inNow, int total) {
+    return '$inNow of $total in';
+  }
+
+  @override
+  String get myDayNoStaff => 'No staff added yet';
+
+  @override
+  String get myDayOpenProfile => 'Open my profile';
+
+  @override
+  String get profileTitle => 'My profile';
+
+  @override
+  String get profileShop => 'Shop';
+
+  @override
+  String get profileRole => 'Role';
+
+  @override
+  String get profileAccount => 'Account';
+
+  @override
+  String get profilePayslips => 'Payslips';
+
+  @override
+  String get profilePayslipsStaff => 'Your month, pay and payslips';
+
+  @override
+  String get profilePayslipsOwner => 'Everybody\'s month and payslips';
+
+  @override
+  String get profileLanguageShop => 'Set for the whole shop by the owner';
 }
