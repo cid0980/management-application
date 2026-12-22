@@ -416,6 +416,9 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
         cardChargePct: cardChargePct,
       );
       final paid = roundMoney(sale.total - check.remaining);
+      final months = sale
+          .copyWith(collections: [...sale.collections, collected])
+          .moneyMonths;
       return (
         check,
         <String, Object?>{
@@ -429,9 +432,8 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
           // method so the day it came in can be counted.
           'collections': FieldValue.arrayUnion([collected.toMap()]),
           // So Reports for this month finds the bill, whenever it was made.
-          kMoneyMonths: sale
-              .copyWith(collections: [...sale.collections, collected])
-              .moneyMonths,
+          // Added on offline: another phone's month is kept (B-10).
+          kMoneyMonths: offline ? FieldValue.arrayUnion(months) : months,
           'updatedAt': now.toIso8601String(),
         },
       );
@@ -635,14 +637,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
   /// internet from its own copy. A bill never saved before is in neither
   /// (B-19).
   Future<Sale?> _known(String id) async {
-    if (!ShopOnline.isOffline) {
-      try {
-        return await _stored(id);
-      } catch (e) {
-        if (!isOfflineError(e)) rethrow;
-      }
-    }
-    final data = await cachedData(scope.sales.doc(id));
+    final data = await storedData(scope.sales.doc(id));
     return data == null ? null : Sale.fromMap(id, data);
   }
 

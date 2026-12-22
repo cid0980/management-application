@@ -113,7 +113,7 @@ Future<Harness> pumpRouted(WidgetTester tester, String location) async {
       ),
       LabelTargetKind.service: LabelTargetBinding(
         snapshot: service.labelSnapshot,
-        attach: (_, _) async {},
+        attach: (_, _) async => null,
       ),
     },
   );

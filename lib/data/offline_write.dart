@@ -14,6 +14,9 @@
 /// - A list that only grew (a payment, a history line, a part) is written as
 ///   "add these" ([FieldValue.arrayUnion]), not as the whole list. Two
 ///   phones each adding a payment both keep theirs.
+/// - An amount kept on the record that payments change (what is owed, what
+///   was paid: [kRunningAmounts]) is written as the difference
+///   ([FieldValue.increment]), so two part payments both come off it.
 /// - Anything else is one field at a time, and the later change wins, as it
 ///   does today for a form saved on two phones.
 ///
@@ -30,6 +33,8 @@ library;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../domain/common/money.dart';
+import '../domain/common/money_months.dart';
 import 'firestore_errors.dart';
 
 /// Whether the phone can reach the shop's data right now, as the shop's
@@ -102,9 +107,29 @@ Future<Map<String, dynamic>?> cachedData(
   }
 }
 
+/// The record as stored: from the server, or when it cannot be reached from
+/// this phone's own copy. Null when it is in neither, which offline is a
+/// record not saved before.
+Future<Map<String, dynamic>?> storedData(
+  DocumentReference<Map<String, dynamic>> ref,
+) async {
+  if (ShopOnline.isOffline) return cachedData(ref);
+  try {
+    final snap = await ref.get();
+    return snap.exists ? snap.data() : null;
+  } catch (e) {
+    if (!isOfflineError(e)) rethrow;
+    return cachedData(ref);
+  }
+}
+
 /// [updates] as written without internet: a list that only had items added
 /// to the end becomes "add these items", so another phone's additions made
 /// meanwhile are kept. A list that lost or changed an item is written whole.
+///
+/// A list the record did not have yet is "add these" too (an old repair's
+/// first payment line, B-11), and so are the months its money moved in,
+/// wherever a new one sorts. A running amount is sent as its change (B-10).
 ///
 /// Dotted keys (`checklist.screen`) are field paths and left as they are.
 Map<String, Object?> offlineUpdates(
@@ -115,10 +140,25 @@ Map<String, Object?> offlineUpdates(
   for (final entry in updates.entries) {
     final now = entry.value;
     final was = entry.key.contains('.') ? null : before[entry.key];
-    if (now is List && was is List && now.length > was.length) {
-      final grownOnly = _prefix(was, now);
-      if (grownOnly) {
-        out[entry.key] = FieldValue.arrayUnion(now.sublist(was.length));
+    if (kRunningAmounts.contains(entry.key) && now is num && was is num) {
+      final change = roundMoney(now - was);
+      if (change != 0) out[entry.key] = FieldValue.increment(change);
+      continue;
+    }
+    if (now is List && (was == null || was is List)) {
+      final before = was is List ? was : const [];
+      final added = entry.key == kMoneyMonths
+          ? (before.every(now.contains)
+                ? [
+                    for (final m in now)
+                      if (!before.contains(m)) m,
+                  ]
+                : null)
+          : (now.length > before.length && _prefix(before, now)
+                ? now.sublist(before.length)
+                : null);
+      if (added != null) {
+        if (added.isNotEmpty) out[entry.key] = FieldValue.arrayUnion(added);
         continue;
       }
     }
@@ -126,6 +166,15 @@ Map<String, Object?> offlineUpdates(
   }
   return out;
 }
+
+/// The amounts on a record that each payment moves.
+const kRunningAmounts = {
+  'owedToSeller',
+  'paid',
+  'due',
+  'balanceDue',
+  'advancePaid',
+};
 
 bool _prefix(List was, List now) {
   for (var i = 0; i < was.length; i++) {

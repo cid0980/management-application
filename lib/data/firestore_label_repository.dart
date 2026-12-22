@@ -166,10 +166,13 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
   ) async {
     final local = forRecord(kind, recordId);
     if (local != null) return local;
-    final found = await scope.labelRegistry
+    final asked = scope.labelRegistry
         .where('recordId', isEqualTo: recordId)
-        .limit(5)
-        .get();
+        .limit(5);
+    final found = await onlineOrOffline(
+      online: asked.get,
+      offline: () => asked.get(const GetOptions(source: Source.cache)),
+    );
     for (final doc in found.docs) {
       final entry = LabelEntry.fromMap(doc.data());
       if (entry.kind == kind) {
@@ -180,8 +183,20 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
     return null;
   }
 
+  /// Labels being given right now, by record: Print pressed twice is one
+  /// label (B-23).
+  final Map<String, Future<LabelAssignment>> _assigning = {};
+
   @override
-  Future<LabelAssignment> assign(LabelTargetKind kind, String recordId) async {
+  Future<LabelAssignment> assign(LabelTargetKind kind, String recordId) {
+    final key = '${kind.name}/$recordId';
+    return _assigning[key] ??= _assign(
+      kind,
+      recordId,
+    ).whenComplete(() => _assigning.remove(key));
+  }
+
+  Future<LabelAssignment> _assign(LabelTargetKind kind, String recordId) async {
     final existing = await _forRecordOnServer(kind, recordId);
     // Two stickers for one record resolve to the same place today and to
     // different places the moment one of them is reprinted.
@@ -219,7 +234,27 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
     // that was not filed, because a sticker about to come out of a printer
     // with a number nothing knows about is the one outcome worth stopping
     // for.
-    await binding.attach(recordId, number);
+    final carries = await binding.attach(recordId, number);
+    if (carries is int && carries != number) {
+      // Labelled before, with a label this phone had not found. That one
+      // stands, and nothing is filed under the new number.
+      LabelEntry? old;
+      try {
+        old = await fetch(carries);
+      } catch (e) {
+        if (!isOfflineError(e)) rethrow;
+      }
+      return LabelAssignment.alreadyLabelled(
+        old ??
+            LabelEntry(
+              number: carries,
+              kind: kind,
+              recordId: recordId,
+              snapshot: entry.snapshot,
+              printedAt: entry.printedAt,
+            ),
+      );
+    }
     await localWrite(scope.labelRegistry.doc('$number').set(entry.toMap()));
     return LabelAssignment.assigned(entry);
   }
@@ -262,12 +297,22 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
 
   /// Takes the lowest kept number, written off the list before it is used so
   /// it can never be given twice. Null when none is kept.
-  Future<int?> _takeReserved() async {
+  Future<int?> _takeReserved() => _oneAtATime(() async {
     final kept = [...await _reserved()]..sort();
     if (kept.isEmpty) return null;
     final number = kept.removeAt(0);
     await _keepReserved(kept);
     return number;
+  });
+
+  /// The kept numbers are read and written back by one step at a time, or
+  /// two labels could be given the same number (B-23).
+  Future<void> _reserveTurn = Future.value();
+
+  Future<T> _oneAtATime<T>(Future<T> Function() step) {
+    final mine = _reserveTurn.then((_) => step());
+    _reserveTurn = mine.then<void>((_) {}, onError: (_) {});
+    return mine;
   }
 
   bool _toppingUp = false;
@@ -283,10 +328,13 @@ class FirestoreLabelStore extends ChangeNotifier implements LabelRepository {
       if (kept.length >= kLabelReserve ~/ 2) return;
       final want = kLabelReserve - kept.length;
       final first = await counter.nextBlock('labels', want, start: _floor());
-      await _keepReserved([
-        ...kept,
-        for (var i = 0; i < want; i++) first + i,
-      ]);
+      // Read again: some may have been used while the server answered.
+      await _oneAtATime(
+        () async => _keepReserved([
+          ...await _reserved(),
+          for (var i = 0; i < want; i++) first + i,
+        ]),
+      );
     } catch (_) {
       // Offline or refused: tried again after the next label.
     } finally {

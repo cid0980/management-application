@@ -131,11 +131,11 @@ class DemoStores {
         ),
         LabelTargetKind.service: LabelTargetBinding(
           snapshot: service.labelSnapshot,
-          attach: (_, _) async {},
+          attach: (_, _) async => null,
         ),
         LabelTargetKind.sale: LabelTargetBinding(
           snapshot: sales.labelSnapshot,
-          attach: (_, _) async {},
+          attach: (_, _) async => null,
         ),
         LabelTargetKind.product: LabelTargetBinding(
           snapshot: products.labelSnapshot,

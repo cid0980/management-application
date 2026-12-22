@@ -291,7 +291,15 @@ class PhotoQueue extends ChangeNotifier {
     try {
       final dir = await _folder();
       if (dir == null) return;
-      for (final photo in List.of(_waiting)) {
+      // The ones that failed least first, then the oldest: a photo that can
+      // never go does not hold up the ones behind it (B-22).
+      final round = List.of(_waiting)
+        ..sort(
+          (a, b) => a.tries != b.tries
+              ? a.tries.compareTo(b.tries)
+              : a.id.compareTo(b.id),
+        );
+      for (final photo in round) {
         if (photo.shopId != shop || _shopId != shop) continue;
         final picture = File('${dir.path}/${photo.id}.jpg');
         if (!await picture.exists()) {
@@ -299,7 +307,14 @@ class PhotoQueue extends ChangeNotifier {
           await _remove(dir, photo.id);
           continue;
         }
-        final bytes = await picture.readAsBytes();
+        final Uint8List bytes;
+        try {
+          bytes = await picture.readAsBytes();
+        } catch (e) {
+          // This picture only; the others can still go.
+          await _writeNote(dir, photo.failed(_plain(e)));
+          continue;
+        }
         var to = photo.uploadedTo;
         if (to.isEmpty) {
           try {

@@ -44,7 +44,8 @@ void main() {
       expect(changed['partsUsed'], ['a', 'c', 'd']);
     });
 
-    test('a list that was not there before is sent whole', () {
+    test('a list that was not there before is sent as items to add, so two '
+        'phones both keep theirs (B-11)', () {
       final out = offlineUpdates(
         {},
         {
@@ -53,9 +54,36 @@ void main() {
           ],
         },
       );
-      expect(out['history'], [
-        {'what': 'x'},
-      ]);
+      expect(
+        out['history'],
+        FieldValue.arrayUnion([
+          {'what': 'x'},
+        ]),
+      );
+    });
+
+    test('what is owed is sent as the change, not the total (B-10)', () {
+      final out = offlineUpdates(
+        {'owedToSeller': 1000, 'paid': 0.1, 'balanceDue': 500},
+        {'owedToSeller': 600, 'paid': 0.3, 'balanceDue': 500},
+      );
+      expect(out['owedToSeller'], FieldValue.increment(-400));
+      expect(out['paid'], FieldValue.increment(0.2));
+      expect(out.containsKey('balanceDue'), isFalse);
+      // Never stored before: there is nothing to add to.
+      expect(offlineUpdates({}, {'balanceDue': 500}), {'balanceDue': 500});
+    });
+
+    test('a new month is added, wherever it sorts', () {
+      final out = offlineUpdates(
+        {
+          'moneyMonths': ['2026-03', '2026-05'],
+        },
+        {
+          'moneyMonths': ['2026-03', '2026-04', '2026-05'],
+        },
+      );
+      expect(out['moneyMonths'], FieldValue.arrayUnion(['2026-04']));
     });
 
     test('dotted keys and plain values are left as they are', () {

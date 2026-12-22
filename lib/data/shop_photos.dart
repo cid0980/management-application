@@ -10,7 +10,6 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'firestore_errors.dart';
 import 'offline_write.dart';
 import 'photo_slots.dart';
 import 'photo_queue.dart';
@@ -382,12 +381,14 @@ class FirebasePhotoUploader implements PhotoUploader {
 
   /// Files where a kept photo went, so every phone that meets its waiting
   /// address shows the uploaded one.
-  Future<void> fileMove(PendingPhoto photo, String to) => localWrite(
-    _db.doc(photoMovePath(shopId, photo.id)).set({
-      'to': to,
-      'at': DateTime.now().toUtc().toIso8601String(),
-    }),
-  );
+  ///
+  /// Waits for the server to have it: the queue then lets go of the kept
+  /// picture, and with it the only way to find the photo (B-22). Too slow is
+  /// a failure; the next try writes the same note again.
+  Future<void> fileMove(PendingPhoto photo, String to) => _db
+      .doc(photoMovePath(shopId, photo.id))
+      .set({'to': to, 'at': DateTime.now().toUtc().toIso8601String()})
+      .timeout(const Duration(seconds: 20));
 
   /// Starts sending this shop's kept photos, now and whenever the phone is
   /// back online.

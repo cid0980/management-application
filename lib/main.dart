@@ -647,21 +647,23 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
     final targets = {
       LabelTargetKind.secondHand: LabelTargetBinding(
         snapshot: _secondHand.labelSnapshot,
-        attach: (id, number) => _secondHand.attachLabel(id, number),
+        attach: (id, number) async =>
+            (await _secondHand.attachLabel(id, number)).labelNumber,
       ),
       LabelTargetKind.service: LabelTargetBinding(
         snapshot: _service.labelSnapshot,
         // Service orders keep no number of their own: the registry is the
         // record of which order a sticker belongs to.
-        attach: (_, _) async {},
+        attach: (_, _) async => null,
       ),
       LabelTargetKind.sale: LabelTargetBinding(
         snapshot: _sales.labelSnapshot,
-        attach: (_, _) async {},
+        attach: (_, _) async => null,
       ),
       LabelTargetKind.product: LabelTargetBinding(
         snapshot: _products.labelSnapshot,
-        attach: (id, number) => _products.attachLabel(id, number),
+        attach: (id, number) async =>
+            (await _products.attachLabel(id, number)).labelNumber,
       ),
     };
     _labels = scope == null

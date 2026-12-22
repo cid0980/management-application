@@ -41,7 +41,11 @@ class LabelTargetBinding {
 
   /// Put the number on the record. Called inside [InMemoryLabelStore.assign],
   /// after the number is minted and before the entry is written.
-  final Future<void> Function(String recordId, int number) attach;
+  ///
+  /// Gives back the number the record carries now, when it keeps one: a
+  /// record labelled before keeps its old number, and the sticker must say
+  /// that one (B-23).
+  final Future<Object?> Function(String recordId, int number) attach;
 }
 
 abstract class LabelRepository extends ChangeNotifier {

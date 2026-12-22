@@ -24,6 +24,7 @@ import '../domain/attendance/salary.dart';
 import '../domain/shops/membership.dart';
 import '../domain/shops/shop.dart';
 import 'firestore_paths.dart';
+import 'offline_write.dart' show NeedsInternet, ShopOnline;
 import '../domain/settings/shop_settings.dart' show ShopSettings;
 
 class ShopResult {
@@ -245,7 +246,11 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
       final updated = shop.copyWith(updatedAt: DateTime.now());
       // Merged, so the owner and createdAt written at creation survive an
       // edit that does not mention them.
-      await _scope(shop.id).shop.set(updated.toMap(), SetOptions(merge: true));
+      await _sent(
+        () => _scope(
+          shop.id,
+        ).shop.set(updated.toMap(), SetOptions(merge: true)),
+      );
       return ShopResult.ok(updated);
     } catch (e) {
       return ShopResult.failed('Could not save the shop. ${plainError(e)}');
@@ -318,7 +323,7 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
       if (pay != null) {
         batch.set(waitingPay, pay.copyFor(invitePayId(key)).toMap());
       }
-      await batch.commit();
+      await _sent(batch.commit);
     } catch (e) {
       return MemberResult.failed('Could not send the invite. ${plainError(e)}');
     }
@@ -328,6 +333,18 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     // and that must not stop the invite.
     if (pay == null) await _quietly(waitingPay.delete());
     return const MemberResult.ok();
+  }
+
+  /// Who may work in the shop, and its own details, are changed only when the
+  /// server has it: "removed" must never be said of somebody who still gets
+  /// in. Without internet it says so at once instead of waiting for ever
+  /// (B-21).
+  static Future<void> _sent(Future<void> Function() write) async {
+    if (ShopOnline.isOffline) throw const NeedsInternet(kErrNoInternet);
+    await write().timeout(
+      const Duration(seconds: 15),
+      onTimeout: () => throw const NeedsInternet(kErrNoInternet),
+    );
   }
 
   /// A write whose failure changes nothing for the person: tried, and
@@ -354,7 +371,7 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
       // The pointer especially: left behind, it would still let that address
       // join after the owner thought they had withdrawn it.
       batch.delete(pendingInvite(_db, key));
-      await batch.commit();
+      await _sent(batch.commit);
     } catch (e) {
       return MemberResult.failed(
         'Could not withdraw the invite. ${plainError(e)}',
@@ -382,7 +399,11 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
     );
     if (block != null) return MemberResult.refused(block);
     try {
-      await _scope(shopId).members.doc(target.uid).update({'role': role.name});
+      await _sent(
+        () => _scope(
+          shopId,
+        ).members.doc(target.uid).update({'role': role.name}),
+      );
       return const MemberResult.ok();
     } catch (e) {
       return MemberResult.failed('Could not change the role. ${plainError(e)}');
@@ -413,7 +434,7 @@ class FirestoreShopStore extends ChangeNotifier implements ShopRepository {
       // Their pointer goes too, or their next sign-in sends them back into a
       // shop they have been removed from.
       batch.delete(userDoc(_db, target.uid));
-      await batch.commit();
+      await _sent(batch.commit);
       return const MemberResult.ok();
     } catch (e) {
       return MemberResult.failed('Could not remove them. ${plainError(e)}');

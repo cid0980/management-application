@@ -172,7 +172,7 @@ Future<InMemoryServiceStore> pumpService(
             targets: {
               LabelTargetKind.service: LabelTargetBinding(
                 snapshot: service.labelSnapshot,
-                attach: (_, _) async {},
+                attach: (_, _) async => null,
               ),
             },
           ),
@@ -3131,6 +3131,83 @@ void main() {
     await tester.tap(find.byKey(const Key('discard-confirm')));
     await tester.pumpAndSettle();
     expect(find.byType(ServiceIntakeForm), findsNothing);
+  });
+
+  testWidgets('an Edit saved after another phone changed the job keeps that '
+      'change, and everything the form does not ask (B-7, B-8)', (
+    tester,
+  ) async {
+    final job = _o('a').copyWith(
+      customerId: 'c-old',
+      customerPhone: '9000000001',
+      stockDeviceId: 'sh-9',
+      cardCharge: 25,
+      cardKind: 'Credit card',
+      cardChargePct: 2,
+      discount: 40,
+      discountReason: 'Regular',
+      discountBy: 'Asen',
+      walletUsed: 30,
+    );
+    final store = await pumpService(
+      tester,
+      Scaffold(body: ServiceIntakeForm(existing: job)),
+      seed: [job],
+    );
+    // Meanwhile, at the other counter.
+    await store.setCosts(
+      'a',
+      rawMaterial: 111,
+      outsideLabour: 222,
+      outsideBy: 'Kumar',
+    );
+    await reveal(tester, find.byKey(const Key('service-complaintNotes')));
+    await tester.enterText(
+      find.byKey(const Key('service-complaintNotes')),
+      'Also the speaker',
+    );
+    final save = find.byKey(const Key('service-save'));
+    await reveal(tester, save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    final after = store.byId('a')!;
+    expect(after.complaintNotes, 'Also the speaker');
+    expect(after.rawMaterialCost, 111);
+    expect(after.outsideLabourCost, 222);
+    expect(after.outsideLabourBy, 'Kumar');
+    expect(after.customerId, 'c-old');
+    expect(after.stockDeviceId, 'sh-9');
+    expect(after.cardCharge, 25);
+    expect(after.discount, 40);
+    expect(after.walletUsed, 30);
+  });
+
+  testWidgets('a new number on an Edit lets go of the old customer (B-8)', (
+    tester,
+  ) async {
+    final job = _o('a')
+        .copyWith(customerId: 'c-old', customerPhone: '9000000001');
+    final store = await pumpService(
+      tester,
+      Scaffold(body: ServiceIntakeForm(existing: job)),
+      seed: [job],
+    );
+    final change = find.byKey(const Key('service-customer-change'));
+    await reveal(tester, change);
+    await tester.tap(change);
+    await tester.pumpAndSettle();
+    final box = tester.widgetList(find.byType(TextField)).map((w) => w.key);
+    debugPrint('BOXES $box');
+    final phone = find.byKey(const Key('service-customerPhone'));
+    await reveal(tester, phone);
+    await tester.enterText(phone, '9000000002');
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('service-save'));
+    await reveal(tester, save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(store.byId('a')!.customerPhone, '9000000002');
+    expect(store.byId('a')!.customerId, isNull);
   });
 
   group('collecting what was left due', () {

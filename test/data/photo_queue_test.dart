@@ -149,6 +149,25 @@ void main() {
       expect(queue.waiting, isEmpty);
     });
 
+    test('a photo that never goes does not hold up the others (B-22)', () async {
+      await queue.keep(Uint8List.fromList([1]), photo('1_bad'));
+      await queue.keep(Uint8List.fromList([2]), photo('2_b'));
+      await queue.keep(Uint8List.fromList([3]), photo('3_c'));
+      queue.attach(
+        shopId: 's',
+        send: (p, b) async {
+          if (p.id == '1_bad') throw 'refused';
+          return 'fs://shops/s/photos/202612/${p.id}.jpg';
+        },
+        file: (p, to) async {},
+        sendNow: false,
+      );
+      await queue.nudge();
+      expect(queue.waiting, hasLength(3));
+      await queue.nudge();
+      expect(queue.waiting.map((p) => p.id), ['1_bad']);
+    });
+
     test('known offline: nothing is tried', () async {
       await queue.keep(Uint8List.fromList([1]), photo('1_a'));
       var calls = 0;

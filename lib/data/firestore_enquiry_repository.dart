@@ -134,10 +134,12 @@ class FirestoreEnquiryStore extends ChangeNotifier
   @override
   Future<Enquiry> save(Enquiry enquiry) async {
     final ref = scope.enquiries.doc(enquiry.id);
-    final snapshot = await ref.get();
-    final existing = snapshot.exists
-        ? Enquiry.fromMap(enquiry.id, snapshot.data()!)
-        : null;
+    // Without internet a new enquiry is in no copy, and is saved on the
+    // phone to be sent later (B-20).
+    final before = await storedData(ref);
+    final existing = before == null
+        ? null
+        : Enquiry.fromMap(enquiry.id, before);
 
     final now = DateTime.now();
     final stored = enquiry.copyWith(
@@ -233,8 +235,8 @@ class FirestoreEnquiryStore extends ChangeNotifier
   @override
   Future<Enquiry> setFollowUp(String id, DateTime? followUpAt) async {
     final ref = scope.enquiries.doc(id);
-    final snapshot = await ref.get();
-    if (!snapshot.exists) throw NoSuchEnquiry(id);
+    final before = await storedData(ref);
+    if (before == null) throw NoSuchEnquiry(id);
 
     final now = DateTime.now();
     await localWrite(
@@ -248,7 +250,7 @@ class FirestoreEnquiryStore extends ChangeNotifier
       }),
     );
 
-    final data = {...snapshot.data()!};
+    final data = {...before};
     if (followUpAt == null) {
       data.remove('followUpAt');
     } else {
