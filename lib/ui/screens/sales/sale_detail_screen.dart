@@ -117,8 +117,8 @@ class SaleDetailScreen extends StatelessWidget {
             title: context.l10n.bill,
             summary: sale.isFinanced
                 ? context.l10n.financePays(sale.paymentMethod)
-                : '${context.l10n.balance} ${rupees(sale.balanceDue)}',
-            danger: !sale.isFinanced && sale.balanceDue > 0,
+                : '${context.l10n.balance} ${rupees(sale.stillOwed)}',
+            danger: !sale.isFinanced && sale.stillOwed > 0,
             child: FactBlock(context.l10n.bill, {
               context.l10n.gross: rupees(totals.gross),
               context.l10n.discount: rupees(totals.discount),
@@ -160,7 +160,7 @@ class SaleDetailScreen extends StatelessWidget {
                   sale.paymentMethod,
                 )
               else
-                context.l10n.balance: rupees(sale.balanceDue),
+                context.l10n.balance: rupees(sale.stillOwed),
               // Cancelled: what went back, how, and when (#27).
               if (sale.cancelled && sale.refund != null)
                 context.l10n.givenBackLabel: [
@@ -827,9 +827,9 @@ class _SaleHeader extends StatelessWidget {
           SummaryTitle(sale.headline),
           const SizedBox(height: 6),
           SummaryAmount(rupees(sale.total)),
-          if (!sale.isFinanced && sale.balanceDue > 0)
+          if (!sale.isFinanced && sale.stillOwed > 0)
             Text(
-              l10n.homeAmountDue(rupees(sale.balanceDue)),
+              l10n.homeAmountDue(rupees(sale.stillOwed)),
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: c.stop,
                 fontWeight: FontWeight.w700,

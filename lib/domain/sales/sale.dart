@@ -222,6 +222,15 @@ class Sale {
   num get balanceDue =>
       balanceDueFor(total: total, paid: amountPaid, method: paymentMethod);
 
+  /// [balanceDue] on a bill that stands: a cancelled one is owed nothing.
+  num get stillOwed => cancelled ? 0 : balanceDue;
+
+  /// Cancelled: what the shop kept of the counter money. Null when the bill
+  /// does not say what went back (cancelled before that was written down).
+  num? get keptOnReturn => !cancelled || refund == null
+      ? null
+      : roundMoney(paidAtCounterAll - refund!.amount);
+
   /// Paid in full as far as the customer is concerned.
   bool get settled => balanceDue <= 0;
 

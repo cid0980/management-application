@@ -3,11 +3,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/domain/common/phone.dart';
 import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/domain/sales/sale.dart' show Collection;
 import 'package:fm_shop/domain/service/service_order.dart';
 
 void main() {
+  test('a record keeps its customer only while the number is theirs (B-8)', () {
+    expect(keepsCustomerLink('9000000001', '90000 00001'), isTrue);
+    expect(keepsCustomerLink('9000000001', '9000000002'), isFalse);
+    expect(keepsCustomerLink('9000000001', ''), isFalse);
+    expect(keepsCustomerLink('', ''), isTrue);
+  });
+
   final day = DateTime(2026, 3, 1);
 
   group('a phone', () {

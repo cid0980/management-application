@@ -373,7 +373,15 @@ class ServiceOrder {
   }
 
   /// What the job actually made. Null until it is charged.
-  num? get realisedProfit => finalPrice == null ? null : finalPrice! - costs;
+  ///
+  /// A phone given back unrepaired with nothing charged still cost what was
+  /// spent on it: that is a loss (B-14). The shop's own phone is not: its
+  /// job's cost goes on the phone.
+  num? get realisedProfit => finalPrice != null
+      ? finalPrice! - costs
+      : status == 'Returned' && stockDeviceId.isEmpty && costs > 0
+      ? -costs
+      : null;
 
   /// Nobody from the shop is on the job, but an outside labour person is: the
   /// outside person is the one doing it.

@@ -1052,6 +1052,68 @@ List<pw.Widget> _cardChargeRows(List<CardChargeLine> lines, num total) => [
   ],
 ];
 
+/// What a cancelled bill's paper says went back: how much, how and when,
+/// the wallet part, and what the shop kept. Empty for a bill that stands.
+List<(String, String)> cancelledBillLines(Sale sale) {
+  if (!sale.cancelled) return const [];
+  final back = sale.refund;
+  final kept = sale.keptOnReturn ?? 0;
+  final toWallet = sale.customerId != null ? sale.walletUsed : 0;
+  return [
+    if (back != null)
+      (
+        'Refunded',
+        [
+          rupees(back.amount),
+          if (back.amount > 0)
+            back.method == 'Wallet' ? 'to wallet' : back.method,
+          if (back.at != null) _dayOf(back.at),
+        ].join(' · '),
+      ),
+    if (toWallet > 0) ('To wallet', rupees(toWallet)),
+    if (kept > 0) ('Shop kept', rupees(kept)),
+  ];
+}
+
+/// The money rows of one bill for a visit, above its total: the discount,
+/// then each way it was paid. With [visitGivenBack] they add up to what is
+/// left to pay (B-17).
+List<(String, num)> visitPaidLines(List<ServiceOrder> orders) {
+  num sum(num Function(ServiceOrder o) of) =>
+      roundMoney(orders.fold<num>(0, (t, o) => t + of(o)));
+  final total = sum(billCharge);
+  final discount = sum((o) => o.discount);
+  return [
+    if (discount > 0) ...[
+      ('Service charge', roundMoney(total + discount)),
+      ('Discount', -discount),
+    ],
+    for (final (what, amount) in [
+      ('Less advance', sum((o) => o.advancePaid)),
+      ('Paid from wallet', sum((o) => o.walletUsed)),
+      ('Paid at pickup', sum(paidAtPickup)),
+      ('Paid since pickup', sum(paidAfterPickup)),
+    ])
+      if (amount > 0) (what, -amount),
+  ];
+}
+
+/// What went back to the customer on a visit's bill, phone by phone: the
+/// advance of one returned unrepaired is not hidden by the other's charge.
+List<(String, num)> visitGivenBack(List<ServiceOrder> orders) {
+  num sum(bool returned) => roundMoney(
+    orders
+        .where((o) => (o.status == 'Returned') == returned)
+        .map((o) => o.advancePaid - billCharge(o))
+        .where((over) => over > 0)
+        .fold<num>(0, (t, over) => t + over),
+  );
+  return [
+    if (sum(true) > 0) ('Advance given back', sum(true)),
+    if (sum(false) > 0) ('Change given back', sum(false)),
+  ];
+}
+
 /// [billPaymentLines] without the credit line.
 List<(String, String)> _paidParts(Sale sale) => [
   for (final line in billPaymentLines(sale))
@@ -1126,14 +1188,15 @@ Future<Uint8List> buildInvoicePdf({
                 rupees(sale.total - sale.amountPaid),
                 labelWidth: 70,
               ),
-              pw.Text(
-                'PAID VIA FINANCE',
-                style: pw.TextStyle(
-                  fontSize: 8,
-                  fontWeight: pw.FontWeight.bold,
-                  color: _paid,
+              if (!sale.cancelled)
+                pw.Text(
+                  'PAID VIA FINANCE',
+                  style: pw.TextStyle(
+                    fontSize: 8,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _paid,
+                  ),
                 ),
-              ),
             ] else ...[
               // With any card charge: what the customer handed over.
               _row('Amount Paid', rupees(sale.paidWithCharge), labelWidth: 70),
@@ -1142,7 +1205,11 @@ Future<Uint8List> buildInvoicePdf({
               if (_paidParts(sale).length > 1)
                 for (final (what, amount) in _paidParts(sale))
                   _row(what, amount, labelWidth: 70),
-              if (sale.balanceDue > 0)
+              // Cancelled: nothing is owed or "fully paid"; what went back is
+              // said below (B-18).
+              if (sale.cancelled)
+                pw.SizedBox()
+              else if (sale.balanceDue > 0)
                 pw.Text(
                   'Balance Due: ${rupees(sale.balanceDue)}',
                   style: pw.TextStyle(
@@ -1161,6 +1228,8 @@ Future<Uint8List> buildInvoicePdf({
                   ),
                 ),
             ],
+            for (final (what, amount) in cancelledBillLines(sale))
+              _row(what, amount, labelWidth: 70),
           ]),
         ),
         pw.SizedBox(height: 8),
@@ -1550,9 +1619,7 @@ Future<Uint8List> buildVisitFinalBillPdf({
   );
   num charge(ServiceOrder o) => billCharge(o);
   final total = orders.fold<num>(0, (t, o) => t + charge(o));
-  final advance = orders.fold<num>(0, (t, o) => t + o.advancePaid);
-  final atPickup = orders.fold<num>(0, (t, o) => t + paidAtPickup(o));
-  final since = orders.fold<num>(0, (t, o) => t + paidAfterPickup(o));
+  final givenBack = visitGivenBack(orders);
   final cardCharges = addUpCardCharges([
     for (final o in orders) ...repairCardCharges(o),
   ]);
@@ -1615,12 +1682,11 @@ Future<Uint8List> buildVisitFinalBillPdf({
             width: 230,
             child: pw.Column(
               children: [
-                if (advance > 0)
-                  _totalRow('Less advance', '- ${rupees(advance)}'),
-                if (atPickup > 0)
-                  _totalRow('Paid at pickup', '- ${rupees(atPickup)}'),
-                if (since > 0)
-                  _totalRow('Paid since pickup', '- ${rupees(since)}'),
+                for (final (what, amount) in visitPaidLines(orders))
+                  _totalRow(
+                    what,
+                    amount < 0 ? '- ${rupees(-amount)}' : rupees(amount),
+                  ),
                 ..._gstRows(
                   shop.chargesGst ? gstInclusive(total, shop.gstRate) : null,
                 ),
@@ -1629,18 +1695,11 @@ Future<Uint8List> buildVisitFinalBillPdf({
                 // Paid by card: the charge on top (no GST).
                 ..._cardChargeRows(cardCharges, total),
                 pw.SizedBox(height: 4),
-                if (advance > total)
-                  _totalRow(
-                    // A phone returned unrepaired had its advance refunded.
-                    orders.any((o) => o.status == 'Returned')
-                        ? 'Advance given back'
-                        : 'Change given back',
-                    rupees(advance - total),
-                    bold: true,
-                  )
-                else if (balance > 0)
+                for (final (what, amount) in givenBack)
+                  _totalRow(what, rupees(amount), bold: true),
+                if (balance > 0)
                   _totalRow('Balance to pay', rupees(balance), bold: true)
-                else
+                else if (givenBack.isEmpty || total > 0)
                   _totalRow('Status', 'FULLY PAID', bold: true),
               ],
             ),

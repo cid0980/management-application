@@ -70,4 +70,27 @@ void main() {
     expect(Sale.fromMap('s', sale.toMap()).interState, isTrue);
     expect(Sale.fromMap('s', const {}).interState, isFalse);
   });
+
+  test('a discount on the whole bill comes off what GST is on (B-15)', () {
+    const sale = Sale(
+      id: 's',
+      items: [SaleItem(description: 'Charger', unitPrice: 1000)],
+      billDiscount: 200,
+    );
+    expect(taxableAmountOf(sale), 800);
+    // Shared with the used phone, whose part carries no GST here.
+    const mixed = Sale(
+      id: 's',
+      items: [
+        SaleItem(
+          description: 'Used phone',
+          unitPrice: 9000,
+          source: LineSource.secondHand,
+        ),
+        SaleItem(description: 'Charger', unitPrice: 1000),
+      ],
+      billDiscount: 500,
+    );
+    expect(taxableAmountOf(mixed), 950);
+  });
 }

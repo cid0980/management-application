@@ -3196,18 +3196,28 @@ void main() {
     await reveal(tester, change);
     await tester.tap(change);
     await tester.pumpAndSettle();
-    final box = tester.widgetList(find.byType(TextField)).map((w) => w.key);
-    debugPrint('BOXES $box');
-    final phone = find.byKey(const Key('service-customerPhone'));
-    await reveal(tester, phone);
-    await tester.enterText(phone, '9000000002');
+    await reveal(tester, find.byKey(const Key('service-customerSearch')));
+    await tester.enterText(
+      find.byKey(const Key('service-customerSearch')),
+      '9000000002',
+    );
+    await tester.pumpAndSettle();
+    final add = find.byKey(const Key('service-add-customer'));
+    await reveal(tester, add);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('service-new-name')), 'Meena');
+    final keep = find.byKey(const Key('service-new-save'));
+    await reveal(tester, keep);
+    await tester.tap(keep);
     await tester.pumpAndSettle();
     final save = find.byKey(const Key('service-save'));
     await reveal(tester, save);
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(store.byId('a')!.customerPhone, '9000000002');
-    expect(store.byId('a')!.customerId, isNull);
+    expect(store.byId('a')!.customerName, 'Meena');
+    expect(store.byId('a')!.customerId, isNot('c-old'));
   });
 
   group('collecting what was left due', () {

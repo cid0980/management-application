@@ -14,6 +14,7 @@
 /// customer in another state is IGST: the whole tax, on one line.
 library;
 
+import '../common/money.dart';
 import 'sale.dart';
 import 'sale_item.dart';
 
@@ -68,10 +69,13 @@ GstSplit? gstInclusive(num amount, num ratePercent, {bool interState = false}) {
   );
 }
 
-/// The part of a bill GST is shown on: everything except used handsets.
-num taxableAmountOf(Sale sale) => sale.items
-    .where((i) => i.source != LineSource.secondHand)
-    .fold<num>(0, (s, i) => s + i.total);
+/// The part of a bill GST is shown on: everything except used handsets, at
+/// what each line went out at after the discount on the whole bill (B-15).
+num taxableAmountOf(Sale sale) => roundMoney(
+  sale.items
+      .where((i) => i.source != LineSource.secondHand)
+      .fold<num>(0, (s, i) => s + lineNetOfBillDiscount(sale, i)),
+);
 
 /// Whether the bill has used handsets, which the invoice then notes.
 bool hasMarginSchemeLines(Sale sale) =>

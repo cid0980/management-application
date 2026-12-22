@@ -79,4 +79,30 @@ void main() {
     expect(p.repairs, 900);
     expect(p.total, 900);
   });
+
+  test('a phone given back unrepaired still cost what was spent (B-14)', () {
+    ServiceOrder returned(String id, {num spent = 0, String stock = ''}) =>
+        ServiceOrder(
+          id: id,
+          outsideLabourCost: spent,
+          stockDeviceId: stock,
+          status: 'Returned',
+          completedAt: DateTime(2026, 12, 19, 11),
+        );
+    final p = buildProfit(
+      range: today,
+      sales: const [],
+      orders: [
+        returned('a', spent: 500),
+        // Nothing spent, nothing made.
+        returned('b'),
+        // The shop's own phone: its cost is on the phone.
+        returned('c', spent: 300, stock: 'sh-1'),
+      ],
+      stock: const [],
+      expenses: const [],
+    );
+    expect(p.repairs, -500);
+    expect(p.jobs, 1);
+  });
 }

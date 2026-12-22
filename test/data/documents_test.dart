@@ -226,6 +226,85 @@ void main() {
     },
   );
 
+  test(
+    'a cancelled bill says what went back, not what is due (B-18)',
+    () async {
+      final sale = Sale(
+        id: 's',
+        invoiceNumber: 'INV-1',
+        customerId: 'c-1',
+        customerName: 'Anand',
+        items: const [SaleItem(description: 'Earbuds', unitPrice: 1000)],
+        amountPaid: 700,
+        walletUsed: 200,
+        paidBy: const {'Cash': 500},
+        status: SaleStatus.cancelled,
+        refund: Collection(
+          amount: 450,
+          method: 'Cash',
+          at: DateTime(2026, 11, 13),
+        ),
+      );
+      expect(sale.stillOwed, 0);
+      final lines = Map.fromEntries([
+        for (final (what, amount) in cancelledBillLines(sale))
+          MapEntry(what, amount),
+      ]);
+      expect(lines['Refunded'], contains('450'));
+      expect(lines['Refunded'], contains('Cash'));
+      expect(lines['To wallet'], contains('200'));
+      expect(lines['Shop kept'], contains('50'));
+      expect(
+        cancelledBillLines(sale.copyWith(status: SaleStatus.completed)),
+        isEmpty,
+      );
+      expect(_isPdf(await buildInvoicePdf(sale: sale, shop: _shop)), isTrue);
+    },
+  );
+
+  test('a visit bill adds up with a discount, the wallet and a phone '
+      'returned (B-17)', () async {
+    final day = DateTime(2026, 11, 13);
+    final fixed = ServiceOrder(
+      id: 'a',
+      brand: 'Vivo',
+      model: 'Y21',
+      finalPrice: 1000,
+      discount: 100,
+      walletUsed: 300,
+      pickupPayment: Collection(amount: 700, method: 'Cash', at: day),
+      status: 'Completed',
+      completedAt: day,
+    );
+    final back = ServiceOrder(
+      id: 'b',
+      brand: 'Oppo',
+      model: 'A5',
+      advancePaid: 500,
+      status: 'Returned',
+      completedAt: day,
+    );
+    final orders = [fixed, back];
+    final paid = visitPaidLines(orders);
+    expect(paid, [
+      ('Service charge', 1100),
+      ('Discount', -100),
+      ('Less advance', -500),
+      ('Paid from wallet', -300),
+      ('Paid at pickup', -700),
+    ]);
+    expect(visitGivenBack(orders), [('Advance given back', 500)]);
+    // Charge, less everything paid, plus what went back: nothing left.
+    final sum =
+        paid.fold<num>(0, (t, l) => t + l.$2) +
+        visitGivenBack(orders).fold<num>(0, (t, l) => t + l.$2);
+    expect(sum, 0);
+    expect(
+      _isPdf(await buildVisitFinalBillPdf(orders: orders, shop: _shop)),
+      isTrue,
+    );
+  });
+
   test('the bills build with a card charge on them', () async {
     final done = order.copyWith(
       status: 'Completed',
