@@ -569,7 +569,17 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         l.tourMoney1B,
         route: '/reports',
       ),
-      TourStep('report-how-paid', l.tourMoney2T, l.tourMoney2B),
+      TourStep(
+        'report-how-paid',
+        l.tourMoney2T,
+        l.tourMoney2B,
+        // The card is under "More details" (22 Dec 2026).
+        act: (d) async {
+          if (_find('report-more-open') == null) {
+            await d.tap('report-more-details');
+          }
+        },
+      ),
       TourStep('share-report', l.tourMoney3T, l.tourMoney3B),
       TourStep(null, l.tourMoney4T, l.tourMoney4B, route: '/due-payments'),
       TourStep(
@@ -601,6 +611,9 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         act: (d) async {
           await d.close();
           await d.go('/reports');
+          if (_find('report-more-open') == null) {
+            await d.tap('report-more-details');
+          }
         },
       ),
     ],

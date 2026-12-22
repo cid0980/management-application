@@ -1823,6 +1823,10 @@ void main() {
     final router = await pumpApp(tester, auth);
     router.go('/reports');
     await tester.pumpAndSettle();
+    // The cards sit under "More details" since 22 Dec 2026.
+    await tester.ensureVisible(find.byKey(const Key('report-more-details')));
+    await tester.tap(find.byKey(const Key('report-more-details')));
+    await tester.pumpAndSettle();
     final card = find.byKey(const Key('report-money-out'));
     await tester.scrollUntilVisible(
       card,
@@ -1858,6 +1862,10 @@ void main() {
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         )
         .first;
+    // The cards sit under "More details" since 22 Dec 2026.
+    await tester.ensureVisible(find.byKey(const Key('report-more-details')));
+    await tester.tap(find.byKey(const Key('report-more-details')));
+    await tester.pumpAndSettle();
     final book = find.byKey(const Key('report-cash-book'));
     await tester.scrollUntilVisible(book, 300, scrollable: scrollable);
     // The three figures and the sum behind them.

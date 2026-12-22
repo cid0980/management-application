@@ -69,6 +69,7 @@ class _CashBookCardState extends State<CashBookCard> {
       key: const Key('report-cash-book'),
       icon: SolarIconsOutline.sortVertical,
       title: l10n.reportCashBookTitle,
+      help: l10n.helpCashBook,
       child: book.isEmpty
           ? Text(l10n.cashBookNone, key: const Key('cashbook-none'))
           : Column(
@@ -561,6 +562,7 @@ class NotSettledCard extends StatelessWidget {
       key: const Key('report-not-settled'),
       icon: SolarIconsOutline.hourglass,
       title: l10n.notSettledTitle,
+      help: l10n.helpNotSettled,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

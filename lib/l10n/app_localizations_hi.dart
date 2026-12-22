@@ -10686,4 +10686,129 @@ class AppLocalizationsHi extends AppLocalizations {
   String salCutEarly(int min) {
     return '$min मिनट पहले';
   }
+
+  @override
+  String get summaryTitle => 'आपकी दुकान एक नज़र में';
+
+  @override
+  String get summaryTapHint => 'कोई भी रकम छूकर देखें कि वह कहाँ से आई।';
+
+  @override
+  String get summaryHelp => 'ये ऊपर चुनी तारीखों की मुख्य रकमें हैं। आया पैसा और गया पैसा उसी दिन गिने जाते हैं जिस दिन पैसा दिया गया। मुनाफ़ा वह है जो आपने बेचे या ठीक किए सामान पर उसकी लागत और आपके खर्च घटाकर कमाया। इसलिए मुनाफ़ा, आया पैसा घटा गया पैसा नहीं है। उदाहरण: आज ₹15,000 में खरीदा फ़ोन अगले हफ़्ते ₹18,000 में बिके, तो आज ₹15,000 गया पैसा, और अगले हफ़्ते ₹3,000 मुनाफ़ा।';
+
+  @override
+  String get helpTooltip => 'इसका मतलब क्या है?';
+
+  @override
+  String get summaryHowWorked => 'यह कैसे निकाला जाता है';
+
+  @override
+  String get summaryMoneyIn => 'ग्राहकों से मिला पैसा';
+
+  @override
+  String get summaryMoneyInNote => 'बिल, रिपेयर और बिके फ़ोन, जिस दिन पैसा मिला';
+
+  @override
+  String get summaryMoneyOut => 'आपने जो पैसा दिया';
+
+  @override
+  String get summaryMoneyOutNote => 'खरीदे फ़ोन, सप्लायर, खर्च और वापसी';
+
+  @override
+  String get summaryProfit => 'आपका मुनाफ़ा';
+
+  @override
+  String get summaryProfitNote => 'बिक्री और रिपेयर, उनकी लागत और खर्च घटाकर';
+
+  @override
+  String get summaryLeft => 'बचा पैसा';
+
+  @override
+  String get summaryLeftNote => 'आया पैसा घटा गया पैसा';
+
+  @override
+  String get summaryCustomersOweNote => 'बिल और रिपेयर जिनका पैसा अभी बाकी है, किसी भी तारीख के';
+
+  @override
+  String get summarySellersNote => 'खरीदे फ़ोन जिनका पूरा पैसा अभी नहीं दिया';
+
+  @override
+  String get summarySuppliersNote => 'खरीदा सामान जिसका पूरा पैसा अभी नहीं दिया';
+
+  @override
+  String get summaryByHowPaid => 'किस तरह दिया गया';
+
+  @override
+  String get summaryByWhat => 'किस लिए';
+
+  @override
+  String get summaryInMinusOut => 'आया पैसा घटा गया पैसा';
+
+  @override
+  String get summaryMoneyInHow => 'इन तारीखों में ग्राहकों का हर भुगतान, उसी दिन गिना जाता है जिस दिन दिया गया: काउंटर पर, बाद में दिया बकाया, रिपेयर का एडवांस या लेते समय, बिना बिल बिका फ़ोन, और फ़ाइनेंस कंपनी का हिस्सा। उदाहरण: ₹10,000 के बिल पर आज ₹6,000 और अगले हफ़्ते ₹4,000 मिले, तो आज ₹6,000 और अगले हफ़्ते ₹4,000 गिने जाएँगे।';
+
+  @override
+  String get summaryMoneyOutHow => 'इन तारीखों में दुकान का हर भुगतान: खरीदे फ़ोन बेचने वालों को, सप्लायर को, बाहर के कारीगरों को, किराया, तनख़्वाह और चाय जैसे खर्च, वापसी और लौटाए छुट्टे। उदाहरण: किराया ₹8,000 और चाय ₹200 हुए तो ₹8,200 गया पैसा।';
+
+  @override
+  String get summaryProfitHow => 'लौटाए हर रिपेयर पर: लिया गया दाम घटा पार्ट्स, कच्चा माल और बाहर का काम। बिके हर फ़ोन पर: बेचने का दाम घटा उसकी पूरी लागत (खरीद दाम, रिपेयर, दूसरे खर्च)। बिके हर सामान पर: दाम घटा लागत। फिर खर्च घटाए जाते हैं। उदाहरण: ₹15,000 में खरीदा, ₹500 का रिपेयर, ₹18,000 में बिका फ़ोन ₹2,500 मुनाफ़ा देता है।';
+
+  @override
+  String get summaryProfitWhy => 'इस महीने खरीदा और अगले महीने बिका फ़ोन इस महीने गया पैसा है, पर उसका मुनाफ़ा बिकने वाले महीने में ही गिना जाता है।';
+
+  @override
+  String get summaryEachPhone => 'बिका हर फ़ोन';
+
+  @override
+  String summaryPhoneLine(String sold, String cost) {
+    return '${sold} में बिका, लागत ${cost}';
+  }
+
+  @override
+  String get summaryNoPhones => 'इन तारीखों में कोई पुराना फ़ोन नहीं बिका।';
+
+  @override
+  String get summaryCustomersOweHow => 'बिल और रिपेयर जिनका पूरा पैसा ग्राहक ने अभी नहीं दिया। यह आज तक का पूरा बकाया है, किसी भी तारीख का, सिर्फ़ चुनी तारीखों का नहीं। उदाहरण: ₹5,000 के रिपेयर पर ग्राहक ने ₹3,000 दिए, तो ₹2,000 यहाँ दिखेगा।';
+
+  @override
+  String get summarySellersHow => 'खरीदे फ़ोन जिनके बेचने वाले को पूरा पैसा अभी नहीं दिया। यह आज तक का पूरा देना है, किसी भी तारीख का। उदाहरण: ₹25,000 का फ़ोन खरीदा और ₹15,000 दिए, तो ₹10,000 यहाँ दिखेगा।';
+
+  @override
+  String get summarySuppliersHow => 'सप्लायर से खरीदा सामान जिसका पूरा पैसा अभी नहीं दिया। यह आज तक का पूरा देना है, किसी भी तारीख का।';
+
+  @override
+  String get summaryOpenList => 'सूची खोलें';
+
+  @override
+  String get moreDetails => 'और जानकारी';
+
+  @override
+  String get moreDetailsNote => 'चार्ट, आया-गया पैसा, क्या बिका, गतिविधि और भी';
+
+  @override
+  String get hideDetails => 'जानकारी छिपाएँ';
+
+  @override
+  String get helpProfitCard => 'इन तारीखों का मुनाफ़ा, हिस्सा-हिस्सा। हर हिस्सा: जो लिया घटा उसकी लागत। आख़िर में खर्च घटाए जाते हैं। उदाहरण: रिपेयर ₹4,000 + फ़ोन ₹2,500 + सामान ₹1,000 − खर्च ₹1,500 = ₹6,000।';
+
+  @override
+  String get helpDayByDay => 'हर दिन (लंबी तारीखों में हर हफ़्ते) बिलों से कितना आया। किसी खंभे को छूकर वह दिन देखें। सबसे ऊँचा खंभा आपका सबसे अच्छा दिन है।';
+
+  @override
+  String get helpCashBook => 'आया और गया हर पैसा, किस तरह और किस दिन। बचा = आया पैसा घटा गया पैसा। Cash वाली पंक्ति आपका गल्ला है। उदाहरण: ₹20,000 आए और ₹8,200 गए तो ₹11,800 बचे।';
+
+  @override
+  String get helpHowPaid => 'ग्राहकों ने बिल और रिपेयर का पैसा कैसे दिया: नकद, UPI, कार्ड या फ़ाइनेंस। इस्तेमाल हुआ वॉलेट और बाकी पैसा नीचे दिखता है।';
+
+  @override
+  String get helpActivity => 'इन तारीखों में कितने बिल, रिपेयर, फ़ोन और नए ग्राहक हुए। ये गिनती है, पैसा नहीं।';
+
+  @override
+  String get helpWhatSold => 'इन तारीखों में बिलों पर सबसे ज़्यादा पैसा लाने वाला सामान, और हर एक कितना बिका।';
+
+  @override
+  String get helpMoneyOut => 'पैसा कहाँ गया: खरीदे फ़ोन, सप्लायर, बाहर का काम, हर तरह का खर्च और वापसी। गल्ले में बची नकदी = आई नकदी घटा गई नकदी, दुकान बंद करते समय यही मिलाएँ।';
+
+  @override
+  String get helpNotSettled => 'अभी बाकी पैसा, किसी भी तारीख का: ग्राहकों से लेना, बेचने वालों और सप्लायर को देना, आपके पास रखे एडवांस और वॉलेट क्रेडिट। जिन खर्चों के भुगतान का रिकॉर्ड नहीं है, वे जाँचने के लिए दिखाए गए हैं।';
 }

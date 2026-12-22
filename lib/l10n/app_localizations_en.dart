@@ -10927,4 +10927,129 @@ class AppLocalizationsEn extends AppLocalizations {
   String salCutEarly(int min) {
     return 'left early $min min';
   }
+
+  @override
+  String get summaryTitle => 'Your shop at a glance';
+
+  @override
+  String get summaryTapHint => 'Tap a number to see where it comes from.';
+
+  @override
+  String get summaryHelp => 'These are the main numbers for the dates picked above. Money in and money out are payments, counted on the day they were paid. Profit is what you earned on what you sold or repaired, after its cost and your expenses. So profit is not money in minus money out. Example: a phone you buy today for ₹15,000 and sell next week for ₹18,000 is ₹15,000 money out today, and ₹3,000 profit next week.';
+
+  @override
+  String get helpTooltip => 'What does this mean?';
+
+  @override
+  String get summaryHowWorked => 'How it is worked out';
+
+  @override
+  String get summaryMoneyIn => 'Money customers paid you';
+
+  @override
+  String get summaryMoneyInNote => 'Bills, repairs and phones sold, on the day paid';
+
+  @override
+  String get summaryMoneyOut => 'Money you paid out';
+
+  @override
+  String get summaryMoneyOutNote => 'Phones bought, suppliers, expenses and refunds';
+
+  @override
+  String get summaryProfit => 'Profit you made';
+
+  @override
+  String get summaryProfitNote => 'Sales and repairs, minus their cost and expenses';
+
+  @override
+  String get summaryLeft => 'Money left';
+
+  @override
+  String get summaryLeftNote => 'Money in minus money out';
+
+  @override
+  String get summaryCustomersOweNote => 'Bills and repairs not paid yet, from any date';
+
+  @override
+  String get summarySellersNote => 'Phones you bought and have not fully paid for';
+
+  @override
+  String get summarySuppliersNote => 'Stock you bought and have not fully paid for';
+
+  @override
+  String get summaryByHowPaid => 'By how it was paid';
+
+  @override
+  String get summaryByWhat => 'By what it was for';
+
+  @override
+  String get summaryInMinusOut => 'Money in minus money out';
+
+  @override
+  String get summaryMoneyInHow => 'Every payment customers made in these dates, counted on the day it was paid: at the counter, a balance paid later, a repair advance or pickup, a phone sold without a bill, and a finance company\'s share of a bill. Example: a ₹10,000 bill paid ₹6,000 today and ₹4,000 next week counts ₹6,000 today and ₹4,000 next week.';
+
+  @override
+  String get summaryMoneyOutHow => 'Every payment the shop made in these dates: to sellers of phones you bought, to suppliers, to outside workers, expenses like rent, salary and tea, refunds and change given back. Example: rent ₹8,000 and tea ₹200 make ₹8,200 money out.';
+
+  @override
+  String get summaryProfitHow => 'For each repair handed back: the price charged minus parts, raw material and outside work. For each phone sold: the selling price minus everything it cost (buy price, repairs, other costs). For each product sold: its price minus its cost price. Then the expenses are taken off. Example: a phone bought for ₹15,000 with a ₹500 repair, sold for ₹18,000, makes ₹2,500.';
+
+  @override
+  String get summaryProfitWhy => 'A phone you buy this month and sell next month is money out this month, but its profit counts only in the month it is sold.';
+
+  @override
+  String get summaryEachPhone => 'Each phone sold';
+
+  @override
+  String summaryPhoneLine(String sold, String cost) {
+    return 'Sold for ${sold}, cost ${cost}';
+  }
+
+  @override
+  String get summaryNoPhones => 'No second-hand phone sold in these dates.';
+
+  @override
+  String get summaryCustomersOweHow => 'Bills and repairs where the customer has not paid the full amount yet. This is everything owed today, from any date, not only the dates picked. Example: a ₹5,000 repair where the customer paid ₹3,000 leaves ₹2,000 here.';
+
+  @override
+  String get summarySellersHow => 'Phones you bought where you have not paid the seller in full yet. This is everything you owe today, from any date. Example: you bought a phone for ₹25,000 and paid ₹15,000, so ₹10,000 shows here.';
+
+  @override
+  String get summarySuppliersHow => 'Stock you bought from suppliers and have not paid in full yet. This is everything you owe today, from any date.';
+
+  @override
+  String get summaryOpenList => 'Open the list';
+
+  @override
+  String get moreDetails => 'More details';
+
+  @override
+  String get moreDetailsNote => 'Chart, cash book, what sold, activity and more';
+
+  @override
+  String get hideDetails => 'Hide details';
+
+  @override
+  String get helpProfitCard => 'Profit for these dates, part by part. Each part is what you charged minus what it cost. Expenses are taken off at the end. Example: repairs ₹4,000 + phones ₹2,500 + products ₹1,000 − expenses ₹1,500 = ₹6,000.';
+
+  @override
+  String get helpDayByDay => 'How much you took on bills each day (each week for long dates). Tap a column to see that day. The tallest column is your best day.';
+
+  @override
+  String get helpCashBook => 'Every payment in and out, by how it was paid and by day. Left over is money in minus money out. The Cash row is your drawer. Example: ₹20,000 in and ₹8,200 out leaves ₹11,800.';
+
+  @override
+  String get helpHowPaid => 'How customers paid for bills and repairs: cash, UPI, card or a finance company. Wallet used and money still owed are shown under it.';
+
+  @override
+  String get helpActivity => 'How many bills, repairs, phones and new customers there were in these dates. These are counts, not money.';
+
+  @override
+  String get helpWhatSold => 'The items that brought in the most money on bills in these dates, and how many of each were sold.';
+
+  @override
+  String get helpMoneyOut => 'What the money went on: phones bought, suppliers, outside work, each kind of expense and refunds. Cash left in the drawer is cash in minus cash out, the figure to check at closing.';
+
+  @override
+  String get helpNotSettled => 'Money not paid yet, from any date: what customers owe you, what you owe sellers and suppliers, advances you are holding and wallet credit. Costs written with no payment are listed so you can check them.';
 }

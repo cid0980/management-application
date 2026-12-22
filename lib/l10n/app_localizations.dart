@@ -18368,6 +18368,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'left early {min} min'**
   String salCutEarly(int min);
+
+  /// Reports: top card title
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop at a glance'**
+  String get summaryTitle;
+
+  /// Reports: under the top card
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a number to see where it comes from.'**
+  String get summaryTapHint;
+
+  /// Reports: top card help
+  ///
+  /// In en, this message translates to:
+  /// **'These are the main numbers for the dates picked above. Money in and money out are payments, counted on the day they were paid. Profit is what you earned on what you sold or repaired, after its cost and your expenses. So profit is not money in minus money out. Example: a phone you buy today for ₹15,000 and sell next week for ₹18,000 is ₹15,000 money out today, and ₹3,000 profit next week.'**
+  String get summaryHelp;
+
+  /// Reports: tooltip of the ? button
+  ///
+  /// In en, this message translates to:
+  /// **'What does this mean?'**
+  String get helpTooltip;
+
+  /// Reports: heading in a help sheet
+  ///
+  /// In en, this message translates to:
+  /// **'How it is worked out'**
+  String get summaryHowWorked;
+
+  /// Reports: top card row
+  ///
+  /// In en, this message translates to:
+  /// **'Money customers paid you'**
+  String get summaryMoneyIn;
+
+  /// Reports: line under Money in
+  ///
+  /// In en, this message translates to:
+  /// **'Bills, repairs and phones sold, on the day paid'**
+  String get summaryMoneyInNote;
+
+  /// Reports: top card row
+  ///
+  /// In en, this message translates to:
+  /// **'Money you paid out'**
+  String get summaryMoneyOut;
+
+  /// Reports: line under Money out
+  ///
+  /// In en, this message translates to:
+  /// **'Phones bought, suppliers, expenses and refunds'**
+  String get summaryMoneyOutNote;
+
+  /// Reports: top card row
+  ///
+  /// In en, this message translates to:
+  /// **'Profit you made'**
+  String get summaryProfit;
+
+  /// Reports: line under Profit
+  ///
+  /// In en, this message translates to:
+  /// **'Sales and repairs, minus their cost and expenses'**
+  String get summaryProfitNote;
+
+  /// Reports: top card row when profit is hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Money left'**
+  String get summaryLeft;
+
+  /// Reports: line under Money left
+  ///
+  /// In en, this message translates to:
+  /// **'Money in minus money out'**
+  String get summaryLeftNote;
+
+  /// Reports: line under Customers owe you
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and repairs not paid yet, from any date'**
+  String get summaryCustomersOweNote;
+
+  /// Reports: line under You owe phone sellers
+  ///
+  /// In en, this message translates to:
+  /// **'Phones you bought and have not fully paid for'**
+  String get summarySellersNote;
+
+  /// Reports: line under You owe suppliers
+  ///
+  /// In en, this message translates to:
+  /// **'Stock you bought and have not fully paid for'**
+  String get summarySuppliersNote;
+
+  /// Reports: sheet heading
+  ///
+  /// In en, this message translates to:
+  /// **'By how it was paid'**
+  String get summaryByHowPaid;
+
+  /// Reports: sheet heading
+  ///
+  /// In en, this message translates to:
+  /// **'By what it was for'**
+  String get summaryByWhat;
+
+  /// Reports: line in the money sheets
+  ///
+  /// In en, this message translates to:
+  /// **'Money in minus money out'**
+  String get summaryInMinusOut;
+
+  /// Reports: Money in help
+  ///
+  /// In en, this message translates to:
+  /// **'Every payment customers made in these dates, counted on the day it was paid: at the counter, a balance paid later, a repair advance or pickup, a phone sold without a bill, and a finance company\'s share of a bill. Example: a ₹10,000 bill paid ₹6,000 today and ₹4,000 next week counts ₹6,000 today and ₹4,000 next week.'**
+  String get summaryMoneyInHow;
+
+  /// Reports: Money out help
+  ///
+  /// In en, this message translates to:
+  /// **'Every payment the shop made in these dates: to sellers of phones you bought, to suppliers, to outside workers, expenses like rent, salary and tea, refunds and change given back. Example: rent ₹8,000 and tea ₹200 make ₹8,200 money out.'**
+  String get summaryMoneyOutHow;
+
+  /// Reports: Profit help
+  ///
+  /// In en, this message translates to:
+  /// **'For each repair handed back: the price charged minus parts, raw material and outside work. For each phone sold: the selling price minus everything it cost (buy price, repairs, other costs). For each product sold: its price minus its cost price. Then the expenses are taken off. Example: a phone bought for ₹15,000 with a ₹500 repair, sold for ₹18,000, makes ₹2,500.'**
+  String get summaryProfitHow;
+
+  /// Reports: Profit help, second part
+  ///
+  /// In en, this message translates to:
+  /// **'A phone you buy this month and sell next month is money out this month, but its profit counts only in the month it is sold.'**
+  String get summaryProfitWhy;
+
+  /// Reports: Profit sheet heading
+  ///
+  /// In en, this message translates to:
+  /// **'Each phone sold'**
+  String get summaryEachPhone;
+
+  /// Reports: one phone sold
+  ///
+  /// In en, this message translates to:
+  /// **'Sold for {sold}, cost {cost}'**
+  String summaryPhoneLine(String sold, String cost);
+
+  /// Reports: no phone sold
+  ///
+  /// In en, this message translates to:
+  /// **'No second-hand phone sold in these dates.'**
+  String get summaryNoPhones;
+
+  /// Reports: Customers owe help
+  ///
+  /// In en, this message translates to:
+  /// **'Bills and repairs where the customer has not paid the full amount yet. This is everything owed today, from any date, not only the dates picked. Example: a ₹5,000 repair where the customer paid ₹3,000 leaves ₹2,000 here.'**
+  String get summaryCustomersOweHow;
+
+  /// Reports: You owe sellers help
+  ///
+  /// In en, this message translates to:
+  /// **'Phones you bought where you have not paid the seller in full yet. This is everything you owe today, from any date. Example: you bought a phone for ₹25,000 and paid ₹15,000, so ₹10,000 shows here.'**
+  String get summarySellersHow;
+
+  /// Reports: You owe suppliers help
+  ///
+  /// In en, this message translates to:
+  /// **'Stock you bought from suppliers and have not paid in full yet. This is everything you owe today, from any date.'**
+  String get summarySuppliersHow;
+
+  /// Reports: button in a sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Open the list'**
+  String get summaryOpenList;
+
+  /// Reports: fold with the other cards
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get moreDetails;
+
+  /// Reports: under More details
+  ///
+  /// In en, this message translates to:
+  /// **'Chart, cash book, what sold, activity and more'**
+  String get moreDetailsNote;
+
+  /// Reports: close the fold
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get hideDetails;
+
+  /// Reports: ? on the profit card
+  ///
+  /// In en, this message translates to:
+  /// **'Profit for these dates, part by part. Each part is what you charged minus what it cost. Expenses are taken off at the end. Example: repairs ₹4,000 + phones ₹2,500 + products ₹1,000 − expenses ₹1,500 = ₹6,000.'**
+  String get helpProfitCard;
+
+  /// Reports: ? on the chart
+  ///
+  /// In en, this message translates to:
+  /// **'How much you took on bills each day (each week for long dates). Tap a column to see that day. The tallest column is your best day.'**
+  String get helpDayByDay;
+
+  /// Reports: ? on the cash book
+  ///
+  /// In en, this message translates to:
+  /// **'Every payment in and out, by how it was paid and by day. Left over is money in minus money out. The Cash row is your drawer. Example: ₹20,000 in and ₹8,200 out leaves ₹11,800.'**
+  String get helpCashBook;
+
+  /// Reports: ? on how paid
+  ///
+  /// In en, this message translates to:
+  /// **'How customers paid for bills and repairs: cash, UPI, card or a finance company. Wallet used and money still owed are shown under it.'**
+  String get helpHowPaid;
+
+  /// Reports: ? on activity
+  ///
+  /// In en, this message translates to:
+  /// **'How many bills, repairs, phones and new customers there were in these dates. These are counts, not money.'**
+  String get helpActivity;
+
+  /// Reports: ? on what sold
+  ///
+  /// In en, this message translates to:
+  /// **'The items that brought in the most money on bills in these dates, and how many of each were sold.'**
+  String get helpWhatSold;
+
+  /// Reports: ? on money out
+  ///
+  /// In en, this message translates to:
+  /// **'What the money went on: phones bought, suppliers, outside work, each kind of expense and refunds. Cash left in the drawer is cash in minus cash out, the figure to check at closing.'**
+  String get helpMoneyOut;
+
+  /// Reports: ? on not settled
+  ///
+  /// In en, this message translates to:
+  /// **'Money not paid yet, from any date: what customers owe you, what you owe sellers and suppliers, advances you are holding and wallet credit. Costs written with no payment are listed so you can check them.'**
+  String get helpNotSettled;
 }
 
 class _AppLocalizationsDelegate

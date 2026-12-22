@@ -11,6 +11,7 @@ import '../../../domain/reports/sales_breakdown.dart';
 import '../../../domain/reports/shop_report.dart';
 import '../../../domain/sales/payment_methods.dart';
 import '../../../l10n/display_labels.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/forest.dart';
@@ -46,12 +47,16 @@ class ReportCard extends StatelessWidget {
     required this.title,
     required this.child,
     this.trailing,
+    this.help,
   });
 
   final IconData icon;
   final String title;
   final Widget child;
   final Widget? trailing;
+
+  /// What the card shows, in plain words: a ? at the title's end opens it.
+  final String? help;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +81,7 @@ class ReportCard extends StatelessWidget {
                   ),
                 ),
                 ?trailing,
+                if (help != null) HelpButton(title: title, text: help!),
               ],
             ),
             const SizedBox(height: 14),
@@ -86,6 +92,60 @@ class ReportCard extends StatelessWidget {
     );
   }
 }
+
+/// A small ? that opens a sheet saying what a card or a number means.
+class HelpButton extends StatelessWidget {
+  const HelpButton({
+    super.key,
+    required this.title,
+    required this.text,
+    this.extra,
+    this.colour,
+  });
+
+  final String title;
+  final String text;
+
+  /// A second paragraph, under the first.
+  final String? extra;
+  final Color? colour;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: context.l10n.helpTooltip,
+    visualDensity: VisualDensity.compact,
+    icon: Icon(
+      SolarIconsOutline.questionCircle,
+      size: 22,
+      color: colour ?? AppTheme.textSecondary,
+    ),
+    onPressed: () => showHelpSheet(context, title: title, text: text, extra: extra),
+  );
+}
+
+/// The help sheet itself: the card's name, then what it means.
+Future<void> showHelpSheet(
+  BuildContext context, {
+  required String title,
+  required String text,
+  String? extra,
+}) => showInputSheet<void>(
+  context: context,
+  builder: (sheet) => InputSheet(
+    title: Text(title),
+    content: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(text, style: Theme.of(sheet).textTheme.bodyLarge),
+        if (extra != null) ...[
+          const SizedBox(height: 12),
+          Text(extra, style: Theme.of(sheet).textTheme.bodyLarge),
+        ],
+      ],
+    ),
+  ),
+);
 
 /// The takings, big, on the dark card; the other money figures as tiles.
 class ReportHeadline extends StatelessWidget {
@@ -350,6 +410,7 @@ class _TakingsChartState extends State<TakingsChart> {
       return ReportCard(
         icon: SolarIconsOutline.chart,
         title: l10n.reportDayByDay,
+        help: l10n.helpDayByDay,
         child: Text(l10n.reportNoSales),
       );
     }
@@ -362,6 +423,7 @@ class _TakingsChartState extends State<TakingsChart> {
     return ReportCard(
       icon: SolarIconsOutline.chart,
       title: l10n.reportDayByDay,
+      help: l10n.helpDayByDay,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -511,6 +573,7 @@ class HowPaidCard extends StatelessWidget {
       key: const Key('report-how-paid'),
       icon: SolarIconsOutline.banknote,
       title: l10n.reportHowPaid,
+      help: l10n.helpHowPaid,
       child: split.isEmpty
           ? Text(l10n.reportNoSales)
           : Column(
@@ -668,6 +731,7 @@ class ActivityGrid extends StatelessWidget {
     return ReportCard(
       icon: SolarIconsOutline.graphNewUp,
       title: l10n.activity,
+      help: l10n.helpActivity,
       child: LayoutBuilder(
         builder: (context, box) {
           const gap = 8.0;
@@ -857,6 +921,59 @@ class RankedRow {
   final int? rank;
 }
 
+/// What the money out went on, one row each, from the cash book: phones
+/// bought, suppliers, outside work, each kind of expense, refunds and change
+/// given back. The Money out card and the top card's sheet both show these.
+List<RankedRow> moneyOutRows(
+  AppLocalizations l10n,
+  CashBook book,
+  ExpenseSummary spent,
+) {
+  final phones = book.outOf(CashSource.phonePurchase);
+  final suppliers = book.outOf(CashSource.supplier);
+  final outside = book.outOf(CashSource.outsideLabour);
+  final refunds = book.outOf(CashSource.billRefund);
+  final changeBack = book.outOf(CashSource.repair);
+  return [
+    if (phones > 0)
+      RankedRow(
+        name: l10n.reportPhonesBought,
+        amount: phones,
+        icon: SolarIconsOutline.smartphone,
+      ),
+    if (suppliers > 0)
+      RankedRow(
+        name: l10n.cashSourceSupplier,
+        amount: suppliers,
+        icon: SolarIconsOutline.delivery,
+      ),
+    if (outside > 0)
+      RankedRow(
+        name: l10n.cashSourceOutsideLabour,
+        amount: outside,
+        icon: SolarIconsOutline.handShake,
+      ),
+    for (final (kind, amount) in spent.byKind)
+      RankedRow(
+        name: expenseKindLabel(l10n, kind),
+        amount: amount,
+        icon: expenseKindIcon(kind),
+      ),
+    if (refunds > 0)
+      RankedRow(
+        name: l10n.cashSourceBillRefund,
+        amount: refunds,
+        icon: SolarIconsOutline.undoLeftRoundSquare,
+      ),
+    if (changeBack > 0)
+      RankedRow(
+        name: l10n.cashSourceRepairBack,
+        amount: changeBack,
+        icon: Icons.currency_rupee,
+      ),
+  ];
+}
+
 /// Money out by what it was for, then what is left: two tiles, the cash that
 /// should be in the drawer the one to check at closing.
 ///
@@ -883,15 +1000,11 @@ class MoneyOutCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final out = book.moneyOut;
-    final phones = book.outOf(CashSource.phonePurchase);
-    final suppliers = book.outOf(CashSource.supplier);
-    final outside = book.outOf(CashSource.outsideLabour);
-    final refunds = book.outOf(CashSource.billRefund);
-    final changeBack = book.outOf(CashSource.repair);
     return ReportCard(
       key: const Key('report-money-out'),
       icon: SolarIconsOutline.inboxOut,
       title: l10n.reportMoneyOut,
+      help: l10n.helpMoneyOut,
       trailing: Text(
         rupees(out),
         style: theme.textTheme.titleMedium?.copyWith(
@@ -904,46 +1017,7 @@ class MoneyOutCard extends StatelessWidget {
           if (out == 0)
             Text(l10n.reportMoneyOutNone)
           else
-            RankedBars(
-              rows: [
-                if (phones > 0)
-                  RankedRow(
-                    name: l10n.reportPhonesBought,
-                    amount: phones,
-                    icon: SolarIconsOutline.smartphone,
-                  ),
-                if (suppliers > 0)
-                  RankedRow(
-                    name: l10n.cashSourceSupplier,
-                    amount: suppliers,
-                    icon: SolarIconsOutline.delivery,
-                  ),
-                if (outside > 0)
-                  RankedRow(
-                    name: l10n.cashSourceOutsideLabour,
-                    amount: outside,
-                    icon: SolarIconsOutline.handShake,
-                  ),
-                for (final (kind, amount) in spent.byKind)
-                  RankedRow(
-                    name: expenseKindLabel(l10n, kind),
-                    amount: amount,
-                    icon: expenseKindIcon(kind),
-                  ),
-                if (refunds > 0)
-                  RankedRow(
-                    name: l10n.cashSourceBillRefund,
-                    amount: refunds,
-                    icon: SolarIconsOutline.undoLeftRoundSquare,
-                  ),
-                if (changeBack > 0)
-                  RankedRow(
-                    name: l10n.cashSourceRepairBack,
-                    amount: changeBack,
-                    icon: Icons.currency_rupee,
-                  ),
-              ],
-            ),
+            RankedBars(rows: moneyOutRows(l10n, book, spent)),
           if (owedToSellers > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -1098,6 +1172,7 @@ class ProfitCard extends StatelessWidget {
       key: const Key('report-profit'),
       icon: SolarIconsOutline.graphUp,
       title: today ? l10n.reportProfitToday : l10n.reportProfitTitle,
+      help: l10n.helpProfitCard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -109,3 +109,55 @@ ProfitSummary buildProfit({
     handsetsSold: sold,
   );
 }
+
+/// One second-hand phone sold in the period: what it was sold for, what it
+/// cost in all (buy price, repairs, other costs) and what it made.
+class PhoneProfitLine {
+  const PhoneProfitLine({
+    required this.id,
+    required this.title,
+    required this.soldFor,
+    required this.cost,
+    required this.profit,
+    this.soldAt,
+  });
+
+  final String id;
+  final String title;
+  final num soldFor;
+  final num cost;
+  final num profit;
+  final DateTime? soldAt;
+}
+
+/// The phones behind [ProfitSummary.handsets], one line each, newest sale
+/// first. The same phones [buildProfit] counts, picked the same way, so the
+/// lines add up to its second-hand figure.
+List<PhoneProfitLine> phoneProfitLines({
+  required DateRange range,
+  required Iterable<SecondHandDevice> stock,
+}) {
+  final seen = <String>{};
+  final lines = <PhoneProfitLine>[];
+  for (final d in stock) {
+    if (!d.isSold || !range.contains(d.soldAt) || !seen.add(d.id)) continue;
+    final made = d.costing.realisedProfit;
+    if (made == null) continue;
+    lines.add(
+      PhoneProfitLine(
+        id: d.id,
+        title: d.title,
+        soldFor: roundMoney(d.costing.soldPrice ?? 0),
+        cost: roundMoney(d.costing.totalCost),
+        profit: roundMoney(made),
+        soldAt: d.soldAt,
+      ),
+    );
+  }
+  lines.sort((a, b) {
+    final x = a.soldAt, y = b.soldAt;
+    if (x == null || y == null) return x == null ? 1 : -1;
+    return y.compareTo(x);
+  });
+  return lines;
+}

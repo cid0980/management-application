@@ -38,6 +38,7 @@ import '../../../data/printing/documents.dart';
 import '../../printing/print_sheet.dart';
 import '../../widgets/loading.dart';
 import 'report_parts.dart';
+import 'report_summary.dart';
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -92,6 +93,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
   List<SupplierPurchase> _olderSuppliers = const [];
   String? _olderFor;
   bool _fetchingOlder = false;
+
+  /// "More details" is open: the cards behind the top card.
+  bool _more = false;
 
   void _fetchOlderFor(
     DateRange range, {
@@ -276,6 +280,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
           )
         : null;
     final isToday = range.isOneDay && range.contains(now);
+    final spent = summarizeExpenses(expenses, range);
+    final phones = showProfit
+        ? phoneProfitLines(range: range, stock: allStock)
+        : const <PhoneProfitLine>[];
 
     // Named so the warning says which figures are short, rather than a vague
     // "some data could not be loaded".
@@ -379,40 +387,57 @@ class _ReportsScreenState extends State<ReportsScreen> {
           const SizedBox(height: 16),
         ],
 
-        ReportHeadline(report: report),
-        const SizedBox(height: 14),
-        if (profit != null) ProfitCard(profit: profit, today: isToday),
-        TakingsChart(days: dailyTakings(allSales, range)),
-        CashBookCard(book: book),
-        HowPaidCard(split: split),
-        ActivityGrid(report: report),
-        ReportCard(
-          icon: SolarIconsOutline.tagPrice,
-          title: context.l10n.reportWhatSold,
-          child: Builder(
-            builder: (context) {
-              final rows = topSellers(allSales, range);
-              if (rows.isEmpty) return Text(context.l10n.reportNoSales);
-              return RankedBars(
-                rows: [
-                  for (final (i, r) in rows.indexed)
-                    RankedRow(
-                      rank: i + 1,
-                      name: r.description,
-                      detail: context.l10n.reportSoldCount('${r.quantity}'),
-                      amount: r.amount,
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-        MoneyOutCard(
+        // The few numbers that matter, on one screen, each a tap from
+        // where it comes from.
+        ReportSummaryCard(
           book: book,
-          owedToSellers: position.owedToSellers.amount,
-          spent: summarizeExpenses(expenses, range),
+          position: position,
+          spent: spent,
+          profit: profit,
+          phones: phones,
         ),
-        NotSettledCard(position: position, financeShare: book.financeShare),
+        _MoreDetailsToggle(
+          open: _more,
+          onTap: () => setState(() => _more = !_more),
+        ),
+        // Everything that was on the page before, as it was, folded.
+        if (_more) ...[
+          ReportHeadline(report: report),
+          const SizedBox(height: 14),
+          if (profit != null) ProfitCard(profit: profit, today: isToday),
+          TakingsChart(days: dailyTakings(allSales, range)),
+          CashBookCard(book: book),
+          HowPaidCard(split: split),
+          ActivityGrid(report: report),
+          ReportCard(
+            icon: SolarIconsOutline.tagPrice,
+            title: context.l10n.reportWhatSold,
+            help: context.l10n.helpWhatSold,
+            child: Builder(
+              builder: (context) {
+                final rows = topSellers(allSales, range);
+                if (rows.isEmpty) return Text(context.l10n.reportNoSales);
+                return RankedBars(
+                  rows: [
+                    for (final (i, r) in rows.indexed)
+                      RankedRow(
+                        rank: i + 1,
+                        name: r.description,
+                        detail: context.l10n.reportSoldCount('${r.quantity}'),
+                        amount: r.amount,
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+          MoneyOutCard(
+            book: book,
+            owedToSellers: position.owedToSellers.amount,
+            spent: spent,
+          ),
+          NotSettledCard(position: position, financeShare: book.financeShare),
+        ],
 
         if (report.isEmpty) ...[
           const SizedBox(height: 24),
@@ -589,6 +614,64 @@ Future<void> _export(
   } catch (e) {
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.exportFailed(plainError(e)))),
+    );
+  }
+}
+
+/// The fold under the top card: the chart, the cash book, what sold, the
+/// activity and the other cards, one tap away.
+class _MoreDetailsToggle extends StatelessWidget {
+  const _MoreDetailsToggle({required this.open, required this.onTap});
+
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: InkWell(
+        key: const Key('report-more-details'),
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          child: Row(
+            children: [
+              Icon(SolarIconsOutline.widget, color: theme.colorScheme.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      open ? l10n.hideDetails : l10n.moreDetails,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (!open)
+                      Text(
+                        l10n.moreDetailsNote,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+              Icon(
+                open
+                    ? SolarIconsOutline.altArrowUp
+                    : SolarIconsOutline.altArrowDown,
+                // Says the fold is open, for the app tour.
+                key: open ? const Key('report-more-open') : null,
+                color: theme.colorScheme.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

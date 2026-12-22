@@ -188,8 +188,14 @@ and dates.
 - **Outside labour:** what each outside worker earned, got paid and is still
   owed. Pay one job or all.
 - **Expenses:** write down money going out. The amount box has a calculator.
-- **Reports:** every rupee in and out, how it was paid, what sold, and what is
-  not settled. Share it as a PDF, or export bills, repairs or stock as a
+- **Reports:** a top card with the few numbers that matter, in plain words:
+  money customers paid you, money you paid out, profit you made, what
+  customers owe you and what you owe sellers (and suppliers). Each has a
+  one-line note, and a tap shows where it comes from (how it was paid, what
+  it was for, each phone sold) with how it is worked out and an example. The
+  other cards (chart, cash book, how paid, activity, what sold, money out,
+  not settled) are under More details, each with a ? that says what it
+  shows. Share it as a PDF, or export bills, repairs or stock as a
   spreadsheet.
 
 ### Staff
@@ -387,6 +393,7 @@ These follow the boards the owner picked on 17 December.
 | 15 Dec | Green and white look starts, NIIMBOT printer |
 | 16–17 Dec | Laptop check, dead phones, several drafts, repeat repair, outside labour page, calculator, month calendar, wallet and discount at hand-over |
 | 19 Dec | Green and white on every page, full-screen scan camera, search on Home, Buy phone polish |
+| 22 Dec | Simpler Reports page: top card with plain names, tap a number to see where it comes from, the rest under More details |
 
 Every change, with its date: `git log`.
 
