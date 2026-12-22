@@ -30,6 +30,16 @@ owner already asked for the fix.
 
 ## Open
 
+### R-26: the arrow at the top of the sticker editor may close it without asking
+- **Found:** 22 Dec 2026, while making Bill and print details ask before leaving
+- **Where:** Settings > Sticker label design > a sticker; the shell's back arrow (`app_shell.dart`, `_back`)
+- **Steps:** change a sticker, do not save, tap the arrow at the top left (not the phone's own Back)
+- **Seen:** not tried on a phone. Read in the code: the arrow calls `context.pop()` or `context.go(...)`, which do not ask the page's `PopScope`, so "Leave without saving?" is skipped. The phone's own Back does ask
+- **Should be:** the arrow asks the same question as Back
+- **Cause:** a guess: go_router's `pop` and `go` close the page directly, without the page's guard
+- **Harm:** lost work
+- **Note:** the new paper pages in Bill and print details have their own arrow, which asks first
+
 ### R-25: the address read off an ID card stays out of the customer's address
 - **Found:** 22 Dec 2026, by the owner
 - **Where:** customer form, Buy phone (seller and new customer)

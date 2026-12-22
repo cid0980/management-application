@@ -11224,4 +11224,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffPayReward => 'Pay rating reward';
+
+  @override
+  String get pprShared => 'Shared on every paper';
+
+  @override
+  String get pprSharedSub => 'Logo, business hours and watermark';
+
+  @override
+  String get pprBillSub => 'Given to the customer when they buy';
+
+  @override
+  String get pprJobCardSub => 'Given when a phone comes in for repair';
+
+  @override
+  String get pprFinalBillSub => 'Given when a repaired phone is handed back';
+
+  @override
+  String get pprDeclarationSub => 'Signed by the seller when you buy a phone';
+
+  @override
+  String get pprPayslipSub => 'Given to staff with their pay';
+
+  @override
+  String get pprSharedOnly => 'Only the shared parts can be changed';
+
+  @override
+  String get pprListHint => 'Each paper has its own words. Tap one to see it and change them.';
+
+  @override
+  String get pprTapHint => 'Tap a green box to change its words. Nothing is kept until you tap Save.';
+
+  @override
+  String get pprFilledIn => 'Filled in when you print';
+
+  @override
+  String get pprEveryPaper => 'This changes every paper.';
+
+  @override
+  String get pprLogoAtOnce => 'The logo is saved as soon as you choose it.';
+
+  @override
+  String get pprSeeRealPrint => 'See the real print';
+
+  @override
+  String get pprLeaveBody => 'Your changes to this paper are not saved. Papers still print the old words.';
+
+  @override
+  String get pprNoWatermark => 'No watermark (tap to add)';
+
+  @override
+  String get pprAddHours => 'Tap to add business hours';
+
+  @override
+  String get pprNothingPrinted => 'Nothing printed here (tap to add)';
+
+  @override
+  String get pprSaysShared => 'Your logo is on every paper.';
+
+  @override
+  String get pprSaysNoLogo => 'No logo yet. Tap here to add one.';
+
+  @override
+  String get pprSaysBillOwn => 'Each bill prints your own words.';
+
+  @override
+  String get pprSaysBillStd => 'Each bill prints the standard words.';
+
+  @override
+  String get pprSaysJobOwn => 'Each job sheet prints your own terms.';
+
+  @override
+  String get pprSaysJobStd => 'Each job sheet prints the standard terms.';
+
+  @override
+  String get pprSaysFinalOwn => 'Each repair bill prints your own warranty words.';
+
+  @override
+  String get pprSaysFinalStd => 'Each repair bill prints the standard warranty words.';
+
+  @override
+  String get pprSaysDeclOwn => 'Sellers sign your own declaration.';
+
+  @override
+  String get pprSaysDeclStd => 'Sellers sign the standard declaration.';
+
+  @override
+  String get pprSaysPayslip => 'Uses your logo, hours and watermark only.';
+
+  @override
+  String get pprSavedNote => 'Saved. Every paper you print from now on uses these words.';
 }

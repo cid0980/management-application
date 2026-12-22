@@ -74,6 +74,11 @@ PrintLookStore _storeOf(BuildContext context, PrintLookStore? fallback) {
 Future<Uint8List?> _pagePicture(Future<Uint8List> pdf, {int dpi = 110}) =>
     pagePictureOf(pdf, dpi);
 
+/// Page one of a PDF as a picture, for a card elsewhere in Settings (Bill
+/// and print details); null when the phone cannot draw it.
+Future<Uint8List?> paperPagePicture(Future<Uint8List> pdf, {int dpi = 90}) =>
+    pagePictureOf(pdf, dpi);
+
 /// How a PDF becomes a picture. The phone's own drawing in the app; a test
 /// puts its own here (the test machine has no PDF drawing).
 @visibleForTesting

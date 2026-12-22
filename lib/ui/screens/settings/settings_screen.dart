@@ -56,7 +56,7 @@ import '../../widgets/loading.dart';
 import '../../tour/app_tour.dart';
 import 'print_designs.dart';
 import 'sticker_kinds.dart';
-import 'print_details_section.dart';
+import 'paper_kinds.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
 import '../../../data/push/push_messaging.dart';
@@ -640,6 +640,8 @@ class SettingsPageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (page == SettingsPage.labelDesign) return const StickerKindsPage();
+    // A card for each paper, like the stickers (owner, 2026-12-22).
+    if (page == SettingsPage.printing) return const PaperKindsPage();
     if (page == SettingsPage.attendance) {
       return _hasAttendance(context)
           ? const AttendanceSettingsPage()
@@ -657,7 +659,8 @@ class SettingsPageScreen extends StatelessWidget {
     }
     final List<Widget> body = switch (page) {
       SettingsPage.shop => [const _ShopDetailsSection()],
-      SettingsPage.printing => [const PrintDetailsSection()],
+      // Its own page (PaperKindsPage, above).
+      SettingsPage.printing => const <Widget>[],
       SettingsPage.language => [_LanguageSection(stored: settings.language)],
       SettingsPage.brands => [_BrandsSection(settings: settings)],
       SettingsPage.memory => [

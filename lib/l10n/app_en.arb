@@ -12622,5 +12622,125 @@
       }
     }
   },
-  "staffPayReward": "Pay rating reward"
+  "staffPayReward": "Pay rating reward",
+  "pprShared": "Shared on every paper",
+  "@pprShared": {
+    "description": "UI text"
+  },
+  "pprSharedSub": "Logo, business hours and watermark",
+  "@pprSharedSub": {
+    "description": "UI text"
+  },
+  "pprBillSub": "Given to the customer when they buy",
+  "@pprBillSub": {
+    "description": "UI text"
+  },
+  "pprJobCardSub": "Given when a phone comes in for repair",
+  "@pprJobCardSub": {
+    "description": "UI text"
+  },
+  "pprFinalBillSub": "Given when a repaired phone is handed back",
+  "@pprFinalBillSub": {
+    "description": "UI text"
+  },
+  "pprDeclarationSub": "Signed by the seller when you buy a phone",
+  "@pprDeclarationSub": {
+    "description": "UI text"
+  },
+  "pprPayslipSub": "Given to staff with their pay",
+  "@pprPayslipSub": {
+    "description": "UI text"
+  },
+  "pprSharedOnly": "Only the shared parts can be changed",
+  "@pprSharedOnly": {
+    "description": "UI text"
+  },
+  "pprListHint": "Each paper has its own words. Tap one to see it and change them.",
+  "@pprListHint": {
+    "description": "UI text"
+  },
+  "pprTapHint": "Tap a green box to change its words. Nothing is kept until you tap Save.",
+  "@pprTapHint": {
+    "description": "UI text"
+  },
+  "pprFilledIn": "Filled in when you print",
+  "@pprFilledIn": {
+    "description": "UI text"
+  },
+  "pprEveryPaper": "This changes every paper.",
+  "@pprEveryPaper": {
+    "description": "UI text"
+  },
+  "pprLogoAtOnce": "The logo is saved as soon as you choose it.",
+  "@pprLogoAtOnce": {
+    "description": "UI text"
+  },
+  "pprSeeRealPrint": "See the real print",
+  "@pprSeeRealPrint": {
+    "description": "UI text"
+  },
+  "pprLeaveBody": "Your changes to this paper are not saved. Papers still print the old words.",
+  "@pprLeaveBody": {
+    "description": "UI text"
+  },
+  "pprNoWatermark": "No watermark (tap to add)",
+  "@pprNoWatermark": {
+    "description": "UI text"
+  },
+  "pprAddHours": "Tap to add business hours",
+  "@pprAddHours": {
+    "description": "UI text"
+  },
+  "pprNothingPrinted": "Nothing printed here (tap to add)",
+  "@pprNothingPrinted": {
+    "description": "UI text"
+  },
+  "pprSaysShared": "Your logo is on every paper.",
+  "@pprSaysShared": {
+    "description": "UI text"
+  },
+  "pprSaysNoLogo": "No logo yet. Tap here to add one.",
+  "@pprSaysNoLogo": {
+    "description": "UI text"
+  },
+  "pprSaysBillOwn": "Each bill prints your own words.",
+  "@pprSaysBillOwn": {
+    "description": "UI text"
+  },
+  "pprSaysBillStd": "Each bill prints the standard words.",
+  "@pprSaysBillStd": {
+    "description": "UI text"
+  },
+  "pprSaysJobOwn": "Each job sheet prints your own terms.",
+  "@pprSaysJobOwn": {
+    "description": "UI text"
+  },
+  "pprSaysJobStd": "Each job sheet prints the standard terms.",
+  "@pprSaysJobStd": {
+    "description": "UI text"
+  },
+  "pprSaysFinalOwn": "Each repair bill prints your own warranty words.",
+  "@pprSaysFinalOwn": {
+    "description": "UI text"
+  },
+  "pprSaysFinalStd": "Each repair bill prints the standard warranty words.",
+  "@pprSaysFinalStd": {
+    "description": "UI text"
+  },
+  "pprSaysDeclOwn": "Sellers sign your own declaration.",
+  "@pprSaysDeclOwn": {
+    "description": "UI text"
+  },
+  "pprSaysDeclStd": "Sellers sign the standard declaration.",
+  "@pprSaysDeclStd": {
+    "description": "UI text"
+  },
+  "pprSaysPayslip": "Uses your logo, hours and watermark only.",
+  "@pprSaysPayslip": {
+    "description": "UI text"
+  },
+  "pprSavedNote": "Saved. Every paper you print from now on uses these words.",
+  "@pprSavedNote": {
+    "description": "UI text"
+  }
 }

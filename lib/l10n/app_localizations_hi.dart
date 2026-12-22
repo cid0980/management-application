@@ -10983,4 +10983,94 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get staffPayReward => 'रेटिंग इनाम दें';
+
+  @override
+  String get pprShared => 'हर पेपर पर एक जैसा';
+
+  @override
+  String get pprSharedSub => 'लोगो, दुकान का समय और वॉटरमार्क';
+
+  @override
+  String get pprBillSub => 'खरीदने पर ग्राहक को दिया जाता है';
+
+  @override
+  String get pprJobCardSub => 'रिपेयर के लिए फ़ोन आने पर दिया जाता है';
+
+  @override
+  String get pprFinalBillSub => 'रिपेयर हुआ फ़ोन लौटाते समय दिया जाता है';
+
+  @override
+  String get pprDeclarationSub => 'फ़ोन खरीदते समय बेचने वाला साइन करता है';
+
+  @override
+  String get pprPayslipSub => 'वेतन के साथ स्टाफ़ को दिया जाता है';
+
+  @override
+  String get pprSharedOnly => 'सिर्फ़ साझा हिस्से बदले जा सकते हैं';
+
+  @override
+  String get pprListHint => 'हर पेपर के अपने शब्द हैं। देखने और बदलने के लिए एक पर टैप करें।';
+
+  @override
+  String get pprTapHint => 'शब्द बदलने के लिए हरे बॉक्स पर टैप करें। सेव दबाने तक कुछ नहीं रखा जाता।';
+
+  @override
+  String get pprFilledIn => 'प्रिंट करते समय भरा जाता है';
+
+  @override
+  String get pprEveryPaper => 'यह हर पेपर पर बदलेगा।';
+
+  @override
+  String get pprLogoAtOnce => 'लोगो चुनते ही सेव हो जाता है।';
+
+  @override
+  String get pprSeeRealPrint => 'असली प्रिंट देखें';
+
+  @override
+  String get pprLeaveBody => 'इस पेपर के बदलाव सेव नहीं हुए। पुराने शब्द ही प्रिंट होंगे।';
+
+  @override
+  String get pprNoWatermark => 'कोई वॉटरमार्क नहीं (जोड़ने के लिए टैप करें)';
+
+  @override
+  String get pprAddHours => 'दुकान का समय जोड़ने के लिए टैप करें';
+
+  @override
+  String get pprNothingPrinted => 'यहाँ कुछ प्रिंट नहीं होगा (जोड़ने के लिए टैप करें)';
+
+  @override
+  String get pprSaysShared => 'आपका लोगो हर पेपर पर है।';
+
+  @override
+  String get pprSaysNoLogo => 'अभी कोई लोगो नहीं है। जोड़ने के लिए यहाँ टैप करें।';
+
+  @override
+  String get pprSaysBillOwn => 'हर बिल पर आपके अपने शब्द छपते हैं।';
+
+  @override
+  String get pprSaysBillStd => 'हर बिल पर मानक शब्द छपते हैं।';
+
+  @override
+  String get pprSaysJobOwn => 'हर जॉब शीट पर आपकी अपनी शर्तें छपती हैं।';
+
+  @override
+  String get pprSaysJobStd => 'हर जॉब शीट पर मानक शर्तें छपती हैं।';
+
+  @override
+  String get pprSaysFinalOwn => 'हर रिपेयर बिल पर आपके अपने वारंटी शब्द छपते हैं।';
+
+  @override
+  String get pprSaysFinalStd => 'हर रिपेयर बिल पर मानक वारंटी शब्द छपते हैं।';
+
+  @override
+  String get pprSaysDeclOwn => 'बेचने वाले आपकी अपनी घोषणा पर साइन करते हैं।';
+
+  @override
+  String get pprSaysDeclStd => 'बेचने वाले मानक घोषणा पर साइन करते हैं।';
+
+  @override
+  String get pprSaysPayslip => 'सिर्फ़ आपका लोगो, समय और वॉटरमार्क इस्तेमाल होता है।';
+
+  @override
+  String get pprSavedNote => 'सेव हो गया। अब से छपने वाले हर पेपर पर यही शब्द होंगे।';
 }

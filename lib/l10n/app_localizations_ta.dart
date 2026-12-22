@@ -11156,4 +11156,94 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get staffPayReward => 'மதிப்பீட்டு வெகுமதி கொடு';
+
+  @override
+  String get pprShared => 'எல்லா பேப்பரிலும் பொதுவானவை';
+
+  @override
+  String get pprSharedSub => 'லோகோ, கடை நேரம், வாட்டர்மார்க்';
+
+  @override
+  String get pprBillSub => 'வாங்கும்போது வாடிக்கையாளருக்கு கொடுப்பது';
+
+  @override
+  String get pprJobCardSub => 'பழுதுக்கு போன் வரும்போது கொடுப்பது';
+
+  @override
+  String get pprFinalBillSub => 'பழுது பார்த்த போனை திருப்பிக் கொடுக்கும்போது';
+
+  @override
+  String get pprDeclarationSub => 'போன் வாங்கும்போது விற்பவர் கையெழுத்திடுவது';
+
+  @override
+  String get pprPayslipSub => 'ஊதியத்துடன் ஊழியருக்கு கொடுப்பது';
+
+  @override
+  String get pprSharedOnly => 'பொதுவான பகுதிகளை மட்டும் மாற்றலாம்';
+
+  @override
+  String get pprListHint => 'ஒவ்வொரு பேப்பருக்கும் அதன் சொந்த வாசகம். பார்த்து மாற்ற ஒன்றைத் தொடவும்.';
+
+  @override
+  String get pprTapHint => 'வாசகத்தை மாற்ற பச்சை பெட்டியைத் தொடவும். சேமி தொடும் வரை எதுவும் சேமிக்கப்படாது.';
+
+  @override
+  String get pprFilledIn => 'அச்சிடும்போது நிரப்பப்படும்';
+
+  @override
+  String get pprEveryPaper => 'இது எல்லா பேப்பரையும் மாற்றும்.';
+
+  @override
+  String get pprLogoAtOnce => 'லோகோவை தேர்ந்தெடுத்ததும் உடனே சேமிக்கப்படும்.';
+
+  @override
+  String get pprSeeRealPrint => 'உண்மையான அச்சைப் பார்';
+
+  @override
+  String get pprLeaveBody => 'இந்த பேப்பரில் செய்த மாற்றங்கள் சேமிக்கப்படவில்லை. பழைய வாசகமே அச்சாகும்.';
+
+  @override
+  String get pprNoWatermark => 'வாட்டர்மார்க் இல்லை (சேர்க்க தொடவும்)';
+
+  @override
+  String get pprAddHours => 'கடை நேரத்தைச் சேர்க்க தொடவும்';
+
+  @override
+  String get pprNothingPrinted => 'இங்கு எதுவும் அச்சாகாது (சேர்க்க தொடவும்)';
+
+  @override
+  String get pprSaysShared => 'உங்கள் லோகோ எல்லா பேப்பரிலும் உள்ளது.';
+
+  @override
+  String get pprSaysNoLogo => 'இன்னும் லோகோ இல்லை. சேர்க்க இங்கே தொடவும்.';
+
+  @override
+  String get pprSaysBillOwn => 'ஒவ்வொரு பில்லிலும் உங்கள் சொந்த வாசகம் அச்சாகிறது.';
+
+  @override
+  String get pprSaysBillStd => 'ஒவ்வொரு பில்லிலும் நிலையான வாசகம் அச்சாகிறது.';
+
+  @override
+  String get pprSaysJobOwn => 'ஒவ்வொரு ஜாப் ஷீட்டிலும் உங்கள் சொந்த நிபந்தனைகள் அச்சாகின்றன.';
+
+  @override
+  String get pprSaysJobStd => 'ஒவ்வொரு ஜாப் ஷீட்டிலும் நிலையான நிபந்தனைகள் அச்சாகின்றன.';
+
+  @override
+  String get pprSaysFinalOwn => 'ஒவ்வொரு பழுது பில்லிலும் உங்கள் சொந்த வாரண்டி வாசகம் அச்சாகிறது.';
+
+  @override
+  String get pprSaysFinalStd => 'ஒவ்வொரு பழுது பில்லிலும் நிலையான வாரண்டி வாசகம் அச்சாகிறது.';
+
+  @override
+  String get pprSaysDeclOwn => 'விற்பவர்கள் உங்கள் சொந்த உறுதிமொழியில் கையெழுத்திடுவார்கள்.';
+
+  @override
+  String get pprSaysDeclStd => 'விற்பவர்கள் நிலையான உறுதிமொழியில் கையெழுத்திடுவார்கள்.';
+
+  @override
+  String get pprSaysPayslip => 'உங்கள் லோகோ, நேரம், வாட்டர்மார்க் மட்டும் பயன்படும்.';
+
+  @override
+  String get pprSavedNote => 'சேமிக்கப்பட்டது. இனி அச்சிடும் எல்லா பேப்பரிலும் இந்த வாசகம் வரும்.';
 }

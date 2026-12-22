@@ -251,6 +251,12 @@ and dates.
 
 - Bill, job card, final repair bill, seller's declaration and pay slip.
 - Several designs to pick from, with the shop's logo, timings and terms.
+- **Bill and print details (22 Dec):** a card for each paper (bill, job
+  sheet, final repair bill, phone purchase form, pay slip) and one for what
+  every paper shares (logo, hours, watermark), each with a picture of its
+  first page. Tapping one opens that paper with its own words in green boxes
+  where they print; a box opens from the bottom to change it. Kept only on
+  Save; Back asks first when something is not saved.
 - Full-screen preview with zoom before printing.
 
 ### Settings

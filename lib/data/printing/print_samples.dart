@@ -49,7 +49,8 @@ Future<Uint8List> samplePaperPdf(PrintDoc doc, ShopHeader shop) {
         shop: shop,
         order: _order(),
         checklist: const ['Switches on', 'Screen cracked', 'Charges'],
-        technicianLabel: 'Technician',
+        // Empty: the title the shop chose in Bill and print details, so its
+        // card there shows the shop's own word.
       );
     case PrintDoc.finalBill:
       return buildFinalBillPdf(
