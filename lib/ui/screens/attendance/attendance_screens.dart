@@ -1225,8 +1225,10 @@ class _TeamRowTile extends StatelessWidget {
     final late = day != null && day.late;
     final early = day != null && day.early;
     final muted = theme.textTheme.bodySmall?.copyWith(color: look.inkMuted);
+    // Two columns of the same width on every row, so the In times and the
+    // Out times line up down the list.
     Widget time(String label, DateTime? at, Key key) => SizedBox(
-      width: 92,
+      width: 108,
       child: Text.rich(
         TextSpan(
           children: [
@@ -1304,7 +1306,7 @@ class _TeamRowTile extends StatelessWidget {
                     Text(l10n.attNotInYet, style: muted)
                   else
                     Wrap(
-                      spacing: 8,
+                      spacing: 2,
                       children: [
                         time(
                           l10n.attIn,
