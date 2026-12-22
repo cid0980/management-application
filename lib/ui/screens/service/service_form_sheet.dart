@@ -52,6 +52,7 @@ import '../../../domain/labels/intake_prefill.dart';
 import '../../../domain/settings/option_learning.dart';
 import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/service/order_validation.dart';
+import '../../../domain/sales/sale.dart' show Collection;
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/pattern_lock.dart';
@@ -61,6 +62,7 @@ import '../../../domain/settings/model_choices.dart';
 import '../../widgets/model_records.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/photo_strip.dart';
+import '../../widgets/typing_to_top.dart';
 import '../../../data/photo_uploader.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 
@@ -249,6 +251,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// What the phone looked like when it came in (`fs://` addresses).
   final _photos = <String>[];
   final _complaintFind = TextEditingController();
+
+  /// The lock's code box: a pick of PIN or Password moves on into it, as a
+  /// pick moves on to the next box in Buy phone (R-10, owner 2026-12-21).
+  final _lockCodeFocus = FocusNode();
 
   Customer? _customer;
   String _lockType = 'None';
@@ -552,6 +558,41 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   };
 
   /// Two boxes side by side (Quoted · Advance, Parts · Labour).
+  /// The advance paid partly in cash and partly by UPI. Only on a new job,
+  /// as in Buy phone (board A, owner 2026-12-22).
+  bool get _split => _advanceMethod == 'Split';
+
+  /// The advance taken now: what was typed, or the two parts of a split.
+  num get _advanceNow => _split
+      ? asAmount(_c['splitCash']!.text) + asAmount(_c['splitUpi']!.text)
+      : asAmount(_c['advancePaid']!.text);
+
+  /// How the advance is kept on the job: a real way of paying, never
+  /// "Split" (refunds and change go back the way it came). A split is kept
+  /// as its bigger part; each part is its own payment.
+  String get _advanceKept => !_split
+      ? _advanceMethod
+      : asAmount(_c['splitUpi']!.text) > asAmount(_c['splitCash']!.text)
+      ? 'UPI'
+      : 'Cash';
+
+  /// The ledger for this save: a split is one payment per part, on a new
+  /// job; anything else as before.
+  List<Collection> _advancePayments(DateTime now) => _split
+      ? [
+          for (final (method, field) in const [
+            ('Cash', 'splitCash'),
+            ('UPI', 'splitUpi'),
+          ])
+            if (asAmount(_c[field]!.text) > 0)
+              Collection(
+                amount: asAmount(_c[field]!.text),
+                method: method,
+                at: now,
+              ),
+        ]
+      : advanceAfterEdit(widget.existing, _advanceNow, _advanceKept, now);
+
   Widget _pair(Widget a, Widget b) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -642,6 +683,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   @override
   void dispose() {
+    _lockCodeFocus.dispose();
     _watch
       ?..removeListener(_onLaptop)
       ..leave(_draftKey);
@@ -905,15 +947,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     // the hand-over and Collect pages, kept through an edit.
     creditLeft: widget.existing?.creditLeft ?? 0,
     duePayments: widget.existing?.duePayments ?? const [],
-    advancePaid: asAmount(_c['advancePaid']!.text),
-    advanceMethod: _advanceMethod,
+    advancePaid: _advanceNow,
+    advanceMethod: _advanceKept,
     // Each change to the advance is an entry on the day it was made.
-    payments: advanceAfterEdit(
-      widget.existing,
-      asAmount(_c['advancePaid']!.text),
-      _advanceMethod,
-      DateTime.now(),
-    ),
+    payments: _advancePayments(DateTime.now()),
     status: widget.existing?.status ?? 'Received',
     technician: _c['technician']!.text.trim(),
     technicianUid: _technicianUid,
@@ -1163,7 +1200,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     await drafts.clear(_draftKey);
     if (order.advancePaid > 0) {
       unawaited(
-        LastPaymentMethod.remember(LastPaymentMethod.advance, _advanceMethod),
+        LastPaymentMethod.remember(LastPaymentMethod.advance, _advanceKept),
       );
     }
 
@@ -1593,12 +1630,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             onPicked: (t) {
               setState(() => _lockType = t);
               _recompute();
+              _toLockCode(t);
             },
             addLabel: context.l10n.addOptionNamed,
             onAdd: (t) {
               fileOption(context, OptionKind.lockTypes, t);
               setState(() => _lockType = t);
               _recompute();
+              _toLockCode(t);
             },
           ),
           // A phone that cannot be unlocked cannot be tested, and an
@@ -1652,6 +1691,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             // phone after a restart is the code behind it.
             _field(
               'lockValue',
+              focus: _lockCodeFocus,
+              // A PIN is numbers only: the number keyboard (owner, 2026-12-22).
+              keyboard: _lockType == 'PIN' ? TextInputType.number : null,
               _lockType == kLockUnchecked
                   ? context.l10n.repCodeIfTold
                   : _lockType == 'Fingerprint' || _lockType == 'Face Unlock'
@@ -1775,16 +1817,24 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               errors,
               keyboard: TextInputType.number,
               required: true,
+              money: true,
+              about: context.l10n.repHelpEstimate,
             ),
-            _field(
-              'advancePaid',
-              context.l10n.advancePaid,
-              errors,
-              keyboard: TextInputType.number,
-            ),
+            // Split: the two boxes under "How" say it instead.
+            _split
+                ? const SizedBox.shrink()
+                : _field(
+                    'advancePaid',
+                    context.l10n.advancePaid,
+                    errors,
+                    keyboard: TextInputType.number,
+                    money: true,
+                    about: context.l10n.repHelpAdvance,
+                  ),
           ),
-          // How the advance came in, for the day's report.
-          if (asAmount(_c['advancePaid']!.text) > 0) ...[
+          // How the advance came in, for the day's report. Stays while
+          // Split is picked, so it can be unpicked.
+          if (_advanceNow > 0 || _split) ...[
             Text(
               context.l10n.repAdvanceHow,
               style: Theme.of(context).textTheme.titleSmall,
@@ -1793,16 +1843,53 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: ChoiceRow(
-                values: const ['Cash', 'UPI', 'Card'],
+                // Split only on a new job, as in Buy phone.
+                values: [
+                  'Cash',
+                  'UPI',
+                  'Card',
+                  if (widget.existing == null) 'Split',
+                ],
                 selected: _advanceMethod,
                 labelOf: (m) => shopValue(context, m),
                 keyOf: (m) => Key('advance-$m'),
                 onPicked: (m) {
-                  setState(() => _advanceMethod = m);
-                  _saveDraft();
+                  setState(() {
+                    // What was typed as the advance starts as the cash part.
+                    if (m == 'Split' &&
+                        !_split &&
+                        _c['splitCash']!.text.trim().isEmpty &&
+                        _c['splitUpi']!.text.trim().isEmpty) {
+                      _c['splitCash']!.text = _c['advancePaid']!.text;
+                    }
+                    // Back from a split: the parts become the one advance.
+                    if (m != 'Split' && _split) {
+                      final sum = _advanceNow;
+                      _c['advancePaid']!.text = sum > 0 ? _money(sum) : '';
+                    }
+                    _advanceMethod = m;
+                  });
+                  _recompute();
                 },
               ),
             ),
+            if (_split)
+              _pair(
+                _field(
+                  'splitCash',
+                  shopValue(context, 'Cash'),
+                  errors,
+                  keyboard: TextInputType.number,
+                  money: true,
+                ),
+                _field(
+                  'splitUpi',
+                  shopValue(context, 'UPI'),
+                  errors,
+                  keyboard: TextInputType.number,
+                  money: true,
+                ),
+              ),
           ],
           // What is left once the advance is off: the same figure the bill
           // and the hand-over use.
@@ -1917,12 +2004,16 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                         context.l10n.rawMaterial,
                         errors,
                         keyboard: TextInputType.number,
+                        money: true,
+                        about: context.l10n.repHelpRawMaterial,
                       ),
                       _field(
                         'outsideLabourCost',
                         context.l10n.outsideLabour,
                         errors,
                         keyboard: TextInputType.number,
+                        money: true,
+                        about: context.l10n.repHelpOutsideLabour,
                       ),
                     ),
                     if (errors.containsKey('costs'))
@@ -1939,63 +2030,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                     ),
                   ],
                   if (canSeeMargins(context)) ...[
-                    // Live, so a quote below cost is visible before it is given.
-                    Container(
-                      key: const Key('service-profit'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: order.quotedAtALoss
-                            ? context.shopColors.stopSoft
-                            : context.shopColors.goodSoft,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            SolarIconsOutline.wallet,
-                            size: 18,
-                            color: order.quotedAtALoss
-                                ? context.shopColors.stop
-                                : context.shopColors.good,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              context.l10n.costsProfitNamed(
-                                formatIndianNumber(order.costs),
-                                formatIndianNumber(order.estimatedProfit),
-                              ),
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: order.quotedAtALoss
-                                    ? context.shopColors.stop
-                                    : context.shopColors.good,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // At most a third of the line: a longer language wraps to
-                          // two lines here instead of running past the edge.
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 110),
-                            child: Text(
-                              context.l10n.ownerOnly,
-                              maxLines: 2,
-                              textAlign: TextAlign.end,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: context.shopColors.good,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    // Live, so a quote below cost is visible before it is
+                    // given: the sum that makes the profit, as in Buy phone
+                    // (board A, owner 2026-12-22).
+                    _RepairCostCard(order: order),
                   ],
                 ],
               ),
@@ -2052,70 +2090,75 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ),
             ),
             Expanded(
-              child: ListView(
-                // A fresh scroll position per step: Next lands at the top.
-                key: ValueKey('repair-step-$_step'),
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-                children: [
-                  if (_laptop != LaptopStand.none &&
-                      (_laptop != LaptopStand.skipped || _step == 0))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4, bottom: 8),
-                      child: LaptopStrip(
-                        stand: _laptop,
-                        check: _watch?.of(_draftKey),
-                        now: _watch?.now ?? DateTime.now,
-                        filled: _laptopRead.keys.where(_measured).length,
-                        step: _step,
-                        onOpen: _openLaptopSheet,
-                        onSkip: _skipLaptop,
-                        onKeep: _keepAsDraft,
-                        onSee: () => _goTo(0),
-                        onAgain: () {
-                          _askLaptop();
-                          _openLaptopSheet();
-                        },
+              // The box being typed in goes to the top, so what is under it
+              // (names to pick, the next questions) shows over the keyboard,
+              // as in Buy phone (owner, 2026-12-21: the repair form too).
+              child: TypingToTop(
+                builder: (context, room) => ListView(
+                  // A fresh scroll position per step: Next lands at the top.
+                  key: ValueKey('repair-step-$_step'),
+                  padding: EdgeInsets.fromLTRB(16, 6, 16, 24 + room),
+                  children: [
+                    if (_laptop != LaptopStand.none &&
+                        (_laptop != LaptopStand.skipped || _step == 0))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 8),
+                        child: LaptopStrip(
+                          stand: _laptop,
+                          check: _watch?.of(_draftKey),
+                          now: _watch?.now ?? DateTime.now,
+                          filled: _laptopRead.keys.where(_measured).length,
+                          step: _step,
+                          onOpen: _openLaptopSheet,
+                          onSkip: _skipLaptop,
+                          onKeep: _keepAsDraft,
+                          onSee: () => _goTo(0),
+                          onAgain: () {
+                            _askLaptop();
+                            _openLaptopSheet();
+                          },
+                        ),
                       ),
-                    ),
-                  // What could not be tested, over the step it changes.
-                  if (_step == 1 && _untestable)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4, bottom: 4),
-                      child: IntakeNote(
-                        key: const Key('intake-untested'),
-                        title: _condition == kIntakeDead
-                            ? context.l10n.repDeadReceived
-                            : context.l10n.repNoDisplayReceived,
-                        body: context.l10n.repNotTestedNote,
+                    // What could not be tested, over the step it changes.
+                    if (_step == 1 && _untestable)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 4),
+                        child: IntakeNote(
+                          key: const Key('intake-untested'),
+                          title: _condition == kIntakeDead
+                              ? context.l10n.repDeadReceived
+                              : context.l10n.repNoDisplayReceived,
+                          body: context.l10n.repNotTestedNote,
+                        ),
                       ),
-                    ),
-                  // "Whose phone is it?" is answered by the line under it.
-                  if (_step != 0 || !_whoLine)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4, bottom: 12),
-                      child: Text.rich(
-                        TextSpan(
-                          text: titles[_step],
-                          children: [
-                            // At least one issue is needed.
-                            if (_step == 1)
-                              TextSpan(
-                                text: ' *',
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
+                    // "Whose phone is it?" is answered by the line under it.
+                    if (_step != 0 || !_whoLine)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 12),
+                        child: Text.rich(
+                          TextSpan(
+                            text: titles[_step],
+                            children: [
+                              // At least one issue is needed.
+                              if (_step == 1)
+                                TextSpan(
+                                  text: ' *',
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
                                 ),
-                              ),
-                          ],
-                        ),
-                        key: Key('repair-step-title-$_step'),
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
+                            ],
+                          ),
+                          key: Key('repair-step-title-$_step'),
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                  ...steps[_step],
-                ],
+                    ...steps[_step],
+                  ],
+                ),
               ),
             ),
           ],
@@ -2261,6 +2304,16 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   List<String> get _accessoryOptions =>
       _withExisting(OptionKind.accessories, _accessories);
 
+  /// After a lock is picked that has a code to type, the cursor goes into
+  /// its box. Not for None, a pattern (drawn on its own page) or a tap that
+  /// took the pick off.
+  void _toLockCode(String type) {
+    if (type.isEmpty || type == 'None' || type == 'Pattern') return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _lockType == type) _lockCodeFocus.requestFocus();
+    });
+  }
+
   Widget _field(
     String key,
     String label,
@@ -2271,6 +2324,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     Widget? suffix,
     bool required = false,
     String? search,
+    FocusNode? focus,
+    bool money = false,
+    String? about,
   }) => Semantics(
     // Each box its own node, reported where it is drawn (report 2 #14).
     container: true,
@@ -2278,45 +2334,65 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       padding: const EdgeInsets.only(bottom: 10),
       child: _withLaptop(
         key,
-        NextWhenFull(
-          digits: maxDigitsFor(key),
-          controller: _c[key]!,
-          child: TextField(
-            textInputAction: lines == 1
-                ? TextInputAction.next
-                : TextInputAction.newline,
-            key: Key('service-$key'),
-            controller: _c[key],
-            keyboardType: keyboardFor(key) ?? keyboard,
-            textCapitalization: capitalizationFor(key),
-            maxLines: lines,
-            // The app-wide typing rule for this kind of box (input_rules.dart).
-            inputFormatters: inputRuleFor(key),
-            maxLength: maxDigitsFor(key),
-            decoration: InputDecoration(
-              label: FieldLabel(
-                label,
-                required: required,
-                mark: _measured(key)
-                    ? MeasuredMark(narrow: key == 'ram' || key == 'storage')
+        _aboutOver(
+          label,
+          about,
+          NextWhenFull(
+            digits: maxDigitsFor(key),
+            controller: _c[key]!,
+            child: TextField(
+              textInputAction: lines == 1
+                  ? TextInputAction.next
+                  : TextInputAction.newline,
+              key: Key('service-$key'),
+              controller: _c[key],
+              focusNode: focus,
+              keyboardType: keyboardFor(key) ?? keyboard,
+              textCapitalization: capitalizationFor(key),
+              maxLines: lines,
+              // The app-wide typing rule for this kind of box (input_rules.dart).
+              inputFormatters: inputRuleFor(key),
+              maxLength: maxDigitsFor(key),
+              // Money is written big, as in Buy phone (board A, owner
+              // 2026-12-22).
+              style: money
+                  ? Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w800)
+                  : null,
+              decoration: InputDecoration(
+                label: FieldLabel(
+                  label,
+                  required: required,
+                  mark: _measured(key)
+                      ? MeasuredMark(narrow: key == 'ram' || key == 'storage')
+                      : null,
+                ),
+                floatingLabelBehavior: money
+                    ? FloatingLabelBehavior.always
                     : null,
+                // The ₹ in front says "money" before the name is read.
+                prefixText: money ? '₹ ' : null,
+                // A search over the chips under it (the boards, 2026-12-08).
+                hintText: search,
+                prefixIcon: boxIcon(
+                  search == null
+                      ? null
+                      : const Icon(SolarIconsOutline.magnifier, size: 20),
+                ),
+                errorText: errors[key],
+                helperText: help,
+                suffixIcon: boxIcon(suffix),
               ),
-              // A search over the chips under it (the boards, 2026-12-08).
-              hintText: search,
-              prefixIcon: boxIcon(
-                search == null
-                    ? null
-                    : const Icon(SolarIconsOutline.magnifier, size: 20),
-              ),
-              errorText: errors[key],
-              helperText: help,
-              suffixIcon: boxIcon(suffix),
             ),
           ),
         ),
       ),
     ),
   );
+
+  /// The ⓘ on the name line, as in Buy phone (board A, owner 2026-12-22).
+  Widget _aboutOver(String label, String? about, Widget box) =>
+      about == null ? box : HelpAbove(title: label, body: about, child: box);
 
   /// The box, and under it what the laptop read when that is something else.
   Widget _withLaptop(String key, Widget box) {
@@ -2338,6 +2414,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 }
 
 const List<String> _fields = [
+  // The advance in two ways at once (owner, 2026-12-22): cash and UPI.
+  'splitCash',
+  'splitUpi',
   'customerPhone',
   'customerName',
   'customerAddress',
@@ -2405,6 +2484,111 @@ class _PromiseQuickPicks extends StatelessWidget {
             n == 0 ? 0 : (v?.minute ?? 0),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The estimate, what the job costs the shop, and the profit in a band at
+/// the bottom: green, or red when the quote is below the costs. Only for
+/// people who may see profit; "Owner only" says so (board A, owner
+/// 2026-12-22).
+class _RepairCostCard extends StatelessWidget {
+  const _RepairCostCard({required this.order});
+
+  final ServiceOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = context.look;
+    final loss = order.quotedAtALoss;
+    final white = look.onBrand;
+    Widget line(String name, num amount, {bool minus = true}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              name,
+              style: TextStyle(fontSize: 14.5, color: look.inkMuted),
+            ),
+          ),
+          Text(
+            '${minus ? '− ' : ''}${rupees(amount)}',
+            style: const TextStyle(fontSize: 14.5),
+          ),
+        ],
+      ),
+    );
+    return Container(
+      key: const Key('service-profit'),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: look.line),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+            child: Column(
+              children: [
+                line(
+                  context.l10n.estimateQuoted,
+                  order.estimatedPrice,
+                  minus: false,
+                ),
+                line(context.l10n.rawMaterial, order.rawMaterialCost),
+                line(context.l10n.outsideLabour, order.outsideLabourCost),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+            color: loss ? context.shopColors.stop : look.brand,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        loss
+                            ? context.l10n.lossTitle
+                            : context.l10n.profitTitle,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: white,
+                        ),
+                      ),
+                      Text(
+                        context.l10n.ownerOnly,
+                        style: TextStyle(fontSize: 12, color: white),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  '${loss ? '− ' : ''}${rupees(order.estimatedProfit.abs())}',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: white,
+                  ),
+                ),
+                HelpButton(
+                  title: context.l10n.profitTitle,
+                  body: context.l10n.repHelpProfit,
+                  onDark: true,
+                  size: 18,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

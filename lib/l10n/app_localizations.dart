@@ -18152,6 +18152,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checks done. Tap Repair done to add the cost.'**
   String get stockRepairCheckedStaff;
+
+  /// Help under the (i) on the repair form's money step.
+  ///
+  /// In en, this message translates to:
+  /// **'The price you told the customer for this repair. The bill and the profit use it.'**
+  String get repHelpEstimate;
+
+  /// Help under the (i) on the repair form's money step.
+  ///
+  /// In en, this message translates to:
+  /// **'Money the customer paid today. It comes off the bill when the phone is handed back.'**
+  String get repHelpAdvance;
+
+  /// Help under the (i) on the repair form's money step.
+  ///
+  /// In en, this message translates to:
+  /// **'What the parts for this repair cost the shop. Example: a new screen ₹800.'**
+  String get repHelpRawMaterial;
+
+  /// Help under the (i) on the repair form's money step.
+  ///
+  /// In en, this message translates to:
+  /// **'What you pay someone outside the shop for this work. Pick who did it below.'**
+  String get repHelpOutsideLabour;
+
+  /// Help under the (i) on the repair form's money step.
+  ///
+  /// In en, this message translates to:
+  /// **'The estimate minus the raw material and the outside labour. Green is a profit, red is a loss. Only people allowed to see profit see this.'**
+  String get repHelpProfit;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'Card charge'**
+  String get setCardCharge;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'Debit {debit}%, credit {credit}%'**
+  String setCardChargeRule(String debit, String credit);
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'No card charge'**
+  String get setCardChargeOff;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the bill when a customer pays by card. Only the part paid by card is charged. A repair advance is never charged.'**
+  String get setCardChargeHint;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'A ₹10,000 bill paid by debit card at 2.5% is ₹10,250. The ₹250 is shown on its own line on the bill.'**
+  String get setCardChargeExample;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'Debit card'**
+  String get cardDebit;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'Credit card'**
+  String get cardCredit;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'₹10,000 by card: {debit} by debit, {credit} by credit'**
+  String setCardChargeSample(String debit, String credit);
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'Give the card charge back on a cancel'**
+  String get setCardChargeRefund;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'The refund is everything the customer paid.'**
+  String get setCardChargeRefundOn;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'The refund leaves out the card charge.'**
+  String get setCardChargeRefundOff;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'At most 20%.'**
+  String get setCardChargeTooHigh;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'Which card?'**
+  String get whichCard;
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'{card} · {pct}%'**
+  String cardChip(String card, String pct);
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'Card charge ({card} {pct}%)'**
+  String cardChargeLine(String card, String pct);
+
+  /// Card charge (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get toPayWithCard;
 }
 
 class _AppLocalizationsDelegate

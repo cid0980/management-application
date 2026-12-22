@@ -10549,4 +10549,82 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get stockRepairCheckedStaff =>
       'जाँच पूरी हुई। खर्च जोड़ने के लिए \"मरम्मत पूरी\" पर टैप करें।';
+
+  @override
+  String get repHelpEstimate =>
+      'इस मरम्मत के लिए ग्राहक को बताई गई कीमत। बिल और मुनाफ़ा इसी से बनते हैं।';
+
+  @override
+  String get repHelpAdvance =>
+      'ग्राहक ने आज जो पैसे दिए। फ़ोन वापस देते समय यह बिल से घट जाता है।';
+
+  @override
+  String get repHelpRawMaterial =>
+      'इस मरम्मत के पुर्ज़ों पर दुकान का खर्च। उदाहरण: नई स्क्रीन ₹800।';
+
+  @override
+  String get repHelpOutsideLabour =>
+      'इस काम के लिए दुकान के बाहर किसी को दिए जाने वाले पैसे। किसने किया, नीचे चुनें।';
+
+  @override
+  String get repHelpProfit =>
+      'अनुमान में से पुर्ज़ों और बाहर के काम का खर्च घटाकर। हरा मुनाफ़ा है, लाल घाटा। केवल मुनाफ़ा देखने की अनुमति वाले ही इसे देखते हैं।';
+
+  @override
+  String get setCardCharge => 'कार्ड शुल्क';
+
+  @override
+  String setCardChargeRule(String debit, String credit) {
+    return 'डेबिट $debit%, क्रेडिट $credit%';
+  }
+
+  @override
+  String get setCardChargeOff => 'कोई कार्ड शुल्क नहीं';
+
+  @override
+  String get setCardChargeHint =>
+      'ग्राहक कार्ड से भुगतान करे तो बिल में जुड़ता है। केवल कार्ड वाले हिस्से पर शुल्क लगता है। मरम्मत के एडवांस पर कभी नहीं।';
+
+  @override
+  String get setCardChargeExample =>
+      '2.5% डेबिट कार्ड पर ₹10,000 का बिल ₹10,250 होगा। ₹250 बिल में अलग लाइन में दिखेगा।';
+
+  @override
+  String get cardDebit => 'डेबिट कार्ड';
+
+  @override
+  String get cardCredit => 'क्रेडिट कार्ड';
+
+  @override
+  String setCardChargeSample(String debit, String credit) {
+    return 'कार्ड से ₹10,000: डेबिट $debit, क्रेडिट $credit';
+  }
+
+  @override
+  String get setCardChargeRefund => 'रद्द करने पर कार्ड शुल्क लौटाएँ';
+
+  @override
+  String get setCardChargeRefundOn => 'ग्राहक ने जो भी दिया, सब लौटेगा।';
+
+  @override
+  String get setCardChargeRefundOff => 'वापसी में कार्ड शुल्क शामिल नहीं होगा।';
+
+  @override
+  String get setCardChargeTooHigh => 'अधिकतम 20%।';
+
+  @override
+  String get whichCard => 'कौन सा कार्ड?';
+
+  @override
+  String cardChip(String card, String pct) {
+    return '$card · $pct%';
+  }
+
+  @override
+  String cardChargeLine(String card, String pct) {
+    return 'कार्ड शुल्क ($card $pct%)';
+  }
+
+  @override
+  String get toPayWithCard => 'देना है';
 }

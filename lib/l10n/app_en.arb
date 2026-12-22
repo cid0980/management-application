@@ -12100,5 +12100,121 @@
   "setThePrice": "Set the price",
   "waitsForOwnersPrice": "Waits for the owner's price",
   "waitsForOwnersPriceHelp": "This phone has no selling price yet. The owner or an admin sets it, then it can be sold.",
-  "stockRepairCheckedStaff": "Checks done. Tap Repair done to add the cost."
+  "stockRepairCheckedStaff": "Checks done. Tap Repair done to add the cost.",
+  "repHelpEstimate": "The price you told the customer for this repair. The bill and the profit use it.",
+  "@repHelpEstimate": {
+    "description": "Help under the (i) on the repair form's money step."
+  },
+  "repHelpAdvance": "Money the customer paid today. It comes off the bill when the phone is handed back.",
+  "@repHelpAdvance": {
+    "description": "Help under the (i) on the repair form's money step."
+  },
+  "repHelpRawMaterial": "What the parts for this repair cost the shop. Example: a new screen ₹800.",
+  "@repHelpRawMaterial": {
+    "description": "Help under the (i) on the repair form's money step."
+  },
+  "repHelpOutsideLabour": "What you pay someone outside the shop for this work. Pick who did it below.",
+  "@repHelpOutsideLabour": {
+    "description": "Help under the (i) on the repair form's money step."
+  },
+  "repHelpProfit": "The estimate minus the raw material and the outside labour. Green is a profit, red is a loss. Only people allowed to see profit see this.",
+  "@repHelpProfit": {
+    "description": "Help under the (i) on the repair form's money step."
+  },
+  "setCardCharge": "Card charge",
+  "@setCardCharge": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "setCardChargeRule": "Debit {debit}%, credit {credit}%",
+  "@setCardChargeRule": {
+    "description": "Card charge (owner, 2026-12-22)",
+    "placeholders": {
+      "debit": {
+        "type": "String"
+      },
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "setCardChargeOff": "No card charge",
+  "@setCardChargeOff": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "setCardChargeHint": "Added to the bill when a customer pays by card. Only the part paid by card is charged. A repair advance is never charged.",
+  "@setCardChargeHint": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "setCardChargeExample": "A ₹10,000 bill paid by debit card at 2.5% is ₹10,250. The ₹250 is shown on its own line on the bill.",
+  "@setCardChargeExample": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "cardDebit": "Debit card",
+  "@cardDebit": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "cardCredit": "Credit card",
+  "@cardCredit": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "setCardChargeSample": "₹10,000 by card: {debit} by debit, {credit} by credit",
+  "@setCardChargeSample": {
+    "description": "Card charge (owner, 2026-12-22)",
+    "placeholders": {
+      "debit": {
+        "type": "String"
+      },
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "setCardChargeRefund": "Give the card charge back on a cancel",
+  "@setCardChargeRefund": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "setCardChargeRefundOn": "The refund is everything the customer paid.",
+  "@setCardChargeRefundOn": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "setCardChargeRefundOff": "The refund leaves out the card charge.",
+  "@setCardChargeRefundOff": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "setCardChargeTooHigh": "At most 20%.",
+  "@setCardChargeTooHigh": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "whichCard": "Which card?",
+  "@whichCard": {
+    "description": "Card charge (owner, 2026-12-22)"
+  },
+  "cardChip": "{card} · {pct}%",
+  "@cardChip": {
+    "description": "Card charge (owner, 2026-12-22)",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "cardChargeLine": "Card charge ({card} {pct}%)",
+  "@cardChargeLine": {
+    "description": "Card charge (owner, 2026-12-22)",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "toPayWithCard": "To pay",
+  "@toPayWithCard": {
+    "description": "Card charge (owner, 2026-12-22)"
+  }
 }

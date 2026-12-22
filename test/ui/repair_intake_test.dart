@@ -24,6 +24,7 @@ import 'package:fm_shop/ui/screens/service/service_detail_screen.dart';
 import 'package:fm_shop/ui/screens/service/service_form_sheet.dart';
 import 'package:fm_shop/ui/shell/phone_read_notice.dart';
 import 'package:fm_shop/ui/theme/form_look.dart';
+import 'package:fm_shop/ui/widgets/typing_to_top.dart' show kRoomAboveBox;
 import 'package:provider/provider.dart';
 
 import '../customer_pick.dart';
@@ -518,11 +519,10 @@ void main() {
       final fresh = store.orders.singleWhere((o) => o.id != 'old');
       expect(fresh.previousOrderId, 'old');
       expect(fresh.toMap()['previousOrderId'], 'old');
-      expect((fresh.brand, fresh.model, fresh.imei), (
-        'Samsung',
-        'Galaxy A16',
-        '356789104523871',
-      ));
+      expect(
+        (fresh.brand, fresh.model, fresh.imei),
+        ('Samsung', 'Galaxy A16', '356789104523871'),
+      );
       expect((fresh.lockType, fresh.lockValue), ('PIN', '4821'));
       expect(fresh.complaints, ['Display broken', 'Not charging']);
       expect(fresh.photos, ['fs://shops/s/photos/old/1.jpg']);
@@ -583,10 +583,7 @@ void main() {
     test('the link is kept with the job, and a job without one is written '
         'as before', () {
       const linked = ServiceOrder(id: 'x', previousOrderId: 'old');
-      expect(
-        ServiceOrder.fromMap('x', linked.toMap()).previousOrderId,
-        'old',
-      );
+      expect(ServiceOrder.fromMap('x', linked.toMap()).previousOrderId, 'old');
       const plain = ServiceOrder(id: 'y');
       expect(plain.toMap().containsKey('previousOrderId'), isFalse);
       expect(ServiceOrder.fromMap('y', plain.toMap()).previousOrderId, '');
@@ -779,4 +776,78 @@ void main() {
       });
     }
   }
+
+  // Owner, 2026-12-21: the repair form works like Buy phone. The box being
+  // typed in goes to the top, so the choices under it show over the
+  // keyboard; a lock with a code puts the cursor in its box.
+  testWidgets('the box being typed in goes to the top of the repair form', (
+    tester,
+  ) async {
+    await show(tester, form, size: const Size(400, 860));
+    addTearDown(tester.view.resetViewInsets);
+    await tap(tester, 'intake-works');
+    final list = find.byWidgetPredicate(
+      (w) =>
+          w is ListView &&
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('repair-step-'),
+    );
+    for (final key in ['service-brand', 'service-model', 'service-imei']) {
+      final box = k(key);
+      await tester.ensureVisible(box);
+      await tester.pumpAndSettle();
+      await tester.showKeyboard(box);
+      for (final up in [150.0, 380.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: up);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+      final at = tester.getTopLeft(box).dy - tester.getTopLeft(list).dy;
+      expect(at, lessThanOrEqualTo(kRoomAboveBox + 1), reason: key);
+      expect(at, greaterThanOrEqualTo(-1), reason: key);
+      FocusManager.instance.primaryFocus?.unfocus();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('picking PIN or Password puts the cursor in the code box; '
+      'None and Pattern do not', (tester) async {
+    await show(tester, form);
+    await tap(tester, 'intake-works');
+    await tap(tester, 'step-1');
+    bool inCode() {
+      final f = FocusManager.instance.primaryFocus;
+      final box = find.descendant(
+        of: k('service-lockValue'),
+        matching: find.byType(EditableText),
+      );
+      return box.evaluate().isNotEmpty &&
+          tester.widget<EditableText>(box).focusNode == f;
+    }
+
+    await tap(tester, 'option-lock-PIN');
+    expect(inCode(), isTrue);
+    TextInputType keys() => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: k('service-lockValue'),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .keyboardType;
+    // A PIN is numbers: the number keyboard (owner, 2026-12-22).
+    expect(keys(), TextInputType.number);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tap(tester, 'option-lock-Password');
+    expect(inCode(), isTrue);
+    expect(keys(), isNot(TextInputType.number));
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tap(tester, 'option-lock-Pattern');
+    expect(k('service-lockValue'), findsNothing);
+    await tap(tester, 'option-lock-None');
+    expect(k('service-lockValue'), findsNothing);
+  });
 }

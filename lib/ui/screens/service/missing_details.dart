@@ -235,6 +235,17 @@ class _FillSheetState extends State<_FillSheet> {
   late final _model = TextEditingController(text: widget.read['model']);
   late final _imei = TextEditingController(text: widget.read['imei']);
   final _code = TextEditingController();
+
+  /// A pick of a lock with a code moves the cursor into its box (R-10).
+  final _codeFocus = FocusNode();
+
+  void _toCode(String type) {
+    if (type.isEmpty || type == 'None' || type == 'Pattern') return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _lock == type) _codeFocus.requestFocus();
+    });
+  }
+
   late final _missing = missingDetails(widget.order);
   String _lock = kLockUnchecked;
   Map<String, String> _errors = const {};
@@ -244,6 +255,7 @@ class _FillSheetState extends State<_FillSheet> {
     _model.dispose();
     _imei.dispose();
     _code.dispose();
+    _codeFocus.dispose();
     super.dispose();
   }
 
@@ -328,16 +340,20 @@ class _FillSheetState extends State<_FillSheet> {
               typed: _lock,
               // [typed] is the lock picked, not a box.
               findBox: true,
-              onPicked: (v) => setState(() {
-                _lock = v;
-                _code.clear();
-              }),
+              onPicked: (v) {
+                setState(() {
+                  _lock = v;
+                  _code.clear();
+                });
+                _toCode(v);
+              },
               onAdd: (v) {
                 fileOption(context, OptionKind.lockTypes, v);
                 setState(() {
                   _lock = v;
                   _code.clear();
                 });
+                _toCode(v);
               },
             ),
             if (_lock == 'Pattern') ...[
@@ -364,6 +380,8 @@ class _FillSheetState extends State<_FillSheet> {
               TextField(
                 key: const Key('fill-code'),
                 controller: _code,
+                focusNode: _codeFocus,
+                keyboardType: _lock == 'PIN' ? TextInputType.number : null,
                 decoration: InputDecoration(
                   labelText: _lock == kLockUnchecked
                       ? l10n.repCodeIfTold

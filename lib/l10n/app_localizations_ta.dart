@@ -10719,4 +10719,85 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get stockRepairCheckedStaff =>
       'சோதனைகள் முடிந்தன. செலவைச் சேர்க்க \"பழுது முடிந்தது\" என்பதைத் தட்டவும்.';
+
+  @override
+  String get repHelpEstimate =>
+      'இந்தப் பழுதுக்கு வாடிக்கையாளரிடம் சொன்ன விலை. பில்லும் லாபமும் இதைப் பயன்படுத்துகின்றன.';
+
+  @override
+  String get repHelpAdvance =>
+      'வாடிக்கையாளர் இன்று கொடுத்த பணம். போனைத் திருப்பிக் கொடுக்கும்போது இது பில்லில் கழிக்கப்படும்.';
+
+  @override
+  String get repHelpRawMaterial =>
+      'இந்தப் பழுதுக்கான பாகங்களுக்குக் கடை செலவழித்தது. உதாரணம்: புதிய திரை ₹800.';
+
+  @override
+  String get repHelpOutsideLabour =>
+      'இந்த வேலைக்குக் கடைக்கு வெளியே உள்ளவருக்குக் கொடுக்கும் பணம். யார் செய்தார் என்பதைக் கீழே தேர்வு செய்யுங்கள்.';
+
+  @override
+  String get repHelpProfit =>
+      'மதிப்பீட்டிலிருந்து பாகச் செலவும் வெளி வேலைச் செலவும் கழித்தது. பச்சை லாபம், சிவப்பு நஷ்டம். லாபம் பார்க்க அனுமதி உள்ளவர்கள் மட்டும் இதைப் பார்ப்பார்கள்.';
+
+  @override
+  String get setCardCharge => 'கார்டு கட்டணம்';
+
+  @override
+  String setCardChargeRule(String debit, String credit) {
+    return 'டெபிட் $debit%, கிரெடிட் $credit%';
+  }
+
+  @override
+  String get setCardChargeOff => 'கார்டு கட்டணம் இல்லை';
+
+  @override
+  String get setCardChargeHint =>
+      'வாடிக்கையாளர் கார்டில் செலுத்தும்போது பில்லில் சேர்க்கப்படும். கார்டில் செலுத்திய பகுதிக்கு மட்டுமே கட்டணம். பழுது முன்பணத்திற்கு கட்டணம் இல்லை.';
+
+  @override
+  String get setCardChargeExample =>
+      '2.5% டெபிட் கார்டில் ₹10,000 பில் ₹10,250 ஆகும். ₹250 பில்லில் தனி வரியில் காட்டப்படும்.';
+
+  @override
+  String get cardDebit => 'டெபிட் கார்டு';
+
+  @override
+  String get cardCredit => 'கிரெடிட் கார்டு';
+
+  @override
+  String setCardChargeSample(String debit, String credit) {
+    return 'கார்டில் ₹10,000: டெபிட் $debit, கிரெடிட் $credit';
+  }
+
+  @override
+  String get setCardChargeRefund =>
+      'ரத்து செய்யும்போது கார்டு கட்டணத்தை திருப்பி கொடு';
+
+  @override
+  String get setCardChargeRefundOn =>
+      'வாடிக்கையாளர் செலுத்திய முழுவதும் திருப்பி தரப்படும்.';
+
+  @override
+  String get setCardChargeRefundOff =>
+      'திருப்பி தருவதில் கார்டு கட்டணம் சேராது.';
+
+  @override
+  String get setCardChargeTooHigh => 'அதிகபட்சம் 20%.';
+
+  @override
+  String get whichCard => 'எந்த கார்டு?';
+
+  @override
+  String cardChip(String card, String pct) {
+    return '$card · $pct%';
+  }
+
+  @override
+  String cardChargeLine(String card, String pct) {
+    return 'கார்டு கட்டணம் ($card $pct%)';
+  }
+
+  @override
+  String get toPayWithCard => 'செலுத்த வேண்டியது';
 }

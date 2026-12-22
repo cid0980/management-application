@@ -1609,13 +1609,14 @@ class FieldLabel extends StatelessWidget {
       final marked = context.findAncestorWidgetOfExactType<HelpAbove>() != null;
       final named = !marked
           ? label
-          // Its (i) sits at the end of this line: a long name stops short.
+          // Its (i) sits at the end of this line: a long name is drawn a
+          // little smaller, never cut ("Estimate quot...").
           : Padding(
               padding: const EdgeInsetsDirectional.only(end: 36),
-              child: DefaultTextStyle.merge(
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                child: label,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: DefaultTextStyle.merge(maxLines: 1, child: label),
               ),
             );
       // 8 here is 6 on screen.

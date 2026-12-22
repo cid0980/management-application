@@ -10788,4 +10788,83 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stockRepairCheckedStaff =>
       'Checks done. Tap Repair done to add the cost.';
+
+  @override
+  String get repHelpEstimate =>
+      'The price you told the customer for this repair. The bill and the profit use it.';
+
+  @override
+  String get repHelpAdvance =>
+      'Money the customer paid today. It comes off the bill when the phone is handed back.';
+
+  @override
+  String get repHelpRawMaterial =>
+      'What the parts for this repair cost the shop. Example: a new screen ₹800.';
+
+  @override
+  String get repHelpOutsideLabour =>
+      'What you pay someone outside the shop for this work. Pick who did it below.';
+
+  @override
+  String get repHelpProfit =>
+      'The estimate minus the raw material and the outside labour. Green is a profit, red is a loss. Only people allowed to see profit see this.';
+
+  @override
+  String get setCardCharge => 'Card charge';
+
+  @override
+  String setCardChargeRule(String debit, String credit) {
+    return 'Debit $debit%, credit $credit%';
+  }
+
+  @override
+  String get setCardChargeOff => 'No card charge';
+
+  @override
+  String get setCardChargeHint =>
+      'Added to the bill when a customer pays by card. Only the part paid by card is charged. A repair advance is never charged.';
+
+  @override
+  String get setCardChargeExample =>
+      'A ₹10,000 bill paid by debit card at 2.5% is ₹10,250. The ₹250 is shown on its own line on the bill.';
+
+  @override
+  String get cardDebit => 'Debit card';
+
+  @override
+  String get cardCredit => 'Credit card';
+
+  @override
+  String setCardChargeSample(String debit, String credit) {
+    return '₹10,000 by card: $debit by debit, $credit by credit';
+  }
+
+  @override
+  String get setCardChargeRefund => 'Give the card charge back on a cancel';
+
+  @override
+  String get setCardChargeRefundOn =>
+      'The refund is everything the customer paid.';
+
+  @override
+  String get setCardChargeRefundOff => 'The refund leaves out the card charge.';
+
+  @override
+  String get setCardChargeTooHigh => 'At most 20%.';
+
+  @override
+  String get whichCard => 'Which card?';
+
+  @override
+  String cardChip(String card, String pct) {
+    return '$card · $pct%';
+  }
+
+  @override
+  String cardChargeLine(String card, String pct) {
+    return 'Card charge ($card $pct%)';
+  }
+
+  @override
+  String get toPayWithCard => 'To pay';
 }
