@@ -28,6 +28,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/settings/option_learning.dart';
 import '../domain/settings/option_set.dart';
 import '../domain/settings/print_details.dart';
+import '../domain/settings/rating_reward_rates.dart';
 import '../domain/settings/shop_settings.dart';
 
 /// What came of an append.
@@ -123,6 +124,10 @@ abstract class SettingsRepository extends ChangeNotifier {
     required num creditPct,
     required bool refundOnCancel,
   });
+
+  /// Rating rewards: rupees per star count (index 0 = one star), counted
+  /// for ratings answered from now on. Owner only (firestore.rules).
+  Future<OptionWriteResult> setRatingRewards(List<int> amounts);
 
   /// The language this shop works in, as a code. Everyone in the shop sees
   /// the same one, which is why it lives here and not on the device.
@@ -334,6 +339,17 @@ class InMemorySettingsStore extends ChangeNotifier
     _settings = _settings.copyWith(
       discountTypes: Map.of(types),
       updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
+  Future<OptionWriteResult> setRatingRewards(List<int> amounts) async {
+    final now = DateTime.now();
+    _settings = _settings.copyWith(
+      ratingRewards: withRewardAmounts(_settings.ratingRewards, amounts, now),
+      updatedAt: now,
     );
     notifyListeners();
     return const OptionWriteResult.written(1);

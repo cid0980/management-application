@@ -18614,6 +18614,317 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money not paid yet, from any date: what customers owe you, what you owe sellers and suppliers, advances you are holding and wallet credit. Costs written with no payment are listed so you can check them.'**
   String get helpNotSettled;
+  /// No description provided for @rateQuickQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'A few quick questions. You can skip them.'**
+  String get rateQuickQuestions;
+
+  /// No description provided for @rateQService.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you like the service?'**
+  String get rateQService;
+
+  /// No description provided for @rateQStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Did our staff look after you well?'**
+  String get rateQStaff;
+
+  /// No description provided for @rateQOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Was your phone ready on time?'**
+  String get rateQOnTime;
+
+  /// No description provided for @rateQPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Was the price fair?'**
+  String get rateQPrice;
+
+  /// No description provided for @rateYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get rateYes;
+
+  /// No description provided for @rateNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get rateNo;
+
+  /// No description provided for @rateWhatYouLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you like? Tap any.'**
+  String get rateWhatYouLiked;
+
+  /// No description provided for @rateWhatWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong? Tap any.'**
+  String get rateWhatWentWrong;
+
+  /// No description provided for @rateReasonLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready on time'**
+  String get rateReasonLate;
+
+  /// No description provided for @rateReasonNotFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem not fixed'**
+  String get rateReasonNotFixed;
+
+  /// No description provided for @rateReasonRude.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff were not polite'**
+  String get rateReasonRude;
+
+  /// No description provided for @rateReasonTooCostly.
+  ///
+  /// In en, this message translates to:
+  /// **'Price too high'**
+  String get rateReasonTooCostly;
+
+  /// No description provided for @rateReasonFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick service'**
+  String get rateReasonFast;
+
+  /// No description provided for @rateReasonFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly staff'**
+  String get rateReasonFriendly;
+
+  /// No description provided for @rateReasonGoodWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Good repair work'**
+  String get rateReasonGoodWork;
+
+  /// No description provided for @rateReasonFairPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair price'**
+  String get rateReasonFairPrice;
+
+  /// No description provided for @rewardPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating reward for {name}'**
+  String rewardPayTitle(String name);
+
+  /// No description provided for @rewardEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned {amount}'**
+  String rewardEarned(String amount);
+
+  /// No description provided for @rewardPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String rewardPaid(String amount);
+
+  /// No description provided for @rewardDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {amount}'**
+  String rewardDue(String amount);
+
+  /// No description provided for @rewardNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due now.'**
+  String get rewardNothingDue;
+
+  /// No description provided for @rewardPaidBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid before'**
+  String get rewardPaidBefore;
+
+  /// No description provided for @rewardUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get rewardUndo;
+
+  /// No description provided for @rewardMoreThanDue.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than is due ({amount}).'**
+  String rewardMoreThanDue(String amount);
+
+  /// No description provided for @rewardPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get rewardPay;
+
+  /// No description provided for @rewardUndoQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back this payment of {amount}?'**
+  String rewardUndoQuestion(String amount);
+
+  /// No description provided for @rewardUndoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment and its entry in Money out are both removed.'**
+  String get rewardUndoBody;
+
+  /// No description provided for @rewardUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment taken back.'**
+  String get rewardUndone;
+
+  /// No description provided for @rewardPaidSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid. It is in Money out as a staff reward.'**
+  String get rewardPaidSaved;
+
+  /// No description provided for @rewardNotPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not pay. Try again.'**
+  String get rewardNotPaid;
+
+  /// No description provided for @ratingRewardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating rewards'**
+  String get ratingRewardsTitle;
+
+  /// No description provided for @ratingRewardsOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give staff money for good ratings: set an amount for each star.'**
+  String get ratingRewardsOffHint;
+
+  /// No description provided for @ratingRewardsSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get ratingRewardsSetUp;
+
+  /// No description provided for @ratingRewardsCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each rating adds the amount for its stars to the staff member of that repair.'**
+  String get ratingRewardsCardHint;
+
+  /// No description provided for @ratingRewardsNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No rewards earned yet.'**
+  String get ratingRewardsNoneYet;
+
+  /// No description provided for @ratingRewardOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward {amount}'**
+  String ratingRewardOne(String amount);
+
+  /// No description provided for @ratingsDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers said'**
+  String get ratingsDetailsTitle;
+
+  /// No description provided for @ratingsYesShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% yes ({yes} of {asked})'**
+  String ratingsYesShare(String pct, String yes, String asked);
+
+  /// No description provided for @ratingsWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong most'**
+  String get ratingsWentWrong;
+
+  /// No description provided for @ratingsLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'What they liked most'**
+  String get ratingsLiked;
+
+  /// No description provided for @ratingsNoReasonsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing tapped yet'**
+  String get ratingsNoReasonsYet;
+
+  /// No description provided for @setRatingRewardsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: no reward for any rating'**
+  String get setRatingRewardsOff;
+
+  /// No description provided for @setRatingRewardsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give staff money for good ratings. Each rating adds the amount for its stars to the staff member who did the repair. Leave a box empty or 0 for nothing.'**
+  String get setRatingRewardsHint;
+
+  /// No description provided for @setRatingRewardsExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'A change counts for ratings given after you save. Older ratings keep what they earned. Pay it on the Ratings page or the Staff page: each payment goes into Money out as a staff reward.'**
+  String get setRatingRewardsExtra;
+
+  /// No description provided for @setRatingRewardsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'5 stars = ₹50, 4 stars = ₹20, 1 to 3 stars = nothing. A 5 star rating for Kumar's repair adds ₹50 to what the shop owes Kumar.'**
+  String get setRatingRewardsExample;
+
+  /// No description provided for @ratingOneStar.
+  ///
+  /// In en, this message translates to:
+  /// **'1 star'**
+  String get ratingOneStar;
+
+  /// No description provided for @ratingStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} stars'**
+  String ratingStars(String stars);
+
+  /// No description provided for @expenseKindStaffReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff reward'**
+  String get expenseKindStaffReward;
+
+  /// No description provided for @expenseLinkedReward.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a staff rating reward. Take it back on the Ratings page or the Staff page.'**
+  String get expenseLinkedReward;
+
+  /// No description provided for @staffRewardDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating reward due: {amount}'**
+  String staffRewardDue(String amount);
+
+  /// No description provided for @staffPayReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay rating reward'**
+  String get staffPayReward;
 }
 
 class _AppLocalizationsDelegate

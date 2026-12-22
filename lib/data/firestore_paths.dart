@@ -92,6 +92,11 @@ const String kPayRates = 'payRates';
 /// server, so staff cannot read what a colleague is paid. Everything else
 /// the shop spends stays in [kExpenses].
 const String kPayrollExpenses = 'payrollExpenses';
+
+/// Rating rewards paid to staff (owner, 2026-12-22): one record per payout,
+/// the owner's alone (firestore.rules). What was earned is worked out from
+/// the ratings, never stored.
+const String kRatingRewardPayouts = 'ratingRewardPayouts';
 const String kLabelRegistry = 'label_registry';
 const String kCounters = 'counters';
 const String kSettings = 'settings';
@@ -167,6 +172,10 @@ class ShopScope {
   /// One product's stock movements.
   CollectionReference<Map<String, dynamic>> stockMovements(String productId) =>
       products.doc(productId).collection(kStockMovements);
+
+  /// Rating rewards paid out to staff.
+  CollectionReference<Map<String, dynamic>> get ratingRewardPayouts =>
+      collection(kRatingRewardPayouts);
 
   /// This shop's ratings: the top-level collection, filtered to this shop.
   /// The filter is not optional — `firestore.rules` refuses a list without it.

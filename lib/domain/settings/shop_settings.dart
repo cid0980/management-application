@@ -28,6 +28,7 @@ import '../inventory/second_hand_device.dart' show kLockTypes;
 import '../products/product.dart' show kProductCategories;
 import '../service/complaints.dart' show kAccessories, kComplaintTypes;
 import '../service/order_validation.dart' show kDefaultPreDeliveryChecklist;
+import 'rating_reward_rates.dart';
 import 'option_set.dart';
 import 'print_details.dart';
 
@@ -105,6 +106,7 @@ class ShopSettings {
     this.cardDebitPct = 0,
     this.cardCreditPct = 0,
     this.cardChargeRefund = true,
+    this.ratingRewards = const [],
     this.language = '',
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
@@ -194,6 +196,18 @@ class ShopSettings {
   /// Whether a cancelled bill gives the card charge back with the rest
   /// (the owner's choice in Settings). On by default.
   final bool cardChargeRefund;
+
+  /// RATING REWARDS (owner, 2026-12-22): rupees a rating gives the staff
+  /// member of the repair, per star count, as saved over time (oldest
+  /// first). Empty: nothing, which is how every shop starts. See
+  /// `rating_reward_rates.dart`.
+  final List<RatingRewardRates> ratingRewards;
+
+  /// The amounts in force now, index 0 = one star.
+  List<int> get ratingRewardAmounts => currentRewardAmounts(ratingRewards);
+
+  /// Any rating reward is set at all.
+  bool get rewardsRatings => ratingRewardAmounts.any((a) => a > 0);
 
   /// The rate for a card [kind] ('Debit' or 'Credit').
   num cardPct(String kind) => kind == 'Credit' ? cardCreditPct : cardDebitPct;
@@ -294,6 +308,7 @@ class ShopSettings {
     num? cardDebitPct,
     num? cardCreditPct,
     bool? cardChargeRefund,
+    List<RatingRewardRates>? ratingRewards,
     String? language,
     Map<String, String>? supplierPhones,
     Map<String, String>? labourPhones,
@@ -314,6 +329,7 @@ class ShopSettings {
     cardDebitPct: cardDebitPct ?? this.cardDebitPct,
     cardCreditPct: cardCreditPct ?? this.cardCreditPct,
     cardChargeRefund: cardChargeRefund ?? this.cardChargeRefund,
+    ratingRewards: ratingRewards ?? this.ratingRewards,
     language: language ?? this.language,
     supplierPhones: supplierPhones ?? this.supplierPhones,
     labourPhones: labourPhones ?? this.labourPhones,
@@ -390,6 +406,8 @@ class ShopSettings {
           ? (map['cardCreditPct'] as num).clamp(0, 20)
           : 0,
       cardChargeRefund: map['cardChargeRefund'] != false,
+      // Never set: no reward for any rating.
+      ratingRewards: rewardHistoryFrom(map['ratingRewards']),
       language: (map['language'] ?? '').toString().trim(),
       supplierPhones: {
         if (map['supplierPhones'] is Map)
@@ -432,6 +450,7 @@ class ShopSettings {
     'cardDebitPct': cardDebitPct,
     'cardCreditPct': cardCreditPct,
     'cardChargeRefund': cardChargeRefund,
+    'ratingRewards': [for (final r in ratingRewards) r.toMap()],
     'language': language,
     'supplierPhones': supplierPhones,
     'labourPhones': labourPhones,

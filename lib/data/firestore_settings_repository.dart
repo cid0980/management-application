@@ -45,6 +45,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/settings/option_learning.dart';
 import '../domain/settings/option_set.dart';
 import '../domain/settings/print_details.dart';
+import '../domain/settings/rating_reward_rates.dart';
 import '../domain/settings/shop_settings.dart';
 import 'firestore_errors.dart';
 import 'offline_write.dart';
@@ -307,6 +308,26 @@ class FirestoreSettingsStore extends ChangeNotifier
           'discountTypes': Map.of(types),
           'updatedAt': DateTime.now().toIso8601String(),
         }),
+      );
+      return const OptionWriteResult.written(1);
+    } catch (e) {
+      return OptionWriteResult.failed('Could not save. ${plainError(e)}');
+    }
+  }
+
+  @override
+  Future<OptionWriteResult> setRatingRewards(List<int> amounts) async {
+    final now = DateTime.now();
+    final history = withRewardAmounts(_settings.ratingRewards, amounts, now);
+    if (identical(history, _settings.ratingRewards)) {
+      return const OptionWriteResult.nothingToDo();
+    }
+    try {
+      await localWrite(
+        _ref.set({
+          'ratingRewards': [for (final r in history) r.toMap()],
+          'updatedAt': now.toIso8601String(),
+        }, SetOptions(merge: true)),
       );
       return const OptionWriteResult.written(1);
     } catch (e) {

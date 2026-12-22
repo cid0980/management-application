@@ -10984,4 +10984,179 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get helpNotSettled => 'எந்தத் தேதியானாலும் இன்னும் செலுத்தப்படாத பணம்: வாடிக்கையாளர்கள் தர வேண்டியது, நீங்கள் விற்றவர்களுக்கும் சப்ளையர்களுக்கும் தர வேண்டியது, நீங்கள் வைத்திருக்கும் அட்வான்ஸ், வாலட் கிரெடிட். பணம் கொடுத்த பதிவு இல்லாத செலவுகள் சரிபார்க்கப் பட்டியலிடப்பட்டுள்ளன.';
+  @override
+  String get rateQuickQuestions => 'சில சிறு கேள்விகள். விரும்பினால் விட்டுவிடலாம்.';
+
+  @override
+  String get rateQService => 'எங்கள் சேவை உங்களுக்குப் பிடித்ததா?';
+
+  @override
+  String get rateQStaff => 'எங்கள் ஊழியர்கள் உங்களை நன்றாக கவனித்தார்களா?';
+
+  @override
+  String get rateQOnTime => 'உங்கள் போன் சொன்ன நேரத்தில் தயாரானதா?';
+
+  @override
+  String get rateQPrice => 'விலை நியாயமாக இருந்ததா?';
+
+  @override
+  String get rateYes => 'ஆம்';
+
+  @override
+  String get rateNo => 'இல்லை';
+
+  @override
+  String get rateWhatYouLiked => 'எது பிடித்தது? பொருந்துவதைத் தட்டவும்.';
+
+  @override
+  String get rateWhatWentWrong => 'எது சரியில்லை? பொருந்துவதைத் தட்டவும்.';
+
+  @override
+  String get rateReasonLate => 'நேரத்தில் தயாராகவில்லை';
+
+  @override
+  String get rateReasonNotFixed => 'பிரச்சனை சரியாகவில்லை';
+
+  @override
+  String get rateReasonRude => 'ஊழியர்கள் மரியாதையாக இல்லை';
+
+  @override
+  String get rateReasonTooCostly => 'விலை அதிகம்';
+
+  @override
+  String get rateReasonFast => 'விரைவான சேவை';
+
+  @override
+  String get rateReasonFriendly => 'அன்பான ஊழியர்கள்';
+
+  @override
+  String get rateReasonGoodWork => 'நல்ல பழுதுபார்ப்பு';
+
+  @override
+  String get rateReasonFairPrice => 'நியாயமான விலை';
+
+  @override
+  String rewardPayTitle(String name) {
+    return '$name பெற்ற மதிப்பீட்டு வெகுமதி';
+  }
+
+  @override
+  String rewardEarned(String amount) {
+    return 'ஈட்டியது $amount';
+  }
+
+  @override
+  String rewardPaid(String amount) {
+    return 'கொடுத்தது $amount';
+  }
+
+  @override
+  String rewardDue(String amount) {
+    return 'நிலுவை $amount';
+  }
+
+  @override
+  String get rewardNothingDue => 'இப்போது நிலுவை எதுவும் இல்லை.';
+
+  @override
+  String get rewardPaidBefore => 'முன்பு கொடுத்தது';
+
+  @override
+  String get rewardUndo => 'திரும்பப் பெறு';
+
+  @override
+  String rewardMoreThanDue(String amount) {
+    return 'இது நிலுவையை ($amount) விட அதிகம்.';
+  }
+
+  @override
+  String get rewardPay => 'கொடு';
+
+  @override
+  String rewardUndoQuestion(String amount) {
+    return 'இந்த $amount கொடுப்பனவைத் திரும்பப் பெறவா?';
+  }
+
+  @override
+  String get rewardUndoBody => 'இந்த கொடுப்பனவும், செலவுப் பட்டியலில் உள்ள அதன் பதிவும் இரண்டும் நீக்கப்படும்.';
+
+  @override
+  String get rewardUndone => 'கொடுப்பனவு திரும்பப் பெறப்பட்டது.';
+
+  @override
+  String get rewardPaidSaved => 'கொடுக்கப்பட்டது. செலவுகளில் ஊழியர் வெகுமதியாகச் சேர்ந்தது.';
+
+  @override
+  String get rewardNotPaid => 'கொடுக்க முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get ratingRewardsTitle => 'மதிப்பீட்டு வெகுமதிகள்';
+
+  @override
+  String get ratingRewardsOffHint => 'நல்ல மதிப்பீட்டுக்கு ஊழியர்களுக்குப் பணம் கொடுக்கலாம்: ஒவ்வொரு நட்சத்திரத்துக்கும் ஒரு தொகையை அமைக்கவும்.';
+
+  @override
+  String get ratingRewardsSetUp => 'அமை';
+
+  @override
+  String get ratingRewardsCardHint => 'ஒவ்வொரு மதிப்பீடும், அதன் நட்சத்திரங்களுக்கான தொகையை அந்தப் பழுதுபார்த்த ஊழியருக்குச் சேர்க்கும்.';
+
+  @override
+  String get ratingRewardsNoneYet => 'இன்னும் வெகுமதி எதுவும் ஈட்டப்படவில்லை.';
+
+  @override
+  String ratingRewardOne(String amount) {
+    return 'வெகுமதி $amount';
+  }
+
+  @override
+  String get ratingsDetailsTitle => 'வாடிக்கையாளர்கள் சொன்னது';
+
+  @override
+  String ratingsYesShare(String pct, String yes, String asked) {
+    return '$pct% ஆம் ($asked பேரில் $yes)';
+  }
+
+  @override
+  String get ratingsWentWrong => 'அதிகம் சொல்லப்பட்ட குறைகள்';
+
+  @override
+  String get ratingsLiked => 'அதிகம் பிடித்தவை';
+
+  @override
+  String get ratingsNoReasonsYet => 'இன்னும் எதுவும் தேர்வு செய்யப்படவில்லை';
+
+  @override
+  String get setRatingRewardsOff => 'அணைக்கப்பட்டது: எந்த மதிப்பீட்டுக்கும் வெகுமதி இல்லை';
+
+  @override
+  String get setRatingRewardsHint => 'நல்ல மதிப்பீட்டுக்கு ஊழியர்களுக்குப் பணம் கொடுக்கலாம். ஒவ்வொரு மதிப்பீடும், அதன் நட்சத்திரங்களுக்கான தொகையைப் பழுதுபார்த்த ஊழியருக்குச் சேர்க்கும். எதுவும் வேண்டாம் என்றால் பெட்டியைக் காலியாக அல்லது 0 ஆக விடவும்.';
+
+  @override
+  String get setRatingRewardsExtra => 'மாற்றம், நீங்கள் சேமித்த பிறகு வரும் மதிப்பீடுகளுக்கு மட்டும் பொருந்தும். பழைய மதிப்பீடுகள் ஈட்டியது அப்படியே இருக்கும். மதிப்பீடுகள் பக்கத்திலோ ஊழியர் பக்கத்திலோ கொடுக்கலாம்: ஒவ்வொரு கொடுப்பனவும் செலவுகளில் ஊழியர் வெகுமதியாகச் சேரும்.';
+
+  @override
+  String get setRatingRewardsExample => '5 நட்சத்திரம் = ₹50, 4 நட்சத்திரம் = ₹20, 1 முதல் 3 = எதுவும் இல்லை. குமார் பழுதுபார்த்த போனுக்கு 5 நட்சத்திரம் வந்தால், கடை குமாருக்குத் தர வேண்டியதில் ₹50 சேரும்.';
+
+  @override
+  String get ratingOneStar => '1 நட்சத்திரம்';
+
+  @override
+  String ratingStars(String stars) {
+    return '$stars நட்சத்திரங்கள்';
+  }
+
+  @override
+  String get expenseKindStaffReward => 'ஊழியர் வெகுமதி';
+
+  @override
+  String get expenseLinkedReward => 'இது ஊழியர் மதிப்பீட்டு வெகுமதி. மதிப்பீடுகள் பக்கத்திலோ ஊழியர் பக்கத்திலோ திரும்பப் பெறவும்.';
+
+  @override
+  String staffRewardDue(String amount) {
+    return 'மதிப்பீட்டு வெகுமதி நிலுவை: $amount';
+  }
+
+  @override
+  String get staffPayReward => 'மதிப்பீட்டு வெகுமதி கொடு';
 }

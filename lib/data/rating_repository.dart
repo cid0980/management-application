@@ -13,8 +13,11 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../domain/expenses/expense.dart';
 import '../domain/ratings/rating.dart';
+import '../domain/ratings/rating_rewards.dart';
 import '../domain/service/service_order.dart';
+import 'expense_repository.dart';
 
 abstract class RatingRepository extends ChangeNotifier {
   /// This shop's ratings, answered and waiting.
@@ -30,6 +33,62 @@ abstract class RatingRepository extends ChangeNotifier {
   /// Ask for a rating on [order]. One link per job: asking again returns the
   /// request already made. Throws [RatingNotAllowed] for a job not finished.
   Future<Rating> requestFor(ServiceOrder order, {required String shopName});
+
+  /// Rating rewards paid to staff. Owner only: empty until [loadPayouts].
+  List<RewardPayout> get payouts;
+
+  /// Starts reading the payouts. Call it on the owner's pages only (staff
+  /// cannot read them, firestore.rules).
+  Future<void> loadPayouts();
+
+  /// Pays [payout] out: the record, and a "Staff reward" expense for the
+  /// same amount, so the cash book and Reports count it once.
+  Future<void> payReward(
+    RewardPayout payout, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  });
+
+  /// Takes a payout back: the record and its expense, both.
+  Future<void> undoPayout(
+    RewardPayout payout, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  });
+}
+
+/// Writes the expense for [payout] and returns its id.
+Future<String> rewardExpense(
+  RewardPayout payout,
+  ExpenseRepository expenses,
+  ExpenseActor actor,
+) async {
+  final id = expenses.newId();
+  final block = await expenses.save(
+    Expense(
+      id: id,
+      amount: payout.amount,
+      kind: kStaffRewardKind,
+      spentAt: payout.at,
+      method: payout.method,
+      note: payout.staffName.isEmpty
+          ? 'Rating reward'
+          : 'Rating reward: ${payout.staffName}',
+      link: '$kRatingRewardLink${payout.id}',
+    ),
+    actor,
+    viaLink: true,
+  );
+  if (block != null) throw RewardNotPaid(block);
+  return id;
+}
+
+/// A payout the expense rules refused (an amount of 0, staff paying).
+class RewardNotPaid implements Exception {
+  const RewardNotPaid(this.block);
+  final ExpenseBlock block;
+  @override
+  String toString() => 'The reward could not be paid ($block).';
 }
 
 /// The customer's side: one rating, by token.
@@ -37,8 +96,15 @@ abstract class PublicRatings {
   /// Null when there is no rating under [token].
   Future<Rating?> fetch(String token);
 
-  /// Null when saved; otherwise why not.
-  Future<RatingRefusal?> answer(String token, int? stars, String comment);
+  /// Null when saved; otherwise why not. [answers] and [reasons] are the
+  /// optional questions after the stars (unknown ones are dropped).
+  Future<RatingRefusal?> answer(
+    String token,
+    int? stars,
+    String comment, {
+    Map<String, bool> answers = const {},
+    List<String> reasons = const [],
+  });
 }
 
 class RatingNotAllowed implements Exception {
@@ -57,9 +123,11 @@ class InMemoryRatingStore extends ChangeNotifier
   InMemoryRatingStore({
     this.shopId = 'local',
     List<Rating>? seed,
+    List<RewardPayout>? payouts,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
     _ratings = [...?seed];
+    _payouts = [...?payouts];
   }
 
   final String shopId;
@@ -69,6 +137,8 @@ class InMemoryRatingStore extends ChangeNotifier
   /// own because `Provider` will not hand out a listenable as a plain value.
   late final PublicRatings public = _InMemoryPublic(this);
   late List<Rating> _ratings;
+  late List<RewardPayout> _payouts;
+  var _nextPayout = 0;
 
   @override
   List<Rating> get ratings =>
@@ -111,6 +181,49 @@ class InMemoryRatingStore extends ChangeNotifier
   }
 
   @override
+  List<RewardPayout> get payouts => List.unmodifiable(_payouts);
+
+  @override
+  Future<void> loadPayouts() async {}
+
+  @override
+  Future<void> payReward(
+    RewardPayout payout, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  }) async {
+    final id = payout.id.isEmpty ? 'payout-${_nextPayout++}' : payout.id;
+    final p = RewardPayout(
+      id: id,
+      staffKey: payout.staffKey,
+      staffName: payout.staffName,
+      amount: payout.amount,
+      at: payout.at,
+      method: payout.method,
+      by: payout.by,
+    );
+    final expenseId = await rewardExpense(p, expenses, actor);
+    _payouts = [..._payouts, p.withExpense(expenseId)];
+    notifyListeners();
+  }
+
+  @override
+  Future<void> undoPayout(
+    RewardPayout payout, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  }) async {
+    if (payout.expenseId.isNotEmpty) {
+      await expenses.delete(payout.expenseId, actor, viaLink: true);
+    }
+    _payouts = [
+      for (final p in _payouts)
+        if (p.id != payout.id) p,
+    ];
+    notifyListeners();
+  }
+
+  @override
   Future<Rating?> fetch(String token) async {
     for (final r in _ratings) {
       if (r.token == token) return r;
@@ -122,14 +235,22 @@ class InMemoryRatingStore extends ChangeNotifier
   Future<RatingRefusal?> answer(
     String token,
     int? stars,
-    String comment,
-  ) async {
+    String comment, {
+    Map<String, bool> answers = const {},
+    List<String> reasons = const [],
+  }) async {
     final i = _ratings.indexWhere((r) => r.token == token);
     if (i < 0) return RatingRefusal.notFound;
     final refusal = validateAnswer(_ratings[i], stars, comment);
     if (refusal != null) return refusal;
     _ratings = [..._ratings]
-      ..[i] = _ratings[i].answeredWith(stars!, comment.trim(), _clock());
+      ..[i] = _ratings[i].answeredWith(
+        stars!,
+        comment.trim(),
+        _clock(),
+        answers: answers,
+        reasons: reasons,
+      );
     notifyListeners();
     return null;
   }
@@ -143,6 +264,17 @@ class _InMemoryPublic implements PublicRatings {
   Future<Rating?> fetch(String token) => _store.fetch(token);
 
   @override
-  Future<RatingRefusal?> answer(String token, int? stars, String comment) =>
-      _store.answer(token, stars, comment);
+  Future<RatingRefusal?> answer(
+    String token,
+    int? stars,
+    String comment, {
+    Map<String, bool> answers = const {},
+    List<String> reasons = const [],
+  }) => _store.answer(
+    token,
+    stars,
+    comment,
+    answers: answers,
+    reasons: reasons,
+  );
 }

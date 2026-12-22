@@ -1,0 +1,195 @@
+/// A STAFF MEMBER'S RATING REWARDS (owner, 2026-12-22)
+///
+/// Each answered rating gives the staff member of its repair the amount the
+/// owner set for that many stars (`settings/rating_reward_rates.dart`). Stars
+/// alone are enough: the extra questions are optional for the reward too.
+///
+/// - **Earned is worked out, never stored.** It is the sum over that
+///   person's answered ratings, each at the amounts in force when it was
+///   answered. A rating is one record, so it can only ever count once,
+///   however often a phone syncs or a page is opened.
+/// - **Paid is the payout records.** The owner taps Pay; each payout is a
+///   record here AND a "Staff reward" expense, so the cash book, Money out
+///   and Reports count it as money out, once, with no change to them.
+/// - **Due = earned − paid**, never below 0 on screen.
+/// - **Who earns it** is the technician of the repair, read from the job
+///   like the per-technician ratings ([technicianKey]). A job done only by
+///   outside labour, or with nobody named, earns for nobody.
+library;
+
+import '../common/dates.dart';
+import '../inventory/purchase_costing.dart' show asAmount;
+import '../sales/payment_methods.dart';
+import '../service/service_order.dart';
+import '../settings/rating_reward_rates.dart';
+import 'rating.dart';
+
+/// The expense kind a payout is filed under. Stored in English.
+const String kStaffRewardKind = 'Staff reward';
+
+/// The link on a payout's expense: `ratingReward:<payout id>`.
+const String kRatingRewardLink = 'ratingReward:';
+
+/// Whether an expense was written by a rating reward payout.
+bool isRatingRewardLink(String link) => link.startsWith(kRatingRewardLink);
+
+/// One payout of rating rewards to one staff member.
+class RewardPayout {
+  const RewardPayout({
+    required this.id,
+    required this.staffKey,
+    required this.amount,
+    required this.at,
+    this.staffName = '',
+    this.method = 'Cash',
+    this.by = '',
+    this.expenseId = '',
+  });
+
+  final String id;
+
+  /// [technicianKey] of who was paid: `uid:<account>` or `name:<name>`.
+  final String staffKey;
+  final String staffName;
+  final num amount;
+  final DateTime at;
+  final String method;
+
+  /// Who paid it (the owner's name).
+  final String by;
+
+  /// The "Staff reward" expense it wrote.
+  final String expenseId;
+
+  static RewardPayout fromMap(String id, Map<String, Object?> m) =>
+      RewardPayout(
+        id: id,
+        staffKey: (m['staffKey'] ?? '').toString(),
+        staffName: (m['staffName'] ?? '').toString(),
+        amount: asAmount(m['amount']),
+        at: normalizeDate(m['at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+        method: canonicalMethod(m['method']),
+        by: (m['by'] ?? '').toString(),
+        expenseId: (m['expenseId'] ?? '').toString(),
+      );
+
+  Map<String, Object?> toMap() => {
+    'staffKey': staffKey,
+    'staffName': staffName,
+    'amount': amount,
+    'at': at.toIso8601String(),
+    'method': method,
+    'by': by,
+    'expenseId': expenseId,
+  };
+
+  RewardPayout withExpense(String id) => RewardPayout(
+    id: this.id,
+    staffKey: staffKey,
+    staffName: staffName,
+    amount: amount,
+    at: at,
+    method: method,
+    by: by,
+    expenseId: id,
+  );
+}
+
+/// One staff member's rewards.
+class RewardWallet {
+  const RewardWallet({
+    required this.key,
+    required this.name,
+    required this.earned,
+    required this.paid,
+    required this.rewarded,
+  });
+
+  /// [technicianKey]; never empty.
+  final String key;
+  final String name;
+
+  /// Rupees from ratings, at the amounts in force when each was answered.
+  final num earned;
+  final num paid;
+
+  /// How many ratings earned something.
+  final int rewarded;
+
+  /// Still to give them; never below 0.
+  num get due => earned - paid > 0 ? earned - paid : 0;
+
+  bool get isEmpty => earned == 0 && paid == 0;
+}
+
+/// What one rating earns, at the amounts in force when it was answered.
+int rewardForRating(Rating r, List<RatingRewardRates> rates) =>
+    r.answered ? rewardAt(rates, r.stars, r.ratedAt) : 0;
+
+/// Every staff member with anything earned or paid, by key. [orderOf]
+/// finds a rating's repair (null when not known: it earns for nobody until
+/// it is). Most due first.
+List<RewardWallet> rewardWallets({
+  required Iterable<Rating> ratings,
+  required ServiceOrder? Function(String orderId) orderOf,
+  required List<RatingRewardRates> rates,
+  required Iterable<RewardPayout> payouts,
+}) {
+  final earned = <String, num>{};
+  final count = <String, int>{};
+  final paid = <String, num>{};
+  final names = <String, String>{};
+  for (final r in ratings) {
+    final amount = rewardForRating(r, rates);
+    if (amount <= 0) continue;
+    final order = orderOf(r.orderId);
+    final key = technicianKey(order);
+    if (key.isEmpty) continue;
+    earned[key] = (earned[key] ?? 0) + amount;
+    count[key] = (count[key] ?? 0) + 1;
+    final name = order?.technician.trim() ?? '';
+    if (name.isNotEmpty) names.putIfAbsent(key, () => name);
+  }
+  for (final p in payouts) {
+    if (p.staffKey.isEmpty || p.amount <= 0) continue;
+    paid[p.staffKey] = (paid[p.staffKey] ?? 0) + p.amount;
+    if (p.staffName.isNotEmpty) {
+      names.putIfAbsent(p.staffKey, () => p.staffName);
+    }
+  }
+  final out = [
+    for (final key in {...earned.keys, ...paid.keys})
+      RewardWallet(
+        key: key,
+        name: names[key] ?? '',
+        earned: earned[key] ?? 0,
+        paid: paid[key] ?? 0,
+        rewarded: count[key] ?? 0,
+      ),
+  ];
+  out.sort((a, b) {
+    final byDue = b.due.compareTo(a.due);
+    if (byDue != 0) return byDue;
+    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  });
+  return out;
+}
+
+/// The wallet for [key], or an empty one.
+RewardWallet walletFor(String key, List<RewardWallet> wallets) =>
+    wallets.where((w) => w.key == key).firstOrNull ??
+    RewardWallet(key: key, name: '', earned: 0, paid: 0, rewarded: 0);
+
+/// The payouts to [key], newest first.
+List<RewardPayout> payoutsTo(String key, Iterable<RewardPayout> payouts) =>
+    payouts.where((p) => p.staffKey == key).toList()
+      ..sort((a, b) => b.at.compareTo(a.at));
+
+/// Why a payout cannot be made, or null.
+enum PayoutBlock { noAmount, moreThanDue }
+
+PayoutBlock? payoutBlock(num amount, RewardWallet wallet) {
+  if (amount <= 0) return PayoutBlock.noAmount;
+  if (amount > wallet.due) return PayoutBlock.moreThanDue;
+  return null;
+}

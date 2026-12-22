@@ -18,8 +18,11 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../domain/expenses/expense.dart';
 import '../domain/ratings/rating.dart';
+import '../domain/ratings/rating_rewards.dart';
 import '../domain/service/service_order.dart';
+import 'expense_repository.dart';
 import 'firestore_errors.dart';
 import 'firestore_paths.dart';
 import 'rating_repository.dart';
@@ -34,6 +37,8 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
   String? _error;
   bool _listening = false;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _subscription;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _payoutSub;
+  List<RewardPayout> _payouts = const [];
 
   @override
   List<Rating> get ratings => List.unmodifiable(_ratings);
@@ -100,8 +105,77 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
   }
 
   @override
+  List<RewardPayout> get payouts => List.unmodifiable(_payouts);
+
+  @override
+  Future<void> loadPayouts() async {
+    if (_payoutSub != null) return;
+    _payoutSub = scope.ratingRewardPayouts.snapshots().listen(
+      (snapshot) {
+        _payouts = [
+          for (final doc in snapshot.docs)
+            RewardPayout.fromMap(doc.id, doc.data()),
+        ];
+        notifyListeners();
+      },
+      // Staff are refused by the rules: they simply see no payouts.
+      onError: (Object _) {},
+    );
+  }
+
+  @override
+  Future<void> payReward(
+    RewardPayout payout, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  }) async {
+    // The id is made here, on the phone, so a payout saved without internet
+    // and sent later is still one payout.
+    final ref = payout.id.isEmpty
+        ? scope.ratingRewardPayouts.doc()
+        : scope.ratingRewardPayouts.doc(payout.id);
+    final p = RewardPayout(
+      id: ref.id,
+      staffKey: payout.staffKey,
+      staffName: payout.staffName,
+      amount: payout.amount,
+      at: payout.at,
+      method: payout.method,
+      by: payout.by,
+    );
+    final expenseId = await rewardExpense(p, expenses, actor);
+    final stored = p.withExpense(expenseId);
+    // Shown at once, before the server answers.
+    _payouts = [
+      for (final x in _payouts)
+        if (x.id != stored.id) x,
+      stored,
+    ];
+    notifyListeners();
+    await localWrite(ref.set(stored.toMap()));
+  }
+
+  @override
+  Future<void> undoPayout(
+    RewardPayout payout, {
+    required ExpenseRepository expenses,
+    required ExpenseActor actor,
+  }) async {
+    if (payout.expenseId.isNotEmpty) {
+      await expenses.delete(payout.expenseId, actor, viaLink: true);
+    }
+    _payouts = [
+      for (final x in _payouts)
+        if (x.id != payout.id) x,
+    ];
+    notifyListeners();
+    await localWrite(scope.ratingRewardPayouts.doc(payout.id).delete());
+  }
+
+  @override
   void dispose() {
     _subscription?.cancel();
+    _payoutSub?.cancel();
     super.dispose();
   }
 }
@@ -119,7 +193,34 @@ class FirestorePublicRatings implements PublicRatings {
   }
 
   @override
-  Future<RatingRefusal?> answer(String token, int? stars, String comment) {
+  Future<RatingRefusal?> answer(
+    String token,
+    int? stars,
+    String comment, {
+    Map<String, bool> answers = const {},
+    List<String> reasons = const [],
+  }) async {
+    final a = cleanAnswers(answers);
+    final r = stars == null
+        ? const <String>[]
+        : cleanReasons(reasons, stars: stars);
+    try {
+      return await _answer(token, stars, comment, a, r);
+    } on FirebaseException catch (e) {
+      // A database whose rules do not know the extra answers yet refuses
+      // the whole write: the stars and the comment still go, alone.
+      if ((a.isEmpty && r.isEmpty) || e.code != 'permission-denied') rethrow;
+      return _answer(token, stars, comment, const {}, const []);
+    }
+  }
+
+  Future<RatingRefusal?> _answer(
+    String token,
+    int? stars,
+    String comment,
+    Map<String, bool> answers,
+    List<String> reasons,
+  ) {
     final ref = publicRating(firestore, token);
     return firestore.runTransaction((tx) async {
       final snap = await tx.get(ref);
@@ -135,6 +236,8 @@ class FirestorePublicRatings implements PublicRatings {
         'stars': stars,
         'comment': comment.trim(),
         'ratedAt': FieldValue.serverTimestamp(),
+        if (answers.isNotEmpty) 'answers': answers,
+        if (reasons.isNotEmpty) 'reasons': reasons,
       });
       return null;
     });

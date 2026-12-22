@@ -34,6 +34,15 @@
     width: 56px; height: 56px; border-radius: 14px; }
   .stars button:focus-visible { outline: 3px solid var(--forest-2); }
   .stars svg { width: 46px; height: 46px; }
+  .more { margin: 0 0 14px; }
+  .more .lead { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+  .q { margin: 0 0 12px; }
+  .q p, .reasons p { margin: 0 0 6px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1.5px solid var(--line); background: #fff; color: var(--text);
+    border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 15px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .chip:focus-visible { outline: 3px solid var(--forest-2); }
   textarea { width: 100%; min-height: 96px; border: 1.5px solid var(--line);
     border-radius: 14px; padding: 12px; font: inherit; resize: vertical; }
   textarea:focus { outline: none; border-color: var(--forest); }
@@ -63,6 +72,14 @@
     <div id="form" hidden>
       <h1 data-t="how"></h1>
       <div class="stars" id="stars" role="radiogroup"></div>
+      <div class="more" id="more" hidden>
+        <p class="lead" data-t="quick"></p>
+        <div id="questions"></div>
+        <div class="reasons">
+          <p id="reasonsTitle"></p>
+          <div class="chips" id="reasons"></div>
+        </div>
+      </div>
       <textarea id="comment" maxlength="500" data-ph="comment"></textarea>
       <div class="count"><span id="count">0</span>/500</div>
       <p class="problem" id="problem" role="alert"></p>
@@ -89,7 +106,19 @@
       stars: 'Tap the stars to choose a rating.',
       long: 'Keep the comment under 500 characters.',
       error: 'Could not send. Check your connection and try again.',
-      job: 'Job {number}'
+      job: 'Job {number}',
+      quick: 'A few quick questions. You can skip them.',
+      yes: 'Yes', no: 'No',
+      q_service: 'Did you like the service?',
+      q_staff: 'Did our staff look after you well?',
+      q_onTime: 'Was your phone ready on time?',
+      q_price: 'Was the price fair?',
+      liked: 'What did you like? Tap any.',
+      wrong: 'What went wrong? Tap any.',
+      r_late: 'Not ready on time', r_notFixed: 'Problem not fixed',
+      r_rude: 'Staff were not polite', r_tooCostly: 'Price too high',
+      r_fast: 'Quick service', r_friendly: 'Friendly staff',
+      r_goodWork: 'Good repair work', r_fairPrice: 'Fair price'
     },
     ta: {
       title: 'உங்கள் பழுதுபார்ப்பை மதிப்பிடுங்கள்', how: 'நாங்கள் எப்படிச் செய்தோம்?',
@@ -101,7 +130,19 @@
       stars: 'மதிப்பீட்டைத் தேர்வுசெய்ய நட்சத்திரங்களைத் தட்டவும்.',
       long: 'கருத்தை 500 எழுத்துகளுக்குள் வைக்கவும்.',
       error: 'அனுப்ப முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.',
-      job: 'வேலை {number}'
+      job: 'வேலை {number}',
+      quick: 'சில சிறு கேள்விகள். விரும்பினால் விட்டுவிடலாம்.',
+      yes: 'ஆம்', no: 'இல்லை',
+      q_service: 'எங்கள் சேவை உங்களுக்குப் பிடித்ததா?',
+      q_staff: 'எங்கள் ஊழியர்கள் உங்களை நன்றாக கவனித்தார்களா?',
+      q_onTime: 'உங்கள் போன் சொன்ன நேரத்தில் தயாரானதா?',
+      q_price: 'விலை நியாயமாக இருந்ததா?',
+      liked: 'எது பிடித்தது? பொருந்துவதைத் தட்டவும்.',
+      wrong: 'எது சரியில்லை? பொருந்துவதைத் தட்டவும்.',
+      r_late: 'நேரத்தில் தயாராகவில்லை', r_notFixed: 'பிரச்சனை சரியாகவில்லை',
+      r_rude: 'ஊழியர்கள் மரியாதையாக இல்லை', r_tooCostly: 'விலை அதிகம்',
+      r_fast: 'விரைவான சேவை', r_friendly: 'அன்பான ஊழியர்கள்',
+      r_goodWork: 'நல்ல பழுதுபார்ப்பு', r_fairPrice: 'நியாயமான விலை'
     },
     hi: {
       title: 'अपनी मरम्मत को रेट करें', how: 'हमारा काम कैसा रहा?',
@@ -113,7 +154,19 @@
       stars: 'रेटिंग चुनने के लिए सितारों पर टैप करें।',
       long: 'टिप्पणी 500 अक्षरों से कम रखें।',
       error: 'भेजा नहीं जा सका। कनेक्शन जांचें और फिर कोशिश करें।',
-      job: 'काम {number}'
+      job: 'काम {number}',
+      quick: 'कुछ छोटे सवाल। चाहें तो छोड़ सकते हैं।',
+      yes: 'हाँ', no: 'नहीं',
+      q_service: 'क्या आपको हमारी सेवा पसंद आई?',
+      q_staff: 'क्या हमारे स्टाफ़ ने आपका अच्छे से ध्यान रखा?',
+      q_onTime: 'क्या आपका फ़ोन समय पर तैयार हुआ?',
+      q_price: 'क्या दाम ठीक था?',
+      liked: 'क्या अच्छा लगा? जो सही हो उस पर टैप करें।',
+      wrong: 'क्या गलत हुआ? जो सही हो उस पर टैप करें।',
+      r_late: 'समय पर तैयार नहीं हुआ', r_notFixed: 'समस्या ठीक नहीं हुई',
+      r_rude: 'स्टाफ़ का बर्ताव अच्छा नहीं था', r_tooCostly: 'दाम बहुत ज़्यादा',
+      r_fast: 'जल्दी सेवा', r_friendly: 'अच्छा स्टाफ़',
+      r_goodWork: 'अच्छी मरम्मत', r_fairPrice: 'सही दाम'
     }
   };
   var $ = function (id) { return document.getElementById(id); };
@@ -127,6 +180,7 @@
     return 'en';
   })();
   var stars = 0, rating = null, sending = false, ended = null;
+  var answers = {}, reasons = [];
 
   function t(key) { return T[lang][key]; }
 
@@ -151,6 +205,53 @@
     if (sending) $('send').textContent = t('sending');
     if (ended) $('doneText').textContent = t(ended);
     paintStars();
+    paintMore();
+  }
+
+  function chip(label, on, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.setAttribute('aria-pressed', String(!!on));
+    b.textContent = label;
+    b.addEventListener('click', function () { if (!sending) onClick(); });
+    return b;
+  }
+
+  // The optional part, once stars are picked: yes/no questions and reasons.
+  function paintMore() {
+    $('more').hidden = !(stars >= 1);
+    if (!(stars >= 1)) return;
+    var qs = $('questions');
+    qs.innerHTML = '';
+    R.QUESTIONS.forEach(function (q) {
+      var box = document.createElement('div');
+      box.className = 'q';
+      var p = document.createElement('p');
+      p.textContent = t('q_' + q);
+      box.appendChild(p);
+      var row = document.createElement('div');
+      row.className = 'chips';
+      [true, false].forEach(function (v) {
+        row.appendChild(chip(t(v ? 'yes' : 'no'), answers[q] === v, function () {
+          if (answers[q] === v) delete answers[q]; else answers[q] = v;
+          paintMore();
+        }));
+      });
+      box.appendChild(row);
+      qs.appendChild(box);
+    });
+    $('reasonsTitle').textContent = t(stars >= 4 ? 'liked' : 'wrong');
+    var rs = $('reasons');
+    rs.innerHTML = '';
+    R.reasonsFor(stars).forEach(function (r) {
+      var on = reasons.indexOf(r) >= 0;
+      rs.appendChild(chip(t('r_' + r), on, function () {
+        if (on) reasons = reasons.filter(function (x) { return x !== r; });
+        else reasons.push(r);
+        paintMore();
+      }));
+    });
   }
 
   function starSvg(on) {
@@ -170,7 +271,7 @@
       b.setAttribute('aria-label', i + ' / 5');
       b.innerHTML = starSvg(stars >= i);
       b.addEventListener('click', (function (n) {
-        return function () { if (!sending) { stars = n; $('problem').textContent = ''; paintStars(); } };
+        return function () { if (!sending) { stars = n; $('problem').textContent = ''; paintStars(); paintMore(); } };
       })(i));
       box.appendChild(b);
     }
@@ -197,7 +298,8 @@
     sending = true;
     $('send').disabled = true;
     $('send').textContent = t('sending');
-    R.sendAnswer(token, stars, $('comment').value).then(function (result) {
+    R.sendAnswer(token, stars, $('comment').value, undefined,
+      { answers: answers, reasons: reasons }).then(function (result) {
       sending = false;
       $('send').disabled = false;
       $('send').textContent = t('send');

@@ -226,6 +226,26 @@ await check('nor whether a cancel gives it back', () =>
 await check('the admin can set the card charge', () =>
   assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
     { cardDebitPct: 2.5, cardCreditPct: 1.5, cardChargeRefund: true })));
+// Rating rewards (owner, 2026-12-22): the amounts per star and the payouts
+// are the owner's alone.
+await check('staff cannot set the rating rewards', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { ratingRewards: [{ from: '2026-12-22T10:00:00Z', amounts: [0, 0, 0, 20, 50] }] })));
+await check('the admin can set the rating rewards', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { ratingRewards: [{ from: '2026-12-22T10:00:00Z', amounts: [0, 0, 0, 20, 50] }] })));
+await check('the admin can pay a rating reward and read it back', async () => {
+  await assertSucceeds(setDoc(doc(a, 'shops/shop-a/ratingRewardPayouts/p-1'),
+    { staffKey: 'uid:uid-staff', amount: 50, at: '2026-12-22T11:00:00Z', method: 'Cash' }));
+  await assertSucceeds(getDoc(doc(a, 'shops/shop-a/ratingRewardPayouts/p-1')));
+});
+await check('staff cannot read or write rating reward payouts', async () => {
+  await assertFails(getDoc(doc(staffDb, 'shops/shop-a/ratingRewardPayouts/p-1')));
+  await assertFails(getDocs(collection(staffDb, 'shops/shop-a/ratingRewardPayouts')));
+  await assertFails(setDoc(doc(staffDb, 'shops/shop-a/ratingRewardPayouts/p-2'),
+    { staffKey: 'uid:uid-staff', amount: 5000 }));
+  await assertFails(deleteDoc(doc(staffDb, 'shops/shop-a/ratingRewardPayouts/p-1')));
+});
 await check('nor set its logo', () =>
   assertFails(setDoc(doc(staffDb, 'shops/shop-a/settings/printLogo'),
     { logoData: 'AAAA' })));

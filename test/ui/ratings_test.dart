@@ -7,6 +7,7 @@ import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/rating_page.dart';
 import 'package:fm_shop/data/rating_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/data/expense_repository.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/ui/screens/ratings/rating_button.dart';
 import 'package:fm_shop/domain/ratings/rating.dart';
@@ -461,6 +462,156 @@ void main() {
       await store.answer(r.token, 4, '');
       await pump(tester, store, InMemorySettingsStore(), _order('o1'));
       expect(find.text('Customer rated 4 of 5'), findsOneWidget);
+    });
+  });
+
+  // Owner, 2026-12-22: stars first, then optional questions and reasons;
+  // and rewards per star for the staff member of the repair.
+  group('the detailed rating', () {
+    testWidgets('after the stars, yes/no questions and the reasons that fit '
+        'the stars; all of it is saved', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final store = InMemoryRatingStore(shopId: 's1');
+      final r = await store.requestFor(_order('o1'), shopName: 'FM');
+      await tester.pumpWidget(_app(RateScreen(token: r.token), store));
+      await tester.pumpAndSettle();
+      // Before the stars: only the stars, the comment and Send.
+      expect(find.byKey(const Key('rate-more')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('star-2')));
+      await tester.pumpAndSettle();
+      expect(find.text('Did you like the service?'), findsOneWidget);
+      expect(find.text('What went wrong? Tap any.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('reason-late')));
+      await tester.tap(find.byKey(const Key('q-service-no')));
+      await tester.pumpAndSettle();
+
+      // More stars: the reasons change to what was liked.
+      await tester.tap(find.byKey(const Key('star-5')));
+      await tester.pumpAndSettle();
+      expect(find.text('What did you like? Tap any.'), findsOneWidget);
+      expect(find.byKey(const Key('reason-late')), findsNothing);
+      await tester.tap(find.byKey(const Key('reason-fast')));
+      await tester.tap(find.byKey(const Key('q-service-yes')));
+      await tester.tap(find.byKey(const Key('q-staff-yes')));
+      await tester.pumpAndSettle();
+      // Tapping the picked answer again clears it.
+      await tester.tap(find.byKey(const Key('q-staff-yes')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('rate-send')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Thank you. Your rating has been sent.'),
+        findsOneWidget,
+      );
+      final saved = (await store.fetch(r.token))!;
+      expect(saved.stars, 5);
+      expect(saved.answers, {'service': true});
+      // "late" was picked under 2 stars and dropped with them.
+      expect(saved.reasons, ['fast']);
+    });
+
+    testWidgets('the owner sees what customers said, what each technician '
+        'earned, and pays it out as a staff reward expense', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final kumar = _order('o1', technician: 'Kumar', technicianUid: 'u1');
+      final store = InMemoryRatingStore(shopId: 's1');
+      final settings = InMemorySettingsStore();
+      await settings.setRatingRewards([0, 0, 0, 20, 50]);
+      final a = await store.requestFor(kumar, shopName: 'FM');
+      await store.answer(
+        a.token,
+        5,
+        '',
+        answers: {'staff': true},
+        reasons: ['friendly'],
+      );
+      final expenses = InMemoryExpenseStore(seed: const []);
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthState>.value(value: auth),
+            ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+            ChangeNotifierProvider<ExpenseRepository>.value(value: expenses),
+          ],
+          child: _app(
+            const RatingsScreen(),
+            store,
+            jobs: InMemoryServiceStore(seed: [kumar]),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('ratings-details')), findsOneWidget);
+      expect(find.textContaining('Friendly staff'), findsWidgets);
+      expect(find.text('100% yes (1 of 1)'), findsOneWidget);
+      String sums() => tester
+          .widget<Text>(find.byKey(const Key('reward-sums-uid:u1')))
+          .data!;
+      expect(sums(), 'Earned ₹50 · Paid ₹0 · Due ₹50');
+
+      await tester.tap(find.byKey(const Key('reward-pay-uid:u1')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('reward-amount')))
+            .controller!
+            .text,
+        '50',
+      );
+      await tester.tap(find.byKey(const Key('reward-pay')));
+      await tester.pumpAndSettle();
+      expect(store.payouts.single.amount, 50);
+      expect(store.payouts.single.staffKey, 'uid:u1');
+      expect(expenses.expenses.single.kind, 'Staff reward');
+      expect(expenses.expenses.single.amount, 50);
+      expect(sums(), 'Earned ₹50 · Paid ₹50 · Due ₹0');
+
+      // Undo takes back the payment and its expense.
+      await tester.tap(find.byKey(const Key('reward-pay-uid:u1')));
+      await tester.pumpAndSettle();
+      final id = store.payouts.single.id;
+      await tester.tap(find.byKey(Key('reward-undo-$id')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('reward-undo-yes')));
+      await tester.pumpAndSettle();
+      expect(store.payouts, isEmpty);
+      expect(expenses.expenses, isEmpty);
+      expect(sums(), 'Earned ₹50 · Paid ₹0 · Due ₹50');
+    });
+
+    testWidgets('with no amounts set, the page says how to set them up', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final kumar = _order('o1', technician: 'Kumar', technicianUid: 'u1');
+      final store = InMemoryRatingStore(shopId: 's1');
+      final a = await store.requestFor(kumar, shopName: 'FM');
+      await store.answer(a.token, 5, '');
+      await tester.pumpWidget(
+        ChangeNotifierProvider<SettingsRepository>.value(
+          value: InMemorySettingsStore(),
+          child: _app(
+            const RatingsScreen(),
+            store,
+            jobs: InMemoryServiceStore(seed: [kumar]),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rewards-off')), findsOneWidget);
+      expect(find.byKey(const Key('ratings-rewards')), findsNothing);
+      // Stars only: nothing to show beyond them.
+      expect(find.byKey(const Key('ratings-details')), findsNothing);
     });
   });
 }
