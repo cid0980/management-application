@@ -11370,4 +11370,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pprSavedNote => 'Saved. Every paper you print from now on uses these words.';
+
+  @override
+  String talkProfitToday(String amount) {
+    return 'You made ${amount} profit today.';
+  }
+
+  @override
+  String talkProfitRange(String amount) {
+    return 'You made ${amount} profit in these dates.';
+  }
+
+  @override
+  String talkLossToday(String amount) {
+    return 'You are at a loss of ${amount} today.';
+  }
+
+  @override
+  String talkLossRange(String amount) {
+    return 'You are at a loss of ${amount} in these dates.';
+  }
+
+  @override
+  String get talkNothingToday => 'Nothing has been sold or handed back today yet.';
+
+  @override
+  String get talkNothingRange => 'Nothing was sold or handed back in these dates.';
+
+  @override
+  String talkMostlyFrom(String thing) {
+    return 'Most of it came from ${thing}.';
+  }
+
+  @override
+  String get talkThingRepairs => 'repairs';
+
+  @override
+  String get talkThingPhones => 'second-hand phones';
+
+  @override
+  String get talkThingProducts => 'products sold on bills';
+
+  @override
+  String talkMoney(String moneyIn, String moneyOut) {
+    return 'Customers paid you ${moneyIn}, and you paid out ${moneyOut}.';
+  }
+
+  @override
+  String talkCustomersOwe(String amount) {
+    return 'Customers still owe you ${amount}.';
+  }
+
+  @override
+  String talkSellersOwed(String amount) {
+    return 'You still owe phone sellers ${amount}.';
+  }
 }

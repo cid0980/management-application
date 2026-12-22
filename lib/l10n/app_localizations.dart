@@ -19183,6 +19183,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved. Every paper you print from now on uses these words.'**
   String get pprSavedNote;
+
+  /// Reports: friendly line
+  ///
+  /// In en, this message translates to:
+  /// **'You made {amount} profit today.'**
+  String talkProfitToday(String amount);
+
+  /// Reports: friendly line
+  ///
+  /// In en, this message translates to:
+  /// **'You made {amount} profit in these dates.'**
+  String talkProfitRange(String amount);
+
+  /// Reports: friendly line
+  ///
+  /// In en, this message translates to:
+  /// **'You are at a loss of {amount} today.'**
+  String talkLossToday(String amount);
+
+  /// Reports: friendly line
+  ///
+  /// In en, this message translates to:
+  /// **'You are at a loss of {amount} in these dates.'**
+  String talkLossRange(String amount);
+
+  /// Reports: friendly line
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been sold or handed back today yet.'**
+  String get talkNothingToday;
+
+  /// Reports: friendly line
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was sold or handed back in these dates.'**
+  String get talkNothingRange;
+
+  /// Reports: friendly line, a phone name or a kind
+  ///
+  /// In en, this message translates to:
+  /// **'Most of it came from {thing}.'**
+  String talkMostlyFrom(String thing);
+
+  /// Reports: what most profit came from
+  ///
+  /// In en, this message translates to:
+  /// **'repairs'**
+  String get talkThingRepairs;
+
+  /// Reports: what most profit came from
+  ///
+  /// In en, this message translates to:
+  /// **'second-hand phones'**
+  String get talkThingPhones;
+
+  /// Reports: what most profit came from
+  ///
+  /// In en, this message translates to:
+  /// **'products sold on bills'**
+  String get talkThingProducts;
+
+  /// Reports: friendly line
+  ///
+  /// In en, this message translates to:
+  /// **'Customers paid you {moneyIn}, and you paid out {moneyOut}.'**
+  String talkMoney(String moneyIn, String moneyOut);
+
+  /// Reports: friendly line
+  ///
+  /// In en, this message translates to:
+  /// **'Customers still owe you {amount}.'**
+  String talkCustomersOwe(String amount);
+
+  /// Reports: friendly line
+  ///
+  /// In en, this message translates to:
+  /// **'You still owe phone sellers {amount}.'**
+  String talkSellersOwed(String amount);
 }
 
 class _AppLocalizationsDelegate

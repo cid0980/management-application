@@ -188,7 +188,10 @@ and dates.
 - **Outside labour:** what each outside worker earned, got paid and is still
   owed. Pay one job or all.
 - **Expenses:** write down money going out. The amount box has a calculator.
-- **Reports:** a top card with the few numbers that matter, in plain words:
+- **Reports:** a top card that talks first, in short sentences made from the
+  numbers by fixed rules ("You made ₹5,000 profit today. Most of it came from
+  Samsung Galaxy A14."; a phone named opens its page), then the few numbers
+  that matter, in plain words:
   money customers paid you, money you paid out, profit you made, what
   customers owe you and what you owe sellers (and suppliers). Each has a
   one-line note, and a tap shows where it comes from (how it was paid, what

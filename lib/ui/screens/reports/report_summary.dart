@@ -36,6 +36,7 @@ class ReportSummaryCard extends StatelessWidget {
     required this.spent,
     this.profit,
     this.phones = const [],
+    this.today = false,
   });
 
   final CashBook book;
@@ -48,6 +49,9 @@ class ReportSummaryCard extends StatelessWidget {
 
   /// The phones behind the profit's second-hand part.
   final List<PhoneProfitLine> phones;
+
+  /// The dates are today: the sentences say "today".
+  final bool today;
 
   static const _inInk = Color(0xFF1F7A4C);
 
@@ -64,6 +68,15 @@ class ReportSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _TalkLines(
+            book: book,
+            position: position,
+            profit: p,
+            phones: phones,
+            today: today,
+            onProfit: p == null ? null : () => _profitSheet(context, p),
+          ),
+          const SizedBox(height: 10),
           _SummaryRow(
             id: 'summary-money-in',
             icon: SolarIconsOutline.inboxIn,
@@ -701,4 +714,139 @@ class _EntriesButton extends StatelessWidget {
       onPressed: () => showCashEntries(context, book),
     ),
   );
+}
+
+/// What most of the profit came from, said only when it is true: one phone
+/// that made more than half of it, or else repairs, phones or products when
+/// one of them made more than half. Null when nothing made more than half,
+/// or there is no profit.
+({String thing, String? phoneId})? mostlyFrom(
+  ProfitSummary p,
+  List<PhoneProfitLine> phones, {
+  required String repairs,
+  required String secondHand,
+  required String products,
+}) {
+  final total = p.total;
+  if (total <= 0) return null;
+  final half = total / 2;
+  if (phones.isNotEmpty) {
+    final best = phones.reduce((a, b) => b.profit > a.profit ? b : a);
+    if (best.profit > half) return (thing: best.title, phoneId: best.id);
+  }
+  if (p.repairs > half) return (thing: repairs, phoneId: null);
+  if (p.handsets > half) return (thing: secondHand, phoneId: null);
+  if (p.products.profit > half) return (thing: products, phoneId: null);
+  return null;
+}
+
+/// The top card talking: a few short sentences made from the same numbers
+/// by fixed rules, so they are always exact. "You made ₹5,000 profit today.
+/// Most of it came from Samsung Galaxy A14." A phone named is a tap from
+/// its page.
+class _TalkLines extends StatelessWidget {
+  const _TalkLines({
+    required this.book,
+    required this.position,
+    required this.profit,
+    required this.phones,
+    required this.today,
+    this.onProfit,
+  });
+
+  final CashBook book;
+  final MoneyPosition position;
+  final ProfitSummary? profit;
+  final List<PhoneProfitLine> phones;
+  final bool today;
+  final VoidCallback? onProfit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodyMedium?.copyWith(height: 1.35);
+    final p = profit;
+    final lines = <Widget>[];
+    void say(String key, String text) => lines.add(
+      Text(text, key: Key(key), style: style),
+    );
+    if (p != null) {
+      final nothing =
+          p.total == 0 &&
+          p.jobs == 0 &&
+          p.handsetsSold == 0 &&
+          p.products.lines == 0;
+      if (nothing) {
+        say('talk-profit', today ? l10n.talkNothingToday : l10n.talkNothingRange);
+      } else if (p.total < 0) {
+        final loss = rupees(-p.total);
+        say(
+          'talk-profit',
+          today ? l10n.talkLossToday(loss) : l10n.talkLossRange(loss),
+        );
+      } else {
+        final made = rupees(p.total);
+        say(
+          'talk-profit',
+          today ? l10n.talkProfitToday(made) : l10n.talkProfitRange(made),
+        );
+      }
+      final from = mostlyFrom(
+        p,
+        phones,
+        repairs: l10n.talkThingRepairs,
+        secondHand: l10n.talkThingPhones,
+        products: l10n.talkThingProducts,
+      );
+      if (from != null) {
+        final phoneId = from.phoneId;
+        final canOpen = phoneId != null && GoRouter.maybeOf(context) != null;
+        lines.add(
+          InkWell(
+            key: const Key('talk-mostly'),
+            onTap: canOpen
+                ? () => openPage(context, '/inventory/second-hand/$phoneId')
+                : onProfit,
+            child: Text(
+              l10n.talkMostlyFrom(from.thing),
+              style: style?.copyWith(
+                color: GreenWhite.greenInk,
+                fontWeight: FontWeight.w600,
+                decoration: TextDecoration.underline,
+                decorationColor: GreenWhite.greenInk,
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    say('talk-money', l10n.talkMoney(rupees(book.moneyIn), rupees(book.moneyOut)));
+    if (position.customersOwe.amount > 0) {
+      say('talk-owe', l10n.talkCustomersOwe(rupees(position.customersOwe.amount)));
+    }
+    if (position.owedToSellers.amount > 0) {
+      say(
+        'talk-sellers',
+        l10n.talkSellersOwed(rupees(position.owedToSellers.amount)),
+      );
+    }
+    return Container(
+      key: const Key('report-talk'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: GreenWhite.surfaceMuted,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, l) in lines.indexed) ...[
+            if (i > 0) const SizedBox(height: 4),
+            l,
+          ],
+        ],
+      ),
+    );
+  }
 }

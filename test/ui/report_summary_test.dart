@@ -18,6 +18,9 @@ import 'package:fm_shop/domain/reports/shop_report.dart';
 import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/sales/sale_item.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/domain/reports/profit.dart';
+import 'package:fm_shop/domain/sales/product_profit.dart';
+import 'package:fm_shop/ui/screens/reports/report_summary.dart';
 import 'package:fm_shop/ui/screens/reports/reports_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -193,5 +196,63 @@ void main() {
     await t.tap(help);
     await t.pumpAndSettle();
     expect(find.textContaining('profit is not money in minus'), findsOneWidget);
+  });
+
+  testWidgets('the card talks: sentences made from the same numbers', (
+    t,
+  ) async {
+    await _pump(t);
+    final profit = _text(t, 'summary-profit-amount');
+    expect(_text(t, 'talk-profit'), 'You made $profit profit in these dates.');
+    // The A14's 5,000 is more than half the profit: it is named.
+    expect(
+      find.text('Most of it came from Samsung Galaxy A14.'),
+      findsOneWidget,
+    );
+    expect(
+      _text(t, 'talk-money'),
+      'Customers paid you ₹31,500, and you paid out ₹25,100.',
+    );
+  });
+
+  test('"most of it" is said only when one part made more than half', () {
+    ProfitSummary p({num repairs = 0, num handsets = 0, num products = 0}) =>
+        ProfitSummary(
+          repairs: repairs,
+          handsets: handsets,
+          products: ProductProfit(profit: products),
+          expenses: 0,
+        );
+    const a = PhoneProfitLine(
+      id: 'a',
+      title: 'A14',
+      soldFor: 30000,
+      cost: 25000,
+      profit: 5000,
+    );
+    const b = PhoneProfitLine(
+      id: 'b',
+      title: 'M31',
+      soldFor: 18000,
+      cost: 15000,
+      profit: 3000,
+    );
+    String? say(ProfitSummary s, List<PhoneProfitLine> phones) => mostlyFrom(
+      s,
+      phones,
+      repairs: 'repairs',
+      secondHand: 'phones',
+      products: 'products',
+    )?.thing;
+    // One phone, 5,000 of 6,000: named.
+    expect(say(p(handsets: 5000, repairs: 1000), [a]), 'A14');
+    // Two phones, neither more than half of 12,000, but phones are: the kind.
+    expect(say(p(handsets: 12000), [a, b]), 'phones');
+    // Repairs 4,000 of 6,000.
+    expect(say(p(repairs: 4000, products: 2000), const []), 'repairs');
+    // Nothing more than half: nothing said.
+    expect(say(p(repairs: 3000, products: 3000), const []), isNull);
+    // A loss: nothing said.
+    expect(say(p(repairs: -100), const []), isNull);
   });
 }

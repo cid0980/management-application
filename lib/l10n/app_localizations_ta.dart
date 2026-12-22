@@ -11302,4 +11302,59 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get pprSavedNote => 'சேமிக்கப்பட்டது. இனி அச்சிடும் எல்லா பேப்பரிலும் இந்த வாசகம் வரும்.';
+
+  @override
+  String talkProfitToday(String amount) {
+    return 'இன்று நீங்கள் ${amount} லாபம் பெற்றீர்கள்.';
+  }
+
+  @override
+  String talkProfitRange(String amount) {
+    return 'இந்தத் தேதிகளில் நீங்கள் ${amount} லாபம் பெற்றீர்கள்.';
+  }
+
+  @override
+  String talkLossToday(String amount) {
+    return 'இன்று உங்களுக்கு ${amount} நஷ்டம்.';
+  }
+
+  @override
+  String talkLossRange(String amount) {
+    return 'இந்தத் தேதிகளில் உங்களுக்கு ${amount} நஷ்டம்.';
+  }
+
+  @override
+  String get talkNothingToday => 'இன்று இதுவரை எதுவும் விற்கவோ திருப்பிக் கொடுக்கவோ இல்லை.';
+
+  @override
+  String get talkNothingRange => 'இந்தத் தேதிகளில் எதுவும் விற்கவோ திருப்பிக் கொடுக்கவோ இல்லை.';
+
+  @override
+  String talkMostlyFrom(String thing) {
+    return 'இதில் பெரும்பகுதி ${thing} மூலம் வந்தது.';
+  }
+
+  @override
+  String get talkThingRepairs => 'ரிப்பேர்';
+
+  @override
+  String get talkThingPhones => 'பழைய போன்கள்';
+
+  @override
+  String get talkThingProducts => 'பில்களில் விற்ற பொருட்கள்';
+
+  @override
+  String talkMoney(String moneyIn, String moneyOut) {
+    return 'வாடிக்கையாளர்கள் உங்களுக்கு ${moneyIn} கொடுத்தார்கள், நீங்கள் ${moneyOut} கொடுத்தீர்கள்.';
+  }
+
+  @override
+  String talkCustomersOwe(String amount) {
+    return 'வாடிக்கையாளர்கள் இன்னும் உங்களுக்கு ${amount} தர வேண்டும்.';
+  }
+
+  @override
+  String talkSellersOwed(String amount) {
+    return 'போன் விற்றவர்களுக்கு நீங்கள் இன்னும் ${amount} தர வேண்டும்.';
+  }
 }

@@ -395,6 +395,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           spent: spent,
           profit: profit,
           phones: phones,
+          today: isToday,
         ),
         _MoreDetailsToggle(
           open: _more,

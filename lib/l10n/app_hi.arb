@@ -3173,5 +3173,18 @@
   "pprSaysDeclOwn": "बेचने वाले आपकी अपनी घोषणा पर साइन करते हैं।",
   "pprSaysDeclStd": "बेचने वाले मानक घोषणा पर साइन करते हैं।",
   "pprSaysPayslip": "सिर्फ़ आपका लोगो, समय और वॉटरमार्क इस्तेमाल होता है।",
-  "pprSavedNote": "सेव हो गया। अब से छपने वाले हर पेपर पर यही शब्द होंगे।"
+  "pprSavedNote": "सेव हो गया। अब से छपने वाले हर पेपर पर यही शब्द होंगे।",
+  "talkProfitToday": "आज आपने {amount} मुनाफ़ा कमाया।",
+  "talkProfitRange": "इन तारीखों में आपने {amount} मुनाफ़ा कमाया।",
+  "talkLossToday": "आज आपको {amount} का घाटा है।",
+  "talkLossRange": "इन तारीखों में आपको {amount} का घाटा है।",
+  "talkNothingToday": "आज अभी तक कुछ बिका नहीं, न कोई रिपेयर लौटा।",
+  "talkNothingRange": "इन तारीखों में कुछ बिका नहीं, न कोई रिपेयर लौटा।",
+  "talkMostlyFrom": "इसका ज़्यादातर हिस्सा {thing} से आया।",
+  "talkThingRepairs": "रिपेयर",
+  "talkThingPhones": "पुराने फ़ोन",
+  "talkThingProducts": "बिलों पर बिका सामान",
+  "talkMoney": "ग्राहकों ने आपको {moneyIn} दिए, और आपने {moneyOut} दिए।",
+  "talkCustomersOwe": "ग्राहकों से अभी {amount} लेना बाकी है।",
+  "talkSellersOwed": "फ़ोन बेचने वालों को अभी {amount} देना बाकी है।"
 }

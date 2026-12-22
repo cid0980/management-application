@@ -12854,5 +12854,100 @@
   "pprSavedNote": "Saved. Every paper you print from now on uses these words.",
   "@pprSavedNote": {
     "description": "UI text"
+  },
+  "talkProfitToday": "You made {amount} profit today.",
+  "@talkProfitToday": {
+    "description": "Reports: friendly line",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "talkProfitRange": "You made {amount} profit in these dates.",
+  "@talkProfitRange": {
+    "description": "Reports: friendly line",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "talkLossToday": "You are at a loss of {amount} today.",
+  "@talkLossToday": {
+    "description": "Reports: friendly line",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "talkLossRange": "You are at a loss of {amount} in these dates.",
+  "@talkLossRange": {
+    "description": "Reports: friendly line",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "talkNothingToday": "Nothing has been sold or handed back today yet.",
+  "@talkNothingToday": {
+    "description": "Reports: friendly line"
+  },
+  "talkNothingRange": "Nothing was sold or handed back in these dates.",
+  "@talkNothingRange": {
+    "description": "Reports: friendly line"
+  },
+  "talkMostlyFrom": "Most of it came from {thing}.",
+  "@talkMostlyFrom": {
+    "description": "Reports: friendly line, a phone name or a kind",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "talkThingRepairs": "repairs",
+  "@talkThingRepairs": {
+    "description": "Reports: what most profit came from"
+  },
+  "talkThingPhones": "second-hand phones",
+  "@talkThingPhones": {
+    "description": "Reports: what most profit came from"
+  },
+  "talkThingProducts": "products sold on bills",
+  "@talkThingProducts": {
+    "description": "Reports: what most profit came from"
+  },
+  "talkMoney": "Customers paid you {moneyIn}, and you paid out {moneyOut}.",
+  "@talkMoney": {
+    "description": "Reports: friendly line",
+    "placeholders": {
+      "moneyIn": {
+        "type": "String"
+      },
+      "moneyOut": {
+        "type": "String"
+      }
+    }
+  },
+  "talkCustomersOwe": "Customers still owe you {amount}.",
+  "@talkCustomersOwe": {
+    "description": "Reports: friendly line",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "talkSellersOwed": "You still owe phone sellers {amount}.",
+  "@talkSellersOwed": {
+    "description": "Reports: friendly line",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }
