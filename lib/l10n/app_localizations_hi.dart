@@ -11628,4 +11628,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String asstRewards(String who, String amount) {
     return '$who को रेटिंग इनाम के $amount अभी देने हैं।';
   }
+
+  @override
+  String get myDayToCollect => 'लेना बाकी';
 }

@@ -11869,4 +11869,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String asstRewards(String who, String amount) {
     return '$who has $amount in rating rewards still to be given.';
   }
+
+  @override
+  String get myDayToCollect => 'To collect';
 }

@@ -38,7 +38,12 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
   bool _listening = false;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _subscription;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _payoutSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _myPayoutSub;
   List<RewardPayout> _payouts = const [];
+  bool _payoutsRead = false;
+
+  @override
+  bool get payoutsRead => _payoutsRead;
 
   @override
   List<Rating> get ratings => List.unmodifiable(_ratings);
@@ -112,6 +117,7 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
     if (_payoutSub != null) return;
     _payoutSub = scope.ratingRewardPayouts.snapshots().listen(
       (snapshot) {
+        _payoutsRead = true;
         _payouts = [
           for (final doc in snapshot.docs)
             RewardPayout.fromMap(doc.id, doc.data()),
@@ -121,6 +127,29 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
       // Staff are refused by the rules: they simply see no payouts.
       onError: (Object _) {},
     );
+  }
+
+  @override
+  Future<void> loadMyPayouts(String uid) async {
+    if (_payoutSub != null || _myPayoutSub != null || uid.isEmpty) return;
+    _myPayoutSub = scope.ratingRewardPayouts
+        .where('staffKey', isEqualTo: 'uid:$uid')
+        .snapshots()
+        .listen(
+          (snapshot) {
+            // The owner's full list, once read, is the one that stands.
+            if (_payoutSub != null) return;
+            _payoutsRead = true;
+            _payouts = [
+              for (final doc in snapshot.docs)
+                RewardPayout.fromMap(doc.id, doc.data()),
+            ];
+            notifyListeners();
+          },
+          // Rules not deployed yet, or no internet: no payouts, and the card
+          // shows no figure rather than a wrong one.
+          onError: (Object _) {},
+        );
   }
 
   @override
@@ -176,6 +205,7 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
   void dispose() {
     _subscription?.cancel();
     _payoutSub?.cancel();
+    _myPayoutSub?.cancel();
     super.dispose();
   }
 }

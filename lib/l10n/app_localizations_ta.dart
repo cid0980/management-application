@@ -11802,4 +11802,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String asstRewards(String who, String amount) {
     return '$who அவர்களுக்கு ரேட்டிங் பரிசாக இன்னும் $amount கொடுக்க வேண்டும்.';
   }
+
+  @override
+  String get myDayToCollect => 'பெற வேண்டியது';
 }

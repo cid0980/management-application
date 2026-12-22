@@ -239,9 +239,20 @@ await check('the admin can pay a rating reward and read it back', async () => {
     { staffKey: 'uid:uid-staff', amount: 50, at: '2026-12-22T11:00:00Z', method: 'Cash' }));
   await assertSucceeds(getDoc(doc(a, 'shops/shop-a/ratingRewardPayouts/p-1')));
 });
-await check('staff cannot read or write rating reward payouts', async () => {
-  await assertFails(getDoc(doc(staffDb, 'shops/shop-a/ratingRewardPayouts/p-1')));
+await check('staff read only their own rating reward payouts, and write none', async () => {
+  // Their own: for "to collect" on their My day card (owner, 2026-12-22).
+  await assertSucceeds(setDoc(doc(a, 'shops/shop-a/ratingRewardPayouts/p-3'),
+    { staffKey: 'uid:uid-staff2', amount: 20, at: '2026-12-22T11:00:00Z', method: 'Cash' }));
+  await assertSucceeds(getDoc(doc(staffDb, 'shops/shop-a/ratingRewardPayouts/p-1')));
+  await assertSucceeds(getDocs(query(
+    collection(staffDb, 'shops/shop-a/ratingRewardPayouts'),
+    where('staffKey', '==', 'uid:uid-staff'))));
+  // A colleague's, or the whole list: refused.
+  await assertFails(getDoc(doc(staffDb, 'shops/shop-a/ratingRewardPayouts/p-3')));
   await assertFails(getDocs(collection(staffDb, 'shops/shop-a/ratingRewardPayouts')));
+  await assertFails(getDocs(query(
+    collection(staffDb, 'shops/shop-a/ratingRewardPayouts'),
+    where('staffKey', '==', 'uid:uid-staff2'))));
   await assertFails(setDoc(doc(staffDb, 'shops/shop-a/ratingRewardPayouts/p-2'),
     { staffKey: 'uid:uid-staff', amount: 5000 }));
   await assertFails(deleteDoc(doc(staffDb, 'shops/shop-a/ratingRewardPayouts/p-1')));

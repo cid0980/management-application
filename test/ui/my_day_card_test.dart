@@ -5,10 +5,14 @@ import 'package:fm_shop/data/attendance/attendance_repository.dart';
 import 'package:fm_shop/data/attendance/location_reader.dart';
 import 'package:fm_shop/data/rating_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/shop_repository.dart';
 import 'package:fm_shop/domain/attendance/attendance_rules.dart';
 import 'package:fm_shop/domain/attendance/punch.dart';
 import 'package:fm_shop/domain/ratings/rating.dart';
+import 'package:fm_shop/domain/ratings/rating_rewards.dart';
+import 'package:fm_shop/domain/settings/rating_reward_rates.dart';
+import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/domain/service/repair_history.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/shops/membership.dart';
@@ -51,6 +55,8 @@ Future<AuthState> pumpMyDay(
   List<Punch> punches = const [],
   List<ServiceOrder> orders = const [],
   List<Rating> ratings = const [],
+  List<int>? rewards,
+  List<RewardPayout> payouts = const [],
   List<ShopMember>? members,
   bool attendanceOn = true,
   Widget? child,
@@ -83,8 +89,18 @@ Future<AuthState> pumpMyDay(
           value: InMemoryServiceStore(seed: orders),
         ),
         ChangeNotifierProvider<RatingRepository>.value(
-          value: InMemoryRatingStore(seed: ratings),
+          value: InMemoryRatingStore(seed: ratings, payouts: payouts),
         ),
+        if (rewards != null)
+          ChangeNotifierProvider<SettingsRepository>.value(
+            value: InMemorySettingsStore(
+              seed: ShopSettings.initial().copyWith(
+                ratingRewards: [
+                  RatingRewardRates(from: DateTime(2026), amounts: rewards),
+                ],
+              ),
+            ),
+          ),
         if (members != null)
           ChangeNotifierProvider<ShopRepository>.value(value: _Shops(members)),
         Provider<LocationReader>.value(value: _Here()),
@@ -183,6 +199,58 @@ void main() {
       expect(inCell('my-day-repairs', '1'), findsOneWidget);
       expect(inCell('my-day-phones', '0'), findsOneWidget);
       expect(inCell('my-day-rating', '4.0'), findsOneWidget);
+      expect(find.byKey(const Key('my-day-reward')), findsNothing);
+    });
+
+    testWidgets('rating rewards: what is left to collect, earned less paid', (
+      tester,
+    ) async {
+      await pumpMyDay(
+        tester,
+        role: Role.staff,
+        orders: const [
+          ServiceOrder(id: 'a', technicianUid: 'local-staff'),
+          ServiceOrder(id: 'b', technicianUid: 'local-staff'),
+        ],
+        ratings: [
+          Rating(
+            token: 't1',
+            shopId: 'local',
+            orderId: 'a',
+            stars: 5,
+            ratedAt: DateTime(2026, 12, 1),
+          ),
+          Rating(
+            token: 't2',
+            shopId: 'local',
+            orderId: 'b',
+            stars: 4,
+            ratedAt: DateTime(2026, 12, 2),
+          ),
+        ],
+        rewards: const [0, 0, 0, 20, 50],
+        payouts: [
+          RewardPayout(
+            id: 'p1',
+            staffKey: 'uid:local-staff',
+            amount: 30,
+            at: DateTime(2026, 12, 3),
+          ),
+        ],
+      );
+      // 50 + 20 earned, 30 paid.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('my-day-reward')),
+          matching: find.text('₹40'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('To collect'), findsOneWidget);
+    });
+
+    testWidgets('no reward earned: no fourth figure', (tester) async {
+      await pumpMyDay(tester, role: Role.staff, rewards: const [0, 0, 0, 0, 0]);
       expect(find.byKey(const Key('my-day-reward')), findsNothing);
     });
 

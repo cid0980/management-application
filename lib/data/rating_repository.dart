@@ -41,6 +41,15 @@ abstract class RatingRepository extends ChangeNotifier {
   /// cannot read them, firestore.rules).
   Future<void> loadPayouts();
 
+  /// Starts reading only the payouts to [uid]: what a staff member may read
+  /// (firestore.rules), for the "to collect" figure on their My day card.
+  /// Nothing more is read once [loadPayouts] has read them all.
+  Future<void> loadMyPayouts(String uid);
+
+  /// The payouts asked for have been read (false before, and when the
+  /// rules refused them): only then is "earned less paid" true.
+  bool get payoutsRead;
+
   /// Pays [payout] out: the record, and a "Staff reward" expense for the
   /// same amount, so the cash book and Reports count it once.
   Future<void> payReward(
@@ -185,6 +194,12 @@ class InMemoryRatingStore extends ChangeNotifier
 
   @override
   Future<void> loadPayouts() async {}
+
+  @override
+  Future<void> loadMyPayouts(String uid) async {}
+
+  @override
+  bool get payoutsRead => true;
 
   @override
   Future<void> payReward(

@@ -3295,5 +3295,6 @@
   "asstYouOwe": "आपको उन्हें {amount} देने हैं",
   "asstNothingOwed": "दोनों तरफ़ कुछ बाकी नहीं है।",
   "asstMoveHint": "जगह बदलने के लिए गोल बटन को खींचें।",
-  "asstRewards": "{who} को रेटिंग इनाम के {amount} अभी देने हैं।"
+  "asstRewards": "{who} को रेटिंग इनाम के {amount} अभी देने हैं।",
+  "myDayToCollect": "लेना बाकी"
 }

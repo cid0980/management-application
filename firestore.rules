@@ -239,6 +239,11 @@ service cloud.firestore {
       // Listed in the catch-all's exclusions as well.
       match /ratingRewardPayouts/{id} {
         allow read, write: if isAdminOf(shopId);
+        // A staff member reads their own payouts and nobody else's, for the
+        // "to collect" figure on their My day card (owner, 2026-12-22). A
+        // list must ask for their own staffKey, or it is refused.
+        allow read: if isMember(shopId)
+          && resource.data.staffKey == 'uid:' + request.auth.uid;
       }
 
       // EVERYTHING ELSE under a shop — stock, customers, sales, service

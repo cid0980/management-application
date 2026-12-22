@@ -1,0 +1,51 @@
+# Temporary: checks the My day work and takes its pictures. Not on main.
+name: My day check
+on:
+  push:
+    branches: [my-day-check3]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: git status --short
+      - run: flutter analyze
+      - name: Pictures
+        if: always()
+        run: flutter test test/ui/my_day_shots_test.dart --update-goldens
+      - name: Keep the pictures on this branch
+        if: always()
+        run: |
+          git config user.name Asen
+          git config user.email asencid07@gmail.com
+          git add -f test/ui/goldens/*.png
+          git commit -m "Pictures of the My day card" || true
+          git push
+      - name: All tests
+        if: always()
+        run: |
+          rm test/ui/my_day_shots_test.dart
+          flutter test
+      - uses: actions/setup-java@v5
+        if: always()
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        if: always()
+        with:
+          node-version: '20'
+      - name: Rules tests
+        if: always()
+        run: |
+          (cd test/rules && npm install --no-audit --no-fund)
+          npx --yes firebase-tools@13 emulators:exec --only firestore --project fm-shop-rules-test "node test/rules/isolation.test.mjs firestore.rules"

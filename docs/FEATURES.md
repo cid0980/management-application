@@ -251,7 +251,8 @@ and dates.
   nobody named earn for nobody (owner, 22 Dec).
 - **My day card (top of More, 22 Dec):** staff see a punch row (the same
   punch as Home: "You're in since 10:04", how late, time worked, Punch in or out),
-  then today's repairs done, phones sold and their rating. The owner sees who
+  then today's repairs done, phones sold, their rating and the rating reward
+  still to collect (earned less paid; staff read only their own payouts). The owner sees who
   is in now ("2 of 3 are in now", a letter for each person, green when in), which
   opens Attendance. Tapping the name opens **My profile**: shop, role, the
   shop's language, payslips, Logout and Delete my account (also still on
