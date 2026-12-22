@@ -11535,4 +11535,271 @@ class AppLocalizationsTa extends AppLocalizations {
   String repairsSplitSays(String cash, String upi) {
     return '$cash ரொக்கமாகவும் $upi UPI மூலமும்.';
   }
+
+  @override
+  String get asstButton => 'உதவியாளர்';
+
+  @override
+  String get asstTitle => 'இன்று';
+
+  @override
+  String get asstNeedsNone => 'இப்போது உங்களுக்கு வேலை எதுவும் இல்லை.';
+
+  @override
+  String get asstNeedsOne => '1 விஷயம் உங்களுக்காகக் காத்திருக்கிறது.';
+
+  @override
+  String asstNeedsMany(String count) {
+    return '$count விஷயங்கள் உங்களுக்காகக் காத்திருக்கின்றன.';
+  }
+
+  @override
+  String asstBadgeLabel(String count) {
+    return 'உதவியாளர், $count விஷயங்கள் காத்திருக்கின்றன';
+  }
+
+  @override
+  String asstCouldNotRead(String area) {
+    return '$area படிக்க முடியவில்லை, அதனால் இங்கே கணக்கில் இல்லை.';
+  }
+
+  @override
+  String asstLateToday(String who, String what) {
+    return '$who அவர்களின் $what இன்று முன்னதாகவே தருவதாகச் சொன்னது.';
+  }
+
+  @override
+  String asstLateYesterday(String who, String what) {
+    return '$who அவர்களின் $what நேற்றே தருவதாகச் சொன்னது.';
+  }
+
+  @override
+  String asstLateDays(String who, String what, String days) {
+    return '$who அவர்களின் $what $days நாட்களுக்கு முன்பே தருவதாகச் சொன்னது.';
+  }
+
+  @override
+  String asstLateMany(String count) {
+    return '$count ரிப்பேர்கள் சொன்ன நாளைத் தாண்டிவிட்டன.';
+  }
+
+  @override
+  String asstReady(String who, String what) {
+    return '$who அவர்களின் $what கொடுக்கத் தயார்.';
+  }
+
+  @override
+  String asstReadyMany(String count) {
+    return '$count ரிப்பேர்கள் கொடுக்கத் தயார்.';
+  }
+
+  @override
+  String asstApprove(String who, String what, String amount) {
+    return '$what-க்கு $amount என்பதற்கு $who இன்னும் சரி சொல்லவில்லை.';
+  }
+
+  @override
+  String asstApproveNoPrice(String who, String what) {
+    return '$what ரிப்பேர் விலைக்கு $who இன்னும் சரி சொல்லவில்லை.';
+  }
+
+  @override
+  String asstApproveMany(String count) {
+    return '$count வாடிக்கையாளர்கள் இன்னும் ரிப்பேர் விலைக்குச் சரி சொல்லவில்லை.';
+  }
+
+  @override
+  String asstPartsOne(String who, String what) {
+    return '$who அவர்களின் $what பாகங்களுக்காகக் காத்திருக்கிறது.';
+  }
+
+  @override
+  String asstPartsMany(String count) {
+    return '$count ரிப்பேர்கள் பாகங்களுக்காகக் காத்திருக்கின்றன.';
+  }
+
+  @override
+  String asstOutsideOne(String who, String what) {
+    return '$what வெளி வேலைக்காக $who அவர்களிடம் உள்ளது.';
+  }
+
+  @override
+  String asstOutsideMany(String who, String count) {
+    return 'வெளி வேலைக்காக $count ரிப்பேர்கள் $who அவர்களிடம் உள்ளன.';
+  }
+
+  @override
+  String get asstDueTodayOne => '1 ரிப்பேர் இன்று தருவதாகச் சொன்னது.';
+
+  @override
+  String asstDueTodayMany(String count) {
+    return '$count ரிப்பேர்கள் இன்று தருவதாகச் சொன்னவை.';
+  }
+
+  @override
+  String asstCallBack(String who, String what) {
+    return '$what பற்றி இன்று $who அவர்களைத் திரும்ப அழைக்கவும்.';
+  }
+
+  @override
+  String asstCallBackPlain(String who) {
+    return 'இன்று $who அவர்களைத் திரும்ப அழைக்கவும்.';
+  }
+
+  @override
+  String asstCallBackMany(String count) {
+    return 'இன்று $count பேர் திரும்ப அழைப்புக்காகக் காத்திருக்கிறார்கள்.';
+  }
+
+  @override
+  String asstOwes(String who, String amount) {
+    return '$who இன்னும் $amount தர வேண்டும்.';
+  }
+
+  @override
+  String asstOwesDays(String who, String amount, String days) {
+    return '$who இன்னும் $amount தர வேண்டும், $days நாட்களாக.';
+  }
+
+  @override
+  String asstOwesMore(String count, String amount) {
+    return 'இன்னும் $count வாடிக்கையாளர்கள் மொத்தம் $amount தர வேண்டும்.';
+  }
+
+  @override
+  String asstSellerOne(String who, String amount, String what) {
+    return '$what-க்காக $who அவர்களுக்கு இன்னும் $amount தர வேண்டும்.';
+  }
+
+  @override
+  String asstSellerMany(String who, String amount, String count) {
+    return '$count போன்களுக்காக $who அவர்களுக்கு இன்னும் $amount தர வேண்டும்.';
+  }
+
+  @override
+  String asstSellersMore(String count, String amount) {
+    return 'இன்னும் $count விற்றவர்களுக்கு மொத்தம் $amount தர வேண்டும்.';
+  }
+
+  @override
+  String asstLabour(String who, String amount) {
+    return 'வெளி வேலைக்காக $who அவர்களுக்கு $amount தர வேண்டும்.';
+  }
+
+  @override
+  String asstSupplier(String who, String amount) {
+    return 'சரக்குக்காக $who-க்கு $amount தர வேண்டும்.';
+  }
+
+  @override
+  String asstPay(String who, String month, String amount) {
+    return '$who அவர்களின் $month சம்பளம் $amount இன்னும் கொடுத்ததாகக் குறிக்கப்படவில்லை.';
+  }
+
+  @override
+  String asstPayNoAmount(String who, String month) {
+    return '$who அவர்களின் $month சம்பளம் இன்னும் கொடுத்ததாகக் குறிக்கப்படவில்லை.';
+  }
+
+  @override
+  String asstStaffLate(String who, String minutes) {
+    return '$who இன்று $minutes நிமிடம் தாமதமாக வந்தார்.';
+  }
+
+  @override
+  String asstStaffLateCut(String who, String minutes, String amount) {
+    return '$who இன்று $minutes நிமிடம் தாமதமாக வந்தார், அதனால் $amount பிடிக்கப்படும்.';
+  }
+
+  @override
+  String asstPriceOne(String what) {
+    return '$what விற்பனை விலைக்காகக் காத்திருக்கிறது.';
+  }
+
+  @override
+  String asstPriceMany(String count) {
+    return '$count போன்கள் விற்பனை விலைக்காகக் காத்திருக்கின்றன.';
+  }
+
+  @override
+  String get asstLowOne => '1 பொருள் குறைவாக உள்ளது.';
+
+  @override
+  String asstLowMany(String count) {
+    return '$count பொருட்கள் குறைவாக உள்ளன.';
+  }
+
+  @override
+  String get asstDraftOne => '1 பில் தொடங்கி முடிக்கப்படவில்லை.';
+
+  @override
+  String asstDraftMany(String count) {
+    return '$count பில்கள் தொடங்கி முடிக்கப்படவில்லை.';
+  }
+
+  @override
+  String asstProfit(String amount) {
+    return 'இன்று உங்களுக்கு $amount லாபம்.';
+  }
+
+  @override
+  String asstProfitFrom(String amount, String what) {
+    return 'இன்று உங்களுக்கு $amount லாபம், பெரும்பாலும் $what மூலம்.';
+  }
+
+  @override
+  String asstProfitRepairs(String amount) {
+    return 'இன்று உங்களுக்கு $amount லாபம், பெரும்பாலும் ரிப்பேர்கள் மூலம்.';
+  }
+
+  @override
+  String asstProfitPhones(String amount) {
+    return 'இன்று உங்களுக்கு $amount லாபம், பெரும்பாலும் பழைய போன்கள் மூலம்.';
+  }
+
+  @override
+  String asstProfitProducts(String amount) {
+    return 'இன்று உங்களுக்கு $amount லாபம், பெரும்பாலும் பொருட்கள் மூலம்.';
+  }
+
+  @override
+  String asstLoss(String amount) {
+    return 'இன்று இதுவரை $amount நஷ்டம்.';
+  }
+
+  @override
+  String get asstHandOver => 'கொடுக்கவும்';
+
+  @override
+  String get asstPayButton => 'கொடுக்கவும்';
+
+  @override
+  String get asstSetPrice => 'விலை வைக்கவும்';
+
+  @override
+  String get asstOpen => 'திறக்கவும்';
+
+  @override
+  String get asstOpenPage => 'அவர்கள் பக்கத்தைத் திறக்கவும்';
+
+  @override
+  String asstOwesYou(String amount) {
+    return 'உங்களுக்கு $amount தர வேண்டும்';
+  }
+
+  @override
+  String asstYouOwe(String amount) {
+    return 'நீங்கள் $amount தர வேண்டும்';
+  }
+
+  @override
+  String get asstNothingOwed => 'இருபக்கமும் பாக்கி இல்லை.';
+
+  @override
+  String get asstMoveHint => 'நகர்த்த, வட்டப் பொத்தானை இழுக்கவும்.';
+
+  @override
+  String asstRewards(String who, String amount) {
+    return '$who அவர்களுக்கு ரேட்டிங் பரிசாக இன்னும் $amount கொடுக்க வேண்டும்.';
+  }
 }

@@ -11361,4 +11361,271 @@ class AppLocalizationsHi extends AppLocalizations {
   String repairsSplitSays(String cash, String upi) {
     return '$cash नकद और $upi UPI से।';
   }
+
+  @override
+  String get asstButton => 'सहायक';
+
+  @override
+  String get asstTitle => 'आज';
+
+  @override
+  String get asstNeedsNone => 'अभी आपके लिए कोई काम नहीं है।';
+
+  @override
+  String get asstNeedsOne => '1 काम आपका इंतज़ार कर रहा है।';
+
+  @override
+  String asstNeedsMany(String count) {
+    return '$count काम आपका इंतज़ार कर रहे हैं।';
+  }
+
+  @override
+  String asstBadgeLabel(String count) {
+    return 'सहायक, $count काम बाकी हैं';
+  }
+
+  @override
+  String asstCouldNotRead(String area) {
+    return '$area पढ़ा नहीं जा सका, इसलिए यहाँ गिना नहीं गया।';
+  }
+
+  @override
+  String asstLateToday(String who, String what) {
+    return '$who का $what आज पहले ही देने का वादा था।';
+  }
+
+  @override
+  String asstLateYesterday(String who, String what) {
+    return '$who का $what कल देने का वादा था।';
+  }
+
+  @override
+  String asstLateDays(String who, String what, String days) {
+    return '$who का $what $days दिन पहले देने का वादा था।';
+  }
+
+  @override
+  String asstLateMany(String count) {
+    return '$count रिपेयर वादे के दिन से आगे निकल गए हैं।';
+  }
+
+  @override
+  String asstReady(String who, String what) {
+    return '$who का $what देने के लिए तैयार है।';
+  }
+
+  @override
+  String asstReadyMany(String count) {
+    return '$count रिपेयर देने के लिए तैयार हैं।';
+  }
+
+  @override
+  String asstApprove(String who, String what, String amount) {
+    return '$who ने $what के $amount के लिए अभी हाँ नहीं कहा है।';
+  }
+
+  @override
+  String asstApproveNoPrice(String who, String what) {
+    return '$who ने $what की रिपेयर कीमत के लिए अभी हाँ नहीं कहा है।';
+  }
+
+  @override
+  String asstApproveMany(String count) {
+    return '$count ग्राहकों ने अभी रिपेयर कीमत के लिए हाँ नहीं कहा है।';
+  }
+
+  @override
+  String asstPartsOne(String who, String what) {
+    return '$who का $what पार्ट्स का इंतज़ार कर रहा है।';
+  }
+
+  @override
+  String asstPartsMany(String count) {
+    return '$count रिपेयर पार्ट्स का इंतज़ार कर रहे हैं।';
+  }
+
+  @override
+  String asstOutsideOne(String who, String what) {
+    return '$what बाहर के काम के लिए $who के पास है।';
+  }
+
+  @override
+  String asstOutsideMany(String who, String count) {
+    return 'बाहर के काम के लिए $count रिपेयर $who के पास हैं।';
+  }
+
+  @override
+  String get asstDueTodayOne => '1 रिपेयर आज देने का वादा है।';
+
+  @override
+  String asstDueTodayMany(String count) {
+    return '$count रिपेयर आज देने का वादा है।';
+  }
+
+  @override
+  String asstCallBack(String who, String what) {
+    return '$what के बारे में आज $who को वापस फ़ोन करें।';
+  }
+
+  @override
+  String asstCallBackPlain(String who) {
+    return 'आज $who को वापस फ़ोन करें।';
+  }
+
+  @override
+  String asstCallBackMany(String count) {
+    return 'आज $count लोग वापस फ़ोन का इंतज़ार कर रहे हैं।';
+  }
+
+  @override
+  String asstOwes(String who, String amount) {
+    return '$who को अभी $amount देने हैं।';
+  }
+
+  @override
+  String asstOwesDays(String who, String amount, String days) {
+    return '$who को अभी $amount देने हैं, $days दिन से।';
+  }
+
+  @override
+  String asstOwesMore(String count, String amount) {
+    return '$count और ग्राहकों को कुल $amount देने हैं।';
+  }
+
+  @override
+  String asstSellerOne(String who, String amount, String what) {
+    return '$what के लिए आपको अभी $who को $amount देने हैं।';
+  }
+
+  @override
+  String asstSellerMany(String who, String amount, String count) {
+    return '$count फ़ोन के लिए आपको अभी $who को $amount देने हैं।';
+  }
+
+  @override
+  String asstSellersMore(String count, String amount) {
+    return '$count और बेचने वालों को कुल $amount देने हैं।';
+  }
+
+  @override
+  String asstLabour(String who, String amount) {
+    return 'बाहर के काम के लिए आपको $who को $amount देने हैं।';
+  }
+
+  @override
+  String asstSupplier(String who, String amount) {
+    return 'माल के लिए आपको $who को $amount देने हैं।';
+  }
+
+  @override
+  String asstPay(String who, String month, String amount) {
+    return '$who की $month की $amount तनख्वाह अभी दी गई नहीं दिखाई गई है।';
+  }
+
+  @override
+  String asstPayNoAmount(String who, String month) {
+    return '$who की $month की तनख्वाह अभी दी गई नहीं दिखाई गई है।';
+  }
+
+  @override
+  String asstStaffLate(String who, String minutes) {
+    return '$who आज $minutes मिनट देर से आए।';
+  }
+
+  @override
+  String asstStaffLateCut(String who, String minutes, String amount) {
+    return '$who आज $minutes मिनट देर से आए, इसलिए $amount कटेंगे।';
+  }
+
+  @override
+  String asstPriceOne(String what) {
+    return '$what बेचने की कीमत का इंतज़ार कर रहा है।';
+  }
+
+  @override
+  String asstPriceMany(String count) {
+    return '$count फ़ोन बेचने की कीमत का इंतज़ार कर रहे हैं।';
+  }
+
+  @override
+  String get asstLowOne => '1 सामान कम बचा है।';
+
+  @override
+  String asstLowMany(String count) {
+    return '$count सामान कम बचे हैं।';
+  }
+
+  @override
+  String get asstDraftOne => '1 बिल शुरू हुआ पर पूरा नहीं हुआ।';
+
+  @override
+  String asstDraftMany(String count) {
+    return '$count बिल शुरू हुए पर पूरे नहीं हुए।';
+  }
+
+  @override
+  String asstProfit(String amount) {
+    return 'आज आपको $amount का मुनाफ़ा हुआ।';
+  }
+
+  @override
+  String asstProfitFrom(String amount, String what) {
+    return 'आज आपको $amount का मुनाफ़ा हुआ, ज़्यादातर $what से।';
+  }
+
+  @override
+  String asstProfitRepairs(String amount) {
+    return 'आज आपको $amount का मुनाफ़ा हुआ, ज़्यादातर रिपेयर से।';
+  }
+
+  @override
+  String asstProfitPhones(String amount) {
+    return 'आज आपको $amount का मुनाफ़ा हुआ, ज़्यादातर पुराने फ़ोन से।';
+  }
+
+  @override
+  String asstProfitProducts(String amount) {
+    return 'आज आपको $amount का मुनाफ़ा हुआ, ज़्यादातर सामान से।';
+  }
+
+  @override
+  String asstLoss(String amount) {
+    return 'आज अब तक $amount का घाटा है।';
+  }
+
+  @override
+  String get asstHandOver => 'सौंपें';
+
+  @override
+  String get asstPayButton => 'भुगतान करें';
+
+  @override
+  String get asstSetPrice => 'कीमत रखें';
+
+  @override
+  String get asstOpen => 'खोलें';
+
+  @override
+  String get asstOpenPage => 'उनका पेज खोलें';
+
+  @override
+  String asstOwesYou(String amount) {
+    return 'आपको $amount देने हैं';
+  }
+
+  @override
+  String asstYouOwe(String amount) {
+    return 'आपको उन्हें $amount देने हैं';
+  }
+
+  @override
+  String get asstNothingOwed => 'दोनों तरफ़ कुछ बाकी नहीं है।';
+
+  @override
+  String get asstMoveHint => 'जगह बदलने के लिए गोल बटन को खींचें।';
+
+  @override
+  String asstRewards(String who, String amount) {
+    return '$who को रेटिंग इनाम के $amount अभी देने हैं।';
+  }
 }

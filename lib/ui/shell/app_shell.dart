@@ -34,6 +34,7 @@ import 'plus_room.dart';
 import 'bar_hider.dart';
 import 'page_intro.dart';
 import '../widgets/press_dip.dart';
+import '../widgets/assistant/assistant_bubble.dart';
 
 /// The frame every signed-in screen sits in: a title bar, and a bottom bar of
 /// five. Scan is the button inside the search boxes, not a tab.
@@ -309,6 +310,18 @@ class AppShell extends StatelessWidget {
                   ),
             floatingActionButtonLocation: const _AboveBarEnd(),
           ),
+          // The assistant floats over pages with the bar (owner,
+          // 2026-12-22), never over the bar, the + or the keyboard.
+          assistant: _noDock(location)
+              ? null
+              : Positioned.fill(
+                  child: AssistantBubble(
+                    barRoom:
+                        _kBarHeight + MediaQuery.paddingOf(context).bottom,
+                    plusRoom: _kPlusOverhang,
+                    messageHeight: _messageHeight,
+                  ),
+                ),
         ),
       ),
     );
@@ -318,8 +331,16 @@ class AppShell extends StatelessWidget {
   /// 2026-12-19).
   /// Inside the frame, a list page whose form the + opens leaves out its
   /// own Add ([ShellPlusScope]).
-  static Widget _pageLook(Widget page) =>
-      GreenWhitePage(child: ShellPlusScope(child: page));
+  static Widget _pageLook(Widget page, {Widget? assistant}) => GreenWhitePage(
+    child: ShellPlusScope(
+      // Always the same Stack, so the page under it keeps its place (and
+      // its state) when the assistant comes and goes.
+      child: Stack(
+        fit: StackFit.expand,
+        children: [page, ?assistant],
+      ),
+    ),
+  );
 }
 
 /// The gap between the + and the bar under it.

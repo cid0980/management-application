@@ -330,6 +330,23 @@ and dates.
   that has a phone number: Repairs, Customers, Enquiries, Mobiles (the
   seller), Sales (the customer), Suppliers, Outside labour, Owed to sellers
   and Due payments. A row with no number does not slide (22 December).
+- **The assistant** (22 December): a round green button with a number,
+  floating over every page that has the bottom bar. It starts bottom left,
+  in line with the +; drag it anywhere and it goes to the nearer side, and
+  the phone remembers where. It never sits over the bar, the + or a message
+  at the bottom, and it goes away while the keyboard is up. Tap it for
+  today's messages, one plain sentence each, worked out from the shop's own
+  records by fixed rules (no AI): repairs late, ready to hand over, waiting
+  for the customer's yes, waiting for parts or with an outside person,
+  promised for today; call-backs due; what customers owe; what you owe
+  sellers, outside labour and suppliers; last month's pay not marked paid;
+  rating rewards still to give; staff late today and the cut; phones waiting for a price; low stock;
+  unfinished bills; today's profit and where most of it came from. Each has
+  its own button (Hand over, Collect, Pay, Call, Set price, Open). Names in
+  a sentence open a small sheet with Call, WhatsApp, what they owe and
+  Collect; a repair or phone opens its page. Staff see the work, not the
+  money. The numbers come from the same sums as Home, Due payments, Owed to
+  sellers, Outside labour, Suppliers, the payslip and Reports.
 
 ---
 
@@ -448,6 +465,7 @@ These follow the boards the owner picked on 17 December.
 | 19 Dec | Green and white on every page, full-screen scan camera, search on Home, Buy phone polish |
 | 22 Dec | Simpler Reports page: top card with plain names, tap a number to see where it comes from, the rest under More details |
 | 22 Dec | My day card on More, My profile page |
+| 22 Dec | The assistant: a movable round button with today's messages in plain sentences, tappable names, and a button on each |
 
 Every change, with its date: `git log`.
 

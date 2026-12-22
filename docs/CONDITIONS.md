@@ -64,6 +64,11 @@ condition changes an old one, change the old one too.
 - Do not put a box inside a box when it is not needed.
 - Keep clear space between boxes, and between a box and its icons.
 - Too much in one column is hard to read. Show only what is needed.
+- **The app talks like an assistant, but it is pure sums** (22 December):
+  "I want this app to feel like this app is talking to us like it's a ai
+  assistant but it's just should be pure calculations and properly
+  builded." Messages are friendly sentences built from the shop's own
+  records by fixed rules, with no AI. Names in them can be tapped.
 - **Swipe a row:** right to call, left for WhatsApp. Filters sit in one white
   rounded box. Every list with a phone number slides this way: repairs,
   customers, enquiries, phones (the seller), bills, suppliers, outside

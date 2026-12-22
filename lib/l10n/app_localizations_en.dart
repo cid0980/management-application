@@ -11602,4 +11602,271 @@ class AppLocalizationsEn extends AppLocalizations {
   String repairsSplitSays(String cash, String upi) {
     return '$cash in cash and $upi by UPI.';
   }
+
+  @override
+  String get asstButton => 'Assistant';
+
+  @override
+  String get asstTitle => 'Today';
+
+  @override
+  String get asstNeedsNone => 'Nothing needs you right now.';
+
+  @override
+  String get asstNeedsOne => '1 thing needs you.';
+
+  @override
+  String asstNeedsMany(String count) {
+    return '$count things need you.';
+  }
+
+  @override
+  String asstBadgeLabel(String count) {
+    return 'Assistant, $count things need you';
+  }
+
+  @override
+  String asstCouldNotRead(String area) {
+    return 'I couldn\'t read $area, so it isn\'t counted here.';
+  }
+
+  @override
+  String asstLateToday(String who, String what) {
+    return '$who\'s $what was promised for earlier today.';
+  }
+
+  @override
+  String asstLateYesterday(String who, String what) {
+    return '$who\'s $what was promised yesterday.';
+  }
+
+  @override
+  String asstLateDays(String who, String what, String days) {
+    return '$who\'s $what was promised $days days ago.';
+  }
+
+  @override
+  String asstLateMany(String count) {
+    return '$count repairs are past their promised day.';
+  }
+
+  @override
+  String asstReady(String who, String what) {
+    return '$who\'s $what is ready to hand over.';
+  }
+
+  @override
+  String asstReadyMany(String count) {
+    return '$count repairs are ready to hand over.';
+  }
+
+  @override
+  String asstApprove(String who, String what, String amount) {
+    return '$who hasn\'t said yes to $amount for the $what yet.';
+  }
+
+  @override
+  String asstApproveNoPrice(String who, String what) {
+    return '$who hasn\'t said yes to the repair price for the $what yet.';
+  }
+
+  @override
+  String asstApproveMany(String count) {
+    return '$count customers haven\'t said yes to a repair price yet.';
+  }
+
+  @override
+  String asstPartsOne(String who, String what) {
+    return '$who\'s $what is waiting for parts.';
+  }
+
+  @override
+  String asstPartsMany(String count) {
+    return '$count repairs are waiting for parts.';
+  }
+
+  @override
+  String asstOutsideOne(String who, String what) {
+    return '$who has the $what for outside work.';
+  }
+
+  @override
+  String asstOutsideMany(String who, String count) {
+    return '$who has $count repairs for outside work.';
+  }
+
+  @override
+  String get asstDueTodayOne => '1 repair is promised for today.';
+
+  @override
+  String asstDueTodayMany(String count) {
+    return '$count repairs are promised for today.';
+  }
+
+  @override
+  String asstCallBack(String who, String what) {
+    return 'Ring $who back today about the $what.';
+  }
+
+  @override
+  String asstCallBackPlain(String who) {
+    return 'Ring $who back today.';
+  }
+
+  @override
+  String asstCallBackMany(String count) {
+    return '$count people are waiting for a call back today.';
+  }
+
+  @override
+  String asstOwes(String who, String amount) {
+    return '$who still owes $amount.';
+  }
+
+  @override
+  String asstOwesDays(String who, String amount, String days) {
+    return '$who still owes $amount, for $days days now.';
+  }
+
+  @override
+  String asstOwesMore(String count, String amount) {
+    return '$count more customers owe $amount in all.';
+  }
+
+  @override
+  String asstSellerOne(String who, String amount, String what) {
+    return 'You still owe $who $amount for the $what.';
+  }
+
+  @override
+  String asstSellerMany(String who, String amount, String count) {
+    return 'You still owe $who $amount for $count phones.';
+  }
+
+  @override
+  String asstSellersMore(String count, String amount) {
+    return 'You owe $count more sellers $amount in all.';
+  }
+
+  @override
+  String asstLabour(String who, String amount) {
+    return 'You owe $who $amount for outside work.';
+  }
+
+  @override
+  String asstSupplier(String who, String amount) {
+    return 'You owe $who $amount for stock.';
+  }
+
+  @override
+  String asstPay(String who, String month, String amount) {
+    return '$who\'s $month pay of $amount isn\'t marked paid yet.';
+  }
+
+  @override
+  String asstPayNoAmount(String who, String month) {
+    return '$who\'s $month pay isn\'t marked paid yet.';
+  }
+
+  @override
+  String asstStaffLate(String who, String minutes) {
+    return '$who came in $minutes min late today.';
+  }
+
+  @override
+  String asstStaffLateCut(String who, String minutes, String amount) {
+    return '$who came in $minutes min late today, so $amount is cut.';
+  }
+
+  @override
+  String asstPriceOne(String what) {
+    return 'The $what is waiting for a selling price.';
+  }
+
+  @override
+  String asstPriceMany(String count) {
+    return '$count phones are waiting for a selling price.';
+  }
+
+  @override
+  String get asstLowOne => '1 product is running low.';
+
+  @override
+  String asstLowMany(String count) {
+    return '$count products are running low.';
+  }
+
+  @override
+  String get asstDraftOne => '1 bill was started and not finished.';
+
+  @override
+  String asstDraftMany(String count) {
+    return '$count bills were started and not finished.';
+  }
+
+  @override
+  String asstProfit(String amount) {
+    return 'You made $amount profit today.';
+  }
+
+  @override
+  String asstProfitFrom(String amount, String what) {
+    return 'You made $amount profit today, mostly from the $what.';
+  }
+
+  @override
+  String asstProfitRepairs(String amount) {
+    return 'You made $amount profit today, mostly from repairs.';
+  }
+
+  @override
+  String asstProfitPhones(String amount) {
+    return 'You made $amount profit today, mostly from second-hand phones.';
+  }
+
+  @override
+  String asstProfitProducts(String amount) {
+    return 'You made $amount profit today, mostly from products.';
+  }
+
+  @override
+  String asstLoss(String amount) {
+    return 'You\'re $amount down today so far.';
+  }
+
+  @override
+  String get asstHandOver => 'Hand over';
+
+  @override
+  String get asstPayButton => 'Pay';
+
+  @override
+  String get asstSetPrice => 'Set price';
+
+  @override
+  String get asstOpen => 'Open';
+
+  @override
+  String get asstOpenPage => 'Open their page';
+
+  @override
+  String asstOwesYou(String amount) {
+    return 'Owes you $amount';
+  }
+
+  @override
+  String asstYouOwe(String amount) {
+    return 'You owe them $amount';
+  }
+
+  @override
+  String get asstNothingOwed => 'Nothing owed either way.';
+
+  @override
+  String get asstMoveHint => 'Drag the round button to move it.';
+
+  @override
+  String asstRewards(String who, String amount) {
+    return '$who has $amount in rating rewards still to be given.';
+  }
 }

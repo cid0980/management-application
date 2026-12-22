@@ -19561,6 +19561,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{cash} in cash and {upi} by UPI.'**
   String repairsSplitSays(String cash, String upi);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get asstButton;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get asstTitle;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs you right now.'**
+  String get asstNeedsNone;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'1 thing needs you.'**
+  String get asstNeedsOne;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} things need you.'**
+  String asstNeedsMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant, {count} things need you'**
+  String asstBadgeLabel(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn't read {area}, so it isn't counted here.'**
+  String asstCouldNotRead(String area);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who}'s {what} was promised for earlier today.'**
+  String asstLateToday(String who, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who}'s {what} was promised yesterday.'**
+  String asstLateYesterday(String who, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who}'s {what} was promised {days} days ago.'**
+  String asstLateDays(String who, String what, String days);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} repairs are past their promised day.'**
+  String asstLateMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who}'s {what} is ready to hand over.'**
+  String asstReady(String who, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} repairs are ready to hand over.'**
+  String asstReadyMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} hasn't said yes to {amount} for the {what} yet.'**
+  String asstApprove(String who, String what, String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} hasn't said yes to the repair price for the {what} yet.'**
+  String asstApproveNoPrice(String who, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} customers haven't said yes to a repair price yet.'**
+  String asstApproveMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who}'s {what} is waiting for parts.'**
+  String asstPartsOne(String who, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} repairs are waiting for parts.'**
+  String asstPartsMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} has the {what} for outside work.'**
+  String asstOutsideOne(String who, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} has {count} repairs for outside work.'**
+  String asstOutsideMany(String who, String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'1 repair is promised for today.'**
+  String get asstDueTodayOne;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} repairs are promised for today.'**
+  String asstDueTodayMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Ring {who} back today about the {what}.'**
+  String asstCallBack(String who, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Ring {who} back today.'**
+  String asstCallBackPlain(String who);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people are waiting for a call back today.'**
+  String asstCallBackMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} still owes {amount}.'**
+  String asstOwes(String who, String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} still owes {amount}, for {days} days now.'**
+  String asstOwesDays(String who, String amount, String days);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more customers owe {amount} in all.'**
+  String asstOwesMore(String count, String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You still owe {who} {amount} for the {what}.'**
+  String asstSellerOne(String who, String amount, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You still owe {who} {amount} for {count} phones.'**
+  String asstSellerMany(String who, String amount, String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {count} more sellers {amount} in all.'**
+  String asstSellersMore(String count, String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {who} {amount} for outside work.'**
+  String asstLabour(String who, String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {who} {amount} for stock.'**
+  String asstSupplier(String who, String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who}'s {month} pay of {amount} isn't marked paid yet.'**
+  String asstPay(String who, String month, String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who}'s {month} pay isn't marked paid yet.'**
+  String asstPayNoAmount(String who, String month);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} came in {minutes} min late today.'**
+  String asstStaffLate(String who, String minutes);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} came in {minutes} min late today, so {amount} is cut.'**
+  String asstStaffLateCut(String who, String minutes, String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'The {what} is waiting for a selling price.'**
+  String asstPriceOne(String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} phones are waiting for a selling price.'**
+  String asstPriceMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'1 product is running low.'**
+  String get asstLowOne;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products are running low.'**
+  String asstLowMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'1 bill was started and not finished.'**
+  String get asstDraftOne;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bills were started and not finished.'**
+  String asstDraftMany(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You made {amount} profit today.'**
+  String asstProfit(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You made {amount} profit today, mostly from the {what}.'**
+  String asstProfitFrom(String amount, String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You made {amount} profit today, mostly from repairs.'**
+  String asstProfitRepairs(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You made {amount} profit today, mostly from second-hand phones.'**
+  String asstProfitPhones(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You made {amount} profit today, mostly from products.'**
+  String asstProfitProducts(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You're {amount} down today so far.'**
+  String asstLoss(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Hand over'**
+  String get asstHandOver;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get asstPayButton;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Set price'**
+  String get asstSetPrice;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get asstOpen;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Open their page'**
+  String get asstOpenPage;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Owes you {amount}'**
+  String asstOwesYou(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You owe them {amount}'**
+  String asstYouOwe(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing owed either way.'**
+  String get asstNothingOwed;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the round button to move it.'**
+  String get asstMoveHint;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{who} has {amount} in rating rewards still to be given.'**
+  String asstRewards(String who, String amount);
 }
 
 

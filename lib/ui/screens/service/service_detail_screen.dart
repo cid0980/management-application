@@ -588,6 +588,12 @@ class _ChecklistCard extends StatelessWidget {
   }
 }
 
+/// The repair page's own hand-over, for the assistant's Hand over button:
+/// the same page and the same steps after it (the shop phone's price, the
+/// thank-you message).
+Future<void> handOverFromAssistant(BuildContext context, ServiceOrder order) =>
+    _openHandOver(context, order);
+
 /// The hand-over page, and what it means when it comes back done.
 Future<void> _openHandOver(BuildContext context, ServiceOrder order) async {
   final messenger = ScaffoldMessenger.of(context);
