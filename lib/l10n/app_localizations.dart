@@ -13437,6 +13437,30 @@ abstract class AppLocalizations {
   /// **'When you save, these details go on this customer\'s record.'**
   String get idScanSavesCustomer;
 
+  /// Asked when a scanned ID card has an address different from the customer's (owner, 2026-12-22)
+  ///
+  /// In en, this message translates to:
+  /// **'Use the address from the ID card?'**
+  String get idAddressUseTitle;
+
+  /// The two addresses, the customer's and the card's
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {current}\nID card: {fromCard}'**
+  String idAddressUseBody(String current, String fromCard);
+
+  /// Replace the customer's address with the card's
+  ///
+  /// In en, this message translates to:
+  /// **'Use the ID card\'s'**
+  String get idAddressUseYes;
+
+  /// Keep the customer's address
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the old one'**
+  String get idAddressUseNo;
+
   /// UI text
   ///
   /// In en, this message translates to:

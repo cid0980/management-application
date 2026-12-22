@@ -35,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/common/phone.dart';
 import '../domain/customers/customer.dart';
+import '../domain/customers/id_card_address.dart';
 import '../domain/common/money.dart';
 import '../domain/customers/wallet.dart';
 import 'customer_repository.dart';
@@ -96,6 +97,7 @@ class FirestoreCustomerStore extends ChangeNotifier
     // one full download, the phone's own copy is read (free) and only the
     // customers changed since then come from the server.
     final prefs = await _prefs();
+    _prefsHeld = prefs;
     final key = 'customersSyncedAt:${scope.shopId}';
     final synced = DateTime.tryParse(prefs?.getString(key) ?? '');
     final fresh =
@@ -134,6 +136,7 @@ class FirestoreCustomerStore extends ChangeNotifier
         // Only a copy from the server counts as a full download.
         if (!snapshot.metadata.isFromCache) {
           prefs?.setString(key, DateTime.now().toIso8601String());
+          unawaited(_fillAddressesFromIdOnce(prefs));
         }
       },
       onError: (Object e) {
@@ -157,12 +160,62 @@ class FirestoreCustomerStore extends ChangeNotifier
             _customers = byId.values.toList();
             _error = null;
             notifyListeners();
+            // The phone's copy and the server's changes together: the
+            // whole book, as the server has it.
+            if (!snapshot.metadata.isFromCache) {
+              unawaited(_fillAddressesFromIdOnce(_prefsHeld));
+            }
           },
           onError: (Object e) {
             _error = describeFirestoreError(e, 'customers');
             notifyListeners();
           },
         );
+  }
+
+  SharedPreferences? _prefsHeld;
+
+  /// Asked once per start of this phone, then remembered as done.
+  bool _idAddressesChecked = false;
+
+  /// ONE TIME: OLDER CUSTOMERS GET THE ADDRESS ON THEIR ID CARD
+  ///
+  /// Customers saved before the card's address was copied to the customer
+  /// (owner, 2026-12-22) have it only in their ID details. Once per shop on
+  /// this phone, after the whole book has come from the server, each
+  /// customer with an EMPTY address and an address in their ID details gets
+  /// it written as their address. Only the address and the change time are
+  /// written; nothing already filled is touched, and the ID details stay as
+  /// they are. Works without internet too: the writes wait on the phone.
+  Future<void> _fillAddressesFromIdOnce(SharedPreferences? prefs) async {
+    if (_idAddressesChecked || prefs == null) return;
+    _idAddressesChecked = true;
+    final doneKey = 'idAddressFilled:${scope.shopId}';
+    if (prefs.getBool(doneKey) == true) return;
+    final fills = customersToFillFromId(_customers);
+    try {
+      final now = DateTime.now();
+      for (var at = 0; at < fills.length; at += 400) {
+        final batch = scope.firestore.batch();
+        for (final c in fills.skip(at).take(400)) {
+          batch.update(scope.customers.doc(c.id), {
+            'address': c.address,
+            'updatedAt': now.toIso8601String(),
+          });
+        }
+        await localWrite(batch.commit());
+      }
+      for (final c in fills) {
+        final filled = c.copyWith(updatedAt: now);
+        _byId?[c.id] = filled;
+        final i = _customers.indexWhere((x) => x.id == c.id);
+        if (i >= 0) _customers = ([..._customers]..[i] = filled);
+      }
+      if (fills.isNotEmpty) notifyListeners();
+      await prefs.setBool(doneKey, true);
+    } catch (_) {
+      // Not marked done: tried again on the next start.
+    }
   }
 
   static Future<SharedPreferences?> _prefs() async {

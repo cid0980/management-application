@@ -3,6 +3,7 @@ import '../../widgets/cost_check.dart';
 import '../../widgets/photo_progress.dart';
 import '../../widgets/address_fields.dart';
 import '../../widgets/id_proof_field.dart';
+import '../../widgets/id_card_address.dart';
 import '../../../domain/customers/aadhaar_text.dart';
 import '../../../domain/customers/id_proof.dart';
 import '../../widgets/busy_button.dart';
@@ -2315,13 +2316,24 @@ class _PurchaseFormState extends State<PurchaseForm>
   Future<void> _idCardRead(AadhaarDetails d) async {
     _scannedIdText = d.toText();
     if (_c['sellerName']!.text.trim().isEmpty) _c['sellerName']!.text = d.name;
-    if (_c['sellerAddress']!.text.trim().isEmpty) {
-      _c['sellerAddress']!.text = d.address;
-    }
     final book = _maybe<CustomerRepository>(context);
     final id = _sellerCustomerId;
     final who = id == null ? null : book?.byId(id);
+    // The seller's Address, City and Pincode from the card: filled when
+    // empty, asked about when their address is different (owner,
+    // 2026-12-22). Saving the purchase files it on their record.
+    final tookAddress = await takeIdCardAddress(
+      context,
+      _c['sellerAddress']!,
+      d,
+    );
+    if (!mounted) return;
     if (book != null && who != null) {
+      // A picked seller with no address on their record gets the card's
+      // now, with the ID, so it is not lost if the purchase is not saved.
+      final address = tookAddress && who.address.trim().isEmpty
+          ? _c['sellerAddress']!.text.trim()
+          : who.address;
       final saved = await guardSave(
         context,
         () => book.save(
@@ -2329,6 +2341,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             idType: d.type,
             idNumber: d.number,
             idDetails: d.toText(),
+            address: address,
           ),
         ),
       );
@@ -4628,11 +4641,15 @@ class _NewCustomerState extends State<_NewCustomer> {
                 helpInside: false,
                 errorText: _errors['id'],
                 savedTo: context.l10n.idScanSavesCustomer,
-                onScanned: (d) => setState(() {
-                  _idDetails = d.toText();
-                  if (_name.text.trim().isEmpty) _name.text = d.name;
-                  if (_address.text.trim().isEmpty) _address.text = d.address;
-                }),
+                onScanned: (d) {
+                  setState(() {
+                    _idDetails = d.toText();
+                    if (_name.text.trim().isEmpty) _name.text = d.name;
+                  });
+                  // Address, City and Pincode from the card (filled when
+                  // empty, asked about when different).
+                  unawaited(takeIdCardAddress(context, _address, d));
+                },
               ),
             ),
             if (_idDetails.isNotEmpty) ...[

@@ -30,6 +30,18 @@ owner already asked for the fix.
 
 ## Open
 
+### R-23: the address read off an ID card stays out of the customer's address
+- **Found:** 22 Dec 2026, by the owner
+- **Where:** customer form, Buy phone (seller and new customer)
+- **Seen:** the card's address was kept only in the ID details, so Address,
+  City and Pincode on the customer stayed empty. Where it was copied, an
+  Aadhaar's state went into City and its pincode could be left out
+- **Should be:** the customer's own address boxes are filled from the card
+- **Harm:** confusing
+- **Fixed:** 22 Dec 2026. Asked for by the owner. Tested by
+  `test/domain/id_card_address_test.dart`, `test/ui/id_card_address_test.dart`
+  and `test/data/file_customer_test.dart`. Not tried on a phone
+
 ### R-22: customer link, enquiry draft, parts list, and four test-build errors (B-1 to B-4, B-8, B-24, B-25)
 - **Found:** 21 Dec 2026, by agy reading the code (its numbers B-1 to B-25; B-16 is R-17)
 - **Seen:** A new number on a repair or bill kept the old customer's link; an enquiry draft lost its call-back time; the lower parts were under the keyboard; B-1 to B-4 were stops seen in test builds only

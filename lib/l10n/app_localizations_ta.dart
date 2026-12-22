@@ -7945,6 +7945,20 @@ class AppLocalizationsTa extends AppLocalizations {
       'சேமிக்கும்போது, இந்த விவரங்கள் இந்த வாடிக்கையாளரின் பதிவில் சேமிக்கப்படும்.';
 
   @override
+  String get idAddressUseTitle => 'ஐடி கார்டில் உள்ள முகவரியைப் பயன்படுத்தவா?';
+
+  @override
+  String idAddressUseBody(String current, String fromCard) {
+    return 'இப்போது: $current\nஐடி கார்டு: $fromCard';
+  }
+
+  @override
+  String get idAddressUseYes => 'ஐடி கார்டின் முகவரி';
+
+  @override
+  String get idAddressUseNo => 'பழையதை வைத்திரு';
+
+  @override
   String get idScanPincode => 'அஞ்சல் குறியீடு';
 
   @override

@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/common/phone.dart';
 import '../domain/customers/customer.dart';
+import '../domain/customers/id_card_address.dart';
 import '../domain/customers/wallet.dart';
 
 abstract class CustomerRepository extends ChangeNotifier {
@@ -305,9 +306,16 @@ Future<Customer?> fileCustomer(
     final details = replaceIdDetails || idDetails.trim().isNotEmpty
         ? idDetails.trim()
         : c.idDetails;
+    // A customer with no address gets the one on their ID card, so Address,
+    // City and Pincode are not left empty while the card has them (owner,
+    // 2026-12-22). An address they have is never replaced here.
+    final address = c.address.trim().isEmpty
+        ? addressFromIdDetails(details)
+        : c.address;
     if (type == c.idType &&
         number == c.idNumber &&
         details == c.idDetails &&
+        address == c.address &&
         listEquals(photos, c.idPhotos)) {
       return c;
     }
@@ -316,6 +324,7 @@ Future<Customer?> fileCustomer(
       idNumber: number,
       idDetails: details,
       idPhotos: photos,
+      address: address,
     );
   }
 

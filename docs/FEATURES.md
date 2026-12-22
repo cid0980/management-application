@@ -289,6 +289,20 @@ built the same thing, GitHub's way was kept:
 - The second number and address are not asked again when the customer already
   has them. They are still saved with the phone.
 
+### The address on an ID card (22 December)
+
+- Scanning an ID card (customer form, Buy phone's seller, Buy phone's new
+  customer) fills the customer's Address, City and Pincode when they are
+  empty. The town or district goes in City, the pincode in Pincode, and the
+  state is left out.
+- When the customer already has a different address, the app asks
+  **"Use the address from the ID card?"**, showing both. Nothing is replaced
+  without a yes.
+- The card's words are still kept in the ID details, as before.
+- Once, on each phone, older customers with an empty address and an address
+  in their ID details get it as their address. Addresses already filled are
+  not changed.
+
 ### Buy phone: the ID and the boxes
 
 - ID type and number are in one box, with the card scanner inside it.
