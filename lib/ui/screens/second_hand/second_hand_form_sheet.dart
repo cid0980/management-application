@@ -102,6 +102,7 @@ import '../../widgets/save_guard.dart';
 import '../../widgets/date_sheet.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../theme/form_look.dart';
+import '../../widgets/page_buttons.dart';
 
 /// THE PURCHASE FORM
 ///
@@ -5554,18 +5555,20 @@ class _PhotoGridState extends State<_PhotoGrid> {
             ],
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(
+          // Full width, one under the other (owner, 2026-12-22).
+          WideButton(
             key: Key('$prefix-next-camera'),
+            filled: true,
             onPressed: busy ? null : () => _take(i, source: true),
-            icon: const Icon(SolarIconsOutline.camera),
-            label: Text(l10n.photoTake),
+            icon: SolarIconsOutline.camera,
+            label: l10n.photoTake,
           ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
+          const SizedBox(height: ButtonGap.between),
+          WideButton(
             key: Key('$prefix-next-gallery'),
             onPressed: busy ? null : () => _take(i, source: false),
-            icon: const Icon(SolarIconsOutline.gallery),
-            label: Text(l10n.photoChoose),
+            icon: SolarIconsOutline.gallery,
+            label: l10n.photoChoose,
           ),
         ],
       ),

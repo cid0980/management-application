@@ -17,6 +17,7 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/display_labels.dart';
 import '../../widgets/barcode_scan.dart';
 import '../../shell/plus_room.dart';
+import '../../widgets/page_buttons.dart';
 
 /// THE SCANNER
 ///
@@ -313,16 +314,15 @@ class _LabelResult extends StatelessWidget {
               ),
             const SizedBox(height: 12),
             if (view.canOpen)
-              FilledButton.icon(
+              WideButton(
                 key: const Key('scan-open'),
+                filled: true,
                 // The record itself, not a summary: staff scan a label because
                 // they are holding the phone and have something to do about it.
                 onPressed: () => context.go(view.route!),
-                icon: const Icon(SolarIconsOutline.squareArrowRightUp),
-                label: Text(
-                  context.l10n.openTheKind(
-                    labelKindLabel(context, entry.kind).toLowerCase(),
-                  ),
+                icon: SolarIconsOutline.squareArrowRightUp,
+                label: context.l10n.openTheKind(
+                  labelKindLabel(context, entry.kind).toLowerCase(),
                 ),
               ),
           ],
@@ -382,24 +382,23 @@ class _ImeiResult extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                FilledButton.icon(
-                  key: const Key('scan-intake-service'),
-                  // The query is built by the module that also reads it, so
-                  // the two cannot drift apart.
-                  onPressed: () => context.go('/service$_query'),
-                  icon: const Icon(SolarIconsOutline.sledgehammer),
-                  label: Text(context.l10n.startARepair),
-                ),
-                OutlinedButton.icon(
-                  key: const Key('scan-intake-purchase'),
-                  onPressed: () => context.go('/inventory/second-hand$_query'),
-                  icon: const Icon(SolarIconsOutline.smartphone),
-                  label: Text(context.l10n.buyThisHandset),
-                ),
-              ],
+            // Main act full width, the other right under it (owner,
+            // 2026-12-22).
+            WideButton(
+              key: const Key('scan-intake-service'),
+              filled: true,
+              // The query is built by the module that also reads it, so
+              // the two cannot drift apart.
+              onPressed: () => context.go('/service$_query'),
+              icon: SolarIconsOutline.sledgehammer,
+              label: context.l10n.startARepair,
+            ),
+            const SizedBox(height: ButtonGap.between),
+            WideButton(
+              key: const Key('scan-intake-purchase'),
+              onPressed: () => context.go('/inventory/second-hand$_query'),
+              icon: SolarIconsOutline.smartphone,
+              label: context.l10n.buyThisHandset,
             ),
           ],
         ),

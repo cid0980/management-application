@@ -62,6 +62,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../widgets/page_buttons.dart';
 
 /// ONE PURCHASE RECORD
 ///
@@ -970,18 +971,15 @@ class _BenchCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
+            WideButton(
               key: Key(job == null ? 'make-repair-job' : 'open-repair-job'),
               onPressed: job == null
                   ? () => sendStockToRepair(context, device)
                   : () => context.go('/service/${job.id}'),
-              icon: Icon(
-                job == null
-                    ? SolarIconsOutline.addCircle
-                    : SolarIconsOutline.squareArrowRightUp,
-                size: 18,
-              ),
-              label: Text(job == null ? l10n.benchMakeJob : l10n.benchOpenJob),
+              icon: job == null
+                  ? SolarIconsOutline.addCircle
+                  : SolarIconsOutline.squareArrowRightUp,
+              label: job == null ? l10n.benchMakeJob : l10n.benchOpenJob,
             ),
           ],
         ),
@@ -1645,12 +1643,12 @@ class _OpenLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: OutlinedButton.icon(
+    padding: const EdgeInsets.only(top: ButtonGap.between),
+    child: WideButton(
       key: Key(keyName),
       onPressed: onTap,
-      icon: const Icon(SolarIconsOutline.squareArrowRightUp, size: 18),
-      label: Text(label),
+      icon: SolarIconsOutline.squareArrowRightUp,
+      label: label,
     ),
   );
 }

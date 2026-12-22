@@ -38,6 +38,7 @@ import '../../widgets/input_sheet.dart';
 import '../sales/sale_form_sheet.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/date_sheet.dart';
+import '../../widgets/page_buttons.dart';
 
 /// ONE ENQUIRY
 ///
@@ -640,13 +641,14 @@ class _LinkButton extends StatelessWidget {
   final String route;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: TextButton.icon(
+  // As wide as the card above it (owner, 2026-12-22).
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: ButtonGap.between),
+    child: WideButton(
       key: Key(keyName),
       onPressed: () => openPage(context, route),
-      icon: const Icon(SolarIconsOutline.altArrowRight),
-      label: Text(label),
+      icon: SolarIconsOutline.altArrowRight,
+      label: label,
     ),
   );
 }

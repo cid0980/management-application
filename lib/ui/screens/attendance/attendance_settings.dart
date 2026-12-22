@@ -15,6 +15,7 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/page_buttons.dart';
 
 /// SETTINGS > ATTENDANCE
 ///
@@ -216,17 +217,21 @@ class AttendanceSettingsPage extends StatelessWidget {
                 ],
               ),
               if (r.opensAt.isNotEmpty || r.closesAt.isNotEmpty)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: () => save(
-                      AttendanceRules.fromMap({
-                        ...r.toMap(),
-                        'opensAt': '',
-                        'closesAt': '',
-                      }),
+                Padding(
+                  padding: const EdgeInsets.only(top: ButtonGap.underBox),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: BoxAction(
+                      icon: SolarIconsOutline.restart,
+                      onPressed: () => save(
+                        AttendanceRules.fromMap({
+                          ...r.toMap(),
+                          'opensAt': '',
+                          'closesAt': '',
+                        }),
+                      ),
+                      label: l10n.attClearHours,
                     ),
-                    child: Text(l10n.attClearHours),
                   ),
                 ),
               const SizedBox(height: 12),

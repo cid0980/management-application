@@ -56,6 +56,7 @@ import '../../widgets/margins.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/loading.dart';
+import '../../widgets/page_buttons.dart';
 
 /// The Suppliers pages are the owner's (router: admin only).
 bool _canOpenSuppliers(BuildContext context) {
@@ -216,13 +217,13 @@ class ProductDetailScreen extends StatelessWidget {
           // The supplier opens their page (U17); the Suppliers pages are the
           // owner's, so the link is too.
           if (product.supplier.trim().isNotEmpty && _canOpenSuppliers(context))
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
+            Padding(
+              padding: const EdgeInsets.only(bottom: ButtonGap.between),
+              child: WideButton(
                 key: const Key('product-open-supplier'),
                 onPressed: () => openSupplier(context, product.supplier.trim()),
-                icon: const Icon(SolarIconsOutline.delivery),
-                label: Text('${context.l10n.supplier}: ${product.supplier}'),
+                icon: SolarIconsOutline.delivery,
+                label: '${context.l10n.supplier}: ${product.supplier}',
               ),
             ),
           FoldRow(

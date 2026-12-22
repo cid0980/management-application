@@ -81,6 +81,7 @@ import '../../../domain/common/contact_links.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/loading.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../widgets/page_buttons.dart';
 
 /// ONE JOB ON THE BENCH
 ///
@@ -1399,14 +1400,14 @@ class _StockPhoneCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
+            WideButton(
               key: const Key('open-stock-phone-card'),
               onPressed: () => openPage(
                 context,
                 '/inventory/second-hand/${order.stockDeviceId}',
               ),
-              icon: const Icon(SolarIconsOutline.squareArrowRightUp, size: 18),
-              label: Text(l10n.stockOpenPhone),
+              icon: SolarIconsOutline.squareArrowRightUp,
+              label: l10n.stockOpenPhone,
             ),
           ],
         ),
@@ -1657,13 +1658,13 @@ class _RepairMoney extends StatelessWidget {
               // More money towards the job while it is in the shop: one more
               // payment, not an edit of the running total.
               if (!order.closed && !order.isShopStock)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: OutlinedButton.icon(
+                Padding(
+                  padding: const EdgeInsets.only(top: ButtonGap.between),
+                  child: WideButton(
                     key: const Key('repair-take-advance'),
                     onPressed: () => _takeAdvance(context, order),
-                    icon: const Icon(SolarIconsOutline.banknote),
-                    label: Text(l10n.repairsTakeAdvance),
+                    icon: SolarIconsOutline.banknote,
+                    label: l10n.repairsTakeAdvance,
                   ),
                 ),
               // The advance was more than the job: what went back (#19).
@@ -1716,13 +1717,15 @@ class _RepairMoney extends StatelessWidget {
                   ),
                 ],
                 if (order.outsideLabourOwed > 0)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: OutlinedButton.icon(
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: ButtonGap.between,
+                    ),
+                    child: WideButton(
                       key: const Key('repair-pay-outside'),
                       onPressed: () => payOutsideLabourSheet(context, order),
-                      icon: const Icon(SolarIconsOutline.handShake),
-                      label: Text(l10n.outsideLabourPayButton),
+                      icon: SolarIconsOutline.handShake,
+                      label: l10n.outsideLabourPayButton,
                     ),
                   ),
                 for (final p in order.partsUsed)

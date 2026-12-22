@@ -21,6 +21,7 @@ import '../../widgets/supplier_message.dart' show askSupplierNumber;
 import 'suppliers_screen.dart'
     show addSupplierPurchase, openPurchase, supplierPurchaseTile;
 import '../../shell/plus_room.dart';
+import '../../widgets/page_buttons.dart';
 
 /// Opens one supplier's page. Inside the app it is the `/suppliers/<name>`
 /// route, so Back and the page title work as on every details page; without
@@ -163,17 +164,20 @@ class _SupplierDetailScreenState extends State<SupplierDetailScreen> {
                 ],
                 // Their number, kept with the supplier in Settings: the same
                 // place the product form keeps it (U16).
-                if (settings != null)
-                  TextButton.icon(
-                    key: const Key('supplier-phone-edit'),
-                    onPressed: () => _editPhone(phone),
-                    icon: const Icon(SolarIconsOutline.phone),
-                    label: Text(
-                      phone.trim().isEmpty
+                if (settings != null) ...[
+                  const SizedBox(height: ButtonGap.underBox),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: BoxAction(
+                      key: const Key('supplier-phone-edit'),
+                      onPressed: () => _editPhone(phone),
+                      icon: SolarIconsOutline.phone,
+                      label: phone.trim().isEmpty
                           ? l10n.supplierAddPhone
                           : l10n.supplierChangePhone,
                     ),
                   ),
+                ],
               ],
             ),
           ),

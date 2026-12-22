@@ -34,6 +34,7 @@ import '../../theme/green_white.dart';
 
 import '../../widgets/contact_buttons.dart';
 import 'service_detail_screen.dart' show serviceCustomerMessage;
+import '../../widgets/page_buttons.dart';
 
 /// THE SERVICE LIST
 ///
@@ -245,14 +246,11 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
               ],
             if (offerOlder) ...[
               const SizedBox(height: 12),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton.icon(
-                  key: const Key('repairs-search-older'),
-                  onPressed: () => _searchOlder(repo, _query),
-                  icon: const Icon(SolarIconsOutline.history),
-                  label: Text(l10n.repairsSearchOlder),
-                ),
+              WideButton(
+                key: const Key('repairs-search-older'),
+                onPressed: () => _searchOlder(repo, _query),
+                icon: SolarIconsOutline.history,
+                label: l10n.repairsSearchOlder,
               ),
             ],
             if (asked) ...[

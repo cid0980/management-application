@@ -43,6 +43,7 @@ import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../shell/plus_room.dart';
+import '../../widgets/page_buttons.dart';
 
 /// The attendance store, or null when the module is off or not provided.
 AttendanceRepository? attendanceOf(BuildContext context, {bool listen = true}) {
@@ -1037,16 +1038,17 @@ class AttendanceScreen extends StatelessWidget {
               ],
             ),
           ),
-          if (_PunchCardState._salaryOrNull(context) != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const Key('payslips-all'),
-                onPressed: () => _printAllPayslips(context, repo, members),
-                icon: const Icon(SolarIconsOutline.printer),
-                label: Text(l10n.salPrintAllSlips),
-              ),
+          // Right under the list it prints, as wide as it (owner,
+          // 2026-12-22: a half-width pill floated under the card).
+          if (_PunchCardState._salaryOrNull(context) != null) ...[
+            const SizedBox(height: 12),
+            WideButton(
+              key: const Key('payslips-all'),
+              onPressed: () => _printAllPayslips(context, repo, members),
+              icon: SolarIconsOutline.printer,
+              label: l10n.salPrintAllSlips,
             ),
+          ],
           const SizedBox(height: 16),
           Text(
             l10n.attRequests,

@@ -21,6 +21,7 @@ import '../../../domain/shops/shop.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/page_buttons.dart';
 
 /// SETTING UP A SHOP
 ///
@@ -267,17 +268,12 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
               // Somebody removed from their shop lands here: they can delete
               // their account without making a shop first (owner's choice).
               const SizedBox(height: 32),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: const Key('setup-delete-account'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.error,
-                  ),
-                  onPressed: () => openDeleteAccountSheet(context),
-                  icon: const Icon(SolarIconsOutline.userMinus),
-                  label: Text(context.l10n.deleteMyAccount),
-                ),
+              WideButton(
+                key: const Key('setup-delete-account'),
+                danger: true,
+                onPressed: () => openDeleteAccountSheet(context),
+                icon: SolarIconsOutline.userMinus,
+                label: context.l10n.deleteMyAccount,
               ),
             ],
           ),

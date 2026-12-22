@@ -28,6 +28,7 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/more_sheet.dart';
 import 'pay_terms_fields.dart';
+import '../../widgets/page_buttons.dart';
 
 /// THE MONTH'S PAY, under a person's month sheet.
 ///
@@ -111,14 +112,11 @@ class _SalaryCardState extends State<SalaryCard> {
                 ),
               ),
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  key: const Key('salary-error-retry'),
-                  onPressed: repo.reload,
-                  icon: const Icon(SolarIconsOutline.refresh),
-                  label: Text(l10n.tryAgain),
-                ),
+              WideButton(
+                key: const Key('salary-error-retry'),
+                onPressed: repo.reload,
+                icon: SolarIconsOutline.refresh,
+                label: l10n.tryAgain,
               ),
             ],
           ),
