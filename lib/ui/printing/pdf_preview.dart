@@ -226,6 +226,9 @@ class _PdfPreviewPageState extends State<PdfPreviewPage> {
                             key: const Key('preview-fit'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.white,
+                              // See-through: the shop's look makes it white,
+                              // and white words on white cannot be read.
+                              backgroundColor: Colors.transparent,
                             ),
                             onPressed: () => _zoomTo(1, Offset.zero),
                             child: Text(l10n.previewFit),

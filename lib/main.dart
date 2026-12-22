@@ -77,6 +77,7 @@ import 'ui/shell/keyboard_release.dart';
 import 'ui/shell/phone_read_notice.dart';
 import 'ui/shell/system_bars.dart';
 import 'ui/theme/app_theme.dart';
+import 'ui/theme/form_look.dart';
 import 'ui/tour/app_tour.dart';
 import 'data/demo_stores.dart';
 import 'data/firestore_tac_registry.dart';
@@ -335,7 +336,10 @@ class _LocalizedApp extends StatelessWidget {
       // (android/app/src/main/res/values/strings.xml).
       title: 'Shop Manager',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      // The green and white look under everything (owner, 2026-12-22): a page
+      // opened over the whole app (hand-over, print preview, a rating) wears
+      // it too, without having to ask for it.
+      theme: GreenWhitePage.theme,
       locale: Locale(codeOf(language)),
       // Material's own widgets — date pickers, dialogs, the text-selection
       // menu — come from the Flutter delegates. Without them a Tamil app

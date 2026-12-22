@@ -1,6 +1,8 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/form_look.dart';
+
 import '../../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'input_sheet.dart';
@@ -151,8 +153,13 @@ class StepBar extends StatelessWidget {
                     key: Key(main.key),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
-                      backgroundColor: main.positive ? colours.good : null,
-                      foregroundColor: main.positive ? colours.onGood : null,
+                      // One green for every main button in the new look.
+                      backgroundColor: main.positive && !context.look.greenWhite
+                          ? colours.good
+                          : null,
+                      foregroundColor: main.positive && !context.look.greenWhite
+                          ? colours.onGood
+                          : null,
                     ),
                     onPressed: main.onTap,
                     icon: Icon(main.icon),

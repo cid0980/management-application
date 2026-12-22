@@ -8,7 +8,6 @@ import '../../l10n/l10n.dart';
 import '../screens/dashboard/dashboard_screen.dart' show startQuickAction;
 import '../screens/enquiries/enquiry_form_sheet.dart';
 import '../../domain/dashboard/board.dart' show QuickAction;
-import '../theme/forest.dart';
 import '../theme/green_white.dart';
 import '../widgets/press_dip.dart';
 
@@ -240,7 +239,7 @@ class _ActionDialState extends State<ActionDial>
               child: GestureDetector(
                 onTap: _hide,
                 child: ColoredBox(
-                  color: Forest.forest950.withValues(alpha: 0.45 * t),
+                  color: GreenWhite.ink.withValues(alpha: 0.45 * t),
                 ),
               ),
             ),
@@ -272,11 +271,11 @@ class _ActionDialState extends State<ActionDial>
                       excludeSemantics: true,
                       child: Material(
                         key: Key(a.key),
-                        color: Forest.surface,
+                        color: GreenWhite.surface,
                         shape: CircleBorder(
                           side: _hover == i
                               ? const BorderSide(
-                                  color: Forest.forest900,
+                                  color: GreenWhite.ink,
                                   width: 3,
                                 )
                               : BorderSide.none,
@@ -292,7 +291,7 @@ class _ActionDialState extends State<ActionDial>
                             child: Icon(
                               a.icon,
                               size: 24,
-                              color: Forest.forest900,
+                              color: GreenWhite.ink,
                             ),
                           ),
                         ),
@@ -446,7 +445,7 @@ class _DialLabel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: dark ? Forest.forest900 : Forest.surface,
+        color: dark ? GreenWhite.ink : GreenWhite.surface,
         borderRadius: BorderRadius.circular(8),
         boxShadow: const [
           BoxShadow(
@@ -463,10 +462,13 @@ class _DialLabel extends StatelessWidget {
           text,
           maxLines: 1,
           softWrap: false,
+          // The app's own letters: the menu is drawn over the page, where
+          // there is no text style to take them from.
           style: TextStyle(
+            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: dark ? Forest.onForest : Forest.forest900,
+            color: dark ? GreenWhite.onNight : GreenWhite.ink,
             decoration: TextDecoration.none,
           ),
         ),
