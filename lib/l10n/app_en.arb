@@ -13083,7 +13083,7 @@
   "@faultsFindInList": {
     "description": "Small search box above a long sideways row of choices (brands, suppliers, accessories, categories, staff); it narrows the row as you type"
   },
-  "repairsSplitCashError": "Type the cash part. It must be more than 0 and less than {amount}.",
+  "repairsSplitCashError": "How much came in cash? Type more than ₹0 and less than {amount}, and the rest goes by UPI.",
   "@repairsSplitCashError": {
     "description": "Hand-over, paid in two ways: the cash box is empty or not less than what is paid now",
     "placeholders": {
@@ -13095,5 +13095,21 @@
   "repairsSplitUpiRest": "The rest by UPI",
   "@repairsSplitUpiRest": {
     "description": "Hand-over, paid in two ways: the line that shows what is paid by UPI"
+  },
+  "faultsFindInList": "Type to find",
+  "@faultsFindInList": {
+    "description": "Small search box above a long sideways row of choices (brands, suppliers, accessories, categories, staff); it narrows the row as you type"
+  },
+  "repairsSplitSays": "{cash} in cash and {upi} by UPI.",
+  "@repairsSplitSays": {
+    "description": "Hand-over, paid in two ways: one sentence that says how the money came in, from the two parts",
+    "placeholders": {
+      "cash": {
+        "type": "String"
+      },
+      "upi": {
+        "type": "String"
+      }
+    }
   }
 }

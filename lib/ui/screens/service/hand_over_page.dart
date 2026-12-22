@@ -905,14 +905,33 @@ class _HandOverPageState extends State<HandOverPage>
                     errorMaxLines: 2,
                   ),
                 ),
-                _MoneyLine(
-                  l10n.repairsSplitUpiRest,
-                  rupees(
-                    paidNowValue - asAmount(_splitCash.text) > 0
-                        ? paidNowValue - asAmount(_splitCash.text)
-                        : 0,
-                  ),
-                  key: const Key('handover-split-upi'),
+                // Said as one sentence from the two numbers (owner,
+                // 2026-12-22: the app talks, by fixed rules): "₹800 in cash
+                // and ₹400 by UPI." Until the cash part fits, the plain line.
+                Builder(
+                  builder: (context) {
+                    final parts = pickupSplitParts(
+                      paidNow: paidNowValue,
+                      cash: asAmount(_splitCash.text),
+                    );
+                    if (parts.length == 2) {
+                      return _MoneyLine(
+                        l10n.repairsSplitSays(
+                          rupees(parts.first.amount),
+                          rupees(parts.last.amount),
+                        ),
+                        '',
+                        key: const Key('handover-split-upi'),
+                        bold: true,
+                      );
+                    }
+                    final rest = paidNowValue - asAmount(_splitCash.text);
+                    return _MoneyLine(
+                      l10n.repairsSplitUpiRest,
+                      rupees(rest > 0 ? rest : 0),
+                      key: const Key('handover-split-upi'),
+                    );
+                  },
                 ),
               ],
               // Card charge (owner, 2026-12-22, look A): which card, then

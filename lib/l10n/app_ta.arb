@@ -3211,6 +3211,8 @@
   "talkCustomersOwe": "வாடிக்கையாளர்கள் இன்னும் உங்களுக்கு {amount} தர வேண்டும்.",
   "talkSellersOwed": "போன் விற்றவர்களுக்கு நீங்கள் இன்னும் {amount} தர வேண்டும்.",
   "faultsFindInList": "தேட தட்டச்சு செய்யவும்",
-  "repairsSplitCashError": "ரொக்கமாகப் பெற்ற தொகையை உள்ளிடவும். அது 0-க்கு மேல், {amount}-க்குக் கீழ் இருக்க வேண்டும்.",
-  "repairsSplitUpiRest": "மீதி UPI மூலம்"
+  "repairsSplitCashError": "ரொக்கமாக எவ்வளவு வந்தது? ₹0-க்கு மேல், {amount}-க்குக் கீழ் உள்ளிடவும்; மீதி UPI மூலம்.",
+  "repairsSplitUpiRest": "மீதி UPI மூலம்",
+  "faultsFindInList": "தேட தட்டச்சு செய்யவும்",
+  "repairsSplitSays": "{cash} ரொக்கமாகவும் {upi} UPI மூலமும்."
 }

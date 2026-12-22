@@ -3211,6 +3211,8 @@
   "talkCustomersOwe": "ग्राहकों से अभी {amount} लेना बाकी है।",
   "talkSellersOwed": "फ़ोन बेचने वालों को अभी {amount} देना बाकी है।",
   "faultsFindInList": "खोजने के लिए लिखें",
-  "repairsSplitCashError": "नकद हिस्सा लिखें। यह 0 से ज़्यादा और {amount} से कम होना चाहिए।",
-  "repairsSplitUpiRest": "बाकी UPI से"
+  "repairsSplitCashError": "नकद कितना आया? ₹0 से ज़्यादा और {amount} से कम लिखें, बाकी UPI से।",
+  "repairsSplitUpiRest": "बाकी UPI से",
+  "faultsFindInList": "खोजने के लिए लिखें",
+  "repairsSplitSays": "{cash} नकद और {upi} UPI से।"
 }

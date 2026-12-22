@@ -19417,7 +19417,20 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The rest by UPI'**
   String get repairsSplitUpiRest;
+
+  /// Small search box above a long sideways row of choices (brands, suppliers, accessories, categories, staff); it narrows the row as you type
+  ///
+  /// In en, this message translates to:
+  /// **'Type to find'**
+  String get faultsFindInList;
+
+  /// Hand-over, paid in two ways: one sentence that says how the money came in, from the two parts
+  ///
+  /// In en, this message translates to:
+  /// **'{cash} in cash and {upi} by UPI.'**
+  String repairsSplitSays(String cash, String upi);
 }
+
 
 
 class _AppLocalizationsDelegate

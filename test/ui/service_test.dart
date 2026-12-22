@@ -897,6 +897,47 @@ void main() {
       expect(find.textContaining('Handed back'), findsWidgets);
     });
 
+    // Owner, 2026-12-22: part in cash, the rest by UPI, said as a sentence.
+    testWidgets('paid in two ways: a cash box, the sentence, two payments', (
+      tester,
+    ) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await openHandOver(tester);
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-pay-Split')));
+      await tester.tap(find.byKey(const Key('handover-pay-Split')));
+      await tester.pumpAndSettle();
+      // Nothing typed: saving is refused and the cash box says why.
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.status, isNot('Completed'));
+      expect(find.textContaining('How much came in cash?'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('handover-split-cash')));
+      await tester.enterText(
+        find.byKey(const Key('handover-split-cash')),
+        '1000',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('₹1,000 in cash and ₹800 by UPI.'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      final o = store.byId('a')!;
+      expect(o.status, 'Completed');
+      expect(o.pickupPayment!.amount, 1800);
+      expect(o.pickupPayment!.method, 'Cash');
+      expect([for (final p in o.pickupParts) (p.method, p.amount)], [
+        ('Cash', 1000),
+        ('UPI', 800),
+      ]);
+      expect(repairBalanceDue(o), 0);
+    });
+
     // Owner, 2026-12-22: paid at hand-over by card, the shop's rate on top.
     testWidgets('paid by credit card: the charge is shown and saved', (
       tester,

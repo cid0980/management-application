@@ -11512,9 +11512,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String repairsSplitCashError(String amount) {
-    return 'Type the cash part. It must be more than 0 and less than $amount.';
+    return 'How much came in cash? Type more than ₹0 and less than $amount, and the rest goes by UPI.';
   }
 
   @override
   String get repairsSplitUpiRest => 'The rest by UPI';
+
+  @override
+  String get faultsFindInList => 'Type to find';
+
+  @override
+  String repairsSplitSays(String cash, String upi) {
+    return '$cash in cash and $upi by UPI.';
+  }
 }
