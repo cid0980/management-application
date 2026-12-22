@@ -3010,17 +3010,19 @@
   "setCardCharge": "कार्ड शुल्क",
   "setCardChargeRule": "डेबिट {debit}%, क्रेडिट {credit}%",
   "setCardChargeOff": "कोई कार्ड शुल्क नहीं",
-  "setCardChargeHint": "ग्राहक कार्ड से भुगतान करे तो बिल में जुड़ता है। केवल कार्ड वाले हिस्से पर शुल्क लगता है। मरम्मत के एडवांस पर कभी नहीं।",
+  "setCardChargeHint": "ग्राहक कार्ड से भुगतान करे तो जुड़ता है। केवल कार्ड वाले हिस्से पर शुल्क लगता है: बिल, मरम्मत, एडवांस, डाउन पेमेंट या बाद में दिया गया बकाया।",
   "setCardChargeExample": "2.5% डेबिट कार्ड पर ₹10,000 का बिल ₹10,250 होगा। ₹250 बिल में अलग लाइन में दिखेगा।",
   "cardDebit": "डेबिट कार्ड",
   "cardCredit": "क्रेडिट कार्ड",
   "setCardChargeSample": "कार्ड से ₹10,000: डेबिट {debit}, क्रेडिट {credit}",
-  "setCardChargeRefund": "रद्द करने पर कार्ड शुल्क लौटाएँ",
+  "setCardChargeRefund": "रद्द या वापसी पर कार्ड शुल्क लौटाएँ",
   "setCardChargeRefundOn": "ग्राहक ने जो भी दिया, सब लौटेगा।",
   "setCardChargeRefundOff": "वापसी में कार्ड शुल्क शामिल नहीं होगा।",
   "setCardChargeTooHigh": "अधिकतम 20%।",
   "whichCard": "कौन सा कार्ड?",
   "cardChip": "{card} · {pct}%",
   "cardChargeLine": "कार्ड शुल्क ({card} {pct}%)",
-  "toPayWithCard": "देना है"
+  "toPayWithCard": "देना है",
+  "onCardMachine": "कार्ड मशीन पर",
+  "advanceBackWithCharge": "{amount} वापस जाएगा, कार्ड शुल्क सहित"
 }

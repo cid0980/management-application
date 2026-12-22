@@ -136,7 +136,7 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
   if (sale.cancelled && refund != null) {
     for (final c in sale.collections) {
       if (range.contains(c.at)) {
-        yield make(c.at, c.method, c.amount, CashSource.billBalance);
+        yield make(c.at, c.method, c.withCharge, CashSource.billBalance);
       }
     }
     if (range.contains(sale.completedAt)) {
@@ -164,7 +164,9 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
       parts['Card'] = (parts['Card'] ?? 0) + sale.cardCharge;
     }
     for (final c in sale.collections) {
-      if (c.amount > 0) parts[c.method] = (parts[c.method] ?? 0) + c.amount;
+      if (c.amount > 0) {
+        parts[c.method] = (parts[c.method] ?? 0) + c.withCharge;
+      }
     }
     final partsTotal = parts.values.fold<num>(0, (a, b) => a + b);
     if (refund.method == 'Split' && partsTotal > 0) {
@@ -194,7 +196,7 @@ Iterable<CashEntry> saleCashEntries(Sale sale, DateRange range) sync* {
   // in — whatever day the bill itself was.
   for (final c in sale.collections) {
     if (range.contains(c.at)) {
-      yield make(c.at, c.method, c.amount, CashSource.billBalance);
+      yield make(c.at, c.method, c.withCharge, CashSource.billBalance);
     }
   }
   if (!range.contains(sale.completedAt)) return;
@@ -254,7 +256,8 @@ Iterable<CashEntry> repairCashEntries(
     if (!range.contains(p.at)) continue;
     yield CashEntry(
       at: p.at!,
-      amount: p.amount,
+      // With any card charge on it (owner, 2026-12-22).
+      amount: p.withCharge,
       method: p.method,
       source: CashSource.repair,
       title: order.title,

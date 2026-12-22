@@ -10,6 +10,8 @@
 /// `checklist.dart` owns the pre-delivery keys. This is the record they read.
 library;
 
+import 'dart:math' as math;
+
 import 'repair_history.dart';
 import '../common/dates.dart';
 import '../common/money.dart';
@@ -835,19 +837,77 @@ List<Collection> advanceAfterEdit(
   ServiceOrder? before,
   num advance,
   String method,
-  DateTime now,
-) {
-  if (before == null) {
-    return [
-      if (advance > 0) Collection(amount: advance, method: method, at: now),
-    ];
-  }
+  DateTime now, {
+  String cardKind = '',
+  num cardChargePct = 0,
+}) {
+  Collection taken(num amount) => Collection.taken(
+    amount: amount,
+    method: method,
+    at: now,
+    cardKind: cardKind,
+    cardChargePct: cardChargePct,
+  );
+  if (before == null) return [if (advance > 0) taken(advance)];
   final delta = roundMoney(advance - before.advancePaid);
+  // More was taken: the card charge is on the extra only.
+  if (delta >= 0) return withPayment(before, taken(delta));
+  // Less than was written: its card charge comes off too, at the rate it
+  // was taken at; all of it when no advance is left.
+  final charged = advanceCardCharge(before);
+  final last = advanceLedger(before).where((p) => p.charge > 0).lastOrNull;
+  final off = charged <= 0 || last == null
+      ? 0
+      : advance <= 0
+      ? charged
+      : method != 'Card'
+      ? 0
+      : math.min(charged, cardChargeFor(-delta, last.cardChargePct));
   return withPayment(
     before,
-    Collection(amount: delta, method: method, at: now),
+    Collection(
+      amount: delta,
+      method: method,
+      at: now,
+      charge: -off,
+      cardKind: off > 0 ? last!.cardKind : '',
+      cardChargePct: off > 0 ? last!.cardChargePct : 0,
+    ),
   );
 }
+
+/// The card charge taken with [o]'s advance, less any that went back.
+num advanceCardCharge(ServiceOrder o) =>
+    roundMoney(advanceLedger(o).fold<num>(0, (t, p) => t + p.charge));
+
+/// The advance of [o] going back to the customer by [method]: with its card
+/// charge when [withCardCharge] (Settings says).
+Collection advanceBack(
+  ServiceOrder o,
+  String method,
+  DateTime at, {
+  bool withCardCharge = true,
+}) {
+  final charge = withCardCharge ? advanceCardCharge(o) : 0;
+  final last = advanceLedger(o).where((p) => p.charge > 0).lastOrNull;
+  final back = charge > 0 && last != null;
+  return Collection(
+    amount: -o.advancePaid,
+    method: method,
+    at: at,
+    charge: back ? -charge : 0,
+    cardKind: back ? last.cardKind : '',
+    cardChargePct: back ? last.cardChargePct : 0,
+  );
+}
+
+/// The card charge on everything paid by card for [o] — the advance, the
+/// pickup and what was collected since — a line for each card and rate.
+List<CardChargeLine> repairCardCharges(ServiceOrder o) => addUpCardCharges([
+  for (final p in [...advanceLedger(o), ...o.duePayments])
+    (kind: p.cardKind, pct: p.cardChargePct, amount: p.charge),
+  (kind: o.cardKind, pct: o.cardChargePct, amount: o.cardCharge),
+]);
 
 /// Why one more advance of [amount] cannot be taken on [o], or null when it
 /// can: the job is still open (once the phone has gone back, money comes in
@@ -867,10 +927,21 @@ String? advanceProblem(ServiceOrder o, num amount) {
   ServiceOrder o,
   num amount,
   String method,
-  DateTime at,
-) => (
+  DateTime at, {
+  String cardKind = '',
+  num cardChargePct = 0,
+}) => (
   advancePaid: roundMoney(o.advancePaid + amount),
-  payments: withPayment(o, Collection(amount: amount, method: method, at: at)),
+  payments: withPayment(
+    o,
+    Collection.taken(
+      amount: amount,
+      method: method,
+      at: at,
+      cardKind: cardKind,
+      cardChargePct: cardChargePct,
+    ),
+  ),
 );
 
 /// How a hand-over divides the balance: what the customer pays now and what
@@ -1005,7 +1076,7 @@ num repairTakingsOn(Iterable<ServiceOrder> orders, DateTime day) {
           at.year == day.year &&
           at.month == day.month &&
           at.day == day.day) {
-        sum += p.amount;
+        sum += p.withCharge;
       }
     }
     // The card charge came in with the pickup payment, as the cash book

@@ -17,6 +17,7 @@ import '../common/dates.dart';
 import '../common/phone.dart';
 import '../common/search.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
+import 'card_charge.dart';
 import 'payment_methods.dart';
 import '../common/money.dart';
 import '../common/money_months.dart';
@@ -170,13 +171,25 @@ class Sale {
   final String cardKind;
   final num cardChargePct;
 
-  /// Everything the customer handed over at the counter for this bill:
-  /// the goods paid and the card charge.
-  num get paidWithCharge => roundMoney(amountPaid + cardCharge);
+  /// The card charge on everything paid by card for this bill: at the
+  /// counter ([cardCharge]) and on balances collected later.
+  num get allCardCharge =>
+      roundMoney(collections.fold<num>(cardCharge, (t, c) => t + c.charge));
+
+  /// [allCardCharge], a line for each card and rate.
+  List<CardChargeLine> get cardChargeLines => addUpCardCharges([
+    (kind: cardKind, pct: cardChargePct, amount: cardCharge),
+    for (final c in collections)
+      (kind: c.cardKind, pct: c.cardChargePct, amount: c.charge),
+  ]);
+
+  /// Everything the customer handed over for this bill: the goods paid and
+  /// the card charge.
+  num get paidWithCharge => roundMoney(amountPaid + allCardCharge);
 
   /// What the customer paid at the counter, card charge included: the most
   /// a cancel can give back.
-  num get paidAtCounterAll => roundMoney(counterPaid + cardCharge);
+  num get paidAtCounterAll => roundMoney(counterPaid + allCardCharge);
 
   /// What the customer paid at the counter, collections included — not the
   /// wallet part.
@@ -648,22 +661,71 @@ BillPayment settleBill({
 
 /// One later payment against a bill.
 class Collection {
-  const Collection({required this.amount, required this.method, this.at});
+  const Collection({
+    required this.amount,
+    required this.method,
+    this.at,
+    this.charge = 0,
+    this.cardKind = '',
+    this.cardChargePct = 0,
+  });
 
+  /// [amount] taken now by [method], with the card charge on top when it was
+  /// by card: [cardChargePct] per cent of it, by a [cardKind] card.
+  factory Collection.taken({
+    required num amount,
+    required String method,
+    DateTime? at,
+    String cardKind = '',
+    num cardChargePct = 0,
+  }) {
+    final charge = method == 'Card' ? cardChargeFor(amount, cardChargePct) : 0;
+    return Collection(
+      amount: amount,
+      method: method,
+      at: at,
+      charge: charge,
+      cardKind: charge > 0 ? cardKind : '',
+      cardChargePct: charge > 0 ? cardChargePct : 0,
+    );
+  }
+
+  /// What it pays off. The card charge is never in it, so what is still owed
+  /// is worked out from this alone.
   final num amount;
   final String method;
   final DateTime? at;
+
+  /// The card charge paid on top of [amount] (owner, 2026-12-22), by a
+  /// [cardKind] card at [cardChargePct] per cent. Minus when it went back
+  /// with the money. 0 and empty on a payment without one.
+  final num charge;
+  final String cardKind;
+  final num cardChargePct;
+
+  /// The money that really moved: the amount and its card charge.
+  num get withCharge => charge == 0 ? amount : roundMoney(amount + charge);
 
   factory Collection.fromMap(Map<String, Object?> m) => Collection(
     amount: asAmount(m['amount']),
     method: canonicalMethod(m['method']),
     at: normalizeDate(m['at']),
+    charge: asAmount(m['charge']),
+    cardKind: (m['cardKind'] ?? '').toString(),
+    cardChargePct: asAmount(m['cardChargePct']),
   );
 
   Map<String, Object?> toMap() => {
     'amount': amount,
     'method': method,
     'at': at?.toIso8601String(),
+    // Only when there is one: a list written back must hold its old entries
+    // exactly as they were, or offline they look changed (offlineUpdates).
+    if (charge != 0) ...{
+      'charge': charge,
+      'cardKind': cardKind,
+      'cardChargePct': cardChargePct,
+    },
   };
 }
 

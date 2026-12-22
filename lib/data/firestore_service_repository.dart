@@ -589,6 +589,8 @@ class FirestoreServiceStore extends ChangeNotifier
     String id, {
     required num amount,
     String method = 'Cash',
+    String cardKind = '',
+    num cardChargePct = 0,
   }) {
     return _transact(id, (order) {
       // Checked against the balance as it stands in Firestore, so two tills
@@ -598,10 +600,12 @@ class FirestoreServiceStore extends ChangeNotifier
       return {
         'duePayments': [
           for (final p in order.duePayments) p.toMap(),
-          Collection(
+          Collection.taken(
             amount: amount,
             method: method,
             at: DateTime.now(),
+            cardKind: cardKind,
+            cardChargePct: cardChargePct,
           ).toMap(),
         ],
         'updatedAt': DateTime.now().toIso8601String(),
@@ -614,6 +618,8 @@ class FirestoreServiceStore extends ChangeNotifier
     String id, {
     required num amount,
     String method = 'Cash',
+    String cardKind = '',
+    num cardChargePct = 0,
   }) {
     final ref = scope.serviceOrders.doc(id);
     final now = DateTime.now();
@@ -622,7 +628,14 @@ class FirestoreServiceStore extends ChangeNotifier
     Map<String, Object?> change(ServiceOrder order) {
       final problem = advanceProblem(order, amount);
       if (problem != null) throw problem;
-      final taken = withAdvance(order, amount, method, now);
+      final taken = withAdvance(
+        order,
+        amount,
+        method,
+        now,
+        cardKind: cardKind,
+        cardChargePct: cardChargePct,
+      );
       return {
         'advancePaid': taken.advancePaid,
         'payments': [for (final p in taken.payments) p.toMap()],
@@ -662,6 +675,7 @@ class FirestoreServiceStore extends ChangeNotifier
     String id, {
     required String reason,
     bool refundAdvance = true,
+    bool refundCardCharge = true,
     String? refundMethod,
   }) {
     if (reason.trim().isEmpty) {
@@ -682,10 +696,11 @@ class FirestoreServiceStore extends ChangeNotifier
           'payments': [
             for (final p in withPayment(
               order,
-              Collection(
-                amount: -advance,
-                method: refundMethod ?? order.advanceMethod,
-                at: now,
+              advanceBack(
+                order,
+                refundMethod ?? order.advanceMethod,
+                now,
+                withCardCharge: refundCardCharge,
               ),
             ))
               p.toMap(),

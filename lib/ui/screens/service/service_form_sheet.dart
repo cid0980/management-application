@@ -51,6 +51,8 @@ import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/labels/intake_prefill.dart';
 import '../../../domain/settings/option_learning.dart';
 import '../../../domain/settings/shop_settings.dart';
+import '../../../domain/sales/card_charge.dart';
+import '../../widgets/card_charge_picker.dart';
 import '../../../domain/service/order_validation.dart';
 import '../../../domain/sales/sale.dart' show Collection;
 import '../../../domain/service/service_order.dart';
@@ -520,6 +522,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// The staff member on the job (the name is in `_c['technician']`).
   String _technicianUid = '';
   String _advanceMethod = 'Cash';
+
+  /// The advance by card: which card, for the card charge.
+  String _cardKind = kCardKinds.first;
+
+  /// The part of the advance taken now: all of it on a new job, only what
+  /// was added on an edit. The card charge is on this.
+  num get _advanceAdded {
+    final added = roundMoney(_advanceNow - (widget.existing?.advancePaid ?? 0));
+    return added > 0 ? added : 0;
+  }
+
   DateTime? _receivedAt;
   DateTime? _expectedAt;
   OrderValidation _result = const OrderValidation({}, {});
@@ -591,7 +604,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 at: now,
               ),
         ]
-      : advanceAfterEdit(widget.existing, _advanceNow, _advanceKept, now);
+      : advanceAfterEdit(
+          widget.existing,
+          _advanceNow,
+          _advanceKept,
+          now,
+          cardKind: _cardKind,
+          cardChargePct: shopSettingsOf(context)?.cardPct(_cardKind) ?? 0,
+        );
 
   Widget _pair(Widget a, Widget b) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -793,6 +813,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       // Cash (it put UPI money in the cash figure).
       _advanceMethod = (draft.values['advanceMethod'] ?? _advanceMethod)
           .toString();
+      if (kCardKinds.contains(draft.values['cardKind'])) {
+        _cardKind = '${draft.values['cardKind']}';
+      }
       _technicianUid = (draft.values['technicianUid'] ?? '').toString();
       _outsideBy = (draft.values['outsideLabourBy'] ?? '').toString();
       _enquiryId = (draft.values['enquiryId'] ?? '').toString();
@@ -859,6 +882,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'photosNeeded': _photosNeeded,
     'autoIssue': _autoIssue ?? '',
     'advanceMethod': _advanceMethod,
+    'cardKind': _cardKind,
     'technicianUid': _technicianUid,
     'outsideLabourBy': _outsideBy,
     'receivedAt': _receivedAt?.toIso8601String() ?? '',
@@ -1873,6 +1897,20 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 },
               ),
             ),
+            if (_advanceMethod == 'Card' && _advanceAdded > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: CardChargePicker(
+                  name: 'advance',
+                  settings: shopSettingsOf(context),
+                  kind: _cardKind,
+                  amount: _advanceAdded,
+                  onKind: (k) {
+                    setState(() => _cardKind = k);
+                    _recompute();
+                  },
+                ),
+              ),
             if (_split)
               _pair(
                 _field(

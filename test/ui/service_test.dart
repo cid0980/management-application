@@ -1863,6 +1863,54 @@ void main() {
       expect(o.payments.last.method, 'UPI');
     });
 
+    testWidgets('taken by card: the charge goes on top, and back again when '
+        'the phone is returned unrepaired', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a', finalPrice: 1800)],
+      );
+      await lastSettings.setCardCharges(
+        debitPct: 2.5,
+        creditPct: 1.5,
+        refundOnCancel: true,
+      );
+      await tester.pumpAndSettle();
+      final button = find.byKey(const Key('repair-take-advance'));
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('take-advance-amount')),
+        '400',
+      );
+      await tester.tap(find.byKey(const Key('take-advance-Card')));
+      await tester.pumpAndSettle();
+      expect(find.text('+ ₹10'), findsOneWidget);
+      expect(find.text('₹410'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('take-advance-save')));
+      await tester.pumpAndSettle();
+      final o = store.byId('a')!;
+      expect(o.advancePaid, 400);
+      expect(o.toCollect, 1400);
+      expect(o.payments.single.charge, 10);
+      expect(find.text('Card charge (Debit card 2.5%)'), findsOneWidget);
+      // Returned: the sheet says what goes back, charge and all.
+      await moreRow(tester, 'more-return');
+      expect(find.text('₹410 goes back, card charge included'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('return-reason')),
+        'No parts',
+      );
+      await tester.tap(find.byKey(const Key('return-confirm')));
+      await tester.pumpAndSettle();
+      final back = store.byId('a')!;
+      expect(back.status, 'Returned');
+      expect(back.payments.last.withCharge, -410);
+      expect(repairCardCharges(back), isEmpty);
+    });
+
     testWidgets('a handed-back job has no Take advance', (tester) async {
       await pumpService(
         tester,
@@ -2746,6 +2794,64 @@ void main() {
         [for (final p in o.payments) (p.method, p.amount)],
         [('Cash', 300), ('UPI', 200)],
       );
+    });
+
+    testWidgets('an advance by card is charged; an edit charges only what '
+        'was added', (tester) async {
+      Future<void> save() async {
+        final save = find.widgetWithText(FilledButton, 'Save');
+        await reveal(tester, save);
+        await tester.ensureVisible(save);
+        await reveal(tester, save);
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+      }
+
+      final advance = find.byKey(const Key('service-advancePaid'));
+      final store = await pumpService(tester, const ServiceListScreen());
+      await lastSettings.setCardCharges(
+        debitPct: 2.5,
+        creditPct: 1.5,
+        refundOnCancel: true,
+      );
+      await openNewRepair(tester);
+      await fillPhone(tester, 'Honor', 'X9b');
+      await reveal(tester, advance);
+      await tester.enterText(advance, '400');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('advance-Card')));
+      await tester.tap(find.byKey(const Key('advance-Card')));
+      await tester.pumpAndSettle();
+      expect(find.text('+ ₹10'), findsOneWidget);
+      await save();
+      final o = store.orders.single;
+      expect(o.payments.single.charge, 10);
+      expect(o.advancePaid, 400);
+
+      await tester.pumpWidget(const SizedBox());
+      final again = await pumpService(
+        tester,
+        ServiceIntakeForm(existing: o),
+        seed: [o],
+      );
+      await lastSettings.setCardCharges(
+        debitPct: 2.5,
+        creditPct: 1.5,
+        refundOnCancel: true,
+      );
+      await reveal(tester, advance);
+      // Nothing added yet: nothing to charge.
+      expect(find.byKey(const Key('advance-card-kind')), findsNothing);
+      await tester.enterText(advance, '600');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('advance-card-Credit')));
+      await tester.tap(find.byKey(const Key('advance-card-Credit')));
+      await tester.pumpAndSettle();
+      expect(find.text('+ ₹3'), findsOneWidget);
+      await save();
+      final edited = again.orders.single;
+      expect(edited.advancePaid, 600);
+      expect([for (final p in edited.payments) p.charge], [10, 3]);
     });
 
     testWidgets('leaving Split puts the parts back in one advance; an '

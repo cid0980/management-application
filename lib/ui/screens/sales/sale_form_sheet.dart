@@ -483,12 +483,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _paid.text = e.status == SaleStatus.draft && e.paidBy == null
           // A draft with nothing taken yet starts at 0, as a new bill does.
           ? '0'
-          // What the card machine took includes the card charge.
-          : '${roundMoney((counter ?? (e.amountPaid - e.walletUsed)) + e.cardCharge)}';
+          : '${roundMoney(counter ?? (e.amountPaid - e.walletUsed))}';
       if (e.paymentMethod == 'Split') {
         for (final m in e.paidBy?.entries ?? const <MapEntry<String, num>>[]) {
-          _split[m.key]?.text =
-              '${m.key == 'Card' ? roundMoney(m.value + e.cardCharge) : m.value}';
+          _split[m.key]?.text = '${m.value}';
         }
         _paid.text = '0';
       }
@@ -627,8 +625,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   );
 
   /// Card money is taken at the counter: paid by card, or a split with a
-  /// card part. A financed bill's down payment is not charged.
-  bool get _byCard => _method == 'Card' || _method == 'Split';
+  /// card part, or a financed bill's down payment by card.
+  bool get _byCard =>
+      _method == 'Card' ||
+      _method == 'Split' ||
+      (isFinanceMethod(_method) &&
+          _downMethod == 'Card' &&
+          asAmount(_paid.text) > 0);
 
   /// The rate for the card picked: the one this bill was saved at when it
   /// is the same card, else the shop's rate today.
@@ -651,15 +654,54 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   /// asked about.
   num get _activePct => _asksCard ? _cardPct : 0;
 
-  /// What the card machine took, typed in a box, less its charge: the part
-  /// that pays the goods. Typed as the machine shows it (board A), so the
-  /// charge is never read as change to give back.
-  String _goodsOf(String typed) {
+  /// The part of the bill paid by card, from what was typed (owner,
+  /// 2026-12-22: the bill amount is typed, the app adds the charge). Typed
+  /// as the card machine shows it, with the charge in, it is the same
+  /// payment: the charge is never read as change to give back.
+  /// [others] is what cash and UPI pay on a split bill.
+  String _cardGoods(String typed, {num others = 0}) {
     final pct = _activePct;
     if (pct <= 0 || typed.trim().isEmpty) return typed;
-    final goods = roundMoney(asAmount(typed) * 100 / (100 + pct));
-    return '$goods';
+    final owed = roundMoney(_owedAtCounter - others);
+    final amount = asAmount(typed);
+    return owed > 0 &&
+            amount > owed &&
+            amount <= roundMoney(owed + cardChargeFor(owed, pct))
+        ? '$owed'
+        : typed;
   }
+
+  /// Card charge (owner, 2026-12-22, look A): which card, each with the
+  /// shop's rate; the charge is a line in the summary below.
+  List<Widget> _whichCard() => [
+    if (_asksCard) ...[
+      Text(
+        context.l10n.whichCard,
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+      const SizedBox(height: 6),
+      ChoiceRow<String>(
+        key: const Key('sale-card-kind'),
+        values: kCardKinds,
+        selected: _cardKind,
+        labelOf: (k) => context.l10n.cardChip(
+          cardKindName(context.l10n, k),
+          pctText(
+            widget.existing?.cardKind == k &&
+                    (widget.existing?.cardChargePct ?? 0) > 0
+                ? widget.existing!.cardChargePct
+                : _settings?.cardPct(k) ?? 0,
+          ),
+        ),
+        keyOf: (k) => Key('sale-card-$k'),
+        onPicked: (k) {
+          setState(() => _cardKind = k);
+          _recompute();
+        },
+      ),
+      const SizedBox(height: 10),
+    ],
+  ];
 
   /// The card charge on this bill: on the card money kept, after any change.
   num get _cardCharge =>
@@ -673,12 +715,19 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     typed: _paid.text.trim().isEmpty
         ? '0'
         : _method == 'Card'
-        ? _goodsOf(_paid.text)
+        ? _cardGoods(_paid.text)
         : _paid.text,
     wallet: asAmount(_wallet.text),
     splitTyped: {
       for (final e in _split.entries)
-        e.key: e.key == 'Card' ? _goodsOf(e.value.text) : e.value.text,
+        e.key: e.key == 'Card'
+            ? _cardGoods(
+                e.value.text,
+                others:
+                    asAmount(_split['Cash']?.text) +
+                    asAmount(_split['UPI']?.text),
+              )
+            : e.value.text,
     },
     downPaymentMethod: _downMethod,
   );
@@ -716,11 +765,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   void _recompute() {
     if (_filled != null && _paid.text != _filled) _filled = null;
     if (_filled != null && _paidInOneBox) {
-      // By card, what the machine takes: the bill and its charge.
-      final owed = roundMoney(
-        _owedAtCounter +
-            (_method == 'Card' ? cardChargeFor(_owedAtCounter, _activePct) : 0),
-      );
+      final owed = _owedAtCounter;
       final exact = owed == owed.truncate() ? '${owed.truncate()}' : '$owed';
       if (_paid.text != exact) {
         // Set first: changing the box runs this again.
@@ -1325,35 +1370,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             },
           ),
           const SizedBox(height: 10),
-          // Card charge (owner, 2026-12-22, look A): which card, each with
-          // the shop's rate; the charge is a line in the summary below.
-          if (_asksCard) ...[
-            Text(
-              context.l10n.whichCard,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 6),
-            ChoiceRow<String>(
-              key: const Key('sale-card-kind'),
-              values: kCardKinds,
-              selected: _cardKind,
-              labelOf: (k) => context.l10n.cardChip(
-                cardKindName(context.l10n, k),
-                pctText(
-                  widget.existing?.cardKind == k &&
-                          (widget.existing?.cardChargePct ?? 0) > 0
-                      ? widget.existing!.cardChargePct
-                      : _settings?.cardPct(k) ?? 0,
-                ),
-              ),
-              keyOf: (k) => Key('sale-card-$k'),
-              onPicked: (k) {
-                setState(() => _cardKind = k);
-                _recompute();
-              },
-            ),
-            const SizedBox(height: 10),
-          ],
+          // By card: which card. A financed bill asks it under its down
+          // payment, where the card is picked.
+          if (!isFinanceMethod(_method)) ..._whichCard(),
           if (_method == 'Split')
             // How much came in by each way: each goes to its own row in
             // Reports, cash into the drawer figure.
@@ -1489,7 +1508,20 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                   _recompute();
                 },
               ),
+              if (_asksCard) const SizedBox(height: 10),
+              ..._whichCard(),
             ],
+          ],
+          // What to key into the card machine: the amount typed and its
+          // charge (owner, 2026-12-22).
+          if (sale.cardCharge > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${context.l10n.onCardMachine}: '
+              '${rupees((payment.paidBy['Card'] ?? 0) + sale.cardCharge)}',
+              key: const Key('sale-card-machine'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
           ],
           const SizedBox(height: 10),
           if (walletBalance > 0) ...[
@@ -1593,7 +1625,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                 ),
                 _SummaryRow(
                   context.l10n.toPayWithCard,
-                  rupees(totals.total + sale.cardCharge),
+                  // Financed: the customer pays the down payment, the
+                  // company the rest.
+                  rupees(
+                    (sale.isFinanced ? sale.amountPaid : totals.total) +
+                        sale.cardCharge,
+                  ),
                   bold: true,
                 ),
               ],

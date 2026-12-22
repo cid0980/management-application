@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
 
+import '../../widgets/card_charge_picker.dart';
 import '../../widgets/card_charge_text.dart';
 import '../../widgets/money_ledger.dart';
 
@@ -27,6 +28,8 @@ import '../../../domain/common/dates.dart';
 import '../../../domain/common/phone.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/sales/card_charge.dart';
+import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/sales/sale_item.dart';
@@ -128,7 +131,9 @@ class SaleDetailScreen extends StatelessWidget {
                   sale.cardChargePct,
                 ): '+ ${rupees(sale.cardCharge)}',
                 context.l10n.toPayWithCard: rupees(
-                  totals.total + sale.cardCharge,
+                  // Financed: only the down payment is the customer's.
+                  (sale.isFinanced ? sale.amountPaid : totals.total) +
+                      sale.cardCharge,
                 ),
               },
               if (sale.soldBy.isNotEmpty) context.l10n.takenBy: sale.soldBy,
@@ -285,19 +290,27 @@ class _Actions extends StatelessWidget {
       return;
     }
 
-    final picked = await showInputSheet<(num, String)>(
+    final settings = shopSettingsOf(context);
+    final picked = await showInputSheet<MoneyTaken>(
       context: context,
-      builder: (_) => _CollectDialog(owed: sale.balanceDue),
+      builder: (_) => _CollectDialog(owed: sale.balanceDue, settings: settings),
     );
     if (picked == null) {
       return;
     }
-    final (amount, method) = picked;
+    final (:amount, :method, :cardKind, :cardChargePct) = picked;
 
     if (!context.mounted) return;
     final check = await guardSave(
       context,
-      () => repo.collect(sale.id, amount, isAdmin: isAdmin, method: method),
+      () => repo.collect(
+        sale.id,
+        amount,
+        isAdmin: isAdmin,
+        method: method,
+        cardKind: cardKind,
+        cardChargePct: cardChargePct,
+      ),
     );
     if (check == null) {
       return;
@@ -330,7 +343,7 @@ class _Actions extends StatelessWidget {
         // The card charge too, when Settings says it goes back.
         toRefund: !sale.completed
             ? 0
-            : sale.cardCharge > 0 &&
+            : sale.allCardCharge > 0 &&
                   !context.read<SettingsRepository>().settings.cardChargeRefund
             ? sale.counterPaid
             : sale.paidAtCounterAll,
@@ -381,9 +394,12 @@ class _Actions extends StatelessWidget {
 }
 
 class _CollectDialog extends StatefulWidget {
-  const _CollectDialog({required this.owed});
+  const _CollectDialog({required this.owed, this.settings});
 
   final num owed;
+
+  /// For the card charge.
+  final ShopSettings? settings;
 
   @override
   State<_CollectDialog> createState() => _CollectDialogState();
@@ -394,6 +410,7 @@ class _CollectDialogState extends State<_CollectDialog> {
 
   /// How it came in, so Reports can count it against the drawer or the bank.
   String _method = 'Cash';
+  String _cardKind = kCardKinds.first;
 
   /// Said in the sheet, with what was typed kept (FM #52).
   String? _error;
@@ -427,7 +444,7 @@ class _CollectDialogState extends State<_CollectDialog> {
             errorText: _error,
           ),
           onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
+            setState(() => _error = null);
           },
         ),
         const SizedBox(height: 12),
@@ -438,6 +455,14 @@ class _CollectDialogState extends State<_CollectDialog> {
           keyOf: (m) => Key('collect-method-$m'),
           onPicked: (m) => setState(() => _method = m),
         ),
+        if (_method == 'Card')
+          CardChargePicker(
+            name: 'collect',
+            settings: widget.settings,
+            kind: _cardKind,
+            amount: asAmount(_controller.text),
+            onKind: (k) => setState(() => _cardKind = k),
+          ),
       ],
     ),
     actions: [
@@ -460,7 +485,8 @@ class _CollectDialogState extends State<_CollectDialog> {
             );
             return;
           }
-          Navigator.of(context).pop((amount, _method));
+          Navigator.of(context)
+              .pop(moneyTaken(amount, _method, _cardKind, widget.settings));
         },
         child: Text(context.l10n.collect),
       ),
@@ -698,13 +724,21 @@ class _BillPayments extends StatelessWidget {
           amount: sale.walletUsed,
           at: sale.completedAt,
         ),
-      for (final c in sale.collections)
+      for (final c in sale.collections) ...[
         LedgerEntry(
           what: l10n.ledgerCollectedLater,
           amount: c.amount,
           method: c.method,
           at: c.at,
         ),
+        if (c.charge != 0)
+          LedgerEntry(
+            what: cardChargeWords(l10n, c.cardKind, c.cardChargePct),
+            amount: c.charge,
+            method: c.method,
+            at: c.at,
+          ),
+      ],
       if (sale.cancelled && sale.refund != null)
         LedgerEntry(
           what: l10n.ledgerRefund,

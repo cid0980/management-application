@@ -84,12 +84,15 @@ abstract class SalesRepository extends ChangeNotifier {
   /// Collect part or all of an outstanding balance. Admin only — the rule is
   /// `canCollect`'s, and this runs it.
   /// Records [amount] received against a completed bill's balance, by
-  /// [method], now. Admin only.
+  /// [method], now. Admin only. By card, [cardChargePct] per cent goes on
+  /// top of it and is never taken off the balance.
   Future<CollectionCheck> collect(
     String id,
     Object? amount, {
     required bool isAdmin,
     String method = 'Cash',
+    String cardKind = '',
+    num cardChargePct = 0,
   });
 
   /// The label fields for this bill, so a scanned invoice barcode opens it.
@@ -440,6 +443,8 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     Object? amount, {
     required bool isAdmin,
     String method = 'Cash',
+    String cardKind = '',
+    num cardChargePct = 0,
   }) async {
     final sale = byId(id);
     if (sale == null) throw NoSuchSale(id);
@@ -453,10 +458,12 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
         amountPaid: sale.total - check.remaining,
         collections: [
           ...sale.collections,
-          Collection(
+          Collection.taken(
             amount: sale.balanceDue - check.remaining,
             method: method,
             at: now,
+            cardKind: cardKind,
+            cardChargePct: cardChargePct,
           ),
         ],
         updatedAt: now,

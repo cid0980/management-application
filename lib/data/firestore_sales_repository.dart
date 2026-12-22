@@ -353,6 +353,8 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     Object? amount, {
     required bool isAdmin,
     String method = 'Cash',
+    String cardKind = '',
+    num cardChargePct = 0,
   }) async {
     final ref = scope.sales.doc(id);
     // The check on the bill stored as [data], and what it writes: null when
@@ -375,10 +377,12 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       }
 
       final now = DateTime.now();
-      final collected = Collection(
+      final collected = Collection.taken(
         amount: sale.balanceDue - check.remaining,
         method: method,
         at: now,
+        cardKind: cardKind,
+        cardChargePct: cardChargePct,
       );
       final paid = sale.total - check.remaining;
       return (

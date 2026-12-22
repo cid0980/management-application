@@ -10583,7 +10583,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get setCardChargeHint =>
-      'ग्राहक कार्ड से भुगतान करे तो बिल में जुड़ता है। केवल कार्ड वाले हिस्से पर शुल्क लगता है। मरम्मत के एडवांस पर कभी नहीं।';
+      'ग्राहक कार्ड से भुगतान करे तो जुड़ता है। केवल कार्ड वाले हिस्से पर शुल्क लगता है: बिल, मरम्मत, एडवांस, डाउन पेमेंट या बाद में दिया गया बकाया।';
 
   @override
   String get setCardChargeExample =>
@@ -10601,7 +10601,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get setCardChargeRefund => 'रद्द करने पर कार्ड शुल्क लौटाएँ';
+  String get setCardChargeRefund => 'रद्द या वापसी पर कार्ड शुल्क लौटाएँ';
 
   @override
   String get setCardChargeRefundOn => 'ग्राहक ने जो भी दिया, सब लौटेगा।';
@@ -10627,4 +10627,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get toPayWithCard => 'देना है';
+
+  @override
+  String get onCardMachine => 'कार्ड मशीन पर';
+
+  @override
+  String advanceBackWithCharge(String amount) {
+    return '$amount वापस जाएगा, कार्ड शुल्क सहित';
+  }
 }

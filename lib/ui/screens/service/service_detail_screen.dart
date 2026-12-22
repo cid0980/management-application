@@ -1,3 +1,4 @@
+import '../../widgets/card_charge_picker.dart';
 import '../../widgets/card_charge_text.dart';
 import '../../widgets/cost_check.dart';
 import '../../widgets/person_label.dart';
@@ -51,6 +52,8 @@ import '../../../domain/service/checklist.dart';
 import '../../../domain/service/order_state.dart';
 import '../../../domain/service/order_validation.dart';
 import '../../../domain/service/repair_history.dart';
+import '../../../domain/sales/card_charge.dart';
+import '../../../domain/settings/shop_settings.dart';
 import '../../../domain/service/service_order.dart';
 import 'hand_over_page.dart';
 import 'intake_parts.dart';
@@ -69,7 +72,6 @@ import '../../../domain/labels/label_target.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/print_errors.dart';
 import '../../../data/settings_repository.dart';
-import '../../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../widgets/contact_buttons.dart';
 import '../ratings/rating_button.dart';
 import '../../widgets/margins.dart';
@@ -1043,15 +1045,22 @@ class _Actions extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final owed = repairBalanceDue(order);
-    final picked = await showInputSheet<(num, String)>(
+    final settings = shopSettingsOf(context);
+    final picked = await showInputSheet<MoneyTaken>(
       context: context,
-      builder: (_) => _CollectDueSheet(owed: owed),
+      builder: (_) => _CollectDueSheet(owed: owed, settings: settings),
     );
     if (picked == null || !context.mounted) return;
-    final (amount, method) = picked;
+    final (:amount, :method, :cardKind, :cardChargePct) = picked;
     if (!await guardRun(
       context,
-      () => repo.collectDue(order.id, amount: amount, method: method),
+      () => repo.collectDue(
+        order.id,
+        amount: amount,
+        method: method,
+        cardKind: cardKind,
+        cardChargePct: cardChargePct,
+      ),
     )) {
       return;
     }
@@ -1087,10 +1096,14 @@ class _Actions extends StatelessWidget {
   Future<void> _returnUnrepaired(BuildContext context) async {
     final repo = context.read<ServiceRepository>();
     final messenger = ScaffoldMessenger.of(context);
+    // The card charge on the advance goes back with it, unless Settings
+    // says it stays (the same switch as a cancelled bill).
+    final chargeBack = shopSettingsOf(context)?.cardChargeRefund ?? true;
     final picked = await showInputSheet<(String, bool, String)>(
       context: context,
       builder: (_) => _ReturnDialog(
         advance: order.advancePaid,
+        cardCharge: chargeBack ? advanceCardCharge(order) : 0,
         advanceMethod: order.advanceMethod,
       ),
     );
@@ -1105,6 +1118,7 @@ class _Actions extends StatelessWidget {
         order.id,
         reason: reason,
         refundAdvance: refund,
+        refundCardCharge: chargeBack,
         refundMethod: method,
       ),
     )) {
@@ -1187,7 +1201,14 @@ class _ChargeDialogState extends State<_ChargeDialog> {
 }
 
 class _ReturnDialog extends StatefulWidget {
-  const _ReturnDialog({this.advance = 0, this.advanceMethod = 'Cash'});
+  const _ReturnDialog({
+    this.advance = 0,
+    this.cardCharge = 0,
+    this.advanceMethod = 'Cash',
+  });
+
+  /// The card charge that goes back with the advance.
+  final num cardCharge;
 
   /// Taken at intake: given back, or kept as the fee — asked, not assumed.
   final num advance;
@@ -1286,6 +1307,16 @@ class _ReturnDialogState extends State<_ReturnDialog> {
               keyOf: (m) => Key('return-refund-$m'),
               onPicked: (m) => setState(() => _method = m),
             ),
+            if (widget.cardCharge > 0) ...[
+              const SizedBox(height: 8),
+              Text(
+                context.l10n.advanceBackWithCharge(
+                  rupees(roundMoney(widget.advance + widget.cardCharge)),
+                ),
+                key: const Key('return-back-total'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
           ],
         ],
       ],
@@ -1383,9 +1414,12 @@ class _StockPhoneCard extends StatelessWidget {
 
 /// Collect the due balance on a handed-back job, all or part of it.
 class _CollectDueSheet extends StatefulWidget {
-  const _CollectDueSheet({required this.owed});
+  const _CollectDueSheet({required this.owed, this.settings});
 
   final num owed;
+
+  /// For the card charge.
+  final ShopSettings? settings;
 
   @override
   State<_CollectDueSheet> createState() => _CollectDueSheetState();
@@ -1400,6 +1434,7 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
 
   /// Where this phone's counter last took a repair's money, not always Cash.
   String _method = LastPaymentMethod.of(LastPaymentMethod.repairPay);
+  String _cardKind = kCardKinds.first;
   String? _error;
 
   @override
@@ -1439,6 +1474,14 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
             keyOf: (m) => Key('collect-due-$m'),
             onPicked: (m) => setState(() => _method = m),
           ),
+          if (_method == 'Card')
+            CardChargePicker(
+              name: 'collect-due',
+              settings: widget.settings,
+              kind: _cardKind,
+              amount: asAmount(_amount.text),
+              onKind: (k) => setState(() => _cardKind = k),
+            ),
         ],
       ),
       actions: [
@@ -1454,7 +1497,8 @@ class _CollectDueSheetState extends State<_CollectDueSheet> {
               setState(() => _error = l10n.handOverPaidTooMuch);
               return;
             }
-            Navigator.of(context).pop((amount, _method));
+            Navigator.of(context)
+                .pop(moneyTaken(amount, _method, _cardKind, widget.settings));
           },
           icon: const Icon(SolarIconsOutline.banknote),
           label: Text(l10n.collectDueTitle),
@@ -1475,13 +1519,22 @@ class _RepairMoney extends StatelessWidget {
     final theme = Theme.of(context);
     final margins = canSeeMargins(context);
     final entries = [
-      for (final p in advanceLedger(order))
+      for (final p in advanceLedger(order)) ...[
         LedgerEntry(
           what: p.amount < 0 ? l10n.ledgerGivenBack : l10n.ledgerAdvance,
           amount: p.amount,
           method: p.method,
           at: p.at,
         ),
+        // Paid by card: the charge on top (owner, 2026-12-22).
+        if (p.charge != 0)
+          LedgerEntry(
+            what: cardChargeWords(l10n, p.cardKind, p.cardChargePct),
+            amount: p.charge,
+            method: p.method,
+            at: p.at,
+          ),
+      ],
       if (order.pickupPayment != null && order.pickupPayment!.amount > 0)
         LedgerEntry(
           what: l10n.ledgerAtPickup,
@@ -1504,13 +1557,21 @@ class _RepairMoney extends StatelessWidget {
           amount: order.walletUsed,
           at: order.completedAt,
         ),
-      for (final p in order.duePayments)
+      for (final p in order.duePayments) ...[
         LedgerEntry(
           what: l10n.ledgerDueCollected,
           amount: p.amount,
           method: p.method,
           at: p.at,
         ),
+        if (p.charge != 0)
+          LedgerEntry(
+            what: cardChargeWords(l10n, p.cardKind, p.cardChargePct),
+            amount: p.charge,
+            method: p.method,
+            at: p.at,
+          ),
+      ],
     ];
     Widget line(String label, String value, {bool bold = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -1731,15 +1792,23 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
   final repo = context.read<ServiceRepository>();
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
-  final picked = await showInputSheet<(num, String)>(
+  final settings = shopSettingsOf(context);
+  final picked = await showInputSheet<MoneyTaken>(
     context: context,
-    builder: (_) => _TakeAdvanceSheet(toCollect: order.toCollect),
+    builder: (_) =>
+        _TakeAdvanceSheet(toCollect: order.toCollect, settings: settings),
   );
   if (picked == null || !context.mounted) return;
-  final (amount, method) = picked;
+  final (:amount, :method, :cardKind, :cardChargePct) = picked;
   if (!await guardRun(
     context,
-    () => repo.addAdvance(order.id, amount: amount, method: method),
+    () => repo.addAdvance(
+      order.id,
+      amount: amount,
+      method: method,
+      cardKind: cardKind,
+      cardChargePct: cardChargePct,
+    ),
   )) {
     return;
   }
@@ -1750,7 +1819,10 @@ Future<void> _takeAdvance(BuildContext context, ServiceOrder order) async {
 }
 
 class _TakeAdvanceSheet extends StatefulWidget {
-  const _TakeAdvanceSheet({required this.toCollect});
+  const _TakeAdvanceSheet({required this.toCollect, this.settings});
+
+  /// For the card charge.
+  final ShopSettings? settings;
 
   /// What is still to collect before this advance, shown under the box.
   final num toCollect;
@@ -1762,6 +1834,7 @@ class _TakeAdvanceSheet extends StatefulWidget {
 class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
   final _amount = TextEditingController();
   String _method = LastPaymentMethod.of(LastPaymentMethod.advance);
+  String _cardKind = kCardKinds.first;
   String? _error;
 
   @override
@@ -1804,6 +1877,14 @@ class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
             keyOf: (m) => Key('take-advance-$m'),
             onPicked: (m) => setState(() => _method = m),
           ),
+          if (_method == 'Card')
+            CardChargePicker(
+              name: 'take-advance',
+              settings: widget.settings,
+              kind: _cardKind,
+              amount: asAmount(_amount.text),
+              onKind: (k) => setState(() => _cardKind = k),
+            ),
         ],
       ),
       actions: [
@@ -1815,7 +1896,8 @@ class _TakeAdvanceSheetState extends State<_TakeAdvanceSheet> {
               setState(() => _error = l10n.amountNeeded);
               return;
             }
-            Navigator.of(context).pop((amount, _method));
+            Navigator.of(context)
+                .pop(moneyTaken(amount, _method, _cardKind, widget.settings));
           },
           icon: const Icon(SolarIconsOutline.banknote),
           label: Text(l10n.repairsTakeAdvance),

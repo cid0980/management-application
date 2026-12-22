@@ -6,13 +6,16 @@ import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/sales/card_charge.dart';
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/sales/due_split.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
+import '../../../domain/settings/shop_settings.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../l10n/value_labels.dart';
+import '../../widgets/card_charge_picker.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/save_guard.dart';
@@ -57,12 +60,23 @@ Future<void> collectOldestFirst(
   if (owed <= 0) return;
   final sales = context.read<SalesRepository>();
   final service = context.read<ServiceRepository>();
-  final picked = await showInputSheet<(num, String)>(
+  final settings = shopSettingsOf(context);
+  final picked = await showInputSheet<MoneyTaken>(
     context: context,
-    builder: (_) => CollectAllSheet(owed: owed),
+    builder: (_) => CollectAllSheet(
+      owed: owed,
+      settings: settings,
+      // Charged bill by bill, as it is saved.
+      chargeOf: (amount, pct) => roundMoney(
+        splitOldestFirst(
+          items,
+          amount,
+        ).fold<num>(0, (t, part) => t + cardChargeFor(part.amount, pct)),
+      ),
+    ),
   );
   if (picked == null || !context.mounted) return;
-  final (amount, method) = picked;
+  final (:amount, :method, :cardKind, :cardChargePct) = picked;
 
   num collected = 0;
   String? refused;
@@ -75,6 +89,8 @@ Future<void> collectOldestFirst(
             part.amount,
             isAdmin: isAdmin,
             method: method,
+            cardKind: cardKind,
+            cardChargePct: cardChargePct,
           );
           if (!check.isAllowed) {
             refused = check.message;
@@ -85,6 +101,8 @@ Future<void> collectOldestFirst(
             part.item.id,
             amount: part.amount,
             method: method,
+            cardKind: cardKind,
+            cardChargePct: cardChargePct,
           );
       }
       collected = roundMoney(collected + part.amount);
@@ -113,9 +131,20 @@ Future<void> collectOldestFirst(
 
 /// The amount and how it came in, against everything [owed] by one person.
 class CollectAllSheet extends StatefulWidget {
-  const CollectAllSheet({super.key, required this.owed});
+  const CollectAllSheet({
+    super.key,
+    required this.owed,
+    this.settings,
+    this.chargeOf,
+  });
 
   final num owed;
+
+  /// For the card charge.
+  final ShopSettings? settings;
+
+  /// The card charge on an amount at a rate, over the bills it pays.
+  final num Function(num amount, num pct)? chargeOf;
 
   @override
   State<CollectAllSheet> createState() => _CollectAllSheetState();
@@ -126,6 +155,7 @@ class _CollectAllSheetState extends State<CollectAllSheet> {
 
   /// How it came in, so Reports can count it against the drawer or the bank.
   String _method = 'Cash';
+  String _cardKind = kCardKinds.first;
 
   /// Said in the sheet, with what was typed kept.
   String? _error;
@@ -158,7 +188,7 @@ class _CollectAllSheetState extends State<CollectAllSheet> {
             errorText: _error,
           ),
           onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
+            setState(() => _error = null);
           },
         ),
         const SizedBox(height: 12),
@@ -169,6 +199,17 @@ class _CollectAllSheetState extends State<CollectAllSheet> {
           keyOf: (m) => Key('collect-all-method-$m'),
           onPicked: (m) => setState(() => _method = m),
         ),
+        if (_method == 'Card')
+          CardChargePicker(
+            name: 'collect-all',
+            settings: widget.settings,
+            kind: _cardKind,
+            amount: asAmount(_controller.text),
+            chargeOf: widget.chargeOf == null
+                ? null
+                : (pct) => widget.chargeOf!(asAmount(_controller.text), pct),
+            onKind: (k) => setState(() => _cardKind = k),
+          ),
       ],
     ),
     actions: [
@@ -193,7 +234,8 @@ class _CollectAllSheetState extends State<CollectAllSheet> {
             setState(() => _error = context.l10n.billsCollectTooMuch);
             return;
           }
-          Navigator.of(context).pop((amount, _method));
+          Navigator.of(context)
+              .pop(moneyTaken(amount, _method, _cardKind, widget.settings));
         },
         child: Text(context.l10n.collect),
       ),

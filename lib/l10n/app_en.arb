@@ -12141,7 +12141,7 @@
   "@setCardChargeOff": {
     "description": "Card charge (owner, 2026-12-22)"
   },
-  "setCardChargeHint": "Added to the bill when a customer pays by card. Only the part paid by card is charged. A repair advance is never charged.",
+  "setCardChargeHint": "Added to the bill when a customer pays by card. Only the part paid by card is charged: on a bill, a repair, an advance, a down payment or a balance paid later.",
   "@setCardChargeHint": {
     "description": "Card charge (owner, 2026-12-22)"
   },
@@ -12169,7 +12169,7 @@
       }
     }
   },
-  "setCardChargeRefund": "Give the card charge back on a cancel",
+  "setCardChargeRefund": "Give the card charge back on a cancel or return",
   "@setCardChargeRefund": {
     "description": "Card charge (owner, 2026-12-22)"
   },
@@ -12216,5 +12216,18 @@
   "toPayWithCard": "To pay",
   "@toPayWithCard": {
     "description": "Card charge (owner, 2026-12-22)"
+  },
+  "onCardMachine": "On the card machine",
+  "@onCardMachine": {
+    "description": "What the card machine must take, charge included"
+  },
+  "advanceBackWithCharge": "{amount} goes back, card charge included",
+  "@advanceBackWithCharge": {
+    "description": "Advance of a returned repair, paid by card",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

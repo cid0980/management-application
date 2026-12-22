@@ -227,7 +227,12 @@ ShopReport buildReport({
         0,
         (sum, s) => s.refund == null
             ? sum
-            : sum + (s.counterPaid - s.refund!.amount).clamp(0, s.counterPaid),
+            // With the card charge, as the note on the bill says it.
+            : sum +
+                  (s.paidAtCounterAll - s.refund!.amount).clamp(
+                    0,
+                    s.paidAtCounterAll,
+                  ),
       ),
     ),
     handsetCost: handsetCost,

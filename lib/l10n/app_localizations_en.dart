@@ -10822,7 +10822,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setCardChargeHint =>
-      'Added to the bill when a customer pays by card. Only the part paid by card is charged. A repair advance is never charged.';
+      'Added to the bill when a customer pays by card. Only the part paid by card is charged: on a bill, a repair, an advance, a down payment or a balance paid later.';
 
   @override
   String get setCardChargeExample =>
@@ -10840,7 +10840,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setCardChargeRefund => 'Give the card charge back on a cancel';
+  String get setCardChargeRefund =>
+      'Give the card charge back on a cancel or return';
 
   @override
   String get setCardChargeRefundOn =>
@@ -10867,4 +10868,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toPayWithCard => 'To pay';
+
+  @override
+  String get onCardMachine => 'On the card machine';
+
+  @override
+  String advanceBackWithCharge(String amount) {
+    return '$amount goes back, card charge included';
+  }
 }

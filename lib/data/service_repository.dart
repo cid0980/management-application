@@ -156,10 +156,13 @@ abstract class ServiceRepository extends ChangeNotifier {
 
   /// Money collected, after hand-over, against what was left due. Recorded
   /// with its day and method, so Reports counts it on the day it came in.
+  /// Paid by card: [cardChargePct] per cent goes on top, never off the debt.
   Future<ServiceOrder> collectDue(
     String id, {
     required num amount,
     String method = 'Cash',
+    String cardKind = '',
+    num cardChargePct = 0,
   });
 
   /// One more advance taken on a job that is still open: [amount] by
@@ -171,6 +174,8 @@ abstract class ServiceRepository extends ChangeNotifier {
     String id, {
     required num amount,
     String method = 'Cash',
+    String cardKind = '',
+    num cardChargePct = 0,
   });
 
   /// The pre-delivery checks [complete] holds an order to, in order.
@@ -181,11 +186,13 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// nothing to verify on a phone nobody worked on.
   /// [reason] is required. [refundAdvance]: the advance went back to the
   /// customer (recorded as money out today), or was kept as the fee
-  /// (recorded as what was charged).
+  /// (recorded as what was charged). [refundCardCharge]: the card charge on
+  /// it goes back with it (Settings).
   Future<ServiceOrder> markReturned(
     String id, {
     required String reason,
     bool refundAdvance = true,
+    bool refundCardCharge = true,
     String? refundMethod,
   });
 
@@ -578,6 +585,8 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String id, {
     required num amount,
     String method = 'Cash',
+    String cardKind = '',
+    num cardChargePct = 0,
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -587,7 +596,13 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
       order.copyWith(
         duePayments: [
           ...order.duePayments,
-          Collection(amount: amount, method: method, at: DateTime.now()),
+          Collection.taken(
+            amount: amount,
+            method: method,
+            at: DateTime.now(),
+            cardKind: cardKind,
+            cardChargePct: cardChargePct,
+          ),
         ],
         updatedAt: DateTime.now(),
       ),
@@ -599,13 +614,22 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String id, {
     required num amount,
     String method = 'Cash',
+    String cardKind = '',
+    num cardChargePct = 0,
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
     final problem = advanceProblem(order, amount);
     if (problem != null) throw problem;
     final now = DateTime.now();
-    final taken = withAdvance(order, amount, method, now);
+    final taken = withAdvance(
+      order,
+      amount,
+      method,
+      now,
+      cardKind: cardKind,
+      cardChargePct: cardChargePct,
+    );
     return _replace(
       order.copyWith(
         advancePaid: taken.advancePaid,
@@ -620,6 +644,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String id, {
     required String reason,
     bool refundAdvance = true,
+    bool refundCardCharge = true,
     String? refundMethod,
   }) async {
     if (reason.trim().isEmpty) throw 'Say why it is going back unrepaired';
@@ -639,10 +664,11 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
         payments: advance > 0 && refundAdvance
             ? withPayment(
                 order,
-                Collection(
-                  amount: -advance,
-                  method: refundMethod ?? order.advanceMethod,
-                  at: now,
+                advanceBack(
+                  order,
+                  refundMethod ?? order.advanceMethod,
+                  now,
+                  withCardCharge: refundCardCharge,
                 ),
               )
             : null,

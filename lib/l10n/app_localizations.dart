@@ -18204,7 +18204,7 @@ abstract class AppLocalizations {
   /// Card charge (owner, 2026-12-22)
   ///
   /// In en, this message translates to:
-  /// **'Added to the bill when a customer pays by card. Only the part paid by card is charged. A repair advance is never charged.'**
+  /// **'Added to the bill when a customer pays by card. Only the part paid by card is charged: on a bill, a repair, an advance, a down payment or a balance paid later.'**
   String get setCardChargeHint;
 
   /// Card charge (owner, 2026-12-22)
@@ -18234,7 +18234,7 @@ abstract class AppLocalizations {
   /// Card charge (owner, 2026-12-22)
   ///
   /// In en, this message translates to:
-  /// **'Give the card charge back on a cancel'**
+  /// **'Give the card charge back on a cancel or return'**
   String get setCardChargeRefund;
 
   /// Card charge (owner, 2026-12-22)
@@ -18278,6 +18278,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To pay'**
   String get toPayWithCard;
+
+  /// What the card machine must take, charge included
+  ///
+  /// In en, this message translates to:
+  /// **'On the card machine'**
+  String get onCardMachine;
+
+  /// Advance of a returned repair, paid by card
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} goes back, card charge included'**
+  String advanceBackWithCharge(String amount);
 }
 
 class _AppLocalizationsDelegate

@@ -10753,7 +10753,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get setCardChargeHint =>
-      'வாடிக்கையாளர் கார்டில் செலுத்தும்போது பில்லில் சேர்க்கப்படும். கார்டில் செலுத்திய பகுதிக்கு மட்டுமே கட்டணம். பழுது முன்பணத்திற்கு கட்டணம் இல்லை.';
+      'வாடிக்கையாளர் கார்டில் செலுத்தும்போது சேர்க்கப்படும். கார்டில் செலுத்திய பகுதிக்கு மட்டுமே கட்டணம்: பில், பழுது, முன்பணம், டவுன் பேமெண்ட், பின்னர் செலுத்தும் பாக்கி.';
 
   @override
   String get setCardChargeExample =>
@@ -10772,7 +10772,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get setCardChargeRefund =>
-      'ரத்து செய்யும்போது கார்டு கட்டணத்தை திருப்பி கொடு';
+      'ரத்து அல்லது திருப்பும்போது கார்டு கட்டணத்தை திருப்பி கொடு';
 
   @override
   String get setCardChargeRefundOn =>
@@ -10800,4 +10800,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get toPayWithCard => 'செலுத்த வேண்டியது';
+
+  @override
+  String get onCardMachine => 'கார்டு மெஷினில்';
+
+  @override
+  String advanceBackWithCharge(String amount) {
+    return '$amount திரும்பக் கொடுக்கப்படும், கார்டு கட்டணம் உட்பட';
+  }
 }
