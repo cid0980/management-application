@@ -481,6 +481,7 @@ class FirestoreServiceStore extends ChangeNotifier
     String discountBy = '',
     String cardKind = '',
     num cardChargePct = 0,
+    num splitCash = 0,
   }) async {
     final ref = scope.serviceOrders.doc(id);
     // What the hand-over writes to the job stored as [data]; null updates
@@ -504,13 +505,21 @@ class FirestoreServiceStore extends ChangeNotifier
         paidNow,
         wallet: first ? walletUsed : 0,
       );
+      // Paid in two ways: one payment per part, kept as its bigger part.
+      final parts = method == 'Split'
+          ? pickupSplitParts(paidNow: split.paidNow, cash: splitCash, at: now)
+          : const <Collection>[];
+      final kept = pickupKeptMethod(parts, method);
       final handedBack = withHistory(
         order,
         order.copyWith(
           status: 'Completed',
           pickupPayment: order.completedAt == null && split.paidNow > 0
-              ? Collection(amount: split.paidNow, method: method, at: now)
+              ? Collection(amount: split.paidNow, method: kept, at: now)
               : order.pickupPayment,
+          pickupParts: order.completedAt == null && split.paidNow > 0
+              ? parts
+              : order.pickupParts,
         ),
         now,
       );
@@ -526,15 +535,17 @@ class FirestoreServiceStore extends ChangeNotifier
         if (order.completedAt == null && split.paidNow > 0)
           'pickupPayment': Collection(
             amount: split.paidNow,
-            method: method,
+            method: kept,
             at: now,
           ).toMap(),
+        if (order.completedAt == null && parts.isNotEmpty)
+          'pickupParts': [for (final p in parts) p.toMap()],
         // Paid by card: the charge on what was paid now (owner,
         // 2026-12-22). Written on every first hand-over, 0 too.
         if (first)
           ...() {
             final charge = handOverCardCharge(
-              method,
+              kept,
               split.paidNow,
               cardChargePct,
             );

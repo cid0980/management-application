@@ -11583,4 +11583,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourMyDayBody =>
       'Staff punch in here and see today\'s repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.';
+
+  @override
+  String get faultsFindInList => 'Type to find';
+
+  @override
+  String repairsSplitCashError(String amount) {
+    return 'Type the cash part. It must be more than 0 and less than $amount.';
+  }
+
+  @override
+  String get repairsSplitUpiRest => 'The rest by UPI';
 }

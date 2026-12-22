@@ -13194,5 +13194,22 @@
   "tourMyDayBody": "Staff punch in here and see today's repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.",
   "@tourMyDayBody": {
     "description": "Tour step on the My day card at the top of More"
+  },
+  "faultsFindInList": "Type to find",
+  "@faultsFindInList": {
+    "description": "Small search box above a long sideways row of choices (brands, suppliers, accessories, categories, staff); it narrows the row as you type"
+  },
+  "repairsSplitCashError": "Type the cash part. It must be more than 0 and less than {amount}.",
+  "@repairsSplitCashError": {
+    "description": "Hand-over, paid in two ways: the cash box is empty or not less than what is paid now",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repairsSplitUpiRest": "The rest by UPI",
+  "@repairsSplitUpiRest": {
+    "description": "Hand-over, paid in two ways: the line that shows what is paid by UPI"
   }
 }

@@ -88,7 +88,7 @@ class _HandOverPageState extends State<HandOverPage>
   String formState() =>
       '${_price.text}|$_method|$_changeMethod|${_raw.text}|${_outside.text}|'
       '$_outsideBy|$_credit|${_paidNow.text}|$_discount|$_discountReason|'
-      '${_wallet.text}';
+      '${_wallet.text}|${_splitCash.text}';
 
   late final TextEditingController _price;
   late final TextEditingController _raw;
@@ -102,6 +102,10 @@ class _HandOverPageState extends State<HandOverPage>
 
   /// What they pay now when part is left due (blank = nothing now).
   final _paidNow = TextEditingController();
+
+  /// Paid in two ways (Split): the cash part; the rest is UPI.
+  final _splitCash = TextEditingController();
+  bool _splitError = false;
 
   /// Part (or none) of the balance is left on their account.
   bool _credit = false;
@@ -178,6 +182,7 @@ class _HandOverPageState extends State<HandOverPage>
     _raw.dispose();
     _outside.dispose();
     _paidNow.dispose();
+    _splitCash.dispose();
     _wallet.dispose();
     super.dispose();
   }
@@ -286,6 +291,15 @@ class _HandOverPageState extends State<HandOverPage>
       await jumpToFirstError(context, const [Key('handover-paid-now')]);
       return;
     }
+    // Paid in two ways: the cash part must leave something for UPI.
+    final splitting = !stock && _method == 'Split' && (paidNow ?? owed) > 0;
+    final num splitCash = splitting ? asAmount(_splitCash.text) : 0;
+    if (splitting &&
+        pickupSplitParts(paidNow: paidNow ?? owed, cash: splitCash).isEmpty) {
+      setState(() => _splitError = true);
+      await jumpToFirstError(context, const [Key('handover-split-cash')]);
+      return;
+    }
     final who = _me();
     final settings = settingsOrNull(context);
     final customers = fromWallet > 0
@@ -371,6 +385,7 @@ class _HandOverPageState extends State<HandOverPage>
           discountBy: discount > 0 ? who : '',
           cardKind: _cardKind,
           cardChargePct: stock ? 0 : _cardPct,
+          splitCash: splitCash,
         );
         if (!check.allowed) await putBack();
         return check;
@@ -382,7 +397,8 @@ class _HandOverPageState extends State<HandOverPage>
     if (!mounted) return;
     setState(() => _busy = false);
     if (result != null && result.allowed) {
-      if (!stock && owed > 0 && (paidNow ?? owed) > 0) {
+      // A split is not remembered: the next payment starts on one way.
+      if (!stock && owed > 0 && (paidNow ?? owed) > 0 && _method != 'Split') {
         LastPaymentMethod.remember(
           LastPaymentMethod.repairPay,
           _method,
@@ -860,12 +876,45 @@ class _HandOverPageState extends State<HandOverPage>
               step(3, l10n.handOverHowPaid),
               ChoiceRow<String>(
                 key: const Key('handover-method'),
-                values: const ['Cash', 'UPI', 'Card'],
+                // Split: part in cash, the rest by UPI, as an advance can
+                // be (owner, 2026-12-22).
+                values: const ['Cash', 'UPI', 'Card', 'Split'],
                 selected: _method,
                 labelOf: (m) => shopValue(context, m),
                 keyOf: (m) => Key('handover-pay-$m'),
-                onPicked: (m) => setState(() => _method = m),
+                onPicked: (m) => setState(() {
+                  _method = m;
+                  _splitError = false;
+                }),
               ),
+              if (_method == 'Split') ...[
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('handover-split-cash'),
+                  controller: _splitCash,
+                  keyboardType: moneyKeyboard,
+                  inputFormatters: moneyInput(),
+                  onChanged: (_) => setState(() => _splitError = false),
+                  decoration: InputDecoration(
+                    labelText: shopValue(context, 'Cash'),
+                    hintText: '0',
+                    prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                    errorText: _splitError
+                        ? l10n.repairsSplitCashError(rupees(paidNowValue))
+                        : null,
+                    errorMaxLines: 2,
+                  ),
+                ),
+                _MoneyLine(
+                  l10n.repairsSplitUpiRest,
+                  rupees(
+                    paidNowValue - asAmount(_splitCash.text) > 0
+                        ? paidNowValue - asAmount(_splitCash.text)
+                        : 0,
+                  ),
+                  key: const Key('handover-split-upi'),
+                ),
+              ],
               // Card charge (owner, 2026-12-22, look A): which card, then
               // the charge and what the card pays, on what is paid now.
               if (_method == 'Card' && (_shop?.chargesForCards ?? false)) ...[

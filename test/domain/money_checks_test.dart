@@ -274,6 +274,88 @@ void main() {
     });
   });
 
+  group('repair paid in two ways at hand-over (owner, 2026-12-22)', () {
+    final job = ServiceOrder(
+      id: 'r2',
+      orderNumber: 'SO-r2',
+      customerName: 'Ramesh K',
+      customerPhone: '9876543210',
+      brand: 'Samsung',
+      model: 'Galaxy M14',
+      complaints: const ['Not charging'],
+      estimatedPrice: 1200,
+      finalPrice: 1200,
+      status: 'Completed',
+      completedAt: _at(15),
+      pickupPayment: Collection(amount: 1200, method: 'Cash', at: _at(15)),
+      pickupParts: [
+        Collection(amount: 800, method: 'Cash', at: _at(15)),
+        Collection(amount: 400, method: 'UPI', at: _at(15)),
+      ],
+    );
+
+    test('the drawer gets the cash part, the bank the UPI part', () {
+      final book = buildCashBook(
+        range: _today,
+        sales: const [],
+        orders: [job],
+        stock: const [],
+      );
+      num by(String m) => book.entries
+          .where((e) => e.method == m)
+          .fold<num>(0, (t, e) => t + e.amount);
+      expect(by('Cash'), 800);
+      expect(by('UPI'), 400);
+      expect(book.moneyIn, 1200);
+    });
+
+    test('the total is counted once, not twice', () {
+      expect(paidAtPickup(job), 1200);
+      expect(repairTakingsOn([job], _day), 1200);
+      expect(billBalanceDue(job), 0);
+    });
+
+    test('the parts are only made when both are more than 0', () {
+      expect(pickupSplitParts(paidNow: 1200, cash: 0), isEmpty);
+      expect(pickupSplitParts(paidNow: 1200, cash: 1200), isEmpty);
+      expect(pickupSplitParts(paidNow: 1200, cash: 1500), isEmpty);
+      expect(pickupSplitParts(paidNow: 0, cash: 100), isEmpty);
+      final parts = pickupSplitParts(paidNow: 1200, cash: 800.5);
+      expect([for (final p in parts) (p.method, p.amount)], [
+        ('Cash', 800.5),
+        ('UPI', 399.5),
+      ]);
+    });
+
+    test('the one method kept is the bigger part, never "Split"', () {
+      expect(pickupKeptMethod(job.pickupParts, 'Split'), 'Cash');
+      expect(
+        pickupKeptMethod(pickupSplitParts(paidNow: 1200, cash: 200), 'Split'),
+        'UPI',
+      );
+      expect(pickupKeptMethod(const [], 'Split'), 'Cash');
+      expect(pickupKeptMethod(const [], 'Card'), 'Card');
+    });
+
+    test('a job from before the split reads as one payment', () {
+      final old = ServiceOrder.fromMap('r3', {
+        'orderNumber': 'SO-r3',
+        'status': 'Completed',
+        'finalPrice': 900,
+        'pickupPayment': {
+          'amount': 900,
+          'method': 'UPI',
+          'at': _at(15).toIso8601String(),
+        },
+      });
+      expect(old.pickupParts, isEmpty);
+      expect(
+        [for (final p in repairPayments(old)) (p.method, p.amount)],
+        [('UPI', 900)],
+      );
+    });
+  });
+
   group('a cost as big as the phone is asked about', () {
     test('the 20 Dec slip: a 25,000 repair on a 25,000 phone', () {
       expect(costNeedsCheck(25000, 25000), isTrue);

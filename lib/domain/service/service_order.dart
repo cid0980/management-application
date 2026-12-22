@@ -60,6 +60,7 @@ class ServiceOrder {
     this.advancePaid = 0,
     this.advanceMethod = 'Cash',
     this.pickupPayment,
+    this.pickupParts = const [],
     this.cardCharge = 0,
     this.cardKind = '',
     this.cardChargePct = 0,
@@ -268,6 +269,15 @@ class ServiceOrder {
   /// then, or when nothing was left to pay.
   final Collection? pickupPayment;
 
+  /// PAID AT PICKUP IN TWO WAYS (owner, 2026-12-22)
+  ///
+  /// A hand-over paid partly in cash and partly by UPI: one payment per
+  /// part, as a split advance is. [pickupPayment] still holds the whole
+  /// amount (kept as its bigger part's method), so everything that reads the
+  /// total is unchanged; Reports and the drawer read the parts
+  /// ([repairPayments]). Empty for one way of paying and on older jobs.
+  final List<Collection> pickupParts;
+
   /// CARD CHARGE (owner, 2026-12-22)
   ///
   /// What the customer paid on top for paying at hand-over by card:
@@ -447,6 +457,7 @@ class ServiceOrder {
     num? advancePaid,
     String? advanceMethod,
     Collection? pickupPayment,
+    List<Collection>? pickupParts,
     num? cardCharge,
     String? cardKind,
     num? cardChargePct,
@@ -516,6 +527,7 @@ class ServiceOrder {
     advancePaid: advancePaid ?? this.advancePaid,
     advanceMethod: advanceMethod ?? this.advanceMethod,
     pickupPayment: pickupPayment ?? this.pickupPayment,
+    pickupParts: pickupParts ?? this.pickupParts,
     cardCharge: cardCharge ?? this.cardCharge,
     cardKind: cardKind ?? this.cardKind,
     cardChargePct: cardChargePct ?? this.cardChargePct,
@@ -580,6 +592,12 @@ class ServiceOrder {
             Map<String, Object?>.from(map['pickupPayment'] as Map),
           )
         : null,
+    pickupParts: map['pickupParts'] is Iterable
+        ? [
+            for (final e in map['pickupParts'] as Iterable)
+              if (e is Map) Collection.fromMap(Map<String, Object?>.from(e)),
+          ]
+        : const [],
     cardCharge: asAmount(map['cardCharge']),
     cardKind: (map['cardKind'] ?? '').toString().trim(),
     cardChargePct: asAmount(map['cardChargePct']),
@@ -685,6 +703,8 @@ class ServiceOrder {
     'advancePaid': advancePaid,
     'advanceMethod': advanceMethod,
     'pickupPayment': pickupPayment?.toMap(),
+    if (pickupParts.isNotEmpty)
+      'pickupParts': [for (final p in pickupParts) p.toMap()],
     // Always written, 0 and empty too, so a merged save can clear them.
     'cardCharge': cardCharge,
     'cardKind': cardKind,
@@ -777,9 +797,40 @@ ServiceOrder? warrantyMatch(
 /// went back. What Reports adds to the drawer.
 List<Collection> repairPayments(ServiceOrder o) => [
   ...advanceLedger(o),
-  if (o.pickupPayment != null && o.pickupPayment!.amount > 0) o.pickupPayment!,
+  // Paid at pickup in two ways: each part under its own method.
+  if (o.pickupParts.isNotEmpty)
+    ...o.pickupParts
+  else if (o.pickupPayment != null && o.pickupPayment!.amount > 0)
+    o.pickupPayment!,
   ...o.duePayments,
 ];
+
+/// The two parts of a hand-over paid partly in cash and partly by UPI:
+/// [cash] in cash and the rest of [paidNow] by UPI, both at [at]. Empty when
+/// it is not really two parts (no cash, or the cash is all of it), and the
+/// payment is then one way as before.
+List<Collection> pickupSplitParts({
+  required num paidNow,
+  required num cash,
+  DateTime? at,
+}) {
+  final c = roundMoney(cash);
+  final upi = roundMoney(paidNow - c);
+  if (paidNow <= 0 || c <= 0 || upi <= 0) return const [];
+  return [
+    Collection(amount: c, method: 'Cash', at: at),
+    Collection(amount: upi, method: 'UPI', at: at),
+  ];
+}
+
+/// How a split pickup is kept on [ServiceOrder.pickupPayment]: a real way of
+/// paying, never "Split", so refunds go back a way that exists. Its bigger
+/// part, as for a split advance.
+String pickupKeptMethod(List<Collection> parts, String method) {
+  if (parts.isEmpty) return method == 'Split' ? 'Cash' : method;
+  final bigger = parts.reduce((a, b) => b.amount > a.amount ? b : a);
+  return bigger.method;
+}
 
 /// The card charge on [paidNow] taken at hand-over by [method] at [pct] per
 /// cent: only when it was paid by card (owner, 2026-12-22).

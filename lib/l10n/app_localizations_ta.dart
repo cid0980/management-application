@@ -11516,4 +11516,15 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get tourMyDayBody =>
       'ஊழியர்கள் இங்கே வருகையைப் பதிந்து, இன்றைய ரிப்பேர், விற்ற போன்கள், மதிப்பீட்டைப் பார்க்கலாம். யார் உள்ளனர் என்று உரிமையாளர் பார்க்கலாம். உங்கள் சுயவிவரத்தைத் திறக்க பெயரைத் தொடவும்.';
+
+  @override
+  String get faultsFindInList => 'தேட தட்டச்சு செய்யவும்';
+
+  @override
+  String repairsSplitCashError(String amount) {
+    return 'ரொக்கமாகப் பெற்ற தொகையை உள்ளிடவும். அது 0-க்கு மேல், $amount-க்குக் கீழ் இருக்க வேண்டும்.';
+  }
+
+  @override
+  String get repairsSplitUpiRest => 'மீதி UPI மூலம்';
 }

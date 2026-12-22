@@ -11342,4 +11342,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get tourMyDayBody =>
       'स्टाफ़ यहाँ पंच करता है और आज की रिपेयर, बिके फ़ोन और रेटिंग देखता है। मालिक देखता है कि कौन अंदर है। अपनी प्रोफ़ाइल खोलने के लिए नाम पर टैप करें।';
+
+  @override
+  String get faultsFindInList => 'खोजने के लिए लिखें';
+
+  @override
+  String repairsSplitCashError(String amount) {
+    return 'नकद हिस्सा लिखें। यह 0 से ज़्यादा और $amount से कम होना चाहिए।';
+  }
+
+  @override
+  String get repairsSplitUpiRest => 'बाकी UPI से';
 }

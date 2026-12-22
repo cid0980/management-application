@@ -444,6 +444,11 @@ For every action, ask **"what is the reverse, and does it put everything back?"*
   after a time-out (which may still land). Holding it "until the upload
   finishes" hands it to a second upload started meanwhile, and the second
   file is written over the first.
+- **A form that rebuilds a record copies every field another page writes.**
+  The job's Edit form builds a fresh job from its boxes and copies the rest
+  from the old one. A field added by another page (the hand-over's split
+  parts) is lost on the next edit unless it is added to that copy list in
+  the same commit. Search for every place the record is built whole.
 
 ## 11. Background work, widgets and notifications
 
@@ -892,3 +897,4 @@ For **every bug** you fixed:
 | A form's Save bar kept room for the phone's own bottom buttons while the keyboard covered them: Save floated over an empty gap and one box showed to type in | §5 make room for the keyboard once: a bar on the keyboard uses `BarSafeArea`, never a plain `SafeArea` |
 | A box moved up for the keyboard went to 8 points from the top and its name above it was cut off | §5 when moving a box into view, move its name with it (`kRoomAboveBox`) |
 | Buy phone stayed scrolled up after a seller was picked: the search box moved the form up for typing and never back, so the picked card was cut off at the top | §5 what moves the form for typing moves it back once the typing is done (a pick or an Add) |
+| A new field on the hand-over (the two parts of a split payment) would have been dropped by the job's Edit form, which rebuilds the job and copies only the fields it knew about | §10 a form that rebuilds a record copies every field another page writes; add the new one there in the same commit |

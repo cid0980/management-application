@@ -1524,7 +1524,15 @@ Future<Uint8List> buildFinalBillPdf({
                 _totalRow('Paid from wallet', '- ${rupees(order.walletUsed)}'),
               // Paid at the counter that day, and since: both are out of the
               // balance, so both are on the bill (else it asks for them twice).
-              if (paidAtPickup(order) > 0)
+              // Paid in two ways at pickup (owner, 2026-12-22): one line
+              // per way, same total.
+              if (order.pickupParts.isNotEmpty)
+                for (final part in order.pickupParts)
+                  _totalRow(
+                    'Paid at pickup (${part.method})',
+                    '- ${rupees(part.amount)}',
+                  )
+              else if (paidAtPickup(order) > 0)
                 _totalRow('Paid at pickup', '- ${rupees(paidAtPickup(order))}'),
               if (paidAfterPickup(order) > 0)
                 _totalRow(

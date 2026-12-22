@@ -156,6 +156,9 @@ abstract class ServiceRepository extends ChangeNotifier {
     String discountBy = '',
     String cardKind = '',
     num cardChargePct = 0,
+    // Paid in two ways ([method] 'Split'): the cash part; the rest of what
+    // is paid now is UPI (pickupSplitParts).
+    num splitCash = 0,
   });
 
   /// Money collected, after hand-over, against what was left due. Recorded
@@ -555,6 +558,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     String discountBy = '',
     String cardKind = '',
     num cardChargePct = 0,
+    num splitCash = 0,
   }) async {
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
@@ -565,7 +569,11 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     final now = DateTime.now();
     final first = order.completedAt == null;
     final split = handOverSplit(order, paidNow, wallet: first ? walletUsed : 0);
-    final charge = handOverCardCharge(method, split.paidNow, cardChargePct);
+    final parts = method == 'Split'
+        ? pickupSplitParts(paidNow: split.paidNow, cash: splitCash, at: now)
+        : const <Collection>[];
+    final kept = pickupKeptMethod(parts, method);
+    final charge = handOverCardCharge(kept, split.paidNow, cardChargePct);
     _replace(
       order.copyWith(
         status: 'Completed',
@@ -582,8 +590,11 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
             ? (settings?.settings.repairWarrantyDays ?? 0)
             : order.warrantyDays,
         pickupPayment: order.completedAt == null && split.paidNow > 0
-            ? Collection(amount: split.paidNow, method: method, at: now)
+            ? Collection(amount: split.paidNow, method: kept, at: now)
             : order.pickupPayment,
+        pickupParts: order.completedAt == null && split.paidNow > 0
+            ? parts
+            : order.pickupParts,
         // The card charge on what was paid by card now: once.
         cardCharge: first ? charge : null,
         cardKind: first ? (charge > 0 ? cardKind : '') : null,
