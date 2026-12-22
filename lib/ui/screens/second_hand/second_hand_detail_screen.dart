@@ -879,7 +879,8 @@ class _SoldPriceDialogState extends State<_SoldPriceDialog> {
           ),
           ChoiceRow<String>(
             key: const Key('sold-how'),
-            values: const ['Cash', 'UPI'],
+            // Card too (owner, 2026-12-22).
+            values: const ['Cash', 'UPI', 'Card'],
             selected: _method,
             labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('sold-how-$m'),

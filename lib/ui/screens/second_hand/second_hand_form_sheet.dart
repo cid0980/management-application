@@ -3099,7 +3099,8 @@ class _PurchaseFormState extends State<PurchaseForm>
           const SizedBox(height: 6),
           ChoiceRow(
             key: const Key('purchase-pay-method'),
-            values: const ['Cash', 'UPI', 'Split'],
+            // Card too (owner, 2026-12-22); Split stays cash and UPI.
+            values: const ['Cash', 'UPI', 'Card', 'Split'],
             selected: _payMethod,
             labelOf: (m) => shopValue(context, m),
             keyOf: (m) => Key('purchase-pay-$m'),

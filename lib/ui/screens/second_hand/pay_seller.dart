@@ -104,7 +104,8 @@ class _PaySellerSheetState extends State<PaySellerSheet> {
           ),
           const SizedBox(height: 10),
           ChoiceRow<String>(
-            values: const ['Cash', 'UPI'],
+            // Card too, as in Buy phone (owner, 2026-12-22).
+            values: const ['Cash', 'UPI', 'Card'],
             selected: _method,
             labelOf: (m) => shopValue(context, m),
             onPicked: (m) => setState(() => _method = m),
