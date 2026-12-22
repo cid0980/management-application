@@ -262,6 +262,10 @@ and dates.
 ## 4. Things that work on every page
 
 - **One look:** green and white, with the same cards, boxes and buttons.
+- **Buttons in the same places** (22 December): the main button is full
+  width at the end, a second one full width under it or under the list it
+  acts on, and a box's own small act (Tick all, Clear the hours, Change
+  number) is a small green button at the box's right end, just under it.
 - **App tour:** shows how each page works. Skip it, or start it again later.
 - **The small ⓘ:** explains a box in simple words.
 - **Forms remember:** half-filled repair, sale and buy forms are kept as drafts.

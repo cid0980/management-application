@@ -68,6 +68,7 @@ import '../../widgets/photo_strip.dart';
 import '../../widgets/typing_to_top.dart';
 import '../../../data/photo_uploader.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
+import '../../widgets/page_buttons.dart';
 
 /// SERVICE INTAKE
 ///
@@ -1779,19 +1780,25 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             style: TextStyle(fontSize: 13.5, color: context.look.inkMuted),
           ),
           const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          // Two answers side by side, the same size (owner, 2026-12-22).
+          Row(
             children: [
-              OutlinedButton(
-                key: const Key('old-photos-replace'),
-                onPressed: _replaceOldPhotos,
-                child: Text(context.l10n.repReplaceOldPhotos),
+              Expanded(
+                child: WideButton(
+                  key: const Key('old-photos-replace'),
+                  compact: true,
+                  onPressed: _replaceOldPhotos,
+                  label: context.l10n.repReplaceOldPhotos,
+                ),
               ),
-              TextButton(
-                key: const Key('old-photos-keep'),
-                onPressed: _keepOldPhotos,
-                child: Text(context.l10n.repKeepOldPhotos),
+              const SizedBox(width: ButtonGap.between),
+              Expanded(
+                child: WideButton(
+                  key: const Key('old-photos-keep'),
+                  compact: true,
+                  onPressed: _keepOldPhotos,
+                  label: context.l10n.repKeepOldPhotos,
+                ),
               ),
             ],
           ),

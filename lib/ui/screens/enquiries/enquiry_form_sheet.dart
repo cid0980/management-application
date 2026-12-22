@@ -555,9 +555,9 @@ class _EnquiryFormState extends State<EnquiryForm>
                   ],
                 ),
               ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
+            // As wide as the boxes above it, like every "Add another"
+            // (owner, 2026-12-22).
+            AddAnotherButton(
                 key: const Key('enquiry-add-model'),
                 onPressed: () {
                   final device = [
@@ -572,9 +572,7 @@ class _EnquiryFormState extends State<EnquiryForm>
                   });
                   _recompute();
                 },
-                icon: const Icon(SolarIconsOutline.addCircle),
-                label: Text(context.l10n.addAnotherModel),
-              ),
+                label: context.l10n.addAnotherModel,
             ),
           ]),
           _Section(context.l10n.money, [

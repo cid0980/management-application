@@ -61,6 +61,7 @@ import '../../../data/push/push_messaging.dart';
 import '../../widgets/info_box.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../shell/plus_room.dart';
+import '../../widgets/page_buttons.dart';
 
 /// THE SHOP'S OWN VOCABULARY
 ///
@@ -2022,13 +2023,11 @@ class _LabelPrinterSection extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                OutlinedButton(
+                WideButton(
                   key: const Key('choose-printer'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 44),
-                  ),
+                  compact: true,
                   onPressed: () => _choosePrinter(context, p),
-                  child: Text(l10n.lpChoose),
+                  label: l10n.lpChoose,
                 ),
               ],
             ),
@@ -2285,10 +2284,9 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
           },
         ),
         const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton(
+        WideButton(
             key: const Key('save-public-web-address'),
+            filled: true,
             onPressed: () async {
               final problem = webAddressProblem(_controller.text);
               setState(
@@ -2314,8 +2312,7 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
                 ),
               );
             },
-            child: Text(l10n.saveAddress),
-          ),
+            label: l10n.saveAddress,
         ),
       ],
     );

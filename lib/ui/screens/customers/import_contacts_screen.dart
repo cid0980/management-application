@@ -14,6 +14,7 @@ import '../../../domain/customers/customer.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/field_help.dart';
 import '../../shell/plus_room.dart';
+import '../../widgets/page_buttons.dart';
 
 /// IMPORT CONTACTS — `/admin/import-contacts`
 ///
@@ -307,8 +308,8 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
           const SizedBox(height: 8),
           if (fresh.length > 1)
             Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
+              alignment: AlignmentDirectional.centerEnd,
+              child: BoxAction(
                 key: const Key('import-tick-all'),
                 onPressed: () => setState(() {
                   if (_unticked.isEmpty) {
@@ -317,9 +318,9 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
                     _unticked.clear();
                   }
                 }),
-                child: Text(
-                  _unticked.isEmpty ? l10n.importUntickAll : l10n.importTickAll,
-                ),
+                label: _unticked.isEmpty
+                    ? l10n.importUntickAll
+                    : l10n.importTickAll,
               ),
             ),
           for (final c in fresh)

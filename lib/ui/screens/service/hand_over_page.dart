@@ -36,6 +36,7 @@ import '../../widgets/shop_ui.dart';
 import '../../widgets/margins.dart';
 import 'service_detail_screen.dart' show OutsidePersonRow;
 import '../../widgets/bar_safe_area.dart';
+import '../../widgets/page_buttons.dart';
 
 /// Opens the hand-over page for [orderId] over the whole app.
 ///
@@ -512,7 +513,7 @@ class _HandOverPageState extends State<HandOverPage>
           if (entries.isNotEmpty)
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
+              child: BoxAction(
                 key: const Key('handover-tick-all'),
                 // One press ticks every check that is still open; when all
                 // are ticked, the same press clears them again.
@@ -524,9 +525,7 @@ class _HandOverPageState extends State<HandOverPage>
                     }
                   }
                 },
-                child: Text(
-                  allTicked ? l10n.importUntickAll : l10n.importTickAll,
-                ),
+                label: allTicked ? l10n.importUntickAll : l10n.importTickAll,
               ),
             ),
           const SizedBox(height: 6),

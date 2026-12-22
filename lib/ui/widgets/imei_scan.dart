@@ -15,6 +15,7 @@ import 'busy.dart';
 import 'photo_source.dart';
 import 'scan_camera.dart';
 import '../theme/app_theme.dart';
+import 'page_buttons.dart';
 
 /// SCANNING AN IMEI
 ///
@@ -533,17 +534,16 @@ class _SerialScanDialogState extends State<_SerialScanDialog> {
               ),
             ),
           ],
-          if (canReadText)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const Key('read-text'),
-                onPressed: _readText,
-                icon: const Icon(SolarIconsOutline.text),
-                label: Text(l10n.readNumbersButton),
-              ),
+          if (canReadText) ...[
+            const SizedBox(height: ButtonGap.between),
+            WideButton(
+              key: const Key('read-text'),
+              onPressed: _readText,
+              icon: SolarIconsOutline.text,
+              label: l10n.readNumbersButton,
             ),
-          const SizedBox(height: 8),
+          ],
+          const SizedBox(height: ButtonGap.between),
           FilledButton.icon(
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),

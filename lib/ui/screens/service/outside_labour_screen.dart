@@ -21,6 +21,7 @@ import '../../widgets/supplier_message.dart' show askSupplierNumber;
 import 'service_detail_screen.dart'
     show askPaymentMethod, payOutsideLabourSheet;
 import '../../shell/plus_room.dart';
+import '../../widgets/page_buttons.dart';
 
 /// OUTSIDE LABOUR: WHO DID OUTSIDE WORK, AND WHAT THE SHOP STILL OWES THEM
 ///
@@ -298,15 +299,16 @@ class _PersonCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 ContactButtons(phone: phone, message: ''),
               ],
+              const SizedBox(height: ButtonGap.underBox),
               Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
+                alignment: AlignmentDirectional.centerEnd,
+                child: BoxAction(
                   key: Key('outside-edit-phone-${balance.name}'),
                   onPressed: () => _editPhone(context),
-                  icon: const Icon(SolarIconsOutline.phone),
-                  label: Text(
-                    phone.isEmpty ? l10n.supplierAddPhone : l10n.supplierChangePhone,
-                  ),
+                  icon: SolarIconsOutline.phone,
+                  label: phone.isEmpty
+                      ? l10n.supplierAddPhone
+                      : l10n.supplierChangePhone,
                 ),
               ),
             ],

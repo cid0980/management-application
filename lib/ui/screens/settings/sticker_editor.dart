@@ -36,6 +36,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/busy.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/print_errors.dart';
+import '../../widgets/page_buttons.dart';
 
 const _sel = Color(0xFF3D9A1F);
 const _guide = Color(0xFFE0457B);
@@ -868,14 +869,11 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
       const SizedBox(height: 10),
       _AddButton(label: l10n.stkAdd, onTap: _add),
       const SizedBox(height: 10),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          key: const Key('stk-test'),
-          onPressed: _printTest,
-          icon: const Icon(SolarIconsOutline.printer, size: 18),
-          label: Text(l10n.stkPrintTest),
-        ),
+      WideButton(
+        key: const Key('stk-test'),
+        onPressed: _printTest,
+        icon: SolarIconsOutline.printer,
+        label: l10n.stkPrintTest,
       ),
     ];
   }

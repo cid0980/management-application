@@ -4,6 +4,7 @@ import '../../domain/common/calculator.dart';
 import '../../domain/common/money.dart';
 import '../../l10n/l10n.dart';
 import 'input_sheet.dart';
+import 'page_buttons.dart';
 
 /// A calculator over a money box: the items are added up and "Use ₹195"
 /// puts the total in the box. Null when closed without using it.
@@ -122,11 +123,14 @@ class _MoneyCalculatorState extends State<MoneyCalculator> {
             ),
           ),
           Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              key: const Key('calc-clear'),
-              onPressed: () => setState(() => _sum = ''),
-              child: Text(l10n.calcClear),
+            alignment: AlignmentDirectional.centerEnd,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: ButtonGap.underBox),
+              child: BoxAction(
+                key: const Key('calc-clear'),
+                onPressed: () => setState(() => _sum = ''),
+                label: l10n.calcClear,
+              ),
             ),
           ),
           Row(children: [key('7'), key('8'), key('9'), key(kCalcDivide)]),
