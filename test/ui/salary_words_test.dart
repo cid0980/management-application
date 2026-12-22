@@ -1,6 +1,7 @@
 // Fix prompt 113, A5: six slips in the words of attendance and salary.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/attendance/attendance_repository.dart';
 import 'package:fm_shop/data/attendance/salary_repository.dart';
@@ -131,14 +132,14 @@ void main() {
     tester,
   ) async {
     await _pump(tester, salary: InMemorySalaryStore());
-    final here =
-        '${_thisMonth.month.toString().padLeft(2, '0')}/${_thisMonth.year}';
+    // The month by name, "December 2026" (owner, 22 Dec 2026).
+    final here = DateFormat.yMMMM('en').format(_thisMonth);
     expect(find.text('Summary · $here'), findsOneWidget);
     expect(find.text('No punches in $here'), findsOneWidget);
     await tester.tap(find.byKey(const Key('month-prev')));
     await tester.pumpAndSettle();
     final prev = DateTime(_thisMonth.year, _thisMonth.month - 1);
-    final there = '${prev.month.toString().padLeft(2, '0')}/${prev.year}';
+    final there = DateFormat.yMMMM('en').format(prev);
     expect(find.text('Summary · $there'), findsOneWidget);
     expect(find.text('No punches in $there'), findsOneWidget);
     expect(find.text('This month'), findsNothing);

@@ -10984,4 +10984,29 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get helpNotSettled => 'எந்தத் தேதியானாலும் இன்னும் செலுத்தப்படாத பணம்: வாடிக்கையாளர்கள் தர வேண்டியது, நீங்கள் விற்றவர்களுக்கும் சப்ளையர்களுக்கும் தர வேண்டியது, நீங்கள் வைத்திருக்கும் அட்வான்ஸ், வாலட் கிரெடிட். பணம் கொடுத்த பதிவு இல்லாத செலவுகள் சரிபார்க்கப் பட்டியலிடப்பட்டுள்ளன.';
+
+  @override
+  String attInNowOf(int inNow, int total) {
+    return '$total பேரில் $inNow பேர் இப்போது உள்ளே';
+  }
+
+  @override
+  String attPayDueMonth(String amount) {
+    return 'இந்த மாதம் தர வேண்டிய சம்பளம் $amount';
+  }
+
+  @override
+  String get attRowDue => 'தர வேண்டியது';
+
+  @override
+  String get attRowPaid => 'கொடுத்தாயிற்று';
+
+  @override
+  String get attLegendOpen => 'வெளியேற்றப் பதிவு இல்லை';
+
+  @override
+  String get attLegendLate => 'தாமதம் / முன்பே கிளம்பியது';
+
+  @override
+  String get attLateEarlyMin => 'தாமதம், முன்பே கிளம்பியது';
 }

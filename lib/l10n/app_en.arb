@@ -12486,5 +12486,46 @@
   "helpNotSettled": "Money not paid yet, from any date: what customers owe you, what you owe sellers and suppliers, advances you are holding and wallet credit. Costs written with no payment are listed so you can check them.",
   "@helpNotSettled": {
     "description": "Reports: ? on not settled"
+  },
+  "attInNowOf": "{inNow} of {total} in now",
+  "@attInNowOf": {
+    "description": "Attendance",
+    "placeholders": {
+      "inNow": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "attPayDueMonth": "{amount} pay due this month",
+  "@attPayDueMonth": {
+    "description": "Attendance",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "attRowDue": "due",
+  "@attRowDue": {
+    "description": "Attendance"
+  },
+  "attRowPaid": "Paid",
+  "@attRowPaid": {
+    "description": "Attendance"
+  },
+  "attLegendOpen": "No punch out",
+  "@attLegendOpen": {
+    "description": "Attendance"
+  },
+  "attLegendLate": "Late or left early",
+  "@attLegendLate": {
+    "description": "Attendance"
+  },
+  "attLateEarlyMin": "Late and left early",
+  "@attLateEarlyMin": {
+    "description": "Attendance"
   }
 }

@@ -18318,6 +18318,48 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
+  /// **'{inNow} of {total} in now'**
+  String attInNowOf(int inNow, int total);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} pay due this month'**
+  String attPayDueMonth(String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'due'**
+  String get attRowDue;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get attRowPaid;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'No punch out'**
+  String get attLegendOpen;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Late or left early'**
+  String get attLegendLate;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Late and left early'**
+  String get attLateEarlyMin;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
   /// **'Cut by the minute'**
   String get attLatePerMinute;
 

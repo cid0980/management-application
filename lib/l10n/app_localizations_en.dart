@@ -11052,4 +11052,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpNotSettled => 'Money not paid yet, from any date: what customers owe you, what you owe sellers and suppliers, advances you are holding and wallet credit. Costs written with no payment are listed so you can check them.';
+
+  @override
+  String attInNowOf(int inNow, int total) {
+    return '$inNow of $total in now';
+  }
+
+  @override
+  String attPayDueMonth(String amount) {
+    return '$amount pay due this month';
+  }
+
+  @override
+  String get attRowDue => 'due';
+
+  @override
+  String get attRowPaid => 'Paid';
+
+  @override
+  String get attLegendOpen => 'No punch out';
+
+  @override
+  String get attLegendLate => 'Late or left early';
+
+  @override
+  String get attLateEarlyMin => 'Late and left early';
 }

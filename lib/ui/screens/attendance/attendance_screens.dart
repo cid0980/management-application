@@ -35,6 +35,8 @@ import '../../../domain/attendance/day_sheet.dart';
 import '../../../domain/attendance/punch.dart';
 import '../../../domain/attendance/punch_checks.dart';
 import '../../../domain/common/dates.dart';
+import '../../../domain/common/initials.dart';
+import '../../../domain/common/money.dart';
 import '../../../domain/shops/membership.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
@@ -43,7 +45,6 @@ import '../../widgets/date_sheet.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../shell/plus_room.dart';
-import '../../widgets/page_buttons.dart';
 
 /// The attendance store, or null when the module is off or not provided.
 AttendanceRepository? attendanceOf(BuildContext context, {bool listen = true}) {
@@ -968,103 +969,385 @@ class AttendanceScreen extends StatelessWidget {
     final salary = _PunchCardState._salaryOrNull(context, watch: true);
     salary?.load();
     return _Members(
-      builder: (members) => ListView(
-        padding: PlusRoom.under(context, const EdgeInsets.all(16)),
-        children: riseEach([
-          Text(l10n.attWhoIsIn, style: Theme.of(context).textTheme.titleMedium),
-          // The calendar is on each person's page; say so (owner, 17 Dec
-          // 2026: "I don't see any calendar").
-          Text(
-            l10n.attTapForCalendar,
-            key: const Key('att-tap-for-calendar'),
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: AppTheme.textSecondary),
+      builder: (members) {
+        // Each person's day and month, worked out once for the strip and
+        // the rows (the same sums as their page and the payslip).
+        final rows = [
+          for (final m in members)
+            _teamRowOf(m, repo: repo, salary: salary, now: now),
+        ];
+        final inNow = rows.where((r) => r.inNow).length;
+        final num due = rows.fold<num>(
+          0,
+          (t, r) => t + (r.due != null && r.due! > 0 ? r.due! : 0),
+        );
+        return ListView(
+          padding: PlusRoom.under(context, const EdgeInsets.all(16)),
+          children: riseEach([
+            // The team at a glance, with the payslips beside it (owner,
+            // 22 Dec 2026: "2 of 3 in now · ₹12,600 pay due this month").
+            _TeamStrip(
+              inNow: inNow,
+              total: rows.length,
+              due: salary == null ? null : due,
+              onPrint: salary == null
+                  ? null
+                  : () => _printAllPayslips(context, repo, members),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.attWhoIsIn,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            // The calendar is on each person's page; say so (owner, 17 Dec
+            // 2026: "I don't see any calendar").
+            Text(
+              l10n.attTapForCalendar,
+              key: const Key('att-tap-for-calendar'),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppTheme.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              key: const Key('att-team'),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final (i, r) in rows.indexed) ...[
+                    if (i > 0)
+                      Divider(
+                        height: 1,
+                        indent: 68,
+                        color: context.look.line,
+                      ),
+                    _TeamRowTile(row: r),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.attRequests,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            if (repo.requests.where((r) => r.pending).isEmpty)
+              Text(l10n.attNoRequests)
+            else
+              _PendingRequests(
+                requests: repo.requests.where((r) => r.pending).toList(),
+                members: members,
+              ),
+          ]),
+        );
+      },
+    );
+  }
+}
+
+/// One person on the owner's list: today's times and the month's pay.
+class _TeamRow {
+  const _TeamRow({
+    required this.member,
+    required this.inNow,
+    this.firstIn,
+    this.lastOut,
+    this.day,
+    this.due,
+    this.paid = false,
+  });
+
+  final ShopMember member;
+  final bool inNow;
+
+  /// Today's first punch in, and the last punch out once they have left.
+  final DateTime? firstIn;
+  final DateTime? lastOut;
+
+  /// Today, read with their own hours (late, left early).
+  final WorkDay? day;
+
+  /// What the month comes to so far, after cuts and advances; null when
+  /// no pay is set for them.
+  final num? due;
+
+  /// The month is already paid.
+  final bool paid;
+}
+
+_TeamRow _teamRowOf(
+  ShopMember m, {
+  required AttendanceRepository repo,
+  required SalaryRepository? salary,
+  required DateTime now,
+}) {
+  final theirs = repo.punches.where((p) => p.uid == m.uid);
+  final today =
+      theirs.where((p) => !p.voided && isSameDay(p.at.toLocal(), now)).toList()
+        ..sort((a, b) => a.at.compareTo(b.at));
+  final day = workDays(
+    today,
+    rulesForPerson(repo.rules, salary?.rates[m.uid]),
+    now: now,
+  ).firstOrNull;
+  final inNow = isInNow(theirs, now);
+  final firstIn = today.where((p) => p.isIn).firstOrNull?.at.toLocal();
+  final lastOut = !inNow && today.isNotEmpty && !today.last.isIn
+      ? today.last.at.toLocal()
+      : null;
+  // The same sum as the payslip: a paid month as it was paid, any other
+  // worked out now (payslipsFor).
+  final slip = salary == null
+      ? null
+      : payslipsFor(
+          members: [m],
+          salary: salary,
+          punches: repo.punches,
+          rules: repo.rules,
+          year: now.year,
+          month: now.month,
+          now: now,
+        ).firstOrNull;
+  return _TeamRow(
+    member: m,
+    inNow: inNow,
+    firstIn: firstIn,
+    lastOut: lastOut,
+    day: day,
+    due: slip == null || slip.month.paid ? null : slip.month.net,
+    paid: slip?.month.paid ?? false,
+  );
+}
+
+/// "2 of 3 in now", the pay due this month, and the payslips button.
+class _TeamStrip extends StatelessWidget {
+  const _TeamStrip({
+    required this.inNow,
+    required this.total,
+    required this.due,
+    required this.onPrint,
+  });
+
+  final int inNow;
+  final int total;
+  final num? due;
+  final VoidCallback? onPrint;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final look = context.look;
+    final theme = Theme.of(context);
+    return Container(
+      key: const Key('att-strip'),
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+      decoration: BoxDecoration(
+        color: look.soft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: look.brand,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              SolarIconsOutline.usersGroupRounded,
+              color: look.onBrand,
+              size: 22,
+            ),
           ),
-          const SizedBox(height: 8),
-          Card(
+          const SizedBox(width: 12),
+          Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final m in members)
-                  Builder(
-                    builder: (context) {
-                      final theirs = repo.punches.where((p) => p.uid == m.uid);
-                      final today =
-                          theirs
-                              .where(
-                                (p) =>
-                                    !p.voided && isSameDay(p.at.toLocal(), now),
-                              )
-                              .toList()
-                            ..sort((a, b) => a.at.compareTo(b.at));
-                      final day = workDays(
-                        today,
-                        rulesForPerson(repo.rules, salary?.rates[m.uid]),
-                        now: now,
-                      ).firstOrNull;
-                      final inNow = isInNow(theirs, now);
-                      final status = today.isEmpty
-                          ? l10n.attNotInYet
-                          : inNow
-                          ? l10n.attInSince(
-                              formatTime12(today.first.at.toLocal()),
-                            )
-                          : l10n.attOutAt(
-                              formatTime12(today.last.at.toLocal()),
-                            );
-                      return ListTile(
-                        key: Key('att-member-${m.uid}'),
-                        leading: Icon(
-                          inNow
-                              ? SolarIconsBold.userCheckRounded
-                              : SolarIconsOutline.user,
-                          color: inNow ? context.look.brand : null,
-                        ),
-                        title: Text(m.label),
-                        subtitle: Text(
-                          [
-                            status,
-                            if (day?.late ?? false)
-                              l10n.attLateBy(day!.lateByMin),
-                            if (day?.early ?? false)
-                              l10n.attLeftEarlyBy(day!.earlyByMin),
-                          ].join(' · '),
-                        ),
-                        trailing: const Icon(SolarIconsOutline.altArrowRight),
-                        onTap: () => context.push(
-                          '/attendance/${m.uid}'
-                          '?name=${Uri.encodeComponent(m.label)}',
-                        ),
-                      );
-                    },
+                Text(
+                  l10n.attInNowOf(inNow, total),
+                  key: const Key('att-strip-in'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: look.ink,
+                  ),
+                ),
+                if (due != null)
+                  Text(
+                    l10n.attPayDueMonth(rupees(due)),
+                    key: const Key('att-strip-due'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: look.accentInk,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
               ],
             ),
           ),
-          // Right under the list it prints, as wide as it (owner,
-          // 2026-12-22: a half-width pill floated under the card).
-          if (_PunchCardState._salaryOrNull(context) != null) ...[
-            const SizedBox(height: 12),
-            WideButton(
+          if (onPrint != null)
+            IconButton(
               key: const Key('payslips-all'),
-              onPressed: () => _printAllPayslips(context, repo, members),
-              icon: SolarIconsOutline.printer,
-              label: l10n.salPrintAllSlips,
+              tooltip: l10n.salPrintAllSlips,
+              onPressed: onPrint,
+              icon: Icon(SolarIconsOutline.printer, color: look.accentInk),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One person's row: initials (green while in), name, today's In and Out
+/// in two lined-up columns, a late tag, and the month's pay on the right.
+class _TeamRowTile extends StatelessWidget {
+  const _TeamRowTile({required this.row});
+
+  final _TeamRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final look = context.look;
+    final theme = Theme.of(context);
+    final colours = context.shopColors;
+    final m = row.member;
+    final day = row.day;
+    final late = day != null && day.late;
+    final early = day != null && day.early;
+    final muted = theme.textTheme.bodySmall?.copyWith(color: look.inkMuted);
+    Widget time(String label, DateTime? at, Key key) => SizedBox(
+      width: 92,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '$label  ', style: muted),
+            TextSpan(
+              text: at == null ? '—' : formatTime12(at),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: look.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ],
-          const SizedBox(height: 16),
-          Text(
-            l10n.attRequests,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          if (repo.requests.where((r) => r.pending).isEmpty)
-            Text(l10n.attNoRequests)
-          else
-            _PendingRequests(
-              requests: repo.requests.where((r) => r.pending).toList(),
-              members: members,
+        ),
+        key: key,
+        maxLines: 1,
+        overflow: TextOverflow.fade,
+        softWrap: false,
+      ),
+    );
+    Widget tag(String text, Key key) => Container(
+      key: key,
+      margin: const EdgeInsets.only(top: 4, right: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: colours.waitSoft,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: colours.wait,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+    return InkWell(
+      key: Key('att-member-${m.uid}'),
+      onTap: () => context.push(
+        '/attendance/${m.uid}'
+        '?name=${Uri.encodeComponent(m.label)}',
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+        child: Row(
+          children: [
+            CircleAvatar(
+              key: Key('att-avatar-${m.uid}'),
+              radius: 20,
+              backgroundColor: row.inNow ? look.brand : look.track,
+              child: Text(
+                initialsOf(m.label),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: row.inNow ? look.onBrand : look.inkMuted,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-        ]),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    m.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: look.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  if (row.firstIn == null)
+                    Text(l10n.attNotInYet, style: muted)
+                  else
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        time(
+                          l10n.attIn,
+                          row.firstIn,
+                          Key('att-in-${m.uid}'),
+                        ),
+                        time(
+                          l10n.attOut,
+                          row.lastOut,
+                          Key('att-out-${m.uid}'),
+                        ),
+                      ],
+                    ),
+                  if (late || early)
+                    Wrap(
+                      children: [
+                        if (late)
+                          tag(
+                            l10n.attLateBy(day!.lateByMin),
+                            Key('att-late-${m.uid}'),
+                          ),
+                        if (early)
+                          tag(
+                            l10n.attLeftEarlyBy(day!.earlyByMin),
+                            Key('att-early-${m.uid}'),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (row.due != null || row.paid)
+              Column(
+                key: Key('att-due-${m.uid}'),
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    row.paid ? l10n.attRowPaid : rupees(row.due),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: row.paid ? look.accentInk : look.ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  if (!row.paid)
+                    Text(l10n.attRowDue, style: muted),
+                ],
+              ),
+            Icon(SolarIconsOutline.altArrowRight, color: look.inkMuted),
+          ],
+        ),
       ),
     );
   }
@@ -1322,9 +1605,6 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     return first;
   }
 
-  static String _monthLabel(DateTime m) =>
-      '${m.month.toString().padLeft(2, '0')}/${m.year}';
-
   bool get _inWindow {
     final now = DateTime.now();
     return !_month.isBefore(DateTime(now.year, now.month - 1));
@@ -1372,106 +1652,87 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
       until: _left,
       leave: pay?.rates[widget.uid]?.leaveDates ?? const {},
     );
-    final hours = (s.minutes / 60).toStringAsFixed(1);
+    final monthName = _monthName(context, _month);
+    final atLatest = !DateTime(_month.year, _month.month + 1).isBefore(
+      DateTime(now.year, now.month + 1),
+    );
     return Scaffold(
-      body: ListView(
-        padding: PlusRoom.under(context, const EdgeInsets.all(16)),
-        children: riseEach([
-          // Whose month it is (A7: the page said only "Attendance").
-          if (_whose(context).isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                l10n.attMonthOf(_whose(context)),
-                key: const Key('month-whose'),
-                style: Theme.of(context).textTheme.titleLarge,
+      body: Column(
+        children: [
+          // The month and its arrows stay on top while the page scrolls
+          // (owner, 22 Dec 2026: "12/2026" was cut off under the bar).
+          _MonthHeader(
+            whose: _whose(context),
+            month: monthName,
+            onPrev: () => _move(-1),
+            onNext: atLatest ? null : () => _move(1),
+          ),
+          Expanded(
+            child: ListView(
+              padding: PlusRoom.under(
+                context,
+                const EdgeInsets.fromLTRB(16, 12, 16, 16),
               ),
-            ),
-          Row(
-            children: [
-              IconButton(
-                key: const Key('month-prev'),
-                tooltip: l10n.attPrevMonth,
-                onPressed: () => _move(-1),
-                icon: const Icon(SolarIconsOutline.altArrowLeft),
-              ),
-              Expanded(
-                child: Text(
-                  '${_month.month.toString().padLeft(2, '0')}/${_month.year}',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
+              children: riseEach([
+                if (s.days.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      l10n.attNoPunchesIn(monthName),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: context.look.inkMuted,
+                      ),
+                    ),
+                  ),
+                // The month at a glance: tick, cross, or empty for leave
+                // (owner, 16 Dec 2026). The picked day's punches show under
+                // it. First on the page, under the month arrows (17 Dec).
+                MonthCalendar(
+                  month: _month,
+                  summary: s,
+                  today: now,
+                  selected: _shownDay(s, now),
+                  onPick: (d) => setState(() => _picked = d),
                 ),
-              ),
-              IconButton(
-                key: const Key('month-next'),
-                tooltip: l10n.attNextMonth,
-                onPressed: () => _move(1),
-                icon: const Icon(SolarIconsOutline.altArrowRight),
-              ),
-            ],
-          ),
-          if (s.days.isEmpty) Text(l10n.attNoPunchesIn(_monthLabel(_month))),
-          // The month at a glance: tick, cross, or empty for leave (owner,
-          // 16 Dec 2026). The picked day's punches show under it. First on
-          // the page, under the month arrows: below the pay card it was off
-          // screen and the owner never saw it (17 Dec 2026).
-          MonthCalendar(
-            month: _month,
-            summary: s,
-            today: now,
-            selected: _shownDay(s, now),
-            onPick: (d) => setState(() => _picked = d),
-          ),
-          if (_shownDay(s, now) case final day?)
-            _dayPanel(
-              context,
-              day: day,
-              summary: s,
-              repo: repo,
-              me: me,
-              isAdmin: isAdmin,
-              paySet: pay?.rates[widget.uid] != null,
+                if (_shownDay(s, now) case final day?) ...[
+                  const SizedBox(height: 4),
+                  _dayPanel(
+                    context,
+                    day: day,
+                    summary: s,
+                    repo: repo,
+                    me: me,
+                    isAdmin: isAdmin,
+                    paySet: pay?.rates[widget.uid] != null,
+                  ),
+                ],
+                const SizedBox(height: 4),
+                _MonthSummaryCard(title: l10n.attSummaryFor(monthName), s: s),
+                // Pay (phase 2), where the shop's salary store is there.
+                if (_hasSalary(context))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: SalaryCard(
+                      uid: widget.uid,
+                      name: widget.name.isEmpty ? widget.uid : widget.name,
+                      role: _role,
+                      year: _month.year,
+                      month: _month.month,
+                      summary: s,
+                      rules: repo.rules,
+                    ),
+                  ),
+              ]),
             ),
-          const SizedBox(height: 8),
-          FactsCard(
-            // The month shown, not "This month" above another month (A5.1).
-            title: l10n.attSummaryFor(_monthLabel(_month)),
-            rows: [
-              FactRow(l10n.attDaysWorked, '${s.daysWorked}'),
-              FactRow(l10n.attHours, hours),
-              FactRow(l10n.attLateMarks, '${s.lateMarks}'),
-              if (s.earlyMarks > 0)
-                FactRow(l10n.attEarlyMarks, '${s.earlyMarks}'),
-              if (s.halfDays > 0) FactRow(l10n.attHalfDays, '${s.halfDays}'),
-              if (s.overtimeMin > 0)
-                FactRow(
-                  l10n.attOvertime,
-                  (s.overtimeMin / 60).toStringAsFixed(1),
-                ),
-              FactRow(l10n.attAbsent, '${s.absent}'),
-              if (s.leaveDays > 0) FactRow(l10n.attLeaveDays, '${s.leaveDays}'),
-              if (s.openDays > 0)
-                FactRow(l10n.attOpenDays, '${s.openDays}', bold: true),
-            ],
           ),
-          // Pay (phase 2), where the shop's salary store is there.
-          if (_hasSalary(context))
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: SalaryCard(
-                uid: widget.uid,
-                name: widget.name.isEmpty ? widget.uid : widget.name,
-                role: _role,
-                year: _month.year,
-                month: _month.month,
-                summary: s,
-                rules: repo.rules,
-              ),
-            ),
-        ]),
+        ],
       ),
     );
   }
+
+  /// "December 2026", in the phone's language.
+  static String _monthName(BuildContext context, DateTime m) =>
+      MaterialLocalizations.of(context).formatMonthYear(m);
 
   /// The day shown under the calendar: the one picked, else today in this
   /// month, else the last day with a punch.
@@ -1536,81 +1797,176 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
             ),
           )
         : null;
+    final colours = context.shopColors;
+    final look = context.look;
+    final canAdd = isAdmin && !key.isAfter(DateTime.now());
+    // Each fact about the day as a tag, coloured by what it means.
+    Widget chip(String text, Color ink, Color bg, {Key? key}) => Container(
+      key: key,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: ink,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+    final chips = <Widget>[
+      if (status.isNotEmpty)
+        chip(
+          status,
+          mark == DayMark.absent ? colours.stop : look.inkMuted,
+          mark == DayMark.absent ? colours.stopSoft : look.track,
+          key: const Key('att-day-status'),
+        ),
+      if (d != null) ...[
+        if (d.late)
+          chip(l10n.attLateBy(d.lateByMin), colours.wait, colours.waitSoft),
+        if (d.early)
+          chip(
+            l10n.attLeftEarlyBy(d.earlyByMin),
+            colours.wait,
+            colours.waitSoft,
+          ),
+        if (d.halfDay) chip(l10n.attHalfDay, colours.info, colours.infoSoft),
+        if (d.open) chip(l10n.attOpenDay, colours.wait, colours.waitSoft),
+        if (d.strayOut) chip(l10n.attStrayOut, colours.stop, colours.stopSoft),
+        if (d.weeklyOff) chip(l10n.attWeeklyOff, look.inkMuted, look.track),
+      ],
+    ];
     return Card(
       key: Key('att-day-${day.day}'),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              d == null
-                  ? formatDay(day)
-                  : '${formatDay(day)} · ${(d.minutes / 60).toStringAsFixed(1)} h',
-              style: theme.textTheme.titleSmall,
-            ),
-            if (status.isNotEmpty)
-              Text(
-                status,
-                key: const Key('att-day-status'),
-                style: mark == DayMark.absent
-                    ? TextStyle(color: context.shopColors.stop)
-                    : null,
-              ),
-            if (d != null)
-              Wrap(
-                spacing: 6,
-                children: [
-                  if (d.late) Text(l10n.attLateBy(d.lateByMin)),
-                  if (d.early) Text(l10n.attLeftEarlyBy(d.earlyByMin)),
-                  if (d.halfDay) Text(l10n.attHalfDay),
-                  if (d.open) Text(l10n.attOpenDay),
-                  if (d.strayOut) Text(l10n.attStrayOut),
-                  if (d.weeklyOff) Text(l10n.attWeeklyOff),
-                ],
-              ),
-            for (final p in punches)
-              InkWell(
-                onTap: isAdmin && !p.voided ? () => _void(repo, p, me) : null,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+            // The date as the heading, the hours beside it, and adding a
+            // punch as a small button in the corner (owner, 22 Dec 2026).
+            Row(
+              children: [
+                Expanded(
                   child: Text(
-                    [
-                      p.isIn ? l10n.attIn : l10n.attOut,
-                      formatTime12(p.at.toLocal()),
-                      if (p.source == 'owner') l10n.attByOwner,
-                      if (p.source == 'request') l10n.attApproved,
-                      if (p.voided)
-                        p.voidReason.trim().isEmpty
-                            ? l10n.attVoidedNoReason
-                            : l10n.attVoided(p.voidReason.trim()),
-                    ].join(' · '),
-                    style: TextStyle(
-                      decoration: p.voided ? TextDecoration.lineThrough : null,
-                      color: p.voided ? theme.disabledColor : null,
+                    MaterialLocalizations.of(context).formatFullDate(day),
+                    key: const Key('att-day-date'),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: look.ink,
                     ),
                   ),
                 ),
-              ),
-            if (isAdmin && !key.isAfter(DateTime.now())) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('att-add-punch'),
-                      onPressed: () => _addByHand(repo, me, day: key),
-                      icon: const Icon(SolarIconsOutline.addCircle),
-                      label: Text(l10n.attAddPunch),
+                if (d != null)
+                  Container(
+                    key: const Key('att-day-hours'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: look.soft,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${(d.minutes / 60).toStringAsFixed(1)} h',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: look.accentInk,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                  if (leaveButton != null) ...[
-                    const SizedBox(width: 8),
-                    Expanded(child: leaveButton),
-                  ],
-                ],
-              ),
-            ] else if (leaveButton != null) ...[
+                if (canAdd)
+                  IconButton(
+                    key: const Key('att-add-punch'),
+                    tooltip: l10n.attAddPunch,
+                    onPressed: () => _addByHand(repo, me, day: key),
+                    icon: Icon(SolarIconsOutline.addCircle, color: look.brand),
+                  ),
+              ],
+            ),
+            if (chips.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(spacing: 6, runSpacing: 6, children: chips),
+            ],
+            // The punches as a short timeline: In and Out on their own
+            // lines, each with its time, and who made it on the right.
+            if (punches.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Divider(height: 1, color: look.line),
+              const SizedBox(height: 4),
+              for (final p in punches)
+                InkWell(
+                  onTap: isAdmin && !p.voided
+                      ? () => _void(repo, p, me)
+                      : null,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: p.voided
+                                ? look.track
+                                : p.isIn
+                                ? look.soft
+                                : colours.waitSoft,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            p.isIn
+                                ? SolarIconsOutline.login
+                                : SolarIconsOutline.logout,
+                            size: 16,
+                            color: p.voided
+                                ? theme.disabledColor
+                                : p.isIn
+                                ? look.accentInk
+                                : colours.wait,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          '${p.isIn ? l10n.attIn : l10n.attOut} · '
+                          '${formatTime12(p.at.toLocal())}',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            decoration: p.voided
+                                ? TextDecoration.lineThrough
+                                : null,
+                            color: p.voided ? theme.disabledColor : look.ink,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            [
+                              if (p.source == 'owner') l10n.attByOwner,
+                              if (p.source == 'request') l10n.attApproved,
+                              if (p.voided)
+                                p.voidReason.trim().isEmpty
+                                    ? l10n.attVoidedNoReason
+                                    : l10n.attVoided(p.voidReason.trim()),
+                            ].join(' · '),
+                            textAlign: TextAlign.end,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: look.inkMuted,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+            if (leaveButton != null) ...[
               const SizedBox(height: 8),
               leaveButton,
             ],
@@ -1876,3 +2232,222 @@ List<Payslip> payslipsFor({
   }
   return out;
 }
+
+/// The top of a person's month: whose it is, the month by name, and the
+/// arrows, kept on top while the page scrolls.
+class _MonthHeader extends StatelessWidget {
+  const _MonthHeader({
+    required this.whose,
+    required this.month,
+    required this.onPrev,
+    required this.onNext,
+  });
+
+  final String whose;
+  final String month;
+  final VoidCallback onPrev;
+
+  /// Null on the latest month: there is no month after it yet.
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final look = context.look;
+    final theme = Theme.of(context);
+    Widget arrow(Key key, String tip, IconData icon, VoidCallback? onTap) =>
+        IconButton(
+          key: key,
+          tooltip: tip,
+          onPressed: onTap,
+          style: IconButton.styleFrom(
+            backgroundColor: look.soft,
+            foregroundColor: look.accentInk,
+            disabledBackgroundColor: look.track,
+          ),
+          icon: Icon(icon),
+        );
+    return Container(
+      key: const Key('month-header'),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      decoration: BoxDecoration(
+        color: theme.scaffoldBackgroundColor,
+        border: Border(bottom: BorderSide(color: look.line)),
+      ),
+      child: Row(
+        children: [
+          arrow(
+            const Key('month-prev'),
+            l10n.attPrevMonth,
+            SolarIconsOutline.altArrowLeft,
+            onPrev,
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Whose month it is (A7: the page said only "Attendance").
+                if (whose.isNotEmpty)
+                  Text(
+                    l10n.attMonthOf(whose),
+                    key: const Key('month-whose'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: look.inkMuted,
+                    ),
+                  ),
+                Text(
+                  month,
+                  key: const Key('month-label'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: look.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          arrow(
+            const Key('month-next'),
+            l10n.attNextMonth,
+            SolarIconsOutline.altArrowRight,
+            onNext,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The month's numbers: the four that matter in large type, the rest in
+/// plain rows under them.
+class _MonthSummaryCard extends StatelessWidget {
+  const _MonthSummaryCard({required this.title, required this.s});
+
+  final String title;
+  final MonthSummary s;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final look = context.look;
+    final colours = context.shopColors;
+    final theme = Theme.of(context);
+    // Minutes late and left early, the ones "Cut by the minute" counts.
+    final lateEarly = s.days.fold<int>(
+      0,
+      (t, w) =>
+          t + (w.late ? w.lateByMin : 0) + (w.early ? w.earlyByMin : 0),
+    );
+    String plain(double v) =>
+        v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+    Widget tile(String label, String value, Key key, {Color? ink}) =>
+        Expanded(
+          child: Container(
+            key: key,
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: BoxDecoration(
+              color: look.canvas,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: ink ?? look.ink,
+                  ),
+                ),
+                Text(
+                  label,
+                  maxLines: 2,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: look.inkMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+    Widget row(String label, String value, {Color? ink}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+          Text(
+            value,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: ink ?? look.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Card(
+      key: const Key('month-summary'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                tile(
+                  l10n.attDaysWorked,
+                  plain(s.daysWorked),
+                  const Key('sum-days'),
+                ),
+                const SizedBox(width: 8),
+                tile(
+                  l10n.attHours,
+                  (s.minutes / 60).toStringAsFixed(1),
+                  const Key('sum-hours'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                tile(
+                  l10n.attLateEarlyMin,
+                  l10n.attMinutes(lateEarly),
+                  const Key('sum-late'),
+                  ink: lateEarly > 0 ? colours.wait : null,
+                ),
+                const SizedBox(width: 8),
+                tile(
+                  l10n.attAbsent,
+                  '${s.absent}',
+                  const Key('sum-absent'),
+                  ink: s.absent > 0 ? colours.stop : null,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            row(l10n.attLateMarks, '${s.lateMarks}'),
+            if (s.earlyMarks > 0) row(l10n.attEarlyMarks, '${s.earlyMarks}'),
+            if (s.halfDays > 0) row(l10n.attHalfDays, '${s.halfDays}'),
+            if (s.overtimeMin > 0)
+              row(l10n.attOvertime, (s.overtimeMin / 60).toStringAsFixed(1)),
+            if (s.leaveDays > 0) row(l10n.attLeaveDays, '${s.leaveDays}'),
+            if (s.openDays > 0)
+              row(l10n.attOpenDays, '${s.openDays}', ink: colours.wait),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

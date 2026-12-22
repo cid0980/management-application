@@ -4,6 +4,7 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../../domain/attendance/day_sheet.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/form_look.dart';
 
 /// THE MONTH AS A CALENDAR (owner, 16 Dec 2026).
 ///
@@ -50,6 +51,12 @@ class MonthCalendar extends StatelessWidget {
               DayMark.upcoming,
           open: summary.days.any(
             (w) => w.date.day == d && w.date.month == month.month && w.open,
+          ),
+          late: summary.days.any(
+            (w) =>
+                w.date.day == d &&
+                w.date.month == month.month &&
+                (w.late || w.early),
           ),
           isToday: _sameDay(DateTime(month.year, month.month, d), today),
           isSelected:
@@ -105,6 +112,7 @@ class _DayCell extends StatelessWidget {
     required this.day,
     required this.mark,
     required this.open,
+    this.late = false,
     required this.isToday,
     required this.isSelected,
     required this.onTap,
@@ -115,6 +123,9 @@ class _DayCell extends StatelessWidget {
 
   /// Punched in with no punch out yet.
   final bool open;
+
+  /// Came in late or left early: a small dot in the corner.
+  final bool late;
   final bool isToday;
   final bool isSelected;
   final VoidCallback onTap;
@@ -123,39 +134,70 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colours = context.shopColors;
+    final look = context.look;
     final faint =
         mark == DayMark.off ||
         mark == DayMark.outside ||
         mark == DayMark.upcoming;
+    // One family of looks (owner, 22 Dec 2026): the picked day is filled
+    // soft green, today has a green ring, a day off is shaded grey.
     return Padding(
       padding: const EdgeInsets.all(2),
       child: Material(
-        color: isSelected ? colours.infoSoft : Colors.transparent,
+        color: isSelected
+            ? look.soft
+            : mark == DayMark.off
+            ? look.track
+            : Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: isToday
-              ? BorderSide(color: theme.colorScheme.primary, width: 1.5)
+          side: isSelected
+              ? BorderSide(color: look.brand, width: 1.5)
+              : isToday
+              ? BorderSide(color: look.brand.withValues(alpha: 0.55))
               : BorderSide.none,
         ),
         child: InkWell(
           key: Key('cal-day-${day.day}'),
           borderRadius: BorderRadius.circular(10),
           onTap: onTap,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Stack(
             children: [
-              Text(
-                '${day.day}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: faint ? AppTheme.textSecondary : null,
-                  fontWeight: isToday ? FontWeight.w800 : null,
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${day.day}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: faint ? AppTheme.textSecondary : look.ink,
+                        fontWeight: isToday || isSelected
+                            ? FontWeight.w800
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    SizedBox(
+                      height: 20,
+                      child: _markIcon(context, colours),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 2),
-              SizedBox(
-                height: 20,
-                child: _markIcon(context, colours),
-              ),
+              if (late)
+                Positioned(
+                  top: 5,
+                  right: 6,
+                  child: Container(
+                    key: Key('cal-late-${day.day}'),
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: colours.wait,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -166,8 +208,10 @@ class _DayCell extends StatelessWidget {
   Widget _markIcon(BuildContext context, ShopColors colours) {
     final l10n = context.l10n;
     return switch (mark) {
+      // A day with no punch out has its own mark (a clock), not a tick in
+      // another colour: it is not settled yet.
       DayMark.present => Icon(
-        SolarIconsBold.checkCircle,
+        open ? SolarIconsOutline.clockCircle : SolarIconsBold.checkCircle,
         key: Key('cal-mark-present-${day.day}'),
         size: 18,
         color: open ? colours.wait : colours.good,
@@ -201,7 +245,8 @@ class _DayCell extends StatelessWidget {
   }
 }
 
-/// What the marks mean, in words, under the calendar.
+/// What the marks mean, in words, under the calendar: every mark the
+/// calendar uses (owner, 22 Dec 2026: the orange days were not in it).
 class _Legend extends StatelessWidget {
   const _Legend();
 
@@ -209,11 +254,13 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colours = context.shopColors;
+    final look = context.look;
     final style = Theme.of(context).textTheme.bodySmall;
-    Widget item(Widget icon, String label) => Row(
+    Widget item(Widget icon, String label, String key) => Row(
+      key: Key('legend-$key'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        icon,
+        SizedBox(width: 16, child: Center(child: icon)),
         const SizedBox(width: 4),
         Text(label, style: style),
       ],
@@ -221,43 +268,79 @@ class _Legend extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              item(
-                Icon(
-                  SolarIconsBold.checkCircle,
-                  size: 16,
-                  color: colours.good,
-                ),
-                l10n.attPresent,
+        Divider(height: 1, color: look.line),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          children: [
+            item(
+              Icon(SolarIconsBold.checkCircle, size: 16, color: colours.good),
+              l10n.attPresent,
+              'present',
+            ),
+            item(
+              Icon(
+                SolarIconsOutline.checkCircle,
+                size: 16,
+                color: colours.good,
               ),
-              const SizedBox(width: 14),
-              item(
-                Icon(
-                  SolarIconsOutline.closeCircle,
-                  size: 16,
-                  color: colours.stop,
+              l10n.attHalfDay,
+              'half',
+            ),
+            item(
+              Icon(SolarIconsOutline.clockCircle, size: 16, color: colours.wait),
+              l10n.attLegendOpen,
+              'open',
+            ),
+            item(
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: colours.wait,
+                  shape: BoxShape.circle,
                 ),
-                l10n.attAbsent,
               ),
-              const SizedBox(width: 14),
-              item(
-                Container(
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppTheme.textSecondary),
-                    borderRadius: BorderRadius.circular(7),
-                  ),
+              l10n.attLegendLate,
+              'late',
+            ),
+            item(
+              Icon(
+                SolarIconsOutline.closeCircle,
+                size: 16,
+                color: colours.stop,
+              ),
+              l10n.attAbsent,
+              'absent',
+            ),
+            item(
+              Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppTheme.textSecondary),
+                  borderRadius: BorderRadius.circular(7),
                 ),
-                l10n.attLeave,
               ),
-            ],
-          ),
+              l10n.attLeave,
+              'leave',
+            ),
+            item(
+              Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: look.track,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              l10n.attWeeklyOff,
+              'off',
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(l10n.attTapDay, style: style),
       ],
     );

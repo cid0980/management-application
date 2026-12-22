@@ -10811,4 +10811,29 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpNotSettled => 'अभी बाकी पैसा, किसी भी तारीख का: ग्राहकों से लेना, बेचने वालों और सप्लायर को देना, आपके पास रखे एडवांस और वॉलेट क्रेडिट। जिन खर्चों के भुगतान का रिकॉर्ड नहीं है, वे जाँचने के लिए दिखाए गए हैं।';
+
+  @override
+  String attInNowOf(int inNow, int total) {
+    return '$total में से $inNow अभी अंदर';
+  }
+
+  @override
+  String attPayDueMonth(String amount) {
+    return 'इस महीने देय वेतन $amount';
+  }
+
+  @override
+  String get attRowDue => 'देय';
+
+  @override
+  String get attRowPaid => 'दे दिया';
+
+  @override
+  String get attLegendOpen => 'आउट पंच नहीं';
+
+  @override
+  String get attLegendLate => 'देर या जल्दी गए';
+
+  @override
+  String get attLateEarlyMin => 'देरी और जल्दी जाना';
 }
