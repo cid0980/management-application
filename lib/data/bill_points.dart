@@ -29,6 +29,8 @@ Future<num> givePoints({
       amount: reward,
       reason: '$kPointsReason ${done.invoiceNumber}',
       reference: done.id,
+      // Once a bill, whoever asks: the counter, or a bill that waited (B-12).
+      onceKey: walletPointsKey(done.id),
       at: DateTime.now(),
     ),
   );

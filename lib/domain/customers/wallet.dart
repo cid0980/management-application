@@ -43,6 +43,7 @@ class WalletMove {
     this.reference,
     this.at,
     this.by,
+    this.onceKey,
   });
 
   final WalletMoveKind kind;
@@ -60,6 +61,13 @@ class WalletMove {
 
   final DateTime? at;
   final String? by;
+
+  /// A move a bill makes ONCE (its wallet payment, its points, its refund):
+  /// the name of its line in the history, made from the bill. Asked again
+  /// after a lost answer or by another phone, the line is found and only the
+  /// difference moves (B-5, B-9, B-12). Null: every move is its own line.
+  /// Not written on the record.
+  final String? onceKey;
 
   /// What this move does to a balance.
   num get signed => kind == WalletMoveKind.credit ? amount : -amount;
@@ -172,6 +180,21 @@ WalletMoveResult applyMove(num balance, WalletMove move) {
   return WalletMoveResult.allowed(next);
 }
 
+/// [move] made again over [previous], the line it wrote the first time: the
+/// balance as if only the new one had been made. The same amount twice
+/// changes nothing; an amount of 0 takes the first one back.
+WalletMoveResult applyOnce(num balance, WalletMove? previous, WalletMove move) {
+  if (previous == null) return applyMove(balance, move);
+  final before = roundMoney(balance - previous.signed);
+  if (move.amount == 0) return WalletMoveResult.allowed(before);
+  // The same as last time: done already, whatever the balance is now.
+  if (previous.signed == move.signed) return WalletMoveResult.allowed(balance);
+  final result = applyMove(before, move);
+  return result.allowed
+      ? result
+      : WalletMoveResult.refused(result.refusal!, balance);
+}
+
 /// The balance the history adds up to.
 ///
 /// Used to check the stored balance rather than to replace it: the stored
@@ -204,3 +227,10 @@ num pointsIn(Iterable<WalletMove> moves, String saleId) => moves
           m.reason.startsWith(kPointsReason),
     )
     .fold<num>(0, (t, m) => t + m.amount);
+
+/// The names of the wallet lines a bill writes once each
+/// ([WalletMove.onceKey]).
+String walletPaidKey(String saleId) => 'paid_$saleId';
+String walletPointsKey(String saleId) => 'points_$saleId';
+String walletRefundKey(String saleId) => 'refund_$saleId';
+String walletPointsBackKey(String saleId) => 'pointsback_$saleId';

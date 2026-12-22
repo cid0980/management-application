@@ -27,6 +27,7 @@ import '../../../data/customer_repository.dart';
 import '../../widgets/customer_picker.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/shop_ui.dart';
+import '../../../data/offline_write.dart' show NeedsInternet;
 import '../../../data/sales_repository.dart';
 import '../../../data/shop_repository.dart';
 import '../../../app/auth_state.dart';
@@ -865,10 +866,16 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 
   Sale _withId(Sale sale) => sale.id != 'new'
       ? sale
-      : Sale.fromMap('s-${DateTime.now().millisecondsSinceEpoch}', {
+      : Sale.fromMap(_newId, {
           ...sale.toMap(),
-          'createdAt': DateTime.now().toIso8601String(),
+          'createdAt': _newAt.toIso8601String(),
         });
+
+  /// A new bill's id: one for as long as the form is open, so pressing
+  /// Complete again after a failed try is the same bill, not a second one
+  /// that takes the stock and the wallet money again (B-5).
+  final DateTime _newAt = DateTime.now();
+  late final String _newId = 's-${_newAt.millisecondsSinceEpoch}';
 
   /// Saved as a draft. Deliberately moves nothing: the shelf is left exactly
   /// as it was, so an abandoned bill costs the shop nothing.
@@ -974,13 +981,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     var queued = false;
     final outcome = await guardSave<SaleCompletion?>(context, () async {
       try {
-        return await repo
-            .completeSale(sale)
-            .timeout(const Duration(seconds: 15));
+        // Waited for to its end (it gives up by itself when the server
+        // cannot be reached). Cut off after 15 seconds it went on behind the
+        // draft saved here, and one bill could be made twice (B-5).
+        return await repo.completeSale(sale);
       } on FirebaseException catch (e) {
         if (e.code != 'unavailable' && e.code != 'deadline-exceeded') rethrow;
-      } on TimeoutException {
-        // Still trying; treated as offline.
+      } on NeedsInternet {
+        // The same, said by a step that waits for internet.
       }
       queued = true;
       return null;

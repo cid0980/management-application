@@ -68,6 +68,9 @@ class InMemoryCustomerStore extends ChangeNotifier
 
   late List<Customer> _customers;
   final Map<String, List<WalletMove>> _history = {};
+
+  /// The lines written under a name of their own (WalletMove.onceKey).
+  final Map<String, WalletMove> _once = {};
   bool _loading = false;
   String? _error;
 
@@ -144,8 +147,14 @@ class InMemoryCustomerStore extends ChangeNotifier
 
     // Read, check, write. In Firestore this is the body of a transaction; the
     // decision itself is the same function either way.
-    final result = applyMove(customer.walletBalance, move);
+    final key = move.onceKey == null ? null : '$id/${move.onceKey}';
+    final previous = key == null ? null : _once[key];
+    if (previous == null && move.amount == 0 && key != null) {
+      return WalletMoveResult.allowed(customer.walletBalance);
+    }
+    final result = applyOnce(customer.walletBalance, previous, move);
     if (!result.allowed) return result;
+    if (previous != null && previous.signed == move.signed) return result;
 
     final index = _customers.indexWhere((c) => c.id == id);
     _customers[index] = customer.copyWith(
@@ -153,20 +162,22 @@ class InMemoryCustomerStore extends ChangeNotifier
       // Every move stamps this. It is how the other till learns.
       updatedAt: DateTime.now(),
     );
-    (_history[id] ??= []).add(
-      WalletMove(
-        kind: move.kind,
-        amount: move.amount,
-        reason: move.reason,
-        reference: move.reference,
-        at: move.at ?? DateTime.now(),
-        // Who did it, on every line (report 2 #13): a bill moving points
-        // names nobody, so whoever is signed in did it.
-        by: (move.by ?? '').isNotEmpty
-            ? move.by
-            : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
-      ),
+    final line = WalletMove(
+      kind: move.kind,
+      amount: move.amount,
+      reason: move.reason,
+      reference: move.reference,
+      at: move.at ?? DateTime.now(),
+      // Who did it, on every line (report 2 #13): a bill moving points
+      // names nobody, so whoever is signed in did it.
+      by: (move.by ?? '').isNotEmpty
+          ? move.by
+          : (HistoryActor.name.isEmpty ? null : HistoryActor.name),
     );
+    (_history[id] ??= [])
+      ..remove(previous)
+      ..add(line);
+    if (key != null) _once[key] = line;
     notifyListeners();
     return result;
   }

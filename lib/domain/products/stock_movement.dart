@@ -77,6 +77,7 @@ class StockMovement {
     this.reference,
     this.at,
     this.by,
+    this.once = false,
   });
 
   final StockMoveKind kind;
@@ -92,6 +93,18 @@ class StockMovement {
 
   final DateTime? at;
   final String? by;
+
+  /// A move [reference] makes once: a cancelled bill's stock coming back.
+  /// Not written on the record. (A sale is always once.)
+  final bool once;
+
+  /// The name of its history line when it is made once, else null: found
+  /// there again, nothing moves a second time.
+  String? get onceKey {
+    final of = reference ?? '';
+    if (of.isEmpty || !(once || kind == StockMoveKind.sold)) return null;
+    return '${kind.name}_$of';
+  }
 
   int get signed => stockMoveSign(kind) * quantity;
 

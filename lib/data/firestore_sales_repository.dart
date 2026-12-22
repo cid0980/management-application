@@ -200,7 +200,10 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
 
   @override
   Future<Sale> saveDraft(Sale sale) async {
-    final existing = await _stored(sale.id);
+    final existing = await _known(sale.id);
+    // Finished already, here or on another phone: a draft of it saved late
+    // must not undo that (B-5).
+    if (existing != null && existing.completed) return existing;
     final stored = sale.copyWith(
       customerPhone: normalizePhone(sale.customerPhone),
       // A draft moves nothing, so it cannot be saved as completed.
@@ -215,6 +218,10 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     await _write(stored, isNew: existing == null);
     return stored;
   }
+
+  /// Bills whose wallet part was taken, and from whom, until they are
+  /// complete: a bill changed after a failed try gives it back.
+  final Map<String, String> _walletTaken = {};
 
   @override
   Future<SaleCompletion> completeSale(Sale sale) async {
@@ -246,7 +253,9 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
                 'the record is gone',
               ),
             );
-          } else if (!device.isSellable) {
+          } else if (!device.isSellable &&
+              // Marked sold by this very bill, which then stopped half way.
+              !(device.isSold && device.saleId == sale.id)) {
             unavailable.add(
               UnavailableLine(
                 line,
@@ -266,7 +275,8 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
           if (product == null) {
             unavailable.add(UnavailableLine(line, 'the product is gone'));
           } else if (product.stockCount <
-              (wanted[line.recordId ?? ''] ?? line.effectiveQuantity)) {
+                  (wanted[line.recordId ?? ''] ?? line.effectiveQuantity) &&
+              !await products.soldOn(product.id, sale.id)) {
             // The whole bill's quantity of it, every line together.
             unavailable.add(
               UnavailableLine(
@@ -286,6 +296,24 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     }
 
     // 2. The wallet, which can also refuse. Still nothing written to the sale.
+    // Taken once for a bill, whatever happens after: tried again, only a
+    // changed amount moves. A try that took it from somebody else, or a bill
+    // that no longer uses it, gives it back first.
+    final tookFrom = _walletTaken[sale.id];
+    if (tookFrom != null &&
+        (tookFrom != sale.customerId || sale.walletUsed <= 0)) {
+      await customers.moveWallet(
+        tookFrom,
+        WalletMove(
+          kind: WalletMoveKind.debit,
+          amount: 0,
+          reason: 'Not used on this bill',
+          reference: sale.id,
+          onceKey: walletPaidKey(sale.id),
+        ),
+      );
+      _walletTaken.remove(sale.id);
+    }
     if (sale.walletUsed > 0) {
       final customerId = sale.customerId;
       if (customerId == null) {
@@ -300,11 +328,13 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
           amount: sale.walletUsed,
           reason: 'Against this bill',
           reference: sale.id,
+          onceKey: walletPaidKey(sale.id),
         ),
       );
       if (!result.allowed) {
         return SaleCompletion.walletRefused(result.refusalMessage!);
       }
+      _walletTaken[sale.id] = customerId;
     }
 
     // 3. Mark the handsets sold at the price they went out at, and take the
@@ -343,8 +373,9 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
       completedAt: now,
       updatedAt: now,
     );
-    await _write(completed, isNew: existing == null);
-    return SaleCompletion.done(completed);
+    final done = await _finish(completed);
+    _walletTaken.remove(sale.id);
+    return SaleCompletion.done(done);
   }
 
   @override
@@ -465,25 +496,28 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     // them — an ordinary save cannot, because `statusForSave` leaves a sold
     // device sold, which is the whole point of it. Product quantities go back
     // as a `returned` movement, so the history says why the count moved.
+    // Each once for this bill: a cancel that stopped half way is pressed
+    // again, and what already went back stays back (B-9).
     for (final line in sale.stockLines) {
-      switch (line.source) {
-        case LineSource.secondHand:
-          if (stock.byId(line.recordId ?? '') == null) continue;
-          await stock.returnToStock(
-            line.recordId!,
-            reason: 'bill ${sale.invoiceNumber} cancelled',
-          );
-        case LineSource.product:
-          if (products.byId(line.recordId ?? '') == null) continue;
-          await products.returnStock(
-            line.recordId!,
-            quantity: line.effectiveQuantity,
-            reason: 'Bill ${sale.invoiceNumber} cancelled',
-            reference: sale.id,
-          );
-        case LineSource.manual:
-          break;
-      }
+      if (line.source != LineSource.secondHand) continue;
+      final device = stock.byId(line.recordId ?? '');
+      if (device == null) continue;
+      // Sold again on another bill since: that sale stands.
+      if (device.saleId.isNotEmpty && device.saleId != sale.id) continue;
+      await stock.returnToStock(
+        line.recordId!,
+        reason: 'bill ${sale.invoiceNumber} cancelled',
+      );
+    }
+    for (final e in productQuantities(sale).entries) {
+      if (products.byId(e.key) == null) continue;
+      await products.returnStock(
+        e.key,
+        quantity: e.value,
+        reason: 'Bill ${sale.invoiceNumber} cancelled',
+        reference: sale.id,
+        once: true,
+      );
     }
 
     // The wallet part goes back on the wallet, always; the counter part
@@ -503,6 +537,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
             amount: toWallet,
             reason: 'Bill ${sale.invoiceNumber} cancelled',
             reference: sale.id,
+            onceKey: walletRefundKey(sale.id),
             at: now,
           ),
         );
@@ -525,6 +560,7 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
             amount: earned,
             reason: 'Points taken back: bill ${sale.invoiceNumber} cancelled',
             reference: sale.id,
+            onceKey: walletPointsBackKey(sale.id),
             at: now,
           ),
         );
@@ -574,6 +610,41 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
     notes,
     if (reason.trim().isNotEmpty) 'Cancelled: ${reason.trim()}',
   ].where((p) => p.isNotEmpty).join('\n');
+
+  /// Writes [bill] as completed, unless another phone (or an earlier try whose
+  /// answer was lost) completed it first: then that one stands, with its own
+  /// number, and it is what comes back (B-5).
+  Future<Sale> _finish(Sale bill) {
+    final ref = scope.sales.doc(bill.id);
+    return scope.firestore.runTransaction<Sale>((transaction) async {
+      final snapshot = await transaction.get(ref);
+      final data = snapshot.data();
+      if (snapshot.exists && data != null) {
+        final stored = Sale.fromMap(bill.id, data);
+        if (stored.completed) return stored;
+        final map = bill.toMap();
+        transaction.set(ref, map, SetOptions(mergeFields: map.keys.toList()));
+      } else {
+        transaction.set(ref, bill.toMap());
+      }
+      return bill;
+    });
+  }
+
+  /// The bill as this phone can know it: from the server, or without
+  /// internet from its own copy. A bill never saved before is in neither
+  /// (B-19).
+  Future<Sale?> _known(String id) async {
+    if (!ShopOnline.isOffline) {
+      try {
+        return await _stored(id);
+      } catch (e) {
+        if (!isOfflineError(e)) rethrow;
+      }
+    }
+    final data = await cachedData(scope.sales.doc(id));
+    return data == null ? null : Sale.fromMap(id, data);
+  }
 
   /// The bill as Firestore holds it, not as this device last saw it.
   Future<Sale?> _stored(String id) async {

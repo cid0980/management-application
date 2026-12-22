@@ -35,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/common/phone.dart';
 import '../domain/customers/customer.dart';
+import '../domain/common/money.dart';
 import '../domain/customers/wallet.dart';
 import 'customer_repository.dart';
 import 'firestore_errors.dart';
@@ -250,7 +251,7 @@ class FirestoreCustomerStore extends ChangeNotifier
   @override
   Future<WalletMoveResult> moveWallet(String id, WalletMove move) async {
     final ref = scope.customers.doc(id);
-    final moveRef = scope.walletMoves(id).doc();
+    final moveRef = scope.walletMoves(id).doc(move.onceKey);
 
     return onlineOrOffline(
       online: () => _moveWalletOnline(id, ref, moveRef, move),
@@ -270,8 +271,14 @@ class FirestoreCustomerStore extends ChangeNotifier
     final data = await cachedData(ref);
     if (data == null) throw const NeedsInternet(kErrNoInternet);
     final customer = Customer.fromMap(id, data);
-    final result = applyMove(customer.walletBalance, move);
+    final was = move.onceKey == null ? null : await cachedData(moveRef);
+    final previous = was == null ? null : WalletMove.fromMap(was);
+    if (previous == null && move.amount == 0) {
+      return WalletMoveResult.allowed(customer.walletBalance);
+    }
+    final result = applyOnce(customer.walletBalance, previous, move);
     if (!result.allowed) return result;
+    if (previous != null && previous.signed == move.signed) return result;
     if (move.kind == WalletMoveKind.debit) {
       return WalletMoveResult.refused(
         WalletRefusal.needsInternet,
@@ -280,7 +287,9 @@ class FirestoreCustomerStore extends ChangeNotifier
     }
     final batch = scope.firestore.batch()
       ..update(ref, {
-        'walletBalance': FieldValue.increment(move.amount),
+        'walletBalance': FieldValue.increment(
+          roundMoney(result.newBalance - customer.walletBalance),
+        ),
         'updatedAt': DateTime.now().toIso8601String(),
       })
       ..set(moveRef, _stamped(move).toMap());
@@ -316,10 +325,19 @@ class FirestoreCustomerStore extends ChangeNotifier
       final customer = Customer.fromMap(id, snapshot.data()!);
       // The decision is the same function the in-memory store runs. Only the
       // read and the write around it differ.
-      final result = applyMove(customer.walletBalance, move);
+      final was = move.onceKey == null
+          ? null
+          : (await transaction.get(moveRef)).data();
+      final previous = was == null ? null : WalletMove.fromMap(was);
+      if (previous == null && move.amount == 0 && move.onceKey != null) {
+        return WalletMoveResult.allowed(customer.walletBalance);
+      }
+      final result = applyOnce(customer.walletBalance, previous, move);
       // A refusal leaves the balance exactly as it was — and writes no history
       // line, because nothing happened.
       if (!result.allowed) return result;
+      // Made before, by this phone or another: nothing moves again.
+      if (previous != null && previous.signed == move.signed) return result;
 
       final stamped = _stamped(move);
 

@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../domain/sales/sale.dart';
 import 'bill_points.dart';
 import 'customer_repository.dart';
+import 'offline_write.dart';
 import 'sales_repository.dart';
 import 'settings_repository.dart';
 
@@ -57,9 +60,13 @@ class PendingBillCompleter {
           outcome = await sales.completeSale(
             sale.copyWith(pendingCompletion: false),
           );
-        } catch (_) {
+        } catch (e) {
           // Still cannot reach the server: try again on the next change.
-          return;
+          if (isOfflineError(e) || e is NeedsInternet) return;
+          // Something wrong with this one bill: it goes on waiting, and the
+          // ones behind it are not held up (B-12).
+          debugPrint('Waiting bill ${sale.id} not completed: $e');
+          continue;
         }
         final done = outcome.sale;
         final book = customers;

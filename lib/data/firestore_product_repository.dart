@@ -148,6 +148,10 @@ class FirestoreProductStore extends ChangeNotifier
       _transactMove(id, (_) => movement);
 
   @override
+  Future<bool> soldOn(String id, String saleId) async =>
+      (await scope.stockMovements(id).doc('sold_$saleId').get()).exists;
+
+  @override
   Future<StockMoveResult> sell(
     String id, {
     required int quantity,
@@ -168,6 +172,7 @@ class FirestoreProductStore extends ChangeNotifier
     required int quantity,
     required String reason,
     String? reference,
+    bool once = false,
   }) => move(
     id,
     StockMovement(
@@ -175,6 +180,7 @@ class FirestoreProductStore extends ChangeNotifier
       quantity: quantity,
       reason: reason,
       reference: reference,
+      once: once,
     ),
   );
 
@@ -292,6 +298,10 @@ class FirestoreProductStore extends ChangeNotifier
         if (movement.kind == StockMoveKind.sold) {
           throw const NeedsInternet(kNeedsInternetSale);
         }
+        final line = scope.stockMovements(id).doc(movement.onceKey);
+        if (movement.onceKey != null && await cachedData(line) != null) {
+          return StockMoveResult.allowed(product.stockCount);
+        }
         final result = applyStockMove(product.stockCount, movement);
         if (!result.allowed) return result;
         // The change, not the count: stock moved on another phone meanwhile
@@ -303,7 +313,7 @@ class FirestoreProductStore extends ChangeNotifier
             ),
             'updatedAt': DateTime.now().toIso8601String(),
           })
-          ..set(scope.stockMovements(id).doc(), _stamped(movement).toMap());
+          ..set(line, _stamped(movement).toMap());
         await localWrite(batch.commit());
         return result;
       },
@@ -342,10 +352,9 @@ class FirestoreProductStore extends ChangeNotifier
       // nothing: the stock would otherwise come off twice (backend hunt,
       // after fix prompt 113).
       DocumentReference<Map<String, dynamic>>? saleLine;
-      if (movement != null &&
-          movement.kind == StockMoveKind.sold &&
-          (movement.reference ?? '').isNotEmpty) {
-        saleLine = scope.stockMovements(id).doc('sold_${movement.reference}');
+      final key = movement?.onceKey;
+      if (key != null) {
+        saleLine = scope.stockMovements(id).doc(key);
         if ((await transaction.get(saleLine)).exists) {
           return StockMoveResult.allowed(product.stockCount);
         }

@@ -57,13 +57,19 @@ abstract class ProductRepository extends ChangeNotifier {
     required String saleId,
   });
 
+  /// Whether bill [saleId] has already taken its pieces of this product: a
+  /// bill that stopped half way is completed again without being told the
+  /// shelf is short of what it took itself.
+  Future<bool> soldOn(String id, String saleId);
+
   /// Put [quantity] back, because a bill was cancelled or a customer returned
-  /// something.
+  /// something. [once]: [reference] does it one time only (a cancelled bill).
   Future<StockMoveResult> returnStock(
     String id, {
     required int quantity,
     required String reason,
     String? reference,
+    bool once = false,
   });
 
   /// Correct the count to what was actually counted on the shelf.
@@ -173,19 +179,18 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
 
     // A bill takes its stock off ONCE: asked again for the same bill (a second
     // till, a retry), nothing moves a second time.
-    if (movement.kind == StockMoveKind.sold &&
-        (movement.reference ?? '').isNotEmpty &&
-        (_history[id] ?? const <StockMovement>[]).any(
-          (m) =>
-              m.kind == StockMoveKind.sold && m.reference == movement.reference,
-        )) {
+    final key = movement.onceKey;
+    if (key != null && !_once.add('$id/$key')) {
       return StockMoveResult.allowed(product.stockCount);
     }
 
     // Read, check, write. In Firestore this is the body of a transaction; the
     // decision itself is the same function either way.
     final result = applyStockMove(product.stockCount, movement);
-    if (!result.allowed) return result;
+    if (!result.allowed) {
+      if (key != null) _once.remove('$id/$key');
+      return result;
+    }
 
     final index = _products.indexWhere((p) => p.id == id);
     _products[index] = product.copyWith(
@@ -212,6 +217,13 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
     return result;
   }
 
+  /// The moves made once, by product and line name.
+  final Set<String> _once = {};
+
+  @override
+  Future<bool> soldOn(String id, String saleId) async =>
+      _once.contains('$id/sold_$saleId');
+
   @override
   Future<StockMoveResult> sell(
     String id, {
@@ -233,6 +245,7 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
     required int quantity,
     required String reason,
     String? reference,
+    bool once = false,
   }) => move(
     id,
     StockMovement(
@@ -240,6 +253,7 @@ class InMemoryProductStore extends ChangeNotifier implements ProductRepository {
       quantity: quantity,
       reason: reason,
       reference: reference,
+      once: once,
     ),
   );
 
