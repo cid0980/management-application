@@ -228,9 +228,9 @@ class _RateScreenState extends State<RateScreen> {
                           style: theme.textTheme.titleSmall,
                         ),
                         const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                        // One row that slides sideways, like every row of
+                        // choices in the app (owner's condition).
+                        _SideRow(
                           children: [
                             for (final r in reasonsFor(stars))
                               FilterChip(
@@ -328,15 +328,36 @@ class _YesNo extends StatelessWidget {
         children: [
           Text(question, style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
+          _SideRow(
             children: [chip(true, l10n.rateYes), chip(false, l10n.rateNo)],
           ),
         ],
       ),
     );
   }
+}
+
+/// Chips in one row that slides sideways, 8 apart.
+class _SideRow extends StatelessWidget {
+  const _SideRow({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (var i = 0; i < children.length; i++)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              end: i == children.length - 1 ? 0 : 8,
+            ),
+            child: children[i],
+          ),
+      ],
+    ),
+  );
 }
 
 /// A yes/no question in the phone's language.
