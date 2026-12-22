@@ -8,6 +8,8 @@
 /// shop, which is a different ledger.
 library;
 
+import '../common/money.dart';
+
 const List<String> kFinanceProviders = [
   'Bajaj Finance',
   'IDFC Finance',
@@ -54,6 +56,6 @@ num balanceDueFor({
   required String? method,
 }) {
   if (isFinanceMethod(method)) return 0;
-  final due = total - paid;
+  final due = roundMoney(total - paid);
   return due > 0 ? due : 0;
 }

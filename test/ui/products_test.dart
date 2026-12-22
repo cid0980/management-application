@@ -7,6 +7,8 @@ import '../chips.dart';
 import '../more.dart';
 
 import 'package:provider/provider.dart';
+import 'package:fm_shop/ui/screens/products/product_form_sheet.dart';
+import 'package:fm_shop/domain/settings/shop_settings.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/data/settings_repository.dart';
@@ -325,6 +327,37 @@ void main() {
       },
     );
 
+    testWidgets('editing a product and picking its supplier fill their number '
+        '(B-1)', (tester) async {
+      final product = _p('p-1').copyWith(supplier: 'Chennai Traders');
+      await pumpProducts(tester, const SizedBox(), seed: [product]);
+      final context = tester.element(find.byType(SizedBox).first);
+      final settings = context.read<SettingsRepository>();
+      await settings.addOption(OptionKind.suppliers, 'Chennai Traders');
+      await settings.addOption(OptionKind.suppliers, 'Salem Mobiles');
+      await settings.setSupplierPhone('Chennai Traders', '9876543210');
+      await settings.setSupplierPhone('Salem Mobiles', '9123456780');
+      if (!context.mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(body: ProductForm(existing: product)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      String phone() => tester
+          .widget<TextField>(find.byKey(const Key('product-supplierPhone')))
+          .controller!
+          .text;
+      expect(phone(), '9876543210');
+      final chip = find.text('Salem Mobiles');
+      await tester.ensureVisible(chip.first);
+      await tester.tap(chip.first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(phone(), '9123456780');
+    });
+
     testWidgets('a supplier\'s number is asked once and kept with the '
         'supplier; a number WhatsApp would refuse is said', (tester) async {
       final h = await openForm(tester);
@@ -398,6 +431,25 @@ void main() {
   });
 
   group('stock changes from the detail page, with a reason', () {
+    testWidgets('a product with a supplier: Receive opens with their name in '
+        'the reason (B-2)', (tester) async {
+      await pumpProducts(
+        tester,
+        const ProductDetailScreen(id: 'p-1'),
+        seed: [_p('p-1').copyWith(supplier: 'Chennai Traders')],
+      );
+      await tester.tap(find.byKey(const Key('product-receive')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('move-reason')))
+            .controller!
+            .text,
+        'Received from Chennai Traders',
+      );
+    });
+
     testWidgets('a delivery goes on the shelf and into the history', (
       tester,
     ) async {

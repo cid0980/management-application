@@ -314,8 +314,10 @@ class ProductDetailScreen extends StatelessWidget {
                           onTap:
                               move.kind == StockMoveKind.sold &&
                                   (move.reference ?? '').isNotEmpty
-                              ? () =>
-                                    openPage(context, '/sales/${move.reference}')
+                              ? () => openPage(
+                                  context,
+                                  '/sales/${move.reference}',
+                                )
                               : null,
                           leading: Icon(
                             move.signed > 0
@@ -699,14 +701,19 @@ class _MovementDialogState extends State<_MovementDialog> {
     }
   }
 
+  bool _opened = false;
+
   /// The stock rules' answer, said in the sheet with what was typed kept
   /// (FM #52), against the field it is about.
   String? _quantityError;
   String? _reasonError;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_opened) return;
+    _opened = true;
+    // Here, not in initState: the words are not there yet then (B-2).
     // A delivery of this product is most likely from its supplier: said in
     // the reason already, and changed by picking another below.
     if (widget.kind == StockMoveKind.received &&

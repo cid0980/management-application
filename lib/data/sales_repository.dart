@@ -455,11 +455,11 @@ class InMemorySalesStore extends ChangeNotifier implements SalesRepository {
     final now = DateTime.now();
     _put(
       sale.copyWith(
-        amountPaid: sale.total - check.remaining,
+        amountPaid: roundMoney(sale.total - check.remaining),
         collections: [
           ...sale.collections,
           Collection.taken(
-            amount: sale.balanceDue - check.remaining,
+            amount: roundMoney(sale.balanceDue - check.remaining),
             method: method,
             at: now,
             cardKind: cardKind,

@@ -27,6 +27,19 @@ Sale _s(
 );
 
 void main() {
+  // B-13: 100.3 - 50.1 is 50.199999999999996 to a computer.
+  test('paise: the exact balance is taken, and nothing is left', () {
+    final bill = _s('p', total: 100.30, paid: 50.10);
+    expect(bill.balanceDue, 50.2);
+    final check = canCollect(bill, 50.20, isAdmin: true);
+    expect(check.isAllowed, isTrue);
+    expect(check.remaining, 0);
+    final other = _s('q', total: 30.30, paid: 10.10);
+    final paid = other.copyWith(amountPaid: other.amountPaid + 20.20);
+    expect(paid.balanceDue, 0);
+    expect(unpaidSales([paid]), isEmpty);
+  });
+
   group('a financed sale is never in Due Payments', () {
     test('however little was paid at the counter', () {
       // Customers were rung and chased for money they did not owe, over a

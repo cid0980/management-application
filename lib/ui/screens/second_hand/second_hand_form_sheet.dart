@@ -3789,7 +3789,12 @@ class _PurchaseFormState extends State<PurchaseForm>
     },
     brand: () => _c['brand']!.text,
     model: () => _c['model']!.text,
-    shopBrands: () => _brands.values,
+    // Read, not watched: asked after a scan, not while drawing (B-3).
+    shopBrands: () => context
+        .read<SettingsRepository>()
+        .settings
+        .list(OptionKind.brands)
+        .values,
   );
 
   void _pick(String key, String value) {

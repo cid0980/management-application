@@ -378,13 +378,13 @@ class FirestoreSalesStore extends ChangeNotifier implements SalesRepository {
 
       final now = DateTime.now();
       final collected = Collection.taken(
-        amount: sale.balanceDue - check.remaining,
+        amount: roundMoney(sale.balanceDue - check.remaining),
         method: method,
         at: now,
         cardKind: cardKind,
         cardChargePct: cardChargePct,
       );
-      final paid = sale.total - check.remaining;
+      final paid = roundMoney(sale.total - check.remaining);
       return (
         check,
         <String, Object?>{

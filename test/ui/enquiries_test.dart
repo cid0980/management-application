@@ -278,6 +278,32 @@ void main() {
       );
     });
 
+    testWidgets('a draft keeps a follow-up that was cleared (B-24)', (
+      tester,
+    ) async {
+      await pumpEnquiries(tester, const EnquiryListScreen());
+      await tester.tap(find.text('Record'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('enquiry-question')),
+        'Asked about a charger',
+      );
+      final clear = find.byKey(const Key('enquiry-followup-clear'));
+      await tester.ensureVisible(clear);
+      await tester.tap(clear);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.byKey(const Key('enquiry-question'))))
+          .pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Record'));
+      await tester.pumpAndSettle();
+      expect(find.text('Asked about a charger'), findsOneWidget);
+      expect(
+        find.text('Not set — this will not come up again on its own'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a brand typed in is filed to the shop lists', (tester) async {
       final h = await pumpEnquiries(tester, const EnquiryListScreen());
       await tester.tap(find.text('Record'));

@@ -309,6 +309,18 @@ class TakingsChart extends StatefulWidget {
 class _TakingsChartState extends State<TakingsChart> {
   int? _picked;
 
+  @override
+  void didUpdateWidget(TakingsChart old) {
+    super.didUpdateWidget(old);
+    // Another period: the column picked was a day of the old one (B-4).
+    final was = old.days;
+    final now = widget.days;
+    if (was.length != now.length ||
+        (now.isNotEmpty && was.first.day != now.first.day)) {
+      _picked = null;
+    }
+  }
+
   /// Days, or weeks once there are too many days for a column each.
   List<DayTakings> get _bars {
     final days = widget.days;

@@ -208,6 +208,14 @@ class _EnquiryFormState extends State<EnquiryForm>
         if (c != null) c.text = (entry.value ?? '').toString();
       }
       _about = (draft.values['about'] ?? '').toString();
+      // A cleared date comes back cleared; a draft kept before these were in
+      // it keeps the form's own (B-24).
+      if (draft.values.containsKey('followUpAt')) {
+        _followUpAt = DateTime.tryParse('${draft.values['followUpAt']}');
+      }
+      if (draft.values.containsKey('handledByUid')) {
+        _handledByUid = '${draft.values['handledByUid']}';
+      }
       final more = draft.values['moreModels'];
       if (more is Iterable) {
         _moreModels
@@ -297,6 +305,8 @@ class _EnquiryFormState extends State<EnquiryForm>
       for (final e in _c.entries) e.key: e.value.text,
       'about': _about,
       'moreModels': _moreModels,
+      'followUpAt': _followUpAt?.toIso8601String() ?? '',
+      'handledByUid': _handledByUid,
     });
   }
 

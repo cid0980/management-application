@@ -13,6 +13,7 @@
 /// place, so the sale page, this list and Reports cannot disagree.
 library;
 
+import '../common/money.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
 import 'sale.dart';
 
@@ -148,5 +149,5 @@ CollectionCheck canCollect(Sale sale, Object? amount, {required bool isAdmin}) {
   if (value > owed) {
     return CollectionCheck.refused(CollectionRefusal.overpayment, owed);
   }
-  return CollectionCheck.allowed(owed - value);
+  return CollectionCheck.allowed(roundMoney(owed - value));
 }

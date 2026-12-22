@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../widgets/card_charge_picker.dart';
 import '../../widgets/card_charge_text.dart';
 import '../../widgets/cost_check.dart';
@@ -2302,8 +2304,17 @@ class _PartPickerState extends State<_PartPicker> {
               (_category.isEmpty || p.category.trim() == _category),
         )
         .toList();
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.7,
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
+    // Above the keyboard while typing, above the phone's own buttons when
+    // not: the last parts were behind them (B-25).
+    final below = keyboard > 0 ? keyboard : media.viewPadding.bottom;
+    return Container(
+      height: math.min(
+        media.size.height * 0.7 + keyboard,
+        media.size.height - media.viewPadding.top - 60,
+      ),
+      padding: EdgeInsets.only(bottom: below),
       child: Column(
         children: [
           Padding(

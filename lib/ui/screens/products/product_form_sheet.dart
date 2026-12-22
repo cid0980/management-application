@@ -140,7 +140,7 @@ class _ProductFormState extends State<ProductForm>
       _c['reorderQuantity']!.text = e.reorderQuantity == 0
           ? ''
           : '${e.reorderQuantity}';
-      _c['supplierPhone']!.text = _shopSettings.supplierPhone(e.supplier);
+      _c['supplierPhone']!.text = _phoneOf(e.supplier);
       _c['notes']!.text = e.notes;
       _category = e.category;
       _photos.addAll(e.photos.where(isShopPhoto));
@@ -447,7 +447,7 @@ class _ProductFormState extends State<ProductForm>
               onPicked: (v) {
                 _c['supplier']!.text = v;
                 // The number saved for them, so it is not typed twice.
-                _c['supplierPhone']!.text = _shopSettings.supplierPhone(v);
+                _c['supplierPhone']!.text = _phoneOf(v);
                 _recompute();
               },
             ),
@@ -585,6 +585,11 @@ class _ProductFormState extends State<ProductForm>
     _c[field]!.text = v;
     _recompute();
   }
+
+  /// The number saved for [supplier]. Read, not watched: asked while the form
+  /// opens and on a tap, where watching is refused (B-1).
+  String _phoneOf(String supplier) =>
+      context.read<SettingsRepository>().settings.supplierPhone(supplier);
 
   ShopSettings get _shopSettings =>
       context.watch<SettingsRepository>().settings;
