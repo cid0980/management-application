@@ -1,14 +1,22 @@
 import 'package:solar_icons/solar_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../widgets/rise_in.dart';
 import '../../../data/rating_repository.dart';
 import '../../../data/service_repository.dart';
+import '../../../data/settings_repository.dart';
+import '../../../domain/common/money.dart';
 import '../../../domain/common/search.dart';
 import '../../../domain/ratings/rating.dart';
+import '../../../domain/ratings/rating_rewards.dart';
 import '../../../domain/service/service_order.dart';
+import '../../../domain/settings/rating_reward_rates.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
+import 'rate_screen.dart' show ratingQuestionText, ratingReasonText;
+import 'reward_pay_sheet.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
@@ -23,6 +31,10 @@ import '../../widgets/shop_ui.dart';
 /// up here, when the list is shown, so the customer's page never carries a
 /// staff name and the rating record needs nothing new. A job outside the
 /// loaded list is fetched once, then kept for the session.
+///
+/// Under the stars (owner, 2026-12-22): what the optional questions said
+/// (yes in per cent) and the reasons tapped most, for everyone or for the
+/// technician picked; and each staff member's rating rewards with Pay.
 class RatingsScreen extends StatefulWidget {
   const RatingsScreen({super.key});
 
@@ -40,6 +52,22 @@ class _RatingsScreenState extends State<RatingsScreen> {
 
   /// Jobs already asked of the server, so each is fetched at most once.
   final _asked = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    // The owner's page: the payouts are theirs to read.
+    context.read<RatingRepository>().loadPayouts();
+  }
+
+  /// The rating reward amounts saved over time; none without settings.
+  List<RatingRewardRates> _rates(BuildContext context) {
+    try {
+      return context.watch<SettingsRepository>().settings.ratingRewards;
+    } on ProviderNotFoundException {
+      return const [];
+    }
+  }
 
   ServiceRepository? _jobs(BuildContext context) {
     try {
@@ -101,6 +129,16 @@ class _RatingsScreenState extends State<RatingsScreen> {
         ? l10n.ratingsNoTechnician
         : (g.name.isEmpty ? l10n.technician : g.name);
     final s = summarize(all);
+    final details = detailsOf(all);
+    final rates = _rates(context);
+    final wallets = rewardWallets(
+      ratings: everyone,
+      orderOf: jobOf,
+      rates: rates,
+      payouts: repo.payouts,
+    );
+    final rewardsOn =
+        (named && rates.any((r) => r.anything)) || wallets.isNotEmpty;
     final listed = all
         .where(
           (r) => matchesQuery(_query, [
@@ -234,6 +272,35 @@ class _RatingsScreenState extends State<RatingsScreen> {
             ),
           ),
         ],
+        if (!details.isEmpty) ...[
+          const SizedBox(height: 8),
+          _DetailsCard(details: details),
+        ],
+        // Rewards go to the technician of a job: with nobody named on any
+        // job there is nobody to reward, and nothing is said.
+        if (named || wallets.isNotEmpty) const SizedBox(height: 8),
+        if (rewardsOn)
+          _RewardsCard(
+            wallets: [
+              for (final w in wallets)
+                if (chosen == null || w.key == chosen.key) w,
+            ],
+            nameOf: (w) => w.name.isEmpty ? l10n.technician : w.name,
+          )
+        else if (named)
+          Card(
+            key: const Key('rewards-off'),
+            child: ListTile(
+              leading: const Icon(SolarIconsOutline.wallet),
+              title: Text(l10n.ratingRewardsTitle),
+              subtitle: Text(l10n.ratingRewardsOffHint),
+              trailing: TextButton(
+                key: const Key('rewards-set-up'),
+                onPressed: () => context.go('/admin/settings/ratingRewards'),
+                child: Text(l10n.ratingRewardsSetUp),
+              ),
+            ),
+          ),
         const SizedBox(height: 8),
         NavySearchBlock(
           fieldKey: const Key('rating-search'),
@@ -256,6 +323,9 @@ class _RatingsScreenState extends State<RatingsScreen> {
             technician: chosen != null
                 ? ''
                 : (jobOf(r.orderId)?.technician.trim() ?? ''),
+            reward: technicianKey(jobOf(r.orderId)).isEmpty
+                ? 0
+                : rewardForRating(r, rates),
           ),
       ]),
     );
@@ -337,10 +407,208 @@ class _TechnicianRow extends StatelessWidget {
   }
 }
 
+/// What the optional questions said: yes in per cent per question, and
+/// the reasons tapped most, bad and good.
+class _DetailsCard extends StatelessWidget {
+  const _DetailsCard({required this.details});
+
+  final RatingDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final bad = details.top(kRatingBadReasons);
+    final good = details.top(kRatingGoodReasons);
+    Widget reasons(String title, List<MapEntry<String, int>> list, Key key) =>
+        Padding(
+          key: key,
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: theme.textTheme.labelLarge),
+              const SizedBox(height: 2),
+              Text(
+                list.isEmpty
+                    ? l10n.ratingsNoReasonsYet
+                    : list
+                          .map(
+                            (e) =>
+                                '${ratingReasonText(l10n, e.key)} (${e.value})',
+                          )
+                          .join(', '),
+              ),
+            ],
+          ),
+        );
+    return Card(
+      key: const Key('ratings-details'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.ratingsDetailsTitle, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            for (final q in kRatingQuestions)
+              _YesBar(
+                key: Key('ratings-q-$q'),
+                question: ratingQuestionText(l10n, q),
+                yes: details.yes[q] ?? 0,
+                asked: details.asked[q] ?? 0,
+              ),
+            reasons(
+              l10n.ratingsWentWrong,
+              bad,
+              const Key('ratings-reasons-bad'),
+            ),
+            reasons(
+              l10n.ratingsLiked,
+              good,
+              const Key('ratings-reasons-good'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _YesBar extends StatelessWidget {
+  const _YesBar({
+    super.key,
+    required this.question,
+    required this.yes,
+    required this.asked,
+  });
+
+  final String question;
+  final int yes;
+  final int asked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final pct = asked == 0 ? 0 : (yes * 100 / asked).round();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(question),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              Expanded(
+                child: LinearProgressIndicator(
+                  value: asked == 0 ? 0 : yes / asked,
+                  minHeight: 8,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  asked == 0
+                      ? l10n.ratingsNoAnswerYet
+                      : l10n.ratingsYesShare('$pct', '$yes', '$asked'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Each staff member's rating rewards: earned, paid, due, and Pay.
+class _RewardsCard extends StatelessWidget {
+  const _RewardsCard({required this.wallets, required this.nameOf});
+
+  final List<RewardWallet> wallets;
+  final String Function(RewardWallet) nameOf;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('ratings-rewards'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Text(
+                l10n.ratingRewardsTitle,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+              child: Text(
+                l10n.ratingRewardsCardHint,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+            if (wallets.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Text(l10n.ratingRewardsNoneYet),
+              ),
+            for (final w in wallets)
+              ListTile(
+                key: Key('reward-${w.key}'),
+                leading: const Icon(SolarIconsOutline.wallet),
+                title: Text(
+                  nameOf(w),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  rewardSumsLine(l10n, w),
+                  key: Key('reward-sums-${w.key}'),
+                ),
+                trailing: FilledButton(
+                  key: Key('reward-pay-${w.key}'),
+                  onPressed: () => showRewardPaySheet(
+                    context,
+                    wallet: w,
+                    name: nameOf(w),
+                  ),
+                  child: Text(l10n.rewardPay),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Earned ₹120 · Paid ₹50 · Due ₹70".
+String rewardSumsLine(AppLocalizations l10n, RewardWallet w) => [
+  l10n.rewardEarned(rupees(w.earned)),
+  l10n.rewardPaid(rupees(w.paid)),
+  l10n.rewardDue(rupees(w.due)),
+].join(' · ');
+
 class _RatingTile extends StatelessWidget {
-  const _RatingTile({required this.rating, this.technician = ''});
+  const _RatingTile({
+    required this.rating,
+    this.technician = '',
+    this.reward = 0,
+  });
 
   final Rating rating;
+
+  /// What this rating earned its technician; 0 for nothing.
+  final int reward;
 
   /// Who did the job; empty when not known or when the list is already
   /// one technician's.
@@ -363,7 +631,17 @@ class _RatingTile extends StatelessWidget {
                     ? l10n.ratingJob(rating.orderNumber)
                     : rating.comment)
               : l10n.ratingWaiting,
+          if (rating.reasons.isNotEmpty)
+            rating.reasons.map((r) => ratingReasonText(l10n, r)).join(', '),
+          if (rating.answers.isNotEmpty)
+            [
+              for (final q in kRatingQuestions)
+                if (rating.answers[q] != null)
+                  '${ratingQuestionText(l10n, q)} '
+                      '${rating.answers[q]! ? l10n.rateYes : l10n.rateNo}',
+            ].join('\n'),
           if (technician.isNotEmpty) '${l10n.technician}: $technician',
+          if (reward > 0) l10n.ratingRewardOne(rupees(reward)),
         ].join('\n'),
       ),
       trailing: rating.answered

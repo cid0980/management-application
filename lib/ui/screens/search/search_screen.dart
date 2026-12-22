@@ -358,6 +358,7 @@ class _SearchResultsState extends State<SearchResults> {
     SettingsPage.checklist: 'delivery test check',
     SettingsPage.brands: 'models phone make',
     SettingsPage.cardCharge: 'card debit credit swipe surcharge percent',
+    SettingsPage.ratingRewards: 'staff reward star rating bonus incentive',
   };
 
   static String kindLabel(AppLocalizations l10n, HitKind k) => switch (k) {

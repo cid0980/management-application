@@ -61,6 +61,46 @@ Future<void> addVia(WidgetTester tester, String fieldKey, String value) async {
 }
 
 void main() {
+  // Owner, 2026-12-22: rupees per star count for the staff member of the
+  // repair. Empty is nothing; a save counts for ratings from then on.
+  testWidgets('the rating rewards page saves an amount per star, and loads '
+      'it back', (tester) async {
+    final store = await pumpSettings(
+      tester,
+      screen: const SettingsPageScreen(page: SettingsPage.ratingRewards),
+    );
+    expect(find.text('Off: no reward for any rating'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('rating-reward-5')), '50');
+    await tester.enterText(find.byKey(const Key('rating-reward-4')), '20');
+    await tester.pumpAndSettle();
+    expect(find.text('5 stars ₹50, 4 stars ₹20'), findsOneWidget);
+    final save = find.byKey(const Key('rating-reward-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(store.settings.ratingRewardAmounts, [0, 0, 0, 20, 50]);
+    expect(store.settings.ratingRewards, hasLength(1));
+
+    // Opened again: the boxes show what was saved.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsRepository>.value(
+        value: store,
+        child: const MaterialApp(
+          home: Scaffold(
+            body: SettingsPageScreen(page: SettingsPage.ratingRewards),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    String text(String key) =>
+        tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+    expect(text('rating-reward-5'), '50');
+    expect(text('rating-reward-4'), '20');
+    expect(text('rating-reward-1'), '');
+  });
+
   // Owner, 2026-12-22: the card charge rates, and whether a cancel gives
   // the charge back, are the owner's to set.
   testWidgets('the card charge page saves both rates and the cancel choice', (

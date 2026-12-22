@@ -233,6 +233,14 @@ service cloud.firestore {
         allow read, write: if isAdminOf(shopId);
       }
 
+      // Rating rewards paid to staff (owner, 2026-12-22): the owner's alone,
+      // like pay. What was earned is worked out from the ratings; each
+      // payout also writes a "Staff reward" expense in payrollExpenses.
+      // Listed in the catch-all's exclusions as well.
+      match /ratingRewardPayouts/{id} {
+        allow read, write: if isAdminOf(shopId);
+      }
+
       // EVERYTHING ELSE under a shop — stock, customers, sales, service
       // orders, labels, counters, settings, tasks, enquiries.
       //
@@ -256,14 +264,16 @@ service cloud.firestore {
           && !(collection in ['punches', 'punchRequests', 'payRates',
                               'salaryAdvances', 'salaryMonths',
                               'payrollExpenses', 'formerMembers',
-                              'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus']);
+                              'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus',
+                              'ratingRewardPayouts']);
         allow create, update: if isMember(shopId)
           && !(collection in ['members', 'invites', 'expenses', 'usage',
                               'settings',
                               'attendanceRules', 'punches', 'punchRequests',
                               'payRates', 'salaryAdvances', 'salaryMonths',
                               'payrollExpenses', 'formerMembers',
-                              'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus']);
+                              'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus',
+                              'ratingRewardPayouts']);
 
         // Nothing the app does deletes a bill, a customer, a product, a
         // repair or a phone: they are cancelled, returned or hidden, and the
@@ -276,7 +286,8 @@ service cloud.firestore {
                               'attendanceRules', 'punches', 'punchRequests',
                               'payRates', 'salaryAdvances', 'salaryMonths',
                               'payrollExpenses', 'formerMembers',
-                              'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus']);
+                              'supplierPurchases', 'pushTokens', 'pushLog', 'pushStatus',
+                              'ratingRewardPayouts']);
       }
 
       // The shop's settings. Staff add to the lists from the forms (a new
@@ -296,7 +307,7 @@ service cloud.firestore {
                             'repairWarrantyDays', 'preDeliveryChecklist',
                             'language', 'printDetails', 'printLooks',
                             'logoData', 'cardDebitPct', 'cardCreditPct',
-                            'cardChargeRefund'])))
+                            'cardChargeRefund', 'ratingRewards'])))
           // The logo is a small picture kept in its own document
           // (settings/printLogo): at most ~120 KB of text, so nobody — the
           // owner included — can fill the database through it.
@@ -511,15 +522,38 @@ service cloud.firestore {
         && request.resource.data.stars == null
         && request.resource.data.ratedAt == null;
 
+      // The optional questions after the stars (owner, 2026-12-22): yes or
+      // no to known questions only, and reasons from the known lists only,
+      // so the public write cannot store anything else. Matched by
+      // lib/domain/ratings/rating.dart and hosting/rate-core.js.
+      function goodAnswers(a) {
+        return a is map
+          && a.keys().hasOnly(['service', 'staff', 'onTime', 'price'])
+          && (!('service' in a) || a.service is bool)
+          && (!('staff' in a) || a.staff is bool)
+          && (!('onTime' in a) || a.onTime is bool)
+          && (!('price' in a) || a.price is bool);
+      }
+      function goodReasons(r) {
+        return r is list
+          && r.size() <= 8
+          && r.hasOnly(['late', 'notFixed', 'rude', 'tooCostly',
+                        'fast', 'friendly', 'goodWork', 'fairPrice']);
+      }
+
       allow update: if resource.data.stars == null
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['stars', 'comment', 'ratedAt'])
+             .hasOnly(['stars', 'comment', 'ratedAt', 'answers', 'reasons'])
         && request.resource.data.stars is int
         && request.resource.data.stars >= 1
         && request.resource.data.stars <= 5
         && request.resource.data.comment is string
         && request.resource.data.comment.size() <= 500
-        && request.resource.data.ratedAt == request.time;
+        && request.resource.data.ratedAt == request.time
+        && (!('answers' in request.resource.data)
+            || goodAnswers(request.resource.data.answers))
+        && (!('reasons' in request.resource.data)
+            || goodReasons(request.resource.data.reasons));
 
       allow delete: if resource.data.shopId is string
         && isAdminOf(resource.data.shopId);

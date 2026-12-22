@@ -27,6 +27,11 @@
 ///   technician.
 /// - **The average counts answers only.** A link that was sent and never
 ///   opened is not a zero-star rating.
+/// - **Stars first, the rest is optional** (owner, 2026-12-22). After the
+///   stars the customer may answer four yes/no questions and tap reasons:
+///   "what went wrong" for 1 to 3 stars, "what you liked" for 4 or 5. Only
+///   ids from the lists below are kept, so the public page cannot be used to
+///   store anything else, and `firestore.rules` checks the same lists.
 library;
 
 import 'dart:math';
@@ -37,6 +42,53 @@ import '../service/service_order.dart';
 
 /// Longest comment accepted. Matched by `firestore.rules`.
 const int kRatingCommentMax = 500;
+
+/// The yes/no questions after the stars, by id (stored), in the order asked.
+/// Matched by `firestore.rules` and `hosting/rate-core.js`.
+const List<String> kRatingQuestions = ['service', 'staff', 'onTime', 'price'];
+
+/// "What went wrong", offered for 1 to 3 stars.
+const List<String> kRatingBadReasons = [
+  'late',
+  'notFixed',
+  'rude',
+  'tooCostly',
+];
+
+/// "What you liked", offered for 4 or 5 stars.
+const List<String> kRatingGoodReasons = [
+  'fast',
+  'friendly',
+  'goodWork',
+  'fairPrice',
+];
+
+/// 4 and 5 stars ask what was liked; 1 to 3 ask what went wrong.
+bool isGoodRating(int stars) => stars >= 4;
+
+/// The reasons offered for [stars].
+List<String> reasonsFor(int stars) =>
+    isGoodRating(stars) ? kRatingGoodReasons : kRatingBadReasons;
+
+/// Only known questions with a yes or a no.
+Map<String, bool> cleanAnswers(Map<Object?, Object?>? raw) => {
+  for (final q in kRatingQuestions)
+    if (raw != null && raw[q] is bool) q: raw[q] as bool,
+};
+
+/// Only known reasons, each once, in list order. With [stars], only the
+/// reasons offered for that many stars (a reason picked before the stars
+/// were changed is dropped).
+List<String> cleanReasons(Iterable<Object?>? raw, {int? stars}) {
+  final picked = {...?raw?.map((e) => '$e')};
+  final allowed = stars == null
+      ? [...kRatingBadReasons, ...kRatingGoodReasons]
+      : reasonsFor(stars);
+  return [
+    for (final r in allowed)
+      if (picked.contains(r)) r,
+  ];
+}
 
 /// A rating request, and — once the customer has answered — the rating.
 class Rating {
@@ -52,6 +104,8 @@ class Rating {
     this.stars,
     this.comment = '',
     this.ratedAt,
+    this.answers = const {},
+    this.reasons = const [],
   });
 
   /// The unguessable id in the link, and the document id.
@@ -70,6 +124,13 @@ class Rating {
   final int? stars;
   final String comment;
   final DateTime? ratedAt;
+
+  /// The yes/no answers the customer gave, by question id
+  /// ([kRatingQuestions]); a question skipped is not in it.
+  final Map<String, bool> answers;
+
+  /// The reasons tapped ([kRatingBadReasons] or [kRatingGoodReasons]).
+  final List<String> reasons;
 
   bool get answered => stars != null;
 
@@ -90,6 +151,13 @@ class Rating {
       stars: stars != null && stars >= 1 && stars <= 5 ? stars : null,
       comment: (m['comment'] ?? '').toString(),
       ratedAt: normalizeDate(m['ratedAt']),
+      // Old ratings have neither: nothing answered, nothing tapped.
+      answers: m['answers'] is Map
+          ? cleanAnswers(m['answers'] as Map)
+          : const {},
+      reasons: m['reasons'] is Iterable
+          ? cleanReasons(m['reasons'] as Iterable)
+          : const [],
     );
   }
 
@@ -107,7 +175,13 @@ class Rating {
     'ratedAt': null,
   };
 
-  Rating answeredWith(int stars, String comment, DateTime at) => Rating(
+  Rating answeredWith(
+    int stars,
+    String comment,
+    DateTime at, {
+    Map<String, bool> answers = const {},
+    List<String> reasons = const [],
+  }) => Rating(
     token: token,
     shopId: shopId,
     orderId: orderId,
@@ -119,6 +193,8 @@ class Rating {
     stars: stars,
     comment: comment,
     ratedAt: at,
+    answers: cleanAnswers(answers),
+    reasons: cleanReasons(reasons, stars: stars),
   );
 }
 
@@ -269,6 +345,66 @@ RatingSummary summarize(Iterable<Rating> ratings) {
     average: answered == 0 ? null : total / answered,
     byStars: byStars,
   );
+}
+
+/// WHAT THE ANSWERS SAY, BEYOND THE STARS
+///
+/// For each yes/no question: how many said yes out of how many answered it
+/// (a question skipped counts for neither). For each reason: how many
+/// tapped it. Old ratings, with no answers, add nothing here.
+class RatingDetails {
+  const RatingDetails({
+    required this.yes,
+    required this.asked,
+    required this.reasons,
+  });
+
+  /// Per question id: yes count.
+  final Map<String, int> yes;
+
+  /// Per question id: how many answered it at all.
+  final Map<String, int> asked;
+
+  /// Per reason id: how many tapped it.
+  final Map<String, int> reasons;
+
+  /// Share who said yes, 0–1; null when nobody answered [question].
+  double? yesShare(String question) {
+    final n = asked[question] ?? 0;
+    return n == 0 ? null : (yes[question] ?? 0) / n;
+  }
+
+  /// The reasons from [ids] that were tapped, most tapped first.
+  List<MapEntry<String, int>> top(List<String> ids) {
+    final out = [
+      for (final id in ids)
+        if ((reasons[id] ?? 0) > 0) MapEntry(id, reasons[id]!),
+    ];
+    out.sort((a, b) => b.value.compareTo(a.value));
+    return out;
+  }
+
+  /// Anything at all beyond the stars.
+  bool get isEmpty =>
+      asked.values.every((n) => n == 0) && reasons.values.every((n) => n == 0);
+}
+
+RatingDetails detailsOf(Iterable<Rating> ratings) {
+  final yes = {for (final q in kRatingQuestions) q: 0};
+  final asked = {for (final q in kRatingQuestions) q: 0};
+  final reasons = <String, int>{};
+  for (final r in ratings) {
+    if (!r.answered) continue;
+    for (final e in r.answers.entries) {
+      if (!asked.containsKey(e.key)) continue;
+      asked[e.key] = asked[e.key]! + 1;
+      if (e.value) yes[e.key] = yes[e.key]! + 1;
+    }
+    for (final id in r.reasons) {
+      reasons[id] = (reasons[id] ?? 0) + 1;
+    }
+  }
+  return RatingDetails(yes: yes, asked: asked, reasons: reasons);
 }
 
 /// Newest answers first, then requests still waiting, newest first.

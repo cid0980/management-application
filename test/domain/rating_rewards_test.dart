@@ -1,0 +1,286 @@
+// RATING REWARDS (owner, 2026-12-22)
+//
+// The owner sets rupees per star count; each answered rating gives that
+// amount to the staff member of its repair; the owner pays it out as a
+// "Staff reward" expense. These hold down what was earned, paid and due.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/data/expense_repository.dart';
+import 'package:fm_shop/data/rating_repository.dart';
+import 'package:fm_shop/domain/common/dates.dart';
+import 'package:fm_shop/domain/expenses/expense.dart';
+import 'package:fm_shop/domain/ratings/rating.dart';
+import 'package:fm_shop/domain/ratings/rating_rewards.dart';
+import 'package:fm_shop/domain/reports/cash_book.dart';
+import 'package:fm_shop/domain/service/service_order.dart';
+import 'package:fm_shop/domain/settings/rating_reward_rates.dart';
+import 'package:fm_shop/domain/settings/shop_settings.dart';
+
+final _jobs = {
+  'o1': const ServiceOrder(
+    id: 'o1',
+    technician: 'Kumar',
+    technicianUid: 'u1',
+    status: 'Completed',
+  ),
+  'o2': const ServiceOrder(
+    id: 'o2',
+    technician: 'Kumar',
+    technicianUid: 'u1',
+    status: 'Completed',
+  ),
+  'o3': const ServiceOrder(id: 'o3', technician: 'Selvi', status: 'Completed'),
+  // Outside labour only: nobody of the shop's own earns it.
+  'o4': const ServiceOrder(
+    id: 'o4',
+    outsideLabourBy: 'Ravi Repairs',
+    status: 'Completed',
+  ),
+};
+ServiceOrder? _jobOf(String id) => _jobs[id];
+
+final _set = DateTime(2026, 12, 1, 10);
+
+/// 5 stars = 50, 4 = 20, 1 to 3 = nothing, saved at 10:00 on 1 Dec.
+final _rates = [
+  RatingRewardRates(from: _set, amounts: const [0, 0, 0, 20, 50]),
+];
+
+Rating _rated(String token, String order, int? stars, {DateTime? at}) =>
+    Rating(
+      token: token,
+      shopId: 's1',
+      orderId: order,
+      stars: stars,
+      ratedAt: stars == null
+          ? null
+          : (at ?? _set.add(const Duration(hours: 1))),
+    );
+
+const _owner = ExpenseActor(uid: 'own', isAdmin: true, name: 'Asen');
+
+void main() {
+  group('what a rating earns', () {
+    test('by its stars, at the amounts the owner set', () {
+      expect(rewardForRating(_rated('a', 'o1', 5), _rates), 50);
+      expect(rewardForRating(_rated('b', 'o1', 4), _rates), 20);
+      expect(rewardForRating(_rated('c', 'o1', 3), _rates), 0);
+      expect(rewardForRating(_rated('d', 'o1', 1), _rates), 0);
+    });
+
+    test('stars alone are enough: no extra answer is needed', () {
+      final r = _rated('a', 'o1', 5);
+      expect(r.answers, isEmpty);
+      expect(r.reasons, isEmpty);
+      expect(rewardForRating(r, _rates), 50);
+    });
+
+    test('a link not answered yet earns nothing', () {
+      expect(rewardForRating(_rated('a', 'o1', null), _rates), 0);
+    });
+
+    test('nothing set: nothing earned, for every shop to start with', () {
+      expect(rewardForRating(_rated('a', 'o1', 5), const []), 0);
+      expect(ShopSettings().rewardsRatings, isFalse);
+      expect(ShopSettings().ratingRewardAmounts, [0, 0, 0, 0, 0]);
+    });
+
+    test('a rating given before the amounts were saved earns nothing', () {
+      final old = _rated(
+        'a',
+        'o1',
+        5,
+        at: _set.subtract(const Duration(days: 30)),
+      );
+      expect(rewardForRating(old, _rates), 0);
+    });
+
+    test('a change counts from when it is saved; older ratings keep what '
+        'they earned', () {
+      final later = withRewardAmounts(
+        _rates,
+        const [0, 0, 0, 10, 100],
+        _set.add(const Duration(days: 1)),
+      );
+      final before = _rated('a', 'o1', 5);
+      final after = _rated(
+        'b',
+        'o1',
+        5,
+        at: _set.add(const Duration(days: 2)),
+      );
+      expect(rewardForRating(before, later), 50);
+      expect(rewardForRating(after, later), 100);
+    });
+
+    test('saving the same amounts again adds nothing to the history', () {
+      final again = withRewardAmounts(
+        _rates,
+        const [0, 0, 0, 20, 50],
+        DateTime(2027),
+      );
+      expect(again, hasLength(1));
+    });
+
+    test('amounts are whole rupees, never below 0', () {
+      expect(cleanRewardAmounts([-5, 2.6, 'x', 30]), [0, 3, 0, 30, 0]);
+    });
+
+    test('the history survives a save and a load of the settings', () {
+      final s = ShopSettings(ratingRewards: _rates);
+      final back = ShopSettings.fromMap(s.toMap());
+      expect(back.ratingRewardAmounts, [0, 0, 0, 20, 50]);
+      expect(back.ratingRewards.single.from.isAtSameMomentAs(_set), isTrue);
+    });
+  });
+
+  group('each staff member', () {
+    final ratings = [
+      _rated('a', 'o1', 5),
+      _rated('b', 'o2', 4),
+      _rated('c', 'o3', 5),
+      _rated('d', 'o4', 5),
+      _rated('e', 'o1', null),
+    ];
+
+    test('earns from their own repairs; outside labour earns for nobody', () {
+      final w = rewardWallets(
+        ratings: ratings,
+        orderOf: _jobOf,
+        rates: _rates,
+        payouts: const [],
+      );
+      expect(walletFor('uid:u1', w).earned, 70);
+      expect(walletFor('uid:u1', w).rewarded, 2);
+      expect(walletFor('name:selvi', w).earned, 50);
+      expect(w.map((x) => x.key), isNot(contains('')));
+      expect(w, hasLength(2));
+    });
+
+    test('paying moves due down by the amount paid, never below 0', () {
+      final w = rewardWallets(
+        ratings: ratings,
+        orderOf: _jobOf,
+        rates: _rates,
+        payouts: [
+          RewardPayout(
+            id: 'p1',
+            staffKey: 'uid:u1',
+            amount: 50,
+            at: DateTime(2026, 12, 2),
+          ),
+        ],
+      );
+      expect(walletFor('uid:u1', w).paid, 50);
+      expect(walletFor('uid:u1', w).due, 20);
+      expect(payoutBlock(30, walletFor('uid:u1', w)), PayoutBlock.moreThanDue);
+      expect(payoutBlock(0, walletFor('uid:u1', w)), PayoutBlock.noAmount);
+      expect(payoutBlock(20, walletFor('uid:u1', w)), isNull);
+    });
+
+    test('a rating deleted by the owner lowers what was earned', () {
+      final w = rewardWallets(
+        ratings: ratings.where((r) => r.token != 'a'),
+        orderOf: _jobOf,
+        rates: _rates,
+        payouts: const [],
+      );
+      expect(walletFor('uid:u1', w).earned, 20);
+    });
+
+    test('the same rating read twice (a sync, a second phone) counts once', () {
+      // One rating is one record: the list holds it once, whatever happens.
+      final store = InMemoryRatingStore(
+        shopId: 's1',
+        seed: [_rated('a', 'o1', 5)],
+      );
+      expect(
+        walletFor(
+          'uid:u1',
+          rewardWallets(
+            ratings: store.ratings,
+            orderOf: _jobOf,
+            rates: _rates,
+            payouts: const [],
+          ),
+        ).earned,
+        50,
+      );
+    });
+  });
+
+  group('paying out', () {
+    test('a payout is one "Staff reward" expense in money out, once; undo '
+        'takes back both', () async {
+      final expenses = InMemoryExpenseStore(seed: const []);
+      final store = InMemoryRatingStore(
+        shopId: 's1',
+        seed: [_rated('a', 'o1', 5), _rated('b', 'o2', 4)],
+      );
+      final day = DateTime(2026, 12, 2, 11);
+      await store.payReward(
+        RewardPayout(
+          id: '',
+          staffKey: 'uid:u1',
+          staffName: 'Kumar',
+          amount: 70,
+          at: day,
+          method: 'Cash',
+        ),
+        expenses: expenses,
+        actor: _owner,
+      );
+      expect(store.payouts, hasLength(1));
+      final payout = store.payouts.single;
+      final e = expenses.byId(payout.expenseId)!;
+      expect(e.kind, kStaffRewardKind);
+      expect(e.amount, 70);
+      expect(isRatingRewardLink(e.link), isTrue);
+
+      final w = rewardWallets(
+        ratings: store.ratings,
+        orderOf: _jobOf,
+        rates: _rates,
+        payouts: store.payouts,
+      );
+      expect(walletFor('uid:u1', w).due, 0);
+
+      final book = buildCashBook(
+        range: DateRange.day(day),
+        sales: const [],
+        orders: const [],
+        stock: const [],
+        expenses: expenses.expenses,
+      );
+      expect(book.moneyOut, 70);
+
+      await store.undoPayout(payout, expenses: expenses, actor: _owner);
+      expect(store.payouts, isEmpty);
+      expect(expenses.byId(payout.expenseId), isNull);
+      final after = buildCashBook(
+        range: DateRange.day(day),
+        sales: const [],
+        orders: const [],
+        stock: const [],
+        expenses: expenses.expenses,
+      );
+      expect(after.moneyOut, 0);
+    });
+
+    test('staff cannot pay a reward out', () async {
+      final store = InMemoryRatingStore(shopId: 's1');
+      await expectLater(
+        () => store.payReward(
+          RewardPayout(
+            id: '',
+            staffKey: 'uid:u1',
+            amount: 50,
+            at: DateTime(2026, 12, 2),
+          ),
+          expenses: InMemoryExpenseStore(seed: const []),
+          actor: const ExpenseActor(uid: 'u2', isAdmin: false),
+        ),
+        throwsA(isA<RewardNotPaid>()),
+      );
+    });
+  });
+}

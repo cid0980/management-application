@@ -12486,5 +12486,133 @@
   "helpNotSettled": "Money not paid yet, from any date: what customers owe you, what you owe sellers and suppliers, advances you are holding and wallet credit. Costs written with no payment are listed so you can check them.",
   "@helpNotSettled": {
     "description": "Reports: ? on not settled"
-  }
+  },
+  "rateQuickQuestions": "A few quick questions. You can skip them.",
+  "rateQService": "Did you like the service?",
+  "rateQStaff": "Did our staff look after you well?",
+  "rateQOnTime": "Was your phone ready on time?",
+  "rateQPrice": "Was the price fair?",
+  "rateYes": "Yes",
+  "rateNo": "No",
+  "rateWhatYouLiked": "What did you like? Tap any.",
+  "rateWhatWentWrong": "What went wrong? Tap any.",
+  "rateReasonLate": "Not ready on time",
+  "rateReasonNotFixed": "Problem not fixed",
+  "rateReasonRude": "Staff were not polite",
+  "rateReasonTooCostly": "Price too high",
+  "rateReasonFast": "Quick service",
+  "rateReasonFriendly": "Friendly staff",
+  "rateReasonGoodWork": "Good repair work",
+  "rateReasonFairPrice": "Fair price",
+  "rewardPayTitle": "Rating reward for {name}",
+  "@rewardPayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardEarned": "Earned {amount}",
+  "@rewardEarned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardPaid": "Paid {amount}",
+  "@rewardPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardDue": "Due {amount}",
+  "@rewardDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardNothingDue": "Nothing is due now.",
+  "rewardPaidBefore": "Paid before",
+  "rewardUndo": "Undo",
+  "rewardMoreThanDue": "That is more than is due ({amount}).",
+  "@rewardMoreThanDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardPay": "Pay",
+  "rewardUndoQuestion": "Take back this payment of {amount}?",
+  "@rewardUndoQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardUndoBody": "The payment and its entry in Money out are both removed.",
+  "rewardUndone": "Payment taken back.",
+  "rewardPaidSaved": "Paid. It is in Money out as a staff reward.",
+  "rewardNotPaid": "Could not pay. Try again.",
+  "ratingRewardsTitle": "Rating rewards",
+  "ratingRewardsOffHint": "Give staff money for good ratings: set an amount for each star.",
+  "ratingRewardsSetUp": "Set up",
+  "ratingRewardsCardHint": "Each rating adds the amount for its stars to the staff member of that repair.",
+  "ratingRewardsNoneYet": "No rewards earned yet.",
+  "ratingRewardOne": "Reward {amount}",
+  "@ratingRewardOne": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingsDetailsTitle": "What customers said",
+  "ratingsYesShare": "{pct}% yes ({yes} of {asked})",
+  "@ratingsYesShare": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "yes": {
+        "type": "String"
+      },
+      "asked": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingsWentWrong": "What went wrong most",
+  "ratingsLiked": "What they liked most",
+  "ratingsNoReasonsYet": "Nothing tapped yet",
+  "setRatingRewardsOff": "Off: no reward for any rating",
+  "setRatingRewardsHint": "Give staff money for good ratings. Each rating adds the amount for its stars to the staff member who did the repair. Leave a box empty or 0 for nothing.",
+  "setRatingRewardsExtra": "A change counts for ratings given after you save. Older ratings keep what they earned. Pay it on the Ratings page or the Staff page: each payment goes into Money out as a staff reward.",
+  "setRatingRewardsExample": "5 stars = ₹50, 4 stars = ₹20, 1 to 3 stars = nothing. A 5 star rating for Kumar's repair adds ₹50 to what the shop owes Kumar.",
+  "ratingOneStar": "1 star",
+  "ratingStars": "{stars} stars",
+  "@ratingStars": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseKindStaffReward": "Staff reward",
+  "expenseLinkedReward": "This is a staff rating reward. Take it back on the Ratings page or the Staff page.",
+  "staffRewardDue": "Rating reward due: {amount}",
+  "@staffRewardDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPayReward": "Pay rating reward"
 }

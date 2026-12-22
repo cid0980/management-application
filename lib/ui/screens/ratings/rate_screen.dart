@@ -16,7 +16,12 @@ import '../../widgets/loading.dart';
 /// Public, like the scan page: the person opening it is a customer with a
 /// WhatsApp message, not a member of staff. So it shows only what the shop
 /// already put on their job card — shop, device, job number, first name —
-/// and asks one question.
+/// and asks one question: the stars.
+///
+/// Once the stars are picked, a few more can be answered, each optional and
+/// one tap (owner, 2026-12-22): four yes/no questions, the reasons ("what
+/// went wrong" for 1 to 3 stars, "what you liked" for 4 or 5) and a comment.
+/// Send is always at the bottom, so stars alone are enough.
 ///
 /// Three ends, each said plainly: a link that leads nowhere, a job already
 /// rated (the first answer stands), and thanks.
@@ -40,6 +45,12 @@ class _RateScreenState extends State<RateScreen> {
   );
   final _comment = TextEditingController();
   int? _stars;
+
+  /// The yes/no questions answered, by id.
+  final Map<String, bool> _answers = {};
+
+  /// The reasons tapped, by id.
+  final Set<String> _reasons = {};
   bool _sending = false;
   bool _sent = false;
   String? _problem;
@@ -66,6 +77,8 @@ class _RateScreenState extends State<RateScreen> {
         widget.token,
         _stars,
         _comment.text,
+        answers: Map.of(_answers),
+        reasons: cleanReasons(_reasons, stars: _stars),
       );
       if (!mounted) return;
       setState(() {
@@ -130,71 +143,150 @@ class _RateScreenState extends State<RateScreen> {
               onDone: widget.atCounter ? _close : null,
             );
           }
-          return ListView(
-            padding: const EdgeInsets.all(24),
+          final stars = _stars;
+          return Column(
             children: [
-              if (rating.shopName.isNotEmpty)
-                Text(rating.shopName, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(
-                [
-                  rating.device,
-                  if (rating.orderNumber.isNotEmpty)
-                    l10n.ratingJob(rating.orderNumber),
-                ].where((s) => s.isNotEmpty).join(', '),
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 24),
-              Text(l10n.rateHowDidWeDo, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 1; i <= 5; i++)
-                    IconButton(
-                      key: Key('star-$i'),
-                      iconSize: 44,
-                      tooltip: '$i',
-                      onPressed: _sending
-                          ? () {}
-                          : () => setState(() {
-                              _stars = i;
-                              _problem = null;
-                            }),
-                      icon: Icon(
-                        (_stars ?? 0) >= i
-                            ? SolarIconsBold.star
-                            : SolarIconsOutline.star,
-                        color: Colors.amber.shade700,
+              Expanded(
+                child: SingleChildScrollView(
+                  key: const Key('rate-scroll'),
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (rating.shopName.isNotEmpty)
+                        Text(
+                          rating.shopName,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          rating.device,
+                          if (rating.orderNumber.isNotEmpty)
+                            l10n.ratingJob(rating.orderNumber),
+                        ].where((s) => s.isNotEmpty).join(', '),
+                        style: theme.textTheme.bodyMedium,
                       ),
+                      const SizedBox(height: 24),
+                      Text(
+                        l10n.rateHowDidWeDo,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (var i = 1; i <= 5; i++)
+                            IconButton(
+                              key: Key('star-$i'),
+                              iconSize: 44,
+                              tooltip: '$i',
+                              onPressed: _sending
+                                  ? () {}
+                                  : () => setState(() {
+                                      _stars = i;
+                                      _problem = null;
+                                    }),
+                              icon: Icon(
+                                (_stars ?? 0) >= i
+                                    ? SolarIconsBold.star
+                                    : SolarIconsOutline.star,
+                                color: Colors.amber.shade700,
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (stars != null) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.rateQuickQuestions,
+                          key: const Key('rate-more'),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 8),
+                        for (final q in kRatingQuestions)
+                          _YesNo(
+                            id: q,
+                            question: ratingQuestionText(l10n, q),
+                            value: _answers[q],
+                            onChanged: _sending
+                                ? null
+                                : (v) => setState(() {
+                                    if (v == null) {
+                                      _answers.remove(q);
+                                    } else {
+                                      _answers[q] = v;
+                                    }
+                                  }),
+                          ),
+                        const SizedBox(height: 12),
+                        Text(
+                          isGoodRating(stars)
+                              ? l10n.rateWhatYouLiked
+                              : l10n.rateWhatWentWrong,
+                          key: const Key('rate-reasons-title'),
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final r in reasonsFor(stars))
+                              FilterChip(
+                                key: Key('reason-$r'),
+                                label: Text(ratingReasonText(l10n, r)),
+                                selected: _reasons.contains(r),
+                                onSelected: _sending
+                                    ? null
+                                    : (on) => setState(() {
+                                        if (on) {
+                                          _reasons.add(r);
+                                        } else {
+                                          _reasons.remove(r);
+                                        }
+                                      }),
+                              ),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      TextField(
+                        key: const Key('rate-comment'),
+                        controller: _comment,
+                        maxLines: 4,
+                        maxLength: kRatingCommentMax,
+                        decoration: InputDecoration(
+                          hintText: l10n.rateCommentHint,
+                        ),
+                      ),
+                      if (_problem != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _problem!,
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              // Always in sight: the stars alone are a whole rating.
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                  child: BusyButton(
+                    key: const Key('rate-send'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
                     ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                key: const Key('rate-comment'),
-                controller: _comment,
-                maxLines: 4,
-                maxLength: kRatingCommentMax,
-                decoration: InputDecoration(hintText: l10n.rateCommentHint),
-              ),
-              if (_problem != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _problem!,
-                  style: TextStyle(color: theme.colorScheme.error),
+                    busy: _sending,
+                    busyLabel: l10n.savingNow,
+                    onPressed: () => _send(rating),
+                    label: l10n.rateSend,
+                  ),
                 ),
-              ],
-              const SizedBox(height: 16),
-              BusyButton(
-                key: const Key('rate-send'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
-                busy: _sending,
-                busyLabel: l10n.savingNow,
-                onPressed: () => _send(rating),
-                label: l10n.rateSend,
               ),
             ],
           );
@@ -203,6 +295,71 @@ class _RateScreenState extends State<RateScreen> {
     );
   }
 }
+
+/// One yes/no question: tap Yes or No; tap the picked one again to clear it.
+class _YesNo extends StatelessWidget {
+  const _YesNo({
+    required this.id,
+    required this.question,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String id;
+  final String question;
+  final bool? value;
+  final ValueChanged<bool?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Widget chip(bool answer, String label) => ChoiceChip(
+      key: Key('q-$id-${answer ? 'yes' : 'no'}'),
+      label: Text(label),
+      selected: value == answer,
+      onSelected: onChanged == null
+          ? null
+          : (_) => onChanged!(value == answer ? null : answer),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(question, style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [chip(true, l10n.rateYes), chip(false, l10n.rateNo)],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A yes/no question in the phone's language.
+String ratingQuestionText(AppLocalizations l10n, String id) => switch (id) {
+  'service' => l10n.rateQService,
+  'staff' => l10n.rateQStaff,
+  'onTime' => l10n.rateQOnTime,
+  'price' => l10n.rateQPrice,
+  _ => id,
+};
+
+/// A reason in the phone's language.
+String ratingReasonText(AppLocalizations l10n, String id) => switch (id) {
+  'late' => l10n.rateReasonLate,
+  'notFixed' => l10n.rateReasonNotFixed,
+  'rude' => l10n.rateReasonRude,
+  'tooCostly' => l10n.rateReasonTooCostly,
+  'fast' => l10n.rateReasonFast,
+  'friendly' => l10n.rateReasonFriendly,
+  'goodWork' => l10n.rateReasonGoodWork,
+  'fairPrice' => l10n.rateReasonFairPrice,
+  _ => id,
+};
 
 class _Message extends StatelessWidget {
   const _Message({required this.icon, required this.text, this.onDone});
