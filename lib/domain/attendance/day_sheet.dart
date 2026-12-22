@@ -37,6 +37,14 @@ class WorkDay {
   bool strayOut = false;
   bool late = false;
   int lateByMin = 0;
+
+  /// The last punch out of the day came before closing time (more than the
+  /// shop's grace minutes before it), by [earlyByMin] minutes.
+  bool early = false;
+  int earlyByMin = 0;
+
+  /// When the day's last stretch ended; null while a stretch is still open.
+  DateTime? lastOut;
   bool halfDay = false;
   int overtimeMin = 0;
   bool weeklyOff = false;
@@ -86,6 +94,8 @@ List<WorkDay> workDays(
         dayOf(openIn.at).open = true;
       }
       openIn = p;
+      // A new stretch: the day has not ended until it is closed.
+      dayOf(p.at).lastOut = null;
     } else {
       final start = openIn;
       if (start == null || p.at.difference(start.at) > kMaxShift) {
@@ -96,6 +106,7 @@ List<WorkDay> workDays(
       }
       final w = dayOf(start.at);
       w.minutes += p.at.difference(start.at).inMinutes;
+      w.lastOut = p.at;
       if (closes != null) {
         final d = _day(start.at);
         final closeAt = DateTime(
@@ -127,6 +138,19 @@ List<WorkDay> workDays(
       if (by > 0) {
         w.late = true;
         w.lateByMin = minute - opens;
+      }
+    }
+    // Left early: the day's last punch out before closing time, less the
+    // grace minutes. Not on a weekly off, a day left open, or today before
+    // closing (the person may still come back from a break).
+    final out = w.lastOut;
+    if (closes != null && out != null && !w.weeklyOff && !w.open) {
+      final closeAt = w.date.add(Duration(minutes: closes));
+      final dayOver = _day(now) != w.date || !now.isBefore(closeAt);
+      final by = closeAt.difference(out.toLocal()).inMinutes;
+      if (dayOver && by > rules.graceMin) {
+        w.early = true;
+        w.earlyByMin = by;
       }
     }
     if (rules.halfDayHours > 0 &&
@@ -161,7 +185,11 @@ class MonthSummary {
     this.leaveDays = 0,
     this.leave = const {},
     this.marks = const {},
+    this.earlyMarks = 0,
   });
+
+  /// Days they left before closing time (see [WorkDay.early]).
+  final int earlyMarks;
 
   /// Each day of the month (midnight) and what the calendar shows for it.
   final Map<DateTime, DayMark> marks;
@@ -314,6 +342,7 @@ MonthSummary monthSummary(
     halfDays: inMonth.where((w) => w.halfDay).length,
     minutes: inMonth.fold(0, (t, w) => t + w.minutes),
     lateMarks: inMonth.where((w) => w.late).length,
+    earlyMarks: inMonth.where((w) => w.early).length,
     overtimeMin: inMonth.fold(0, (t, w) => t + w.overtimeMin),
     openDays: inMonth.where((w) => w.open).length,
     absent: absent,

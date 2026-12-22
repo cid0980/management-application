@@ -3024,5 +3024,14 @@
   "cardChargeLine": "कार्ड शुल्क ({card} {pct}%)",
   "toPayWithCard": "देना है",
   "onCardMachine": "कार्ड मशीन पर",
-  "advanceBackWithCharge": "{amount} वापस जाएगा, कार्ड शुल्क सहित"
+  "advanceBackWithCharge": "{amount} वापस जाएगा, कार्ड शुल्क सहित",
+  "attLatePerMinute": "मिनट के हिसाब से कटौती",
+  "attLateMinuteHelp": "देर से आने और जल्दी जाने का हर मिनट उस दिन के वेतन से कटता है। 10 से 6, ₹200 रोज़ पर, 10 मिनट देर से लगभग ₹4 कटते हैं। छूट के समय के अंदर कुछ नहीं कटता। घंटे वाले वेतन से नहीं कटता: उसमें सिर्फ़ काम के घंटों का पैसा मिलता है।",
+  "attMinuteAmountBox": "प्रति मिनट अपनी रकम (खाली: वेतन से)",
+  "attLeftEarlyBy": "{min} मिनट पहले गए",
+  "attEarlyMarks": "जल्दी गए",
+  "salMinuteCutLine": "देरी और जल्दी जाना ({min} मिनट)",
+  "salMinuteRate": "{amount} प्रति मिनट",
+  "salCutLate": "{min} मिनट देर",
+  "salCutEarly": "{min} मिनट पहले"
 }

@@ -202,6 +202,13 @@ and dates.
 - **Salary:** monthly, daily or hourly pay, with overtime, late rules,
   advances, bonus and deductions. Save the month, mark it paid, and print a
   pay slip.
+- **Cut by the minute (default late rule):** each minute late, and each
+  minute left before closing time, comes off the day's pay, split over the
+  person's working minutes (10 to 6 at ₹200 a day: about ₹0.42 a minute), or
+  at the owner's own amount a minute. Grace minutes cost nothing; a half day
+  and hourly pay are not cut again; a day never loses more than its pay. The
+  salary card and the printed pay slip list each day with its minutes and
+  amount. A month already marked paid keeps what it was.
 - **Tasks:** the owner gives a task, and staff see only their own.
 - **Ratings:** a customer rates a repair on this phone or from a link. Each
   rating counts for the technician who did the job.

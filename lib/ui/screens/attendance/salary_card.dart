@@ -243,7 +243,23 @@ class _SalaryCardState extends State<SalaryCard> {
                       ? l10n.salLeaveNotCut(widget.summary.leaveDays)
                       : l10n.salLeaveUnpaid(widget.summary.leaveDays),
                 ),
-              if (shown.lateDeduction > 0)
+              // Cut by the minute: the total, then each day with its minutes
+              // and amount, so staff can see why (owner, 22 Dec 2026).
+              if (shown.lateDeduction > 0 && shown.minuteCuts.isNotEmpty) ...[
+                _row(
+                  l10n.salMinuteCutLine(
+                    shown.lateMinutes + shown.earlyMinutes,
+                  ),
+                  -shown.lateDeduction,
+                ),
+                _noteRow(l10n.salMinuteRate(rupees(shown.minuteRate))),
+                for (final c in shown.minuteCuts)
+                  Padding(
+                    key: Key('salary-minute-${c.day}'),
+                    padding: const EdgeInsets.only(left: 12),
+                    child: _row(_cutText(l10n, c), -c.amount),
+                  ),
+              ] else if (shown.lateDeduction > 0)
                 _row(l10n.salLate(shown.lateMarks), -shown.lateDeduction),
               if (shown.overtimePay > 0)
                 _row(l10n.salOvertime, shown.overtimePay),
@@ -438,6 +454,18 @@ class _SalaryCardState extends State<SalaryCard> {
             ),
       ],
     );
+  }
+
+  /// "3 Dec: late 10 min, left early 5 min".
+  String _cutText(AppLocalizations l10n, MinuteCut c) {
+    final date = c.date;
+    return [
+      if (date != null) '${formatDay(date)}:',
+      [
+        if (c.lateMin > 0) l10n.salCutLate(c.lateMin),
+        if (c.earlyMin > 0) l10n.salCutEarly(c.earlyMin),
+      ].join(', '),
+    ].join(' ');
   }
 
   Widget _noteRow(String text) => Padding(

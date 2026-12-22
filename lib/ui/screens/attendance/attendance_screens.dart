@@ -1024,6 +1024,8 @@ class AttendanceScreen extends StatelessWidget {
                             status,
                             if (day?.late ?? false)
                               l10n.attLateBy(day!.lateByMin),
+                            if (day?.early ?? false)
+                              l10n.attLeftEarlyBy(day!.earlyByMin),
                           ].join(' · '),
                         ),
                         trailing: const Icon(SolarIconsOutline.altArrowRight),
@@ -1436,6 +1438,8 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               FactRow(l10n.attDaysWorked, '${s.daysWorked}'),
               FactRow(l10n.attHours, hours),
               FactRow(l10n.attLateMarks, '${s.lateMarks}'),
+              if (s.earlyMarks > 0)
+                FactRow(l10n.attEarlyMarks, '${s.earlyMarks}'),
               if (s.halfDays > 0) FactRow(l10n.attHalfDays, '${s.halfDays}'),
               if (s.overtimeMin > 0)
                 FactRow(
@@ -1556,6 +1560,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                 spacing: 6,
                 children: [
                   if (d.late) Text(l10n.attLateBy(d.lateByMin)),
+                  if (d.early) Text(l10n.attLeftEarlyBy(d.earlyByMin)),
                   if (d.halfDay) Text(l10n.attHalfDay),
                   if (d.open) Text(l10n.attOpenDay),
                   if (d.strayOut) Text(l10n.attStrayOut),

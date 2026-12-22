@@ -10635,4 +10635,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String advanceBackWithCharge(String amount) {
     return '$amount वापस जाएगा, कार्ड शुल्क सहित';
   }
+
+  @override
+  String get attLatePerMinute => 'मिनट के हिसाब से कटौती';
+
+  @override
+  String get attLateMinuteHelp => 'देर से आने और जल्दी जाने का हर मिनट उस दिन के वेतन से कटता है। 10 से 6, ₹200 रोज़ पर, 10 मिनट देर से लगभग ₹4 कटते हैं। छूट के समय के अंदर कुछ नहीं कटता। घंटे वाले वेतन से नहीं कटता: उसमें सिर्फ़ काम के घंटों का पैसा मिलता है।';
+
+  @override
+  String get attMinuteAmountBox => 'प्रति मिनट अपनी रकम (खाली: वेतन से)';
+
+  @override
+  String attLeftEarlyBy(int min) {
+    return '$min मिनट पहले गए';
+  }
+
+  @override
+  String get attEarlyMarks => 'जल्दी गए';
+
+  @override
+  String salMinuteCutLine(int min) {
+    return 'देरी और जल्दी जाना ($min मिनट)';
+  }
+
+  @override
+  String salMinuteRate(String amount) {
+    return '$amount प्रति मिनट';
+  }
+
+  @override
+  String salCutLate(int min) {
+    return '$min मिनट देर';
+  }
+
+  @override
+  String salCutEarly(int min) {
+    return '$min मिनट पहले';
+  }
 }

@@ -2186,6 +2186,7 @@ Future<Uint8List> buildPayslipsPdf({
                 ('Days worked', _plain(m.daysWorked)),
                 ('Hours worked', _plain(m.hours)),
                 ('Late marks', '${m.lateMarks}'),
+                if (m.earlyMarks > 0) ('Left early', '${m.earlyMarks}'),
                 ('Overtime hours', _plain(m.overtimeHours)),
               ]),
             ]),
@@ -2199,7 +2200,14 @@ Future<Uint8List> buildPayslipsPdf({
             ]),
             pw.SizedBox(height: 6),
             _panel('Deductions', [
-              if (m.lateDeduction > 0)
+              if (m.lateDeduction > 0 && m.minuteCuts.isNotEmpty)
+                money(
+                  'Late and left early '
+                  '(${m.lateMinutes + m.earlyMinutes} min '
+                  'at ${rupees(m.minuteRate)} a minute)',
+                  -m.lateDeduction,
+                )
+              else if (m.lateDeduction > 0)
                 money('Late marks (${m.lateMarks})', -m.lateDeduction),
               if (m.advances > 0) money('Advances taken', -m.advances),
               if (m.carriedIn > 0)
@@ -2212,6 +2220,20 @@ Future<Uint8List> buildPayslipsPdf({
                   !m.lines.any((l) => l.amount < 0))
                 pw.Text('None', style: _small),
             ]),
+            // Each day cut by the minute, so the person sees why (owner,
+            // 22 Dec 2026). One wrapped line: a long list must not push the
+            // net pay off the page.
+            if (m.minuteCuts.isNotEmpty) ...[
+              pw.SizedBox(height: 6),
+              _panel('Late and left early, by day', [
+                pw.Text(
+                  [
+                    for (final c in m.minuteCuts) _payslipCutText(c),
+                  ].join('  ·  '),
+                  style: _small,
+                ),
+              ]),
+            ],
             pw.SizedBox(height: 8),
             pw.Container(
               padding: const pw.EdgeInsets.all(8),
@@ -2606,3 +2628,16 @@ String _laptopSpec(ServiceOrder order) => [
   if (order.storage.isNotEmpty) 'Storage: ${order.storage}',
   if (order.serial.isNotEmpty) 'Serial: ${order.serial}',
 ].join(' · ');
+
+/// "3 Dec: late 10 min, early 5 min (₹4.17)" for the payslip.
+String _payslipCutText(MinuteCut c) {
+  final d = c.date;
+  final day = d == null
+      ? c.day
+      : '${d.day} ${_monthNames[d.month - 1].substring(0, 3)}';
+  final parts = [
+    if (c.lateMin > 0) 'late ${c.lateMin} min',
+    if (c.earlyMin > 0) 'early ${c.earlyMin} min',
+  ].join(', ');
+  return '$day: $parts (${rupees(c.amount)})';
+}

@@ -1,7 +1,9 @@
 /// THE SHOP'S ATTENDANCE RULES
 ///
 /// Every one is the owner's choice, and every one is off until they set it:
-/// a shop that only wants "who came in, when" sets nothing. Stored at
+/// a shop that only wants "who came in, when" sets nothing. The one default
+/// is the late rule: "Cut by the minute" ([LateRule.perMinute]), which cuts
+/// nothing until opening and closing times and a person's pay are set. Stored at
 /// `shops/{shop}/attendanceRules/current`. See docs/ATTENDANCE_DESIGN.md.
 library;
 
@@ -9,6 +11,13 @@ import '../inventory/purchase_costing.dart' show asAmount;
 
 /// What a late mark costs.
 enum LateRule {
+  /// Each minute late, and each minute left early, comes off the day's pay:
+  /// the day's pay split over the person's working minutes (10 to 6 at
+  /// ₹200 is 480 minutes, so ₹0.42 a minute), or the owner's own
+  /// [AttendanceRules.minuteAmount]. The shop's default when no rule was
+  /// picked (owner, 22 Dec 2026).
+  perMinute,
+
   /// Marked, nothing taken.
   none,
 
@@ -71,6 +80,8 @@ class AttendanceRules {
     this.closesAt = '',
     this.graceMin = 0,
     this.lateRule = LateRule.none,
+    this.lateRulePicked = false,
+    this.minuteAmount = 0,
     this.lateAmount = 0,
     this.lateCount = 3,
     this.halfDayHours = 0,
@@ -102,6 +113,16 @@ class AttendanceRules {
   final int graceMin;
 
   final LateRule lateRule;
+
+  /// The owner picked [lateRule] in Settings. Before the "Cut by the
+  /// minute" rule, every shop was saved with "Just note it" whether or not
+  /// anybody chose it, so a stored "none" that was never picked reads as
+  /// the new default, [LateRule.perMinute] (owner, 22 Dec 2026).
+  final bool lateRulePicked;
+
+  /// ₹ a minute late or left early under [LateRule.perMinute]; 0 = the
+  /// day's pay split over the working minutes.
+  final num minuteAmount;
   final num lateAmount;
   final int lateCount;
 
@@ -131,6 +152,17 @@ class AttendanceRules {
     return h * 60 + min;
   }
 
+  /// The late rule stored as [v]. Nothing stored, or "none" that the owner
+  /// never picked, is the default [LateRule.perMinute] (see
+  /// [lateRulePicked]).
+  static LateRule lateRuleOf(Object? v, {required bool picked}) {
+    if (v == LateRule.none.name && !picked) return LateRule.perMinute;
+    return LateRule.values.firstWhere(
+      (r) => r.name == v,
+      orElse: () => LateRule.perMinute,
+    );
+  }
+
   int? get opensMinute => minutesOf(opensAt);
   int? get closesMinute => minutesOf(closesAt);
 
@@ -144,6 +176,8 @@ class AttendanceRules {
     String? closesAt,
     int? graceMin,
     LateRule? lateRule,
+    bool? lateRulePicked,
+    num? minuteAmount,
     num? lateAmount,
     int? lateCount,
     num? halfDayHours,
@@ -160,6 +194,8 @@ class AttendanceRules {
     closesAt: closesAt ?? this.closesAt,
     graceMin: graceMin ?? this.graceMin,
     lateRule: lateRule ?? this.lateRule,
+    lateRulePicked: lateRulePicked ?? this.lateRulePicked,
+    minuteAmount: minuteAmount ?? this.minuteAmount,
     lateAmount: lateAmount ?? this.lateAmount,
     lateCount: lateCount ?? this.lateCount,
     halfDayHours: halfDayHours ?? this.halfDayHours,
@@ -181,10 +217,12 @@ class AttendanceRules {
       opensAt: (m['opensAt'] ?? '').toString(),
       closesAt: (m['closesAt'] ?? '').toString(),
       graceMin: i(m['graceMin'], 0).clamp(0, 240),
-      lateRule: LateRule.values.firstWhere(
-        (r) => r.name == m['lateRule'],
-        orElse: () => LateRule.none,
+      lateRule: lateRuleOf(
+        m['lateRule'],
+        picked: m['lateRulePicked'] == true,
       ),
+      lateRulePicked: m['lateRulePicked'] == true,
+      minuteAmount: asAmount(m['minuteAmount']),
       lateAmount: asAmount(m['lateAmount']),
       lateCount: i(m['lateCount'], 3).clamp(1, 31),
       halfDayHours: asAmount(m['halfDayHours']),
@@ -213,6 +251,8 @@ class AttendanceRules {
     'closesAt': closesAt,
     'graceMin': graceMin,
     'lateRule': lateRule.name,
+    'lateRulePicked': lateRulePicked,
+    'minuteAmount': minuteAmount,
     'lateAmount': lateAmount,
     'lateCount': lateCount,
     'halfDayHours': halfDayHours,

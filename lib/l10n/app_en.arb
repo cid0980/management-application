@@ -12229,5 +12229,66 @@
         "type": "String"
       }
     }
+  },
+  "attLatePerMinute": "Cut by the minute",
+  "@attLatePerMinute": {
+    "description": "Attendance"
+  },
+  "attLateMinuteHelp": "Each minute late, and each minute left early, comes off the day's pay. For 10 to 6 at ₹200 a day, 10 minutes late takes about ₹4. Within the grace time nothing is cut. Hourly pay is not cut: it pays only the hours worked.",
+  "@attLateMinuteHelp": {
+    "description": "Attendance"
+  },
+  "attMinuteAmountBox": "Own amount a minute (empty: from the pay)",
+  "@attMinuteAmountBox": {
+    "description": "Attendance"
+  },
+  "attLeftEarlyBy": "Left {min} min early",
+  "@attLeftEarlyBy": {
+    "description": "Attendance",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "attEarlyMarks": "Left early",
+  "@attEarlyMarks": {
+    "description": "Attendance"
+  },
+  "salMinuteCutLine": "Late and left early ({min} min)",
+  "@salMinuteCutLine": {
+    "description": "Salary",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "salMinuteRate": "{amount} a minute",
+  "@salMinuteRate": {
+    "description": "Salary",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salCutLate": "late {min} min",
+  "@salCutLate": {
+    "description": "Salary",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "salCutEarly": "left early {min} min",
+  "@salCutEarly": {
+    "description": "Salary",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
   }
 }

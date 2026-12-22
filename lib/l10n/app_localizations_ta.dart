@@ -10808,4 +10808,41 @@ class AppLocalizationsTa extends AppLocalizations {
   String advanceBackWithCharge(String amount) {
     return '$amount திரும்பக் கொடுக்கப்படும், கார்டு கட்டணம் உட்பட';
   }
+
+  @override
+  String get attLatePerMinute => 'நிமிடக் கணக்கில் பிடித்தம்';
+
+  @override
+  String get attLateMinuteHelp => 'தாமதமான ஒவ்வொரு நிமிடமும், சீக்கிரம் கிளம்பிய ஒவ்வொரு நிமிடமும் அன்றைய சம்பளத்தில் பிடிக்கப்படும். 10 முதல் 6 வரை நாளுக்கு ₹200 என்றால், 10 நிமிடம் தாமதத்திற்கு சுமார் ₹4. சலுகை நேரத்திற்குள் எதுவும் பிடிக்கப்படாது. மணிநேர சம்பளத்தில் பிடித்தம் இல்லை: வேலை செய்த மணிநேரத்திற்கு மட்டுமே சம்பளம்.';
+
+  @override
+  String get attMinuteAmountBox => 'நிமிடத்திற்கு சொந்தத் தொகை (காலியாக: சம்பளத்திலிருந்து)';
+
+  @override
+  String attLeftEarlyBy(int min) {
+    return '$min நிமி முன்பே கிளம்பினார்';
+  }
+
+  @override
+  String get attEarlyMarks => 'முன்பே கிளம்பியது';
+
+  @override
+  String salMinuteCutLine(int min) {
+    return 'தாமதம், முன்பே கிளம்பியது ($min நிமி)';
+  }
+
+  @override
+  String salMinuteRate(String amount) {
+    return 'நிமிடத்திற்கு $amount';
+  }
+
+  @override
+  String salCutLate(int min) {
+    return '$min நிமி தாமதம்';
+  }
+
+  @override
+  String salCutEarly(int min) {
+    return '$min நிமி முன்பே';
+  }
 }

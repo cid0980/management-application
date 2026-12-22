@@ -252,12 +252,28 @@ class AttendanceSettingsPage extends StatelessWidget {
                 values: LateRule.values,
                 selected: r.lateRule,
                 labelOf: (v) => switch (v) {
+                  LateRule.perMinute => l10n.attLatePerMinute,
                   LateRule.none => l10n.attLateNone,
                   LateRule.amount => l10n.attLateAmount,
                   LateRule.halfDayAfter => l10n.attLateHalfDay,
                 },
-                onPicked: (v) => save(r.copyWith(lateRule: v)),
+                onPicked: (v) =>
+                    save(r.copyWith(lateRule: v, lateRulePicked: true)),
               ),
+              if (r.lateRule == LateRule.perMinute) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l10n.attLateMinuteHelp,
+                  key: const Key('att-late-minute-help'),
+                  style: theme.textTheme.bodySmall,
+                ),
+                _MoneyBox(
+                  key: const Key('att-minute-amount'),
+                  label: l10n.attMinuteAmountBox,
+                  value: r.minuteAmount,
+                  onSaved: (v) => save(r.copyWith(minuteAmount: v)),
+                ),
+              ],
               if (r.lateRule == LateRule.amount)
                 _MoneyBox(
                   label: l10n.attLateAmountBox,
@@ -580,6 +596,7 @@ class _Card extends StatelessWidget {
 
 class _MoneyBox extends StatefulWidget {
   const _MoneyBox({
+    super.key,
     required this.label,
     required this.value,
     required this.onSaved,

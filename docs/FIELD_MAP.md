@@ -144,6 +144,7 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 
 | Form, field | Saved as | Shows on | Status |
 |---|---|---|---|
+| Attendance late rule "Cut by the minute" and own amount a minute (owner, 22 Dec) | `attendanceRules/current`: `lateRule` "perMinute", `lateRulePicked`, `minuteAmount` | Settings > Attendance (late card), the person's month (Late by / Left early by on each day, Left early count), salary card (total line, ₹ a minute, each day with minutes and amount), printed pay slip (deduction line and a by-day panel); saved on the month as `minuteCuts`, `minuteRate`, `earlyMarks` | OK; nothing saved or "none" never picked reads as "perMinute"; a paid month keeps what it was |
 | Card charge: debit %, credit %, give back on cancel (owner, 22 Dec) | `cardDebitPct`, `cardCreditPct`, `cardChargeRefund` | Settings menu row, the bill form and hand-over (the rate on each card choice), the cancel sheet (what goes back) | OK; never set reads as 0, 0 and give back; at most 20%; owner only (firestore.rules) |
 
 ## Products (`products`), expenses (`expenses`), tasks (`tasks`)

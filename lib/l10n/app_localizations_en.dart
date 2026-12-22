@@ -10876,4 +10876,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String advanceBackWithCharge(String amount) {
     return '$amount goes back, card charge included';
   }
+
+  @override
+  String get attLatePerMinute => 'Cut by the minute';
+
+  @override
+  String get attLateMinuteHelp => 'Each minute late, and each minute left early, comes off the day\'s pay. For 10 to 6 at ₹200 a day, 10 minutes late takes about ₹4. Within the grace time nothing is cut. Hourly pay is not cut: it pays only the hours worked.';
+
+  @override
+  String get attMinuteAmountBox => 'Own amount a minute (empty: from the pay)';
+
+  @override
+  String attLeftEarlyBy(int min) {
+    return 'Left $min min early';
+  }
+
+  @override
+  String get attEarlyMarks => 'Left early';
+
+  @override
+  String salMinuteCutLine(int min) {
+    return 'Late and left early ($min min)';
+  }
+
+  @override
+  String salMinuteRate(String amount) {
+    return '$amount a minute';
+  }
+
+  @override
+  String salCutLate(int min) {
+    return 'late $min min';
+  }
+
+  @override
+  String salCutEarly(int min) {
+    return 'left early $min min';
+  }
 }

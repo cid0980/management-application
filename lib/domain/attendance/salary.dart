@@ -15,6 +15,8 @@
 /// it, so the same day is never late on one screen and on time on another.
 library;
 
+import 'dart:math' as math;
+
 import '../common/dates.dart';
 import '../common/money.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
@@ -326,6 +328,81 @@ class SalaryLine {
   Map<String, Object?> toMap() => {'label': label, 'amount': amount};
 }
 
+/// One day's cut under "Cut by the minute" ([LateRule.perMinute]): how
+/// late they came, how early they left, and what that took off the pay.
+/// Kept on the month so the payslip can show each day.
+class MinuteCut {
+  const MinuteCut({
+    required this.day,
+    required this.lateMin,
+    required this.earlyMin,
+    required this.amount,
+  });
+
+  /// The day, as "2026-12-03".
+  final String day;
+  final int lateMin;
+  final int earlyMin;
+  final num amount;
+
+  int get minutes => lateMin + earlyMin;
+
+  DateTime? get date => DateTime.tryParse(day);
+
+  static MinuteCut fromMap(Map<String, Object?> m) => MinuteCut(
+    day: (m['day'] ?? '').toString(),
+    lateMin: (m['lateMin'] as num?)?.toInt() ?? 0,
+    earlyMin: (m['earlyMin'] as num?)?.toInt() ?? 0,
+    amount: asAmount(m['amount']),
+  );
+
+  Map<String, Object?> toMap() => {
+    'day': day,
+    'lateMin': lateMin,
+    'earlyMin': earlyMin,
+    'amount': amount,
+  };
+}
+
+/// What "Cut by the minute" takes for each minute: the owner's own
+/// [AttendanceRules.minuteAmount], or [dayPay] split over the working
+/// minutes of [rules] (the person's own hours, see [PayRate.rulesFor]).
+/// 0 when the hours are not set, so nothing can be counted.
+num perMinuteCut(AttendanceRules rules, num dayPay) {
+  if (rules.minuteAmount > 0) return rules.minuteAmount;
+  final opens = rules.opensMinute, closes = rules.closesMinute;
+  if (opens == null || closes == null || closes <= opens) return 0;
+  return dayPay / (closes - opens);
+}
+
+/// The days of [summary] that "Cut by the minute" takes money for, with
+/// [dayPay] as one day's pay. A half day is left out (half its pay is
+/// already off), and one day never loses more than its pay.
+List<MinuteCut> minuteCuts(
+  MonthSummary summary,
+  AttendanceRules rules,
+  num dayPay,
+) {
+  final perMinute = perMinuteCut(rules, dayPay);
+  if (perMinute <= 0) return const [];
+  return [
+    for (final w in summary.days)
+      if (!w.halfDay && (w.late || w.early))
+        MinuteCut(
+          day: PayRate.leaveKey(w.date),
+          lateMin: w.late ? w.lateByMin : 0,
+          earlyMin: w.early ? w.earlyByMin : 0,
+          amount: roundMoney(
+            math.min(
+              ((w.late ? w.lateByMin : 0) + (w.early ? w.earlyByMin : 0)) *
+                  perMinute,
+              dayPay > 0 ? dayPay : double.infinity,
+            ),
+          ),
+        ),
+  ];
+}
+
 enum SalaryStatus { draft, paid }
 
 /// One person's month, worked out and frozen.
@@ -350,6 +427,9 @@ class SalaryMonth {
     required this.lines,
     required this.net,
     this.carriedIn = 0,
+    this.earlyMarks = 0,
+    this.minuteRate = 0,
+    this.minuteCuts = const [],
     this.status = SalaryStatus.draft,
     this.paidAt,
     this.method = '',
@@ -374,7 +454,23 @@ class SalaryMonth {
   final double overtimeHours;
   final int openDays;
   final num gross;
+  /// What comes off for being late (and, under "Cut by the minute",
+  /// for leaving early).
   final num lateDeduction;
+
+  /// Days they left before closing time.
+  final int earlyMarks;
+
+  /// ₹ a minute that "Cut by the minute" used; 0 under another rule.
+  final num minuteRate;
+
+  /// Each day "Cut by the minute" took money for (empty under another
+  /// rule, and for months worked out before it existed).
+  final List<MinuteCut> minuteCuts;
+
+  /// Minutes late and left early that were cut, all days together.
+  int get lateMinutes => minuteCuts.fold(0, (t, c) => t + c.lateMin);
+  int get earlyMinutes => minuteCuts.fold(0, (t, c) => t + c.earlyMin);
   final num overtimePay;
   final num advances;
 
@@ -420,6 +516,9 @@ class SalaryMonth {
     overtimePay: overtimePay,
     advances: advances,
     carriedIn: carriedIn,
+    earlyMarks: earlyMarks,
+    minuteRate: minuteRate,
+    minuteCuts: minuteCuts,
     lines: lines,
     net: net,
     status: status ?? this.status,
@@ -453,6 +552,14 @@ class SalaryMonth {
       overtimePay: asAmount(m['overtimePay']),
       advances: asAmount(m['advances']),
       carriedIn: asAmount(m['carriedIn']),
+      earlyMarks: (m['earlyMarks'] as num?)?.toInt() ?? 0,
+      minuteRate: asAmount(m['minuteRate']),
+      minuteCuts: m['minuteCuts'] is Iterable
+          ? [
+              for (final c in m['minuteCuts'] as Iterable)
+                if (c is Map) MinuteCut.fromMap(Map<String, Object?>.from(c)),
+            ]
+          : const [],
       lines: m['lines'] is Iterable
           ? [
               for (final l in m['lines'] as Iterable)
@@ -489,6 +596,9 @@ class SalaryMonth {
     'overtimePay': overtimePay,
     'advances': advances,
     'carriedIn': carriedIn,
+    'earlyMarks': earlyMarks,
+    'minuteRate': minuteRate,
+    'minuteCuts': [for (final c in minuteCuts) c.toMap()],
     'lines': [for (final l in lines) l.toMap()],
     'net': net,
     'status': status.name,
@@ -564,10 +674,23 @@ SalaryMonth calculateSalary({
     PayBasis.hourly => 0,
   };
 
+  // Cut by the minute: each minute late or left early costs the day's pay
+  // split over the working minutes (or the owner's own amount a minute).
+  // Hourly pay already stops for those minutes, so it is not cut twice; a
+  // month with no pay has nothing to cut.
+  final cuts =
+      rules.lateRule == LateRule.perMinute &&
+          rate.basis != PayBasis.hourly &&
+          !summary.noPay
+      ? minuteCuts(summary, rules, dayRate)
+      : const <MinuteCut>[];
+  final num minuteRate = cuts.isEmpty ? 0 : perMinuteCut(rules, dayRate);
+
   // Late marks cost what the shop says. Hourly pay already loses the minutes,
   // and hourly staff still pay the fixed fine per mark (owner, 2026-12-14);
   // the half-day rule skips them, as they have no day rate.
   final num late = switch (rules.lateRule) {
+    LateRule.perMinute => cuts.fold<num>(0, (t, c) => t + c.amount),
     LateRule.none => 0,
     LateRule.amount => summary.lateMarks * rules.lateAmount,
     LateRule.halfDayAfter =>
@@ -609,6 +732,9 @@ SalaryMonth calculateSalary({
     overtimePay: roundMoney(overtime),
     advances: roundMoney(advanced),
     carriedIn: roundMoney(carriedIn),
+    earlyMarks: summary.earlyMarks,
+    minuteRate: double.parse(minuteRate.toStringAsFixed(4)),
+    minuteCuts: cuts,
     lines: lines,
     net: roundMoney(net),
   );

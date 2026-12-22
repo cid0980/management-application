@@ -18290,6 +18290,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} goes back, card charge included'**
   String advanceBackWithCharge(String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Cut by the minute'**
+  String get attLatePerMinute;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Each minute late, and each minute left early, comes off the day's pay. For 10 to 6 at ₹200 a day, 10 minutes late takes about ₹4. Within the grace time nothing is cut. Hourly pay is not cut: it pays only the hours worked.'**
+  String get attLateMinuteHelp;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Own amount a minute (empty: from the pay)'**
+  String get attMinuteAmountBox;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Left {min} min early'**
+  String attLeftEarlyBy(int min);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Left early'**
+  String get attEarlyMarks;
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'Late and left early ({min} min)'**
+  String salMinuteCutLine(int min);
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a minute'**
+  String salMinuteRate(String amount);
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'late {min} min'**
+  String salCutLate(int min);
+
+  /// Salary
+  ///
+  /// In en, this message translates to:
+  /// **'left early {min} min'**
+  String salCutEarly(int min);
 }
 
 class _AppLocalizationsDelegate

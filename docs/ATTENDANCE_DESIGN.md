@@ -31,7 +31,9 @@ plain punch in / punch out with no setup.
 | `opensAt` | "HH:mm" | "" (off) | for late marks |
 | `closesAt` | "HH:mm" | "" (off) | for overtime |
 | `graceMin` | int | 0 | minutes after opening that are not late |
-| `lateRule` | "none" / "amount" / "halfDayAfter" | "none" | what a late mark costs |
+| `lateRule` | "perMinute" / "none" / "amount" / "halfDayAfter" | "perMinute" | what a late mark costs; a stored "none" without `lateRulePicked` reads as "perMinute" (owner, 22 Dec 2026) |
+| `lateRulePicked` | bool | false | the owner picked the late rule in Settings |
+| `minuteAmount` | number | 0 | ₹ a minute late or left early ("perMinute"); 0 = the day's pay over the working minutes |
 | `lateAmount` | number | 0 | ₹ per late mark ("amount") |
 | `lateCount` | int | 3 | every N late marks = half a day ("halfDayAfter") |
 | `halfDayHours` | number | 0 (off) | a day with fewer hours is half a day |
@@ -61,7 +63,9 @@ owner confirms (they can adjust it).
 - `salaryMonths/{uid}_{yyyymm}`: the month **as calculated and frozen**:
   `rate`, `basis`, `payDays` and a copy of every rule used, `days`,
   `halfDays`, `hours`, `lateMarks`, `overtimeHours`, `openDays`, `gross`,
-  `advances`, `lines` [{`label`, `amount` (+/−)}], `net`, `status`
+  `advances`, `lateDeduction`, `earlyMarks`, `minuteRate`, `minuteCuts`
+  [{`day`, `lateMin`, `earlyMin`, `amount`}] (each day "Cut by the minute"
+  took money for), `lines` [{`label`, `amount` (+/−)}], `net`, `status`
   ("draft"/"paid"), `paidAt`, `method`, `expenseId`. Marking it paid writes an
   expense in the existing "Salary" kind, so Reports and Cash left stay right.
 
@@ -84,6 +88,11 @@ owner confirms (they can adjust it).
 - A day = first "in" to last "out" (punches voided are ignored; several
   in/out pairs in a day are added up).
 - Late mark: first "in" after `opensAt + graceMin` (only when `opensAt` set).
+- Left early: the day's last "out" more than `graceMin` before `closesAt`
+  (not on a weekly off, a day left open, or today before closing time).
+- Cut by the minute: (minutes late + minutes left early) × (a day's pay ÷
+  the person's working minutes), or × `minuteAmount`; at most a day's pay;
+  not on a half day; not for hourly pay (it already stops for those minutes).
 - Half day: closed day with hours < `halfDayHours` (only when set).
 - Overtime: hours after `closesAt` (only when set and the rate is > 0).
 - Weekly off days are never late or absent.

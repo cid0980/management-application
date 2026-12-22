@@ -265,7 +265,8 @@ void main() {
       final r = AttendanceRules.fromMap(const {});
       expect(r.checksLocation, isFalse);
       expect(r.opensMinute, isNull);
-      expect(r.lateRule, LateRule.none);
+      // Cut by the minute is the default (owner, 22 Dec 2026).
+      expect(r.lateRule, LateRule.perMinute);
       final full = const AttendanceRules(
         locationCheck: true,
         shopLat: 11.0,
