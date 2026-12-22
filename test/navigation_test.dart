@@ -1824,7 +1824,15 @@ void main() {
     router.go('/reports');
     await tester.pumpAndSettle();
     // The cards sit under "More details" since 22 Dec 2026.
-    await tester.ensureVisible(find.byKey(const Key('report-more-details')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('report-more-details')),
+      300,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
     await tester.tap(find.byKey(const Key('report-more-details')));
     await tester.pumpAndSettle();
     final card = find.byKey(const Key('report-money-out'));
@@ -1863,7 +1871,15 @@ void main() {
         )
         .first;
     // The cards sit under "More details" since 22 Dec 2026.
-    await tester.ensureVisible(find.byKey(const Key('report-more-details')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('report-more-details')),
+      300,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
     await tester.tap(find.byKey(const Key('report-more-details')));
     await tester.pumpAndSettle();
     final book = find.byKey(const Key('report-cash-book'));

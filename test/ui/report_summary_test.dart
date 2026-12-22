@@ -134,9 +134,10 @@ void main() {
     t,
   ) async {
     await _pump(t);
-    // Sale 1,500 + phone 30,000 in; tea 100 out.
+    // Sale 1,500 + phone 30,000 in; the phone's 25,000 to its seller and
+    // tea 100 out.
     expect(_text(t, 'summary-money-in-amount'), '₹31,500');
-    expect(_text(t, 'summary-money-out-amount'), '₹100');
+    expect(_text(t, 'summary-money-out-amount'), '₹25,100');
     // Phone 5,000 + cover (no cost saved: 1,500) - tea 100.
     final profit = _text(t, 'summary-profit-amount');
     await _openMore(t);
@@ -147,7 +148,7 @@ void main() {
     expect(inTile, findsOneWidget);
     final outTile = find.descendant(
       of: find.byKey(const Key('cashbook-out')),
-      matching: find.text('₹100'),
+      matching: find.text('₹25,100'),
     );
     expect(outTile, findsOneWidget);
     expect(_text(t, 'report-profit-total'), profit);

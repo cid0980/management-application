@@ -576,6 +576,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         // The card is under "More details" (22 Dec 2026).
         act: (d) async {
           if (_find('report-more-open') == null) {
+            await _sweepFor('report-more-details');
             await d.tap('report-more-details');
           }
         },
@@ -612,6 +613,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
           await d.close();
           await d.go('/reports');
           if (_find('report-more-open') == null) {
+            await _sweepFor('report-more-details');
             await d.tap('report-more-details');
           }
         },
