@@ -96,6 +96,7 @@ void main() {
       find.text('₹1,000 in − ₹2,250 out = − ₹1,250 · 4 entries'),
       findsOneWidget,
     );
+    expect(find.byKey(const Key('cashbook-chart')), findsOneWidget);
     expect(find.byKey(const Key('cashbook-method-Cash')), findsOneWidget);
     expect(find.byKey(const Key('cashbook-method-UPI')), findsOneWidget);
   });
@@ -192,6 +193,7 @@ void main() {
     // Nothing for a cost that is zero.
     expect(find.byKey(const Key('cost-outside')), findsNothing);
     expect(find.byKey(const Key('settle-nothing')), findsNothing);
+    expect(find.byKey(const Key('settle-balance')), findsOneWidget);
   });
 
   testWidgets('nothing owed and nothing held says everything is settled', (
@@ -214,6 +216,7 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('settle-nothing')), findsOneWidget);
+    expect(find.byKey(const Key('settle-balance')), findsNothing);
     expect(find.byKey(const Key('cost-help')), findsNothing);
   });
 

@@ -114,7 +114,7 @@ void swipeBuzz() => ShopSound.done();
 /// crosses the line, and springs back. Nothing is removed.
 ///
 /// With no usable number the card does not slide at all.
-class SwipeToContact extends StatefulWidget {
+class SwipeToContact extends StatelessWidget {
   const SwipeToContact({
     super.key,
     required this.id,
@@ -125,8 +125,7 @@ class SwipeToContact extends StatefulWidget {
     this.outline,
   });
 
-  /// A thin line round the card, for a page as white as the card. It stays
-  /// put while the card slides.
+  /// See [SwipeCard.outline].
   final Color? outline;
 
   /// The record's id, so each card slides on its own.
@@ -139,10 +138,97 @@ class SwipeToContact extends StatefulWidget {
   final double radius;
 
   @override
-  State<SwipeToContact> createState() => _SwipeToContactState();
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // No number to ring: the card, and nothing under it.
+    final reachable = callUri(phone) != null;
+    return SwipeCard(
+      id: id,
+      radius: radius,
+      outline: outline,
+      right: reachable
+          ? SwipeAction(
+              icon: SolarIconsOutline.phone,
+              label: l10n.contactCall,
+              run: () => openContactLink(context, callUri(phone)),
+            )
+          : null,
+      left: reachable
+          ? SwipeAction(
+              icon: SolarIconsOutline.chatRoundDots,
+              label: l10n.contactWhatsApp,
+              run: () =>
+                  openContactLink(context, whatsAppUri(phone, message())),
+            )
+          : null,
+      child: child,
+    );
+  }
 }
 
-class _SwipeToContactState extends State<SwipeToContact>
+/// What one side of a [SwipeCard] does, and the words under the card.
+class SwipeAction {
+  const SwipeAction({
+    required this.icon,
+    required this.label,
+    required this.run,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback run;
+}
+
+/// The small grey bar at a card's end that says it can be swiped.
+class SwipeGrip extends StatelessWidget {
+  const SwipeGrip({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 5,
+    height: 22,
+    decoration: BoxDecoration(
+      color: const Color(0xFFD5DBD3),
+      borderRadius: BorderRadius.circular(3),
+    ),
+  );
+}
+
+/// A LIST CARD THAT SLIDES (the owner's swipe, 2026-12-09)
+///
+/// Right does one thing, left another; the card springs back and stays in the
+/// list. Repairs, customers and enquiries ring or write to the person
+/// ([SwipeToContact]), as Mobiles does; a bill is printed or sent.
+/// With no action on either side it is a still card.
+class SwipeCard extends StatefulWidget {
+  const SwipeCard({
+    super.key,
+    required this.id,
+    required this.child,
+    this.right,
+    this.left,
+    this.radius = 16,
+    this.outline,
+  });
+
+  /// The record's id, so each card slides on its own.
+  final String id;
+  final Widget child;
+  final SwipeAction? right;
+  final SwipeAction? left;
+
+  /// The card's corners, so the colour under it has the same shape.
+  final double radius;
+
+  /// A thin line round the card, for a page as white as the card. It stays
+  /// put while the card slides.
+  final Color? outline;
+
+  @override
+  State<SwipeCard> createState() => _SwipeCardState();
+}
+
+class _SwipeCardState extends State<SwipeCard>
     with SingleTickerProviderStateMixin {
   /// As on Home: how far the card travels for letting go to do something,
   /// and how far it can go at all.
@@ -171,7 +257,12 @@ class _SwipeToContactState extends State<SwipeToContact>
   void _drag(DragUpdateDetails d) {
     _back.stop();
     final before = _dx;
-    setState(() => _dx = (_dx + d.delta.dx).clamp(-_max, _max));
+    setState(
+      () => _dx = (_dx + d.delta.dx).clamp(
+        widget.left == null ? 0.0 : -_max,
+        widget.right == null ? 0.0 : _max,
+      ),
+    );
     // One buzz as the line is crossed on the way out, not on the way back.
     if (before.abs() < _trigger && _dx.abs() >= _trigger) swipeBuzz();
   }
@@ -181,15 +272,11 @@ class _SwipeToContactState extends State<SwipeToContact>
     _from = dx;
     _back.forward(from: 0);
     if (dx >= _trigger) {
-      _call();
+      widget.right?.run();
     } else if (dx <= -_trigger) {
-      _whatsApp();
+      widget.left?.run();
     }
   }
-
-  void _call() => openContactLink(context, callUri(widget.phone));
-  void _whatsApp() =>
-      openContactLink(context, whatsAppUri(widget.phone, widget.message()));
 
   @override
   Widget build(BuildContext context) {
@@ -219,13 +306,13 @@ class _SwipeToContactState extends State<SwipeToContact>
       ),
       child: widget.child,
     );
-    if (callUri(widget.phone) == null) {
+    final toRight = widget.right, toLeft = widget.left;
+    if (toRight == null && toLeft == null) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(widget.radius),
         child: flat,
       );
     }
-    final l10n = context.l10n;
     final right = _dx >= 0;
     const under = TextStyle(
       fontSize: 14,
@@ -235,8 +322,10 @@ class _SwipeToContactState extends State<SwipeToContact>
     return Semantics(
       key: ValueKey('swipe-${widget.id}'),
       customSemanticsActions: {
-        CustomSemanticsAction(label: l10n.contactCall): _call,
-        CustomSemanticsAction(label: l10n.contactWhatsApp): _whatsApp,
+        if (toRight != null)
+          CustomSemanticsAction(label: toRight.label): toRight.run,
+        if (toLeft != null)
+          CustomSemanticsAction(label: toLeft.label): toLeft.run,
       },
       child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.radius),
@@ -251,24 +340,16 @@ class _SwipeToContactState extends State<SwipeToContact>
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
                       children: [
-                        if (right) ...[
-                          const Icon(
-                            SolarIconsOutline.phone,
-                            size: 22,
-                            color: Colors.white,
-                          ),
+                        if (right && toRight != null) ...[
+                          Icon(toRight.icon, size: 22, color: Colors.white),
                           const SizedBox(width: 8),
-                          Text(l10n.contactCall, style: under),
+                          Text(toRight.label, style: under),
                         ],
                         const Spacer(),
-                        if (!right) ...[
-                          Text(l10n.contactWhatsApp, style: under),
+                        if (!right && toLeft != null) ...[
+                          Text(toLeft.label, style: under),
                           const SizedBox(width: 8),
-                          const Icon(
-                            SolarIconsOutline.chatRoundDots,
-                            size: 22,
-                            color: Colors.white,
-                          ),
+                          Icon(toLeft.icon, size: 22, color: Colors.white),
                         ],
                       ],
                     ),

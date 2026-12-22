@@ -7,8 +7,6 @@ import '../../widgets/supplier_message.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../theme/green_white.dart';
-
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -21,6 +19,7 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/display_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/total_box.dart';
 import '../../theme/app_theme.dart';
 import '../../../domain/common/money.dart';
 import '../../widgets/margins.dart';
@@ -34,9 +33,8 @@ import '../../shell/shell_plus_scope.dart';
 /// whole difference from the second-hand list, which answers "can I sell
 /// this".
 ///
-/// Out of stock sorts above low, and low above everything else, so the rows
-/// worth acting on are at the top of whichever tab is open. A list of four
-/// hundred accessories sorted alphabetically buries the two that have run out.
+/// All is newest first, like every list (owner, 2026-12-22). In To order, what
+/// has run out sorts above what is low.
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key, this.initialTab});
 
@@ -48,7 +46,9 @@ class ProductListScreen extends StatefulWidget {
 }
 
 class _ProductListScreenState extends State<ProductListScreen> {
-  late ProductTab _tab = _tabFrom(widget.initialTab);
+  late ProductTab _tab = _tabFrom(
+    widget.initialTab ?? SearchMemory.filterName('products'),
+  );
 
   static ProductTab _tabFrom(String? name) => ProductTab.values.firstWhere(
     (t) => t.name == name,
@@ -68,7 +68,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = context.watch<ProductRepository>();
-    final theme = Theme.of(context);
 
     // A failed load says so. An empty shelf and a broken query look identical
     // otherwise, and staff read both as "we stock nothing".
@@ -86,6 +85,46 @@ class _ProductListScreenState extends State<ProductListScreen> {
     // The line above the list describes what is listed (report 2 #21).
     final value = productStockValue(rows);
 
+    final head = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChipRow(
+          greenWhite: true,
+          children: [
+            for (final tab in ProductTab.values)
+              CountChip(
+                key: Key('products-tab-${tab.name}'),
+                greenWhite: true,
+                label: productTabLabel(context, tab),
+                count: counts[tab],
+                selected: _tab == tab,
+                onTap: () => setState(() {
+                  SearchMemory.keepFilter('products', tab.name);
+                  _tab = tab;
+                }),
+              ),
+          ],
+        ),
+        // The messages to the suppliers, written from the list: one per
+        // supplier, each with what to ask for, to that supplier's number.
+        if (_tab == ProductTab.toOrder && rows.isNotEmpty)
+          _SupplierMessages(all: all),
+        const SizedBox(height: 12),
+        // Lines and units are different numbers, and people mean the first by
+        // "how many products do we stock". What it cost is for those who may
+        // see what the shop earns.
+        TotalBox(
+          key: const Key('products-total'),
+          top: context.l10n.productsAndUnits(value.lines, value.units),
+          parts: [
+            if (canSeeMargins(context))
+              TotalPart(context.l10n.cost, value: rupees(value.cost)),
+            TotalPart(context.l10n.retailWord, value: rupees(value.retail)),
+          ],
+        ),
+      ],
+    );
+
     return Scaffold(
       body: Column(
         children: [
@@ -96,78 +135,31 @@ class _ProductListScreenState extends State<ProductListScreen> {
             onChanged: (v) => setState(() => _query = v),
             onScan: () => scanAndLookUp(context),
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: ChipRow(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                for (final tab in ProductTab.values)
-                  CountChip(
-                    key: Key('products-tab-${tab.name}'),
-                    label: productTabLabel(context, tab),
-                    count: counts[tab],
-                    color: switch (tab) {
-                      ProductTab.toOrder => context.shopColors.wait,
-                      _ => null,
-                    },
-                    selected: _tab == tab,
-                    onTap: () => setState(() => _tab = tab),
-                  ),
-              ],
-            ),
-          ),
-          // The messages to the suppliers, written from the list: one per
-          // supplier, each with what to ask for, to that supplier's number.
-          if (_tab == ProductTab.toOrder && rows.isNotEmpty)
-            _SupplierMessages(all: all),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    // Lines and units are different numbers, and people mean
-                    // the first by "how many products do we stock".
-                    canSeeMargins(context)
-                        ? context.l10n.productSummary(
-                            value.lines,
-                            value.units,
-                            formatIndianNumber(value.cost),
-                            formatIndianNumber(value.retail),
-                          )
-                        : context.l10n.productSummaryRetail(
-                            value.lines,
-                            value.units,
-                            formatIndianNumber(value.retail),
-                          ),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
           Expanded(
             child: repo.loading && all.isEmpty
                 ? LoadingWords(first: context.l10n.loadingProducts)
-                : rows.isEmpty
-                ? EmptyState(
-                    icon: _query.isEmpty
-                        ? SolarIconsOutline.boxMinimalistic
-                        : SolarIconsOutline.magnifier,
-                    title: _query.isEmpty
-                        ? _tab == ProductTab.all
-                              ? context.l10n.nothingOnTheListYet
-                              : context.l10n.nothingInTab(
-                                  productTabLabel(context, _tab),
-                                )
-                        : context.l10n.noMatchFor(_query),
-                  )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                    itemCount: rows.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => rise(_ProductRow(product: rows[i])),
+                    // The tabs and the black box scroll away with the list,
+                    // so a small phone keeps its room for the products.
+                    itemCount: 1 + (rows.isEmpty ? 1 : rows.length),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) => i == 0
+                        ? head
+                        : rows.isEmpty
+                        ? EmptyState(
+                            icon: _query.isEmpty
+                                ? SolarIconsOutline.boxMinimalistic
+                                : SolarIconsOutline.magnifier,
+                            title: _query.isEmpty
+                                ? _tab == ProductTab.all
+                                      ? context.l10n.nothingOnTheListYet
+                                      : context.l10n.nothingInTab(
+                                          productTabLabel(context, _tab),
+                                        )
+                                : context.l10n.noMatchFor(_query),
+                          )
+                        : rise(_ProductRow(product: rows[i - 1])),
                   ),
           ),
         ],
@@ -199,18 +191,14 @@ class _ProductRow extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        contentPadding: const EdgeInsets.fromLTRB(12, 2, 10, 2),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
         visualDensity: VisualDensity.compact,
         onTap: () => context.go('/products/${product.id}'),
-        leading: CircleAvatar(
-          backgroundColor: GreenWhite.surfaceMuted,
-          foregroundColor: AppTheme.text,
-          child: Text(
-            '${product.stockCount}',
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
+        leading: SoftNumber('${product.stockCount}'),
+        title: Text(
+          product.title,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        title: Text(product.title),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -235,7 +223,7 @@ class _ProductRow extends StatelessWidget {
           ],
         ),
         trailing: _LevelChip(level: product.level),
-        isThreeLine: true,
+        titleAlignment: ListTileTitleAlignment.center,
       ),
     );
   }
@@ -274,7 +262,7 @@ class _SupplierMessages extends StatelessWidget {
     if (orders.isEmpty) return const SizedBox.shrink();
     final settings = context.watch<SettingsRepository>().settings;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.only(top: 12),
       child: Card(
         key: const Key('supplier-messages'),
         margin: EdgeInsets.zero,

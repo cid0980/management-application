@@ -30,6 +30,14 @@ owner already asked for the fix.
 
 ## Open
 
+### R-23: the photo camera's buttons are white with no words
+- **Found:** 22 Dec 2026, by the owner in the real app (build 260); seen there again
+- **Where:** Buy phone, Photos, Take a photo, and every page that opens the same camera (`shots_camera.dart`)
+- **Seen:** "Choose from gallery", "Skip" and "Done" are plain white boxes
+- **Cause:** the green and white look makes such buttons white; the camera writes its words in white
+- **Harm:** blocks work: nobody can tell which button is which
+- **Fixed:** 22 Dec 2026, not pushed yet. The three buttons say their own dark background. Tested in `test/ui/shots_camera_test.dart` in the shop's look
+
 ### R-22: customer link, enquiry draft, parts list, and four test-build errors (B-1 to B-4, B-8, B-24, B-25)
 - **Found:** 21 Dec 2026, by agy reading the code (its numbers B-1 to B-25; B-16 is R-17)
 - **Seen:** A new number on a repair or bill kept the old customer's link; an enquiry draft lost its call-back time; the lower parts were under the keyboard; B-1 to B-4 were stops seen in test builds only

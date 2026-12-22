@@ -4,9 +4,8 @@
 /// everything grouped by category. The middle two are the reason anyone opens
 /// this page.
 ///
-/// **Low stock leads.** The list is ordered so the rows worth acting on are at
-/// the top of the default tab, rather than alphabetically with the two empty
-/// products somewhere in the middle of four hundred.
+/// **All is newest first**, like every list in the app (owner, 2026-12-22).
+/// The other tabs keep what has run out above what is low.
 library;
 
 import 'product.dart';
@@ -31,9 +30,8 @@ bool inProductTab(Product product, ProductTab tab) => switch (tab) {
 
 /// The rows for a tab and a search box.
 ///
-/// Out of stock first, then low, then the rest — and alphabetically within
-/// each. Whoever opens this page is either selling something or ordering
-/// something, and both are served by the problems being at the top.
+/// All: the newest on top. To order and Out of stock: what has run out, then
+/// what is low, the newest first within each. One with no date goes last.
 List<Product> productRows(
   Iterable<Product> all, {
   ProductTab tab = ProductTab.all,
@@ -44,8 +42,14 @@ List<Product> productRows(
       if (inProductTab(p, tab) && p.matches(query)) p,
   ];
   rows.sort((a, b) {
-    final byLevel = _levelRank(a.level).compareTo(_levelRank(b.level));
-    if (byLevel != 0) return byLevel;
+    if (tab != ProductTab.all) {
+      final byLevel = _levelRank(a.level).compareTo(_levelRank(b.level));
+      if (byLevel != 0) return byLevel;
+    }
+    final byNewest = (b.createdAt ?? DateTime(0)).compareTo(
+      a.createdAt ?? DateTime(0),
+    );
+    if (byNewest != 0) return byNewest;
     return a.title.toLowerCase().compareTo(b.title.toLowerCase());
   });
   return rows;

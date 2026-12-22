@@ -23,7 +23,8 @@ class SellerDue {
   final String name;
   final String phone;
 
-  /// Oldest purchase first: the one that has waited longest.
+  /// Newest purchase first (owner, 2026-12-22); [since] says how long the
+  /// oldest has waited.
   final List<SecondHandDevice> phones;
 
   num get owed => phones.fold<num>(0, (t, d) => t + d.owedToSeller);
@@ -68,9 +69,9 @@ List<SellerDue> sellerDues(Iterable<SecondHandDevice> all) {
             .firstWhere((n) => n.isNotEmpty, orElse: () => ''),
         phones: [...e.value]
           ..sort((a, b) {
-            final x = a.purchasedAt ?? a.createdAt ?? DateTime(2100);
-            final y = b.purchasedAt ?? b.createdAt ?? DateTime(2100);
-            return x.compareTo(y);
+            final x = a.purchasedAt ?? a.createdAt ?? DateTime(0);
+            final y = b.purchasedAt ?? b.createdAt ?? DateTime(0);
+            return y.compareTo(x);
           }),
       ),
   ]..sort((a, b) => b.owed.compareTo(a.owed));

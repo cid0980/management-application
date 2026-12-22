@@ -14,7 +14,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import 'task_form_sheet.dart';
-import '../../widgets/fading_scroll.dart';
+import '../../theme/green_white.dart';
+import '../../widgets/input_sheet.dart';
+import '../../widgets/total_box.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart';
 import '../../widgets/empty_state.dart';
@@ -39,7 +41,7 @@ class TaskListScreen extends StatefulWidget {
 }
 
 class _TaskListScreenState extends State<TaskListScreen> {
-  TaskTab _tab = TaskTab.toDo;
+  TaskTab _tab = SearchMemory.filter('tasks', TaskTab.values, TaskTab.toDo);
 
   /// Null means everyone. Only the owner's page can set it.
   String? _staffUid;
@@ -89,21 +91,22 @@ class _TaskListScreenState extends State<TaskListScreen> {
       now: now,
       assignedTo: _staffUid,
     );
-    final rows = taskRows(
-      repo.tasks,
-      tab: tab,
-      actor: actor,
-      now: now,
-      assignedTo: _staffUid,
-    )
-        .where(
-          (t) => matchesQuery(_query, [
-            t.title,
-            t.description,
-            t.assignedToName,
-          ]),
-        )
-        .toList();
+    final rows =
+        taskRows(
+              repo.tasks,
+              tab: tab,
+              actor: actor,
+              now: now,
+              assignedTo: _staffUid,
+            )
+            .where(
+              (t) => matchesQuery(_query, [
+                t.title,
+                t.description,
+                t.assignedToName,
+              ]),
+            )
+            .toList();
 
     final shops = context.watch<ShopRepository?>();
     final shopId = auth.shopId;
@@ -115,31 +118,36 @@ class _TaskListScreenState extends State<TaskListScreen> {
           memoryKey: 'tasks',
           hint: l10n.searchEverythingHint,
           onChanged: (v) => setState(() => _query = v),
+          // Whose tasks, at the end of the box; the tabs are the one row of
+          // filters under it (owner, 2026-12-22).
+          inside: widget.manage && members.isNotEmpty
+              ? _WhoseTasks(
+                  members: members,
+                  selected: _staffUid,
+                  onChanged: (uid) => setState(() => _staffUid = uid),
+                )
+              : null,
         ),
-        if (widget.manage && members.isNotEmpty)
-          _StaffFilter(
-            members: members,
-            selected: _staffUid,
-            onChanged: (uid) => setState(() => _staffUid = uid),
-          ),
-        FadingScroll(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-          child: Row(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+          child: ChipRow(
+            greenWhite: true,
             children: [
               for (final t in tabs)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    key: Key('task-tab-${t.name}'),
-                    selected: tab == t,
-                    label: Text('${taskTabLabel(l10n, t)} ${counts[t]}'),
-                    onSelected: (_) => setState(() => _tab = t),
-                  ),
+                CountChip(
+                  key: Key('task-tab-${t.name}'),
+                  greenWhite: true,
+                  selected: tab == t,
+                  label: taskTabLabel(l10n, t),
+                  count: counts[t],
+                  onTap: () => setState(() {
+                    SearchMemory.keepFilter('tasks', t.name);
+                    _tab = t;
+                  }),
                 ),
             ],
           ),
         ),
-        const Divider(height: 1),
         Expanded(
           child: repo.loading
               ? LoadingWords(first: context.l10n.loadingTasks)
@@ -151,7 +159,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
                       : l10n.noMatchFor(_query),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 96),
                   itemCount: rows.length,
                   itemBuilder: (_, i) => rise(
                     _TaskCard(
@@ -228,8 +236,10 @@ String formatTaskDay(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/'
     '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
-class _StaffFilter extends StatelessWidget {
-  const _StaffFilter({
+/// "Everyone", or one name, as a small button in the search box. A tap opens
+/// the names from the bottom.
+class _WhoseTasks extends StatelessWidget {
+  const _WhoseTasks({
     required this.members,
     required this.selected,
     required this.onChanged,
@@ -239,20 +249,92 @@ class _StaffFilter extends StatelessWidget {
   final String? selected;
   final ValueChanged<String?> onChanged;
 
+  Future<void> _pick(BuildContext context, String? now) async {
+    // '' is Everyone: a plain null is the sheet swiped away, which changes
+    // nothing.
+    final picked = await showInputSheet<String>(
+      context: context,
+      builder: (sheet) => PickSheet(
+        title: Text(context.l10n.navTasks),
+        children: [
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                for (final (uid, name) in [
+                  ('', context.l10n.taskAllStaff),
+                  for (final m in members) (m.uid, m.label),
+                ])
+                  ListTile(
+                    key: Key('task-staff-${uid.isEmpty ? 'all' : uid}'),
+                    leading: Icon(
+                      uid.isEmpty
+                          ? SolarIconsOutline.usersGroupRounded
+                          : SolarIconsOutline.user,
+                    ),
+                    title: Text(name),
+                    selected: uid == (now ?? ''),
+                    trailing: uid == (now ?? '')
+                        ? const Icon(SolarIconsOutline.checkCircle)
+                        : null,
+                    onTap: () => Navigator.of(sheet).pop(uid),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (picked == null) return;
+    onChanged(picked.isEmpty ? null : picked);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      // Everyone in one sideways row: a tap, not a pop-up list.
-      child: ChoiceRow<String?>(
+    final who = members.where((m) => m.uid == selected).firstOrNull;
+    return Material(
+      color: GreenWhite.soft,
+      shape: const StadiumBorder(),
+      child: InkWell(
         key: const Key('task-staff-filter'),
-        values: [null, for (final m in members) m.uid],
-        selected: members.any((m) => m.uid == selected) ? selected : null,
-        labelOf: (uid) => uid == null
-            ? context.l10n.taskAllStaff
-            : members.firstWhere((m) => m.uid == uid).label,
-        keyOf: (uid) => Key('task-staff-${uid ?? 'all'}'),
-        onPicked: onChanged,
+        customBorder: const StadiumBorder(),
+        onTap: () => _pick(context, who?.uid),
+        child: ConstrainedBox(
+          // A long name is cut short, so there is room to type.
+          constraints: const BoxConstraints(minHeight: 38, maxWidth: 150),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 8, 0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  SolarIconsOutline.user,
+                  size: 16,
+                  color: GreenWhite.greenInk,
+                ),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    who?.label ?? context.l10n.taskAllStaff,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: GreenWhite.greenInk,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 3),
+                const Icon(
+                  SolarIconsOutline.altArrowDown,
+                  size: 16,
+                  color: GreenWhite.greenInk,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -344,148 +426,161 @@ class _TaskCard extends StatelessWidget {
       ),
     };
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        key: Key('task-${task.id}'),
-        borderRadius: BorderRadius.circular(12),
-        onTap: manage && actor.isAdmin
-            ? () => openTaskSheet(context, editing: task)
-            : null,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: LinedCard(
+        children: [
+          InkWell(
+            key: Key('task-${task.id}'),
+            onTap: manage && actor.isAdmin
+                ? () => openTaskSheet(context, editing: task)
+                : null,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
                     done
                         ? SolarIconsBold.checkCircle
                         : SolarIconsOutline.record,
-                    color: done ? colors.good : theme.disabledColor,
-                    size: 28,
+                    color: done ? GreenWhite.greenInk : GreenWhite.inkMuted,
+                    size: 24,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      task.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        decoration: done ? TextDecoration.lineThrough : null,
-                        color: done ? theme.disabledColor : null,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (task.description.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(task.description, style: theme.textTheme.bodyMedium),
-              ],
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  _Badge(
-                    icon: icon,
-                    text: taskPriorityLabel(l10n, task.priority),
-                    fg: fg,
-                    bg: bg,
-                  ),
-                  _Badge(
-                    icon: SolarIconsOutline.repeat,
-                    text: taskFrequencyLabel(l10n, task.frequency),
-                    fg: colors.done,
-                    bg: colors.doneSoft,
-                  ),
-                  if (overdue)
-                    _Badge(
-                      icon: SolarIconsOutline.dangerTriangle,
-                      text: l10n.taskOverdue,
-                      fg: colors.stop,
-                      bg: colors.stopSoft,
-                    ),
-                ],
-              ),
-              if (task.frequency == TaskFrequency.oneTime &&
-                  task.dueDate != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  l10n.taskDueOn(formatTaskDay(task.dueDate!)),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: overdue ? colors.stop : null,
-                  ),
-                ),
-              ],
-              // Who ticked it (X6).
-              if (done && _doneBy != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  l10n.taskDoneBy(_doneBy!),
-                  key: Key('task-done-by-${task.id}'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.good,
-                  ),
-                ),
-              ],
-              if (manage) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(
-                      task.isAssigned
-                          ? SolarIconsOutline.user
-                          : SolarIconsOutline.eyeClosed,
-                      size: 18,
-                      color: task.isAssigned ? null : colors.wait,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        task.isAssigned && _left
-                            ? l10n.taskGivenToLeaver(
-                                task.assignedToName.isEmpty
-                                    ? task.assignedTo
-                                    : task.assignedToName,
-                              )
-                            : task.isAssigned
-                            ? (task.assignedToName.isEmpty
-                                  ? task.assignedTo
-                                  : task.assignedToName)
-                            // Said on the row, because a task nobody can see
-                            // looks exactly like one that is being ignored.
-                            : l10n.taskNobodySees,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: task.isAssigned && !_left ? null : colors.wait,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          task.title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            decoration: done
+                                ? TextDecoration.lineThrough
+                                : null,
+                            color: done ? theme.disabledColor : null,
+                          ),
                         ),
-                      ),
+                        if (task.description.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            task.description,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            _Badge(
+                              icon: icon,
+                              text: taskPriorityLabel(l10n, task.priority),
+                              fg: fg,
+                              bg: bg,
+                            ),
+                            _Badge(
+                              icon: SolarIconsOutline.repeat,
+                              text: taskFrequencyLabel(l10n, task.frequency),
+                              fg: colors.done,
+                              bg: colors.doneSoft,
+                            ),
+                            if (overdue)
+                              _Badge(
+                                icon: SolarIconsOutline.dangerTriangle,
+                                text: l10n.taskOverdue,
+                                fg: colors.stop,
+                                bg: colors.stopSoft,
+                              ),
+                          ],
+                        ),
+                        if (task.frequency == TaskFrequency.oneTime &&
+                            task.dueDate != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.taskDueOn(formatTaskDay(task.dueDate!)),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: overdue ? colors.stop : null,
+                            ),
+                          ),
+                        ],
+                        // Who ticked it (X6).
+                        if (done && _doneBy != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.taskDoneBy(_doneBy!),
+                            key: Key('task-done-by-${task.id}'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.good,
+                            ),
+                          ),
+                        ],
+                        if (manage) ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Icon(
+                                task.isAssigned
+                                    ? SolarIconsOutline.user
+                                    : SolarIconsOutline.eyeClosed,
+                                size: 18,
+                                color: task.isAssigned ? null : colors.wait,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  task.isAssigned && _left
+                                      ? l10n.taskGivenToLeaver(
+                                          task.assignedToName.isEmpty
+                                              ? task.assignedTo
+                                              : task.assignedToName,
+                                        )
+                                      : task.isAssigned
+                                      ? (task.assignedToName.isEmpty
+                                            ? task.assignedTo
+                                            : task.assignedToName)
+                                      // Said on the row, because a task nobody can see
+                                      // looks exactly like one that is being ignored.
+                                      : l10n.taskNobodySees,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: task.isAssigned && !_left
+                                        ? null
+                                        : colors.wait,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: done
-                    ? OutlinedButton.icon(
-                        key: Key('task-undo-${task.id}'),
-                        onPressed: () => _toggle(context, true),
-                        icon: const Icon(SolarIconsOutline.undoLeft),
-                        label: Text(l10n.taskUndo),
-                      )
-                    : FilledButton.icon(
-                        key: Key('task-done-${task.id}'),
-                        onPressed: () => _toggle(context, false),
-                        icon: const Icon(SolarIconsOutline.checkCircle),
-                        label: Text(l10n.taskMarkDone),
-                      ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          LinedCard.line,
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: done
+                  ? OutlinedButton.icon(
+                      key: Key('task-undo-${task.id}'),
+                      onPressed: () => _toggle(context, true),
+                      icon: const Icon(SolarIconsOutline.undoLeft),
+                      label: Text(l10n.taskUndo),
+                    )
+                  : FilledButton.icon(
+                      key: Key('task-done-${task.id}'),
+                      onPressed: () => _toggle(context, false),
+                      icon: const Icon(SolarIconsOutline.checkCircle),
+                      label: Text(l10n.taskMarkDone),
+                    ),
+            ),
+          ),
+        ],
       ),
     );
   }

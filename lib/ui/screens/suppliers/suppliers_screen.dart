@@ -24,6 +24,8 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/total_box.dart';
+import '../../theme/green_white.dart';
 import '../../widgets/empty_state.dart';
 import 'supplier_detail_screen.dart' show openSupplier;
 import '../../shell/shell_plus_scope.dart';
@@ -46,7 +48,6 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final repo = context.watch<SupplierRepository>();
     final balances = supplierBalances(repo.purchases);
     final owed = totalOwedToSuppliers(repo.purchases);
@@ -68,9 +69,9 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     return Scaffold(
       body: repo.loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-              children: riseEach([
+          : Column(
+              children: [
+                // Stays put while the list scrolls (owner, 2026-12-22).
                 if (balances.isNotEmpty)
                   NavySearchBlock(
                     fieldKey: const Key('supplier-search'),
@@ -78,46 +79,41 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     hint: l10n.searchEverythingHint,
                     onChanged: (v) => setState(() => _query = v),
                   ),
-                Card(
-                  key: const Key('suppliers-total'),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        const Icon(SolarIconsOutline.delivery),
-                        const SizedBox(width: 12),
-                        Expanded(
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    children: riseEach([
+                      TotalBox(
+                        key: const Key('suppliers-total'),
+                        parts: [
+                          owed > 0
+                              ? TotalPart(
+                                  l10n.suppliersOweLabel(owing),
+                                  value: rupees(owed),
+                                )
+                              : TotalPart(l10n.suppliersNothingOwed),
+                        ],
+                      ),
+                      if (balances.isEmpty)
+                        EmptyState(
+                          key: const Key('suppliers-none'),
+                          icon: SolarIconsOutline.delivery,
+                          title: l10n.suppliersNone,
+                        ),
+                      if (balances.isNotEmpty && shown.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(24),
                           child: Text(
-                            owed > 0
-                                ? l10n.suppliersOwedTotal(
-                                    formatIndianNumber(owed),
-                                    owing,
-                                  )
-                                : l10n.suppliersNothingOwed,
-                            style: theme.textTheme.titleMedium,
+                            l10n.noMatchFor(_query),
+                            key: const Key('supplier-no-match'),
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                      ],
-                    ),
+                      for (final b in shown) _SupplierCard(balance: b),
+                    ]),
                   ),
                 ),
-                if (balances.isEmpty)
-                  EmptyState(
-                    key: const Key('suppliers-none'),
-                    icon: SolarIconsOutline.delivery,
-                    title: l10n.suppliersNone,
-                  ),
-                if (balances.isNotEmpty && shown.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      l10n.noMatchFor(_query),
-                      key: const Key('supplier-no-match'),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                for (final b in shown) _SupplierCard(balance: b),
-              ]),
+              ],
             ),
       // In the frame the + above the bar is this page's Add (ShellPlusScope).
       floatingActionButton: ShellPlusScope.covers(context)
@@ -142,76 +138,61 @@ class _SupplierCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    Widget stat(String label, num v, {bool bad = false}) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 2),
-          Text(
-            rupees(v),
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: bad ? theme.colorScheme.error : null,
-            ),
-          ),
-        ],
-      ),
-    );
     final since = balance.owedSince;
-    return Card(
+    return Padding(
       key: Key('supplier-${balance.name}'),
-      margin: const EdgeInsets.only(top: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The name opens the supplier's own page (their number, every
-            // purchase); the purchases below still open on a tap here too.
-            InkWell(
-              key: Key('supplier-open-${balance.name}'),
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => openSupplier(context, balance.name),
+      padding: const EdgeInsets.only(top: 12),
+      child: LinedCard(
+        children: [
+          // The name opens the supplier's own page (their number, every
+          // purchase); the purchases below still open on a tap here too.
+          InkWell(
+            key: Key('supplier-open-${balance.name}'),
+            onTap: () => openSupplier(context, balance.name),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      balance.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(balance.name, style: theme.textTheme.titleMedium),
+                        if (since != null) ...[
+                          const SizedBox(height: 4),
+                          StatusPill(
+                            l10n.supplierOwedSince(formatDay(since)),
+                            color: GreenWhite.lossInk,
+                            soft: const Color(0xFFFDEAEA),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  const Icon(SolarIconsOutline.altArrowRight, size: 20),
+                  const Icon(
+                    SolarIconsOutline.altArrowRight,
+                    size: 18,
+                    color: GreenWhite.inkMuted,
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                stat(l10n.supplierBought, balance.bought),
-                stat(l10n.supplierPaid, balance.paid),
-                stat(l10n.supplierOwed, balance.due, bad: balance.due > 0),
-              ],
+          ),
+          AmountStrip([
+            (l10n.supplierBought, rupees(balance.bought), false),
+            (l10n.supplierPaid, rupees(balance.paid), false),
+            (l10n.supplierOwed, rupees(balance.due), balance.due > 0),
+          ]),
+          for (final p in balance.purchases) ...[
+            LinedCard.line,
+            supplierPurchaseTile(
+              context,
+              p,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              onTap: () => openPurchase(context, p.id),
             ),
-            if (since != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  l10n.supplierOwedSince(formatDay(since)),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            const SizedBox(height: 6),
-            for (final p in balance.purchases)
-              supplierPurchaseTile(
-                context,
-                p,
-                onTap: () => openPurchase(context, p.id),
-              ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -934,13 +915,15 @@ Widget supplierPurchaseTile(
   BuildContext context,
   SupplierPurchase p, {
   required VoidCallback onTap,
+  EdgeInsets padding = EdgeInsets.zero,
 }) {
   final l10n = context.l10n;
   final theme = Theme.of(context);
   return ListTile(
     key: Key('purchase-${p.id}'),
     dense: true,
-    contentPadding: EdgeInsets.zero,
+    contentPadding: padding,
+    leading: const SoftIcon(SolarIconsOutline.boxMinimalistic),
     title: Text(
       [
         if (p.productName.isNotEmpty) p.productName,

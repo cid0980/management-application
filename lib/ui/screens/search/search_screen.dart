@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../widgets/rise_in.dart';
-import '../../../app/auth_state.dart';
 import '../../../app/nav.dart';
-import '../settings/settings_screen.dart' show SettingsPage, settingsTitleFor;
+import 'page_finder.dart';
 import '../../../data/live_window.dart' show mergedById;
 import '../../../data/recent_records.dart';
 import '../../../domain/sales/sale.dart';
@@ -213,7 +212,7 @@ class _SearchResultsState extends State<SearchResults> {
         if (_askedFor == q) _olderEnquiries,
       ], (e) => e.id),
     );
-    final pages = _pagesFor(context, q);
+    final pages = pagesFor(context, q).take(5).toList();
     // Nothing here for a number: the record may be older than the phone
     // keeps. Ask the server, once per query.
     if (groups.isEmpty && _worthAsking(q) && _askedFor != q) {
@@ -288,72 +287,6 @@ class _SearchResultsState extends State<SearchResults> {
             ]),
           );
   }
-
-  /// Pages whose name (in the phone's language or English) or usual words
-  /// match: "exp" finds Expenses, "gst" the shop details, "print" the label
-  /// printer. Only pages this person can open; five at most.
-  static List<(String, IconData, String)> _pagesFor(
-    BuildContext context,
-    String query,
-  ) {
-    final q = query.trim().toLowerCase();
-    if (q.length < 2) return const [];
-    final l10n = context.l10n;
-    final isAdmin = _maybe<AuthState>(context, listen: false)?.isAdmin ?? false;
-    bool hit(String title, [String english = '', String words = '']) =>
-        title.toLowerCase().contains(q) ||
-        english.toLowerCase().contains(q) ||
-        words.split(' ').any((w) => w.isNotEmpty && w.startsWith(q));
-    final out = <(String, IconData, String)>[
-      for (final item in kNavItems)
-        if (item.visibleTo(isAdmin: isAdmin) &&
-            hit(item.labelIn(l10n), item.label, _navWords[item.path] ?? ''))
-          (item.labelIn(l10n), item.icon, item.path),
-      if (isAdmin)
-        for (final page in SettingsPage.values)
-          if (hit(
-            settingsTitleFor(context, '/admin/settings/${page.name}') ?? '',
-            page.name,
-            _settingsWords[page] ?? '',
-          ))
-            (
-              settingsTitleFor(context, '/admin/settings/${page.name}') ??
-                  page.name,
-              SolarIconsOutline.settings,
-              '/admin/settings/${page.name}',
-            ),
-    ];
-    return out.take(5).toList();
-  }
-
-  /// The words people use for a page that are not in its name.
-  static const _navWords = {
-    '/expenses': 'spent spending money out rent tea salary bills paid',
-    '/suppliers':
-        'supplier suppliers purchase owed due pay udhaar vendor wholesale',
-    '/outside-labour': 'outside labour worker technician mechanic owed pay',
-    '/reports': 'profit takings sales today month export csv excel',
-    '/due-payments': 'owed owes pending credit balance udhaar',
-    '/owed-to-sellers': 'owed seller balance pay advance purchase udhaar',
-    '/admin/labels': 'sticker barcode qr print',
-    '/scanner': 'barcode qr imei camera',
-    '/admin/staff': 'team employee worker invite',
-    '/admin/tasks': 'todo jobs chores',
-    '/inventory/second-hand': 'phones mobiles stock used',
-    '/service': 'repairs jobs fix',
-  };
-
-  static const _settingsWords = {
-    SettingsPage.shop: 'gst gstin address phone invoice logo name',
-    SettingsPage.language: 'tamil hindi english',
-    SettingsPage.printer: 'label print bluetooth sticker',
-    SettingsPage.reminders: 'notification alarm morning alert',
-    SettingsPage.web: 'rating review link website',
-    SettingsPage.warranty: 'guarantee days',
-    SettingsPage.checklist: 'delivery test check',
-    SettingsPage.brands: 'models phone make',
-    SettingsPage.cardCharge: 'card debit credit swipe surcharge percent',
-  };
 
   static String kindLabel(AppLocalizations l10n, HitKind k) => switch (k) {
     HitKind.repair => l10n.navService,

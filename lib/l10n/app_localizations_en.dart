@@ -1355,23 +1355,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String productSummary(int lines, int units, String cost, String retail) {
-    String _temp0 = intl.Intl.pluralLogic(
-      lines,
-      locale: localeName,
-      other: '$lines products',
-      one: '1 product',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      units,
-      locale: localeName,
-      other: '$units units',
-      one: '1 unit',
-    );
-    return '$_temp0 · $_temp1 · cost ₹$cost · retail ₹$retail';
-  }
-
-  @override
   String get nothingOutstanding => 'Nothing is owed';
 
   @override
@@ -1825,11 +1808,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registryCouldNotLoad => 'The label registry could not be loaded';
 
   @override
-  String nextLabel(String number) {
-    return 'Next label: $number';
-  }
-
-  @override
   String get oneCounterExplainer =>
       'Numbers come off one counter for the whole shop, so two people assigning at the same moment cannot get the same one. Labels start at 26001.';
 
@@ -1863,9 +1841,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Record gone — showing what was printed';
 
   @override
-  String get printThisLabelAgain => 'Print this label again';
-
-  @override
   String get openTheRecord => 'Open the record';
 
   @override
@@ -1897,11 +1872,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String openNothingClosed(String open) {
     return '$open open · nothing closed yet';
-  }
-
-  @override
-  String openWonOfClosed(String open, String won, String closed, String rate) {
-    return '$open open · $won of $closed closed became business ($rate%)';
   }
 
   @override
@@ -2847,6 +2817,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idCardBack => 'ID card — back';
 
   @override
+  String get idCardMore => 'Another photo';
+
+  @override
   String get idCardPhotosTitle => 'ID card photos';
 
   @override
@@ -3222,7 +3195,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingOlder => 'Getting older bills and jobs…';
 
   @override
-  String get readNumbersButton => 'No barcode? Read the numbers';
+  String get readNumbersButton => 'Read numbers';
 
   @override
   String get readingNumbers => 'Reading the numbers…';
@@ -3280,7 +3253,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourNavBody =>
-      'Home, Mobiles, Repairs, Sales and More sit here on every page.';
+      'Home, Mobiles, Repairs and Sales sit here on every page. The owner has Settings too.';
 
   @override
   String get tourStockTitle => 'Phones in stock';
@@ -4173,6 +4146,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String owedByCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers',
+      one: '1 customer',
+    );
+    return 'Owed by $_temp0';
+  }
+
+  @override
+  String waAllDueReminder(
+    String name,
+    String amount,
+    String bills,
+    String jobs,
+    String shop,
+  ) {
+    return 'Hello $name, a gentle reminder that $amount in all is still pending on bill $bills and repair $jobs. - $shop';
+  }
+
+  @override
   String waDueReminder(String name, String amount, String bill, String shop) {
     return 'Hello $name, a gentle reminder that $amount is still pending on bill $bill. - $shop';
   }
@@ -4494,23 +4489,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Off: staff phones hide what the shop paid and what it makes. Admins always see them.';
 
   @override
-  String productSummaryRetail(int lines, int units, String retail) {
-    String _temp0 = intl.Intl.pluralLogic(
-      lines,
-      locale: localeName,
-      other: '$lines products',
-      one: '1 product',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      units,
-      locale: localeName,
-      other: '$units units',
-      one: '1 unit',
-    );
-    return '$_temp0 · $_temp1 · retail ₹$retail';
-  }
-
-  @override
   String soldFor(String price) {
     return 'Sold ₹$price';
   }
@@ -4691,6 +4669,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentlyOpened => 'Recently opened';
+
+  @override
+  String get moreSearchHint => 'Find a page';
 
   @override
   String get searchPages => 'Pages';
@@ -5248,6 +5229,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signatureFullScreen => 'Sign full screen';
+
+  @override
+  String get signaturePageTitle => 'Sign';
+
+  @override
+  String get signatureUndo => 'Undo';
 
   @override
   String get signatureDone => 'Done';
@@ -6950,11 +6937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get owedToSellersNone => 'You owe no seller anything.';
 
   @override
-  String owedToSellersTotal(String total, int n) {
-    return '₹$total still to pay to $n sellers';
-  }
-
-  @override
   String get owedSellerUnnamed => 'Seller';
 
   @override
@@ -7474,11 +7456,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSuppliers => 'Suppliers';
-
-  @override
-  String suppliersOwedTotal(String amount, int count) {
-    return 'You owe suppliers ₹$amount · $count to pay';
-  }
 
   @override
   String get suppliersNothingOwed => 'Nothing owed to suppliers';
@@ -8069,11 +8046,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get outsideLabourPageEmpty =>
       'No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.';
-
-  @override
-  String outsideLabourOwedTotal(String amount, int count) {
-    return 'You owe ₹$amount for outside work · $count to pay';
-  }
 
   @override
   String get outsideLabourNothingOwed => 'Nothing owed for outside work';
@@ -10876,4 +10848,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String advanceBackWithCharge(String amount) {
     return '$amount goes back, card charge included';
   }
+
+  @override
+  String get reportCollected => 'collected';
+
+  @override
+  String get reportStepRepairs => 'Repairs';
+
+  @override
+  String get reportStepPhones => 'Phones';
+
+  @override
+  String get reportStepProducts => 'Products';
+
+  @override
+  String get reportStepExpenses => 'Expenses';
+
+  @override
+  String get reportStepProfit => 'Profit';
+
+  @override
+  String settleToYou(String amount) {
+    return 'Owed to you $amount';
+  }
+
+  @override
+  String settleYouOwe(String amount) {
+    return 'You owe $amount';
+  }
+
+  @override
+  String suppliersOweLabel(int count) {
+    return 'You owe suppliers · $count to pay';
+  }
+
+  @override
+  String outsideOweLabel(int count) {
+    return 'You owe for outside work · $count to pay';
+  }
+
+  @override
+  String sellersOweLabel(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sellers',
+      one: '1 seller',
+    );
+    return 'Still to pay to $_temp0';
+  }
+
+  @override
+  String get nextLabelTitle => 'Next label';
+
+  @override
+  String productsAndUnits(int lines, int units) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines products',
+      one: '1 product',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: '$units units',
+      one: '1 unit',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get retailWord => 'Retail';
+
+  @override
+  String enquiriesWonOfClosed(int won, int closed) {
+    return '$won of $closed closed became business';
+  }
+
+  @override
+  String enquiriesStillOpen(int count) {
+    return '$count open';
+  }
+
+  @override
+  String get labelPrintAgain => 'Print again';
+
+  @override
+  String get labelOpenRecord => 'Open record';
 }

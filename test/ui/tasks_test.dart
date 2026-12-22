@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fm_shop/app/auth_state.dart';
+import 'package:fm_shop/data/shop_repository.dart';
 import 'package:fm_shop/data/task_repository.dart';
+import 'package:fm_shop/domain/shops/membership.dart';
 import 'package:fm_shop/domain/tasks/task.dart';
 import 'package:fm_shop/ui/screens/tasks/task_list_screen.dart';
 
@@ -27,6 +29,7 @@ Future<InMemoryTaskStore> pumpTasks(
   required Role role,
   required bool manage,
   required List<ShopTask> seed,
+  ShopRepository? shops,
 }) async {
   tester.view.physicalSize = const Size(540, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -43,12 +46,26 @@ Future<InMemoryTaskStore> pumpTasks(
       providers: [
         ChangeNotifierProvider<AuthState>.value(value: auth),
         ChangeNotifierProvider<TaskRepository>.value(value: tasks),
+        if (shops != null)
+          ChangeNotifierProvider<ShopRepository>.value(value: shops),
       ],
       child: MaterialApp(home: TaskListScreen(manage: manage)),
     ),
   );
   await tester.pumpAndSettle();
   return tasks;
+}
+
+/// A shop with two people in it; nothing else is asked of it here.
+class _Shop extends ChangeNotifier implements ShopRepository {
+  @override
+  Stream<List<ShopMember>> watchMembers(String shopId) => Stream.value(const [
+    ShopMember(uid: 'local-staff', role: ShopRole.staff, name: 'Mani'),
+    ShopMember(uid: 'other-staff', role: ShopRole.staff, name: 'Suresh'),
+  ]);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -105,6 +122,45 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Add task'), findsOneWidget);
+  });
+
+  testWidgets('the owner picks one person, then everyone again', (
+    tester,
+  ) async {
+    await pumpTasks(
+      tester,
+      role: Role.admin,
+      manage: true,
+      seed: seed,
+      shops: _Shop(),
+    );
+    final who = find.byKey(const Key('task-staff-filter'));
+    Finder says(String words) =>
+        find.descendant(of: who, matching: find.text(words));
+    expect(says('Everyone'), findsOneWidget);
+
+    await tester.tap(who);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('task-staff-other-staff')));
+    await tester.pumpAndSettle();
+    expect(says('Suresh'), findsOneWidget);
+    expect(find.text('Bank the cash'), findsOneWidget);
+    expect(find.text('Wipe the cabinet'), findsNothing);
+
+    // Closing the names without a pick changes nothing.
+    await tester.tap(who);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(says('Suresh'), findsOneWidget);
+
+    await tester.tap(who);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('task-staff-all')));
+    await tester.pumpAndSettle();
+    expect(says('Everyone'), findsOneWidget);
+    expect(find.text('Wipe the cabinet'), findsOneWidget);
+    expect(find.text('Bank the cash'), findsOneWidget);
   });
 
   testWidgets('the owner adds a task from the form', (tester) async {

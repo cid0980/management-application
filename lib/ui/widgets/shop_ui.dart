@@ -47,8 +47,30 @@ class SearchMemory {
     }
   }
 
+  /// The filter picked on a list, kept the same way: come back and it is
+  /// still picked. Only what a person tapped is kept, not what a Home tile
+  /// opened the list on.
+  static T filter<T extends Enum>(String key, List<T> all, T first) =>
+      all.where((t) => t.name == _words['$key:filter']).firstOrNull ?? first;
+
+  static String? filterName(String key) => _words['$key:filter'];
+
+  static void keepFilter(String key, String name) =>
+      _words['$key:filter'] = name;
+
+  static final Map<String, double> _places = {};
+
+  /// How far down the page at an address was left (keep_place.dart).
+  static double placeOf(String page) => _places[page] ?? 0;
+
+  static void keepPlace(String page, double pixels) =>
+      _places[page] = pixels < 0 ? 0 : pixels;
+
   /// Forget everything (a different person signed in).
-  static void clear() => _words.clear();
+  static void clear() {
+    _words.clear();
+    _places.clear();
+  }
 }
 
 class NavySearchBlock extends StatefulWidget {
@@ -60,7 +82,15 @@ class NavySearchBlock extends StatefulWidget {
     this.trailing,
     this.fieldKey,
     this.memoryKey,
+    this.clearable = false,
+    this.inside,
   });
+
+  /// A small button at the end of the box itself: whose tasks to show.
+  final Widget? inside;
+
+  /// The X that wipes the box, for one whose words are not remembered.
+  final bool clearable;
 
   /// Names this list's words in [SearchMemory]: they are put back in the box
   /// when the list is opened again, and the list reads them with
@@ -93,6 +123,34 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
   void _changed(String v) {
     SearchMemory.write(widget.memoryKey, v);
     widget.onChanged(v);
+  }
+
+  /// The X that wipes the words (only when there are some), then [inside].
+  Widget? _atTheEnd() {
+    final wipe =
+        (widget.memoryKey == null && !widget.clearable) || _text.text.isEmpty
+        ? null
+        : IconButton(
+            key: const Key('search-clear'),
+            icon: const Icon(SolarIconsOutline.closeCircle),
+            onPressed: () {
+              _text.clear();
+              _changed('');
+              setState(() {});
+            },
+          );
+    final inside = widget.inside;
+    if (inside == null) return wipe;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ?wipe,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: inside,
+        ),
+      ],
+    );
   }
 
   @override
@@ -129,17 +187,7 @@ class _NavySearchBlockState extends State<NavySearchBlock> {
                   filled: true,
                   fillColor: GreenWhite.surface,
                   // A remembered search needs an easy way to wipe it.
-                  suffixIcon: widget.memoryKey == null || _text.text.isEmpty
-                      ? null
-                      : IconButton(
-                          key: const Key('search-clear'),
-                          icon: const Icon(SolarIconsOutline.closeCircle),
-                          onPressed: () {
-                            _text.clear();
-                            _changed('');
-                            setState(() {});
-                          },
-                        ),
+                  suffixIcon: _atTheEnd(),
                   border: _line,
                   enabledBorder: _line,
                   focusedBorder: _focused,

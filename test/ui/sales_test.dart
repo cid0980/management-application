@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/ui/widgets/contact_buttons.dart';
 import 'package:fm_shop/ui/screens/sales/sale_list_screen.dart';
 import 'package:fm_shop/ui/widgets/input_sheet.dart';
 
@@ -1698,7 +1700,14 @@ void main() {
           _completed(id: 'b', total: 500, paid: 100),
         ],
       );
-      expect(find.text('₹1,400 owed by 1 customer'), findsOneWidget);
+      expect(find.text('Owed by 1 customer'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('due-total')),
+          matching: find.text('₹1,400'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Ramesh K'), findsOneWidget);
       expect(find.textContaining('2 bills'), findsOneWidget);
     });
@@ -1732,7 +1741,7 @@ void main() {
         repairs: [repairOwing('r1')],
       );
       expect(find.text('Nothing is owed'), findsNothing);
-      expect(find.text('₹600 owed by 1 customer'), findsOneWidget);
+      expect(find.text('Owed by 1 customer'), findsOneWidget);
       expect(find.byKey(const Key('due-repairs-heading-c-1')), findsOneWidget);
       expect(find.byKey(const Key('repair-due-row-r1')), findsOneWidget);
       expect(find.text('RO-r1'), findsOneWidget);
@@ -1746,7 +1755,14 @@ void main() {
         seed: [_completed(id: 'a', total: 1000, paid: 0)],
         repairs: [repairOwing('r1')],
       );
-      expect(find.text('₹1,600 owed by 1 customer'), findsOneWidget);
+      expect(find.text('Owed by 1 customer'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('due-total')),
+          matching: find.text('₹1,600'),
+        ),
+        findsOneWidget,
+      );
       final card = find.byKey(const Key('due-person-c-1'));
       expect(card, findsOneWidget);
       expect(
@@ -1757,8 +1773,67 @@ void main() {
         find.descendant(of: card, matching: find.text('RO-r1')),
         findsOneWidget,
       );
-      expect(find.text('₹1,600'), findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('₹1,600')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('due-open-c-1')), findsOneWidget);
+    });
+
+    testWidgets('the note about financed sales is behind the ? in the black '
+        'box', (tester) async {
+      await pumpSales(
+        tester,
+        const DuePaymentsScreen(),
+        repairs: [repairOwing('r1')],
+      );
+      final note = find.textContaining('Financed sales are not here');
+      expect(note, findsNothing);
+      await tester.tap(find.byKey(const Key('due-help')));
+      await tester.pumpAndSettle();
+      expect(note, findsOneWidget);
+    });
+
+    testWidgets('slide right to call, left for one WhatsApp reminder naming '
+        'the bill, the repair and the total', (tester) async {
+      final opened = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async {
+          if (call.method == 'launch') {
+            opened.add((call.arguments as Map)['url'] as String);
+          }
+          return true;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          null,
+        ),
+      );
+      await pumpSales(
+        tester,
+        const Scaffold(body: DuePaymentsScreen()),
+        seed: [_completed(id: 'a', total: 1000, paid: 0)],
+        repairs: [repairOwing('r1')],
+      );
+      // Only the person's part slides: not their bills, nor the buttons.
+      for (final still in ['INV-20260304-001', 'RO-r1']) {
+        await tester.drag(find.text(still), const Offset(200, 0));
+        await tester.pumpAndSettle();
+      }
+      expect(opened, isEmpty);
+      final name = find.text('Ramesh K');
+      await tester.drag(name, const Offset(200, 0));
+      await tester.pumpAndSettle();
+      expect(opened.single, 'tel:9876543210');
+      await tester.drag(name, const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      final said = Uri.decodeFull(opened.last);
+      for (final part in ['1,600', 'INV-20260304-001', 'RO-r1']) {
+        expect(said, contains(part));
+      }
     });
 
     testWidgets('Collect on a person\'s card pays the oldest first, through '
@@ -1925,5 +2000,41 @@ void main() {
     }
     expect(rect.top, closeTo(tester.getRect(button).top, 2));
     handle.dispose();
+  });
+
+  testWidgets('a finished bill slides right to print; a draft and a cancelled '
+      'bill stay still', (tester) async {
+    Sale other(String id, SaleStatus status) => Sale(
+      id: id,
+      items: [SaleItem(description: 'Cable', unitPrice: 300)],
+      status: status,
+      createdAt: DateTime(2026, 3, 1),
+    );
+    await pumpSales(
+      tester,
+      const SaleListScreen(initialTab: 'all'),
+      seed: [
+        _completed(id: 's-paid', total: 1000, paid: 1000),
+        other('s-draft', SaleStatus.draft),
+        other('s-gone', SaleStatus.cancelled),
+      ],
+    );
+    expect(find.byKey(const ValueKey('swipe-s-draft')), findsNothing);
+    expect(find.byKey(const ValueKey('swipe-s-gone')), findsNothing);
+    final card = tester.widget<SwipeCard>(
+      find.ancestor(
+        of: find.byKey(const ValueKey('swipe-s-paid')),
+        matching: find.byType(SwipeCard),
+      ),
+    );
+    expect(card.left?.label, 'Send');
+    expect(find.byKey(const Key('print-share')), findsNothing);
+    await tester.drag(
+      find.byKey(const ValueKey('swipe-s-paid')),
+      const Offset(300, 0),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const Key('print-share')), findsOneWidget);
   });
 }

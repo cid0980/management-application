@@ -253,6 +253,10 @@ class ShotsCameraPage extends StatefulWidget {
   State<ShotsCameraPage> createState() => _ShotsCameraPageState();
 }
 
+/// Behind the white words of the camera's buttons. Said on each of them: the
+/// shop's look makes such buttons white, and white on white cannot be read.
+const _shade = Color(0x33FFFFFF);
+
 class _ShotsCameraPageState extends State<ShotsCameraPage> {
   late final ShotCamera _camera = makeShotCamera();
   bool _ready = false;
@@ -412,45 +416,45 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Row(
-                children: [
-                  Expanded(
-                    child: _failed
-                        ? const SizedBox.shrink()
-                        : Column(
-                            children: [
-                              Text(
-                                widget.numbered
-                                    ? l10n.shotsNext(
-                                        '${_at + 1}',
-                                        '$total',
-                                        widget.labels[_at],
-                                      )
-                                    : widget.labels[_at],
-                                key: const Key('shots-next'),
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: white.copyWith(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w600,
+                  children: [
+                    Expanded(
+                      child: _failed
+                          ? const SizedBox.shrink()
+                          : Column(
+                              children: [
+                                Text(
+                                  widget.numbered
+                                      ? l10n.shotsNext(
+                                          '${_at + 1}',
+                                          '$total',
+                                          widget.labels[_at],
+                                        )
+                                      : widget.labels[_at],
+                                  key: const Key('shots-next'),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: white.copyWith(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                shotGuideWords(l10n, _guide),
-                                key: const Key('shots-guide-words'),
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: white.copyWith(
-                                  fontSize: 13,
-                                  color: Colors.white70,
+                                const SizedBox(height: 2),
+                                Text(
+                                  shotGuideWords(l10n, _guide),
+                                  key: const Key('shots-guide-words'),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: white.copyWith(
+                                    fontSize: 13,
+                                    color: Colors.white70,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                  ),
-                ],
+                              ],
+                            ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -519,6 +523,8 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                     onPressed: _fromGallery,
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.white,
+                      backgroundColor: _shade,
+                      side: BorderSide.none,
                       minimumSize: const Size(64, 44),
                     ),
                     icon: const Icon(SolarIconsOutline.gallery, size: 20),
@@ -550,6 +556,8 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                                 onPressed: _skip,
                                 style: TextButton.styleFrom(
                                   foregroundColor: Colors.white,
+                                  backgroundColor: _shade,
+                                  side: BorderSide.none,
                                   minimumSize: const Size(64, 48),
                                 ),
                                 child: Text(
@@ -596,6 +604,8 @@ class _ShotsCameraPageState extends State<ShotsCameraPage> {
                           onPressed: _finish,
                           style: TextButton.styleFrom(
                             foregroundColor: Colors.white,
+                            backgroundColor: _shade,
+                            side: BorderSide.none,
                             minimumSize: const Size(64, 48),
                           ),
                           child: Text(

@@ -16,6 +16,7 @@ import '../../../data/sales_repository.dart';
 import '../../../domain/sales/due_payments.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/contact_buttons.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
 import '../../theme/app_theme.dart';
@@ -24,6 +25,7 @@ import '../../../domain/common/money.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/field_help.dart';
 import '../../widgets/tab_header.dart';
+import 'bill_print.dart';
 import '../../theme/green_white.dart';
 import '../../../domain/dashboard/board.dart' show takingsOn, billsOn;
 
@@ -44,7 +46,9 @@ class SaleListScreen extends StatefulWidget {
 }
 
 class _SaleListScreenState extends State<SaleListScreen> {
-  late SaleStatus? _tab = _tabFrom(widget.initialTab);
+  late SaleStatus? _tab = _tabFrom(
+    widget.initialTab ?? SearchMemory.filterName('sales'),
+  );
 
   static SaleStatus? _tabFrom(String? name) => name == 'all'
       ? null
@@ -131,7 +135,10 @@ class _SaleListScreenState extends State<SaleListScreen> {
                       count: countOf(tab),
                       greenWhite: true,
                       selected: _tab == tab,
-                      onTap: () => setState(() => _tab = tab),
+                      onTap: () => setState(() {
+                        SearchMemory.keepFilter('sales', tab?.name ?? 'all');
+                        _tab = tab;
+                      }),
                     ),
                 ],
               ),
@@ -207,7 +214,27 @@ class _SaleListScreenState extends State<SaleListScreen> {
             else
               for (final (i, sale) in rows.indexed) ...[
                 if (i > 0) const SizedBox(height: 8),
-                _SaleRow(sale: sale),
+                // Right prints the bill, left sends its PDF (owner,
+                // 2026-12-22). A draft or a cancelled bill has no paper.
+                SwipeCard(
+                  id: sale.id,
+                  outline: GreenWhite.line,
+                  right: sale.completed
+                      ? SwipeAction(
+                          icon: SolarIconsOutline.printer,
+                          label: l10n.printInvoice,
+                          run: () => printBill(context, sale),
+                        )
+                      : null,
+                  left: sale.completed
+                      ? SwipeAction(
+                          icon: SolarIconsOutline.plain,
+                          label: l10n.send,
+                          run: () => shareBill(context, sale),
+                        )
+                      : null,
+                  child: _SaleRow(sale: sale),
+                ),
               ],
           ]),
         ),
@@ -303,12 +330,9 @@ class _SaleRow extends StatelessWidget {
       SaleStatus.completed => null,
     };
     return Material(
+      // Square: the swipe around it gives the card its corners and its line,
+      // so the colour slides out of the same card.
       color: GreenWhite.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: GreenWhite.line),
-      ),
-      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.go('/sales/${sale.id}'),
         child: Padding(
@@ -400,6 +424,10 @@ class _SaleRow extends StatelessWidget {
                             ),
                   ],
                 ),
+                if (sale.completed) ...[
+                  const SizedBox(width: 10),
+                  const Center(child: SwipeGrip()),
+                ],
               ],
             ),
           ),

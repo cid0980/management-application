@@ -668,7 +668,7 @@ class _TopBar extends StatelessWidget {
                 const SizedBox(width: 11),
                 _RoundButton(
                   tooltip: l10n.tabMore,
-                  onTap: () => context.go('/more'),
+                  onTap: () => openMorePage(context),
                   color: GreenWhite.green,
                   ink: GreenWhite.onGreen,
                   child: Text(
@@ -1565,9 +1565,7 @@ class _RepairRow extends StatelessWidget {
                         Flexible(
                           child: Text(
                             order.outsideOnly
-                                ? context.l10n.technicianOutside(
-                                    order.workedBy,
-                                  )
+                                ? context.l10n.technicianOutside(order.workedBy)
                                 : personLabel(context, order.technician),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

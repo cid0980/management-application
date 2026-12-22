@@ -12,6 +12,8 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/total_box.dart';
+import '../../theme/green_white.dart';
 
 /// WHAT CUSTOMERS SAID — admin only
 ///
@@ -112,152 +114,165 @@ class _RatingsScreenState extends State<RatingsScreen> {
           ]),
         )
         .toList();
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: riseEach([
-        if (chosen != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.ratingsShowingFor(nameOf(chosen)),
-                    key: const Key('ratings-showing-for'),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                TextButton.icon(
-                  key: const Key('tech-all'),
-                  onPressed: () => setState(() => _only = null),
-                  icon: const Icon(SolarIconsOutline.closeCircle, size: 18),
-                  label: Text(l10n.all),
-                ),
-              ],
-            ),
-          ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                // Shares the width with the bars: a long line in Tamil wraps
-                // here instead of squeezing the bars to nothing.
-                Flexible(
-                  flex: 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.ratingsAverage,
-                        style: theme.textTheme.labelLarge,
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            s.average == null
-                                ? '–'
-                                : s.average!.toStringAsFixed(1),
-                            key: const Key('ratings-average'),
-                            style: theme.textTheme.headlineMedium,
-                          ),
-                          if (s.average != null)
-                            Icon(
-                              SolarIconsBold.star,
-                              size: 28,
-                              color: Colors.amber.shade700,
-                            ),
-                        ],
-                      ),
-                      Text(
-                        s.answered == 0
-                            ? l10n.ratingsNoAnswerYet
-                            : l10n.ratingsSummary(s.answered, s.sent),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 24),
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    children: [
-                      for (var star = 5; star >= 1; star--)
-                        _Bar(
-                          star: star,
-                          count: s.byStars[star - 1],
-                          of: s.answered,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (named) ...[
-          const SizedBox(height: 8),
-          Card(
-            key: const Key('ratings-by-technician'),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: Text(
-                      l10n.ratingsByTechnician,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
-                    child: Text(
-                      l10n.ratingsTapToFilter,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ),
-                  for (final g in groups)
-                    _TechnicianRow(
-                      key: Key(g.key.isEmpty ? 'tech-none' : 'tech-${g.key}'),
-                      name: nameOf(g),
-                      summary: g.summary,
-                      selected: g.key == chosen?.key && chosen != null,
-                      onTap: () =>
-                          setState(() => _only = _only == g.key ? null : g.key),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-        const SizedBox(height: 8),
+    return Column(
+      children: [
+        // Stays put while the list scrolls, as on every page.
         NavySearchBlock(
           fieldKey: const Key('rating-search'),
           memoryKey: 'ratings',
           hint: l10n.searchEverythingHint,
           onChanged: (v) => setState(() => _query = v),
         ),
-        if (listed.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              l10n.noMatchFor(_query),
-              key: const Key('rating-no-match'),
-              textAlign: TextAlign.center,
-            ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            children: riseEach([
+              if (chosen != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.ratingsShowingFor(nameOf(chosen)),
+                          key: const Key('ratings-showing-for'),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      TextButton.icon(
+                        key: const Key('tech-all'),
+                        onPressed: () => setState(() => _only = null),
+                        icon: const Icon(
+                          SolarIconsOutline.closeCircle,
+                          size: 18,
+                        ),
+                        label: Text(l10n.all),
+                      ),
+                    ],
+                  ),
+                ),
+              TotalBox(
+                key: const Key('ratings-total'),
+                child: Row(
+                  children: [
+                    // Shares the width with the bars: a long line in Tamil wraps
+                    // here instead of squeezing the bars to nothing.
+                    Flexible(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.ratingsAverage, style: TotalBox.small),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                s.average == null
+                                    ? '–'
+                                    : s.average!.toStringAsFixed(1),
+                                key: const Key('ratings-average'),
+                                style: TotalBox.big(),
+                              ),
+                              if (s.average != null)
+                                Icon(
+                                  SolarIconsBold.star,
+                                  size: 24,
+                                  color: const Color(0xFFFFD84D),
+                                ),
+                            ],
+                          ),
+                          Text(
+                            s.answered == 0
+                                ? l10n.ratingsNoAnswerYet
+                                : l10n.ratingsSummary(s.answered, s.sent),
+                            style: TotalBox.small,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        children: [
+                          for (var star = 5; star >= 1; star--)
+                            _Bar(
+                              star: star,
+                              count: s.byStars[star - 1],
+                              of: s.answered,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (named) ...[
+                const SizedBox(height: 12),
+                KeyedSubtree(
+                  key: const Key('ratings-by-technician'),
+                  child: LinedCard(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                        child: Text(
+                          l10n.ratingsByTechnician,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
+                        child: Text(
+                          l10n.ratingsTapToFilter,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                      for (final g in groups) ...[
+                        LinedCard.line,
+                        _TechnicianRow(
+                          key: Key(
+                            g.key.isEmpty ? 'tech-none' : 'tech-${g.key}',
+                          ),
+                          name: nameOf(g),
+                          summary: g.summary,
+                          selected: g.key == chosen?.key && chosen != null,
+                          onTap: () => setState(
+                            () => _only = _only == g.key ? null : g.key,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              if (listed.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    l10n.noMatchFor(_query),
+                    key: const Key('rating-no-match'),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              if (listed.isNotEmpty)
+                LinedCard(
+                  children: [
+                    for (final (i, r) in listed.indexed) ...[
+                      if (i > 0) LinedCard.line,
+                      _RatingTile(
+                        rating: r,
+                        technician: chosen != null
+                            ? ''
+                            : (jobOf(r.orderId)?.technician.trim() ?? ''),
+                      ),
+                    ],
+                  ],
+                ),
+            ]),
           ),
-        for (final r in listed)
-          _RatingTile(
-            rating: r,
-            technician: chosen != null
-                ? ''
-                : (jobOf(r.orderId)?.technician.trim() ?? ''),
-          ),
-      ]),
+        ),
+      ],
     );
   }
 }
@@ -274,15 +289,24 @@ class _Bar extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: Row(
       children: [
-        SizedBox(width: 18, child: Text('$star')),
+        SizedBox(width: 18, child: Text('$star', style: TotalBox.small)),
         Expanded(
           child: LinearProgressIndicator(
             value: of == 0 ? 0 : count / of,
             minHeight: 8,
+            color: GreenWhite.green,
+            backgroundColor: GreenWhite.nightLine,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
-        SizedBox(width: 28, child: Text('$count', textAlign: TextAlign.end)),
+        SizedBox(
+          width: 28,
+          child: Text(
+            '$count',
+            textAlign: TextAlign.end,
+            style: TotalBox.small,
+          ),
+        ),
       ],
     ),
   );
@@ -309,8 +333,14 @@ class _TechnicianRow extends StatelessWidget {
     return ListTile(
       selected: selected,
       onTap: onTap,
-      leading: const Icon(SolarIconsOutline.userHandUp),
-      title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+      leading: const SoftIcon(SolarIconsOutline.userHandUp),
+      title: Text(
+        name,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
       subtitle: Text(
         summary.answered == 0
             ? l10n.ratingsNoAnswerYet
@@ -354,8 +384,11 @@ class _RatingTile extends StatelessWidget {
       rating.device,
     ].where((s) => s.isNotEmpty).join(', ');
     return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title.isEmpty ? l10n.ratingJob(rating.orderNumber) : title),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+      title: Text(
+        title.isEmpty ? l10n.ratingJob(rating.orderNumber) : title,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       subtitle: Text(
         [
           rating.answered

@@ -1291,11 +1291,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String productSummary(int lines, int units, String cost, String retail) {
-    return '$lines सामान · $units नग · लागत ₹$cost · बिक्री ₹$retail';
-  }
-
-  @override
   String get nothingOutstanding => 'कुछ बकाया नहीं';
 
   @override
@@ -1728,11 +1723,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get registryCouldNotLoad => 'लेबल रजिस्टर लोड नहीं हो सका';
 
   @override
-  String nextLabel(String number) {
-    return 'अगला लेबल: $number';
-  }
-
-  @override
   String get oneCounterExplainer =>
       'नंबर पूरी दुकान के लिए एक ही काउंटर से आते हैं, इसलिए दो लोग एक साथ देने पर भी एक ही नंबर नहीं मिलेगा। लेबल 26001 से शुरू होते हैं।';
 
@@ -1766,9 +1756,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिकॉर्ड नहीं — जो प्रिंट हुआ वही दिख रहा है';
 
   @override
-  String get printThisLabelAgain => 'यह लेबल फिर प्रिंट करें';
-
-  @override
   String get openTheRecord => 'रिकॉर्ड खोलें';
 
   @override
@@ -1800,11 +1787,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String openNothingClosed(String open) {
     return '$open खुली · अभी कुछ बंद नहीं';
-  }
-
-  @override
-  String openWonOfClosed(String open, String won, String closed, String rate) {
-    return '$open खुली · बंद $closed में से $won बिज़नेस बनी ($rate%)';
   }
 
   @override
@@ -2737,6 +2719,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get idCardBack => 'पहचान पत्र — पीछे';
 
   @override
+  String get idCardMore => 'एक और फ़ोटो';
+
+  @override
   String get idCardPhotosTitle => 'पहचान पत्र की फ़ोटो';
 
   @override
@@ -3110,7 +3095,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loadingOlder => 'पुराने बिल और काम ला रहे हैं…';
 
   @override
-  String get readNumbersButton => 'बारकोड नहीं? नंबर पढ़ें';
+  String get readNumbersButton => 'नंबर पढ़ें';
 
   @override
   String get readingNumbers => 'नंबर पढ़ रहे हैं…';
@@ -3168,7 +3153,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourNavBody =>
-      'होम, मोबाइल, रिपेयर, बिक्री और और भी — हर पेज पर यहीं हैं।';
+      'होम, मोबाइल, रिपेयर और बिक्री हर पेज पर यहीं रहते हैं। मालिक के लिए सेटिंग्स भी हैं।';
 
   @override
   String get tourStockTitle => 'स्टॉक में फ़ोन';
@@ -4045,6 +4030,22 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String owedByCount(int count) {
+    return '$count ग्राहकों पर बकाया';
+  }
+
+  @override
+  String waAllDueReminder(
+    String name,
+    String amount,
+    String bills,
+    String jobs,
+    String shop,
+  ) {
+    return 'नमस्ते $name, विनम्र याद दिलाना है कि बिल $bills और मरम्मत $jobs पर कुल $amount अभी बाकी है। - $shop';
+  }
+
+  @override
   String waDueReminder(String name, String amount, String bill, String shop) {
     return 'नमस्ते $name, विनम्र याद दिलाना है कि बिल $bill पर $amount अभी बाकी है। - $shop';
   }
@@ -4354,11 +4355,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'बंद: स्टाफ़ के फ़ोन पर दुकान की लागत और मुनाफ़ा छिपा रहता है। एडमिन हमेशा देखते हैं।';
 
   @override
-  String productSummaryRetail(int lines, int units, String retail) {
-    return '$lines उत्पाद · $units यूनिट · बिक्री ₹$retail';
-  }
-
-  @override
   String soldFor(String price) {
     return '₹$price में बिका';
   }
@@ -4526,6 +4522,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recentlyOpened => 'हाल में खोले गए';
+
+  @override
+  String get moreSearchHint => 'पेज खोजें';
 
   @override
   String get searchPages => 'पेज';
@@ -5058,6 +5057,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get signatureFullScreen => 'पूरी स्क्रीन पर हस्ताक्षर';
+
+  @override
+  String get signaturePageTitle => 'हस्ताक्षर';
+
+  @override
+  String get signatureUndo => 'पिछला हटाएँ';
 
   @override
   String get signatureDone => 'हो गया';
@@ -6738,11 +6743,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get owedToSellersNone => 'आप पर किसी बेचने वाले का कुछ बकाया नहीं है।';
 
   @override
-  String owedToSellersTotal(String total, int n) {
-    return '$n बेचने वालों को ₹$total देना बाकी है';
-  }
-
-  @override
   String get owedSellerUnnamed => 'बेचने वाला';
 
   @override
@@ -7262,11 +7262,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get navSuppliers => 'सप्लायर';
-
-  @override
-  String suppliersOwedTotal(String amount, int count) {
-    return 'सप्लायरों को ₹$amount देना है · $count';
-  }
 
   @override
   String get suppliersNothingOwed => 'सप्लायरों का कुछ बकाया नहीं';
@@ -7854,11 +7849,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get outsideLabourPageEmpty =>
       'किसी मरम्मत में अभी तक बाहर का काम नहीं है। जब काम बाहर जाए, तो बाहर के काम की रकम के पास चुनें कि किसने किया।';
-
-  @override
-  String outsideLabourOwedTotal(String amount, int count) {
-    return 'बाहर के काम का ₹$amount देना है · $count';
-  }
 
   @override
   String get outsideLabourNothingOwed => 'बाहर के काम का कुछ बाकी नहीं';
@@ -10635,4 +10625,74 @@ class AppLocalizationsHi extends AppLocalizations {
   String advanceBackWithCharge(String amount) {
     return '$amount वापस जाएगा, कार्ड शुल्क सहित';
   }
+
+  @override
+  String get reportCollected => 'वसूल हुआ';
+
+  @override
+  String get reportStepRepairs => 'रिपेयर';
+
+  @override
+  String get reportStepPhones => 'फ़ोन';
+
+  @override
+  String get reportStepProducts => 'सामान';
+
+  @override
+  String get reportStepExpenses => 'खर्च';
+
+  @override
+  String get reportStepProfit => 'मुनाफ़ा';
+
+  @override
+  String settleToYou(String amount) {
+    return 'आपको मिलने हैं $amount';
+  }
+
+  @override
+  String settleYouOwe(String amount) {
+    return 'आपको देने हैं $amount';
+  }
+
+  @override
+  String suppliersOweLabel(int count) {
+    return 'सप्लायरों को देना है · $count';
+  }
+
+  @override
+  String outsideOweLabel(int count) {
+    return 'बाहर के काम का देना है · $count';
+  }
+
+  @override
+  String sellersOweLabel(int n) {
+    return '$n बेचने वालों को देना बाकी है';
+  }
+
+  @override
+  String get nextLabelTitle => 'अगला लेबल';
+
+  @override
+  String productsAndUnits(int lines, int units) {
+    return '$lines सामान · $units नग';
+  }
+
+  @override
+  String get retailWord => 'बिक्री';
+
+  @override
+  String enquiriesWonOfClosed(int won, int closed) {
+    return 'बंद $closed में से $won बिज़नेस बनी';
+  }
+
+  @override
+  String enquiriesStillOpen(int count) {
+    return '$count खुली';
+  }
+
+  @override
+  String get labelPrintAgain => 'फिर प्रिंट करें';
+
+  @override
+  String get labelOpenRecord => 'रिकॉर्ड खोलें';
 }

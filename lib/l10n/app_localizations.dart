@@ -2362,12 +2362,6 @@ abstract class AppLocalizations {
   /// **'{count} on hand · cost ₹{cost} · asking ₹{asking}'**
   String stockSummary(String count, String cost, String asking);
 
-  /// Totals over the product list
-  ///
-  /// In en, this message translates to:
-  /// **'{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}} · cost ₹{cost} · retail ₹{retail}'**
-  String productSummary(int lines, int units, String cost, String retail);
-
   /// Empty due-payments list
   ///
   /// In en, this message translates to:
@@ -3112,12 +3106,6 @@ abstract class AppLocalizations {
   /// **'The label registry could not be loaded'**
   String get registryCouldNotLoad;
 
-  /// Heading on the registry
-  ///
-  /// In en, this message translates to:
-  /// **'Next label: {number}'**
-  String nextLabel(String number);
-
   /// Explains the label counter
   ///
   /// In en, this message translates to:
@@ -3165,12 +3153,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record gone — showing what was printed'**
   String get recordGoneShowingPrinted;
-
-  /// Tooltip
-  ///
-  /// In en, this message translates to:
-  /// **'Print this label again'**
-  String get printThisLabelAgain;
 
   /// Tooltip
   ///
@@ -3225,12 +3207,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{open} open · nothing closed yet'**
   String openNothingClosed(String open);
-
-  /// Enquiry conversion line
-  ///
-  /// In en, this message translates to:
-  /// **'{open} open · {won} of {closed} closed became business ({rate}%)'**
-  String openWonOfClosed(String open, String won, String closed, String rate);
 
   /// Stale label on the scanner
   ///
@@ -4894,6 +4870,12 @@ abstract class AppLocalizations {
   /// **'ID card — back'**
   String get idCardBack;
 
+  /// No description provided for @idCardMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Another photo'**
+  String get idCardMore;
+
   /// No description provided for @idCardPhotosTitle.
   ///
   /// In en, this message translates to:
@@ -5551,7 +5533,7 @@ abstract class AppLocalizations {
   /// Camera text reading
   ///
   /// In en, this message translates to:
-  /// **'No barcode? Read the numbers'**
+  /// **'Read numbers'**
   String get readNumbersButton;
 
   /// Camera text reading
@@ -5647,7 +5629,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Home, Mobiles, Repairs, Sales and More sit here on every page.'**
+  /// **'Home, Mobiles, Repairs and Sales sit here on every page. The owner has Settings too.'**
   String get tourNavBody;
 
   /// App tour
@@ -7158,6 +7140,24 @@ abstract class AppLocalizations {
     String shop,
   );
 
+  /// Due payments: small words over the total
+  ///
+  /// In en, this message translates to:
+  /// **'Owed by {count, plural, =1{1 customer} other{{count} customers}}'**
+  String owedByCount(int count);
+
+  /// WhatsApp reminder for bills and repairs together
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}, a gentle reminder that {amount} in all is still pending on bill {bills} and repair {jobs}. - {shop}'**
+  String waAllDueReminder(
+    String name,
+    String amount,
+    String bills,
+    String jobs,
+    String shop,
+  );
+
   /// Calling and WhatsApp messages to customers
   ///
   /// In en, this message translates to:
@@ -7668,12 +7668,6 @@ abstract class AppLocalizations {
   /// **'Off: staff phones hide what the shop paid and what it makes. Admins always see them.'**
   String get staffSeeCostsHint;
 
-  /// No description provided for @productSummaryRetail.
-  ///
-  /// In en, this message translates to:
-  /// **'{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}} · retail ₹{retail}'**
-  String productSummaryRetail(int lines, int units, String retail);
-
   /// No description provided for @soldFor.
   ///
   /// In en, this message translates to:
@@ -7967,6 +7961,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recently opened'**
   String get recentlyOpened;
+
+  /// No description provided for @moreSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a page'**
+  String get moreSearchHint;
 
   /// No description provided for @searchPages.
   ///
@@ -8843,6 +8843,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign full screen'**
   String get signatureFullScreen;
+
+  /// No description provided for @signaturePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signaturePageTitle;
+
+  /// No description provided for @signatureUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get signatureUndo;
 
   /// Buy phone
   ///
@@ -11635,12 +11647,6 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'₹{total} still to pay to {n} sellers'**
-  String owedToSellersTotal(String total, int n);
-
-  /// UI text
-  ///
-  /// In en, this message translates to:
   /// **'Seller'**
   String get owedSellerUnnamed;
 
@@ -12453,12 +12459,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suppliers'**
   String get navSuppliers;
-
-  /// UI text
-  ///
-  /// In en, this message translates to:
-  /// **'You owe suppliers ₹{amount} · {count} to pay'**
-  String suppliersOwedTotal(String amount, int count);
 
   /// UI text
   ///
@@ -13508,12 +13508,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.'**
   String get outsideLabourPageEmpty;
-
-  /// UI text
-  ///
-  /// In en, this message translates to:
-  /// **'You owe ₹{amount} for outside work · {count} to pay'**
-  String outsideLabourOwedTotal(String amount, int count);
 
   /// UI text
   ///
@@ -18290,6 +18284,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} goes back, card charge included'**
   String advanceBackWithCharge(String amount);
+
+  /// No description provided for @reportCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'collected'**
+  String get reportCollected;
+
+  /// No description provided for @reportStepRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs'**
+  String get reportStepRepairs;
+
+  /// No description provided for @reportStepPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones'**
+  String get reportStepPhones;
+
+  /// No description provided for @reportStepProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get reportStepProducts;
+
+  /// No description provided for @reportStepExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get reportStepExpenses;
+
+  /// No description provided for @reportStepProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get reportStepProfit;
+
+  /// No description provided for @settleToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to you {amount}'**
+  String settleToYou(String amount);
+
+  /// No description provided for @settleYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}'**
+  String settleYouOwe(String amount);
+
+  /// No description provided for @suppliersOweLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe suppliers · {count} to pay'**
+  String suppliersOweLabel(int count);
+
+  /// No description provided for @outsideOweLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe for outside work · {count} to pay'**
+  String outsideOweLabel(int count);
+
+  /// No description provided for @sellersOweLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay to {n, plural, =1{1 seller} other{{n} sellers}}'**
+  String sellersOweLabel(int n);
+
+  /// No description provided for @nextLabelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next label'**
+  String get nextLabelTitle;
+
+  /// No description provided for @productsAndUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}}'**
+  String productsAndUnits(int lines, int units);
+
+  /// No description provided for @retailWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get retailWord;
+
+  /// No description provided for @enquiriesWonOfClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{won} of {closed} closed became business'**
+  String enquiriesWonOfClosed(int won, int closed);
+
+  /// No description provided for @enquiriesStillOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String enquiriesStillOpen(int count);
+
+  /// No description provided for @labelPrintAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Print again'**
+  String get labelPrintAgain;
+
+  /// No description provided for @labelOpenRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Open record'**
+  String get labelOpenRecord;
 }
 
 class _AppLocalizationsDelegate

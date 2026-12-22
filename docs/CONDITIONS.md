@@ -54,14 +54,50 @@ condition changes an old one, change the old one too.
 - Do not put a box inside a box when it is not needed.
 - Keep clear space between boxes, and between a box and its icons.
 - Too much in one column is hard to read. Show only what is needed.
-- **Swipe a row:** right to call, left for WhatsApp. Filters sit in one white
-  rounded box.
+- **Swipe a row:** right to call, left for WhatsApp. On Mobiles it is the
+  seller while the phone is here, the buyer once it is sold. On Sales, right
+  prints the bill and left sends it (finished bills only). Use `SwipeCard` or
+  `SwipeToContact`. Filters sit in one white rounded box.
+- **Tapping:** a soft green wave in round corners, never a grey square
+  (`GreenWave`, set once in the theme). The bottom bar has no colour: the icon
+  presses in and springs back.
+- **Lists:** the newest is on top (people who owe or are owed: the most money
+  on top; follow-ups due: the soonest on top). A list comes back where it was
+  left, with its search and its filter. The search box stays put on top.
+- **Opening a page** slides it in from the side, More too.
+- **Due Payments:** the total sits in a black box, its note behind the ?.
+  The person's part of a card (not the bills) slides right to call and left for one WhatsApp reminder that covers
+  all the person's bills and repairs.
+- **Reports:** look B (owner, 2026-12-22). A line for takings, steps for profit,
+  money in above the line and out below it, a ring for how it was paid. Money
+  in is green, money out is black. Every chart keeps its amounts in words.
+  Days still to come are left empty, not drawn as zero.
+- **Pages under More** (Expenses, Suppliers, Outside labour, Owed to sellers,
+  Products, Labels, Customers, Enquiries, Tasks, Ratings): the search box on
+  top, then the page's number in a black box, then white cards with a thin
+  line (`total_box.dart`; owner, 2026-12-22). A search never changes the
+  number in the black box, except on Products, where it counts what is listed.
+- **What slides on them:** Outside labour (call, WhatsApp) and Owed to sellers
+  (call), only the person's part; a label, right to print it again and left to
+  open its record; customers and enquiries as before. The small grey bar shows
+  only on a card that can slide.
+- **Products:** what the stock cost is only for those who may see margins.
+- **Tasks:** one row of filters. Whose tasks is the button in the search box;
+  it opens the names from the bottom.
+- **More:** the search box finds pages and settings. The profile card opens
+  Shop details (owner only).
+- **Bottom bar:** Home, Mobiles, Repairs, Sales, and Settings for the owner.
+- **Signing page:** Cancel, undo and Done on top, white paper, nothing at the
+  bottom. No pens, colours or eraser.
 - **The ⓘ help icon:** in Buy phone it is small, at the right end of the name
   line, outside the box. In other forms it stays inside the box until the owner
   says to change it.
 
 ## 5. Forms
 
+- Step 1 of Buy phone and of the repair form asks how the phone is first, then
+  whose it is.
+- A box for a name or a number starts on the number pad, with ABC / 123 in it.
 - Do not ask again for details the customer already has.
 - After "Change", the box is ready to type in.
 - The box being typed in moves to the top, so the keyboard does not cover it.

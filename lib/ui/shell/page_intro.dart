@@ -101,21 +101,16 @@ class _PageIntroState extends State<PageIntro> {
           : Padding(
               key: Key('page-intro-${widget.location}'),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: Stack(
-                children: [
-                  InfoBox(title: context.l10n.setWhatIsThis, body: text),
-                  PositionedDirectional(
-                    top: 2,
-                    end: 2,
-                    child: TextButton(
-                      key: const Key('page-intro-close'),
-                      onPressed: () async {
-                        await PageIntroMemory.setClosed(widget.location, true);
-                      },
-                      child: Text(context.l10n.introGotIt),
-                    ),
-                  ),
-                ],
+              child: InfoBox(
+                title: context.l10n.setWhatIsThis,
+                body: text,
+                action: TextButton(
+                  key: const Key('page-intro-close'),
+                  onPressed: () async {
+                    await PageIntroMemory.setClosed(widget.location, true);
+                  },
+                  child: Text(context.l10n.introGotIt),
+                ),
               ),
             ),
     );

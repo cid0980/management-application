@@ -3,10 +3,9 @@
 /// Five tabs. The first two are why anybody opens the page: what needs ringing
 /// back today, and what should have been rung back already.
 ///
-/// **Follow-up soonest first**, because the list is a call list. An enquiry
-/// with no follow-up date sorts last — it is not urgent, it is just not
-/// scheduled, and `validateEnquiry` warns about it at the time rather than
-/// letting the list imply it matters.
+/// **Newest first**, like every list in the app (owner, 2026-12-22): the one
+/// just written down is on top. Due today and Overdue are call lists, so those
+/// two stay soonest follow-up first.
 library;
 
 import 'enquiry.dart';
@@ -53,7 +52,13 @@ List<Enquiry> enquiryRows(
         b.headline,
       );
     }
-    return _compare(a.followUpAt, b.followUpAt, a.headline, b.headline);
+    if (tab == EnquiryTab.dueToday || tab == EnquiryTab.overdue) {
+      return _compare(a.followUpAt, b.followUpAt, a.headline, b.headline);
+    }
+    final x = a.createdAt ?? a.askedAt;
+    final y = b.createdAt ?? b.askedAt;
+    if (x == null || y == null) return _compare(x, y, a.headline, b.headline);
+    return y.compareTo(x);
   });
   return rows;
 }

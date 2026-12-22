@@ -1178,6 +1178,8 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       if (shown.any((k) => k.startsWith('customer') || k == 'condition')) {
         setState(() => _whoLine = false);
       }
+      // The condition is asked first, so it is the first to go back to.
+      if (shown.remove('condition')) shown.insert(0, 'condition');
       final firstError = ruleText(context, result.errors[shown.first]!);
       final step = _stepOf(shown.first);
       if (step != _step) {
@@ -1366,6 +1368,25 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     if (mounted) Navigator.of(context).pop();
   }
 
+  Widget _stepTitle(int step, String text) => Padding(
+    padding: const EdgeInsets.only(top: 4, bottom: 12),
+    child: Text.rich(
+      TextSpan(
+        text: text,
+        children: [
+          // At least one issue is needed.
+          if (step == 1)
+            TextSpan(
+              text: ' *',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+        ],
+      ),
+      key: Key('repair-step-title-$step'),
+      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final order = _asOrder();
@@ -1416,6 +1437,29 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               ),
             ),
           ),
+        // The phone's condition first, then whose it is, as Buy phone asks
+        // (owner, 2026-12-22).
+        if (_asksCondition && !_whoLine)
+          Column(
+            key: const Key('service-condition'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              IntakeQuestion(context.l10n.repWorksQ, required: true),
+              ConditionPicker(
+                value: _condition,
+                onPicked: _pickCondition,
+                onChange: () {
+                  setState(() => _condition = '');
+                  _recompute();
+                },
+              ),
+              if (errors['condition'] case final e?) _ErrorText(e),
+              const SizedBox(height: 16),
+              Divider(height: 1, color: context.look.line),
+              const SizedBox(height: 14),
+              _stepTitle(0, titles[0]),
+            ],
+          ),
         if (_whoLine)
           Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 10),
@@ -1452,24 +1496,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               onRepairAgain: widget.existing == null ? _repairAgain : null,
             ),
           ]),
-        if (_asksCondition && !_whoLine)
-          Column(
-            key: const Key('service-condition'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              IntakeQuestion(context.l10n.repWorksQ, required: true),
-              ConditionPicker(
-                value: _condition,
-                onPicked: _pickCondition,
-                onChange: () {
-                  setState(() => _condition = '');
-                  _recompute();
-                },
-              ),
-              if (errors['condition'] case final e?) _ErrorText(e),
-              const SizedBox(height: 12),
-            ],
-          ),
         if (_showsPhone)
           _Section(null, [
             _field(
@@ -2188,30 +2214,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                         ),
                       ),
                     // "Whose phone is it?" is answered by the line under it.
-                    if (_step != 0 || !_whoLine)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4, bottom: 12),
-                        child: Text.rich(
-                          TextSpan(
-                            text: titles[_step],
-                            children: [
-                              // At least one issue is needed.
-                              if (_step == 1)
-                                TextSpan(
-                                  text: ' *',
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.error,
-                                  ),
-                                ),
-                            ],
-                          ),
-                          key: Key('repair-step-title-$_step'),
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
+                    // On step 1 it stands under the phone's condition.
+                    if (_step != 0 || !_whoLine && !_asksCondition)
+                      _stepTitle(_step, titles[_step]),
                     ...steps[_step],
                   ],
                 ),

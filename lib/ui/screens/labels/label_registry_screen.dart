@@ -17,8 +17,10 @@ import '../../../l10n/display_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/busy.dart';
-import '../../widgets/shop_ui.dart' show SearchMemory;
-import '../../theme/label_above_border.dart' show boxIcon;
+import '../../widgets/shop_ui.dart';
+import '../../widgets/total_box.dart';
+import '../../widgets/contact_buttons.dart';
+import '../../theme/green_white.dart';
 
 /// THE LABEL REGISTRY
 ///
@@ -39,18 +41,10 @@ class LabelRegistryScreen extends StatefulWidget {
 class _LabelRegistryScreenState extends State<LabelRegistryScreen> {
   // Open a record from a label and come back: the number is still here.
   String _query = SearchMemory.read('labels');
-  late final _search = TextEditingController(text: _query);
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final repo = context.watch<LabelRepository>();
-    final theme = Theme.of(context);
 
     if (repo.error != null) {
       return Center(
@@ -80,66 +74,51 @@ class _LabelRegistryScreenState extends State<LabelRegistryScreen> {
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.nextLabel('${repo.nextNumber}'),
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                // Written down because it is the rule that stops two staff
-                // getting the same sticker.
-                context.l10n.oneCounterExplainer,
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ),
+        // Stays put while the list scrolls, as on every page.
+        NavySearchBlock(
+          fieldKey: const Key('label-search'),
+          memoryKey: 'labels',
+          hint: context.l10n.searchLabels,
+          onChanged: (v) {
+            setState(() => _query = v);
+            // Only the latest labels are on the phone; a typed number is
+            // looked up on the server so an old sticker is still found.
+            final n = int.tryParse(v.trim());
+            if (n != null && v.trim().length >= 5) {
+              repo.fetch(n).catchError((Object _) => null);
+            }
+          },
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: TextField(
-            textInputAction: TextInputAction.search,
-            key: const Key('label-search'),
-            controller: _search,
-            decoration: InputDecoration(
-              prefixIcon: boxIcon(
-                const Icon(SolarIconsOutline.magnifier, size: 20),
-              ),
-              hintText: context.l10n.searchLabels,
-            ),
-            onChanged: (v) {
-              setState(() => _query = v);
-              SearchMemory.write('labels', v);
-              // Only the latest labels are on the phone; a typed number is
-              // looked up on the server so an old sticker is still found.
-              final n = int.tryParse(v.trim());
-              if (n != null && v.trim().length >= 5) {
-                repo.fetch(n).catchError((Object _) => null);
-              }
-            },
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Divider(height: 1),
         Expanded(
-          child: rows.isEmpty
-              ? EmptyState(
-                  icon: _query.isEmpty
-                      ? SolarIconsOutline.tagPrice
-                      : SolarIconsOutline.magnifier,
-                  title: _query.isEmpty
-                      ? context.l10n.nothingPrintedYet
-                      : context.l10n.noLabelMatching(_query),
-                )
-              : ListView.separated(
-                  itemCount: rows.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (_, i) => rise(_LabelRow(entry: rows[i])),
-                ),
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            itemCount: 1 + (rows.isEmpty ? 1 : rows.length),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (_, i) => i == 0
+                ? TotalBox(
+                    key: const Key('label-next'),
+                    parts: [
+                      TotalPart(
+                        context.l10n.nextLabelTitle,
+                        value: '${repo.nextNumber}',
+                      ),
+                    ],
+                    // The rule that stops two staff getting the same sticker.
+                    helpKey: const Key('label-next-help'),
+                    helpTitle: context.l10n.nextLabelTitle,
+                    helpBody: context.l10n.oneCounterExplainer,
+                  )
+                : rows.isEmpty
+                ? EmptyState(
+                    icon: _query.isEmpty
+                        ? SolarIconsOutline.tagPrice
+                        : SolarIconsOutline.magnifier,
+                    title: _query.isEmpty
+                        ? context.l10n.nothingPrintedYet
+                        : context.l10n.noLabelMatching(_query),
+                  )
+                : rise(_LabelRow(entry: rows[i - 1])),
+          ),
         ),
       ],
     );
@@ -171,69 +150,71 @@ class _LabelRow extends StatelessWidget {
     // one — the same overlay the scanner uses.
     final view = repo.resolve(entry.number);
 
-    return ListTile(
-      leading: CircleAvatar(
-        child: Text(
-          entry.number.toString().substring(
-            entry.number.toString().length > 3
-                ? entry.number.toString().length - 3
-                : 0,
+    final digits = entry.number.toString();
+    // Right prints it again, left opens its record on top of this list, so
+    // Back comes back here, to the same search (owner, 2026-12-22).
+    return SwipeCard(
+      id: 'label-${entry.number}',
+      outline: GreenWhite.line,
+      right: SwipeAction(
+        icon: SolarIconsOutline.printer,
+        label: context.l10n.labelPrintAgain,
+        run: () => _reprint(context, view),
+      ),
+      left: view?.canOpen == true
+          ? SwipeAction(
+              icon: SolarIconsOutline.squareArrowRightUp,
+              label: context.l10n.labelOpenRecord,
+              run: () => openPage(context, view!.route!),
+            )
+          : null,
+      child: Card(
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 4,
           ),
-          style: theme.textTheme.labelSmall,
+          leading: SoftNumber(
+            digits.substring(digits.length > 3 ? digits.length - 3 : 0),
+          ),
+          title: Text(
+            '${entry.number} · ${view?.title ?? ''}',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                [
+                  // An unreadable kind still lists: the number is real and stuck
+                  // to something.
+                  entry.kind == null
+                      ? context.l10n.unreadableKind
+                      : labelKindLabel(context, entry.kind),
+                  if (view?.price != null) rupees(view!.price),
+                  if (entry.reprints > 0)
+                    context.l10n.reprintedTimes('${entry.reprints}'),
+                ].join(' · '),
+                style: theme.textTheme.bodySmall,
+              ),
+              if (view != null && view.isStale)
+                Text(
+                  context.l10n.stickerOutOfDate(view.staleFields.join(', ')),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              if (view != null && !view.recordExists)
+                Text(
+                  context.l10n.recordGoneShowingPrinted,
+                  style: theme.textTheme.bodySmall,
+                ),
+            ],
+          ),
+          trailing: const SwipeGrip(),
+          titleAlignment: ListTileTitleAlignment.center,
         ),
       ),
-      title: Text('${entry.number} · ${view?.title ?? ''}'),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            [
-              // An unreadable kind still lists: the number is real and stuck
-              // to something.
-              entry.kind == null
-                  ? context.l10n.unreadableKind
-                  : labelKindLabel(context, entry.kind),
-              if (view?.price != null) rupees(view!.price),
-              if (entry.reprints > 0)
-                context.l10n.reprintedTimes('${entry.reprints}'),
-            ].join(' · '),
-            style: theme.textTheme.bodySmall,
-          ),
-          if (view != null && view.isStale)
-            Text(
-              context.l10n.stickerOutOfDate(view.staleFields.join(', ')),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.error,
-              ),
-            ),
-          if (view != null && !view.recordExists)
-            Text(
-              context.l10n.recordGoneShowingPrinted,
-              style: theme.textTheme.bodySmall,
-            ),
-        ],
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            key: Key('reprint-${entry.number}'),
-            tooltip: context.l10n.printThisLabelAgain,
-            icon: const Icon(SolarIconsOutline.printer),
-            onPressed: () => _reprint(context, view),
-          ),
-          if (view?.canOpen == true)
-            IconButton(
-              key: Key('open-${entry.number}'),
-              tooltip: context.l10n.openTheRecord,
-              icon: const Icon(SolarIconsOutline.squareArrowRightUp),
-              // On top of this list: Back comes back here, to the same
-              // search, not to the record's own list.
-              onPressed: () => openPage(context, view!.route!),
-            ),
-        ],
-      ),
-      isThreeLine: true,
     );
   }
 

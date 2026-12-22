@@ -66,7 +66,8 @@ The owner can choose if staff see cost prices and profit. It is off at first.
 - An eye button hides the amounts.
 - Repairs that are late or due today.
 - Phones ready for pickup, and customers to call back today.
-- Swipe a customer right to **call**, left for **WhatsApp**.
+- Swipe a customer, a repair or a used phone right to **call**, left for
+  **WhatsApp**. Swipe a finished bill right to **print**, left to **send** it.
 - Open enquiries, low stock, money customers owe, and for the owner, money
   owed to sellers and suppliers.
 - **Search everything** from Home: customers, phones, repairs, bills. The
@@ -189,7 +190,7 @@ and dates.
   owed. Pay one job or all.
 - **Expenses:** write down money going out. The amount box has a calculator.
 - **Reports:** every rupee in and out, how it was paid, what sold, and what is
-  not settled. Share it as a PDF, or export bills, repairs or stock as a
+  not settled, with a chart on each card. Share it as a PDF, or export bills, repairs or stock as a
   spreadsheet.
 
 ### Staff
@@ -257,6 +258,14 @@ and dates.
 - **Save goes to the missing box** and says what is wrong.
 - **Calls and WhatsApp** from customers, repairs and dues.
 - **Photos** open only when tapped, to save mobile data.
+- **Due Payments:** swipe a person right to call, left to send one WhatsApp
+  reminder for everything they owe.
+- **More:** a search box finds any page or setting. The profile card opens
+  Shop details.
+- **Bottom bar:** Home, Mobiles, Repairs, Sales, and Settings (owner only).
+- **Lists come back as you left them:** same place, same search, same filter.
+  The search box stays on top. The newest is first.
+- **ABC / 123** in the customer and seller boxes switches the keyboard.
 - **Add new** from where you pick: a new brand, model, colour or problem is
   saved to the shop's list. The app asks if it looks like one you already have.
 

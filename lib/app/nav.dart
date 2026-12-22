@@ -138,7 +138,8 @@ const List<NavItem> kNavItems = [
 
 /// BOTTOM TAB BAR
 ///
-/// Five tabs, Material's own bar: Home, Mobiles, Repairs, Sales, More. Scan
+/// Home, Mobiles, Repairs, Sales and, for the owner, Settings. More is
+/// opened from the top of each page. Scan
 /// is not a tab — it is the button at the end of Home's search box, where
 /// the thing being looked for is typed or scanned.
 ///
@@ -151,7 +152,11 @@ class BottomDestination {
     this.path,
     this.icon, {
     this.selectedIcon,
+    this.adminOnly = false,
   });
+
+  /// Settings is the owner's: staff have four tabs.
+  final bool adminOnly;
 
   /// The English label, and the key this item is translated by.
   ///
@@ -173,6 +178,7 @@ class BottomDestination {
     '/scanner' => l10n.tabScan,
     '/service' => l10n.tabRepairs,
     '/sales' => l10n.navSales,
+    '/admin/settings' => l10n.navSettings,
     kMorePath => l10n.tabMore,
     _ => label,
   };
@@ -190,6 +196,13 @@ const List<BottomDestination> kBottomNav = [
   ),
   BottomDestination('Repairs', '/service', SolarIconsOutline.sledgehammer),
   BottomDestination('Sales', '/sales', SolarIconsOutline.billList),
+  // After Sales (owner, 2026-12-22). It keeps its row in More too.
+  BottomDestination(
+    'Settings',
+    '/admin/settings',
+    SolarIconsOutline.settings,
+    adminOnly: true,
+  ),
   BottomDestination('More', kMorePath, SolarIconsOutline.hamburgerMenu),
 ];
 
@@ -238,11 +251,20 @@ String? backTarget(String location) {
 /// Home or More, whichever it was opened from.
 void openPage(BuildContext context, String route) {
   final path = Uri.parse(route).path;
-  if (kBottomNav.any((d) => d.path == path)) {
+  // Settings from More opens over More, as before it had a tab.
+  if (path != '/admin/settings' && kBottomNav.any((d) => d.path == path)) {
     GoRouter.of(context).go(route);
   } else {
     GoRouter.of(context).push(route);
   }
+}
+
+/// Opens More over the page you are on: it slides in from the side, and Back
+/// slides it off again (owner, 2026-12-22). Two quick taps open it once.
+void openMorePage(BuildContext context) {
+  final router = GoRouter.of(context);
+  if (currentUri(router).path == kMorePath) return;
+  router.push(kMorePath);
 }
 
 /// Whether the page showing was opened on top of another ([openPage]), so

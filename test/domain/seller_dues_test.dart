@@ -71,12 +71,12 @@ void main() {
     expect(dues.single.owed, 6000);
   });
 
-  test('the oldest purchase is first, and sets "since"', () {
+  test('the newest purchase is first, and the oldest sets "since"', () {
     final dues = sellerDues([
       _phone('new', price: 3000, paid: 0, at: DateTime(2026, 12, 1)),
       _phone('old', price: 3000, paid: 0, at: DateTime(2026, 10, 1)),
     ]);
-    expect(dues.single.phones.first.id, 'old');
+    expect(dues.single.phones.first.id, 'new');
     expect(dues.single.since, DateTime(2026, 10, 1));
   });
 

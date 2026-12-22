@@ -240,15 +240,13 @@ void main() {
       _p('nolevel', name: 'Holder', count: 3, reorder: 0),
     ];
 
-    test('problems come first: out of stock, then low', () {
-      // Then alphabetically within each level — "Spigen Glass" before
-      // "Spigen Holder".
-      expect(productRows(all).map((p) => p.id), [
-        'out',
-        'low',
-        'plenty',
-        'nolevel',
-      ]);
+    test('All is newest first; one with no date goes last', () {
+      final dated = [
+        _p('none', name: 'Aaa', count: 0).copyWith(),
+        Product.fromMap('old', {'name': 'Bbb', 'createdAt': '2026-01-01'}),
+        Product.fromMap('new', {'name': 'Zzz', 'createdAt': '2026-12-01'}),
+      ];
+      expect(productRows(dated).map((p) => p.id), ['new', 'old', 'none']);
     });
 
     test('To order holds low and out together', () {

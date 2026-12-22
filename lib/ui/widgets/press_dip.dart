@@ -10,9 +10,13 @@ import '../theme/app_theme.dart';
 /// what it did, and the place to tap stays the same size. Off when the phone
 /// asks for less motion.
 class PressDip extends StatefulWidget {
-  const PressDip({super.key, required this.child});
+  const PressDip({super.key, required this.child, this.scale = 0.92});
 
   final Widget child;
+
+  /// How far it presses in: deeper where the press is the only sign of the
+  /// tap (the bottom bar).
+  final double scale;
 
   @override
   State<PressDip> createState() => _PressDipState();
@@ -34,7 +38,7 @@ class _PressDipState extends State<PressDip> {
       onPointerDown: (_) => _set(true),
       onPointerUp: (_) => _set(false),
       onPointerCancel: (_) => _set(false),
-      child: AppTheme.dipped(_down, widget.child),
+      child: AppTheme.dipped(_down, widget.child, scale: widget.scale),
     );
   }
 }

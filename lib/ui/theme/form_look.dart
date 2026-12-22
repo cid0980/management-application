@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
 import 'forest.dart';
+import 'green_wave.dart';
 import 'green_white.dart';
 
 /// THE COLOURS A FORM AND ITS PARTS ARE DRAWN IN
@@ -222,20 +223,26 @@ class GreenWhiteForm extends StatelessWidget {
         ).merge(base.filledButtonTheme.style),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: ink,
-          side: const BorderSide(color: _edge),
-          shape: const StadiumBorder(),
-        ).merge(base.outlinedButtonTheme.style),
+        style:
+            OutlinedButton.styleFrom(
+                  foregroundColor: ink,
+                  side: const BorderSide(color: _edge),
+                  shape: const StadiumBorder(),
+                )
+                .copyWith(overlayColor: GreenWave.overlay)
+                .merge(base.outlinedButtonTheme.style),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: ink,
-          backgroundColor: GreenWhite.surface,
-          disabledBackgroundColor: calm,
-          side: const BorderSide(color: _edge),
-          shape: const StadiumBorder(),
-        ).merge(base.textButtonTheme.style),
+        style:
+            TextButton.styleFrom(
+                  foregroundColor: ink,
+                  backgroundColor: GreenWhite.surface,
+                  disabledBackgroundColor: calm,
+                  side: const BorderSide(color: _edge),
+                  shape: const StadiumBorder(),
+                )
+                .copyWith(overlayColor: GreenWave.overlay)
+                .merge(base.textButtonTheme.style),
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: GreenWhite.greenInk,

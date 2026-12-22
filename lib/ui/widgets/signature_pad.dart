@@ -12,187 +12,16 @@ import '../theme/app_theme.dart';
 import '../../data/signatures.dart';
 import 'shop_photo_image.dart';
 import '../theme/form_look.dart';
-import '../theme/green_white.dart';
 
 /// A SIGNATURE
 ///
-/// Ported from the French Mobiles Flutter port (`ui/widgets/signature_pad.dart`)
-/// into this app's colours and languages.
-///
 /// A second-hand purchase is a legal declaration, so the seller signs it with
-/// a finger. The strokes are kept as a list and drawn with a CustomPainter,
-/// which is what lets them be turned into a PNG for the record and the printed
-/// form.
-///
-/// Gestures are caught on the pad only, so the form behind it still scrolls
-/// everywhere else.
-class SignaturePad extends StatefulWidget {
-  const SignaturePad({
-    super.key,
-    required this.onSigned,
-    this.height = 180,
-    this.label,
-    this.initiallySigned = false,
-  });
+/// a finger. The strokes are kept as a list and painted with a CustomPainter,
+/// which is what lets the last one be taken back and the whole turned into a
+/// PNG for the record and the printed form.
 
-  /// Called with the signature as a PNG data URL once a stroke is finished,
-  /// and with null when it is cleared.
-  final ValueChanged<String?> onSigned;
-  final double height;
-  final String? label;
-
-  /// A signature is already on the record (an edit, or a restored draft).
-  /// The strokes are not kept, so the pad says so instead of looking blank.
-  final bool initiallySigned;
-
-  @override
-  State<SignaturePad> createState() => SignaturePadState();
-}
-
-class SignaturePadState extends State<SignaturePad> {
-  final List<List<Offset>> _strokes = [];
-  late bool _onRecord = widget.initiallySigned;
-  double _width = 320;
-
-  bool get isEmpty => _strokes.isEmpty && !_onRecord;
-
-  void clear() {
-    setState(() {
-      _strokes.clear();
-      _onRecord = false;
-    });
-    widget.onSigned(null);
-  }
-
-  /// The signature as a transparent PNG, or null when nothing was drawn.
-  ///
-  /// Twice the screen size: sharp enough to print, small enough to sit on the
-  /// phone's record without making it heavy.
-  Future<Uint8List?> toPng({double pixelRatio = 2}) async {
-    if (_strokes.isEmpty) return null;
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..scale(pixelRatio);
-    _StrokePainter(
-      _strokes,
-      Colors.black,
-    ).paint(canvas, Size(_width, widget.height));
-    final image = await recorder.endRecording().toImage(
-      (_width * pixelRatio).round(),
-      (widget.height * pixelRatio).round(),
-    );
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    return data?.buffer.asUint8List();
-  }
-
-  Future<void> _report() async {
-    final png = await toPng();
-    if (!mounted) return;
-    widget.onSigned(
-      png == null ? null : 'data:image/png;base64,${base64Encode(png)}',
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    final signed = _strokes.isNotEmpty || _onRecord;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.label ?? l10n.signatureLabel,
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
-            if (signed)
-              TextButton.icon(
-                key: const Key('signature-clear'),
-                onPressed: clear,
-                icon: const Icon(SolarIconsOutline.refresh),
-                label: Text(l10n.signatureClear),
-              ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        LayoutBuilder(
-          builder: (context, box) {
-            _width = box.maxWidth;
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                key: const Key('signature-pad'),
-                height: widget.height,
-                decoration: BoxDecoration(
-                  color: AppTheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: signed ? context.look.brand : context.look.stepOff,
-                    width: signed ? 2 : 1,
-                  ),
-                ),
-                // Claims the finger the moment it lands. With a plain pan
-                // detector the form's scroll won any stroke that went mostly
-                // downwards, so half a signature scrolled the page instead.
-                child: RawGestureDetector(
-                  gestures: {
-                    _InkPanRecognizer:
-                        GestureRecognizerFactoryWithHandlers<_InkPanRecognizer>(
-                          _InkPanRecognizer.new,
-                          (r) {
-                            r.onStart = (d) => setState(() {
-                              _onRecord = false;
-                              _strokes.add([d.localPosition]);
-                            });
-                            r.onUpdate = (d) => setState(
-                              () => _strokes.last.add(d.localPosition),
-                            );
-                            r.onEnd = (_) => _report();
-                          },
-                        ),
-                  },
-                  child: CustomPaint(
-                    painter: _StrokePainter(_strokes, AppTheme.text),
-                    child: _strokes.isEmpty
-                        ? Center(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _onRecord
-                                      ? SolarIconsBold.checkCircle
-                                      : SolarIconsOutline.pen2,
-                                  color: _onRecord
-                                      ? context.shopColors.good
-                                      : theme.colorScheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _onRecord
-                                      ? l10n.signatureOnRecord
-                                      : l10n.signatureHint,
-                                  style: theme.textTheme.bodyMedium,
-                                ),
-                              ],
-                            ),
-                          )
-                        : const SizedBox.expand(),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-/// A pan that wins as soon as the finger touches down, so a scrolling page
-/// behind the pad never takes the stroke.
+/// A pan that wins as soon as the finger touches down, so nothing around the
+/// paper ever takes the stroke.
 class _InkPanRecognizer extends PanGestureRecognizer {
   _InkPanRecognizer() {
     dragStartBehavior = DragStartBehavior.down;
@@ -206,24 +35,22 @@ class _InkPanRecognizer extends PanGestureRecognizer {
 }
 
 class _StrokePainter extends CustomPainter {
-  _StrokePainter(this.strokes, this.colour);
+  _StrokePainter(this.strokes);
 
   final List<List<Offset>> strokes;
-  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = colour
+      ..color = Colors.black
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
 
     for (final stroke in strokes) {
-      if (stroke.isEmpty) continue;
       if (stroke.length == 1) {
-        canvas.drawCircle(stroke.first, 1.6, Paint()..color = colour);
+        canvas.drawCircle(stroke.first, 1.6, Paint()..color = Colors.black);
         continue;
       }
       final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
@@ -238,6 +65,28 @@ class _StrokePainter extends CustomPainter {
   bool shouldRepaint(_StrokePainter oldDelegate) => true;
 }
 
+/// The signature as a transparent PNG data URL, or null when it could not be
+/// drawn.
+///
+/// Twice the screen size: sharp enough to print. Drawn smaller when it would
+/// weigh more than storage takes ([kMaxSignatureBytes]).
+Future<String?> _toDataUrl(List<List<Offset>> strokes, Size size) async {
+  Uint8List? png;
+  for (final ratio in const [2.0, 1.0]) {
+    final recorder = ui.PictureRecorder();
+    _StrokePainter(strokes).paint(Canvas(recorder)..scale(ratio), size);
+    final image = await recorder.endRecording().toImage(
+      (size.width * ratio).round(),
+      (size.height * ratio).round(),
+    );
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    png = data?.buffer.asUint8List();
+    if (png == null || png.length <= kMaxSignatureBytes) break;
+  }
+  return png == null ? null : 'data:image/png;base64,${base64Encode(png)}';
+}
+
 /// THE SIGNATURE ON A FORM: A PREVIEW, SIGNED FULL SCREEN
 ///
 /// Signing on a pad inside a long scrolling form put the line away from the
@@ -245,7 +94,7 @@ class _StrokePainter extends CustomPainter {
 /// touched, the form scrolling to a field — and the stroke landed where the
 /// pad used to be. So the form only shows the signature (or "Tap to sign"),
 /// and signing happens on a page of its own: nothing scrolls, no keyboard,
-/// a big pad, Clear and Done.
+/// a big paper, undo and Done.
 class SignatureField extends StatelessWidget {
   const SignatureField({
     super.key,
@@ -394,8 +243,8 @@ class SignatureField extends StatelessWidget {
   }
 }
 
-/// A page of its own for signing: a big pad that does not move, Clear, and
-/// Done. Returns the signature as a PNG data URL, or null if left unsigned.
+/// A page of its own for signing: paper that does not move, Cancel, undo
+/// and Done. Returns the signature as a PNG data URL, or null if left unsigned.
 Future<String?> signFullScreen(BuildContext context, {required String title}) {
   // No keyboard up while signing: it closing mid-stroke moves the page.
   FocusManager.instance.primaryFocus?.unfocus();
@@ -420,84 +269,170 @@ class _SignPage extends StatefulWidget {
   State<_SignPage> createState() => _SignPageState();
 }
 
+/// Cancel, undo and Done on top and white paper under them, nothing else
+/// (owner, 2026-12-22).
 class _SignPageState extends State<_SignPage> {
-  String? _value;
+  final List<List<Offset>> _strokes = [];
+  Size _paper = Size.zero;
+  bool _saving = false;
+
+  Future<void> _done() async {
+    setState(() => _saving = true);
+    String? signature;
+    try {
+      signature = await _toDataUrl(_strokes, _paper);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    if (mounted && signature != null) Navigator.of(context).pop(signature);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final look = context.look;
-    // Board "Sign A", screen 2 (owner, 2026-12-21): a white page, the title
-    // and a round close button on top, the pad in the middle, and Done at
-    // the bottom, full width, where the thumb is.
     return Scaffold(
-      backgroundColor: look.greenWhite ? GreenWhite.page : null,
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _top(context),
+            Expanded(child: _paperView(context)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _top(BuildContext context) {
+    final l10n = context.l10n;
+    // From the theme, so the words keep the app's own letters.
+    final letters = Theme.of(context).textTheme.labelLarge!;
+    final word = TextButton.styleFrom(
+      backgroundColor: Colors.transparent,
+      disabledBackgroundColor: Colors.transparent,
+      foregroundColor: const Color(0xFF1F7A10),
+      side: BorderSide.none,
+      minimumSize: const Size(48, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      textStyle: letters.copyWith(fontSize: 17, fontWeight: FontWeight.w500),
+    );
+    final round = IconButton.styleFrom(
+      backgroundColor: Colors.transparent,
+      disabledBackgroundColor: Colors.transparent,
+      foregroundColor: AppTheme.text,
+      side: BorderSide.none,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+      child: Row(
+        children: [
+          TextButton(
+            key: const Key('signature-close'),
+            style: word,
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
+          ),
+          IconButton(
+            key: const Key('signature-undo'),
+            tooltip: l10n.signatureUndo,
+            style: round,
+            onPressed: _strokes.isEmpty || _saving
+                ? null
+                : () => setState(_strokes.removeLast),
+            icon: const Icon(SolarIconsOutline.undoLeftRound, size: 26),
+          ),
+          Expanded(
+            child: Text(
+              l10n.signaturePageTitle,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+          ),
+          TextButton(
+            key: const Key('signature-done'),
+            style: word.copyWith(
+              textStyle: WidgetStatePropertyAll(
+                letters.copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
+            ),
+            onPressed: _strokes.isEmpty || _saving ? null : _done,
+            child: Text(l10n.signatureDone),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _paperView(BuildContext context) {
+    final l10n = context.l10n;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return LayoutBuilder(
+      key: const Key('signature-full-pad'),
+      builder: (context, box) {
+        _paper = box.biggest;
+        return ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              Positioned(
+                left: 32,
+                right: 32,
+                bottom: 20,
+                child: Column(
+                  children: [
+                    Divider(
+                      height: 1,
+                      thickness: 1.5,
+                      color: context.look.line,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
                       widget.title,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 14, color: muted),
+                    ),
+                  ],
+                ),
+              ),
+              if (_strokes.isEmpty)
+                Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(SolarIconsOutline.pen2, color: muted),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(l10n.signatureHint)),
+                    ],
+                  ),
+                ),
+              // Claims the finger the moment it lands.
+              RawGestureDetector(
+                key: const Key('signature-pad'),
+                behavior: HitTestBehavior.opaque,
+                gestures: {
+                  _InkPanRecognizer:
+                      GestureRecognizerFactoryWithHandlers<_InkPanRecognizer>(
+                        _InkPanRecognizer.new,
+                        (r) {
+                          r.onStart = (d) {
+                            if (_saving) return;
+                            setState(() => _strokes.add([d.localPosition]));
+                          };
+                          r.onUpdate = (d) {
+                            if (_saving || _strokes.isEmpty) return;
+                            setState(() => _strokes.last.add(d.localPosition));
+                          };
+                        },
                       ),
-                    ),
-                  ),
-                  IconButton.outlined(
-                    key: const Key('signature-close'),
-                    tooltip: MaterialLocalizations.of(context)
-                        .closeButtonTooltip,
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: IconButton.styleFrom(
-                      side: BorderSide(color: look.line),
-                    ),
-                    icon: const Icon(SolarIconsOutline.closeCircle),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) => SignaturePad(
-                    key: const Key('signature-full-pad'),
-                    // Room for the name row, which grows to the height of
-                    // "Sign again" once something is drawn.
-                    height: (box.maxHeight - 60).clamp(160, 2000).toDouble(),
-                    // The page's title names it, and the box says how:
-                    // no third line (the row keeps "Sign again").
-                    label: '',
-                    onSigned: (v) => setState(() => _value = v),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 56,
-                child: FilledButton(
-                  key: const Key('signature-done'),
-                  onPressed: _value == null
-                      ? null
-                      : () => Navigator.of(context).pop(_value),
-                  style: FilledButton.styleFrom(
-                    shape: const StadiumBorder(),
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  child: Text(l10n.signatureDone),
-                ),
+                },
+                child: CustomPaint(painter: _StrokePainter(_strokes)),
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -13,6 +13,8 @@ import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:fm_shop/data/photo_uploader.dart';
 import 'package:fm_shop/data/shop_photos.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/ui/theme/app_theme.dart';
+import 'package:fm_shop/ui/theme/form_look.dart';
 import 'package:fm_shop/ui/widgets/photo_strip.dart';
 import 'package:fm_shop/ui/widgets/shots_camera.dart';
 import 'package:provider/provider.dart';
@@ -108,6 +110,41 @@ void main() {
   tearDown(() {
     makeShotCamera = PluginShotCamera.new;
     pickShotsFromGallery = phoneGallery;
+  });
+
+  // Owner, 22 Dec 2026, on the real app: the camera's three buttons were
+  // white boxes with no words. The shop's look makes such a button white,
+  // and its words were white too.
+  testWidgets('the words on the buttons can be read in the shop\'s look', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: GreenWhiteForm(
+          child: ShotsCameraPage(
+            labels: const ['Front view', 'Back view'],
+            onShot: (_, _) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final key in ['shots-gallery', 'shots-skip', 'shots-close']) {
+      final box = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final behind = Color.alphaBlend(box.color!, Colors.black);
+      expect(behind.computeLuminance(), lessThan(0.1), reason: key);
+      expect(box.textStyle!.color, Colors.white, reason: key);
+    }
   });
 
   group('the camera page', () {

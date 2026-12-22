@@ -21,6 +21,8 @@ import 'second_hand_form_sheet.dart';
 import 'stock_badges.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/display_labels.dart';
+import '../../../domain/common/contact_links.dart';
+import '../../widgets/contact_buttons.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
@@ -46,7 +48,11 @@ class SecondHandListScreen extends StatefulWidget {
 }
 
 class _SecondHandListScreenState extends State<SecondHandListScreen> {
-  StockTab _tab = StockTab.available;
+  StockTab _tab = SearchMemory.filter(
+    'mobiles',
+    StockTab.values,
+    StockTab.available,
+  );
 
   /// The strip's Show: only the phones waiting for a selling price.
   bool _waitingOnly = false;
@@ -140,6 +146,7 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
                           count: counts[t] ?? 0,
                           selected: t == _tab && !waitingOnly,
                           onTap: () => setState(() {
+                            SearchMemory.keepFilter('mobiles', t.name);
                             _tab = t;
                             _waitingOnly = false;
                           }),
@@ -177,7 +184,18 @@ class _SecondHandListScreenState extends State<SecondHandListScreen> {
             else
               for (final (i, d) in rows.indexed) ...[
                 if (i > 0) const SizedBox(height: 8),
-                _StockCard(device: d, now: now),
+                // Right rings, left writes on WhatsApp (owner, 2026-12-22):
+                // the seller while the phone is here, the buyer once sold.
+                SwipeToContact(
+                  id: d.id,
+                  phone: d.isSold ? d.buyerPhone : d.sellerPhone,
+                  outline: GreenWhite.line,
+                  message: () => l10n.waHello(
+                    d.isSold ? d.buyerName : d.sellerName,
+                    shopNameOf(context),
+                  ),
+                  child: _StockCard(device: d, now: now),
+                ),
               ],
           ]),
         ),
@@ -391,12 +409,9 @@ class _StockCard extends StatelessWidget {
     // Board Mobiles: white, radius 16, the board's line height; a thin
     // outline now the page is white too (pick D).
     return Material(
+      // Square: the swipe around it gives the card its corners and its line,
+      // so the colour slides out of the same card.
       color: GreenWhite.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: GreenWhite.line),
-      ),
-      clipBehavior: Clip.antiAlias,
       textStyle: theme.textTheme.bodyMedium?.copyWith(height: 1.21),
       child: InkWell(
         onTap: () => context.go('/inventory/second-hand/${device.id}'),
@@ -570,6 +585,16 @@ class _StockCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (callUri(
+                        device.isSold ? device.buyerPhone : device.sellerPhone,
+                      ) !=
+                      null) ...[
+                    const SizedBox(width: 8),
+                    const SizedBox(
+                      height: 72,
+                      child: Center(child: SwipeGrip()),
+                    ),
+                  ],
                 ],
               ),
             ),

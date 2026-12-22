@@ -152,19 +152,21 @@ void main() {
       expect(find.text('Spigen Charger'), findsNothing);
     });
 
-    testWidgets('problems sort to the top', (tester) async {
+    testWidgets('in To order, problems sort to the top', (tester) async {
       await pumpProducts(
         tester,
-        const ProductListScreen(),
+        const ProductListScreen(initialTab: 'toOrder'),
         seed: [
-          _p('plenty', name: 'Alpha', count: 48, reorder: 10),
+          _p('low', name: 'Alpha', count: 4, reorder: 10),
           _p('out', name: 'Zulu', count: 0, reorder: 12),
         ],
       );
       // Alphabetically Alpha would lead; by level Zulu does, because it has
       // run out.
-      final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
-      expect((tiles.first.title as Text).data, 'Spigen Zulu');
+      expect(
+        tester.getTopLeft(find.text('Spigen Zulu')).dy,
+        lessThan(tester.getTopLeft(find.text('Spigen Alpha')).dy),
+      );
     });
 
     testWidgets('a product with no reorder level says so on the row', (
@@ -190,7 +192,22 @@ void main() {
           _p('b', name: 'Bravo', count: 5),
         ],
       );
-      expect(find.textContaining('2 products · 15 units'), findsOneWidget);
+      expect(find.text('2 products · 15 units'), findsOneWidget);
+    });
+
+    testWidgets('what the stock cost is for the owner only', (tester) async {
+      Finder inBox(String words) => find.descendant(
+        of: find.byKey(const Key('products-total')),
+        matching: find.text(words),
+      );
+      await pumpProducts(tester, const ProductListScreen());
+      expect(inBox('Cost'), findsNothing);
+      expect(inBox('₹450'), findsNothing);
+      expect(inBox('₹1,990'), findsOneWidget);
+      await pumpProducts(tester, const ProductListScreen(), admin: true);
+      expect(inBox('Cost'), findsOneWidget);
+      expect(inBox('₹450'), findsOneWidget);
+      expect(inBox('₹1,990'), findsOneWidget);
     });
 
     testWidgets('search covers name, category and SKU', (tester) async {

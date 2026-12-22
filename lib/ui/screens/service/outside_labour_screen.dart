@@ -17,6 +17,11 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/new_option.dart';
 import '../../widgets/rise_in.dart';
 import '../../widgets/save_guard.dart';
+import '../../widgets/shop_ui.dart';
+import '../../widgets/total_box.dart';
+import '../../theme/green_white.dart';
+import '../../../domain/common/contact_links.dart';
+import '../../../domain/common/search.dart';
 import '../../widgets/supplier_message.dart' show askSupplierNumber;
 import 'service_detail_screen.dart'
     show askPaymentMethod, payOutsideLabourSheet;
@@ -40,6 +45,9 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
   List<ServiceOrder> _older = const [];
   bool _loading = true;
   bool _olderFailed = false;
+
+  /// What is typed in the search box: narrows the cards, not the total.
+  String _query = SearchMemory.read('outside-labour');
 
   @override
   void initState() {
@@ -121,71 +129,93 @@ class _OutsideLabourScreenState extends State<OutsideLabourScreen> {
     ];
     final owed = totalOwedOutside(balances);
     final owing = balances.where((b) => b.owed > 0).length;
+    String phoneOf(OutsideLabourBalance b) =>
+        settings?.settings.labourPhone(b.name) ?? '';
+    // A person by name or number, or by a job of theirs. The total at the
+    // top stays everyone's.
+    final shown = balances
+        .where(
+          (b) =>
+              matchesQuery(_query, [b.name, phoneOf(b)]) ||
+              b.jobs.any((o) => o.matches(_query)),
+        )
+        .toList();
     return Scaffold(
       body: _loading && balances.isEmpty
           ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                children: riseEach([
-                  Card(
-                    key: const Key('outside-total'),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          const Icon(SolarIconsOutline.handShake),
-                          const SizedBox(width: 12),
-                          Expanded(
+          : Column(
+              children: [
+                // Stays put while the list scrolls, as on every page.
+                if (balances.isNotEmpty)
+                  NavySearchBlock(
+                    fieldKey: const Key('outside-search'),
+                    memoryKey: 'outside-labour',
+                    hint: l10n.searchNameOrNumber,
+                    onChanged: (v) => setState(() => _query = v),
+                  ),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: _load,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                      children: riseEach([
+                        TotalBox(
+                          key: const Key('outside-total'),
+                          parts: [
+                            owed > 0
+                                ? TotalPart(
+                                    l10n.outsideOweLabel(owing),
+                                    value: rupees(owed),
+                                  )
+                                : TotalPart(l10n.outsideLabourNothingOwed),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: OutlinedButton.icon(
+                            key: const Key('outside-add-person'),
+                            onPressed: settings == null
+                                ? null
+                                : () => _addPerson(settings, names),
+                            icon: const Icon(SolarIconsOutline.userPlus),
+                            label: Text(l10n.outsideLabourAddPerson),
+                          ),
+                        ),
+                        if (_olderFailed)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
                             child: Text(
-                              owed > 0
-                                  ? l10n.outsideLabourOwedTotal(
-                                      formatIndianNumber(owed),
-                                      owing,
-                                    )
-                                  : l10n.outsideLabourNothingOwed,
-                              style: theme.textTheme.titleMedium,
+                              l10n.outsideLabourOlderNotLoaded,
+                              key: const Key('outside-older-failed'),
+                              style: theme.textTheme.bodySmall,
                             ),
                           ),
-                        ],
-                      ),
+                        if (balances.isEmpty)
+                          EmptyState(
+                            key: const Key('outside-none'),
+                            icon: SolarIconsOutline.handShake,
+                            title: l10n.outsideLabourPageEmpty,
+                          ),
+                        if (balances.isNotEmpty && shown.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              l10n.noMatchFor(_query),
+                              key: const Key('outside-no-match'),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        for (final b in shown)
+                          _PersonCard(
+                            balance: b,
+                            onPaid: _load,
+                            phone: phoneOf(b),
+                          ),
+                      ]),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: OutlinedButton.icon(
-                      key: const Key('outside-add-person'),
-                      onPressed: settings == null
-                          ? null
-                          : () => _addPerson(settings, names),
-                      icon: const Icon(SolarIconsOutline.userPlus),
-                      label: Text(l10n.outsideLabourAddPerson),
-                    ),
-                  ),
-                  if (_olderFailed)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        l10n.outsideLabourOlderNotLoaded,
-                        key: const Key('outside-older-failed'),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ),
-                  if (balances.isEmpty)
-                    EmptyState(
-                      key: const Key('outside-none'),
-                      icon: SolarIconsOutline.handShake,
-                      title: l10n.outsideLabourPageEmpty,
-                    ),
-                  for (final b in balances)
-                    _PersonCard(
-                      balance: b,
-                      onPaid: _load,
-                      phone: settings?.settings.labourPhone(b.name) ?? '',
-                    ),
-                ]),
-              ),
+                ),
+              ],
             ),
     );
   }
@@ -255,96 +285,130 @@ class _PersonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final name = balance.name.isEmpty ? l10n.outsideLabourNoPerson : balance.name;
-    Widget stat(String label, num v, {bool bad = false}) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final name = balance.name.isEmpty
+        ? l10n.outsideLabourNoPerson
+        : balance.name;
+    final canCall = callUri(phone) != null;
+    return Padding(
+      key: Key('outside-person-${balance.name}'),
+      padding: const EdgeInsets.only(top: 12),
+      child: LinedCard(
         children: [
-          Text(label, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 2),
-          Text(
-            rupees(v),
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: bad ? theme.colorScheme.error : null,
+          // Right rings them, left opens WhatsApp (nothing written), as the
+          // two buttons here did. Only who it is slides.
+          SwipeToContact(
+            id: 'outside-${balance.name}',
+            phone: phone,
+            message: () => '',
+            child: ColoredBox(
+              color: GreenWhite.surface,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name, style: theme.textTheme.titleMedium),
+                          if (balance.name.isNotEmpty && phone.isNotEmpty)
+                            Text(
+                              phone,
+                              key: Key('outside-phone-${balance.name}'),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (balance.owed > 0) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        rupees(balance.owed),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: GreenWhite.lossInk,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                    if (canCall) ...[
+                      const SizedBox(width: 10),
+                      const SwipeGrip(),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ],
-      ),
-    );
-    return Card(
-      key: Key('outside-person-${balance.name}'),
-      margin: const EdgeInsets.only(top: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              name,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+          AmountStrip([
+            (l10n.outsideLabourAgreed, rupees(balance.agreed), false),
+            (l10n.outsideLabourPaidLabel, rupees(balance.paid), false),
+            (
+              l10n.outsideLabourOwedLabel,
+              rupees(balance.owed),
+              balance.owed > 0,
+            ),
+          ]),
+          if (balance.notCosted.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+              child: Text(
+                l10n.outsideLabourNotCosted('${balance.notCosted.length}'),
+                key: Key('outside-not-costed-${balance.name}'),
+                style: theme.textTheme.bodySmall,
               ),
             ),
-            // Their number, with Call and WhatsApp; or a way to add one.
-            if (balance.name.isNotEmpty) ...[
-              if (phone.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(phone, key: Key('outside-phone-${balance.name}')),
-                const SizedBox(height: 8),
-                ContactButtons(phone: phone, message: ''),
-              ],
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: Key('outside-edit-phone-${balance.name}'),
-                  onPressed: () => _editPhone(context),
-                  icon: const Icon(SolarIconsOutline.phone),
-                  label: Text(
-                    phone.isEmpty ? l10n.supplierAddPhone : l10n.supplierChangePhone,
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                stat(l10n.outsideLabourAgreed, balance.agreed),
-                stat(l10n.outsideLabourPaidLabel, balance.paid),
-                stat(
-                  l10n.outsideLabourOwedLabel,
-                  balance.owed,
-                  bad: balance.owed > 0,
-                ),
-              ],
-            ),
-            // Everything owed to one named person in one go. A job with no
-            // person picked is paid from its own row, where the name is asked.
-            if (balance.name.isNotEmpty && balance.owedJobs.length > 1)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: FilledButton.icon(
-                  key: Key('outside-pay-all-${balance.name}'),
-                  onPressed: () => _payAll(context),
-                  icon: const Icon(SolarIconsOutline.handShake),
-                  label: Text(
-                    l10n.outsideLabourPayAll(formatIndianNumber(balance.owed)),
-                  ),
-                ),
-              ),
-            if (balance.notCosted.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  l10n.outsideLabourNotCosted('${balance.notCosted.length}'),
-                  key: Key('outside-not-costed-${balance.name}'),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            const SizedBox(height: 6),
-            for (final o in balance.jobs) _JobRow(order: o, onPaid: onPaid),
+          for (final o in balance.jobs) ...[
+            LinedCard.line,
+            _JobRow(order: o, onPaid: onPaid),
           ],
-        ),
+          if (balance.name.isNotEmpty) ...[
+            LinedCard.line,
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  // Their number: change it, or add one.
+                  Expanded(
+                    child: TextButton(
+                      key: Key('outside-edit-phone-${balance.name}'),
+                      style: TextButton.styleFrom(
+                        side: BorderSide.none,
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: GreenWhite.greenInk,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      ),
+                      onPressed: () => _editPhone(context),
+                      child: Text(
+                        phone.isEmpty
+                            ? l10n.supplierAddPhone
+                            : l10n.supplierChangePhone,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  // Everything owed to one named person in one go. A job with
+                  // no person picked is paid from its own row, where the name
+                  // is asked.
+                  if (balance.owedJobs.length > 1) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        key: Key('outside-pay-all-${balance.name}'),
+                        onPressed: () => _payAll(context),
+                        child: Text(
+                          l10n.outsideLabourPayAll(
+                            formatIndianNumber(balance.owed),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -364,12 +428,13 @@ class _JobRow extends StatelessWidget {
     final when = order.receivedAt ?? order.createdAt;
     return ListTile(
       key: Key('outside-job-${order.id}'),
-      contentPadding: EdgeInsets.zero,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
       title: Text(
         [
           order.device.isEmpty ? order.orderNumber : order.device,
           rupees(order.outsideLabourCost),
         ].join(' · '),
+        style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
         [
@@ -377,6 +442,7 @@ class _JobRow extends StatelessWidget {
           if (when != null) formatDay(when),
           if (order.customerName.isNotEmpty) order.customerName,
         ].join(' · '),
+        style: theme.textTheme.bodySmall,
       ),
       onTap: () {
         if (GoRouter.maybeOf(context) != null) {

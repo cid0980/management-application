@@ -22,7 +22,9 @@ import '../../../domain/common/contact_links.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/total_box.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/green_white.dart';
 import 'collect_dues.dart';
 
 /// DUE PAYMENTS
@@ -84,9 +86,9 @@ class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
         )
         .toList();
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: riseEach([
+    return Column(
+      children: [
+        // Stays put while the list scrolls (owner, 2026-12-22).
         // A type box needs Material above it; this page can be shown on
         // its own (as in a test), not only under the app's Scaffold.
         Material(
@@ -98,30 +100,37 @@ class _DuePaymentsScreenState extends State<DuePaymentsScreen> {
             onChanged: (v) => setState(() => _query = v),
           ),
         ),
-        Text(
-          context.l10n.owedByCustomers(
-            formatIndianNumber(total),
-            owed.customers,
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            children: riseEach([
+              TotalBox(
+                key: const Key('due-total'),
+                parts: [
+                  TotalPart(
+                    context.l10n.owedByCount(owed.customers),
+                    value: rupees(total),
+                  ),
+                ],
+                helpKey: const Key('due-help'),
+                helpTitle: context.l10n.navDuePayments,
+                helpBody: context.l10n.financedNotHere,
+              ),
+              const SizedBox(height: 14),
+              if (shown.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    context.l10n.noMatchFor(_query),
+                    key: const Key('due-no-match'),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              for (final person in shown) _PersonCard(person: person, now: now),
+            ]),
           ),
-          style: Theme.of(context).textTheme.titleMedium,
         ),
-        const SizedBox(height: 4),
-        Text(
-          context.l10n.financedNotHere,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        const SizedBox(height: 16),
-        if (shown.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              context.l10n.noMatchFor(_query),
-              key: const Key('due-no-match'),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        for (final person in shown) _PersonCard(person: person, now: now),
-      ]),
+      ],
     );
   }
 }
@@ -216,161 +225,204 @@ class _PersonCard extends StatelessWidget {
         ? l10n.billsWalkIn
         : formatPhone(person.phone);
 
-    Widget heading(String text, {Key? key, required Widget remind}) => Row(
-      children: [
-        Expanded(
-          child: Text(
-            text,
-            key: key,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
-          ),
-        ),
-        remind,
-      ],
-    );
-
-    return Card(
-      key: Key('due-person-${person.key}'),
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(name, style: theme.textTheme.titleSmall)),
-                Text(
-                  rupees(person.outstanding),
-                  style: theme.textTheme.titleSmall,
-                ),
-              ],
-            ),
-            Text(
-              [
-                if (person.phone.isNotEmpty) formatPhone(person.phone),
-                if (person.sales.isNotEmpty)
-                  l10n.billsCount(person.sales.length),
-                if (days != null) l10n.oldestDays(days),
-              ].join(' · '),
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 8),
-            if (person.sales.isNotEmpty) ...[
-              heading(
-                l10n.billsDueBills,
-                remind: IconButton(
-                  key: Key('remind-${person.phone}'),
-                  tooltip: l10n.contactRemind,
-                  icon: const Icon(
-                    SolarIconsOutline.chatRoundDots,
-                    color: Color(0xFF128C4A),
-                  ),
-                  onPressed: () => openContactLink(
-                    context,
-                    whatsAppUri(
-                      person.phone,
-                      l10n.waDueReminder(
-                        person.name,
-                        rupees(
-                          person.sales.fold<num>(0, (t, s) => t + s.balanceDue),
-                        ),
-                        person.sales.map((s) => s.invoiceNumber).join(', '),
-                        shopNameOf(context),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              for (final sale in person.sales)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(sale.invoiceNumber),
-                  subtitle: Text(
-                    l10n.billedPaidMethod(
-                      formatIndianNumber(sale.total),
-                      formatIndianNumber(sale.amountPaid),
-                      shopValue(context, sale.paymentLabel),
-                    ),
-                  ),
-                  trailing: Text(rupees(sale.balanceDue)),
-                  onTap: () => openPage(context, '/sales/${sale.id}'),
-                ),
-            ],
-            if (person.orders.isNotEmpty) ...[
-              heading(
-                l10n.dueRepairsHeading,
-                key: Key('due-repairs-heading-${person.key}'),
-                remind: IconButton(
-                  key: Key('remind-repair-${person.phone}'),
-                  tooltip: l10n.contactRemind,
-                  icon: const Icon(
-                    SolarIconsOutline.chatRoundDots,
-                    color: Color(0xFF128C4A),
-                  ),
-                  onPressed: () => openContactLink(
-                    context,
-                    whatsAppUri(
-                      person.phone,
-                      l10n.waRepairDueReminder(
-                        person.name,
-                        rupees(
-                          person.orders.fold<num>(
-                            0,
-                            (t, o) => t + repairBalanceDue(o),
-                          ),
-                        ),
-                        person.orders.map((o) => o.orderNumber).join(', '),
-                        shopNameOf(context),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              for (final o in person.orders)
-                ListTile(
-                  key: Key('repair-due-row-${o.id}'),
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(o.orderNumber),
-                  subtitle: Text(o.device),
-                  trailing: Text(rupees(repairBalanceDue(o))),
-                  onTap: () => openPage(context, '/service/${o.id}'),
-                ),
-            ],
-            const SizedBox(height: 4),
-            // Wraps on a narrow phone or long words rather than running
-            // off the card.
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                if (customerId != null)
-                  TextButton(
-                    key: Key('due-open-${person.key}'),
-                    onPressed: () => openPage(context, '/customers/$customerId'),
-                    child: Text(l10n.openTheCustomer),
-                  ),
-                FilledButton.icon(
-                  key: Key('due-collect-${person.key}'),
-                  onPressed: () => collectOldestFirst(
-                    context,
-                    bills: person.sales,
-                    repairs: person.orders,
-                  ),
-                  icon: const Icon(Icons.currency_rupee),
-                  label: Text(l10n.collect),
-                ),
-              ],
-            ),
-          ],
+    Widget heading(String text, {Key? key}) => Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+      child: Text(
+        text,
+        key: key,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: AppTheme.textSecondary,
         ),
       ),
     );
+    Widget row({
+      Key? key,
+      required IconData icon,
+      required String title,
+      required String detail,
+      required num owed,
+      required String route,
+    }) => ListTile(
+      key: key,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+      leading: SoftIcon(icon),
+      title: Text(title, style: theme.textTheme.bodyMedium),
+      subtitle: Text(detail, style: theme.textTheme.bodySmall),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            rupees(owed),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Icon(
+            SolarIconsOutline.altArrowRight,
+            size: 18,
+            color: GreenWhite.inkMuted,
+          ),
+        ],
+      ),
+      onTap: () => openPage(context, route),
+    );
+    const line = LinedCard.line;
+
+    return Padding(
+      key: Key('due-person-${person.key}'),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: LinedCard(
+        children: [
+          // Right rings them, left opens WhatsApp with the reminder
+          // written, as on Repairs. Only who it is slides: the bills
+          // and the buttons under it stay still (owner, 2026-12-22).
+          SwipeToContact(
+            id: 'due-${person.key}',
+            phone: person.phone,
+            message: () => _reminder(context),
+            child: ColoredBox(
+              color: GreenWhite.surface,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name, style: theme.textTheme.titleMedium),
+                          Text(
+                            [
+                              if (person.phone.isNotEmpty)
+                                formatPhone(person.phone),
+                              if (person.sales.isNotEmpty)
+                                l10n.billsCount(person.sales.length),
+                            ].join(' · '),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          if (days != null) ...[
+                            const SizedBox(height: 4),
+                            StatusPill(
+                              l10n.oldestDays(days),
+                              color: GreenWhite.lossInk,
+                              soft: const Color(0xFFFDEAEA),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      rupees(person.outstanding),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: GreenWhite.lossInk,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (callUri(person.phone) != null) ...[
+                      const SizedBox(width: 10),
+                      const SwipeGrip(),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (person.sales.isNotEmpty) ...[
+            line,
+            heading(l10n.billsDueBills),
+            for (final sale in person.sales)
+              row(
+                key: Key('bill-due-row-${sale.id}'),
+                icon: SolarIconsOutline.billList,
+                title: sale.invoiceNumber,
+                detail: l10n.billedPaidMethod(
+                  formatIndianNumber(sale.total),
+                  formatIndianNumber(sale.amountPaid),
+                  shopValue(context, sale.paymentLabel),
+                ),
+                owed: sale.balanceDue,
+                route: '/sales/${sale.id}',
+              ),
+          ],
+          if (person.orders.isNotEmpty) ...[
+            line,
+            heading(
+              l10n.dueRepairsHeading,
+              key: Key('due-repairs-heading-${person.key}'),
+            ),
+            for (final o in person.orders)
+              row(
+                key: Key('repair-due-row-${o.id}'),
+                icon: SolarIconsOutline.sledgehammer,
+                title: o.orderNumber,
+                detail: o.device,
+                owed: repairBalanceDue(o),
+                route: '/service/${o.id}',
+              ),
+          ],
+          line,
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                if (customerId != null) ...[
+                  Expanded(
+                    child: TextButton(
+                      key: Key('due-open-${person.key}'),
+                      // Words only, no border (owner, 2026-12-22).
+                      style: TextButton.styleFrom(
+                        side: BorderSide.none,
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: GreenWhite.greenInk,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      ),
+                      onPressed: () =>
+                          openPage(context, '/customers/$customerId'),
+                      child: Text(
+                        l10n.openTheCustomer,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: FilledButton.icon(
+                    key: Key('due-collect-${person.key}'),
+                    onPressed: () => collectOldestFirst(
+                      context,
+                      bills: person.sales,
+                      repairs: person.orders,
+                    ),
+                    icon: const Icon(Icons.currency_rupee),
+                    label: Text(l10n.collect),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// One reminder for all they owe: the bills' own words when it is only
+  /// bills, the repairs' when only repairs, and one message naming both with
+  /// the total when it is both.
+  String _reminder(BuildContext context) {
+    final l10n = context.l10n;
+    final amount = rupees(person.outstanding);
+    final bills = person.sales.map((s) => s.invoiceNumber).join(', ');
+    final jobs = person.orders.map((o) => o.orderNumber).join(', ');
+    final shop = shopNameOf(context);
+    if (person.orders.isEmpty) {
+      return l10n.waDueReminder(person.name, amount, bills, shop);
+    }
+    if (person.sales.isEmpty) {
+      return l10n.waRepairDueReminder(person.name, amount, jobs, shop);
+    }
+    return l10n.waAllDueReminder(person.name, amount, bills, jobs, shop);
   }
 }

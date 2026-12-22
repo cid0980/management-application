@@ -1590,24 +1590,6 @@
       }
     }
   },
-  "productSummary": "{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}} · cost ₹{cost} · retail ₹{retail}",
-  "@productSummary": {
-    "description": "Totals over the product list",
-    "placeholders": {
-      "lines": {
-        "type": "int"
-      },
-      "units": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "retail": {
-        "type": "String"
-      }
-    }
-  },
   "nothingOutstanding": "Nothing is owed",
   "@nothingOutstanding": {
     "description": "Empty due-payments list"
@@ -2232,15 +2214,6 @@
   "@registryCouldNotLoad": {
     "description": "Label registry: the read failed"
   },
-  "nextLabel": "Next label: {number}",
-  "@nextLabel": {
-    "description": "Heading on the registry",
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
   "oneCounterExplainer": "Numbers come off one counter for the whole shop, so two people assigning at the same moment cannot get the same one. Labels start at 26001.",
   "@oneCounterExplainer": {
     "description": "Explains the label counter"
@@ -2288,10 +2261,6 @@
   "@recordGoneShowingPrinted": {
     "description": "On a registry row whose record was deleted"
   },
-  "printThisLabelAgain": "Print this label again",
-  "@printThisLabelAgain": {
-    "description": "Tooltip"
-  },
   "openTheRecord": "Open the record",
   "@openTheRecord": {
     "description": "Tooltip"
@@ -2334,24 +2303,6 @@
     "description": "Enquiry conversion line",
     "placeholders": {
       "open": {
-        "type": "String"
-      }
-    }
-  },
-  "openWonOfClosed": "{open} open · {won} of {closed} closed became business ({rate}%)",
-  "@openWonOfClosed": {
-    "description": "Enquiry conversion line",
-    "placeholders": {
-      "open": {
-        "type": "String"
-      },
-      "won": {
-        "type": "String"
-      },
-      "closed": {
-        "type": "String"
-      },
-      "rate": {
         "type": "String"
       }
     }
@@ -3248,6 +3199,7 @@
   "photoSlotExtra": "Extra",
   "idCardFront": "ID card — front",
   "idCardBack": "ID card — back",
+  "idCardMore": "Another photo",
   "idCardPhotosTitle": "ID card photos",
   "tapToAddPhoto": "Tap to add",
   "wizCondition": "Condition",
@@ -3579,7 +3531,7 @@
   "@loadingOlder": {
     "description": "Loading words while data comes"
   },
-  "readNumbersButton": "No barcode? Read the numbers",
+  "readNumbersButton": "Read numbers",
   "@readNumbersButton": {
     "description": "Camera text reading"
   },
@@ -3648,7 +3600,7 @@
   "@tourNavTitle": {
     "description": "App tour"
   },
-  "tourNavBody": "Home, Mobiles, Repairs, Sales and More sit here on every page.",
+  "tourNavBody": "Home, Mobiles, Repairs and Sales sit here on every page. The owner has Settings too.",
   "@tourNavBody": {
     "description": "App tour"
   },
@@ -4784,6 +4736,10 @@
       }
     }
   },
+  "owedByCount": "Owed by {count, plural, =1{1 customer} other{{count} customers}}",
+  "@owedByCount": {"description": "Due payments: small words over the total", "placeholders": {"count": {"type": "int"}}},
+  "waAllDueReminder": "Hello {name}, a gentle reminder that {amount} in all is still pending on bill {bills} and repair {jobs}. - {shop}",
+  "@waAllDueReminder": {"description": "WhatsApp reminder for bills and repairs together", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "bills": {"type": "String"}, "jobs": {"type": "String"}, "shop": {"type": "String"}}},
   "waDueReminder": "Hello {name}, a gentle reminder that {amount} is still pending on bill {bill}. - {shop}",
   "@waDueReminder": {
     "description": "Calling and WhatsApp messages to customers",
@@ -5076,21 +5032,7 @@
   },
   "staffSeeCostsTitle": "Staff can see cost and profit",
   "staffSeeCostsHint": "Off: staff phones hide what the shop paid and what it makes. Admins always see them.",
-  "productSummaryRetail": "{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}} · retail ₹{retail}",
   "soldFor": "Sold ₹{price}",
-  "@productSummaryRetail": {
-    "placeholders": {
-      "lines": {
-        "type": "int"
-      },
-      "units": {
-        "type": "int"
-      },
-      "retail": {
-        "type": "String"
-      }
-    }
-  },
   "@soldFor": {
     "placeholders": {
       "price": {
@@ -5200,6 +5142,7 @@
   "@recentlyOpened": {
     "description": "Search page, before typing: records opened lately on this phone."
   },
+  "moreSearchHint": "Find a page",
   "searchPages": "Pages",
   "searchEverythingTitle": "Find anything",
   "searchEverythingDetail": "Repairs, phones, bills, customers, products and enquiries, all at once.",
@@ -5631,6 +5574,8 @@
   "@signatureFullScreen": {
     "description": "Buy phone"
   },
+  "signaturePageTitle": "Sign",
+  "signatureUndo": "Undo",
   "signatureDone": "Done",
   "@signatureDone": {
     "description": "Buy phone"
@@ -8173,18 +8118,6 @@
   "@owedToSellersNone": {
     "description": "UI text"
   },
-  "owedToSellersTotal": "₹{total} still to pay to {n} sellers",
-  "@owedToSellersTotal": {
-    "description": "UI text",
-    "placeholders": {
-      "total": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "owedSellerUnnamed": "Seller",
   "@owedSellerUnnamed": {
     "description": "UI text"
@@ -8902,18 +8835,6 @@
   "navSuppliers": "Suppliers",
   "@navSuppliers": {
     "description": "UI text"
-  },
-  "suppliersOwedTotal": "You owe suppliers ₹{amount} · {count} to pay",
-  "@suppliersOwedTotal": {
-    "description": "UI text",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "suppliersNothingOwed": "Nothing owed to suppliers",
   "@suppliersNothingOwed": {
@@ -9725,18 +9646,6 @@
   "outsideLabourPageEmpty": "No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.",
   "@outsideLabourPageEmpty": {
     "description": "UI text"
-  },
-  "outsideLabourOwedTotal": "You owe ₹{amount} for outside work · {count} to pay",
-  "@outsideLabourOwedTotal": {
-    "description": "UI text",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "outsideLabourNothingOwed": "Nothing owed for outside work",
   "@outsideLabourNothingOwed": {
@@ -12229,5 +12138,73 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportCollected": "collected",
+  "reportStepRepairs": "Repairs",
+  "reportStepPhones": "Phones",
+  "reportStepProducts": "Products",
+  "reportStepExpenses": "Expenses",
+  "reportStepProfit": "Profit",
+  "settleToYou": "Owed to you {amount}",
+  "@settleToYou": {"placeholders": {"amount": {"type": "String"}}},
+  "settleYouOwe": "You owe {amount}",
+  "@settleYouOwe": {"placeholders": {"amount": {"type": "String"}}},
+  "suppliersOweLabel": "You owe suppliers · {count} to pay",
+  "@suppliersOweLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outsideOweLabel": "You owe for outside work · {count} to pay",
+  "@outsideOweLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellersOweLabel": "Still to pay to {n, plural, =1{1 seller} other{{n} sellers}}",
+  "@sellersOweLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nextLabelTitle": "Next label",
+  "productsAndUnits": "{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}}",
+  "@productsAndUnits": {
+    "placeholders": {
+      "lines": {
+        "type": "int"
+      },
+      "units": {
+        "type": "int"
+      }
+    }
+  },
+  "retailWord": "Retail",
+  "enquiriesWonOfClosed": "{won} of {closed} closed became business",
+  "@enquiriesWonOfClosed": {
+    "placeholders": {
+      "won": {
+        "type": "int"
+      },
+      "closed": {
+        "type": "int"
+      }
+    }
+  },
+  "enquiriesStillOpen": "{count} open",
+  "@enquiriesStillOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelPrintAgain": "Print again",
+  "labelOpenRecord": "Open record"
 }

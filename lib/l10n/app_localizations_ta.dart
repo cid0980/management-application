@@ -1325,11 +1325,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String productSummary(int lines, int units, String cost, String retail) {
-    return '$lines பொருட்கள் · $units எண்ணிக்கை · செலவு ₹$cost · விற்பனை ₹$retail';
-  }
-
-  @override
   String get nothingOutstanding => 'நிலுவை எதுவும் இல்லை';
 
   @override
@@ -1773,11 +1768,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get registryCouldNotLoad => 'லேபிள் பதிவேட்டை ஏற்ற முடியவில்லை';
 
   @override
-  String nextLabel(String number) {
-    return 'அடுத்த லேபிள்: $number';
-  }
-
-  @override
   String get oneCounterExplainer =>
       'எண்கள் கடை முழுவதற்கும் ஒரே கவுண்டரிலிருந்து வரும், எனவே ஒரே நேரத்தில் இருவர் ஒதுக்கினாலும் ஒரே எண் கிடைக்காது. லேபிள்கள் 26001 இல் தொடங்கும்.';
 
@@ -1809,9 +1799,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get recordGoneShowingPrinted =>
       'பதிவு இல்லை — அச்சிட்டதைக் காட்டுகிறது';
-
-  @override
-  String get printThisLabelAgain => 'இந்த லேபிளை மீண்டும் அச்சிடு';
 
   @override
   String get openTheRecord => 'பதிவைத் திற';
@@ -1846,11 +1833,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String openNothingClosed(String open) {
     return '$open திறந்துள்ளது · இன்னும் எதுவும் முடியவில்லை';
-  }
-
-  @override
-  String openWonOfClosed(String open, String won, String closed, String rate) {
-    return '$open திறந்துள்ளது · முடிந்த $closed இல் $won வியாபாரமானது ($rate%)';
   }
 
   @override
@@ -2794,6 +2776,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idCardBack => 'அடையாள அட்டை — பின்';
 
   @override
+  String get idCardMore => 'இன்னொரு படம்';
+
+  @override
   String get idCardPhotosTitle => 'அடையாள அட்டைப் படங்கள்';
 
   @override
@@ -3172,7 +3157,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get loadingOlder => 'பழைய பில்கள், வேலைகளைப் பெறுகிறது…';
 
   @override
-  String get readNumbersButton => 'பார்கோடு இல்லையா? எண்களைப் படிக்கவும்';
+  String get readNumbersButton => 'எண்களைப் படி';
 
   @override
   String get readingNumbers => 'எண்களைப் படிக்கிறது…';
@@ -3230,7 +3215,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tourNavBody =>
-      'முகப்பு, மொபைல்கள், பழுதுகள், விற்பனை, மேலும் — எல்லா பக்கத்திலும் இங்கே இருக்கும்.';
+      'முகப்பு, மொபைல்கள், பழுதுகள், விற்பனை எல்லாப் பக்கத்திலும் இங்கே இருக்கும். உரிமையாளருக்கு அமைப்புகளும் உண்டு.';
 
   @override
   String get tourStockTitle => 'கையிருப்பில் உள்ள போன்கள்';
@@ -4126,6 +4111,22 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String owedByCount(int count) {
+    return '$count வாடிக்கையாளர் தர வேண்டியது';
+  }
+
+  @override
+  String waAllDueReminder(
+    String name,
+    String amount,
+    String bills,
+    String jobs,
+    String shop,
+  ) {
+    return 'வணக்கம் $name, பில் $bills மற்றும் பழுது $jobs இல் மொத்தம் $amount இன்னும் நிலுவையில் உள்ளது என்பதை அன்புடன் நினைவூட்டுகிறோம். - $shop';
+  }
+
+  @override
   String waDueReminder(String name, String amount, String bill, String shop) {
     return 'வணக்கம் $name, பில் $bill-இல் $amount இன்னும் நிலுவையில் உள்ளது என்பதை அன்புடன் நினைவூட்டுகிறோம். - $shop';
   }
@@ -4444,11 +4445,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'அணைத்தால்: கடை செலுத்தியதும் ஈட்டுவதும் பணியாளர் போன்களில் மறைக்கப்படும். நிர்வாகிகள் எப்போதும் பார்ப்பார்கள்.';
 
   @override
-  String productSummaryRetail(int lines, int units, String retail) {
-    return '$lines பொருள்(கள்) · $units அலகு(கள்) · விற்பனை ₹$retail';
-  }
-
-  @override
   String soldFor(String price) {
     return '₹$price-க்கு விற்கப்பட்டது';
   }
@@ -4623,6 +4619,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get recentlyOpened => 'சமீபத்தில் திறந்தவை';
+
+  @override
+  String get moreSearchHint => 'பக்கத்தைத் தேடுங்கள்';
 
   @override
   String get searchPages => 'பக்கங்கள்';
@@ -5166,6 +5165,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get signatureFullScreen => 'முழுத் திரையில் கையொப்பமிடு';
+
+  @override
+  String get signaturePageTitle => 'கையொப்பம்';
+
+  @override
+  String get signatureUndo => 'கடைசியை நீக்கு';
 
   @override
   String get signatureDone => 'முடிந்தது';
@@ -6861,11 +6866,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'எந்த விற்பவருக்கும் நீங்கள் எதுவும் தர வேண்டியதில்லை.';
 
   @override
-  String owedToSellersTotal(String total, int n) {
-    return '$n விற்பவர்களுக்கு ₹$total இன்னும் தர வேண்டும்';
-  }
-
-  @override
   String get owedSellerUnnamed => 'விற்பவர்';
 
   @override
@@ -7387,11 +7387,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get navSuppliers => 'சப்ளையர்கள்';
-
-  @override
-  String suppliersOwedTotal(String amount, int count) {
-    return 'சப்ளையர்களுக்கு ₹$amount தர வேண்டும் · $count பேர்';
-  }
 
   @override
   String get suppliersNothingOwed => 'சப்ளையர்களுக்கு எதுவும் தர வேண்டியதில்லை';
@@ -7986,11 +7981,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get outsideLabourPageEmpty =>
       'எந்த பழுதுபார்ப்பிலும் வெளி வேலை இன்னும் இல்லை. வேலை வெளியே போகும்போது, வெளி வேலை தொகையின் அருகே யார் செய்தார் என்று தேர்வு செய்யவும்.';
-
-  @override
-  String outsideLabourOwedTotal(String amount, int count) {
-    return 'வெளி வேலைக்கு ₹$amount தர வேண்டும் · $count பேர்';
-  }
 
   @override
   String get outsideLabourNothingOwed =>
@@ -10808,4 +10798,74 @@ class AppLocalizationsTa extends AppLocalizations {
   String advanceBackWithCharge(String amount) {
     return '$amount திரும்பக் கொடுக்கப்படும், கார்டு கட்டணம் உட்பட';
   }
+
+  @override
+  String get reportCollected => 'வசூலானது';
+
+  @override
+  String get reportStepRepairs => 'பழுதுகள்';
+
+  @override
+  String get reportStepPhones => 'போன்கள்';
+
+  @override
+  String get reportStepProducts => 'பொருட்கள்';
+
+  @override
+  String get reportStepExpenses => 'செலவுகள்';
+
+  @override
+  String get reportStepProfit => 'லாபம்';
+
+  @override
+  String settleToYou(String amount) {
+    return 'உங்களுக்கு வர வேண்டியது $amount';
+  }
+
+  @override
+  String settleYouOwe(String amount) {
+    return 'நீங்கள் தர வேண்டியது $amount';
+  }
+
+  @override
+  String suppliersOweLabel(int count) {
+    return 'சப்ளையர்களுக்கு தர வேண்டியது · $count பேர்';
+  }
+
+  @override
+  String outsideOweLabel(int count) {
+    return 'வெளி வேலைக்கு தர வேண்டியது · $count பேர்';
+  }
+
+  @override
+  String sellersOweLabel(int n) {
+    return '$n விற்பவர்களுக்கு இன்னும் தர வேண்டியது';
+  }
+
+  @override
+  String get nextLabelTitle => 'அடுத்த லேபிள்';
+
+  @override
+  String productsAndUnits(int lines, int units) {
+    return '$lines பொருட்கள் · $units எண்ணிக்கை';
+  }
+
+  @override
+  String get retailWord => 'விற்பனை';
+
+  @override
+  String enquiriesWonOfClosed(int won, int closed) {
+    return 'முடிந்த $closed இல் $won வியாபாரமானது';
+  }
+
+  @override
+  String enquiriesStillOpen(int count) {
+    return '$count திறந்துள்ளது';
+  }
+
+  @override
+  String get labelPrintAgain => 'மீண்டும் அச்சிடு';
+
+  @override
+  String get labelOpenRecord => 'பதிவைத் திற';
 }

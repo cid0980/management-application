@@ -30,6 +30,7 @@ import '../../../data/service_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/reports/shop_report.dart';
 import '../../../l10n/l10n.dart';
+import '../../theme/green_white.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../domain/reports/sales_breakdown.dart';
@@ -262,7 +263,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
       productRepo = null;
     }
     final costById = {
-      for (final p in productRepo?.products ?? const <Product>[]) p.id: p.costPrice,
+      for (final p in productRepo?.products ?? const <Product>[])
+        p.id: p.costPrice,
     };
     final profit = showProfit
         ? buildProfit(
@@ -296,58 +298,80 @@ class _ReportsScreenState extends State<ReportsScreen> {
           const LinearProgressIndicator(),
           LoadingWords(first: context.l10n.loadingOlder, compact: true),
         ],
-        ChoiceRow(
-          key: const Key('report-periods'),
-          values: ReportPeriod.values,
-          selected: _period,
-          labelOf: (period) => reportPeriodLabel(context, period),
-          onPicked: (period) => period == ReportPeriod.custom
-              ? _pickCustom(context, now)
-              : setState(() => _period = period),
+        // In the white rounded box, as the filters of every list.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: GreenWhite.surface,
+            border: Border.all(color: GreenWhite.line),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: ChoiceRow(
+              key: const Key('report-periods'),
+              values: ReportPeriod.values,
+              selected: _period,
+              labelOf: (period) => reportPeriodLabel(context, period),
+              onPicked: (period) => period == ReportPeriod.custom
+                  ? _pickCustom(context, now)
+                  : setState(() => _period = period),
+            ),
+          ),
         ),
         const SizedBox(height: 8),
         // The period on its own line, the buttons under it: beside them it
         // broke into three lines (report 2 #17).
         Text(_rangeLabel(range), style: theme.textTheme.bodySmall),
-        Wrap(
-          spacing: 8,
+        const SizedBox(height: 8),
+        Row(
           children: [
             // The closing summary, as a PDF to print or send on WhatsApp.
-            TextButton.icon(
-              key: const Key('share-report'),
-              icon: const Icon(SolarIconsOutline.share),
-              label: Text(context.l10n.shareReport),
-              onPressed: () => showPrintSheet(
-                context,
-                title: context.l10n.shareReport,
-                fileName: 'report-${_rangeLabel(range)}'.replaceAll(
-                  RegExp(r'[^A-Za-z0-9-]+'),
-                  '-',
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('share-report'),
+                icon: const Icon(SolarIconsOutline.share),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(context.l10n.shareReport),
                 ),
-                build: (shop, _) => buildShopReportPdf(
-                  shop: shop,
-                  rangeLabel: _rangeLabel(range),
-                  report: report,
-                  split: split,
-                  topSellers: topSellers(allSales, range),
-                  spent: summarizeExpenses(expenses, range),
-                  book: book,
-                  position: position,
+                onPressed: () => showPrintSheet(
+                  context,
+                  title: context.l10n.shareReport,
+                  fileName: 'report-${_rangeLabel(range)}'.replaceAll(
+                    RegExp(r'[^A-Za-z0-9-]+'),
+                    '-',
+                  ),
+                  build: (shop, _) => buildShopReportPdf(
+                    shop: shop,
+                    rangeLabel: _rangeLabel(range),
+                    report: report,
+                    split: split,
+                    topSellers: topSellers(allSales, range),
+                    spent: summarizeExpenses(expenses, range),
+                    book: book,
+                    position: position,
+                  ),
                 ),
               ),
             ),
+            const SizedBox(width: 8),
             // The period's bills or repairs as a spreadsheet file.
-            TextButton.icon(
-              key: const Key('export-csv'),
-              icon: const Icon(SolarIconsOutline.list),
-              label: Text(context.l10n.exportCsv),
-              onPressed: () => _export(
-                context,
-                range: range,
-                sales: allSales,
-                orders: allOrders,
-                expenses: expenses,
-                book: book,
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('export-csv'),
+                icon: const Icon(SolarIconsOutline.list),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(context.l10n.exportCsv),
+                ),
+                onPressed: () => _export(
+                  context,
+                  range: range,
+                  sales: allSales,
+                  orders: allOrders,
+                  expenses: expenses,
+                  book: book,
+                ),
               ),
             ),
           ],
@@ -378,7 +402,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           const SizedBox(height: 16),
         ],
 
-        ReportHeadline(report: report),
+        ReportHeadline(report: report, days: dailyTakings(allSales, range)),
         const SizedBox(height: 14),
         if (profit != null) ProfitCard(profit: profit, today: isToday),
         TakingsChart(days: dailyTakings(allSales, range)),

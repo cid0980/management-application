@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../app/nav.dart';
@@ -195,7 +194,7 @@ class _TabHeaderState extends State<TabHeader> {
                   look: look,
                   tooltip: l10n.tabMore,
                   icon: SolarIconsOutline.hamburgerMenu,
-                  onTap: () => context.go(kMorePath),
+                  onTap: () => openMorePage(context),
                 ),
               ],
             ),

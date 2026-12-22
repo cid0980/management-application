@@ -159,19 +159,23 @@ class AppShell extends StatelessWidget {
                     // setting) gets a back arrow, so the way out is on screen
                     // and not only on the phone's own Back.
                     automaticallyImplyLeading: false,
-                    leading: up == null || _isTabRoot(location)
+                    leading:
+                        up == null ||
+                            (_isTabRoot(location) && !openedOnTop(context))
                         ? null
                         : BackButton(onPressed: () => _back(context, up)),
                     title: Text(title),
                     // The tour for this page, on practice data.
                     actions: [
                       // More left the dock for the +: each tab keeps a way in.
-                      if (_isTabRoot(location) && location != kMorePath)
+                      if (_isTabRoot(location) &&
+                          location != kMorePath &&
+                          !openedOnTop(context))
                         IconButton(
                           key: const Key('nav-more'),
                           tooltip: context.l10n.tabMore,
                           icon: const Icon(SolarIconsOutline.hamburgerMenu),
-                          onPressed: () => context.go(kMorePath),
+                          onPressed: () => openMorePage(context),
                         ),
                       // Brings back the "What is this for?" box once closed.
                       PageIntroButton(location: location),
@@ -271,7 +275,7 @@ class AppShell extends StatelessWidget {
                 ? null
                 : _SlidingBar(
                     shown: shown,
-                    child: _BottomBar(location: location),
+                    child: _BottomBar(location: location, isAdmin: isAdmin),
                   ),
             // The + stands above the bar at the right (owner, 2026-12-15).
             floatingActionButton: _noDock(location)
@@ -434,20 +438,22 @@ class _SlidingBar extends StatelessWidget {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.location});
+  const _BottomBar({required this.location, required this.isAdmin});
 
   final String location;
+  final bool isAdmin;
 
   /// The dock's tabs, in order: More is not one of them any more — it is
   /// reached from the avatar on Home and the menu button on each tab.
-  static final _tabs = [
+  List<BottomDestination> get _tabs => [
     for (final d in kBottomNav)
-      if (d.path != kMorePath) d,
+      if (d.path != kMorePath && (isAdmin || !d.adminOnly)) d,
   ];
 
   @override
   Widget build(BuildContext context) {
-    final own = _tabs.indexWhere((d) => AppShell._isActive(location, d.path));
+    final tabs = _tabs;
+    final own = tabs.indexWhere((d) => AppShell._isActive(location, d.path));
     // A white bar joined to the bottom edge, each icon with its name under
     // it (the owner's own drawing, 2026-12-15): the open tab's are green.
     return Container(
@@ -473,7 +479,7 @@ class _BottomBar extends StatelessWidget {
           height: _kBarHeight - 1,
           child: Row(
             children: [
-              for (final (i, dest) in _tabs.indexed)
+              for (final (i, dest) in tabs.indexed)
                 Expanded(
                   child: _DockItem(
                     key: Key('nav-${dest.path}'),
@@ -514,9 +520,13 @@ class _DockItem extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        // The press every button has (owner, 2026-12-14). The whole quarter
-        // of the bar takes the tap.
+        // No colour on the bar, only the icon and its name pressing in and
+        // springing back (owner, 2026-12-22: "Tap C"). The whole quarter of
+        // the bar takes the tap.
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
         child: PressDip(
+          scale: 0.8,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

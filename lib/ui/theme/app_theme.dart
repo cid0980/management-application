@@ -1,5 +1,8 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+
+import 'green_wave.dart';
+
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import 'label_above_border.dart';
@@ -45,8 +48,12 @@ abstract final class AppTheme {
 
   /// The dip itself, for [pressDip] and for what is tapped but is not a
   /// Material button (PressDip in widgets/press_dip.dart): one look.
-  static Widget dipped(bool pressed, Widget? child) => AnimatedScale(
-    scale: pressed ? 0.92 : 1,
+  static Widget dipped(
+    bool pressed,
+    Widget? child, {
+    double scale = 0.92,
+  }) => AnimatedScale(
+    scale: pressed ? scale : 1,
     // In quickly, so even a short tap is seen; back slower, past 1 and home,
     // so it feels like a spring.
     duration: Duration(milliseconds: pressed ? 90 : 300),
@@ -134,6 +141,11 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: 'Inter',
+      // Tapped: a green wave in round corners, no grey square (owner,
+      // 2026-12-22).
+      splashFactory: const GreenWave(),
+      splashColor: GreenWave.color,
+      highlightColor: Colors.transparent,
     );
     // The type scale: body 15–16, helper 13, headings 17–21. Compact enough
     // that a list shows several records at once (the owner asked for it on
@@ -293,7 +305,7 @@ abstract final class AppTheme {
           shape: control,
           textStyle: textTheme.labelLarge,
           foregroundBuilder: pressDip,
-        ),
+        ).copyWith(overlayColor: GreenWave.overlay),
       ),
       // Text buttons are buttons too: a soft tinted box and bold words, so
       // "Change", "Add another phone" and the like never read as plain text.
@@ -308,11 +320,14 @@ abstract final class AppTheme {
             fontWeight: FontWeight.w700,
           ),
           foregroundBuilder: pressDip,
-        ),
+        ).copyWith(overlayColor: GreenWave.overlay),
       ),
       // Icon buttons (the back arrow, ?, ⓘ, the scan tile): the same press.
       iconButtonTheme: const IconButtonThemeData(
-        style: ButtonStyle(foregroundBuilder: pressDip),
+        style: ButtonStyle(
+          foregroundBuilder: pressDip,
+          overlayColor: GreenWave.overlay,
+        ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: action,

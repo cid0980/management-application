@@ -308,6 +308,15 @@ void main() {
     expect(k('intake-photo-front-empty'), findsOneWidget);
   });
 
+  testWidgets("step 1 asks how the phone is first, then whose it is, as Buy "
+      'phone does (owner, 2026-12-22)', (tester) async {
+    await show(tester, form);
+    double y(String key) => tester.getTopLeft(k(key)).dy;
+    expect(y('service-condition'), lessThan(y('repair-step-title-0')));
+    expect(y('repair-step-title-0'), lessThan(y('service-customerSearch')));
+    expect(k('repair-step-title-0'), findsOneWidget);
+  });
+
   testWidgets('not answered: Save goes back to the question', (tester) async {
     final store = await show(tester, form);
     await tap(tester, 'step-2');
