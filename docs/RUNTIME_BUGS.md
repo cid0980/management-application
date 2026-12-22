@@ -30,7 +30,7 @@ owner already asked for the fix.
 
 ## Open
 
-### R-23: the address read off an ID card stays out of the customer's address
+### R-25: the address read off an ID card stays out of the customer's address
 - **Found:** 22 Dec 2026, by the owner
 - **Where:** customer form, Buy phone (seller and new customer)
 - **Seen:** the card's address was kept only in the ID details, so Address,
