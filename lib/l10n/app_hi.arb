@@ -3233,6 +3233,8 @@
   "tourMyDayTitle": "आपका दिन",
   "tourMyDayBody": "स्टाफ़ यहाँ पंच करता है और आज की रिपेयर, बिके फ़ोन और रेटिंग देखता है। मालिक देखता है कि कौन अंदर है। अपनी प्रोफ़ाइल खोलने के लिए नाम पर टैप करें।",
   "faultsFindInList": "खोजने के लिए लिखें",
-  "repairsSplitCashError": "नकद हिस्सा लिखें। यह 0 से ज़्यादा और {amount} से कम होना चाहिए।",
-  "repairsSplitUpiRest": "बाकी UPI से"
+  "repairsSplitCashError": "नकद कितना आया? ₹0 से ज़्यादा और {amount} से कम लिखें, बाकी UPI से।",
+  "repairsSplitUpiRest": "बाकी UPI से",
+  "faultsFindInList": "खोजने के लिए लिखें",
+  "repairsSplitSays": "{cash} नकद और {upi} UPI से।"
 }

@@ -11348,9 +11348,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String repairsSplitCashError(String amount) {
-    return 'नकद हिस्सा लिखें। यह 0 से ज़्यादा और $amount से कम होना चाहिए।';
+    return 'नकद कितना आया? ₹0 से ज़्यादा और $amount से कम लिखें, बाकी UPI से।';
   }
 
   @override
   String get repairsSplitUpiRest => 'बाकी UPI से';
+
+  @override
+  String get faultsFindInList => 'खोजने के लिए लिखें';
+
+  @override
+  String repairsSplitSays(String cash, String upi) {
+    return '$cash नकद और $upi UPI से।';
+  }
 }

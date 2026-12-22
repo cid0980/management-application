@@ -11522,9 +11522,17 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String repairsSplitCashError(String amount) {
-    return 'ரொக்கமாகப் பெற்ற தொகையை உள்ளிடவும். அது 0-க்கு மேல், $amount-க்குக் கீழ் இருக்க வேண்டும்.';
+    return 'ரொக்கமாக எவ்வளவு வந்தது? ₹0-க்கு மேல், $amount-க்குக் கீழ் உள்ளிடவும்; மீதி UPI மூலம்.';
   }
 
   @override
   String get repairsSplitUpiRest => 'மீதி UPI மூலம்';
+
+  @override
+  String get faultsFindInList => 'தேட தட்டச்சு செய்யவும்';
+
+  @override
+  String repairsSplitSays(String cash, String upi) {
+    return '$cash ரொக்கமாகவும் $upi UPI மூலமும்.';
+  }
 }
