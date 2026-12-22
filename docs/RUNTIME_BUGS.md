@@ -30,16 +30,6 @@ owner already asked for the fix.
 
 ## Open
 
-### R-27: the arrow at the top of the sticker editor may close it without asking
-- **Found:** 22 Dec 2026, while making Bill and print details ask before leaving
-- **Where:** Settings > Sticker label design > a sticker; the shell's back arrow (`app_shell.dart`, `_back`)
-- **Steps:** change a sticker, do not save, tap the arrow at the top left (not the phone's own Back)
-- **Seen:** not tried on a phone. Read in the code: the arrow calls `context.pop()` or `context.go(...)`, which do not ask the page's `PopScope`, so "Leave without saving?" is skipped. The phone's own Back does ask
-- **Should be:** the arrow asks the same question as Back
-- **Cause:** a guess: go_router's `pop` and `go` close the page directly, without the page's guard
-- **Harm:** lost work
-- **Note:** the new paper pages in Bill and print details have their own arrow, which asks first
-
 ### R-25: the address read off an ID card stays out of the customer's address
 - **Found:** 22 Dec 2026, by the owner
 - **Where:** customer form, Buy phone (seller and new customer)
@@ -173,6 +163,16 @@ The bugs found on 18 December by using the app like a shop worker are in
 ---
 
 ## Fixed
+
+### R-27: the arrow at the top of the sticker editor may close it without asking
+- **Found:** 22 Dec 2026, while making Bill and print details ask before leaving
+- **Where:** Settings > Sticker label design > a sticker; the shell's back arrow (`app_shell.dart`, `_back`)
+- **Steps:** change a sticker, do not save, tap the arrow at the top left (not the phone's own Back)
+- **Seen:** not tried on a phone. Read in the code: the arrow calls `context.pop()` or `context.go(...)`, which do not ask the page's `PopScope`, so "Leave without saving?" is skipped. The phone's own Back does ask
+- **Should be:** the arrow asks the same question as Back
+- **Cause:** a guess: go_router's `pop` and `go` close the page directly, without the page's guard
+- **Harm:** lost work
+- **Fixed:** 22 Dec 2026 (owner: "Fix it"). The arrow now asks the page on top first when that page holds Back for itself, so the sticker editor asks "Leave without saving?"; every other page goes where the arrow always took it. Throw away now closes after one question (it could ask twice). Test: `navigation_test.dart`, "the arrow at the top asks before closing a sticker". Not tried on a phone
 
 ### R-26: a day with only a punch in counts as a full day worked, and on a weekly off as an extra paid day
 - **Found:** 22 Dec 2026, redesigning the month page (owner's screenshot, 8 Dec)

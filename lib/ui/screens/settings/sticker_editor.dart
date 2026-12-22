@@ -835,7 +835,11 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
         final nav = Navigator.of(context);
         if (await _confirmLeave()) {
           _undoAll();
-          nav.maybePop();
+          // After the frame, once the page no longer counts as changed:
+          // straight away it still did, and Back asked a second time.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) nav.maybePop();
+          });
         }
       },
       child: Column(

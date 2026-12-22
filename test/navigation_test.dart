@@ -25,6 +25,8 @@ import 'package:fm_shop/domain/settings/shop_settings.dart' show OptionKind;
 import 'package:fm_shop/app/auth_state.dart';
 import 'package:fm_shop/domain/common/money.dart';
 import 'package:fm_shop/app/nav.dart';
+import 'package:fm_shop/data/printing/print_look_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fm_shop/app/router.dart';
 import 'package:fm_shop/data/recent_records.dart';
 import 'package:fm_shop/data/expense_repository.dart';
@@ -70,6 +72,7 @@ Future<GoRouter> pumpApp(
   ThemeData? theme,
   RecentRecords? recent,
   TourPrefs? tourPrefs,
+  PrintLookStore? looks,
   Size size = const Size(400, 900),
 }) async {
   // A phone, not the 800x600 default. Tests of the whole More page pass a
@@ -150,6 +153,8 @@ Future<GoRouter> pumpApp(
           value: recent ?? RecentRecords(),
         ),
         if (tourPrefs != null) Provider<TourPrefs>.value(value: tourPrefs),
+        if (looks != null)
+          ChangeNotifierProvider<PrintLookStore>.value(value: looks),
       ],
       child: MaterialApp.router(routerConfig: router, theme: theme),
     ),
@@ -346,6 +351,57 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(locationOf(router), '/admin/settings');
+  });
+
+  testWidgets('the arrow at the top asks before closing a sticker with '
+      'unsaved changes, as the phone\'s Back does (R-27)', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    SharedPreferences.setMockInitialValues({});
+    final looks = PrintLookStore(await SharedPreferences.getInstance());
+    final router = await pumpApp(
+      tester,
+      auth,
+      looks: looks,
+      size: const Size(420, 1800),
+    );
+    router.go('/admin/settings/labelDesign');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('stk-kind-product')));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/settings/sticker/product');
+
+    // Nothing changed: the arrow just goes back.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/settings/labelDesign');
+    expect(find.text('Leave without saving?'), findsNothing);
+
+    // A part added and not saved: the arrow asks first.
+    await tester.tap(find.byKey(const Key('stk-kind-product')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('stk-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('stk-add')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('stk-add-shopPhone')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('stk-add-shopPhone')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm-no')));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/settings/sticker/product');
+
+    // Throw away: closed, and asked only once.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-yes')));
+    await tester.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsNothing);
+    expect(locationOf(router), '/admin/settings/labelDesign');
   });
 
   testWidgets('a bottom-bar tab has no back arrow', (tester) async {

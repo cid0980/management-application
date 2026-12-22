@@ -58,7 +58,28 @@ class AppShell extends StatelessWidget {
 
   /// Back: a page opened on top of another slides off to show it again;
   /// otherwise up a level ([backTarget]).
+  ///
+  /// The page is asked first, the way the phone's own Back asks it: a page
+  /// with unsaved work (the sticker editor) says "Leave without saving?"
+  /// and stays until the owner chooses. The arrow at the top once closed it
+  /// without asking (R-27; owner, 2026-12-22: "Fix it").
   static void _back(BuildContext context, String up) {
+    final pages = shellNavigatorOf(GoRouter.of(context));
+    if (pages != null) {
+      // The page on top, without taking it off (a predicate that stops at
+      // once pops nothing).
+      Route<dynamic>? top;
+      pages.popUntil((route) {
+        top = route;
+        return true;
+      });
+      // Only a page that holds Back for itself is asked; every other page
+      // goes where the arrow always took it.
+      if (top?.popDisposition == RoutePopDisposition.doNotPop) {
+        pages.maybePop();
+        return;
+      }
+    }
     if (openedOnTop(context)) {
       context.pop();
     } else {
