@@ -3,6 +3,11 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../widgets/rise_in.dart';
 import '../../../data/task_repository.dart';
 import '../../../data/service_repository.dart';
+import '../../../data/rating_repository.dart';
+import '../../../data/settings_repository.dart';
+import '../../../domain/common/money.dart';
+import '../../../domain/ratings/rating_rewards.dart';
+import '../ratings/reward_pay_sheet.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
@@ -604,6 +609,7 @@ class _MemberCard extends StatelessWidget {
     } on ProviderNotFoundException {
       // Pumped without repairs in a test.
     }
+    final reward = _rewardWallet(context);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -648,6 +654,12 @@ class _MemberCard extends StatelessWidget {
                 context.l10n.staffOpenRepairs('$openJobs'),
                 key: Key('member-jobs-${member.uid}'),
               ),
+            // Rating rewards still to give them (owner, 2026-12-22).
+            if (reward != null && !reward.isEmpty)
+              Text(
+                context.l10n.staffRewardDue(rupees(reward.due)),
+                key: Key('member-reward-${member.uid}'),
+              ),
           ],
         ),
         isThreeLine: member.email.isNotEmpty || pay != null,
@@ -663,6 +675,14 @@ class _MemberCard extends StatelessWidget {
               builder: (sheet) => PickSheet(
                 title: Text(member.label),
                 children: [
+                  if (reward != null && !reward.isEmpty)
+                    ListTile(
+                      key: const Key('member-reward'),
+                      leading: const Icon(SolarIconsOutline.star),
+                      title: Text(context.l10n.staffPayReward),
+                      subtitle: Text(rewardLine(context, reward)),
+                      onTap: () => Navigator.of(sheet).pop('reward'),
+                    ),
                   if (pay != null)
                     ListTile(
                       key: const Key('member-pay'),
@@ -748,7 +768,51 @@ class _MemberCard extends StatelessWidget {
     );
   }
 
+  /// Their rating rewards (earned, paid, due), or null when the shop does
+  /// not keep ratings here (a test without them).
+  RewardWallet? _rewardWallet(BuildContext context, {bool listen = true}) {
+    try {
+      final ratings = Provider.of<RatingRepository>(context, listen: listen);
+      // The owner's page: the payouts are theirs to read.
+      ratings.loadPayouts();
+      final settings = Provider.of<SettingsRepository>(
+        context,
+        listen: listen,
+      ).settings;
+      ServiceRepository? jobs;
+      try {
+        jobs = Provider.of<ServiceRepository>(context, listen: listen);
+      } on ProviderNotFoundException {
+        jobs = null;
+      }
+      return walletFor(
+        'uid:${member.uid}',
+        rewardWallets(
+          ratings: ratings.ratings,
+          orderOf: (id) => jobs?.byId(id),
+          rates: settings.ratingRewards,
+          payouts: ratings.payouts,
+        ),
+      );
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  static String rewardLine(BuildContext context, RewardWallet w) => [
+    context.l10n.rewardEarned(rupees(w.earned)),
+    context.l10n.rewardPaid(rupees(w.paid)),
+    context.l10n.rewardDue(rupees(w.due)),
+  ].join(' · ');
+
   Future<void> _choose(BuildContext context, String choice) async {
+    if (choice == 'reward') {
+      final reward = _rewardWallet(context, listen: false);
+      if (reward != null) {
+        await showRewardPaySheet(context, wallet: reward, name: member.label);
+      }
+      return;
+    }
     final staffPay = pay;
     if (choice == 'pay' && staffPay != null) {
       final rate = await showPayTermsSheet(

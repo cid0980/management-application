@@ -19,6 +19,7 @@ import '../../../data/settings_repository.dart';
 import '../../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../../domain/common/money.dart';
 import '../../../domain/expenses/expense.dart';
+import '../../../domain/ratings/rating_rewards.dart' show isRatingRewardLink;
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../l10n/l10n.dart';
 import '../../widgets/busy.dart';
@@ -301,7 +302,11 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                linked ? l10n.expenseLinked : l10n.expenseOwnerOnly,
+                linked
+                    ? (isRatingRewardLink(editing!.link)
+                          ? l10n.expenseLinkedReward
+                          : l10n.expenseLinked)
+                    : l10n.expenseOwnerOnly,
                 key: const Key('expense-locked'),
                 style: TextStyle(color: theme.colorScheme.error),
               ),

@@ -36,6 +36,8 @@ import '../../../domain/service/checklist.dart';
 import '../../../domain/settings/option_set.dart';
 import '../../../domain/settings/languages.dart';
 import '../../../domain/sales/card_charge.dart' show pctText;
+import '../../../domain/settings/rating_reward_rates.dart'
+    show kMaxRatingReward;
 import '../../../domain/settings/shop_settings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
@@ -247,6 +249,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     pctText(settings.cardCreditPct),
                   )
                 : l10n.setCardChargeOff,
+          ),
+          item(
+            SettingsPage.ratingRewards,
+            SolarIconsOutline.star,
+            l10n.ratingRewardsTitle,
+            settings.rewardsRatings
+                ? ratingRewardsSummary(l10n, settings.ratingRewardAmounts)
+                : l10n.setRatingRewardsOff,
           ),
         ],
       ),
@@ -500,6 +510,7 @@ enum SettingsPage {
   discounts,
   rewards,
   cardCharge,
+  ratingRewards,
   papers,
   labelDesign,
   web;
@@ -563,6 +574,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.attendance => l10n.navAttendance,
     SettingsPage.rewards => l10n.setRewards,
     SettingsPage.cardCharge => l10n.setCardCharge,
+    SettingsPage.ratingRewards => l10n.ratingRewardsTitle,
     _ => optionKindLabel(context, page.kind!),
   };
 }
@@ -674,6 +686,9 @@ class SettingsPageScreen extends StatelessWidget {
       ],
       SettingsPage.rewards => [_RewardsSection(settings: settings)],
       SettingsPage.cardCharge => [_CardChargeSection(settings: settings)],
+      SettingsPage.ratingRewards => [
+        _RatingRewardsSection(settings: settings),
+      ],
       // Its own scrolling page (below).
       SettingsPage.attendance => const <Widget>[],
       SettingsPage.reminders => [const _RemindersSection()],
@@ -963,6 +978,105 @@ class _RewardsSectionState extends State<_RewardsSection> {
               value: value,
             );
             messenger.showSnackBar(SnackBar(content: Text(l10n.saved)));
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// "5 stars ₹50, 4 stars ₹20": the star counts that earn something,
+/// most stars first.
+String ratingRewardsSummary(AppLocalizations l10n, List<int> amounts) => [
+  for (var stars = 5; stars >= 1; stars--)
+    if (amounts[stars - 1] > 0)
+      '${ratingStarsLabel(l10n, stars)} ${rupees(amounts[stars - 1])}',
+].join(', ');
+
+/// "5 stars", "1 star".
+String ratingStarsLabel(AppLocalizations l10n, int stars) =>
+    stars == 1 ? l10n.ratingOneStar : l10n.ratingStars('$stars');
+
+/// RATING REWARDS (owner, 2026-12-22): rupees a rating gives the staff
+/// member of the repair, per star count. 0 or empty is nothing. A save
+/// counts for ratings given from then on (`rating_reward_rates.dart`).
+class _RatingRewardsSection extends StatefulWidget {
+  const _RatingRewardsSection({required this.settings});
+
+  final ShopSettings settings;
+
+  @override
+  State<_RatingRewardsSection> createState() => _RatingRewardsSectionState();
+}
+
+class _RatingRewardsSectionState extends State<_RatingRewardsSection> {
+  /// Index 0 = one star.
+  late final List<TextEditingController> _boxes = [
+    for (final a in widget.settings.ratingRewardAmounts)
+      TextEditingController(text: a > 0 ? '$a' : ''),
+  ];
+
+  @override
+  void dispose() {
+    for (final c in _boxes) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final amounts = [
+      for (final c in _boxes)
+        asAmount(c.text).round().clamp(0, kMaxRatingReward),
+    ];
+    return _Section(
+      title: l10n.ratingRewardsTitle,
+      hint: l10n.setRatingRewardsHint,
+      extra: l10n.setRatingRewardsExtra,
+      example: l10n.setRatingRewardsExample,
+      children: [
+        for (var stars = 5; stars >= 1; stars--)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: TextField(
+              key: Key('rating-reward-$stars'),
+              controller: _boxes[stars - 1],
+              keyboardType: moneyKeyboard,
+              inputFormatters: moneyInput(),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: ratingStarsLabel(l10n, stars),
+                prefixText: '₹ ',
+                hintText: '0',
+              ),
+            ),
+          ),
+        Text(
+          amounts.every((a) => a == 0)
+              ? l10n.setRatingRewardsOff
+              : ratingRewardsSummary(l10n, amounts),
+          key: const Key('rating-reward-summary'),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 12),
+        FilledButton(
+          key: const Key('rating-reward-save'),
+          onPressed: () async {
+            final result = await context
+                .read<SettingsRepository>()
+                .setRatingRewards(amounts);
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(
+                  result.error == null ? l10n.saved : result.error!,
+                ),
+              ),
+            );
           },
           child: Text(l10n.save),
         ),

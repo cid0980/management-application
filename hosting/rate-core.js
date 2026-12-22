@@ -5,13 +5,40 @@
 // shop's database through its public REST address, with no key and no
 // sign-in: firestore.rules already let anyone read ONE rating by its
 // unguessable code, and answer it ONCE (stars 1-5, a short comment, the
-// time set by the server). Nothing else is reachable this way.
+// time set by the server, and the optional yes/no answers and reasons from
+// the fixed lists below). Nothing else is reachable this way.
 (function (root) {
   'use strict';
 
   var PROJECT = 'fm-shop-dev-71842';
   var API = 'https://firestore.googleapis.com/v1';
   var COMMENT_MAX = 500;
+
+  // The optional questions after the stars (owner, 2026-12-22). The same ids
+  // as lib/domain/ratings/rating.dart and firestore.rules.
+  var QUESTIONS = ['service', 'staff', 'onTime', 'price'];
+  var BAD_REASONS = ['late', 'notFixed', 'rude', 'tooCostly'];
+  var GOOD_REASONS = ['fast', 'friendly', 'goodWork', 'fairPrice'];
+
+  /** "What you liked" for 4 or 5 stars, "what went wrong" for 1 to 3. */
+  function reasonsFor(stars) {
+    return stars >= 4 ? GOOD_REASONS : BAD_REASONS;
+  }
+
+  /** Only known questions with true or false. */
+  function cleanAnswers(answers) {
+    var out = {};
+    QUESTIONS.forEach(function (q) {
+      if (answers && typeof answers[q] === 'boolean') out[q] = answers[q];
+    });
+    return out;
+  }
+
+  /** Only the reasons offered for these stars, each once, in list order. */
+  function cleanReasons(reasons, stars) {
+    var picked = reasons || [];
+    return reasonsFor(stars).filter(function (r) { return picked.indexOf(r) >= 0; });
+  }
 
   function docName(project, token) {
     return 'projects/' + project + '/databases/(default)/documents/ratings/' + token;
@@ -79,19 +106,40 @@
     return null;
   }
 
-  /** The one write: stars and comment, the time from the server's clock. */
-  function answerBody(project, token, stars, comment) {
+  /**
+   * The one write: stars and comment, the time from the server's clock, and
+   * any answers and reasons given (none: the fields are left out).
+   */
+  function answerBody(project, token, stars, comment, extra) {
+    var fields = {
+      stars: { integerValue: String(stars) },
+      comment: { stringValue: (comment || '').trim() },
+    };
+    var paths = ['stars', 'comment'];
+    var answers = cleanAnswers(extra && extra.answers);
+    var reasons = cleanReasons(extra && extra.reasons, stars);
+    if (Object.keys(answers).length) {
+      var map = {};
+      Object.keys(answers).forEach(function (q) {
+        map[q] = { booleanValue: answers[q] };
+      });
+      fields.answers = { mapValue: { fields: map } };
+      paths.push('answers');
+    }
+    if (reasons.length) {
+      fields.reasons = {
+        arrayValue: { values: reasons.map(function (r) { return { stringValue: r }; }) },
+      };
+      paths.push('reasons');
+    }
     return {
       writes: [
         {
           update: {
             name: docName(project, token),
-            fields: {
-              stars: { integerValue: String(stars) },
-              comment: { stringValue: (comment || '').trim() },
-            },
+            fields: fields,
           },
-          updateMask: { fieldPaths: ['stars', 'comment'] },
+          updateMask: { fieldPaths: paths },
           updateTransforms: [
             { fieldPath: 'ratedAt', setToServerValue: 'REQUEST_TIME' },
           ],
@@ -101,14 +149,22 @@
     };
   }
 
-  /** 'sent' | 'already' | 'missing' | 'error' */
-  function sendAnswer(token, stars, comment, o) {
+  function hasExtra(stars, extra) {
+    return Object.keys(cleanAnswers(extra && extra.answers)).length > 0 ||
+      cleanReasons(extra && extra.reasons, stars).length > 0;
+  }
+
+  /**
+   * 'sent' | 'already' | 'missing' | 'error'. [extra] is optional:
+   * { answers: { service: true, ... }, reasons: ['fast', ...] }.
+   */
+  function sendAnswer(token, stars, comment, o, extra) {
     var c = opts(o);
     return c
       .fetch(c.api + '/projects/' + c.project + '/databases/(default)/documents:commit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(answerBody(c.project, token, stars, comment)),
+        body: JSON.stringify(answerBody(c.project, token, stars, comment, extra)),
       })
       .then(function (res) {
         if (res.ok) return 'sent';
@@ -118,6 +174,11 @@
         return fetchRating(token, o).then(function (r) {
           if (r.status === 'missing') return 'missing';
           if (r.status === 'ok' && r.rating.answered) return 'already';
+          // Not answered, and refused with extra answers: a database whose
+          // rules do not know them yet. The stars and comment still go.
+          if (r.status === 'ok' && hasExtra(stars, extra)) {
+            return sendAnswer(token, stars, comment, o, null);
+          }
           return 'error';
         });
       })
@@ -129,6 +190,12 @@
   var api = {
     PROJECT: PROJECT,
     COMMENT_MAX: COMMENT_MAX,
+    QUESTIONS: QUESTIONS,
+    BAD_REASONS: BAD_REASONS,
+    GOOD_REASONS: GOOD_REASONS,
+    reasonsFor: reasonsFor,
+    cleanAnswers: cleanAnswers,
+    cleanReasons: cleanReasons,
     tokenFrom: tokenFrom,
     ratingFrom: ratingFrom,
     fetchRating: fetchRating,

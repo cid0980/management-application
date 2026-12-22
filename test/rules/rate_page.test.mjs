@@ -117,6 +117,45 @@ await check('an answer to a code that does not exist says so', async () => {
   expect(await R.sendAnswer('tokNope000000000000000', 5, '', o), 'missing', 'result');
 });
 
+// Owner, 2026-12-22: the optional questions after the stars.
+const extra = 'tokExtra000000000000003';
+const bad = 'tokBad00000000000000004';
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, 'ratings', extra), request);
+  await setDoc(doc(db, 'ratings', bad), request);
+});
+
+await check('yes/no answers and reasons are saved with the stars', async () => {
+  const res = await R.sendAnswer(extra, 5, '', o,
+    { answers: { service: true, staff: false, made: 'up' }, reasons: ['fast', 'late'] });
+  expect(res, 'sent', 'result');
+  const d = await stored(extra);
+  expect(d.stars, 5, 'stars');
+  expect(d.answers.service, true, 'service');
+  expect(d.answers.staff, false, 'staff');
+  expect('made' in d.answers, false, 'unknown question dropped');
+  expect(JSON.stringify(d.reasons), JSON.stringify(['fast']), 'reasons for 5 stars only');
+});
+
+await check('a question or reason not on the lists is refused by the database', async () => {
+  const body = R.answerBody(project, bad, 4, '');
+  body.writes[0].update.fields.answers = { mapValue: { fields: { secret: { stringValue: 'x' } } } };
+  body.writes[0].updateMask.fieldPaths.push('answers');
+  let res = await fetch(`${o.api}/projects/${project}/databases/(default)/documents:commit`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  expect(res.ok, false, 'unknown question');
+  const body2 = R.answerBody(project, bad, 4, '');
+  body2.writes[0].update.fields.reasons = { arrayValue: { values: [{ stringValue: 'my phone number 98' }] } };
+  body2.writes[0].updateMask.fieldPaths.push('reasons');
+  res = await fetch(`${o.api}/projects/${project}/databases/(default)/documents:commit`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body2),
+  });
+  expect(res.ok, false, 'unknown reason');
+  expect((await stored(bad)).stars, null, 'nothing saved');
+});
+
 await check('nobody can list the ratings without signing in', async () => {
   const res = await fetch(`${o.api}/projects/${project}/databases/(default)/documents/ratings`);
   expect(res.status, 403, 'status');

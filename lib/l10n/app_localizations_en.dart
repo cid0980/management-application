@@ -10927,4 +10927,179 @@ class AppLocalizationsEn extends AppLocalizations {
   String salCutEarly(int min) {
     return 'left early $min min';
   }
+  @override
+  String get rateQuickQuestions => 'A few quick questions. You can skip them.';
+
+  @override
+  String get rateQService => 'Did you like the service?';
+
+  @override
+  String get rateQStaff => 'Did our staff look after you well?';
+
+  @override
+  String get rateQOnTime => 'Was your phone ready on time?';
+
+  @override
+  String get rateQPrice => 'Was the price fair?';
+
+  @override
+  String get rateYes => 'Yes';
+
+  @override
+  String get rateNo => 'No';
+
+  @override
+  String get rateWhatYouLiked => 'What did you like? Tap any.';
+
+  @override
+  String get rateWhatWentWrong => 'What went wrong? Tap any.';
+
+  @override
+  String get rateReasonLate => 'Not ready on time';
+
+  @override
+  String get rateReasonNotFixed => 'Problem not fixed';
+
+  @override
+  String get rateReasonRude => 'Staff were not polite';
+
+  @override
+  String get rateReasonTooCostly => 'Price too high';
+
+  @override
+  String get rateReasonFast => 'Quick service';
+
+  @override
+  String get rateReasonFriendly => 'Friendly staff';
+
+  @override
+  String get rateReasonGoodWork => 'Good repair work';
+
+  @override
+  String get rateReasonFairPrice => 'Fair price';
+
+  @override
+  String rewardPayTitle(String name) {
+    return 'Rating reward for $name';
+  }
+
+  @override
+  String rewardEarned(String amount) {
+    return 'Earned $amount';
+  }
+
+  @override
+  String rewardPaid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String rewardDue(String amount) {
+    return 'Due $amount';
+  }
+
+  @override
+  String get rewardNothingDue => 'Nothing is due now.';
+
+  @override
+  String get rewardPaidBefore => 'Paid before';
+
+  @override
+  String get rewardUndo => 'Undo';
+
+  @override
+  String rewardMoreThanDue(String amount) {
+    return 'That is more than is due ($amount).';
+  }
+
+  @override
+  String get rewardPay => 'Pay';
+
+  @override
+  String rewardUndoQuestion(String amount) {
+    return 'Take back this payment of $amount?';
+  }
+
+  @override
+  String get rewardUndoBody => 'The payment and its entry in Money out are both removed.';
+
+  @override
+  String get rewardUndone => 'Payment taken back.';
+
+  @override
+  String get rewardPaidSaved => 'Paid. It is in Money out as a staff reward.';
+
+  @override
+  String get rewardNotPaid => 'Could not pay. Try again.';
+
+  @override
+  String get ratingRewardsTitle => 'Rating rewards';
+
+  @override
+  String get ratingRewardsOffHint => 'Give staff money for good ratings: set an amount for each star.';
+
+  @override
+  String get ratingRewardsSetUp => 'Set up';
+
+  @override
+  String get ratingRewardsCardHint => 'Each rating adds the amount for its stars to the staff member of that repair.';
+
+  @override
+  String get ratingRewardsNoneYet => 'No rewards earned yet.';
+
+  @override
+  String ratingRewardOne(String amount) {
+    return 'Reward $amount';
+  }
+
+  @override
+  String get ratingsDetailsTitle => 'What customers said';
+
+  @override
+  String ratingsYesShare(String pct, String yes, String asked) {
+    return '$pct% yes ($yes of $asked)';
+  }
+
+  @override
+  String get ratingsWentWrong => 'What went wrong most';
+
+  @override
+  String get ratingsLiked => 'What they liked most';
+
+  @override
+  String get ratingsNoReasonsYet => 'Nothing tapped yet';
+
+  @override
+  String get setRatingRewardsOff => 'Off: no reward for any rating';
+
+  @override
+  String get setRatingRewardsHint => 'Give staff money for good ratings. Each rating adds the amount for its stars to the staff member who did the repair. Leave a box empty or 0 for nothing.';
+
+  @override
+  String get setRatingRewardsExtra => 'A change counts for ratings given after you save. Older ratings keep what they earned. Pay it on the Ratings page or the Staff page: each payment goes into Money out as a staff reward.';
+
+  @override
+  String get setRatingRewardsExample => '5 stars = ₹50, 4 stars = ₹20, 1 to 3 stars = nothing. A 5 star rating for Kumar\'s repair adds ₹50 to what the shop owes Kumar.';
+
+  @override
+  String get ratingOneStar => '1 star';
+
+  @override
+  String ratingStars(String stars) {
+    return '$stars stars';
+  }
+
+  @override
+  String get expenseKindStaffReward => 'Staff reward';
+
+  @override
+  String get expenseLinkedReward => 'This is a staff rating reward. Take it back on the Ratings page or the Staff page.';
+
+  @override
+  String staffRewardDue(String amount) {
+    return 'Rating reward due: $amount';
+  }
+
+  @override
+  String get staffPayReward => 'Pay rating reward';
 }

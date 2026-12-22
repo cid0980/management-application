@@ -10686,4 +10686,179 @@ class AppLocalizationsHi extends AppLocalizations {
   String salCutEarly(int min) {
     return '$min मिनट पहले';
   }
+  @override
+  String get rateQuickQuestions => 'कुछ छोटे सवाल। चाहें तो छोड़ सकते हैं।';
+
+  @override
+  String get rateQService => 'क्या आपको हमारी सेवा पसंद आई?';
+
+  @override
+  String get rateQStaff => 'क्या हमारे स्टाफ़ ने आपका अच्छे से ध्यान रखा?';
+
+  @override
+  String get rateQOnTime => 'क्या आपका फ़ोन समय पर तैयार हुआ?';
+
+  @override
+  String get rateQPrice => 'क्या दाम ठीक था?';
+
+  @override
+  String get rateYes => 'हाँ';
+
+  @override
+  String get rateNo => 'नहीं';
+
+  @override
+  String get rateWhatYouLiked => 'क्या अच्छा लगा? जो सही हो उस पर टैप करें।';
+
+  @override
+  String get rateWhatWentWrong => 'क्या गलत हुआ? जो सही हो उस पर टैप करें।';
+
+  @override
+  String get rateReasonLate => 'समय पर तैयार नहीं हुआ';
+
+  @override
+  String get rateReasonNotFixed => 'समस्या ठीक नहीं हुई';
+
+  @override
+  String get rateReasonRude => 'स्टाफ़ का बर्ताव अच्छा नहीं था';
+
+  @override
+  String get rateReasonTooCostly => 'दाम बहुत ज़्यादा';
+
+  @override
+  String get rateReasonFast => 'जल्दी सेवा';
+
+  @override
+  String get rateReasonFriendly => 'अच्छा स्टाफ़';
+
+  @override
+  String get rateReasonGoodWork => 'अच्छी मरम्मत';
+
+  @override
+  String get rateReasonFairPrice => 'सही दाम';
+
+  @override
+  String rewardPayTitle(String name) {
+    return '$name का रेटिंग इनाम';
+  }
+
+  @override
+  String rewardEarned(String amount) {
+    return 'कमाया $amount';
+  }
+
+  @override
+  String rewardPaid(String amount) {
+    return 'दिया $amount';
+  }
+
+  @override
+  String rewardDue(String amount) {
+    return 'बाकी $amount';
+  }
+
+  @override
+  String get rewardNothingDue => 'अभी कुछ बाकी नहीं है।';
+
+  @override
+  String get rewardPaidBefore => 'पहले दिया गया';
+
+  @override
+  String get rewardUndo => 'वापस लें';
+
+  @override
+  String rewardMoreThanDue(String amount) {
+    return 'यह बाकी रकम ($amount) से ज़्यादा है।';
+  }
+
+  @override
+  String get rewardPay => 'दें';
+
+  @override
+  String rewardUndoQuestion(String amount) {
+    return '$amount का यह भुगतान वापस लें?';
+  }
+
+  @override
+  String get rewardUndoBody => 'यह भुगतान और खर्च में उसकी एंट्री, दोनों हट जाएँगे।';
+
+  @override
+  String get rewardUndone => 'भुगतान वापस ले लिया गया।';
+
+  @override
+  String get rewardPaidSaved => 'दे दिया। यह खर्च में स्टाफ़ इनाम के रूप में दर्ज है।';
+
+  @override
+  String get rewardNotPaid => 'भुगतान नहीं हो सका। फिर कोशिश करें।';
+
+  @override
+  String get ratingRewardsTitle => 'रेटिंग इनाम';
+
+  @override
+  String get ratingRewardsOffHint => 'अच्छी रेटिंग पर स्टाफ़ को पैसे दें: हर स्टार के लिए रकम तय करें।';
+
+  @override
+  String get ratingRewardsSetUp => 'सेट करें';
+
+  @override
+  String get ratingRewardsCardHint => 'हर रेटिंग, अपने स्टार की रकम उस मरम्मत वाले स्टाफ़ के खाते में जोड़ती है।';
+
+  @override
+  String get ratingRewardsNoneYet => 'अभी तक कोई इनाम नहीं कमाया गया।';
+
+  @override
+  String ratingRewardOne(String amount) {
+    return 'इनाम $amount';
+  }
+
+  @override
+  String get ratingsDetailsTitle => 'ग्राहकों ने क्या कहा';
+
+  @override
+  String ratingsYesShare(String pct, String yes, String asked) {
+    return '$pct% हाँ ($asked में से $yes)';
+  }
+
+  @override
+  String get ratingsWentWrong => 'सबसे ज़्यादा क्या गलत हुआ';
+
+  @override
+  String get ratingsLiked => 'सबसे ज़्यादा क्या पसंद आया';
+
+  @override
+  String get ratingsNoReasonsYet => 'अभी कुछ नहीं चुना गया';
+
+  @override
+  String get setRatingRewardsOff => 'बंद: किसी रेटिंग पर इनाम नहीं';
+
+  @override
+  String get setRatingRewardsHint => 'अच्छी रेटिंग पर स्टाफ़ को पैसे दें। हर रेटिंग, अपने स्टार की रकम मरम्मत करने वाले स्टाफ़ के खाते में जोड़ती है। कुछ न देना हो तो बॉक्स खाली या 0 छोड़ें।';
+
+  @override
+  String get setRatingRewardsExtra => 'बदलाव, सेव करने के बाद मिली रेटिंग पर लागू होता है। पुरानी रेटिंग का कमाया वैसा ही रहता है। रेटिंग पेज या स्टाफ़ पेज पर भुगतान करें: हर भुगतान खर्च में स्टाफ़ इनाम के रूप में जाता है।';
+
+  @override
+  String get setRatingRewardsExample => '5 स्टार = ₹50, 4 स्टार = ₹20, 1 से 3 स्टार = कुछ नहीं। कुमार की मरम्मत पर 5 स्टार मिले तो दुकान को कुमार को ₹50 और देने हैं।';
+
+  @override
+  String get ratingOneStar => '1 स्टार';
+
+  @override
+  String ratingStars(String stars) {
+    return '$stars स्टार';
+  }
+
+  @override
+  String get expenseKindStaffReward => 'स्टाफ़ इनाम';
+
+  @override
+  String get expenseLinkedReward => 'यह स्टाफ़ का रेटिंग इनाम है। इसे रेटिंग पेज या स्टाफ़ पेज पर वापस लें।';
+
+  @override
+  String staffRewardDue(String amount) {
+    return 'रेटिंग इनाम बाकी: $amount';
+  }
+
+  @override
+  String get staffPayReward => 'रेटिंग इनाम दें';
 }
