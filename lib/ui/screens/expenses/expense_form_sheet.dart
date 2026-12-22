@@ -303,7 +303,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet>
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 linked
-                    ? (isRatingRewardLink(editing!.link)
+                    ? (isRatingRewardLink(editing.link)
                           ? l10n.expenseLinkedReward
                           : l10n.expenseLinked)
                     : l10n.expenseOwnerOnly,
