@@ -82,6 +82,26 @@ bool paperHasOwnWording(PaperKind kind, PrintDetails d) => switch (kind) {
   PaperKind.payslip => false,
 };
 
+/// One plain sentence under a card, worked out from the shop's settings
+/// (owner, 2026-12-22: the app talks to the shop in short sentences, made
+/// from its own data by fixed rules).
+String paperSays(
+  AppLocalizations l10n,
+  PaperKind kind,
+  PrintDetails d, {
+  required bool hasLogo,
+}) {
+  final own = paperHasOwnWording(kind, d);
+  return switch (kind) {
+    PaperKind.shared => hasLogo ? l10n.pprSaysShared : l10n.pprSaysNoLogo,
+    PaperKind.bill => own ? l10n.pprSaysBillOwn : l10n.pprSaysBillStd,
+    PaperKind.jobCard => own ? l10n.pprSaysJobOwn : l10n.pprSaysJobStd,
+    PaperKind.finalBill => own ? l10n.pprSaysFinalOwn : l10n.pprSaysFinalStd,
+    PaperKind.declaration => own ? l10n.pprSaysDeclOwn : l10n.pprSaysDeclStd,
+    PaperKind.payslip => l10n.pprSaysPayslip,
+  };
+}
+
 /// The shop's header for the list's pictures. Outside the app (a test)
 /// there is no signed-in shop: a made-up name is enough for a picture.
 Future<ShopHeader> paperHeader(BuildContext context, PrintDoc? doc) async {
@@ -201,11 +221,12 @@ class _PaperKindsPageState extends State<PaperKindsPage> {
     PrintLookStore? store,
   ) {
     final doc = kind.doc;
-    final status = kind == PaperKind.payslip
-        ? l10n.pprSharedOnly
-        : paperHasOwnWording(kind, details)
-        ? l10n.pprOwnWording
-        : l10n.pprStandardWording;
+    final status = paperSays(
+      l10n,
+      kind,
+      details,
+      hasLogo: _logo != null,
+    );
     final sub = doc == null
         ? paperKindSub(l10n, kind)
         : '${paperKindSub(l10n, kind)} · ${kind.size}';
