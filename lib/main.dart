@@ -779,6 +779,15 @@ class _ShopRepositoriesState extends State<_ShopRepositories> {
           ChangeNotifierProvider<RatingRepository>.value(
             value: d?.ratings ?? _ratings,
           ),
+          // Practice ratings (the tour, or no server) are answered in the same
+          // list they were asked in. Always here, so that starting a tour
+          // does not change the shape of this list and rebuild every page.
+          Provider<PublicRatings>.value(
+            value: switch (d?.ratings ?? _ratings) {
+              final InMemoryRatingStore store => store.public,
+              _ => context.watch<PublicRatings>(),
+            },
+          ),
           Provider<TacRegistry>.value(value: _tacs),
           Provider<PrintServer>.value(value: d?.printer ?? _printer),
           ChangeNotifierProvider<LabelPrinterPrefs>.value(value: _labelPrinter),

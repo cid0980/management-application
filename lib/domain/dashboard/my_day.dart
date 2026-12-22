@@ -70,16 +70,26 @@ int phonesSoldToday(Iterable<Sale> sales, String uid, {required DateTime now}) {
   return n;
 }
 
-/// The ratings of jobs where [uid] was the technician.
+/// The ratings of jobs where [uid] was the technician and of bills they made.
 RatingSummary ratingOf(
   Iterable<Rating> ratings,
   Iterable<ServiceOrder> orders,
-  String uid,
-) {
+  String uid, {
+  Iterable<Sale> sales = const [],
+}) {
   final byId = {for (final o in orders) o.id: o};
+  final bills = {for (final s in sales) s.id: s};
   final key = 'uid:${uid.trim()}';
   return summarize(
-    ratings.where((r) => uid.isNotEmpty && technicianKey(byId[r.orderId]) == key),
+    ratings.where(
+      (r) =>
+          uid.isNotEmpty &&
+          (r.isSale
+                  ? salespersonKey(bills[r.saleId])
+                  : technicianKey(byId[r.orderId])) ==
+              key,
+    ),
+    starsOf: (r) => r.personStars,
   );
 }
 

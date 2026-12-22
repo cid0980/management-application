@@ -15,6 +15,7 @@ import '../../../data/supplier_repository.dart';
 import '../../../domain/assistant/shop_messages.dart';
 import '../../../domain/inventory/seller_dues.dart';
 import '../../../domain/ratings/rating_rewards.dart';
+import '../../screens/ratings/reward_wallets.dart';
 import '../../../domain/sales/sale_item.dart';
 import '../../../domain/service/outside_labour.dart';
 import '../../../domain/shops/membership.dart';
@@ -187,12 +188,7 @@ AssistantData readAssistant(
   if (ratings != null && ratings.error == null) {
     ratings.load();
     ratings.loadPayouts();
-    rewards = rewardWallets(
-      ratings: ratings.ratings,
-      orderOf: (id) => orders?.byId(id),
-      rates: rates,
-      payouts: ratings.payouts,
-    );
+    rewards = RewardData.of(context)?.wallets ?? const [];
   }
 
   // A bill line from before cost prices were saved uses the product's cost

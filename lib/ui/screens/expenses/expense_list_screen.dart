@@ -12,6 +12,8 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/total_box.dart';
+import '../../theme/green_white.dart';
 import 'expense_form_sheet.dart';
 import 'expense_labels.dart';
 import '../../shell/shell_plus_scope.dart';
@@ -85,99 +87,114 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                 ),
                 Expanded(
                   child: FadeIn(
-              child: ListView(
-                padding: PlusRoom.under(
-                  context,
-                  const EdgeInsets.fromLTRB(12, 0, 12, 96),
-                ),
-                children: riseEach([
-                  Card(
-                    key: const Key('expenses-totals'),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _Total(
-                              label: l10n.today,
-                              amount: today.total,
+                    child: ListView(
+                      padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 96)),
+                      children: riseEach([
+                        TotalBox(
+                          key: const Key('expenses-totals'),
+                          parts: [
+                            TotalPart(
+                              l10n.today,
+                              value: rupees(today.total),
                               note: today.cash > 0
                                   ? l10n.expenseCashPart(rupees(today.cash))
-                                  : null,
+                                  : '',
                             ),
-                          ),
-                          Expanded(
-                            child: _Total(
-                              label: l10n.expenseThisMonth,
-                              amount: month.total,
+                            TotalPart(
+                              l10n.expenseThisMonth,
+                              value: rupees(month.total),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (days.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        l10n.noMatchFor(_query),
-                        key: const Key('expense-no-match'),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  for (final entry in days.entries) ...[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              isSameDay(entry.key, now)
-                                  ? l10n.today
-                                  : formatDay(entry.key),
-                              style: theme.textTheme.titleSmall,
-                            ),
-                          ),
-                          Text(
-                            rupees(
-                              entry.value.fold<num>(0, (s, e) => s + e.amount),
-                            ),
-                            style: theme.textTheme.titleSmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    for (final e in entry.value)
-                      Card(
-                        margin: const EdgeInsets.symmetric(vertical: 3),
-                        child: ListTile(
-                          key: Key('expense-${e.id}'),
-                          leading: Icon(expenseKindIcon(e.kind)),
-                          title: Text(
-                            e.note.trim().isEmpty
-                                ? expenseKindLabel(l10n, e.kind)
-                                : e.note.trim(),
-                          ),
-                          subtitle: Text(
-                            [
-                              if (e.note.trim().isNotEmpty)
-                                expenseKindLabel(l10n, e.kind),
-                              expenseMethodLabel(l10n, e.method),
-                              if (e.paidByName.isNotEmpty) e.paidByName,
-                            ].join(' · '),
-                          ),
-                          trailing: Text(
-                            rupees(e.amount),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          onTap: () => openExpenseSheet(context, editing: e),
+                          ],
                         ),
-                      ),
-                  ],
-                ]),
-              ),
+                        if (days.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              l10n.noMatchFor(_query),
+                              key: const Key('expense-no-match'),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        for (final entry in days.entries) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    isSameDay(entry.key, now)
+                                        ? l10n.today
+                                        : formatDay(entry.key),
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                ),
+                                Text(
+                                  rupees(
+                                    entry.value.fold<num>(
+                                      0,
+                                      (s, e) => s + e.amount,
+                                    ),
+                                  ),
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          // The whole day is one card, a row for each payment.
+                          LinedCard(
+                            children: [
+                              for (final (i, e) in entry.value.indexed) ...[
+                                if (i > 0) LinedCard.line,
+                                ListTile(
+                                  key: Key('expense-${e.id}'),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                  ),
+                                  leading: SoftIcon(expenseKindIcon(e.kind)),
+                                  title: Text(
+                                    e.note.trim().isEmpty
+                                        ? expenseKindLabel(l10n, e.kind)
+                                        : e.note.trim(),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    [
+                                      if (e.note.trim().isNotEmpty)
+                                        expenseKindLabel(l10n, e.kind),
+                                      expenseMethodLabel(l10n, e.method),
+                                      if (e.paidByName.isNotEmpty) e.paidByName,
+                                    ].join(' · '),
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        rupees(e.amount),
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      const Icon(
+                                        SolarIconsOutline.altArrowRight,
+                                        size: 18,
+                                        color: GreenWhite.inkMuted,
+                                      ),
+                                    ],
+                                  ),
+                                  onTap: () =>
+                                      openExpenseSheet(context, editing: e),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ]),
+                    ),
                   ),
                 ),
               ],
@@ -192,33 +209,6 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
               icon: const Icon(SolarIconsOutline.addCircle),
               label: Text(l10n.expenseNew),
             ),
-    );
-  }
-}
-
-class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.amount, this.note});
-
-  final String label;
-  final num amount;
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 2),
-        Text(
-          rupees(amount),
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        if (note != null) Text(note!, style: theme.textTheme.bodySmall),
-      ],
     );
   }
 }

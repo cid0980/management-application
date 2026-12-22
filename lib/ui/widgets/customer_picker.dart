@@ -143,25 +143,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
     widget.onPicked(saved);
   }
 
-  /// Numbers to letters or back. The phone picks its keyboard when the box
-  /// takes focus, so a box being typed in lets go and takes focus again on
-  /// the next frame, with the other keyboard.
-  void _switchKeys() {
-    final focus = FocusManager.instance.primaryFocus;
-    // The search box's own focus, or null when it is not being typed in.
-    final ours =
-        focus?.context?.findAncestorStateOfType<_CustomerPickerState>() == this
-        ? focus
-        : null;
-    ours?.unfocus();
-    setState(() => _letters = !_letters);
-    if (ours != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ours.requestFocus();
-      });
-    }
-  }
-
   static bool _looksLikePhone(String s) =>
       RegExp(r'^[+\d][\d\s-]*$').hasMatch(s.trim());
 
@@ -239,21 +220,10 @@ class _CustomerPickerState extends State<CustomerPicker> {
               const Icon(SolarIconsOutline.magnifier, size: 20),
             ),
             // Letters or the number pad (it starts on numbers).
-            suffixIcon: Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: TextButton(
-                key: Key('$k-search-keys'),
-                style: TextButton.styleFrom(
-                  side: BorderSide.none,
-                  backgroundColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  minimumSize: const Size(48, 40),
-                ),
-                onPressed: _switchKeys,
-                child: Text(
-                  _letters ? l10n.billsKeysNumbers : l10n.billsKeysLetters,
-                ),
-              ),
+            suffixIcon: KeysSwitch(
+              key: Key('$k-search-keys'),
+              letters: _letters,
+              onChanged: (v) => setState(() => _letters = v),
             ),
             errorText: widget.errorText,
             helperText: widget.helper,
@@ -771,4 +741,50 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
       ),
     );
   }
+}
+
+/// "ABC" / "123" at the end of a name-or-number box: it switches the phone's
+/// keyboard between letters and the number pad. One button for the customer
+/// box and the seller box of Buy phone (owner, 2026-12-22).
+class KeysSwitch extends StatelessWidget {
+  const KeysSwitch({super.key, required this.letters, required this.onChanged});
+
+  /// Letters now, so the button offers "123".
+  final bool letters;
+  final ValueChanged<bool> onChanged;
+
+  /// The phone picks its keyboard when the box takes focus, so a box being
+  /// typed in lets go and takes focus again on the next frame, with the other
+  /// keyboard. A box not being typed in is left alone.
+  void _switch(BuildContext context) {
+    final box = context.findAncestorWidgetOfExactType<TextField>();
+    final focus = FocusManager.instance.primaryFocus;
+    final typing =
+        box != null &&
+        focus?.context?.findAncestorWidgetOfExactType<TextField>() == box;
+    if (typing) focus!.unfocus();
+    onChanged(!letters);
+    if (typing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) focus!.requestFocus();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: 4),
+    child: TextButton(
+      style: TextButton.styleFrom(
+        side: BorderSide.none,
+        backgroundColor: Colors.transparent,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        minimumSize: const Size(48, 40),
+      ),
+      onPressed: () => _switch(context),
+      child: Text(
+        letters ? context.l10n.billsKeysNumbers : context.l10n.billsKeysLetters,
+      ),
+    ),
+  );
 }

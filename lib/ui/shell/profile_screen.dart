@@ -29,9 +29,8 @@ class ProfileScreen extends StatelessWidget {
     final user = auth.user;
     final l10n = context.l10n;
     final error = Theme.of(context).colorScheme.error;
-    final heading = Theme.of(
-      context,
-    ).textTheme.titleSmall?.copyWith(color: AppTheme.textSecondary);
+    final heading = Theme.of(context).textTheme.titleSmall
+        ?.copyWith(color: AppTheme.textSecondary);
     // The language the app is showing: the shop's.
     final language =
         languageFrom(Localizations.localeOf(context).languageCode) ??
@@ -50,25 +49,28 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
     );
-    Widget fact(Key key, IconData icon, String title, String value) =>
-        ListTile(
-          key: key,
-          leading: Icon(icon, color: GreenWhite.greenInk),
-          title: Text(title),
-          trailing: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 180),
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 15,
-                color: GreenWhite.inkMuted,
-              ),
-            ),
-          ),
-        );
+    Widget fact(
+      Key key,
+      IconData icon,
+      String title,
+      String value, {
+      VoidCallback? onTap,
+    }) => ListTile(
+      key: key,
+      onTap: onTap,
+      leading: Icon(icon, color: GreenWhite.greenInk),
+      title: Text(title),
+      trailing: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 180),
+        child: Text(
+          value,
+          textAlign: TextAlign.end,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 15, color: GreenWhite.inkMuted),
+        ),
+      ),
+    );
 
     return ListView(
       padding: PlusRoom.under(
@@ -116,6 +118,10 @@ class ProfileScreen extends StatelessWidget {
               SolarIconsOutline.shop,
               l10n.profileShop,
               auth.shopName!,
+              // The shop's own details, for the owner (asked for 22 Dec 2026).
+              onTap: isAdmin
+                  ? () => openPage(context, '/admin/settings/shop')
+                  : null,
             ),
           fact(
             const Key('profile-role'),
@@ -194,10 +200,7 @@ class ProfileScreen extends StatelessWidget {
           ListTile(
             key: const Key('profile-delete-account'),
             leading: Icon(SolarIconsOutline.userMinus, color: error),
-            title: Text(
-              l10n.deleteMyAccount,
-              style: TextStyle(color: error),
-            ),
+            title: Text(l10n.deleteMyAccount, style: TextStyle(color: error)),
             onTap: () => openDeleteAccountSheet(context),
           ),
         ]),

@@ -30,6 +30,7 @@ import '../../../data/service_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/reports/shop_report.dart';
 import '../../../l10n/l10n.dart';
+import '../../theme/green_white.dart';
 import '../../widgets/date_sheet.dart';
 import '../../widgets/shop_ui.dart';
 import '../../../domain/reports/sales_breakdown.dart';
@@ -93,9 +94,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   List<SupplierPurchase> _olderSuppliers = const [];
   String? _olderFor;
   bool _fetchingOlder = false;
-
-  /// "More details" is open: the cards behind the top card.
-  bool _more = false;
 
   void _fetchOlderFor(
     DateRange range, {
@@ -267,7 +265,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
       productRepo = null;
     }
     final costById = {
-      for (final p in productRepo?.products ?? const <Product>[]) p.id: p.costPrice,
+      for (final p in productRepo?.products ?? const <Product>[])
+        p.id: p.costPrice,
     };
     final profit = showProfit
         ? buildProfit(
@@ -305,58 +304,80 @@ class _ReportsScreenState extends State<ReportsScreen> {
           const LinearProgressIndicator(),
           LoadingWords(first: context.l10n.loadingOlder, compact: true),
         ],
-        ChoiceRow(
-          key: const Key('report-periods'),
-          values: ReportPeriod.values,
-          selected: _period,
-          labelOf: (period) => reportPeriodLabel(context, period),
-          onPicked: (period) => period == ReportPeriod.custom
-              ? _pickCustom(context, now)
-              : setState(() => _period = period),
+        // In the white rounded box, as the filters of every list.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: GreenWhite.surface,
+            border: Border.all(color: GreenWhite.line),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: ChoiceRow(
+              key: const Key('report-periods'),
+              values: ReportPeriod.values,
+              selected: _period,
+              labelOf: (period) => reportPeriodLabel(context, period),
+              onPicked: (period) => period == ReportPeriod.custom
+                  ? _pickCustom(context, now)
+                  : setState(() => _period = period),
+            ),
+          ),
         ),
         const SizedBox(height: 8),
         // The period on its own line, the buttons under it: beside them it
         // broke into three lines (report 2 #17).
         Text(_rangeLabel(range), style: theme.textTheme.bodySmall),
-        Wrap(
-          spacing: 8,
+        const SizedBox(height: 8),
+        Row(
           children: [
             // The closing summary, as a PDF to print or send on WhatsApp.
-            TextButton.icon(
-              key: const Key('share-report'),
-              icon: const Icon(SolarIconsOutline.share),
-              label: Text(context.l10n.shareReport),
-              onPressed: () => showPrintSheet(
-                context,
-                title: context.l10n.shareReport,
-                fileName: 'report-${_rangeLabel(range)}'.replaceAll(
-                  RegExp(r'[^A-Za-z0-9-]+'),
-                  '-',
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('share-report'),
+                icon: const Icon(SolarIconsOutline.share),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(context.l10n.shareReport),
                 ),
-                build: (shop, _) => buildShopReportPdf(
-                  shop: shop,
-                  rangeLabel: _rangeLabel(range),
-                  report: report,
-                  split: split,
-                  topSellers: topSellers(allSales, range),
-                  spent: summarizeExpenses(expenses, range),
-                  book: book,
-                  position: position,
+                onPressed: () => showPrintSheet(
+                  context,
+                  title: context.l10n.shareReport,
+                  fileName: 'report-${_rangeLabel(range)}'.replaceAll(
+                    RegExp(r'[^A-Za-z0-9-]+'),
+                    '-',
+                  ),
+                  build: (shop, _) => buildShopReportPdf(
+                    shop: shop,
+                    rangeLabel: _rangeLabel(range),
+                    report: report,
+                    split: split,
+                    topSellers: topSellers(allSales, range),
+                    spent: summarizeExpenses(expenses, range),
+                    book: book,
+                    position: position,
+                  ),
                 ),
               ),
             ),
+            const SizedBox(width: 8),
             // The period's bills or repairs as a spreadsheet file.
-            TextButton.icon(
-              key: const Key('export-csv'),
-              icon: const Icon(SolarIconsOutline.list),
-              label: Text(context.l10n.exportCsv),
-              onPressed: () => _export(
-                context,
-                range: range,
-                sales: allSales,
-                orders: allOrders,
-                expenses: expenses,
-                book: book,
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('export-csv'),
+                icon: const Icon(SolarIconsOutline.list),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(context.l10n.exportCsv),
+                ),
+                onPressed: () => _export(
+                  context,
+                  range: range,
+                  sales: allSales,
+                  orders: allOrders,
+                  expenses: expenses,
+                  book: book,
+                ),
               ),
             ),
           ],
@@ -387,7 +408,43 @@ class _ReportsScreenState extends State<ReportsScreen> {
           const SizedBox(height: 16),
         ],
 
-        // The few numbers that matter, on one screen, each a tap from
+        // Charts first (owner's pick B, 2026-12-22).
+        ReportHeadline(report: report, days: dailyTakings(allSales, range)),
+        const SizedBox(height: 14),
+        if (profit != null) ProfitCard(profit: profit, today: isToday),
+        TakingsChart(days: dailyTakings(allSales, range)),
+        CashBookCard(book: book),
+        HowPaidCard(split: split),
+        ActivityGrid(report: report),
+        ReportCard(
+          icon: SolarIconsOutline.tagPrice,
+          title: context.l10n.reportWhatSold,
+          help: context.l10n.helpWhatSold,
+          child: Builder(
+            builder: (context) {
+              final rows = topSellers(allSales, range);
+              if (rows.isEmpty) return Text(context.l10n.reportNoSales);
+              return RankedBars(
+                rows: [
+                  for (final (i, r) in rows.indexed)
+                    RankedRow(
+                      rank: i + 1,
+                      name: r.description,
+                      detail: context.l10n.reportSoldCount('${r.quantity}'),
+                      amount: r.amount,
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+        MoneyOutCard(
+          book: book,
+          owedToSellers: position.owedToSellers.amount,
+          spent: spent,
+        ),
+        NotSettledCard(position: position, financeShare: book.financeShare),
+        // Then the few numbers that matter, on one screen, each a tap from
         // where it comes from.
         ReportSummaryCard(
           book: book,
@@ -397,48 +454,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
           phones: phones,
           today: isToday,
         ),
-        _MoreDetailsToggle(
-          open: _more,
-          onTap: () => setState(() => _more = !_more),
-        ),
-        // Everything that was on the page before, as it was, folded.
-        if (_more) ...[
-          ReportHeadline(report: report),
-          const SizedBox(height: 14),
-          if (profit != null) ProfitCard(profit: profit, today: isToday),
-          TakingsChart(days: dailyTakings(allSales, range)),
-          CashBookCard(book: book),
-          HowPaidCard(split: split),
-          ActivityGrid(report: report),
-          ReportCard(
-            icon: SolarIconsOutline.tagPrice,
-            title: context.l10n.reportWhatSold,
-            help: context.l10n.helpWhatSold,
-            child: Builder(
-              builder: (context) {
-                final rows = topSellers(allSales, range);
-                if (rows.isEmpty) return Text(context.l10n.reportNoSales);
-                return RankedBars(
-                  rows: [
-                    for (final (i, r) in rows.indexed)
-                      RankedRow(
-                        rank: i + 1,
-                        name: r.description,
-                        detail: context.l10n.reportSoldCount('${r.quantity}'),
-                        amount: r.amount,
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-          MoneyOutCard(
-            book: book,
-            owedToSellers: position.owedToSellers.amount,
-            spent: spent,
-          ),
-          NotSettledCard(position: position, financeShare: book.financeShare),
-        ],
 
         if (report.isEmpty) ...[
           const SizedBox(height: 24),
@@ -615,64 +630,6 @@ Future<void> _export(
   } catch (e) {
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.exportFailed(plainError(e)))),
-    );
-  }
-}
-
-/// The fold under the top card: the chart, the cash book, what sold, the
-/// activity and the other cards, one tap away.
-class _MoreDetailsToggle extends StatelessWidget {
-  const _MoreDetailsToggle({required this.open, required this.onTap});
-
-  final bool open;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      child: InkWell(
-        key: const Key('report-more-details'),
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-          child: Row(
-            children: [
-              Icon(SolarIconsOutline.widget, color: theme.colorScheme.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      open ? l10n.hideDetails : l10n.moreDetails,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (!open)
-                      Text(
-                        l10n.moreDetailsNote,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                  ],
-                ),
-              ),
-              Icon(
-                open
-                    ? SolarIconsOutline.altArrowUp
-                    : SolarIconsOutline.altArrowDown,
-                // Says the fold is open, for the app tour.
-                key: open ? const Key('report-more-open') : null,
-                color: theme.colorScheme.primary,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

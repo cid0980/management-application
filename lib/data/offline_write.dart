@@ -64,6 +64,9 @@ const kNeedsInternetClosingPayment =
 const kNeedsInternetLabel =
     'This phone has no label numbers kept for printing offline. '
     'Try again when the phone is back online.';
+const kNeedsInternetReward =
+    'Paying a staff reward needs internet, so it is not paid twice. '
+    'Try again when the phone is back online.';
 const kNeedsInternetSale =
     'Selling stock needs internet, so two phones cannot sell the same item. '
     'Try again when the phone is back online.';

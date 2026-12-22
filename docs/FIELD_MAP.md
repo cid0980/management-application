@@ -94,7 +94,7 @@ Form: `lib/ui/screens/second_hand/second_hand_form_sheet.dart`. Details:
 | Seller name, phone, address, ID text | `sellerName`, `sellerPhone`, `sellerAddress`, `sellerIdProof` | details, declaration, seller's customer record (`idType`, `idNumber`, `idDetails`) | OK (C7: a picked seller brings their card details; an ID changed or emptied here, or with Edit, goes on their record as typed and the purchase no longer writes the old one back) |
 | Seller link | `sellerCustomerId` | customer page, details (opens the customer) | OK P4: a typed seller filed as a customer is linked back (`linkSeller`); P5 is the customer page's |
 | Seller second number | `sellerAltPhone` | details, customer record (`altPhone`) | OK P6: passed to `fileCustomer`, kept on a customer who has none |
-| ID card photos, seller photo, signature | same names | details, declaration | OK; card sides by camera or gallery (also the gallery button inside the camera); the seller photo is camera only (a live photo). A returning seller's card comes from their last purchase with both sides, else from their customer record's `idPhotos` (front, back) |
+| ID card photos, seller photo, signature | same names | details, declaration | OK; `idCardPhotos` is front, back and an optional third photo (22 Dec 2026), kept only when taken; the ID counts as photographed on front and back alone; card sides by camera or gallery (also the gallery button inside the camera); the seller photo is camera only (a live photo). A returning seller's card comes from their last purchase with both sides, else from their customer record's `idPhotos` (front, back) |
 | Extra IDs (up to 2) | `extraIds` | details | OK; one photo each, camera or gallery; several chosen from the gallery at the ID card fill front, back, then the extra IDs |
 | Photos added from the details page | `photos` | details | OK P1: into the first empty slot; photos past six kept by the form; count is photos, not slots |
 | Repair lines | `repairs` | details | OK P2: a list; a line from a job opens `/service/<job>`. P9: every linked job is costed and shown, not only the newest |
@@ -156,10 +156,8 @@ Form: `lib/ui/screens/customers/customer_form_sheet.dart`. Details:
 
 | Form, field | Saved as | Shows on | Status |
 |---|---|---|---|
-| Stars, comment (customer) | `stars`, `comment`, `ratedAt` (server time) | Ratings page (average, bars, per technician, each rating) | OK |
-| Yes/no questions (customer, optional, owner 22 Dec) | `answers`: map of `service`, `staff`, `onTime`, `price` to true or false; a skipped question is left out | Ratings page "What customers said" (yes in per cent), each rating's line | OK; only those four keys and true/false (firestore.rules); old ratings have none |
-| Reasons (customer, optional, owner 22 Dec) | `reasons`: list of ids, bad (`late`, `notFixed`, `rude`, `tooCostly`) for 1 to 3 stars, good (`fast`, `friendly`, `goodWork`, `fairPrice`) for 4 or 5 | Ratings page (reasons tapped most), each rating's line | OK; only those ids (firestore.rules); the app and the web page keep only the reasons for the stars picked |
-| Pay a rating reward (owner) | `ratingRewardPayouts/<id>`: `staffKey` (`uid:<account>` or `name:<name>`), `staffName`, `amount`, `at`, `method`, `by`, `expenseId`; plus a `payrollExpenses` "Staff reward" expense with `link` `ratingReward:<id>` | Ratings page and Staff page (paid, due, Paid before with Undo), Money out, cash book, Reports | OK; owner only (firestore.rules); Undo deletes both; earned is never stored, it is worked out from the answered ratings |
+| What the customer fills in | see "Ratings (top-level `ratings`)" below | | |
+| Pay a rating reward (owner) | `ratingRewardPayouts/<id>`: `staffKey` (`uid:<account>` or `name:<name>`), `staffName`, `amount`, `at`, `method`, `by`, `expenseId`; plus a `payrollExpenses` "Staff reward" expense with `link` `ratingReward:<id>` | Ratings page, Staff page and the wallet page (paid, due, each payment, Paid before with Undo), My wallet and My day (staff, own only), Money out, cash book, Reports | OK; needs internet; the payout and its expense are saved or removed together; written by the owner only, staff read their own (firestore.rules); earned is never stored, it is worked out from the answered ratings |
 
 ## Products (`products`), expenses (`expenses`), tasks (`tasks`)
 
@@ -186,6 +184,16 @@ Cost and payments live on each repair. Page: `outside_labour_screen.dart`.
 | Note | settings `labourNotes` (by name) | Outside labour card under the name, Add / Edit form | OK (22 Dec) |
 | Usual price per problem | settings `labourPrices` (by name, then by problem key: `{problem, price}`) | Outside labour card (Usual prices), repair form Costs, job Costs sheet, hand-over ("Usual price", Use, Save as usual price tick) | OK (22 Dec); the job's own `outsideLabourCost` is still what is saved on the repair |
 | Agreed, paid, owed | worked out from repairs | Outside labour page | OK (R2 fixed: jobs with a person but no amount show as "No amount yet") |
+
+## Ratings (top-level `ratings`)
+
+| Field | Saved as | Shown on | State |
+|---|---|---|---|
+| Rating for everything | `stars` (needed), `comment` | Ratings page, "Customer rated" on the repair and the bill | OK |
+| Stars for each part | `partStars`: `who`, `repair` or `sale`, `time`; a skipped part has no key | Ratings page: "Which part is weak", each rating; `repair` counts for the technician, `who` on a bill for the salesperson | OK |
+| Ready answers tapped | `picked`: `part/level/word` (`rating_parts.dart`) | Ratings page: under a weak part, each rating, search | OK |
+| What is rated | `orderId`; or `kind: sale` and `saleId` | Ratings page (job or bill number, who sold it) | OK |
+| Ready answers offered | `settings/options.ratingChoices`, copied to the request as `choices` only when changed | Settings > Ready answers; the customer's page, app and web | OK |
 
 ## Reports
 

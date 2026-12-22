@@ -5,6 +5,10 @@ import '../domain/inventory/second_hand_device.dart';
 import '../domain/inventory/stock_state.dart';
 import '../domain/labels/label_target.dart';
 import '../domain/ratings/rating.dart';
+import '../domain/ratings/rating_parts.dart';
+import '../domain/ratings/rating_rewards.dart';
+import '../domain/settings/rating_reward_rates.dart';
+import '../domain/settings/shop_settings.dart';
 import '../domain/sales/sale.dart';
 import '../domain/service/service_order.dart';
 import '../domain/sales/sale_item.dart';
@@ -52,7 +56,19 @@ class DemoStores {
   /// for pickup (swipe them to call), a repair already paid up, and a late
   /// one with a technician. Only the `SAMPLE_HOME` build uses it.
   factory DemoStores.create({bool sampleHome = false}) {
-    final settings = InMemorySettingsStore();
+    final settings = InMemorySettingsStore(
+      // Reward amounts, so the wallets have something in them.
+      seed: sampleHome
+          ? ShopSettings.initial().copyWith(
+              ratingRewards: [
+                RatingRewardRates(
+                  from: DateTime.now().subtract(const Duration(days: 30)),
+                  amounts: const [0, 0, 0, 20, 50],
+                ),
+              ],
+            )
+          : null,
+    );
     final secondHand = InMemorySecondHandStore(
       seed: sampleHome
           ? [
@@ -77,7 +93,9 @@ class DemoStores {
       String name = '',
       String phone = '',
       int h = 11,
+      String soldBy = '',
     }) => Sale(
+      soldBy: soldBy,
       id: id,
       invoiceNumber: no,
       customerName: name,
@@ -102,6 +120,7 @@ class DemoStores {
           name: 'Ramesh K',
           phone: '9876543210',
           h: 11,
+          soldBy: sampleHome ? 'Selvi' : '',
         ),
         bill('demo-s2', 'INV-002', 'Tempered glass', 250, 'Cash', h: 13),
         bill(
@@ -188,6 +207,12 @@ class DemoStores {
             stars: 5,
             comment: 'Quick and honest',
             ratedAt: now.subtract(const Duration(days: 2)),
+            partStars: const {
+              RatingPart.who: 5,
+              RatingPart.repair: 5,
+              RatingPart.time: 4,
+            },
+            picked: const ['who/high/@friendly', 'repair/high/@works'],
           ),
           Rating(
             token: 'demo-r2',
@@ -199,7 +224,35 @@ class DemoStores {
             createdAt: now.subtract(const Duration(days: 6)),
             stars: 4,
             ratedAt: now.subtract(const Duration(days: 5)),
+            partStars: const {RatingPart.repair: 4, RatingPart.time: 2},
+            picked: const ['time/low/@slow'],
           ),
+          if (sampleHome)
+            Rating(
+              token: 'demo-r3',
+              shopId: 'local',
+              orderId: '',
+              saleId: 'demo-s1',
+              orderNumber: 'INV-001',
+              device: 'Samsung Galaxy A54 8/128',
+              customerFirstName: 'Ramesh',
+              createdAt: now.subtract(const Duration(hours: 5)),
+              stars: 5,
+              ratedAt: now.subtract(const Duration(hours: 4)),
+              partStars: const {RatingPart.who: 5},
+              picked: const ['who/high/@friendly'],
+            ),
+        ],
+        payouts: [
+          if (sampleHome)
+            RewardPayout(
+              id: 'demo-pay1',
+              staffKey: 'name:mani',
+              staffName: 'Mani',
+              amount: 20,
+              at: now.subtract(const Duration(days: 1)),
+              method: 'Cash',
+            ),
         ],
       ),
     );

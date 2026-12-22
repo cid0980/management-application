@@ -22,6 +22,13 @@ const Map<String, (String, String)> kRuleTranslations = {
     'यह भुगतान पूरा बकाया चुका देता है, इसलिए इसके लिए इंटरनेट चाहिए। '
         'फ़ोन के फिर ऑनलाइन होने पर लें, या अभी इसका कुछ हिस्सा लें।',
   ),
+  'Paying a staff reward needs internet, so it is not paid twice. '
+      'Try again when the phone is back online.': (
+    'இருமுறை கொடுக்காமல் இருக்க, ஊழியர் வெகுமதி கொடுக்க இணையம் தேவை. '
+        'போன் மீண்டும் இணையத்தில் வந்ததும் முயற்சிக்கவும்.',
+    'स्टाफ का इनाम दो बार न दिया जाए, इसलिए इसे देने के लिए इंटरनेट चाहिए। '
+        'फ़ोन के फिर ऑनलाइन होने पर कोशिश करें।',
+  ),
   'Selling stock needs internet, so two phones cannot sell the same item. '
       'Try again when the phone is back online.': (
     'ஒரே பொருளை இரண்டு போன்கள் விற்காமல் இருக்க, விற்பனைக்கு இணையம் தேவை. '

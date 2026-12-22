@@ -30,6 +30,15 @@ owner already asked for the fix.
 
 ## Open
 
+### R-30: taking back an old salary payment may leave its expense behind
+- **Found:** 22 Dec 2026, joining the staff reward wallet; found by reading the code
+- **Where:** Salary card, removing an advance or a paid month (`delete` in `firestore_expense_repository.dart`)
+- **Steps:** remove a salary payment whose expense is too old to be in the loaded list
+- **Seen:** not seen on a phone. The app looks in the loaded list to know which folder the expense is in. When it is not there, it deletes from the wrong folder, and nothing says so
+- **Should be:** the expense goes too
+- **Cause:** as above. The reward payments do not have this: they are removed by their id
+- **Harm:** money (Money out stays too high)
+
 ### R-25: the address read off an ID card stays out of the customer's address
 - **Found:** 22 Dec 2026, by the owner
 - **Where:** customer form, Buy phone (seller and new customer)
@@ -41,6 +50,22 @@ owner already asked for the fix.
 - **Fixed:** 22 Dec 2026. Asked for by the owner. Tested by
   `test/domain/id_card_address_test.dart`, `test/ui/id_card_address_test.dart`
   and `test/data/file_customer_test.dart`. Not tried on a phone
+
+### R-29: rating on this phone said "link is not valid" in the app tour
+- **Found:** 22 Dec 2026, trying the new rating in the test app on the owner's phone
+- **Where:** Ask for a rating, Customer rates on this phone, in the tour or with no server
+- **Seen:** "This rating link is not valid"
+- **Cause:** the practice data kept the request in one list and looked for it in another. Real shop data was never affected
+- **Harm:** confusing
+- **Fixed:** 22 Dec 2026, not pushed yet (`main.dart`). Tried on the phone; there is no test that starts the whole app
+
+### R-28: the photo camera's buttons are white with no words
+- **Found:** 22 Dec 2026, by the owner in the real app (build 260); seen there again
+- **Where:** Buy phone, Photos, Take a photo, and every page that opens the same camera (`shots_camera.dart`)
+- **Seen:** "Choose from gallery", "Skip" and "Done" are plain white boxes
+- **Cause:** the green and white look makes such buttons white; the camera writes its words in white
+- **Harm:** blocks work: nobody can tell which button is which
+- **Fixed:** 22 Dec 2026, not pushed yet. The three buttons say their own dark background. Tested in `test/ui/shots_camera_test.dart` in the shop's look
 
 ### R-22: customer link, enquiry draft, parts list, and four test-build errors (B-1 to B-4, B-8, B-24, B-25)
 - **Found:** 21 Dec 2026, by agy reading the code (its numbers B-1 to B-25; B-16 is R-17)

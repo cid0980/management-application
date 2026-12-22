@@ -261,6 +261,7 @@ class _ImeiScanDialogState extends State<_ImeiScanDialog> {
                     key: const Key('read-text'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       shape: const StadiumBorder(),
                     ),
                     onPressed: _readText,

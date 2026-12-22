@@ -57,7 +57,9 @@ class ServiceListScreen extends StatefulWidget {
 }
 
 class _ServiceListScreenState extends State<ServiceListScreen> {
-  late String _tab = _tabFrom(widget.initialTab);
+  late String _tab = _tabFrom(
+    widget.initialTab ?? SearchMemory.filterName('repairs'),
+  );
 
   static String _tabFrom(String? name) =>
       name != null && (kTabs.contains(name) || name == kMineTab)
@@ -217,7 +219,10 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                       label: chipLabel(tab),
                       count: counts[tab],
                       selected: _tab == tab,
-                      onTap: () => setState(() => _tab = tab),
+                      onTap: () => setState(() {
+                        SearchMemory.keepFilter('repairs', tab);
+                        _tab = tab;
+                      }),
                     ),
                 ],
               ),
@@ -281,9 +286,8 @@ class _ServiceListScreenState extends State<ServiceListScreen> {
                 Text(
                   l10n.repairsOlderJobs,
                   key: const Key('repairs-older-title'),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 for (final o in older) ...[
                   const SizedBox(height: 8),

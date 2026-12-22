@@ -15,6 +15,7 @@ import 'chips.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fm_shop/ui/widgets/shop_ui.dart';
 import 'package:fm_shop/ui/widgets/barcode_scan.dart';
 import 'package:fm_shop/ui/widgets/issue_picker.dart';
 import 'package:fm_shop/domain/reports/shop_report.dart' show ReportPeriod;
@@ -304,15 +305,32 @@ void main() {
     expect(locationOf(router), '/admin/settings');
   });
 
+  testWidgets('Settings opened from More has a way back to More', (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth, size: const Size(400, 1800));
+    router.go('/more');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('more-/admin/settings')));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/settings');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), kMorePath);
+  });
+
   testWidgets('each setting has its own page, with its name and a way back', (
     tester,
   ) async {
     final auth = AuthState();
     await auth.signInLocally(email: 'a@b.c', role: Role.admin);
     final router = await pumpApp(tester, auth);
+    // On the bar it is a tab like the others: no arrow.
     router.go('/admin/settings');
     await tester.pumpAndSettle();
-    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
 
     // The menu has grown past one screen: scroll to the row first (the
     // list builds only the rows near the screen).
@@ -543,7 +561,8 @@ void main() {
     await reveal(tester, find.byTooltip('More'));
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsOneWidget);
+    // On the bar and in More.
+    expect(find.text('Settings'), findsNWidgets(2));
     expect(find.text('Reports'), findsOneWidget);
     expect(find.text('Staff'), findsOneWidget);
   });
@@ -566,7 +585,6 @@ void main() {
       for (final path in [
         '/customers',
         '/products',
-        '/admin/settings',
         '/admin/staff',
         '/reports',
       ]) {
@@ -580,6 +598,7 @@ void main() {
         '/scanner',
         '/service',
         '/sales',
+        '/admin/settings',
         kMorePath,
       ]) {
         expect(backTarget(path), '/dashboard', reason: path);
@@ -607,6 +626,89 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(locationOf(router), '/dashboard');
+    });
+
+    testWidgets('the menu button slides More over the page, once, and Back '
+        'slides it off again', (tester) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      router.go('/service');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('nav-more')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      // On its way in from the right.
+      expect(tester.getTopLeft(find.byType(MoreScreen)).dx, greaterThan(20));
+      await tester.pumpAndSettle();
+      expect(locationOf(router), kMorePath);
+      expect(find.byType(BackButton), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(locationOf(router), '/service');
+    });
+
+    testWidgets('Settings is on the bar for the owner, not for staff', (
+      tester,
+    ) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      await tester.tap(find.byKey(const Key('nav-/admin/settings')));
+      await tester.pumpAndSettle();
+      expect(locationOf(router), '/admin/settings');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(locationOf(router), '/dashboard');
+
+      final staff = AuthState();
+      await staff.signInLocally(email: 's@b.c', role: Role.staff);
+      await pumpApp(tester, staff);
+      expect(find.byKey(const Key('nav-/sales')), findsOneWidget);
+      expect(find.byKey(const Key('nav-/admin/settings')), findsNothing);
+    });
+
+    testWidgets('a list comes back where it was left, with its filter', (
+      tester,
+    ) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth, size: const Size(400, 560));
+      router.go('/service');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('service-tab-All')));
+      await tester.pumpAndSettle();
+      ScrollPosition list() => tester
+          .stateList<ScrollableState>(
+            find.descendant(
+              of: find.byType(ServiceListScreen),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .map((s) => s.position)
+          .firstWhere((p) => p.axis == Axis.vertical && p.maxScrollExtent > 0);
+      list().jumpTo(90);
+      await tester.pumpAndSettle();
+      router.go('/sales');
+      await tester.pumpAndSettle();
+      router.go('/service');
+      await tester.pumpAndSettle();
+      expect(list().pixels, 90);
+      expect(SearchMemory.filterName('repairs'), 'All');
+      expect(
+        tester
+            .widget<CountChip>(
+              find.byKey(const Key('service-tab-All'), skipOffstage: false),
+            )
+            .selected,
+        isTrue,
+      );
+      // A Home tile opens its own list at the top.
+      router.go('/dashboard');
+      await tester.pumpAndSettle();
+      router.go('/service?tab=Overdue');
+      await tester.pumpAndSettle();
+      expect(SearchMemory.placeOf('/service?tab=Overdue'), 0);
     });
 
     testWidgets('Mobiles has one Buy phone button, above the bar, and it '
@@ -683,7 +785,7 @@ void main() {
       final list = find
           .descendant(
             of: find.byType(MoreScreen),
-            matching: find.byType(Scrollable),
+            matching: find.byType(ListView),
           )
           .first;
       // The list's window goes down to the bar: the + floats over it. It
@@ -1092,6 +1194,128 @@ void main() {
     );
   });
 
+  testWidgets('the search box on More finds a page, a setting, and a page by '
+      'the word people use for it; X brings the menu back', (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/more');
+    await tester.pumpAndSettle();
+    final box = find.byKey(const Key('more-search'));
+    Finder found(String route) => find.byKey(Key('more-found-$route'));
+
+    await tester.enterText(box, 'udhaar');
+    await tester.pumpAndSettle();
+    expect(found('/due-payments'), findsOneWidget);
+    expect(find.byKey(const Key('more-/customers')), findsNothing);
+
+    await tester.enterText(box, 'zzzz');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('more-no-match')), findsOneWidget);
+
+    await tester.enterText(box, 'log out');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('more-logout')), findsOneWidget);
+
+    await tester.enterText(box, 'brand');
+    await tester.pumpAndSettle();
+    await tester.tap(found('/admin/settings/brands'));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/settings/brands');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    // Back on what was found.
+    expect(locationOf(router), kMorePath);
+    expect(found('/admin/settings/brands'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('search-clear')));
+    await tester.pumpAndSettle();
+    expect(found('/admin/settings/brands'), findsNothing);
+    expect(find.text('Money'), findsOneWidget);
+  });
+
+  testWidgets("the name on More opens My profile, and the shop there opens the "
+      "shop's details, for the owner only", (tester) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/more');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('my-day-open-profile')));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), kProfilePath);
+    await tester.tap(find.byKey(const Key('profile-shop')));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/settings/shop');
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    expect(locationOf(router), kMorePath);
+  });
+
+  testWidgets("staff: the shop on My profile opens nothing, More finds no "
+      'settings, and My wallet shows only once rewards are set', (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 's@b.c', role: Role.staff);
+    final router = await pumpApp(tester, auth);
+    router.go('/more');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('more-/my-wallet')), findsNothing);
+    await tester.tap(find.byKey(const Key('my-day-open-profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-shop')));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), kProfilePath);
+    await tester.tap(find.byType(BackButton).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('more-search')), 'brand');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('more-no-match')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('more-search')), '');
+    await tester
+        .element(find.byType(MoreScreen))
+        .read<SettingsRepository>()
+        .setRatingRewards([0, 0, 0, 20, 50]);
+    await tester.pumpAndSettle();
+    final wallet = find.byKey(const Key('more-/my-wallet'));
+    await tester.scrollUntilVisible(
+      wallet,
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(MoreScreen),
+            matching: find.byType(Scrollable),
+          )
+          .last,
+    );
+    // Clear of the bar and the +.
+    await tester.drag(find.byType(MoreScreen), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(wallet);
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/my-wallet');
+    expect(find.byKey(const Key('wallet-total')), findsOneWidget);
+  });
+
+  testWidgets("a person's wallet has no bottom bar and no + over its Pay", (
+    tester,
+  ) async {
+    final auth = AuthState();
+    await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+    final router = await pumpApp(tester, auth);
+    router.go('/admin/ratings/name%3Amani');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('wallet-total')), findsOneWidget);
+    expect(find.byKey(const Key('nav-bar')), findsNothing);
+    expect(find.byKey(const Key('home-actions')), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(locationOf(router), '/admin/ratings');
+  });
+
   testWidgets('staff see My Tasks under Work, and no admin areas', (
     tester,
   ) async {
@@ -1119,7 +1343,17 @@ void main() {
     final router = await pumpApp(tester, auth);
     router.go('/more');
     await tester.pumpAndSettle();
-    await reveal(tester, find.byKey(const Key('more-/customers')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('more-/customers')),
+      200,
+      scrollable: find.descendant(
+        of: find.descendant(
+          of: find.byType(MoreScreen),
+          matching: find.byType(ListView),
+        ),
+        matching: find.byType(Scrollable),
+      ),
+    );
     // The list is longer than the screen: brought into view first.
     await tester.ensureVisible(find.byKey(const Key('more-/customers')));
     await tester.pumpAndSettle();
@@ -1148,7 +1382,17 @@ void main() {
     final router = await pumpApp(tester, auth, theme: AppTheme.light());
     router.go('/more');
     await tester.pumpAndSettle();
-    await reveal(tester, find.byKey(const Key('more-/customers')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('more-/customers')),
+      200,
+      scrollable: find.descendant(
+        of: find.descendant(
+          of: find.byType(MoreScreen),
+          matching: find.byType(ListView),
+        ),
+        matching: find.byType(Scrollable),
+      ),
+    );
     // The list is longer than the screen: brought into view first.
     await tester.ensureVisible(find.byKey(const Key('more-/customers')));
     await tester.pumpAndSettle();
@@ -1879,18 +2123,6 @@ void main() {
     final router = await pumpApp(tester, auth);
     router.go('/reports');
     await tester.pumpAndSettle();
-    // The cards sit under "More details" since 22 Dec 2026.
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('report-more-details')),
-      300,
-      scrollable: find
-          .byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          )
-          .first,
-    );
-    await tester.tap(find.byKey(const Key('report-more-details')));
-    await tester.pumpAndSettle();
     final card = find.byKey(const Key('report-money-out'));
     await tester.scrollUntilVisible(
       card,
@@ -1926,18 +2158,6 @@ void main() {
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         )
         .first;
-    // The cards sit under "More details" since 22 Dec 2026.
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('report-more-details')),
-      300,
-      scrollable: find
-          .byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          )
-          .first,
-    );
-    await tester.tap(find.byKey(const Key('report-more-details')));
-    await tester.pumpAndSettle();
     final book = find.byKey(const Key('report-cash-book'));
     await tester.scrollUntilVisible(book, 300, scrollable: scrollable);
     // The three figures and the sum behind them.

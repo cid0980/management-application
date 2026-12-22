@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../screens/ratings/reward_wallets.dart';
+
 import '../../app/auth_state.dart';
 import '../../app/nav.dart';
 import '../../data/attendance/attendance_repository.dart';
 import '../../data/rating_repository.dart';
 import '../../data/sales_repository.dart';
 import '../../data/service_repository.dart';
-import '../../data/settings_repository.dart';
 import '../../domain/common/initials.dart';
 import '../../domain/common/money.dart';
 import '../../domain/dashboard/my_day.dart';
@@ -116,10 +117,7 @@ class MyDayCard extends StatelessWidget {
         children: [
           header,
           if (user != null && !user.isAdmin) ...[
-            if (attendance != null) ...[
-              line,
-              const PunchCard(inline: true),
-            ],
+            if (attendance != null) ...[line, const PunchCard(inline: true)],
             line,
             _StaffFigures(uid: user.uid),
           ],
@@ -176,26 +174,16 @@ class _StaffFiguresState extends State<_StaffFigures> {
     final orders = _maybe<ServiceRepository>(context)?.orders ?? const [];
     final sales = _maybe<SalesRepository>(context)?.sales ?? const [];
     final ratings = _maybe<RatingRepository>(context)?.ratings ?? const [];
-    final rating = ratingOf(ratings, orders, widget.uid);
+    final rating = ratingOf(ratings, orders, widget.uid, sales: sales);
     // Rating rewards still to collect: earned less paid, as on the Staff
     // page. Shown only once their payouts are read, and only when they
     // have earned something.
     final ratingStore = _maybe<RatingRepository>(context);
-    final rates =
-        _maybe<SettingsRepository>(context)?.settings.ratingRewards ??
-        const [];
-    final byId = {for (final o in orders) o.id: o};
-    final wallet = ratingStore == null || !ratingStore.payoutsRead
+    final rewards = RewardData.of(context);
+    final wallet =
+        ratingStore == null || !ratingStore.payoutsRead || rewards == null
         ? null
-        : walletFor(
-            'uid:${widget.uid}',
-            rewardWallets(
-              ratings: ratings,
-              orderOf: (id) => byId[id],
-              rates: rates,
-              payouts: ratingStore.payouts,
-            ),
-          );
+        : walletFor('uid:${widget.uid}', rewards.wallets);
     final cells = <Widget>[
       _Figure(
         key: const Key('my-day-repairs'),
@@ -216,10 +204,13 @@ class _StaffFiguresState extends State<_StaffFigures> {
         label: l10n.myDayRating,
       ),
       if (wallet != null && wallet.earned > 0)
-        _Figure(
-          key: const Key('my-day-reward'),
-          value: rupees(wallet.due),
-          label: l10n.myDayToCollect,
+        InkWell(
+          onTap: () => openPage(context, '/my-wallet'),
+          child: _Figure(
+            key: const Key('my-day-reward'),
+            value: rupees(wallet.due),
+            label: l10n.myDayToCollect,
+          ),
         ),
     ];
     return Padding(
@@ -279,11 +270,7 @@ class _Figure extends StatelessWidget {
               ),
               if (star) ...[
                 const SizedBox(width: 3),
-                const Icon(
-                  SolarIconsBold.star,
-                  size: 16,
-                  color: Forest.amber,
-                ),
+                const Icon(SolarIconsBold.star, size: 16, color: Forest.amber),
               ],
             ],
           ),
@@ -342,10 +329,7 @@ class _WhoIsIn extends StatelessWidget {
                         ? l10n.myDayNobodyIn
                         : split.out.isEmpty
                         ? l10n.myDayAllIn(others.length)
-                        : l10n.myDayInCount(
-                            split.inNow.length,
-                            others.length,
-                          ),
+                        : l10n.myDayInCount(split.inNow.length, others.length),
                     key: const Key('my-day-in-count'),
                     style: const TextStyle(
                       fontSize: 16,
@@ -406,11 +390,7 @@ class _Faces extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: ink,
-        ),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ink),
       ),
     );
     return SizedBox(

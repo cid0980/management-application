@@ -2362,12 +2362,6 @@ abstract class AppLocalizations {
   /// **'{count} on hand · cost ₹{cost} · asking ₹{asking}'**
   String stockSummary(String count, String cost, String asking);
 
-  /// Totals over the product list
-  ///
-  /// In en, this message translates to:
-  /// **'{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}} · cost ₹{cost} · retail ₹{retail}'**
-  String productSummary(int lines, int units, String cost, String retail);
-
   /// Empty due-payments list
   ///
   /// In en, this message translates to:
@@ -3112,12 +3106,6 @@ abstract class AppLocalizations {
   /// **'The label registry could not be loaded'**
   String get registryCouldNotLoad;
 
-  /// Heading on the registry
-  ///
-  /// In en, this message translates to:
-  /// **'Next label: {number}'**
-  String nextLabel(String number);
-
   /// Explains the label counter
   ///
   /// In en, this message translates to:
@@ -3165,12 +3153,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record gone — showing what was printed'**
   String get recordGoneShowingPrinted;
-
-  /// Tooltip
-  ///
-  /// In en, this message translates to:
-  /// **'Print this label again'**
-  String get printThisLabelAgain;
 
   /// Tooltip
   ///
@@ -3225,12 +3207,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{open} open · nothing closed yet'**
   String openNothingClosed(String open);
-
-  /// Enquiry conversion line
-  ///
-  /// In en, this message translates to:
-  /// **'{open} open · {won} of {closed} closed became business ({rate}%)'**
-  String openWonOfClosed(String open, String won, String closed, String rate);
 
   /// Stale label on the scanner
   ///
@@ -4894,6 +4870,12 @@ abstract class AppLocalizations {
   /// **'ID card — back'**
   String get idCardBack;
 
+  /// No description provided for @idCardMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Another photo'**
+  String get idCardMore;
+
   /// No description provided for @idCardPhotosTitle.
   ///
   /// In en, this message translates to:
@@ -5551,7 +5533,7 @@ abstract class AppLocalizations {
   /// Camera text reading
   ///
   /// In en, this message translates to:
-  /// **'No barcode? Read the numbers'**
+  /// **'Read numbers'**
   String get readNumbersButton;
 
   /// Camera text reading
@@ -5647,7 +5629,7 @@ abstract class AppLocalizations {
   /// App tour
   ///
   /// In en, this message translates to:
-  /// **'Home, Mobiles, Repairs, Sales and More sit here on every page.'**
+  /// **'Home, Mobiles, Repairs and Sales sit here on every page. The owner has Settings too.'**
   String get tourNavBody;
 
   /// App tour
@@ -7158,6 +7140,24 @@ abstract class AppLocalizations {
     String shop,
   );
 
+  /// Due payments: small words over the total
+  ///
+  /// In en, this message translates to:
+  /// **'Owed by {count, plural, =1{1 customer} other{{count} customers}}'**
+  String owedByCount(int count);
+
+  /// WhatsApp reminder for bills and repairs together
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}, a gentle reminder that {amount} in all is still pending on bill {bills} and repair {jobs}. - {shop}'**
+  String waAllDueReminder(
+    String name,
+    String amount,
+    String bills,
+    String jobs,
+    String shop,
+  );
+
   /// Calling and WhatsApp messages to customers
   ///
   /// In en, this message translates to:
@@ -7668,12 +7668,6 @@ abstract class AppLocalizations {
   /// **'Off: staff phones hide what the shop paid and what it makes. Admins always see them.'**
   String get staffSeeCostsHint;
 
-  /// No description provided for @productSummaryRetail.
-  ///
-  /// In en, this message translates to:
-  /// **'{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}} · retail ₹{retail}'**
-  String productSummaryRetail(int lines, int units, String retail);
-
   /// No description provided for @soldFor.
   ///
   /// In en, this message translates to:
@@ -7967,6 +7961,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recently opened'**
   String get recentlyOpened;
+
+  /// No description provided for @moreSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a page'**
+  String get moreSearchHint;
 
   /// No description provided for @searchPages.
   ///
@@ -8843,6 +8843,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign full screen'**
   String get signatureFullScreen;
+
+  /// No description provided for @signaturePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signaturePageTitle;
+
+  /// No description provided for @signatureUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get signatureUndo;
 
   /// Buy phone
   ///
@@ -11635,12 +11647,6 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'₹{total} still to pay to {n} sellers'**
-  String owedToSellersTotal(String total, int n);
-
-  /// UI text
-  ///
-  /// In en, this message translates to:
   /// **'Seller'**
   String get owedSellerUnnamed;
 
@@ -12229,7 +12235,7 @@ abstract class AppLocalizations {
   /// UI text
   ///
   /// In en, this message translates to:
-  /// **'Remember {price} as {person}'s price for {problem} next time'**
+  /// **'Remember {price} as {person}\'s price for {problem} next time'**
   String usualPriceKeep(String price, String person, String problem);
 
   /// UI text
@@ -12591,12 +12597,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suppliers'**
   String get navSuppliers;
-
-  /// UI text
-  ///
-  /// In en, this message translates to:
-  /// **'You owe suppliers ₹{amount} · {count} to pay'**
-  String suppliersOwedTotal(String amount, int count);
 
   /// UI text
   ///
@@ -13670,12 +13670,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.'**
   String get outsideLabourPageEmpty;
-
-  /// UI text
-  ///
-  /// In en, this message translates to:
-  /// **'You owe ₹{amount} for outside work · {count} to pay'**
-  String outsideLabourOwedTotal(String amount, int count);
 
   /// UI text
   ///
@@ -14787,11 +14781,467 @@ abstract class AppLocalizations {
   /// **'Pick what is printed on the small sticker for phones and products (name, price, IMEI, barcode) and where it goes.'**
   String get setLabelDesignSubLong;
 
-  /// No description provided for @introGotIt.
+  /// No description provided for @helpStartTour.
   ///
   /// In en, this message translates to:
-  /// **'Got it'**
-  String get introGotIt;
+  /// **'Start the tour'**
+  String get helpStartTour;
+
+  /// No description provided for @lineCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who bought, sold or repaired here'**
+  String get lineCustomers;
+
+  /// No description provided for @lineDuePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Money customers still owe you'**
+  String get lineDuePayments;
+
+  /// No description provided for @lineEnquiries.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers asked for'**
+  String get lineEnquiries;
+
+  /// No description provided for @lineScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a phone, product or repair by its code'**
+  String get lineScanner;
+
+  /// No description provided for @lineLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Price stickers for phones and products'**
+  String get lineLabels;
+
+  /// No description provided for @lineExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Money going out of the shop'**
+  String get lineExpenses;
+
+  /// No description provided for @lineSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'The shops you buy stock from'**
+  String get lineSuppliers;
+
+  /// No description provided for @lineReports.
+  ///
+  /// In en, this message translates to:
+  /// **'How the shop is doing'**
+  String get lineReports;
+
+  /// No description provided for @lineRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars your customers gave'**
+  String get lineRatings;
+
+  /// No description provided for @lineTasksAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs you give to staff'**
+  String get lineTasksAdmin;
+
+  /// No description provided for @lineTasksStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs the owner gave you'**
+  String get lineTasksStaff;
+
+  /// No description provided for @lineImportContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring customers in from this phone\'s contacts'**
+  String get lineImportContacts;
+
+  /// No description provided for @lineProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Things you sell, and how many are left'**
+  String get lineProducts;
+
+  /// No description provided for @lineOutsideLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'People outside the shop who do repairs for you'**
+  String get lineOutsideLabour;
+
+  /// No description provided for @lineOwedToSellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you still owe for phones you bought'**
+  String get lineOwedToSellers;
+
+  /// No description provided for @lineStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'People who work in the shop'**
+  String get lineStaff;
+
+  /// No description provided for @lineAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Who came to work, and when'**
+  String get lineAttendance;
+
+  /// No description provided for @introProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Things you sell, like cases, chargers and glass. See how many are left and what to order. A sale takes the stock down by itself.'**
+  String get introProducts;
+
+  /// No description provided for @introOutsideLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'People outside the shop who do repairs for you. See what each one did, what you paid and what you still owe them.'**
+  String get introOutsideLabour;
+
+  /// No description provided for @introOwedToSellers.
+  ///
+  /// In en, this message translates to:
+  /// **'People who sold a phone to the shop and are not paid in full yet. Tap Pay seller when you give the money.'**
+  String get introOwedToSellers;
+
+  /// No description provided for @introStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'People who work in the shop. Add a person, and choose what each one can see and do.'**
+  String get introStaff;
+
+  /// No description provided for @introAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Who came to work, and when. Staff punch in when they come and punch out when they leave.'**
+  String get introAttendance;
+
+  /// No description provided for @rateSayFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly'**
+  String get rateSayFriendly;
+
+  /// No description provided for @rateSayExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Explained well'**
+  String get rateSayExplained;
+
+  /// No description provided for @rateSayQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick to help'**
+  String get rateSayQuick;
+
+  /// No description provided for @rateSayRude.
+  ///
+  /// In en, this message translates to:
+  /// **'Not polite'**
+  String get rateSayRude;
+
+  /// No description provided for @rateSayUnexplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not explain'**
+  String get rateSayUnexplained;
+
+  /// No description provided for @rateSayWaited.
+  ///
+  /// In en, this message translates to:
+  /// **'Made me wait'**
+  String get rateSayWaited;
+
+  /// No description provided for @rateSayWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Works perfectly'**
+  String get rateSayWorks;
+
+  /// No description provided for @rateSayNeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Neat work'**
+  String get rateSayNeat;
+
+  /// No description provided for @rateSaySafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Data was safe'**
+  String get rateSaySafe;
+
+  /// No description provided for @rateSayNotfixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem not fixed'**
+  String get rateSayNotfixed;
+
+  /// No description provided for @rateSayNewproblem.
+  ///
+  /// In en, this message translates to:
+  /// **'New problem came'**
+  String get rateSayNewproblem;
+
+  /// No description provided for @rateSayUntidy.
+  ///
+  /// In en, this message translates to:
+  /// **'Not neat'**
+  String get rateSayUntidy;
+
+  /// No description provided for @rateSayQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Good quality'**
+  String get rateSayQuality;
+
+  /// No description provided for @rateSayWanted.
+  ///
+  /// In en, this message translates to:
+  /// **'Just what I wanted'**
+  String get rateSayWanted;
+
+  /// No description provided for @rateSayChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Many choices'**
+  String get rateSayChoice;
+
+  /// No description provided for @rateSayNotastold.
+  ///
+  /// In en, this message translates to:
+  /// **'Not as told'**
+  String get rateSayNotastold;
+
+  /// No description provided for @rateSayFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a problem'**
+  String get rateSayFault;
+
+  /// No description provided for @rateSayFewchoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Few choices'**
+  String get rateSayFewchoices;
+
+  /// No description provided for @rateSayOntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready on time'**
+  String get rateSayOntime;
+
+  /// No description provided for @rateSayGoodprice.
+  ///
+  /// In en, this message translates to:
+  /// **'Good price'**
+  String get rateSayGoodprice;
+
+  /// No description provided for @rateSaySlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Took too long'**
+  String get rateSaySlow;
+
+  /// No description provided for @rateSayCostly.
+  ///
+  /// In en, this message translates to:
+  /// **'Price too high'**
+  String get rateSayCostly;
+
+  /// No description provided for @rateSaySurprise.
+  ///
+  /// In en, this message translates to:
+  /// **'Not told about the cost'**
+  String get rateSaySurprise;
+
+  /// No description provided for @ratePartWho.
+  ///
+  /// In en, this message translates to:
+  /// **'The person who helped you'**
+  String get ratePartWho;
+
+  /// No description provided for @ratePartRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'The repair'**
+  String get ratePartRepair;
+
+  /// No description provided for @ratePartSale.
+  ///
+  /// In en, this message translates to:
+  /// **'What you bought'**
+  String get ratePartSale;
+
+  /// No description provided for @ratePartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and price'**
+  String get ratePartTime;
+
+  /// No description provided for @rateStepPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the stars'**
+  String get rateStepPick;
+
+  /// No description provided for @rateLike.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you like?'**
+  String get rateLike;
+
+  /// No description provided for @rateBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'What could be better?'**
+  String get rateBetter;
+
+  /// No description provided for @rateWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong?'**
+  String get rateWrong;
+
+  /// No description provided for @rateMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick as many as you want'**
+  String get rateMany;
+
+  /// No description provided for @rateNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get rateNext;
+
+  /// No description provided for @rateSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get rateSkip;
+
+  /// No description provided for @rateTitleAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate us'**
+  String get rateTitleAny;
+
+  /// No description provided for @ratingsWeakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which part is weak'**
+  String get ratingsWeakTitle;
+
+  /// No description provided for @ratingsNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody named'**
+  String get ratingsNobody;
+
+  /// No description provided for @ratingsByPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'By person'**
+  String get ratingsByPerson;
+
+  /// No description provided for @ratingsSells.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get ratingsSells;
+
+  /// No description provided for @ratingsPartWho.
+  ///
+  /// In en, this message translates to:
+  /// **'The person who helped'**
+  String get ratingsPartWho;
+
+  /// No description provided for @ratingsPartSale.
+  ///
+  /// In en, this message translates to:
+  /// **'What was bought'**
+  String get ratingsPartSale;
+
+  /// No description provided for @setRatingAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready answers'**
+  String get setRatingAnswers;
+
+  /// No description provided for @setRatingAnswersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers can tap when they rate'**
+  String get setRatingAnswersSub;
+
+  /// No description provided for @setRatingAnswersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'After the stars, the customer can tap one of these. High stars and low stars have their own list. A change is used for the next rating you ask for.'**
+  String get setRatingAnswersHelp;
+
+  /// No description provided for @setRatingHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'4 or 5 stars'**
+  String get setRatingHigh;
+
+  /// No description provided for @setRatingLow.
+  ///
+  /// In en, this message translates to:
+  /// **'1 to 3 stars'**
+  String get setRatingLow;
+
+  /// No description provided for @setRatingAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an answer'**
+  String get setRatingAdd;
+
+  /// No description provided for @setRatingReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back the usual answers'**
+  String get setRatingReset;
+
+  /// No description provided for @setRatingLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it under 40 letters.'**
+  String get setRatingLong;
+
+  /// No description provided for @setRatingFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 8 answers in one list. Take one off first.'**
+  String get setRatingFull;
+
+  /// No description provided for @setRatingHave.
+  ///
+  /// In en, this message translates to:
+  /// **'This answer is already in the list.'**
+  String get setRatingHave;
+
+  /// No description provided for @setRatingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No answers here. The customer sees only the stars.'**
+  String get setRatingNone;
+
+  /// No description provided for @ratingBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {number}'**
+  String ratingBill(String number);
+
+  /// No description provided for @rateStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String rateStepOf(int step, int total);
 
   /// No description provided for @introCustomers.
   ///
@@ -18456,115 +18906,13 @@ abstract class AppLocalizations {
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Punched out at closing'**
-  String get attAutoOutTag;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'automatic'**
-  String get attAutomatic;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'No punch out, so the app punched out at {time}, closing time. Add a punch out by hand if they left at another time.'**
-  String attDayAutoOut(String time);
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'{min} min late today, {amount} cut'**
-  String attLateCutToday(int min, String amount);
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'Came in {min} min late, so {amount} is cut.'**
-  String attDayLateCut(int min, String amount);
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'Left {min} min early, so {amount} is cut.'**
-  String attDayEarlyCut(int min, String amount);
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'Came in {late} min late and left {early} min early, so {amount} is cut.'**
-  String attDayBothCut(int late, int early, String amount);
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'There is no punch out yet, so this day is not paid. Add the punch out to count it.'**
-  String get attDayOpenHint;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'{min} min late or early this month, so {amount} is cut from pay.'**
-  String attMonthCutLine(int min, String amount);
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'No late or early minutes this month.'**
-  String get attMonthOnTime;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'{inNow} of {total} in now'**
-  String attInNowOf(int inNow, int total);
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} pay due this month'**
-  String attPayDueMonth(String amount);
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'due'**
-  String get attRowDue;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'Paid'**
-  String get attRowPaid;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'No punch out'**
-  String get attLegendOpen;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'Late or left early'**
-  String get attLegendLate;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
-  /// **'Late and left early'**
-  String get attLateEarlyMin;
-
-  /// Attendance
-  ///
-  /// In en, this message translates to:
   /// **'Cut by the minute'**
   String get attLatePerMinute;
 
   /// Attendance
   ///
   /// In en, this message translates to:
-  /// **'Each minute late, and each minute left early, comes off the day's pay. For 10 to 6 at ₹200 a day, 10 minutes late takes about ₹4. Within the grace time nothing is cut. Hourly pay is not cut: it pays only the hours worked.'**
+  /// **'Each minute late, and each minute left early, comes off the day\'s pay. For 10 to 6 at ₹200 a day, 10 minutes late takes about ₹4. Within the grace time nothing is cut. Hourly pay is not cut: it pays only the hours worked.'**
   String get attLateMinuteHelp;
 
   /// Attendance
@@ -18789,24 +19137,6 @@ abstract class AppLocalizations {
   /// **'Open the list'**
   String get summaryOpenList;
 
-  /// Reports: fold with the other cards
-  ///
-  /// In en, this message translates to:
-  /// **'More details'**
-  String get moreDetails;
-
-  /// Reports: under More details
-  ///
-  /// In en, this message translates to:
-  /// **'Chart, cash book, what sold, activity and more'**
-  String get moreDetailsNote;
-
-  /// Reports: close the fold
-  ///
-  /// In en, this message translates to:
-  /// **'Hide details'**
-  String get hideDetails;
-
   /// Reports: ? on the profit card
   ///
   /// In en, this message translates to:
@@ -18854,47 +19184,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money not paid yet, from any date: what customers owe you, what you owe sellers and suppliers, advances you are holding and wallet credit. Costs written with no payment are listed so you can check them.'**
   String get helpNotSettled;
-  /// No description provided for @rateQuickQuestions.
-  ///
-  /// In en, this message translates to:
-  /// **'A few quick questions. You can skip them.'**
-  String get rateQuickQuestions;
-
-  /// No description provided for @rateQService.
-  ///
-  /// In en, this message translates to:
-  /// **'Did you like the service?'**
-  String get rateQService;
-
-  /// No description provided for @rateQStaff.
-  ///
-  /// In en, this message translates to:
-  /// **'Did our staff look after you well?'**
-  String get rateQStaff;
-
-  /// No description provided for @rateQOnTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Was your phone ready on time?'**
-  String get rateQOnTime;
-
-  /// No description provided for @rateQPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'Was the price fair?'**
-  String get rateQPrice;
-
-  /// No description provided for @rateYes.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes'**
-  String get rateYes;
-
-  /// No description provided for @rateNo.
-  ///
-  /// In en, this message translates to:
-  /// **'No'**
-  String get rateNo;
 
   /// No description provided for @rateWhatYouLiked.
   ///
@@ -19055,7 +19344,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingRewardsCardHint.
   ///
   /// In en, this message translates to:
-  /// **'Each rating adds the amount for its stars to the staff member of that repair.'**
+  /// **'Each rating adds the amount for its stars to the person who did the repair or made the bill. Tap a name to open the wallet.'**
   String get ratingRewardsCardHint;
 
   /// No description provided for @ratingRewardsNoneYet.
@@ -19067,38 +19356,8 @@ abstract class AppLocalizations {
   /// No description provided for @ratingRewardOne.
   ///
   /// In en, this message translates to:
-  /// **'This rating earned the technician {amount}.'**
+  /// **'This rating earned {amount}.'**
   String ratingRewardOne(String amount);
-
-  /// No description provided for @ratingsDetailsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What customers said'**
-  String get ratingsDetailsTitle;
-
-  /// No description provided for @ratingsYesShare.
-  ///
-  /// In en, this message translates to:
-  /// **'{pct}% said yes ({yes} of {asked})'**
-  String ratingsYesShare(String pct, String yes, String asked);
-
-  /// No description provided for @ratingsWentWrong.
-  ///
-  /// In en, this message translates to:
-  /// **'What went wrong most'**
-  String get ratingsWentWrong;
-
-  /// No description provided for @ratingsLiked.
-  ///
-  /// In en, this message translates to:
-  /// **'What they liked most'**
-  String get ratingsLiked;
-
-  /// No description provided for @ratingsNoReasonsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing tapped yet'**
-  String get ratingsNoReasonsYet;
 
   /// No description provided for @setRatingRewardsOff.
   ///
@@ -19109,7 +19368,7 @@ abstract class AppLocalizations {
   /// No description provided for @setRatingRewardsHint.
   ///
   /// In en, this message translates to:
-  /// **'Give staff money for good ratings. Each rating adds the amount for its stars to the staff member who did the repair. Leave a box empty or 0 for nothing.'**
+  /// **'Give staff money for good ratings. Each rating adds the amount for its stars to the person who did the repair or made the bill. Leave a box empty or 0 for nothing.'**
   String get setRatingRewardsHint;
 
   /// No description provided for @setRatingRewardsExtra.
@@ -19121,7 +19380,7 @@ abstract class AppLocalizations {
   /// No description provided for @setRatingRewardsExample.
   ///
   /// In en, this message translates to:
-  /// **'5 stars = ₹50, 4 stars = ₹20, 1 to 3 stars = nothing. A 5 star rating for Kumar's repair adds ₹50 to what the shop owes Kumar.'**
+  /// **'5 stars = ₹50, 4 stars = ₹20, 1 to 3 stars = nothing. A 5 star rating for Kumar\'s repair adds ₹50 to what the shop owes Kumar.'**
   String get setRatingRewardsExample;
 
   /// No description provided for @ratingOneStar.
@@ -19160,181 +19419,265 @@ abstract class AppLocalizations {
   /// **'Pay rating reward'**
   String get staffPayReward;
 
-  /// No description provided for @pprShared.
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{inNow} of {total} in now'**
+  String attInNowOf(int inNow, int total);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} pay due this month'**
+  String attPayDueMonth(String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'due'**
+  String get attRowDue;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get attRowPaid;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'No punch out'**
+  String get attLegendOpen;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Late or left early'**
+  String get attLegendLate;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Late and left early'**
+  String get attLateEarlyMin;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{min} min late today, {amount} cut'**
+  String attLateCutToday(int min, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Came in {min} min late, so {amount} is cut.'**
+  String attDayLateCut(int min, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Left {min} min early, so {amount} is cut.'**
+  String attDayEarlyCut(int min, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Came in {late} min late and left {early} min early, so {amount} is cut.'**
+  String attDayBothCut(int late, int early, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'There is no punch out yet, so this day is not paid. Add the punch out to count it.'**
+  String get attDayOpenHint;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'{min} min late or early this month, so {amount} is cut from pay.'**
+  String attMonthCutLine(int min, String amount);
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'No late or early minutes this month.'**
+  String get attMonthOnTime;
+
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Shared on every paper'**
   String get pprShared;
 
-  /// No description provided for @pprSharedSub.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Logo, business hours and watermark'**
   String get pprSharedSub;
 
-  /// No description provided for @pprBillSub.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Given to the customer when they buy'**
   String get pprBillSub;
 
-  /// No description provided for @pprJobCardSub.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Given when a phone comes in for repair'**
   String get pprJobCardSub;
 
-  /// No description provided for @pprFinalBillSub.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Given when a repaired phone is handed back'**
   String get pprFinalBillSub;
 
-  /// No description provided for @pprDeclarationSub.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Signed by the seller when you buy a phone'**
   String get pprDeclarationSub;
 
-  /// No description provided for @pprPayslipSub.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Given to staff with their pay'**
   String get pprPayslipSub;
 
-  /// No description provided for @pprSharedOnly.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Only the shared parts can be changed'**
   String get pprSharedOnly;
 
-  /// No description provided for @pprListHint.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Each paper has its own words. Tap one to see it and change them.'**
   String get pprListHint;
 
-  /// No description provided for @pprTapHint.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Tap a green box to change its words. Nothing is kept until you tap Save.'**
   String get pprTapHint;
 
-  /// No description provided for @pprFilledIn.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Filled in when you print'**
   String get pprFilledIn;
 
-  /// No description provided for @pprEveryPaper.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'This changes every paper.'**
   String get pprEveryPaper;
 
-  /// No description provided for @pprLogoAtOnce.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'The logo is saved as soon as you choose it.'**
   String get pprLogoAtOnce;
 
-  /// No description provided for @pprSeeRealPrint.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'See the real print'**
   String get pprSeeRealPrint;
 
-  /// No description provided for @pprLeaveBody.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Your changes to this paper are not saved. Papers still print the old words.'**
   String get pprLeaveBody;
 
-  /// No description provided for @pprNoWatermark.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'No watermark (tap to add)'**
   String get pprNoWatermark;
 
-  /// No description provided for @pprAddHours.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Tap to add business hours'**
   String get pprAddHours;
 
-  /// No description provided for @pprNothingPrinted.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Nothing printed here (tap to add)'**
   String get pprNothingPrinted;
 
-  /// No description provided for @pprSaysShared.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Your logo is on every paper.'**
   String get pprSaysShared;
 
-  /// No description provided for @pprSaysNoLogo.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'No logo yet. Tap here to add one.'**
   String get pprSaysNoLogo;
 
-  /// No description provided for @pprSaysBillOwn.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Each bill prints your own words.'**
   String get pprSaysBillOwn;
 
-  /// No description provided for @pprSaysBillStd.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Each bill prints the standard words.'**
   String get pprSaysBillStd;
 
-  /// No description provided for @pprSaysJobOwn.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Each job sheet prints your own terms.'**
   String get pprSaysJobOwn;
 
-  /// No description provided for @pprSaysJobStd.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Each job sheet prints the standard terms.'**
   String get pprSaysJobStd;
 
-  /// No description provided for @pprSaysFinalOwn.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Each repair bill prints your own warranty words.'**
   String get pprSaysFinalOwn;
 
-  /// No description provided for @pprSaysFinalStd.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Each repair bill prints the standard warranty words.'**
   String get pprSaysFinalStd;
 
-  /// No description provided for @pprSaysDeclOwn.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Sellers sign your own declaration.'**
   String get pprSaysDeclOwn;
 
-  /// No description provided for @pprSaysDeclStd.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Sellers sign the standard declaration.'**
   String get pprSaysDeclStd;
 
-  /// No description provided for @pprSaysPayslip.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Uses your logo, hours and watermark only.'**
   String get pprSaysPayslip;
 
-  /// No description provided for @pprSavedNote.
+  /// UI text
   ///
   /// In en, this message translates to:
   /// **'Saved. Every paper you print from now on uses these words.'**
@@ -19550,16 +19893,10 @@ abstract class AppLocalizations {
   /// **'Staff punch in here and see today\'s repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.'**
   String get tourMyDayBody;
 
-  /// Small search box above a long sideways row of choices (brands, suppliers, accessories, categories, staff); it narrows the row as you type
-  ///
-  /// In en, this message translates to:
-  /// **'Type to find'**
-  String get faultsFindInList;
-
   /// Hand-over, paid in two ways: the cash box is empty or not less than what is paid now
   ///
   /// In en, this message translates to:
-  /// **'Type the cash part. It must be more than 0 and less than {amount}.'**
+  /// **'How much came in cash? Type more than ₹0 and less than {amount}, and the rest goes by UPI.'**
   String repairsSplitCashError(String amount);
 
   /// Hand-over, paid in two ways: the line that shows what is paid by UPI
@@ -19567,12 +19904,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The rest by UPI'**
   String get repairsSplitUpiRest;
-
-  /// Small search box above a long sideways row of choices (brands, suppliers, accessories, categories, staff); it narrows the row as you type
-  ///
-  /// In en, this message translates to:
-  /// **'Type to find'**
-  String get faultsFindInList;
 
   /// Hand-over, paid in two ways: one sentence that says how the money came in, from the two parts
   ///
@@ -19619,25 +19950,25 @@ abstract class AppLocalizations {
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'I couldn't read {area}, so it isn't counted here.'**
+  /// **'I couldn\'t read {area}, so it isn\'t counted here.'**
   String asstCouldNotRead(String area);
 
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{who}'s {what} was promised for earlier today.'**
+  /// **'{who}\'s {what} was promised for earlier today.'**
   String asstLateToday(String who, String what);
 
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{who}'s {what} was promised yesterday.'**
+  /// **'{who}\'s {what} was promised yesterday.'**
   String asstLateYesterday(String who, String what);
 
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{who}'s {what} was promised {days} days ago.'**
+  /// **'{who}\'s {what} was promised {days} days ago.'**
   String asstLateDays(String who, String what, String days);
 
   /// Assistant
@@ -19649,7 +19980,7 @@ abstract class AppLocalizations {
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{who}'s {what} is ready to hand over.'**
+  /// **'{who}\'s {what} is ready to hand over.'**
   String asstReady(String who, String what);
 
   /// Assistant
@@ -19661,25 +19992,25 @@ abstract class AppLocalizations {
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{who} hasn't said yes to {amount} for the {what} yet.'**
+  /// **'{who} hasn\'t said yes to {amount} for the {what} yet.'**
   String asstApprove(String who, String what, String amount);
 
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{who} hasn't said yes to the repair price for the {what} yet.'**
+  /// **'{who} hasn\'t said yes to the repair price for the {what} yet.'**
   String asstApproveNoPrice(String who, String what);
 
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{count} customers haven't said yes to a repair price yet.'**
+  /// **'{count} customers haven\'t said yes to a repair price yet.'**
   String asstApproveMany(String count);
 
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{who}'s {what} is waiting for parts.'**
+  /// **'{who}\'s {what} is waiting for parts.'**
   String asstPartsOne(String who, String what);
 
   /// Assistant
@@ -19781,13 +20112,13 @@ abstract class AppLocalizations {
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{who}'s {month} pay of {amount} isn't marked paid yet.'**
+  /// **'{who}\'s {month} pay of {amount} isn\'t marked paid yet.'**
   String asstPay(String who, String month, String amount);
 
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{who}'s {month} pay isn't marked paid yet.'**
+  /// **'{who}\'s {month} pay isn\'t marked paid yet.'**
   String asstPayNoAmount(String who, String month);
 
   /// Assistant
@@ -19871,7 +20202,7 @@ abstract class AppLocalizations {
   /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'You're {amount} down today so far.'**
+  /// **'You\'re {amount} down today so far.'**
   String asstLoss(String amount);
 
   /// Assistant
@@ -19934,14 +20265,192 @@ abstract class AppLocalizations {
   /// **'{who} has {amount} in rating rewards still to be given.'**
   String asstRewards(String who, String amount);
 
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Punched out at closing'**
+  String get attAutoOutTag;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'automatic'**
+  String get attAutomatic;
+
+  /// Attendance
+  ///
+  /// In en, this message translates to:
+  /// **'No punch out, so the app punched out at {time}, closing time. Add a punch out by hand if they left at another time.'**
+  String attDayAutoOut(String time);
+
   /// My day card, staff: rating reward earned and not yet paid
   ///
   /// In en, this message translates to:
   /// **'To collect'**
   String get myDayToCollect;
+
+  /// No description provided for @reportCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'collected'**
+  String get reportCollected;
+
+  /// No description provided for @reportStepRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs'**
+  String get reportStepRepairs;
+
+  /// No description provided for @reportStepPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones'**
+  String get reportStepPhones;
+
+  /// No description provided for @reportStepProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get reportStepProducts;
+
+  /// No description provided for @reportStepExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get reportStepExpenses;
+
+  /// No description provided for @reportStepProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get reportStepProfit;
+
+  /// No description provided for @settleToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to you {amount}'**
+  String settleToYou(String amount);
+
+  /// No description provided for @settleYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}'**
+  String settleYouOwe(String amount);
+
+  /// No description provided for @suppliersOweLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe suppliers · {count} to pay'**
+  String suppliersOweLabel(int count);
+
+  /// No description provided for @outsideOweLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe for outside work · {count} to pay'**
+  String outsideOweLabel(int count);
+
+  /// No description provided for @sellersOweLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay to {n, plural, =1{1 seller} other{{n} sellers}}'**
+  String sellersOweLabel(int n);
+
+  /// No description provided for @nextLabelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next label'**
+  String get nextLabelTitle;
+
+  /// No description provided for @productsAndUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{lines, plural, =1{1 product} other{{lines} products}} · {units, plural, =1{1 unit} other{{units} units}}'**
+  String productsAndUnits(int lines, int units);
+
+  /// No description provided for @retailWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get retailWord;
+
+  /// No description provided for @enquiriesWonOfClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{won} of {closed} closed became business'**
+  String enquiriesWonOfClosed(int won, int closed);
+
+  /// No description provided for @enquiriesStillOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String enquiriesStillOpen(int count);
+
+  /// No description provided for @labelPrintAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Print again'**
+  String get labelPrintAgain;
+
+  /// No description provided for @labelOpenRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Open record'**
+  String get labelOpenRecord;
+
+  /// No description provided for @walletToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get walletToPay;
+
+  /// No description provided for @walletPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get walletPaid;
+
+  /// No description provided for @walletPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get walletPayments;
+
+  /// No description provided for @walletNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get walletNoPayments;
+
+  /// No description provided for @navMyWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'My wallet'**
+  String get navMyWallet;
+
+  /// No description provided for @lineMyWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you earned from ratings'**
+  String get lineMyWallet;
+
+  /// No description provided for @introMyWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'When a customer gives good stars for your repair or your bill, you earn the amount the owner has set. Here you see what you earned, what was paid and what is still to collect.'**
+  String get introMyWallet;
+
+  /// No description provided for @rewardNotUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not take it back. Try again.'**
+  String get rewardNotUndone;
+
+  /// No description provided for @rewardWalletEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get rewardWalletEarned;
 }
-
-
 
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {

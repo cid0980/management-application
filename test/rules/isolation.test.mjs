@@ -10,7 +10,7 @@ import {
   assertSucceeds,
 } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, writeBatch, query, where, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, writeBatch, query, where, serverTimestamp, runTransaction } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'fm-shop-rules-test',
@@ -159,6 +159,13 @@ await check('a request cannot carry private fields', () =>
     { ...request('shop-a'), customerPhone: '9876543210' })));
 await check('a request cannot arrive already answered', () =>
   assertFails(setDoc(doc(a, 'ratings/tok-z'), { ...request('shop-a'), stars: 5 })));
+await check('a member asks for a rating on a bill, with the shop\'s own answers', () =>
+  assertSucceeds(setDoc(doc(a, 'ratings/tok-sale'), {
+    ...request('shop-a'), kind: 'sale', saleId: 's1', choices: ['time/low/Parking'] })));
+await check('a rating is for a repair or a bill, nothing else', () =>
+  assertFails(setDoc(doc(a, 'ratings/tok-kind'), { ...request('shop-a'), kind: 'visit' })));
+await check('a request cannot arrive with stars for a part', () =>
+  assertFails(setDoc(doc(a, 'ratings/tok-part'), { ...request('shop-a'), partStars: { who: 5 } })));
 await check('a stranger opens one rating by its token', () =>
   assertSucceeds(getDoc(doc(anon, 'ratings/tok-a'))));
 await check('a stranger cannot list ratings', () =>
@@ -239,6 +246,23 @@ await check('the admin can pay a rating reward and read it back', async () => {
     { staffKey: 'uid:uid-staff', amount: 50, at: '2026-12-22T11:00:00Z', method: 'Cash' }));
   await assertSucceeds(getDoc(doc(a, 'shops/shop-a/ratingRewardPayouts/p-1')));
 });
+// As the app does it: the payout and its expense in one transaction, the
+// same for Undo, and what was paid read by person.
+await check('the admin pays a reward and its expense together, and takes both back', async () => {
+  const pay = doc(a, 'shops/shop-a/ratingRewardPayouts/p-tx');
+  const spent = doc(a, 'shops/shop-a/payrollExpenses/e-tx');
+  await assertSucceeds(getDocs(query(
+    collection(a, 'shops/shop-a/ratingRewardPayouts'),
+    where('staffKey', '==', 'name:mani'))));
+  await assertSucceeds(runTransaction(a, async (tx) => {
+    tx.set(pay, { staffKey: 'name:mani', amount: 20, expenseId: 'e-tx' });
+    tx.set(spent, { amount: 20, kind: 'Staff reward', link: 'ratingReward:p-tx' });
+  }));
+  await assertSucceeds(runTransaction(a, async (tx) => {
+    tx.delete(spent);
+    tx.delete(pay);
+  }));
+});
 await check('staff read only their own rating reward payouts, and write none', async () => {
   // Their own: for "to collect" on their My day card (owner, 2026-12-22).
   await assertSucceeds(setDoc(doc(a, 'shops/shop-a/ratingRewardPayouts/p-3'),
@@ -257,6 +281,12 @@ await check('staff read only their own rating reward payouts, and write none', a
     { staffKey: 'uid:uid-staff', amount: 5000 }));
   await assertFails(deleteDoc(doc(staffDb, 'shops/shop-a/ratingRewardPayouts/p-1')));
 });
+await check('staff cannot change the ready answers for ratings', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { ratingChoices: [] })));
+await check('the admin can change the ready answers for ratings', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { ratingChoices: ['time/low/@slow', 'time/low/Parking'] })));
 await check('nor set its logo', () =>
   assertFails(setDoc(doc(staffDb, 'shops/shop-a/settings/printLogo'),
     { logoData: 'AAAA' })));

@@ -14,7 +14,8 @@ class OutsideLabourBalance {
   /// The person's name, or empty for jobs where nobody was picked yet.
   final String name;
 
-  /// Their jobs with outside work, the ones still owed first, oldest first.
+  /// Their jobs with outside work, the ones still owed first, newest first (owner,
+  /// 2026-12-22).
   final List<ServiceOrder> jobs;
 
   num get agreed =>
@@ -25,12 +26,17 @@ class OutsideLabourBalance {
       roundMoney(jobs.fold<num>(0, (t, o) => t + o.outsideLabourOwed));
 
   /// Their jobs where no outside labour amount is typed yet.
-  List<ServiceOrder> get notCosted =>
-      [for (final o in jobs) if (o.outsideLabourCost <= 0) o];
+  List<ServiceOrder> get notCosted => [
+    for (final o in jobs)
+      if (o.outsideLabourCost <= 0) o,
+  ];
 
-  /// The jobs that still owe them something, oldest first.
-  List<ServiceOrder> get owedJobs =>
-      [for (final o in jobs) if (o.outsideLabourOwed > 0) o];
+  /// The jobs that still owe them something, oldest first whatever order the
+  /// page shows: one payment for several jobs settles the oldest first.
+  List<ServiceOrder> get owedJobs => [
+    for (final o in jobs)
+      if (o.outsideLabourOwed > 0) o,
+  ]..sort((a, b) => _when(a).compareTo(_when(b)));
 }
 
 DateTime _when(ServiceOrder o) =>
@@ -56,9 +62,10 @@ List<OutsideLabourBalance> outsideLabourBalances(
         name: e.key,
         jobs: [...e.value]
           ..sort((a, b) {
-            final owedFirst = (b.outsideLabourOwed > 0 ? 1 : 0)
-                .compareTo(a.outsideLabourOwed > 0 ? 1 : 0);
-            return owedFirst != 0 ? owedFirst : _when(a).compareTo(_when(b));
+            final owedFirst = (b.outsideLabourOwed > 0 ? 1 : 0).compareTo(
+              a.outsideLabourOwed > 0 ? 1 : 0,
+            );
+            return owedFirst != 0 ? owedFirst : _when(b).compareTo(_when(a));
           }),
       ),
   ];

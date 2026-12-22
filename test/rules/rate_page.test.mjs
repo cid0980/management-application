@@ -44,8 +44,15 @@ const request = {
   device: 'Redmi Note 12', customerFirstName: 'Ravi', createdAt: '2026-12-12T10:00:00Z',
   stars: null, comment: '', ratedAt: null,
 };
+const parted = 'tokPart0000000000000003';
+const ownWords = 'tokOwn00000000000000004';
 await env.withSecurityRulesDisabled(async (ctx) => {
   const db = ctx.firestore();
+  await setDoc(doc(db, 'ratings', parted), request);
+  await setDoc(doc(db, 'ratings', ownWords), {
+    ...request, orderId: '', kind: 'sale', saleId: 's1',
+    choices: ['who/high/@friendly', 'time/low/Parking is hard'],
+  });
   await setDoc(doc(db, 'ratings', open), request);
   await setDoc(doc(db, 'ratings', done), { ...request, stars: 4, ratedAt: new Date() });
 });
@@ -117,43 +124,54 @@ await check('an answer to a code that does not exist says so', async () => {
   expect(await R.sendAnswer('tokNope000000000000000', 5, '', o), 'missing', 'result');
 });
 
-// Owner, 2026-12-22: the optional questions after the stars.
-const extra = 'tokExtra000000000000003';
-const bad = 'tokBad00000000000000004';
-await env.withSecurityRulesDisabled(async (ctx) => {
-  const db = ctx.firestore();
-  await setDoc(doc(db, 'ratings', extra), request);
-  await setDoc(doc(db, 'ratings', bad), request);
+await check('changing the stars drops what was picked for the other level', async () => {
+  const a = { parts: {}, picked: [] };
+  R.setPart(a, 'time', 1);
+  a.picked.push('time/low/@slow', 'who/high/@friendly');
+  R.setPart(a, 'time', 3);
+  expect(a.picked.length, 2, 'same level keeps them');
+  R.setPart(a, 'time', 5);
+  expect(a.picked.join(), 'who/high/@friendly', 'other level');
+  R.skipPart(a, 'who');
+  expect(a.picked.length, 0, 'skipped');
+  expect('who' in a.parts, false, 'no stars for a skipped part');
 });
 
-await check('yes/no answers and reasons are saved with the stars', async () => {
-  const res = await R.sendAnswer(extra, 5, '', o,
-    { answers: { service: true, staff: false, made: 'up' }, reasons: ['fast', 'late'] });
-  expect(res, 'sent', 'result');
-  const d = await stored(extra);
-  expect(d.stars, 5, 'stars');
-  expect(d.answers.service, true, 'service');
-  expect(d.answers.staff, false, 'staff');
-  expect('made' in d.answers, false, 'unknown question dropped');
-  expect(JSON.stringify(d.reasons), JSON.stringify(['fast']), 'reasons for 5 stars only');
+await check('an answer that was never offered is refused', async () => {
+  const more = { parts: { time: 1 }, picked: ['time/low/made up'] };
+  expect(await R.sendAnswer(parted, 2, '', o, more), 'error', 'result');
+  expect((await stored(parted)).stars, null, 'untouched');
 });
 
-await check('a question or reason not on the lists is refused by the database', async () => {
-  const body = R.answerBody(project, bad, 4, '');
-  body.writes[0].update.fields.answers = { mapValue: { fields: { secret: { stringValue: 'x' } } } };
-  body.writes[0].updateMask.fieldPaths.push('answers');
-  let res = await fetch(`${o.api}/projects/${project}/databases/(default)/documents:commit`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  });
-  expect(res.ok, false, 'unknown question');
-  const body2 = R.answerBody(project, bad, 4, '');
-  body2.writes[0].update.fields.reasons = { arrayValue: { values: [{ stringValue: 'my phone number 98' }] } };
-  body2.writes[0].updateMask.fieldPaths.push('reasons');
-  res = await fetch(`${o.api}/projects/${project}/databases/(default)/documents:commit`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body2),
-  });
-  expect(res.ok, false, 'unknown reason');
-  expect((await stored(bad)).stars, null, 'nothing saved');
+await check('stars for a part must be 1 to 5, and the part a real one', async () => {
+  for (const parts of [{ who: 0 }, { time: 6 }, { price: 4 }]) {
+    expect(await R.sendAnswer(parted, 4, '', o, { parts, picked: [] }), 'error',
+      JSON.stringify(parts));
+  }
+  expect((await stored(parted)).stars, null, 'untouched');
+});
+
+await check('stars for each part and the ready answers are saved', async () => {
+  const more = {
+    parts: { who: 5, repair: 4, time: 2 },
+    picked: ['who/high/@friendly', 'time/low/@slow'],
+  };
+  expect(await R.sendAnswer(parted, 4, 'ok', o, more), 'sent', 'result');
+  const d = await stored(parted);
+  expect(JSON.stringify([d.partStars.who, d.partStars.repair, d.partStars.time]), '[5,4,2]', 'parts');
+  expect(d.picked.join(), 'who/high/@friendly,time/low/@slow', 'picked');
+  expect(await R.sendAnswer(parted, 1, '', o, more), 'already', 'once only');
+});
+
+await check("a bill's rating offers the shop's own answers, and only those", async () => {
+  const r = (await R.fetchRating(ownWords, o)).rating;
+  expect(r.kind, 'sale', 'kind');
+  expect(R.partsFor(r.kind).join(), 'who,sale,time', 'parts');
+  expect(R.choicesFor(r.choices, 'time', 2).map(R.wordOf).join(), 'Parking is hard', 'offered');
+  expect(await R.sendAnswer(ownWords, 3, '', o,
+    { parts: { time: 2 }, picked: ['time/low/@slow'] }), 'error', 'a usual one, not offered');
+  expect(await R.sendAnswer(ownWords, 3, '', o,
+    { parts: { time: 2 }, picked: ['time/low/Parking is hard'] }), 'sent', 'its own');
 });
 
 await check('nobody can list the ratings without signing in', async () => {

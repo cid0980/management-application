@@ -12,14 +12,18 @@
 ///   record here AND a "Staff reward" expense, so the cash book, Money out
 ///   and Reports count it as money out, once, with no change to them.
 /// - **Due = earned − paid**, never below 0 on screen.
-/// - **Who earns it** is the technician of the repair, read from the job
-///   like the per-technician ratings ([technicianKey]). A job done only by
+/// - **Who earns it** ([rewardKey]) is the technician of the repair, or the
+///   person who made the bill, read from the record. A job done only by
 ///   outside labour, or with nobody named, earns for nobody.
+/// - **How many stars** count is [Rating.personStars], the same stars the
+///   Ratings page shows for that person: a repair's own stars, or a bill's
+///   "who helped" stars; without that part, the stars for everything.
 library;
 
 import '../common/dates.dart';
 import '../inventory/purchase_costing.dart' show asAmount;
 import '../sales/payment_methods.dart';
+import '../sales/sale.dart';
 import '../service/service_order.dart';
 import '../settings/rating_reward_rates.dart';
 import 'rating.dart';
@@ -124,14 +128,28 @@ class RewardWallet {
 
 /// What one rating earns, at the amounts in force when it was answered.
 int rewardForRating(Rating r, List<RatingRewardRates> rates) =>
-    r.answered ? rewardAt(rates, r.stars, r.ratedAt) : 0;
+    r.answered ? rewardAt(rates, r.personStars, r.ratedAt) : 0;
+
+/// Who [r] pays: the repair's technician or the bill's salesperson. Empty
+/// for nobody: no name on it, its record not known yet, or a repair only
+/// outside labour did (they are paid on the Outside labour page).
+String rewardKey(
+  Rating r, {
+  required ServiceOrder? Function(String orderId) orderOf,
+  required Sale? Function(String saleId) saleOf,
+}) {
+  if (r.isSale) return salespersonKey(saleOf(r.saleId));
+  final order = orderOf(r.orderId);
+  return order == null || order.outsideOnly ? '' : technicianKey(order);
+}
 
 /// Every staff member with anything earned or paid, by key. [orderOf]
-/// finds a rating's repair (null when not known: it earns for nobody until
-/// it is). Most due first.
+/// and [saleOf] find a rating's repair or bill (null when not known: it
+/// earns for nobody until it is). Most due first.
 List<RewardWallet> rewardWallets({
   required Iterable<Rating> ratings,
   required ServiceOrder? Function(String orderId) orderOf,
+  required Sale? Function(String saleId) saleOf,
   required List<RatingRewardRates> rates,
   required Iterable<RewardPayout> payouts,
 }) {
@@ -142,12 +160,14 @@ List<RewardWallet> rewardWallets({
   for (final r in ratings) {
     final amount = rewardForRating(r, rates);
     if (amount <= 0) continue;
-    final order = orderOf(r.orderId);
-    final key = technicianKey(order);
+    final key = rewardKey(r, orderOf: orderOf, saleOf: saleOf);
     if (key.isEmpty) continue;
     earned[key] = (earned[key] ?? 0) + amount;
     count[key] = (count[key] ?? 0) + 1;
-    final name = order?.technician.trim() ?? '';
+    final name =
+        (r.isSale ? saleOf(r.saleId)?.soldBy : orderOf(r.orderId)?.technician)
+            ?.trim() ??
+        '';
     if (name.isNotEmpty) names.putIfAbsent(key, () => name);
   }
   for (final p in payouts) {

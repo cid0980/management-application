@@ -4,6 +4,7 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../../app/auth_state.dart';
 import '../../../data/expense_repository.dart';
+import '../../../data/offline_write.dart' show NeedsInternet;
 import '../../../data/rating_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
@@ -12,6 +13,7 @@ import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/ratings/rating_rewards.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/rule_messages.dart' show ruleTextIn;
 import '../../../l10n/value_labels.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
@@ -45,6 +47,7 @@ Future<void> showRewardPaySheet(
   );
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
+  final lang = Localizations.localeOf(context).languageCode;
   final amount = TextEditingController(
     // Plain digits: what the box itself would take.
     text: wallet.due > 0
@@ -148,8 +151,16 @@ Future<void> showRewardPaySheet(
       yesKey: const Key('reward-undo-yes'),
     );
     if (!sure) return;
-    await repo.undoPayout(result, expenses: expenses, actor: actor);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.rewardUndone)));
+    try {
+      await repo.undoPayout(result, expenses: expenses, actor: actor);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.rewardUndone)));
+    } on NeedsInternet catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(ruleTextIn(lang, e.message))),
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.rewardNotUndone)));
+    }
     return;
   }
   if (result != true) return;
@@ -164,6 +175,7 @@ Future<void> showRewardPaySheet(
         method: method,
         by: actor.name,
       ),
+      earned: wallet.earned,
       expenses: expenses,
       actor: actor,
     );
@@ -173,6 +185,14 @@ Future<void> showRewardPaySheet(
           l10n.rewardPaidSaved(rupees(asAmount(amount.text)), name),
         ),
       ),
+    );
+  } on NeedsInternet catch (e) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(ruleTextIn(lang, e.message))),
+    );
+  } on RewardMoreThanDue catch (e) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.rewardMoreThanDue(rupees(e.due)))),
     );
   } catch (_) {
     messenger.showSnackBar(SnackBar(content: Text(l10n.rewardNotPaid)));

@@ -312,7 +312,8 @@ service cloud.firestore {
                             'repairWarrantyDays', 'preDeliveryChecklist',
                             'language', 'printDetails', 'printLooks',
                             'logoData', 'cardDebitPct', 'cardCreditPct',
-                            'cardChargeRefund', 'ratingRewards'])))
+                            'cardChargeRefund', 'ratingChoices',
+                            'ratingRewards'])))
           // The logo is a small picture kept in its own document
           // (settings/printLogo): at most ~120 KB of text, so nobody — the
           // owner included — can fill the database through it.
@@ -513,7 +514,56 @@ service cloud.firestore {
     //   only while unanswered, stars a whole number 1–5, a short comment, and
     //   the time is the server's. The first answer stands.
     // - Only that shop's admin may delete one.
+    // - Rated part by part (owner, 2026-12-22): a request may name a bill
+    //   instead of a repair (kind, saleId) and carry the shop's own ready
+    //   answers (choices). The answer may add stars for a part (partStars:
+    //   who, repair, sale, time) and the ready answers tapped (picked), each
+    //   of them one that was offered. All four are optional, so an answer
+    //   from an older app or page still passes.
     match /ratings/{token} {
+      function starOk(m, part) {
+        return !(part in m)
+          || (m[part] is int && m[part] >= 1 && m[part] <= 5);
+      }
+      function partStarsOk(m) {
+        return m is map
+          && m.keys().hasOnly(['who', 'repair', 'sale', 'time'])
+          && starOk(m, 'who') && starOk(m, 'repair')
+          && starOk(m, 'sale') && starOk(m, 'time');
+      }
+      function pickedOk(picked, offered) {
+        return picked is list && picked.size() <= 64
+          && picked.hasOnly(offered);
+      }
+      // The ready answers when the shop has not changed them. The same list
+      // as kUsualRatingChoices (rating_parts.dart) and CHOICES (rate-core.js).
+      function usualChoices() {
+        return [
+          'who/high/@friendly',
+          'who/high/@explained',
+          'who/high/@quick',
+          'who/low/@rude',
+          'who/low/@unexplained',
+          'who/low/@waited',
+          'repair/high/@works',
+          'repair/high/@neat',
+          'repair/high/@safe',
+          'repair/low/@notfixed',
+          'repair/low/@newproblem',
+          'repair/low/@untidy',
+          'sale/high/@quality',
+          'sale/high/@wanted',
+          'sale/high/@choice',
+          'sale/low/@notastold',
+          'sale/low/@fault',
+          'sale/low/@fewchoices',
+          'time/high/@ontime',
+          'time/high/@goodprice',
+          'time/low/@slow',
+          'time/low/@costly',
+          'time/low/@surprise'];
+      }
+
       allow get: if true;
       allow list: if signedIn()
         && resource.data.shopId is string
@@ -523,42 +573,27 @@ service cloud.firestore {
         && isMember(request.resource.data.shopId)
         && request.resource.data.keys().hasOnly([
              'shopId', 'orderId', 'orderNumber', 'shopName', 'device',
-             'customerFirstName', 'createdAt', 'stars', 'comment', 'ratedAt'])
+             'customerFirstName', 'createdAt', 'stars', 'comment', 'ratedAt',
+             'kind', 'saleId', 'choices'])
+        && request.resource.data.get('kind', 'repair') in ['repair', 'sale']
+        && request.resource.data.get('saleId', '') is string
+        && request.resource.data.get('choices', []) is list
+        && request.resource.data.get('choices', []).size() <= 64
         && request.resource.data.stars == null
         && request.resource.data.ratedAt == null;
 
-      // The optional questions after the stars (owner, 2026-12-22): yes or
-      // no to known questions only, and reasons from the known lists only,
-      // so the public write cannot store anything else. Matched by
-      // lib/domain/ratings/rating.dart and hosting/rate-core.js.
-      function goodAnswers(given) {
-        return given is map
-          && given.keys().hasOnly(['service', 'staff', 'onTime', 'price'])
-          && given.get('service', true) is bool
-          && given.get('staff', true) is bool
-          && given.get('onTime', true) is bool
-          && given.get('price', true) is bool;
-      }
-      function goodReasons(picked) {
-        return picked is list
-          && picked.size() <= 8
-          && picked.hasOnly(['late', 'notFixed', 'rude', 'tooCostly',
-                             'fast', 'friendly', 'goodWork', 'fairPrice']);
-      }
-
       allow update: if resource.data.stars == null
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['stars', 'comment', 'ratedAt', 'answers', 'reasons'])
+             .hasOnly(['stars', 'comment', 'ratedAt', 'partStars', 'picked'])
+        && partStarsOk(request.resource.data.get('partStars', {}))
+        && pickedOk(request.resource.data.get('picked', []),
+             resource.data.get('choices', usualChoices()))
         && request.resource.data.stars is int
         && request.resource.data.stars >= 1
         && request.resource.data.stars <= 5
         && request.resource.data.comment is string
         && request.resource.data.comment.size() <= 500
-        && request.resource.data.ratedAt == request.time
-        && (!('answers' in request.resource.data)
-            || goodAnswers(request.resource.data.answers))
-        && (!('reasons' in request.resource.data)
-            || goodReasons(request.resource.data.reasons));
+        && request.resource.data.ratedAt == request.time;
 
       allow delete: if resource.data.shopId is string
         && isAdminOf(resource.data.shopId);

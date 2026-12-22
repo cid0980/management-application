@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/ui/theme/green_wave.dart';
 import 'package:fm_shop/ui/theme/app_theme.dart';
 import 'package:fm_shop/ui/widgets/press_dip.dart';
 
@@ -155,5 +156,34 @@ void main() {
       await press.up();
       await tester.pumpAndSettle();
     });
+  });
+
+  // The owner, 2026-12-22 ("Tap B"): no grey square, a green wave in round
+  // corners, on every page.
+  testWidgets('a tapped row without a shape waves green in round corners', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: Center(
+            child: InkWell(
+              onTap: () {},
+              child: const SizedBox(width: 200, height: 60, child: Text('Row')),
+            ),
+          ),
+        ),
+      ),
+    );
+    final press = await tester.startGesture(tester.getCenter(find.text('Row')));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 100));
+    final ink = Material.of(tester.element(find.text('Row')));
+    expect(ink, paints..clipRRect());
+    expect(theme.splashColor, GreenWave.color);
+    expect(theme.highlightColor, Colors.transparent);
+    await press.up();
+    await tester.pumpAndSettle();
   });
 }

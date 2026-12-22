@@ -15,6 +15,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/forest.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
+import 'report_charts.dart';
 import 'report_parts.dart';
 
 /// WHAT EACH KIND OF ENTRY IS CALLED
@@ -76,13 +77,13 @@ class _CashBookCardState extends State<CashBookCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: _Tile(
                         key: const Key('cashbook-in'),
                         label: l10n.cashBookIn,
                         amount: book.moneyIn,
-                        colour: const Color(0xFF1F7A4C),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -91,7 +92,6 @@ class _CashBookCardState extends State<CashBookCard> {
                         key: const Key('cashbook-out'),
                         label: l10n.cashBookOut,
                         amount: book.moneyOut,
-                        colour: theme.colorScheme.error,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -100,7 +100,6 @@ class _CashBookCardState extends State<CashBookCard> {
                         key: const Key('cashbook-net'),
                         label: l10n.cashBookNet,
                         amount: book.net,
-                        strong: true,
                       ),
                     ),
                   ],
@@ -116,6 +115,13 @@ class _CashBookCardState extends State<CashBookCard> {
                   key: const Key('cashbook-check'),
                   style: muted,
                 ),
+                const SizedBox(height: 14),
+                ChartKey([
+                  (chartIn, l10n.cashBookIn),
+                  (chartOut, l10n.cashBookOut),
+                ]),
+                const SizedBox(height: 10),
+                InOutChart(book: book),
                 const SizedBox(height: 16),
                 _SectionTitle(l10n.cashBookByMethod),
                 _Row(
@@ -227,18 +233,10 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({
-    super.key,
-    required this.label,
-    required this.amount,
-    this.colour,
-    this.strong = false,
-  });
+  const _Tile({super.key, required this.label, required this.amount});
 
   final String label;
   final num amount;
-  final Color? colour;
-  final bool strong;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +244,7 @@ class _Tile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: strong ? GreenWhite.green : GreenWhite.surfaceMuted,
+        color: GreenWhite.surfaceMuted,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -260,9 +258,7 @@ class _Tile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
-                color: strong
-                    ? (negative ? const Color(0xFFFCA5A5) : GreenWhite.onGreen)
-                    : colour ?? Forest.ink900,
+                color: negative ? GreenWhite.lossInk : Forest.ink900,
               ),
             ),
           ),
@@ -274,7 +270,7 @@ class _Tile extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: strong ? GreenWhite.onGreen : AppTheme.textSecondary,
+              color: AppTheme.textSecondary,
             ),
           ),
         ],
@@ -487,51 +483,77 @@ class NotSettledCard extends StatelessWidget {
     final theme = Theme.of(context);
     final p = position;
 
+    // The longest bar: each line is measured against it.
+    final most = [
+      p.customersOwe.amount,
+      financeShare,
+      p.owedToSellers.amount,
+      p.owedToSuppliers.amount,
+      p.walletCredit.amount,
+      p.repairAdvancesHeld.amount,
+    ].fold<num>(1, (m, v) => v > m ? v : m);
+    final toYou = p.customersOwe.amount + financeShare;
+
     Widget line(
       String key,
       String label,
       PositionLine v, {
       bool bad = false,
       bool records = true,
+      Color? bar,
     }) => Padding(
       key: Key(key),
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
+      child: Column(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label),
-                if (records && v.count > 0)
-                  Text(
-                    l10n.notSettledRecords(v.count),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-              ],
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label),
+                    if (records && v.count > 0)
+                      Text(
+                        l10n.notSettledRecords(v.count),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Text(
+                rupees(v.amount),
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: bad && v.amount > 0 ? theme.colorScheme.error : null,
+                ),
+              ),
+            ],
           ),
-          Text(
-            rupees(v.amount),
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: bad && v.amount > 0 ? theme.colorScheme.error : null,
-            ),
-          ),
+          if (bar != null) ...[
+            const SizedBox(height: 5),
+            ShareBar(share: v.amount / most, color: bar),
+          ],
         ],
       ),
     );
 
     final owedToYou = [
       if (p.customersOwe.amount > 0)
-        line('settle-customers', l10n.notSettledOwedToYou, p.customersOwe),
+        line(
+          'settle-customers',
+          l10n.notSettledOwedToYou,
+          p.customersOwe,
+          bar: chartIn,
+        ),
       if (financeShare > 0)
         line(
           'settle-finance',
           l10n.notSettledFinance,
           PositionLine(financeShare, 0),
+          bar: chartIn,
         ),
     ];
     final youOwe = [
@@ -540,6 +562,7 @@ class NotSettledCard extends StatelessWidget {
           'settle-sellers',
           l10n.notSettledSellers,
           p.owedToSellers,
+          bar: chartOut,
           bad: true,
         ),
       if (p.owedToSuppliers.amount > 0)
@@ -547,14 +570,25 @@ class NotSettledCard extends StatelessWidget {
           'settle-suppliers',
           l10n.notSettledSuppliers,
           p.owedToSuppliers,
+          bar: chartOut,
           bad: true,
         ),
       if (p.walletCredit.amount > 0)
-        line('settle-wallet', l10n.notSettledWallet, p.walletCredit),
+        line(
+          'settle-wallet',
+          l10n.notSettledWallet,
+          p.walletCredit,
+          bar: chartOut,
+        ),
     ];
     final held = [
       if (p.repairAdvancesHeld.amount > 0)
-        line('settle-advances', l10n.notSettledAdvances, p.repairAdvancesHeld),
+        line(
+          'settle-advances',
+          l10n.notSettledAdvances,
+          p.repairAdvancesHeld,
+          bar: chartOut,
+        ),
     ];
     final nothing = owedToYou.isEmpty && youOwe.isEmpty && held.isEmpty;
 
@@ -568,6 +602,40 @@ class NotSettledCard extends StatelessWidget {
         children: [
           if (nothing)
             Text(l10n.notSettledNothing, key: const Key('settle-nothing')),
+          if (toYou + p.shopOwes > 0) ...[
+            ChartKey([
+              (chartIn, l10n.settleToYou(rupees(toYou))),
+              (chartOut, l10n.settleYouOwe(rupees(p.shopOwes))),
+            ]),
+            const SizedBox(height: 8),
+            SizedBox(
+              key: const Key('settle-balance'),
+              height: 14,
+              child: Row(
+                children: [
+                  for (final (i, (amount, color)) in [
+                    if (toYou > 0) (toYou, chartIn),
+                    if (p.shopOwes > 0) (p.shopOwes, chartOut),
+                  ].indexed) ...[
+                    if (i > 0) const SizedBox(width: 2),
+                    Expanded(
+                      flex: (amount / (toYou + p.shopOwes) * 1000)
+                          .round()
+                          .clamp(1, 1000),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           ...owedToYou,
           ...youOwe,
           ...held,

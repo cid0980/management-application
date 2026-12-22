@@ -17,6 +17,7 @@ import 'package:fm_shop/ui/screens/second_hand/owed_to_sellers_screen.dart';
 import 'package:fm_shop/ui/theme/app_theme.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:fm_shop/ui/widgets/contact_buttons.dart';
 
 SecondHandDevice _owing() => SecondHandDevice(
   id: 'sh-1',
@@ -93,10 +94,8 @@ class _NoInternetStore extends InMemorySecondHandStore {
   _NoInternetStore({super.seed});
 
   @override
-  Future<SecondHandDevice> addSellerPayment(
-    String id,
-    SellerPayment payment,
-  ) => Future.error(const NeedsInternet(kNeedsInternetClosingPayment));
+  Future<SecondHandDevice> addSellerPayment(String id, SellerPayment payment) =>
+      Future.error(const NeedsInternet(kNeedsInternetClosingPayment));
 }
 
 Future<void> _pumpList(
@@ -196,9 +195,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ramesh Kumar'), findsOneWidget);
     expect(
-      find.textContaining('₹2,000 still to pay to 1 sellers'),
+      find.descendant(
+        of: find.byKey(const Key('owed-sellers-total')),
+        matching: find.text('₹2,000'),
+      ),
       findsOneWidget,
     );
+    expect(find.text('Still to pay to 1 seller'), findsOneWidget);
     await tester.tap(find.byKey(const Key('owed-phone-sh-1')));
     await tester.pumpAndSettle();
     expect(opened, ['sh-1']);
@@ -248,15 +251,21 @@ void main() {
     expect(stock.byId('sh-1')!.owedToSeller, 2000);
   });
 
-  testWidgets('a seller with a number has a Call button; without, none', (
-    tester,
-  ) async {
-    await _pumpList(tester, InMemorySecondHandStore(seed: [_owing()]));
-    expect(find.byTooltip('Call'), findsOneWidget);
-    await _pumpList(
-      tester,
-      InMemorySecondHandStore(seed: [_owing().copyWith(sellerPhone: '')]),
-    );
-    expect(find.byTooltip('Call'), findsNothing);
-  });
+  testWidgets(
+    'a seller with a number slides to call; without, it stays still',
+    (tester) async {
+      await _pumpList(tester, InMemorySecondHandStore(seed: [_owing()]));
+      SwipeCard card() => tester.widget<SwipeCard>(find.byType(SwipeCard));
+      expect(card().right!.label, 'Call');
+      // Only Call was ever here: nothing on the other side.
+      expect(card().left, isNull);
+      expect(find.byType(SwipeGrip), findsOneWidget);
+      await _pumpList(
+        tester,
+        InMemorySecondHandStore(seed: [_owing().copyWith(sellerPhone: '')]),
+      );
+      expect(card().right, isNull);
+      expect(find.byType(SwipeGrip), findsNothing);
+    },
+  );
 }

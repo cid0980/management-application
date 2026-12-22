@@ -20,6 +20,7 @@ import '../../widgets/loading.dart';
 import '../../shell/shell_plus_scope.dart';
 import '../../widgets/contact_buttons.dart';
 import '../../shell/plus_room.dart';
+import '../../../domain/common/contact_links.dart';
 
 /// EVERYONE THE SHOP HAS SERVED
 ///
@@ -67,15 +68,13 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                 : rows.isEmpty
                 ? _NoMatch(query: _query)
                 : ListView.separated(
-                    padding: PlusRoom.under(
-                      context,
-                      const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                    ),
+                    padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 96)),
                     itemCount: rows.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (_, i) => rise(
                       SwipeToContact(
                         id: rows[i].id,
+                        outline: GreenWhite.line,
                         phone: rows[i].phone,
                         message: () => context.l10n.waHello(
                           rows[i].name,
@@ -128,6 +127,7 @@ class _CustomerRow extends StatelessWidget {
         // as a blank row.
         title: Text(
           customer.name.isEmpty ? formatPhone(customer.phone) : customer.name,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
           customer.name.isEmpty
@@ -135,14 +135,29 @@ class _CustomerRow extends StatelessWidget {
               : formatPhone(customer.phone),
         ),
         // Store credit the customer can still spend.
-        trailing: customer.walletBalance > 0
-            ? StatusPill(
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (customer.walletBalance > 0)
+              StatusPill(
                 rupees(customer.walletBalance),
                 color: context.shopColors.good,
                 soft: context.shopColors.goodSoft,
                 icon: SolarIconsOutline.wallet,
               )
-            : const Icon(SolarIconsOutline.altArrowRight),
+            else
+              const Icon(
+                SolarIconsOutline.altArrowRight,
+                size: 18,
+                color: GreenWhite.inkMuted,
+              ),
+            // It slides only when there is a number to ring.
+            if (callUri(customer.phone) != null) ...[
+              const SizedBox(width: 10),
+              const SwipeGrip(),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -10,7 +10,9 @@ import 'package:fm_shop/domain/common/dates.dart';
 import 'package:fm_shop/domain/expenses/expense.dart';
 import 'package:fm_shop/domain/ratings/rating.dart';
 import 'package:fm_shop/domain/ratings/rating_rewards.dart';
+import 'package:fm_shop/domain/ratings/rating_parts.dart';
 import 'package:fm_shop/domain/reports/cash_book.dart';
+import 'package:fm_shop/domain/sales/sale.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/rating_reward_rates.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
@@ -45,18 +47,32 @@ final _rates = [
   RatingRewardRates(from: _set, amounts: const [0, 0, 0, 20, 50]),
 ];
 
-Rating _rated(String token, String order, int? stars, {DateTime? at}) =>
-    Rating(
-      token: token,
-      shopId: 's1',
-      orderId: order,
-      stars: stars,
-      ratedAt: stars == null
-          ? null
-          : (at ?? _set.add(const Duration(hours: 1))),
-    );
+Rating _rated(String token, String order, int? stars, {DateTime? at}) => Rating(
+  token: token,
+  shopId: 's1',
+  orderId: order,
+  stars: stars,
+  ratedAt: stars == null ? null : (at ?? _set.add(const Duration(hours: 1))),
+);
 
 const _owner = ExpenseActor(uid: 'own', isAdmin: true, name: 'Asen');
+
+/// Bill b1 is Priya's; b2 has nobody named.
+Sale? _billOf(String id) => switch (id) {
+  'b1' => Sale(id: 'b1', items: const [], soldBy: 'Priya', soldByUid: 'u9'),
+  'b2' => const Sale(id: 'b2', items: []),
+  _ => null,
+};
+
+Rating _bill(String token, String saleId, int stars, {int? helped}) => Rating(
+  token: token,
+  shopId: 's1',
+  orderId: '',
+  saleId: saleId,
+  stars: stars,
+  partStars: {RatingPart.who: ?helped},
+  ratedAt: _set.add(const Duration(hours: 1)),
+);
 
 void main() {
   group('what a rating earns', () {
@@ -69,8 +85,7 @@ void main() {
 
     test('stars alone are enough: no extra answer is needed', () {
       final r = _rated('a', 'o1', 5);
-      expect(r.answers, isEmpty);
-      expect(r.reasons, isEmpty);
+      expect(r.picked, isEmpty);
       expect(rewardForRating(r, _rates), 50);
     });
 
@@ -96,28 +111,27 @@ void main() {
 
     test('a change counts from when it is saved; older ratings keep what '
         'they earned', () {
-      final later = withRewardAmounts(
-        _rates,
-        const [0, 0, 0, 10, 100],
-        _set.add(const Duration(days: 1)),
-      );
+      final later = withRewardAmounts(_rates, const [
+        0,
+        0,
+        0,
+        10,
+        100,
+      ], _set.add(const Duration(days: 1)));
       final before = _rated('a', 'o1', 5);
-      final after = _rated(
-        'b',
-        'o1',
-        5,
-        at: _set.add(const Duration(days: 2)),
-      );
+      final after = _rated('b', 'o1', 5, at: _set.add(const Duration(days: 2)));
       expect(rewardForRating(before, later), 50);
       expect(rewardForRating(after, later), 100);
     });
 
     test('saving the same amounts again adds nothing to the history', () {
-      final again = withRewardAmounts(
-        _rates,
-        const [0, 0, 0, 20, 50],
-        DateTime(2027),
-      );
+      final again = withRewardAmounts(_rates, const [
+        0,
+        0,
+        0,
+        20,
+        50,
+      ], DateTime(2027));
       expect(again, hasLength(1));
     });
 
@@ -146,6 +160,7 @@ void main() {
       final w = rewardWallets(
         ratings: ratings,
         orderOf: _jobOf,
+        saleOf: _billOf,
         rates: _rates,
         payouts: const [],
       );
@@ -160,6 +175,7 @@ void main() {
       final w = rewardWallets(
         ratings: ratings,
         orderOf: _jobOf,
+        saleOf: _billOf,
         rates: _rates,
         payouts: [
           RewardPayout(
@@ -181,6 +197,7 @@ void main() {
       final w = rewardWallets(
         ratings: ratings.where((r) => r.token != 'a'),
         orderOf: _jobOf,
+        saleOf: _billOf,
         rates: _rates,
         payouts: const [],
       );
@@ -199,6 +216,7 @@ void main() {
           rewardWallets(
             ratings: store.ratings,
             orderOf: _jobOf,
+            saleOf: _billOf,
             rates: _rates,
             payouts: const [],
           ),
@@ -208,7 +226,63 @@ void main() {
     });
   });
 
+  group('a seller', () {
+    List<RewardWallet> of(List<Rating> ratings) => rewardWallets(
+      ratings: ratings,
+      orderOf: _jobOf,
+      saleOf: _billOf,
+      rates: _rates,
+      payouts: const [],
+    );
+
+    test('earns from the bills they made', () {
+      final w = walletFor('uid:u9', of([_bill('a', 'b1', 5)]));
+      expect(w.earned, 50);
+      expect(w.name, 'Priya');
+    });
+
+    test('by the "who helped" stars, the ones their name shows', () {
+      expect(
+        walletFor('uid:u9', of([_bill('a', 'b1', 5, helped: 4)])).earned,
+        20,
+      );
+      expect(
+        walletFor('uid:u9', of([_bill('a', 'b1', 2, helped: 5)])).earned,
+        50,
+      );
+    });
+
+    test('no name on the bill, or a bill not known: nobody earns', () {
+      expect(of([_bill('a', 'b2', 5), _bill('b', 'gone', 5)]), isEmpty);
+    });
+  });
+
   group('paying out', () {
+    test('never more than is due at that moment, even from a sheet opened '
+        'before another payment', () async {
+      final expenses = InMemoryExpenseStore(seed: const []);
+      final store = InMemoryRatingStore(shopId: 's1');
+      RewardPayout pay(num amount) => RewardPayout(
+        id: '',
+        staffKey: 'uid:u1',
+        amount: amount,
+        at: DateTime(2026, 12, 2),
+        method: 'Cash',
+      );
+      await store.payReward(
+        pay(50),
+        earned: 70,
+        expenses: expenses,
+        actor: _owner,
+      );
+      await expectLater(
+        store.payReward(pay(50), earned: 70, expenses: expenses, actor: _owner),
+        throwsA(isA<RewardMoreThanDue>().having((e) => e.due, 'due', 20)),
+      );
+      expect(store.payouts, hasLength(1));
+      expect(expenses.expenses, hasLength(1));
+    });
+
     test('a payout is one "Staff reward" expense in money out, once; undo '
         'takes back both', () async {
       final expenses = InMemoryExpenseStore(seed: const []);
@@ -239,6 +313,7 @@ void main() {
       final w = rewardWallets(
         ratings: store.ratings,
         orderOf: _jobOf,
+        saleOf: _billOf,
         rates: _rates,
         payouts: store.payouts,
       );

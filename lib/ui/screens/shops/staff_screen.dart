@@ -4,10 +4,10 @@ import '../../widgets/rise_in.dart';
 import '../../../data/task_repository.dart';
 import '../../../data/service_repository.dart';
 import '../../../data/rating_repository.dart';
-import '../../../data/settings_repository.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/ratings/rating_rewards.dart';
 import '../ratings/reward_pay_sheet.dart';
+import '../ratings/reward_wallets.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
@@ -775,25 +775,8 @@ class _MemberCard extends StatelessWidget {
       final ratings = Provider.of<RatingRepository>(context, listen: listen);
       // The owner's page: the payouts are theirs to read.
       ratings.loadPayouts();
-      final settings = Provider.of<SettingsRepository>(
-        context,
-        listen: listen,
-      ).settings;
-      ServiceRepository? jobs;
-      try {
-        jobs = Provider.of<ServiceRepository>(context, listen: listen);
-      } on ProviderNotFoundException {
-        jobs = null;
-      }
-      return walletFor(
-        'uid:${member.uid}',
-        rewardWallets(
-          ratings: ratings.ratings,
-          orderOf: (id) => jobs?.byId(id),
-          rates: settings.ratingRewards,
-          payouts: ratings.payouts,
-        ),
-      );
+      final data = RewardData.of(context, listen: listen);
+      return data == null ? null : walletFor('uid:${member.uid}', data.wallets);
     } on ProviderNotFoundException {
       return null;
     }

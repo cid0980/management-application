@@ -73,6 +73,7 @@ import '../../widgets/field_help.dart';
 
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/customer_picker.dart' show KeysSwitch;
 import '../../widgets/form_steps.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/print_errors.dart';
@@ -381,7 +382,8 @@ class _PurchaseFormState extends State<PurchaseForm>
   final _extraPhotos = <String>[];
 
   /// The seller's ID card: front, back.
-  final _idCards = List<String>.filled(2, '');
+  /// The seller's ID card: front, back, and one more photo if they want it.
+  final _idCards = List<String>.filled(3, '');
 
   String? _gradeOverride;
 
@@ -617,7 +619,9 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// purchase had them).
   bool _idFromCustomer = false;
 
-  bool get _idPhotosComplete => _idCards.every((p) => p.trim().isNotEmpty);
+  /// Front and back; the third photo is never needed.
+  bool get _idPhotosComplete =>
+      _idCards.take(2).every((p) => p.trim().isNotEmpty);
 
   /// "ID checked" cannot stay ticked once a photo it stands on is gone.
   void _untickIdWithoutPhotos() {
@@ -665,6 +669,10 @@ class _PurchaseFormState extends State<PurchaseForm>
 
   /// Which step is on screen.
   int _step = _kSeller;
+
+  /// The seller box starts on the number pad, as in the repair form; "ABC" in
+  /// it switches to letters (owner, 2026-12-22).
+  bool _sellerLetters = false;
 
   /// Steps someone has tried to leave with Next. Errors show only for these
   /// (and for everything once Save is pressed): a step that shouts in red
@@ -1233,7 +1241,8 @@ class _PurchaseFormState extends State<PurchaseForm>
           ? widget.existing!.locks
           : savedLocks(_locks),
       photos: [..._photos, ..._extraPhotos],
-      idCardPhotos: List.of(_idCards),
+      // The third place only when it has a photo.
+      idCardPhotos: _idCards.sublist(0, _idCards[2].isEmpty ? 2 : 3),
       extraIds: List.of(_extraIds),
       sellerPhoto: _sellerPhoto,
       supplier: spelled(lists.list(OptionKind.suppliers), 'supplier'),
@@ -2126,7 +2135,12 @@ class _PurchaseFormState extends State<PurchaseForm>
               typeAtOnce: _typeSellerNow,
               controller: _sellerQuery,
               loading: customers.loading,
-              keyboardType: TextInputType.text,
+              keyboardType: _sellerLetters
+                  ? TextInputType.text
+                  : TextInputType.phone,
+              textCapitalization: _sellerLetters
+                  ? TextCapitalization.words
+                  : TextCapitalization.none,
               search: (q) => suggestCustomers(customers.customers, q, limit: 5),
               titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
               subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
@@ -2152,6 +2166,12 @@ class _PurchaseFormState extends State<PurchaseForm>
                 hintText: context.l10n.sellerSearchHint,
                 prefixIcon: boxIcon(
                   const Icon(SolarIconsOutline.magnifier, size: 20),
+                ),
+                // Letters or the number pad, as in the repair form's box.
+                suffixIcon: KeysSwitch(
+                  key: const Key('purchase-search-keys'),
+                  letters: _sellerLetters,
+                  onChanged: (v) => setState(() => _sellerLetters = v),
                 ),
                 errorText: errors['sellerName'] ?? errors['sellerPhone'],
               ),
@@ -2228,7 +2248,7 @@ class _PurchaseFormState extends State<PurchaseForm>
             context.l10n.photoIdBack,
             context.l10n.photoSeller,
           ],
-          values: [..._idCards, _sellerPhoto],
+          values: [..._idCards.take(2), _sellerPhoto],
           pick: _photoPicker(),
           pickMany: _photosPicker(),
           // More chosen than the card has sides go to the extra IDs.
@@ -2471,7 +2491,7 @@ class _PurchaseFormState extends State<PurchaseForm>
                   d.id != widget.existing?.id &&
                   (d.sellerCustomerId == c.id ||
                       samePhone(d.sellerPhone, c.phone)) &&
-                  d.idCardPhotos.where((p) => p.isNotEmpty).length >= 2,
+                  d.hasIdCardPhotos,
             )
             .toList()
           ..sort(
@@ -3434,8 +3454,14 @@ class _PurchaseFormState extends State<PurchaseForm>
                 _PhotoGrid(
                   across: 3,
                   prefix: 'idcard',
-                  keys: const ['front', 'back'],
-                  labels: [context.l10n.idCardFront, context.l10n.idCardBack],
+                  // A third box fills the row; it can stay empty (owner,
+                  // 2026-12-22).
+                  keys: const ['front', 'back', 'more'],
+                  labels: [
+                    context.l10n.idCardFront,
+                    context.l10n.idCardBack,
+                    context.l10n.idCardMore,
+                  ],
                   values: _idCards,
                   required: const {0, 1},
                   pick: _photoPicker(),

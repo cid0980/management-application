@@ -40,7 +40,8 @@ void main() {
     expect(raju.agreed, 800);
     expect(raju.paid, 200);
     expect(raju.owed, 600);
-    // Owed first, oldest first.
+    // The page shows the newest on top; a payment settles the oldest first.
+    expect(raju.jobs.map((o) => o.id), ['a', 'b']);
     expect(raju.owedJobs.map((o) => o.id), ['b', 'a']);
     expect(balances.last.owed, 0);
     expect(totalOwedOutside(balances), 600);

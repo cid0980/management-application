@@ -21,8 +21,11 @@ import 'package:flutter/foundation.dart';
 import '../domain/expenses/expense.dart';
 import '../domain/ratings/rating.dart';
 import '../domain/ratings/rating_rewards.dart';
+import '../domain/ratings/rating_parts.dart';
+import '../domain/sales/sale.dart';
 import '../domain/service/service_order.dart';
 import 'expense_repository.dart';
+import 'offline_write.dart';
 import 'firestore_errors.dart';
 import 'firestore_paths.dart';
 import 'rating_repository.dart';
@@ -87,6 +90,7 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
   Future<Rating> requestFor(
     ServiceOrder order, {
     required String shopName,
+    List<String>? choices,
   }) async {
     if (!canRequestRating(order)) throw RatingNotAllowed(order.status);
     final loaded = forOrder(order.id);
@@ -104,6 +108,39 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
       shopId: scope.shopId,
       shopName: shopName,
       now: DateTime.now(),
+      choices: choices,
+    );
+    await localWrite(scope.rating(request.token).set(request.toRequestMap()));
+    return request;
+  }
+
+  @override
+  Rating? forSale(String saleId) =>
+      _ratings.where((r) => r.isSale && r.saleId == saleId).firstOrNull;
+
+  @override
+  Future<Rating> requestForSale(
+    Sale sale, {
+    required String shopName,
+    List<String>? choices,
+  }) async {
+    if (!canRateSale(sale)) throw const SaleRatingNotAllowed();
+    final loaded = forSale(sale.id);
+    if (loaded != null) return loaded;
+    final existing = await scope.ratings
+        .where('saleId', isEqualTo: sale.id)
+        .limit(1)
+        .get();
+    if (existing.docs.isNotEmpty) {
+      final d = existing.docs.first;
+      return Rating.fromMap(d.id, d.data());
+    }
+    final request = ratingRequestForSale(
+      sale: sale,
+      shopId: scope.shopId,
+      shopName: shopName,
+      now: DateTime.now(),
+      choices: choices,
     );
     await localWrite(scope.rating(request.token).set(request.toRequestMap()));
     return request;
@@ -155,14 +192,14 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
   @override
   Future<void> payReward(
     RewardPayout payout, {
+    num? earned,
     required ExpenseRepository expenses,
     required ExpenseActor actor,
   }) async {
-    // The id is made here, on the phone, so a payout saved without internet
-    // and sent later is still one payout.
     final ref = payout.id.isEmpty
         ? scope.ratingRewardPayouts.doc()
         : scope.ratingRewardPayouts.doc(payout.id);
+    final expenseRef = scope.payrollExpenses.doc();
     final p = RewardPayout(
       id: ref.id,
       staffKey: payout.staffKey,
@@ -171,17 +208,35 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
       at: payout.at,
       method: payout.method,
       by: payout.by,
+      expenseId: expenseRef.id,
     );
-    final expenseId = await rewardExpense(p, expenses, actor);
-    final stored = p.withExpense(expenseId);
-    // Shown at once, before the server answers.
-    _payouts = [
+    final expense = rewardExpense(p, expenseRef.id);
+    final block = actor.isAdmin
+        ? expenseSaveBlock(expense, actor, isNew: true)
+        : ExpenseBlock.adminOnly;
+    if (block != null) throw RewardNotPaid(block);
+    await _online(() async {
+      // As the server has it now, not as this phone last saw it: another
+      // phone may have paid already.
+      final now = await scope.ratingRewardPayouts
+          .where('staffKey', isEqualTo: p.staffKey)
+          .get(const GetOptions(source: Source.server));
+      checkRewardDue(p, [
+        for (final d in now.docs) RewardPayout.fromMap(d.id, d.data()),
+      ], earned);
+      // Both or neither. A transaction, so it is refused offline instead of
+      // waiting on the phone.
+      await scope.firestore.runTransaction((tx) async {
+        tx
+          ..set(ref, p.toMap())
+          ..set(expenseRef, stampExpense(expense, null, actor).toMap());
+      });
+    });
+    _show([
       for (final x in _payouts)
-        if (x.id != stored.id) x,
-      stored,
-    ];
-    notifyListeners();
-    await localWrite(ref.set(stored.toMap()));
+        if (x.id != p.id) x,
+      p,
+    ]);
   }
 
   @override
@@ -190,15 +245,36 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
     required ExpenseRepository expenses,
     required ExpenseActor actor,
   }) async {
-    if (payout.expenseId.isNotEmpty) {
-      await expenses.delete(payout.expenseId, actor, viaLink: true);
-    }
-    _payouts = [
+    if (!actor.isAdmin) throw const RewardNotPaid(ExpenseBlock.adminOnly);
+    await _online(
+      () => scope.firestore.runTransaction((tx) async {
+        // By its id, not looked up in the loaded expenses: those keep only
+        // the newest, and an older one would be left behind as money out.
+        if (payout.expenseId.isNotEmpty) {
+          tx.delete(scope.payrollExpenses.doc(payout.expenseId));
+        }
+        tx.delete(scope.ratingRewardPayouts.doc(payout.id));
+      }),
+    );
+    _show([
       for (final x in _payouts)
         if (x.id != payout.id) x,
-    ];
+    ]);
+  }
+
+  void _show(List<RewardPayout> payouts) {
+    _payouts = payouts;
     notifyListeners();
-    await localWrite(scope.ratingRewardPayouts.doc(payout.id).delete());
+  }
+
+  Future<void> _online(Future<void> Function() act) async {
+    if (ShopOnline.isOffline) throw const NeedsInternet(kNeedsInternetReward);
+    try {
+      await act();
+    } catch (e) {
+      if (isOfflineError(e)) throw const NeedsInternet(kNeedsInternetReward);
+      rethrow;
+    }
   }
 
   @override
@@ -227,30 +303,9 @@ class FirestorePublicRatings implements PublicRatings {
     String token,
     int? stars,
     String comment, {
-    Map<String, bool> answers = const {},
-    List<String> reasons = const [],
-  }) async {
-    final a = cleanAnswers(answers);
-    final r = stars == null
-        ? const <String>[]
-        : cleanReasons(reasons, stars: stars);
-    try {
-      return await _answer(token, stars, comment, a, r);
-    } on FirebaseException catch (e) {
-      // A database whose rules do not know the extra answers yet refuses
-      // the whole write: the stars and the comment still go, alone.
-      if ((a.isEmpty && r.isEmpty) || e.code != 'permission-denied') rethrow;
-      return _answer(token, stars, comment, const {}, const []);
-    }
-  }
-
-  Future<RatingRefusal?> _answer(
-    String token,
-    int? stars,
-    String comment,
-    Map<String, bool> answers,
-    List<String> reasons,
-  ) {
+    Map<RatingPart, int> partStars = const {},
+    List<String> picked = const [],
+  }) {
     final ref = publicRating(firestore, token);
     return firestore.runTransaction((tx) async {
       final snap = await tx.get(ref);
@@ -266,8 +321,9 @@ class FirestorePublicRatings implements PublicRatings {
         'stars': stars,
         'comment': comment.trim(),
         'ratedAt': FieldValue.serverTimestamp(),
-        if (answers.isNotEmpty) 'answers': answers,
-        if (reasons.isNotEmpty) 'reasons': reasons,
+        if (partStars.isNotEmpty)
+          'partStars': {for (final e in partStars.entries) e.key.name: e.value},
+        if (picked.isNotEmpty) 'picked': picked,
       });
       return null;
     });

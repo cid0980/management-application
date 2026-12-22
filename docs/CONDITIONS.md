@@ -69,19 +69,78 @@ condition changes an old one, change the old one too.
   assistant but it's just should be pure calculations and properly
   builded." Messages are friendly sentences built from the shop's own
   records by fixed rules, with no AI. Names in them can be tapped.
-- **Swipe a row:** right to call, left for WhatsApp. Filters sit in one white
-  rounded box. Every list with a phone number slides this way: repairs,
-  customers, enquiries, phones (the seller), bills, suppliers, outside
-  labour, owed to sellers, due payments (owner, 22 December 2026).
 - **A remembered price is only a start.** A usual price (like what an outside
   person charges for a display change) fills the box, but it can always be
   changed on the job and on the person's card (owner, 22 December 2026).
+- **Swipe a row:** right to call, left for WhatsApp. Every list with a phone
+  number slides this way (owner, 22 December 2026). On Mobiles it is the
+  seller while the phone is here, the buyer once it is sold. On Sales, right
+  prints the bill and left sends it (finished bills only). Use `SwipeCard` or
+  `SwipeToContact`. Filters sit in one white rounded box.
+- **Tapping:** a soft green wave in round corners, never a grey square
+  (`GreenWave`, set once in the theme). The bottom bar has no colour: the icon
+  presses in and springs back.
+- **Lists:** the newest is on top (people who owe or are owed: the most money
+  on top; follow-ups due: the soonest on top). A list comes back where it was
+  left, with its search and its filter. The search box stays put on top.
+- **Opening a page** slides it in from the side, More too.
+- **Due Payments:** the total sits in a black box, its note behind the ?.
+  The person's part of a card (not the bills) slides right to call and left for one WhatsApp reminder that covers
+  all the person's bills and repairs.
+- **Reports:** the charts are on top, drawn as look B, and the talking card is
+  the last one (owner, 2026-12-22). A line for takings, steps for profit,
+  money in above the line and out below it, a ring for how it was paid. Money
+  in is green, money out is black. Every chart keeps its amounts in words.
+  Days still to come are left empty, not drawn as zero.
+- **Rating, part by part** (owner, 2026-12-22): the person who helped, the
+  repair or what was bought, time and price, then everything together. Only
+  the last one is needed; the rest can be skipped. It is sent once, at the
+  end. 4 or 5 stars offer the good answers, 1 to 3 the others; changing the
+  stars from one to the other drops what was tapped.
+- **Who a rating counts for:** the repair's stars go to the technician (or the
+  outside person), the "who helped" stars on a bill to the salesperson.
+  Without that part, the rating for everything counts. On a repair the "who
+  helped" stars count for no one person: a repair does not say who took it in.
+- **Low ratings are never hidden**, and the customer never sees a staff name.
+- **Which bills can be rated:** finished ones, not cancelled and not still
+  waiting on the phone. The usual ready answers are in three places that must
+  match: `rating_parts.dart`, `hosting/rate-core.js`, `firestore.rules`.
+- **Page help:** nothing opens by itself. A page under More has one short
+  line under its name and one question mark; that opens what the page is for
+  and "Start the tour". Other pages: the question mark starts the tour at
+  once (`page_intro.dart`; owner's pick B, 2026-12-22). A new page under More
+  gets its line there, in all three languages.
+- **Pages under More** (Expenses, Suppliers, Outside labour, Owed to sellers,
+  Products, Labels, Customers, Enquiries, Tasks, Ratings): the search box on
+  top, then the page's number in a black box, then white cards with a thin
+  line (`total_box.dart`; owner, 2026-12-22). A search never changes the
+  number in the black box, except on Products, where it counts what is listed.
+- **What slides on them:** Outside labour (call, WhatsApp) and Owed to sellers
+  (call), only the person's part; a label, right to print it again and left to
+  open its record; customers and enquiries as before. The small grey bar shows
+  only on a card that can slide.
+- **Products:** what the stock cost is only for those who may see margins.
+- **Tasks:** one row of filters. Whose tasks is the button in the search box;
+  it opens the names from the bottom.
+- **More:** the search box finds pages and settings. The My day card is on
+  top; its name opens My profile.
+- **Reward wallet** (owner, 2026-12-22): one wallet per person, for repairs
+  and for bills. Paying it needs internet, and the payment and its expense are
+  saved together or not at all. Every page takes its sums from
+  `reward_wallets.dart`. A repair done only by outside labour earns nobody
+  anything. Staff see their own under More, My wallet, with no customer name.
+- **Bottom bar:** Home, Mobiles, Repairs, Sales, and Settings for the owner.
+- **Signing page:** Cancel, undo and Done on top, white paper, nothing at the
+  bottom. No pens, colours or eraser.
 - **The ⓘ help icon:** in Buy phone it is small, at the right end of the name
   line, outside the box. In other forms it stays inside the box until the owner
   says to change it.
 
 ## 5. Forms
 
+- Step 1 of Buy phone and of the repair form asks how the phone is first, then
+  whose it is.
+- A box for a name or a number starts on the number pad, with ABC / 123 in it.
 - Do not ask again for details the customer already has.
 - After "Change", the box is ready to type in.
 - The box being typed in moves to the top, so the keyboard does not cover it.

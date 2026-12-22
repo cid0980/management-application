@@ -1355,23 +1355,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String productSummary(int lines, int units, String cost, String retail) {
-    String _temp0 = intl.Intl.pluralLogic(
-      lines,
-      locale: localeName,
-      other: '$lines products',
-      one: '1 product',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      units,
-      locale: localeName,
-      other: '$units units',
-      one: '1 unit',
-    );
-    return '$_temp0 · $_temp1 · cost ₹$cost · retail ₹$retail';
-  }
-
-  @override
   String get nothingOutstanding => 'Nothing is owed';
 
   @override
@@ -1825,11 +1808,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registryCouldNotLoad => 'The label registry could not be loaded';
 
   @override
-  String nextLabel(String number) {
-    return 'Next label: $number';
-  }
-
-  @override
   String get oneCounterExplainer =>
       'Numbers come off one counter for the whole shop, so two people assigning at the same moment cannot get the same one. Labels start at 26001.';
 
@@ -1863,9 +1841,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Record gone — showing what was printed';
 
   @override
-  String get printThisLabelAgain => 'Print this label again';
-
-  @override
   String get openTheRecord => 'Open the record';
 
   @override
@@ -1897,11 +1872,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String openNothingClosed(String open) {
     return '$open open · nothing closed yet';
-  }
-
-  @override
-  String openWonOfClosed(String open, String won, String closed, String rate) {
-    return '$open open · $won of $closed closed became business ($rate%)';
   }
 
   @override
@@ -2847,6 +2817,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idCardBack => 'ID card — back';
 
   @override
+  String get idCardMore => 'Another photo';
+
+  @override
   String get idCardPhotosTitle => 'ID card photos';
 
   @override
@@ -3222,7 +3195,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingOlder => 'Getting older bills and jobs…';
 
   @override
-  String get readNumbersButton => 'No barcode? Read the numbers';
+  String get readNumbersButton => 'Read numbers';
 
   @override
   String get readingNumbers => 'Reading the numbers…';
@@ -3280,7 +3253,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourNavBody =>
-      'Home, Mobiles, Repairs, Sales and More sit here on every page.';
+      'Home, Mobiles, Repairs and Sales sit here on every page. The owner has Settings too.';
 
   @override
   String get tourStockTitle => 'Phones in stock';
@@ -4173,6 +4146,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String owedByCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers',
+      one: '1 customer',
+    );
+    return 'Owed by $_temp0';
+  }
+
+  @override
+  String waAllDueReminder(
+    String name,
+    String amount,
+    String bills,
+    String jobs,
+    String shop,
+  ) {
+    return 'Hello $name, a gentle reminder that $amount in all is still pending on bill $bills and repair $jobs. - $shop';
+  }
+
+  @override
   String waDueReminder(String name, String amount, String bill, String shop) {
     return 'Hello $name, a gentle reminder that $amount is still pending on bill $bill. - $shop';
   }
@@ -4494,23 +4489,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Off: staff phones hide what the shop paid and what it makes. Admins always see them.';
 
   @override
-  String productSummaryRetail(int lines, int units, String retail) {
-    String _temp0 = intl.Intl.pluralLogic(
-      lines,
-      locale: localeName,
-      other: '$lines products',
-      one: '1 product',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      units,
-      locale: localeName,
-      other: '$units units',
-      one: '1 unit',
-    );
-    return '$_temp0 · $_temp1 · retail ₹$retail';
-  }
-
-  @override
   String soldFor(String price) {
     return 'Sold ₹$price';
   }
@@ -4691,6 +4669,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentlyOpened => 'Recently opened';
+
+  @override
+  String get moreSearchHint => 'Find a page';
 
   @override
   String get searchPages => 'Pages';
@@ -5248,6 +5229,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signatureFullScreen => 'Sign full screen';
+
+  @override
+  String get signaturePageTitle => 'Sign';
+
+  @override
+  String get signatureUndo => 'Undo';
 
   @override
   String get signatureDone => 'Done';
@@ -6950,11 +6937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get owedToSellersNone => 'You owe no seller anything.';
 
   @override
-  String owedToSellersTotal(String total, int n) {
-    return '₹$total still to pay to $n sellers';
-  }
-
-  @override
   String get owedSellerUnnamed => 'Seller';
 
   @override
@@ -7555,11 +7537,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSuppliers => 'Suppliers';
-
-  @override
-  String suppliersOwedTotal(String amount, int count) {
-    return 'You owe suppliers ₹$amount · $count to pay';
-  }
 
   @override
   String get suppliersNothingOwed => 'Nothing owed to suppliers';
@@ -8164,11 +8141,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get outsideLabourPageEmpty =>
       'No repair has outside work yet. When a job sends work outside, pick who did it beside the outside labour amount.';
-
-  @override
-  String outsideLabourOwedTotal(String amount, int count) {
-    return 'You owe ₹$amount for outside work · $count to pay';
-  }
 
   @override
   String get outsideLabourNothingOwed => 'Nothing owed for outside work';
@@ -8812,7 +8784,249 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick what is printed on the small sticker for phones and products (name, price, IMEI, barcode) and where it goes.';
 
   @override
-  String get introGotIt => 'Got it';
+  String get helpStartTour => 'Start the tour';
+
+  @override
+  String get lineCustomers => 'Everyone who bought, sold or repaired here';
+
+  @override
+  String get lineDuePayments => 'Money customers still owe you';
+
+  @override
+  String get lineEnquiries => 'What customers asked for';
+
+  @override
+  String get lineScanner => 'Find a phone, product or repair by its code';
+
+  @override
+  String get lineLabels => 'Price stickers for phones and products';
+
+  @override
+  String get lineExpenses => 'Money going out of the shop';
+
+  @override
+  String get lineSuppliers => 'The shops you buy stock from';
+
+  @override
+  String get lineReports => 'How the shop is doing';
+
+  @override
+  String get lineRatings => 'Stars your customers gave';
+
+  @override
+  String get lineTasksAdmin => 'Jobs you give to staff';
+
+  @override
+  String get lineTasksStaff => 'Jobs the owner gave you';
+
+  @override
+  String get lineImportContacts =>
+      'Bring customers in from this phone\'s contacts';
+
+  @override
+  String get lineProducts => 'Things you sell, and how many are left';
+
+  @override
+  String get lineOutsideLabour =>
+      'People outside the shop who do repairs for you';
+
+  @override
+  String get lineOwedToSellers => 'Money you still owe for phones you bought';
+
+  @override
+  String get lineStaff => 'People who work in the shop';
+
+  @override
+  String get lineAttendance => 'Who came to work, and when';
+
+  @override
+  String get introProducts =>
+      'Things you sell, like cases, chargers and glass. See how many are left and what to order. A sale takes the stock down by itself.';
+
+  @override
+  String get introOutsideLabour =>
+      'People outside the shop who do repairs for you. See what each one did, what you paid and what you still owe them.';
+
+  @override
+  String get introOwedToSellers =>
+      'People who sold a phone to the shop and are not paid in full yet. Tap Pay seller when you give the money.';
+
+  @override
+  String get introStaff =>
+      'People who work in the shop. Add a person, and choose what each one can see and do.';
+
+  @override
+  String get introAttendance =>
+      'Who came to work, and when. Staff punch in when they come and punch out when they leave.';
+
+  @override
+  String get rateSayFriendly => 'Friendly';
+
+  @override
+  String get rateSayExplained => 'Explained well';
+
+  @override
+  String get rateSayQuick => 'Quick to help';
+
+  @override
+  String get rateSayRude => 'Not polite';
+
+  @override
+  String get rateSayUnexplained => 'Did not explain';
+
+  @override
+  String get rateSayWaited => 'Made me wait';
+
+  @override
+  String get rateSayWorks => 'Works perfectly';
+
+  @override
+  String get rateSayNeat => 'Neat work';
+
+  @override
+  String get rateSaySafe => 'Data was safe';
+
+  @override
+  String get rateSayNotfixed => 'Problem not fixed';
+
+  @override
+  String get rateSayNewproblem => 'New problem came';
+
+  @override
+  String get rateSayUntidy => 'Not neat';
+
+  @override
+  String get rateSayQuality => 'Good quality';
+
+  @override
+  String get rateSayWanted => 'Just what I wanted';
+
+  @override
+  String get rateSayChoice => 'Many choices';
+
+  @override
+  String get rateSayNotastold => 'Not as told';
+
+  @override
+  String get rateSayFault => 'Has a problem';
+
+  @override
+  String get rateSayFewchoices => 'Few choices';
+
+  @override
+  String get rateSayOntime => 'Ready on time';
+
+  @override
+  String get rateSayGoodprice => 'Good price';
+
+  @override
+  String get rateSaySlow => 'Took too long';
+
+  @override
+  String get rateSayCostly => 'Price too high';
+
+  @override
+  String get rateSaySurprise => 'Not told about the cost';
+
+  @override
+  String get ratePartWho => 'The person who helped you';
+
+  @override
+  String get ratePartRepair => 'The repair';
+
+  @override
+  String get ratePartSale => 'What you bought';
+
+  @override
+  String get ratePartTime => 'Time and price';
+
+  @override
+  String get rateStepPick => 'Tap the stars';
+
+  @override
+  String get rateLike => 'What did you like?';
+
+  @override
+  String get rateBetter => 'What could be better?';
+
+  @override
+  String get rateWrong => 'What went wrong?';
+
+  @override
+  String get rateMany => 'Pick as many as you want';
+
+  @override
+  String get rateNext => 'Next';
+
+  @override
+  String get rateSkip => 'Skip';
+
+  @override
+  String get rateTitleAny => 'Rate us';
+
+  @override
+  String get ratingsWeakTitle => 'Which part is weak';
+
+  @override
+  String get ratingsNobody => 'Nobody named';
+
+  @override
+  String get ratingsByPerson => 'By person';
+
+  @override
+  String get ratingsSells => 'Sales';
+
+  @override
+  String get ratingsPartWho => 'The person who helped';
+
+  @override
+  String get ratingsPartSale => 'What was bought';
+
+  @override
+  String get setRatingAnswers => 'Ready answers';
+
+  @override
+  String get setRatingAnswersSub => 'What customers can tap when they rate';
+
+  @override
+  String get setRatingAnswersHelp =>
+      'After the stars, the customer can tap one of these. High stars and low stars have their own list. A change is used for the next rating you ask for.';
+
+  @override
+  String get setRatingHigh => '4 or 5 stars';
+
+  @override
+  String get setRatingLow => '1 to 3 stars';
+
+  @override
+  String get setRatingAdd => 'Add an answer';
+
+  @override
+  String get setRatingReset => 'Put back the usual answers';
+
+  @override
+  String get setRatingLong => 'Keep it under 40 letters.';
+
+  @override
+  String get setRatingFull =>
+      'Up to 8 answers in one list. Take one off first.';
+
+  @override
+  String get setRatingHave => 'This answer is already in the list.';
+
+  @override
+  String get setRatingNone =>
+      'No answers here. The customer sees only the stars.';
+
+  @override
+  String ratingBill(String number) {
+    return 'Bill $number';
+  }
+
+  @override
+  String rateStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
 
   @override
   String get introCustomers =>
@@ -10976,7 +11190,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attLatePerMinute => 'Cut by the minute';
 
   @override
-  String get attLateMinuteHelp => 'Each minute late, and each minute left early, comes off the day\'s pay. For 10 to 6 at ₹200 a day, 10 minutes late takes about ₹4. Within the grace time nothing is cut. Hourly pay is not cut: it pays only the hours worked.';
+  String get attLateMinuteHelp =>
+      'Each minute late, and each minute left early, comes off the day\'s pay. For 10 to 6 at ₹200 a day, 10 minutes late takes about ₹4. Within the grace time nothing is cut. Hourly pay is not cut: it pays only the hours worked.';
 
   @override
   String get attMinuteAmountBox => 'Own amount a minute (empty: from the pay)';
@@ -11016,7 +11231,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summaryTapHint => 'Tap a number to see where it comes from.';
 
   @override
-  String get summaryHelp => 'These are the main numbers for the dates picked above. Money in and money out are payments, counted on the day they were paid. Profit is what you earned on what you sold or repaired, after its cost and your expenses. So profit is not money in minus money out. Example: a phone you buy today for ₹15,000 and sell next week for ₹18,000 is ₹15,000 money out today, and ₹3,000 profit next week.';
+  String get summaryHelp =>
+      'These are the main numbers for the dates picked above. Money in and money out are payments, counted on the day they were paid. Profit is what you earned on what you sold or repaired, after its cost and your expenses. So profit is not money in minus money out. Example: a phone you buy today for ₹15,000 and sell next week for ₹18,000 is ₹15,000 money out today, and ₹3,000 profit next week.';
 
   @override
   String get helpTooltip => 'What does this mean?';
@@ -11028,19 +11244,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summaryMoneyIn => 'Money customers paid you';
 
   @override
-  String get summaryMoneyInNote => 'Bills, repairs and phones sold, on the day paid';
+  String get summaryMoneyInNote =>
+      'Bills, repairs and phones sold, on the day paid';
 
   @override
   String get summaryMoneyOut => 'Money you paid out';
 
   @override
-  String get summaryMoneyOutNote => 'Phones bought, suppliers, expenses and refunds';
+  String get summaryMoneyOutNote =>
+      'Phones bought, suppliers, expenses and refunds';
 
   @override
   String get summaryProfit => 'Profit you made';
 
   @override
-  String get summaryProfitNote => 'Sales and repairs, minus their cost and expenses';
+  String get summaryProfitNote =>
+      'Sales and repairs, minus their cost and expenses';
 
   @override
   String get summaryLeft => 'Money left';
@@ -11049,13 +11268,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summaryLeftNote => 'Money in minus money out';
 
   @override
-  String get summaryCustomersOweNote => 'Bills and repairs not paid yet, from any date';
+  String get summaryCustomersOweNote =>
+      'Bills and repairs not paid yet, from any date';
 
   @override
-  String get summarySellersNote => 'Phones you bought and have not fully paid for';
+  String get summarySellersNote =>
+      'Phones you bought and have not fully paid for';
 
   @override
-  String get summarySuppliersNote => 'Stock you bought and have not fully paid for';
+  String get summarySuppliersNote =>
+      'Stock you bought and have not fully paid for';
 
   @override
   String get summaryByHowPaid => 'By how it was paid';
@@ -11067,92 +11289,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get summaryInMinusOut => 'Money in minus money out';
 
   @override
-  String get summaryMoneyInHow => 'Every payment customers made in these dates, counted on the day it was paid: at the counter, a balance paid later, a repair advance or pickup, a phone sold without a bill, and a finance company\'s share of a bill. Example: a ₹10,000 bill paid ₹6,000 today and ₹4,000 next week counts ₹6,000 today and ₹4,000 next week.';
+  String get summaryMoneyInHow =>
+      'Every payment customers made in these dates, counted on the day it was paid: at the counter, a balance paid later, a repair advance or pickup, a phone sold without a bill, and a finance company\'s share of a bill. Example: a ₹10,000 bill paid ₹6,000 today and ₹4,000 next week counts ₹6,000 today and ₹4,000 next week.';
 
   @override
-  String get summaryMoneyOutHow => 'Every payment the shop made in these dates: to sellers of phones you bought, to suppliers, to outside workers, expenses like rent, salary and tea, refunds and change given back. Example: rent ₹8,000 and tea ₹200 make ₹8,200 money out.';
+  String get summaryMoneyOutHow =>
+      'Every payment the shop made in these dates: to sellers of phones you bought, to suppliers, to outside workers, expenses like rent, salary and tea, refunds and change given back. Example: rent ₹8,000 and tea ₹200 make ₹8,200 money out.';
 
   @override
-  String get summaryProfitHow => 'For each repair handed back: the price charged minus parts, raw material and outside work. For each phone sold: the selling price minus everything it cost (buy price, repairs, other costs). For each product sold: its price minus its cost price. Then the expenses are taken off. Example: a phone bought for ₹15,000 with a ₹500 repair, sold for ₹18,000, makes ₹2,500.';
+  String get summaryProfitHow =>
+      'For each repair handed back: the price charged minus parts, raw material and outside work. For each phone sold: the selling price minus everything it cost (buy price, repairs, other costs). For each product sold: its price minus its cost price. Then the expenses are taken off. Example: a phone bought for ₹15,000 with a ₹500 repair, sold for ₹18,000, makes ₹2,500.';
 
   @override
-  String get summaryProfitWhy => 'A phone you buy this month and sell next month is money out this month, but its profit counts only in the month it is sold.';
+  String get summaryProfitWhy =>
+      'A phone you buy this month and sell next month is money out this month, but its profit counts only in the month it is sold.';
 
   @override
   String get summaryEachPhone => 'Each phone sold';
 
   @override
   String summaryPhoneLine(String sold, String cost) {
-    return 'Sold for ${sold}, cost ${cost}';
+    return 'Sold for $sold, cost $cost';
   }
 
   @override
   String get summaryNoPhones => 'No second-hand phone sold in these dates.';
 
   @override
-  String get summaryCustomersOweHow => 'Bills and repairs where the customer has not paid the full amount yet. This is everything owed today, from any date, not only the dates picked. Example: a ₹5,000 repair where the customer paid ₹3,000 leaves ₹2,000 here.';
+  String get summaryCustomersOweHow =>
+      'Bills and repairs where the customer has not paid the full amount yet. This is everything owed today, from any date, not only the dates picked. Example: a ₹5,000 repair where the customer paid ₹3,000 leaves ₹2,000 here.';
 
   @override
-  String get summarySellersHow => 'Phones you bought where you have not paid the seller in full yet. This is everything you owe today, from any date. Example: you bought a phone for ₹25,000 and paid ₹15,000, so ₹10,000 shows here.';
+  String get summarySellersHow =>
+      'Phones you bought where you have not paid the seller in full yet. This is everything you owe today, from any date. Example: you bought a phone for ₹25,000 and paid ₹15,000, so ₹10,000 shows here.';
 
   @override
-  String get summarySuppliersHow => 'Stock you bought from suppliers and have not paid in full yet. This is everything you owe today, from any date.';
+  String get summarySuppliersHow =>
+      'Stock you bought from suppliers and have not paid in full yet. This is everything you owe today, from any date.';
 
   @override
   String get summaryOpenList => 'Open the list';
 
   @override
-  String get moreDetails => 'More details';
+  String get helpProfitCard =>
+      'Profit for these dates, part by part. Each part is what you charged minus what it cost. Expenses are taken off at the end. Example: repairs ₹4,000 + phones ₹2,500 + products ₹1,000 − expenses ₹1,500 = ₹6,000.';
 
   @override
-  String get moreDetailsNote => 'Chart, cash book, what sold, activity and more';
+  String get helpDayByDay =>
+      'How much you took on bills each day (each week for long dates). Tap a column to see that day. The tallest column is your best day.';
 
   @override
-  String get hideDetails => 'Hide details';
+  String get helpCashBook =>
+      'Every payment in and out, by how it was paid and by day. Left over is money in minus money out. The Cash row is your drawer. Example: ₹20,000 in and ₹8,200 out leaves ₹11,800.';
 
   @override
-  String get helpProfitCard => 'Profit for these dates, part by part. Each part is what you charged minus what it cost. Expenses are taken off at the end. Example: repairs ₹4,000 + phones ₹2,500 + products ₹1,000 − expenses ₹1,500 = ₹6,000.';
+  String get helpHowPaid =>
+      'How customers paid for bills and repairs: cash, UPI, card or a finance company. Wallet used and money still owed are shown under it.';
 
   @override
-  String get helpDayByDay => 'How much you took on bills each day (each week for long dates). Tap a column to see that day. The tallest column is your best day.';
+  String get helpActivity =>
+      'How many bills, repairs, phones and new customers there were in these dates. These are counts, not money.';
 
   @override
-  String get helpCashBook => 'Every payment in and out, by how it was paid and by day. Left over is money in minus money out. The Cash row is your drawer. Example: ₹20,000 in and ₹8,200 out leaves ₹11,800.';
+  String get helpWhatSold =>
+      'The items that brought in the most money on bills in these dates, and how many of each were sold.';
 
   @override
-  String get helpHowPaid => 'How customers paid for bills and repairs: cash, UPI, card or a finance company. Wallet used and money still owed are shown under it.';
+  String get helpMoneyOut =>
+      'What the money went on: phones bought, suppliers, outside work, each kind of expense and refunds. Cash left in the drawer is cash in minus cash out, the figure to check at closing.';
 
   @override
-  String get helpActivity => 'How many bills, repairs, phones and new customers there were in these dates. These are counts, not money.';
-
-  @override
-  String get helpWhatSold => 'The items that brought in the most money on bills in these dates, and how many of each were sold.';
-
-  @override
-  String get helpMoneyOut => 'What the money went on: phones bought, suppliers, outside work, each kind of expense and refunds. Cash left in the drawer is cash in minus cash out, the figure to check at closing.';
-
-  @override
-  String get helpNotSettled => 'Money not paid yet, from any date: what customers owe you, what you owe sellers and suppliers, advances you are holding and wallet credit. Costs written with no payment are listed so you can check them.';
-  @override
-  String get rateQuickQuestions => 'A few quick questions. You can skip them.';
-
-  @override
-  String get rateQService => 'Did you like the service?';
-
-  @override
-  String get rateQStaff => 'Did our staff look after you well?';
-
-  @override
-  String get rateQOnTime => 'Was your phone ready on time?';
-
-  @override
-  String get rateQPrice => 'Was the price fair?';
-
-  @override
-  String get rateYes => 'Yes';
-
-  @override
-  String get rateNo => 'No';
+  String get helpNotSettled =>
+      'Money not paid yet, from any date: what customers owe you, what you owe sellers and suppliers, advances you are holding and wallet credit. Costs written with no payment are listed so you can check them.';
 
   @override
   String get rateWhatYouLiked => 'What did you like? Tap any.';
@@ -11222,7 +11430,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rewardUndoBody => 'The payment and its entry in Money out are both removed.';
+  String get rewardUndoBody =>
+      'The payment and its entry in Money out are both removed.';
 
   @override
   String get rewardUndone => 'Payment taken back.';
@@ -11239,50 +11448,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingRewardsTitle => 'Rating rewards';
 
   @override
-  String get ratingRewardsOffHint => 'Give staff money for good ratings: set an amount for each star.';
+  String get ratingRewardsOffHint =>
+      'Give staff money for good ratings: set an amount for each star.';
 
   @override
   String get ratingRewardsSetUp => 'Set up';
 
   @override
-  String get ratingRewardsCardHint => 'Each rating adds the amount for its stars to the staff member of that repair.';
+  String get ratingRewardsCardHint =>
+      'Each rating adds the amount for its stars to the person who did the repair or made the bill. Tap a name to open the wallet.';
 
   @override
   String get ratingRewardsNoneYet => 'No rewards earned yet.';
 
   @override
   String ratingRewardOne(String amount) {
-    return 'This rating earned the technician $amount.';
+    return 'This rating earned $amount.';
   }
-
-  @override
-  String get ratingsDetailsTitle => 'What customers said';
-
-  @override
-  String ratingsYesShare(String pct, String yes, String asked) {
-    return '$pct% said yes ($yes of $asked)';
-  }
-
-  @override
-  String get ratingsWentWrong => 'What went wrong most';
-
-  @override
-  String get ratingsLiked => 'What they liked most';
-
-  @override
-  String get ratingsNoReasonsYet => 'Nothing tapped yet';
 
   @override
   String get setRatingRewardsOff => 'Off: no reward for any rating';
 
   @override
-  String get setRatingRewardsHint => 'Give staff money for good ratings. Each rating adds the amount for its stars to the staff member who did the repair. Leave a box empty or 0 for nothing.';
+  String get setRatingRewardsHint =>
+      'Give staff money for good ratings. Each rating adds the amount for its stars to the person who did the repair or made the bill. Leave a box empty or 0 for nothing.';
 
   @override
-  String get setRatingRewardsExtra => 'A change counts for ratings given after you save. Older ratings keep what they earned. Pay it on the Ratings page or the Staff page: each payment goes into Money out as a staff reward.';
+  String get setRatingRewardsExtra =>
+      'A change counts for ratings given after you save. Older ratings keep what they earned. Pay it on the Ratings page or the Staff page: each payment goes into Money out as a staff reward.';
 
   @override
-  String get setRatingRewardsExample => '5 stars = ₹50, 4 stars = ₹20, 1 to 3 stars = nothing. A 5 star rating for Kumar\'s repair adds ₹50 to what the shop owes Kumar.';
+  String get setRatingRewardsExample =>
+      '5 stars = ₹50, 4 stars = ₹20, 1 to 3 stars = nothing. A 5 star rating for Kumar\'s repair adds ₹50 to what the shop owes Kumar.';
 
   @override
   String get ratingOneStar => '1 star';
@@ -11296,7 +11493,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseKindStaffReward => 'Staff reward';
 
   @override
-  String get expenseLinkedReward => 'This is a staff rating reward. Take it back on the Ratings page or the Staff page.';
+  String get expenseLinkedReward =>
+      'This is a staff rating reward. Take it back on the Ratings page or the Staff page.';
 
   @override
   String staffRewardDue(String amount) {
@@ -11352,7 +11550,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get attDayOpenHint => 'There is no punch out yet, so this day is not paid. Add the punch out to count it.';
+  String get attDayOpenHint =>
+      'There is no punch out yet, so this day is not paid. Add the punch out to count it.';
 
   @override
   String attMonthCutLine(int min, String amount) {
@@ -11387,10 +11586,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pprSharedOnly => 'Only the shared parts can be changed';
 
   @override
-  String get pprListHint => 'Each paper has its own words. Tap one to see it and change them.';
+  String get pprListHint =>
+      'Each paper has its own words. Tap one to see it and change them.';
 
   @override
-  String get pprTapHint => 'Tap a green box to change its words. Nothing is kept until you tap Save.';
+  String get pprTapHint =>
+      'Tap a green box to change its words. Nothing is kept until you tap Save.';
 
   @override
   String get pprFilledIn => 'Filled in when you print';
@@ -11405,7 +11606,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pprSeeRealPrint => 'See the real print';
 
   @override
-  String get pprLeaveBody => 'Your changes to this paper are not saved. Papers still print the old words.';
+  String get pprLeaveBody =>
+      'Your changes to this paper are not saved. Papers still print the old words.';
 
   @override
   String get pprNoWatermark => 'No watermark (tap to add)';
@@ -11435,10 +11637,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pprSaysJobStd => 'Each job sheet prints the standard terms.';
 
   @override
-  String get pprSaysFinalOwn => 'Each repair bill prints your own warranty words.';
+  String get pprSaysFinalOwn =>
+      'Each repair bill prints your own warranty words.';
 
   @override
-  String get pprSaysFinalStd => 'Each repair bill prints the standard warranty words.';
+  String get pprSaysFinalStd =>
+      'Each repair bill prints the standard warranty words.';
 
   @override
   String get pprSaysDeclOwn => 'Sellers sign your own declaration.';
@@ -11450,37 +11654,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pprSaysPayslip => 'Uses your logo, hours and watermark only.';
 
   @override
-  String get pprSavedNote => 'Saved. Every paper you print from now on uses these words.';
+  String get pprSavedNote =>
+      'Saved. Every paper you print from now on uses these words.';
 
   @override
   String talkProfitToday(String amount) {
-    return 'You made ${amount} profit today.';
+    return 'You made $amount profit today.';
   }
 
   @override
   String talkProfitRange(String amount) {
-    return 'You made ${amount} profit in these dates.';
+    return 'You made $amount profit in these dates.';
   }
 
   @override
   String talkLossToday(String amount) {
-    return 'You are at a loss of ${amount} today.';
+    return 'You are at a loss of $amount today.';
   }
 
   @override
   String talkLossRange(String amount) {
-    return 'You are at a loss of ${amount} in these dates.';
+    return 'You are at a loss of $amount in these dates.';
   }
 
   @override
-  String get talkNothingToday => 'Nothing has been sold or handed back today yet.';
+  String get talkNothingToday =>
+      'Nothing has been sold or handed back today yet.';
 
   @override
-  String get talkNothingRange => 'Nothing was sold or handed back in these dates.';
+  String get talkNothingRange =>
+      'Nothing was sold or handed back in these dates.';
 
   @override
   String talkMostlyFrom(String thing) {
-    return 'Most of it came from ${thing}.';
+    return 'Most of it came from $thing.';
   }
 
   @override
@@ -11494,17 +11701,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String talkMoney(String moneyIn, String moneyOut) {
-    return 'Customers paid you ${moneyIn}, and you paid out ${moneyOut}.';
+    return 'Customers paid you $moneyIn, and you paid out $moneyOut.';
   }
 
   @override
   String talkCustomersOwe(String amount) {
-    return 'Customers still owe you ${amount}.';
+    return 'Customers still owe you $amount.';
   }
 
   @override
   String talkSellersOwed(String amount) {
-    return 'You still owe phone sellers ${amount}.';
+    return 'You still owe phone sellers $amount.';
   }
 
   @override
@@ -11585,18 +11792,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Staff punch in here and see today\'s repairs, phones sold and rating. The owner sees who is in. Tap the name to open your profile.';
 
   @override
-  String get faultsFindInList => 'Type to find';
-
-  @override
   String repairsSplitCashError(String amount) {
     return 'How much came in cash? Type more than ₹0 and less than $amount, and the rest goes by UPI.';
   }
 
   @override
   String get repairsSplitUpiRest => 'The rest by UPI';
-
-  @override
-  String get faultsFindInList => 'Type to find';
 
   @override
   String repairsSplitSays(String cash, String upi) {
@@ -11883,4 +12084,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDayToCollect => 'To collect';
+
+  @override
+  String get reportCollected => 'collected';
+
+  @override
+  String get reportStepRepairs => 'Repairs';
+
+  @override
+  String get reportStepPhones => 'Phones';
+
+  @override
+  String get reportStepProducts => 'Products';
+
+  @override
+  String get reportStepExpenses => 'Expenses';
+
+  @override
+  String get reportStepProfit => 'Profit';
+
+  @override
+  String settleToYou(String amount) {
+    return 'Owed to you $amount';
+  }
+
+  @override
+  String settleYouOwe(String amount) {
+    return 'You owe $amount';
+  }
+
+  @override
+  String suppliersOweLabel(int count) {
+    return 'You owe suppliers · $count to pay';
+  }
+
+  @override
+  String outsideOweLabel(int count) {
+    return 'You owe for outside work · $count to pay';
+  }
+
+  @override
+  String sellersOweLabel(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sellers',
+      one: '1 seller',
+    );
+    return 'Still to pay to $_temp0';
+  }
+
+  @override
+  String get nextLabelTitle => 'Next label';
+
+  @override
+  String productsAndUnits(int lines, int units) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines products',
+      one: '1 product',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: '$units units',
+      one: '1 unit',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get retailWord => 'Retail';
+
+  @override
+  String enquiriesWonOfClosed(int won, int closed) {
+    return '$won of $closed closed became business';
+  }
+
+  @override
+  String enquiriesStillOpen(int count) {
+    return '$count open';
+  }
+
+  @override
+  String get labelPrintAgain => 'Print again';
+
+  @override
+  String get labelOpenRecord => 'Open record';
+
+  @override
+  String get walletToPay => 'To pay';
+
+  @override
+  String get walletPaid => 'Paid';
+
+  @override
+  String get walletPayments => 'Payments';
+
+  @override
+  String get walletNoPayments => 'No payments yet.';
+
+  @override
+  String get navMyWallet => 'My wallet';
+
+  @override
+  String get lineMyWallet => 'Money you earned from ratings';
+
+  @override
+  String get introMyWallet =>
+      'When a customer gives good stars for your repair or your bill, you earn the amount the owner has set. Here you see what you earned, what was paid and what is still to collect.';
+
+  @override
+  String get rewardNotUndone => 'Could not take it back. Try again.';
+
+  @override
+  String get rewardWalletEarned => 'Earned';
 }

@@ -250,13 +250,20 @@ void main() {
       ),
     ];
 
-    test('follow-up soonest first, unscheduled last', () {
-      // Not urgent, just not scheduled — letting it sit at the top would
-      // imply otherwise.
-      expect(
-        enquiryRows(all, tab: EnquiryTab.open, now: _now).map((e) => e.id),
-        ['overdue', 'today', 'later', 'unscheduled'],
-      );
+    test('newest first in Open and All, whatever the follow-up', () {
+      final dated = [
+        Enquiry.fromMap('old', {
+          'createdAt': '2026-01-01',
+          'followUpAt': '2026-03-05',
+        }),
+        Enquiry.fromMap('new', {'createdAt': '2026-03-01'}),
+      ];
+      for (final tab in [EnquiryTab.open, EnquiryTab.all]) {
+        expect(enquiryRows(dated, tab: tab, now: _now).map((e) => e.id), [
+          'new',
+          'old',
+        ]);
+      }
     });
 
     test('the won tab reads newest first', () {

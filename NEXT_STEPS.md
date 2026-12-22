@@ -45,9 +45,13 @@ disagree, this file is newer.
 
 ## 1. Ratings: a technician's wallet and a reward the owner sets — DONE (22 Dec 2026)
 
-Built on branch `rating-rewards`, with the detailed rating page the owner
-asked for on 22 Dec. What differs from the old plan, and why:
+Joined on 22 Dec with the part-by-part rating page (that page replaced the
+yes/no questions, which never went live). What differs from the old plan, and
+why:
 
+- The seller of a bill earns too (`salespersonKey`), by the "who helped"
+  stars. Outside labour earns nothing. One helper, `reward_wallets.dart`,
+  gives every page its sums.
 - The technician is still read from the repair (`technicianKey`), not copied
   onto the rating, so old ratings count and the public page carries no staff
   id. A job reassigned after it was rated moves its reward with it.
@@ -57,11 +61,12 @@ asked for on 22 Dec. What differs from the old plan, and why:
 - Earned is worked out from the ratings, never stored; payouts are
   `ratingRewardPayouts` plus a "Staff reward" expense (`link`
   `ratingReward:<id>`, so it goes to `payrollExpenses`, owner only).
-- Staff do not see their own wallet yet (the owner did not ask for it).
-- `firestore.rules` and `hosting/` changed: deploy both to
-  `fm-shop-dev-71842` (`firebase deploy --only firestore:rules,hosting`).
-  Until then the app and the web page still save the stars and comment; the
-  extra answers are dropped.
+- Staff see their own wallet under More (My wallet), with no customer name.
+- Not built: a switch for "ratings given on the shop's own phone earn too".
+  Today they all earn.
+- `firestore.rules` changed (`ratingRewards`, `ratingRewardPayouts`): deploy it
+  to `fm-shop-dev-71842` before the app goes out. Until then the payouts are
+  not protected. The rating page in `hosting/` is live already.
 
 ## 2. The 8 entry forms in the details layout (owner said yes) — look only
 

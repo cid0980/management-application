@@ -5,8 +5,7 @@
 // shop's database through its public REST address, with no key and no
 // sign-in: firestore.rules already let anyone read ONE rating by its
 // unguessable code, and answer it ONCE (stars 1-5, a short comment, the
-// time set by the server, and the optional yes/no answers and reasons from
-// the fixed lists below). Nothing else is reachable this way.
+// time set by the server). Nothing else is reachable this way.
 (function (root) {
   'use strict';
 
@@ -14,30 +13,73 @@
   var API = 'https://firestore.googleapis.com/v1';
   var COMMENT_MAX = 500;
 
-  // The optional questions after the stars (owner, 2026-12-22). The same ids
-  // as lib/domain/ratings/rating.dart and firestore.rules.
-  var QUESTIONS = ['service', 'staff', 'onTime', 'price'];
-  var BAD_REASONS = ['late', 'notFixed', 'rude', 'tooCostly'];
-  var GOOD_REASONS = ['fast', 'friendly', 'goodWork', 'fairPrice'];
+  // The ready answers when the shop has not changed them: part, high or low
+  // stars, then "@" and a name the page translates. The same list as
+  // usualChoices() in firestore.rules and kUsualRatingChoices in the app.
+  var CHOICES = [
+    'who/high/@friendly',
+    'who/high/@explained',
+    'who/high/@quick',
+    'who/low/@rude',
+    'who/low/@unexplained',
+    'who/low/@waited',
+    'repair/high/@works',
+    'repair/high/@neat',
+    'repair/high/@safe',
+    'repair/low/@notfixed',
+    'repair/low/@newproblem',
+    'repair/low/@untidy',
+    'sale/high/@quality',
+    'sale/high/@wanted',
+    'sale/high/@choice',
+    'sale/low/@notastold',
+    'sale/low/@fault',
+    'sale/low/@fewchoices',
+    'time/high/@ontime',
+    'time/high/@goodprice',
+    'time/low/@slow',
+    'time/low/@costly',
+    'time/low/@surprise',
+  ];
 
-  /** "What you liked" for 4 or 5 stars, "what went wrong" for 1 to 3. */
-  function reasonsFor(stars) {
-    return stars >= 4 ? GOOD_REASONS : BAD_REASONS;
+  /** The parts rated one by one, for a repair or a bill. */
+  function partsFor(kind) {
+    return ['who', kind === 'sale' ? 'sale' : 'repair', 'time'];
   }
 
-  /** Only known questions with true or false. */
-  function cleanAnswers(answers) {
-    var out = {};
-    QUESTIONS.forEach(function (q) {
-      if (answers && typeof answers[q] === 'boolean') out[q] = answers[q];
+  /** 4 or 5 stars offer the good answers, 1 to 3 the others. */
+  function levelOf(stars) {
+    return stars >= 4 ? 'high' : 'low';
+  }
+
+  /** The ready answers for one part at these stars. */
+  function choicesFor(choices, part, stars) {
+    var start = part + '/' + levelOf(stars) + '/';
+    return (choices || []).filter(function (c) { return c.indexOf(start) === 0; });
+  }
+
+  /** A ready answer without its part and level: "@slow", or the shop's words. */
+  function wordOf(choice) {
+    return choice.split('/').slice(2).join('/');
+  }
+
+  /** Stars given to a part: what was picked for the other level goes. */
+  function setPart(answer, part, stars) {
+    answer.parts[part] = stars;
+    var keep = part + '/' + levelOf(stars) + '/';
+    answer.picked = answer.picked.filter(function (c) {
+      return c.indexOf(part + '/') !== 0 || c.indexOf(keep) === 0;
     });
-    return out;
+    return answer;
   }
 
-  /** Only the reasons offered for these stars, each once, in list order. */
-  function cleanReasons(reasons, stars) {
-    var picked = reasons || [];
-    return reasonsFor(stars).filter(function (r) { return picked.indexOf(r) >= 0; });
+  /** A part passed over: no stars and nothing picked for it. */
+  function skipPart(answer, part) {
+    delete answer.parts[part];
+    answer.picked = answer.picked.filter(function (c) {
+      return c.indexOf(part + '/') !== 0;
+    });
+    return answer;
   }
 
   function docName(project, token) {
@@ -55,6 +97,7 @@
     if ('stringValue' in v) return v.stringValue;
     if ('integerValue' in v) return Number(v.integerValue);
     if ('doubleValue' in v) return v.doubleValue;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(value);
     return null;
   }
 
@@ -67,6 +110,8 @@
       device: value(f.device) || '',
       orderNumber: value(f.orderNumber) || '',
       firstName: value(f.customerFirstName) || '',
+      kind: value(f.kind) === 'sale' ? 'sale' : 'repair',
+      choices: value(f.choices) || CHOICES,
       answered: typeof stars === 'number' && stars >= 1 && stars <= 5,
     };
   }
@@ -107,30 +152,25 @@
   }
 
   /**
-   * The one write: stars and comment, the time from the server's clock, and
-   * any answers and reasons given (none: the fields are left out).
+   * The one write: stars and comment, the parts and ready answers when there
+   * are any (more: { parts, picked }), the time from the server's clock.
    */
-  function answerBody(project, token, stars, comment, extra) {
+  function answerBody(project, token, stars, comment, more) {
     var fields = {
       stars: { integerValue: String(stars) },
       comment: { stringValue: (comment || '').trim() },
     };
-    var paths = ['stars', 'comment'];
-    var answers = cleanAnswers(extra && extra.answers);
-    var reasons = cleanReasons(extra && extra.reasons, stars);
-    if (Object.keys(answers).length) {
-      var map = {};
-      Object.keys(answers).forEach(function (q) {
-        map[q] = { booleanValue: answers[q] };
-      });
-      fields.answers = { mapValue: { fields: map } };
-      paths.push('answers');
-    }
-    if (reasons.length) {
-      fields.reasons = {
-        arrayValue: { values: reasons.map(function (r) { return { stringValue: r }; }) },
+    var parts = {};
+    Object.keys((more && more.parts) || {}).forEach(function (p) {
+      parts[p] = { integerValue: String(more.parts[p]) };
+    });
+    if (Object.keys(parts).length) fields.partStars = { mapValue: { fields: parts } };
+    if (more && more.picked && more.picked.length) {
+      fields.picked = {
+        arrayValue: {
+          values: more.picked.map(function (c) { return { stringValue: c }; }),
+        },
       };
-      paths.push('reasons');
     }
     return {
       writes: [
@@ -139,7 +179,7 @@
             name: docName(project, token),
             fields: fields,
           },
-          updateMask: { fieldPaths: paths },
+          updateMask: { fieldPaths: Object.keys(fields) },
           updateTransforms: [
             { fieldPath: 'ratedAt', setToServerValue: 'REQUEST_TIME' },
           ],
@@ -149,22 +189,14 @@
     };
   }
 
-  function hasExtra(stars, extra) {
-    return Object.keys(cleanAnswers(extra && extra.answers)).length > 0 ||
-      cleanReasons(extra && extra.reasons, stars).length > 0;
-  }
-
-  /**
-   * 'sent' | 'already' | 'missing' | 'error'. [extra] is optional:
-   * { answers: { service: true, ... }, reasons: ['fast', ...] }.
-   */
-  function sendAnswer(token, stars, comment, o, extra) {
+  /** 'sent' | 'already' | 'missing' | 'error' */
+  function sendAnswer(token, stars, comment, o, more) {
     var c = opts(o);
     return c
       .fetch(c.api + '/projects/' + c.project + '/databases/(default)/documents:commit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(answerBody(c.project, token, stars, comment, extra)),
+        body: JSON.stringify(answerBody(c.project, token, stars, comment, more)),
       })
       .then(function (res) {
         if (res.ok) return 'sent';
@@ -174,11 +206,6 @@
         return fetchRating(token, o).then(function (r) {
           if (r.status === 'missing') return 'missing';
           if (r.status === 'ok' && r.rating.answered) return 'already';
-          // Not answered, and refused with extra answers: a database whose
-          // rules do not know them yet. The stars and comment still go.
-          if (r.status === 'ok' && hasExtra(stars, extra)) {
-            return sendAnswer(token, stars, comment, o, null);
-          }
           return 'error';
         });
       })
@@ -190,12 +217,12 @@
   var api = {
     PROJECT: PROJECT,
     COMMENT_MAX: COMMENT_MAX,
-    QUESTIONS: QUESTIONS,
-    BAD_REASONS: BAD_REASONS,
-    GOOD_REASONS: GOOD_REASONS,
-    reasonsFor: reasonsFor,
-    cleanAnswers: cleanAnswers,
-    cleanReasons: cleanReasons,
+    CHOICES: CHOICES,
+    partsFor: partsFor,
+    choicesFor: choicesFor,
+    wordOf: wordOf,
+    setPart: setPart,
+    skipPart: skipPart,
     tokenFrom: tokenFrom,
     ratingFrom: ratingFrom,
     fetchRating: fetchRating,

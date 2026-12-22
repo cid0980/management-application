@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/widgets/keep_place.dart';
 import '../ui/widgets/rise_in.dart';
 import '../ui/screens/suppliers/supplier_detail_screen.dart';
 import '../ui/screens/suppliers/suppliers_screen.dart';
@@ -45,6 +46,7 @@ import '../ui/shell/app_shell.dart';
 import '../ui/shell/more_screen.dart';
 import '../ui/screens/ratings/rate_screen.dart';
 import '../ui/screens/ratings/ratings_screen.dart';
+import '../ui/screens/ratings/reward_wallet_screen.dart';
 import '../ui/screens/search/search_screen.dart';
 import 'nav.dart';
 import 'auth_state.dart';
@@ -294,6 +296,16 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/admin/ratings',
             pageBuilder: (_, s) => _page(s, const RatingsScreen()),
+            routes: [
+              // One person's reward wallet; the key names who.
+              GoRoute(
+                path: ':who',
+                pageBuilder: (_, s) => _page(
+                  s,
+                  RewardWalletScreen(who: s.pathParameters['who'] ?? ''),
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: '/suppliers',
@@ -342,13 +354,19 @@ GoRouter buildRouter(AuthState auth) {
             pageBuilder: (_, s) =>
                 _page(s, const TaskListScreen(manage: false)),
           ),
+          // A staff member's own reward money. Not under /admin.
+          GoRoute(
+            path: '/my-wallet',
+            pageBuilder: (_, s) => _page(s, const RewardWalletScreen.mine()),
+          ),
           GoRoute(
             path: '/admin/import-contacts',
             pageBuilder: (_, s) => _page(s, const ImportContactsScreen()),
           ),
           GoRoute(
             path: '/admin/settings',
-            pageBuilder: (_, s) => _page(s, const SettingsScreen()),
+            // The owner's fifth tab (2026-12-22).
+            pageBuilder: (_, s) => _tab(s, 4, const SettingsScreen()),
             routes: [
               // One setting per page; see SettingsPage.
               GoRoute(
@@ -391,7 +409,9 @@ GoRouter buildRouter(AuthState auth) {
           ),
           GoRoute(
             path: kMorePath,
-            pageBuilder: (_, s) => _tab(s, 4, const MoreScreen()),
+            // A page of its own: it slides over the one it was opened from
+            // (owner, 2026-12-22).
+            pageBuilder: (_, s) => _page(s, const MoreScreen()),
           ),
           GoRoute(
             path: kProfilePath,
@@ -426,7 +446,7 @@ Page<void> _tab(GoRouterState state, int index, Widget child) {
   return CustomTransitionPage<void>(
     key: state.pageKey,
     // Its rows rise in as it opens (rise_in.dart).
-    child: PageEntrance(child: child),
+    child: PageEntrance(child: _kept(state, child)),
     transitionDuration: const Duration(milliseconds: 300),
     reverseTransitionDuration: const Duration(milliseconds: 260),
     transitionsBuilder: (context, animation, secondary, child) =>
@@ -448,5 +468,12 @@ Page<void> _page(GoRouterState state, Widget child) => MaterialPage<void>(
   },
   restorationId: state.pageKey.value,
   // Its cards and rows rise in as it slides in (rise_in.dart).
-  child: PageEntrance(child: child),
+  child: PageEntrance(child: _kept(state, child)),
 );
+
+/// A list opens where it was left (keep_place.dart). A record, one setting
+/// and More open at their top.
+Widget _kept(GoRouterState state, Widget child) =>
+    state.pathParameters.isNotEmpty || state.uri.path == kMorePath
+    ? child
+    : KeepPlace(name: '${state.uri}', child: child);

@@ -55,8 +55,8 @@ Map<TaskTab, int> taskTabCounts(
 /// The rows for one tab.
 ///
 /// What still has to be done comes first, and within that: overdue, then the
-/// higher priority, then the title — so the top of the list is always the
-/// thing to do next, and two phones show the same order.
+/// higher priority, then the newest (owner, 2026-12-22), then the title — so
+/// two phones show the same order.
 List<ShopTask> taskRows(
   Iterable<ShopTask> tasks, {
   required TaskTab tab,
@@ -78,6 +78,10 @@ List<ShopTask> taskRows(
     if (byState != 0) return byState;
     final byPriority = b.priority.index.compareTo(a.priority.index);
     if (byPriority != 0) return byPriority;
+    final byNewest = (b.createdAt ?? DateTime(0)).compareTo(
+      a.createdAt ?? DateTime(0),
+    );
+    if (byNewest != 0) return byNewest;
     return a.title.toLowerCase().compareTo(b.title.toLowerCase());
   });
   return rows;

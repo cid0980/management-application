@@ -3391,10 +3391,19 @@ void main() {
           _o('d').copyWith(orderNumber: 'SO-20260304-004'),
         ],
       );
-      expect(
-        find.text('You owe ₹650 for outside work · 2 to pay'),
-        findsOneWidget,
-      );
+      void total(String amount, String words) {
+        final box = find.byKey(const Key('outside-total'));
+        expect(
+          find.descendant(of: box, matching: find.text(amount)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: box, matching: find.text(words)),
+          findsOneWidget,
+        );
+      }
+
+      total('₹650', 'You owe for outside work · 2 to pay');
       expect(find.byKey(const Key('outside-person-Raju')), findsOneWidget);
       expect(find.byKey(const Key('outside-person-Mani')), findsOneWidget);
       expect(find.byKey(const Key('outside-job-d')), findsNothing);
@@ -3412,10 +3421,20 @@ void main() {
       expect(store.byId('c')!.outsideLabourOwed, 150);
       expect(store.byId('a')!.payments, isEmpty);
       expect(store.byId('a')!.closed, isFalse);
-      expect(
-        find.text('You owe ₹150 for outside work · 1 to pay'),
-        findsOneWidget,
-      );
+      total('₹150', 'You owe for outside work · 1 to pay');
+
+      // The search box narrows the people, never the total.
+      await tester.enterText(find.byKey(const Key('outside-search')), 'raju');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('outside-person-Raju')), findsOneWidget);
+      expect(find.byKey(const Key('outside-person-Mani')), findsNothing);
+      total('₹150', 'You owe for outside work · 1 to pay');
+      await tester.enterText(find.byKey(const Key('outside-search')), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('outside-no-match')), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('outside-search')), '');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('outside-person-Mani')), findsOneWidget);
     });
 
     testWidgets('nothing sent outside: says so', (tester) async {

@@ -1291,11 +1291,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String productSummary(int lines, int units, String cost, String retail) {
-    return '$lines सामान · $units नग · लागत ₹$cost · बिक्री ₹$retail';
-  }
-
-  @override
   String get nothingOutstanding => 'कुछ बकाया नहीं';
 
   @override
@@ -1728,11 +1723,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get registryCouldNotLoad => 'लेबल रजिस्टर लोड नहीं हो सका';
 
   @override
-  String nextLabel(String number) {
-    return 'अगला लेबल: $number';
-  }
-
-  @override
   String get oneCounterExplainer =>
       'नंबर पूरी दुकान के लिए एक ही काउंटर से आते हैं, इसलिए दो लोग एक साथ देने पर भी एक ही नंबर नहीं मिलेगा। लेबल 26001 से शुरू होते हैं।';
 
@@ -1766,9 +1756,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिकॉर्ड नहीं — जो प्रिंट हुआ वही दिख रहा है';
 
   @override
-  String get printThisLabelAgain => 'यह लेबल फिर प्रिंट करें';
-
-  @override
   String get openTheRecord => 'रिकॉर्ड खोलें';
 
   @override
@@ -1800,11 +1787,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String openNothingClosed(String open) {
     return '$open खुली · अभी कुछ बंद नहीं';
-  }
-
-  @override
-  String openWonOfClosed(String open, String won, String closed, String rate) {
-    return '$open खुली · बंद $closed में से $won बिज़नेस बनी ($rate%)';
   }
 
   @override
@@ -2737,6 +2719,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get idCardBack => 'पहचान पत्र — पीछे';
 
   @override
+  String get idCardMore => 'एक और फ़ोटो';
+
+  @override
   String get idCardPhotosTitle => 'पहचान पत्र की फ़ोटो';
 
   @override
@@ -3110,7 +3095,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loadingOlder => 'पुराने बिल और काम ला रहे हैं…';
 
   @override
-  String get readNumbersButton => 'बारकोड नहीं? नंबर पढ़ें';
+  String get readNumbersButton => 'नंबर पढ़ें';
 
   @override
   String get readingNumbers => 'नंबर पढ़ रहे हैं…';
@@ -3168,7 +3153,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tourNavBody =>
-      'होम, मोबाइल, रिपेयर, बिक्री और और भी — हर पेज पर यहीं हैं।';
+      'होम, मोबाइल, रिपेयर और बिक्री हर पेज पर यहीं रहते हैं। मालिक के लिए सेटिंग्स भी हैं।';
 
   @override
   String get tourStockTitle => 'स्टॉक में फ़ोन';
@@ -4045,6 +4030,22 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String owedByCount(int count) {
+    return '$count ग्राहकों पर बकाया';
+  }
+
+  @override
+  String waAllDueReminder(
+    String name,
+    String amount,
+    String bills,
+    String jobs,
+    String shop,
+  ) {
+    return 'नमस्ते $name, विनम्र याद दिलाना है कि बिल $bills और मरम्मत $jobs पर कुल $amount अभी बाकी है। - $shop';
+  }
+
+  @override
   String waDueReminder(String name, String amount, String bill, String shop) {
     return 'नमस्ते $name, विनम्र याद दिलाना है कि बिल $bill पर $amount अभी बाकी है। - $shop';
   }
@@ -4354,11 +4355,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'बंद: स्टाफ़ के फ़ोन पर दुकान की लागत और मुनाफ़ा छिपा रहता है। एडमिन हमेशा देखते हैं।';
 
   @override
-  String productSummaryRetail(int lines, int units, String retail) {
-    return '$lines उत्पाद · $units यूनिट · बिक्री ₹$retail';
-  }
-
-  @override
   String soldFor(String price) {
     return '₹$price में बिका';
   }
@@ -4526,6 +4522,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get recentlyOpened => 'हाल में खोले गए';
+
+  @override
+  String get moreSearchHint => 'पेज खोजें';
 
   @override
   String get searchPages => 'पेज';
@@ -5058,6 +5057,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get signatureFullScreen => 'पूरी स्क्रीन पर हस्ताक्षर';
+
+  @override
+  String get signaturePageTitle => 'हस्ताक्षर';
+
+  @override
+  String get signatureUndo => 'पिछला हटाएँ';
 
   @override
   String get signatureDone => 'हो गया';
@@ -6738,11 +6743,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get owedToSellersNone => 'आप पर किसी बेचने वाले का कुछ बकाया नहीं है।';
 
   @override
-  String owedToSellersTotal(String total, int n) {
-    return '$n बेचने वालों को ₹$total देना बाकी है';
-  }
-
-  @override
   String get owedSellerUnnamed => 'बेचने वाला';
 
   @override
@@ -7345,11 +7345,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navSuppliers => 'सप्लायर';
 
   @override
-  String suppliersOwedTotal(String amount, int count) {
-    return 'सप्लायरों को ₹$amount देना है · $count';
-  }
-
-  @override
   String get suppliersNothingOwed => 'सप्लायरों का कुछ बकाया नहीं';
 
   @override
@@ -7949,11 +7944,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get outsideLabourPageEmpty =>
       'किसी मरम्मत में अभी तक बाहर का काम नहीं है। जब काम बाहर जाए, तो बाहर के काम की रकम के पास चुनें कि किसने किया।';
-
-  @override
-  String outsideLabourOwedTotal(String amount, int count) {
-    return 'बाहर के काम का ₹$amount देना है · $count';
-  }
 
   @override
   String get outsideLabourNothingOwed => 'बाहर के काम का कुछ बाकी नहीं';
@@ -8591,7 +8581,247 @@ class AppLocalizationsHi extends AppLocalizations {
       'फोन और सामान के छोटे स्टिकर पर क्या छपे (नाम, कीमत, IMEI, बारकोड) और कहाँ, यह चुनें।';
 
   @override
-  String get introGotIt => 'समझ गया';
+  String get helpStartTour => 'टूर शुरू करें';
+
+  @override
+  String get lineCustomers => 'यहाँ खरीदने, बेचने या मरम्मत कराने वाले सभी';
+
+  @override
+  String get lineDuePayments => 'ग्राहकों से मिलने वाला बाकी पैसा';
+
+  @override
+  String get lineEnquiries => 'ग्राहकों ने क्या माँगा';
+
+  @override
+  String get lineScanner => 'कोड से फ़ोन, सामान या मरम्मत खोजें';
+
+  @override
+  String get lineLabels => 'फ़ोन और सामान के दाम वाले स्टिकर';
+
+  @override
+  String get lineExpenses => 'दुकान से जाने वाला पैसा';
+
+  @override
+  String get lineSuppliers => 'जिन दुकानों से आप माल खरीदते हैं';
+
+  @override
+  String get lineReports => 'दुकान कैसी चल रही है';
+
+  @override
+  String get lineRatings => 'ग्राहकों के दिए सितारे';
+
+  @override
+  String get lineTasksAdmin => 'स्टाफ़ को दिए गए काम';
+
+  @override
+  String get lineTasksStaff => 'मालिक के दिए हुए काम';
+
+  @override
+  String get lineImportContacts => 'इस फ़ोन के संपर्कों से ग्राहक जोड़ें';
+
+  @override
+  String get lineProducts => 'जो सामान आप बेचते हैं, और कितना बचा है';
+
+  @override
+  String get lineOutsideLabour => 'बाहर के लोग जो आपके लिए मरम्मत करते हैं';
+
+  @override
+  String get lineOwedToSellers =>
+      'खरीदे हुए फ़ोनों का बाकी पैसा जो आपको देना है';
+
+  @override
+  String get lineStaff => 'दुकान में काम करने वाले लोग';
+
+  @override
+  String get lineAttendance => 'कौन कब काम पर आया';
+
+  @override
+  String get introProducts =>
+      'कवर, चार्जर और ग्लास जैसा सामान जो आप बेचते हैं। देखें कितना बचा है और क्या मँगाना है। बिक्री होने पर स्टॉक अपने आप घटता है।';
+
+  @override
+  String get introOutsideLabour =>
+      'बाहर के लोग जो आपके लिए मरम्मत करते हैं। देखें किसने क्या किया, आपने कितना दिया और कितना बाकी है।';
+
+  @override
+  String get introOwedToSellers =>
+      'जिन्होंने दुकान को फ़ोन बेचा और जिन्हें पूरा पैसा नहीं मिला है। पैसा देते समय भुगतान बटन दबाएँ।';
+
+  @override
+  String get introStaff =>
+      'दुकान में काम करने वाले लोग। नया व्यक्ति जोड़ें और चुनें कि कौन क्या देख और कर सकता है।';
+
+  @override
+  String get introAttendance =>
+      'कौन कब काम पर आया। स्टाफ़ आते समय और जाते समय पंच करते हैं।';
+
+  @override
+  String get rateSayFriendly => 'अच्छा व्यवहार';
+
+  @override
+  String get rateSayExplained => 'ठीक से समझाया';
+
+  @override
+  String get rateSayQuick => 'तुरंत मदद की';
+
+  @override
+  String get rateSayRude => 'ठीक से बात नहीं की';
+
+  @override
+  String get rateSayUnexplained => 'समझाया नहीं';
+
+  @override
+  String get rateSayWaited => 'इंतज़ार कराया';
+
+  @override
+  String get rateSayWorks => 'बढ़िया चल रहा है';
+
+  @override
+  String get rateSayNeat => 'साफ़ काम';
+
+  @override
+  String get rateSaySafe => 'डेटा सुरक्षित रहा';
+
+  @override
+  String get rateSayNotfixed => 'खराबी ठीक नहीं हुई';
+
+  @override
+  String get rateSayNewproblem => 'नई खराबी आ गई';
+
+  @override
+  String get rateSayUntidy => 'काम साफ़ नहीं';
+
+  @override
+  String get rateSayQuality => 'अच्छी क्वालिटी';
+
+  @override
+  String get rateSayWanted => 'जो चाहिए था वही मिला';
+
+  @override
+  String get rateSayChoice => 'बहुत विकल्प';
+
+  @override
+  String get rateSayNotastold => 'जैसा बताया वैसा नहीं';
+
+  @override
+  String get rateSayFault => 'खराबी है';
+
+  @override
+  String get rateSayFewchoices => 'कम विकल्प';
+
+  @override
+  String get rateSayOntime => 'समय पर मिला';
+
+  @override
+  String get rateSayGoodprice => 'अच्छी कीमत';
+
+  @override
+  String get rateSaySlow => 'बहुत समय लगा';
+
+  @override
+  String get rateSayCostly => 'कीमत ज़्यादा';
+
+  @override
+  String get rateSaySurprise => 'खर्च पहले नहीं बताया';
+
+  @override
+  String get ratePartWho => 'जिसने आपकी मदद की';
+
+  @override
+  String get ratePartRepair => 'मरम्मत';
+
+  @override
+  String get ratePartSale => 'जो आपने खरीदा';
+
+  @override
+  String get ratePartTime => 'समय और कीमत';
+
+  @override
+  String get rateStepPick => 'सितारों पर टैप करें';
+
+  @override
+  String get rateLike => 'क्या अच्छा लगा?';
+
+  @override
+  String get rateBetter => 'क्या बेहतर हो सकता है?';
+
+  @override
+  String get rateWrong => 'क्या गलत हुआ?';
+
+  @override
+  String get rateMany => 'जितने चाहें उतने चुनें';
+
+  @override
+  String get rateNext => 'आगे';
+
+  @override
+  String get rateSkip => 'छोड़ें';
+
+  @override
+  String get rateTitleAny => 'हमें रेट करें';
+
+  @override
+  String get ratingsWeakTitle => 'कौन सा हिस्सा कमज़ोर है';
+
+  @override
+  String get ratingsNobody => 'किसी का नाम नहीं';
+
+  @override
+  String get ratingsByPerson => 'व्यक्ति के अनुसार';
+
+  @override
+  String get ratingsSells => 'बिक्री';
+
+  @override
+  String get ratingsPartWho => 'मदद करने वाला';
+
+  @override
+  String get ratingsPartSale => 'खरीदा हुआ सामान';
+
+  @override
+  String get setRatingAnswers => 'तैयार जवाब';
+
+  @override
+  String get setRatingAnswersSub => 'रेटिंग देते समय ग्राहक जो चुन सकते हैं';
+
+  @override
+  String get setRatingAnswersHelp =>
+      'सितारे देने के बाद ग्राहक इनमें से चुन सकता है। ज़्यादा और कम सितारों की अपनी सूची है। बदलाव अगली रेटिंग से लागू होगा।';
+
+  @override
+  String get setRatingHigh => '4 या 5 सितारे';
+
+  @override
+  String get setRatingLow => '1 से 3 सितारे';
+
+  @override
+  String get setRatingAdd => 'जवाब जोड़ें';
+
+  @override
+  String get setRatingReset => 'सामान्य जवाब वापस लाएँ';
+
+  @override
+  String get setRatingLong => '40 अक्षरों से कम रखें।';
+
+  @override
+  String get setRatingFull => 'एक सूची में 8 जवाब तक। पहले एक हटाएँ।';
+
+  @override
+  String get setRatingHave => 'यह जवाब पहले से सूची में है।';
+
+  @override
+  String get setRatingNone =>
+      'यहाँ कोई जवाब नहीं। ग्राहक को सिर्फ़ सितारे दिखेंगे।';
+
+  @override
+  String ratingBill(String number) {
+    return 'बिल $number';
+  }
+
+  @override
+  String rateStepOf(int step, int total) {
+    return 'चरण $step / $total';
+  }
 
   @override
   String get introCustomers =>
@@ -10735,7 +10965,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get attLatePerMinute => 'मिनट के हिसाब से कटौती';
 
   @override
-  String get attLateMinuteHelp => 'देर से आने और जल्दी जाने का हर मिनट उस दिन के वेतन से कटता है। 10 से 6, ₹200 रोज़ पर, 10 मिनट देर से लगभग ₹4 कटते हैं। छूट के समय के अंदर कुछ नहीं कटता। घंटे वाले वेतन से नहीं कटता: उसमें सिर्फ़ काम के घंटों का पैसा मिलता है।';
+  String get attLateMinuteHelp =>
+      'देर से आने और जल्दी जाने का हर मिनट उस दिन के वेतन से कटता है। 10 से 6, ₹200 रोज़ पर, 10 मिनट देर से लगभग ₹4 कटते हैं। छूट के समय के अंदर कुछ नहीं कटता। घंटे वाले वेतन से नहीं कटता: उसमें सिर्फ़ काम के घंटों का पैसा मिलता है।';
 
   @override
   String get attMinuteAmountBox => 'प्रति मिनट अपनी रकम (खाली: वेतन से)';
@@ -10775,7 +11006,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get summaryTapHint => 'कोई भी रकम छूकर देखें कि वह कहाँ से आई।';
 
   @override
-  String get summaryHelp => 'ये ऊपर चुनी तारीखों की मुख्य रकमें हैं। आया पैसा और गया पैसा उसी दिन गिने जाते हैं जिस दिन पैसा दिया गया। मुनाफ़ा वह है जो आपने बेचे या ठीक किए सामान पर उसकी लागत और आपके खर्च घटाकर कमाया। इसलिए मुनाफ़ा, आया पैसा घटा गया पैसा नहीं है। उदाहरण: आज ₹15,000 में खरीदा फ़ोन अगले हफ़्ते ₹18,000 में बिके, तो आज ₹15,000 गया पैसा, और अगले हफ़्ते ₹3,000 मुनाफ़ा।';
+  String get summaryHelp =>
+      'ये ऊपर चुनी तारीखों की मुख्य रकमें हैं। आया पैसा और गया पैसा उसी दिन गिने जाते हैं जिस दिन पैसा दिया गया। मुनाफ़ा वह है जो आपने बेचे या ठीक किए सामान पर उसकी लागत और आपके खर्च घटाकर कमाया। इसलिए मुनाफ़ा, आया पैसा घटा गया पैसा नहीं है। उदाहरण: आज ₹15,000 में खरीदा फ़ोन अगले हफ़्ते ₹18,000 में बिके, तो आज ₹15,000 गया पैसा, और अगले हफ़्ते ₹3,000 मुनाफ़ा।';
 
   @override
   String get helpTooltip => 'इसका मतलब क्या है?';
@@ -10787,7 +11019,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get summaryMoneyIn => 'ग्राहकों से मिला पैसा';
 
   @override
-  String get summaryMoneyInNote => 'बिल, रिपेयर और बिके फ़ोन, जिस दिन पैसा मिला';
+  String get summaryMoneyInNote =>
+      'बिल, रिपेयर और बिके फ़ोन, जिस दिन पैसा मिला';
 
   @override
   String get summaryMoneyOut => 'आपने जो पैसा दिया';
@@ -10808,13 +11041,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get summaryLeftNote => 'आया पैसा घटा गया पैसा';
 
   @override
-  String get summaryCustomersOweNote => 'बिल और रिपेयर जिनका पैसा अभी बाकी है, किसी भी तारीख के';
+  String get summaryCustomersOweNote =>
+      'बिल और रिपेयर जिनका पैसा अभी बाकी है, किसी भी तारीख के';
 
   @override
   String get summarySellersNote => 'खरीदे फ़ोन जिनका पूरा पैसा अभी नहीं दिया';
 
   @override
-  String get summarySuppliersNote => 'खरीदा सामान जिसका पूरा पैसा अभी नहीं दिया';
+  String get summarySuppliersNote =>
+      'खरीदा सामान जिसका पूरा पैसा अभी नहीं दिया';
 
   @override
   String get summaryByHowPaid => 'किस तरह दिया गया';
@@ -10826,92 +11061,78 @@ class AppLocalizationsHi extends AppLocalizations {
   String get summaryInMinusOut => 'आया पैसा घटा गया पैसा';
 
   @override
-  String get summaryMoneyInHow => 'इन तारीखों में ग्राहकों का हर भुगतान, उसी दिन गिना जाता है जिस दिन दिया गया: काउंटर पर, बाद में दिया बकाया, रिपेयर का एडवांस या लेते समय, बिना बिल बिका फ़ोन, और फ़ाइनेंस कंपनी का हिस्सा। उदाहरण: ₹10,000 के बिल पर आज ₹6,000 और अगले हफ़्ते ₹4,000 मिले, तो आज ₹6,000 और अगले हफ़्ते ₹4,000 गिने जाएँगे।';
+  String get summaryMoneyInHow =>
+      'इन तारीखों में ग्राहकों का हर भुगतान, उसी दिन गिना जाता है जिस दिन दिया गया: काउंटर पर, बाद में दिया बकाया, रिपेयर का एडवांस या लेते समय, बिना बिल बिका फ़ोन, और फ़ाइनेंस कंपनी का हिस्सा। उदाहरण: ₹10,000 के बिल पर आज ₹6,000 और अगले हफ़्ते ₹4,000 मिले, तो आज ₹6,000 और अगले हफ़्ते ₹4,000 गिने जाएँगे।';
 
   @override
-  String get summaryMoneyOutHow => 'इन तारीखों में दुकान का हर भुगतान: खरीदे फ़ोन बेचने वालों को, सप्लायर को, बाहर के कारीगरों को, किराया, तनख़्वाह और चाय जैसे खर्च, वापसी और लौटाए छुट्टे। उदाहरण: किराया ₹8,000 और चाय ₹200 हुए तो ₹8,200 गया पैसा।';
+  String get summaryMoneyOutHow =>
+      'इन तारीखों में दुकान का हर भुगतान: खरीदे फ़ोन बेचने वालों को, सप्लायर को, बाहर के कारीगरों को, किराया, तनख़्वाह और चाय जैसे खर्च, वापसी और लौटाए छुट्टे। उदाहरण: किराया ₹8,000 और चाय ₹200 हुए तो ₹8,200 गया पैसा।';
 
   @override
-  String get summaryProfitHow => 'लौटाए हर रिपेयर पर: लिया गया दाम घटा पार्ट्स, कच्चा माल और बाहर का काम। बिके हर फ़ोन पर: बेचने का दाम घटा उसकी पूरी लागत (खरीद दाम, रिपेयर, दूसरे खर्च)। बिके हर सामान पर: दाम घटा लागत। फिर खर्च घटाए जाते हैं। उदाहरण: ₹15,000 में खरीदा, ₹500 का रिपेयर, ₹18,000 में बिका फ़ोन ₹2,500 मुनाफ़ा देता है।';
+  String get summaryProfitHow =>
+      'लौटाए हर रिपेयर पर: लिया गया दाम घटा पार्ट्स, कच्चा माल और बाहर का काम। बिके हर फ़ोन पर: बेचने का दाम घटा उसकी पूरी लागत (खरीद दाम, रिपेयर, दूसरे खर्च)। बिके हर सामान पर: दाम घटा लागत। फिर खर्च घटाए जाते हैं। उदाहरण: ₹15,000 में खरीदा, ₹500 का रिपेयर, ₹18,000 में बिका फ़ोन ₹2,500 मुनाफ़ा देता है।';
 
   @override
-  String get summaryProfitWhy => 'इस महीने खरीदा और अगले महीने बिका फ़ोन इस महीने गया पैसा है, पर उसका मुनाफ़ा बिकने वाले महीने में ही गिना जाता है।';
+  String get summaryProfitWhy =>
+      'इस महीने खरीदा और अगले महीने बिका फ़ोन इस महीने गया पैसा है, पर उसका मुनाफ़ा बिकने वाले महीने में ही गिना जाता है।';
 
   @override
   String get summaryEachPhone => 'बिका हर फ़ोन';
 
   @override
   String summaryPhoneLine(String sold, String cost) {
-    return '${sold} में बिका, लागत ${cost}';
+    return '$sold में बिका, लागत $cost';
   }
 
   @override
   String get summaryNoPhones => 'इन तारीखों में कोई पुराना फ़ोन नहीं बिका।';
 
   @override
-  String get summaryCustomersOweHow => 'बिल और रिपेयर जिनका पूरा पैसा ग्राहक ने अभी नहीं दिया। यह आज तक का पूरा बकाया है, किसी भी तारीख का, सिर्फ़ चुनी तारीखों का नहीं। उदाहरण: ₹5,000 के रिपेयर पर ग्राहक ने ₹3,000 दिए, तो ₹2,000 यहाँ दिखेगा।';
+  String get summaryCustomersOweHow =>
+      'बिल और रिपेयर जिनका पूरा पैसा ग्राहक ने अभी नहीं दिया। यह आज तक का पूरा बकाया है, किसी भी तारीख का, सिर्फ़ चुनी तारीखों का नहीं। उदाहरण: ₹5,000 के रिपेयर पर ग्राहक ने ₹3,000 दिए, तो ₹2,000 यहाँ दिखेगा।';
 
   @override
-  String get summarySellersHow => 'खरीदे फ़ोन जिनके बेचने वाले को पूरा पैसा अभी नहीं दिया। यह आज तक का पूरा देना है, किसी भी तारीख का। उदाहरण: ₹25,000 का फ़ोन खरीदा और ₹15,000 दिए, तो ₹10,000 यहाँ दिखेगा।';
+  String get summarySellersHow =>
+      'खरीदे फ़ोन जिनके बेचने वाले को पूरा पैसा अभी नहीं दिया। यह आज तक का पूरा देना है, किसी भी तारीख का। उदाहरण: ₹25,000 का फ़ोन खरीदा और ₹15,000 दिए, तो ₹10,000 यहाँ दिखेगा।';
 
   @override
-  String get summarySuppliersHow => 'सप्लायर से खरीदा सामान जिसका पूरा पैसा अभी नहीं दिया। यह आज तक का पूरा देना है, किसी भी तारीख का।';
+  String get summarySuppliersHow =>
+      'सप्लायर से खरीदा सामान जिसका पूरा पैसा अभी नहीं दिया। यह आज तक का पूरा देना है, किसी भी तारीख का।';
 
   @override
   String get summaryOpenList => 'सूची खोलें';
 
   @override
-  String get moreDetails => 'और जानकारी';
+  String get helpProfitCard =>
+      'इन तारीखों का मुनाफ़ा, हिस्सा-हिस्सा। हर हिस्सा: जो लिया घटा उसकी लागत। आख़िर में खर्च घटाए जाते हैं। उदाहरण: रिपेयर ₹4,000 + फ़ोन ₹2,500 + सामान ₹1,000 − खर्च ₹1,500 = ₹6,000।';
 
   @override
-  String get moreDetailsNote => 'चार्ट, आया-गया पैसा, क्या बिका, गतिविधि और भी';
+  String get helpDayByDay =>
+      'हर दिन (लंबी तारीखों में हर हफ़्ते) बिलों से कितना आया। किसी खंभे को छूकर वह दिन देखें। सबसे ऊँचा खंभा आपका सबसे अच्छा दिन है।';
 
   @override
-  String get hideDetails => 'जानकारी छिपाएँ';
+  String get helpCashBook =>
+      'आया और गया हर पैसा, किस तरह और किस दिन। बचा = आया पैसा घटा गया पैसा। Cash वाली पंक्ति आपका गल्ला है। उदाहरण: ₹20,000 आए और ₹8,200 गए तो ₹11,800 बचे।';
 
   @override
-  String get helpProfitCard => 'इन तारीखों का मुनाफ़ा, हिस्सा-हिस्सा। हर हिस्सा: जो लिया घटा उसकी लागत। आख़िर में खर्च घटाए जाते हैं। उदाहरण: रिपेयर ₹4,000 + फ़ोन ₹2,500 + सामान ₹1,000 − खर्च ₹1,500 = ₹6,000।';
+  String get helpHowPaid =>
+      'ग्राहकों ने बिल और रिपेयर का पैसा कैसे दिया: नकद, UPI, कार्ड या फ़ाइनेंस। इस्तेमाल हुआ वॉलेट और बाकी पैसा नीचे दिखता है।';
 
   @override
-  String get helpDayByDay => 'हर दिन (लंबी तारीखों में हर हफ़्ते) बिलों से कितना आया। किसी खंभे को छूकर वह दिन देखें। सबसे ऊँचा खंभा आपका सबसे अच्छा दिन है।';
+  String get helpActivity =>
+      'इन तारीखों में कितने बिल, रिपेयर, फ़ोन और नए ग्राहक हुए। ये गिनती है, पैसा नहीं।';
 
   @override
-  String get helpCashBook => 'आया और गया हर पैसा, किस तरह और किस दिन। बचा = आया पैसा घटा गया पैसा। Cash वाली पंक्ति आपका गल्ला है। उदाहरण: ₹20,000 आए और ₹8,200 गए तो ₹11,800 बचे।';
+  String get helpWhatSold =>
+      'इन तारीखों में बिलों पर सबसे ज़्यादा पैसा लाने वाला सामान, और हर एक कितना बिका।';
 
   @override
-  String get helpHowPaid => 'ग्राहकों ने बिल और रिपेयर का पैसा कैसे दिया: नकद, UPI, कार्ड या फ़ाइनेंस। इस्तेमाल हुआ वॉलेट और बाकी पैसा नीचे दिखता है।';
+  String get helpMoneyOut =>
+      'पैसा कहाँ गया: खरीदे फ़ोन, सप्लायर, बाहर का काम, हर तरह का खर्च और वापसी। गल्ले में बची नकदी = आई नकदी घटा गई नकदी, दुकान बंद करते समय यही मिलाएँ।';
 
   @override
-  String get helpActivity => 'इन तारीखों में कितने बिल, रिपेयर, फ़ोन और नए ग्राहक हुए। ये गिनती है, पैसा नहीं।';
-
-  @override
-  String get helpWhatSold => 'इन तारीखों में बिलों पर सबसे ज़्यादा पैसा लाने वाला सामान, और हर एक कितना बिका।';
-
-  @override
-  String get helpMoneyOut => 'पैसा कहाँ गया: खरीदे फ़ोन, सप्लायर, बाहर का काम, हर तरह का खर्च और वापसी। गल्ले में बची नकदी = आई नकदी घटा गई नकदी, दुकान बंद करते समय यही मिलाएँ।';
-
-  @override
-  String get helpNotSettled => 'अभी बाकी पैसा, किसी भी तारीख का: ग्राहकों से लेना, बेचने वालों और सप्लायर को देना, आपके पास रखे एडवांस और वॉलेट क्रेडिट। जिन खर्चों के भुगतान का रिकॉर्ड नहीं है, वे जाँचने के लिए दिखाए गए हैं।';
-  @override
-  String get rateQuickQuestions => 'कुछ छोटे सवाल। चाहें तो छोड़ सकते हैं।';
-
-  @override
-  String get rateQService => 'क्या आपको हमारी सेवा पसंद आई?';
-
-  @override
-  String get rateQStaff => 'क्या हमारे स्टाफ़ ने आपका अच्छे से ध्यान रखा?';
-
-  @override
-  String get rateQOnTime => 'क्या आपका फ़ोन समय पर तैयार हुआ?';
-
-  @override
-  String get rateQPrice => 'क्या दाम ठीक था?';
-
-  @override
-  String get rateYes => 'हाँ';
-
-  @override
-  String get rateNo => 'नहीं';
+  String get helpNotSettled =>
+      'अभी बाकी पैसा, किसी भी तारीख का: ग्राहकों से लेना, बेचने वालों और सप्लायर को देना, आपके पास रखे एडवांस और वॉलेट क्रेडिट। जिन खर्चों के भुगतान का रिकॉर्ड नहीं है, वे जाँचने के लिए दिखाए गए हैं।';
 
   @override
   String get rateWhatYouLiked => 'क्या अच्छा लगा? जो सही हो उस पर टैप करें।';
@@ -10981,7 +11202,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get rewardUndoBody => 'यह भुगतान और खर्च में उसकी एंट्री, दोनों हट जाएँगे।';
+  String get rewardUndoBody =>
+      'यह भुगतान और खर्च में उसकी एंट्री, दोनों हट जाएँगे।';
 
   @override
   String get rewardUndone => 'भुगतान वापस ले लिया गया।';
@@ -10998,50 +11220,38 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ratingRewardsTitle => 'रेटिंग इनाम';
 
   @override
-  String get ratingRewardsOffHint => 'अच्छी रेटिंग पर स्टाफ़ को पैसे दें: हर स्टार के लिए रकम तय करें।';
+  String get ratingRewardsOffHint =>
+      'अच्छी रेटिंग पर स्टाफ़ को पैसे दें: हर स्टार के लिए रकम तय करें।';
 
   @override
   String get ratingRewardsSetUp => 'सेट करें';
 
   @override
-  String get ratingRewardsCardHint => 'हर रेटिंग, अपने स्टार की रकम उस मरम्मत वाले स्टाफ़ के खाते में जोड़ती है।';
+  String get ratingRewardsCardHint =>
+      'हर रेटिंग अपने स्टार की रकम उस व्यक्ति को जोड़ती है जिसने रिपेयर की या बिल बनाया। वॉलेट खोलने के लिए नाम पर टैप करें।';
 
   @override
   String get ratingRewardsNoneYet => 'अभी तक कोई इनाम नहीं कमाया गया।';
 
   @override
   String ratingRewardOne(String amount) {
-    return 'इस रेटिंग से मरम्मत करने वाले को $amount मिले।';
+    return 'इस रेटिंग से $amount मिले।';
   }
-
-  @override
-  String get ratingsDetailsTitle => 'ग्राहकों ने क्या कहा';
-
-  @override
-  String ratingsYesShare(String pct, String yes, String asked) {
-    return '$pct% ने हाँ कहा ($asked में से $yes)';
-  }
-
-  @override
-  String get ratingsWentWrong => 'सबसे ज़्यादा क्या गलत हुआ';
-
-  @override
-  String get ratingsLiked => 'सबसे ज़्यादा क्या पसंद आया';
-
-  @override
-  String get ratingsNoReasonsYet => 'अभी कुछ नहीं चुना गया';
 
   @override
   String get setRatingRewardsOff => 'बंद: किसी रेटिंग पर इनाम नहीं';
 
   @override
-  String get setRatingRewardsHint => 'अच्छी रेटिंग पर स्टाफ़ को पैसे दें। हर रेटिंग, अपने स्टार की रकम मरम्मत करने वाले स्टाफ़ के खाते में जोड़ती है। कुछ न देना हो तो बॉक्स खाली या 0 छोड़ें।';
+  String get setRatingRewardsHint =>
+      'अच्छी रेटिंग पर स्टाफ को पैसे दें। हर रेटिंग अपने स्टार की रकम उस व्यक्ति को जोड़ती है जिसने रिपेयर की या बिल बनाया। कुछ न देना हो तो खाना खाली या 0 रखें।';
 
   @override
-  String get setRatingRewardsExtra => 'बदलाव, सेव करने के बाद मिली रेटिंग पर लागू होता है। पुरानी रेटिंग का कमाया वैसा ही रहता है। रेटिंग पेज या स्टाफ़ पेज पर भुगतान करें: हर भुगतान खर्च में स्टाफ़ इनाम के रूप में जाता है।';
+  String get setRatingRewardsExtra =>
+      'बदलाव, सेव करने के बाद मिली रेटिंग पर लागू होता है। पुरानी रेटिंग का कमाया वैसा ही रहता है। रेटिंग पेज या स्टाफ़ पेज पर भुगतान करें: हर भुगतान खर्च में स्टाफ़ इनाम के रूप में जाता है।';
 
   @override
-  String get setRatingRewardsExample => '5 स्टार = ₹50, 4 स्टार = ₹20, 1 से 3 स्टार = कुछ नहीं। कुमार की मरम्मत पर 5 स्टार मिले तो दुकान को कुमार को ₹50 और देने हैं।';
+  String get setRatingRewardsExample =>
+      '5 स्टार = ₹50, 4 स्टार = ₹20, 1 से 3 स्टार = कुछ नहीं। कुमार की मरम्मत पर 5 स्टार मिले तो दुकान को कुमार को ₹50 और देने हैं।';
 
   @override
   String get ratingOneStar => '1 स्टार';
@@ -11055,7 +11265,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get expenseKindStaffReward => 'स्टाफ़ इनाम';
 
   @override
-  String get expenseLinkedReward => 'यह स्टाफ़ का रेटिंग इनाम है। इसे रेटिंग पेज या स्टाफ़ पेज पर वापस लें।';
+  String get expenseLinkedReward =>
+      'यह स्टाफ़ का रेटिंग इनाम है। इसे रेटिंग पेज या स्टाफ़ पेज पर वापस लें।';
 
   @override
   String staffRewardDue(String amount) {
@@ -11111,7 +11322,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get attDayOpenHint => 'अभी आउट पंच नहीं है, इसलिए इस दिन का वेतन नहीं गिना जाता। गिनने के लिए आउट पंच जोड़ें।';
+  String get attDayOpenHint =>
+      'अभी आउट पंच नहीं है, इसलिए इस दिन का वेतन नहीं गिना जाता। गिनने के लिए आउट पंच जोड़ें।';
 
   @override
   String attMonthCutLine(int min, String amount) {
@@ -11146,10 +11358,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pprSharedOnly => 'सिर्फ़ साझा हिस्से बदले जा सकते हैं';
 
   @override
-  String get pprListHint => 'हर पेपर के अपने शब्द हैं। देखने और बदलने के लिए एक पर टैप करें।';
+  String get pprListHint =>
+      'हर पेपर के अपने शब्द हैं। देखने और बदलने के लिए एक पर टैप करें।';
 
   @override
-  String get pprTapHint => 'शब्द बदलने के लिए हरे बॉक्स पर टैप करें। सेव दबाने तक कुछ नहीं रखा जाता।';
+  String get pprTapHint =>
+      'शब्द बदलने के लिए हरे बॉक्स पर टैप करें। सेव दबाने तक कुछ नहीं रखा जाता।';
 
   @override
   String get pprFilledIn => 'प्रिंट करते समय भरा जाता है';
@@ -11164,7 +11378,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pprSeeRealPrint => 'असली प्रिंट देखें';
 
   @override
-  String get pprLeaveBody => 'इस पेपर के बदलाव सेव नहीं हुए। पुराने शब्द ही प्रिंट होंगे।';
+  String get pprLeaveBody =>
+      'इस पेपर के बदलाव सेव नहीं हुए। पुराने शब्द ही प्रिंट होंगे।';
 
   @override
   String get pprNoWatermark => 'कोई वॉटरमार्क नहीं (जोड़ने के लिए टैप करें)';
@@ -11173,13 +11388,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pprAddHours => 'दुकान का समय जोड़ने के लिए टैप करें';
 
   @override
-  String get pprNothingPrinted => 'यहाँ कुछ प्रिंट नहीं होगा (जोड़ने के लिए टैप करें)';
+  String get pprNothingPrinted =>
+      'यहाँ कुछ प्रिंट नहीं होगा (जोड़ने के लिए टैप करें)';
 
   @override
   String get pprSaysShared => 'आपका लोगो हर पेपर पर है।';
 
   @override
-  String get pprSaysNoLogo => 'अभी कोई लोगो नहीं है। जोड़ने के लिए यहाँ टैप करें।';
+  String get pprSaysNoLogo =>
+      'अभी कोई लोगो नहीं है। जोड़ने के लिए यहाँ टैप करें।';
 
   @override
   String get pprSaysBillOwn => 'हर बिल पर आपके अपने शब्द छपते हैं।';
@@ -11194,7 +11411,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pprSaysJobStd => 'हर जॉब शीट पर मानक शर्तें छपती हैं।';
 
   @override
-  String get pprSaysFinalOwn => 'हर रिपेयर बिल पर आपके अपने वारंटी शब्द छपते हैं।';
+  String get pprSaysFinalOwn =>
+      'हर रिपेयर बिल पर आपके अपने वारंटी शब्द छपते हैं।';
 
   @override
   String get pprSaysFinalStd => 'हर रिपेयर बिल पर मानक वारंटी शब्द छपते हैं।';
@@ -11206,40 +11424,43 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pprSaysDeclStd => 'बेचने वाले मानक घोषणा पर साइन करते हैं।';
 
   @override
-  String get pprSaysPayslip => 'सिर्फ़ आपका लोगो, समय और वॉटरमार्क इस्तेमाल होता है।';
+  String get pprSaysPayslip =>
+      'सिर्फ़ आपका लोगो, समय और वॉटरमार्क इस्तेमाल होता है।';
 
   @override
-  String get pprSavedNote => 'सेव हो गया। अब से छपने वाले हर पेपर पर यही शब्द होंगे।';
+  String get pprSavedNote =>
+      'सेव हो गया। अब से छपने वाले हर पेपर पर यही शब्द होंगे।';
 
   @override
   String talkProfitToday(String amount) {
-    return 'आज आपने ${amount} मुनाफ़ा कमाया।';
+    return 'आज आपने $amount मुनाफ़ा कमाया।';
   }
 
   @override
   String talkProfitRange(String amount) {
-    return 'इन तारीखों में आपने ${amount} मुनाफ़ा कमाया।';
+    return 'इन तारीखों में आपने $amount मुनाफ़ा कमाया।';
   }
 
   @override
   String talkLossToday(String amount) {
-    return 'आज आपको ${amount} का घाटा है।';
+    return 'आज आपको $amount का घाटा है।';
   }
 
   @override
   String talkLossRange(String amount) {
-    return 'इन तारीखों में आपको ${amount} का घाटा है।';
+    return 'इन तारीखों में आपको $amount का घाटा है।';
   }
 
   @override
   String get talkNothingToday => 'आज अभी तक कुछ बिका नहीं, न कोई रिपेयर लौटा।';
 
   @override
-  String get talkNothingRange => 'इन तारीखों में कुछ बिका नहीं, न कोई रिपेयर लौटा।';
+  String get talkNothingRange =>
+      'इन तारीखों में कुछ बिका नहीं, न कोई रिपेयर लौटा।';
 
   @override
   String talkMostlyFrom(String thing) {
-    return 'इसका ज़्यादातर हिस्सा ${thing} से आया।';
+    return 'इसका ज़्यादातर हिस्सा $thing से आया।';
   }
 
   @override
@@ -11253,17 +11474,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String talkMoney(String moneyIn, String moneyOut) {
-    return 'ग्राहकों ने आपको ${moneyIn} दिए, और आपने ${moneyOut} दिए।';
+    return 'ग्राहकों ने आपको $moneyIn दिए, और आपने $moneyOut दिए।';
   }
 
   @override
   String talkCustomersOwe(String amount) {
-    return 'ग्राहकों से अभी ${amount} लेना बाकी है।';
+    return 'ग्राहकों से अभी $amount लेना बाकी है।';
   }
 
   @override
   String talkSellersOwed(String amount) {
-    return 'फ़ोन बेचने वालों को अभी ${amount} देना बाकी है।';
+    return 'फ़ोन बेचने वालों को अभी $amount देना बाकी है।';
   }
 
   @override
@@ -11344,18 +11565,12 @@ class AppLocalizationsHi extends AppLocalizations {
       'स्टाफ़ यहाँ पंच करता है और आज की रिपेयर, बिके फ़ोन और रेटिंग देखता है। मालिक देखता है कि कौन अंदर है। अपनी प्रोफ़ाइल खोलने के लिए नाम पर टैप करें।';
 
   @override
-  String get faultsFindInList => 'खोजने के लिए लिखें';
-
-  @override
   String repairsSplitCashError(String amount) {
     return 'नकद कितना आया? ₹0 से ज़्यादा और $amount से कम लिखें, बाकी UPI से।';
   }
 
   @override
   String get repairsSplitUpiRest => 'बाकी UPI से';
-
-  @override
-  String get faultsFindInList => 'खोजने के लिए लिखें';
 
   @override
   String repairsSplitSays(String cash, String upi) {
@@ -11642,4 +11857,102 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get myDayToCollect => 'लेना बाकी';
+
+  @override
+  String get reportCollected => 'वसूल हुआ';
+
+  @override
+  String get reportStepRepairs => 'रिपेयर';
+
+  @override
+  String get reportStepPhones => 'फ़ोन';
+
+  @override
+  String get reportStepProducts => 'सामान';
+
+  @override
+  String get reportStepExpenses => 'खर्च';
+
+  @override
+  String get reportStepProfit => 'मुनाफ़ा';
+
+  @override
+  String settleToYou(String amount) {
+    return 'आपको मिलने हैं $amount';
+  }
+
+  @override
+  String settleYouOwe(String amount) {
+    return 'आपको देने हैं $amount';
+  }
+
+  @override
+  String suppliersOweLabel(int count) {
+    return 'सप्लायरों को देना है · $count';
+  }
+
+  @override
+  String outsideOweLabel(int count) {
+    return 'बाहर के काम का देना है · $count';
+  }
+
+  @override
+  String sellersOweLabel(int n) {
+    return '$n बेचने वालों को देना बाकी है';
+  }
+
+  @override
+  String get nextLabelTitle => 'अगला लेबल';
+
+  @override
+  String productsAndUnits(int lines, int units) {
+    return '$lines सामान · $units नग';
+  }
+
+  @override
+  String get retailWord => 'बिक्री';
+
+  @override
+  String enquiriesWonOfClosed(int won, int closed) {
+    return 'बंद $closed में से $won बिज़नेस बनी';
+  }
+
+  @override
+  String enquiriesStillOpen(int count) {
+    return '$count खुली';
+  }
+
+  @override
+  String get labelPrintAgain => 'फिर प्रिंट करें';
+
+  @override
+  String get labelOpenRecord => 'रिकॉर्ड खोलें';
+
+  @override
+  String get walletToPay => 'देना है';
+
+  @override
+  String get walletPaid => 'दिया';
+
+  @override
+  String get walletPayments => 'भुगतान';
+
+  @override
+  String get walletNoPayments => 'अभी कोई भुगतान नहीं।';
+
+  @override
+  String get navMyWallet => 'मेरा वॉलेट';
+
+  @override
+  String get lineMyWallet => 'रेटिंग से आपकी कमाई';
+
+  @override
+  String get introMyWallet =>
+      'जब ग्राहक आपकी रिपेयर या आपके बिल को अच्छे स्टार देता है, तो मालिक की तय की हुई रकम आपको मिलती है। यहाँ दिखता है कि कितना कमाया, कितना मिला और कितना लेना बाकी है।';
+
+  @override
+  String get rewardNotUndone => 'वापस नहीं लिया जा सका। फिर कोशिश करें।';
+
+  @override
+  String get rewardWalletEarned => 'कमाया';
 }

@@ -16,7 +16,11 @@ import '../theme/app_theme.dart';
 import '../../app/auth_state.dart';
 import '../../app/nav.dart';
 import '../../l10n/l10n.dart';
+import '../../domain/common/search.dart';
 import '../tour/app_tour.dart';
+import '../screens/ratings/reward_wallets.dart';
+import '../screens/search/page_finder.dart';
+import '../widgets/shop_ui.dart' show NavySearchBlock;
 import '../screens/attendance/attendance_screens.dart';
 import '../widgets/input_sheet.dart';
 import '../theme/label_above_border.dart' show boxIcon;
@@ -28,18 +32,34 @@ import 'plus_room.dart';
 /// This is what the side menu used to hold, minus the four areas that already
 /// have a tab — listing Service twice would only make staff wonder whether
 /// they are the same place.
-class MoreScreen extends StatelessWidget {
+///
+/// The box on top finds a page or a setting by its name, or by the words
+/// people use for it (owner, 2026-12-22). It is empty each time More opens:
+/// this is a menu, and a word left behind would hide most of it.
+class MoreScreen extends StatefulWidget {
   const MoreScreen({super.key});
+
+  @override
+  State<MoreScreen> createState() => _MoreScreenState();
+}
+
+class _MoreScreenState extends State<MoreScreen> {
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
-    final onBar = kBottomNav.map((d) => d.path).toSet();
+    // Settings is on the owner's bar and here too: nobody has to look for it.
+    final onBar = {
+      for (final d in kBottomNav)
+        if (d.path != '/admin/settings') d.path,
+    };
     final items = kNavItems
         .where((i) => i.visibleTo(isAdmin: auth.isAdmin))
         .where((i) => !onBar.contains(i.path))
         // Attendance only where the shop has it switched on.
         .where((i) => i.path != '/attendance' || attendanceOf(context) != null)
+        .where((i) => i.path != '/my-wallet' || rewardsEverSet(context))
         .toList();
 
     Widget group(List<Widget> rows) => Card(
@@ -84,7 +104,13 @@ class MoreScreen extends StatelessWidget {
       ),
       (
         l10n.moreGroupWork,
-        ['/enquiries', '/admin/tasks', '/tasks', '/admin/ratings'],
+        [
+          '/enquiries',
+          '/admin/tasks',
+          '/tasks',
+          '/admin/ratings',
+          '/my-wallet',
+        ],
       ),
       (null, ['/admin/settings']),
     ];
@@ -105,10 +131,43 @@ class MoreScreen extends StatelessWidget {
           ];
     final error = Theme.of(context).colorScheme.error;
 
-    return ListView(
+    final tours = ListTile(
+      key: const Key('more-tours'),
+      leading: const Icon(
+        SolarIconsOutline.squareAcademicCap,
+        color: GreenWhite.greenInk,
+      ),
+      title: Text(l10n.tourMenuTitle),
+      trailing: const Icon(SolarIconsOutline.altArrowRight),
+      onTap: () => showTourMenu(
+        context,
+        canOpen: (path) {
+          final nav = kNavItems.where((i) => i.path == path);
+          return nav.isEmpty ||
+              nav.every((i) => i.visibleTo(isAdmin: auth.isAdmin));
+        },
+      ),
+    );
+    final logout = ListTile(
+      leading: const Icon(SolarIconsOutline.logout, color: GreenWhite.greenInk),
+      title: Text(context.l10n.navLogout),
+      key: const Key('more-logout'),
+      // Asked first: it sits right above "Delete my account" (report 2).
+      onTap: () => confirmSignOut(context),
+    );
+    // A Google Play requirement for any app with sign-up. Last, and
+    // red, so it is findable without being tapped by accident.
+    final remove = ListTile(
+      key: const Key('delete-account'),
+      leading: Icon(SolarIconsOutline.userMinus, color: error),
+      title: Text(context.l10n.deleteMyAccount, style: TextStyle(color: error)),
+      onTap: () => _confirmDelete(context),
+    );
+
+    final menu = ListView(
       padding: PlusRoom.under(
         context,
-        const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        const EdgeInsets.fromLTRB(16, 4, 16, 24),
       ),
       children: riseEach([
         // Who is signed in, and their day: punch and work for staff, who
@@ -121,50 +180,87 @@ class MoreScreen extends StatelessWidget {
           ]),
         ...section(l10n.moreGroupOther, others),
         // Staff have no Settings, so the tours are here for everyone.
-        group([
-          ListTile(
-            key: const Key('more-tours'),
-            leading: const Icon(
-              SolarIconsOutline.squareAcademicCap,
-              color: GreenWhite.greenInk,
-            ),
-            title: Text(l10n.tourMenuTitle),
-            trailing: const Icon(SolarIconsOutline.altArrowRight),
-            onTap: () => showTourMenu(
-              context,
-              canOpen: (path) {
-                final nav = kNavItems.where((i) => i.path == path);
-                return nav.isEmpty ||
-                    nav.every((i) => i.visibleTo(isAdmin: auth.isAdmin));
-              },
-            ),
-          ),
-        ]),
+        group([tours]),
         const SizedBox(height: 12),
-        group([
-          ListTile(
-            leading: const Icon(
-              SolarIconsOutline.logout,
-              color: GreenWhite.greenInk,
-            ),
-            title: Text(context.l10n.navLogout),
-            key: const Key('more-logout'),
-            // Asked first: it sits right above "Delete my account" (report 2).
-            onTap: () => confirmSignOut(context),
-          ),
-          // A Google Play requirement for any app with sign-up. Last, and
-          // red, so it is findable without being tapped by accident.
-          ListTile(
-            key: const Key('delete-account'),
-            leading: Icon(SolarIconsOutline.userMinus, color: error),
-            title: Text(
-              context.l10n.deleteMyAccount,
-              style: TextStyle(color: error),
-            ),
-            onTap: () => _confirmDelete(context),
-          ),
-        ]),
+        group([logout, remove]),
       ]),
+    );
+
+    return Column(
+      children: [
+        // Stays put while the menu scrolls, as on every list. A type box
+        // needs Material above it when More is shown on its own (a test).
+        Material(
+          type: MaterialType.transparency,
+          child: NavySearchBlock(
+            fieldKey: const Key('more-search'),
+            clearable: true,
+            hint: l10n.moreSearchHint,
+            onChanged: (v) => setState(() => _query = v),
+          ),
+        ),
+        Expanded(
+          // Kept under the results, so clearing the box is back where the
+          // menu was.
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Offstage(offstage: _searching, child: menu),
+              if (_searching)
+                _found(context, group, [
+                  (l10n.tourMenuTitle, tours),
+                  (l10n.navLogout, logout),
+                  (l10n.deleteMyAccount, remove),
+                ]),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  bool get _searching => _query.trim().length > 1;
+
+  /// The pages and settings that match, and More's own three buttons.
+  Widget _found(
+    BuildContext context,
+    Widget Function(List<Widget>) group,
+    List<(String, Widget)> own,
+  ) {
+    final rows = [
+      for (final (title, icon, route) in pagesFor(context, _query))
+        // Attendance only where the shop has it switched on.
+        if (route != '/attendance' || attendanceOf(context) != null)
+          ListTile(
+            key: Key('more-found-$route'),
+            leading: Icon(icon, color: GreenWhite.greenInk),
+            title: Text(title),
+            trailing: const Icon(SolarIconsOutline.altArrowRight),
+            onTap: () {
+              FocusScope.of(context).unfocus();
+              openPage(context, route);
+            },
+          ),
+      for (final (title, row) in own)
+        if (matchesQuery(_query, [title])) row,
+    ];
+    return ListView(
+      key: const Key('more-results'),
+      primary: false,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        if (rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              context.l10n.noMatchFor(_query.trim()),
+              key: const Key('more-no-match'),
+              textAlign: TextAlign.center,
+            ),
+          )
+        else
+          group(rows),
+      ],
     );
   }
 

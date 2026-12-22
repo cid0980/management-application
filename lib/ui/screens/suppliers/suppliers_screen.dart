@@ -24,11 +24,14 @@ import '../../widgets/input_sheet.dart';
 import '../../widgets/save_guard.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/total_box.dart';
+import '../../theme/green_white.dart';
 import '../../widgets/empty_state.dart';
 import 'supplier_detail_screen.dart' show openSupplier;
 import '../../shell/shell_plus_scope.dart';
 import '../../../domain/common/phone.dart' show formatPhone;
-import '../../widgets/contact_buttons.dart' show SwipeToContact, shopNameOf;
+import '../../widgets/contact_buttons.dart' show SwipeGrip, SwipeToContact, shopNameOf;
+import '../../../domain/common/contact_links.dart' show callUri;
 import '../../widgets/contact_person_form.dart';
 import '../../shell/plus_room.dart';
 
@@ -50,7 +53,6 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final repo = context.watch<SupplierRepository>();
     SettingsRepository? settings;
     try {
@@ -85,12 +87,9 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     return Scaffold(
       body: repo.loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: PlusRoom.under(
-                context,
-                const EdgeInsets.fromLTRB(16, 16, 16, 96),
-              ),
-              children: riseEach([
+          : Column(
+              children: [
+                // Stays put while the list scrolls (owner, 2026-12-22).
                 if (balances.isNotEmpty)
                   NavySearchBlock(
                     fieldKey: const Key('supplier-search'),
@@ -98,75 +97,67 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     hint: l10n.searchEverythingHint,
                     onChanged: (v) => setState(() => _query = v),
                   ),
-                Card(
-                  key: const Key('suppliers-total'),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        const Icon(SolarIconsOutline.delivery),
-                        const SizedBox(width: 12),
-                        Expanded(
+                Expanded(
+                  child: ListView(
+                    padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 96)),
+                    children: riseEach([
+                      TotalBox(
+                        key: const Key('suppliers-total'),
+                        parts: [
+                          owed > 0
+                              ? TotalPart(
+                                  l10n.suppliersOweLabel(owing),
+                                  value: rupees(owed),
+                                )
+                              : TotalPart(l10n.suppliersNothingOwed),
+                        ],
+                      ),
+                      // Nothing bought yet (suppliers on the list may still
+                      // show, with nothing owed).
+                      if (repo.purchases.isEmpty)
+                        EmptyState(
+                          key: const Key('suppliers-none'),
+                          icon: SolarIconsOutline.delivery,
+                          title: l10n.suppliersNone,
+                        ),
+                      // In the frame the + adds a supplier, so a new purchase
+                      // is here (and on each supplier's page).
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: ShellPlusScope.covers(context)
+                            ? OutlinedButton.icon(
+                                key: const Key('suppliers-new-purchase'),
+                                onPressed: () => addSupplierPurchase(context),
+                                icon: const Icon(SolarIconsOutline.addCircle),
+                                label: Text(l10n.newPurchase),
+                              )
+                            : OutlinedButton.icon(
+                                key: const Key('suppliers-add'),
+                                onPressed: () => addOrEditSupplier(context),
+                                icon: const Icon(SolarIconsOutline.userPlus),
+                                label: Text(l10n.contactAddSupplier),
+                              ),
+                      ),
+                      if (balances.isNotEmpty && shown.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(24),
                           child: Text(
-                            owed > 0
-                                ? l10n.suppliersOwedTotal(
-                                    formatIndianNumber(owed),
-                                    owing,
-                                  )
-                                : l10n.suppliersNothingOwed,
-                            style: theme.textTheme.titleMedium,
+                            l10n.noMatchFor(_query),
+                            key: const Key('supplier-no-match'),
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                      ],
-                    ),
+                      for (final b in shown)
+                        _SupplierCard(
+                          balance: b,
+                          phone:
+                              settings?.settings.supplierPhone(b.name) ?? '',
+                          note: settings?.settings.supplierNote(b.name) ?? '',
+                        ),
+                    ]),
                   ),
                 ),
-                // Nothing bought yet (suppliers on the list may still show,
-                // with nothing owed).
-                if (repo.purchases.isEmpty)
-                  EmptyState(
-                    key: const Key('suppliers-none'),
-                    icon: SolarIconsOutline.delivery,
-                    title: l10n.suppliersNone,
-                  ),
-                // In the frame the + adds a supplier, so a new purchase is
-                // here (and on each supplier's page).
-                if (ShellPlusScope.covers(context))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: OutlinedButton.icon(
-                      key: const Key('suppliers-new-purchase'),
-                      onPressed: () => addSupplierPurchase(context),
-                      icon: const Icon(SolarIconsOutline.addCircle),
-                      label: Text(l10n.newPurchase),
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: OutlinedButton.icon(
-                      key: const Key('suppliers-add'),
-                      onPressed: () => addOrEditSupplier(context),
-                      icon: const Icon(SolarIconsOutline.userPlus),
-                      label: Text(l10n.contactAddSupplier),
-                    ),
-                  ),
-                if (balances.isNotEmpty && shown.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      l10n.noMatchFor(_query),
-                      key: const Key('supplier-no-match'),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                for (final b in shown)
-                  _SupplierCard(
-                    balance: b,
-                    phone: settings?.settings.supplierPhone(b.name) ?? '',
-                    note: settings?.settings.supplierNote(b.name) ?? '',
-                  ),
-              ]),
+              ],
             ),
       // In the frame the + above the bar is this page's Add (ShellPlusScope).
       floatingActionButton: ShellPlusScope.covers(context)
@@ -199,108 +190,82 @@ class _SupplierCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    Widget stat(String label, num v, {bool bad = false}) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 2),
-          Text(
-            rupees(v),
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: bad ? theme.colorScheme.error : null,
-            ),
-          ),
-        ],
-      ),
-    );
     final since = balance.owedSince;
-    // Swipe right to call them, left for WhatsApp, as on every list with a
-    // number (owner, 2026-12-22).
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: SwipeToContact(
-        id: 'supplier-${balance.name}',
-        phone: phone,
-        outline: AppTheme.borderSubtle,
-        message: () => l10n.waHello(balance.name, shopNameOf(context)),
-        child: _card(context, stat, since),
-      ),
-    );
-  }
-
-  Widget _card(
-    BuildContext context,
-    Widget Function(String, num, {bool bad}) stat,
-    DateTime? since,
-  ) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Card(
       key: Key('supplier-${balance.name}'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The name opens the supplier's own page (their number, every
-            // purchase); the purchases below still open on a tap here too.
-            InkWell(
-              key: Key('supplier-open-${balance.name}'),
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => openSupplier(context, balance.name),
+      padding: const EdgeInsets.only(top: 12),
+      child: LinedCard(
+        children: [
+          // The name opens the supplier's own page (their number, every
+          // purchase); the purchases below still open on a tap here too.
+          // Right rings them, left opens WhatsApp; only who it is slides.
+          SwipeToContact(
+            id: 'supplier-${balance.name}',
+            phone: phone,
+            message: () => l10n.waHello(balance.name, shopNameOf(context)),
+            child: Material(
+              color: GreenWhite.surface,
+              child: InkWell(
+            key: Key('supplier-open-${balance.name}'),
+            onTap: () => openSupplier(context, balance.name),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      balance.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(balance.name, style: theme.textTheme.titleMedium),
+                        if (phone.isNotEmpty || note.isNotEmpty)
+                          Text(
+                            [if (phone.isNotEmpty) formatPhone(phone), note]
+                                .where((t) => t.isNotEmpty)
+                                .join(' · '),
+                            key: Key('supplier-contact-${balance.name}'),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        if (since != null) ...[
+                          const SizedBox(height: 4),
+                          StatusPill(
+                            l10n.supplierOwedSince(formatDay(since)),
+                            color: GreenWhite.lossInk,
+                            soft: const Color(0xFFFDEAEA),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  const Icon(SolarIconsOutline.altArrowRight, size: 20),
+                  const Icon(
+                    SolarIconsOutline.altArrowRight,
+                    size: 18,
+                    color: GreenWhite.inkMuted,
+                  ),
+                  if (callUri(phone) != null) ...[
+                    const SizedBox(width: 10),
+                    const SwipeGrip(),
+                  ],
                 ],
               ),
             ),
-            if (phone.isNotEmpty || note.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  [if (phone.isNotEmpty) formatPhone(phone), note]
-                      .where((t) => t.isNotEmpty)
-                      .join(' · '),
-                  key: Key('supplier-contact-${balance.name}'),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                stat(l10n.supplierBought, balance.bought),
-                stat(l10n.supplierPaid, balance.paid),
-                stat(l10n.supplierOwed, balance.due, bad: balance.due > 0),
-              ],
+          ),
             ),
-            if (since != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  l10n.supplierOwedSince(formatDay(since)),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            const SizedBox(height: 6),
-            for (final p in balance.purchases)
-              supplierPurchaseTile(
-                context,
-                p,
-                onTap: () => openPurchase(context, p.id),
-              ),
+          ),
+          AmountStrip([
+            (l10n.supplierBought, rupees(balance.bought), false),
+            (l10n.supplierPaid, rupees(balance.paid), false),
+            (l10n.supplierOwed, rupees(balance.due), balance.due > 0),
+          ]),
+          for (final p in balance.purchases) ...[
+            LinedCard.line,
+            supplierPurchaseTile(
+              context,
+              p,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              onTap: () => openPurchase(context, p.id),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -1023,13 +988,15 @@ Widget supplierPurchaseTile(
   BuildContext context,
   SupplierPurchase p, {
   required VoidCallback onTap,
+  EdgeInsets padding = EdgeInsets.zero,
 }) {
   final l10n = context.l10n;
   final theme = Theme.of(context);
   return ListTile(
     key: Key('purchase-${p.id}'),
     dense: true,
-    contentPadding: EdgeInsets.zero,
+    contentPadding: padding,
+    leading: const SoftIcon(SolarIconsOutline.boxMinimalistic),
     title: Text(
       [
         if (p.productName.isNotEmpty) p.productName,

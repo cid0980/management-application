@@ -99,19 +99,13 @@ Future<void> _pump(WidgetTester t) async {
 String _text(WidgetTester t, String key) =>
     t.widget<Text>(find.byKey(Key(key))).data!;
 
-Future<void> _openMore(WidgetTester t) async {
-  await t.ensureVisible(find.byKey(const Key('report-more-details')));
-  await t.tap(find.byKey(const Key('report-more-details')));
-  await t.pumpAndSettle();
-}
-
 Future<void> _closeSheet(WidgetTester t) async {
   Navigator.of(t.element(find.byKey(const Key('sheet-total')))).pop();
   await t.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('the top card shows the five numbers, the other cards folded', (
+  testWidgets('the charts come first, then the card with the five numbers', (
     t,
   ) async {
     await _pump(t);
@@ -126,16 +120,15 @@ void main() {
       expect(find.byKey(Key(k)), findsOneWidget, reason: k);
     }
     // Folded: the cards are not on the page until More details is tapped.
-    expect(find.byKey(const Key('report-cash-book')), findsNothing);
-    expect(find.byKey(const Key('report-profit')), findsNothing);
-    await _openMore(t);
     expect(find.byKey(const Key('report-cash-book')), findsOneWidget);
-    expect(find.byKey(const Key('report-more-open')), findsOneWidget);
+    // The owner's pick B: every chart card is above it.
+    expect(
+      t.getTopLeft(find.byType(ReportSummaryCard)).dy,
+      greaterThan(t.getTopLeft(find.byKey(const Key('report-money-out'))).dy),
+    );
   });
 
-  testWidgets('the top numbers are the numbers the cards below show', (
-    t,
-  ) async {
+  testWidgets('its numbers are the numbers the other cards show', (t) async {
     await _pump(t);
     // Sale 1,500 + phone 30,000 in; the phone's 25,000 to its seller and
     // tea 100 out.
@@ -143,7 +136,6 @@ void main() {
     expect(_text(t, 'summary-money-out-amount'), '₹25,100');
     // Phone 5,000 + cover (no cost saved: 1,500) - tea 100.
     final profit = _text(t, 'summary-profit-amount');
-    await _openMore(t);
     final inTile = find.descendant(
       of: find.byKey(const Key('cashbook-in')),
       matching: find.text('₹31,500'),
@@ -187,7 +179,7 @@ void main() {
     await _closeSheet(t);
   });
 
-  testWidgets('the ? on the top card says what the numbers mean', (t) async {
+  testWidgets('the ? on that card says what the numbers mean', (t) async {
     await _pump(t);
     final help = find.descendant(
       of: find.byKey(const Key('report-summary')),

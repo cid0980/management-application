@@ -18,6 +18,7 @@ import '../../theme/forest.dart';
 import '../../widgets/fact_icons.dart';
 import '../../widgets/input_sheet.dart';
 import '../expenses/expense_labels.dart';
+import 'report_charts.dart';
 
 /// THE REPORTS PAGE, READ AT A GLANCE
 ///
@@ -33,10 +34,10 @@ import '../expenses/expense_labels.dart';
 /// white (light-band, chroma, colour-blind separation; every segment is
 /// named beside it, so no colour stands alone).
 Color methodColour(String method) => switch (method.toLowerCase()) {
-  'upi' => const Color(0xFF1F7A4C),
+  'upi' => const Color(0xFF1F7A12),
   'cash' => const Color(0xFFEBA524),
-  'card' => const Color(0xFF3A66C4),
-  _ => const Color(0xFFB04E9E),
+  'card' => const Color(0xFF5B8DEF),
+  _ => const Color(0xFF8E3A80),
 };
 
 /// A white card with an icon and a title, the same for every section.
@@ -149,9 +150,12 @@ Future<void> showHelpSheet(
 
 /// The takings, big, on the dark card; the other money figures as tiles.
 class ReportHeadline extends StatelessWidget {
-  const ReportHeadline({super.key, required this.report});
+  const ReportHeadline({super.key, required this.report, this.days = const []});
 
   final ShopReport report;
+
+  /// Each day's takings, for the small line under the amount.
+  final List<DayTakings> days;
 
   static IconData _iconFor(String label) => switch (label) {
     'Takings' => SolarIconsOutline.billList,
@@ -168,6 +172,7 @@ class ReportHeadline extends StatelessWidget {
     final figures = report.figures;
     final lead = figures.first;
     final rest = figures.skip(1).toList();
+    final sofar = daysSoFar(days);
     final (leadTitle, _) = reportFigureText(context, lead.label, lead.note);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -176,8 +181,8 @@ class ReportHeadline extends StatelessWidget {
           key: const Key('report-headline'),
           padding: const EdgeInsets.fromLTRB(18, 14, 8, 18),
           decoration: BoxDecoration(
-            color: GreenWhite.green,
-            borderRadius: BorderRadius.circular(22),
+            color: GreenWhite.night,
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +191,7 @@ class ReportHeadline extends StatelessWidget {
                 children: [
                   Icon(
                     _iconFor(lead.label),
-                    color: GreenWhite.onGreen,
+                    color: GreenWhite.onNight,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
@@ -194,7 +199,7 @@ class ReportHeadline extends StatelessWidget {
                     child: Text(
                       leadTitle,
                       style: const TextStyle(
-                        color: GreenWhite.onGreen,
+                        color: GreenWhite.onNight,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -203,8 +208,8 @@ class ReportHeadline extends StatelessWidget {
                     key: const Key('report-explain'),
                     tooltip: l10n.reportWhatTheyMean,
                     icon: const Icon(
-                      SolarIconsOutline.infoCircle,
-                      color: GreenWhite.onGreen,
+                      SolarIconsOutline.questionCircle,
+                      color: GreenWhite.onNight,
                     ),
                     onPressed: () => _explain(context, figures),
                   ),
@@ -213,7 +218,7 @@ class ReportHeadline extends StatelessWidget {
               Text(
                 rupees(lead.amount),
                 style: const TextStyle(
-                  color: GreenWhite.onGreen,
+                  color: GreenWhite.onNight,
                   fontSize: 40,
                   fontWeight: FontWeight.w800,
                   height: 1.1,
@@ -223,23 +228,40 @@ class ReportHeadline extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   l10n.fromRecords(lead.count),
-                  style: const TextStyle(color: GreenWhite.onGreen),
+                  style: const TextStyle(color: GreenWhite.onNightMuted),
                 ),
               ],
+              if (sofar.length > 1 && sofar.any((d) => d.amount > 0))
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, right: 10),
+                  child: CustomPaint(
+                    key: const Key('report-headline-line'),
+                    size: const Size(double.infinity, 44),
+                    painter: TrendPainter(
+                      values: [for (final d in sofar) d.amount.toDouble()],
+                      slots: sofar.length,
+                      color: GreenWhite.green,
+                      surface: GreenWhite.night,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
         const SizedBox(height: 10),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, f) in rest.indexed) ...[
-              if (i > 0) const SizedBox(width: 10),
-              Expanded(
-                child: _FigureTile(figure: f, icon: _iconFor(f.label)),
-              ),
+        // Boxes side by side are one height, however long the words.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, f) in rest.indexed) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: _FigureTile(figure: f, icon: _iconFor(f.label)),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
         if (report.handsetsSold > 0)
           Padding(
@@ -354,9 +376,16 @@ class _FigureTile extends StatelessWidget {
   }
 }
 
-/// Takings by day as columns; a long period by week. One tap on a column
-/// names its day and amount above the chart; the best day is picked to
-/// start with.
+/// The days up to today. A line down to zero for the days still to come would
+/// read as no sales; a period that is all ahead is given back whole.
+List<DayTakings> daysSoFar(List<DayTakings> days) {
+  final now = DateTime.now();
+  final past = days.where((d) => !d.day.isAfter(now)).toList();
+  return past.isEmpty ? days : past;
+}
+
+/// Takings by day as a line; a long period by week. One tap names a day and
+/// its amount above the chart; the best day is picked to start with.
 class TakingsChart extends StatefulWidget {
   const TakingsChart({super.key, required this.days});
 
@@ -419,6 +448,7 @@ class _TakingsChartState extends State<TakingsChart> {
     String label(DateTime d) => '${d.day}/${d.month}';
     String name(DayTakings d) =>
         weekly ? l10n.reportWeekOf(label(d.day)) : label(d.day);
+    final drawn = daysSoFar(bars);
     final p = bars[picked];
     return ReportCard(
       icon: SolarIconsOutline.chart,
@@ -462,12 +492,11 @@ class _TakingsChartState extends State<TakingsChart> {
                   ),
                   child: CustomPaint(
                     size: Size(box.maxWidth, 150),
-                    painter: _ColumnsPainter(
-                      values: [for (final d in bars) d.amount.toDouble()],
-                      top: top.toDouble(),
+                    painter: TrendPainter(
+                      values: [for (final d in drawn) d.amount.toDouble()],
+                      slots: bars.length,
                       picked: picked,
-                      ink: GreenWhite.greenInk,
-                      quiet: AppTheme.border,
+                      axis: true,
                     ),
                   ),
                 );
@@ -476,88 +505,15 @@ class _TakingsChartState extends State<TakingsChart> {
           ),
           const SizedBox(height: 6),
           // First, middle and last dates under the columns.
-          Row(
-            children: [
-              Text(label(bars.first.day), style: theme.textTheme.bodySmall),
-              const Spacer(),
-              if (bars.length > 2)
-                Text(
-                  label(bars[bars.length ~/ 2].day),
-                  style: theme.textTheme.bodySmall,
-                ),
-              const Spacer(),
-              Text(label(bars.last.day), style: theme.textTheme.bodySmall),
-            ],
-          ),
+          ChartDays([for (final d in bars) d.day]),
         ],
       ),
     );
   }
 }
 
-class _ColumnsPainter extends CustomPainter {
-  _ColumnsPainter({
-    required this.values,
-    required this.top,
-    required this.picked,
-    required this.ink,
-    required this.quiet,
-  });
-
-  final List<double> values;
-  final double top;
-  final int picked;
-  final Color ink;
-  final Color quiet;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final n = values.length;
-    final slot = size.width / n;
-    // Thin columns with a gap between, never wider than 22.
-    final w = (slot - (slot > 8 ? 3 : 1.5)).clamp(1.5, 22.0);
-    final base = size.height - 1;
-    final line = Paint()
-      ..color = quiet
-      ..strokeWidth = 1;
-    canvas.drawLine(
-      Offset(0, base + 0.5),
-      Offset(size.width, base + 0.5),
-      line,
-    );
-    for (var i = 0; i < n; i++) {
-      final x = i * slot + (slot - w) / 2;
-      final v = values[i];
-      if (v <= 0) {
-        // A quiet day: a dot on the baseline, not a missing column.
-        canvas.drawCircle(
-          Offset(x + w / 2, base - 2),
-          1.6,
-          Paint()..color = quiet,
-        );
-        continue;
-      }
-      final h = (v / top * (size.height - 6)).clamp(3.0, size.height - 6);
-      final paint = Paint()
-        ..color = i == picked ? ink : ink.withValues(alpha: 0.32);
-      canvas.drawRRect(
-        RRect.fromRectAndCorners(
-          Rect.fromLTWH(x, base - h, w, h),
-          topLeft: Radius.circular(w.clamp(1, 4)),
-          topRight: Radius.circular(w.clamp(1, 4)),
-        ),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ColumnsPainter old) =>
-      old.values != values || old.picked != picked || old.top != top;
-}
-
-/// How customers paid: one bar split by method, each named with its
-/// amount underneath; what is still owed and wallet credit after.
+/// How customers paid: a ring split by method, each named with its amount
+/// beside it; what is still owed and wallet credit after.
 class HowPaidCard extends StatelessWidget {
   const HowPaidCard({super.key, required this.split});
 
@@ -579,42 +535,63 @@ class HowPaidCard extends StatelessWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (total > 0)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(7),
-                    child: SizedBox(
-                      height: 14,
-                      child: Row(
-                        children: [
-                          for (final (i, m) in split.methods.indexed)
-                            if (m.collected > 0) ...[
-                              if (i > 0) const SizedBox(width: 2),
-                              Expanded(
-                                flex: (m.collected / total * 1000)
-                                    .round()
-                                    .clamp(1, 1000),
-                                child: ColoredBox(
-                                  color: methodColour(m.method),
-                                  // A box with no child takes no height.
-                                  child: const SizedBox.expand(),
-                                ),
+                Row(
+                  children: [
+                    if (total > 0) ...[
+                      SizedBox.square(
+                        key: const Key('report-paid-ring'),
+                        dimension: 124,
+                        child: CustomPaint(
+                          painter: RingPainter([
+                            for (final m in split.methods)
+                              (m.collected, methodColour(m.method)),
+                          ]),
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                children: [
+                                  Text(
+                                    rupees(total),
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.reportCollected,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                    ],
+                    Expanded(
+                      child: Column(
+                        children: [
+                          for (final m in split.methods)
+                            _LegendRow(
+                              swatch: methodColour(m.method),
+                              name: m.method,
+                              detail: [
+                                if (m.bills > 0) l10n.reportBillsCount(m.bills),
+                                if (m.refunds > 0)
+                                  l10n.reportRefundsCount(m.refunds),
+                              ].join(', '),
+                              under: true,
+                              amount: rupees(m.collected),
+                            ),
                         ],
                       ),
                     ),
-                  ),
-                const SizedBox(height: 12),
-                for (final m in split.methods)
-                  _LegendRow(
-                    swatch: methodColour(m.method),
-                    name: m.method,
-                    detail: [
-                      if (m.bills > 0) l10n.reportBillsCount(m.bills),
-                      if (m.refunds > 0) l10n.reportRefundsCount(m.refunds),
-                    ].join(', '),
-                    amount: rupees(m.collected),
-                  ),
+                  ],
+                ),
+                const SizedBox(height: 6),
                 if (split.wallet > 0)
                   _LegendRow(
                     icon: SolarIconsOutline.wallet,
@@ -650,7 +627,11 @@ class _LegendRow extends StatelessWidget {
     this.detail,
     required this.amount,
     this.bad = false,
+    this.under = false,
   });
+
+  /// The detail on its own line, where the row is narrow.
+  final bool under;
 
   final Color? swatch;
   final IconData? icon;
@@ -688,9 +669,9 @@ class _LegendRow extends StatelessWidget {
                 text: name,
                 style: const TextStyle(fontWeight: FontWeight.w600),
                 children: [
-                  if (detail != null)
+                  if (detail != null && detail!.isNotEmpty)
                     TextSpan(
-                      text: '  $detail',
+                      text: under ? '\n$detail' : '  $detail',
                       style: theme.textTheme.bodySmall,
                     ),
                 ],
@@ -735,7 +716,7 @@ class ActivityGrid extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           const gap = 8.0;
-          final w = (box.maxWidth - gap * 2) / 3;
+          final w = ((box.maxWidth - gap) / 2).floorToDouble();
           return Wrap(
             spacing: gap,
             runSpacing: gap,
@@ -810,7 +791,10 @@ class _ActivityTile extends StatelessWidget {
 /// A name and amount on one line, a thin bar under it showing its share of
 /// the largest: what sold best, what the money went on.
 class RankedBars extends StatelessWidget {
-  const RankedBars({super.key, required this.rows});
+  const RankedBars({super.key, required this.rows, this.color = chartIn});
+
+  /// Green for what came in, black for what went out.
+  final Color color;
 
   final List<RankedRow> rows;
 
@@ -885,14 +869,9 @@ class RankedBars extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 5),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
-                        child: LinearProgressIndicator(
-                          value: top <= 0 ? 0 : r.amount / top,
-                          minHeight: 5,
-                          backgroundColor: GreenWhite.surfaceMuted,
-                          color: GreenWhite.green,
-                        ),
+                      ShareBar(
+                        share: top <= 0 ? 0 : r.amount / top,
+                        color: color,
                       ),
                     ],
                   ),
@@ -1017,7 +996,10 @@ class MoneyOutCard extends StatelessWidget {
           if (out == 0)
             Text(l10n.reportMoneyOutNone)
           else
-            RankedBars(rows: moneyOutRows(l10n, book, spent)),
+            RankedBars(
+              color: chartOut,
+              rows: moneyOutRows(l10n, book, spent),
+            ),
           if (owedToSellers > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -1031,29 +1013,31 @@ class MoneyOutCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _LeftTile(
-                  key: const Key('report-after-expenses'),
-                  icon: SolarIconsOutline.buildings,
-                  label: l10n.reportAfterExpenses,
-                  amount: book.net,
+          // Boxes side by side are one height, however long the words.
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _LeftTile(
+                    key: const Key('report-after-expenses'),
+                    icon: SolarIconsOutline.buildings,
+                    label: l10n.reportAfterExpenses,
+                    amount: book.net,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _LeftTile(
-                  key: const Key('report-cash-left'),
-                  icon: SolarIconsOutline.bag4,
-                  label: l10n.reportCashLeft,
-                  hint: l10n.reportCashLeftHint,
-                  amount: book.cashNet,
-                  strong: true,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _LeftTile(
+                    key: const Key('report-cash-left'),
+                    icon: SolarIconsOutline.bag4,
+                    label: l10n.reportCashLeft,
+                    hint: l10n.reportCashLeftHint,
+                    amount: book.cashNet,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -1068,14 +1052,12 @@ class _LeftTile extends StatelessWidget {
     required this.label,
     required this.amount,
     this.hint,
-    this.strong = false,
   });
 
   final IconData icon;
   final String label;
   final String? hint;
   final num amount;
-  final bool strong;
 
   @override
   Widget build(BuildContext context) {
@@ -1084,17 +1066,13 @@ class _LeftTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: strong ? GreenWhite.green : GreenWhite.surfaceMuted,
+        color: GreenWhite.surfaceMuted,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: 20,
-            color: strong ? GreenWhite.onGreen : theme.colorScheme.primary,
-          ),
+          Icon(icon, size: 20, color: theme.colorScheme.primary),
           const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -1104,11 +1082,7 @@ class _LeftTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: negative
-                    ? (strong
-                          ? const Color(0xFFFCA5A5)
-                          : theme.colorScheme.error)
-                    : (strong ? GreenWhite.onGreen : Forest.ink900),
+                color: negative ? theme.colorScheme.error : Forest.ink900,
               ),
             ),
           ),
@@ -1117,7 +1091,7 @@ class _LeftTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: strong ? GreenWhite.onGreen : AppTheme.textSecondary,
+              color: AppTheme.textSecondary,
             ),
           ),
           if (hint != null) ...[
@@ -1126,10 +1100,7 @@ class _LeftTile extends StatelessWidget {
               hint!,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                color: strong ? GreenWhite.onGreen : AppTheme.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
             ),
           ],
         ],
@@ -1158,6 +1129,8 @@ class ProfitCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(
             children: [
+              ChartSwatch(minus || amount < 0 ? chartOut : chartIn),
+              const SizedBox(width: 8),
               Expanded(child: Text(label)),
               Text(
                 minus && amount != 0 ? '- ${rupees(amount)}' : rupees(amount),
@@ -1168,6 +1141,12 @@ class ProfitCard extends StatelessWidget {
           ),
         );
     final total = profit.total;
+    final parts = <(String, num)>[
+      (l10n.reportStepRepairs, profit.repairs),
+      (l10n.reportStepPhones, profit.handsets),
+      (l10n.reportStepProducts, profit.products.profit),
+      (l10n.reportStepExpenses, -profit.expenses),
+    ];
     return ReportCard(
       key: const Key('report-profit'),
       icon: SolarIconsOutline.graphUp,
@@ -1185,6 +1164,14 @@ class ProfitCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
+          if (parts.any((p) => p.$2 != 0)) ...[
+            ProfitSteps(
+              key: const Key('report-profit-steps'),
+              parts: parts,
+              totalLabel: l10n.reportStepProfit,
+            ),
+            const SizedBox(height: 10),
+          ],
           row(
             l10n.reportProfitRepairs('${profit.jobs}'),
             profit.repairs,

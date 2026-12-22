@@ -184,10 +184,9 @@ void main() {
           _e('lost', status: 'Lost'),
         ],
       );
-      expect(
-        find.textContaining('1 of 2 closed became business (50%)'),
-        findsOneWidget,
-      );
+      expect(find.text('1 of 2 closed became business'), findsOneWidget);
+      expect(find.text('50%'), findsOneWidget);
+      expect(find.text('0 open'), findsOneWidget);
     });
 
     testWidgets('search covers the question and the number', (tester) async {

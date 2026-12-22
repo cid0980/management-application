@@ -66,7 +66,8 @@ The owner can choose if staff see cost prices and profit. It is off at first.
 - An eye button hides the amounts.
 - Repairs that are late or due today.
 - Phones ready for pickup, and customers to call back today.
-- Swipe a customer right to **call**, left for **WhatsApp**.
+- Swipe a customer, a repair or a used phone right to **call**, left for
+  **WhatsApp**. Swipe a finished bill right to **print**, left to **send** it.
 - Open enquiries, low stock, money customers owe, and for the owner, money
   owed to sellers and suppliers.
 - **Search everything** from Home: customers, phones, repairs, bills. The
@@ -202,17 +203,16 @@ and dates.
   typed, a tick asks to save it as the usual price: ticked the first time,
   unticked when another usual price is already kept.
 - **Expenses:** write down money going out. The amount box has a calculator.
-- **Reports:** a top card that talks first, in short sentences made from the
+- **Reports:** the charts first (takings, profit, cash book, how paid,
+  activity, what sold, money out, not settled), each with a ? that says what
+  it shows. Then a card that talks, in short sentences made from the
   numbers by fixed rules ("You made ₹5,000 profit today. Most of it came from
   Samsung Galaxy A14."; a phone named opens its page), then the few numbers
   that matter, in plain words:
   money customers paid you, money you paid out, profit you made, what
   customers owe you and what you owe sellers (and suppliers). Each has a
   one-line note, and a tap shows where it comes from (how it was paid, what
-  it was for, each phone sold) with how it is worked out and an example. The
-  other cards (chart, cash book, how paid, activity, what sold, money out,
-  not settled) are under More details, each with a ? that says what it
-  shows. Share it as a PDF, or export bills, repairs or stock as a
+  it was for, each phone sold) with how it is worked out and an example. Share it as a PDF, or export bills, repairs or stock as a
   spreadsheet.
 
 ### Staff
@@ -237,21 +237,20 @@ and dates.
   replaces it. A punch in outside the shop's day (at night, after closing,
   on a day off) stays open and is not paid until the punch out is added.
 - **Tasks:** the owner gives a task, and staff see only their own.
-- **Ratings:** a customer rates a repair on this phone or from a link. Each
-  rating counts for the technician who did the job. After the stars the
-  customer may answer four yes/no questions (liked the service, staff looked
-  after them, ready on time, fair price) and tap reasons: what went wrong
-  for 1 to 3 stars, what they liked for 4 or 5. All of it is optional; the
-  stars alone are a rating. The Ratings page shows the yes answers in per
-  cent and the reasons tapped most, for everyone or one technician (owner,
-  22 Dec).
+- **Ratings:** a customer rates a repair or a bill, on this phone or from a
+  link, in English, Tamil or Hindi. Part by part: the person, the work, time
+  and price, each with stars and ready answers to tap. The Ratings page shows
+  which part is weak and each person's stars. The owner changes the ready
+  answers in Settings.
 - **Rating rewards:** the owner sets rupees per star count in Settings >
   Rating rewards (for example 5 stars ₹50, 4 stars ₹20). Each rating adds
-  that amount to the staff member who did the repair, stars alone are
-  enough. A change counts for ratings given after it is saved. The Ratings
+  that amount to the person who did the repair or made the bill, stars alone
+  are enough. A change counts for ratings given after it is saved. The Ratings
   page and the Staff page show each person's earned, paid and due, with Pay;
   a payment is also a "Staff reward" expense, so Money out, the cash book and
-  Reports count it once. Undo takes back both. Outside labour and jobs with
+  Reports count it once. Undo takes back both. A tap on a name
+  opens that wallet: to pay, earned, paid, each rating and each payment.
+  Staff see their own under More, My wallet. Paying needs internet. Outside labour and jobs with
   nobody named earn for nobody (owner, 22 Dec).
 - **My day card (top of More, 22 Dec):** staff see a punch row (the same
   punch as Home: "You're in since 10:04", how late, time worked, Punch in or out),
@@ -323,6 +322,14 @@ and dates.
 - **Save goes to the missing box** and says what is wrong.
 - **Calls and WhatsApp** from customers, repairs and dues.
 - **Photos** open only when tapped, to save mobile data.
+- **Due Payments:** swipe a person right to call, left to send one WhatsApp
+  reminder for everything they owe.
+- **More:** a search box finds any page or setting. The profile card opens
+  Shop details.
+- **Bottom bar:** Home, Mobiles, Repairs, Sales, and Settings (owner only).
+- **Lists come back as you left them:** same place, same search, same filter.
+  The search box stays on top. The newest is first.
+- **ABC / 123** in the customer and seller boxes switches the keyboard.
 - **Add new** from where you pick: a new brand, model, colour or problem is
   saved to the shop's list. The app asks if it looks like one you already have.
 - **The + button** stands above the bottom bar. On Mobiles, Repairs, Sales,
@@ -468,7 +475,7 @@ These follow the boards the owner picked on 17 December.
 | 15 Dec | Green and white look starts, NIIMBOT printer |
 | 16–17 Dec | Laptop check, dead phones, several drafts, repeat repair, outside labour page, calculator, month calendar, wallet and discount at hand-over |
 | 19 Dec | Green and white on every page, full-screen scan camera, search on Home, Buy phone polish |
-| 22 Dec | Simpler Reports page: top card with plain names, tap a number to see where it comes from, the rest under More details |
+| 22 Dec | Simpler Reports page: top card with plain names, tap a number to see where it comes from, the rest under More details (since then: the charts first, that card last) |
 | 22 Dec | My day card on More, My profile page |
 | 22 Dec | The assistant: a movable round button with today's messages in plain sentences, tappable names, and a button on each |
 

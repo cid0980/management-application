@@ -123,12 +123,7 @@ TourChapter gettingAround(AppLocalizations l) => TourChapter(
     TourStep('repairs-new', l.tourNewRepairTitle, l.tourNewRepairBody),
     TourStep('sales-tabs', l.tourBillsTitle, l.tourBillsBody, route: '/sales'),
     TourStep('sales-new', l.tourNewBillTitle, l.tourNewBillBody),
-    TourStep(
-      'my-day-card',
-      l.tourMyDayTitle,
-      l.tourMyDayBody,
-      route: '/more',
-    ),
+    TourStep('my-day-card', l.tourMyDayTitle, l.tourMyDayBody, route: '/more'),
     TourStep(
       'more-/admin/settings',
       l.tourSettingsTitle,
@@ -580,13 +575,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         'report-how-paid',
         l.tourMoney2T,
         l.tourMoney2B,
-        // The card is under "More details" (22 Dec 2026).
-        act: (d) async {
-          if (_find('report-more-open') == null) {
-            await _sweepFor('report-more-details');
-            await d.tap('report-more-details');
-          }
-        },
+        act: (d) async => _sweepFor('report-how-paid'),
       ),
       TourStep('share-report', l.tourMoney3T, l.tourMoney3B),
       TourStep(null, l.tourMoney4T, l.tourMoney4B, route: '/due-payments'),
@@ -619,10 +608,7 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
         act: (d) async {
           await d.close();
           await d.go('/reports');
-          if (_find('report-more-open') == null) {
-            await _sweepFor('report-more-details');
-            await d.tap('report-more-details');
-          }
+          await _sweepFor('report-money-out');
         },
       ),
     ],
@@ -659,7 +645,13 @@ List<TourChapter> tourChapters(AppLocalizations l) => [
     icon: SolarIconsOutline.usersGroupRounded,
     title: l.tourChTeamTitle,
     blurb: l.tourChTeamBlurb,
-    pages: const ['/admin/staff', '/admin/tasks', '/tasks', '/admin/ratings'],
+    pages: const [
+      '/admin/staff',
+      '/admin/tasks',
+      '/tasks',
+      '/admin/ratings',
+      '/my-wallet',
+    ],
     steps: [
       TourStep(null, l.tourTeam1T, l.tourTeam1B, route: '/admin/staff'),
       TourStep('staff-invite', l.tourTeamInviteT, l.tourTeamInviteB),

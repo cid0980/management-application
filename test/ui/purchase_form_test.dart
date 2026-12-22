@@ -1310,6 +1310,30 @@ void main() {
       expect(find.byKey(const Key('purchase-sellerSearch')), findsNothing);
     });
 
+    testWidgets('the seller box starts on the number pad; ABC switches to '
+        'letters while typing, and 123 back', (tester) async {
+      await pumpForm(tester);
+      final box = find.byKey(const Key('purchase-sellerSearch'));
+      final keys = find.byKey(const Key('purchase-search-keys'));
+      TextInputType? kind() => tester.widget<TextField>(box).keyboardType;
+      expect(kind(), TextInputType.phone);
+      await tester.ensureVisible(box);
+      await tester.tap(box);
+      await tester.pumpAndSettle();
+      await tester.tap(keys);
+      await tester.pumpAndSettle();
+      expect(kind(), TextInputType.text);
+      // Still being typed in: the keyboard changed, it did not close.
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(
+        tester.testTextInput.setClientArgs!['inputType']['name'],
+        'TextInputType.text',
+      );
+      await tester.tap(keys);
+      await tester.pumpAndSettle();
+      expect(kind(), TextInputType.phone);
+    });
+
     testWidgets('tapping the seller box moves the form one way only, once '
         '(owner, 2026-12-22: it jumped twice on every tap)', (tester) async {
       await pumpForm(tester);
@@ -1944,6 +1968,39 @@ void main() {
       expect(saved.sellerIdVerified, isTrue);
     });
 
+    testWidgets('a third ID photo, not needed: saved, there on Edit, and '
+        'taken off again (owner, 2026-12-22)', (tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await tapKey(tester, 'declaration-agreed');
+      await tapKey(tester, 'declaration-id-checked');
+      // The third alone does not stand for a side.
+      await tapKey(tester, 'idcard-front');
+      await tapKey(tester, 'idcard-more');
+      await tapKey(tester, 'declaration-id-checked');
+      expect(
+        find.text('Add both sides of the ID card first, then tick'),
+        findsOneWidget,
+      );
+      await tapKey(tester, 'idcard-back');
+      await tapKey(tester, 'declaration-id-checked');
+      await tapText(tester, 'Save');
+      final saved = store.devices.single;
+      expect(saved.sellerIdVerified, isTrue);
+      expect(saved.idCardPhotos, hasLength(3));
+
+      await tester.pumpWidget(const SizedBox());
+      final again = await pumpForm(
+        tester,
+        seed: [saved],
+        home: PurchaseForm(existing: saved),
+      );
+      await tapKey(tester, 'idcard-more-remove');
+      await tapText(tester, 'Save');
+      expect(again.devices.single.idCardPhotos, saved.idCardPhotos.take(2));
+      expect(again.devices.single.sellerIdVerified, isTrue);
+    });
+
     testWidgets('an empty ID tile carries its name inside the dashed box '
         '(board Buy-1), and a taken one can be retaken or removed', (
       tester,
@@ -2156,14 +2213,14 @@ void main() {
         of: find.byKey(const Key('signature-full-pad')),
         matching: find.byKey(const Key('signature-pad')),
       );
+      await tester.drag(pad, const Offset(120, 30));
+      await tester.pump();
       await tester.runAsync(() async {
-        await tester.drag(pad, const Offset(120, 30));
+        await tester.tap(find.byKey(const Key('signature-done')));
         // The picture is encoded off the UI thread; under a full test run
         // 300 ms was sometimes not enough.
         await Future<void>.delayed(const Duration(milliseconds: 1500));
       });
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('signature-done')));
       await tester.pumpAndSettle();
       await tapText(tester, 'Save');
 

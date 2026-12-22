@@ -246,6 +246,19 @@ void main() {
       },
     );
 
+    test('two of the same priority: the one just added is on top', () {
+      final rows = taskRows(
+        [
+          _t('old', title: 'A').copyWith(createdAt: DateTime(2026, 1, 1)),
+          _t('new', title: 'B').copyWith(createdAt: DateTime(2026, 2, 1)),
+        ],
+        tab: TaskTab.toDo,
+        actor: _admin,
+        now: _today,
+      );
+      expect(rows.map((t) => t.id), ['new', 'old']);
+    });
+
     test('counts are of what that person can see', () {
       final mine = taskTabCounts(tasks, actor: _mani, now: _today);
       expect(mine[TaskTab.toDo], 3);

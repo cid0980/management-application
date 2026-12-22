@@ -21,6 +21,8 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/display_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/shop_ui.dart';
+import '../../widgets/total_box.dart';
+import '../../../domain/common/contact_links.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/loading.dart';
 import '../../widgets/contact_buttons.dart';
@@ -43,13 +45,16 @@ class EnquiryListScreen extends StatefulWidget {
 }
 
 class _EnquiryListScreenState extends State<EnquiryListScreen> {
-  EnquiryTab _tab = EnquiryTab.open;
+  EnquiryTab _tab = SearchMemory.filter(
+    'enquiries',
+    EnquiryTab.values,
+    EnquiryTab.open,
+  );
   String _query = SearchMemory.read('enquiries');
 
   @override
   Widget build(BuildContext context) {
     final repo = context.watch<EnquiryRepository>();
-    final theme = Theme.of(context);
 
     if (repo.error != null) {
       return ErrorState(
@@ -67,6 +72,52 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
     final rows = enquiryRows(all, tab: _tab, query: _query, now: now);
     final conversion = enquiryConversion(all);
 
+    final head = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ChipRow(
+          greenWhite: true,
+          children: [
+            // All first in every filter bar (owner, 2026-12-12).
+            for (final tab in [
+              EnquiryTab.all,
+              ...EnquiryTab.values.where((t) => t != EnquiryTab.all),
+            ])
+              CountChip(
+                greenWhite: true,
+                label: enquiryTabLabel(context, tab),
+                count: counts[tab],
+                selected: _tab == tab,
+                onTap: () => setState(() {
+                  SearchMemory.keepFilter('enquiries', tab.name);
+                  _tab = tab;
+                }),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TotalBox(
+          key: const Key('enquiries-total'),
+          parts: [
+            // Words, not zero: nothing closed yet does not mean the shop wins
+            // nothing.
+            conversion.rate == null
+                ? TotalPart(
+                    context.l10n.openNothingClosed('${conversion.open}'),
+                  )
+                : TotalPart(
+                    context.l10n.enquiriesWonOfClosed(
+                      conversion.won,
+                      conversion.closed,
+                    ),
+                    value: '${(conversion.rate! * 100).toStringAsFixed(0)}%',
+                    note: context.l10n.enquiriesStillOpen(conversion.open),
+                  ),
+          ],
+        ),
+      ],
+    );
+
     return Scaffold(
       body: Column(
         children: [
@@ -76,87 +127,43 @@ class _EnquiryListScreenState extends State<EnquiryListScreen> {
             hint: context.l10n.searchEnquiries,
             onChanged: (v) => setState(() => _query = v),
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: ChipRow(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                // All first in every filter bar (owner, 2026-12-12).
-                for (final tab in [
-                  EnquiryTab.all,
-                  ...EnquiryTab.values.where((t) => t != EnquiryTab.all),
-                ])
-                  CountChip(
-                    label: enquiryTabLabel(context, tab),
-                    count: counts[tab],
-                    color: switch (tab.name) {
-                      'overdue' => context.shopColors.stop,
-                      'won' => context.shopColors.good,
-                      'lost' => context.shopColors.done,
-                      _ => null,
-                    },
-                    selected: _tab == tab,
-                    onTap: () => setState(() => _tab = tab),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    conversion.rate == null
-                        // Null, not zero: nothing closed yet does not mean the
-                        // shop wins nothing.
-                        ? context.l10n.openNothingClosed('${conversion.open}')
-                        : context.l10n.openWonOfClosed(
-                            '${conversion.open}',
-                            '${conversion.won}',
-                            '${conversion.closed}',
-                            (conversion.rate! * 100).toStringAsFixed(0),
-                          ),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
           Expanded(
             child: repo.loading && all.isEmpty
                 ? LoadingWords(first: context.l10n.loadingEnquiries)
-                : rows.isEmpty
-                ? EmptyState(
-                    icon: _query.isEmpty
-                        ? SolarIconsOutline.chatRoundDots
-                        : SolarIconsOutline.magnifier,
-                    title: _query.isEmpty
-                        ? context.l10n.nothingInTab(
-                            enquiryTabLabel(context, _tab),
-                          )
-                        : context.l10n.noMatchFor(_query),
-                  )
                 : ListView.separated(
-                    padding: PlusRoom.under(
-                      context,
-                      const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                    ),
-                    itemCount: rows.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => rise(
-                      SwipeToContact(
-                        id: rows[i].id,
-                        phone: rows[i].customerPhone,
-                        message: () => context.l10n.waEnquiry(
-                          rows[i].customerName,
-                          shopNameOf(context),
-                          rows[i].headline,
+                    padding: PlusRoom.under(context, const EdgeInsets.fromLTRB(16, 4, 16, 96)),
+                    // The tabs and the black box scroll away with the list.
+                    itemCount: 1 + (rows.isEmpty ? 1 : rows.length),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) {
+                      if (i == 0) return head;
+                      if (rows.isEmpty) {
+                        return EmptyState(
+                          icon: _query.isEmpty
+                              ? SolarIconsOutline.chatRoundDots
+                              : SolarIconsOutline.magnifier,
+                          title: _query.isEmpty
+                              ? context.l10n.nothingInTab(
+                                  enquiryTabLabel(context, _tab),
+                                )
+                              : context.l10n.noMatchFor(_query),
+                        );
+                      }
+                      final e = rows[i - 1];
+                      return rise(
+                        SwipeToContact(
+                          id: e.id,
+                          outline: GreenWhite.line,
+                          phone: e.customerPhone,
+                          message: () => context.l10n.waEnquiry(
+                            e.customerName,
+                            shopNameOf(context),
+                            e.headline,
+                          ),
+                          child: _EnquiryRow(enquiry: e, now: now),
                         ),
-                        child: _EnquiryRow(enquiry: rows[i], now: now),
-                      ),
-                    ),
+                      );
+                    },
                   ),
           ),
         ],
@@ -189,13 +196,14 @@ class _EnquiryRow extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        contentPadding: const EdgeInsets.fromLTRB(12, 2, 10, 2),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
         visualDensity: VisualDensity.compact,
         onTap: () => context.go('/enquiries/${enquiry.id}'),
         // The question leads, because it is what somebody scanning the list is
         // looking for.
         title: Text(
           enquiry.headline,
+          style: const TextStyle(fontWeight: FontWeight.w600),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -226,28 +234,38 @@ class _EnquiryRow extends StatelessWidget {
         ),
         // At most a third of the row: a long Tamil status took the whole
         // width and the row could not be laid out (overflow sweep).
-        trailing: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 120),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              _LifecycleChip(lifecycle: lifecycle),
-              // The raw status too, but only when it says something the
-              // pill does not ("Open / Open" said it twice — FM #55).
-              if (shopValue(context, enquiry.status).toLowerCase() !=
-                  enquiryLifecycleLabel(context, lifecycle).toLowerCase())
-                Text(
-                  shopValue(context, enquiry.status),
-                  style: theme.textTheme.labelSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _LifecycleChip(lifecycle: lifecycle),
+                  // The raw status too, but only when it says something the
+                  // pill does not ("Open / Open" said it twice — FM #55).
+                  if (shopValue(context, enquiry.status).toLowerCase() !=
+                      enquiryLifecycleLabel(context, lifecycle).toLowerCase())
+                    Text(
+                      shopValue(context, enquiry.status),
+                      style: theme.textTheme.labelSmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                    ),
+                ],
+              ),
+            ),
+            // It slides only when there is a number to ring.
+            if (callUri(enquiry.customerPhone) != null) ...[
+              const SizedBox(width: 10),
+              const SwipeGrip(),
             ],
-          ),
+          ],
         ),
-        isThreeLine: true,
+        titleAlignment: ListTileTitleAlignment.center,
       ),
     );
   }

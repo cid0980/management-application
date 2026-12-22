@@ -42,7 +42,7 @@ void main() {
     await tester.tap(find.byKey(const Key('signature-pad')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('signature-full-pad')), findsOneWidget);
-    final done = tester.widget<FilledButton>(
+    final done = tester.widget<TextButton>(
       find.byKey(const Key('signature-done')),
     );
     expect(done.onPressed, isNull);
@@ -61,13 +61,51 @@ void main() {
       matching: find.byKey(const Key('signature-pad')),
     );
     // Making the picture takes real time, not test time.
+    await tester.drag(pad, const Offset(120, 40));
+    await tester.pump();
     await tester.runAsync(() async {
-      await tester.drag(pad, const Offset(120, 40));
+      await tester.tap(find.byKey(const Key('signature-done')));
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('signature-done')));
-    await tester.pumpAndSettle();
     expect(changes.single, startsWith('data:image/png;base64,'));
+  });
+
+  testWidgets('undo takes away only the last stroke; the page has no other '
+      'tools', (tester) async {
+    final changes = await pump(tester);
+    await tester.tap(find.byKey(const Key('signature-pad')));
+    await tester.pumpAndSettle();
+    final pad = find.descendant(
+      of: find.byKey(const Key('signature-full-pad')),
+      matching: find.byKey(const Key('signature-pad')),
+    );
+    final undo = find.byKey(const Key('signature-undo'));
+    bool on(Finder f) =>
+        tester
+            .widget<ButtonStyleButton>(
+              find.descendant(
+                of: f,
+                matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+                matchRoot: true,
+              ),
+            )
+            .onPressed !=
+        null;
+    final done = find.byKey(const Key('signature-done'));
+    expect(tester.widget<IconButton>(undo).onPressed, isNull);
+    await tester.drag(pad, const Offset(120, 40));
+    await tester.drag(pad, const Offset(-90, 20));
+    await tester.pump();
+    await tester.tap(undo);
+    await tester.pump();
+    expect(on(done), isTrue, reason: 'the first stroke is still there');
+    await tester.tap(undo);
+    await tester.pump();
+    expect(on(done), isFalse);
+    expect(tester.widget<IconButton>(undo).onPressed, isNull);
+    expect(find.text('Sign here with a finger'), findsOneWidget);
+    expect(find.byType(IconButton), findsOneWidget);
+    expect(changes, isEmpty);
   });
 }

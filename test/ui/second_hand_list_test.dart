@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'package:flutter/services.dart';
+import 'package:fm_shop/ui/widgets/contact_buttons.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/label_repository.dart';
 import 'package:fm_shop/data/print_server.dart';
@@ -247,5 +249,50 @@ void main() {
     await tapTab(tester, 'In stock 1');
     expect(find.textContaining('Vivo'), findsWidgets);
     expect(find.text('Show'), findsOneWidget);
+  });
+
+  testWidgets('a phone slides to call or write: the seller while it is here, '
+      'the buyer once sold', (tester) async {
+    final opened = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          (call) async {
+            if (call.method == 'launch') {
+              opened.add((call.arguments as Map)['url'] as String);
+            }
+            return true;
+          },
+        );
+    final seed = InMemorySecondHandStore();
+    addTearDown(seed.dispose);
+    final sold = seed.devices.firstWhere((d) => d.isSold);
+    final here = seed.devices.firstWhere((d) => !d.isSold);
+    final repo = InMemorySecondHandStore(
+      seed: [
+        here.copyWith(sellerName: 'Asha', sellerPhone: '9876543210'),
+        sold.copyWith(
+          sellerPhone: '9876500001',
+          buyerName: 'Bala',
+          buyerPhone: '9876500002',
+        ),
+      ],
+    );
+    addTearDown(repo.dispose);
+    await pumpList(tester, repo);
+    await tapTab(tester, 'All 2');
+    Future<void> slide(String id, double dx) async {
+      await tester.drag(find.byKey(ValueKey('swipe-$id')), Offset(dx, 0));
+      await tester.pumpAndSettle();
+    }
+
+    await slide(here.id, 300);
+    expect(opened.last, 'tel:9876543210');
+    await slide(here.id, -300);
+    expect(opened.last, contains('wa.me/919876543210'));
+    expect(opened.last, contains('Asha'));
+    await slide(sold.id, 300);
+    expect(opened.last, 'tel:9876500002');
+    expect(find.byType(SwipeGrip), findsNWidgets(2));
   });
 }

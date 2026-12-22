@@ -262,9 +262,10 @@ class SecondHandDevice {
 
   bool get inBatch => batchId.isNotEmpty;
 
-  /// Both sides of the seller's ID card were photographed.
+  /// Both sides of the seller's ID card were photographed: the first two
+  /// places. A third photo is extra and does not stand for a side.
   bool get hasIdCardPhotos =>
-      idCardPhotos.where((p) => p.isNotEmpty).length >= 2;
+      idCardPhotos.take(2).where((p) => p.isNotEmpty).length >= 2;
 
   /// The seller's ID is on record: its number typed in, or photos of the card
   /// (both sides, or another ID with its photo). One rule for the declaration

@@ -138,10 +138,6 @@ Future<void> _pump(
     ),
   );
   await t.pumpAndSettle();
-  // The cards these checks read sit under "More details" (22 Dec 2026).
-  await t.ensureVisible(find.byKey(const Key('report-more-details')));
-  await t.tap(find.byKey(const Key('report-more-details')));
-  await t.pumpAndSettle();
 }
 
 Finder _inCard(String key, String text) => find.descendant(

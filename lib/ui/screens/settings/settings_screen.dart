@@ -57,6 +57,7 @@ import '../../tour/app_tour.dart';
 import 'print_designs.dart';
 import 'sticker_kinds.dart';
 import 'paper_kinds.dart';
+import 'rating_answers_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
 import '../../../data/push/push_messaging.dart';
@@ -409,6 +410,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ? null
                 : settings.publicWebAddress,
           ),
+          item(
+            SettingsPage.ratingAnswers,
+            SolarIconsOutline.star,
+            l10n.setRatingAnswers,
+            l10n.setRatingAnswersSub,
+          ),
         ],
       ),
     ];
@@ -514,7 +521,8 @@ enum SettingsPage {
   ratingRewards,
   papers,
   labelDesign,
-  web;
+  web,
+  ratingAnswers;
 
   /// The page for a simple list, or null for lists with their own page.
   static SettingsPage? forKind(OptionKind kind) => switch (kind) {
@@ -571,6 +579,7 @@ String? settingsTitleFor(BuildContext context, String location) {
     SettingsPage.labelDesign => l10n.setLabelDesign,
     SettingsPage.reminders => l10n.settingsReminders,
     SettingsPage.web => l10n.publicWebAddressTitle,
+    SettingsPage.ratingAnswers => l10n.setRatingAnswers,
     SettingsPage.discounts => l10n.setDiscounts,
     SettingsPage.attendance => l10n.navAttendance,
     SettingsPage.rewards => l10n.setRewards,
@@ -698,6 +707,9 @@ class SettingsPageScreen extends StatelessWidget {
       SettingsPage.reminders => [const _RemindersSection()],
       SettingsPage.web => [
         _PublicWebAddressSection(url: settings.publicWebAddress),
+      ],
+      SettingsPage.ratingAnswers => [
+        RatingAnswersSection(choices: settings.ratingChoices),
       ],
       _ => [
         _OptionSection(kind: page.kind!, values: settings.list(page.kind!)),
@@ -1559,7 +1571,7 @@ class _ListEditorState extends State<_ListEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _AddField(
+        SettingAddField(
           hint: widget.addHint,
           fieldKey: widget.fieldKey ?? 'add-${widget.kindKey}',
           onSubmit: widget.onAdd,
@@ -2026,7 +2038,7 @@ class _ChecklistSection extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 8),
-        _AddField(
+        SettingAddField(
           hint: context.l10n.addACheck,
           fieldKey: 'add-checklist',
           onSubmit: (value) async {
@@ -2438,8 +2450,9 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
 
 /// One free-text box that adds a value. Submitting clears it, so a second
 /// value can go straight in.
-class _AddField extends StatefulWidget {
-  const _AddField({
+class SettingAddField extends StatefulWidget {
+  const SettingAddField({
+    super.key,
     required this.hint,
     required this.fieldKey,
     required this.onSubmit,
@@ -2450,10 +2463,10 @@ class _AddField extends StatefulWidget {
   final Future<void> Function(String value) onSubmit;
 
   @override
-  State<_AddField> createState() => _AddFieldState();
+  State<SettingAddField> createState() => _AddFieldState();
 }
 
-class _AddFieldState extends State<_AddField> {
+class _AddFieldState extends State<SettingAddField> {
   final _controller = TextEditingController();
 
   @override

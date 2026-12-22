@@ -27,68 +27,19 @@
 ///   technician.
 /// - **The average counts answers only.** A link that was sent and never
 ///   opened is not a zero-star rating.
-/// - **Stars first, the rest is optional** (owner, 2026-12-22). After the
-///   stars the customer may answer four yes/no questions and tap reasons:
-///   "what went wrong" for 1 to 3 stars, "what you liked" for 4 or 5. Only
-///   ids from the lists below are kept, so the public page cannot be used to
-///   store anything else, and `firestore.rules` checks the same lists.
 library;
 
 import 'dart:math';
 
 import '../common/dates.dart';
+import '../sales/sale.dart';
+import '../sales/sale_item.dart';
 import '../service/order_state.dart';
 import '../service/service_order.dart';
+import 'rating_parts.dart';
 
 /// Longest comment accepted. Matched by `firestore.rules`.
 const int kRatingCommentMax = 500;
-
-/// The yes/no questions after the stars, by id (stored), in the order asked.
-/// Matched by `firestore.rules` and `hosting/rate-core.js`.
-const List<String> kRatingQuestions = ['service', 'staff', 'onTime', 'price'];
-
-/// "What went wrong", offered for 1 to 3 stars.
-const List<String> kRatingBadReasons = [
-  'late',
-  'notFixed',
-  'rude',
-  'tooCostly',
-];
-
-/// "What you liked", offered for 4 or 5 stars.
-const List<String> kRatingGoodReasons = [
-  'fast',
-  'friendly',
-  'goodWork',
-  'fairPrice',
-];
-
-/// 4 and 5 stars ask what was liked; 1 to 3 ask what went wrong.
-bool isGoodRating(int stars) => stars >= 4;
-
-/// The reasons offered for [stars].
-List<String> reasonsFor(int stars) =>
-    isGoodRating(stars) ? kRatingGoodReasons : kRatingBadReasons;
-
-/// Only known questions with a yes or a no.
-Map<String, bool> cleanAnswers(Map<Object?, Object?>? raw) => {
-  for (final q in kRatingQuestions)
-    if (raw != null && raw[q] is bool) q: raw[q] as bool,
-};
-
-/// Only known reasons, each once, in list order. With [stars], only the
-/// reasons offered for that many stars (a reason picked before the stars
-/// were changed is dropped).
-List<String> cleanReasons(Iterable<Object?>? raw, {int? stars}) {
-  final picked = {...?raw?.map((e) => '$e')};
-  final allowed = stars == null
-      ? [...kRatingBadReasons, ...kRatingGoodReasons]
-      : reasonsFor(stars);
-  return [
-    for (final r in allowed)
-      if (picked.contains(r)) r,
-  ];
-}
 
 /// A rating request, and — once the customer has answered — the rating.
 class Rating {
@@ -104,8 +55,10 @@ class Rating {
     this.stars,
     this.comment = '',
     this.ratedAt,
-    this.answers = const {},
-    this.reasons = const [],
+    this.saleId = '',
+    this.offered,
+    this.partStars = const {},
+    this.picked = const [],
   });
 
   /// The unguessable id in the link, and the document id.
@@ -125,14 +78,28 @@ class Rating {
   final String comment;
   final DateTime? ratedAt;
 
-  /// The yes/no answers the customer gave, by question id
-  /// ([kRatingQuestions]); a question skipped is not in it.
-  final Map<String, bool> answers;
+  /// The bill, when a sale is rated; then [orderId] is empty and
+  /// [orderNumber] is the bill's number.
+  final String saleId;
+  bool get isSale => saleId.isNotEmpty;
 
-  /// The reasons tapped ([kRatingBadReasons] or [kRatingGoodReasons]).
-  final List<String> reasons;
+  /// The shop's own ready answers, copied here when it asked: the customer
+  /// cannot read the shop's settings. Null means the usual ones.
+  final List<String>? offered;
+  List<String> get choices => offered ?? kUsualRatingChoices;
+
+  /// Stars for each part the customer rated, and the ready answers tapped.
+  /// Empty on a rating from before this, or when every part was skipped.
+  final Map<RatingPart, int> partStars;
+  final List<String> picked;
 
   bool get answered => stars != null;
+
+  /// What this says about the person named on the job: the technician's own
+  /// part is the repair, the salesperson's is the help they gave. Without
+  /// that part, the rating for everything stands in, as it always did.
+  int? get personStars =>
+      partStars[isSale ? RatingPart.who : RatingPart.repair] ?? stars;
 
   factory Rating.fromMap(String token, Map<String, dynamic> m) {
     final rawStars = m['stars'];
@@ -151,12 +118,19 @@ class Rating {
       stars: stars != null && stars >= 1 && stars <= 5 ? stars : null,
       comment: (m['comment'] ?? '').toString(),
       ratedAt: normalizeDate(m['ratedAt']),
-      // Old ratings have neither: nothing answered, nothing tapped.
-      answers: m['answers'] is Map
-          ? cleanAnswers(m['answers'] as Map)
-          : const {},
-      reasons: m['reasons'] is Iterable
-          ? cleanReasons(m['reasons'] as Iterable)
+      saleId: m['kind'] == 'sale' ? (m['saleId'] ?? '').toString() : '',
+      offered: m['choices'] is Iterable
+          ? [for (final c in m['choices'] as Iterable) c.toString()]
+          : null,
+      partStars: {
+        if (m['partStars'] is Map)
+          for (final e in (m['partStars'] as Map).entries)
+            if (RatingPart.fromName(e.key.toString()) case final part?)
+              if (e.value is num && e.value >= 1 && e.value <= 5)
+                part: (e.value as num).toInt(),
+      },
+      picked: m['picked'] is Iterable
+          ? [for (final c in m['picked'] as Iterable) c.toString()]
           : const [],
     );
   }
@@ -173,14 +147,18 @@ class Rating {
     'stars': null,
     'comment': '',
     'ratedAt': null,
+    // Only when there is something to say, so a plain repair's request is
+    // the same as it always was.
+    if (isSale) ...{'kind': 'sale', 'saleId': saleId},
+    if (offered != null) 'choices': offered,
   };
 
   Rating answeredWith(
     int stars,
     String comment,
     DateTime at, {
-    Map<String, bool> answers = const {},
-    List<String> reasons = const [],
+    Map<RatingPart, int> partStars = const {},
+    List<String> picked = const [],
   }) => Rating(
     token: token,
     shopId: shopId,
@@ -193,13 +171,35 @@ class Rating {
     stars: stars,
     comment: comment,
     ratedAt: at,
-    answers: cleanAnswers(answers),
-    reasons: cleanReasons(reasons, stars: stars),
+    saleId: saleId,
+    offered: offered,
+    partStars: partStars,
+    picked: picked,
   );
 }
 
 /// Whether this job may be asked for a rating.
 bool canRequestRating(ServiceOrder order) => isClosed(order.status);
+
+/// Whether this bill may be asked for a rating: a finished sale, with its
+/// number given (not one still waiting on the phone for the internet).
+bool canRateSale(Sale sale) => sale.completed && !sale.pendingCompletion;
+
+/// The shop's ready answers that belong on one request, or null when they are
+/// the usual ones (the customer's page has those already).
+List<String>? _offeredFrom(List<String>? shop, {required bool sale}) {
+  if (shop == null) return null;
+  final parts = ratingPartsFor(sale: sale).map((p) => '${p.name}/');
+  List<String> mine(List<String> all) => [
+    for (final c in all)
+      if (parts.any(c.startsWith)) c,
+  ];
+  final own = mine(shop), usual = mine(kUsualRatingChoices);
+  final same =
+      own.length == usual.length &&
+      [for (var i = 0; i < own.length; i++) own[i] == usual[i]].every((x) => x);
+  return same ? null : own;
+}
 
 /// 128 random bits, URL-safe, 22 characters.
 String newRatingToken([Random? random]) {
@@ -224,6 +224,7 @@ Rating ratingRequestFor({
   required String shopName,
   required DateTime now,
   String? token,
+  List<String>? choices,
 }) => Rating(
   token: token ?? newRatingToken(),
   shopId: shopId,
@@ -236,7 +237,36 @@ Rating ratingRequestFor({
   ].where((s) => s.trim().isNotEmpty).join(' '),
   customerFirstName: firstNameOf(order.customerName),
   createdAt: now,
+  offered: _offeredFrom(choices, sale: false),
 );
+
+/// The request the shop writes for a bill: the first thing bought, never a
+/// price or an IMEI.
+Rating ratingRequestForSale({
+  required Sale sale,
+  required String shopId,
+  required String shopName,
+  required DateTime now,
+  String? token,
+  List<String>? choices,
+}) => Rating(
+  token: token ?? newRatingToken(),
+  shopId: shopId,
+  orderId: '',
+  saleId: sale.id,
+  orderNumber: sale.invoiceNumber,
+  shopName: shopName,
+  device: sale.items.isEmpty ? '' : _withoutLongNumbers(sale.items.first),
+  customerFirstName: firstNameOf(sale.customerName),
+  createdAt: now,
+  offered: _offeredFrom(choices, sale: true),
+);
+
+/// A line's words with any IMEI typed into them taken out.
+String _withoutLongNumbers(SaleItem item) => item.description
+    .replaceAll(RegExp(r'\(?\b\d{14,17}\b\)?'), '')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
 
 /// The site path of a rating link.
 String ratingPath(String token) => '/rate/$token';
@@ -274,10 +304,15 @@ String ratingMessage({
   required String firstName,
   required String device,
   required Uri link,
+  bool sale = false,
 }) {
   final hello = firstName.isEmpty ? 'Hello' : 'Hello $firstName';
   final shop = shopName.isEmpty ? 'us' : shopName;
   final what = device.isEmpty ? 'your phone' : 'your $device';
+  if (sale) {
+    return '$hello, thank you for buying from $shop. '
+        'How did we do? It takes ten seconds: $link';
+  }
   return '$hello, thank you for trusting $shop with $what. '
       'How did we do? It takes ten seconds: $link';
 }
@@ -327,13 +362,16 @@ class RatingSummary {
   double? get responseRate => sent == 0 ? null : answered / sent;
 }
 
-RatingSummary summarize(Iterable<Rating> ratings) {
+RatingSummary summarize(
+  Iterable<Rating> ratings, {
+  int? Function(Rating)? starsOf,
+}) {
   var sent = 0;
   var total = 0;
   final byStars = List.filled(5, 0);
   for (final r in ratings) {
     sent++;
-    final s = r.stars;
+    final s = starsOf == null ? r.stars : starsOf(r);
     if (s == null) continue;
     byStars[s - 1]++;
     total += s;
@@ -347,66 +385,6 @@ RatingSummary summarize(Iterable<Rating> ratings) {
   );
 }
 
-/// WHAT THE ANSWERS SAY, BEYOND THE STARS
-///
-/// For each yes/no question: how many said yes out of how many answered it
-/// (a question skipped counts for neither). For each reason: how many
-/// tapped it. Old ratings, with no answers, add nothing here.
-class RatingDetails {
-  const RatingDetails({
-    required this.yes,
-    required this.asked,
-    required this.reasons,
-  });
-
-  /// Per question id: yes count.
-  final Map<String, int> yes;
-
-  /// Per question id: how many answered it at all.
-  final Map<String, int> asked;
-
-  /// Per reason id: how many tapped it.
-  final Map<String, int> reasons;
-
-  /// Share who said yes, 0–1; null when nobody answered [question].
-  double? yesShare(String question) {
-    final n = asked[question] ?? 0;
-    return n == 0 ? null : (yes[question] ?? 0) / n;
-  }
-
-  /// The reasons from [ids] that were tapped, most tapped first.
-  List<MapEntry<String, int>> top(List<String> ids) {
-    final out = [
-      for (final id in ids)
-        if ((reasons[id] ?? 0) > 0) MapEntry(id, reasons[id]!),
-    ];
-    out.sort((a, b) => b.value.compareTo(a.value));
-    return out;
-  }
-
-  /// Anything at all beyond the stars.
-  bool get isEmpty =>
-      asked.values.every((n) => n == 0) && reasons.values.every((n) => n == 0);
-}
-
-RatingDetails detailsOf(Iterable<Rating> ratings) {
-  final yes = {for (final q in kRatingQuestions) q: 0};
-  final asked = {for (final q in kRatingQuestions) q: 0};
-  final reasons = <String, int>{};
-  for (final r in ratings) {
-    if (!r.answered) continue;
-    for (final e in r.answers.entries) {
-      if (!asked.containsKey(e.key)) continue;
-      asked[e.key] = asked[e.key]! + 1;
-      if (e.value) yes[e.key] = yes[e.key]! + 1;
-    }
-    for (final id in r.reasons) {
-      reasons[id] = (reasons[id] ?? 0) + 1;
-    }
-  }
-  return RatingDetails(yes: yes, asked: asked, reasons: reasons);
-}
-
 /// Newest answers first, then requests still waiting, newest first.
 List<Rating> sortedForAdmin(Iterable<Rating> ratings) {
   int byTime(DateTime? a, DateTime? b) =>
@@ -416,6 +394,56 @@ List<Rating> sortedForAdmin(Iterable<Rating> ratings) {
   final waiting = ratings.where((r) => !r.answered).toList()
     ..sort((a, b) => byTime(a.createdAt, b.createdAt));
   return [...answered, ...waiting];
+}
+
+/// ONE PART, OVER MANY RATINGS: its average, and what customers tapped.
+class PartSummary {
+  const PartSummary({
+    required this.part,
+    required this.average,
+    required this.count,
+    required this.complaints,
+  });
+
+  final RatingPart part;
+  final double average;
+  final int count;
+
+  /// The poor answers tapped for it, most often first.
+  final List<(String, int)> complaints;
+
+  /// Below 4 on average: this is the part to look at.
+  bool get weak => average < 4;
+}
+
+/// Each part somebody has rated, in the order the parts are asked.
+List<PartSummary> summarizeParts(Iterable<Rating> ratings) {
+  final out = <PartSummary>[];
+  for (final part in RatingPart.values) {
+    var total = 0, count = 0;
+    final told = <String, int>{};
+    for (final r in ratings) {
+      final s = r.partStars[part];
+      if (s == null) continue;
+      total += s;
+      count++;
+      for (final c in ratingChoicesFor(r.picked, part, 'low')) {
+        told[c] = (told[c] ?? 0) + 1;
+      }
+    }
+    if (count == 0) continue;
+    final complaints = [for (final e in told.entries) (e.key, e.value)]
+      ..sort((a, b) => b.$2.compareTo(a.$2));
+    out.add(
+      PartSummary(
+        part: part,
+        average: total / count,
+        count: count,
+        complaints: complaints,
+      ),
+    );
+  }
+  return out;
 }
 
 /// ONE TECHNICIAN'S RATINGS (owner: "rating should be on the technician who
@@ -430,6 +458,7 @@ class TechnicianRatings {
     required this.key,
     required this.name,
     required this.ratings,
+    this.sells = false,
   });
 
   /// Who, as one key: the account when the job has one, else the name as
@@ -440,41 +469,59 @@ class TechnicianRatings {
   final String name;
   final List<Rating> ratings;
 
-  RatingSummary get summary => summarize(ratings);
+  /// A salesperson here (rated on bills only), not a technician.
+  final bool sells;
+
+  RatingSummary get summary =>
+      summarize(ratings, starsOf: (r) => r.personStars);
 }
 
-/// The key a job's technician is counted under.
+String _personKey(String uid, String name) {
+  if (uid.trim().isNotEmpty) return 'uid:${uid.trim()}';
+  final key = name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  return key.isEmpty ? '' : 'name:$key';
+}
+
+/// The key a job's technician is counted under. An outside person who did
+/// the job alone is counted under their own name, never as "nobody".
 String technicianKey(ServiceOrder? order) {
   if (order == null) return '';
-  if (order.technicianUid.trim().isNotEmpty) {
-    return 'uid:${order.technicianUid.trim()}';
-  }
-  final name = order.technician.trim().toLowerCase().replaceAll(
-    RegExp(r'\s+'),
-    ' ',
-  );
-  return name.isEmpty ? '' : 'name:$name';
+  final key = _personKey(order.technicianUid, order.technician);
+  if (key.isNotEmpty || !order.outsideOnly) return key;
+  return 'outside:${_personKey('', order.outsideLabourBy)}';
 }
 
-/// [ratings] grouped by the technician of each job ([orderOf] finds the
-/// job; null when it is not known). Best average first among those with
-/// answers, then by how many answered; "no technician" last.
+/// The key a bill's salesperson is counted under.
+String salespersonKey(Sale? sale) =>
+    sale == null ? '' : _personKey(sale.soldByUid, sale.soldBy);
+
+/// [ratings] grouped by the technician of each job and the salesperson of
+/// each bill ([orderOf] and [saleOf] find them; null when not known). Best
+/// average first among those with answers, then by how many answered;
+/// nobody named last.
 List<TechnicianRatings> ratingsByTechnician(
   Iterable<Rating> ratings,
-  ServiceOrder? Function(String orderId) orderOf,
-) {
+  ServiceOrder? Function(String orderId) orderOf, {
+  Sale? Function(String saleId)? saleOf,
+}) {
   final groups = <String, List<Rating>>{};
   final names = <String, String>{};
   for (final r in ratings) {
-    final order = orderOf(r.orderId);
-    final key = technicianKey(order);
+    final order = r.isSale ? null : orderOf(r.orderId);
+    final sale = r.isSale ? saleOf?.call(r.saleId) : null;
+    final key = r.isSale ? salespersonKey(sale) : technicianKey(order);
     groups.putIfAbsent(key, () => []).add(r);
-    final name = order?.technician.trim() ?? '';
+    final name = (r.isSale ? sale?.soldBy : order?.workedBy)?.trim() ?? '';
     if (key.isNotEmpty && name.isNotEmpty) names.putIfAbsent(key, () => name);
   }
   final out = [
     for (final e in groups.entries)
-      TechnicianRatings(key: e.key, name: names[e.key] ?? '', ratings: e.value),
+      TechnicianRatings(
+        key: e.key,
+        name: names[e.key] ?? '',
+        ratings: e.value,
+        sells: e.value.every((r) => r.isSale),
+      ),
   ];
   out.sort((a, b) {
     if (a.key.isEmpty != b.key.isEmpty) return a.key.isEmpty ? 1 : -1;

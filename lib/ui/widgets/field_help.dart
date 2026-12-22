@@ -98,7 +98,11 @@ class _HelpButtonState extends State<HelpButton> {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             icon: widget.icon != null
-                ? Icon(widget.icon, color: AppTheme.text)
+                ? Icon(
+                    widget.icon,
+                    size: widget.onDark ? widget.size : null,
+                    color: widget.onDark ? Colors.white : AppTheme.text,
+                  )
                 // An (i), one thin line: the "?" is the tour's (owner,
                 // 2026-12-15).
                 : Icon(
