@@ -90,6 +90,7 @@ Future<AuthState> pumpMyDay(
         Provider<LocationReader>.value(value: _Here()),
       ],
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

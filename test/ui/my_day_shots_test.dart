@@ -29,6 +29,13 @@ Future<void> loadAllFonts() async {
     }
     await loader.load();
   }
+  // Buttons with no font of their own fall to the phone's font, which a
+  // test does not have: Inter stands in for it.
+  final roboto = FontLoader('Roboto');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    roboto.addFont(rootBundle.load('assets/fonts/Inter-$w.otf'));
+  }
+  await roboto.load();
 }
 
 class _Sales extends ChangeNotifier implements SalesRepository {

@@ -674,6 +674,9 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       key: key,
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
       child: Row(
+        crossAxisAlignment: under.isEmpty
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           Container(
             width: 36,
@@ -765,6 +768,37 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
             context.look.track,
             context.look.accentInk,
           );
+    final button = BusyButton(
+      key: const Key('my-day-punch-button'),
+      style: FilledButton.styleFrom(
+        // In: the shop's green. Out: a quiet pill, so the two read apart.
+        backgroundColor: inNow ? context.look.track : context.look.brand,
+        foregroundColor: inNow ? Forest.ink900 : context.look.onBrand,
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        shape: const StadiumBorder(),
+      ),
+      busy: _busy,
+      busyLabel: _stage == PunchStage.saving
+          ? l10n.busySavingPunch
+          : l10n.busyFindingLocation,
+      onPressed: () => _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
+      label: inNow ? l10n.attPunchOut : l10n.attPunchIn,
+    );
+    // Nothing to say under the sentence yet: the pill sits beside it.
+    if (today.isEmpty && pending.isEmpty) {
+      return row(
+        key: const Key('my-day-punch'),
+        icon: icon,
+        bg: bg,
+        ink: ink,
+        title: status,
+        trailing: button,
+      );
+    }
+    // The sentence gets the whole width; the pill sits at the right of the
+    // last line, beside the time worked.
     return row(
       key: const Key('my-day-punch'),
       icon: icon,
@@ -772,58 +806,43 @@ class _PunchCardState extends State<PunchCard> with WidgetsBindingObserver {
       ink: ink,
       title: status,
       under: [
-        if (lateMin > 0 || today.isNotEmpty) ...[
-          const SizedBox(height: 2),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (lateMin > 0) ...[
-                Text(
-                  l10n.myDayLateBy(lateMin),
-                  key: const Key('my-day-late'),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Forest.lateInk,
-                  ),
-                ),
-                if (today.isNotEmpty)
-                  const Text(
-                    ' · ',
-                    style: TextStyle(fontSize: 13, color: Forest.ink400),
-                  ),
-              ],
-              if (today.isNotEmpty)
-                _WorkedClock(punches: today, running: inNow),
-            ],
-          ),
-        ],
-        if (pending.isNotEmpty) ...[
+        if (lateMin > 0) ...[
           const SizedBox(height: 2),
           Text(
-            l10n.attWaitingOwner(pending.length),
-            style: const TextStyle(fontSize: 13, color: Forest.dueInk),
+            l10n.myDayLateBy(lateMin),
+            key: const Key('my-day-late'),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Forest.lateInk,
+            ),
           ),
         ],
-      ],
-      trailing: BusyButton(
-        key: const Key('my-day-punch-button'),
-        style: FilledButton.styleFrom(
-          // In: the shop's green. Out: a quiet pill, so the two read apart.
-          backgroundColor: inNow ? context.look.track : context.look.brand,
-          foregroundColor: inNow ? Forest.ink900 : context.look.onBrand,
-          minimumSize: const Size(0, 40),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-          shape: const StadiumBorder(),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (today.isNotEmpty)
+                    _WorkedClock(punches: today, running: inNow),
+                  if (pending.isNotEmpty)
+                    Text(
+                      l10n.attWaitingOwner(pending.length),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Forest.dueInk,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            button,
+          ],
         ),
-        busy: _busy,
-        busyLabel: _stage == PunchStage.saving
-            ? l10n.busySavingPunch
-            : l10n.busyFindingLocation,
-        onPressed: () => _punch(repo, inNow ? PunchKind.pout : PunchKind.pin),
-        label: inNow ? l10n.attPunchOut : l10n.attPunchIn,
-      ),
+      ],
     );
   }
 }

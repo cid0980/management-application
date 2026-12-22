@@ -62,7 +62,10 @@ class ProfileScreen extends StatelessWidget {
               textAlign: TextAlign.end,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: GreenWhite.inkMuted),
+              style: const TextStyle(
+                fontSize: 15,
+                color: GreenWhite.inkMuted,
+              ),
             ),
           ),
         );
@@ -135,7 +138,10 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 Text(
                   kLanguageNames[language] ?? '',
-                  style: const TextStyle(color: GreenWhite.inkMuted),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: GreenWhite.inkMuted,
+                  ),
                 ),
                 if (isAdmin) ...[
                   const SizedBox(width: 4),
