@@ -1055,7 +1055,12 @@ class _TeamRow {
     this.day,
     this.due,
     this.paid = false,
+    this.todayCut,
   });
+
+  /// What being late or leaving early today takes off, under "Cut by the
+  /// minute"; null when nothing is cut.
+  final num? todayCut;
 
   final ShopMember member;
   final bool inNow;
@@ -1116,6 +1121,10 @@ _TeamRow _teamRowOf(
     day: day,
     due: slip == null || slip.month.paid ? null : slip.month.net,
     paid: slip?.month.paid ?? false,
+    todayCut: slip?.month.minuteCuts
+        .where((c) => c.day == PayRate.leaveKey(now))
+        .firstOrNull
+        ?.amount,
   );
 }
 
@@ -1312,9 +1321,16 @@ class _TeamRowTile extends StatelessWidget {
                   if (late || early)
                     Wrap(
                       children: [
+                        // Said as a sentence when money is cut (owner, 22 Dec
+                        // 2026: the app talks, the sums stay exact).
                         if (late)
                           tag(
-                            l10n.attLateBy(day!.lateByMin),
+                            row.todayCut != null && !early
+                                ? l10n.attLateCutToday(
+                                    day!.lateByMin,
+                                    rupees(row.todayCut),
+                                  )
+                                : l10n.attLateBy(day!.lateByMin),
                             Key('att-late-${m.uid}'),
                           ),
                         if (early)
@@ -1653,6 +1669,21 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
       leave: pay?.rates[widget.uid]?.leaveDates ?? const {},
     );
     final monthName = _monthName(context, _month);
+    // The same sum as the pay card and the payslip, for the sentences that
+    // say what each late day costs.
+    final rate = pay?.rates[widget.uid];
+    final live = rate == null
+        ? null
+        : calculateSalary(
+            uid: widget.uid,
+            year: _month.year,
+            month: _month.month,
+            rate: rate,
+            rules: rulesForPerson(repo.rules, rate),
+            summary: s,
+            advances: pay!.advances,
+          );
+    final cuts = {for (final c in live?.minuteCuts ?? const <MinuteCut>[]) c.day: c};
     final atLatest = !DateTime(_month.year, _month.month + 1).isBefore(
       DateTime(now.year, now.month + 1),
     );
@@ -1704,10 +1735,15 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
                     me: me,
                     isAdmin: isAdmin,
                     paySet: pay?.rates[widget.uid] != null,
+                    cut: cuts[PayRate.leaveKey(day)],
                   ),
                 ],
                 const SizedBox(height: 4),
-                _MonthSummaryCard(title: l10n.attSummaryFor(monthName), s: s),
+                _MonthSummaryCard(
+                  title: l10n.attSummaryFor(monthName),
+                  s: s,
+                  cut: cuts.isEmpty ? null : live!.lateDeduction,
+                ),
                 // Pay (phase 2), where the shop's salary store is there.
                 if (_hasSalary(context))
                   Padding(
@@ -1760,6 +1796,7 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
     required String me,
     required bool isAdmin,
     required bool paySet,
+    MinuteCut? cut,
   }) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
@@ -1892,6 +1929,18 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
               const SizedBox(height: 8),
               Wrap(spacing: 6, runSpacing: 6, children: chips),
             ],
+            // What the day means, in a sentence worked out from its numbers.
+            if (_daySentence(l10n, d, cut) case final line?)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  line,
+                  key: const Key('att-day-sentence'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: look.ink,
+                  ),
+                ),
+              ),
             // The punches as a short timeline: In and Out on their own
             // lines, each with its time, and who made it on the right.
             if (punches.isNotEmpty) ...[
@@ -1983,6 +2032,24 @@ class _MonthSheetScreenState extends State<MonthSheetScreen> {
         ),
       ),
     );
+  }
+
+  /// "Came in 12 min late, so ₹5 is cut." Only facts from the day itself.
+  static String? _daySentence(
+    AppLocalizations l10n,
+    WorkDay? d,
+    MinuteCut? cut,
+  ) {
+    if (d == null) return null;
+    if (d.open) return l10n.attDayOpenHint;
+    if (cut == null || cut.amount <= 0) return null;
+    final amount = rupees(cut.amount);
+    if (cut.lateMin > 0 && cut.earlyMin > 0) {
+      return l10n.attDayBothCut(cut.lateMin, cut.earlyMin, amount);
+    }
+    return cut.lateMin > 0
+        ? l10n.attDayLateCut(cut.lateMin, amount)
+        : l10n.attDayEarlyCut(cut.earlyMin, amount);
   }
 
   static bool _hasSalary(BuildContext context) {
@@ -2324,10 +2391,14 @@ class _MonthHeader extends StatelessWidget {
 /// The month's numbers: the four that matter in large type, the rest in
 /// plain rows under them.
 class _MonthSummaryCard extends StatelessWidget {
-  const _MonthSummaryCard({required this.title, required this.s});
+  const _MonthSummaryCard({required this.title, required this.s, this.cut});
 
   final String title;
   final MonthSummary s;
+
+  /// What "Cut by the minute" takes this month; null when nothing is cut
+  /// that way (another rule, or no pay set).
+  final num? cut;
 
   @override
   Widget build(BuildContext context) {
@@ -2401,6 +2472,31 @@ class _MonthSummaryCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
+            // The month in one sentence, from the same numbers.
+            if (cut != null && cut! > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  l10n.attMonthCutLine(lateEarly, rupees(cut)),
+                  key: const Key('sum-sentence'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colours.wait,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              )
+            else if (s.daysWorked > 0 && lateEarly == 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  l10n.attMonthOnTime,
+                  key: const Key('sum-sentence'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: look.accentInk,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             const SizedBox(height: 10),
             Row(
               children: [
