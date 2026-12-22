@@ -18722,23 +18722,17 @@ abstract class AppLocalizations {
   /// **'Rating reward for {name}'**
   String rewardPayTitle(String name);
 
-  /// No description provided for @rewardEarned.
+  /// No description provided for @rewardSums.
   ///
   /// In en, this message translates to:
-  /// **'Earned {amount}'**
-  String rewardEarned(String amount);
+  /// **'Earned {earned} from ratings. {paid} paid, so {due} is still to give.'**
+  String rewardSums(String earned, String paid, String due);
 
-  /// No description provided for @rewardPaid.
+  /// No description provided for @rewardSumsAllPaid.
   ///
   /// In en, this message translates to:
-  /// **'Paid {amount}'**
-  String rewardPaid(String amount);
-
-  /// No description provided for @rewardDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Due {amount}'**
-  String rewardDue(String amount);
+  /// **'Earned {earned} from ratings. All of it is paid.'**
+  String rewardSumsAllPaid(String earned);
 
   /// No description provided for @rewardNothingDue.
   ///
@@ -18791,8 +18785,8 @@ abstract class AppLocalizations {
   /// No description provided for @rewardPaidSaved.
   ///
   /// In en, this message translates to:
-  /// **'Paid. It is in Money out as a staff reward.'**
-  String get rewardPaidSaved;
+  /// **'Paid {amount} to {name}. It is in Money out as a staff reward.'**
+  String rewardPaidSaved(String amount, String name);
 
   /// No description provided for @rewardNotPaid.
   ///
@@ -18833,7 +18827,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingRewardOne.
   ///
   /// In en, this message translates to:
-  /// **'Reward {amount}'**
+  /// **'This rating earned the technician {amount}.'**
   String ratingRewardOne(String amount);
 
   /// No description provided for @ratingsDetailsTitle.
@@ -18845,7 +18839,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingsYesShare.
   ///
   /// In en, this message translates to:
-  /// **'{pct}% yes ({yes} of {asked})'**
+  /// **'{pct}% said yes ({yes} of {asked})'**
   String ratingsYesShare(String pct, String yes, String asked);
 
   /// No description provided for @ratingsWentWrong.
@@ -18917,7 +18911,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffRewardDue.
   ///
   /// In en, this message translates to:
-  /// **'Rating reward due: {amount}'**
+  /// **'{amount} in rating rewards is still to give.'**
   String staffRewardDue(String amount);
 
   /// No description provided for @staffPayReward.

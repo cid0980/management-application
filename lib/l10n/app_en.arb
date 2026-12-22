@@ -12512,26 +12512,24 @@
       }
     }
   },
-  "rewardEarned": "Earned {amount}",
-  "@rewardEarned": {
+  "rewardSums": "Earned {earned} from ratings. {paid} paid, so {due} is still to give.",
+  "@rewardSums": {
     "placeholders": {
-      "amount": {
+      "earned": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "due": {
         "type": "String"
       }
     }
   },
-  "rewardPaid": "Paid {amount}",
-  "@rewardPaid": {
+  "rewardSumsAllPaid": "Earned {earned} from ratings. All of it is paid.",
+  "@rewardSumsAllPaid": {
     "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "rewardDue": "Due {amount}",
-  "@rewardDue": {
-    "placeholders": {
-      "amount": {
+      "earned": {
         "type": "String"
       }
     }
@@ -12558,14 +12556,24 @@
   },
   "rewardUndoBody": "The payment and its entry in Money out are both removed.",
   "rewardUndone": "Payment taken back.",
-  "rewardPaidSaved": "Paid. It is in Money out as a staff reward.",
+  "rewardPaidSaved": "Paid {amount} to {name}. It is in Money out as a staff reward.",
+  "@rewardPaidSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "rewardNotPaid": "Could not pay. Try again.",
   "ratingRewardsTitle": "Rating rewards",
   "ratingRewardsOffHint": "Give staff money for good ratings: set an amount for each star.",
   "ratingRewardsSetUp": "Set up",
   "ratingRewardsCardHint": "Each rating adds the amount for its stars to the staff member of that repair.",
   "ratingRewardsNoneYet": "No rewards earned yet.",
-  "ratingRewardOne": "Reward {amount}",
+  "ratingRewardOne": "This rating earned the technician {amount}.",
   "@ratingRewardOne": {
     "placeholders": {
       "amount": {
@@ -12574,7 +12582,7 @@
     }
   },
   "ratingsDetailsTitle": "What customers said",
-  "ratingsYesShare": "{pct}% yes ({yes} of {asked})",
+  "ratingsYesShare": "{pct}% said yes ({yes} of {asked})",
   "@ratingsYesShare": {
     "placeholders": {
       "pct": {
@@ -12606,7 +12614,7 @@
   },
   "expenseKindStaffReward": "Staff reward",
   "expenseLinkedReward": "This is a staff rating reward. Take it back on the Ratings page or the Staff page.",
-  "staffRewardDue": "Rating reward due: {amount}",
+  "staffRewardDue": "{amount} in rating rewards is still to give.",
   "@staffRewardDue": {
     "placeholders": {
       "amount": {

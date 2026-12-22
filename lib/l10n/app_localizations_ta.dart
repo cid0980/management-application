@@ -11041,18 +11041,13 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String rewardEarned(String amount) {
-    return 'ஈட்டியது $amount';
+  String rewardSums(String earned, String paid, String due) {
+    return 'மதிப்பீடுகளால் $earned ஈட்டினார். $paid கொடுக்கப்பட்டது, இன்னும் $due கொடுக்க வேண்டும்.';
   }
 
   @override
-  String rewardPaid(String amount) {
-    return 'கொடுத்தது $amount';
-  }
-
-  @override
-  String rewardDue(String amount) {
-    return 'நிலுவை $amount';
+  String rewardSumsAllPaid(String earned) {
+    return 'மதிப்பீடுகளால் $earned ஈட்டினார். முழுவதும் கொடுக்கப்பட்டது.';
   }
 
   @override
@@ -11084,7 +11079,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get rewardUndone => 'கொடுப்பனவு திரும்பப் பெறப்பட்டது.';
 
   @override
-  String get rewardPaidSaved => 'கொடுக்கப்பட்டது. செலவுகளில் ஊழியர் வெகுமதியாகச் சேர்ந்தது.';
+  String rewardPaidSaved(String amount, String name) {
+    return '$name அவர்களுக்கு $amount கொடுக்கப்பட்டது. செலவுகளில் ஊழியர் வெகுமதியாகச் சேர்ந்தது.';
+  }
 
   @override
   String get rewardNotPaid => 'கொடுக்க முடியவில்லை. மீண்டும் முயலவும்.';
@@ -11106,7 +11103,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String ratingRewardOne(String amount) {
-    return 'வெகுமதி $amount';
+    return 'இந்த மதிப்பீட்டால் பழுதுபார்த்தவருக்கு $amount கிடைத்தது.';
   }
 
   @override
@@ -11114,7 +11111,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String ratingsYesShare(String pct, String yes, String asked) {
-    return '$pct% ஆம் ($asked பேரில் $yes)';
+    return '$pct% பேர் ஆம் என்றனர் ($asked பேரில் $yes)';
   }
 
   @override
@@ -11154,7 +11151,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String staffRewardDue(String amount) {
-    return 'மதிப்பீட்டு வெகுமதி நிலுவை: $amount';
+    return 'மதிப்பீட்டு வெகுமதியாக இன்னும் $amount கொடுக்க வேண்டும்.';
   }
 
   @override

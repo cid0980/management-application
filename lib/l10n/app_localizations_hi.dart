@@ -10868,18 +10868,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String rewardEarned(String amount) {
-    return 'कमाया $amount';
+  String rewardSums(String earned, String paid, String due) {
+    return 'रेटिंग से $earned कमाए। $paid दिए जा चुके हैं, इसलिए $due अभी देने हैं।';
   }
 
   @override
-  String rewardPaid(String amount) {
-    return 'दिया $amount';
-  }
-
-  @override
-  String rewardDue(String amount) {
-    return 'बाकी $amount';
+  String rewardSumsAllPaid(String earned) {
+    return 'रेटिंग से $earned कमाए। पूरा दे दिया गया है।';
   }
 
   @override
@@ -10911,7 +10906,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rewardUndone => 'भुगतान वापस ले लिया गया।';
 
   @override
-  String get rewardPaidSaved => 'दे दिया। यह खर्च में स्टाफ़ इनाम के रूप में दर्ज है।';
+  String rewardPaidSaved(String amount, String name) {
+    return '$name को $amount दिए गए। यह खर्च में स्टाफ़ इनाम के रूप में दर्ज है।';
+  }
 
   @override
   String get rewardNotPaid => 'भुगतान नहीं हो सका। फिर कोशिश करें।';
@@ -10933,7 +10930,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String ratingRewardOne(String amount) {
-    return 'इनाम $amount';
+    return 'इस रेटिंग से मरम्मत करने वाले को $amount मिले।';
   }
 
   @override
@@ -10941,7 +10938,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String ratingsYesShare(String pct, String yes, String asked) {
-    return '$pct% हाँ ($asked में से $yes)';
+    return '$pct% ने हाँ कहा ($asked में से $yes)';
   }
 
   @override
@@ -10981,7 +10978,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String staffRewardDue(String amount) {
-    return 'रेटिंग इनाम बाकी: $amount';
+    return 'रेटिंग इनाम के $amount अभी देने हैं।';
   }
 
   @override

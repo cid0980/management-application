@@ -10,11 +10,18 @@ import '../../../domain/common/money.dart';
 import '../../../domain/expenses/expense.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../domain/ratings/rating_rewards.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
+
+/// What a staff member earned, was paid and is still owed, said as a
+/// sentence: "Earned ₹120 from ratings. ₹50 paid, so ₹70 is still to give."
+String rewardSentence(AppLocalizations l10n, RewardWallet w) => w.due > 0
+    ? l10n.rewardSums(rupees(w.earned), rupees(w.paid), rupees(w.due))
+    : l10n.rewardSumsAllPaid(rupees(w.earned));
 
 /// PAY A STAFF MEMBER THEIR RATING REWARD (owner only)
 ///
@@ -57,11 +64,7 @@ Future<void> showRewardPaySheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              [
-                sheet.l10n.rewardEarned(rupees(wallet.earned)),
-                sheet.l10n.rewardPaid(rupees(wallet.paid)),
-                sheet.l10n.rewardDue(rupees(wallet.due)),
-              ].join(' · '),
+              rewardSentence(sheet.l10n, wallet),
               key: const Key('reward-sheet-sums'),
             ),
             const SizedBox(height: 12),
@@ -164,7 +167,13 @@ Future<void> showRewardPaySheet(
       expenses: expenses,
       actor: actor,
     );
-    messenger.showSnackBar(SnackBar(content: Text(l10n.rewardPaidSaved)));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.rewardPaidSaved(rupees(asAmount(amount.text)), name),
+        ),
+      ),
+    );
   } catch (_) {
     messenger.showSnackBar(SnackBar(content: Text(l10n.rewardNotPaid)));
   }

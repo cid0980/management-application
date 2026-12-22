@@ -680,7 +680,7 @@ class _MemberCard extends StatelessWidget {
                       key: const Key('member-reward'),
                       leading: const Icon(SolarIconsOutline.star),
                       title: Text(context.l10n.staffPayReward),
-                      subtitle: Text(rewardLine(context, reward)),
+                      subtitle: Text(rewardSentence(context.l10n, reward)),
                       onTap: () => Navigator.of(sheet).pop('reward'),
                     ),
                   if (pay != null)
@@ -798,12 +798,6 @@ class _MemberCard extends StatelessWidget {
       return null;
     }
   }
-
-  static String rewardLine(BuildContext context, RewardWallet w) => [
-    context.l10n.rewardEarned(rupees(w.earned)),
-    context.l10n.rewardPaid(rupees(w.paid)),
-    context.l10n.rewardDue(rupees(w.due)),
-  ].join(' · ');
 
   Future<void> _choose(BuildContext context, String choice) async {
     if (choice == 'reward') {
