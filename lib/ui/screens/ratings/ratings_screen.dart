@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../shell/plus_room.dart';
 import '../../widgets/rise_in.dart';
 import '../../../data/rating_repository.dart';
 import '../../../data/service_repository.dart';
@@ -150,7 +151,8 @@ class _RatingsScreenState extends State<RatingsScreen> {
         )
         .toList();
     return ListView(
-      padding: const EdgeInsets.all(16),
+      // The last row ends above the shell's +, not under it.
+      padding: PlusRoom.under(context, const EdgeInsets.all(16)),
       children: riseEach([
         if (chosen != null)
           Padding(
