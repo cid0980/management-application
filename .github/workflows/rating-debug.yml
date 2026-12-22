@@ -1,0 +1,45 @@
+# Temporary: quick checks for the rating rewards work. Not for main.
+name: Rating debug
+on:
+  push:
+    branches: [rating-debug]
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+        continue-on-error: true
+      - name: Rating tests
+        run: flutter test test/domain/rating_test.dart test/domain/rating_rewards_test.dart test/ui/ratings_test.dart test/ui/settings_test.dart test/domain/money_checks_test.dart test/domain/expense_test.dart
+        continue-on-error: true
+      - name: Staff, search, language and overflow tests
+        run: flutter test test/ui/staff_pay_test.dart test/ui/language_test.dart test/ui/overflow_sweep_test.dart test/ui/owner_decisions_test.dart test/data/settings_repository_test.dart test/data/settings_wiring_test.dart test/data/demo_stores_test.dart
+        continue-on-error: true
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm i -g firebase-tools
+      - run: cd test/rules && npm install
+      - name: Rating page rules
+        run: firebase emulators:exec --only firestore --project fm-shop-rules-test "node test/rules/rate_page.test.mjs firestore.rules"
+        continue-on-error: true
+      - name: Isolation rules
+        run: firebase emulators:exec --only firestore --project fm-shop-rules-test "node test/rules/isolation.test.mjs firestore.rules"
