@@ -981,6 +981,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     // Kept through an edit: they were written by the job page, not this form.
     partsUsed: widget.existing?.partsUsed ?? const [],
     pickupPayment: widget.existing?.pickupPayment,
+    pickupParts: widget.existing?.pickupParts ?? const [],
     // Credit given at hand-over and what was collected since: written by
     // the hand-over and Collect pages, kept through an edit.
     creditLeft: widget.existing?.creditLeft ?? 0,

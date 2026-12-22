@@ -11265,4 +11265,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String talkSellersOwed(String amount) {
     return 'फ़ोन बेचने वालों को अभी ${amount} देना बाकी है।';
   }
+
+  @override
+  String get faultsFindInList => 'खोजने के लिए लिखें';
+
+  @override
+  String repairsSplitCashError(String amount) {
+    return 'नकद हिस्सा लिखें। यह 0 से ज़्यादा और $amount से कम होना चाहिए।';
+  }
+
+  @override
+  String get repairsSplitUpiRest => 'बाकी UPI से';
 }

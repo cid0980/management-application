@@ -11439,4 +11439,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String talkSellersOwed(String amount) {
     return 'போன் விற்றவர்களுக்கு நீங்கள் இன்னும் ${amount} தர வேண்டும்.';
   }
+
+  @override
+  String get faultsFindInList => 'தேட தட்டச்சு செய்யவும்';
+
+  @override
+  String repairsSplitCashError(String amount) {
+    return 'ரொக்கமாகப் பெற்ற தொகையை உள்ளிடவும். அது 0-க்கு மேல், $amount-க்குக் கீழ் இருக்க வேண்டும்.';
+  }
+
+  @override
+  String get repairsSplitUpiRest => 'மீதி UPI மூலம்';
 }

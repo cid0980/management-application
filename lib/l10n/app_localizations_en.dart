@@ -11506,4 +11506,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String talkSellersOwed(String amount) {
     return 'You still owe phone sellers ${amount}.';
   }
+
+  @override
+  String get faultsFindInList => 'Type to find';
+
+  @override
+  String repairsSplitCashError(String amount) {
+    return 'Type the cash part. It must be more than 0 and less than $amount.';
+  }
+
+  @override
+  String get repairsSplitUpiRest => 'The rest by UPI';
 }

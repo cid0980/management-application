@@ -19399,7 +19399,26 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You still owe phone sellers {amount}.'**
   String talkSellersOwed(String amount);
+
+  /// Small search box above a long sideways row of choices (brands, suppliers, accessories, categories, staff); it narrows the row as you type
+  ///
+  /// In en, this message translates to:
+  /// **'Type to find'**
+  String get faultsFindInList;
+
+  /// Hand-over, paid in two ways: the cash box is empty or not less than what is paid now
+  ///
+  /// In en, this message translates to:
+  /// **'Type the cash part. It must be more than 0 and less than {amount}.'**
+  String repairsSplitCashError(String amount);
+
+  /// Hand-over, paid in two ways: the line that shows what is paid by UPI
+  ///
+  /// In en, this message translates to:
+  /// **'The rest by UPI'**
+  String get repairsSplitUpiRest;
 }
+
 
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {

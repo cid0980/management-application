@@ -1540,7 +1540,18 @@ class _RepairMoney extends StatelessWidget {
             at: p.at,
           ),
       ],
-      if (order.pickupPayment != null && order.pickupPayment!.amount > 0)
+      // Paid at pickup in two ways: a line for each part.
+      if (order.pickupParts.isNotEmpty)
+        ...[
+          for (final p in order.pickupParts)
+            LedgerEntry(
+              what: l10n.ledgerAtPickup,
+              amount: p.amount,
+              method: p.method,
+              at: p.at,
+            ),
+        ]
+      else if (order.pickupPayment != null && order.pickupPayment!.amount > 0)
         LedgerEntry(
           what: l10n.ledgerAtPickup,
           amount: order.pickupPayment!.amount,

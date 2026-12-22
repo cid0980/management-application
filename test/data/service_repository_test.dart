@@ -181,6 +181,48 @@ void main() {
       expect(store.byId('a')!.completedAt, isNotNull);
     });
 
+    test('paid in two ways at hand-over: one payment each way, same total '
+        '(owner, 2026-12-22)', () async {
+      final store = _store(
+        seed: [_o('a', checklist: _allTicked(), finalPrice: 1800)],
+      );
+      final check = await store.complete(
+        'a',
+        method: 'Split',
+        splitCash: 1000,
+      );
+      expect(check.allowed, isTrue);
+      final job = store.byId('a')!;
+      expect([for (final p in job.pickupParts) (p.method, p.amount)], [
+        ('Cash', 1000),
+        ('UPI', 800),
+      ]);
+      // The total stays one payment, kept under the bigger part, never
+      // "Split", so every page that reads one method still works.
+      expect(job.pickupPayment!.amount, 1800);
+      expect(job.pickupPayment!.method, 'Cash');
+      expect(job.cardCharge, 0);
+      expect(
+        [for (final p in repairPayments(job)) (p.method, p.amount)],
+        [('Cash', 1000), ('UPI', 800)],
+      );
+      // Saved and read back, the parts are still there.
+      final back = ServiceOrder.fromMap('a', job.toMap());
+      expect(back.pickupParts.length, 2);
+      expect(back.pickupParts.last.method, 'UPI');
+    });
+
+    test('one way at hand-over writes no parts, as before', () async {
+      final store = _store(
+        seed: [_o('a', checklist: _allTicked(), finalPrice: 1800)],
+      );
+      await store.complete('a', method: 'UPI');
+      final job = store.byId('a')!;
+      expect(job.pickupParts, isEmpty);
+      expect(job.toMap().containsKey('pickupParts'), isFalse);
+      expect(job.pickupPayment!.method, 'UPI');
+    });
+
     test(
       'a half-ticked list is refused, and the order does not move',
       () async {
