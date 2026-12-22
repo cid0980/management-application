@@ -13446,19 +13446,19 @@ abstract class AppLocalizations {
   /// The two addresses, the customer's and the card's
   ///
   /// In en, this message translates to:
-  /// **'Now: {current}\nID card: {fromCard}'**
+  /// **'The ID card says {fromCard}. The saved address is {current}.'**
   String idAddressUseBody(String current, String fromCard);
 
   /// Replace the customer's address with the card's
   ///
   /// In en, this message translates to:
-  /// **'Use the ID card\'s'**
+  /// **'Use the card\'s address'**
   String get idAddressUseYes;
 
   /// Keep the customer's address
   ///
   /// In en, this message translates to:
-  /// **'Keep the old one'**
+  /// **'Keep the saved one'**
   String get idAddressUseNo;
 
   /// UI text

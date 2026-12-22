@@ -76,11 +76,18 @@ void main() {
     expect(_boxText(tester, 'city'), 'Erode');
   });
 
-  testWidgets('"Keep the old one" leaves their address', (tester) async {
+  testWidgets('"Keep the saved one" leaves their address', (tester) async {
     final box = await _pump(tester, '7 Lake Road, Salem');
     await tester.tap(find.byKey(const Key('scan')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep the old one'));
+    expect(
+      find.text(
+        'The ID card says 12 Gandhi Road, Karungalpalayam, Erode - 638003. '
+        'The saved address is 7 Lake Road, Salem.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Keep the saved one'));
     await tester.pumpAndSettle();
     expect(box.text, '7 Lake Road, Salem');
     expect(_boxText(tester, 'city'), 'Salem');

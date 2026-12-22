@@ -9666,7 +9666,7 @@
   "@idAddressUseTitle": {
     "description": "Asked when a scanned ID card has an address different from the customer's (owner, 2026-12-22)"
   },
-  "idAddressUseBody": "Now: {current}\nID card: {fromCard}",
+  "idAddressUseBody": "The ID card says {fromCard}. The saved address is {current}.",
   "@idAddressUseBody": {
     "description": "The two addresses, the customer's and the card's",
     "placeholders": {
@@ -9678,11 +9678,11 @@
       }
     }
   },
-  "idAddressUseYes": "Use the ID card's",
+  "idAddressUseYes": "Use the card's address",
   "@idAddressUseYes": {
     "description": "Replace the customer's address with the card's"
   },
-  "idAddressUseNo": "Keep the old one",
+  "idAddressUseNo": "Keep the saved one",
   "@idAddressUseNo": {
     "description": "Keep the customer's address"
   },

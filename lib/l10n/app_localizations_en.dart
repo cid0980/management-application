@@ -8032,14 +8032,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String idAddressUseBody(String current, String fromCard) {
-    return 'Now: $current\nID card: $fromCard';
+    return 'The ID card says $fromCard. The saved address is $current.';
   }
 
   @override
-  String get idAddressUseYes => 'Use the ID card\'s';
+  String get idAddressUseYes => 'Use the card\'s address';
 
   @override
-  String get idAddressUseNo => 'Keep the old one';
+  String get idAddressUseNo => 'Keep the saved one';
 
   @override
   String get idScanPincode => 'Pincode';

@@ -7817,14 +7817,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String idAddressUseBody(String current, String fromCard) {
-    return 'अभी: $current\nआईडी कार्ड: $fromCard';
+    return 'आईडी कार्ड पर $fromCard लिखा है। सेव किया गया पता $current है।';
   }
 
   @override
-  String get idAddressUseYes => 'आईडी कार्ड वाला पता';
+  String get idAddressUseYes => 'कार्ड वाला पता';
 
   @override
-  String get idAddressUseNo => 'पुराना रखें';
+  String get idAddressUseNo => 'सेव वाला रखें';
 
   @override
   String get idScanPincode => 'पिनकोड';

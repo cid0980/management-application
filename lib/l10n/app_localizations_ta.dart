@@ -7949,14 +7949,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String idAddressUseBody(String current, String fromCard) {
-    return 'இப்போது: $current\nஐடி கார்டு: $fromCard';
+    return 'ஐடி கார்டில் $fromCard என்று உள்ளது. சேமித்த முகவரி $current.';
   }
 
   @override
-  String get idAddressUseYes => 'ஐடி கார்டின் முகவரி';
+  String get idAddressUseYes => 'கார்டின் முகவரி';
 
   @override
-  String get idAddressUseNo => 'பழையதை வைத்திரு';
+  String get idAddressUseNo => 'சேமித்ததை வைத்திரு';
 
   @override
   String get idScanPincode => 'அஞ்சல் குறியீடு';
