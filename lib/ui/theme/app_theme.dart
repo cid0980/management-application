@@ -378,27 +378,27 @@ abstract final class AppTheme {
         ),
         clipBehavior: Clip.antiAlias,
       ),
-      // The message that slides up after a save or a refusal: a white card
-      // like the rest of the app (not a black box), curved like the cards,
-      // lifted off the page by its shadow and a thin edge, with room for a
-      // long Tamil or Hindi line. Look only: every message, its timing and
-      // its button stay as each page sets them (owner, 2026-12-14).
+      // The message that slides up after a save or a refusal: look A
+      // (owner, 2026-12-22). A dark bar right across the bottom, sitting on
+      // the tab bar, with white words: plainly a message, never another
+      // white card stacked on the white list (it read as one more layer).
+      // Fixed, so the + button moves up out of its way. Look only: every
+      // message, its timing and its button stay as each page sets them.
       snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: surface,
-        elevation: 8,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(cardRadius),
-          side: const BorderSide(color: borderSubtle),
-        ),
-        insetPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        behavior: SnackBarBehavior.fixed,
+        backgroundColor: text,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(),
         contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: text,
+          color: Colors.white,
           fontWeight: FontWeight.w500,
           height: 1.35,
         ),
-        actionTextColor: ShopColors.light.good,
-        closeIconColor: textSecondary,
+        actionTextColor: const Color(0xFF7BE05A),
+        closeIconColor: Colors.white70,
+        // A message's button stays on the line of its words, so the bar is
+        // not a tall black block; only a very long one drops below.
+        actionOverflowThreshold: 0.5,
       ),
     );
   }

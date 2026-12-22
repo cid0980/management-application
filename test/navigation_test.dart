@@ -42,6 +42,7 @@ import 'package:fm_shop/domain/reports/cash_book.dart';
 import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
 import 'package:fm_shop/domain/service/checklist.dart';
+import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/data/task_repository.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/dashboard/board.dart';
@@ -711,6 +712,46 @@ void main() {
       await tester.pumpAndSettle();
       expect(locationOf(router), '/service');
       expect(find.byKey(const Key('nav-bar')), findsOneWidget);
+    });
+
+    testWidgets('a message on a record page lifts the page\'s own buttons '
+        'over it, and lets them down after (R-15)', (tester) async {
+      final auth = AuthState();
+      await auth.signInLocally(email: 'a@b.c', role: Role.admin);
+      final router = await pumpApp(tester, auth);
+      router.go('/service');
+      await tester.pumpAndSettle();
+      final repo = tester
+          .element(find.byType(ActionDial))
+          .read<ServiceRepository>();
+      await repo.save(
+        const ServiceOrder(id: 'm1', brand: 'Vivo', model: 'Y21'),
+      );
+      router.go('/service/m1');
+      await tester.pumpAndSettle();
+      final start = find.text('Start the repair');
+      final before = tester.getRect(start);
+      await tester.tap(start);
+      await tester.pumpAndSettle();
+      final message = tester.getRect(find.byType(SnackBar));
+      // The main button (now "Mark ready") stands clear on top of it.
+      final ready = find.text('Mark ready');
+      expect(message.height, greaterThan(30));
+      expect(tester.getRect(ready).bottom, lessThanOrEqualTo(message.top));
+      // And it can be pressed while the message is there.
+      await tester.tap(ready);
+      await tester.pumpAndSettle();
+      expect(repo.byId('m1')!.status, 'Ready');
+      // Gone: the buttons are back down.
+      await tester.pump(const Duration(seconds: 12));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 12));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      expect(
+        tester.getRect(find.text('Hand the phone back')).top,
+        moreOrLessEquals(before.top, epsilon: 3),
+      );
     });
 
     testWidgets('pressing Back from a record lands on its list', (

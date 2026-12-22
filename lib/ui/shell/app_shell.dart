@@ -243,16 +243,23 @@ class AppShell extends StatelessWidget {
                       // with buttons of its own at the bottom (Search) would
                       // keep them under it; this band lifts the
                       // page clear of it. The tab pages scroll on under the dock.
-                      : Padding(
-                          padding: EdgeInsets.only(
-                            // No + while the keyboard is up, so no room for it.
-                            bottom:
-                                _noDock(location) ||
-                                    MediaQuery.viewInsetsOf(context).bottom > 0
-                                ? 0
-                                : _kPlusOverhang,
+                      : _LiftOverMessage(
+                          // The page's own buttons go up over a message, as
+                          // the + does (owner, 2026-12-22).
+                          lift: _noDock(location),
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              // No + while the keyboard is up, so no room
+                              // for it.
+                              bottom:
+                                  _noDock(location) ||
+                                      MediaQuery.viewInsetsOf(context).bottom >
+                                          0
+                                  ? 0
+                                  : _kPlusOverhang,
+                            ),
+                            child: child,
                           ),
-                          child: child,
                         ),
                 ),
               ],
@@ -268,7 +275,9 @@ class AppShell extends StatelessWidget {
                   ),
             // The + stands above the bar at the right (owner, 2026-12-15).
             floatingActionButton: _noDock(location)
-                ? null
+                // Nothing to see: its place is where the message's height is
+                // read (_AboveBarEnd).
+                ? const SizedBox.shrink()
                 : SideButton(
                     shown: shown,
                     onBringBack: bringBack,
@@ -316,16 +325,67 @@ class _AboveBarEnd extends FloatingActionButtonLocation {
   const _AboveBarEnd();
 
   @override
-  Offset getOffset(ScaffoldPrelayoutGeometry g) => Offset(
-    // To the very edge: the button keeps its own margin, its tab has none.
-    g.scaffoldSize.width - g.floatingActionButtonSize.width,
-    // Up over a message fixed to the bar ("Saved · Open"), so its button
-    // can be tapped. A floating message already sits above the +.
-    g.contentBottom -
-        g.snackBarSize.height -
-        g.floatingActionButtonSize.height -
-        _kPlusGap,
-  );
+  Offset getOffset(ScaffoldPrelayoutGeometry g) {
+    _messageHeight.report(g.snackBarSize.height);
+    return Offset(
+      // To the very edge: the button keeps its own margin, its tab has none.
+      g.scaffoldSize.width - g.floatingActionButtonSize.width,
+      // Up over a message fixed to the bar ("Saved · Open"), so its button
+      // can be tapped. A floating message already sits above the +.
+      g.contentBottom -
+          g.snackBarSize.height -
+          g.floatingActionButtonSize.height -
+          _kPlusGap,
+    );
+  }
+}
+
+/// How high the message at the foot of the shell is right now, 0 with none.
+/// Read while the shell is laid out, told just after, so the page is never
+/// changed in the middle of its own layout.
+class _MessageHeight extends ValueNotifier<double> {
+  _MessageHeight() : super(0);
+
+  double _next = 0;
+  bool _asked = false;
+
+  void report(double height) {
+    _next = height;
+    if (_asked || height == value) return;
+    _asked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _asked = false;
+      value = _next;
+    });
+  }
+}
+
+final _messageHeight = _MessageHeight();
+
+/// Keeps a page with buttons of its own at the bottom clear of a message:
+/// the page ends where the message starts, so its buttons stand on top of
+/// it, and go back down with it.
+class _LiftOverMessage extends StatelessWidget {
+  const _LiftOverMessage({required this.lift, required this.child});
+
+  final bool lift;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The page's own bar already leaves room for the phone's buttons.
+    final system = MediaQuery.paddingOf(context).bottom;
+    return ValueListenableBuilder<double>(
+      valueListenable: _messageHeight,
+      child: child,
+      builder: (context, height, child) => Padding(
+        padding: EdgeInsets.only(
+          bottom: lift ? math.max(0, height - system) : 0,
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// The bar without the phone's own buttons under it, its top line

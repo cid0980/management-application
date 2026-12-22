@@ -38,7 +38,7 @@ owner already asked for the fix.
 - **Should be:** it stands on top of the buttons, as it stands on the tab bar on the list pages
 - **Cause:** the message is drawn by the shell (`app_shell.dart`), which does not know the page inside it has buttons of its own
 - **Harm:** confusing; the button cannot be tapped for about 4 seconds
-- **Fixed:** not yet; waiting for the owner
+- **Fixed:** 22 Dec 2026, on every page without a tab bar: the page's own buttons move up while a message shows and come down with it (`app_shell.dart`, `_LiftOverMessage`; test in `navigation_test.dart`)
 
 ### Owner's asks for Buy phone, noted 21 Dec 2026 (not bugs; do later)
 - **Step 2, "Add more details":** it has only colour now. Needs a new design.
