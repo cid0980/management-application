@@ -19003,6 +19003,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pay rating reward'**
   String get staffPayReward;
+
+  /// No description provided for @pprShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared on every paper'**
+  String get pprShared;
+
+  /// No description provided for @pprSharedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo, business hours and watermark'**
+  String get pprSharedSub;
+
+  /// No description provided for @pprBillSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Given to the customer when they buy'**
+  String get pprBillSub;
+
+  /// No description provided for @pprJobCardSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Given when a phone comes in for repair'**
+  String get pprJobCardSub;
+
+  /// No description provided for @pprFinalBillSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Given when a repaired phone is handed back'**
+  String get pprFinalBillSub;
+
+  /// No description provided for @pprDeclarationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed by the seller when you buy a phone'**
+  String get pprDeclarationSub;
+
+  /// No description provided for @pprPayslipSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Given to staff with their pay'**
+  String get pprPayslipSub;
+
+  /// No description provided for @pprSharedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the shared parts can be changed'**
+  String get pprSharedOnly;
+
+  /// No description provided for @pprListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each paper has its own words. Tap one to see it and change them.'**
+  String get pprListHint;
+
+  /// No description provided for @pprTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a green box to change its words. Nothing is kept until you tap Save.'**
+  String get pprTapHint;
+
+  /// No description provided for @pprFilledIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in when you print'**
+  String get pprFilledIn;
+
+  /// No description provided for @pprEveryPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'This changes every paper.'**
+  String get pprEveryPaper;
+
+  /// No description provided for @pprLogoAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'The logo is saved as soon as you choose it.'**
+  String get pprLogoAtOnce;
+
+  /// No description provided for @pprSeeRealPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'See the real print'**
+  String get pprSeeRealPrint;
+
+  /// No description provided for @pprLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to this paper are not saved. Papers still print the old words.'**
+  String get pprLeaveBody;
+
+  /// No description provided for @pprNoWatermark.
+  ///
+  /// In en, this message translates to:
+  /// **'No watermark (tap to add)'**
+  String get pprNoWatermark;
+
+  /// No description provided for @pprAddHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add business hours'**
+  String get pprAddHours;
+
+  /// No description provided for @pprNothingPrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing printed here (tap to add)'**
+  String get pprNothingPrinted;
+
+  /// No description provided for @pprSaysShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Your logo is on every paper.'**
+  String get pprSaysShared;
+
+  /// No description provided for @pprSaysNoLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'No logo yet. Tap here to add one.'**
+  String get pprSaysNoLogo;
+
+  /// No description provided for @pprSaysBillOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Each bill prints your own words.'**
+  String get pprSaysBillOwn;
+
+  /// No description provided for @pprSaysBillStd.
+  ///
+  /// In en, this message translates to:
+  /// **'Each bill prints the standard words.'**
+  String get pprSaysBillStd;
+
+  /// No description provided for @pprSaysJobOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Each job sheet prints your own terms.'**
+  String get pprSaysJobOwn;
+
+  /// No description provided for @pprSaysJobStd.
+  ///
+  /// In en, this message translates to:
+  /// **'Each job sheet prints the standard terms.'**
+  String get pprSaysJobStd;
+
+  /// No description provided for @pprSaysFinalOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Each repair bill prints your own warranty words.'**
+  String get pprSaysFinalOwn;
+
+  /// No description provided for @pprSaysFinalStd.
+  ///
+  /// In en, this message translates to:
+  /// **'Each repair bill prints the standard warranty words.'**
+  String get pprSaysFinalStd;
+
+  /// No description provided for @pprSaysDeclOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers sign your own declaration.'**
+  String get pprSaysDeclOwn;
+
+  /// No description provided for @pprSaysDeclStd.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers sign the standard declaration.'**
+  String get pprSaysDeclStd;
+
+  /// No description provided for @pprSaysPayslip.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your logo, hours and watermark only.'**
+  String get pprSaysPayslip;
+
+  /// No description provided for @pprSavedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Every paper you print from now on uses these words.'**
+  String get pprSavedNote;
 }
 
 class _AppLocalizationsDelegate
