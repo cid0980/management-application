@@ -23,6 +23,7 @@ import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../l10n/l10n.dart';
 import '../card_charge_picker.dart' show shopSettingsOf;
 import '../margins.dart';
+import 'assistant_hidden.dart';
 
 /// Everything the assistant shows, read from the shop's own stores: the
 /// messages, and who owes what both ways, for a person's small sheet.
@@ -212,8 +213,13 @@ AssistantData readAssistant(
     fallbackCost: (SaleItem line) => costById[line.recordId] ?? 0,
     unreadable: unreadable,
   );
+  // Swiped away today on this phone: hidden until tomorrow.
+  final hidden = AssistantHidden.instance;
   return AssistantData(
-    messages: messages,
+    messages: [
+      for (final m in messages)
+        if (!hidden.hides(m.key, now: now)) m,
+    ],
     owing: isAdmin ? peopleOwing(saleList, orderList) : const [],
     sellers: isAdmin ? sellerDues(stockList) : const [],
     labour: isAdmin ? outsideLabourBalances(orderList) : const [],

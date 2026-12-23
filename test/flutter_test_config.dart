@@ -21,6 +21,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     // run without it, so their taps land where they always did
     // (test/ui/assistant_test.dart turns it on).
     AssistantBubble.enabled = false;
+    // Nor does its line speak up over a page by itself.
+    AssistantBubble.peek = false;
   });
   await testMain();
 }

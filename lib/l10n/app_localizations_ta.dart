@@ -12238,4 +12238,128 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get onShelfHelp =>
       'இருப்பைப் பொருளின் பக்கத்தில் காரணத்துடன் மாற்றலாம், இந்தப் படிவத்தில் அல்ல.';
+
+  @override
+  String get asstGroupNow => 'இப்போது கவனிக்க';
+
+  @override
+  String get asstGroupMoney => 'பணம்';
+
+  @override
+  String get asstGroupStaff => 'பணியாளர்கள்';
+
+  @override
+  String get asstGroupShop => 'சரக்கும் பில்களும்';
+
+  @override
+  String get asstGroupToday => 'இன்று இதுவரை';
+
+  @override
+  String asstChipLate(String count) {
+    return '$count தாமதம்';
+  }
+
+  @override
+  String asstChipReady(String count) {
+    return '$count தயார்';
+  }
+
+  @override
+  String asstChipCollect(String amount) {
+    return '$amount வாங்க வேண்டும்';
+  }
+
+  @override
+  String asstChipPay(String amount) {
+    return '$amount கொடுக்க வேண்டும்';
+  }
+
+  @override
+  String asstMetaReadySince(String time) {
+    return '$time முதல் தயார்';
+  }
+
+  @override
+  String asstMetaPromised(String date) {
+    return 'தருவதாகச் சொன்னது $date';
+  }
+
+  @override
+  String asstMetaSince(String date) {
+    return '$date முதல்';
+  }
+
+  @override
+  String asstMetaDue(String date) {
+    return '$date அன்று';
+  }
+
+  @override
+  String get asstMetaOwedOnOne => '1 பில் அல்லது ரிப்பேரில்';
+
+  @override
+  String asstMetaOwedOn(String count) {
+    return '$count பில்கள் மற்றும் ரிப்பேர்களில்';
+  }
+
+  @override
+  String get asstProfitLabel => 'இன்றைய லாபம்';
+
+  @override
+  String get asstLossLabel => 'இன்று இதுவரை நஷ்டம்';
+
+  @override
+  String asstMostlyFrom(String what) {
+    return 'பெரும்பாலும் $what மூலம்.';
+  }
+
+  @override
+  String get asstMostlyRepairs => 'பெரும்பாலும் ரிப்பேர்கள் மூலம்.';
+
+  @override
+  String get asstMostlyPhones => 'பெரும்பாலும் பழைய போன்கள் மூலம்.';
+
+  @override
+  String get asstMostlyProducts => 'பெரும்பாலும் பொருட்கள் மூலம்.';
+
+  @override
+  String get asstKindCustomer => 'வாடிக்கையாளர்';
+
+  @override
+  String get asstKindSeller => 'உங்களுக்குப் போன் விற்றவர்';
+
+  @override
+  String get asstKindLabour => 'வெளி வேலை';
+
+  @override
+  String get asstKindSupplier => 'சப்ளையர்';
+
+  @override
+  String get asstKindStaff => 'பணியாளர்';
+
+  @override
+  String get asstOwesYouLabel => 'உங்களுக்குத் தர வேண்டியது';
+
+  @override
+  String get asstYouOweLabel => 'நீங்கள் தர வேண்டியது';
+
+  @override
+  String asstForDays(String days) {
+    return '$days நாட்களாக';
+  }
+
+  @override
+  String get asstTheirPage => 'அவர்கள் பக்கம்';
+
+  @override
+  String get asstOpenThings => 'நிலுவையில் உள்ளவை';
+
+  @override
+  String get asstHideHint => 'நாளை வரை மறைக்க, செய்தியை இடப்பக்கம் தள்ளவும்.';
+
+  @override
+  String get asstHidden => 'நாளை வரை மறைக்கப்பட்டது';
+
+  @override
+  String get asstUndo => 'திரும்பப் பெறவும்';
 }

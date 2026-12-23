@@ -20594,6 +20594,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stock is changed from the product page, with a reason, never from this form.'**
   String get onShelfHelp;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you now'**
+  String get asstGroupNow;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get asstGroupMoney;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get asstGroupStaff;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Stock and bills'**
+  String get asstGroupShop;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Today so far'**
+  String get asstGroupToday;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} late'**
+  String asstChipLate(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ready'**
+  String asstChipReady(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to collect'**
+  String asstChipCollect(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to pay'**
+  String asstChipPay(String amount);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Ready since {time}'**
+  String asstMetaReadySince(String time);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Promised {date}'**
+  String asstMetaPromised(String date);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String asstMetaSince(String date);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String asstMetaDue(String date);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'On 1 bill or repair'**
+  String get asstMetaOwedOnOne;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'On {count} bills and repairs'**
+  String asstMetaOwedOn(String count);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Profit today'**
+  String get asstProfitLabel;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Down today so far'**
+  String get asstLossLabel;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly from the {what}.'**
+  String asstMostlyFrom(String what);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly from repairs.'**
+  String get asstMostlyRepairs;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly from second-hand phones.'**
+  String get asstMostlyPhones;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly from products.'**
+  String get asstMostlyProducts;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get asstKindCustomer;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Sold you a phone'**
+  String get asstKindSeller;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Outside labour'**
+  String get asstKindLabour;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get asstKindSupplier;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get asstKindStaff;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Owes you'**
+  String get asstOwesYouLabel;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You owe them'**
+  String get asstYouOweLabel;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'For {days} days'**
+  String asstForDays(String days);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Their page'**
+  String get asstTheirPage;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Open things'**
+  String get asstOpenThings;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a message left to hide it until tomorrow.'**
+  String get asstHideHint;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden until tomorrow'**
+  String get asstHidden;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get asstUndo;
 }
 
 class _AppLocalizationsDelegate

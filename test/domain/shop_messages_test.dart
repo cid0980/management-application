@@ -491,4 +491,75 @@ void main() {
     expect(m, hasLength(2));
     expect(needsYouCount(m), 1);
   });
+
+  test('every message has its group, in the sheet's order', () {
+    for (final n in Need.values) {
+      expect(groupOf(n), isA<MessageGroup>());
+    }
+    expect(groupOf(Need.couldNotRead), MessageGroup.notice);
+    expect(groupOf(Need.lateRepair), MessageGroup.now);
+    expect(groupOf(Need.readyRepairs), MessageGroup.now);
+    expect(groupOf(Need.customerOwes), MessageGroup.money);
+    expect(groupOf(Need.supplierOwed), MessageGroup.money);
+    expect(groupOf(Need.payDue), MessageGroup.staff);
+    expect(groupOf(Need.staffLate), MessageGroup.staff);
+    expect(groupOf(Need.lowStock), MessageGroup.shop);
+    expect(groupOf(Need.profitToday), MessageGroup.today);
+  });
+
+  test("the chips' sums are the messages' own numbers, added", () {
+    const msgs = [
+      ShopMessage(key: 'a', need: Need.lateRepair, rank: 0, act: NextAct.open),
+      ShopMessage(
+        key: 'b',
+        need: Need.lateRepairs,
+        rank: 0,
+        act: NextAct.open,
+        count: 3,
+      ),
+      ShopMessage(key: 'c', need: Need.readyRepair, rank: 0, act: NextAct.open),
+      ShopMessage(
+        key: 'd',
+        need: Need.customerOwes,
+        rank: 0,
+        act: NextAct.collect,
+        amount: 1200,
+      ),
+      ShopMessage(
+        key: 'e',
+        need: Need.moreCustomersOwe,
+        rank: 0,
+        act: NextAct.open,
+        amount: 800,
+      ),
+      ShopMessage(
+        key: 'f',
+        need: Need.sellerOwed,
+        rank: 0,
+        act: NextAct.pay,
+        amount: 5000,
+      ),
+      ShopMessage(
+        key: 'g',
+        need: Need.payDue,
+        rank: 0,
+        act: NextAct.pay,
+        amount: 12000,
+      ),
+      // News, not a sum to collect or pay.
+      ShopMessage(
+        key: 'h',
+        need: Need.profitToday,
+        rank: 0,
+        act: NextAct.open,
+        amount: 900,
+        needsYou: false,
+      ),
+    ];
+    final s = summaryOf(msgs);
+    expect(s.late, 4);
+    expect(s.ready, 1);
+    expect(s.collect, 2000);
+    expect(s.pay, 17000);
+  });
 }
