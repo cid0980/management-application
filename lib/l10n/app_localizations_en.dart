@@ -12289,4 +12289,128 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onShelfHelp =>
       'Stock is changed from the product page, with a reason, never from this form.';
+
+  @override
+  String get asstGroupNow => 'Needs you now';
+
+  @override
+  String get asstGroupMoney => 'Money';
+
+  @override
+  String get asstGroupStaff => 'Staff';
+
+  @override
+  String get asstGroupShop => 'Stock and bills';
+
+  @override
+  String get asstGroupToday => 'Today so far';
+
+  @override
+  String asstChipLate(String count) {
+    return '$count late';
+  }
+
+  @override
+  String asstChipReady(String count) {
+    return '$count ready';
+  }
+
+  @override
+  String asstChipCollect(String amount) {
+    return '$amount to collect';
+  }
+
+  @override
+  String asstChipPay(String amount) {
+    return '$amount to pay';
+  }
+
+  @override
+  String asstMetaReadySince(String time) {
+    return 'Ready since $time';
+  }
+
+  @override
+  String asstMetaPromised(String date) {
+    return 'Promised $date';
+  }
+
+  @override
+  String asstMetaSince(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String asstMetaDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get asstMetaOwedOnOne => 'On 1 bill or repair';
+
+  @override
+  String asstMetaOwedOn(String count) {
+    return 'On $count bills and repairs';
+  }
+
+  @override
+  String get asstProfitLabel => 'Profit today';
+
+  @override
+  String get asstLossLabel => 'Down today so far';
+
+  @override
+  String asstMostlyFrom(String what) {
+    return 'Mostly from the $what.';
+  }
+
+  @override
+  String get asstMostlyRepairs => 'Mostly from repairs.';
+
+  @override
+  String get asstMostlyPhones => 'Mostly from second-hand phones.';
+
+  @override
+  String get asstMostlyProducts => 'Mostly from products.';
+
+  @override
+  String get asstKindCustomer => 'Customer';
+
+  @override
+  String get asstKindSeller => 'Sold you a phone';
+
+  @override
+  String get asstKindLabour => 'Outside labour';
+
+  @override
+  String get asstKindSupplier => 'Supplier';
+
+  @override
+  String get asstKindStaff => 'Staff';
+
+  @override
+  String get asstOwesYouLabel => 'Owes you';
+
+  @override
+  String get asstYouOweLabel => 'You owe them';
+
+  @override
+  String asstForDays(String days) {
+    return 'For $days days';
+  }
+
+  @override
+  String get asstTheirPage => 'Their page';
+
+  @override
+  String get asstOpenThings => 'Open things';
+
+  @override
+  String get asstHideHint => 'Swipe a message left to hide it until tomorrow.';
+
+  @override
+  String get asstHidden => 'Hidden until tomorrow';
+
+  @override
+  String get asstUndo => 'Undo';
 }

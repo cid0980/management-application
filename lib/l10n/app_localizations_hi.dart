@@ -12044,4 +12044,128 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get onShelfHelp =>
       'स्टॉक प्रोडक्ट के पेज से, वजह के साथ बदलता है, इस फ़ॉर्म से नहीं।';
+
+  @override
+  String get asstGroupNow => 'अभी आपका काम';
+
+  @override
+  String get asstGroupMoney => 'पैसा';
+
+  @override
+  String get asstGroupStaff => 'स्टाफ़';
+
+  @override
+  String get asstGroupShop => 'माल और बिल';
+
+  @override
+  String get asstGroupToday => 'आज अब तक';
+
+  @override
+  String asstChipLate(String count) {
+    return '$count देर से';
+  }
+
+  @override
+  String asstChipReady(String count) {
+    return '$count तैयार';
+  }
+
+  @override
+  String asstChipCollect(String amount) {
+    return '$amount लेने हैं';
+  }
+
+  @override
+  String asstChipPay(String amount) {
+    return '$amount देने हैं';
+  }
+
+  @override
+  String asstMetaReadySince(String time) {
+    return '$time से तैयार';
+  }
+
+  @override
+  String asstMetaPromised(String date) {
+    return 'वादा $date का था';
+  }
+
+  @override
+  String asstMetaSince(String date) {
+    return '$date से';
+  }
+
+  @override
+  String asstMetaDue(String date) {
+    return '$date तक';
+  }
+
+  @override
+  String get asstMetaOwedOnOne => '1 बिल या रिपेयर पर';
+
+  @override
+  String asstMetaOwedOn(String count) {
+    return '$count बिल और रिपेयर पर';
+  }
+
+  @override
+  String get asstProfitLabel => 'आज का मुनाफ़ा';
+
+  @override
+  String get asstLossLabel => 'आज अब तक घाटा';
+
+  @override
+  String asstMostlyFrom(String what) {
+    return 'ज़्यादातर $what से।';
+  }
+
+  @override
+  String get asstMostlyRepairs => 'ज़्यादातर रिपेयर से।';
+
+  @override
+  String get asstMostlyPhones => 'ज़्यादातर पुराने फ़ोन से।';
+
+  @override
+  String get asstMostlyProducts => 'ज़्यादातर सामान से।';
+
+  @override
+  String get asstKindCustomer => 'ग्राहक';
+
+  @override
+  String get asstKindSeller => 'आपको फ़ोन बेचा';
+
+  @override
+  String get asstKindLabour => 'बाहर का काम';
+
+  @override
+  String get asstKindSupplier => 'सप्लायर';
+
+  @override
+  String get asstKindStaff => 'स्टाफ़';
+
+  @override
+  String get asstOwesYouLabel => 'आपको देने हैं';
+
+  @override
+  String get asstYouOweLabel => 'आपको उन्हें देने हैं';
+
+  @override
+  String asstForDays(String days) {
+    return '$days दिन से';
+  }
+
+  @override
+  String get asstTheirPage => 'उनका पेज';
+
+  @override
+  String get asstOpenThings => 'बाकी काम';
+
+  @override
+  String get asstHideHint => 'कल तक छिपाने के लिए संदेश को बाईं ओर खिसकाएँ।';
+
+  @override
+  String get asstHidden => 'कल तक छिपाया गया';
+
+  @override
+  String get asstUndo => 'वापस लें';
 }

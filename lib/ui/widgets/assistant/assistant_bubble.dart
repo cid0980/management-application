@@ -9,11 +9,14 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../../app/auth_state.dart';
 import '../../../data/shop_repository.dart';
+import '../../../domain/assistant/shop_messages.dart';
 import '../../../domain/shops/membership.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/green_white.dart';
 import 'assistant_data.dart';
+import 'assistant_hidden.dart';
 import 'assistant_sheet.dart';
+import 'assistant_words.dart';
 
 /// THE ASSISTANT BUTTON
 ///
@@ -29,6 +32,10 @@ import 'assistant_sheet.dart';
 /// - **It never covers** the bar, the + (on the right it stays above it),
 ///   a message at the foot of the page ("Saved · Open", it goes up over it)
 ///   or the keyboard (while typing it is not there at all).
+/// - **It speaks up:** when something new needs you (and once when the app
+///   opens), the message shows in one line just above it for about 5
+///   seconds; a tap on the line opens the sheet (the owner's yes to the new
+///   look, 2026-12-23).
 class AssistantBubble extends StatefulWidget {
   const AssistantBubble({
     super.key,
@@ -51,6 +58,17 @@ class AssistantBubble extends StatefulWidget {
   /// Off in widget tests that are not about it, so a page's taps land where
   /// they always did (see `test/flutter_test_config.dart`).
   static bool enabled = true;
+
+  /// The line above the button when something new needs you. Off in tests
+  /// that are not about it, so nothing appears over a page by itself.
+  static bool peek = true;
+
+  /// How long the line stays.
+  static const Duration peekFor = Duration(seconds: 5);
+
+  /// As if the app had just been opened: the top message speaks up again.
+  @visibleForTesting
+  static void resetPeek() => _AssistantBubbleState._spokeAtStart = false;
 
   static const double size = 56;
 
@@ -83,10 +101,78 @@ class _AssistantBubbleState extends State<AssistantBubble> {
   Stream<List<ShopMember>>? _members;
   String? _membersFor;
 
+  /// The line shown above the button now, and which message it is.
+  String? _peekText;
+  Timer? _peekTimer;
+
+  /// The messages already seen while the app is open, so only a new one
+  /// speaks up.
+  final Set<String> _seen = {};
+  bool _seeded = false;
+
+  /// Once per time the app is opened, the top message speaks up.
+  static bool _spokeAtStart = false;
+
   @override
   void initState() {
     super.initState();
     unawaited(_load());
+    AssistantHidden.instance.addListener(_onHidden);
+    unawaited(AssistantHidden.instance.load());
+  }
+
+  @override
+  void dispose() {
+    _peekTimer?.cancel();
+    AssistantHidden.instance.removeListener(_onHidden);
+    super.dispose();
+  }
+
+  /// A message was hidden or shown again: the number changes with it.
+  void _onHidden() {
+    if (mounted) setState(() {});
+  }
+
+  /// Whether a new thing needs you since the last look, and if so says it
+  /// above the button. Runs after the frame, never in the middle of one.
+  void _watchForNew(AssistantData data) {
+    final needing = [
+      for (final m in data.messages)
+        if (m.needsYou && m.need != Need.couldNotRead) m,
+    ];
+    ShopMessage? say;
+    if (!_seeded) {
+      _seeded = true;
+      _seen.addAll([for (final m in needing) m.key]);
+      if (!_spokeAtStart && needing.isNotEmpty) {
+        _spokeAtStart = true;
+        say = needing.first;
+      }
+    } else {
+      for (final m in needing) {
+        if (_seen.add(m.key)) say ??= m;
+      }
+    }
+    if (say == null || !AssistantBubble.peek || _peekText != null) return;
+    final l10n = context.l10n;
+    final text = plainSentence(sentenceOf(l10n, say));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _peekText = text);
+      _peekTimer?.cancel();
+      _peekTimer = Timer(AssistantBubble.peekFor, _endPeek);
+    });
+  }
+
+  void _endPeek() {
+    _peekTimer?.cancel();
+    _peekTimer = null;
+    if (mounted && _peekText != null) setState(() => _peekText = null);
+  }
+
+  void _open(List<ShopMember> members) {
+    _endPeek();
+    openAssistantSheet(context, members: members);
   }
 
   Future<void> _load() async {
@@ -157,6 +243,7 @@ class _AssistantBubbleState extends State<AssistantBubble> {
   Widget _placed(List<ShopMember> members) {
     // Read here, in build, so the number follows every change to a record.
     final data = readAssistant(context, members: members);
+    _watchForNew(data);
     final lift = widget.messageHeight;
     if (lift == null) return _layout(members, data, 0);
     return ValueListenableBuilder<double>(
@@ -186,8 +273,26 @@ class _AssistantBubbleState extends State<AssistantBubble> {
           final left = _right ? w - AssistantBubble.margin - s : AssistantBubble.margin;
           final y = clampY(lowLeft - _up, right: _right);
           final at = _drag ?? Offset(left, y);
+          final peek = _peekText;
           return Stack(
             children: [
+              // The line above the button: what is new, in one sentence.
+              if (peek != null && _drag == null)
+                Positioned(
+                  left: _right ? null : AssistantBubble.margin,
+                  right: _right ? AssistantBubble.margin : null,
+                  bottom: h - y + 10,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: math.min(300, w - 2 * AssistantBubble.margin),
+                    ),
+                    child: _Peek(
+                      text: peek,
+                      onTap: () => _open(members),
+                      onClose: _endPeek,
+                    ),
+                  ),
+                ),
               AnimatedPositioned(
                 duration: _drag == null
                     ? const Duration(milliseconds: 220)
@@ -199,8 +304,11 @@ class _AssistantBubbleState extends State<AssistantBubble> {
                 height: s,
                 child: GestureDetector(
                   key: const Key('assistant-bubble'),
-                  onTap: () => openAssistantSheet(context, members: members),
-                  onPanStart: (_) => setState(() => _drag = Offset(left, y)),
+                  onTap: () => _open(members),
+                  onPanStart: (_) {
+                    _endPeek();
+                    setState(() => _drag = Offset(left, y));
+                  },
                   onPanUpdate: (d) => setState(() {
                     final p = (_drag ?? Offset(left, y)) + d.delta;
                     _drag = Offset(
@@ -252,6 +360,11 @@ class _Face extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: GreenWhite.green,
                 shape: BoxShape.circle,
+                // A white ring, so it stands apart from a green or a busy
+                // page under it.
+                border: Border.fromBorderSide(
+                  BorderSide(color: GreenWhite.surface, width: 3),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Color(0x33000000),
@@ -295,6 +408,65 @@ class _Face extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// The one line above the button: what is new, with a × to put it away.
+class _Peek extends StatelessWidget {
+  const _Peek({required this.text, required this.onTap, required this.onClose});
+
+  final String text;
+  final VoidCallback onTap;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      key: const Key('assistant-peek'),
+      color: GreenWhite.surface,
+      elevation: 6,
+      shadowColor: const Color(0x33000000),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: GreenWhite.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 4, 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: GreenWhite.ink,
+                    fontWeight: FontWeight.w600,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const Key('assistant-peek-close'),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                visualDensity: VisualDensity.compact,
+                onPressed: onClose,
+                icon: const Icon(
+                  SolarIconsOutline.closeCircle,
+                  size: 18,
+                  color: GreenWhite.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

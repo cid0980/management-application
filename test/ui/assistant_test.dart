@@ -3,7 +3,9 @@
 // `shop_messages_test.dart` holds the rules and their numbers down. This
 // holds down what only a widget can get wrong: the button starts bottom
 // left with the count on it, moves and stays where it was put, keeps out of
-// the keyboard's way, and its sheet's names open the person's small sheet.
+// the keyboard's way, speaks up once with its line, and its sheet (the new
+// look, 2026-12-23) groups the messages, opens a name inside the same sheet
+// and hides a message swiped left until tomorrow.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/app/auth_state.dart';
@@ -21,6 +23,7 @@ import 'package:fm_shop/l10n/app_localizations_hi.dart';
 import 'package:fm_shop/l10n/app_localizations_ta.dart';
 import 'package:fm_shop/ui/theme/form_look.dart';
 import 'package:fm_shop/ui/widgets/assistant/assistant_bubble.dart';
+import 'package:fm_shop/ui/widgets/assistant/assistant_hidden.dart';
 import 'package:fm_shop/ui/widgets/assistant/assistant_words.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -117,6 +120,8 @@ final _bubble = find.byKey(const Key('assistant-bubble'));
 void main() {
   setUp(() {
     AssistantBubble.enabled = true;
+    AssistantBubble.resetPeek();
+    AssistantHidden.instance.reset();
     SharedPreferences.setMockInitialValues({});
   });
 
@@ -140,29 +145,151 @@ void main() {
     );
   });
 
-  testWidgets('a tap shows the messages; a name opens their small sheet', (
+  testWidgets('a tap shows the messages in groups, with the day\'s sums', (
     tester,
   ) async {
     await _pump(tester, orders: [_ready(), _owing()]);
     await tester.tap(_bubble);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('assistant-sheet')), findsOneWidget);
+    expect(find.text('2 things need you.'), findsOneWidget);
+    // The chips: what is ready, and what is still to collect.
+    expect(find.text('1 ready'), findsOneWidget);
+    expect(find.text('₹1,200 to collect'), findsOneWidget);
+    // The groups, in order.
+    final now = tester.getTopLeft(find.text('NEEDS YOU NOW'));
+    final money = tester.getTopLeft(find.text('MONEY'));
+    expect(now.dy, lessThan(money.dy));
     expect(find.textContaining('is ready to hand over.'), findsOneWidget);
     expect(find.textContaining('still owes ₹1,200'), findsOneWidget);
+    // Each card's own button, and its record and date.
     expect(find.byKey(const Key('assistant-act-ready-r1')), findsOneWidget);
     expect(find.text('Hand over'), findsOneWidget);
     expect(find.text('Collect'), findsOneWidget);
+    expect(find.textContaining('RO-1 · Ready since'), findsOneWidget);
+  });
 
+  testWidgets('a name opens the person inside the same sheet, and Back '
+      'goes back to the list', (tester) async {
+    await _pump(tester, orders: [_ready(), _owing()]);
+    await tester.tap(_bubble);
+    await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(const Key('assistant-tap-ready-r1-customer')),
     );
     await tester.pumpAndSettle();
+    // One sheet: the person replaced the list, nothing stacked on top.
     expect(find.byKey(const Key('assistant-person')), findsOneWidget);
+    expect(find.byKey(const Key('assistant-sheet')), findsNothing);
+    expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('Call'), findsOneWidget);
     expect(find.text('WhatsApp'), findsOneWidget);
+    expect(find.text('Their page'), findsOneWidget);
     // What Ravi owes, with Collect, from the same records as Due payments.
-    expect(find.text('Owes you ₹1,200'), findsOneWidget);
+    expect(find.text('Owes you'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('assistant-person-owes')),
+        matching: find.text('₹1,200'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('assistant-person-collect')), findsOneWidget);
+    // His other open thing: the repair ready to hand over.
+    expect(find.text('OPEN THINGS'), findsOneWidget);
+    expect(
+      find.byKey(const Key('assistant-person-act-ready-r1')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('assistant-person-back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('assistant-sheet')), findsOneWidget);
+    expect(find.byKey(const Key('assistant-person')), findsNothing);
+
+    // The phone's own Back does the same from a person.
+    await tester.tap(
+      find.byKey(const Key('assistant-tap-ready-r1-customer')),
+    );
+    await tester.pumpAndSettle();
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    await nav.maybePop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('assistant-sheet')), findsOneWidget);
+  });
+
+  testWidgets('swiped left, a message hides until tomorrow; Undo brings it '
+      'back', (tester) async {
+    await _pump(tester, orders: [_ready(), _owing()]);
+    await tester.tap(_bubble);
+    await tester.pumpAndSettle();
+    final card = find.byKey(const Key('assistant-msg-ready-r1'));
+    expect(card, findsOneWidget);
+    await tester.drag(card, const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(card, findsNothing);
+    expect(find.text('1 thing needs you.'), findsOneWidget);
+    expect(AssistantHidden.instance.hides('ready-r1'), isTrue);
+    // Kept on this phone for today.
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getStringList(AssistantHidden.prefsKey),
+      ['${AssistantHidden.dayOf(DateTime.now())}|ready-r1'],
+    );
+
+    await tester.tap(find.byKey(const Key('assistant-undo')));
+    await tester.pumpAndSettle();
+    expect(card, findsOneWidget);
+    expect(find.text('2 things need you.'), findsOneWidget);
+  });
+
+  testWidgets('a hidden message is not counted on the button', (tester) async {
+    await _pump(tester, orders: [_ready()]);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('assistant-badge')),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+    AssistantHidden.instance.hide('ready-r1');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('assistant-badge')), findsNothing);
+  });
+
+  testWidgets('it speaks up once with the top message, for a few seconds', (
+    tester,
+  ) async {
+    AssistantBubble.peek = true;
+    addTearDown(() => AssistantBubble.peek = false);
+    await _pump(tester, orders: [_ready()]);
+    final peek = find.byKey(const Key('assistant-peek'));
+    expect(peek, findsOneWidget);
+    expect(
+      find.descendant(
+        of: peek,
+        matching: find.textContaining('is ready to hand over.'),
+      ),
+      findsOneWidget,
+    );
+    // Above the button.
+    expect(
+      tester.getBottomLeft(peek).dy,
+      lessThan(tester.getTopLeft(_bubble).dy),
+    );
+    await tester.pump(AssistantBubble.peekFor + const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(peek, findsNothing);
+  });
+
+  testWidgets('a tap on its line opens the messages', (tester) async {
+    AssistantBubble.peek = true;
+    addTearDown(() => AssistantBubble.peek = false);
+    await _pump(tester, orders: [_ready()]);
+    await tester.tap(find.byKey(const Key('assistant-peek')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('assistant-sheet')), findsOneWidget);
+    expect(find.byKey(const Key('assistant-peek')), findsNothing);
   });
 
   testWidgets('staff see the work, not the money', (tester) async {
