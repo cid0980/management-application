@@ -21,7 +21,13 @@ jobs:
       - name: Analyze
         run: flutter analyze > analyze.txt 2>&1 || true; cat analyze.txt
         continue-on-error: true
+      - name: Focus
+        run: |
+          flutter test test/ui/bill_fixes_test.dart --plain-name "one typed by hand" 2>&1 | grep -v 'package:flutter/src\|dart:async\|asynchronous suspension' | tail -120 || true
+          flutter test test/ui/service_test.dart --plain-name "item 15" 2>&1 | tail -80 || true
+        continue-on-error: true
       - name: Test
+        if: false
         run: |
           flutter test --reporter expanded > test.txt 2>&1 || true
           tail -3 test.txt

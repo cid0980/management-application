@@ -852,6 +852,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       final draft = await store.read(_draftKey);
       final at = draft?.savedAt;
       final changed = e.updatedAt;
+      debugPrint('DBG15 key=$_draftKey draft=${draft?.values} at=$at changed=$changed');
       if (draft == null || draft.isEmpty) return;
       if (at == null || (changed != null && !at.isAfter(changed))) {
         await store.clear(_draftKey);
@@ -861,6 +862,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       final asJob = formState();
       await _readDraft(draft);
       // Only opened and closed last time: nothing came back to say.
+      debugPrint('DBG15 same=${formState() == asJob}');
       if (mounted && formState() != asJob) {
         setState(() => _editDraftBack = true);
       }
