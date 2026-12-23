@@ -126,6 +126,16 @@ class _EnquiryFormState extends State<EnquiryForm>
   EnquiryValidation _result = const EnquiryValidation({}, {});
   bool _submitted = false;
 
+  /// True while the form fills itself as it opens: nothing is written to the
+  /// draft until the worker changes something, so a form opened for one
+  /// customer never writes over a draft kept for somebody else (bug review
+  /// 44).
+  bool _filling = true;
+
+  /// True once the draft is this form's own: filled back in from it, or
+  /// written by what the worker did. Only then does the X clear it.
+  bool _ownsDraft = false;
+
   String get _draftKey => draftKey('enquiry', id: widget.existing?.id);
 
   /// Every change is written to the draft as it is typed, so closing the
@@ -190,6 +200,7 @@ class _EnquiryFormState extends State<EnquiryForm>
       }
     }
     _recompute();
+    _filling = false;
   }
 
   @override
@@ -203,6 +214,7 @@ class _EnquiryFormState extends State<EnquiryForm>
   Future<void> _restoreDraft() async {
     final draft = await context.read<DraftStore>().read(_draftKey);
     if (draft == null || draft.isEmpty || !mounted) return;
+    _ownsDraft = true;
     setState(() {
       for (final entry in draft.values.entries) {
         final c = _c[entry.key];
@@ -302,6 +314,8 @@ class _EnquiryFormState extends State<EnquiryForm>
         previousFollowUp: widget.existing?.followUpAt,
       ),
     );
+    if (_filling) return;
+    _ownsDraft = true;
     context.read<DraftStore>().write(_draftKey, {
       for (final e in _c.entries) e.key: e.value.text,
       'about': _about,
@@ -391,7 +405,10 @@ class _EnquiryFormState extends State<EnquiryForm>
   /// The X: asks only when something was changed (report 2 #8).
   Future<void> _discard() {
     final drafts = context.read<DraftStore>();
-    return closeForm(onDiscard: () => drafts.clear(_draftKey));
+    // A draft kept for somebody else is left alone (bug review 44).
+    return closeForm(
+      onDiscard: _ownsDraft ? () => drafts.clear(_draftKey) : null,
+    );
   }
 
   @override

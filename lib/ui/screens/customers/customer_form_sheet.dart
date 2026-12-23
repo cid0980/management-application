@@ -120,6 +120,15 @@ class _CustomerFormState extends State<CustomerForm>
   /// The record this form saved, once it has.
   String? _savedId;
 
+  /// True while the form fills itself as it opens: nothing is written to the
+  /// draft until the worker changes something, so a form opened for one
+  /// number never writes over a draft kept for somebody else (bug review 44).
+  bool _filling = true;
+
+  /// True once the draft is this form's own: filled back in from it, or
+  /// written by what the worker typed. Only then does the X clear it.
+  bool _ownsDraft = false;
+
   String get _draftKey => draftKey('customer', id: widget.existing?.id);
 
   /// Not "kept as a draft" on Back: the draft holds the typed boxes of a
@@ -152,6 +161,7 @@ class _CustomerFormState extends State<CustomerForm>
       }
       _restoreDraft();
     }
+    _filling = false;
   }
 
   @override
@@ -176,6 +186,7 @@ class _CustomerFormState extends State<CustomerForm>
         !samePhone(opened, drafted)) {
       return;
     }
+    _ownsDraft = true;
     setState(() {
       for (final entry in draft.values.entries) {
         final c = _c[entry.key];
@@ -239,6 +250,8 @@ class _CustomerFormState extends State<CustomerForm>
         existing: repo.withHidden,
       ).errors;
     });
+    if (_filling) return;
+    _ownsDraft = true;
     context.read<DraftStore>().write(_draftKey, {
       for (final e in _c.entries) e.key: e.value.text,
     });
@@ -252,7 +265,10 @@ class _CustomerFormState extends State<CustomerForm>
   /// The X: asks only when something was changed (report 2 #8).
   Future<void> _discard() {
     final drafts = context.read<DraftStore>();
-    return closeForm(onDiscard: () => drafts.clear(_draftKey));
+    // A draft kept for somebody else is left alone (bug review 44).
+    return closeForm(
+      onDiscard: _ownsDraft ? () => drafts.clear(_draftKey) : null,
+    );
   }
 
   Future<void> _save() async {
