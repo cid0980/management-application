@@ -121,8 +121,14 @@ class _TaskFormSheetState extends State<TaskFormSheet>
   late final _description = TextEditingController(
     text: widget.editing?.description ?? '',
   );
-  late String _assignedTo = widget.editing?.assignedTo ?? '';
-  late String _assignedToName = widget.editing?.assignedToName ?? '';
+  // A new task starts with the person signed in; there is no "Nobody" to
+  // pick (docs/CONDITIONS.md §5). An old task with nobody on it keeps
+  // showing that until somebody is picked (bug review 45). Set in initState.
+  String _assignedTo = '';
+  String _assignedToName = '';
+
+  /// Who is signed in: never shown as having left the shop.
+  String _meUid = '';
   late TaskFrequency _frequency =
       widget.editing?.frequency ?? TaskFrequency.daily;
   late TaskPriority _priority = widget.editing?.priority ?? TaskPriority.medium;
@@ -130,6 +136,22 @@ class _TaskFormSheetState extends State<TaskFormSheet>
 
   TaskBlock? _block;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final editing = widget.editing;
+    if (editing != null) {
+      _assignedTo = editing.assignedTo;
+      _assignedToName = editing.assignedToName;
+    }
+    final me = context.read<AuthState>().user;
+    _meUid = me?.uid ?? '';
+    if (editing == null) {
+      _assignedTo = _meUid;
+      _assignedToName = me?.label ?? '';
+    }
+  }
 
   @override
   void dispose() {
@@ -422,7 +444,9 @@ class _TaskFormSheetState extends State<TaskFormSheet>
     // blank and the next save quietly un-assigning it.
     final known = members.any((m) => m.uid == _assignedTo);
     final uids = [
-      '',
+      // "Unassigned" only for an old task that has nobody on it, until
+      // somebody is picked: never offered on a new one (bug review 45).
+      if (_assignedTo.isEmpty) '',
       if (_assignedTo.isNotEmpty && !known) _assignedTo,
       for (final m in members) m.uid,
     ];
@@ -437,7 +461,7 @@ class _TaskFormSheetState extends State<TaskFormSheet>
       for (final m in members) {
         if (m.uid == uid) return m.label;
       }
-      if (!membersKnown) return savedName(uid);
+      if (!membersKnown || uid == _meUid) return savedName(uid);
       // Somebody who has left: said so on the chip (report 3 #5).
       return l10n.personLeft(savedName(uid));
     }
