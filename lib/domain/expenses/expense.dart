@@ -240,10 +240,17 @@ List<Expense> newestFirst(Iterable<Expense> all) => [...all]
 /// The last few different expenses (what for, how much, how paid, the
 /// note), newest first, so a daily tea or the weekly auto is one tap on the
 /// form instead of typing it again.
+///
+/// Never one that another page writes with its own record: a salary or an
+/// advance (the Salary card), a staff reward (Ratings) or a wallet refund
+/// (the customer's wallet). Tapped here it became a second expense with no
+/// record behind it, which staff could read and Money out counted twice
+/// (bug review 38). Older ones without a link are known by their kind.
 List<Expense> usualExpenses(Iterable<Expense> all, {int limit = 4}) {
   final seen = <String>{};
   final out = <Expense>[];
   for (final e in newestFirst(all)) {
+    if (e.isLinked || kWrittenElsewhereKinds.contains(e.kind.trim())) continue;
     final key = '${e.kind}|${e.amount}|${e.method}|${e.note.trim()}';
     if (!seen.add(key)) continue;
     out.add(e);
@@ -254,3 +261,8 @@ List<Expense> usualExpenses(Iterable<Expense> all, {int limit = 4}) {
 
 /// The money-out kind for wallet credit handed back in cash or UPI.
 const kWalletRefundKind = 'Wallet refund';
+
+/// The kinds of money out that another page writes with a record of its own
+/// (see [usualExpenses]). 'Staff reward' is kStaffRewardKind
+/// (domain/ratings/rating_rewards.dart).
+const kWrittenElsewhereKinds = {'Salary', 'Staff reward', kWalletRefundKind};
