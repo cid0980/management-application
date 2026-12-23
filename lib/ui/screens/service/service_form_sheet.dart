@@ -1578,15 +1578,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
               subtitle: Text(context.l10n.visitSameAs(v.orderNumber)),
             ),
           ),
-        if (_editDraftBack)
-          Card(
-            key: const Key('repair-edit-draft-banner'),
-            color: Theme.of(context).colorScheme.secondaryContainer,
-            child: ListTile(
-              leading: const Icon(SolarIconsOutline.restart),
-              title: Text(context.l10n.repEditDraftBack),
-            ),
-          ),
         if (_previousId.isNotEmpty && widget.existing == null)
           Card(
             key: const Key('repair-again-banner'),
@@ -2430,6 +2421,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                     // On step 1 it stands under the phone's condition.
                     if (_step != 0 || !_whoLine && !_asksCondition)
                       _stepTitle(_step, titles[_step]),
+                    // What Back kept last time came back: said on whichever
+                    // step the form opens at.
+                    if (_editDraftBack)
+                      Card(
+                        key: const Key('repair-edit-draft-banner'),
+                        color: Theme.of(context).colorScheme.secondaryContainer,
+                        child: ListTile(
+                          leading: const Icon(SolarIconsOutline.restart),
+                          title: Text(context.l10n.repEditDraftBack),
+                        ),
+                      ),
                     ...steps[_step],
                   ],
                 ),

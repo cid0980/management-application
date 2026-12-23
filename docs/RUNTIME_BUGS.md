@@ -180,6 +180,23 @@ The bugs found on 18 December by using the app like a shop worker are in
 
 ## Fixed
 
+### R-42 to R-97: the form-by-form bug review of 23 December 2026 (owner: "Fix all 56")
+- **Found:** 23 Dec 2026, a review of every form, the owner asked for the fixes
+- **Tested:** analyze and every test in CI; new tests for each money and data fix. Not tried on a phone yet.
+- **Every form:** a bill's Complete is no longer cut off at 20 s while it still goes on (it could make the bill twice); a repair saved again after "Not confirmed" is the same job with the same advance; a double tap on product Save, Give advance or Mark paid writes once.
+- **Bill:** Keep as draft keeps a bill waiting for internet in the queue; a hand-typed line discount and a changed or deleted group come back right on a kept draft (R-41 rest); a whole-bill % or agreed price follows the lines, rupees are capped and said, a ₹0 bill is asked about; Other item needs a name and a price; the wallet amount empties when the customer changes; a scanned phone that cannot be sold says why; a draft prints the phone's IMEI as it is now; a waiting bill that failed shows "Not finished" with the reason; Finance starts at the company used last; a Card draft keeps its card; the line editor changes the quantity; ₹/% switch empties the number; the group line shows only the group's part; one rating request per tap.
+- **Repair:** Edit closed with Back comes back when Edit is opened again; changing only Cash to UPI moves the money; the hand-over writes the price with its discount, and checks the outside cost first; the Cash/UPI split boxes are money boxes; a lowered advance asks how it went back; paying another outside person does not move the job; costs are no longer written back from an old copy; another lock type clears the code; a warranty return may have a ₹0 estimate; picking a technician clears "Nobody on this job"; every phone of a visit gets the print/WhatsApp sheet.
+- **Buy phone:** "Buy another from this seller" on a later day is dated today and signed again; Change seller clears the first seller's ID photos, tick and signature; "Add to selling price" only with a price set, and not for staff; Next says what is wrong on the seller card; an ID kind with no number is not an ID; Start fresh clears the last seller's card text and pay way; a price emptied on purpose stays empty; Set the price works on old phones; a cleared repair-customer link stays cleared; on edit a price below what was paid is refused; the drafts list needs no selling price; a failed new-customer save does not stay on "Saving…"; the thank-you says what is still owed; an edit writes no draft.
+- **Expense:** Again? leaves out salary, advances, staff rewards and wallet refunds.
+- **Suppliers:** paid now is dated with the purchase; the new purchase sheet asks before closing; pay errors in the shop's language.
+- **Customers:** a hidden customer's number is offered (and brought back) instead of a dead end; Import contacts skips second numbers and hidden customers, and a failed save is said; a pre-filled customer or enquiry form no longer writes over another kept draft; a new customer half typed on the bill comes back after a step change.
+- **Tasks:** a new task starts with the person signed in, no "Unassigned".
+- **Attendance and salary:** per-minute cut, late fine and overtime save as typed and on leaving; bonus/deduction lines are kept when added; advance, month and their expenses are written together.
+- **Settings:** Wallet points, Card charge and discounts say a failed save; a discount cannot take another's name; those pages wait for the settings before filling.
+- **Ratings:** two phones paying a reward at the same moment cannot pay it twice; old ratings keep earning after many reward changes.
+- **Reports:** the line and Day by day cover the whole range; a day still to come cannot be picked; money given back shows under the payment ring.
+- **Not changed (owner to decide):** "Seller agreed to the declaration" is still not required to save.
+
 ### R-41: on a kept draft, taking the group discount off leaves its money off the items
 - **Found:** 23 Dec 2026, building the new discount line; shown by a trial test
 - **Where:** New sale, a draft kept with Family, Friends or Regular on, opened again (`_ownDiscount` in `sale_form_sheet.dart`)

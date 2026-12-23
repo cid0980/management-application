@@ -436,8 +436,8 @@ class FirestoreServiceStore extends ChangeNotifier
       }
       return {
         // Left out when null: the job keeps the cost it has now.
-        if (rawMaterial != null) 'rawMaterialCost': rawMaterial,
-        if (outsideLabour != null) 'outsideLabourCost': outsideLabour,
+        'rawMaterialCost': ?rawMaterial,
+        'outsideLabourCost': ?outsideLabour,
         if (outsideBy != null) 'outsideLabourBy': outsideBy.trim(),
         'updatedAt': DateTime.now().toIso8601String(),
       };
@@ -558,7 +558,7 @@ class FirestoreServiceStore extends ChangeNotifier
       final updates = <String, Object?>{
         'history': [for (final e in handedBack.history) e.toMap()],
         'status': 'Completed',
-        if (finalPrice != null) 'finalPrice': finalPrice,
+        'finalPrice': ?finalPrice,
         // Kept, so an order completed twice shows the first time it went out.
         'completedAt': (order.completedAt ?? now).toIso8601String(),
         // The policy as it stands when the phone goes out, once.

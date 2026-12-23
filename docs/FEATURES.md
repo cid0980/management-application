@@ -366,6 +366,19 @@ and dates.
 
 ---
 
+### Bug fixes of 23 December (form-by-form review)
+
+All 56 fixes are listed in `docs/RUNTIME_BUGS.md` (R-42 to R-97). What a
+worker will notice: the bill's line editor changes the quantity; a whole-bill
+% or agreed price follows the lines; a ₹0 bill is asked about; a scanned
+phone that cannot be sold says why; a waiting bill that failed shows "Not
+finished"; Finance starts at the company used last; an Edit of a repair
+closed with Back comes back; a lowered advance asks how it went back; a
+warranty return may have a ₹0 estimate; "Buy another from this seller" on a
+later day is signed again; the Buy phone thank-you says what is still owed;
+Again? never offers salary, advance, staff reward or wallet refund; a new
+task starts with the person signed in; Reports' line covers the whole range.
+
 ## 5. Newest changes (not on GitHub yet)
 
 These are finished on the computer but **not pushed**. They are not in the APK

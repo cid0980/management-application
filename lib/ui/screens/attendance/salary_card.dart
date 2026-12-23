@@ -23,6 +23,7 @@ import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../l10n/l10n.dart';
 import '../../../data/printing/documents.dart';
 import '../../printing/print_sheet.dart';
+import '../../widgets/busy_button.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/input_sheet.dart';
 import '../../widgets/shop_ui.dart';
@@ -450,14 +451,15 @@ class _SalaryCardState extends State<SalaryCard> {
       children: [
         if (canPay)
           Expanded(
-            child: FilledButton.icon(
+            child: BusyButton(
               key: const Key('salary-mark-paid'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
               ),
-              onPressed: _busy ? null : () => _markPaid(repo, live),
-              icon: const Icon(SolarIconsOutline.checkCircle),
-              label: Text(l10n.salMarkPaid),
+              busy: _busy,
+              onPressed: () => _markPaid(repo, live),
+              icon: SolarIconsOutline.checkCircle,
+              label: l10n.salMarkPaid,
             ),
           ),
         if (canPay && more.isNotEmpty) const SizedBox(width: 10),

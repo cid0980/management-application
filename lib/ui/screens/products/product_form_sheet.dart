@@ -3,6 +3,7 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../../app/auth_state.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/products/stock_movement.dart';
+import '../../widgets/busy_button.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/discard_guard.dart';
 
@@ -597,9 +598,10 @@ class _ProductFormState extends State<ProductForm>
       bottomNavigationBar: BarSafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(context.l10n.save),
+          child: BusyButton(
+            busy: _saving,
+            onPressed: _save,
+            label: context.l10n.save,
           ),
         ),
       ),

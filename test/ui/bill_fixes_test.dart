@@ -104,6 +104,10 @@ void main() {
       expect(kept.items.single.discount, 500);
       expect(kept.items.single.ownDiscount, 200);
 
+      // A fresh app for the reopened draft: the first one's form closed
+      // with Keep as draft, and its navigator has nothing left on it.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
       await form(tester, existing: kept, seed: [kept]);
       expect(barTotal(tester), '₹4,500');
       await press(tester, 'sale-group-discount-remove');
