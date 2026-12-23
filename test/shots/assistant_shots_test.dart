@@ -180,6 +180,12 @@ void main() {
         ),
       ),
     );
+    // The line above the button shows for 5 seconds after the app opens:
+    // take its picture then, before Home's own animations run out the clock.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await shot(tester, 'new-1-button-and-line');
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
@@ -200,7 +206,6 @@ void main() {
 
   testWidgets('the button, the messages, a person', (tester) async {
     await pumpApp(tester);
-    await shot(tester, 'new-1-button-and-line');
     await tester.tap(find.byKey(const Key('assistant-bubble')));
     await tester.pumpAndSettle();
     await shot(tester, 'new-2-todays-messages');
