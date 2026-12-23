@@ -30,49 +30,6 @@ owner already asked for the fix.
 
 ## Open
 
-### R-41: on a kept draft, taking the group discount off leaves its money off the items
-- **Found:** 23 Dec 2026, building the new discount line; shown by a trial test
-- **Where:** New sale, a draft kept with Family, Friends or Regular on, opened again (`_ownDiscount` in `sale_form_sheet.dart`)
-- **Steps:** keep a ₹1,000 item with Family 10% as a draft, open it, take Family off
-- **Seen:** the total stays ₹900. Changing to a smaller group also keeps the old amount
-- **Should be:** ₹1,000 again
-- **Cause:** opening the draft takes the group's money for a discount typed by hand on each item, which a group change never wipes. Older than the new look: "None" did the same
-- **Harm:** money (the item sells for less than meant); the lower price is in sight on the item
-
-### R-39: hide the phone's own three buttons while the app is open (owner's ask, not a bug)
-- **Asked:** 23 Dec 2026, by the owner
-- **Where:** every page, the grey bar at the very bottom (recent apps, home, back)
-- **Should be (owner):** hidden while the app is used
-- **How:** Android lets an app hide them (`SystemUiMode.manual`, only the top bar kept). A swipe up from the bottom edge brings them back; the app hides them again after
-- **When building, check:** the app's own bottom bar and buttons sit right at the new bottom; the keyboard, dialogs, the camera and coming back from another app do not bring the bar back for good; every page and form can still be left with its own arrow or ✕, as there is no Back button in sight; phones that use swipes instead of the buttons
-- **Harm:** looks only
-
-### R-38: two yellow lines under the number on the message button
-- **Found:** 23 Dec 2026, looking at the owner's phone (build 320)
-- **Where:** the round green message button over the pages with the bottom bar (`assistant_bubble.dart`, the red number)
-- **Seen:** the number has two small yellow lines under it. On the right side the button also covers the end of a phone's name on the list
-- **Should be:** a plain white number. Where the button should sit is the owner's to say
-- **Cause:** the number is drawn with no `Material` over it, so Flutter's "no style" yellow underline shows
-- **Harm:** looks only
-
-### R-37: a tap effect flashes when a step at the top of a form is tapped
-- **Found:** 23 Dec 2026, by the owner (build 320)
-- **Where:** the steps bar at the top of Buy phone, the repair form and New sale (`FormStepBar`, `form_steps.dart`)
-- **Steps:** tap Phone, Condition, Money or any other step
-- **Seen:** the step opens, which is right, but a tapping effect shows on it
-- **Should be (owner):** no such effect. Moving to any step by a tap stays as it is
-- **Cause:** the step is an `InkWell`, which draws the app's green wave (`green_wave.dart`, set for every tap in `app_theme.dart`). The owner liked the wave on cards; only the steps bar loses it
-- **Harm:** looks only
-
-### R-30: taking back an old salary payment may leave its expense behind
-- **Found:** 22 Dec 2026, joining the staff reward wallet; found by reading the code
-- **Where:** Salary card, removing an advance or a paid month (`delete` in `firestore_expense_repository.dart`)
-- **Steps:** remove a salary payment whose expense is too old to be in the loaded list
-- **Seen:** not seen on a phone. The app looks in the loaded list to know which folder the expense is in. When it is not there, it deletes from the wrong folder, and nothing says so
-- **Should be:** the expense goes too
-- **Cause:** as above. The reward payments do not have this: they are removed by their id
-- **Harm:** money (Money out stays too high)
-
 ### R-25: the address read off an ID card stays out of the customer's address
 - **Found:** 22 Dec 2026, by the owner
 - **Where:** customer form, Buy phone (seller and new customer)
@@ -222,6 +179,54 @@ The bugs found on 18 December by using the app like a shop worker are in
 ---
 
 ## Fixed
+
+### R-41: on a kept draft, taking the group discount off leaves its money off the items
+- **Found:** 23 Dec 2026, building the new discount line; shown by a trial test
+- **Where:** New sale, a draft kept with Family, Friends or Regular on, opened again (`_ownDiscount` in `sale_form_sheet.dart`)
+- **Steps:** keep a ₹1,000 item with Family 10% as a draft, open it, take Family off
+- **Seen:** the total stays ₹900. Changing to a smaller group also keeps the old amount
+- **Should be:** ₹1,000 again
+- **Cause:** opening the draft takes the group's money for a discount typed by hand on each item, which a group change never wipes. Older than the new look: "None" did the same
+- **Harm:** money (the item sells for less than meant); the lower price is in sight on the item
+- **Fixed:** 23 Dec 2026. A line that holds just the group's percent is no longer taken for one typed by hand, on opening a draft or when only an item's price is changed. A draft whose group percent was changed in Settings since keeps its old amount. Two tests in `sales_test.dart`
+
+### R-39: hide the phone's own three buttons while the app is open (owner's ask, not a bug)
+- **Asked:** 23 Dec 2026, by the owner
+- **Where:** every page, the grey bar at the very bottom (recent apps, home, back)
+- **Should be (owner):** hidden while the app is used
+- **How:** Android lets an app hide them (`SystemUiMode.manual`, only the top bar kept). A swipe up from the bottom edge brings them back; the app hides them again after
+- **When building, check:** the app's own bottom bar and buttons sit right at the new bottom; the keyboard, dialogs, the camera and coming back from another app do not bring the bar back for good; every page and form can still be left with its own arrow or ✕, as there is no Back button in sight; phones that use swipes instead of the buttons
+- **Harm:** looks only
+- **Done:** 23 Dec 2026, in `MainActivity.kt`, each time the app comes to the front. Not tried on a phone yet
+
+### R-38: two yellow lines under the number on the message button
+- **Found:** 23 Dec 2026, looking at the owner's phone (build 320)
+- **Where:** the round green message button over the pages with the bottom bar (`assistant_bubble.dart`, the red number)
+- **Seen:** the number has two small yellow lines under it. On the right side the button also covers the end of a phone's name on the list
+- **Should be:** a plain white number. Where the button should sit is the owner's to say
+- **Cause:** the number is drawn with no `Material` over it, so Flutter's "no style" yellow underline shows
+- **Harm:** looks only
+- **Fixed:** 23 Dec 2026. Where the button sits is unchanged
+
+### R-37: a tap effect flashes when a step at the top of a form is tapped
+- **Found:** 23 Dec 2026, by the owner (build 320)
+- **Where:** the steps bar at the top of Buy phone, the repair form and New sale (`FormStepBar`, `form_steps.dart`)
+- **Steps:** tap Phone, Condition, Money or any other step
+- **Seen:** the step opens, which is right, but a tapping effect shows on it
+- **Should be (owner):** no such effect. Moving to any step by a tap stays as it is
+- **Cause:** the step is an `InkWell`, which draws the app's green wave (`green_wave.dart`, set for every tap in `app_theme.dart`). The owner liked the wave on cards; only the steps bar loses it
+- **Harm:** looks only
+- **Fixed:** 23 Dec 2026, on every form with the steps bar
+
+### R-30: taking back an old salary payment may leave its expense behind
+- **Found:** 22 Dec 2026, joining the staff reward wallet; found by reading the code
+- **Where:** Salary card, removing an advance or a paid month (`delete` in `firestore_expense_repository.dart`)
+- **Steps:** remove a salary payment whose expense is too old to be in the loaded list
+- **Seen:** not seen on a phone. The app looks in the loaded list to know which folder the expense is in. When it is not there, it deletes from the wrong folder, and nothing says so
+- **Should be:** the expense goes too
+- **Cause:** as above. The reward payments do not have this: they are removed by their id
+- **Harm:** money (Money out stays too high)
+- **Fixed:** 23 Dec 2026. The expense of a payment is deleted from both places it can be. No test: there is no Firestore in the tests
 
 ### R-40: the bill step had three discounts in three places (owner's ask, not a bug)
 - **Asked:** 23 Dec 2026, by the owner: small marks for Edit and Change on the customer, the item's pencil over its bin, and a better discount

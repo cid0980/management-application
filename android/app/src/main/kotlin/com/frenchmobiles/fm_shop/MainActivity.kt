@@ -6,6 +6,9 @@ import android.bluetooth.BluetoothSocket
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -29,6 +32,22 @@ class MainActivity : FlutterActivity() {
 
     /** The sticker height the PSF-20 measured itself (SRS20_HEIGHT), mm. */
     @Volatile private var labelHeightMm: Double? = null
+
+    /**
+     * The phone's own three buttons are hidden while the app is used (owner,
+     * 23 Dec 2026). A swipe up from the bottom edge shows them for a moment.
+     * Said again each time the app comes to the front: Flutter and the camera
+     * bring them back.
+     */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.navigationBars())
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
