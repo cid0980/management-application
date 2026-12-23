@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/field_help.dart';
@@ -296,14 +298,14 @@ class AttendanceSettingsPage extends StatelessWidget {
                   key: const Key('att-minute-amount'),
                   label: l10n.attMinuteAmountBox,
                   value: r.minuteAmount,
-                  onSaved: (v) => save(r.copyWith(minuteAmount: v)),
+                  onSaved: (v) => save(repo.rules.copyWith(minuteAmount: v)),
                 ),
               ],
               if (r.lateRule == LateRule.amount)
                 _MoneyBox(
                   label: l10n.attLateAmountBox,
                   value: r.lateAmount,
-                  onSaved: (v) => save(r.copyWith(lateAmount: v)),
+                  onSaved: (v) => save(repo.rules.copyWith(lateAmount: v)),
                 ),
               if (r.lateRule == LateRule.halfDayAfter) ...[
                 const SizedBox(height: 8),
@@ -397,7 +399,7 @@ class AttendanceSettingsPage extends StatelessWidget {
               _MoneyBox(
                 label: l10n.attOvertimeBox,
                 value: r.overtimePerHour,
-                onSaved: (v) => save(r.copyWith(overtimePerHour: v)),
+                onSaved: (v) => save(repo.rules.copyWith(overtimePerHour: v)),
               ),
             ],
           ),
@@ -636,8 +638,36 @@ class _MoneyBoxState extends State<_MoneyBox> {
     text: widget.value > 0 ? formatIndianNumber(widget.value) : '',
   );
 
+  /// What was last saved from here, so the same amount is not written again.
+  late num _saved = widget.value;
+
+  /// A short wait after typing stops, then saved: Back used to lose what was
+  /// typed when Done or a tap outside never came (bug review 46).
+  Timer? _wait;
+
+  void _typed(String _) {
+    _wait?.cancel();
+    _wait = Timer(const Duration(milliseconds: 800), _flush);
+  }
+
+  void _flush({bool later = false}) {
+    _wait?.cancel();
+    _wait = null;
+    final v = asAmount(_c.text);
+    if (v == _saved) return;
+    _saved = v;
+    final save = widget.onSaved;
+    // Leaving the page: saved just after, not while the page is taken down.
+    if (later) {
+      scheduleMicrotask(() => save(v));
+    } else {
+      save(v);
+    }
+  }
+
   @override
   void dispose() {
+    _flush(later: true);
     _c.dispose();
     super.dispose();
   }
@@ -653,9 +683,11 @@ class _MoneyBoxState extends State<_MoneyBox> {
         labelText: widget.label,
         prefixIcon: const Icon(Icons.currency_rupee, size: 20),
       ),
-      // Saved when the box is left or Done is pressed.
-      onSubmitted: (v) => widget.onSaved(asAmount(v)),
-      onTapOutside: (_) => widget.onSaved(asAmount(_c.text)),
+      // Saved as it is typed (after a short wait), when the box is left or
+      // Done is pressed, and when the page is left.
+      onChanged: _typed,
+      onSubmitted: (_) => _flush(),
+      onTapOutside: (_) => _flush(),
     ),
   );
 }

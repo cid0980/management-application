@@ -110,6 +110,28 @@ void main() {
     expect(find.textContaining('A good choice for most shops'), findsOneWidget);
   });
 
+  testWidgets('a per-minute cut is saved as it is typed, and when the page '
+      'is left before Done (bug review 46)', (tester) async {
+    final store = await pumpPage(
+      tester,
+      rules: const AttendanceRules(
+        lateRule: LateRule.perMinute,
+        lateRulePicked: true,
+      ),
+    );
+    final box = find.byKey(const Key('att-minute-amount'));
+    await scrollTo(tester, box);
+    await tester.enterText(box, '2');
+    await tester.pump(const Duration(seconds: 1));
+    expect(store.rules.minuteAmount, 2);
+
+    // Typed again and the page left at once: still kept.
+    await tester.enterText(box, '3');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(store.rules.minuteAmount, 3);
+  });
+
   testWidgets('the pay choice shows a worked example', (tester) async {
     await pumpPage(tester);
     await scrollTo(tester, find.text('How much is one day of salary?'));
