@@ -362,6 +362,8 @@ class ShopMessage {
     this.area = '',
     this.month,
     this.mostly,
+    this.ref = '',
+    this.at,
   });
 
   /// Stable while the thing it is about stays the same (`ready-<id>`).
@@ -404,6 +406,86 @@ class ShopMessage {
 
   /// For today's profit: where most of it came from.
   final ProfitSource? mostly;
+
+  /// The record's own number, for the small line under the sentence
+  /// ("RO-101"). Empty when there is none.
+  final String ref;
+
+  /// The date the small line is about: when a repair was promised or got
+  /// ready, when a call-back is due, since when money is owed.
+  final DateTime? at;
+
+  /// Which part of the sheet it sits in.
+  MessageGroup get group => groupOf(need);
+}
+
+/// The parts of the assistant's sheet, in order.
+enum MessageGroup { notice, now, money, staff, shop, today }
+
+MessageGroup groupOf(Need need) => switch (need) {
+  Need.couldNotRead => MessageGroup.notice,
+  Need.lateRepair ||
+  Need.lateRepairs ||
+  Need.readyRepair ||
+  Need.readyRepairs ||
+  Need.awaitingApproval ||
+  Need.awaitingApprovals ||
+  Need.partsAwaiting ||
+  Need.withOutside ||
+  Need.callBack ||
+  Need.callBacks ||
+  Need.dueToday => MessageGroup.now,
+  Need.customerOwes ||
+  Need.moreCustomersOwe ||
+  Need.sellerOwed ||
+  Need.moreSellersOwed ||
+  Need.labourOwed ||
+  Need.supplierOwed => MessageGroup.money,
+  Need.payDue || Need.rewardDue || Need.staffLate => MessageGroup.staff,
+  Need.needsPrice ||
+  Need.needsPrices ||
+  Need.lowStock ||
+  Need.pendingBills => MessageGroup.shop,
+  Need.profitToday || Need.lossToday => MessageGroup.today,
+};
+
+/// The chips at the top of the sheet: late and ready repairs, what
+/// customers owe and what the shop owes, added up from the messages
+/// themselves, so a chip never disagrees with the cards under it.
+({int late, int ready, num collect, num pay}) summaryOf(
+  Iterable<ShopMessage> messages,
+) {
+  var late = 0, ready = 0;
+  num collect = 0, pay = 0;
+  for (final m in messages) {
+    switch (m.need) {
+      case Need.lateRepair:
+        late += 1;
+      case Need.lateRepairs:
+        late += m.count;
+      case Need.readyRepair:
+        ready += 1;
+      case Need.readyRepairs:
+        ready += m.count;
+      case Need.customerOwes || Need.moreCustomersOwe:
+        collect += m.amount;
+      case Need.sellerOwed ||
+          Need.moreSellersOwed ||
+          Need.labourOwed ||
+          Need.supplierOwed ||
+          Need.payDue ||
+          Need.rewardDue:
+        pay += m.amount;
+      default:
+        break;
+    }
+  }
+  return (
+    late: late,
+    ready: ready,
+    collect: roundMoney(collect),
+    pay: roundMoney(pay),
+  );
 }
 
 /// Where most of today's profit came from.
@@ -488,6 +570,8 @@ List<ShopMessage> shopMessages({
       out.add(
         ShopMessage(
           key: 'late-${o.id}',
+          ref: o.orderNumber,
+          at: o.expectedCompletionAt,
           need: Need.lateRepair,
           rank: 10,
           act: NextAct.open,
@@ -517,6 +601,8 @@ List<ShopMessage> shopMessages({
       out.add(
         ShopMessage(
           key: 'ready-${o.id}',
+          ref: o.orderNumber,
+          at: o.completedAt ?? o.updatedAt,
           need: Need.readyRepair,
           rank: 20,
           act: NextAct.handOver,
@@ -549,6 +635,8 @@ List<ShopMessage> shopMessages({
       out.add(
         ShopMessage(
           key: 'approve-${o.id}',
+          ref: o.orderNumber,
+          at: o.receivedAt,
           need: Need.awaitingApproval,
           rank: 25,
           act: NextAct.call,
@@ -580,6 +668,8 @@ List<ShopMessage> shopMessages({
     out.add(
       ShopMessage(
         key: 'parts',
+        ref: parts.length == 1 ? parts.first.orderNumber : '',
+        at: parts.length == 1 ? parts.first.receivedAt : null,
         need: Need.partsAwaiting,
         rank: 45,
         act: NextAct.open,
@@ -603,6 +693,7 @@ List<ShopMessage> shopMessages({
     out.add(
       ShopMessage(
         key: 'outside-${e.key}',
+        ref: e.value.length == 1 ? e.value.first.orderNumber : '',
         need: Need.withOutside,
         rank: 47,
         act: NextAct.open,
@@ -648,6 +739,7 @@ List<ShopMessage> shopMessages({
       out.add(
         ShopMessage(
           key: 'call-${e.id}',
+          at: e.followUpAt,
           need: Need.callBack,
           rank: 30,
           act: NextAct.call,
@@ -703,6 +795,8 @@ List<ShopMessage> shopMessages({
       out.add(
         ShopMessage(
           key: 'owes-${p.key}',
+          count: p.sales.length + p.orders.length,
+          at: since,
           need: Need.customerOwes,
           rank: 50,
           act: NextAct.collect,
@@ -742,6 +836,7 @@ List<ShopMessage> shopMessages({
       out.add(
         ShopMessage(
           key: 'seller-${s.key}',
+          at: s.since,
           need: Need.sellerOwed,
           rank: 60,
           act: NextAct.pay,
@@ -805,6 +900,7 @@ List<ShopMessage> shopMessages({
       out.add(
         ShopMessage(
           key: 'supplier-${b.name}',
+          at: b.owedSince,
           need: Need.supplierOwed,
           rank: 65,
           act: NextAct.pay,
@@ -867,6 +963,7 @@ List<ShopMessage> shopMessages({
       out.add(
         ShopMessage(
           key: 'price-${d.id}',
+          at: d.purchasedAt,
           need: Need.needsPrice,
           rank: 70,
           act: NextAct.setPrice,

@@ -12291,98 +12291,307 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stock is changed from the product page, with a reason, never from this form.';
 
   @override
-  String saleGroupGone(String name) {
-    return 'The discount group $name is no longer in Settings, so it was taken off this bill.';
+  String get asstGroupNow => 'Needs you now';
+
+  @override
+  String get asstGroupMoney => 'Money';
+
+  @override
+  String get asstGroupStaff => 'Staff';
+
+  @override
+  String get asstGroupShop => 'Stock and bills';
+
+  @override
+  String get asstGroupToday => 'Today so far';
+
+  @override
+  String asstChipLate(String count) {
+    return '$count late';
   }
 
   @override
-  String get zeroBillTitle => 'This bill comes to ₹0';
-
-  @override
-  String get zeroBillBody =>
-      'Nothing is paid for what is on it. Complete it anyway?';
-
-  @override
-  String get zeroBillYes => 'Complete at ₹0';
-
-  @override
-  String get saleKeptAfterTry =>
-      'Kept as a draft: Complete was tried once, so part of it may have gone through. Open it from Sales to finish it or cancel it.';
-
-  @override
-  String saleDiscountUnderPrice(String price) {
-    return 'The bill is now below the price agreed ($price), so its discount was taken off.';
+  String asstChipReady(String count) {
+    return '$count ready';
   }
 
   @override
-  String saleDiscountCapped(String amount) {
-    return 'The discount was more than the bill now comes to, so it is $amount now.';
+  String asstChipCollect(String amount) {
+    return '$amount to collect';
   }
 
   @override
-  String saleScanCannotSell(String name, String why) {
-    return '$name cannot go on the bill: $why';
+  String asstChipPay(String amount) {
+    return '$amount to pay';
   }
 
   @override
-  String get billNotFinishedPill => 'Not finished';
-
-  @override
-  String billNotFinishedWhy(String reason) {
-    return 'This bill waited for the internet but could not finish by itself: $reason Open it, fix it and press Complete.';
+  String asstMetaReadySince(String time) {
+    return 'Ready since $time';
   }
 
   @override
-  String buyPriceBelowPaid(String amount) {
-    return '$amount was already paid to the seller, so the price cannot be less.';
+  String asstMetaPromised(String date) {
+    return 'Promised $date';
   }
 
   @override
-  String thankYouPurchaseOwed(String shop, String phone, String amount) {
-    return 'Thank you for selling your $phone to $shop. We will pay you $amount.';
+  String asstMetaSince(String date) {
+    return 'Since $date';
   }
 
   @override
-  String thankYouPurchasePart(
-    String shop,
-    String phone,
-    String paid,
-    String owed,
-  ) {
-    return 'Thank you for selling your $phone to $shop. Paid to you: $paid. Still to pay you: $owed.';
+  String asstMetaDue(String date) {
+    return 'Due $date';
   }
 
   @override
-  String repAdvanceBackHow(String amount) {
-    return '$amount goes back to the customer. How?';
+  String get asstMetaOwedOnOne => 'On 1 bill or repair';
+
+  @override
+  String asstMetaOwedOn(String count) {
+    return 'On $count bills and repairs';
   }
 
   @override
-  String get repEditDraftBack =>
-      'Your changes from last time are back. Save to keep them, or close with X to throw them away.';
+  String get asstProfitLabel => 'Profit today';
 
   @override
-  String outsideLabourPayOnlyJobs(String name) {
-    return 'This job\'s outside work is $name\'s. To pay someone else, first change the person in Add or change costs.';
+  String get asstLossLabel => 'Down today so far';
+
+  @override
+  String asstMostlyFrom(String what) {
+    return 'Mostly from the $what.';
   }
 
   @override
-  String openingStockNotAdded(String what) {
-    return '$what is saved, but the opening stock was not added. Add it with Receive on its page.';
+  String get asstMostlyRepairs => 'Mostly from repairs.';
+
+  @override
+  String get asstMostlyPhones => 'Mostly from second-hand phones.';
+
+  @override
+  String get asstMostlyProducts => 'Mostly from products.';
+
+  @override
+  String get asstKindCustomer => 'Customer';
+
+  @override
+  String get asstKindSeller => 'Sold you a phone';
+
+  @override
+  String get asstKindLabour => 'Outside labour';
+
+  @override
+  String get asstKindSupplier => 'Supplier';
+
+  @override
+  String get asstKindStaff => 'Staff';
+
+  @override
+  String get asstOwesYouLabel => 'Owes you';
+
+  @override
+  String get asstYouOweLabel => 'You owe them';
+
+  @override
+  String asstForDays(String days) {
+    return 'For $days days';
   }
 
   @override
-  String pickKnownCustomer(String name) {
-    return 'Pick $name instead';
+  String get asstTheirPage => 'Their page';
+
+  @override
+  String get asstOpenThings => 'Open things';
+
+  @override
+  String get asstHideHint => 'Swipe a message left to hide it until tomorrow.';
+
+  @override
+  String get asstHidden => 'Hidden until tomorrow';
+
+  @override
+  String get asstUndo => 'Undo';
+
+  @override
+  String get ckScan => 'Scan checkup';
+
+  @override
+  String get ckScanHint =>
+      'Run the checkup in the French Mobiles app, then scan its code.';
+
+  @override
+  String get ckPoint => 'Point at the code on the other phone';
+
+  @override
+  String get ckNoCamera => 'The camera cannot be used here.';
+
+  @override
+  String get ckNotOne => 'This is not a checkup code';
+
+  @override
+  String get ckNewer => 'This code is from a newer app. Update Shop Manager.';
+
+  @override
+  String get ckAgain => 'Scan again';
+
+  @override
+  String ckChecked(String when) {
+    return 'Checked $when';
   }
 
   @override
-  String importSomeFailed(int added, int failed) {
-    return '$added added. $failed could not be saved. Tap Add to try them again.';
+  String ckTodayAt(String time) {
+    return 'today, $time';
   }
 
   @override
-  String setDiscountNameTaken(String name) {
-    return 'There is already a discount called $name. Pick another name.';
+  String ckPassed(int n) {
+    return '$n passed';
   }
+
+  @override
+  String ckByHandCount(int n) {
+    return '$n to check by hand';
+  }
+
+  @override
+  String get ckFrom => 'From the checkup';
+
+  @override
+  String get ckByHand => 'Check by hand';
+
+  @override
+  String get ckRightPhone => 'Is this the right phone?';
+
+  @override
+  String get ckOtherKind => 'One is an iPhone and the other is not.';
+
+  @override
+  String get ckOtherName =>
+      'The names are not the same. Some phones give only a code number.';
+
+  @override
+  String get ckOld => 'This checkup is more than a day old.';
+
+  @override
+  String get ckThisForm => 'Here';
+
+  @override
+  String get ckTheCheckup => 'The checkup';
+
+  @override
+  String get ckUseIt => 'Yes, use it';
+
+  @override
+  String ckLeftTitle(int n) {
+    return '$n checks are left';
+  }
+
+  @override
+  String get ckLeftTitleOne => '1 check is left';
+
+  @override
+  String get ckLeftBody =>
+      'The checkup could not test these. Please look at them yourself.';
+
+  @override
+  String get ckLook => 'Check them';
+
+  @override
+  String get ckAllGood => 'They are fine';
+
+  @override
+  String ckBroken(String parts) {
+    return 'Did not work in the checkup: $parts';
+  }
+
+  @override
+  String ckNotTested(String parts) {
+    return 'Not tested, check by hand: $parts';
+  }
+
+  @override
+  String ckTicks(String test) {
+    return 'Ticked by checkup: $test';
+  }
+
+  @override
+  String ckPickTitle(String line) {
+    return 'What ticks “$line”?';
+  }
+
+  @override
+  String get ckSetHint =>
+      'Tap a line to choose which test of a scanned checkup ticks it. By hand means a person always ticks it.';
+
+  @override
+  String get ckTestSims => 'Both SIM slots';
+
+  @override
+  String get ckTestCameras => 'Both cameras';
+
+  @override
+  String get ckTestSound => 'Speaker and earpiece';
+
+  @override
+  String get ckTestWifiBt => 'Wi-Fi and Bluetooth';
+
+  @override
+  String get ckTestButtons => 'Volume and power buttons';
+
+  @override
+  String get ckPartTouch => 'Touch';
+
+  @override
+  String get ckPartFrontCamera => 'Front camera';
+
+  @override
+  String get ckPartBackCamera => 'Back camera';
+
+  @override
+  String get ckPartFlashlight => 'Flashlight';
+
+  @override
+  String get ckPartSpeaker => 'Speaker';
+
+  @override
+  String get ckPartEarpiece => 'Earpiece';
+
+  @override
+  String get ckPartMic => 'Microphone';
+
+  @override
+  String get ckPartWifi => 'Wi-Fi';
+
+  @override
+  String get ckPartBluetooth => 'Bluetooth';
+
+  @override
+  String get ckPartData => 'Mobile data';
+
+  @override
+  String get ckPartSim1 => 'SIM slot 1';
+
+  @override
+  String get ckPartSim2 => 'SIM slot 2';
+
+  @override
+  String get ckPartPort => 'Charging';
+
+  @override
+  String get ckPartUnlock => 'Fingerprint or face';
+
+  @override
+  String get ckPartVolume => 'Volume buttons';
+
+  @override
+  String get ckPartPower => 'Power button';
+
+  @override
+  String get ckPartMute => 'Mute switch';
+
+  @override
+  String get ckPartProximity => 'Proximity sensor';
 }

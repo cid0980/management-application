@@ -12240,98 +12240,308 @@ class AppLocalizationsTa extends AppLocalizations {
       'இருப்பைப் பொருளின் பக்கத்தில் காரணத்துடன் மாற்றலாம், இந்தப் படிவத்தில் அல்ல.';
 
   @override
-  String saleGroupGone(String name) {
-    return '$name தள்ளுபடி குழு இப்போது அமைப்புகளில் இல்லை, அதனால் இந்த பில்லிலிருந்து எடுக்கப்பட்டது.';
+  String get asstGroupNow => 'இப்போது கவனிக்க';
+
+  @override
+  String get asstGroupMoney => 'பணம்';
+
+  @override
+  String get asstGroupStaff => 'பணியாளர்கள்';
+
+  @override
+  String get asstGroupShop => 'சரக்கும் பில்களும்';
+
+  @override
+  String get asstGroupToday => 'இன்று இதுவரை';
+
+  @override
+  String asstChipLate(String count) {
+    return '$count தாமதம்';
   }
 
   @override
-  String get zeroBillTitle => 'இந்த பில் ₹0 ஆகிறது';
-
-  @override
-  String get zeroBillBody =>
-      'இதில் உள்ளவற்றுக்கு எதுவும் செலுத்தப்படவில்லை. இருந்தாலும் முடிக்கவா?';
-
-  @override
-  String get zeroBillYes => '₹0-க்கு முடி';
-
-  @override
-  String get saleKeptAfterTry =>
-      'வரைவாக வைக்கப்பட்டது: முடிக்க ஒருமுறை முயற்சிக்கப்பட்டது, அதனால் ஒரு பகுதி நடந்திருக்கலாம். விற்பனையில் திறந்து முடிக்கவும் அல்லது ரத்து செய்யவும்.';
-
-  @override
-  String saleDiscountUnderPrice(String price) {
-    return 'பில் இப்போது பேசிய விலையை ($price) விடக் குறைவு, அதனால் அதன் தள்ளுபடி எடுக்கப்பட்டது.';
+  String asstChipReady(String count) {
+    return '$count தயார்';
   }
 
   @override
-  String saleDiscountCapped(String amount) {
-    return 'தள்ளுபடி இப்போதைய பில் தொகையை விட அதிகமாக இருந்தது, அதனால் இப்போது $amount.';
+  String asstChipCollect(String amount) {
+    return '$amount வாங்க வேண்டும்';
   }
 
   @override
-  String saleScanCannotSell(String name, String why) {
-    return '$name பில்லில் சேர்க்க முடியாது: $why';
+  String asstChipPay(String amount) {
+    return '$amount கொடுக்க வேண்டும்';
   }
 
   @override
-  String get billNotFinishedPill => 'முடிக்கப்படவில்லை';
-
-  @override
-  String billNotFinishedWhy(String reason) {
-    return 'இந்த பில் இணையத்துக்காகக் காத்திருந்தது, ஆனால் தானாக முடிய முடியவில்லை: $reason திறந்து சரிசெய்து முடி என்பதை அழுத்தவும்.';
+  String asstMetaReadySince(String time) {
+    return '$time முதல் தயார்';
   }
 
   @override
-  String buyPriceBelowPaid(String amount) {
-    return 'விற்றவருக்கு ஏற்கனவே $amount கொடுக்கப்பட்டது, அதனால் விலை அதைவிடக் குறைவாக இருக்க முடியாது.';
+  String asstMetaPromised(String date) {
+    return 'தருவதாகச் சொன்னது $date';
   }
 
   @override
-  String thankYouPurchaseOwed(String shop, String phone, String amount) {
-    return 'உங்கள் $phone-ஐ $shop-க்கு விற்றதற்கு நன்றி. உங்களுக்கு $amount கொடுப்போம்.';
+  String asstMetaSince(String date) {
+    return '$date முதல்';
   }
 
   @override
-  String thankYouPurchasePart(
-    String shop,
-    String phone,
-    String paid,
-    String owed,
-  ) {
-    return 'உங்கள் $phone-ஐ $shop-க்கு விற்றதற்கு நன்றி. உங்களுக்குக் கொடுத்தது: $paid. இன்னும் கொடுக்க வேண்டியது: $owed.';
+  String asstMetaDue(String date) {
+    return '$date அன்று';
   }
 
   @override
-  String repAdvanceBackHow(String amount) {
-    return '$amount வாடிக்கையாளருக்குத் திரும்பத் தரப்படுகிறது. எப்படி?';
+  String get asstMetaOwedOnOne => '1 பில் அல்லது ரிப்பேரில்';
+
+  @override
+  String asstMetaOwedOn(String count) {
+    return '$count பில்கள் மற்றும் ரிப்பேர்களில்';
   }
 
   @override
-  String get repEditDraftBack =>
-      'கடந்த முறை செய்த மாற்றங்கள் திரும்ப வந்துள்ளன. அவற்றை வைத்துக்கொள்ள சேமிக்கவும், அல்லது வேண்டாம் என்றால் X அழுத்தி மூடவும்.';
+  String get asstProfitLabel => 'இன்றைய லாபம்';
 
   @override
-  String outsideLabourPayOnlyJobs(String name) {
-    return 'இந்த வேலையின் வெளி வேலை $name உடையது. வேறு ஒருவருக்குக் கொடுக்க, முதலில் செலவுகளில் நபரை மாற்றவும்.';
+  String get asstLossLabel => 'இன்று இதுவரை நஷ்டம்';
+
+  @override
+  String asstMostlyFrom(String what) {
+    return 'பெரும்பாலும் $what மூலம்.';
   }
 
   @override
-  String openingStockNotAdded(String what) {
-    return '$what சேமிக்கப்பட்டது, ஆனால் தொடக்க ஸ்டாக் சேர்க்கப்படவில்லை. அதன் பக்கத்தில் வரவு மூலம் சேர்க்கவும்.';
+  String get asstMostlyRepairs => 'பெரும்பாலும் ரிப்பேர்கள் மூலம்.';
+
+  @override
+  String get asstMostlyPhones => 'பெரும்பாலும் பழைய போன்கள் மூலம்.';
+
+  @override
+  String get asstMostlyProducts => 'பெரும்பாலும் பொருட்கள் மூலம்.';
+
+  @override
+  String get asstKindCustomer => 'வாடிக்கையாளர்';
+
+  @override
+  String get asstKindSeller => 'உங்களுக்குப் போன் விற்றவர்';
+
+  @override
+  String get asstKindLabour => 'வெளி வேலை';
+
+  @override
+  String get asstKindSupplier => 'சப்ளையர்';
+
+  @override
+  String get asstKindStaff => 'பணியாளர்';
+
+  @override
+  String get asstOwesYouLabel => 'உங்களுக்குத் தர வேண்டியது';
+
+  @override
+  String get asstYouOweLabel => 'நீங்கள் தர வேண்டியது';
+
+  @override
+  String asstForDays(String days) {
+    return '$days நாட்களாக';
   }
 
   @override
-  String pickKnownCustomer(String name) {
-    return 'பதிலாக $name ஐத் தேர்ந்தெடுக்கவும்';
+  String get asstTheirPage => 'அவர்கள் பக்கம்';
+
+  @override
+  String get asstOpenThings => 'நிலுவையில் உள்ளவை';
+
+  @override
+  String get asstHideHint => 'நாளை வரை மறைக்க, செய்தியை இடப்பக்கம் தள்ளவும்.';
+
+  @override
+  String get asstHidden => 'நாளை வரை மறைக்கப்பட்டது';
+
+  @override
+  String get asstUndo => 'திரும்பப் பெறவும்';
+
+  @override
+  String get ckScan => 'பரிசோதனையை ஸ்கேன் செய்';
+
+  @override
+  String get ckScanHint =>
+      'French Mobiles ஆப்பில் பரிசோதனை செய்து, அதன் குறியீட்டை ஸ்கேன் செய்யவும்.';
+
+  @override
+  String get ckPoint => 'மற்ற போனில் உள்ள குறியீட்டை நோக்கி காட்டவும்';
+
+  @override
+  String get ckNoCamera => 'இங்கே கேமராவைப் பயன்படுத்த முடியவில்லை.';
+
+  @override
+  String get ckNotOne => 'இது பரிசோதனைக் குறியீடு இல்லை';
+
+  @override
+  String get ckNewer =>
+      'இந்தக் குறியீடு புதிய ஆப்பிலிருந்து வந்தது. Shop Manager-ஐப் புதுப்பிக்கவும்.';
+
+  @override
+  String get ckAgain => 'மீண்டும் ஸ்கேன்';
+
+  @override
+  String ckChecked(String when) {
+    return '$when சோதிக்கப்பட்டது';
   }
 
   @override
-  String importSomeFailed(int added, int failed) {
-    return '$added சேர்க்கப்பட்டது. $failed சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்க சேர் என்பதைத் தட்டவும்.';
+  String ckTodayAt(String time) {
+    return 'இன்று, $time';
   }
 
   @override
-  String setDiscountNameTaken(String name) {
-    return '$name என்ற பெயரில் ஏற்கெனவே ஒரு தள்ளுபடி உள்ளது. வேறு பெயரைத் தேர்ந்தெடுக்கவும்.';
+  String ckPassed(int n) {
+    return '$n சரி';
   }
+
+  @override
+  String ckByHandCount(int n) {
+    return '$n கையால் சோதிக்கவும்';
+  }
+
+  @override
+  String get ckFrom => 'பரிசோதனையிலிருந்து';
+
+  @override
+  String get ckByHand => 'கையால் சோதிக்கவும்';
+
+  @override
+  String get ckRightPhone => 'இது சரியான போனா?';
+
+  @override
+  String get ckOtherKind => 'ஒன்று iPhone, மற்றொன்று இல்லை.';
+
+  @override
+  String get ckOtherName =>
+      'பெயர்கள் ஒன்றாக இல்லை. சில போன்கள் குறியீட்டு எண்ணை மட்டுமே தரும்.';
+
+  @override
+  String get ckOld => 'இந்தப் பரிசோதனை ஒரு நாளுக்கு மேல் பழையது.';
+
+  @override
+  String get ckThisForm => 'இங்கே';
+
+  @override
+  String get ckTheCheckup => 'பரிசோதனை';
+
+  @override
+  String get ckUseIt => 'ஆம், பயன்படுத்து';
+
+  @override
+  String ckLeftTitle(int n) {
+    return '$n சோதனைகள் மீதம்';
+  }
+
+  @override
+  String get ckLeftTitleOne => '1 சோதனை மீதம்';
+
+  @override
+  String get ckLeftBody =>
+      'இவற்றைப் பரிசோதனையால் சோதிக்க முடியவில்லை. நீங்களே பார்க்கவும்.';
+
+  @override
+  String get ckLook => 'சோதிக்கிறேன்';
+
+  @override
+  String get ckAllGood => 'அவை சரியாக உள்ளன';
+
+  @override
+  String ckBroken(String parts) {
+    return 'பரிசோதனையில் வேலை செய்யவில்லை: $parts';
+  }
+
+  @override
+  String ckNotTested(String parts) {
+    return 'சோதிக்கப்படவில்லை, கையால் சோதிக்கவும்: $parts';
+  }
+
+  @override
+  String ckTicks(String test) {
+    return 'பரிசோதனை டிக் செய்யும்: $test';
+  }
+
+  @override
+  String ckPickTitle(String line) {
+    return '“$line” எதனால் டிக் ஆகும்?';
+  }
+
+  @override
+  String get ckSetHint =>
+      'ஸ்கேன் செய்த பரிசோதனையின் எந்தச் சோதனை ஒரு வரியை டிக் செய்யும் என்று தேர்வு செய்ய, அந்த வரியைத் தட்டவும். கையால் என்றால் எப்போதும் ஒருவரே டிக் செய்ய வேண்டும்.';
+
+  @override
+  String get ckTestSims => 'இரண்டு SIM இடங்கள்';
+
+  @override
+  String get ckTestCameras => 'இரண்டு கேமராக்கள்';
+
+  @override
+  String get ckTestSound => 'ஸ்பீக்கர், இயர்பீஸ்';
+
+  @override
+  String get ckTestWifiBt => 'வைஃபை, புளூடூத்';
+
+  @override
+  String get ckTestButtons => 'ஒலி, பவர் பட்டன்கள்';
+
+  @override
+  String get ckPartTouch => 'தொடுதிரை';
+
+  @override
+  String get ckPartFrontCamera => 'முன் கேமரா';
+
+  @override
+  String get ckPartBackCamera => 'பின் கேமரா';
+
+  @override
+  String get ckPartFlashlight => 'டார்ச்';
+
+  @override
+  String get ckPartSpeaker => 'ஸ்பீக்கர்';
+
+  @override
+  String get ckPartEarpiece => 'இயர்பீஸ்';
+
+  @override
+  String get ckPartMic => 'மைக்';
+
+  @override
+  String get ckPartWifi => 'வைஃபை';
+
+  @override
+  String get ckPartBluetooth => 'புளூடூத்';
+
+  @override
+  String get ckPartData => 'மொபைல் டேட்டா';
+
+  @override
+  String get ckPartSim1 => 'SIM இடம் 1';
+
+  @override
+  String get ckPartSim2 => 'SIM இடம் 2';
+
+  @override
+  String get ckPartPort => 'சார்ஜிங்';
+
+  @override
+  String get ckPartUnlock => 'கைரேகை அல்லது முகம்';
+
+  @override
+  String get ckPartVolume => 'ஒலி பட்டன்கள்';
+
+  @override
+  String get ckPartPower => 'பவர் பட்டன்';
+
+  @override
+  String get ckPartMute => 'மியூட் சுவிட்ச்';
+
+  @override
+  String get ckPartProximity => 'அருகாமை சென்சார்';
 }

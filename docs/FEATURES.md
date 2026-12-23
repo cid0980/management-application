@@ -363,6 +363,17 @@ and dates.
   Collect; a repair or phone opens its page. Staff see the work, not the
   money. The numbers come from the same sums as Home, Due payments, Owed to
   sellers, Outside labour, Suppliers, the payslip and Reports.
+  New look (23 December): the button has a white ring, and when something
+  new needs you (and once when the app opens) its message shows in one line
+  above the button for about 5 seconds; tap the line to open. The sheet
+  starts with the assistant's mark, a greeting, how many things need you
+  and small chips (late, ready, to collect, to pay), then the messages in
+  groups: Needs you now, Money, Staff, Stock and bills, and Today so far
+  (the profit on a black card). Each message is a chat bubble with the
+  record's number and date and its button inside. A name opens that person
+  inside the same sheet (back arrow to return): what they owe or are owed,
+  Call, WhatsApp, their page and their other open things. Swipe a message
+  left to hide it on this phone until tomorrow, with Undo.
 
 ---
 
@@ -495,6 +506,7 @@ These follow the boards the owner picked on 17 December.
 | 22 Dec | Simpler Reports page: top card with plain names, tap a number to see where it comes from, the rest under More details (since then: the charts first, that card last) |
 | 22 Dec | My day card on More, My profile page |
 | 22 Dec | The assistant: a movable round button with today's messages in plain sentences, tappable names, and a button on each |
+| 23 Dec | The assistant's new look: line above the button, grouped chat-bubble messages, the person inside the same sheet, swipe to hide until tomorrow |
 
 Every change, with its date: `git log`.
 

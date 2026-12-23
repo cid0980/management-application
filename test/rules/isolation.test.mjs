@@ -230,6 +230,12 @@ await check('staff cannot change the card charge (owner, 2026-12-22)', () =>
 await check('nor whether a cancel gives it back', () =>
   assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
     { cardChargeRefund: false })));
+await check('staff cannot choose what ticks the hand-over checklist', () =>
+  assertFails(updateDoc(doc(staffDb, 'shops/shop-a/settings/options'),
+    { checklistTests: { 'charging tested': 'byHand' } })));
+await check('the admin can choose what ticks the hand-over checklist', () =>
+  assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
+    { checklistTests: { 'charging tested': 'charging' } })));
 await check('the admin can set the card charge', () =>
   assertSucceeds(updateDoc(doc(a, 'shops/shop-a/settings/options'),
     { cardDebitPct: 2.5, cardCreditPct: 1.5, cardChargeRefund: true })));

@@ -1,4 +1,5 @@
 import '../../../domain/assistant/shop_messages.dart';
+import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -160,3 +161,65 @@ String needsLine(AppLocalizations l10n, int count) => switch (count) {
   1 => l10n.asstNeedsOne,
   _ => l10n.asstNeedsMany('$count'),
 };
+
+/// The small line under a message's sentence: the record's number and the
+/// date that matters ("RO-101 · Ready since 9:18 AM"). Empty when there is
+/// nothing to add.
+String metaLine(
+  AppLocalizations l10n,
+  ShopMessage m, {
+  required DateTime now,
+  required String Function(DateTime day) shortDate,
+}) {
+  final at = m.at?.toLocal();
+  String when(DateTime d) =>
+      isSameDay(d, now) ? formatTime12(d) : shortDate(d);
+  final String date = switch (m.need) {
+    _ when at == null && m.need != Need.customerOwes => '',
+    Need.readyRepair => l10n.asstMetaReadySince(when(at!)),
+    Need.lateRepair => l10n.asstMetaPromised(when(at!)),
+    Need.callBack => l10n.asstMetaDue(when(at!)),
+    Need.awaitingApproval ||
+    Need.partsAwaiting ||
+    Need.sellerOwed ||
+    Need.supplierOwed ||
+    Need.needsPrice => l10n.asstMetaSince(shortDate(at!)),
+    Need.customerOwes =>
+      m.count == 1 ? l10n.asstMetaOwedOnOne : l10n.asstMetaOwedOn('${m.count}'),
+    _ => '',
+  };
+  return [
+    if (m.ref.isNotEmpty) m.ref,
+    if (date.isNotEmpty) date,
+  ].join(' · ');
+}
+
+/// Where most of today's profit came from, as a line under the amount, the
+/// phone tappable.
+List<Part> mostlyLine(AppLocalizations l10n, ShopMessage m) =>
+    switch (m.mostly?.kind) {
+      ProfitSourceKind.phone => splitAtMarks(
+        l10n.asstMostlyFrom(_what),
+        what: m.mostly!.phone,
+      ),
+      ProfitSourceKind.phones => [Words(l10n.asstMostlyPhones)],
+      ProfitSourceKind.repairs => [Words(l10n.asstMostlyRepairs)],
+      ProfitSourceKind.products => [Words(l10n.asstMostlyProducts)],
+      null => const [],
+    };
+
+/// The chips at the top of the sheet, in order, each with whether it is a
+/// warning.
+List<({String text, bool alert})> chipsOf(
+  AppLocalizations l10n,
+  Iterable<ShopMessage> messages,
+) {
+  final s = summaryOf(messages);
+  return [
+    if (s.late > 0) (text: l10n.asstChipLate('${s.late}'), alert: true),
+    if (s.ready > 0) (text: l10n.asstChipReady('${s.ready}'), alert: false),
+    if (s.collect > 0)
+      (text: l10n.asstChipCollect(rupees(s.collect)), alert: false),
+    if (s.pay > 0) (text: l10n.asstChipPay(rupees(s.pay)), alert: false),
+  ];
+}

@@ -96,6 +96,10 @@ abstract class SettingsRepository extends ChangeNotifier {
   /// order somebody works through a phone before handing it back.
   Future<OptionWriteResult> setChecklist(List<String> items);
 
+  /// Which test of a scanned checkup ticks this checklist line: the name of a
+  /// HandOverTest.
+  Future<OptionWriteResult> setChecklistTest(String item, String test);
+
   /// Replace the ready answers a customer can tap when rating, all of them.
   Future<OptionWriteResult> setRatingChoices(List<String> choices);
 
@@ -333,6 +337,19 @@ class InMemorySettingsStore extends ChangeNotifier
   }
 
   @override
+  Future<OptionWriteResult> setChecklistTest(String item, String test) async {
+    _settings = _settings.copyWith(
+      checklistTests: {
+        ..._settings.checklistTests,
+        normalizeOption(item): test,
+      },
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    return const OptionWriteResult.written(1);
+  }
+
+  @override
   Future<OptionWriteResult> setRatingChoices(List<String> choices) async {
     _settings = _settings.copyWith(
       ratingChoices: [...choices],
@@ -490,7 +507,10 @@ class InMemorySettingsStore extends ChangeNotifier
   }
 
   @override
-  Future<OptionWriteResult> setSupplierNote(String supplier, String note) async {
+  Future<OptionWriteResult> setSupplierNote(
+    String supplier,
+    String note,
+  ) async {
     final key = normalizeOption(supplier);
     if (key.isEmpty) return const OptionWriteResult.written(0);
     final notes = {..._settings.supplierNotes};
@@ -517,7 +537,10 @@ class InMemorySettingsStore extends ChangeNotifier
     } else {
       notes[key] = note.trim();
     }
-    _settings = _settings.copyWith(labourNotes: notes, updatedAt: DateTime.now());
+    _settings = _settings.copyWith(
+      labourNotes: notes,
+      updatedAt: DateTime.now(),
+    );
     notifyListeners();
     return const OptionWriteResult.written(1);
   }
@@ -545,7 +568,10 @@ class InMemorySettingsStore extends ChangeNotifier
         price: roundMoney(price),
       );
     }
-    _settings = _settings.copyWith(labourPrices: all, updatedAt: DateTime.now());
+    _settings = _settings.copyWith(
+      labourPrices: all,
+      updatedAt: DateTime.now(),
+    );
     notifyListeners();
     return const OptionWriteResult.written(1);
   }

@@ -20595,130 +20595,527 @@ abstract class AppLocalizations {
   /// **'Stock is changed from the product page, with a reason, never from this form.'**
   String get onShelfHelp;
 
-  /// No description provided for @saleGroupGone.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'The discount group {name} is no longer in Settings, so it was taken off this bill.'**
-  String saleGroupGone(String name);
+  /// **'Needs you now'**
+  String get asstGroupNow;
 
-  /// No description provided for @zeroBillTitle.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'This bill comes to ₹0'**
-  String get zeroBillTitle;
+  /// **'Money'**
+  String get asstGroupMoney;
 
-  /// No description provided for @zeroBillBody.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'Nothing is paid for what is on it. Complete it anyway?'**
-  String get zeroBillBody;
+  /// **'Staff'**
+  String get asstGroupStaff;
 
-  /// No description provided for @zeroBillYes.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'Complete at ₹0'**
-  String get zeroBillYes;
+  /// **'Stock and bills'**
+  String get asstGroupShop;
 
-  /// No description provided for @saleKeptAfterTry.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'Kept as a draft: Complete was tried once, so part of it may have gone through. Open it from Sales to finish it or cancel it.'**
-  String get saleKeptAfterTry;
+  /// **'Today so far'**
+  String get asstGroupToday;
 
-  /// No description provided for @saleDiscountUnderPrice.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'The bill is now below the price agreed ({price}), so its discount was taken off.'**
-  String saleDiscountUnderPrice(String price);
+  /// **'{count} late'**
+  String asstChipLate(String count);
 
-  /// No description provided for @saleDiscountCapped.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'The discount was more than the bill now comes to, so it is {amount} now.'**
-  String saleDiscountCapped(String amount);
+  /// **'{count} ready'**
+  String asstChipReady(String count);
 
-  /// No description provided for @saleScanCannotSell.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{name} cannot go on the bill: {why}'**
-  String saleScanCannotSell(String name, String why);
+  /// **'{amount} to collect'**
+  String asstChipCollect(String amount);
 
-  /// No description provided for @billNotFinishedPill.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'Not finished'**
-  String get billNotFinishedPill;
+  /// **'{amount} to pay'**
+  String asstChipPay(String amount);
 
-  /// No description provided for @billNotFinishedWhy.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'This bill waited for the internet but could not finish by itself: {reason} Open it, fix it and press Complete.'**
-  String billNotFinishedWhy(String reason);
+  /// **'Ready since {time}'**
+  String asstMetaReadySince(String time);
 
-  /// No description provided for @buyPriceBelowPaid.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{amount} was already paid to the seller, so the price cannot be less.'**
-  String buyPriceBelowPaid(String amount);
+  /// **'Promised {date}'**
+  String asstMetaPromised(String date);
 
-  /// No description provided for @thankYouPurchaseOwed.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'Thank you for selling your {phone} to {shop}. We will pay you {amount}.'**
-  String thankYouPurchaseOwed(String shop, String phone, String amount);
+  /// **'Since {date}'**
+  String asstMetaSince(String date);
 
-  /// No description provided for @thankYouPurchasePart.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'Thank you for selling your {phone} to {shop}. Paid to you: {paid}. Still to pay you: {owed}.'**
-  String thankYouPurchasePart(
-    String shop,
-    String phone,
-    String paid,
-    String owed,
-  );
+  /// **'Due {date}'**
+  String asstMetaDue(String date);
 
-  /// No description provided for @repAdvanceBackHow.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{amount} goes back to the customer. How?'**
-  String repAdvanceBackHow(String amount);
+  /// **'On 1 bill or repair'**
+  String get asstMetaOwedOnOne;
 
-  /// No description provided for @repEditDraftBack.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'Your changes from last time are back. Save to keep them, or close with X to throw them away.'**
-  String get repEditDraftBack;
+  /// **'On {count} bills and repairs'**
+  String asstMetaOwedOn(String count);
 
-  /// No description provided for @outsideLabourPayOnlyJobs.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'This job\'s outside work is {name}\'s. To pay someone else, first change the person in Add or change costs.'**
-  String outsideLabourPayOnlyJobs(String name);
+  /// **'Profit today'**
+  String get asstProfitLabel;
 
-  /// No description provided for @openingStockNotAdded.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{what} is saved, but the opening stock was not added. Add it with Receive on its page.'**
-  String openingStockNotAdded(String what);
+  /// **'Down today so far'**
+  String get asstLossLabel;
 
-  /// No description provided for @pickKnownCustomer.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'Pick {name} instead'**
-  String pickKnownCustomer(String name);
+  /// **'Mostly from the {what}.'**
+  String asstMostlyFrom(String what);
 
-  /// No description provided for @importSomeFailed.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'{added} added. {failed} could not be saved. Tap Add to try them again.'**
-  String importSomeFailed(int added, int failed);
+  /// **'Mostly from repairs.'**
+  String get asstMostlyRepairs;
 
-  /// No description provided for @setDiscountNameTaken.
+  /// Assistant
   ///
   /// In en, this message translates to:
-  /// **'There is already a discount called {name}. Pick another name.'**
-  String setDiscountNameTaken(String name);
+  /// **'Mostly from second-hand phones.'**
+  String get asstMostlyPhones;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly from products.'**
+  String get asstMostlyProducts;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get asstKindCustomer;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Sold you a phone'**
+  String get asstKindSeller;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Outside labour'**
+  String get asstKindLabour;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get asstKindSupplier;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get asstKindStaff;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Owes you'**
+  String get asstOwesYouLabel;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'You owe them'**
+  String get asstYouOweLabel;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'For {days} days'**
+  String asstForDays(String days);
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Their page'**
+  String get asstTheirPage;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Open things'**
+  String get asstOpenThings;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a message left to hide it until tomorrow.'**
+  String get asstHideHint;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden until tomorrow'**
+  String get asstHidden;
+
+  /// Assistant
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get asstUndo;
+
+  /// No description provided for @ckScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan checkup'**
+  String get ckScan;
+
+  /// No description provided for @ckScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the checkup in the French Mobiles app, then scan its code.'**
+  String get ckScanHint;
+
+  /// No description provided for @ckPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at the code on the other phone'**
+  String get ckPoint;
+
+  /// No description provided for @ckNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera cannot be used here.'**
+  String get ckNoCamera;
+
+  /// No description provided for @ckNotOne.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a checkup code'**
+  String get ckNotOne;
+
+  /// No description provided for @ckNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is from a newer app. Update Shop Manager.'**
+  String get ckNewer;
+
+  /// No description provided for @ckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get ckAgain;
+
+  /// No description provided for @ckChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {when}'**
+  String ckChecked(String when);
+
+  /// No description provided for @ckTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'today, {time}'**
+  String ckTodayAt(String time);
+
+  /// No description provided for @ckPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} passed'**
+  String ckPassed(int n);
+
+  /// No description provided for @ckByHandCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} to check by hand'**
+  String ckByHandCount(int n);
+
+  /// No description provided for @ckFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From the checkup'**
+  String get ckFrom;
+
+  /// No description provided for @ckByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Check by hand'**
+  String get ckByHand;
+
+  /// No description provided for @ckRightPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this the right phone?'**
+  String get ckRightPhone;
+
+  /// No description provided for @ckOtherKind.
+  ///
+  /// In en, this message translates to:
+  /// **'One is an iPhone and the other is not.'**
+  String get ckOtherKind;
+
+  /// No description provided for @ckOtherName.
+  ///
+  /// In en, this message translates to:
+  /// **'The names are not the same. Some phones give only a code number.'**
+  String get ckOtherName;
+
+  /// No description provided for @ckOld.
+  ///
+  /// In en, this message translates to:
+  /// **'This checkup is more than a day old.'**
+  String get ckOld;
+
+  /// No description provided for @ckThisForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Here'**
+  String get ckThisForm;
+
+  /// No description provided for @ckTheCheckup.
+  ///
+  /// In en, this message translates to:
+  /// **'The checkup'**
+  String get ckTheCheckup;
+
+  /// No description provided for @ckUseIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, use it'**
+  String get ckUseIt;
+
+  /// No description provided for @ckLeftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} checks are left'**
+  String ckLeftTitle(int n);
+
+  /// No description provided for @ckLeftTitleOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 check is left'**
+  String get ckLeftTitleOne;
+
+  /// No description provided for @ckLeftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The checkup could not test these. Please look at them yourself.'**
+  String get ckLeftBody;
+
+  /// No description provided for @ckLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Check them'**
+  String get ckLook;
+
+  /// No description provided for @ckAllGood.
+  ///
+  /// In en, this message translates to:
+  /// **'They are fine'**
+  String get ckAllGood;
+
+  /// No description provided for @ckBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not work in the checkup: {parts}'**
+  String ckBroken(String parts);
+
+  /// No description provided for @ckNotTested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tested, check by hand: {parts}'**
+  String ckNotTested(String parts);
+
+  /// No description provided for @ckTicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked by checkup: {test}'**
+  String ckTicks(String test);
+
+  /// No description provided for @ckPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What ticks “{line}”?'**
+  String ckPickTitle(String line);
+
+  /// No description provided for @ckSetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a line to choose which test of a scanned checkup ticks it. By hand means a person always ticks it.'**
+  String get ckSetHint;
+
+  /// No description provided for @ckTestSims.
+  ///
+  /// In en, this message translates to:
+  /// **'Both SIM slots'**
+  String get ckTestSims;
+
+  /// No description provided for @ckTestCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'Both cameras'**
+  String get ckTestCameras;
+
+  /// No description provided for @ckTestSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker and earpiece'**
+  String get ckTestSound;
+
+  /// No description provided for @ckTestWifiBt.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi and Bluetooth'**
+  String get ckTestWifiBt;
+
+  /// No description provided for @ckTestButtons.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume and power buttons'**
+  String get ckTestButtons;
+
+  /// No description provided for @ckPartTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch'**
+  String get ckPartTouch;
+
+  /// No description provided for @ckPartFrontCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Front camera'**
+  String get ckPartFrontCamera;
+
+  /// No description provided for @ckPartBackCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Back camera'**
+  String get ckPartBackCamera;
+
+  /// No description provided for @ckPartFlashlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight'**
+  String get ckPartFlashlight;
+
+  /// No description provided for @ckPartSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get ckPartSpeaker;
+
+  /// No description provided for @ckPartEarpiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Earpiece'**
+  String get ckPartEarpiece;
+
+  /// No description provided for @ckPartMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get ckPartMic;
+
+  /// No description provided for @ckPartWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi'**
+  String get ckPartWifi;
+
+  /// No description provided for @ckPartBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get ckPartBluetooth;
+
+  /// No description provided for @ckPartData.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile data'**
+  String get ckPartData;
+
+  /// No description provided for @ckPartSim1.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM slot 1'**
+  String get ckPartSim1;
+
+  /// No description provided for @ckPartSim2.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM slot 2'**
+  String get ckPartSim2;
+
+  /// No description provided for @ckPartPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging'**
+  String get ckPartPort;
+
+  /// No description provided for @ckPartUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint or face'**
+  String get ckPartUnlock;
+
+  /// No description provided for @ckPartVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume buttons'**
+  String get ckPartVolume;
+
+  /// No description provided for @ckPartPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Power button'**
+  String get ckPartPower;
+
+  /// No description provided for @ckPartMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute switch'**
+  String get ckPartMute;
+
+  /// No description provided for @ckPartProximity.
+  ///
+  /// In en, this message translates to:
+  /// **'Proximity sensor'**
+  String get ckPartProximity;
 }
 
 class _AppLocalizationsDelegate

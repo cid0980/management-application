@@ -12046,98 +12046,306 @@ class AppLocalizationsHi extends AppLocalizations {
       'स्टॉक प्रोडक्ट के पेज से, वजह के साथ बदलता है, इस फ़ॉर्म से नहीं।';
 
   @override
-  String saleGroupGone(String name) {
-    return 'छूट ग्रुप $name अब सेटिंग्स में नहीं है, इसलिए इसे इस बिल से हटा दिया गया।';
+  String get asstGroupNow => 'अभी आपका काम';
+
+  @override
+  String get asstGroupMoney => 'पैसा';
+
+  @override
+  String get asstGroupStaff => 'स्टाफ़';
+
+  @override
+  String get asstGroupShop => 'माल और बिल';
+
+  @override
+  String get asstGroupToday => 'आज अब तक';
+
+  @override
+  String asstChipLate(String count) {
+    return '$count देर से';
   }
 
   @override
-  String get zeroBillTitle => 'यह बिल ₹0 का है';
-
-  @override
-  String get zeroBillBody =>
-      'इस पर रखे सामान के लिए कुछ नहीं चुकाया गया। फिर भी पूरा करें?';
-
-  @override
-  String get zeroBillYes => '₹0 पर पूरा करें';
-
-  @override
-  String get saleKeptAfterTry =>
-      'ड्राफ़्ट में रखा: एक बार पूरा करने की कोशिश हुई थी, इसलिए कुछ हिस्सा हो चुका हो सकता है। बिक्री में खोलकर इसे पूरा करें या रद्द करें।';
-
-  @override
-  String saleDiscountUnderPrice(String price) {
-    return 'बिल अब तय कीमत ($price) से कम है, इसलिए इसकी छूट हटा दी गई।';
+  String asstChipReady(String count) {
+    return '$count तैयार';
   }
 
   @override
-  String saleDiscountCapped(String amount) {
-    return 'छूट अब के बिल से ज़्यादा थी, इसलिए अब यह $amount है।';
+  String asstChipCollect(String amount) {
+    return '$amount लेने हैं';
   }
 
   @override
-  String saleScanCannotSell(String name, String why) {
-    return '$name बिल में नहीं जुड़ सकता: $why';
+  String asstChipPay(String amount) {
+    return '$amount देने हैं';
   }
 
   @override
-  String get billNotFinishedPill => 'पूरा नहीं हुआ';
-
-  @override
-  String billNotFinishedWhy(String reason) {
-    return 'यह बिल इंटरनेट का इंतज़ार कर रहा था, पर अपने आप पूरा नहीं हो सका: $reason इसे खोलें, ठीक करें और पूरा करें दबाएँ।';
+  String asstMetaReadySince(String time) {
+    return '$time से तैयार';
   }
 
   @override
-  String buyPriceBelowPaid(String amount) {
-    return 'बेचने वाले को पहले ही $amount दिए जा चुके हैं, इसलिए कीमत इससे कम नहीं हो सकती।';
+  String asstMetaPromised(String date) {
+    return 'वादा $date का था';
   }
 
   @override
-  String thankYouPurchaseOwed(String shop, String phone, String amount) {
-    return 'अपना $phone $shop को बेचने के लिए धन्यवाद। हम आपको $amount देंगे।';
+  String asstMetaSince(String date) {
+    return '$date से';
   }
 
   @override
-  String thankYouPurchasePart(
-    String shop,
-    String phone,
-    String paid,
-    String owed,
-  ) {
-    return 'अपना $phone $shop को बेचने के लिए धन्यवाद। आपको दिया: $paid। अभी देना बाकी: $owed।';
+  String asstMetaDue(String date) {
+    return '$date तक';
   }
 
   @override
-  String repAdvanceBackHow(String amount) {
-    return '$amount ग्राहक को वापस दिए जा रहे हैं। कैसे?';
+  String get asstMetaOwedOnOne => '1 बिल या रिपेयर पर';
+
+  @override
+  String asstMetaOwedOn(String count) {
+    return '$count बिल और रिपेयर पर';
   }
 
   @override
-  String get repEditDraftBack =>
-      'पिछली बार के आपके बदलाव वापस आ गए हैं। उन्हें रखने के लिए सेव करें, या हटाने के लिए X से बंद करें।';
+  String get asstProfitLabel => 'आज का मुनाफ़ा';
 
   @override
-  String outsideLabourPayOnlyJobs(String name) {
-    return 'इस काम का बाहरी काम $name का है। किसी और को देने के लिए, पहले खर्च में व्यक्ति बदलें।';
+  String get asstLossLabel => 'आज अब तक घाटा';
+
+  @override
+  String asstMostlyFrom(String what) {
+    return 'ज़्यादातर $what से।';
   }
 
   @override
-  String openingStockNotAdded(String what) {
-    return '$what सेव हो गया, पर शुरुआती स्टॉक नहीं जुड़ा। उसके पेज पर स्टॉक दर्ज करके जोड़ें।';
+  String get asstMostlyRepairs => 'ज़्यादातर रिपेयर से।';
+
+  @override
+  String get asstMostlyPhones => 'ज़्यादातर पुराने फ़ोन से।';
+
+  @override
+  String get asstMostlyProducts => 'ज़्यादातर सामान से।';
+
+  @override
+  String get asstKindCustomer => 'ग्राहक';
+
+  @override
+  String get asstKindSeller => 'आपको फ़ोन बेचा';
+
+  @override
+  String get asstKindLabour => 'बाहर का काम';
+
+  @override
+  String get asstKindSupplier => 'सप्लायर';
+
+  @override
+  String get asstKindStaff => 'स्टाफ़';
+
+  @override
+  String get asstOwesYouLabel => 'आपको देने हैं';
+
+  @override
+  String get asstYouOweLabel => 'आपको उन्हें देने हैं';
+
+  @override
+  String asstForDays(String days) {
+    return '$days दिन से';
   }
 
   @override
-  String pickKnownCustomer(String name) {
-    return 'इसके बदले $name चुनें';
+  String get asstTheirPage => 'उनका पेज';
+
+  @override
+  String get asstOpenThings => 'बाकी काम';
+
+  @override
+  String get asstHideHint => 'कल तक छिपाने के लिए संदेश को बाईं ओर खिसकाएँ।';
+
+  @override
+  String get asstHidden => 'कल तक छिपाया गया';
+
+  @override
+  String get asstUndo => 'वापस लें';
+
+  @override
+  String get ckScan => 'चेकअप स्कैन करें';
+
+  @override
+  String get ckScanHint =>
+      'French Mobiles ऐप में चेकअप चलाएँ, फिर उसका कोड स्कैन करें।';
+
+  @override
+  String get ckPoint => 'दूसरे फ़ोन पर दिख रहे कोड की ओर दिखाएँ';
+
+  @override
+  String get ckNoCamera => 'यहाँ कैमरा नहीं चल रहा।';
+
+  @override
+  String get ckNotOne => 'यह चेकअप का कोड नहीं है';
+
+  @override
+  String get ckNewer => 'यह कोड नए ऐप का है। Shop Manager अपडेट करें।';
+
+  @override
+  String get ckAgain => 'फिर स्कैन करें';
+
+  @override
+  String ckChecked(String when) {
+    return '$when जाँचा गया';
   }
 
   @override
-  String importSomeFailed(int added, int failed) {
-    return '$added जोड़े गए। $failed सेव नहीं हो सके। फिर से कोशिश करने के लिए जोड़ें दबाएँ।';
+  String ckTodayAt(String time) {
+    return 'आज, $time';
   }
 
   @override
-  String setDiscountNameTaken(String name) {
-    return '$name नाम की छूट पहले से है। कोई दूसरा नाम चुनें।';
+  String ckPassed(int n) {
+    return '$n ठीक';
   }
+
+  @override
+  String ckByHandCount(int n) {
+    return '$n हाथ से जाँचें';
+  }
+
+  @override
+  String get ckFrom => 'चेकअप से';
+
+  @override
+  String get ckByHand => 'हाथ से जाँचें';
+
+  @override
+  String get ckRightPhone => 'क्या यह सही फ़ोन है?';
+
+  @override
+  String get ckOtherKind => 'एक iPhone है और दूसरा नहीं।';
+
+  @override
+  String get ckOtherName =>
+      'नाम एक जैसे नहीं हैं। कुछ फ़ोन सिर्फ़ कोड नंबर बताते हैं।';
+
+  @override
+  String get ckOld => 'यह चेकअप एक दिन से ज़्यादा पुराना है।';
+
+  @override
+  String get ckThisForm => 'यहाँ';
+
+  @override
+  String get ckTheCheckup => 'चेकअप';
+
+  @override
+  String get ckUseIt => 'हाँ, इसे लें';
+
+  @override
+  String ckLeftTitle(int n) {
+    return '$n जाँच बाकी हैं';
+  }
+
+  @override
+  String get ckLeftTitleOne => '1 जाँच बाकी है';
+
+  @override
+  String get ckLeftBody => 'चेकअप इन्हें नहीं जाँच सका। कृपया खुद देखें।';
+
+  @override
+  String get ckLook => 'जाँच लें';
+
+  @override
+  String get ckAllGood => 'सब ठीक हैं';
+
+  @override
+  String ckBroken(String parts) {
+    return 'चेकअप में काम नहीं किया: $parts';
+  }
+
+  @override
+  String ckNotTested(String parts) {
+    return 'जाँचा नहीं गया, हाथ से जाँचें: $parts';
+  }
+
+  @override
+  String ckTicks(String test) {
+    return 'चेकअप टिक करेगा: $test';
+  }
+
+  @override
+  String ckPickTitle(String line) {
+    return '“$line” को क्या टिक करेगा?';
+  }
+
+  @override
+  String get ckSetHint =>
+      'किसी लाइन को स्कैन किए चेकअप की कौन सी जाँच टिक करे, यह चुनने के लिए लाइन पर टैप करें। हाथ से का मतलब है कि उसे हमेशा कोई व्यक्ति टिक करेगा।';
+
+  @override
+  String get ckTestSims => 'दोनों SIM स्लॉट';
+
+  @override
+  String get ckTestCameras => 'दोनों कैमरे';
+
+  @override
+  String get ckTestSound => 'स्पीकर और ईयरपीस';
+
+  @override
+  String get ckTestWifiBt => 'वाई-फ़ाई और ब्लूटूथ';
+
+  @override
+  String get ckTestButtons => 'वॉल्यूम और पावर बटन';
+
+  @override
+  String get ckPartTouch => 'टच';
+
+  @override
+  String get ckPartFrontCamera => 'आगे का कैमरा';
+
+  @override
+  String get ckPartBackCamera => 'पीछे का कैमरा';
+
+  @override
+  String get ckPartFlashlight => 'टॉर्च';
+
+  @override
+  String get ckPartSpeaker => 'स्पीकर';
+
+  @override
+  String get ckPartEarpiece => 'ईयरपीस';
+
+  @override
+  String get ckPartMic => 'माइक';
+
+  @override
+  String get ckPartWifi => 'वाई-फ़ाई';
+
+  @override
+  String get ckPartBluetooth => 'ब्लूटूथ';
+
+  @override
+  String get ckPartData => 'मोबाइल डेटा';
+
+  @override
+  String get ckPartSim1 => 'SIM स्लॉट 1';
+
+  @override
+  String get ckPartSim2 => 'SIM स्लॉट 2';
+
+  @override
+  String get ckPartPort => 'चार्जिंग';
+
+  @override
+  String get ckPartUnlock => 'फ़िंगरप्रिंट या चेहरा';
+
+  @override
+  String get ckPartVolume => 'वॉल्यूम बटन';
+
+  @override
+  String get ckPartPower => 'पावर बटन';
+
+  @override
+  String get ckPartMute => 'म्यूट स्विच';
+
+  @override
+  String get ckPartProximity => 'प्रॉक्सिमिटी सेंसर';
 }

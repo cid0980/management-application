@@ -26,6 +26,8 @@ import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/ui/screens/customers/customer_form_sheet.dart';
+import 'package:fm_shop/domain/checkup/checkup_code.dart';
+import 'package:fm_shop/ui/widgets/checkup_scan.dart';
 import 'package:fm_shop/ui/widgets/issue_picker.dart';
 import 'package:fm_shop/ui/widgets/field_help.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
@@ -905,6 +907,121 @@ void main() {
       await tapKey(tester, 'check-line-Security-toggle');
       expect(find.byKey(const Key('check-icloud_lock-no')), findsOneWidget);
       expect(find.byKey(const Key('check-sd_card_slot-no')), findsNothing);
+    });
+  });
+
+  group('scan checkup', () {
+    tearDown(() => debugScanCheckup = null);
+
+    /// A Samsung checked just now: the back camera broken, one SIM in.
+    void scans(String parts, {String os = 'a', String model = 'Galaxy A54'}) {
+      final minutes = DateTime.now().millisecondsSinceEpoch ~/ 60000;
+      debugScanCheckup = () async =>
+          PhoneCheckup.parse('FMC1|$os|Samsung|$model|$minutes|$parts');
+    }
+
+    const nearly =
+        'camF:p,camB:f,torch:p,spk:p,ear:p,mic:p,prox:p,wifi:p,bt:p,'
+        'bio:p,port:p,vol:p,pow:p,data:p,sim1:p,sim2:n';
+
+    Future<InMemorySecondHandStore> scanned(WidgetTester tester) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await fill(tester, 'brand', 'Samsung');
+      await fill(tester, 'model', 'Galaxy A54');
+      await step(tester, 2);
+      await tapKey(tester, 'scan-checkup');
+      return store;
+    }
+
+    testWidgets('fills what it tested, leaves the rest to a person, and Save '
+        'asks about them', (tester) async {
+      scans(nearly);
+      final store = await scanned(tester);
+      expect(find.text('Samsung Galaxy A54'), findsOne);
+      expect(
+        find.text('14 passed · 1 not working · 7 to check by hand'),
+        findsOne,
+      );
+
+      // Not looked at: neither answer is picked.
+      await tapKey(tester, 'check-line-SIM-toggle');
+      expect(find.text('From the checkup'), findsOne);
+      expect(find.byKey(const Key('check-sim_slot_2-yes')), findsOne);
+      expect(find.byKey(const Key('check-sim_slot_2-no')), findsOne);
+      expect(find.byKey(const Key('check-sim_slot_1-yes')), findsNothing);
+      await tapKey(tester, 'check-sim_slot_2-no');
+
+      await tapText(tester, 'Save');
+      expect(store.devices, isEmpty);
+      expect(find.text('6 checks are left'), findsOne);
+      await tapKey(tester, 'checks-left-look');
+      expect(store.devices, isEmpty);
+      expect(find.byKey(const Key('checkup-strip')), findsOne);
+
+      await tapText(tester, 'Save');
+      await tapKey(tester, 'checks-left-fine');
+      final answers = store.devices.single.conditionAnswers;
+      expect(answers['rear_camera'], isFalse);
+      expect(answers['sim_slot_2'], isFalse);
+      expect(answers['front_camera'], isTrue);
+      expect(store.devices.single.grade, 'B');
+    });
+
+    testWidgets('what staff tapped stays, also after a second scan', (
+      tester,
+    ) async {
+      final store = await pumpForm(tester);
+      await fillValid(tester);
+      await fill(tester, 'brand', 'Samsung');
+      await fill(tester, 'model', 'Galaxy A54');
+      await step(tester, 2);
+      await tapKey(tester, 'check-line-Connectivity-toggle');
+      await tapKey(tester, 'check-wifi-no');
+      scans(nearly);
+      await tapKey(tester, 'scan-checkup');
+      // The second phone's checkup says nothing of the camera.
+      scans('wifi:p,spk:p');
+      await tapKey(tester, 'scan-checkup');
+      expect(
+        find.text('1 passed · 1 not working · 20 to check by hand'),
+        findsOne,
+      );
+      await tapText(tester, 'Save');
+      await tapKey(tester, 'checks-left-fine');
+      final answers = store.devices.single.conditionAnswers;
+      expect(answers['wifi'], isFalse);
+      expect(answers['rear_camera'], isTrue);
+    });
+
+    testWidgets('a fault under an All fine is said, not hidden', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await fillValid(tester);
+      await fill(tester, 'brand', 'Samsung');
+      await fill(tester, 'model', 'Galaxy A54');
+      await step(tester, 2);
+      await tapKey(tester, 'check-line-Camera-toggle');
+      await tapKey(tester, 'check-line-Camera-fine');
+      scans(nearly);
+      await tapKey(tester, 'scan-checkup');
+      // Its line is open, the answer is still the person's.
+      const said = 'Did not work in the checkup: Back camera';
+      expect(find.text(said), findsOne);
+      await tapKey(tester, 'check-rear_camera-no');
+      expect(find.text(said), findsNothing);
+    });
+
+    testWidgets("another phone's checkup is asked about first", (tester) async {
+      scans(nearly, os: 'i', model: 'iPhone 13');
+      await scanned(tester);
+      expect(find.text('Is this the right phone?'), findsOne);
+      expect(find.text('One is an iPhone and the other is not.'), findsOne);
+      scans(nearly);
+      await tapKey(tester, 'checkup-again');
+      expect(find.text('Is this the right phone?'), findsNothing);
+      expect(find.byKey(const Key('checkup-strip')), findsOne);
     });
   });
 

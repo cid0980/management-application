@@ -13928,6 +13928,313 @@
   "onShelfNowCount": "On the shelf now: {count}",
   "@onShelfNowCount": {"placeholders": {"count": {"type": "String"}}},
   "onShelfHelp": "Stock is changed from the product page, with a reason, never from this form.",
+  "asstGroupNow": "Needs you now",
+  "@asstGroupNow": {
+    "description": "Assistant"
+  },
+  "asstGroupMoney": "Money",
+  "@asstGroupMoney": {
+    "description": "Assistant"
+  },
+  "asstGroupStaff": "Staff",
+  "@asstGroupStaff": {
+    "description": "Assistant"
+  },
+  "asstGroupShop": "Stock and bills",
+  "@asstGroupShop": {
+    "description": "Assistant"
+  },
+  "asstGroupToday": "Today so far",
+  "@asstGroupToday": {
+    "description": "Assistant"
+  },
+  "asstChipLate": "{count} late",
+  "@asstChipLate": {
+    "description": "Assistant",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "asstChipReady": "{count} ready",
+  "@asstChipReady": {
+    "description": "Assistant",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "asstChipCollect": "{amount} to collect",
+  "@asstChipCollect": {
+    "description": "Assistant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "asstChipPay": "{amount} to pay",
+  "@asstChipPay": {
+    "description": "Assistant",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMetaReadySince": "Ready since {time}",
+  "@asstMetaReadySince": {
+    "description": "Assistant",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMetaPromised": "Promised {date}",
+  "@asstMetaPromised": {
+    "description": "Assistant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMetaSince": "Since {date}",
+  "@asstMetaSince": {
+    "description": "Assistant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMetaDue": "Due {date}",
+  "@asstMetaDue": {
+    "description": "Assistant",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMetaOwedOnOne": "On 1 bill or repair",
+  "@asstMetaOwedOnOne": {
+    "description": "Assistant"
+  },
+  "asstMetaOwedOn": "On {count} bills and repairs",
+  "@asstMetaOwedOn": {
+    "description": "Assistant",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "asstProfitLabel": "Profit today",
+  "@asstProfitLabel": {
+    "description": "Assistant"
+  },
+  "asstLossLabel": "Down today so far",
+  "@asstLossLabel": {
+    "description": "Assistant"
+  },
+  "asstMostlyFrom": "Mostly from the {what}.",
+  "@asstMostlyFrom": {
+    "description": "Assistant",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "asstMostlyRepairs": "Mostly from repairs.",
+  "@asstMostlyRepairs": {
+    "description": "Assistant"
+  },
+  "asstMostlyPhones": "Mostly from second-hand phones.",
+  "@asstMostlyPhones": {
+    "description": "Assistant"
+  },
+  "asstMostlyProducts": "Mostly from products.",
+  "@asstMostlyProducts": {
+    "description": "Assistant"
+  },
+  "asstKindCustomer": "Customer",
+  "@asstKindCustomer": {
+    "description": "Assistant"
+  },
+  "asstKindSeller": "Sold you a phone",
+  "@asstKindSeller": {
+    "description": "Assistant"
+  },
+  "asstKindLabour": "Outside labour",
+  "@asstKindLabour": {
+    "description": "Assistant"
+  },
+  "asstKindSupplier": "Supplier",
+  "@asstKindSupplier": {
+    "description": "Assistant"
+  },
+  "asstKindStaff": "Staff",
+  "@asstKindStaff": {
+    "description": "Assistant"
+  },
+  "asstOwesYouLabel": "Owes you",
+  "@asstOwesYouLabel": {
+    "description": "Assistant"
+  },
+  "asstYouOweLabel": "You owe them",
+  "@asstYouOweLabel": {
+    "description": "Assistant"
+  },
+  "asstForDays": "For {days} days",
+  "@asstForDays": {
+    "description": "Assistant",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "asstTheirPage": "Their page",
+  "@asstTheirPage": {
+    "description": "Assistant"
+  },
+  "asstOpenThings": "Open things",
+  "@asstOpenThings": {
+    "description": "Assistant"
+  },
+  "asstHideHint": "Swipe a message left to hide it until tomorrow.",
+  "@asstHideHint": {
+    "description": "Assistant"
+  },
+  "asstHidden": "Hidden until tomorrow",
+  "@asstHidden": {
+    "description": "Assistant"
+  },
+  "asstUndo": "Undo",
+  "@asstUndo": {
+    "description": "Assistant"
+  },
+  "ckScan": "Scan checkup",
+  "ckScanHint": "Run the checkup in the French Mobiles app, then scan its code.",
+  "ckPoint": "Point at the code on the other phone",
+  "ckNoCamera": "The camera cannot be used here.",
+  "ckNotOne": "This is not a checkup code",
+  "ckNewer": "This code is from a newer app. Update Shop Manager.",
+  "ckAgain": "Scan again",
+  "ckChecked": "Checked {when}",
+  "@ckChecked": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ckTodayAt": "today, {time}",
+  "@ckTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ckPassed": "{n} passed",
+  "@ckPassed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ckByHandCount": "{n} to check by hand",
+  "@ckByHandCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ckFrom": "From the checkup",
+  "ckByHand": "Check by hand",
+  "ckRightPhone": "Is this the right phone?",
+  "ckOtherKind": "One is an iPhone and the other is not.",
+  "ckOtherName": "The names are not the same. Some phones give only a code number.",
+  "ckOld": "This checkup is more than a day old.",
+  "ckThisForm": "Here",
+  "ckTheCheckup": "The checkup",
+  "ckUseIt": "Yes, use it",
+  "ckLeftTitle": "{n} checks are left",
+  "@ckLeftTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ckLeftTitleOne": "1 check is left",
+  "ckLeftBody": "The checkup could not test these. Please look at them yourself.",
+  "ckLook": "Check them",
+  "ckAllGood": "They are fine",
+  "ckBroken": "Did not work in the checkup: {parts}",
+  "@ckBroken": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ckNotTested": "Not tested, check by hand: {parts}",
+  "@ckNotTested": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ckTicks": "Ticked by checkup: {test}",
+  "@ckTicks": {
+    "placeholders": {
+      "test": {
+        "type": "String"
+      }
+    }
+  },
+  "ckPickTitle": "What ticks “{line}”?",
+  "@ckPickTitle": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "ckSetHint": "Tap a line to choose which test of a scanned checkup ticks it. By hand means a person always ticks it.",
+  "ckTestSims": "Both SIM slots",
+  "ckTestCameras": "Both cameras",
+  "ckTestSound": "Speaker and earpiece",
+  "ckTestWifiBt": "Wi-Fi and Bluetooth",
+  "ckTestButtons": "Volume and power buttons",
+  "ckPartTouch": "Touch",
+  "ckPartFrontCamera": "Front camera",
+  "ckPartBackCamera": "Back camera",
+  "ckPartFlashlight": "Flashlight",
+  "ckPartSpeaker": "Speaker",
+  "ckPartEarpiece": "Earpiece",
+  "ckPartMic": "Microphone",
+  "ckPartWifi": "Wi-Fi",
+  "ckPartBluetooth": "Bluetooth",
+  "ckPartData": "Mobile data",
+  "ckPartSim1": "SIM slot 1",
+  "ckPartSim2": "SIM slot 2",
+  "ckPartPort": "Charging",
+  "ckPartUnlock": "Fingerprint or face",
+  "ckPartVolume": "Volume buttons",
+  "ckPartPower": "Power button",
+  "ckPartMute": "Mute switch",
+  "ckPartProximity": "Proximity sensor",
   "saleGroupGone": "The discount group {name} is no longer in Settings, so it was taken off this bill.",
   "@saleGroupGone": {"placeholders": {"name": {"type": "String"}}},
   "zeroBillTitle": "This bill comes to ₹0",
