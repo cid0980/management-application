@@ -102,4 +102,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Not confirmed'), findsOneWidget);
   });
+
+  testWidgets('a step that must never be cut off (completing a bill) waits '
+      'for its end, past the usual 20 seconds', (tester) async {
+    final ctx = await _pump(tester);
+    final work = Completer<int>();
+    int? result;
+    unawaited(
+      guardSave<int>(
+        ctx,
+        () => work.future,
+        timeout: null,
+      ).then((r) => result = r),
+    );
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.textContaining('Not confirmed'), findsNothing);
+    expect(result, isNull);
+    work.complete(7);
+    await tester.pumpAndSettle();
+    expect(result, 7);
+    expect(find.text('Not saved'), findsNothing);
+  });
 }
