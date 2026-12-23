@@ -22,7 +22,8 @@ import '../../../app/nav.dart';
 import '../../../domain/sales/sale.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../data/live_window.dart' show mergedById;
-import '../../../domain/customers/id_proof.dart' show idDetailFacts, joinIdProof;
+import '../../../domain/customers/id_proof.dart'
+    show idDetailFacts, joinIdProof;
 
 import '../../../data/customer_repository.dart';
 import '../../../data/expense_repository.dart';
@@ -42,6 +43,7 @@ import '../../../domain/common/phone.dart';
 import '../../../domain/customers/customer.dart';
 import '../../../domain/customers/wallet.dart';
 import '../../../domain/inventory/second_hand_device.dart';
+import '../../../domain/inventory/stock_list.dart';
 import '../../../domain/enquiries/enquiry.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../../l10n/rule_messages.dart';
@@ -708,9 +710,9 @@ class _SoldToShopState extends State<_SoldToShop> {
     if (stock.liveSince == null) return;
     final c = widget.customer;
     Future.wait([
-      stock.fetchOlder(sellerCustomerId: c.id, sellerPhone: c.phone),
-      if (c.altPhone.isNotEmpty) stock.fetchOlder(sellerPhone: c.altPhone),
-    ])
+          stock.fetchOlder(sellerCustomerId: c.id, sellerPhone: c.phone),
+          if (c.altPhone.isNotEmpty) stock.fetchOlder(sellerPhone: c.altPhone),
+        ])
         .then((lists) {
           if (mounted) {
             setState(() => _older = [for (final l in lists) ...l]);
@@ -729,10 +731,12 @@ class _SoldToShopState extends State<_SoldToShop> {
   @override
   Widget build(BuildContext context) {
     final customer = widget.customer;
-    final soldToShop = mergedById(
-      [context.watch<SecondHandRepository>().devices, _older],
-      (d) => d.id,
-    ).where(_soldBy).toList();
+    final soldToShop = phonesNewestFirst(
+      mergedById([
+        context.watch<SecondHandRepository>().devices,
+        _older,
+      ], (d) => d.id).where(_soldBy),
+    );
     // The ID taken when they sold a phone, on THEIR page too: the newest
     // purchase that has any ID on it.
     final withId =

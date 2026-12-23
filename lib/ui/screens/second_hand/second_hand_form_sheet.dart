@@ -1,4 +1,5 @@
 import '../../../domain/inventory/cost_check.dart';
+import '../../widgets/plain_notes.dart';
 import '../../widgets/cost_check.dart';
 import '../../widgets/photo_progress.dart';
 import '../../widgets/address_fields.dart';
@@ -670,9 +671,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// Which step is on screen.
   int _step = _kSeller;
 
-  /// The seller box starts on the number pad, as in the repair form; "ABC" in
-  /// it switches to letters (owner, 2026-12-22).
-  bool _sellerLetters = false;
+  /// The seller box starts on letters, as in the sale and repair forms: the
+  /// name is typed first. "123" in it switches to the number pad (owner,
+  /// 2026-12-23).
+  bool _sellerLetters = true;
 
   /// Steps someone has tried to leave with Next. Errors show only for these
   /// (and for everything once Save is pressed): a step that shouts in red
@@ -3303,7 +3305,7 @@ class _PurchaseFormState extends State<PurchaseForm>
           ),
         ],
       ]),
-      if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
+      if (_result.hasWarnings) PlainNotes(_result.warnings.values),
     ];
   }
 
@@ -6588,34 +6590,6 @@ class _ProfitLine extends StatelessWidget {
             style: TextStyle(fontSize: 13, color: soft),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Warnings extends StatelessWidget {
-  const _Warnings({required this.warnings});
-
-  final Map<String, String> warnings;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(top: 16),
-      color: context.shopColors.waitSoft,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.l10n.worthALook, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            // Warnings never block a save: a clearance price and a phone
-            // bought at closing time are decisions, not mistakes.
-            for (final w in warnings.values) Text('• ${ruleText(context, w)}'),
-          ],
-        ),
       ),
     );
   }

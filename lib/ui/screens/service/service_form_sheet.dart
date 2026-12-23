@@ -1,5 +1,6 @@
 import '../../../l10n/value_labels.dart';
 import '../../../data/last_payment_method.dart';
+import '../../widgets/plain_notes.dart';
 import '../../widgets/margins.dart';
 import '../../widgets/discard_guard.dart';
 
@@ -2197,7 +2198,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             ),
           ),
         ]),
-        if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
+        if (_result.hasWarnings) PlainNotes(_result.warnings.values),
       ],
     ];
 
@@ -2757,34 +2758,6 @@ class _Section extends StatelessWidget {
       ...children,
     ],
   );
-}
-
-class _Warnings extends StatelessWidget {
-  const _Warnings({required this.warnings});
-
-  final Map<String, String> warnings;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(top: 16),
-      color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.l10n.worthALook, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            // Warnings never block a save: a goodwill repair and a phone taken
-            // in at closing time are decisions, not mistakes.
-            for (final w in warnings.values) Text('• ${ruleText(context, w)}'),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _ErrorText extends StatelessWidget {

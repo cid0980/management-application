@@ -64,9 +64,8 @@ why:
 - Staff see their own wallet under More (My wallet), with no customer name.
 - Not built: a switch for "ratings given on the shop's own phone earn too".
   Today they all earn.
-- `firestore.rules` changed (`ratingRewards`, `ratingRewardPayouts`): deploy it
-  to `fm-shop-dev-71842` before the app goes out. Until then the payouts are
-  not protected. The rating page in `hosting/` is live already.
+- `firestore.rules` (`ratingRewards`, `ratingRewardPayouts`) and the rating page
+  in `hosting/` are live on `fm-shop-dev-71842` since 22 December 2026.
 
 ## 2. The 8 entry forms in the details layout (owner said yes) — look only
 

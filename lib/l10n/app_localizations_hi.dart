@@ -887,9 +887,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cost => 'लागत';
 
   @override
-  String get worthALook => 'ध्यान देने लायक';
-
-  @override
   String get notGradedNothingAnswered => 'ग्रेड नहीं — अभी कोई जवाब नहीं';
 
   @override
@@ -5220,9 +5217,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get promiseWeek => '1 हफ़्ता';
 
   @override
-  String get technicianNobody => 'कोई नहीं';
-
-  @override
   String technicianNotLinked(String name) {
     return '$name (जुड़ा नहीं)';
   }
@@ -5383,7 +5377,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get tileFromStock => 'स्टॉक से फ़ोन';
+  String get tileFromStock => 'फ़ोन';
 
   @override
   String get tileProduct => 'प्रोडक्ट';
@@ -6637,11 +6631,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get financeRefLabel => 'लोन / ऐप नंबर';
-
-  @override
-  String financedAmount(String company, String amount) {
-    return '$company से फ़ाइनेंस: $amount';
-  }
 
   @override
   String get billDiscountButton => 'पूरे बिल पर छूट';
@@ -10679,8 +10668,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billsWalkIn => 'वॉक-इन ग्राहक';
 
   @override
-  String get billsWalkInHint =>
-      'कोई ग्राहक नहीं। सिर्फ़ पूरे पैसे वाले बिल के लिए, जिसमें कोई फ़ोन या IMEI न हो।';
+  String get billsWalkInLeaveEmpty => 'वॉक-इन के लिए खाली छोड़ें';
 
   @override
   String get billsWalkInOwed =>
@@ -11955,4 +11943,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get rewardWalletEarned => 'कमाया';
+
+  @override
+  String get financeCompany => 'फ़ाइनेंस कंपनी';
+
+  @override
+  String get financeCompanySearch => 'कंपनी खोजें';
+
+  @override
+  String get financeCompanyNone => 'कोई कंपनी नहीं मिली';
+
+  @override
+  String financeRest(String company, String amount) {
+    return 'बाकी $amount $company देगी। ग्राहक पर कुछ बाकी नहीं।';
+  }
+
+  @override
+  String financeNothing(String company) {
+    return '$company ₹0 देगी। क्या ग्राहक ने पूरा पैसा दे दिया? भुगतान का तरीका नकद, UPI या कार्ड करें।';
+  }
 }

@@ -1,6 +1,7 @@
 import '../expenses/expense.dart';
 import 'cash_book.dart';
 import '../inventory/second_hand_device.dart';
+import '../inventory/stock_list.dart';
 import '../inventory/stock_state.dart';
 import '../sales/sale.dart';
 import '../service/service_order.dart';
@@ -115,12 +116,9 @@ String repairsCsv(Iterable<ServiceOrder> orders, DateTime from, DateTime to) {
 
 /// Every phone in stock now — for a stock count, or the bank.
 String stockCsv(Iterable<SecondHandDevice> devices) {
-  final rows = devices.where((d) => d.stockState == kAvailable).toList()
-    ..sort(
-      (a, b) => (a.purchasedAt ?? DateTime(2000)).compareTo(
-        b.purchasedAt ?? DateTime(2000),
-      ),
-    );
+  final rows = phonesNewestFirst(
+    devices.where((d) => d.stockState == kAvailable),
+  );
   return [
     _row([
       'Bought',

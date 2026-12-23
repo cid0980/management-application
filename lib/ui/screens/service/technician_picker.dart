@@ -24,8 +24,10 @@ import '../../widgets/shop_ui.dart';
 
 /// WHO IS ON THE JOB: A STAFF MEMBER, NOT A TYPED NAME
 ///
-/// One sideways row: Nobody, then the shop's people. Picking one links the
-/// job to their account, so their phone gets its reminders and alarms
+/// One sideways row of the shop's people. There is no "Nobody" to pick
+/// (owner, 2026-12-23): a job or bill with nobody on it is rated for nobody.
+/// An old record with nobody on it opens with nobody picked. Picking one
+/// links the job to their account, so their phone gets its reminders and alarms
 /// (ReminderScheduler). A name typed before technicians were linked — or a
 /// person since removed from the shop — still shows, marked "not linked",
 /// until somebody is picked instead.
@@ -51,7 +53,7 @@ class TechnicianPicker extends StatefulWidget {
   final String outsideBy;
 
   /// Given only where outside labour can do the job (a repair). Called with
-  /// the outside person's name, or '' when "Nobody" takes them off.
+  /// the outside person's name.
   final ValueChanged<String>? onOutsidePicked;
 
   @override
@@ -115,7 +117,6 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
     );
   }
 
-  static const _nobody = '';
   static const _typed = '\u0000typed';
   static const _outside = '\u0000out:';
 
@@ -131,7 +132,8 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
   /// no longer has them. Empty when outside labour is not offered.
   List<String> _outsideNames(SettingsRepository? settings) {
     if (widget.onOutsidePicked == null) return const [];
-    final names = settings?.settings.list(OptionKind.outsideLabour).sorted ??
+    final names =
+        settings?.settings.list(OptionKind.outsideLabour).sorted ??
         const <String>[];
     final on = widget.outsideBy.trim();
     return [if (on.isNotEmpty && !names.contains(on)) on, ...names];
@@ -156,12 +158,12 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
     final linked = widget.uid.isNotEmpty && byUid.containsKey(widget.uid);
     final typed = !linked && widget.name.trim().isNotEmpty;
     final outsideNames = _outsideNames(settings);
-    final outsideOn = widget.onOutsidePicked != null &&
+    final outsideOn =
+        widget.onOutsidePicked != null &&
         !linked &&
         !typed &&
         widget.outsideBy.trim().isNotEmpty;
     final values = [
-      _nobody,
       for (final m in members) m.uid,
       if (typed) _typed,
       for (final n in outsideNames) '$_outside$n',
@@ -179,19 +181,15 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
           ? _typed
           : outsideOn
           ? '$_outside${widget.outsideBy.trim()}'
-          : _nobody,
+          : null,
       keyOf: (v) => Key(
-        v == _nobody
-            ? 'technician-none'
-            : v == _typed
+        v == _typed
             ? 'technician-typed'
             : v.startsWith(_outside)
             ? 'technician-outside-${v.substring(_outside.length)}'
             : 'technician-$v',
       ),
-      labelOf: (v) => v == _nobody
-          ? l10n.technicianNobody
-          : v == _typed
+      labelOf: (v) => v == _typed
           ? l10n.technicianNotLinked(widget.name.trim())
           : v.startsWith(_outside)
           ? l10n.technicianOutside(v.substring(_outside.length))
@@ -216,10 +214,6 @@ class _TechnicianPickerState extends State<TechnicianPicker> {
           // The outside person is the one on the job: nobody from the shop.
           widget.onPicked('', '');
           onOutside?.call(v.substring(_outside.length));
-        } else if (v == _nobody) {
-          widget.onPicked('', '');
-          // "Nobody" over an outside person takes them off the job too.
-          if (outsideOn) onOutside?.call('');
         } else {
           widget.onPicked(v, byUid[v]!.label);
         }

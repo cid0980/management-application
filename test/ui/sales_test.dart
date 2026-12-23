@@ -21,6 +21,7 @@ import 'package:fm_shop/data/sales_repository.dart';
 import 'package:fm_shop/data/product_repository.dart';
 import 'package:fm_shop/data/second_hand_repository.dart';
 import 'package:fm_shop/data/service_repository.dart';
+import 'package:fm_shop/domain/sales/payment_methods.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
@@ -294,6 +295,74 @@ void main() {
         expect(find.text('On the bench — not ready to sell'), findsOneWidget);
       },
     );
+
+    testWidgets('the newest phone is on top, as on the Mobiles page', (
+      tester,
+    ) async {
+      SecondHandDevice phone(
+        String id,
+        int day, {
+        String status = kAvailable,
+      }) => SecondHandDevice(
+        id: id,
+        brand: 'Samsung',
+        model: 'Model $id',
+        status: status,
+        purchasePrice: 14500,
+        askingPrice: 18500,
+        createdAt: DateTime(2026, 3, day),
+      );
+      await pumpSales(
+        tester,
+        const SaleForm(),
+        devices: [
+          phone('old', 1),
+          phone('soldold', 2, status: kSold),
+          phone('new', 9),
+          phone('soldnew', 8, status: kSold),
+          phone('mid', 5),
+        ],
+      );
+      // A short name, so it fits its box.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('sale-add-stock')),
+          matching: find.text('Phone'),
+        ),
+        findsOneWidget,
+      );
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      double y(String id) =>
+          tester.getTopLeft(find.textContaining('Model $id')).dy;
+      expect(y('new'), lessThan(y('mid')));
+      expect(y('mid'), lessThan(y('old')));
+      // Those that cannot be sold sit below, in the same order.
+      expect(y('old'), lessThan(y('soldnew')));
+      expect(y('soldnew'), lessThan(y('soldold')));
+    });
+
+    testWidgets('the newest product is on top too', (tester) async {
+      Product product(String id, int day) => Product(
+        id: id,
+        name: 'Item $id',
+        stockCount: 3,
+        sellingPrice: 100,
+        createdAt: DateTime(2026, 3, day),
+      );
+      await pumpSales(
+        tester,
+        const SaleForm(),
+        productSeed: [product('old', 1), product('new', 9)],
+      );
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
+      await tester.tap(find.byKey(const Key('sale-add-product')));
+      await tester.pumpAndSettle();
+      double y(String id) =>
+          tester.getTopLeft(find.textContaining('Item $id')).dy;
+      expect(y('new'), lessThan(y('old')));
+    });
 
     testWidgets('an already sold handset explains itself', (tester) async {
       await pumpSales(
@@ -632,7 +701,7 @@ void main() {
       await tester.tap(find.byKey(const Key('sale-fill-exact')));
       await tester.pumpAndSettle();
       expect(typed(), '18500');
-      final finance = find.byKey(const Key('sale-method-Bajaj Finance'));
+      final finance = find.byKey(const Key('sale-method-Finance'));
       await tester.ensureVisible(finance);
       await tester.tap(finance);
       await tester.pumpAndSettle();
@@ -726,60 +795,114 @@ void main() {
       );
     });
 
-    testWidgets('the customer search starts on the number pad; ABC switches '
-        'to letters and 123 back', (tester) async {
+    testWidgets('the customer search starts on letters; 123 switches to the '
+        'number pad and ABC back', (tester) async {
       await pumpSales(tester, const SaleForm());
       final search = find.byKey(const Key('sale-customerSearch'));
       await reveal(tester, search);
       TextInputType? keys() => tester.widget<TextField>(search).keyboardType;
-      expect(keys(), TextInputType.phone);
-      await tester.tap(find.byKey(const Key('sale-search-keys')));
-      await tester.pumpAndSettle();
       expect(keys(), TextInputType.text);
       await tester.tap(find.byKey(const Key('sale-search-keys')));
       await tester.pumpAndSettle();
       expect(keys(), TextInputType.phone);
+      await tester.tap(find.byKey(const Key('sale-search-keys')));
+      await tester.pumpAndSettle();
+      expect(keys(), TextInputType.text);
     });
 
-    testWidgets('Walk-in in the customer box: a card with Change, and the '
-        'box comes back', (tester) async {
-      await pumpSales(tester, const SaleForm());
-      final walkIn = find.byKey(const Key('sale-walk-in'));
-      await reveal(tester, walkIn);
-      await tester.ensureVisible(walkIn);
-      await tester.tap(walkIn);
+    // Owner, 2026-12-23: no Walk-in button; an empty box is a walk-in.
+    Future<void> addCover(WidgetTester tester) async {
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
+      await tester.tap(find.byKey(const Key('sale-add-product')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sale-walk-in-card')), findsOneWidget);
-      expect(find.byKey(const Key('sale-customerSearch')), findsNothing);
-      await tester.tap(find.byKey(const Key('sale-customer-change')));
+      await tester.tap(find.byKey(const Key('pick-product-cover')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sale-walk-in-card')), findsNothing);
-      expect(find.byKey(const Key('sale-customerSearch')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sale-quantity-add')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> payAndComplete(WidgetTester tester, String amount) async {
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), amount);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+    }
+
+    const cover = Product(
+      id: 'cover',
+      name: 'Back cover',
+      stockCount: 3,
+      sellingPrice: 150,
+    );
+
+    testWidgets('the customer box left empty is a walk-in: no button, no star, '
+        'and the bill completes', (tester) async {
+      final h = await pumpSales(tester, const SaleForm(), productSeed: [cover]);
+      expect(find.byKey(const Key('sale-walk-in')), findsNothing);
+      expect(find.text('Leave empty for walk-in'), findsOneWidget);
+      bool starred() => tester
+          .widgetList<FieldLabel>(find.byType(FieldLabel))
+          .firstWhere((l) => l.text == 'Customer')
+          .required;
+      expect(starred(), isFalse);
+      await addCover(tester);
+      await payAndComplete(tester, '150');
+      final bill = h.sales.sales.singleWhere((s) => s.completed);
+      expect(bill.walkIn, isTrue);
+      expect(bill.noCustomer, isTrue);
     });
 
-    testWidgets('a walk-in bill with a second-hand phone is not completed', (
+    testWidgets('a name typed and not picked is not a walk-in: the bill asks', (
       tester,
     ) async {
-      final h = await pumpSales(tester, const SaleForm());
-      final walkIn = find.byKey(const Key('sale-walk-in'));
-      await reveal(tester, walkIn);
-      await tester.ensureVisible(walkIn);
-      await tester.tap(walkIn);
+      final h = await pumpSales(tester, const SaleForm(), productSeed: [cover]);
+      final search = find.byKey(const Key('sale-customerSearch'));
+      await reveal(tester, search);
+      await tester.enterText(search, 'Zed Newcomer');
       await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await addCover(tester);
+      await payAndComplete(tester, '150');
+      expect(h.sales.sales.where((s) => s.completed), isEmpty);
+      // Back on the bill, with the name still there to pick or add.
+      expect(tester.widget<TextField>(search).controller!.text, 'Zed Newcomer');
+      expect(
+        find.text('A customer is needed — pick one or add them'),
+        findsOneWidget,
+      );
+      // Emptied, it is a walk-in and completes.
+      await tester.enterText(search, '');
+      await tester.pumpAndSettle();
+      await payAndComplete(tester, '150');
+      expect(h.sales.sales.where((s) => s.completed), hasLength(1));
+    });
+
+    testWidgets('a second-hand phone on the bill still needs a customer, and '
+        'the box says so', (tester) async {
+      final h = await pumpSales(tester, const SaleForm());
       await reveal(tester, find.byKey(const Key('sale-add-stock')));
       await tester.tap(find.byKey(const Key('sale-add-stock')));
       await tester.pumpAndSettle();
       await reveal(tester, find.byKey(const Key('pick-sh-1')));
       await tester.tap(find.byKey(const Key('pick-sh-1')));
       await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const Key('sale-paid')));
-      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
-      await tester.pumpAndSettle();
-      await reveal(tester, find.text('Complete sale'));
-      await tester.tap(find.text('Complete sale'));
-      await tester.pumpAndSettle();
+      expect(find.text('Leave empty for walk-in'), findsNothing);
+      expect(
+        tester
+            .widgetList<FieldLabel>(find.byType(FieldLabel))
+            .firstWhere((l) => l.text == 'Customer')
+            .required,
+        isTrue,
+      );
+      await payAndComplete(tester, '18500');
       expect(h.sales.sales.where((s) => s.completed), isEmpty);
-      expect(find.byKey(const Key('sale-walk-in-card')), findsOneWidget);
+      expect(
+        find.text('A bill with a phone or an IMEI needs a customer.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a picked customer can be changed for another', (tester) async {
@@ -1105,7 +1228,7 @@ void main() {
       await addCustomer(tester, 'sale', phone: '9876543210');
       await tester.pumpAndSettle();
       await pickPhoneAndCard(tester);
-      final finance = find.byKey(const Key('sale-method-Bajaj Finance'));
+      final finance = find.byKey(const Key('sale-method-Finance'));
       await reveal(tester, finance);
       await tester.ensureVisible(finance);
       await tester.tap(finance);
@@ -1131,6 +1254,136 @@ void main() {
       expect(sale.amountPaid, 4000);
       expect(sale.cardCharge, 100);
       expect(sale.balanceDue, 0);
+    });
+
+    // The owner's pick C (2026-12-23): Finance is one choice, its companies
+    // in a box to search in or open.
+    Future<void> tapKey(WidgetTester tester, String key) async {
+      final f = find.byKey(Key(key));
+      await reveal(tester, f);
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    Future<Harness> financeBill(WidgetTester tester) async {
+      final (h, _) = await cardBill(tester);
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await pickPhoneAndCard(tester);
+      expect(find.byKey(const Key('sale-finance-company')), findsNothing);
+      await tapKey(tester, 'sale-method-Finance');
+      return h;
+    }
+
+    testWidgets('Finance: the company is found by typing, and is what the '
+        'bill is saved under; the line and the sum say what it pays', (
+      tester,
+    ) async {
+      final h = await financeBill(tester);
+      expect(find.byKey(const Key('sale-method-Bajaj Finance')), findsNothing);
+      await tapKey(tester, 'sale-finance-search');
+      await tester.enterText(
+        find.byKey(const Key('sale-finance-search')),
+        'sam',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sale-finance-TVS Credit')), findsNothing);
+      await tapKey(tester, 'sale-finance-Samsung Finance');
+      expect(
+        find.byKey(const Key('sale-finance-Samsung Finance')),
+        findsNothing,
+      );
+      expect(find.text('Samsung Finance'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '4000');
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Samsung Finance pays the rest: ₹14,500. The customer owes nothing.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Samsung Finance pays'), findsOneWidget);
+      expect(find.text('Worth a look'), findsNothing);
+      expect(find.textContaining('recorded as fully paid'), findsNothing);
+      // Cash and back: the company is remembered on this form.
+      await tapKey(tester, 'sale-method-Cash');
+      expect(find.byKey(const Key('sale-sum-finance')), findsNothing);
+      await tapKey(tester, 'sale-method-Finance');
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      final sale = h.sales.sales.single;
+      expect(sale.paymentMethod, 'Samsung Finance');
+      expect(sale.paidBy, {'Cash': 4000});
+      expect(sale.balanceDue, 0);
+    });
+
+    testWidgets('the arrow opens every company with no keyboard; leaving the '
+        'box without a pick keeps the company', (tester) async {
+      await financeBill(tester);
+      await tapKey(tester, 'sale-finance-arrow');
+      expect(tester.testTextInput.isVisible, isFalse);
+      for (final c in kFinanceProviders) {
+        expect(find.byKey(Key('sale-finance-$c')), findsOneWidget);
+      }
+      await tapKey(tester, 'sale-finance-arrow');
+      expect(find.byKey(const Key('sale-finance-TVS Credit')), findsNothing);
+      await tapKey(tester, 'sale-finance-search');
+      await tester.enterText(
+        find.byKey(const Key('sale-finance-search')),
+        'zzz',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No company found'), findsOneWidget);
+      await tapKey(tester, 'sale-paid');
+      expect(find.text('No company found'), findsNothing);
+      expect(find.text('Bajaj Finance'), findsOneWidget);
+    });
+
+    testWidgets('the whole bill typed as the down payment: said, and the '
+        'sale still goes through', (tester) async {
+      final h = await financeBill(tester);
+      await reveal(tester, find.byKey(const Key('sale-paid')));
+      await tester.enterText(find.byKey(const Key('sale-paid')), '18500');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bajaj Finance pays ₹0.'), findsOneWidget);
+      await reveal(tester, find.text('Complete sale'));
+      await tester.tap(find.text('Complete sale'));
+      await tester.pumpAndSettle();
+      expect(h.sales.sales.single.paymentMethod, 'Bajaj Finance');
+    });
+
+    testWidgets('a draft on finance opens on Finance with its company, loan '
+        'number and down payment', (tester) async {
+      await cardBill(
+        tester,
+        existing: Sale(
+          id: 'd-2',
+          customerId: 'c-1',
+          customerName: 'Ramesh K',
+          customerPhone: '9876543210',
+          items: const [SaleItem(description: 'Cover', unitPrice: 1000)],
+          paymentMethod: 'TVS Credit',
+          amountPaid: 300,
+          paidBy: const {'UPI': 300},
+          financeRef: 'LN-7',
+        ),
+      );
+      await tapKey(tester, 'sale-next');
+      expect(
+        tester
+            .widget<ChoiceRow<String>>(find.byKey(const Key('sale-method')))
+            .selected,
+        'Finance',
+      );
+      String box(String key) =>
+          tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+      expect(box('sale-finance-search'), 'TVS Credit');
+      expect(box('sale-paid'), '300');
+      await reveal(tester, find.byKey(const Key('sale-finance-ref')));
+      expect(box('sale-finance-ref'), 'LN-7');
     });
 
     testWidgets('a balance collected later by card, on the bill page', (

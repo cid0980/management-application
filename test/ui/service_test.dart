@@ -931,10 +931,10 @@ void main() {
       expect(o.status, 'Completed');
       expect(o.pickupPayment!.amount, 1800);
       expect(o.pickupPayment!.method, 'Cash');
-      expect([for (final p in o.pickupParts) (p.method, p.amount)], [
-        ('Cash', 1000),
-        ('UPI', 800),
-      ]);
+      expect(
+        [for (final p in o.pickupParts) (p.method, p.amount)],
+        [('Cash', 1000), ('UPI', 800)],
+      );
       expect(repairBalanceDue(o), 0);
     });
 
@@ -2398,7 +2398,6 @@ void main() {
       return k is ValueKey<String> &&
           k.value.startsWith('technician-') &&
           !const [
-            'technician-none',
             'technician-typed',
             'technician-card',
             'technician-change',
@@ -2498,22 +2497,26 @@ void main() {
       expect(o.technician, isNotEmpty);
     });
 
-    testWidgets('and "Nobody" is still one tap away', (tester) async {
-      final store = await pumpService(tester, const ServiceListScreen());
-      await fillNewRepair(tester);
-      final none = find.byKey(const Key('technician-none'));
-      await reveal(tester, none);
-      await tester.ensureVisible(none);
-      await reveal(tester, none);
-      await tester.tap(none);
+    testWidgets('there is no "Nobody" to pick; an old repair with nobody on '
+        'it opens with nobody picked', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a').copyWith(technician: '', technicianUid: '')],
+        isAdmin: true,
+      );
+      await reveal(tester, find.byKey(const Key('technician-change')));
+      await tester.tap(find.byKey(const Key('technician-change')));
       await tester.pumpAndSettle();
-      final save = find.widgetWithText(FilledButton, 'Save');
-      await reveal(tester, save);
-      await tester.ensureVisible(save);
-      await reveal(tester, save);
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      expect(store.orders.single.technicianUid, isEmpty);
+      expect(find.byKey(const Key('technician-none')), findsNothing);
+      expect(find.text('Nobody'), findsNothing);
+      expect(
+        tester
+            .widget<ChoiceRow<String>>(find.byType(ChoiceRow<String>).last)
+            .selected,
+        isNull,
+      );
+      expect(store.byId('a')!.technicianUid, isEmpty);
     });
 
     testWidgets('the owner changes it from the repair page; a typed name '

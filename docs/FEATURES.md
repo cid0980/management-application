@@ -153,8 +153,9 @@ and dates.
 - Scan to add an item.
 - A discount on one item or the whole bill, in rupees or percent.
 - Pay by Cash, UPI, Card or Split.
-- Finance: Bajaj Finance, IDFC Finance, Samsung Finance, Poonawalla, TVS
-  Credit.
+- Pay by Finance: Bajaj Finance, IDFC Finance, Samsung Finance, Poonawalla, TVS
+  Credit. Type to find the company, or open the list with the arrow. The form
+  and the bill's sum say how much the company pays.
 - Pay from the customer's wallet, and earn points.
 - GST, with IGST for a customer in another state.
 - Keep a bill as a draft.
@@ -329,7 +330,8 @@ and dates.
 - **Bottom bar:** Home, Mobiles, Repairs, Sales, and Settings (owner only).
 - **Lists come back as you left them:** same place, same search, same filter.
   The search box stays on top. The newest is first.
-- **ABC / 123** in the customer and seller boxes switches the keyboard.
+- **ABC / 123** in the customer and seller boxes switches the keyboard. It
+  starts on letters.
 - **Add new** from where you pick: a new brand, model, colour or problem is
   saved to the shop's list. The app asks if it looks like one you already have.
 - **The + button** stands above the bottom bar. On Mobiles, Repairs, Sales,

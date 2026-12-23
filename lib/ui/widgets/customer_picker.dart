@@ -38,8 +38,7 @@ import '../screens/customers/customer_form_sheet.dart' show openCustomerSheet;
 /// (the "Add" row), `-customer-card`, `-customer-edit`, `-customer-change`,
 /// `-customer-more`
 /// (the fold) and, in the new-customer form, `-new-name`, `-new-phone`,
-/// `-new-save`. With [onWalkIn]: `-walk-in` (the choice under the box) and
-/// `-walk-in-card`.
+/// `-new-save`.
 class CustomerPicker extends StatefulWidget {
   const CustomerPicker({
     super.key,
@@ -53,18 +52,17 @@ class CustomerPicker extends StatefulWidget {
     this.required = true,
     this.helper,
     this.oneLine = false,
-    this.walkIn = false,
-    this.onWalkIn,
+    this.hint,
+    this.queryController,
   });
 
-  /// Offers "Walk-in" under the search box: a sale with nobody named. The
-  /// form decides when that is allowed; this box only says it was picked.
-  /// Null: no such choice (repairs, enquiries).
-  final VoidCallback? onWalkIn;
+  /// The words in the empty search box, when not the usual ones: the bill
+  /// says there that it may be left empty.
+  final String? hint;
 
-  /// Walk-in is picked: a "Walk-in" card with Change, which clears it
-  /// through [onCleared].
-  final bool walkIn;
+  /// The search box's own words, for a form that must know when something
+  /// was typed and nobody picked. Null: the picker keeps its own.
+  final TextEditingController? queryController;
 
   /// The chosen person in a box like the search box, "Priya S · 98765 43210"
   /// with Change at its end (owner, 2026-12-17: Take in a repair), instead
@@ -93,18 +91,18 @@ class CustomerPicker extends StatefulWidget {
 }
 
 class _CustomerPickerState extends State<CustomerPicker> {
-  final _query = TextEditingController();
+  late final _query = widget.queryController ?? TextEditingController();
 
-  /// The search box starts on the number pad: staff mostly type a number.
-  /// "ABC" in the box switches to letters for a name, "123" back.
-  bool _letters = false;
+  /// The search box starts on letters: staff type the name first (owner,
+  /// 2026-12-23). "123" in the box switches to the number pad, "ABC" back.
+  bool _letters = true;
   bool _adding = false;
   String _seed = '';
   bool _moreOpen = false;
 
   @override
   void dispose() {
-    _query.dispose();
+    if (widget.queryController == null) _query.dispose();
     super.dispose();
   }
 
@@ -172,7 +170,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
           );
         }
         if (_has) return _card(context);
-        if (widget.walkIn) return _walkInCard(context);
         return _search(context, customers);
       },
     );
@@ -215,11 +212,11 @@ class _CustomerPickerState extends State<CustomerPicker> {
           }),
           decoration: InputDecoration(
             label: FieldLabel(l10n.customer, required: widget.required),
-            hintText: l10n.customerSearchHint,
+            hintText: widget.hint ?? l10n.customerSearchHint,
             prefixIcon: boxIcon(
               const Icon(SolarIconsOutline.magnifier, size: 20),
             ),
-            // Letters or the number pad (it starts on numbers).
+            // Letters or the number pad (it starts on letters).
             suffixIcon: KeysSwitch(
               key: Key('$k-search-keys'),
               letters: _letters,
@@ -229,84 +226,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
             helperText: widget.helper,
           ),
         ),
-        if (widget.onWalkIn != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: ActionChip(
-                key: Key('$k-walk-in'),
-                avatar: const Icon(SolarIconsOutline.user, size: 18),
-                label: Text(l10n.billsWalkIn),
-                onPressed: () {
-                  _query.clear();
-                  FocusScope.of(context).unfocus();
-                  widget.onWalkIn!();
-                },
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  /// "Walk-in" picked: nobody named, with Change to pick someone after all.
-  Widget _walkInCard(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    final k = widget.keyPrefix;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          key: Key('$k-walk-in-card'),
-          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-          decoration: BoxDecoration(
-            color: AppTheme.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: widget.errorText == null
-                  ? context.look.stepOff
-                  : theme.colorScheme.error,
-            ),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: theme.colorScheme.primaryContainer,
-                foregroundColor: theme.colorScheme.onPrimaryContainer,
-                child: const Icon(SolarIconsOutline.user),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.billsWalkIn, style: theme.textTheme.titleMedium),
-                    Text(
-                      l10n.billsWalkInHint,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              TextButton(
-                key: Key('$k-customer-change'),
-                onPressed: _clear,
-                child: Text(l10n.change),
-              ),
-            ],
-          ),
-        ),
-        if (widget.errorText != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 0, 0),
-            child: Text(
-              widget.errorText!,
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-          ),
       ],
     );
   }

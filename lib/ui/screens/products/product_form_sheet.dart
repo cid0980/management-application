@@ -3,6 +3,7 @@ import 'package:solar_icons/solar_icons.dart';
 import '../../../app/auth_state.dart';
 import '../../../domain/common/contact_links.dart';
 import '../../../domain/products/stock_movement.dart';
+import '../../widgets/plain_notes.dart';
 import '../../widgets/discard_guard.dart';
 
 import 'package:flutter/material.dart';
@@ -557,7 +558,7 @@ class _ProductFormState extends State<ProductForm>
             const SizedBox(height: 8),
             _field('notes', context.l10n.notes, errors, lines: 3),
           ]),
-          if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
+          if (_result.hasWarnings) PlainNotes(_result.warnings.values),
         ],
       ),
       bottomNavigationBar: BarSafeArea(
@@ -710,32 +711,4 @@ class _Section extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [FormSection(title), ...children],
   );
-}
-
-class _Warnings extends StatelessWidget {
-  const _Warnings({required this.warnings});
-
-  final Map<String, String> warnings;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(top: 16),
-      color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.l10n.worthALook, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            // Warnings never block a save: a loss leader and a product with no
-            // reorder level are both decisions.
-            for (final w in warnings.values) Text('• ${ruleText(context, w)}'),
-          ],
-        ),
-      ),
-    );
-  }
 }

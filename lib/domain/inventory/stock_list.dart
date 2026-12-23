@@ -41,19 +41,25 @@ List<SecondHandDevice> stockRows(
   StockTab tab = StockTab.available,
   String? query,
 }) {
-  final rows = all.where((d) => inTab(d, tab) && d.matches(query)).toList();
-  rows.sort((a, b) {
-    // When it was added, so a phone just entered is on top even if its
-    // purchase date is earlier or has no time (owner, 2026-12-12).
-    final x = a.createdAt ?? a.purchasedAt;
-    final y = b.createdAt ?? b.purchasedAt;
-    if (x == null && y == null) return a.title.compareTo(b.title);
-    if (x == null) return 1;
-    if (y == null) return -1;
-    return y.compareTo(x);
-  });
-  return rows;
+  return phonesNewestFirst(all.where((d) => inTab(d, tab) && d.matches(query)));
 }
+
+/// The newest phone on top, the same everywhere phones are listed (owner,
+/// 2026-12-23): Mobiles, the sale form, a customer's page, search. The
+/// server sends them in no useful order, so every list goes through here.
+///
+/// By when it was added, so a phone just entered is on top even if its
+/// purchase date is earlier or has no time (owner, 2026-12-12). One with no
+/// date at all goes last.
+List<SecondHandDevice> phonesNewestFirst(Iterable<SecondHandDevice> all) =>
+    [...all]..sort((a, b) {
+      final x = a.createdAt ?? a.purchasedAt;
+      final y = b.createdAt ?? b.purchasedAt;
+      if (x == null && y == null) return a.title.compareTo(b.title);
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return y.compareTo(x);
+    });
 
 /// How many rows each tab holds for the current search.
 ///

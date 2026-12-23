@@ -1,5 +1,6 @@
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../widgets/plain_notes.dart';
 import '../../widgets/busy_button.dart';
 import '../../widgets/address_fields.dart';
 import '../../shell/more_screen.dart' show openDeleteAccountSheet;
@@ -230,26 +231,7 @@ class _CreateShopScreenState extends State<CreateShopScreen> {
               // Warnings never block: a shop with no phone number is a real
               // shop, it just gets bills without one.
               if (validation.hasWarnings && _name.text.trim().isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Card(
-                  margin: EdgeInsets.zero,
-                  color: theme.colorScheme.secondaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.worthALook,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 4),
-                        for (final w in validation.warnings.values)
-                          Text('• ${ruleText(context, w)}'),
-                      ],
-                    ),
-                  ),
-                ),
+                PlainNotes(validation.warnings.values),
               ],
 
               const SizedBox(height: 24),

@@ -46,6 +46,7 @@ import '../../../data/service_repository.dart';
 import '../../../domain/common/dates.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/products/product.dart';
+import '../../../domain/products/product_list.dart';
 import '../../../data/product_repository.dart';
 import '../../../data/repair_parts.dart';
 import '../../../domain/common/phone.dart';
@@ -955,7 +956,9 @@ class _Actions extends StatelessWidget {
     if (products == null) {
       return;
     }
-    final inStock = products.products.where((p) => p.stockCount > 0).toList();
+    final inStock = productsNewestFirst(
+      products.products.where((p) => p.stockCount > 0),
+    );
     if (inStock.isEmpty) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.noPartsInStock)));
       return;
@@ -1547,17 +1550,15 @@ class _RepairMoney extends StatelessWidget {
           ),
       ],
       // Paid at pickup in two ways: a line for each part.
-      if (order.pickupParts.isNotEmpty)
-        ...[
-          for (final p in order.pickupParts)
-            LedgerEntry(
-              what: l10n.ledgerAtPickup,
-              amount: p.amount,
-              method: p.method,
-              at: p.at,
-            ),
-        ]
-      else if (order.pickupPayment != null && order.pickupPayment!.amount > 0)
+      if (order.pickupParts.isNotEmpty) ...[
+        for (final p in order.pickupParts)
+          LedgerEntry(
+            what: l10n.ledgerAtPickup,
+            amount: p.amount,
+            method: p.method,
+            at: p.at,
+          ),
+      ] else if (order.pickupPayment != null && order.pickupPayment!.amount > 0)
         LedgerEntry(
           what: l10n.ledgerAtPickup,
           amount: order.pickupPayment!.amount,
@@ -2143,9 +2144,8 @@ class _CostsSheetState extends State<_CostsSheet> {
               );
               return;
             }
-            Navigator.of(
-              context,
-            ).pop((asAmount(_raw.text), outside, _by, _keepUsual));
+            Navigator.of(context)
+                .pop((asAmount(_raw.text), outside, _by, _keepUsual));
           },
           child: Text(l10n.save),
         ),
@@ -2869,11 +2869,6 @@ class _TechnicianCard extends StatelessWidget {
       await _putOutside(context, name);
       return;
     }
-    if (uid.isEmpty && name.isEmpty && order.outsideOnly) {
-      // Nobody over an outside person: they come off the job.
-      await _putOutside(context, '');
-      return;
-    }
     if (uid == order.technicianUid && name == order.technician) return;
     final ok = await guardRun(
       context,
@@ -2891,14 +2886,13 @@ class _TechnicianCard extends StatelessWidget {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          l10n.technicianChanged(name.isEmpty ? l10n.nobodyYet : name),
+          l10n.technicianChanged(name),
         ),
       ),
     );
   }
 
-  /// The outside labour person becomes the one on the job ('' takes them
-  /// off): nobody from the shop, and the same person in the job's costs.
+  /// The outside labour person becomes the one on the job: nobody from the shop, and the same person in the job's costs.
   Future<void> _putOutside(BuildContext context, String name) async {
     final repo = context.read<ServiceRepository>();
     final messenger = ScaffoldMessenger.of(context);
@@ -2926,9 +2920,7 @@ class _TechnicianCard extends StatelessWidget {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          l10n.technicianChanged(
-            name.isEmpty ? l10n.nobodyYet : l10n.technicianOutside(name),
-          ),
+          l10n.technicianChanged(l10n.technicianOutside(name)),
         ),
       ),
     );

@@ -30,6 +30,31 @@ owner already asked for the fix.
 
 ## Open
 
+### R-39: hide the phone's own three buttons while the app is open (owner's ask, not a bug)
+- **Asked:** 23 Dec 2026, by the owner
+- **Where:** every page, the grey bar at the very bottom (recent apps, home, back)
+- **Should be (owner):** hidden while the app is used
+- **How:** Android lets an app hide them (`SystemUiMode.manual`, only the top bar kept). A swipe up from the bottom edge brings them back; the app hides them again after
+- **When building, check:** the app's own bottom bar and buttons sit right at the new bottom; the keyboard, dialogs, the camera and coming back from another app do not bring the bar back for good; every page and form can still be left with its own arrow or ✕, as there is no Back button in sight; phones that use swipes instead of the buttons
+- **Harm:** looks only
+
+### R-38: two yellow lines under the number on the message button
+- **Found:** 23 Dec 2026, looking at the owner's phone (build 320)
+- **Where:** the round green message button over the pages with the bottom bar (`assistant_bubble.dart`, the red number)
+- **Seen:** the number has two small yellow lines under it. On the right side the button also covers the end of a phone's name on the list
+- **Should be:** a plain white number. Where the button should sit is the owner's to say
+- **Cause:** the number is drawn with no `Material` over it, so Flutter's "no style" yellow underline shows
+- **Harm:** looks only
+
+### R-37: a tap effect flashes when a step at the top of a form is tapped
+- **Found:** 23 Dec 2026, by the owner (build 320)
+- **Where:** the steps bar at the top of Buy phone, the repair form and New sale (`FormStepBar`, `form_steps.dart`)
+- **Steps:** tap Phone, Condition, Money or any other step
+- **Seen:** the step opens, which is right, but a tapping effect shows on it
+- **Should be (owner):** no such effect. Moving to any step by a tap stays as it is
+- **Cause:** the step is an `InkWell`, which draws the app's green wave (`green_wave.dart`, set for every tap in `app_theme.dart`). The owner liked the wave on cards; only the steps bar loses it
+- **Harm:** looks only
+
 ### R-30: taking back an old salary payment may leave its expense behind
 - **Found:** 22 Dec 2026, joining the staff reward wallet; found by reading the code
 - **Where:** Salary card, removing an advance or a paid month (`delete` in `firestore_expense_repository.dart`)
@@ -188,6 +213,71 @@ The bugs found on 18 December by using the app like a shop worker are in
 ---
 
 ## Fixed
+
+### R-36: "Paid by" mixes ways to pay with finance companies
+- **Found:** 23 Dec 2026, by the owner (build 320)
+- **Where:** New sale > Payment > Paid by
+- **Seen:** Cash, UPI, Card and Split sit in one row with the finance companies, and the companies run off the edge of the screen
+- **Picked by the owner, 23 Dec 2026: look C, "It's perfect"** (artifact "Paid by, three looks"):
+  - The row is Cash, UPI, Card, Split, Finance
+  - Finance shows one "Finance company" box under it. Typing in the box searches the companies; the arrow on its right opens the whole list (owner, 23 Dec)
+  - A normal sale shows only the row, no company box
+  - The drawing also has a new line in the price box, "<company> pays ₹...": shown to the owner, not answered yet
+  - What is saved on the bill stays the same (the company's name as the method); old bills and drafts on finance open with Finance and their company picked
+- **Harm:** confusing
+- **Fixed:** 23 Dec 2026 (owner: "we can build it now"), not pushed yet: New sale has look C (`search_dropdown.dart`). Finance starts at the first company, or the one picked before on the same form. The line "<company> pays" is in the price box. Tests: `sales_test.dart`
+
+### R-35: a finance sale with the whole bill typed as the down payment says nothing
+- **Found:** 23 Dec 2026, with the owner (build 320)
+- **Where:** New sale > Payment, Paid by a finance company, Down payment at the counter
+- **Steps:** type the full amount of the bill as the down payment
+- **Seen:** the finance company's part becomes ₹0, and the bill can still be completed as a finance sale with nothing said
+- **Should be (owner: "maybe we can add something like that"; the exact way is not decided):** idea: say under the box that the company pays ₹0 and offer to change Paid by to how the customer paid. Tell, do not block
+- **Harm:** confusing; the bill says finance when there is none
+- **Fixed:** 23 Dec 2026 (owner: "we can build it now"), not pushed yet: a line under the box says the company pays ₹0 and to change Paid by. The sale is not stopped. Tests: `sales_test.dart`
+
+### R-34: "Worth a look" on the Payment step reads like a warning
+- **Found:** 23 Dec 2026, by the owner (build 320)
+- **Where:** New sale > Payment, the grey box over Notes, "Financed through ...: recorded as fully paid, and it will not appear in Due Payments"
+- **Should be (owner):** it is a note, not a warning, so it should look and read like one. The same box also shows money left on a bill and money to give back
+- **Decided by the owner, 23 Dec 2026:**
+  - No grey box and no dot in front, no "Worth a look" heading
+  - The words "<company> pays the rest. The customer owes nothing." as one plain line under the Down payment box
+  - "Empty means no down payment — the financier pays it all" leaves the page and goes behind an ⓘ right after the name "Down payment at the counter", not inside the box (owner, 23 Dec, after seeing the drawing)
+  - Still to place when fixing: the same grey box also says money left on a bill, and money to give back, on other sales. Keep those words, in the same plain look
+- **Harm:** looks only
+- **Fixed:** 23 Dec 2026 (owner: "we can build it now"), not pushed yet: no grey box, dot or heading. The line is under the down payment, the ⓘ right after its name. The other forms and pages with the same box have plain lines too (`plain_notes.dart`). Tests: `sales_test.dart`
+
+### R-33: a bill can be saved with "Nobody" under Taken by, so its rating belongs to no one
+- **Found:** 23 Dec 2026, asked by the owner (build 320)
+- **Where:** New sale > Payment > Taken by; the same choice is on a repair's technician
+- **Seen:** the link still works and the shop's average counts the stars, but they sit under nobody on the Ratings page and nobody earns a reward
+- **Also (read in the code, not tried):** a draft kept with "Nobody" opens again with the signed-in person picked
+- **Should be (owner, 23 Dec 2026: "just remove it from each page"):** no "Nobody" to pick anywhere: sale, repair form, changing the technician on a repair, sending a phone to repair, enquiry. All five use one picker (`technician_picker.dart`). A new record starts with the person signed in; check each of the five does
+- **When fixing:** an old record with nobody on it must still open, with nobody picked, and must not be given a name by itself. An outside person can still be picked, and changed to a staff member
+- **Harm:** confusing; a staff member can miss a reward
+- **Fixed:** 23 Dec 2026 (owner: "we can build it now"), not pushed yet: "Nobody" is gone from the shared picker, so from all five pages. Tests: `service_test.dart`
+
+### R-32: the finance part of a sale's Payment step is cramped and uneven
+- **Found:** 23 Dec 2026, looking at the real app with the owner (build 320)
+- **Where:** New sale > Payment, Paid by a finance company
+- **Seen:**
+  - "Loan / App No" sits tight under "Financed by ...: amount", with no space
+  - "Loan / App No" starts further right than the other headings
+  - "This bill puts ₹0 on their wallet" shows though nothing goes to the wallet
+- **Should be:** even space, headings on one line down the left (owner, 23 Dec: fix the look). The wallet line only when there is an amount
+- **Cause:** not known yet
+- **Harm:** looks only
+- **Fixed:** 23 Dec 2026 (owner: "we can build it now"), not pushed yet: even spaces, all names start on one line down the left; the wallet line is hidden at ₹0. Also: what the company pays now takes off money used from the wallet, which it did not before. Tests: `sales_test.dart`
+
+### R-31: the sale form listed the oldest phone first
+- **Found:** 23 Dec 2026, by the owner, on the real app
+- **Where:** New sale > Phone; also the products there, the parts list of a repair, and phones on a customer's page
+- **Seen:** the newest phone was at the bottom. On the Mobiles page it is on top
+- **Should be:** the newest on top wherever phones are listed
+- **Cause:** those lists showed the order the server sent, with no sorting
+- **Harm:** confusing
+- **Fixed:** 23 Dec 2026, asked for by the owner. One shared order for all of them (`phonesNewestFirst`, `productsNewestFirst`). Tests: `stock_list_test.dart`, `sales_test.dart`, `export_csv_test.dart`
 
 ### R-27: the arrow at the top of the sticker editor may close it without asking
 - **Found:** 22 Dec 2026, while making Bill and print details ask before leaving

@@ -87,6 +87,23 @@ void main() {
       ], tab: StockTab.available);
       expect(rows.map((r) => r.id), ['dated', 'undated']);
     });
+
+    test('every other list of phones uses the same order', () {
+      final all = [
+        _d('undated'),
+        _d('old', purchasedAt: DateTime(2026, 1, 1)),
+        _d('new', purchasedAt: DateTime(2026, 6, 1)),
+        _d('sold', status: kSold, purchasedAt: DateTime(2026, 3, 1)),
+      ];
+      expect(phonesNewestFirst(all).map((d) => d.id), [
+        'new',
+        'sold',
+        'old',
+        'undated',
+      ]);
+      // The list handed in is left as it was.
+      expect(all.first.id, 'undated');
+    });
   });
 
   group('search covers what the person holding the phone has to go on', () {

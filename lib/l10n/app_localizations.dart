@@ -1678,12 +1678,6 @@ abstract class AppLocalizations {
   /// **'Cost'**
   String get cost;
 
-  /// Heading over warnings that do not block a save
-  ///
-  /// In en, this message translates to:
-  /// **'Worth a look'**
-  String get worthALook;
-
   /// Condition summary with an empty checklist
   ///
   /// In en, this message translates to:
@@ -9081,12 +9075,6 @@ abstract class AppLocalizations {
   /// Repair technician
   ///
   /// In en, this message translates to:
-  /// **'Nobody'**
-  String get technicianNobody;
-
-  /// Repair technician
-  ///
-  /// In en, this message translates to:
   /// **'{name} (not linked)'**
   String technicianNotLinked(String name);
 
@@ -9327,7 +9315,7 @@ abstract class AppLocalizations {
   /// Tiles / repair done sheet
   ///
   /// In en, this message translates to:
-  /// **'Phone from stock'**
+  /// **'Phone'**
   String get tileFromStock;
 
   /// Tiles / repair done sheet
@@ -11463,12 +11451,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loan / App No'**
   String get financeRefLabel;
-
-  /// UI text
-  ///
-  /// In en, this message translates to:
-  /// **'Financed by {company}: {amount}'**
-  String financedAmount(String company, String amount);
 
   /// UI text
   ///
@@ -18429,11 +18411,11 @@ abstract class AppLocalizations {
   /// **'Walk-in'**
   String get billsWalkIn;
 
-  /// Bill form: the line under Walk-in once it is picked
+  /// Bill form: inside the empty customer box; short, one line
   ///
   /// In en, this message translates to:
-  /// **'No customer. Only for a bill paid in full, with no phone or IMEI on it.'**
-  String get billsWalkInHint;
+  /// **'Leave empty for walk-in'**
+  String get billsWalkInLeaveEmpty;
 
   /// Bill form: a walk-in bill cannot leave money owed
   ///
@@ -20450,6 +20432,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Earned'**
   String get rewardWalletEarned;
+
+  /// New sale, paid through a finance company
+  ///
+  /// In en, this message translates to:
+  /// **'Finance company'**
+  String get financeCompany;
+
+  /// New sale, paid through a finance company
+  ///
+  /// In en, this message translates to:
+  /// **'Search company'**
+  String get financeCompanySearch;
+
+  /// New sale, paid through a finance company
+  ///
+  /// In en, this message translates to:
+  /// **'No company found'**
+  String get financeCompanyNone;
+
+  /// New sale, paid through a finance company
+  ///
+  /// In en, this message translates to:
+  /// **'{company} pays the rest: {amount}. The customer owes nothing.'**
+  String financeRest(String company, String amount);
+
+  /// New sale, paid through a finance company
+  ///
+  /// In en, this message translates to:
+  /// **'{company} pays ₹0. Did the customer pay it all? Change Paid by to Cash, UPI or Card.'**
+  String financeNothing(String company);
 }
 
 class _AppLocalizationsDelegate

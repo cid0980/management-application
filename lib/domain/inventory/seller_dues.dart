@@ -7,6 +7,7 @@
 library;
 
 import 'second_hand_device.dart';
+import 'stock_list.dart';
 
 /// One seller, and the phones the shop has not finished paying them for.
 class SellerDue {
@@ -67,12 +68,7 @@ List<SellerDue> sellerDues(Iterable<SecondHandDevice> all) {
         phone: e.value
             .map((d) => d.sellerPhone.trim())
             .firstWhere((n) => n.isNotEmpty, orElse: () => ''),
-        phones: [...e.value]
-          ..sort((a, b) {
-            final x = a.purchasedAt ?? a.createdAt ?? DateTime(0);
-            final y = b.purchasedAt ?? b.createdAt ?? DateTime(0);
-            return y.compareTo(x);
-          }),
+        phones: phonesNewestFirst(e.value),
       ),
   ]..sort((a, b) => b.owed.compareTo(a.owed));
   return out;

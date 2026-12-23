@@ -13,6 +13,7 @@ import '../../../data/customer_repository.dart';
 import '../../../data/enquiry_repository.dart';
 import '../../../data/sales_repository.dart';
 import '../../../data/service_repository.dart';
+import '../../widgets/plain_notes.dart';
 import '../../widgets/save_guard.dart';
 import '../../widgets/more_sheet.dart';
 import '../../widgets/shop_ui.dart';
@@ -255,30 +256,11 @@ class EnquiryDetailScreen extends StatelessWidget {
               child: FactBlock(context.l10n.notes, {'': enquiry.notes}),
             ),
           if (validation.warnings.keys.any((k) => k != 'quotedPrice'))
-            Padding(
-              padding: EdgeInsets.zero,
-              child: Card(
-                margin: EdgeInsets.zero,
-                color: theme.colorScheme.secondaryContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.worthALook,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 4),
-                      // Over budget has its own line under Money (#32).
-                      for (final e in validation.warnings.entries)
-                        if (e.key != 'quotedPrice')
-                          Text('• ${ruleText(context, e.value)}'),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            // Over budget has its own line under Money (#32).
+            PlainNotes([
+              for (final e in validation.warnings.entries)
+                if (e.key != 'quotedPrice') e.value,
+            ]),
           const SizedBox(height: 80),
         ],
       ),
@@ -411,9 +393,8 @@ class EnquiryDetailScreen extends StatelessWidget {
   static String? _customerRoute(BuildContext context, Enquiry enquiry) {
     final id = enquiry.customerId;
     if (id != null && id.isNotEmpty) return '/customers/$id';
-    final known = _maybe<CustomerRepository>(
-      context,
-    )?.byPhone(enquiry.customerPhone);
+    final known = _maybe<CustomerRepository>(context)
+        ?.byPhone(enquiry.customerPhone);
     return known == null ? null : '/customers/${known.id}';
   }
 
@@ -428,7 +409,9 @@ class EnquiryDetailScreen extends StatelessWidget {
         return '/sales/${s.id}';
       }
     }
-    for (final o in _maybe<ServiceRepository>(context)?.orders ?? const <ServiceOrder>[]) {
+    for (final o
+        in _maybe<ServiceRepository>(context)?.orders ??
+            const <ServiceOrder>[]) {
       if (o.id == r || (o.orderNumber.isNotEmpty && o.orderNumber == r)) {
         return '/service/${o.id}';
       }

@@ -1310,28 +1310,28 @@ void main() {
       expect(find.byKey(const Key('purchase-sellerSearch')), findsNothing);
     });
 
-    testWidgets('the seller box starts on the number pad; ABC switches to '
-        'letters while typing, and 123 back', (tester) async {
+    testWidgets('the seller box starts on letters; 123 switches to the '
+        'number pad while typing, and ABC back', (tester) async {
       await pumpForm(tester);
       final box = find.byKey(const Key('purchase-sellerSearch'));
       final keys = find.byKey(const Key('purchase-search-keys'));
       TextInputType? kind() => tester.widget<TextField>(box).keyboardType;
-      expect(kind(), TextInputType.phone);
+      expect(kind(), TextInputType.text);
       await tester.ensureVisible(box);
       await tester.tap(box);
       await tester.pumpAndSettle();
       await tester.tap(keys);
       await tester.pumpAndSettle();
-      expect(kind(), TextInputType.text);
+      expect(kind(), TextInputType.phone);
       // Still being typed in: the keyboard changed, it did not close.
       expect(tester.testTextInput.isVisible, isTrue);
       expect(
         tester.testTextInput.setClientArgs!['inputType']['name'],
-        'TextInputType.text',
+        'TextInputType.phone',
       );
       await tester.tap(keys);
       await tester.pumpAndSettle();
-      expect(kind(), TextInputType.phone);
+      expect(kind(), TextInputType.text);
     });
 
     testWidgets('tapping the seller box moves the form one way only, once '

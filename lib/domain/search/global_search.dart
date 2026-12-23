@@ -20,6 +20,7 @@ import '../common/phone.dart';
 import '../customers/customer.dart';
 import '../enquiries/enquiry.dart';
 import '../inventory/second_hand_device.dart';
+import '../inventory/stock_list.dart';
 import '../products/product.dart';
 import '../sales/sale.dart';
 import '../service/service_order.dart';
@@ -102,12 +103,7 @@ List<SearchGroup> searchEverything(
     // Newest first: a phone sold and bought again lists both records,
     // the one in the shop now on top (fix prompt 108, B7).
     HitKind.phone: [
-      for (final d
-          in [...devices]..sort(
-            (a, b) => (b.purchasedAt ?? b.createdAt ?? DateTime(0)).compareTo(
-              a.purchasedAt ?? a.createdAt ?? DateTime(0),
-            ),
-          ))
+      for (final d in phonesNewestFirst(devices))
         if (d.matches(query)) phoneHit(d, query),
     ],
     HitKind.bill: [

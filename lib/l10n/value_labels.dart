@@ -45,6 +45,7 @@ const Map<String, (String, String)> _values = {
   'Cash': ('ரொக்கம்', 'नकद'),
   'Card': ('கார்டு', 'कार्ड'),
   'Credit': ('கடன்', 'उधार'),
+  'Finance': ('ஃபைனான்ஸ்', 'फ़ाइनेंस'),
   'Split': ('பிரித்து', 'बँटा हुआ'),
   // Faults (kComplaintTypes)
   'Display broken': ('டிஸ்ப்ளே உடைந்தது', 'डिस्प्ले टूटा'),

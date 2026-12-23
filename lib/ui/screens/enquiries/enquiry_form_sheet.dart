@@ -1,6 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../../l10n/value_labels.dart';
+import '../../widgets/plain_notes.dart';
 import '../../widgets/discard_guard.dart';
 import '../../widgets/customer_picker.dart';
 
@@ -558,21 +559,21 @@ class _EnquiryFormState extends State<EnquiryForm>
             // As wide as the boxes above it, like every "Add another"
             // (owner, 2026-12-22).
             AddAnotherButton(
-                key: const Key('enquiry-add-model'),
-                onPressed: () {
-                  final device = [
-                    _c['brand']!.text.trim(),
-                    _c['model']!.text.trim(),
-                  ].where((p) => p.isNotEmpty).join(' ');
-                  if (device.isEmpty || _moreModels.contains(device)) return;
-                  setState(() {
-                    _moreModels.add(device);
-                    _c['brand']!.clear();
-                    _c['model']!.clear();
-                  });
-                  _recompute();
-                },
-                label: context.l10n.addAnotherModel,
+              key: const Key('enquiry-add-model'),
+              onPressed: () {
+                final device = [
+                  _c['brand']!.text.trim(),
+                  _c['model']!.text.trim(),
+                ].where((p) => p.isNotEmpty).join(' ');
+                if (device.isEmpty || _moreModels.contains(device)) return;
+                setState(() {
+                  _moreModels.add(device);
+                  _c['brand']!.clear();
+                  _c['model']!.clear();
+                });
+                _recompute();
+              },
+              label: context.l10n.addAnotherModel,
             ),
           ]),
           _Section(context.l10n.money, [
@@ -647,7 +648,7 @@ class _EnquiryFormState extends State<EnquiryForm>
             const SizedBox(height: 12),
             _field('notes', context.l10n.notes, errors, lines: 3),
           ]),
-          if (_result.hasWarnings) _Warnings(warnings: _result.warnings),
+          if (_result.hasWarnings) PlainNotes(_result.warnings.values),
         ],
       ),
       bottomNavigationBar: BarSafeArea(
@@ -735,30 +736,4 @@ class _Section extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [FormSection(title), ...children],
   );
-}
-
-class _Warnings extends StatelessWidget {
-  const _Warnings({required this.warnings});
-
-  final Map<String, String> warnings;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(top: 16),
-      color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.l10n.worthALook, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            for (final w in warnings.values) Text('• ${ruleText(context, w)}'),
-          ],
-        ),
-      ),
-    );
-  }
 }

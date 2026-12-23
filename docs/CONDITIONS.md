@@ -80,7 +80,8 @@ condition changes an old one, change the old one too.
 - **Tapping:** a soft green wave in round corners, never a grey square
   (`GreenWave`, set once in the theme). The bottom bar has no colour: the icon
   presses in and springs back.
-- **Lists:** the newest is on top (people who owe or are owed: the most money
+- **Lists:** the newest is on top, also in the lists you pick a phone or a
+  product from (`phonesNewestFirst`, `productsNewestFirst`) (people who owe or are owed: the most money
   on top; follow-ups due: the soonest on top). A list comes back where it was
   left, with its search and its filter. The search box stays put on top.
 - **Opening a page** slides it in from the side, More too.
@@ -140,7 +141,20 @@ condition changes an old one, change the old one too.
 
 - Step 1 of Buy phone and of the repair form asks how the phone is first, then
   whose it is.
-- A box for a name or a number starts on the number pad, with ABC / 123 in it.
+- A box for a name or a number starts on letters, because the name is typed
+  first (owner, 23 December; it was the number pad). ABC / 123 in it switches.
+- New sale: the customer is not a must. The box says "Leave empty for walk-in";
+  there is no Walk-in button. A name typed but not picked is still asked about.
+  A bill with a phone or an IMEI, with money owed, from a wallet or on finance
+  still needs a customer.
+- New sale, Paid by: Cash, UPI, Card, Split, Finance in one short row. Finance
+  opens one box with the company: type to search, or the arrow for the whole
+  list (owner, 23 December).
+- There is no "Nobody" to pick on any page. A new record starts with the person
+  signed in. An old one with nobody on it stays so until somebody is picked
+  (owner, 23 December).
+- What a form has to say that does not stop a save is one plain line: no grey
+  box, no dot, no "Worth a look" (owner, 23 December; `PlainNotes`).
 - Do not ask again for details the customer already has.
 - After "Change", the box is ready to type in.
 - The box being typed in moves to the top, so the keyboard does not cover it.

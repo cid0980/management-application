@@ -943,9 +943,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cost => 'Cost';
 
   @override
-  String get worthALook => 'Worth a look';
-
-  @override
   String get notGradedNothingAnswered => 'Not graded — nothing answered yet';
 
   @override
@@ -5403,9 +5400,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promiseWeek => '1 week';
 
   @override
-  String get technicianNobody => 'Nobody';
-
-  @override
   String technicianNotLinked(String name) {
     return '$name (not linked)';
   }
@@ -5566,7 +5560,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tileFromStock => 'Phone from stock';
+  String get tileFromStock => 'Phone';
 
   @override
   String get tileProduct => 'Product';
@@ -6832,11 +6826,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeRefLabel => 'Loan / App No';
-
-  @override
-  String financedAmount(String company, String amount) {
-    return 'Financed by $company: $amount';
-  }
 
   @override
   String get billDiscountButton => 'Discount on the whole bill';
@@ -10901,8 +10890,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billsWalkIn => 'Walk-in';
 
   @override
-  String get billsWalkInHint =>
-      'No customer. Only for a bill paid in full, with no phone or IMEI on it.';
+  String get billsWalkInLeaveEmpty => 'Leave empty for walk-in';
 
   @override
   String get billsWalkInOwed =>
@@ -12200,4 +12188,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rewardWalletEarned => 'Earned';
+
+  @override
+  String get financeCompany => 'Finance company';
+
+  @override
+  String get financeCompanySearch => 'Search company';
+
+  @override
+  String get financeCompanyNone => 'No company found';
+
+  @override
+  String financeRest(String company, String amount) {
+    return '$company pays the rest: $amount. The customer owes nothing.';
+  }
+
+  @override
+  String financeNothing(String company) {
+    return '$company pays ₹0. Did the customer pay it all? Change Paid by to Cash, UPI or Card.';
+  }
 }

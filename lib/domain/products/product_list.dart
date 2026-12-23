@@ -46,14 +46,23 @@ List<Product> productRows(
       final byLevel = _levelRank(a.level).compareTo(_levelRank(b.level));
       if (byLevel != 0) return byLevel;
     }
-    final byNewest = (b.createdAt ?? DateTime(0)).compareTo(
-      a.createdAt ?? DateTime(0),
-    );
-    if (byNewest != 0) return byNewest;
-    return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+    return _byNewest(a, b);
   });
   return rows;
 }
+
+int _byNewest(Product a, Product b) {
+  final byDate = (b.createdAt ?? DateTime(0)).compareTo(
+    a.createdAt ?? DateTime(0),
+  );
+  if (byDate != 0) return byDate;
+  return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+}
+
+/// The newest product on top, for every list a product is picked from
+/// (owner, 2026-12-23).
+List<Product> productsNewestFirst(Iterable<Product> all) =>
+    [...all]..sort(_byNewest);
 
 int _levelRank(StockLevel level) => switch (level) {
   StockLevel.outOfStock => 0,

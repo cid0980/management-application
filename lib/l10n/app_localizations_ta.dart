@@ -918,9 +918,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get cost => 'செலவு';
 
   @override
-  String get worthALook => 'கவனிக்க வேண்டியவை';
-
-  @override
   String get notGradedNothingAnswered =>
       'தரம் இல்லை — இன்னும் எதற்கும் பதில் இல்லை';
 
@@ -5328,9 +5325,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get promiseWeek => '1 வாரம்';
 
   @override
-  String get technicianNobody => 'யாரும் இல்லை';
-
-  @override
   String technicianNotLinked(String name) {
     return '$name (இணைக்கப்படவில்லை)';
   }
@@ -5491,7 +5485,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get tileFromStock => 'ஸ்டாக்கில் உள்ள போன்';
+  String get tileFromStock => 'போன்';
 
   @override
   String get tileProduct => 'பொருள்';
@@ -6759,11 +6753,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get financeRefLabel => 'கடன் / விண்ணப்ப எண்';
-
-  @override
-  String financedAmount(String company, String amount) {
-    return '$company நிதி: $amount';
-  }
 
   @override
   String get billDiscountButton => 'முழு பில்லுக்கும் தள்ளுபடி';
@@ -10850,8 +10839,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get billsWalkIn => 'பெயரில்லா வாடிக்கையாளர்';
 
   @override
-  String get billsWalkInHint =>
-      'வாடிக்கையாளர் இல்லை. முழுதும் பணம் கட்டிய, போன் அல்லது IMEI இல்லாத பில்லுக்கு மட்டும்.';
+  String get billsWalkInLeaveEmpty => 'வாக்-இன்: காலியாக விடவும்';
 
   @override
   String get billsWalkInOwed =>
@@ -12145,4 +12133,23 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get rewardWalletEarned => 'சம்பாதித்தது';
+
+  @override
+  String get financeCompany => 'ஃபைனான்ஸ் நிறுவனம்';
+
+  @override
+  String get financeCompanySearch => 'நிறுவனத்தைத் தேடு';
+
+  @override
+  String get financeCompanyNone => 'நிறுவனம் கிடைக்கவில்லை';
+
+  @override
+  String financeRest(String company, String amount) {
+    return 'மீதி $amount $company செலுத்தும். வாடிக்கையாளர் எதுவும் தர வேண்டாம்.';
+  }
+
+  @override
+  String financeNothing(String company) {
+    return '$company ₹0 செலுத்தும். வாடிக்கையாளர் முழுவதும் கொடுத்தாரா? பணம் செலுத்திய விதத்தை ரொக்கம், UPI அல்லது கார்டு என மாற்றவும்.';
+  }
 }

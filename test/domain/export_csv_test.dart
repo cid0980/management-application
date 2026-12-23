@@ -87,6 +87,22 @@ void main() {
     expect(lines[1], contains('Not charging; Display broken'));
   });
 
+  test('stock: the newest phone is on top', () {
+    SecondHandDevice phone(String id, String model, int day) =>
+        SecondHandDevice(
+          id: id,
+          brand: 'Vivo',
+          model: model,
+          purchasePrice: 5000,
+          askingPrice: 6000,
+          purchasedAt: DateTime(2026, 11, day),
+        );
+    final lines = stockCsv([phone('a', 'Older', 2), phone('b', 'Newer', 20)])
+        .split('\r\n');
+    expect(lines[1], contains('Newer'));
+    expect(lines[2], contains('Older'));
+  });
+
   test('stock: phones in stock only', () {
     final csv = stockCsv([
       SecondHandDevice(

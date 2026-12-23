@@ -983,10 +983,6 @@
   "@cost": {
     "description": "Field label"
   },
-  "worthALook": "Worth a look",
-  "@worthALook": {
-    "description": "Heading over warnings that do not block a save"
-  },
   "notGradedNothingAnswered": "Not graded — nothing answered yet",
   "@notGradedNothingAnswered": {
     "description": "Condition summary with an empty checklist"
@@ -5888,10 +5884,6 @@
   "@promiseWeek": {
     "description": "New repair: quick picks for the promised day"
   },
-  "technicianNobody": "Nobody",
-  "@technicianNobody": {
-    "description": "Repair technician"
-  },
   "technicianNotLinked": "{name} (not linked)",
   "@technicianNotLinked": {
     "description": "Repair technician",
@@ -6165,7 +6157,7 @@
       }
     }
   },
-  "tileFromStock": "Phone from stock",
+  "tileFromStock": "Phone",
   "@tileFromStock": {
     "description": "Tiles / repair done sheet"
   },
@@ -7987,18 +7979,6 @@
   "financeRefLabel": "Loan / App No",
   "@financeRefLabel": {
     "description": "UI text"
-  },
-  "financedAmount": "Financed by {company}: {amount}",
-  "@financedAmount": {
-    "description": "UI text",
-    "placeholders": {
-      "company": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
   },
   "billDiscountButton": "Discount on the whole bill",
   "@billDiscountButton": {
@@ -12051,9 +12031,9 @@
   "@billsWalkIn": {
     "description": "Bill form customer box: the choice for a quick sale with nobody named, and how such a bill's customer is shown on bill pages and lists"
   },
-  "billsWalkInHint": "No customer. Only for a bill paid in full, with no phone or IMEI on it.",
-  "@billsWalkInHint": {
-    "description": "Bill form: the line under Walk-in once it is picked"
+  "billsWalkInLeaveEmpty": "Leave empty for walk-in",
+  "@billsWalkInLeaveEmpty": {
+    "description": "Bill form: inside the empty customer box; short, one line"
   },
   "billsWalkInOwed": "Something is still owed. Take the full amount, or pick a customer.",
   "@billsWalkInOwed": {
@@ -13874,5 +13854,38 @@
   "lineMyWallet": "Money you earned from ratings",
   "introMyWallet": "When a customer gives good stars for your repair or your bill, you earn the amount the owner has set. Here you see what you earned, what was paid and what is still to collect.",
   "rewardNotUndone": "Could not take it back. Try again.",
-  "rewardWalletEarned": "Earned"
+  "rewardWalletEarned": "Earned",
+  "financeCompany": "Finance company",
+  "@financeCompany": {
+    "description": "New sale, paid through a finance company"
+  },
+  "financeCompanySearch": "Search company",
+  "@financeCompanySearch": {
+    "description": "New sale, paid through a finance company"
+  },
+  "financeCompanyNone": "No company found",
+  "@financeCompanyNone": {
+    "description": "New sale, paid through a finance company"
+  },
+  "financeRest": "{company} pays the rest: {amount}. The customer owes nothing.",
+  "@financeRest": {
+    "description": "New sale, paid through a finance company",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "financeNothing": "{company} pays ₹0. Did the customer pay it all? Change Paid by to Cash, UPI or Card.",
+  "@financeNothing": {
+    "description": "New sale, paid through a finance company",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  }
 }

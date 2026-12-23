@@ -1000,10 +1000,10 @@ class _BatchCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final others = [
+    final others = phonesNewestFirst([
       for (final d in batch)
         if (d.id != device.id) d,
-    ];
+    ]);
     final add = AddAnotherButton(
       key: const Key('batch-add'),
       label: l10n.buyAnotherFromSeller,
