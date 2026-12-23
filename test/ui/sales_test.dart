@@ -397,6 +397,39 @@ void main() {
       expect(barTotal(tester), '₹850');
     });
 
+    testWidgets('a kept draft gives the money back when its group comes off; '
+        'one typed by hand stays (R-41)', (tester) async {
+      await withPhone(
+        tester,
+        existing: Sale(
+          id: 's-9',
+          items: [
+            SaleItem(description: 'Case', unitPrice: 1000, discount: 100),
+            SaleItem(description: 'Cable', unitPrice: 1000, discount: 150),
+          ],
+          discountGroup: 'Family',
+          status: SaleStatus.draft,
+        ),
+      );
+      expect(barTotal(tester), '₹1,750');
+      await press(tester, 'sale-group-discount-remove');
+      expect(barTotal(tester), '₹1,850');
+    });
+
+    testWidgets('a price changed with a group on: the percent follows it, and '
+        'comes off with the group (R-41)', (tester) async {
+      await withPhone(tester);
+      await press(tester, 'sale-bill-discount');
+      await press(tester, 'discount-type-Family');
+      await tester.tap(find.byTooltip('Change price or discount'));
+      await tester.pumpAndSettle();
+      await write(tester, 'line-edit-price', '10000');
+      await press(tester, 'line-edit-save');
+      expect(barTotal(tester), '₹9,000');
+      await press(tester, 'sale-group-discount-remove');
+      expect(barTotal(tester), '₹10,000');
+    });
+
     group('on a small phone', () {
       setUpAll(loadInter);
       for (final lang in ['en', 'ta', 'hi']) {

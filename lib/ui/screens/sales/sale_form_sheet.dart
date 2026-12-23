@@ -505,7 +505,16 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       if (kCardKinds.contains(e.cardKind)) _cardKind = e.cardKind;
       _interState = e.interState;
       _items.addAll(e.items);
-      _ownDiscount.addAll(e.items.map((i) => i.discount));
+      // A line holding just the group's percent was not typed by hand: taken
+      // for that, it stayed on when the group came off (R-41).
+      final pct = _settings?.discountTypes[_discountType];
+      _ownDiscount.addAll(
+        e.items.map(
+          (i) => pct != null && i.discount == roundMoney(i.gross * pct / 100)
+              ? 0
+              : i.discount,
+        ),
+      );
     } else {
       _items.addAll(widget.initialItems);
       _ownDiscount.addAll(widget.initialItems.map((i) => i.discount));
@@ -1260,7 +1269,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                               builder: (_) => _EditLineSheet(item: _items[i]),
                             );
                             if (edited == null || !mounted) return;
+                            // Only the price changed: the picked group's percent follows
+                            // it, and is not taken for one typed by hand (R-41).
                             setState(() {
+                              if (_discountType != null &&
+                                  edited.discount == _items[i].discount) {
+                                _items[i] = _discounted(edited, own: _ownAt(i));
+                                return;
+                              }
                               _items[i] = edited;
                               // Typed by hand on the line: that is its own discount.
                               while (_ownDiscount.length <= i) {
