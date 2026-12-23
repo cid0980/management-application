@@ -55,6 +55,7 @@ import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/input_sheet.dart';
 import 'sale_discount_sheet.dart';
+import '../../widgets/discount_sheet.dart' show DiscountTyped;
 import '../../widgets/form_jump.dart';
 import '../../widgets/form_steps.dart';
 import '../../widgets/barcode_scan.dart';
@@ -281,8 +282,29 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   String _billDiscountReason = '';
   String _billDiscountBy = '';
 
-  /// The company last picked on this form: where Finance starts.
-  String _company = kFinanceProviders.first;
+  /// How that discount was given, and the percent or the price agreed that
+  /// was typed (0 in rupees): a percent follows the lines when they change,
+  /// a price agreed stays the price (B-6 of 23 December).
+  DiscountTyped _billDiscountKind = DiscountTyped.rupees;
+  num _billDiscountTyped = 0;
+
+  /// The company last picked on this form: where Finance starts. A new bill
+  /// starts at the one this phone used last, not at Bajaj (B-13).
+  String _company = LastPaymentMethod.company() ?? kFinanceProviders.first;
+
+  /// Complete is under way: a second tap does nothing, and a new customer
+  /// is not filed twice before the busy cover is up.
+  bool _completing = false;
+
+  /// Completing was tried and ended in an error: part of it may have gone
+  /// through (a phone marked sold). Closing the form then keeps the bill as
+  /// a draft rather than throwing it away out of sight.
+  bool _completeTried = false;
+
+  /// Whose wallet the wallet box was typed for: another customer, or none,
+  /// empties it (its box is hidden then, and Complete was refused with no
+  /// way to fix it).
+  String? _walletFor;
 
   /// The finance company's loan / application number (B10).
   final _financeRef = TextEditingController();
@@ -311,6 +333,45 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       return context.read<SettingsRepository>().settings;
     } on ProviderNotFoundException {
       return null;
+    }
+  }
+
+  /// The shop's discount groups once they are known for sure; null while
+  /// settings are still loading, could not be read, or are not there.
+  Map<String, num>? get _knownGroups {
+    try {
+      final repo = context.read<SettingsRepository>();
+      if (repo.loading || repo.error != null) return null;
+      return repo.settings.discountTypes;
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  static DiscountTyped _kindOf(String mode) => switch (mode) {
+    'percent' => DiscountTyped.percent,
+    'finalPrice' => DiscountTyped.finalPrice,
+    _ => DiscountTyped.rupees,
+  };
+
+  /// Each handset line with the phone's name, IMEI and label as its record
+  /// has them now; the price agreed and the discount stay.
+  void _refreshHandsets() {
+    final devices = _readOr<SecondHandRepository, SecondHandRepository?>(
+      (r) => r,
+      null,
+    );
+    if (devices == null) return;
+    for (var i = 0; i < _items.length; i++) {
+      final line = _items[i];
+      if (line.source != LineSource.secondHand) continue;
+      final d = devices.byId(line.recordId ?? '');
+      if (d == null) continue;
+      _items[i] = line.copyWith(
+        description: d.title,
+        imei: d.imei,
+        labelNumber: d.labelNumber,
+      );
     }
   }
 
@@ -402,7 +463,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           return;
         }
         setState(() => _addLine(handsetLine(device)));
-        _recompute();
+        _linesChanged();
       case BillScanProduct(:final product):
         final onBill = productQuantities(Sale(id: 'x', items: _items));
         final quantity = await showInputSheet<int>(
@@ -427,12 +488,40 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             ),
           ),
         );
-        _recompute();
+        _linesChanged();
+      case BillScanNotSellable(:final device):
+        // In the shop, but not to be sold now: why, as the stock picker
+        // says it (B-10).
+        final l10n = context.l10n;
+        final why = device.isSold
+            ? l10n.alreadySold
+            : device.needsPrice && !device.isBeingRepaired
+            ? l10n.waitsForPrice
+            : l10n.onBenchNotReady;
+        said.showSnackBar(
+          SnackBar(content: Text(l10n.saleScanCannotSell(device.title, why))),
+        );
       case BillScanNothing(:final code):
         said.showSnackBar(
           SnackBar(content: Text(context.l10n.saleScanNothing(code))),
         );
     }
+  }
+
+  /// The most line [i] can take of its product: what is on the shelf less
+  /// the other lines of it on this bill. Null when it is not a product (no
+  /// shelf to count) or the product is not known here.
+  int? _mostOf(int i) {
+    final line = _items[i];
+    if (line.source != LineSource.product) return null;
+    final product = _readOr<ProductRepository, Product?>(
+      (r) => r.byId(line.recordId ?? ''),
+      null,
+    );
+    if (product == null) return null;
+    final onBill = productQuantities(Sale(id: 'x', items: _items));
+    final others = (onBill[product.id] ?? 0) - line.effectiveQuantity;
+    return product.stockCount - others;
   }
 
   /// A repository from above the form, or [fallback] when there is none (a
@@ -474,6 +563,8 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _billDiscount = e.billDiscount;
       _billDiscountReason = e.billDiscountReason;
       _billDiscountBy = e.billDiscountBy;
+      _billDiscountKind = _kindOf(e.billDiscountMode);
+      _billDiscountTyped = e.billDiscountValue;
       if (e.financeRef.isNotEmpty) {
         _financeRef.text = e.financeRef;
       }
@@ -505,16 +596,39 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       if (kCardKinds.contains(e.cardKind)) _cardKind = e.cardKind;
       _interState = e.interState;
       _items.addAll(e.items);
-      // A line holding just the group's percent was not typed by hand: taken
-      // for that, it stayed on when the group came off (R-41).
+      // What was typed by hand on each line, kept on the line since 23
+      // December (R-41). Older drafts: a line holding just the group's
+      // percent was not typed by hand: taken for that, it stayed on when the
+      // group came off.
       final pct = _settings?.discountTypes[_discountType];
       _ownDiscount.addAll(
         e.items.map(
-          (i) => pct != null && i.discount == roundMoney(i.gross * pct / 100)
-              ? 0
-              : i.discount,
+          (i) =>
+              i.ownDiscount ??
+              (pct != null && i.discount == roundMoney(i.gross * pct / 100)
+                  ? 0
+                  : i.discount),
         ),
       );
+      // A group the shop has since taken out of Settings comes off cleanly,
+      // with its money, rather than staying on as a bare name.
+      final groups = _knownGroups;
+      final group = _discountType;
+      if (group != null && groups != null && !groups.containsKey(group)) {
+        _discountType = null;
+        for (var i = 0; i < _items.length; i++) {
+          _items[i] = _items[i].copyWith(discount: _ownAt(i));
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(content: Text(context.l10n.saleGroupGone(group))),
+          );
+        });
+      }
+      // The phone as it is now: an IMEI corrected since the draft was kept
+      // is the one the bill prints (B-11).
+      if (e.status == SaleStatus.draft) _refreshHandsets();
     } else {
       _items.addAll(widget.initialItems);
       _ownDiscount.addAll(widget.initialItems.map((i) => i.discount));
@@ -522,6 +636,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       _name.text = widget.initialName;
       // Where the last bill on this phone was paid (owner, 2026-12-14).
       _method = LastPaymentMethod.of(LastPaymentMethod.sale);
+      if (isFinanceMethod(_method)) _company = _method;
     }
     // A customer the book already has (opened from their page or an
     // enquiry): their address, when the bill has none (S3).
@@ -634,7 +749,12 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     customerPhone: _phone.text.trim(),
     customerAddress: _isWalkIn ? '' : _address.text.trim(),
     walkIn: _isWalkIn,
-    items: List.of(_items),
+    // With a group on, what was typed by hand on each line goes with it, so
+    // the group can come off again exactly (R-41).
+    items: [
+      for (var i = 0; i < _items.length; i++)
+        _items[i].withOwnDiscount(_discountType == null ? null : _ownAt(i)),
+    ],
     paymentMethod: _method,
     amountPaid: _payment.amountPaid,
     paidBy: _payment.paidBy,
@@ -655,10 +775,22 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     billDiscount: _billDiscount,
     billDiscountReason: _billDiscountReason,
     billDiscountBy: _billDiscountBy,
+    billDiscountMode: _keepsHowTyped ? _billDiscountKind.name : '',
+    billDiscountValue: _keepsHowTyped ? _billDiscountTyped : 0,
+    // Still waiting for the internet: kept so (B-3). Kept as a draft, it
+    // dropped out of the queue and never completed.
+    pendingCompletion: widget.existing?.pendingCompletion ?? false,
     cardCharge: _cardCharge,
-    cardKind: _cardCharge > 0 ? _cardKind : '',
+    // The card picked is kept while its question is asked, a draft with
+    // nothing paid yet too: it reopened as Debit.
+    cardKind: _cardCharge > 0 || _asksCard ? _cardKind : '',
     cardChargePct: _cardCharge > 0 ? _cardPct : 0,
   );
+
+  /// The whole-bill discount was given as a percent or a price agreed, which
+  /// the bill keeps.
+  bool get _keepsHowTyped =>
+      _billDiscount > 0 && _billDiscountKind != DiscountTyped.rupees;
 
   /// Card money is taken at the counter: paid by card, or a split with a
   /// card part, or a financed bill's down payment by card.
@@ -832,6 +964,18 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         normalizePhone(_phone.text) != normalizePhone(picked.phone)) {
       _customer = null;
     }
+    // The wallet box was for somebody else (or nobody now): emptied, as its
+    // box is hidden and Complete could not be fixed (B-9).
+    final owner = _bookMatch?.id;
+    if (_walletFor != null &&
+        owner != _walletFor &&
+        _wallet.text.trim().isNotEmpty) {
+      _walletFor = owner;
+      // Runs this again.
+      _wallet.clear();
+      return;
+    }
+    _walletFor = owner;
     final checked = validateSale(_asSale());
     final errors = {...checked.errors};
     // The wallet box against what this customer's wallet holds.
@@ -969,14 +1113,36 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     navigator.pop();
     messenger.showSnackBar(
       SnackBar(
-        content: Text(context.l10n.keptAsDraftItems(stored.totals.lineCount)),
+        // Still waiting for the internet: it completes by itself (B-3).
+        content: Text(
+          stored.pendingCompletion
+              ? context.l10n.billQueuedOffline
+              : _completeTried
+              ? context.l10n.saleKeptAfterTry
+              : context.l10n.keptAsDraftItems(stored.totals.lineCount),
+        ),
       ),
     );
   }
 
-  /// The one step that moves stock.
+  /// The one step that moves stock. One at a time: a second tap while it
+  /// goes does nothing (before the busy cover was up, a quick second tap
+  /// filed a new customer twice).
   Future<void> _complete() async {
-    var sale = _withId(_asSale());
+    if (_completing) return;
+    _completing = true;
+    try {
+      await _completeOnce();
+    } finally {
+      _completing = false;
+    }
+  }
+
+  Future<void> _completeOnce() async {
+    // The phones as their records are now (an IMEI corrected meanwhile).
+    setState(_refreshHandsets);
+    // Not as "waiting for internet": that is said only if it has to wait.
+    var sale = _withId(_asSale()).copyWith(pendingCompletion: false);
     _recompute();
     final result = _result;
     setState(() => _submitted = true);
@@ -1022,6 +1188,21 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       if (!yes || !mounted) return;
     }
 
+    // A bill that comes to nothing (a discount as big as the bill, a price
+    // of 0) is asked about too, not completed quietly (B-6).
+    if (sale.items.isNotEmpty && sale.total <= 0) {
+      final yes = await confirmSheet(
+        context,
+        title: context.l10n.zeroBillTitle,
+        body: context.l10n.zeroBillBody,
+        yes: context.l10n.zeroBillYes,
+        no: context.l10n.nothingPaidNo,
+        yesKey: const Key('sale-zero-yes'),
+        destructive: false,
+      );
+      if (!yes || !mounted) return;
+    }
+
     final repo = context.read<SalesRepository>();
     final drafts = context.read<DraftStore>();
     final customers = context.read<CustomerRepository>();
@@ -1051,20 +1232,29 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // connection is back (pending_bills.dart), instead of turning the
     // customer away.
     var queued = false;
-    final outcome = await guardSave<SaleCompletion?>(context, () async {
-      try {
-        // Waited for to its end (it gives up by itself when the server
-        // cannot be reached). Cut off after 15 seconds it went on behind the
-        // draft saved here, and one bill could be made twice (B-5).
-        return await repo.completeSale(sale);
-      } on FirebaseException catch (e) {
-        if (e.code != 'unavailable' && e.code != 'deadline-exceeded') rethrow;
-      } on NeedsInternet {
-        // The same, said by a step that waits for internet.
-      }
-      queued = true;
-      return null;
-    });
+    final outcome = await guardSave<SaleCompletion?>(
+      context,
+      () async {
+        try {
+          // Waited for to its end (it gives up by itself when the server
+          // cannot be reached). Cut off after 15 seconds it went on behind
+          // the draft saved here, and one bill could be made twice (B-5).
+          return await repo.completeSale(sale);
+        } on FirebaseException catch (e) {
+          if (e.code != 'unavailable' && e.code != 'deadline-exceeded') {
+            rethrow;
+          }
+        } on NeedsInternet {
+          // The same, said by a step that waits for internet.
+        }
+        queued = true;
+        return null;
+      },
+      // Never cut off by the guard's clock either: "Not confirmed" while it
+      // went on out of sight let the bill be thrown away or made again,
+      // taking the stock twice (B-1 of 23 December).
+      timeout: null,
+    );
     if (queued) {
       if (!mounted) return;
       final kept = await guardSave(
@@ -1073,7 +1263,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       );
       if (kept == null) return;
       await drafts.clear(_draftKey);
-      unawaited(LastPaymentMethod.remember(LastPaymentMethod.sale, _method));
+      _rememberMethod();
       if (!mounted) return;
       navigator.pop();
       messenger.showSnackBar(
@@ -1085,6 +1275,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       return;
     }
     if (outcome == null) {
+      // It stopped with an error, perhaps half way: the same bill (same
+      // id) is what is tried again, and closing the form keeps it.
+      _completeTried = true;
       return;
     }
     if (!outcome.completed) {
@@ -1097,7 +1290,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       return;
     }
     await drafts.clear(_draftKey);
-    unawaited(LastPaymentMethod.remember(LastPaymentMethod.sale, _method));
+    _rememberMethod();
     // Wallet points on what was paid now, for a customer with a record.
     unawaited(
       givePoints(
@@ -1122,6 +1315,15 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     // The "Bill done" sheet follows (openSaleSheet): print, send, thank
     // them, or a new bill.
     navigator.pop(outcome.sale);
+  }
+
+  /// Where the next bill on this phone starts: the method, and the finance
+  /// company for Finance.
+  void _rememberMethod() {
+    unawaited(LastPaymentMethod.remember(LastPaymentMethod.sale, _method));
+    if (isFinanceMethod(_method)) {
+      unawaited(LastPaymentMethod.rememberCompany(_method));
+    }
   }
 
   @override
@@ -1266,7 +1468,10 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                           onEdit: () async {
                             final edited = await showInputSheet<SaleItem>(
                               context: context,
-                              builder: (_) => _EditLineSheet(item: _items[i]),
+                              builder: (_) => _EditLineSheet(
+                                item: _items[i],
+                                maxQuantity: _mostOf(i),
+                              ),
                             );
                             if (edited == null || !mounted) return;
                             // Only the price changed: the picked group's percent follows
@@ -1284,7 +1489,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                               }
                               _ownDiscount[i] = edited.discount;
                             });
-                            _recompute();
+                            _linesChanged();
                           },
                           onRemove: () {
                             setState(() {
@@ -1293,7 +1498,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
                                 _ownDiscount.removeAt(i);
                               }
                             });
-                            _recompute();
+                            _linesChanged();
                           },
                         ),
                       ],
@@ -1942,9 +2147,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         ),
       ),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() => _addLine(handsetLine(picked)));
-    _recompute();
+    _linesChanged();
   }
 
   Future<void> _addProduct() async {
@@ -1961,14 +2166,18 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         ),
       ),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() => _addLine(picked));
-    _recompute();
+    _linesChanged();
   }
 
   /// The X: a bill with something on it is not thrown away on one tap
   /// (report #13).
   Future<void> _discard() async {
+    // Completing was tried and stopped with an error, perhaps half way (a
+    // phone already marked sold for it): the bill is kept as a draft, where
+    // it can be finished or cancelled, never thrown away out of sight.
+    if (_completeTried && widget.existing == null) return _saveDraft();
     final filled = _items.isNotEmpty || _phone.text.trim().isNotEmpty;
     if (filled && widget.existing == null) {
       final sure = await confirmSheet(
@@ -1996,6 +2205,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     final group = _discountType;
     final pct = _settings?.discountTypes[group];
     final onLines = _items.fold<num>(0, (a, i) => a + i.gross - i.total);
+    // The group's own part: what each line has off beyond what was typed
+    // on it by hand (those show on their own lines).
+    num groupPart = 0;
+    for (var i = 0; i < _items.length; i++) {
+      final cut = _items[i].gross - _items[i].total;
+      final own = _ownAt(i);
+      groupPart += cut - (own < cut ? own : cut);
+    }
     final whole = billTotals(_items, billDiscount: _billDiscount).discount;
     return [
       Divider(height: 1, color: context.look.stepOff),
@@ -2003,7 +2220,7 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         _DiscountLine(
           key: const Key('sale-group-discount-line'),
           label: pct == null ? group : '$group $pct%',
-          amount: onLines,
+          amount: roundMoney(groupPart),
           onTap: _askDiscount,
           removeKey: const Key('sale-group-discount-remove'),
           onRemove: () => _pickDiscount(null),
@@ -2035,6 +2252,57 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
     _billDiscount = 0;
     _billDiscountReason = '';
     _billDiscountBy = '';
+    _billDiscountKind = DiscountTyped.rupees;
+    _billDiscountTyped = 0;
+  }
+
+  /// A line was added, changed or taken off: the whole-bill discount
+  /// follows, then everything is worked out again.
+  void _linesChanged() {
+    String? told;
+    setState(() => told = _followBillDiscount());
+    final words = told;
+    if (words != null) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(words)));
+    }
+    _recompute();
+  }
+
+  /// The whole-bill discount against the lines as they are now (B-6): a
+  /// percent is that percent of them; a price agreed stays the price, and
+  /// comes off when the lines fall below it; rupees stay, but never more
+  /// than the lines. Answers what the counter is told, or null.
+  String? _followBillDiscount() {
+    if (_billDiscount <= 0 && _billDiscountKind == DiscountTyped.rupees) {
+      return null;
+    }
+    final lines = billTotals(_items).total;
+    switch (_billDiscountKind) {
+      case DiscountTyped.percent:
+        _billDiscount = (lines * _billDiscountTyped / 100).roundToDouble();
+        return null;
+      case DiscountTyped.finalPrice:
+        final off = roundMoney(lines - _billDiscountTyped);
+        if (off > 0) {
+          _billDiscount = off;
+          return null;
+        }
+        final price = _billDiscountTyped;
+        _clearBillDiscount();
+        return lines > 0
+            ? context.l10n.saleDiscountUnderPrice(rupees(price))
+            : null;
+      case DiscountTyped.rupees:
+        if (_billDiscount <= lines) return null;
+        if (lines <= 0) {
+          _clearBillDiscount();
+          return null;
+        }
+        _billDiscount = lines;
+        return context.l10n.saleDiscountCapped(rupees(lines));
+    }
   }
 
   /// Every kind of discount in one box: a group's percent, or an own amount
@@ -2073,16 +2341,28 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         amount: _billDiscount,
         reason: _billDiscountReason,
         cost: _billCost,
+        kind: _billDiscountKind,
+        typed: _billDiscountTyped,
       ),
     );
     if (picked == null || !mounted) return;
     if (picked is String) {
       _clearBillDiscount();
       _pickDiscount(picked);
+    } else if (picked is (num, String, DiscountTyped, num)) {
+      _billDiscount = picked.$1;
+      _billDiscountReason = picked.$2;
+      _billDiscountBy = who;
+      // A percent or a price agreed is kept as that, so it follows the lines.
+      _billDiscountKind = picked.$3;
+      _billDiscountTyped = picked.$3 == DiscountTyped.rupees ? 0 : picked.$4;
+      _pickDiscount(null);
     } else if (picked is (num, String)) {
       _billDiscount = picked.$1;
       _billDiscountReason = picked.$2;
       _billDiscountBy = who;
+      _billDiscountKind = DiscountTyped.rupees;
+      _billDiscountTyped = 0;
       _pickDiscount(null);
     }
   }
@@ -2092,9 +2372,9 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
       context: context,
       builder: (_) => const _ManualLineDialog(),
     );
-    if (item == null) return;
+    if (item == null || !mounted) return;
     setState(() => _addLine(item));
-    _recompute();
+    _linesChanged();
   }
 }
 
@@ -2278,10 +2558,10 @@ class _PickerFrame extends StatelessWidget {
 /// picker: a product that simply does not appear is one somebody adds a
 /// second record for.
 ///
-/// The quantity is asked for here rather than edited on the line, and capped
-/// at what is on the shelf. The sale would refuse an over-count at completion
-/// anyway, but finding that out after the customer has been told a total is
-/// the wrong moment.
+/// The quantity is asked for here (and can be changed on the line after, in
+/// its editor), capped at what is on the shelf. The sale would refuse an
+/// over-count at completion anyway, but finding that out after the customer
+/// has been told a total is the wrong moment.
 class _ProductPicker extends StatefulWidget {
   const _ProductPicker({this.onBill = const {}});
 
@@ -2693,11 +2973,16 @@ class _AddRow extends StatelessWidget {
   }
 }
 
-/// One line's price and discount, changed at the counter.
+/// One line's price, discount and quantity, changed at the counter. A
+/// handset is one of one, so it has no quantity box.
 class _EditLineSheet extends StatefulWidget {
-  const _EditLineSheet({required this.item});
+  const _EditLineSheet({required this.item, this.maxQuantity});
 
   final SaleItem item;
+
+  /// The most a product line can take: what is on the shelf for it. Null:
+  /// no shelf to count (a typed item).
+  final int? maxQuantity;
 
   @override
   State<_EditLineSheet> createState() => _EditLineSheetState();
@@ -2712,20 +2997,29 @@ class _EditLineSheetState extends State<_EditLineSheet> {
         ? formatIndianNumber(widget.item.discount)
         : '',
   );
+  late final _quantity = TextEditingController(
+    text: '${widget.item.effectiveQuantity}',
+  );
   String? _priceError;
   String? _discountError;
+  String? _qtyError;
+
+  bool get _hasQuantity => widget.item.source != LineSource.secondHand;
 
   @override
   void dispose() {
     _price.dispose();
     _discount.dispose();
+    _quantity.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final qty = widget.item.effectiveQuantity;
+    final qty = _hasQuantity
+        ? int.tryParse(_quantity.text.trim()) ?? 0
+        : widget.item.effectiveQuantity;
     final price = asAmount(_price.text);
     final discount = asAmount(_discount.text);
     final total = price * qty - discount;
@@ -2749,6 +3043,22 @@ class _EditLineSheetState extends State<_EditLineSheet> {
               errorText: _priceError,
             ),
           ),
+          if (_hasQuantity)
+            TextField(
+              key: const Key('line-edit-quantity'),
+              controller: _quantity,
+              keyboardType: TextInputType.number,
+              inputFormatters: wholeNumberInput(maxDigits: 4),
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() => _qtyError = null),
+              decoration: InputDecoration(
+                labelText: l10n.quantity,
+                helperText: widget.maxQuantity == null
+                    ? null
+                    : l10n.onShelfCount(widget.maxQuantity!),
+                errorText: _qtyError,
+              ),
+            ),
           TextField(
             key: const Key('line-edit-discount'),
             controller: _discount,
@@ -2771,8 +3081,14 @@ class _EditLineSheetState extends State<_EditLineSheet> {
         FilledButton(
           key: const Key('line-edit-save'),
           onPressed: () {
+            final most = widget.maxQuantity;
             setState(() {
               _priceError = price <= 0 ? l10n.priceNeeded : null;
+              _qtyError = qty < 1
+                  ? l10n.quantityAtLeastOne
+                  : most != null && qty > most
+                  ? l10n.onlyLeftCount(most < 0 ? 0 : most)
+                  : null;
               _discountError = discount > price * qty
                   ? ruleText(
                       context,
@@ -2780,10 +3096,18 @@ class _EditLineSheetState extends State<_EditLineSheet> {
                     )
                   : null;
             });
-            if (_priceError != null || _discountError != null) return;
-            Navigator.of(
-              context,
-            ).pop(widget.item.copyWith(unitPrice: price, discount: discount));
+            if (_priceError != null ||
+                _discountError != null ||
+                _qtyError != null) {
+              return;
+            }
+            Navigator.of(context).pop(
+              widget.item.copyWith(
+                unitPrice: price,
+                discount: discount,
+                quantity: _hasQuantity ? qty : null,
+              ),
+            );
           },
           child: Text(l10n.save),
         ),
@@ -2809,6 +3133,12 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
   final _discount = TextEditingController();
   String? _discountError;
 
+  /// What it is and its price are needed here, where they can be typed: a
+  /// line with neither was refused only at Complete, where it cannot be
+  /// changed, and an empty price made a ₹0 bill (B-8).
+  String? _descError;
+  String? _priceError;
+
   @override
   void dispose() {
     for (final c in [_description, _price, _quantity, _discount]) {
@@ -2832,7 +3162,13 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
             textInputAction: TextInputAction.next,
             key: const Key('line-description'),
             controller: _description,
-            decoration: InputDecoration(labelText: context.l10n.whatItIsLine),
+            onChanged: (_) {
+              if (_descError != null) setState(() => _descError = null);
+            },
+            decoration: InputDecoration(
+              labelText: context.l10n.whatItIsLine,
+              errorText: _descError,
+            ),
           ),
           TextField(
             textInputAction: TextInputAction.next,
@@ -2840,7 +3176,13 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
             inputFormatters: moneyInput(),
             controller: _price,
             keyboardType: moneyKeyboard,
-            decoration: InputDecoration(labelText: context.l10n.priceLabel),
+            onChanged: (_) {
+              if (_priceError != null) setState(() => _priceError = null);
+            },
+            decoration: InputDecoration(
+              labelText: context.l10n.priceLabel,
+              errorText: _priceError,
+            ),
           ),
           TextField(
             textInputAction: TextInputAction.next,
@@ -2890,6 +3232,17 @@ class _ManualLineDialogState extends State<_ManualLineDialog> {
       FilledButton(
         onPressed: () {
           final quantity = int.tryParse(_quantity.text.trim()) ?? 0;
+          final named = _description.text.trim().isNotEmpty;
+          final priced = asAmount(_price.text) > 0;
+          if (!named || !priced) {
+            setState(() {
+              _descError = named
+                  ? null
+                  : ruleText(context, 'A line needs saying what it is');
+              _priceError = priced ? null : context.l10n.priceNeeded;
+            });
+            return;
+          }
           if (quantity < 1) {
             setState(() => _qtyError = context.l10n.quantityAtLeastOne);
             return;
