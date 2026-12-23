@@ -94,7 +94,24 @@ class RatingButton extends StatelessWidget {
     );
   }
 
+  /// The jobs and bills whose "Ask for a rating" is under way on this
+  /// phone: a second quick tap on slow internet made a second request for
+  /// the same bill.
+  static final Set<String> _busy = {};
+
+  String get _busyKey => order != null ? 'o-${order!.id}' : 's-${sale!.id}';
+
   Future<void> _choose(BuildContext context, RatingRepository repo) async {
+    final key = _busyKey;
+    if (!_busy.add(key)) return;
+    try {
+      await _chooseOnce(context, repo);
+    } finally {
+      _busy.remove(key);
+    }
+  }
+
+  Future<void> _chooseOnce(BuildContext context, RatingRepository repo) async {
     final l10n = context.l10n;
     final here = await showModalBottomSheet<bool>(
       context: context,
