@@ -8,6 +8,8 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/settings/settings_screen.dart';
 import 'package:provider/provider.dart';
 
+import 'help_tap.dart';
+
 void main() {
   Future<void> pump(
     WidgetTester tester, {
@@ -52,14 +54,18 @@ void main() {
   testWidgets('says where in the phone\'s own Settings each permission is, '
       'for phones that hide the page the button opens', (tester) async {
     await pump(tester);
-    expect(find.textContaining('asked when the app opens'), findsOneWidget);
     expect(
       find.textContaining('Notifications > turn on "Allow notifications"'),
       findsOneWidget,
     );
     expect(find.textContaining('Alarms & reminders'), findsWidgets);
     expect(find.textContaining('Oppo'), findsWidgets);
+    await openHelp(tester, 'Alarms and battery saving');
     expect(find.textContaining('Unrestricted'), findsWidgets);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    await openHelp(tester, 'Check notifications on this phone');
+    expect(find.textContaining('asked when the app opens'), findsOneWidget);
   });
 
   testWidgets('without the phone app (web) it says so and offers nothing', (

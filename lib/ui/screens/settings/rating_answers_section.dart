@@ -8,7 +8,7 @@ import '../../../domain/settings/option_set.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/rule_messages.dart';
 import '../../widgets/busy.dart';
-import '../../widgets/info_box.dart';
+import '../../theme/green_white.dart';
 import '../../widgets/total_box.dart';
 import '../ratings/rating_words.dart';
 import 'settings_screen.dart' show SettingAddField;
@@ -28,8 +28,6 @@ class RatingAnswersSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 12),
-        InfoBox(title: l10n.setWhatIsThis, body: l10n.setRatingAnswersHelp),
         for (final part in RatingPart.values) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
@@ -72,23 +70,57 @@ class RatingAnswersSection extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
             child: Text(l10n.setRatingNone),
           ),
-        for (final c in mine) ...[
-          LinedCard.line,
-          ListTile(
-            dense: true,
-            contentPadding: const EdgeInsets.fromLTRB(14, 0, 4, 0),
-            title: Text(ratingChoiceText(l10n, c)),
-            trailing: IconButton(
-              key: Key('rating-answer-remove-$c'),
-              icon: const Icon(SolarIconsOutline.closeCircle),
-              tooltip: l10n.remove,
-              onPressed: () => _save(context, [
-                for (final x in choices)
-                  if (x != c) x,
-              ], said: l10n.removedValue(ratingChoiceText(l10n, c))),
+        if (mine.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final c in mine)
+                  // One area per answer for a screen reader.
+                  Semantics(
+                    container: true,
+                    child: Container(
+                      padding: const EdgeInsets.only(left: 14),
+                      decoration: BoxDecoration(
+                        color: GreenWhite.soft,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(child: Text(ratingChoiceText(l10n, c))),
+                          IconButton(
+                            key: Key('rating-answer-remove-$c'),
+                            constraints: const BoxConstraints(
+                              minWidth: 40,
+                              minHeight: 40,
+                            ),
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(
+                              SolarIconsOutline.closeCircle,
+                              size: 18,
+                            ),
+                            tooltip: l10n.remove,
+                            onPressed: () => _save(
+                              context,
+                              [
+                                for (final x in choices)
+                                  if (x != c) x,
+                              ],
+                              said: l10n.removedValue(
+                                ratingChoiceText(l10n, c),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
-        ],
         LinedCard.line,
         Padding(
           padding: const EdgeInsets.all(12),

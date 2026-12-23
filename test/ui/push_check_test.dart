@@ -7,6 +7,8 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/settings/settings_screen.dart';
 import 'package:provider/provider.dart';
 
+import 'help_tap.dart';
+
 void main() {
   Future<void> pump(WidgetTester tester, PushMessaging? push) async {
     tester.view.physicalSize = const Size(420, 2400);
@@ -34,6 +36,7 @@ void main() {
     expect(find.byKey(const Key('push-check')), findsOneWidget);
     expect(find.textContaining('not signed up yet'), findsOneWidget);
     expect(find.textContaining('has not sent any message yet'), findsOneWidget);
+    await openHelp(tester, 'Messages when the app is closed');
     expect(find.textContaining('another phone'), findsOneWidget);
   });
 

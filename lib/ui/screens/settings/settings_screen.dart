@@ -61,7 +61,9 @@ import 'rating_answers_section.dart';
 import '../../../data/reminders/reminder_prefs.dart';
 import '../../../data/reminders/phone_reminders.dart';
 import '../../../data/push/push_messaging.dart';
-import '../../widgets/info_box.dart';
+import '../../widgets/field_help.dart';
+import '../../widgets/total_box.dart';
+import 'settings_rows.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
 import '../../shell/plus_room.dart';
 import '../../widgets/page_buttons.dart';
@@ -89,26 +91,14 @@ class SettingsScreen extends StatefulWidget {
 
 /// The words a row of the menu says (its title and the line under it), for
 /// the search box.
-String _rowWords(Widget row) {
-  String text(Widget? w) => w is Text ? (w.data ?? '') : '';
-  return switch (row) {
-    ListTile(:final title, :final subtitle) =>
-      '${text(title)} ${text(subtitle)}',
-    SwitchListTile(:final title, :final subtitle) =>
-      '${text(title)} ${text(subtitle)}',
-    _ => '',
-  };
-}
+String _rowWords(Widget row) => switch (row) {
+  SettingsRow(:final words) => words,
+  HelpSwitchRow(:final title, :final help) => '$title $help',
+  _ => '',
+};
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  final _search = TextEditingController();
   String _query = '';
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -144,17 +134,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
       device: device.languageCode,
     );
 
+    final q = _query.trim().toLowerCase();
+    String shopName = '';
+    try {
+      shopName = context.watch<AuthState>().shopName ?? '';
+    } on ProviderNotFoundException {
+      shopName = '';
+    }
+
     Widget item(
       SettingsPage page,
       IconData icon,
-      String title, [
-      String? subtitle,
-    ]) => ListTile(
+      String title, {
+      String? sub,
+      String? value,
+      bool off = false,
+    }) => SettingsRow(
       key: Key('settings-${page.name}'),
-      leading: Icon(icon, color: GreenWhite.greenInk),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: const Icon(SolarIconsOutline.altArrowRight),
+      icon: icon,
+      title: title,
+      subtitle: sub,
+      value: off ? l10n.gstOff : value,
+      off: off,
+      mark: q,
       onTap: () => context.go('/admin/settings/${page.name}'),
     );
 
@@ -163,27 +165,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _MenuGroup(
         title: l10n.setGroupHelp,
         children: [
-          ListTile(
+          SettingsRow(
             key: const Key('settings-tour'),
-            leading: const Icon(
-              SolarIconsOutline.signpost,
-              color: GreenWhite.greenInk,
-            ),
-            title: Text(l10n.settingsTour),
-            subtitle: Text(l10n.settingsTourSub),
-            trailing: const Icon(SolarIconsOutline.playCircle),
+            icon: SolarIconsOutline.signpost,
+            title: l10n.settingsTour,
+            subtitle: l10n.settingsTourSub,
+            end: SolarIconsOutline.playCircle,
+            mark: q,
             // Every tour, to pick one.
             onTap: () => showTourMenu(context),
           ),
-          ListTile(
+          SettingsRow(
             key: const Key('settings-setup'),
-            leading: const Icon(
-              SolarIconsOutline.checklistMinimalistic,
-              color: GreenWhite.greenInk,
-            ),
-            title: Text(l10n.setupTitle),
-            subtitle: Text(l10n.setupSettingsSub),
-            trailing: const Icon(SolarIconsOutline.altArrowRight),
+            icon: SolarIconsOutline.checklistMinimalistic,
+            title: l10n.setupTitle,
+            subtitle: l10n.setupSettingsSub,
+            mark: q,
             onTap: () async {
               final shop = context.read<AuthState>().shopId;
               if (shop != null && shop.isNotEmpty) {
@@ -196,23 +193,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _MenuGroup(
         title: l10n.setGroupShop,
+        // In black over the group; an ordinary row among search results.
+        top: q.isNotEmpty
+            ? null
+            : ShopNameBox(
+                key: const Key('settings-shop'),
+                title: l10n.shopDetailsTitle,
+                name: shopName,
+                onTap: () => context.go('/admin/settings/shop'),
+              ),
         children: [
-          item(
-            SettingsPage.shop,
-            SolarIconsOutline.shop_2,
-            l10n.shopDetailsTitle,
-          ),
+          if (q.isNotEmpty)
+            item(
+              SettingsPage.shop,
+              SolarIconsOutline.shop_2,
+              l10n.shopDetailsTitle,
+              sub: shopName,
+            ),
           item(
             SettingsPage.printing,
             SolarIconsOutline.billList,
             l10n.setPrintDetails,
-            l10n.printDetailsSub,
+            sub: l10n.printDetailsSub,
           ),
           item(
             SettingsPage.language,
             SolarIconsOutline.globus,
             l10n.language,
-            kLanguageNames[language],
+            value: kLanguageNames[language],
           ),
         ],
       ),
@@ -223,7 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsPage.discounts,
             SolarIconsOutline.sale,
             l10n.setDiscounts,
-            settings.discountTypes.isEmpty
+            sub: settings.discountTypes.isEmpty
                 ? l10n.setDiscountsNone
                 : settings.discountTypes.entries
                       .map((e) => '${e.key} ${e.value}%')
@@ -233,8 +241,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsPage.rewards,
             SolarIconsOutline.wallet,
             l10n.setRewards,
-            settings.rewardEvery <= 0
-                ? l10n.setRewardsOff
+            off: settings.rewardEvery <= 0,
+            sub: settings.rewardEvery <= 0
+                ? null
                 : l10n.setRewardsRule(
                     formatIndianNumber(settings.rewardEvery),
                     '${settings.rewardPoints}',
@@ -245,20 +254,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsPage.cardCharge,
             SolarIconsOutline.card,
             l10n.setCardCharge,
-            settings.chargesForCards
+            off: !settings.chargesForCards,
+            sub: settings.chargesForCards
                 ? l10n.setCardChargeRule(
                     pctText(settings.cardDebitPct),
                     pctText(settings.cardCreditPct),
                   )
-                : l10n.setCardChargeOff,
+                : null,
           ),
           item(
             SettingsPage.ratingRewards,
             SolarIconsOutline.star,
             l10n.ratingRewardsTitle,
-            settings.rewardsRatings
+            off: !settings.rewardsRatings,
+            sub: settings.rewardsRatings
                 ? ratingRewardsSummary(l10n, settings.ratingRewardAmounts)
-                : l10n.setRatingRewardsOff,
+                : null,
           ),
         ],
       ),
@@ -270,13 +281,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsPage.brands,
             SolarIconsOutline.smartphone,
             l10n.setBrandsModels,
-            l10n.setBrandsModelsCount(brands, settings.modelCount),
+            sub: l10n.setBrandsModelsCount(brands, settings.modelCount),
           ),
           item(
             SettingsPage.memory,
             SolarIconsOutline.cpu,
             l10n.setMemory,
-            l10n.setMemoryCount(count(OptionKind.ram), count(OptionKind.rom)),
+            sub: l10n.setMemoryCount(
+              count(OptionKind.ram),
+              count(OptionKind.rom),
+            ),
           ),
           for (final (kind, icon) in const [
             (OptionKind.colours, SolarIconsOutline.palette),
@@ -290,7 +304,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SettingsPage.forKind(kind)!,
               icon,
               optionKindLabel(context, kind),
-              l10n.setItemsCount(count(kind)),
+              value: '${count(kind)}',
             ),
         ],
       ),
@@ -301,25 +315,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsPage.problems,
             SolarIconsOutline.dangerTriangle,
             optionKindLabel(context, OptionKind.complaintTypes),
-            l10n.setItemsCount(count(OptionKind.complaintTypes)),
+            value: '${count(OptionKind.complaintTypes)}',
           ),
           item(
             SettingsPage.locks,
             SolarIconsOutline.lock,
             optionKindLabel(context, OptionKind.lockTypes),
-            l10n.setItemsCount(count(OptionKind.lockTypes)),
+            value: '${count(OptionKind.lockTypes)}',
           ),
           item(
             SettingsPage.checklist,
             SolarIconsOutline.checklist,
             l10n.preDeliveryChecklist,
-            l10n.setItemsCount(settings.preDeliveryChecklist.length),
+            value: '${settings.preDeliveryChecklist.length}',
           ),
           item(
             SettingsPage.warranty,
             SolarIconsOutline.verifiedCheck,
             l10n.repairWarranty,
-            settings.repairWarrantyDays == 0
+            value: settings.repairWarrantyDays == 0
                 ? l10n.warrantyNone
                 : l10n.warrantyDaysN(settings.repairWarrantyDays),
           ),
@@ -332,13 +346,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsPage.reminders,
             SolarIconsOutline.bellBing,
             l10n.settingsReminders,
-            reminders == null
-                ? null
-                : reminders.on
+            off: reminders != null && !reminders.on,
+            value: reminders != null && reminders.on
                 ? MaterialLocalizations.of(context).formatTimeOfDay(
                     TimeOfDay(hour: reminders.hour, minute: reminders.minute),
                   )
-                : l10n.remindersOff,
+                : null,
           ),
         ],
       ),
@@ -349,23 +362,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsPage.papers,
             SolarIconsOutline.documentText,
             l10n.setPapers,
-            l10n.setPapersSub,
+            sub: l10n.setPapersSub,
           ),
           item(
             SettingsPage.labelDesign,
             SolarIconsOutline.tag,
             l10n.setLabelDesign,
-            l10n.setLabelDesignSub,
+            sub: l10n.setLabelDesignSub,
           ),
           item(
             SettingsPage.printer,
             SolarIconsOutline.printer,
             l10n.labelPrinter,
-            printer == null
-                ? null
-                : printer.usesBluetooth
+            value: printer != null && printer.usesBluetooth
                 ? printer.name
-                : l10n.lpNone,
+                : null,
+            sub: printer != null && !printer.usesBluetooth ? l10n.lpNone : null,
           ),
         ],
       ),
@@ -373,18 +385,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: l10n.setGroupStaff,
         children: [
           // Margins are the owner's unless they say otherwise.
-          SwitchListTile(
-            key: const Key('staff-see-costs'),
-            secondary: const Icon(
-              SolarIconsOutline.eye,
-              color: GreenWhite.greenInk,
-            ),
-            title: Text(l10n.staffSeeCostsTitle),
-            subtitle: Text(
-              settings.staffSeeCosts
-                  ? l10n.staffSeeCostsOnHint
-                  : l10n.staffSeeCostsHint,
-            ),
+          HelpSwitchRow(
+            switchKey: const Key('staff-see-costs'),
+            leading: const SoftIcon(SolarIconsOutline.eye),
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+            title: l10n.staffSeeCostsTitle,
+            help: settings.staffSeeCosts
+                ? l10n.staffSeeCostsOnHint
+                : l10n.staffSeeCostsHint,
             value: settings.staffSeeCosts,
             onChanged: (v) =>
                 context.read<SettingsRepository>().setStaffSeeCosts(v),
@@ -406,7 +414,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsPage.web,
             SolarIconsOutline.globus,
             l10n.publicWebAddressTitle,
-            settings.publicWebAddress.isEmpty
+            sub: settings.publicWebAddress.isEmpty
                 ? null
                 : settings.publicWebAddress,
           ),
@@ -414,70 +422,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsPage.ratingAnswers,
             SolarIconsOutline.star,
             l10n.setRatingAnswers,
-            l10n.setRatingAnswersSub,
+            sub: l10n.setRatingAnswersSub,
           ),
         ],
       ),
     ];
     // Searching: every row, from every group, that has the words, each
     // with its group's name under it; a tap opens its page as before.
-    final q = _query.trim().toLowerCase();
     final found = [
       for (final g in groups)
         for (final row in g.children)
           if ('${_rowWords(row)} ${g.title}'.toLowerCase().contains(q)) row,
     ];
 
-    return ListView(
-      padding: PlusRoom.under(
-        context,
-        const EdgeInsets.fromLTRB(16, 16, 16, 32),
-      ),
+    return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: TextField(
-            key: const Key('settings-search'),
-            controller: _search,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: l10n.settingsSearchHint,
-              prefixIcon: const Icon(SolarIconsOutline.magnifier),
-              suffixIcon: _query.isEmpty
-                  ? null
-                  : IconButton(
-                      key: const Key('settings-search-clear'),
-                      tooltip: MaterialLocalizations.of(context)
-                          .deleteButtonTooltip,
-                      icon: const Icon(SolarIconsOutline.closeCircle),
-                      onPressed: () => setState(() {
-                        _search.clear();
-                        _query = '';
-                      }),
-                    ),
-            ),
+        // Stays put while the menu scrolls, as on More.
+        Material(
+          type: MaterialType.transparency,
+          child: NavySearchBlock(
+            fieldKey: const Key('settings-search'),
+            clearable: true,
+            hint: l10n.settingsSearchHint,
             onChanged: (v) => setState(() => _query = v),
           ),
         ),
-        if (q.isEmpty)
-          ...groups
-        else if (found.isEmpty)
-          Padding(
-            key: const Key('settings-search-none'),
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text(
-              l10n.settingsSearchNone(_query.trim()),
-              textAlign: TextAlign.center,
+        Expanded(
+          child: ListView(
+            padding: PlusRoom.under(
+              context,
+              const EdgeInsets.fromLTRB(16, 8, 16, 32),
             ),
-          )
-        else
-          _MenuGroup(title: l10n.settingsSearchFound, children: found),
-        // Which APK this phone has: the GitHub build number.
-        Text(
-          appBuildLine(l10n),
-          key: const Key('settings-build'),
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
+            children: [
+              if (q.isEmpty)
+                ...groups
+              else if (found.isEmpty)
+                Padding(
+                  key: const Key('settings-search-none'),
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    l10n.settingsSearchNone(_query.trim()),
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              else
+                _MenuGroup(title: l10n.settingsSearchFound, children: found),
+              // Which APK this phone has: the GitHub build number.
+              Text(
+                appBuildLine(l10n),
+                key: const Key('settings-build'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -591,15 +589,26 @@ String? settingsTitleFor(BuildContext context, String location) {
 
 /// A titled card of rows on the Settings menu.
 class _MenuGroup extends StatelessWidget {
-  const _MenuGroup({required this.title, required this.children, this.hint});
+  const _MenuGroup({
+    required this.title,
+    required this.children,
+    this.hint,
+    this.top,
+  });
+
+  /// Over the card of rows: the shop's own black box.
+  final Widget? top;
 
   final String title;
+
+  /// Longer words about the group, behind the (i) after its name.
   final String? hint;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final heading = Theme.of(context).textTheme.titleSmall
+        ?.copyWith(color: AppTheme.textSecondary);
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
@@ -607,33 +616,30 @@ class _MenuGroup extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 6),
-            child: Text(
-              title,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
-            ),
+            child: hint == null
+                ? Text(title, style: heading)
+                : HelpTitle(
+                    text: title,
+                    help: hint!,
+                    style: heading,
+                    size: 20,
+                    beside: true,
+                  ),
           ),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (i, c) in children.indexed) ...[
-                  if (i > 0) const Divider(height: 1, indent: 56),
-                  // Each row its own area for screen readers: "Attendance"
-                  // once claimed the whole card, over the cost switch, and a
-                  // tap at its reported centre flipped the switch (fix
-                  // prompt 108, A6).
-                  Semantics(container: true, child: c),
-                ],
+          if (top != null) ...[top!, const SizedBox(height: 10)],
+          LinedCard(
+            children: [
+              for (final (i, c) in children.indexed) ...[
+                if (i > 0)
+                  const Divider(height: 1, indent: 60, color: GreenWhite.line),
+                // Each row its own area for screen readers: "Attendance"
+                // once claimed the whole card, over the cost switch, and a
+                // tap at its reported centre flipped the switch (fix
+                // prompt 108, A6).
+                Semantics(container: true, child: c),
               ],
-            ),
+            ],
           ),
-          if (hint != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
-              child: Text(hint!, style: theme.textTheme.bodySmall),
-            ),
         ],
       ),
     );
@@ -699,9 +705,7 @@ class SettingsPageScreen extends StatelessWidget {
       ],
       SettingsPage.rewards => [_RewardsSection(settings: settings)],
       SettingsPage.cardCharge => [_CardChargeSection(settings: settings)],
-      SettingsPage.ratingRewards => [
-        _RatingRewardsSection(settings: settings),
-      ],
+      SettingsPage.ratingRewards => [_RatingRewardsSection(settings: settings)],
       // Its own scrolling page (below).
       SettingsPage.attendance => const <Widget>[],
       SettingsPage.reminders => [const _RemindersSection()],
@@ -716,6 +720,9 @@ class SettingsPageScreen extends StatelessWidget {
       ],
     };
     return ListView(
+      // Its own list: shared, one page's rows were rebuilt as the next's and
+      // the screen reader's tree broke.
+      key: ValueKey(page),
       padding: PlusRoom.under(
         context,
         const EdgeInsets.fromLTRB(16, 4, 16, 32),
@@ -759,39 +766,63 @@ class _DiscountsSection extends StatelessWidget {
     final l10n = context.l10n;
     final repo = context.read<SettingsRepository>();
     return _Section(
-      title: l10n.setDiscounts,
-      hint: l10n.setDiscountsHint,
-      example: l10n.setDiscountsExample,
       children: [
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(
+        if (types.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
+            child: Text(l10n.setDiscountsNone),
+          ),
+        for (final e in types.entries) ...[
+          LinedCard(
             children: [
-              for (final (i, e) in types.entries.indexed) ...[
-                if (i > 0) const Divider(height: 1),
-                ListTile(
-                  key: Key('discount-${e.key}'),
-                  leading: const Icon(
-                    SolarIconsOutline.sale,
-                    color: GreenWhite.greenInk,
+              ListTile(
+                key: Key('discount-${e.key}'),
+                contentPadding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+                leading: Container(
+                  width: 56,
+                  height: 48,
+                  padding: const EdgeInsets.all(6),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: GreenWhite.soft,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  title: Text(e.key),
-                  subtitle: Text('${e.value}%'),
-                  onTap: () => _edit(context, e.key),
-                  trailing: IconButton(
-                    tooltip: l10n.remove,
-                    icon: const Icon(SolarIconsOutline.trashBinMinimalistic),
-                    onPressed: () => repo.setDiscountTypes({
-                      for (final t in types.entries)
-                        if (t.key != e.key) t.key: t.value,
-                    }),
+                  child: FittedBox(
+                    child: Text(
+                      '${e.value}%',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: GreenWhite.greenInk,
+                      ),
+                    ),
                   ),
                 ),
-              ],
+                title: Text(e.key),
+                subtitle: Text(
+                  l10n.setDiscountBecomes(
+                    rupees(1000),
+                    rupees(1000 - e.value * 10),
+                  ),
+                ),
+                onTap: () => _edit(context, e.key),
+                trailing: IconButton(
+                  tooltip: l10n.remove,
+                  icon: Icon(
+                    SolarIconsOutline.trashBinMinimalistic,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  onPressed: () => repo.setDiscountTypes({
+                    for (final t in types.entries)
+                      if (t.key != e.key) t.key: t.value,
+                  }),
+                ),
+              ),
             ],
           ),
-        ),
-        const SizedBox(height: 8),
+          const SizedBox(height: 10),
+        ],
         OutlinedButton.icon(
           key: const Key('discount-add'),
           onPressed: () => _edit(context),
@@ -960,9 +991,20 @@ class _RewardsSectionState extends State<_RewardsSection> {
       ),
     );
     return _Section(
-      title: l10n.setRewards,
-      hint: l10n.setRewardsHint,
       children: [
+        TotalBox(
+          key: const Key('reward-example'),
+          parts: [
+            every <= 0
+                ? TotalPart(l10n.setRewardsOff)
+                : TotalPart(
+                    l10n.setPointsEarn(rupees(1000)),
+                    value: rupees(example),
+                    note: l10n.setPointsWhere,
+                  ),
+          ],
+        ),
+        const SizedBox(height: 18),
         box(
           const Key('reward-every'),
           _every,
@@ -976,15 +1018,7 @@ class _RewardsSectionState extends State<_RewardsSection> {
           l10n.setRewardValue,
           prefix: '₹ ',
         ),
-        Text(
-          every <= 0
-              ? l10n.setRewardsOff
-              : l10n.setRewardsExample(rupees(example)),
-          key: const Key('reward-example'),
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 4),
         FilledButton(
           key: const Key('reward-save'),
           onPressed: () async {
@@ -1050,36 +1084,63 @@ class _RatingRewardsSectionState extends State<_RatingRewardsSection> {
         asAmount(c.text).round().clamp(0, kMaxRatingReward),
     ];
     return _Section(
-      title: l10n.ratingRewardsTitle,
-      hint: l10n.setRatingRewardsHint,
-      extra: l10n.setRatingRewardsExtra,
-      example: l10n.setRatingRewardsExample,
       children: [
+        TotalBox(
+          key: const Key('rating-reward-summary'),
+          parts: [
+            amounts.every((a) => a == 0)
+                ? TotalPart(l10n.setRatingRewardsOff)
+                : amounts[4] == 0
+                ? TotalPart(ratingRewardsSummary(l10n, amounts))
+                : TotalPart(
+                    l10n.setFiveStarGives,
+                    value: rupees(amounts[4]),
+                    note: ratingRewardsSummary(l10n, amounts),
+                  ),
+          ],
+        ),
+        const SizedBox(height: 18),
         for (var stars = 5; stars >= 1; stars--)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: TextField(
-              key: Key('rating-reward-$stars'),
-              controller: _boxes[stars - 1],
-              keyboardType: moneyKeyboard,
-              inputFormatters: moneyInput(),
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: ratingStarsLabel(l10n, stars),
-                prefixText: '₹ ',
-                hintText: '0',
-              ),
+            child: Row(
+              children: [
+                // Drawn; the box itself says how many.
+                ExcludeSemantics(
+                  child: Row(
+                    children: [
+                      for (var i = 1; i <= 5; i++)
+                        Icon(
+                          i <= stars
+                              ? SolarIconsBold.star
+                              : SolarIconsOutline.star,
+                          size: 18,
+                          color: i <= stars
+                              ? GreenWhite.green
+                              : GreenWhite.inkMuted,
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    key: Key('rating-reward-$stars'),
+                    controller: _boxes[stars - 1],
+                    keyboardType: moneyKeyboard,
+                    inputFormatters: moneyInput(),
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      labelText: ratingStarsLabel(l10n, stars),
+                      prefixText: '₹ ',
+                      hintText: '0',
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        Text(
-          amounts.every((a) => a == 0)
-              ? l10n.setRatingRewardsOff
-              : ratingRewardsSummary(l10n, amounts),
-          key: const Key('rating-reward-summary'),
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 4),
         FilledButton(
           key: const Key('rating-reward-save'),
           onPressed: () async {
@@ -1151,10 +1212,23 @@ class _CardChargeSectionState extends State<_CardChargeSection> {
       ),
     );
     return _Section(
-      title: l10n.setCardCharge,
-      hint: l10n.setCardChargeHint,
-      example: l10n.setCardChargeExample,
       children: [
+        TotalBox(
+          key: const Key('card-charge-sample'),
+          top: debit <= 0 && credit <= 0
+              ? ''
+              : l10n.setBillBecomes(rupees(10000)),
+          parts: debit <= 0 && credit <= 0
+              ? [TotalPart(l10n.setCardChargeOff)]
+              : [
+                  TotalPart(l10n.cardDebit, value: rupees(10000 + debit * 100)),
+                  TotalPart(
+                    l10n.cardCredit,
+                    value: rupees(10000 + credit * 100),
+                  ),
+                ],
+        ),
+        const SizedBox(height: 18),
         Row(
           children: [
             box(const Key('card-debit-pct'), _debit, l10n.cardDebit),
@@ -1170,30 +1244,24 @@ class _CardChargeSectionState extends State<_CardChargeSection> {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
-        const SizedBox(height: 10),
-        Text(
-          debit <= 0 && credit <= 0
-              ? l10n.setCardChargeOff
-              : l10n.setCardChargeSample(
-                  rupees(10000 + debit * 100),
-                  rupees(10000 + credit * 100),
-                ),
-          key: const Key('card-charge-sample'),
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w600),
+        const SizedBox(height: 14),
+        LinedCard(
+          children: [
+            SwitchListTile(
+              key: const Key('card-charge-refund'),
+              contentPadding: const EdgeInsets.fromLTRB(14, 4, 10, 4),
+              title: Text(l10n.setCardChargeRefund),
+              subtitle: Text(
+                _refund
+                    ? l10n.setCardChargeRefundOn
+                    : l10n.setCardChargeRefundOff,
+              ),
+              value: _refund,
+              onChanged: (v) => setState(() => _refund = v),
+            ),
+          ],
         ),
-        const SizedBox(height: 6),
-        SwitchListTile(
-          key: const Key('card-charge-refund'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.setCardChargeRefund),
-          subtitle: Text(
-            _refund ? l10n.setCardChargeRefundOn : l10n.setCardChargeRefundOff,
-          ),
-          value: _refund,
-          onChanged: (v) => setState(() => _refund = v),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         FilledButton(
           key: const Key('card-charge-save'),
           onPressed: () async {
@@ -1224,34 +1292,41 @@ class _WarrantySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return _Section(
-      title: l10n.repairWarranty,
-      hint: l10n.repairWarrantyHint,
-      example: l10n.repairWarrantyExample,
       children: [
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: RadioGroup<int>(
-            groupValue: days,
-            onChanged: (v) {
-              if (v != null) {
-                context.read<SettingsRepository>().setRepairWarrantyDays(v);
-              }
-            },
-            child: Column(
-              children: [
-                for (final (i, d) in const [0, 7, 15, 30, 90].indexed) ...[
-                  if (i > 0) const Divider(height: 1),
-                  RadioListTile<int>(
-                    key: Key('warranty-$d'),
-                    value: d,
-                    title: Text(
-                      d == 0 ? l10n.warrantyNone : l10n.warrantyDaysN(d),
-                    ),
-                  ),
-                ],
-              ],
+        TotalBox(
+          parts: [
+            TotalPart(
+              l10n.repairWarranty,
+              value: days == 0 ? l10n.warrantyNone : l10n.warrantyDaysN(days),
             ),
-          ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        LinedCard(
+          children: [
+            RadioGroup<int>(
+              groupValue: days,
+              onChanged: (v) {
+                if (v != null) {
+                  context.read<SettingsRepository>().setRepairWarrantyDays(v);
+                }
+              },
+              child: Column(
+                children: [
+                  for (final (i, d) in const [0, 7, 15, 30, 90].indexed) ...[
+                    if (i > 0) const Divider(height: 1),
+                    RadioListTile<int>(
+                      key: Key('warranty-$d'),
+                      value: d,
+                      title: Text(
+                        d == 0 ? l10n.warrantyNone : l10n.warrantyDaysN(d),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -1273,8 +1348,6 @@ class _BrandsSection extends StatelessWidget {
     final l10n = context.l10n;
     final repo = context.read<SettingsRepository>();
     return _Section(
-      title: l10n.setBrandsModels,
-      hint: l10n.modelsOfferedHint,
       children: [
         _ListEditor(
           kindKey: OptionKind.brands.name,
@@ -1320,8 +1393,6 @@ class BrandModelsScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
         _Section(
-          title: brand,
-          hint: l10n.modelsOfferedHint,
           children: [
             _ListEditor(
               kindKey: 'model-$brand',
@@ -1608,53 +1679,56 @@ class _ListEditorState extends State<_ListEditor> {
               style: theme.textTheme.bodySmall,
             ),
           ),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                if (shown.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(l10n.noMatchFor(_query)),
-                  ),
-                for (final (i, v) in shown.indexed) ...[
-                  if (i > 0) const Divider(height: 1),
-                  ListTile(
-                    key: Key('option-${widget.kindKey}-$v'),
-                    visualDensity: VisualDensity.compact,
-                    contentPadding: const EdgeInsets.only(left: 16, right: 4),
-                    title: Text(v),
-                    subtitle: widget.subtitleFor == null
-                        ? null
-                        : Text(widget.subtitleFor!(v)),
-                    onTap: widget.onTap == null ? null : () => widget.onTap!(v),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          key: Key('rename-${widget.kindKey}-$v'),
-                          tooltip: l10n.setRename,
-                          icon: const Icon(SolarIconsOutline.pen, size: 20),
-                          onPressed: () => _rename(context, v),
+          LinedCard(
+            children: [
+              if (shown.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(l10n.noMatchFor(_query)),
+                ),
+              for (final (i, v) in shown.indexed) ...[
+                if (i > 0) const Divider(height: 1),
+                ListTile(
+                  key: Key('option-${widget.kindKey}-$v'),
+                  visualDensity: VisualDensity.compact,
+                  contentPadding: const EdgeInsets.only(left: 14, right: 4),
+                  // A brand: its first letter, to find it by.
+                  leading: widget.subtitleFor == null || v.isEmpty
+                      ? null
+                      : ExcludeSemantics(
+                          child: SoftNumber(v.characters.first.toUpperCase()),
                         ),
-                        IconButton(
-                          key: Key('remove-${widget.kindKey}-$v'),
-                          tooltip: l10n.remove,
-                          icon: Icon(
-                            SolarIconsOutline.trashBinMinimalistic,
-                            size: 20,
-                            color: theme.colorScheme.error,
-                          ),
-                          onPressed: () => _confirmRemove(context, v),
+                  title: Text(v),
+                  subtitle: widget.subtitleFor == null
+                      ? null
+                      : Text(widget.subtitleFor!(v)),
+                  onTap: widget.onTap == null ? null : () => widget.onTap!(v),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: Key('rename-${widget.kindKey}-$v'),
+                        tooltip: l10n.setRename,
+                        icon: const Icon(SolarIconsOutline.pen, size: 20),
+                        onPressed: () => _rename(context, v),
+                      ),
+                      IconButton(
+                        key: Key('remove-${widget.kindKey}-$v'),
+                        tooltip: l10n.remove,
+                        icon: Icon(
+                          SolarIconsOutline.trashBinMinimalistic,
+                          size: 20,
+                          color: theme.colorScheme.error,
                         ),
-                        if (widget.onTap != null)
-                          const Icon(SolarIconsOutline.altArrowRight),
-                      ],
-                    ),
+                        onPressed: () => _confirmRemove(context, v),
+                      ),
+                      if (widget.onTap != null)
+                        const Icon(SolarIconsOutline.altArrowRight, size: 20),
+                    ],
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
         ],
       ],
@@ -1873,10 +1947,9 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
       ),
     );
     return _Section(
-      title: l10n.shopDetailsTitle,
-      hint: l10n.shopDetailsHint,
-      extra: l10n.shopDetailsExtra,
       children: [
+        BillTop(name: _name, address: _address, phone: _phone, gstin: _gstin),
+        const SizedBox(height: 18),
         field(_name, l10n.shopName, 'name'),
         field(_phone, l10n.shopPhone, 'phone', keyboard: TextInputType.phone),
         field(_address, l10n.shopAddress, 'address', lines: 2),
@@ -1884,9 +1957,14 @@ class _ShopDetailsSectionState extends State<_ShopDetailsSection> {
         // The rate the shop's prices include. Bills show the CGST/SGST split
         // only with a GSTIN as well; used handsets are left out (margin
         // scheme). The accountant decides the rate, not the app.
-        Text(l10n.gstRateTitle, style: Theme.of(context).textTheme.titleSmall),
-        Text(l10n.gstRateHint, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 6),
+        HelpTitle(
+          text: l10n.gstRateTitle,
+          help: l10n.gstRateHint,
+          style: Theme.of(context).textTheme.titleSmall,
+          size: 20,
+          beside: true,
+        ),
+        const SizedBox(height: 4),
         ChoiceRow(
           values: const [0, 5, 18],
           selected: _gstRate,
@@ -1926,10 +2004,8 @@ class _OptionSection extends StatelessWidget {
     final l10n = context.l10n;
     final repo = context.read<SettingsRepository>();
     return _Section(
-      title: optionKindLabel(context, kind),
-      hint: optionKindHint(context, kind),
-      extra: l10n.listsGrowExplainer,
-      showTitle: showTitle,
+      title: showTitle ? optionKindLabel(context, kind) : null,
+      help: optionKindHint(context, kind),
       children: [
         _ListEditor(
           kindKey: kind.name,
@@ -1970,6 +2046,7 @@ class _ChecklistSection extends StatelessWidget {
     final theme = Theme.of(context);
     final values = items.values;
     final entries = checklistEntries(values);
+    const small = BoxConstraints(minWidth: 40, minHeight: 44);
     // Two labels that slug to the same key would have shared a checkbox.
     // `checklistEntries` resolves it, and saying so here is how an admin knows
     // why their two labels look the same.
@@ -1979,9 +2056,6 @@ class _ChecklistSection extends StatelessWidget {
     ];
 
     return _Section(
-      title: context.l10n.preDeliveryChecklist,
-      hint: context.l10n.checklistHint,
-      example: context.l10n.checklistExample,
       children: [
         if (values.isEmpty)
           Text(
@@ -1992,41 +2066,59 @@ class _ChecklistSection extends StatelessWidget {
             ),
           )
         else
-          for (var i = 0; i < values.length; i++)
-            ListTile(
-              key: Key('checklist-${values[i]}'),
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Text('${i + 1}'),
-              title: Text(values[i]),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    key: Key('checklist-up-${values[i]}'),
-                    icon: const Icon(SolarIconsOutline.arrowUp),
-                    tooltip: context.l10n.moveUp,
-                    onPressed: i == 0
-                        ? null
-                        : () => _move(context, values[i], i - 1),
+          LinedCard(
+            children: [
+              for (var i = 0; i < values.length; i++) ...[
+                if (i > 0) LinedCard.line,
+                ListTile(
+                  key: Key('checklist-${values[i]}'),
+                  dense: true,
+                  contentPadding: const EdgeInsets.only(left: 12, right: 4),
+                  horizontalTitleGap: 10,
+                  minLeadingWidth: 28,
+                  leading: SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: FittedBox(child: SoftNumber('${i + 1}')),
                   ),
-                  IconButton(
-                    key: Key('checklist-down-${values[i]}'),
-                    icon: const Icon(SolarIconsOutline.arrowDown),
-                    tooltip: context.l10n.moveDown,
-                    onPressed: i == values.length - 1
-                        ? null
-                        : () => _move(context, values[i], i + 1),
+                  title: Text(values[i], style: theme.textTheme.bodyLarge),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: Key('checklist-up-${values[i]}'),
+                        constraints: small,
+                        icon: const Icon(SolarIconsOutline.arrowUp, size: 20),
+                        tooltip: context.l10n.moveUp,
+                        onPressed: i == 0
+                            ? null
+                            : () => _move(context, values[i], i - 1),
+                      ),
+                      IconButton(
+                        key: Key('checklist-down-${values[i]}'),
+                        constraints: small,
+                        icon: const Icon(SolarIconsOutline.arrowDown, size: 20),
+                        tooltip: context.l10n.moveDown,
+                        onPressed: i == values.length - 1
+                            ? null
+                            : () => _move(context, values[i], i + 1),
+                      ),
+                      IconButton(
+                        key: Key('checklist-remove-${values[i]}'),
+                        constraints: small,
+                        icon: const Icon(
+                          SolarIconsOutline.closeCircle,
+                          size: 20,
+                        ),
+                        tooltip: context.l10n.remove,
+                        onPressed: () => _remove(context, values[i]),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    key: Key('checklist-remove-${values[i]}'),
-                    icon: const Icon(SolarIconsOutline.closeCircle),
-                    tooltip: context.l10n.remove,
-                    onPressed: () => _remove(context, values[i]),
-                  ),
-                ],
-              ),
-            ),
+                ),
+              ],
+            ],
+          ),
         if (collisions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -2037,7 +2129,7 @@ class _ChecklistSection extends StatelessWidget {
               ),
             ),
           ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         SettingAddField(
           hint: context.l10n.addACheck,
           fieldKey: 'add-checklist',
@@ -2108,62 +2200,54 @@ class _LabelPrinterSection extends StatelessWidget {
     final tspl = p.language == PrinterLanguage.tspl;
 
     return _Section(
-      title: l10n.labelPrinter,
-      hint: l10n.lpHint,
       children: [
-        // The name and address get the whole width (they wrapped onto
-        // four lines beside the button); the button goes under them.
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+        TotalBox(
+          child: Row(
+            children: [
+              const Icon(SolarIconsOutline.printer, color: GreenWhite.onNight),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(SolarIconsOutline.printer, size: 22),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            p.name.isEmpty ? l10n.lpNone : p.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          if (p.address.isNotEmpty)
-                            Text(
-                              p.address,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textSecondary,
-                              ),
-                            ),
-                        ],
+                    Text(
+                      p.name.isEmpty ? l10n.lpNone : p.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: GreenWhite.onNight,
                       ),
                     ),
+                    if (p.address.isNotEmpty)
+                      Text(
+                        p.address,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TotalBox.small,
+                      ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                WideButton(
-                  key: const Key('choose-printer'),
-                  compact: true,
-                  onPressed: () => _choosePrinter(context, p),
-                  label: l10n.lpChoose,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
+        const SizedBox(height: 10),
+        WideButton(
+          key: const Key('choose-printer'),
+          compact: true,
+          onPressed: () => _choosePrinter(context, p),
+          label: l10n.lpChoose,
+        ),
         const SizedBox(height: 12),
-        Text(l10n.lpLanguage, style: Theme.of(context).textTheme.titleSmall),
+        HelpTitle(
+          text: l10n.lpLanguage,
+          help: l10n.lpLanguageHint,
+          style: Theme.of(context).textTheme.titleSmall,
+          size: 20,
+          beside: true,
+        ),
         const SizedBox(height: 6),
         SegmentedButton<PrinterLanguage>(
           key: const Key('label-print-language'),
@@ -2187,8 +2271,7 @@ class _LabelPrinterSection extends StatelessWidget {
           selected: {p.language},
           onSelectionChanged: (s) => p.setLanguage(s.first),
         ),
-        const SizedBox(height: 6),
-        Text(l10n.lpLanguageHint, style: Theme.of(context).textTheme.bodySmall),
+
         const SizedBox(height: 12),
         // ESC/POS label printers (PSF20) find the next sticker themselves;
         // any extra feed pushed the next print onto the following sticker.
@@ -2395,8 +2478,6 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return _Section(
-      title: l10n.publicWebAddressTitle,
-      hint: l10n.publicWebAddressHint,
       children: [
         TextField(
           textInputAction: TextInputAction.next,
@@ -2414,34 +2495,33 @@ class _PublicWebAddressSectionState extends State<_PublicWebAddressSection> {
         ),
         const SizedBox(height: 8),
         WideButton(
-            key: const Key('save-public-web-address'),
-            filled: true,
-            onPressed: () async {
-              final problem = webAddressProblem(_controller.text);
-              setState(
-                () => _error = problem == null
-                    ? null
-                    : ruleText(context, problem),
-              );
-              if (problem != null) return;
-              final repo = context.read<SettingsRepository>();
-              final messenger = ScaffoldMessenger.of(context);
-              final lang = Localizations.localeOf(context).languageCode;
-              final result = await whileBusy(
-                context,
-                repo.setPublicWebAddress(_controller.text),
-              );
-              messenger.showSnackBar(
-                SnackBar(
-                  content: Text(
-                    result.ok
-                        ? l10n.publicWebAddressSaved
-                        : ruleTextIn(lang, result.error!),
-                  ),
+          key: const Key('save-public-web-address'),
+          filled: true,
+          onPressed: () async {
+            final problem = webAddressProblem(_controller.text);
+            setState(
+              () =>
+                  _error = problem == null ? null : ruleText(context, problem),
+            );
+            if (problem != null) return;
+            final repo = context.read<SettingsRepository>();
+            final messenger = ScaffoldMessenger.of(context);
+            final lang = Localizations.localeOf(context).languageCode;
+            final result = await whileBusy(
+              context,
+              repo.setPublicWebAddress(_controller.text),
+            );
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(
+                  result.ok
+                      ? l10n.publicWebAddressSaved
+                      : ruleTextIn(lang, result.error!),
                 ),
-              );
-            },
-            label: l10n.saveAddress,
+              ),
+            );
+          },
+          label: l10n.saveAddress,
         ),
       ],
     );
@@ -2509,60 +2589,33 @@ class _AddFieldState extends State<SettingAddField> {
   }
 }
 
+/// One setting on its page. What it is for is said by the line under the
+/// page's name and the question mark at the top (settings_help.dart).
 class _Section extends StatelessWidget {
-  const _Section({
-    required this.title,
-    required this.hint,
-    required this.children,
-    this.showTitle = false,
-    this.extra,
-    this.example,
-  });
+  const _Section({required this.children, this.title, this.help = ''});
 
-  final String title;
-  final String hint;
   final List<Widget> children;
-
-  /// A second paragraph for the "What is this for?" box.
-  final String? extra;
-
-  /// A worked example for the "What is this for?" box.
-  final String? example;
 
   /// The page's top bar already names a single setting; a page holding two
   /// shows each one's name.
-  final bool showTitle;
+  final String? title;
+  final String help;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (showTitle)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          InfoBox(
-            title: context.l10n.setWhatIsThis,
-            body: hint,
-            extra: extra,
-            example: example,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: HelpTitle(text: title!, help: help, beside: true),
           ),
-          const SizedBox(height: 16),
-          ...children,
-        ],
-      ),
-    );
-  }
+        ...children,
+      ],
+    ),
+  );
 }
 
 /// THE LANGUAGE THE SHOP WORKS IN
@@ -2590,33 +2643,38 @@ class _LanguageSection extends StatelessWidget {
     );
 
     return _Section(
-      title: context.l10n.language,
-      hint: context.l10n.languageHint,
       children: [
-        LanguagePicker(
-          selected: selected,
-          // The section heading above already explains what this is.
-          showHint: false,
-          onChanged: (language) async {
-            final repo = context.read<SettingsRepository>();
-            final messenger = ScaffoldMessenger.of(context);
-            final result = await whileBusy(
-              context,
-              repo.setLanguage(codeOf(language)),
-            );
-            if (!context.mounted) return;
-            // Read after the save, so the confirmation is in the language
-            // that was just chosen rather than the one being left behind.
-            messenger.showSnackBar(
-              SnackBar(
-                content: Text(
-                  result.ok
-                      ? context.l10n.languageSaved
-                      : ruleText(context, result.error!),
-                ),
+        LinedCard(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+              child: LanguagePicker(
+                selected: selected,
+                // The section heading above already explains what this is.
+                showHint: false,
+                onChanged: (language) async {
+                  final repo = context.read<SettingsRepository>();
+                  final messenger = ScaffoldMessenger.of(context);
+                  final result = await whileBusy(
+                    context,
+                    repo.setLanguage(codeOf(language)),
+                  );
+                  if (!context.mounted) return;
+                  // Read after the save, so the confirmation is in the language
+                  // that was just chosen rather than the one being left behind.
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        result.ok
+                            ? context.l10n.languageSaved
+                            : ruleText(context, result.error!),
+                      ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
+            ),
+          ],
         ),
       ],
     );
@@ -2644,43 +2702,60 @@ class _RemindersSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 12),
-        InfoBox(title: l10n.setWhatIsThis, body: l10n.remindersHelp),
-        const SizedBox(height: 8),
-        SwitchListTile(
-          key: const Key('reminders-on'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.settingsReminders),
-          value: p.on,
-          onChanged: p.setOn,
-        ),
-        if (p.on) ...[
-          const SizedBox(height: 16),
-          Text(l10n.remindersAt, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 6),
-          ChoiceRow<int>(
-            key: const Key('reminders-time'),
-            values: [...times, if (!times.contains(p.minutes)) p.minutes],
-            selected: p.minutes,
-            labelOf: (m) => format.formatTimeOfDay(
-              TimeOfDay(hour: m ~/ 60, minute: m % 60),
+        LinedCard(
+          children: [
+            SwitchListTile(
+              key: const Key('reminders-on'),
+              contentPadding: const EdgeInsets.fromLTRB(14, 0, 10, 0),
+              title: Text(l10n.settingsReminders),
+              value: p.on,
+              onChanged: p.setOn,
             ),
-            keyOf: (m) => Key('reminders-at-$m'),
-            onPicked: p.setMinutes,
-          ),
-        ],
-        const SizedBox(height: 16),
-        SwitchListTile(
-          key: const Key('reminders-alarms'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.settingsRepairAlarms),
-          value: p.alarms,
-          onChanged: p.setAlarms,
+            if (p.on) ...[
+              LinedCard.line,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.remindersAt,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 6),
+                    ChoiceRow<int>(
+                      key: const Key('reminders-time'),
+                      values: [
+                        ...times,
+                        if (!times.contains(p.minutes)) p.minutes,
+                      ],
+                      selected: p.minutes,
+                      labelOf: (m) => format.formatTimeOfDay(
+                        TimeOfDay(hour: m ~/ 60, minute: m % 60),
+                      ),
+                      keyOf: (m) => Key('reminders-at-$m'),
+                      onPicked: p.setMinutes,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
         ),
-        Text(
-          l10n.settingsRepairAlarmsHelp,
-          style: Theme.of(context).textTheme.bodySmall,
+        const SizedBox(height: 10),
+        LinedCard(
+          children: [
+            HelpSwitchRow(
+              switchKey: const Key('reminders-alarms'),
+              padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+              title: l10n.settingsRepairAlarms,
+              help: l10n.settingsRepairAlarmsHelp,
+              value: p.alarms,
+              onChanged: p.setAlarms,
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 10),
         const _SoundSwitch(),
         const SizedBox(height: 20),
         const PushCheck(),
@@ -2703,13 +2778,13 @@ class _SoundSwitchState extends State<_SoundSwitch> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return LinedCard(
       children: [
-        SwitchListTile(
-          key: const Key('sounds-on'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.settingsSounds),
+        HelpSwitchRow(
+          switchKey: const Key('sounds-on'),
+          padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+          title: l10n.settingsSounds,
+          help: l10n.settingsSoundsHelp,
           value: ShopSound.enabled,
           onChanged: (on) {
             ShopSound.setEnabled(on);
@@ -2717,10 +2792,6 @@ class _SoundSwitchState extends State<_SoundSwitch> {
             // Hear what it is like, right now.
             ShopSound.done();
           },
-        ),
-        Text(
-          l10n.settingsSoundsHelp,
-          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
@@ -2770,8 +2841,14 @@ class PushCheck extends StatelessWidget {
       key: const Key('push-check'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.pushCheckTitle, style: theme.textTheme.titleSmall),
-        const SizedBox(height: 8),
+        HelpTitle(
+          text: l10n.pushCheckTitle,
+          help: l10n.pushNotYours,
+          style: theme.textTheme.titleSmall,
+          size: 20,
+          beside: true,
+        ),
+        const SizedBox(height: 4),
         line(
           push.registered,
           push.registered ? l10n.pushPhoneYes : l10n.pushPhoneNo,
@@ -2786,7 +2863,6 @@ class PushCheck extends StatelessWidget {
                 ),
           const Key('push-server'),
         ),
-        Text(l10n.pushNotYours, style: theme.textTheme.bodySmall),
       ],
     );
   }
@@ -2894,17 +2970,12 @@ class _NotificationCheckState extends State<NotificationCheck>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.notifCheckTitle,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            HelpTitle(
+              text: l10n.notifCheckTitle,
+              help: phone == null ? '' : l10n.notifAskedAtOpen,
+              beside: true,
             ),
-            const SizedBox(height: 6),
-            if (phone != null) ...[
-              Text(l10n.notifAskedAtOpen, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 6),
-            ],
+            const SizedBox(height: 4),
             if (phone == null)
               Text(l10n.notifUnavailable)
             else ...[
@@ -2961,9 +3032,13 @@ class _NotificationCheckState extends State<NotificationCheck>
                             : l10n.notifPushOff),
                 ),
               const SizedBox(height: 4),
-              Text(l10n.notifBatteryNote, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 6),
-              where(l10n.notifWhereBattery),
+              HelpTitle(
+                text: l10n.notifBatteryTitle,
+                help: '${l10n.notifBatteryNote}\n\n${l10n.notifWhereBattery}',
+                style: theme.textTheme.titleSmall,
+                size: 20,
+                beside: true,
+              ),
               const SizedBox(height: 10),
               OutlinedButton(
                 key: const Key('notif-open-settings'),

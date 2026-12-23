@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fm_shop/l10n/app_localizations_en.dart';
+import 'package:fm_shop/ui/shell/page_intro.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart' show SearchMemory;
 import 'package:fm_shop/data/print_server.dart';
 import 'package:fm_shop/data/printing/label_printer_prefs.dart';
@@ -11,6 +13,8 @@ import 'package:fm_shop/domain/ratings/rating_parts.dart';
 import 'package:fm_shop/domain/settings/option_set.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/settings/settings_screen.dart';
+
+import 'help_tap.dart';
 
 /// One Settings page, or the menu when [screen] is not given.
 Future<InMemorySettingsStore> pumpSettings(
@@ -115,10 +119,9 @@ void main() {
     await tester.enterText(find.byKey(const Key('card-debit-pct')), '2.5');
     await tester.enterText(find.byKey(const Key('card-credit-pct')), '1.5');
     await tester.pumpAndSettle();
-    expect(
-      find.text('₹10,000 by card: ₹10,250 by debit, ₹10,150 by credit'),
-      findsOneWidget,
-    );
+    expect(find.text('A ₹10,000 bill becomes'), findsOneWidget);
+    expect(find.text('₹10,250'), findsOneWidget);
+    expect(find.text('₹10,150'), findsOneWidget);
     await tester.tap(find.byKey(const Key('card-charge-refund')));
     await tester.pumpAndSettle();
     final save = find.byKey(const Key('card-charge-save'));
@@ -188,7 +191,7 @@ void main() {
       expect(find.byKey(const Key('settings-search-none')), findsOneWidget);
 
       // Cleared: every group is back.
-      await tester.tap(find.byKey(const Key('settings-search-clear')));
+      await tester.tap(find.byKey(const Key('search-clear')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('settings-brands')), findsOneWidget);
       expect(find.byKey(const Key('settings-warranty')), findsOneWidget);
@@ -196,6 +199,9 @@ void main() {
 
     testWidgets('says the lists grow by themselves', (tester) async {
       await pumpSettings(tester);
+      // Behind the (i) after the group's name (owner, 2026-12-23).
+      expect(find.textContaining('is added to the list'), findsNothing);
+      await openHelp(tester, 'Phones & stock lists');
       expect(find.textContaining('is added to the list'), findsOneWidget);
     });
 
@@ -712,22 +718,31 @@ void main() {
       SettingsPage.web,
       SettingsPage.ratingAnswers,
     ]) {
-      testWidgets('${page.name}: a "What is this for?" box, and it fits a '
-          'small phone', (tester) async {
+      testWidgets('${page.name}: a short line and longer words behind the '
+          'question mark, no big box, and it fits a small phone', (
+        tester,
+      ) async {
         await pumpSettings(tester, screen: SettingsPageScreen(page: page));
-        expect(find.text('What is this for?'), findsWidgets);
+        final intro = pageIntroFor(
+          AppLocalizationsEn(),
+          '/admin/settings/${page.name}',
+        );
+        expect(intro, isNotNull);
+        expect(intro!.line.length, lessThan(90));
+        expect(intro.more, isNotEmpty);
+        expect(find.text('What is this for?'), findsNothing);
         tester.view.physicalSize = const Size(320, 6000);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });
     }
 
-    testWidgets('the examples are on the pages they explain', (tester) async {
-      await pumpSettings(
-        tester,
-        screen: const SettingsPageScreen(page: SettingsPage.warranty),
-      );
-      expect(find.textContaining('in warranty until 31 March'), findsOneWidget);
+    test('the examples are kept, behind the question mark', () {
+      final more = pageIntroFor(
+        AppLocalizationsEn(),
+        '/admin/settings/warranty',
+      )!.more;
+      expect(more, contains('in warranty until 31 March'));
     });
   });
 }

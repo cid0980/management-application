@@ -3,6 +3,7 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n.dart';
+import '../screens/settings/settings_help.dart';
 import '../theme/app_theme.dart';
 import '../widgets/input_sheet.dart';
 
@@ -37,6 +38,10 @@ import '../widgets/input_sheet.dart';
   '/owed-to-sellers' => (
     line: l10n.lineOwedToSellers,
     more: l10n.introOwedToSellers,
+  ),
+  _ when location.startsWith('/admin/settings/') => settingsIntroFor(
+    l10n,
+    location,
   ),
   '/admin/staff' => (line: l10n.lineStaff, more: l10n.introStaff),
   '/attendance' => (line: l10n.lineAttendance, more: l10n.introAttendance),

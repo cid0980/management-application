@@ -20,7 +20,7 @@ import '../../../l10n/l10n.dart';
 import '../../printing/pdf_preview.dart';
 import '../../printing/print_sheet.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/info_box.dart';
+
 import '../../widgets/shop_ui.dart';
 
 /// PAPER DESIGNS (Settings > Printing)
@@ -201,12 +201,7 @@ class _PapersSectionState extends State<PapersSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 12),
-        InfoBox(
-          title: l10n.setWhatIsThis,
-          body: l10n.setPapersSubLong,
-          extra: l10n.designThisPhone,
-        ),
-        const SizedBox(height: 16),
+
         Card(
           child: Column(
             children: [
