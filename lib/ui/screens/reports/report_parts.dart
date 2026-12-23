@@ -486,9 +486,11 @@ class _TakingsChartState extends State<TakingsChart> {
                   key: const Key('report-day-bars'),
                   behavior: HitTestBehavior.opaque,
                   onTapDown: (d) => setState(
+                    // Only a day already drawn: a day still to come has
+                    // nothing to say yet.
                     () => _picked = (d.localPosition.dx / slot).floor().clamp(
                       0,
-                      bars.length - 1,
+                      drawn.length - 1,
                     ),
                   ),
                   child: CustomPaint(
@@ -525,6 +527,13 @@ class HowPaidCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final total = split.methods.fold<num>(0, (t, m) => t + m.collected);
+    // The ring is drawn from the money that came in; a method that gave more
+    // back than it took is said under the total, so the ring and the number
+    // in its middle never seem to disagree.
+    final givenBack = split.methods.fold<num>(
+      0,
+      (t, m) => m.collected < 0 ? t - m.collected : t,
+    );
     final anyFinance = split.methods.any((m) => isFinanceMethod(m.method));
     return ReportCard(
       key: const Key('report-how-paid'),
@@ -564,6 +573,13 @@ class HowPaidCard extends StatelessWidget {
                                     l10n.reportCollected,
                                     style: theme.textTheme.bodySmall,
                                   ),
+                                  if (givenBack > 0)
+                                    Text(
+                                      '${l10n.givenBackLabel} '
+                                      '${rupees(givenBack)}',
+                                      key: const Key('report-ring-given-back'),
+                                      style: theme.textTheme.bodySmall,
+                                    ),
                                 ],
                               ),
                             ),

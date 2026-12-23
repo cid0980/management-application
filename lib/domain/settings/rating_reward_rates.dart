@@ -16,9 +16,11 @@ library;
 /// The highest reward for one rating, in rupees.
 const int kMaxRatingReward = 100000;
 
-/// How many saves are kept. The oldest go first; a rating answered before
-/// the oldest kept save earns by that oldest one.
-const int kRatingRewardHistory = 30;
+/// How many saves are kept. The very first save is always kept, because it
+/// is when rewards began: a rating answered before it earns nothing. Past
+/// the limit the oldest saves after it go, and a rating answered in their
+/// time earns by the newest save still kept before it, never 0.
+const int kRatingRewardHistory = 200;
 
 /// One save of the amounts.
 class RatingRewardRates {
@@ -106,6 +108,6 @@ List<RatingRewardRates> withRewardAmounts(
   if (same) return history;
   final out = [...history, RatingRewardRates(from: now, amounts: clean)];
   return out.length > kRatingRewardHistory
-      ? out.sublist(out.length - kRatingRewardHistory)
+      ? [out.first, ...out.sublist(out.length - (kRatingRewardHistory - 1))]
       : out;
 }

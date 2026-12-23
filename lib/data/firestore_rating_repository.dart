@@ -196,37 +196,53 @@ class FirestoreRatingStore extends ChangeNotifier implements RatingRepository {
     required ExpenseRepository expenses,
     required ExpenseActor actor,
   }) async {
-    final ref = payout.id.isEmpty
-        ? scope.ratingRewardPayouts.doc()
-        : scope.ratingRewardPayouts.doc(payout.id);
     final expenseRef = scope.payrollExpenses.doc();
-    final p = RewardPayout(
-      id: ref.id,
-      staffKey: payout.staffKey,
-      staffName: payout.staffName,
-      amount: payout.amount,
-      at: payout.at,
-      method: payout.method,
-      by: payout.by,
-      expenseId: expenseRef.id,
-    );
-    final expense = rewardExpense(p, expenseRef.id);
-    final block = actor.isAdmin
-        ? expenseSaveBlock(expense, actor, isNew: true)
-        : ExpenseBlock.adminOnly;
-    if (block != null) throw RewardNotPaid(block);
+    if (!actor.isAdmin) throw const RewardNotPaid(ExpenseBlock.adminOnly);
+    late RewardPayout p;
     await _online(() async {
       // As the server has it now, not as this phone last saw it: another
       // phone may have paid already.
       final now = await scope.ratingRewardPayouts
-          .where('staffKey', isEqualTo: p.staffKey)
+          .where('staffKey', isEqualTo: payout.staffKey)
           .get(const GetOptions(source: Source.server));
-      checkRewardDue(p, [
+      final paid = [
         for (final d in now.docs) RewardPayout.fromMap(d.id, d.data()),
-      ], earned);
-      // Both or neither. A transaction, so it is refused offline instead of
+      ];
+      checkRewardDue(payout, paid, earned);
+      // The id follows from what was paid before: a second phone paying from
+      // the same point gets the same id and is refused below.
+      final ref = scope.ratingRewardPayouts.doc(
+        payout.id.isNotEmpty
+            ? payout.id
+            : nextRewardPayoutId(payout.staffKey, [for (final x in paid) x.id]),
+      );
+      p = RewardPayout(
+        id: ref.id,
+        staffKey: payout.staffKey,
+        staffName: payout.staffName,
+        amount: payout.amount,
+        at: payout.at,
+        method: payout.method,
+        by: payout.by,
+        expenseId: expenseRef.id,
+      );
+      final expense = rewardExpense(p, expenseRef.id);
+      final block = expenseSaveBlock(expense, actor, isNew: true);
+      if (block != null) throw RewardNotPaid(block);
+      // Both or neither, and only if nobody paid from this same point in
+      // the meantime. A transaction, so it is refused offline instead of
       // waiting on the phone.
       await scope.firestore.runTransaction((tx) async {
+        final taken = await tx.get(ref);
+        if (taken.exists) {
+          // Paid from another phone just now: say what is left, and the
+          // next try (with that payout in the list) gets a new id.
+          var due = earned ?? 0;
+          for (final x in [...paid, RewardPayout.fromMap(ref.id, taken.data() ?? {})]) {
+            if (x.staffKey == payout.staffKey) due -= x.amount;
+          }
+          throw RewardMoreThanDue(due > 0 ? due : 0);
+        }
         tx
           ..set(ref, p.toMap())
           ..set(expenseRef, stampExpense(expense, null, actor).toMap());

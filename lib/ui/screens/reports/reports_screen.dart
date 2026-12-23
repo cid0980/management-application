@@ -409,10 +409,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
         ],
 
         // Charts first (owner's pick B, 2026-12-22).
-        ReportHeadline(report: report, days: dailyTakings(allSales, range)),
+        ReportHeadline(
+          report: report,
+          days: dailyTakings(allSales, range, maxDays: kReportMaxDays),
+        ),
         const SizedBox(height: 14),
         if (profit != null) ProfitCard(profit: profit, today: isToday),
-        TakingsChart(days: dailyTakings(allSales, range)),
+        TakingsChart(
+          days: dailyTakings(allSales, range, maxDays: kReportMaxDays),
+        ),
         CashBookCard(book: book),
         HowPaidCard(split: split),
         ActivityGrid(report: report),

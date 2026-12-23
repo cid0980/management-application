@@ -358,4 +358,30 @@ void main() {
       );
     });
   });
+
+  group('bug review, 23 December', () {
+    test('a long history keeps its first save, so old ratings never drop to 0', () {
+      var history = <RatingRewardRates>[];
+      final start = DateTime.utc(2026, 1, 1);
+      for (var i = 0; i < kRatingRewardHistory + 20; i++) {
+        history = withRewardAmounts(history, [0, 0, 0, 0, 10 + i], start.add(Duration(days: i)));
+      }
+      expect(history.length, kRatingRewardHistory);
+      expect(history.first.from, start);
+      // Answered on day 3, whose save was dropped: earns by the first save
+      // still kept before it, not nothing.
+      expect(rewardAt(history, 5, start.add(const Duration(days: 3, hours: 1))), 10);
+      // Before the very first save: nothing, as always.
+      expect(rewardAt(history, 5, start.subtract(const Duration(days: 1))), 0);
+    });
+
+    test('the next payout id follows what was paid, so two phones paying from the same point clash', () {
+      final a = nextRewardPayoutId('uid:u1', ['x', 'y']);
+      expect(nextRewardPayoutId('uid:u1', ['y', 'x']), a);
+      expect(nextRewardPayoutId('uid:u1', ['x']), isNot(a));
+      expect(nextRewardPayoutId('uid:u2', ['x', 'y']), isNot(a));
+      expect(a, isNot(contains('/')));
+    });
+  });
 }
+

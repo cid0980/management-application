@@ -28,6 +28,12 @@ class DayTakings {
 ///
 /// A range longer than [maxDays] gives its last [maxDays] days: a bar per day
 /// for a year is a smudge, not a chart.
+///
+/// The Reports page asks for [kReportMaxDays], so its line and its headline
+/// cover the same days as the totals beside them (the chart groups them by
+/// week past 45).
+const int kReportMaxDays = 366;
+
 List<DayTakings> dailyTakings(
   Iterable<Sale> sales,
   DateRange range, {

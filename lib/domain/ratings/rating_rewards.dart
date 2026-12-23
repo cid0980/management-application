@@ -213,3 +213,22 @@ PayoutBlock? payoutBlock(num amount, RewardWallet wallet) {
   if (amount > wallet.due) return PayoutBlock.moreThanDue;
   return null;
 }
+
+/// The id of the next payout to [staffKey], made from the payouts already on
+/// the server ([paidIds]). Two phones paying the same person from the same
+/// starting point make the same id, so the second one finds it taken and is
+/// refused instead of paying twice. After an undo the set is different, so
+/// the id is new again.
+String nextRewardPayoutId(String staffKey, Iterable<String> paidIds) {
+  final ids = paidIds.toList()..sort();
+  return 'pay-${_fnv32(staffKey)}-${_fnv32(ids.join('|'))}-${ids.length}';
+}
+
+String _fnv32(String text) {
+  var h = 0x811c9dc5;
+  for (final unit in text.codeUnits) {
+    h ^= unit;
+    h = (h * 0x01000193) & 0xffffffff;
+  }
+  return h.toRadixString(16).padLeft(8, '0');
+}
