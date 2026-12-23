@@ -2,6 +2,8 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../../l10n/value_labels.dart';
 
+import '../../widgets/field_help.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -542,13 +544,16 @@ class _OutcomeDialogState extends State<_OutcomeDialog> {
 
   @override
   Widget build(BuildContext context) => InputSheet(
-    title: Text(context.l10n.whatDidThisBecome),
+    title: HelpTitle(
+      text: context.l10n.whatDidThisBecome,
+      help: context.l10n.wonOutcomeHelp,
+      style: Theme.of(context).textTheme.titleLarge,
+      beside: true,
+    ),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(context.l10n.wonOutcomeHelp),
-        const SizedBox(height: 12),
         TextField(
           textInputAction: TextInputAction.next,
           key: const Key('outcome-ref'),

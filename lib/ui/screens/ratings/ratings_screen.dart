@@ -1,4 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
+
+import '../../widgets/field_help.dart' show HelpTitle;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -499,25 +502,20 @@ class _RewardsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
+
     return KeyedSubtree(
       key: const Key('ratings-rewards'),
       child: LinedCard(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-            child: Text(
-              l10n.ratingRewardsTitle,
-              style: theme.textTheme.titleMedium,
+            child: HelpTitle(
+              text: l10n.ratingRewardsTitle,
+              help: l10n.ratingRewardsCardHint,
+              beside: true,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
-            child: Text(
-              l10n.ratingRewardsCardHint,
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
+          const SizedBox(height: 6),
           if (wallets.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),

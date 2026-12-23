@@ -3390,5 +3390,22 @@
   "discountOwnAmount": "अपनी रकम लिखें",
   "discountRemove": "छूट हटाएँ",
   "finalPriceBelow": "{amount} से कम कीमत लिखें",
-  "profitLeft": "{amount} मुनाफ़ा बचेगा"
+  "profitLeft": "{amount} मुनाफ़ा बचेगा",
+  "lineSetLanguage": "यह दुकान जिस भाषा में काम करती है",
+  "lineSetChecklist": "मरम्मत वापस देने से पहले हर चीज़ पर टिक लगता है",
+  "lineSetRewards": "सेव किया ग्राहक अपने भुगतान पर पॉइंट पाता है",
+  "lineSetCardCharge": "ग्राहक कार्ड से भुगतान करे तो बिल में जुड़ता है",
+  "lineSetRatingRewards": "अच्छी रेटिंग पर स्टाफ़ को पैसे दें",
+  "lineSetReminders": "यह फ़ोन आपको क्या और कब बताए",
+  "lineSetPrinter": "दुकान का हर फ़ोन अपना प्रिंटर चुनता है",
+  "lineSetWeb": "ज़रूरी नहीं। रेटिंग लिंक इसके बिना भी चलते हैं",
+  "lineSetAnswers": "सितारों के बाद ग्राहक इनमें से एक पर टैप कर सकता है",
+  "setBillBecomes": "{bill} का बिल हो जाता है",
+  "setDiscountBecomes": "{bill} का बिल {amount} हो जाता है",
+  "setPointsEarn": "{bill} के बिल पर मिलता है",
+  "setPointsWhere": "ग्राहक के वॉलेट में",
+  "setFiveStarGives": "एक 5 सितारा रेटिंग पर",
+  "notifBatteryTitle": "अलार्म और बैटरी बचत",
+  "onShelfNowCount": "अभी स्टॉक में: {count}",
+  "onShelfHelp": "स्टॉक प्रोडक्ट के पेज से, वजह के साथ बदलता है, इस फ़ॉर्म से नहीं।"
 }

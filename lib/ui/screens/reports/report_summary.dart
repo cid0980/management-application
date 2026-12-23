@@ -1,4 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
+
+import '../../widgets/field_help.dart' show HelpTitle;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -201,7 +204,10 @@ class ReportSummaryCard extends StatelessWidget {
       total: book.moneyIn,
       children: (sheet) => [
         if (methods.isNotEmpty) ...[
-          _Heading(l10n.summaryByHowPaid),
+          _Heading(
+            l10n.summaryByHowPaid,
+            help: anyFinance ? l10n.cashBookFinanceHint : null,
+          ),
           for (final m in methods)
             _Line(
               key: Key('in-method-${m.method}'),
@@ -209,7 +215,7 @@ class ReportSummaryCard extends StatelessWidget {
               label: shopValue(sheet, m.method),
               amount: m.moneyIn,
             ),
-          if (anyFinance) _Small(l10n.cashBookFinanceHint),
+
           const SizedBox(height: 14),
         ],
         if (sources.isNotEmpty) ...[
@@ -273,11 +279,7 @@ class ReportSummaryCard extends StatelessWidget {
             ),
           const SizedBox(height: 14),
         ],
-        _Line(
-          label: l10n.summaryInMinusOut,
-          amount: book.net,
-          bold: true,
-        ),
+        _Line(label: l10n.summaryInMinusOut, amount: book.net, bold: true),
         _How(l10n.summaryMoneyOutHow),
         if (!book.isEmpty) _EntriesButton(book: book),
       ],
@@ -514,20 +516,30 @@ class _SummaryRow extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.text);
+  const _Heading(this.text, {this.help});
 
   final String text;
 
+  /// Longer words, behind an (i) after the heading.
+  final String? help;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Text(
-      text,
-      style: Theme.of(
-        context,
-      ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleSmall
+        ?.copyWith(fontWeight: FontWeight.w700);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: help == null
+          ? Text(text, style: style)
+          : HelpTitle(
+              text: text,
+              help: help!,
+              style: style,
+              size: 20,
+              beside: true,
+            ),
+    );
+  }
 }
 
 class _Small extends StatelessWidget {
@@ -540,9 +552,8 @@ class _Small extends StatelessWidget {
     padding: const EdgeInsets.only(top: 4, bottom: 4),
     child: Text(
       text,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: AppTheme.textSecondary),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: AppTheme.textSecondary),
     ),
   );
 }
@@ -689,10 +700,7 @@ class _How extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(text),
-          if (extra != null) ...[
-            const SizedBox(height: 8),
-            Text(extra!),
-          ],
+          if (extra != null) ...[const SizedBox(height: 8), Text(extra!)],
         ],
       ),
     );
@@ -768,9 +776,8 @@ class _TalkLines extends StatelessWidget {
     final style = theme.textTheme.bodyMedium?.copyWith(height: 1.35);
     final p = profit;
     final lines = <Widget>[];
-    void say(String key, String text) => lines.add(
-      Text(text, key: Key(key), style: style),
-    );
+    void say(String key, String text) =>
+        lines.add(Text(text, key: Key(key), style: style));
     if (p != null) {
       final nothing =
           p.total == 0 &&
@@ -778,7 +785,10 @@ class _TalkLines extends StatelessWidget {
           p.handsetsSold == 0 &&
           p.products.lines == 0;
       if (nothing) {
-        say('talk-profit', today ? l10n.talkNothingToday : l10n.talkNothingRange);
+        say(
+          'talk-profit',
+          today ? l10n.talkNothingToday : l10n.talkNothingRange,
+        );
       } else if (p.total < 0) {
         final loss = rupees(-p.total);
         say(
@@ -821,9 +831,15 @@ class _TalkLines extends StatelessWidget {
         );
       }
     }
-    say('talk-money', l10n.talkMoney(rupees(book.moneyIn), rupees(book.moneyOut)));
+    say(
+      'talk-money',
+      l10n.talkMoney(rupees(book.moneyIn), rupees(book.moneyOut)),
+    );
     if (position.customersOwe.amount > 0) {
-      say('talk-owe', l10n.talkCustomersOwe(rupees(position.customersOwe.amount)));
+      say(
+        'talk-owe',
+        l10n.talkCustomersOwe(rupees(position.customersOwe.amount)),
+      );
     }
     if (position.owedToSellers.amount > 0) {
       say(

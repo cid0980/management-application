@@ -120,7 +120,8 @@ class HelpButton extends StatelessWidget {
       size: 22,
       color: colour ?? AppTheme.textSecondary,
     ),
-    onPressed: () => showHelpSheet(context, title: title, text: text, extra: extra),
+    onPressed: () =>
+        showHelpSheet(context, title: title, text: text, extra: extra),
   );
 }
 
@@ -996,10 +997,7 @@ class MoneyOutCard extends StatelessWidget {
           if (out == 0)
             Text(l10n.reportMoneyOutNone)
           else
-            RankedBars(
-              color: chartOut,
-              rows: moneyOutRows(l10n, book, spent),
-            ),
+            RankedBars(color: chartOut, rows: moneyOutRows(l10n, book, spent)),
           if (owedToSellers > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -1151,7 +1149,7 @@ class ProfitCard extends StatelessWidget {
       key: const Key('report-profit'),
       icon: SolarIconsOutline.graphUp,
       title: today ? l10n.reportProfitToday : l10n.reportProfitTitle,
-      help: l10n.helpProfitCard,
+      help: '${l10n.helpProfitCard}\n\n${l10n.reportProfitNote}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1193,8 +1191,7 @@ class ProfitCard extends StatelessWidget {
             key: const Key('report-profit-expenses'),
             minus: true,
           ),
-          const SizedBox(height: 6),
-          Text(l10n.reportProfitNote, style: theme.textTheme.bodySmall),
+
           if (profit.estimated)
             Padding(
               padding: const EdgeInsets.only(top: 4),

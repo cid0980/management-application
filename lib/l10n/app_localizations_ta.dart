@@ -12171,4 +12171,71 @@ class AppLocalizationsTa extends AppLocalizations {
   String profitLeft(String amount) {
     return '$amount லாபம் மீதம்';
   }
+
+  @override
+  String get lineSetLanguage => 'இந்தக் கடை பயன்படுத்தும் மொழி';
+
+  @override
+  String get lineSetChecklist =>
+      'பழுது பார்த்த போனைத் திருப்பித் தரும் முன் எல்லாவற்றையும் டிக் செய்ய வேண்டும்';
+
+  @override
+  String get lineSetRewards =>
+      'சேமித்த வாடிக்கையாளர் செலுத்தும் பணத்துக்குப் புள்ளிகள் பெறுவார்';
+
+  @override
+  String get lineSetCardCharge =>
+      'வாடிக்கையாளர் கார்டில் செலுத்தும்போது பில்லில் சேரும்';
+
+  @override
+  String get lineSetRatingRewards =>
+      'நல்ல மதிப்பீட்டுக்கு ஊழியருக்குப் பணம் கொடுங்கள்';
+
+  @override
+  String get lineSetReminders => 'இந்த போன் உங்களுக்கு என்ன, எப்போது சொல்லும்';
+
+  @override
+  String get lineSetPrinter =>
+      'கடையின் ஒவ்வொரு போனும் தன் பிரிண்டரைத் தேர்வு செய்யும்';
+
+  @override
+  String get lineSetWeb =>
+      'கட்டாயம் இல்லை. இது இல்லாமலும் மதிப்பீட்டு இணைப்புகள் வேலை செய்யும்';
+
+  @override
+  String get lineSetAnswers =>
+      'நட்சத்திரங்களுக்குப் பிறகு வாடிக்கையாளர் இவற்றில் ஒன்றைத் தொடலாம்';
+
+  @override
+  String setBillBecomes(String bill) {
+    return '$bill பில் ஆகும் தொகை';
+  }
+
+  @override
+  String setDiscountBecomes(String bill, String amount) {
+    return '$bill பில் $amount ஆகும்';
+  }
+
+  @override
+  String setPointsEarn(String bill) {
+    return '$bill பில்லுக்குக் கிடைப்பது';
+  }
+
+  @override
+  String get setPointsWhere => 'வாடிக்கையாளரின் வாலட்டில்';
+
+  @override
+  String get setFiveStarGives => 'ஒரு 5 நட்சத்திர மதிப்பீடு தருவது';
+
+  @override
+  String get notifBatteryTitle => 'அலாரமும் பேட்டரி சேமிப்பும்';
+
+  @override
+  String onShelfNowCount(String count) {
+    return 'இப்போது இருப்பு: $count';
+  }
+
+  @override
+  String get onShelfHelp =>
+      'இருப்பைப் பொருளின் பக்கத்தில் காரணத்துடன் மாற்றலாம், இந்தப் படிவத்தில் அல்ல.';
 }

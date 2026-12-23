@@ -12226,4 +12226,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String profitLeft(String amount) {
     return '$amount profit left';
   }
+
+  @override
+  String get lineSetLanguage => 'The language this shop works in';
+
+  @override
+  String get lineSetChecklist =>
+      'Every item is ticked before a repair is handed back';
+
+  @override
+  String get lineSetRewards => 'A saved customer earns points on what they pay';
+
+  @override
+  String get lineSetCardCharge =>
+      'Added to the bill when a customer pays by card';
+
+  @override
+  String get lineSetRatingRewards => 'Give staff money for good ratings';
+
+  @override
+  String get lineSetReminders => 'What this phone tells you, and when';
+
+  @override
+  String get lineSetPrinter => 'Each phone in the shop chooses its own printer';
+
+  @override
+  String get lineSetWeb => 'Optional. Rating links work without it';
+
+  @override
+  String get lineSetAnswers =>
+      'After the stars, the customer can tap one of these';
+
+  @override
+  String setBillBecomes(String bill) {
+    return 'A $bill bill becomes';
+  }
+
+  @override
+  String setDiscountBecomes(String bill, String amount) {
+    return 'A $bill bill becomes $amount';
+  }
+
+  @override
+  String setPointsEarn(String bill) {
+    return 'A $bill bill earns';
+  }
+
+  @override
+  String get setPointsWhere => 'on the customer\'s wallet';
+
+  @override
+  String get setFiveStarGives => 'One 5 star rating gives';
+
+  @override
+  String get notifBatteryTitle => 'Alarms and battery saving';
+
+  @override
+  String onShelfNowCount(String count) {
+    return 'On the shelf now: $count';
+  }
+
+  @override
+  String get onShelfHelp =>
+      'Stock is changed from the product page, with a reason, never from this form.';
 }

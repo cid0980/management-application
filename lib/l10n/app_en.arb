@@ -13906,5 +13906,26 @@
         "type": "String"
       }
     }
-  }
+  },
+  "lineSetLanguage": "The language this shop works in",
+  "lineSetChecklist": "Every item is ticked before a repair is handed back",
+  "lineSetRewards": "A saved customer earns points on what they pay",
+  "lineSetCardCharge": "Added to the bill when a customer pays by card",
+  "lineSetRatingRewards": "Give staff money for good ratings",
+  "lineSetReminders": "What this phone tells you, and when",
+  "lineSetPrinter": "Each phone in the shop chooses its own printer",
+  "lineSetWeb": "Optional. Rating links work without it",
+  "lineSetAnswers": "After the stars, the customer can tap one of these",
+  "setBillBecomes": "A {bill} bill becomes",
+  "@setBillBecomes": {"placeholders": {"bill": {"type": "String"}}},
+  "setDiscountBecomes": "A {bill} bill becomes {amount}",
+  "@setDiscountBecomes": {"placeholders": {"bill": {"type": "String"}, "amount": {"type": "String"}}},
+  "setPointsEarn": "A {bill} bill earns",
+  "@setPointsEarn": {"placeholders": {"bill": {"type": "String"}}},
+  "setPointsWhere": "on the customer's wallet",
+  "setFiveStarGives": "One 5 star rating gives",
+  "notifBatteryTitle": "Alarms and battery saving",
+  "onShelfNowCount": "On the shelf now: {count}",
+  "@onShelfNowCount": {"placeholders": {"count": {"type": "String"}}},
+  "onShelfHelp": "Stock is changed from the product page, with a reason, never from this form."
 }

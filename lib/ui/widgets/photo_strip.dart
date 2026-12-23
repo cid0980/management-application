@@ -4,6 +4,8 @@ import 'photo_progress.dart';
 import '../../data/firestore_errors.dart';
 import '../../l10n/rule_messages.dart';
 
+import 'field_help.dart' show HelpButton;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -216,15 +218,11 @@ class _PhotoStripState extends State<PhotoStrip> {
                 style: theme.textTheme.titleSmall,
               ),
             ),
+            if (widget.note case final note?)
+              HelpButton(title: title, body: note, size: 20),
           ],
         ),
-        if (widget.note case final note?) ...[
-          const SizedBox(height: 4),
-          Text(
-            note,
-            style: TextStyle(fontSize: 13, color: context.look.inkMuted),
-          ),
-        ],
+
         const SizedBox(height: 10),
         for (var i = 0; i < tiles.length; i += 2) ...[
           if (i > 0) const SizedBox(height: 10),

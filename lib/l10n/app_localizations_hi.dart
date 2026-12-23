@@ -11981,4 +11981,67 @@ class AppLocalizationsHi extends AppLocalizations {
   String profitLeft(String amount) {
     return '$amount मुनाफ़ा बचेगा';
   }
+
+  @override
+  String get lineSetLanguage => 'यह दुकान जिस भाषा में काम करती है';
+
+  @override
+  String get lineSetChecklist =>
+      'मरम्मत वापस देने से पहले हर चीज़ पर टिक लगता है';
+
+  @override
+  String get lineSetRewards => 'सेव किया ग्राहक अपने भुगतान पर पॉइंट पाता है';
+
+  @override
+  String get lineSetCardCharge =>
+      'ग्राहक कार्ड से भुगतान करे तो बिल में जुड़ता है';
+
+  @override
+  String get lineSetRatingRewards => 'अच्छी रेटिंग पर स्टाफ़ को पैसे दें';
+
+  @override
+  String get lineSetReminders => 'यह फ़ोन आपको क्या और कब बताए';
+
+  @override
+  String get lineSetPrinter => 'दुकान का हर फ़ोन अपना प्रिंटर चुनता है';
+
+  @override
+  String get lineSetWeb => 'ज़रूरी नहीं। रेटिंग लिंक इसके बिना भी चलते हैं';
+
+  @override
+  String get lineSetAnswers =>
+      'सितारों के बाद ग्राहक इनमें से एक पर टैप कर सकता है';
+
+  @override
+  String setBillBecomes(String bill) {
+    return '$bill का बिल हो जाता है';
+  }
+
+  @override
+  String setDiscountBecomes(String bill, String amount) {
+    return '$bill का बिल $amount हो जाता है';
+  }
+
+  @override
+  String setPointsEarn(String bill) {
+    return '$bill के बिल पर मिलता है';
+  }
+
+  @override
+  String get setPointsWhere => 'ग्राहक के वॉलेट में';
+
+  @override
+  String get setFiveStarGives => 'एक 5 सितारा रेटिंग पर';
+
+  @override
+  String get notifBatteryTitle => 'अलार्म और बैटरी बचत';
+
+  @override
+  String onShelfNowCount(String count) {
+    return 'अभी स्टॉक में: $count';
+  }
+
+  @override
+  String get onShelfHelp =>
+      'स्टॉक प्रोडक्ट के पेज से, वजह के साथ बदलता है, इस फ़ॉर्म से नहीं।';
 }

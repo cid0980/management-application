@@ -15,6 +15,9 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+
+import '../../widgets/field_help.dart' show HelpTitle;
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -1476,7 +1479,22 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                 }
               },
             ),
-            label(l10n.stkHolds),
+            if (i.holds == CodeHolds.imei)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: HelpTitle(
+                  text: l10n.stkHolds,
+                  help: l10n.stkImeiNote,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  size: 20,
+                  beside: true,
+                ),
+              )
+            else
+              label(l10n.stkHolds),
             _Seg<CodeHolds>(
               keyPrefix: 'stk-holds',
               values: CodeHolds.values,
@@ -1502,17 +1520,6 @@ class _StickerEditorPageState extends State<StickerEditorPage> {
                 onPicked: (v) => _update(i.copyWith(w: v, h: v)),
               ),
             ],
-            if (i.holds == CodeHolds.imei)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  l10n.stkImeiNote,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ),
           ]),
         ];
       case StickerKind.line:

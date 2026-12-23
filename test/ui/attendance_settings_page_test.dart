@@ -6,6 +6,8 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/screens/attendance/attendance_settings.dart';
 import 'package:provider/provider.dart';
 
+import 'help_tap.dart';
+
 Future<InMemoryAttendanceStore> pumpPage(
   WidgetTester tester, {
   AttendanceRules rules = const AttendanceRules(),
@@ -41,8 +43,9 @@ void main() {
   ) async {
     await pumpPage(tester);
     expect(find.text('How attendance and pay work'), findsOneWidget);
-    expect(find.textContaining('tap Punch in'), findsOneWidget);
     expect(find.text('Setup progress'), findsOneWidget);
+    await openHelp(tester, 'How attendance and pay work');
+    expect(find.textContaining('tap Punch in'), findsOneWidget);
   });
 
   testWidgets('each decision is its own numbered card', (tester) async {
@@ -109,7 +112,8 @@ void main() {
 
   testWidgets('the pay choice shows a worked example', (tester) async {
     await pumpPage(tester);
-    await scrollTo(tester, find.textContaining('₹15,000 ÷ 30 = ₹500'));
+    await scrollTo(tester, find.text('How much is one day of salary?'));
+    await openHelp(tester, 'How much is one day of salary?');
     expect(find.textContaining('₹15,000 ÷ 30 = ₹500'), findsOneWidget);
   });
 

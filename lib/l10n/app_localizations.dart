@@ -20492,6 +20492,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} profit left'**
   String profitLeft(String amount);
+
+  /// No description provided for @lineSetLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'The language this shop works in'**
+  String get lineSetLanguage;
+
+  /// No description provided for @lineSetChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Every item is ticked before a repair is handed back'**
+  String get lineSetChecklist;
+
+  /// No description provided for @lineSetRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'A saved customer earns points on what they pay'**
+  String get lineSetRewards;
+
+  /// No description provided for @lineSetCardCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the bill when a customer pays by card'**
+  String get lineSetCardCharge;
+
+  /// No description provided for @lineSetRatingRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Give staff money for good ratings'**
+  String get lineSetRatingRewards;
+
+  /// No description provided for @lineSetReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'What this phone tells you, and when'**
+  String get lineSetReminders;
+
+  /// No description provided for @lineSetPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Each phone in the shop chooses its own printer'**
+  String get lineSetPrinter;
+
+  /// No description provided for @lineSetWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Rating links work without it'**
+  String get lineSetWeb;
+
+  /// No description provided for @lineSetAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'After the stars, the customer can tap one of these'**
+  String get lineSetAnswers;
+
+  /// No description provided for @setBillBecomes.
+  ///
+  /// In en, this message translates to:
+  /// **'A {bill} bill becomes'**
+  String setBillBecomes(String bill);
+
+  /// No description provided for @setDiscountBecomes.
+  ///
+  /// In en, this message translates to:
+  /// **'A {bill} bill becomes {amount}'**
+  String setDiscountBecomes(String bill, String amount);
+
+  /// No description provided for @setPointsEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'A {bill} bill earns'**
+  String setPointsEarn(String bill);
+
+  /// No description provided for @setPointsWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'on the customer\'s wallet'**
+  String get setPointsWhere;
+
+  /// No description provided for @setFiveStarGives.
+  ///
+  /// In en, this message translates to:
+  /// **'One 5 star rating gives'**
+  String get setFiveStarGives;
+
+  /// No description provided for @notifBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms and battery saving'**
+  String get notifBatteryTitle;
+
+  /// No description provided for @onShelfNowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'On the shelf now: {count}'**
+  String onShelfNowCount(String count);
+
+  /// No description provided for @onShelfHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is changed from the product page, with a reason, never from this form.'**
+  String get onShelfHelp;
 }
 
 class _AppLocalizationsDelegate

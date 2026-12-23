@@ -1,4 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
+
+import '../../widgets/field_help.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -110,48 +113,62 @@ class AttendanceSettingsPage extends StatelessWidget {
                 : l10n.attCheckOffStatus,
             statusOk: !r.locationCheck || r.hasShopSpot,
             children: [
-              SwitchListTile(
-                key: const Key('att-location-check'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.attLocationCheck),
-                subtitle: Text(l10n.attLocationHint),
+              HelpSwitchRow(
+                switchKey: const Key('att-location-check'),
+                padding: EdgeInsets.zero,
+                title: l10n.attLocationCheck,
+                help: l10n.attLocationHint,
                 value: r.locationCheck,
                 onChanged: (v) => save(r.copyWith(locationCheck: v)),
               ),
               if (r.locationCheck) ...[
-                const SizedBox(height: 8),
-                FilledButton.icon(
-                  key: const Key('att-set-spot'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    LocationReader reader;
-                    try {
-                      reader = context.read<LocationReader>();
-                    } on ProviderNotFoundException {
-                      reader = const DeviceLocationReader();
-                    }
-                    final fix = await reader.readOnce();
-                    if (!fix.ok) {
-                      messenger.showSnackBar(
-                        SnackBar(content: Text(l10n.attNoFix)),
-                      );
-                      return;
-                    }
-                    save(r.copyWith(shopLat: fix.lat, shopLng: fix.lng));
-                    messenger.showSnackBar(
-                      SnackBar(content: Text(l10n.attSpotSaved)),
-                    );
-                  },
-                  icon: const Icon(SolarIconsOutline.gps),
-                  label: Text(
-                    r.hasShopSpot ? l10n.attSpotSetAgain : l10n.attSpotSet,
-                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        key: const Key('att-set-spot'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          LocationReader reader;
+                          try {
+                            reader = context.read<LocationReader>();
+                          } on ProviderNotFoundException {
+                            reader = const DeviceLocationReader();
+                          }
+                          final fix = await reader.readOnce();
+                          if (!fix.ok) {
+                            messenger.showSnackBar(
+                              SnackBar(content: Text(l10n.attNoFix)),
+                            );
+                            return;
+                          }
+                          save(r.copyWith(shopLat: fix.lat, shopLng: fix.lng));
+                          messenger.showSnackBar(
+                            SnackBar(content: Text(l10n.attSpotSaved)),
+                          );
+                        },
+                        icon: const Icon(SolarIconsOutline.gps),
+                        label: Text(
+                          r.hasShopSpot
+                              ? l10n.attSpotSetAgain
+                              : l10n.attSpotSet,
+                        ),
+                      ),
+                    ),
+                    HelpButton(
+                      title: r.hasShopSpot
+                          ? l10n.attSpotSetAgain
+                          : l10n.attSpotSet,
+                      body: l10n.attSpotHow,
+                      size: 20,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
-                Text(l10n.attSpotHow, style: theme.textTheme.bodySmall),
+
                 if (!r.hasShopSpot)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -267,10 +284,13 @@ class AttendanceSettingsPage extends StatelessWidget {
               ),
               if (r.lateRule == LateRule.perMinute) ...[
                 const SizedBox(height: 6),
-                Text(
-                  l10n.attLateMinuteHelp,
+                HelpTitle(
                   key: const Key('att-late-minute-help'),
-                  style: theme.textTheme.bodySmall,
+                  text: l10n.attLatePerMinute,
+                  help: l10n.attLateMinuteHelp,
+                  style: theme.textTheme.titleSmall,
+                  size: 20,
+                  beside: true,
                 ),
                 _MoneyBox(
                   key: const Key('att-minute-amount'),
@@ -295,8 +315,13 @@ class AttendanceSettingsPage extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 16),
-              Text(l10n.attHalfDayTitle, style: theme.textTheme.titleSmall),
-              Text(l10n.attHalfDayHelp, style: theme.textTheme.bodySmall),
+              HelpTitle(
+                text: l10n.attHalfDayTitle,
+                help: l10n.attHalfDayHelp,
+                style: theme.textTheme.titleSmall,
+                size: 20,
+                beside: true,
+              ),
               const SizedBox(height: 6),
               ChoiceRow<num>(
                 values: const [0, 3, 4, 5, 6],
@@ -337,8 +362,13 @@ class AttendanceSettingsPage extends StatelessWidget {
             title: l10n.attPayCardTitle,
             help: l10n.attPayCardHelp,
             children: [
-              Text(l10n.attPayDaysTitle, style: theme.textTheme.titleSmall),
-              Text(l10n.attPayDaysHint, style: theme.textTheme.bodySmall),
+              HelpTitle(
+                text: l10n.attPayDaysTitle,
+                help: l10n.attPayDaysHint,
+                style: theme.textTheme.titleSmall,
+                size: 20,
+                beside: true,
+              ),
               const SizedBox(height: 6),
               ChoiceRow<PayDays>(
                 values: PayDays.values,
@@ -404,35 +434,17 @@ class _HowItWorks extends StatelessWidget {
                 color: theme.colorScheme.primary,
               ),
               const SizedBox(width: 8),
-              Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+              Expanded(
+                child: HelpTitle(
+                  text: title,
+                  beside: true,
+                  help: [
+                    for (final (i, step) in steps.indexed) '${i + 1}. $step',
+                  ].join('\n\n'),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 10),
-          for (final (i, step) in steps.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 11,
-                    backgroundColor: theme.colorScheme.primary,
-                    child: Text(
-                      '${i + 1}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(step, style: theme.textTheme.bodyMedium),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
     );
@@ -459,6 +471,7 @@ class _Checklist extends StatelessWidget {
     return _Card(
       icon: SolarIconsOutline.checklist,
       title: title,
+      help: note,
       status: '$done / ${items.length}',
       statusOk: done == items.length,
       children: [
@@ -479,8 +492,6 @@ class _Checklist extends StatelessWidget {
               ],
             ),
           ),
-        const SizedBox(height: 4),
-        Text(note, style: theme.textTheme.bodySmall),
       ],
     );
   }
@@ -544,10 +555,18 @@ class _Card extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          number == null ? title : '$number. $title',
-                          style: theme.textTheme.titleMedium,
-                        ),
+                        if (help == null)
+                          Text(
+                            number == null ? title : '$number. $title',
+                            style: theme.textTheme.titleMedium,
+                          )
+                        else
+                          HelpTitle(
+                            text: number == null ? title : '$number. $title',
+                            help: help!,
+                            beside: true,
+                            size: 20,
+                          ),
                         if (status != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 3),
@@ -583,10 +602,7 @@ class _Card extends StatelessWidget {
                   ?trailing,
                 ],
               ),
-              if (help != null) ...[
-                const SizedBox(height: 10),
-                Text(help!, style: theme.textTheme.bodyMedium),
-              ],
+
               if (children.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 ...children,

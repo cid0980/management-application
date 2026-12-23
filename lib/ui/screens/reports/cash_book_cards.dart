@@ -1,4 +1,7 @@
 import 'package:solar_icons/solar_icons.dart';
+
+import '../../widgets/field_help.dart' show HelpTitle;
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -123,7 +126,10 @@ class _CashBookCardState extends State<CashBookCard> {
                 const SizedBox(height: 10),
                 InOutChart(book: book),
                 const SizedBox(height: 16),
-                _SectionTitle(l10n.cashBookByMethod),
+                _SectionTitle(
+                  l10n.cashBookByMethod,
+                  help: anyFinance ? l10n.cashBookFinanceHint : null,
+                ),
                 _Row(
                   cells: [
                     '',
@@ -144,11 +150,7 @@ class _CashBookCardState extends State<CashBookCard> {
                       _signed(m.net),
                     ],
                   ),
-                if (anyFinance)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(l10n.cashBookFinanceHint, style: muted),
-                  ),
+
                 const SizedBox(height: 16),
                 _SectionTitle(l10n.cashBookByDay),
                 _Row(
@@ -217,19 +219,32 @@ class _CashBookCardState extends State<CashBookCard> {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+  const _SectionTitle(this.text, {this.help, this.helpKey});
 
   final String text;
 
+  /// Longer words, behind an (i) after the title.
+  final String? help;
+  final Key? helpKey;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.titleSmall
-          ?.copyWith(fontWeight: FontWeight.w700),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleSmall
+        ?.copyWith(fontWeight: FontWeight.w700);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: help == null
+          ? Text(text, style: style)
+          : HelpTitle(
+              key: helpKey,
+              text: text,
+              help: help!,
+              style: style,
+              size: 20,
+              beside: true,
+            ),
+    );
+  }
 }
 
 class _Tile extends StatelessWidget {
@@ -641,7 +656,11 @@ class NotSettledCard extends StatelessWidget {
           ...held,
           if (p.hasCostsWithoutPayment) ...[
             const Divider(height: 24),
-            _SectionTitle(l10n.costsNoPaymentTitle),
+            _SectionTitle(
+              l10n.costsNoPaymentTitle,
+              help: l10n.costsNoPaymentHelp,
+              helpKey: const Key('cost-help'),
+            ),
             if (p.repairRawMaterial.amount > 0)
               line('cost-raw', l10n.costRepairRaw, p.repairRawMaterial),
             if (p.repairOutsideLabour.amount > 0)
@@ -652,14 +671,6 @@ class NotSettledCard extends StatelessWidget {
               ),
             if (p.phoneCosts.amount > 0)
               line('cost-phones', l10n.costPhoneRepairs, p.phoneCosts),
-            const SizedBox(height: 4),
-            Text(
-              l10n.costsNoPaymentHelp,
-              key: const Key('cost-help'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
-            ),
           ],
         ],
       ),

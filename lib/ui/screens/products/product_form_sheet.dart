@@ -6,6 +6,8 @@ import '../../../domain/products/stock_movement.dart';
 import '../../widgets/plain_notes.dart';
 import '../../widgets/discard_guard.dart';
 
+import '../../widgets/field_help.dart' show HelpTitle;
+
 import 'package:flutter/material.dart';
 
 import '../../widgets/margins.dart';
@@ -516,9 +518,14 @@ class _ProductFormState extends State<ProductForm>
             else
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  context.l10n.onTheShelfNow('${widget.existing!.stockCount}'),
-                  style: Theme.of(context).textTheme.bodySmall,
+                child: HelpTitle(
+                  text: context.l10n.onShelfNowCount(
+                    '${widget.existing!.stockCount}',
+                  ),
+                  help: context.l10n.onShelfHelp,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  size: 20,
+                  beside: true,
                 ),
               ),
           ]),

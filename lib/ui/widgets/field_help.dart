@@ -190,14 +190,14 @@ class _Bubble extends StatelessWidget {
               Icon(
                 SolarIconsOutline.lightbulb,
                 size: 18,
-                color: look.brandMark,
+                color: look.greenWhite ? Colors.white : look.brandMark,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    color: Forest.onForest,
+                  style: TextStyle(
+                    color: look.greenWhite ? Colors.white : Forest.onForest,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -208,8 +208,10 @@ class _Bubble extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             body,
-            style: const TextStyle(
-              color: Forest.onForestMuted,
+            style: TextStyle(
+              color: look.greenWhite
+                  ? const Color(0xD9FFFFFF)
+                  : Forest.onForestMuted,
               fontSize: 13.5,
               height: 1.45,
             ),
@@ -221,7 +223,7 @@ class _Bubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: look.brandPill,
+                color: look.greenWhite ? Colors.white : look.brandPill,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
@@ -302,7 +304,12 @@ class HelpTitle extends StatelessWidget {
     this.icon,
     this.style,
     this.size = 22,
+    this.beside = false,
   });
+
+  /// The (i) right after the words, as in the Settings design (owner,
+  /// 2026-12-23), not at the far end of the row.
+  final bool beside;
 
   final String text;
   final String help;
@@ -321,13 +328,77 @@ class HelpTitle extends StatelessWidget {
           Icon(icon, color: theme.colorScheme.primary),
           const SizedBox(width: 10),
         ],
-        Expanded(
-          child: Text(text, style: style ?? theme.textTheme.titleMedium),
-        ),
-        HelpButton(title: text, body: help, size: size),
+        if (beside)
+          Flexible(
+            child: Text(text, style: style ?? theme.textTheme.titleMedium),
+          )
+        else
+          Expanded(
+            child: Text(text, style: style ?? theme.textTheme.titleMedium),
+          ),
+        if (help.isNotEmpty) HelpButton(title: text, body: help, size: size),
       ],
     );
   }
+}
+
+/// A row with a switch at its end and its (i) right after its name. A tap
+/// anywhere on the row flips the switch; a tap on the (i) only explains.
+class HelpSwitchRow extends StatelessWidget {
+  const HelpSwitchRow({
+    super.key,
+    required this.title,
+    required this.help,
+    required this.value,
+    required this.onChanged,
+    this.switchKey,
+    this.leading,
+    this.padding = const EdgeInsets.fromLTRB(16, 8, 12, 8),
+  });
+
+  final String title;
+  final String help;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final Key? switchKey;
+  final Widget? leading;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    // The switch says it to a screen reader, once.
+    excludeFromSemantics: true,
+    onTap: () => onChanged(!value),
+    child: Padding(
+      padding: padding,
+      child: Row(
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 12)],
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ),
+                if (help.isNotEmpty)
+                  HelpButton(title: title, body: help, size: 20),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          MergeSemantics(
+            child: Semantics(
+              label: title,
+              child: Switch(key: switchKey, value: value, onChanged: onChanged),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// A field with its (i) small, at the right end of its name line instead of

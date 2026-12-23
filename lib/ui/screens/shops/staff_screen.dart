@@ -12,6 +12,8 @@ import '../../../l10n/rule_messages.dart';
 import '../../../domain/common/initials.dart';
 import '../../../data/firestore_errors.dart';
 
+import '../../widgets/field_help.dart' show HelpTitle;
+
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
@@ -460,9 +462,8 @@ class _RolesCard extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     Widget row(IconData icon, String title, String body) => Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.only(top: 4),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 22, color: theme.colorScheme.primary),
           const SizedBox(width: 10),
@@ -470,9 +471,13 @@ class _RolesCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.titleSmall),
-                const SizedBox(height: 2),
-                Text(body, style: theme.textTheme.bodyMedium),
+                HelpTitle(
+                  text: title,
+                  help: body,
+                  style: theme.textTheme.titleSmall,
+                  size: 20,
+                  beside: true,
+                ),
               ],
             ),
           ),
@@ -497,9 +502,10 @@ class _RolesCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  l10n.staffRolesTitle,
-                  style: theme.textTheme.titleMedium,
+                child: HelpTitle(
+                  text: l10n.staffRolesTitle,
+                  help: l10n.staffRolesHowTo,
+                  beside: true,
                 ),
               ),
             ],
@@ -514,8 +520,6 @@ class _RolesCard extends StatelessWidget {
             l10n.roleStaff,
             l10n.staffRoleStaffLong,
           ),
-          const SizedBox(height: 10),
-          Text(l10n.staffRolesHowTo, style: theme.textTheme.bodySmall),
         ],
       ),
     );
