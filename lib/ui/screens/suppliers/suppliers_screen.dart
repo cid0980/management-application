@@ -494,9 +494,20 @@ Future<void> addSupplierPurchase(
   } on ProviderNotFoundException {
     products = null;
   }
-  final draft = await showInputSheet<PurchaseDraft>(
+  // As showInputSheet, but the sheet's own drag is off: it closed nine
+  // boxes with no question. Back and a tap outside ask first when something
+  // was typed (bug review 40).
+  final draft = await showModalBottomSheet<PurchaseDraft>(
     context: context,
-    builder: (_) => PurchaseSheet(supplier: supplier, productName: productName),
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    enableDrag: false,
+    builder: (_) => SafeArea(
+      top: false,
+      child: PurchaseSheet(supplier: supplier, productName: productName),
+    ),
   );
   if (draft == null || !context.mounted) return;
   final received = draft.hasProduct ? draft.stockLabel(products) : '';
@@ -617,22 +628,23 @@ class PurchaseDraft {
   }) {
     final now = DateTime.now();
     final day = boughtAt;
+    // The day picked, at the time it was written down, so purchases on one
+    // day keep the order they were entered in.
+    final at = day == null
+        ? now
+        : DateTime(
+            day.year,
+            day.month,
+            day.day,
+            now.hour,
+            now.minute,
+            now.second,
+          );
     return SupplierPurchase(
       id: id,
       supplier: supplier,
       amount: amount,
-      // The day picked, at the time it was written down, so purchases on
-      // one day keep the order they were entered in.
-      boughtAt: day == null
-          ? now
-          : DateTime(
-              day.year,
-              day.month,
-              day.day,
-              now.hour,
-              now.minute,
-              now.second,
-            ),
+      boughtAt: at,
       invoiceNo: invoiceNo,
       note: note,
       productName: productName ?? this.productName,
@@ -640,10 +652,12 @@ class PurchaseDraft {
       createdAt: now,
       payments: [
         if (paidNow > 0)
+          // Paid when it was bought: dated with the purchase, not today, so
+          // the cash book and Money out put it on that day (bug review 39).
           SupplierPayment(
             amount: paidNow,
             method: method,
-            at: now,
+            at: at,
             byName: byName,
           ),
       ],
@@ -694,6 +708,44 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
     super.dispose();
   }
 
+  /// Something was typed or picked: closing would lose it.
+  bool get _typed =>
+      _supplier.trim() != widget.supplier.trim() ||
+      _product.isNotEmpty ||
+      [
+        _amount,
+        _paid,
+        _invoice,
+        _quantity,
+        _selling,
+        _note,
+      ].any((c) => c.text.trim().isNotEmpty);
+
+  bool _asking = false;
+
+  /// Back or a tap outside: closes at once when nothing was typed, else asks
+  /// the forms' own question first (bug review 40).
+  Future<void> _askToClose() async {
+    final navigator = Navigator.of(context);
+    if (!_typed) {
+      navigator.pop();
+      return;
+    }
+    if (_asking) return;
+    _asking = true;
+    final l10n = context.l10n;
+    final sure = await confirmSheet(
+      context,
+      title: l10n.discardChangesTitle,
+      body: l10n.discardChangesBody,
+      yes: l10n.discardChangesYes,
+      no: l10n.keepEditing,
+      yesKey: const Key('discard-confirm'),
+    );
+    _asking = false;
+    if (sure && mounted) navigator.pop();
+  }
+
   Future<void> _pickDay() async {
     final now = DateTime.now();
     final picked = await pickDateSheet(
@@ -709,7 +761,6 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     List<String> names;
     SettingsRepository? settings;
     try {
@@ -733,6 +784,24 @@ class _PurchaseSheetState extends State<PurchaseSheet> {
       titles.putIfAbsent(p.title, () => p);
     }
     final isNew = _product.isNotEmpty && !titles.containsKey(_product);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _askToClose();
+      },
+      child: _sheet(context, settings, names, showProduct, titles, isNew),
+    );
+  }
+
+  Widget _sheet(
+    BuildContext context,
+    SettingsRepository? settings,
+    List<String> names,
+    bool showProduct,
+    Map<String, Product> titles,
+    bool isNew,
+  ) {
+    final l10n = context.l10n;
     return InputSheet(
       title: Text(l10n.newPurchase),
       content: Column(
