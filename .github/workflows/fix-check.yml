@@ -16,15 +16,13 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
-      - uses: actions/upload-artifact@v4
-        with:
-          name: l10n
-          path: lib/l10n/app_localizations*.dart
+      - name: Generated words
+        run: git diff --stat; git diff -- lib/l10n/*.dart | gzip -9 | base64 -w0 > l10n.b64; echo; echo L10N_START; cat l10n.b64; echo; echo L10N_END
       - name: Analyze
-        run: flutter analyze --no-fatal-infos > analyze.txt 2>&1; cat analyze.txt
+        run: flutter analyze > analyze.txt 2>&1 || true; cat analyze.txt
         continue-on-error: true
       - name: Test
-        run: flutter test --reporter expanded > test.txt 2>&1; tail -400 test.txt
+        run: flutter test --reporter expanded > test.txt 2>&1 || true; tail -3 test.txt; grep -c '\[E\]' test.txt || true; grep -A30 '\[E\]$' test.txt | head -2500
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         with:
