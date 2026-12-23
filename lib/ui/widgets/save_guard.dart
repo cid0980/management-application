@@ -23,17 +23,26 @@ import 'shop_sound.dart';
 /// snackbar would be drawn on the page underneath, where nobody sees it.
 ///
 /// Returns the operation's result, or null when it did not succeed.
+///
+/// [timeout]: how long to wait before saying "not confirmed". Null waits
+/// for the end: for a step that gives up by itself and must never be cut
+/// off while it can still land (completing a bill or a repair), as one cut
+/// off went on out of sight and was then made a second time.
 Future<T?> guardSave<T>(
   BuildContext context,
   Future<T> Function() op, {
-  Duration timeout = const Duration(seconds: 20),
+  Duration? timeout = const Duration(seconds: 20),
 }) async {
   final l10n = context.l10n;
   final lang = Localizations.localeOf(context).languageCode;
   String message;
   try {
     // The screen says "Saving…" while it goes, and takes no second tap.
-    final done = await whileBusy(context, op().timeout(timeout));
+    final work = op();
+    final done = await whileBusy(
+      context,
+      timeout == null ? work : work.timeout(timeout),
+    );
     ShopSound.saved();
     return done;
   } on TimeoutException {

@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/sales/payment_methods.dart' show isFinanceMethod;
+
 /// THE PAYMENT METHOD THIS PHONE USED LAST
 ///
 /// A new bill, and a new repair's advance, start at the method the counter
@@ -28,6 +30,11 @@ class LastPaymentMethod {
   /// collected after it.
   static const repairPay = 'repair-pay';
 
+  /// The finance company picked last on a bill: where Finance starts, so
+  /// a shop that sells on IDFC is not put on Bajaj by itself. Kept apart
+  /// from [sale], which never starts on a finance company.
+  static const _financeCompany = 'finance-company';
+
   static const _remembered = ['Cash', 'UPI', 'Card'];
   static final Map<String, String> _last = {};
   static String _key(String form) => 'last-payment-method.$form';
@@ -38,6 +45,10 @@ class LastPaymentMethod {
       for (final form in [sale, advance, repairPay]) {
         final m = p.getString(_key(form));
         if (m != null && _remembered.contains(m)) _last[form] = m;
+      }
+      final company = p.getString(_key(_financeCompany));
+      if (company != null && isFinanceMethod(company)) {
+        _last[_financeCompany] = company;
       }
     } catch (_) {
       // No store (a test, a broken install): every form starts at Cash.
@@ -55,6 +66,21 @@ class LastPaymentMethod {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(_key(form), method);
+    } catch (_) {
+      // Kept for this session only.
+    }
+  }
+
+  /// The finance company a bill used last on this phone; null when none.
+  static String? company() => _last[_financeCompany];
+
+  /// After a financed bill: [company] is where Finance starts next time.
+  static Future<void> rememberCompany(String company) async {
+    if (!isFinanceMethod(company)) return;
+    _last[_financeCompany] = company;
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setString(_key(_financeCompany), company);
     } catch (_) {
       // Kept for this session only.
     }

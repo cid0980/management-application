@@ -97,6 +97,14 @@ void main() {
     expect(kept.status, SaleStatus.draft);
     expect(kept.pendingCompletion, isFalse);
     expect(kept.notes, contains('Not completed automatically'));
+    // Kept on the bill too, so the list and the bill's page can say it.
+    expect(kept.autoCompleteProblem, contains('already sold'));
+    // Saved again from the form (Complete or Keep as draft), it is cleared.
+    expect(
+      Sale.fromMap('p-2', kept.copyWith(autoCompleteProblem: '').toMap())
+          .autoCompleteProblem,
+      '',
+    );
   });
 
   test('a bill completed when the internet is back gets its wallet points, '

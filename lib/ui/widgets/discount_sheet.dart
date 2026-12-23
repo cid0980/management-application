@@ -16,8 +16,9 @@ import 'input_rules.dart';
 import 'input_sheet.dart';
 import 'shop_ui.dart';
 
-/// How the discount is typed.
-enum _Typed { rupees, percent, finalPrice }
+/// How the discount is typed: in rupees, as a percent of the bill, or as
+/// the price agreed.
+enum DiscountTyped { rupees, percent, finalPrice }
 
 class DiscountSheet extends StatefulWidget {
   const DiscountSheet({
@@ -29,7 +30,20 @@ class DiscountSheet extends StatefulWidget {
     this.amount = 0,
     this.reason = '',
     this.onBack,
+    this.kind = DiscountTyped.rupees,
+    this.typed = 0,
+    this.reportKind = false,
   });
+
+  /// How the discount on now was typed, and the number typed (the percent
+  /// or the price agreed): it opens as it was given.
+  final DiscountTyped kind;
+  final num typed;
+
+  /// Pop how it was typed too: (rupees, reason, [DiscountTyped], number
+  /// typed), so a bill can keep a percent a percent when its lines change.
+  /// Otherwise (rupees, reason).
+  final bool reportKind;
 
   /// Offer "Final price" too: the price agreed at the counter is typed and
   /// the discount worked out (the bill, 2026-12-23).
@@ -58,23 +72,30 @@ class DiscountSheet extends StatefulWidget {
 
 class DiscountSheetState extends State<DiscountSheet> {
   late final _amount = TextEditingController(
-    text: widget.amount > 0 ? formatIndianNumber(widget.amount) : '',
+    text: widget.kind != DiscountTyped.rupees && widget.typed > 0
+        ? formatIndianNumber(widget.typed)
+        : widget.amount > 0
+        ? formatIndianNumber(widget.amount)
+        : '',
   );
   late final _why = TextEditingController(text: widget.reason);
   String? _amountError;
   String? _whyError;
 
   /// Typed in rupees, as a percent of the bill, or as the price agreed.
-  _Typed _kind = _Typed.rupees;
+  late DiscountTyped _kind =
+      widget.kind != DiscountTyped.rupees && widget.typed > 0
+      ? widget.kind
+      : DiscountTyped.rupees;
 
   /// The discount in rupees, whichever way it was typed.
   num get _rupees {
     final typed = asAmount(_amount.text);
     return switch (_kind) {
-      _Typed.rupees => typed,
-      _Typed.percent => (widget.max * typed / 100).roundToDouble(),
+      DiscountTyped.rupees => typed,
+      DiscountTyped.percent => (widget.max * typed / 100).roundToDouble(),
       // An empty box is no answer yet, not a price of nothing.
-      _Typed.finalPrice =>
+      DiscountTyped.finalPrice =>
         _amount.text.trim().isEmpty ? 0 : roundMoney(widget.max - typed),
     };
   }
@@ -101,25 +122,24 @@ class DiscountSheetState extends State<DiscountSheet> {
         children: [
           // In rupees, or as a part of the bill: "10% off" is how it is
           // often said at the counter.
-          ChoiceRow<_Typed>(
+          ChoiceRow<DiscountTyped>(
             key: const Key('bill-discount-kind'),
             values: [
-              _Typed.rupees,
-              _Typed.percent,
-              if (widget.finalPrice) _Typed.finalPrice,
+              DiscountTyped.rupees,
+              DiscountTyped.percent,
+              if (widget.finalPrice) DiscountTyped.finalPrice,
             ],
             selected: _kind,
             labelOf: (k) => switch (k) {
-              _Typed.rupees => l10n.billDiscountRupees,
-              _Typed.percent => l10n.billDiscountPercent,
-              _Typed.finalPrice => l10n.finalPrice,
+              DiscountTyped.rupees => l10n.billDiscountRupees,
+              DiscountTyped.percent => l10n.billDiscountPercent,
+              DiscountTyped.finalPrice => l10n.finalPrice,
             },
             keyOf: (k) => Key('bill-discount-${k.name}'),
             onPicked: (k) => setState(() {
-              // A price is not a discount: the number does not carry over.
-              if (k == _Typed.finalPrice || _kind == _Typed.finalPrice) {
-                _amount.clear();
-              }
+              // The number does not carry over: 500 typed as rupees read as
+              // 500% once switched, and a price is not a discount.
+              if (k != _kind) _amount.clear();
               _kind = k;
               _amountError = null;
             }),
@@ -133,14 +153,14 @@ class DiscountSheetState extends State<DiscountSheet> {
             inputFormatters: moneyInput(),
             decoration: InputDecoration(
               label: FieldLabel(switch (_kind) {
-                _Typed.rupees => l10n.billDiscountAmount,
-                _Typed.percent => l10n.billDiscountPercent,
-                _Typed.finalPrice => l10n.finalPrice,
+                DiscountTyped.rupees => l10n.billDiscountAmount,
+                DiscountTyped.percent => l10n.billDiscountPercent,
+                DiscountTyped.finalPrice => l10n.finalPrice,
               }, required: true),
-              prefixIcon: _kind == _Typed.percent
+              prefixIcon: _kind == DiscountTyped.percent
                   ? null
                   : const Icon(Icons.currency_rupee, size: 20),
-              suffixText: _kind == _Typed.percent ? '%' : null,
+              suffixText: _kind == DiscountTyped.percent ? '%' : null,
               errorText: _amountError,
             ),
             onChanged: (_) => setState(() => _amountError = null),
@@ -207,7 +227,7 @@ class DiscountSheetState extends State<DiscountSheet> {
             final a = _rupees;
             setState(() {
               _amountError = a <= 0
-                  ? (_kind == _Typed.finalPrice
+                  ? (_kind == DiscountTyped.finalPrice
                         ? l10n.finalPriceBelow(rupees(widget.max))
                         : l10n.amountNeeded)
                   : a > widget.max
@@ -218,7 +238,11 @@ class DiscountSheetState extends State<DiscountSheet> {
                   : null;
             });
             if (_amountError != null || _whyError != null) return;
-            Navigator.of(context).pop((a, _why.text.trim()));
+            Navigator.of(context).pop(
+              widget.reportKind
+                  ? (a, _why.text.trim(), _kind, asAmount(_amount.text))
+                  : (a, _why.text.trim()),
+            );
           },
           child: Text(l10n.save),
         ),

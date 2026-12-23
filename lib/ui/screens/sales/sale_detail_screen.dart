@@ -819,6 +819,14 @@ class _SaleHeader extends StatelessWidget {
                   soft: c.waitSoft,
                   icon: SolarIconsOutline.cloudCross,
                 ),
+              if (sale.autoCompleteProblem.isNotEmpty &&
+                  sale.status == SaleStatus.draft)
+                StatusPill(
+                  l10n.billNotFinishedPill,
+                  color: c.stop,
+                  soft: c.stopSoft,
+                  icon: SolarIconsOutline.dangerTriangle,
+                ),
               if (sale.paymentMethod.isNotEmpty)
                 StatusPill(
                   shopValue(context, sale.paymentLabel),
@@ -827,6 +835,21 @@ class _SaleHeader extends StatelessWidget {
                 ),
             ],
           ),
+          // Why it could not finish by itself, in plain words (B-12).
+          if (sale.autoCompleteProblem.isNotEmpty &&
+              sale.status == SaleStatus.draft) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.billNotFinishedWhy(
+                ruleText(context, sale.autoCompleteProblem),
+              ),
+              key: const Key('sale-not-finished-why'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: c.stop,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           SummaryTitle(sale.headline),
           const SizedBox(height: 6),

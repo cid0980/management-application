@@ -369,6 +369,17 @@ class _SaleRow extends StatelessWidget {
                               soft: c.waitSoft,
                               icon: SolarIconsOutline.cloudCross,
                             ),
+                          // It waited for the internet and could not finish
+                          // by itself: somebody has to look (B-12).
+                          if (sale.autoCompleteProblem.isNotEmpty &&
+                              sale.status == SaleStatus.draft)
+                            StatusPill(
+                              l10n.billNotFinishedPill,
+                              key: const Key('sale-not-finished'),
+                              color: c.stop,
+                              soft: c.stopSoft,
+                              icon: SolarIconsOutline.dangerTriangle,
+                            ),
                         ],
                       ),
                       const SizedBox(height: 4),

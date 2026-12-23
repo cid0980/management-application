@@ -271,4 +271,34 @@ void main() {
       expect(const Sale(id: 's').toMap().containsKey('paidBy'), isFalse);
     });
   });
+
+  group('kept on the bill since 23 December', () {
+    test('how the whole-bill discount was given is read back; an old bill '
+        'reads as rupees', () {
+      const sale = Sale(
+        id: 's',
+        billDiscount: 200,
+        billDiscountMode: 'percent',
+        billDiscountValue: 10,
+      );
+      final back = Sale.fromMap('s', sale.toMap());
+      expect(back.billDiscountMode, 'percent');
+      expect(back.billDiscountValue, 10);
+      final old = Sale.fromMap('s', const {'billDiscount': 200});
+      expect(old.billDiscountMode, '');
+      expect(old.billDiscountValue, 0);
+    });
+
+    test('why a waiting bill could not finish by itself is kept, always '
+        'written so a save can clear it', () {
+      const sale = Sale(id: 's', autoCompleteProblem: 'already sold');
+      expect(
+        Sale.fromMap('s', sale.toMap()).autoCompleteProblem,
+        'already sold',
+      );
+      expect(const Sale(id: 's').toMap()['autoCompleteProblem'], '');
+      expect(Sale.fromMap('s', const {}).autoCompleteProblem, '');
+      expect(sale.copyWith(notes: 'x').autoCompleteProblem, 'already sold');
+    });
+  });
 }

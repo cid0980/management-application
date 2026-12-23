@@ -39,6 +39,7 @@ class SaleItem {
     this.imei,
     this.labelNumber,
     this.costPrice = 0,
+    this.ownDiscount,
   });
 
   final String description;
@@ -70,6 +71,14 @@ class SaleItem {
   /// on product lines saved before it was kept (read those as "not known").
   final num costPrice;
 
+  /// The discount typed on this line by hand, kept on a bill with a discount
+  /// group on it: [discount] is the larger of it and the group's percent.
+  /// Kept so a draft reopened with its group taken off gives back exactly
+  /// this, even when the group's percent changed or the group is gone
+  /// (R-41). Null on lines saved before it was kept, and on bills with no
+  /// group (there it is [discount]).
+  final num? ownDiscount;
+
   /// A used handset is one of one. Anything claiming otherwise is a mistake
   /// the line itself can correct.
   int get effectiveQuantity =>
@@ -96,6 +105,8 @@ class SaleItem {
     num? unitPrice,
     int? quantity,
     num? discount,
+    String? imei,
+    int? labelNumber,
   }) => SaleItem(
     description: description ?? this.description,
     unitPrice: unitPrice ?? this.unitPrice,
@@ -103,9 +114,10 @@ class SaleItem {
     discount: discount ?? this.discount,
     source: source,
     recordId: recordId,
-    imei: imei,
-    labelNumber: labelNumber,
+    imei: imei ?? this.imei,
+    labelNumber: labelNumber ?? this.labelNumber,
     costPrice: costPrice,
+    ownDiscount: ownDiscount,
   );
 
   /// The same line with [cost] as its cost price per piece.
@@ -119,6 +131,22 @@ class SaleItem {
     imei: imei,
     labelNumber: labelNumber,
     costPrice: cost,
+    ownDiscount: ownDiscount,
+  );
+
+  /// The same line with [own] as the discount typed on it by hand; null
+  /// keeps none.
+  SaleItem withOwnDiscount(num? own) => SaleItem(
+    description: description,
+    unitPrice: unitPrice,
+    quantity: quantity,
+    discount: discount,
+    source: source,
+    recordId: recordId,
+    imei: imei,
+    labelNumber: labelNumber,
+    costPrice: costPrice,
+    ownDiscount: own,
   );
 
   Map<String, Object?> toMap() => {
@@ -131,6 +159,9 @@ class SaleItem {
     'imei': imei,
     'labelNumber': labelNumber,
     'costPrice': costPrice,
+    // Only when there is one: the lines of a bill with no group stay as
+    // they were written.
+    if (ownDiscount != null) 'ownDiscount': ownDiscount,
   };
 
   static SaleItem fromMap(Map<String, Object?> map) => SaleItem(
@@ -148,6 +179,10 @@ class SaleItem {
     labelNumber: _int(map['labelNumber']),
     // Missing on lines saved before it was kept.
     costPrice: asAmount(map['costPrice']),
+    // Missing on lines saved before it was kept, and with no group.
+    ownDiscount: map['ownDiscount'] == null
+        ? null
+        : asAmount(map['ownDiscount']),
   );
 
   static int? _int(Object? v) {

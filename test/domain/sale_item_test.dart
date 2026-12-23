@@ -148,4 +148,54 @@ void main() {
       expect(back.labelNumber, 26001);
     });
   });
+
+  group('the discount typed by hand on a line (R-41)', () {
+    test('is kept and read back, and copied along with the line', () {
+      const line = SaleItem(
+        description: 'Case',
+        unitPrice: 5000,
+        discount: 500,
+        ownDiscount: 200,
+      );
+      final back = SaleItem.fromMap(line.toMap());
+      expect(back.discount, 500);
+      expect(back.ownDiscount, 200);
+      expect(back.copyWith(unitPrice: 6000).ownDiscount, 200);
+      expect(back.withCostPrice(10).ownDiscount, 200);
+      expect(back.withOwnDiscount(null).ownDiscount, isNull);
+    });
+
+    test('a line saved before it was kept reads as none, and a line '
+        'without one writes none', () {
+      expect(
+        SaleItem.fromMap(const {'description': 'Case', 'unitPrice': 100})
+            .ownDiscount,
+        isNull,
+      );
+      expect(
+        const SaleItem(
+          description: 'Case',
+          unitPrice: 100,
+        ).toMap().containsKey('ownDiscount'),
+        isFalse,
+      );
+    });
+
+    test('a handset line takes the IMEI and label as the phone has them '
+        'now, its price kept', () {
+      const line = SaleItem(
+        description: 'Galaxy A54',
+        unitPrice: 18000,
+        source: LineSource.secondHand,
+        recordId: 'sh-1',
+        imei: '111111111111111',
+        labelNumber: 1,
+      );
+      final now = line.copyWith(imei: '354879104523681', labelNumber: 26001);
+      expect(now.imei, '354879104523681');
+      expect(now.labelNumber, 26001);
+      expect(now.unitPrice, 18000);
+      expect(now.recordId, 'sh-1');
+    });
+  });
 }

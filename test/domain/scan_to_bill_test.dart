@@ -35,8 +35,47 @@ void main() {
     expect((scan('26001') as BillScanHandset).device.id, 'a');
   });
 
-  test('a phone already sold is not put on a bill', () {
-    expect(scan('861234509876543'), isA<BillScanNothing>());
+  test('a phone already sold is not put on a bill, and says why', () {
+    // It is in the shop's books: "nothing has this code" had it entered
+    // again as a new phone.
+    final found = scan('861234509876543');
+    expect(found, isA<BillScanNotSellable>());
+    expect((found as BillScanNotSellable).device.id, 'b');
+  });
+
+  test('a phone on the bench is said to be not ready, by its label too', () {
+    const bench = SecondHandDevice(
+      id: 'c',
+      brand: 'Oppo',
+      model: 'A17',
+      imei: '359876543210987',
+      labelNumber: 26077,
+      status: 'repairing',
+      askingPrice: 7000,
+    );
+    final found = findForBill(
+      '26077',
+      devices: const [bench],
+      products: const [],
+    );
+    expect((found as BillScanNotSellable).device.id, 'c');
+  });
+
+  test('a product with the same label as a sold phone is still found', () {
+    const soldLabel = SecondHandDevice(
+      id: 'd',
+      brand: 'Redmi',
+      model: '12',
+      imei: '861234509870000',
+      labelNumber: 26044,
+      status: 'sold',
+    );
+    final found = findForBill(
+      '26044',
+      devices: const [soldLabel],
+      products: const [cover],
+    );
+    expect((found as BillScanProduct).product.id, 'q');
   });
 
   test('a product by its SKU, any case, or its label', () {
