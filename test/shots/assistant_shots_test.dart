@@ -127,6 +127,19 @@ void main() {
     ),
   ];
 
+  Future<void> shot(WidgetTester tester, String name) async {
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(const Key('shot')),
+    );
+    await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: 2);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('build/shots/$name.png')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(bytes!.buffer.asUint8List());
+    });
+  }
+
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(412, 880);
     tester.view.devicePixelRatio = 1.0;
@@ -189,19 +202,6 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-  }
-
-  Future<void> shot(WidgetTester tester, String name) async {
-    final boundary = tester.renderObject<RenderRepaintBoundary>(
-      find.byKey(const Key('shot')),
-    );
-    await tester.runAsync(() async {
-      final image = await boundary.toImage(pixelRatio: 2);
-      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('build/shots/$name.png')
-        ..createSync(recursive: true)
-        ..writeAsBytesSync(bytes!.buffer.asUint8List());
-    });
   }
 
   testWidgets('the button, the messages, a person', (tester) async {
