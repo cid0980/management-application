@@ -17,6 +17,8 @@ import '../../../domain/products/stock_movement.dart';
 import '../../../domain/settings/shop_settings.dart' show OptionKind;
 import '../../../domain/suppliers/supplier_purchase.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../data/firestore_errors.dart' show kErrGone;
 import '../../../l10n/value_labels.dart';
 import '../../widgets/input_rules.dart';
 import '../../widgets/date_sheet.dart';
@@ -370,22 +372,38 @@ Future<void> paySupplier(BuildContext context, SupplierPurchase p) async {
     builder: (_) => _PaySheet(purchase: p),
   );
   if (picked == null || !context.mounted) return;
-  final done = await guardSave(
-    context,
-    () => repo.pay(
-      p.id,
-      SupplierPayment(
-        amount: picked.$1,
-        method: picked.$2,
-        at: DateTime.now(),
-        byName: who,
-      ),
-    ),
-  );
+  final done = await guardSave(context, () async {
+    try {
+      return await repo.pay(
+        p.id,
+        SupplierPayment(
+          amount: picked.$1,
+          method: picked.$2,
+          at: DateTime.now(),
+          byName: who,
+        ),
+      );
+    } on String catch (refused) {
+      // The store's refusal (paid from another phone meanwhile, say), in
+      // the shop's language (bug review 41).
+      throw supplierRefusalText(l10n, refused);
+    }
+  });
   if (done != null && context.mounted) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.supplierPaymentSaved)));
   }
+}
+
+/// A refusal the supplier store threw in English, in the shop's language.
+/// Anything not known here is passed on as it is (guardSave translates the
+/// app's common messages).
+String supplierRefusalText(AppLocalizations l10n, String english) {
+  if (english == kSupplierPayNoAmount) return l10n.amountNeeded;
+  final more = kSupplierPayTooMuch.firstMatch(english);
+  if (more != null) return l10n.rewardMoreThanDue(more.group(1)!);
+  if (english == 'That purchase is not there any more') return kErrGone;
+  return english;
 }
 
 class _PaySheet extends StatefulWidget {
@@ -459,9 +477,17 @@ class _PaySheetState extends State<_PaySheet> {
           key: const Key('pay-save'),
           onPressed: () {
             final a = asAmount(_amount.text);
-            final problem = supplierPaymentProblem(widget.purchase, a);
-            if (problem != null) {
-              setState(() => _error = problem);
+            // Said in the shop's language, not in English (bug review 41).
+            final refusal = supplierPaymentRefusal(widget.purchase, a);
+            if (refusal != null) {
+              setState(
+                () => _error = switch (refusal) {
+                  SupplierPaymentRefusal.noAmount => l10n.amountNeeded,
+                  SupplierPaymentRefusal.moreThanDue => l10n.rewardMoreThanDue(
+                    rupees(widget.purchase.due),
+                  ),
+                },
+              );
               return;
             }
             Navigator.of(context).pop((a, _method));

@@ -153,13 +153,33 @@ String? supplierPurchaseProblem(SupplierPurchase p) {
   return null;
 }
 
-String? supplierPaymentProblem(SupplierPurchase p, num amount) {
-  if (amount <= 0) return 'The amount has to be more than zero';
-  if (amount > p.due) {
-    return 'That is more than the ₹${formatIndianNumber(p.due)} still owed';
-  }
+/// Why a payment to a supplier cannot be taken, for the screen to say in
+/// the shop's language (bug review 41); null when it can.
+enum SupplierPaymentRefusal { noAmount, moreThanDue }
+
+SupplierPaymentRefusal? supplierPaymentRefusal(
+  SupplierPurchase p,
+  num amount,
+) {
+  if (amount <= 0) return SupplierPaymentRefusal.noAmount;
+  if (amount > p.due) return SupplierPaymentRefusal.moreThanDue;
   return null;
 }
+
+/// The English of [supplierPaymentRefusal], as the stores throw it.
+const kSupplierPayNoAmount = 'The amount has to be more than zero';
+
+String? supplierPaymentProblem(SupplierPurchase p, num amount) =>
+    switch (supplierPaymentRefusal(p, amount)) {
+      null => null,
+      SupplierPaymentRefusal.noAmount => kSupplierPayNoAmount,
+      SupplierPaymentRefusal.moreThanDue =>
+        'That is more than the ₹${formatIndianNumber(p.due)} still owed',
+    };
+
+/// The English line of a payment refused for being more than is owed: the
+/// amount still owed is its first group.
+final kSupplierPayTooMuch = RegExp(r'^That is more than the (.+) still owed$');
 
 /// One supplier, and what the shop has bought from and owes them.
 class SupplierBalance {

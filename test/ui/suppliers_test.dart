@@ -97,6 +97,21 @@ void main() {
     expect(purchase.payments.single.at.day, 20);
   });
 
+  test('a payment refused by the store is said in the shop\'s language '
+      '(bug review 41)', () {
+    final ta = lookupAppLocalizations(const Locale('ta'));
+    final p = _bought('1', 'X', 1000, 400);
+    expect(
+      supplierRefusalText(ta, supplierPaymentProblem(p, 700)!),
+      ta.rewardMoreThanDue('₹600'),
+    );
+    expect(
+      supplierRefusalText(ta, supplierPaymentProblem(p, 0)!),
+      ta.amountNeeded,
+    );
+    expect(supplierPaymentRefusal(p, 600), isNull);
+  });
+
   testWidgets('says nothing is owed when there are no purchases', (t) async {
     await _pump(t);
     expect(find.byKey(const Key('suppliers-none')), findsOneWidget);
