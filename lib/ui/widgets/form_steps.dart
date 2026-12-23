@@ -151,6 +151,9 @@ class FormStepBar extends StatelessWidget {
               button: true,
               child: InkWell(
                 key: Key('step-$i'),
+                // No wave on the steps, only the move (owner, R-37).
+                splashFactory: NoSplash.splashFactory,
+                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
                 borderRadius: BorderRadius.circular(6),
                 onTap: () => onTap(i),
                 child: Padding(

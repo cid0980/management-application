@@ -288,6 +288,8 @@ class _Face extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                     height: 1,
+                    // No Material over it: Flutter's yellow lines (R-38).
+                    decoration: TextDecoration.none,
                   ),
                 ),
               ),
