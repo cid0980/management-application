@@ -52,6 +52,10 @@ void main() {
       expect(d(dead).modelNotSure, isTrue);
       expect(d({...dead, 'cameIn': kIntakeWorks}).left, [PurchaseStep.phone]);
       expect(d(const {}).left, PurchaseStep.values);
+      // No selling price yet is nothing left to do on Money: the phone
+      // waits for an admin to set it (bug review 2026-12-23, #35).
+      expect(d({...dead, 'askingPrice': ''}).left, isEmpty);
+      expect(d({...dead, 'purchasePrice': ''}).left, [PurchaseStep.money]);
     });
   });
 

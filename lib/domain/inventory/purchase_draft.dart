@@ -70,11 +70,9 @@ class PurchaseDraft extends LaptopDraft {
         const ['model', 'ram', 'rom'].any(_unknown) ||
         _missing('imei') && !isUntestable(text('cameIn')))
       PurchaseStep.phone,
-    if (const [
-      'purchasePrice',
-      'askingPrice',
-    ].any((f) => (num.tryParse(text(f)) ?? 0) <= 0))
-      PurchaseStep.money,
+    // The selling price is not needed: the phone waits for an admin to set
+    // one (owner, 2026-12-21; bug review 2026-12-23, #35).
+    if ((num.tryParse(text('purchasePrice')) ?? 0) <= 0) PurchaseStep.money,
     if (switch (draft.values['photos']) {
       final Iterable<Object?> v => v.isEmpty || '${v.first ?? ''}'.isEmpty,
       _ => true,

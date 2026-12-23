@@ -148,5 +148,37 @@ void main() {
         isNull,
       );
     });
+
+    test('a price emptied on purpose stays empty (bug review 2026-12-23, '
+        '#31: it came back on every Back to Money)', () {
+      expect(
+        askingPriceToFill(
+          current: '',
+          lastSuggested: '13500',
+          suggestion: 13500,
+          clearedByHand: true,
+        ),
+        isNull,
+      );
+      expect(
+        askingPriceToFill(
+          current: '',
+          lastSuggested: null,
+          suggestion: 13500,
+          clearedByHand: true,
+        ),
+        isNull,
+      );
+      // Typed again after, it is the person's own price, as before.
+      expect(
+        askingPriceToFill(
+          current: '12000',
+          lastSuggested: null,
+          suggestion: 13500,
+          clearedByHand: true,
+        ),
+        isNull,
+      );
+    });
   });
 }

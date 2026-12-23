@@ -35,12 +35,18 @@ num? suggestedSellingPrice(
 /// earlier suggestion ([lastSuggested]) — a price the person typed is never
 /// written over. A stale suggestion of its own, for a model that has no
 /// history any more (the model was changed), is cleared rather than left in.
+///
+/// [clearedByHand]: the person emptied a price that was in the box. The box
+/// stays empty then: the price waits for an admin, as it may (bug review
+/// 2026-12-23, #31; it came back on every Back to Money).
 String? askingPriceToFill({
   required String current,
   required String? lastSuggested,
   required num? suggestion,
+  bool clearedByHand = false,
 }) {
   final text = current.trim();
+  if (clearedByHand && text.isEmpty) return null;
   final untouched =
       text.isEmpty || (lastSuggested != null && text == lastSuggested);
   if (!untouched) return null;
