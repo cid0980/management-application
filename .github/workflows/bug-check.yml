@@ -1,0 +1,35 @@
+# Temporary: bug review checks. Not for main.
+name: Bug check
+on:
+  push:
+    branches: [bug-check]
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm i -g firebase-tools
+      - run: cd test/rules && npm install
+      - name: Rating page rules
+        run: firebase emulators:exec --only firestore --project fm-shop-rules-test "node test/rules/rate_page.test.mjs firestore.rules"
+        continue-on-error: true
+      - name: Isolation rules
+        run: firebase emulators:exec --only firestore --project fm-shop-rules-test "node test/rules/isolation.test.mjs firestore.rules"
+        continue-on-error: true
+      - name: Attendance rules
+        run: firebase emulators:exec --only firestore --project fm-shop-rules-test "node test/rules/attendance.test.mjs firestore.rules"
+        continue-on-error: true
+      - name: Tacs rules
+        run: firebase emulators:exec --only firestore --project fm-shop-rules-test "node test/rules/tacs.test.mjs firestore.rules"
+        continue-on-error: true
+      - name: Storage rules
+        run: env -u HTTP_PROXY -u HTTPS_PROXY firebase emulators:exec --only firestore,storage --project fm-shop-rules-test "node test/rules/storage.test.mjs firestore.rules storage.rules"
+        continue-on-error: true
