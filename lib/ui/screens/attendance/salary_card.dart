@@ -29,6 +29,7 @@ import '../../widgets/shop_ui.dart';
 import '../../widgets/more_sheet.dart';
 import 'pay_terms_fields.dart';
 import '../../widgets/page_buttons.dart';
+import '../../widgets/save_guard.dart';
 
 /// THE MONTH'S PAY, under a person's month sheet.
 ///
@@ -70,6 +71,26 @@ class SalaryCard extends StatefulWidget {
 class _SalaryCardState extends State<SalaryCard> {
   final _lines = <SalaryLine>[];
   String _linesFor = '';
+
+  /// True while money is being written (an advance, a month paid, either
+  /// taken back): a second tap does nothing, so one tap is one expense
+  /// (bug review 2).
+  bool _busy = false;
+
+  /// The month as worked out at the last build, with the lines shown.
+  SalaryMonth? _live;
+
+  /// [op] once at a time, with a failure said in plain words. True when it
+  /// went through.
+  Future<bool> _write(Future<void> Function() op) async {
+    if (_busy) return false;
+    setState(() => _busy = true);
+    try {
+      return await guardRun(context, op);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   void initState() {
@@ -142,7 +163,7 @@ class _SalaryCardState extends State<SalaryCard> {
               a.at.month == widget.month,
         )
         .toList();
-    final live = rate == null
+    final live = _live = rate == null
         ? null
         : calculateSalary(
             uid: widget.uid,
@@ -385,7 +406,7 @@ class _SalaryCardState extends State<SalaryCard> {
             onTap: () async {
               final messenger = ScaffoldMessenger.of(context);
               final said = l10n.salSaved;
-              await repo.saveMonth(live);
+              if (!await _write(() => repo.saveMonth(live))) return;
               messenger.showSnackBar(SnackBar(content: Text(said)));
             },
           ),
@@ -434,7 +455,7 @@ class _SalaryCardState extends State<SalaryCard> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
               ),
-              onPressed: () => _markPaid(repo, live),
+              onPressed: _busy ? null : () => _markPaid(repo, live),
               icon: const Icon(SolarIconsOutline.checkCircle),
               label: Text(l10n.salMarkPaid),
             ),
@@ -508,6 +529,7 @@ class _SalaryCardState extends State<SalaryCard> {
   }
 
   Future<void> _advance(SalaryRepository repo) async {
+    if (_busy) return;
     final amount = TextEditingController();
     String? err;
     var method = 'Cash';
@@ -565,22 +587,26 @@ class _SalaryCardState extends State<SalaryCard> {
     final inMonth = now.year == widget.year && now.month == widget.month
         ? now
         : DateTime(widget.year, widget.month + 1, 0, 12);
-    await repo.addAdvance(
-      SalaryAdvance(
-        id: '',
-        uid: widget.uid,
-        amount: asAmount(amount.text),
-        at: inMonth,
-        method: method,
-        by: actor.uid,
+    if (!mounted) return;
+    await _write(
+      () => repo.addAdvance(
+        SalaryAdvance(
+          id: '',
+          uid: widget.uid,
+          amount: asAmount(amount.text),
+          at: inMonth,
+          method: method,
+          by: actor.uid,
+        ),
+        name: widget.name,
+        expenses: expenses,
+        actor: actor,
       ),
-      name: widget.name,
-      expenses: expenses,
-      actor: actor,
     );
   }
 
   Future<void> _addLine() async {
+    if (_busy) return;
     final label = TextEditingController();
     final amount = TextEditingController();
     var plus = true;
@@ -643,13 +669,28 @@ class _SalaryCardState extends State<SalaryCard> {
       ),
     );
     if (ok != true) return;
+    if (!mounted) return;
     final v = asAmount(amount.text);
+    final repo = context.read<SalaryRepository>();
+    final messenger = ScaffoldMessenger.of(context);
+    final said = context.l10n.salSaved;
     setState(() => _lines.add(SalaryLine(label.text.trim(), plus ? v : -v)));
+    // Kept at once, as a draft of the month: a bonus or a cut added and the
+    // page left before Save was lost (bug review 47). The month worked out
+    // with the new line is the one the next build makes.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final live = _live;
+      if (!mounted || live == null) return;
+      if (await _write(() => repo.saveMonth(live))) {
+        messenger.showSnackBar(SnackBar(content: Text(said)));
+      }
+    });
   }
 
   /// Closing a month says what it closes, warns when the month is not over,
   /// and never "pays" a month that ends owing: that is carried (A4).
   Future<void> _markPaid(SalaryRepository repo, SalaryMonth month) async {
+    if (_busy) return;
     var method = 'Cash';
     final expenses = context.read<ExpenseRepository>();
     final actor = _actor();
@@ -712,12 +753,15 @@ class _SalaryCardState extends State<SalaryCard> {
       ),
     );
     if (ok != true) return;
-    await repo.markPaid(
-      month,
-      method: method,
-      name: widget.name,
-      expenses: expenses,
-      actor: actor,
+    if (!mounted) return;
+    await _write(
+      () => repo.markPaid(
+        month,
+        method: method,
+        name: widget.name,
+        expenses: expenses,
+        actor: actor,
+      ),
     );
   }
 
@@ -733,8 +777,10 @@ class _SalaryCardState extends State<SalaryCard> {
       yesKey: const Key('salary-reopen-confirm'),
       destructive: false,
     );
-    if (!sure) return;
-    await repo.reopenMonth(month, expenses: expenses, actor: actor);
+    if (!sure || !mounted) return;
+    await _write(
+      () => repo.reopenMonth(month, expenses: expenses, actor: actor),
+    );
   }
 
   Future<void> _removeAdvance(SalaryRepository repo, SalaryAdvance a) async {
@@ -751,8 +797,10 @@ class _SalaryCardState extends State<SalaryCard> {
       no: context.l10n.cancel,
       yesKey: const Key('salary-advance-remove-confirm'),
     );
-    if (!sure) return;
-    await repo.removeAdvance(a, expenses: expenses, actor: actor);
+    if (!sure || !mounted) return;
+    await _write(
+      () => repo.removeAdvance(a, expenses: expenses, actor: actor),
+    );
   }
 
   static String _monthName(int year, int month) =>

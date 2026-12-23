@@ -113,6 +113,15 @@ class _ProductFormState extends State<ProductForm>
   /// The supplier's number was typed and is not one WhatsApp could use.
   String? _phoneError;
 
+  /// True while a save is going: a second tap on Save does nothing, so one
+  /// tap is one product and one opening stock (bug review 2).
+  bool _saving = false;
+
+  /// The new product's id and time, made once. A save tried again (after
+  /// "not confirmed") writes the same record, never a second one.
+  String? _newId;
+  DateTime? _newAt;
+
   String get _draftKey => draftKey('product', id: widget.existing?.id);
 
   /// Every change is written to the draft as it is typed, so closing the
@@ -226,6 +235,16 @@ class _ProductFormState extends State<ProductForm>
   }
 
   Future<void> _save() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await _saveOnce();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _saveOnce() async {
     final product = _asProduct();
     final repo = context.read<ProductRepository>();
     final result = validateProduct(product, existing: repo.products);
@@ -269,10 +288,13 @@ class _ProductFormState extends State<ProductForm>
       context,
       () => repo.save(
         product.id == 'new'
-            ? Product.fromMap('p-${DateTime.now().millisecondsSinceEpoch}', {
-                ...product.toMap(),
-                'createdAt': DateTime.now().toIso8601String(),
-              })
+            ? Product.fromMap(
+                _newId ??= 'p-${DateTime.now().millisecondsSinceEpoch}',
+                {
+                  ...product.toMap(),
+                  'createdAt': (_newAt ??= DateTime.now()).toIso8601String(),
+                },
+              )
             : product,
       ),
     );
@@ -286,8 +308,10 @@ class _ProductFormState extends State<ProductForm>
     final opening = widget.existing == null
         ? int.tryParse(_c['openingStock']!.text.trim()) ?? 0
         : 0;
+    var openingAdded = true;
     if (opening > 0) {
-      await repo.move(
+      openingAdded = await _addOpening(
+        repo,
         stored.id,
         StockMovement(
           kind: StockMoveKind.received,
@@ -319,7 +343,9 @@ class _ProductFormState extends State<ProductForm>
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          widget.existing == null && opening == 0
+          !openingAdded
+              ? context.l10n.openingStockNotAdded(stored.title)
+              : widget.existing == null && opening == 0
               ? context.l10n.savedReceiveStock(stored.title)
               : context.l10n.savedNamed(stored.title),
         ),
@@ -571,11 +597,37 @@ class _ProductFormState extends State<ProductForm>
       bottomNavigationBar: BarSafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: FilledButton(onPressed: _save, child: Text(context.l10n.save)),
+          child: FilledButton(
+            onPressed: _saving ? null : _save,
+            child: Text(context.l10n.save),
+          ),
         ),
       ),
     );
     return guardClose(wholeForm, onClose: _discard);
+  }
+
+  /// The opening count as the first delivery. On a slow line the new
+  /// product may not have reached the server yet when the count is read
+  /// there ([NoSuchProduct]); it is tried again a moment later. Any other
+  /// failure, or a second miss, is said, never thrown: the product itself is
+  /// saved, and Receive on its page adds the count (bug review 2).
+  Future<bool> _addOpening(
+    ProductRepository repo,
+    String id,
+    StockMovement movement,
+  ) async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final result = await repo.move(id, movement);
+        return result.allowed;
+      } on NoSuchProduct {
+        await Future<void>.delayed(const Duration(seconds: 2));
+      } catch (_) {
+        return false;
+      }
+    }
+    return false;
   }
 
   SettingsRepository? get _settingsRepo {

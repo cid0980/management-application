@@ -85,12 +85,20 @@ List<ImportedContact> parseContacts(String text) {
   return found;
 }
 
-/// The contacts not already in [existing], by number.
+/// The contacts not already in [existing], by number: a customer's main
+/// number or their second one. Pass every customer, the hidden ones too: a
+/// hidden customer's number is still theirs, and adding it again made a
+/// second record for one person (bug review 43).
 List<ImportedContact> newContacts(
   Iterable<ImportedContact> found,
   Iterable<Customer> existing,
 ) {
-  final known = {for (final c in existing) normalizePhone(c.phone)};
+  final known = {
+    for (final c in existing) ...[
+      normalizePhone(c.phone),
+      if (c.altPhone.trim().isNotEmpty) normalizePhone(c.altPhone),
+    ],
+  };
   return [
     for (final c in found)
       if (!known.contains(c.phone)) c,

@@ -82,6 +82,36 @@ Future<InMemorySupplierStore> _pump(
 }
 
 void main() {
+  test('paid now is dated with the purchase, not today (bug review 39)', () {
+    final purchase = PurchaseDraft(
+      supplier: 'Raj Traders',
+      amount: 1000,
+      paidNow: 400,
+      method: 'Cash',
+      invoiceNo: 'A1',
+      boughtAt: DateTime(2026, 11, 20),
+    ).toPurchase(id: 'p1');
+    expect(purchase.boughtAt.day, 20);
+    expect(purchase.payments.single.at.year, 2026);
+    expect(purchase.payments.single.at.month, 11);
+    expect(purchase.payments.single.at.day, 20);
+  });
+
+  test('a payment refused by the store is said in the shop\'s language '
+      '(bug review 41)', () {
+    final ta = lookupAppLocalizations(const Locale('ta'));
+    final p = _bought('1', 'X', 1000, 400);
+    expect(
+      supplierRefusalText(ta, supplierPaymentProblem(p, 700)!),
+      ta.rewardMoreThanDue('₹600'),
+    );
+    expect(
+      supplierRefusalText(ta, supplierPaymentProblem(p, 0)!),
+      ta.amountNeeded,
+    );
+    expect(supplierPaymentRefusal(p, 600), isNull);
+  });
+
   testWidgets('says nothing is owed when there are no purchases', (t) async {
     await _pump(t);
     expect(find.byKey(const Key('suppliers-none')), findsOneWidget);
@@ -142,6 +172,36 @@ void main() {
     expect(p.invoiceNo, 'KT-77');
     expect(p.payments.single.method, 'UPI');
     expect(find.byKey(const Key('supplier-Kumar Traders')), findsOneWidget);
+  });
+
+  testWidgets('Back on a new purchase with something typed asks first, and '
+      'closes at once when nothing is (bug review 40)', (t) async {
+    final store = await _pump(t);
+    await t.tap(find.byKey(const Key('suppliers-new')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('purchase-amount')), '2000');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    // Asked, and keeping on keeps what was typed.
+    expect(find.byKey(const Key('discard-confirm')), findsOneWidget);
+    await t.tap(find.text('Keep editing'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('purchase-amount')), findsOneWidget);
+    expect(find.text('2000'), findsOneWidget);
+
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('discard-confirm')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('purchase-amount')), findsNothing);
+    expect(store.purchases, isEmpty);
+
+    // Nothing typed: Back just closes.
+    await t.tap(find.byKey(const Key('suppliers-new')));
+    await t.pumpAndSettle();
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('purchase-amount')), findsNothing);
   });
 
   testWidgets('paying more than was bought now is refused on the sheet', (

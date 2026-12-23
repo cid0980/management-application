@@ -336,5 +336,22 @@ void main() {
     ) async {
       expect(await openFor(tester, '9000000000'), '');
     });
+
+    testWidgets('opened for another number and left untouched: the kept '
+        'draft is not written over (bug review 44)', (tester) async {
+      final drafts = InMemoryDraftStore();
+      await drafts.write(draftKey('customer'), {
+        'phone': '9000000000',
+        'name': 'Yesterday',
+      });
+      await pumpCustomers(
+        tester,
+        const Scaffold(body: CustomerForm(initialPhone: '9876543210')),
+        drafts: drafts,
+      );
+      final kept = await drafts.read(draftKey('customer'));
+      expect(kept?.values['name'], 'Yesterday');
+      expect(kept?.values['phone'], '9000000000');
+    });
   });
 }

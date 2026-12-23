@@ -672,6 +672,17 @@ class SettingsPageScreen extends StatelessWidget {
         onRetry: repo.load,
       );
     }
+    // These pages fill their boxes once, from the settings: opened before
+    // the settings are read, Save wrote the empty boxes over the real ones
+    // and could switch wallet points or card charge off (bug review 53).
+    if (repo.loading &&
+        const {
+          SettingsPage.rewards,
+          SettingsPage.cardCharge,
+          SettingsPage.ratingRewards,
+        }.contains(page)) {
+      return const LoadingWords();
+    }
     final List<Widget> body = switch (page) {
       SettingsPage.shop => [const _ShopDetailsSection()],
       // Its own page (PaperKindsPage, above).
@@ -745,20 +756,36 @@ class _DiscountsSection extends StatelessWidget {
 
   Future<void> _edit(BuildContext context, [String? name]) async {
     final repo = context.read<SettingsRepository>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final lang = Localizations.localeOf(context).languageCode;
     final picked = await showInputSheet<(String, num)>(
       context: context,
       builder: (_) => _DiscountSheet(
         name: name ?? '',
         percent: name == null ? 0 : types[name]!,
+        // Another discount's name is refused on the sheet: saving it used
+        // to replace that discount without a word (bug review 52).
+        taken: {
+          for (final k in types.keys)
+            if (k != name) k.trim().toLowerCase(),
+        },
       ),
     );
     if (picked == null) return;
     final (newName, percent) = picked;
-    await repo.setDiscountTypes({
+    final result = await repo.setDiscountTypes({
       for (final e in types.entries)
         if (e.key != name) e.key: e.value,
       newName: percent,
     });
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result.ok ? l10n.saved : ruleTextIn(lang, result.error!),
+        ),
+      ),
+    );
   }
 
   @override
@@ -835,10 +862,17 @@ class _DiscountsSection extends StatelessWidget {
 }
 
 class _DiscountSheet extends StatefulWidget {
-  const _DiscountSheet({required this.name, required this.percent});
+  const _DiscountSheet({
+    required this.name,
+    required this.percent,
+    this.taken = const {},
+  });
 
   final String name;
   final num percent;
+
+  /// The other discounts' names, trimmed and in small letters.
+  final Set<String> taken;
 
   @override
   State<_DiscountSheet> createState() => _DiscountSheetState();
@@ -915,7 +949,11 @@ class _DiscountSheetState extends State<_DiscountSheet> {
             final name = _name.text.trim();
             final percent = int.tryParse(_percent.text.trim()) ?? 0;
             setState(() {
-              _nameError = name.isEmpty ? l10n.setDiscountNeedName : null;
+              _nameError = name.isEmpty
+                  ? l10n.setDiscountNeedName
+                  : widget.taken.contains(name.toLowerCase())
+                  ? l10n.setDiscountNameTaken(name)
+                  : null;
               _percentError = percent < 1 || percent > 90
                   ? l10n.setDiscountNeedPercent
                   : null;
@@ -1022,12 +1060,20 @@ class _RewardsSectionState extends State<_RewardsSection> {
         FilledButton(
           key: const Key('reward-save'),
           onPressed: () async {
-            await context.read<SettingsRepository>().setRewards(
+            final lang = Localizations.localeOf(context).languageCode;
+            final result = await context.read<SettingsRepository>().setRewards(
               every: every,
               points: points,
               value: value,
             );
-            messenger.showSnackBar(SnackBar(content: Text(l10n.saved)));
+            // "Saved" only when it was (bug review 51).
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(
+                  result.ok ? l10n.saved : ruleTextIn(lang, result.error!),
+                ),
+              ),
+            );
           },
           child: Text(l10n.save),
         ),
@@ -1269,12 +1315,22 @@ class _CardChargeSectionState extends State<_CardChargeSection> {
               setState(() => _error = l10n.setCardChargeTooHigh);
               return;
             }
-            await context.read<SettingsRepository>().setCardCharges(
-              debitPct: debit,
-              creditPct: credit,
-              refundOnCancel: _refund,
+            final lang = Localizations.localeOf(context).languageCode;
+            final result = await context
+                .read<SettingsRepository>()
+                .setCardCharges(
+                  debitPct: debit,
+                  creditPct: credit,
+                  refundOnCancel: _refund,
+                );
+            // "Saved" only when it was (bug review 51).
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(
+                  result.ok ? l10n.saved : ruleTextIn(lang, result.error!),
+                ),
+              ),
             );
-            messenger.showSnackBar(SnackBar(content: Text(l10n.saved)));
           },
           child: Text(l10n.save),
         ),

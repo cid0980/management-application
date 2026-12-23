@@ -57,6 +57,23 @@ END:VCARD
     expect(fresh.map((c) => c.phone), ['9123456780']);
   });
 
+  test('a second number or a hidden customer is on the books too, so neither '
+      'is added again (bug review 43)', () {
+    final found = parseContacts(
+      'Second 9000011111\nHidden 9123456780\nNew one 9988776655',
+    );
+    final fresh = newContacts(found, const [
+      Customer(
+        id: 'c1',
+        name: 'Two numbers',
+        phone: '9876543210',
+        altPhone: '90000 11111',
+      ),
+      Customer(id: 'c2', name: 'Gone', phone: '9123456780', hidden: true),
+    ]);
+    expect(fresh.map((c) => c.phone), ['9988776655']);
+  });
+
   group('a contact file (CSV or VCF)', () {
     test(
       'a Google Contacts CSV: names from the name columns, first mobile',

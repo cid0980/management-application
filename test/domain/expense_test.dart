@@ -141,4 +141,28 @@ void main() {
     ]);
     expect(u.map((x) => x.id), ['2', '3', '4']);
   });
+
+  test('the usual ones leave out salary, advances, staff rewards and wallet '
+      'refunds: their own pages write them (bug review 38)', () {
+    final u = usualExpenses([
+      Expense(
+        id: 'adv',
+        amount: 500,
+        kind: 'Salary',
+        spentAt: DateTime(2026, 11, 24),
+        link: 'salaryAdvance:a1',
+      ),
+      Expense(
+        id: 'rew',
+        amount: 100,
+        kind: 'Staff reward',
+        spentAt: DateTime(2026, 11, 24),
+        link: 'ratingReward:p1',
+      ),
+      e('old-salary', 9000, 'Salary', at: DateTime(2026, 11, 23)),
+      e('refund', 200, 'Wallet refund', at: DateTime(2026, 11, 23)),
+      e('tea', 60, 'Tea & food', at: DateTime(2026, 11, 22)),
+    ]);
+    expect(u.map((x) => x.id), ['tea']);
+  });
 }

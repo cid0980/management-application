@@ -90,6 +90,20 @@ class CustomerPicker extends StatefulWidget {
   State<CustomerPicker> createState() => _CustomerPickerState();
 }
 
+/// A new customer half typed in the picker. Kept with the form's own name
+/// box, which lives as long as the form: a step form drops the picker when
+/// the worker moves to the next step, and the name, number and address typed
+/// for somebody new were lost on the way back (bug review 7).
+class _NewCustomerDraft {
+  _NewCustomerDraft(this.seed);
+  final String seed;
+  String? name;
+  String? phone;
+  String address = '';
+}
+
+final _newDrafts = Expando<_NewCustomerDraft>('newCustomerDraft');
+
 class _CustomerPickerState extends State<CustomerPicker> {
   late final _query = widget.queryController ?? TextEditingController();
 
@@ -99,6 +113,58 @@ class _CustomerPickerState extends State<CustomerPicker> {
   bool _adding = false;
   String _seed = '';
   bool _moreOpen = false;
+
+  _NewCustomerDraft? get _draft => _newDrafts[widget.nameController];
+  set _draft(_NewCustomerDraft? d) => _newDrafts[widget.nameController] = d;
+
+  @override
+  void initState() {
+    super.initState();
+    // Somebody new was being added when the picker was last shown: the
+    // new-customer form comes back with what was typed in it.
+    final draft = _draft;
+    if (draft != null) {
+      _adding = true;
+      _seed = draft.seed;
+    }
+  }
+
+  void _startAdding(String seed) {
+    _draft = _NewCustomerDraft(seed);
+    setState(() {
+      _seed = seed;
+      _adding = true;
+    });
+  }
+
+  void _stopAdding() {
+    _draft = null;
+    if (mounted) setState(() => _adding = false);
+  }
+
+  /// [c] chosen. A hidden customer is shown in the lists again first: their
+  /// number is theirs, so "Add as new" could never take it (bug review 42).
+  Future<void> _choose(CustomerRepository customers, Customer c) async {
+    var who = c;
+    if (c.hidden) {
+      final back = await guardSave(
+        context,
+        () => customers.save(c.copyWith(hidden: false)),
+      );
+      if (back == null || !mounted) return;
+      who = back;
+    }
+    _query.clear();
+    _stopAdding();
+    widget.onPicked(who);
+  }
+
+  /// The customers to search: everyone on the lists, and a hidden one whose
+  /// number is typed in full.
+  static List<Customer> _searchable(CustomerRepository customers, String q) {
+    final hidden = findByPhone(customers.withHidden.where((c) => c.hidden), q);
+    return [...customers.customers, ?hidden];
+  }
 
   @override
   void dispose() {
@@ -156,15 +222,26 @@ class _CustomerPickerState extends State<CustomerPicker> {
       builder: (context, _) {
         if (customers == null) return _plain(context);
         if (_adding) {
+          final draft = _draft;
           return NewCustomerForm(
             keyPrefix: k,
-            name: _looksLikePhone(_seed) ? '' : _seed,
-            phone: _looksLikePhone(_seed) ? _seed : '',
-            onCancel: () => setState(() => _adding = false),
+            name: draft?.name ?? (_looksLikePhone(_seed) ? '' : _seed),
+            phone: draft?.phone ?? (_looksLikePhone(_seed) ? _seed : ''),
+            address: draft?.address ?? '',
+            onChanged: (name, phone, address) {
+              final d = _draft;
+              if (d == null) return;
+              d
+                ..name = name
+                ..phone = phone
+                ..address = address;
+            },
+            onCancel: _stopAdding,
+            onExisting: (c) => _choose(customers, c),
             onSave: (c) async {
               final saved = await guardSave(context, () => customers.save(c));
               if (saved == null || !mounted) return;
-              setState(() => _adding = false);
+              _stopAdding();
               widget.onPicked(saved);
             },
           );
@@ -189,27 +266,29 @@ class _CustomerPickerState extends State<CustomerPicker> {
           textCapitalization: _letters
               ? TextCapitalization.words
               : TextCapitalization.none,
-          search: (q) => suggestCustomers(customers.customers, q, limit: 5),
+          search: (q) =>
+              suggestCustomers(_searchable(customers, q), q, limit: 5),
           titleOf: (c) => c.name.isEmpty ? c.phone : c.name,
-          subtitleOf: (c) => c.name.isEmpty ? null : c.phone,
+          subtitleOf: (c) => c.hidden
+              ? [
+                  if (c.name.isNotEmpty) c.phone,
+                  l10n.recHiddenPill,
+                ].join(' · ')
+              : (c.name.isEmpty ? null : c.phone),
           leadingOf: (c) => const Icon(SolarIconsOutline.user, size: 20),
           optionKey: (c) => Key('customer-${c.id}'),
-          onSelected: (c) {
-            _query.clear();
-            widget.onPicked(c);
-          },
+          onSelected: (c) => _choose(customers, c),
           // The same number is the same person: no second record. A name
           // is not: two people called Asen with two numbers are two
           // customers, so "Add" stays offered for a name already in the
           // book (owner, 2026-12-21). The number box of the new customer
           // still refuses a number that is somebody's already.
-          isExisting: (q) => findByPhone(customers.customers, q) != null,
+          // A hidden customer's number too: it is still theirs, and they
+          // are offered in the list instead (bug review 42).
+          isExisting: (q) => findByPhone(customers.withHidden, q) != null,
           createKey: Key('$k-add-customer'),
           createLabel: l10n.addAsNewCustomer,
-          onCreate: (q) => setState(() {
-            _seed = q;
-            _adding = true;
-          }),
+          onCreate: _startAdding,
           decoration: InputDecoration(
             label: FieldLabel(l10n.customer, required: widget.required),
             hintText: widget.hint ?? l10n.customerSearchHint,
@@ -514,11 +593,23 @@ class NewCustomerForm extends StatefulWidget {
     required this.onCancel,
     required this.onSave,
     this.nameRequired = false,
+    this.address = '',
+    this.onChanged,
+    this.onExisting,
   });
 
   final String keyPrefix;
   final String name;
   final String phone;
+  final String address;
+
+  /// Each change to the name, number or address, for a picker that keeps
+  /// them while its form is on another step.
+  final void Function(String name, String phone, String address)? onChanged;
+
+  /// The number typed is somebody's already (a hidden customer too): the
+  /// form offers to pick them instead of refusing in a dead end.
+  final ValueChanged<Customer>? onExisting;
 
   /// The name is optional, as on the full customer form; a form that needs
   /// one says so here.
@@ -533,15 +624,24 @@ class NewCustomerForm extends StatefulWidget {
 class _NewCustomerFormState extends State<NewCustomerForm> {
   late final _name = TextEditingController(text: widget.name);
   late final _phone = TextEditingController(text: widget.phone);
-  final _address = TextEditingController();
+  late final _address = TextEditingController(text: widget.address);
   final _nameFocus = FocusNode();
   final _phoneFocus = FocusNode();
   Map<String, String> _errors = const {};
   bool _saving = false;
 
+  /// The customer the number typed belongs to, when Save found one.
+  Customer? _known;
+
+  void _changed() =>
+      widget.onChanged?.call(_name.text, _phone.text, _address.text);
+
   @override
   void initState() {
     super.initState();
+    _name.addListener(_changed);
+    _phone.addListener(_changed);
+    _address.addListener(_changed);
     // The cursor goes on where typing left off: a name typed in the search
     // waits for its number, a number for its name.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -586,7 +686,12 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
       ),
     };
     if (errors.isNotEmpty) {
-      setState(() => _errors = errors);
+      setState(() {
+        _errors = errors;
+        _known = widget.onExisting == null
+            ? null
+            : findByPhone(repo?.withHidden ?? const [], customer.phone);
+      });
       return;
     }
     setState(() => _saving = true);
@@ -657,6 +762,20 @@ class _NewCustomerFormState extends State<NewCustomerForm> {
                 ),
               ),
             ),
+            if (_known != null && _errors.containsKey('phone'))
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: Key('$k-new-pick-known'),
+                  icon: const Icon(SolarIconsOutline.userCheckRounded, size: 20),
+                  label: Text(
+                    l10n.pickKnownCustomer(
+                      _known!.name.isEmpty ? _known!.phone : _known!.name,
+                    ),
+                  ),
+                  onPressed: () => widget.onExisting?.call(_known!),
+                ),
+              ),
             const SizedBox(height: 4),
             AddressFields(controller: _address, keyPrefix: '$k-new-address'),
             const SizedBox(height: 12),

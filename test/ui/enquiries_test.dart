@@ -14,6 +14,7 @@ import 'package:fm_shop/data/settings_repository.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
 import 'package:fm_shop/domain/enquiries/enquiry.dart';
 import 'package:fm_shop/ui/screens/enquiries/enquiry_detail_screen.dart';
+import 'package:fm_shop/ui/screens/enquiries/enquiry_form_sheet.dart';
 import 'package:fm_shop/ui/screens/enquiries/enquiry_list_screen.dart';
 
 DateTime get _today => DateTime.now();
@@ -55,6 +56,7 @@ Future<Harness> pumpEnquiries(
   Widget screen, {
   List<Enquiry>? seed,
   bool openAll = true,
+  DraftStore? drafts,
 }) async {
   tester.view.physicalSize = const Size(540, 3200);
   tester.view.devicePixelRatio = 1.0;
@@ -73,7 +75,7 @@ Future<Harness> pumpEnquiries(
         ChangeNotifierProvider<EnquiryRepository>.value(value: enquiries),
         ChangeNotifierProvider<CustomerRepository>.value(value: customers),
         ChangeNotifierProvider<SettingsRepository>.value(value: settings),
-        Provider<DraftStore>.value(value: InMemoryDraftStore()),
+        Provider<DraftStore>.value(value: drafts ?? InMemoryDraftStore()),
       ],
       child: MaterialApp(home: screen),
     ),
@@ -275,6 +277,25 @@ void main() {
         find.text('Not set — this will not come up again on its own'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('opened for a customer and left untouched: a draft kept for '
+        'somebody else is not written over (bug review 44)', (tester) async {
+      final drafts = InMemoryDraftStore();
+      await drafts.write(draftKey('enquiry'), {
+        'customerPhone': '9000000000',
+        'question': 'Asked about a charger',
+      });
+      await pumpEnquiries(
+        tester,
+        const Scaffold(
+          body: EnquiryForm(initialPhone: '9876543210', initialName: 'Ravi'),
+        ),
+        drafts: drafts,
+      );
+      final kept = await drafts.read(draftKey('enquiry'));
+      expect(kept?.values['question'], 'Asked about a charger');
+      expect(kept?.values['customerPhone'], '9000000000');
     });
 
     testWidgets('a draft keeps a follow-up that was cleared (B-24)', (

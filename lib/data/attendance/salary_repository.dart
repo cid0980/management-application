@@ -148,7 +148,9 @@ Future<String> _expense(
 }) async {
   if (amount <= 0) return '';
   final id = expenses.newId();
-  await expenses.save(
+  // A refused expense is said, never carried on from: the advance or month
+  // would otherwise point at an expense that was not saved (bug review 48).
+  final block = await expenses.save(
     Expense(
       id: id,
       amount: amount,
@@ -161,7 +163,35 @@ Future<String> _expense(
     actor,
     viaLink: true,
   );
+  if (block != null) throw _blockText(block);
   return id;
+}
+
+/// A refused expense, as the sentence guardSave shows.
+String _blockText(ExpenseBlock block) =>
+    block == ExpenseBlock.adminOnly ? kErrNotAllowed : kErrGeneric;
+
+/// Takes away the expense [id] through [expenses], said when refused.
+Future<void> _deleteExpense(
+  ExpenseRepository expenses,
+  String id,
+  ExpenseActor actor,
+) async {
+  final block = await expenses.delete(id, actor, viaLink: true);
+  if (block != null) throw _blockText(block);
+}
+
+/// The amounts paying [month] carried into the next month (A4).
+List<SalaryAdvance> _carriedBy(
+  SalaryMonth month,
+  List<SalaryAdvance> advances,
+) {
+  if (month.method != kCarried) return const [];
+  final note = 'Carried from ${_monthLabel(month.year, month.month)}';
+  return [
+    for (final a in advances)
+      if (a.uid == month.uid && a.carried && a.note == note) a,
+  ];
 }
 
 class InMemorySalaryStore extends SalaryRepository {
@@ -247,7 +277,7 @@ class InMemorySalaryStore extends SalaryRepository {
     required ExpenseActor actor,
   }) async {
     if (advance.expenseId.isNotEmpty) {
-      await expenses.delete(advance.expenseId, actor, viaLink: true);
+      await _deleteExpense(expenses, advance.expenseId, actor);
     }
     _advances.removeWhere((a) => a.id == advance.id);
     notifyListeners();
@@ -427,6 +457,48 @@ class FirestoreSalaryStore extends SalaryRepository {
   Future<void> removeInvitePay(String email) =>
       localWrite(_rateCol.doc(invitePayId(email)).delete());
 
+  /// The "Salary" expense of a payment, put in [batch] beside the record it
+  /// belongs to, so the two are saved together or not at all: with only one
+  /// of them refused (attendance switched off, say) the money out and the
+  /// card no longer agreed (bug review 48). The same record the expense
+  /// store writes for a linked expense (payrollExpenses, owner only).
+  String _expenseIn(
+    WriteBatch batch,
+    ExpenseActor actor, {
+    required num amount,
+    required String method,
+    required String note,
+    required String link,
+  }) {
+    if (amount <= 0) return '';
+    if (!actor.isAdmin) throw kErrNotAllowed;
+    final expense = Expense(
+      id: scope.expenses.doc().id,
+      amount: amount,
+      kind: 'Salary',
+      spentAt: DateTime.now(),
+      method: method,
+      note: note,
+      link: link,
+    );
+    final block = expenseSaveBlock(expense, actor, isNew: true);
+    if (block != null) throw _blockText(block);
+    batch.set(
+      scope.payrollExpenses.doc(expense.id),
+      stampExpense(expense, null, actor).toMap(),
+    );
+    return expense.id;
+  }
+
+  /// A payment's own expense, from both collections (an older build used the
+  /// open one; deleting what is not there does nothing, R-30).
+  void _deleteExpenseIn(WriteBatch batch, String id) {
+    if (id.isEmpty) return;
+    batch
+      ..delete(scope.payrollExpenses.doc(id))
+      ..delete(scope.expenses.doc(id));
+  }
+
   @override
   Future<void> addAdvance(
     SalaryAdvance advance, {
@@ -435,17 +507,19 @@ class FirestoreSalaryStore extends SalaryRepository {
     required ExpenseActor actor,
   }) async {
     final ref = _advCol.doc();
+    final batch = scope.firestore.batch();
     final expenseId = advance.carried
         ? ''
-        : await _expense(
-            expenses,
+        : _expenseIn(
+            batch,
             actor,
             amount: advance.amount,
             method: advance.method,
             note: 'Advance: $name',
             link: 'salaryAdvance:${ref.id}',
           );
-    await localWrite(ref.set({...advance.toMap(), 'expenseId': expenseId}));
+    batch.set(ref, {...advance.toMap(), 'expenseId': expenseId});
+    await localWrite(batch.commit());
   }
 
   @override
@@ -454,10 +528,13 @@ class FirestoreSalaryStore extends SalaryRepository {
     required ExpenseRepository expenses,
     required ExpenseActor actor,
   }) async {
-    if (advance.expenseId.isNotEmpty) {
-      await expenses.delete(advance.expenseId, actor, viaLink: true);
-    }
-    await localWrite(_advCol.doc(advance.id).delete());
+    if (!actor.isAdmin) throw kErrNotAllowed;
+    // One write: the advance and its expense go together, or neither does
+    // (bug review 48).
+    final batch = scope.firestore.batch();
+    _deleteExpenseIn(batch, advance.expenseId);
+    batch.delete(_advCol.doc(advance.id));
+    await localWrite(batch.commit());
   }
 
   @override
@@ -466,10 +543,22 @@ class FirestoreSalaryStore extends SalaryRepository {
     required ExpenseRepository expenses,
     required ExpenseActor actor,
   }) async {
-    await _undoPaid(month, expenses, actor, _advances, removeAdvance);
-    await saveMonth(
-      month.copyWith(status: SalaryStatus.draft, method: '', expenseId: ''),
+    if (!actor.isAdmin) throw kErrNotAllowed;
+    // One write: the month's expense (or what it carried) goes and the month
+    // opens again together, or nothing changes (bug review 48).
+    final batch = scope.firestore.batch();
+    _deleteExpenseIn(batch, month.expenseId);
+    for (final a in _carriedBy(month, _advances)) {
+      _deleteExpenseIn(batch, a.expenseId);
+      batch.delete(_advCol.doc(a.id));
+    }
+    batch.set(
+      _monthCol.doc(month.id),
+      month
+          .copyWith(status: SalaryStatus.draft, method: '', expenseId: '')
+          .toMap(),
     );
+    await localWrite(batch.commit());
   }
 
   @override
@@ -483,7 +572,56 @@ class FirestoreSalaryStore extends SalaryRepository {
     required String name,
     required ExpenseRepository expenses,
     required ExpenseActor actor,
-  }) => _markPaid(this, month, method, name, expenses, actor);
+  }) async {
+    final batch = scope.firestore.batch();
+    if (month.net < 0) {
+      // Owed by the person: carried into next month, no money moves (A4).
+      // The carried amount and the closed month in one write.
+      final carried = SalaryAdvance(
+        id: '',
+        uid: month.uid,
+        amount: -month.net,
+        at: _nextMonthStart(month.year, month.month),
+        method: kCarried,
+        note: 'Carried from ${_monthLabel(month.year, month.month)}',
+        by: actor.uid,
+      );
+      batch
+        ..set(_advCol.doc(), {...carried.toMap(), 'expenseId': ''})
+        ..set(
+          _monthCol.doc(month.id),
+          month
+              .copyWith(
+                status: SalaryStatus.paid,
+                paidAt: DateTime.now(),
+                method: kCarried,
+                expenseId: '',
+              )
+              .toMap(),
+        );
+    } else {
+      final expenseId = _expenseIn(
+        batch,
+        actor,
+        amount: month.net,
+        method: method,
+        note: 'Salary: $name, ${_monthLabel(month.year, month.month)}',
+        link: 'salaryMonth:${month.id}',
+      );
+      batch.set(
+        _monthCol.doc(month.id),
+        month
+            .copyWith(
+              status: SalaryStatus.paid,
+              paidAt: DateTime.now(),
+              method: method,
+              expenseId: expenseId,
+            )
+            .toMap(),
+      );
+    }
+    await localWrite(batch.commit());
+  }
 
   @override
   void dispose() {
@@ -563,14 +701,9 @@ Future<void> _undoPaid(
   removeAdvance,
 ) async {
   if (month.expenseId.isNotEmpty) {
-    await expenses.delete(month.expenseId, actor, viaLink: true);
+    await _deleteExpense(expenses, month.expenseId, actor);
   }
-  if (month.method == kCarried) {
-    final note = 'Carried from ${_monthLabel(month.year, month.month)}';
-    for (final a in [...advances]) {
-      if (a.uid == month.uid && a.carried && a.note == note) {
-        await removeAdvance(a, expenses: expenses, actor: actor);
-      }
-    }
+  for (final a in _carriedBy(month, [...advances])) {
+    await removeAdvance(a, expenses: expenses, actor: actor);
   }
 }

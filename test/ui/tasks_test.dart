@@ -197,6 +197,26 @@ void main() {
     expect(find.text('Sweep the front'), findsOneWidget);
   });
 
+  testWidgets('a new task starts with the person signed in and offers no '
+      '"Unassigned" (bug review 45)', (
+    tester,
+  ) async {
+    final store = await pumpTasks(
+      tester,
+      role: Role.admin,
+      manage: true,
+      seed: const [],
+      shops: _Shop(),
+    );
+    await tester.tap(find.text('Add task'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('task-assign-')), findsNothing);
+    await tester.enterText(find.byKey(const Key('task-title')), 'Dust');
+    await tester.tap(find.byKey(const Key('task-save')));
+    await tester.pumpAndSettle();
+    expect(store.tasks.single.assignedTo, 'local-admin');
+  });
+
   testWidgets('a one-time task past its day is marked Late', (tester) async {
     await pumpTasks(
       tester,
