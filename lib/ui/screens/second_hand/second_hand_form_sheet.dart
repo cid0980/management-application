@@ -88,6 +88,7 @@ import '../service/laptop_check.dart';
 import '../../../app/checkup_watch.dart';
 import '../../../domain/checkup/checkup.dart';
 import '../../../domain/inventory/purchase_draft.dart';
+import '../../../domain/inventory/same_seller.dart';
 import '../../../domain/service/intake_condition.dart';
 import '../../widgets/kept_drafts.dart' show confirmThrowDraft;
 import '../../../domain/service/service_order.dart';
@@ -163,6 +164,7 @@ Future<SecondHandDevice?> openPurchaseSheet(
     SecondHandDevice? seller, {
     String? resume,
     ServiceOrder? job,
+    bool sameVisit = false,
   }) => showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
@@ -200,6 +202,7 @@ Future<SecondHandDevice?> openPurchaseSheet(
             atPrice: atPrice && existing != null,
             prefill: seller == null && resume == null ? prefill : null,
             sameSellerAs: seller,
+            sameVisit: sameVisit,
             fromRepair: job,
             repairNote: repairNote,
             draft: resume,
@@ -222,7 +225,8 @@ Future<SecondHandDevice?> openPurchaseSheet(
   SecondHandDevice? last;
   while (result is AnotherPurchase && context.mounted) {
     last = result.saved;
-    result = await open(result.saved);
+    // The seller is still at the counter: this visit's signature comes too.
+    result = await open(result.saved, sameVisit: true);
   }
   if (result is SecondHandDevice) last = result;
   if (existing == null) {
@@ -249,11 +253,7 @@ Future<SecondHandDevice?> openPurchaseSheet(
     await offerThankYou(
       context,
       phone: bought.sellerPhone,
-      message: context.l10n.thankYouPurchase(
-        shop,
-        bought.title,
-        rupees(bought.paidToSeller),
-      ),
+      message: thankYouPurchaseText(context.l10n, shop: shop, phone: bought),
       extraAction: validateDeclaration(bought).isValid
           ? OutlinedButton.icon(
               key: const Key('purchase-print-declaration'),
@@ -265,6 +265,30 @@ Future<SecondHandDevice?> openPurchaseSheet(
     );
   }
   return last;
+}
+
+/// The WhatsApp thank-you to the seller: what they were paid, and what the
+/// shop still owes them. Nothing paid yet is said as what will be paid, not
+/// "Paid to you: ₹0" (bug review 2026-12-23, #37).
+String thankYouPurchaseText(
+  AppLocalizations l10n, {
+  required String shop,
+  required SecondHandDevice phone,
+}) {
+  final paid = phone.paidToSeller;
+  final owed = phone.owedToSeller;
+  if (owed <= 0) {
+    return l10n.thankYouPurchase(shop, phone.title, rupees(paid));
+  }
+  if (paid <= 0) {
+    return l10n.thankYouPurchaseOwed(shop, phone.title, rupees(owed));
+  }
+  return l10n.thankYouPurchasePart(
+    shop,
+    phone.title,
+    rupees(paid),
+    rupees(owed),
+  );
 }
 
 /// Goes up when a purchase form closes: the drafts line on Mobiles reads
@@ -302,6 +326,7 @@ class PurchaseForm extends StatefulWidget {
     this.existing,
     this.prefill,
     this.sameSellerAs,
+    this.sameVisit = false,
     this.fromRepair,
     this.repairNote = '',
     this.draft,
@@ -333,6 +358,12 @@ class PurchaseForm extends StatefulWidget {
   /// (name, numbers, ID, ID photos, signature) and the form opens on the
   /// phone step.
   final SecondHandDevice? sameSellerAs;
+
+  /// [sameSellerAs] was saved just now with "Save & buy another": the seller
+  /// is still here, so this visit's signature, agreement, "ID checked" tick
+  /// and date come too. From the phone's page on a later day they do not:
+  /// the seller signs again for the new phone (same_seller.dart).
+  final bool sameVisit;
 
   /// From a scan of the phone's barcode. Prefills and stays editable — the
   /// device table is incomplete and can be wrong about a refurbished handset.
@@ -751,6 +782,29 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// person typed is never written over.
   String? _suggestedAsking;
 
+  /// The worker emptied a selling price that was in the box (the form's
+  /// suggestion or their own): Back to Money does not put one in again
+  /// (bug review 2026-12-23, #31). Kept with the draft.
+  bool _askingCleared = false;
+
+  /// The selling price box has held a price since it was last emptied.
+  bool _askingHad = false;
+
+  /// The form is writing the box itself: not the worker emptying it.
+  bool _fillingAsking = false;
+
+  void _watchAsking() {
+    if (_fillingAsking) return;
+    final text = _c['askingPrice']!.text.trim();
+    if (text.isNotEmpty) {
+      _askingHad = true;
+      _askingCleared = false;
+    } else if (_askingHad) {
+      _askingHad = false;
+      _askingCleared = true;
+    }
+  }
+
   /// A new purchase reaching the Money step with no selling price: the
   /// average this brand and model sold for before (the price history line's
   /// figure), as a starting point. The box stays required.
@@ -762,6 +816,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     final fill = askingPriceToFill(
       current: box.text,
       lastSuggested: _suggestedAsking,
+      clearedByHand: _askingCleared,
       suggestion: suggestedSellingPrice(
         context.read<SecondHandRepository>().devices,
         brand: _c['brand']!.text,
@@ -769,7 +824,15 @@ class _PurchaseFormState extends State<PurchaseForm>
       ),
     );
     if (fill == null) return;
-    box.text = fill;
+    _fillingAsking = true;
+    try {
+      box.text = fill;
+    } finally {
+      _fillingAsking = false;
+    }
+    // A suggestion is in the box (emptying it later is the worker's doing);
+    // emptied by the form (a stale one), nothing the worker did.
+    _askingHad = fill.isNotEmpty;
     _suggestedAsking = fill.isEmpty ? null : fill;
   }
 
@@ -786,8 +849,13 @@ class _PurchaseFormState extends State<PurchaseForm>
     setState(() => _tried.add(_step));
     if (problems.isNotEmpty) {
       _goTo(_step, problems: problems);
-      // To the first box on this step that needs something.
-      unawaited(jumpToFirstError(context, problems.expand(_errorKeys)));
+      // To the first box on this step that needs something. A seller card
+      // hiding the problem opens first, so Next is never silent.
+      unawaited(() async {
+        await _openSellerProblem(problems);
+        if (!mounted) return;
+        await jumpToFirstError(context, problems.expand(_errorKeys));
+      }());
       return;
     }
     _goTo(_step + 1);
@@ -823,6 +891,8 @@ class _PurchaseFormState extends State<PurchaseForm>
     'sellerName' || 'sellerPhone' => [
       const Key('purchase-sellerSearch'),
       Key('purchase-$rule'),
+      // Or the card, which then says what is wrong.
+      const Key('seller-card'),
     ],
     'purchasedAt' => [const Key('purchase-date')],
     'photos' => [const Key('photo-front')],
@@ -836,7 +906,11 @@ class _PurchaseFormState extends State<PurchaseForm>
     super.initState();
     final e = widget.existing;
     for (final field in _fields) {
-      _c[field] = TextEditingController()..addListener(_recompute);
+      final box = TextEditingController();
+      // Before _recompute, so the draft it writes knows the price was
+      // emptied by hand.
+      if (field == 'askingPrice') box.addListener(_watchAsking);
+      _c[field] = box..addListener(_recompute);
     }
     if (e != null) {
       _c['brand']!.text = e.brand;
@@ -924,11 +998,19 @@ class _PurchaseFormState extends State<PurchaseForm>
         _fill(_idCards, seller.idCardPhotos);
         _extraIds.addAll(seller.extraIds);
         _sellerPhoto = seller.sellerPhoto;
-        _signature = seller.sellerSignature;
-        _idVerified = seller.sellerIdVerified;
-        _agreedAt = seller.agreementAcceptedAt;
         _sellerCustomerId = seller.sellerCustomerId;
-        _purchasedAt = seller.purchasedAt ?? _purchasedAt;
+        // What belongs to the visit comes only on the same visit. A later
+        // one is bought today, and the seller signs and is checked again.
+        if (sameSellerVisit(
+          seller,
+          justBought: widget.sameVisit,
+          now: DateTime.now(),
+        )) {
+          _signature = seller.sellerSignature;
+          _idVerified = seller.sellerIdVerified;
+          _agreedAt = seller.agreementAcceptedAt;
+          _purchasedAt = seller.purchasedAt ?? _purchasedAt;
+        }
         // The seller is done: straight to the phone.
         _step = _kPhone;
       }
@@ -1063,6 +1145,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       final grade = '${draft.values['gradeOverride'] ?? ''}';
       _gradeOverride = grade.isEmpty ? null : grade;
       _payMethod = '${draft.values['payMethod'] ?? _payMethod}';
+      _askingCleared = draft.values['askingCleared'] == true;
       _cameIn = '${draft.values['cameIn'] ?? ''}';
       final unsure = draft.values['notSure'];
       if (unsure is Iterable) {
@@ -1102,14 +1185,29 @@ class _PurchaseFormState extends State<PurchaseForm>
       }
       final face = draft.values['sellerPhoto'];
       if (face is String) _sellerPhoto = face;
+      // The draft says who the seller is, an emptied one too: after
+      // "Change" on a phone bought from a repair, the repair's customer
+      // (put in again by _applyRepair) must not come back linked to the
+      // name typed in their place (bug review 2026-12-23, #33).
       final customer = draft.values['sellerCustomerId'];
-      if (customer is String && customer.isNotEmpty) {
-        _sellerCustomerId = customer;
+      if (customer is String) {
+        final kept = customer.isEmpty ? null : customer;
+        if (kept != _sellerCustomerId) {
+          // What came with the customer put in before the draft was read.
+          _idFromRecord = null;
+          _detailsFromRecord = null;
+          _idFromEarlier = null;
+          _idFromCustomer = false;
+        }
+        _sellerCustomerId = kept;
       }
       final date = DateTime.tryParse('${draft.values['purchasedAt'] ?? ''}');
       if (date != null) _purchasedAt = date;
+      // An emptied signature stays empty: "Change" took the last seller's.
       final signature = draft.values['sellerSignature'];
-      if (signature is String && signature.isNotEmpty) _signature = signature;
+      if (signature is String) {
+        _signature = signature.isEmpty ? null : signature;
+      }
       _idVerified = draft.values['sellerIdVerified'] == true;
       _scannedIdText = '${draft.values['scannedIdText'] ?? ''}';
       _agreedAt = DateTime.tryParse(
@@ -1120,7 +1218,9 @@ class _PurchaseFormState extends State<PurchaseForm>
   }
 
   void _saveDraft() {
-    if (!_draftLoaded || _finished) return;
+    // An edit keeps no draft: nothing ever reads one back, and it was
+    // written on every key press (bug review 2026-12-23, #37).
+    if (!_draftLoaded || _finished || widget.existing != null) return;
     final store = context.read<DraftStore>();
     final values = _draftValues();
     // A form only looked at leaves nothing behind, scanned or not.
@@ -1151,6 +1251,7 @@ class _PurchaseFormState extends State<PurchaseForm>
     'repairs': [for (final c in _repairs) c.toMap()],
     'gradeOverride': _gradeOverride ?? '',
     'payMethod': _payMethod,
+    'askingCleared': _askingCleared,
     'cameIn': _cameIn,
     'notSure': _notSure.toList(),
     'laptop': _laptop.name,
@@ -1351,15 +1452,26 @@ class _PurchaseFormState extends State<PurchaseForm>
             'paidNow': 'Say how much was paid each way',
           }, checked.warnings)
         : checked;
+    // An edit: the price cannot go below what the seller was already handed
+    // (their payments stay as they are), or the shop would be owed money by
+    // the seller with nothing to say so (bug review 2026-12-23, #34). A
+    // record from before payments were kept was paid its price, whatever
+    // the price becomes, so it is never caught by this.
+    final priceCheck = widget.existing != null && priceBelowPaid(device)
+        ? ValidationResult({
+            ...paidCheck.errors,
+            'purchasePrice': _kPriceBelowPaid,
+          }, paidCheck.warnings)
+        : paidCheck;
     // A new purchase is a declaration the seller signs; an old record from
     // before signing was asked for can still be corrected.
     final base = widget.existing == null && (_signature ?? '').isEmpty
         ? ValidationResult({
-            ...paidCheck.errors,
+            ...priceCheck.errors,
             'sellerSignature':
                 'The seller has to sign before the phone is bought',
-          }, paidCheck.warnings)
-        : paidCheck;
+          }, priceCheck.warnings)
+        : priceCheck;
     // Bought from a repair customer (Buy this phone; owner, 2026-12-13):
     // their ID is needed before the phone is bought, its number or photos
     // of both sides. Other purchases keep it optional at save, as before.
@@ -1382,8 +1494,34 @@ class _PurchaseFormState extends State<PurchaseForm>
                 'Each extra ID needs its type and a photo, or remove it',
           }, idNeeded.warnings)
         : idNeeded;
-    return _withImeiClash(device, withId);
+    final all = _withImeiClash(device, withId);
+    // "Set the price": what the phone already failed before today's checks
+    // does not stop its price being set (bug review 2026-12-23, #32).
+    final stored = widget.existing;
+    if (!widget.atPrice || stored == null) return all;
+    return withoutOldProblems(
+      all,
+      stored: stored,
+      edited: device,
+      storedProblems: _storedProblems,
+    );
   }
+
+  /// What the phone being priced fails today as it is stored: the same
+  /// checks as [_check], on the stored record.
+  late final Set<String> _storedProblems = () {
+    final stored = widget.existing!;
+    final battery = stored.batteryHealth;
+    return {
+      ..._withImeiClash(stored, validatePurchase(stored)).errors.keys,
+      if (_asksCameIn && !kIntakeConditions.contains(stored.cameIn)) 'cameIn',
+      if (battery != null && (battery < 1 || battery > 100)) 'batteryHealth',
+      if (priceBelowPaid(stored)) 'purchasePrice',
+      if (stored.sellerIdVerified && !stored.hasIdCardPhotos)
+        'sellerIdVerified',
+      if (stored.extraIds.any((e) => !e.complete)) 'sellerExtraIds',
+    };
+  }();
 
   ValidationResult _withImeiClash(
     SecondHandDevice device,
@@ -1403,6 +1541,17 @@ class _PurchaseFormState extends State<PurchaseForm>
       box: 'This IMEI is already on a phone in stock',
     }, base.warnings);
   }
+
+  /// The price lowered below what was paid on an edit; said with the amount
+  /// in the shop's language by [_ruleSaid].
+  static const _kPriceBelowPaid =
+      'The price cannot be less than what was already paid to the seller';
+
+  /// A rule's message as the worker reads it.
+  String _ruleSaid(BuildContext context, String rule) =>
+      rule == _kPriceBelowPaid
+      ? context.l10n.buyPriceBelowPaid(rupees(_asDevice().paidToSeller))
+      : ruleText(context, rule);
 
   ValidationResult _withIdError(ValidationResult base) => ValidationResult({
     ...base.errors,
@@ -1447,7 +1596,10 @@ class _PurchaseFormState extends State<PurchaseForm>
       final here = asked.where((e) => _stepOf(e.key) == step);
       _goTo(step, problems: here.map((e) => e.key));
       final messenger = ScaffoldMessenger.of(context);
-      final said = here.first.value;
+      final said = _ruleSaid(context, here.first.value);
+      // A seller card hiding the problem opens, as at Next.
+      await _openSellerProblem(here.map((e) => e.key));
+      if (!mounted) return;
       final jumped = await jumpToFirstError(
         context,
         here.map((e) => e.key).expand(_errorKeys),
@@ -1694,14 +1846,31 @@ class _PurchaseFormState extends State<PurchaseForm>
       _photos.fillRange(0, _photos.length, '');
       _idCards.fillRange(0, _idCards.length, '');
       _idFromCustomer = false;
+      _idFromEarlier = null;
+      _askIdPhotos = false;
       _extraIds.clear();
       _sellerPhoto = '';
       _sellerCustomerId = null;
+      // The last seller's ID card words and what their record said: gone,
+      // or they would be filed on the next customer at save (bug review
+      // 2026-12-23, #30). The pay way starts on Cash again.
+      _scannedIdText = '';
+      _idFromRecord = null;
+      _detailsFromRecord = null;
+      _payMethod = 'Cash';
+      _sellerQuery.clear();
+      _sellerFieldsOpen = false;
+      _addingCustomer = false;
+      _imeiStays = false;
+      _laptopFills = false;
+      _locksClear = false;
       _signature = null;
       _idVerified = false;
       _agreedAt = null;
       _sendToBench = false;
       _suggestedAsking = null;
+      _askingCleared = false;
+      _askingHad = false;
       _purchasedAt = _today();
       _step = _kSeller;
       _resumed = false;
@@ -1730,7 +1899,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         if (_submitted ||
             _tried.contains(_stepOf(e.key)) ||
             (e.key == 'paidNow' && device.purchasePrice > 0 && _paidNow > 0))
-          e.key: ruleText(context, e.value),
+          e.key: _ruleSaid(context, e.value),
     };
     final steps = [
       _sellerStep(errors),
@@ -2062,6 +2231,9 @@ class _PurchaseFormState extends State<PurchaseForm>
   List<Widget> _sellerStep(Map<String, String> errors) {
     final customers = _maybe<CustomerRepository>(context);
     final picked = _sellerCustomerId != null;
+    // What is wrong with the seller's name or number, said on the card too:
+    // the card hides the boxes the error would sit under.
+    final sellerProblem = errors['sellerName'] ?? errors['sellerPhone'];
     return [
       if (_asksCameIn && _cameInStep == _kSeller) _cameInQuestion(errors),
       _StepTitle(
@@ -2106,11 +2278,36 @@ class _PurchaseFormState extends State<PurchaseForm>
             _pickCustomer(saved);
           },
         )
+      else if (_hasSeller && _sellerFieldsOpen && !picked)
+        // A typed seller with something wrong: the boxes, to fix it in.
+        _Panel([
+          _SellerField(
+            fieldKey: 'sellerName',
+            label: context.l10n.fieldSellerName,
+            help: context.l10n.helpSellerSearch,
+            controller: _c['sellerName']!,
+            error: errors['sellerName'],
+            customers: customers,
+            onPicked: _pickCustomer,
+          ),
+          _SellerField(
+            fieldKey: 'sellerPhone',
+            label: context.l10n.fieldSellerPhone,
+            help: context.l10n.helpSellerPhone,
+            controller: _c['sellerPhone']!,
+            error: errors['sellerPhone'],
+            customers: customers,
+            keyboard: TextInputType.phone,
+            onPicked: _pickCustomer,
+          ),
+          _altPhone(errors),
+        ])
       else if (_hasSeller)
         _Panel([
           _SellerCard(
             name: _c['sellerName']!.text.trim(),
             phone: _c['sellerPhone']!.text.trim(),
+            problem: sellerProblem,
             fromCustomers: picked,
             // How many phones this number has sold the shop before: a
             // regular is worth knowing, and so is a stranger with five.
@@ -2402,10 +2599,36 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// 2026-12-19). Only that once, not each time the step is shown.
   bool _typeSellerNow = false;
 
+  /// Next or Save found something wrong with a seller who was typed in, not
+  /// picked (no name, a number that is not a mobile): their name and number
+  /// show as boxes in place of the card, so the problem can be seen and
+  /// fixed (bug review 2026-12-23, #28). Stays open until they are picked or
+  /// changed, so the card does not snatch the box back mid-typing.
+  bool _sellerFieldsOpen = false;
+
+  /// What Next or Save does when the seller step's problem is the seller's
+  /// name or number while the card hides the boxes: a typed seller's boxes
+  /// open; a picked customer's own record opens to fix it there (their name
+  /// and number are on their record). The card says what is wrong either way.
+  Future<void> _openSellerProblem(Iterable<String> problems) async {
+    final customers = _maybe<CustomerRepository>(context);
+    if (customers == null || _addingCustomer || !_hasSeller) return;
+    if (!problems.any((k) => k == 'sellerName' || k == 'sellerPhone')) {
+      return;
+    }
+    if (_sellerCustomerId == null) {
+      setState(() => _sellerFieldsOpen = true);
+      await WidgetsBinding.instance.endOfFrame;
+      return;
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) await _editSeller(customers);
+  }
+
   void _clearSeller() {
-    final fromCustomer = _sellerCustomerId != null;
     setState(() {
       _typeSellerNow = true;
+      _sellerFieldsOpen = false;
       _sellerCustomerId = null;
       _scannedIdText = '';
       _idFromRecord = null;
@@ -2415,7 +2638,20 @@ class _PurchaseFormState extends State<PurchaseForm>
       _c['sellerPhone']!.clear();
       _c['sellerAltPhone']!.clear();
       _c['sellerAddress']!.clear();
-      if (fromCustomer) _c['sellerIdProof']!.clear();
+      // Everything of the last seller's goes with them: their ID, its
+      // photos, their photo, the "ID checked" tick, their signature and
+      // agreement, and where the ID photos came from. The next seller's own
+      // load in their place (bug review 2026-12-23, #26).
+      _c['sellerIdProof']!.clear();
+      _idCards.fillRange(0, _idCards.length, '');
+      _idFromEarlier = null;
+      _idFromCustomer = false;
+      _askIdPhotos = false;
+      _extraIds.clear();
+      _sellerPhoto = '';
+      _idVerified = false;
+      _signature = null;
+      _agreedAt = null;
     });
     _recompute();
     WidgetsBinding.instance.addPostFrameCallback((_) => _typeSellerNow = false);
@@ -2425,6 +2661,7 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// come with them.
   void _pickCustomer(Customer c) {
     _sellerCustomerId = c.id;
+    _sellerFieldsOpen = false;
     _c['sellerName']!.text = c.name;
     _c['sellerPhone']!.text = c.phone;
     _c['sellerAltPhone']!.text = c.altPhone;
@@ -2457,17 +2694,21 @@ class _PurchaseFormState extends State<PurchaseForm>
       _useIdFromCustomer(c);
       return;
     }
+    // Only while [c] is still the seller: after "Change" (or a draft that
+    // had another seller) the answer is somebody else's card.
+    bool stillWanted() =>
+        mounted &&
+        _sellerCustomerId == c.id &&
+        !_idCards.any((p) => p.isNotEmpty);
     repo
         .fetchOlder(sellerCustomerId: c.id, sellerPhone: c.phone)
         .then((older) {
-          if (mounted && !_idCards.any((p) => p.isNotEmpty)) {
+          if (stillWanted()) {
             if (!_useIdFrom(c, older)) _useIdFromCustomer(c);
           }
         })
         .catchError((Object _) {
-          if (mounted && !_idCards.any((p) => p.isNotEmpty)) {
-            _useIdFromCustomer(c);
-          }
+          if (stillWanted()) _useIdFromCustomer(c);
         });
   }
 
@@ -4111,8 +4352,10 @@ class _PurchaseFormState extends State<PurchaseForm>
   Future<void> _addOtherCost() async {
     final picked = await showInputSheet<(RepairCost, bool)>(
       context: context,
-      builder: (_) =>
-          _OtherCostDialog(buyPrice: asAmount(_c['purchasePrice']!.text)),
+      builder: (_) => _OtherCostDialog(
+        buyPrice: asAmount(_c['purchasePrice']!.text),
+        canPrice: _canAddToPrice,
+      ),
     );
     if (picked == null || !mounted) return;
     final (cost, addToPrice) = picked;
@@ -4126,7 +4369,7 @@ class _PurchaseFormState extends State<PurchaseForm>
       context: context,
       builder: (_) => _RepairDialog(
         buyPrice: asAmount(_c['purchasePrice']!.text),
-        canPrice: isShopAdmin(context, listen: false),
+        canPrice: _canAddToPrice,
         // What the Condition step (and "does it work") already found, less
         // what a repair line here already names: not picked a second time.
         found: complaintsFromPurchase(_asDevice()),
@@ -4139,10 +4382,18 @@ class _PurchaseFormState extends State<PurchaseForm>
     _recompute();
   }
 
+  /// "Add it to the selling price" is offered to an admin, and only once
+  /// there is a selling price to add to: with none, the cost alone would
+  /// become the price (bug review 2026-12-23, #27). The same as the phone
+  /// page's Repair done screen, which offers it only on a priced phone.
+  bool get _canAddToPrice =>
+      isShopAdmin(context, listen: false) &&
+      asAmount(_c['askingPrice']!.text) > 0;
+
   /// "Add it to the selling price" was ticked: the selling price box goes
   /// up by the cost.
   void _addToSellingPrice(num cost, bool add) {
-    if (!add || !isShopAdmin(context, listen: false)) return;
+    if (!add || !_canAddToPrice) return;
     final box = _c['askingPrice']!;
     final now = asAmount(box.text);
     box.text = '${priceWithCost(now, cost, add: true)}';
@@ -4414,10 +4665,15 @@ class _SellerCard extends StatelessWidget {
     required this.onChange,
     this.onEdit,
     this.soldBefore = 0,
+    this.problem,
   });
 
   final String name;
   final String phone;
+
+  /// What is wrong with the name or number (Next or Save found it), said
+  /// under the card in red; null when nothing is.
+  final String? problem;
   final bool fromCustomers;
   final int soldBefore;
   final VoidCallback onChange;
@@ -4510,6 +4766,18 @@ class _SellerCard extends StatelessWidget {
               ],
             ),
           ],
+          if (problem case final said?)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 12, bottom: 4),
+              child: Text(
+                said,
+                key: const Key('seller-card-problem'),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -4600,7 +4868,14 @@ class _NewCustomerState extends State<_NewCustomer> {
       return;
     }
     setState(() => _saving = true);
-    await widget.onSave(customer);
+    try {
+      await widget.onSave(customer);
+    } finally {
+      // A save that failed (said by guardSave) leaves the box to try again,
+      // not stuck on "Saving..." (bug review 2026-12-23, #36). One that
+      // worked has closed this box already.
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -6889,7 +7164,8 @@ class _RepairDialog extends StatefulWidget {
     this.canPrice = true,
   });
 
-  /// An admin: offered "Add it to the selling price". Staff set no price.
+  /// An admin, with a selling price set: offered "Add it to the selling
+  /// price". Staff set no price.
   final bool canPrice;
 
   /// What was paid for the phone: a cost as big is asked about.
@@ -6997,10 +7273,14 @@ class _RepairDialogState extends State<_RepairDialog> {
 
 /// One other cost: what it was for, and how much.
 class _OtherCostDialog extends StatefulWidget {
-  const _OtherCostDialog({required this.buyPrice});
+  const _OtherCostDialog({required this.buyPrice, this.canPrice = true});
 
   /// What was paid for the phone: a cost as big is asked about.
   final num buyPrice;
+
+  /// An admin, with a selling price set: offered "Add it to the selling
+  /// price". Staff set no price.
+  final bool canPrice;
 
   @override
   State<_OtherCostDialog> createState() => _OtherCostDialogState();
@@ -7077,7 +7357,7 @@ class _OtherCostDialogState extends State<_OtherCostDialog> {
               errorText: _amountError,
             ),
           ),
-          if (asAmount(_amount.text) > 0)
+          if (widget.canPrice && asAmount(_amount.text) > 0)
             AddToPriceTick(
               key: const Key('cost-add-to-price'),
               amount: asAmount(_amount.text),

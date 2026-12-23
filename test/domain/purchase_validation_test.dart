@@ -346,4 +346,80 @@ void main() {
       expect(_good().toMap().keys, isNot(contains('cameIn')));
     });
   });
+
+  group('bug review 2026-12-23', () {
+    test('#29: only the ID kind picked, with no number, is no ID proof', () {
+      final kindOnly = _good(sellerIdProof: 'Aadhaar');
+      expect(kindOnly.hasIdProof, isFalse);
+      expect(validateDeclaration(kindOnly).errors, contains('sellerIdProof'));
+      expect(_good(sellerIdProof: 'Other').hasIdProof, isFalse);
+      // A number, with or without its kind, is a proof, as before.
+      expect(_good(sellerIdProof: 'Aadhaar 4412').hasIdProof, isTrue);
+      expect(_good(sellerIdProof: '4412').hasIdProof, isTrue);
+      // Photos of both sides still count without a number.
+      expect(
+        _good(sellerIdProof: 'Aadhaar')
+            .copyWith(idCardPhotos: const ['fs://front.jpg', 'fs://back.jpg'])
+            .hasIdProof,
+        isTrue,
+      );
+    });
+
+    test('#34: a price lowered below what was already paid is caught', () {
+      final paid = _good(purchasePrice: 6000).copyWith(
+        sellerPayments: const [SellerPayment(amount: 5000, method: 'Cash')],
+      );
+      expect(priceBelowPaid(paid), isFalse);
+      expect(priceBelowPaid(paid.copyWith(purchasePrice: 5000)), isFalse);
+      expect(priceBelowPaid(paid.copyWith(purchasePrice: 4000)), isTrue);
+      // A record from before payments were kept was paid its price, so its
+      // price can be corrected.
+      expect(priceBelowPaid(_good(purchasePrice: 4000)), isFalse);
+    });
+
+    test('#32: setting the price on an old phone skips what it already '
+        'failed, on boxes left as they were', () {
+      // Bought before the check digit was checked, and with no front photo.
+      final old = _good(imei: '490154203237519', photos: const []);
+      final storedProblems = validatePurchase(old).errors.keys.toSet();
+      expect(storedProblems, containsAll(['imei', 'photos']));
+
+      // Only the price changed, with the form's six empty photo places.
+      final priced = old.copyWith(
+        askingPrice: 11000,
+        photos: const ['', '', '', '', '', ''],
+      );
+      final left = withoutOldProblems(
+        validatePurchase(priced),
+        stored: old,
+        edited: priced,
+        storedProblems: storedProblems,
+      );
+      expect(left.isValid, isTrue);
+
+      // An IMEI typed now is checked as on any edit.
+      final retyped = priced.copyWith(imei: '490154203237510');
+      expect(
+        withoutOldProblems(
+          validatePurchase(retyped),
+          stored: old,
+          edited: retyped,
+          storedProblems: storedProblems,
+        ).errors.keys,
+        contains('imei'),
+      );
+
+      // The selling price itself is always checked.
+      final negative = priced.copyWith(askingPrice: -1);
+      expect(
+        withoutOldProblems(
+          validatePurchase(negative),
+          stored: old.copyWith(askingPrice: -1),
+          edited: negative,
+          storedProblems: {...storedProblems, 'askingPrice'},
+        ).errors.keys,
+        contains('askingPrice'),
+      );
+    });
+  });
 }

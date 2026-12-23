@@ -15,6 +15,8 @@ import '../common/dates.dart';
 import '../common/money_months.dart';
 import '../common/phone.dart';
 import '../common/search.dart';
+import '../customers/customer.dart' show kIdTypes;
+import '../customers/id_proof.dart' show splitIdProof;
 import 'condition_grade.dart';
 import 'imei.dart';
 import 'purchase_costing.dart';
@@ -270,8 +272,10 @@ class SecondHandDevice {
   /// The seller's ID is on record: its number typed in, or photos of the card
   /// (both sides, or another ID with its photo). One rule for the declaration
   /// check, the details page and the printed form, so they cannot disagree.
+  /// Only the card's kind ("Aadhaar", which the box starts on) is no proof:
+  /// it needs its number (bug review 2026-12-23, #29).
   bool get hasIdProof =>
-      sellerIdProof.trim().isNotEmpty ||
+      splitIdProof(sellerIdProof, kIdTypes).number.isNotEmpty ||
       hasIdCardPhotos ||
       extraIds.any((e) => e.photo.trim().isNotEmpty);
 

@@ -179,3 +179,55 @@ ValidationResult validateDeclaration(SecondHandDevice d) {
   }
   return ValidationResult(errors, base.warnings);
 }
+
+/// An edited purchase whose price is now less than what the seller was
+/// already handed (bug review 2026-12-23, #34): refused on edit as it is on
+/// a new purchase, where "Paid now" can never be more than the price. A
+/// record from before payments were kept was paid its price, whatever the
+/// price becomes, so it is never caught.
+bool priceBelowPaid(SecondHandDevice edited) =>
+    edited.sellerPayments != null &&
+    edited.purchasePrice > 0 &&
+    edited.purchasePrice < edited.paidToSeller;
+
+/// What an error key is saved as, where the two differ.
+const Map<String, String> _savedAs = {'sellerExtraIds': 'extraIds'};
+
+/// "Set the price" on a phone already in stock (bug review 2026-12-23, #32):
+/// a phone bought before today's checks (an IMEI whose check digit does not
+/// add up, an old landline number, no front photo) could not be given a
+/// price at all. Here, a problem the stored record already had, on a box this
+/// edit left as it was, does not stop the save. The selling price is always
+/// checked, and anything changed is checked as on any edit.
+///
+/// [storedProblems] are the error keys [stored] fails today.
+ValidationResult withoutOldProblems(
+  ValidationResult now, {
+  required SecondHandDevice stored,
+  required SecondHandDevice edited,
+  required Set<String> storedProblems,
+}) {
+  final before = stored.toMap();
+  final after = edited.toMap();
+  // As the form holds it: six photo places, empty ones too; 6000 or 6000.0.
+  String plain(Object? v) => switch (v) {
+    final Iterable<Object?> list => [
+      for (final x in list)
+        if ('${x ?? ''}'.isNotEmpty) '$x',
+    ].join('|'),
+    final num n when n.isFinite && n == n.roundToDouble() => '${n.toInt()}',
+    _ => '${v ?? ''}',
+  };
+  bool unchanged(String key) {
+    final saved = _savedAs[key] ?? key;
+    return plain(before[saved]) == plain(after[saved]);
+  }
+
+  return ValidationResult({
+    for (final e in now.errors.entries)
+      if (e.key == 'askingPrice' ||
+          !storedProblems.contains(e.key) ||
+          !unchanged(e.key))
+        e.key: e.value,
+  }, now.warnings);
+}
