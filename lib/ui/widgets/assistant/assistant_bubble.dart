@@ -66,6 +66,10 @@ class AssistantBubble extends StatefulWidget {
   /// How long the line stays.
   static const Duration peekFor = Duration(seconds: 5);
 
+  /// As if the app had just been opened: the top message speaks up again.
+  @visibleForTesting
+  static void resetPeek() => _AssistantBubbleState._spokeAtStart = false;
+
   static const double size = 56;
 
   /// Between the button and the screen's edge, and above the bar.
@@ -108,9 +112,6 @@ class _AssistantBubbleState extends State<AssistantBubble> {
 
   /// Once per time the app is opened, the top message speaks up.
   static bool _spokeAtStart = false;
-
-  @visibleForTesting
-  static void resetPeek() => _spokeAtStart = false;
 
   @override
   void initState() {

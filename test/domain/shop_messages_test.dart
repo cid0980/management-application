@@ -492,7 +492,7 @@ void main() {
     expect(needsYouCount(m), 1);
   });
 
-  test('every message has its group, in the sheet's order', () {
+  test("every message has its group, in the sheet's order", () {
     for (final n in Need.values) {
       expect(groupOf(n), isA<MessageGroup>());
     }
