@@ -59,9 +59,14 @@ class RatingButton extends StatelessWidget {
     } on ProviderNotFoundException {
       choices = null;
     }
-    return order != null
+    final key = _askKey;
+    final going = _asking[key];
+    if (going != null) return going;
+    final asked = order != null
         ? repo.requestFor(order!, shopName: shopName, choices: choices)
         : repo.requestForSale(sale!, shopName: shopName, choices: choices);
+    _asking[key] = asked;
+    return asked.whenComplete(() => _asking.remove(key));
   }
 
   @override
@@ -94,22 +99,15 @@ class RatingButton extends StatelessWidget {
     );
   }
 
-  /// The jobs and bills whose "Ask for a rating" is under way on this
-  /// phone: a second quick tap on slow internet made a second request for
-  /// the same bill.
-  static final Set<String> _busy = {};
+  /// The requests on their way to the server, by job or bill: a second quick
+  /// tap on slow internet waits for the first instead of making a second
+  /// request (a second link) for the same job or bill.
+  static final Map<String, Future<Rating>> _asking = {};
 
-  String get _busyKey => order != null ? 'o-${order!.id}' : 's-${sale!.id}';
+  String get _askKey => order != null ? 'o-${order!.id}' : 's-${sale!.id}';
 
-  Future<void> _choose(BuildContext context, RatingRepository repo) async {
-    final key = _busyKey;
-    if (!_busy.add(key)) return;
-    try {
-      await _chooseOnce(context, repo);
-    } finally {
-      _busy.remove(key);
-    }
-  }
+  Future<void> _choose(BuildContext context, RatingRepository repo) =>
+      _chooseOnce(context, repo);
 
   Future<void> _chooseOnce(BuildContext context, RatingRepository repo) async {
     final l10n = context.l10n;

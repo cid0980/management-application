@@ -20594,6 +20594,131 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stock is changed from the product page, with a reason, never from this form.'**
   String get onShelfHelp;
+
+  /// No description provided for @saleGroupGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount group {name} is no longer in Settings, so it was taken off this bill.'**
+  String saleGroupGone(String name);
+
+  /// No description provided for @zeroBillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill comes to ₹0'**
+  String get zeroBillTitle;
+
+  /// No description provided for @zeroBillBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is paid for what is on it. Complete it anyway?'**
+  String get zeroBillBody;
+
+  /// No description provided for @zeroBillYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete at ₹0'**
+  String get zeroBillYes;
+
+  /// No description provided for @saleKeptAfterTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as a draft: Complete was tried once, so part of it may have gone through. Open it from Sales to finish it or cancel it.'**
+  String get saleKeptAfterTry;
+
+  /// No description provided for @saleDiscountUnderPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill is now below the price agreed ({price}), so its discount was taken off.'**
+  String saleDiscountUnderPrice(String price);
+
+  /// No description provided for @saleDiscountCapped.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount was more than the bill now comes to, so it is {amount} now.'**
+  String saleDiscountCapped(String amount);
+
+  /// No description provided for @saleScanCannotSell.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cannot go on the bill: {why}'**
+  String saleScanCannotSell(String name, String why);
+
+  /// No description provided for @billNotFinishedPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished'**
+  String get billNotFinishedPill;
+
+  /// No description provided for @billNotFinishedWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill waited for the internet but could not finish by itself: {reason} Open it, fix it and press Complete.'**
+  String billNotFinishedWhy(String reason);
+
+  /// No description provided for @buyPriceBelowPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} was already paid to the seller, so the price cannot be less.'**
+  String buyPriceBelowPaid(String amount);
+
+  /// No description provided for @thankYouPurchaseOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for selling your {phone} to {shop}. We will pay you {amount}.'**
+  String thankYouPurchaseOwed(String shop, String phone, String amount);
+
+  /// No description provided for @thankYouPurchasePart.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for selling your {phone} to {shop}. Paid to you: {paid}. Still to pay you: {owed}.'**
+  String thankYouPurchasePart(
+    String shop,
+    String phone,
+    String paid,
+    String owed,
+  );
+
+  /// No description provided for @repAdvanceBackHow.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} goes back to the customer. How?'**
+  String repAdvanceBackHow(String amount);
+
+  /// No description provided for @repEditDraftBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes from last time are back. Save to keep them, or close with X to throw them away.'**
+  String get repEditDraftBack;
+
+  /// No description provided for @outsideLabourPayOnlyJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'This job\'s outside work is {name}\'s. To pay someone else, first change the person in Add or change costs.'**
+  String outsideLabourPayOnlyJobs(String name);
+
+  /// No description provided for @openingStockNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} is saved, but the opening stock was not added. Add it with Receive on its page.'**
+  String openingStockNotAdded(String what);
+
+  /// No description provided for @pickKnownCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick {name} instead'**
+  String pickKnownCustomer(String name);
+
+  /// No description provided for @importSomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{added} added. {failed} could not be saved. Tap Add to try them again.'**
+  String importSomeFailed(int added, int failed);
+
+  /// No description provided for @setDiscountNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a discount called {name}. Pick another name.'**
+  String setDiscountNameTaken(String name);
 }
 
 class _AppLocalizationsDelegate

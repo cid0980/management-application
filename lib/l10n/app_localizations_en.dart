@@ -12289,4 +12289,100 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onShelfHelp =>
       'Stock is changed from the product page, with a reason, never from this form.';
+
+  @override
+  String saleGroupGone(String name) {
+    return 'The discount group $name is no longer in Settings, so it was taken off this bill.';
+  }
+
+  @override
+  String get zeroBillTitle => 'This bill comes to ₹0';
+
+  @override
+  String get zeroBillBody =>
+      'Nothing is paid for what is on it. Complete it anyway?';
+
+  @override
+  String get zeroBillYes => 'Complete at ₹0';
+
+  @override
+  String get saleKeptAfterTry =>
+      'Kept as a draft: Complete was tried once, so part of it may have gone through. Open it from Sales to finish it or cancel it.';
+
+  @override
+  String saleDiscountUnderPrice(String price) {
+    return 'The bill is now below the price agreed ($price), so its discount was taken off.';
+  }
+
+  @override
+  String saleDiscountCapped(String amount) {
+    return 'The discount was more than the bill now comes to, so it is $amount now.';
+  }
+
+  @override
+  String saleScanCannotSell(String name, String why) {
+    return '$name cannot go on the bill: $why';
+  }
+
+  @override
+  String get billNotFinishedPill => 'Not finished';
+
+  @override
+  String billNotFinishedWhy(String reason) {
+    return 'This bill waited for the internet but could not finish by itself: $reason Open it, fix it and press Complete.';
+  }
+
+  @override
+  String buyPriceBelowPaid(String amount) {
+    return '$amount was already paid to the seller, so the price cannot be less.';
+  }
+
+  @override
+  String thankYouPurchaseOwed(String shop, String phone, String amount) {
+    return 'Thank you for selling your $phone to $shop. We will pay you $amount.';
+  }
+
+  @override
+  String thankYouPurchasePart(
+    String shop,
+    String phone,
+    String paid,
+    String owed,
+  ) {
+    return 'Thank you for selling your $phone to $shop. Paid to you: $paid. Still to pay you: $owed.';
+  }
+
+  @override
+  String repAdvanceBackHow(String amount) {
+    return '$amount goes back to the customer. How?';
+  }
+
+  @override
+  String get repEditDraftBack =>
+      'Your changes from last time are back. Save to keep them, or close with X to throw them away.';
+
+  @override
+  String outsideLabourPayOnlyJobs(String name) {
+    return 'This job\'s outside work is $name\'s. To pay someone else, first change the person in Add or change costs.';
+  }
+
+  @override
+  String openingStockNotAdded(String what) {
+    return '$what is saved, but the opening stock was not added. Add it with Receive on its page.';
+  }
+
+  @override
+  String pickKnownCustomer(String name) {
+    return 'Pick $name instead';
+  }
+
+  @override
+  String importSomeFailed(int added, int failed) {
+    return '$added added. $failed could not be saved. Tap Add to try them again.';
+  }
+
+  @override
+  String setDiscountNameTaken(String name) {
+    return 'There is already a discount called $name. Pick another name.';
+  }
 }
