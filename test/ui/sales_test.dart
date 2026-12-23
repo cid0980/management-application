@@ -37,6 +37,10 @@ import 'package:fm_shop/ui/screens/sales/sale_detail_screen.dart';
 import 'package:fm_shop/ui/screens/sales/sale_form_sheet.dart';
 import 'package:fm_shop/data/last_payment_method.dart';
 import 'package:fm_shop/ui/widgets/shop_ui.dart';
+import 'package:fm_shop/l10n/app_localizations.dart';
+import 'package:fm_shop/ui/theme/app_theme.dart';
+
+import 'customer_line_test.dart' show loadInter;
 
 SecondHandDevice _device(String id, {String status = kAvailable}) =>
     SecondHandDevice(
@@ -224,57 +228,252 @@ void main() {
       expect(find.textContaining('₹1,850'), findsWidgets);
     });
 
-    testWidgets('the bill discount takes over: the percent steps aside and '
-        'its picker is hidden until the bill discount is removed', (
-      tester,
-    ) async {
+    Future<void> press(WidgetTester tester, String key) async {
+      final f = find.byKey(Key(key));
+      await reveal(tester, f);
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> write(WidgetTester tester, String key, String v) async {
+      await tester.enterText(find.byKey(Key(key)), v);
+      await tester.pumpAndSettle();
+    }
+
+    String barTotal(WidgetTester tester) =>
+        tester.widget<Text>(find.byKey(const Key('sale-bar-total'))).data!;
+
+    Future<Harness> withPhone(
+      WidgetTester tester, {
+      bool isAdmin = false,
+      Sale? existing,
+    }) async {
       final settings = InMemorySettingsStore();
       addTearDown(settings.dispose);
-      await pumpSales(tester, const SaleForm(), settings: settings);
-      await reveal(tester, find.byKey(const Key('sale-add-stock')));
-      await tester.tap(find.byKey(const Key('sale-add-stock')));
-      await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const Key('pick-sh-1')));
-      await tester.tap(find.byKey(const Key('pick-sh-1')));
-      await tester.pumpAndSettle();
-
-      await reveal(tester, find.byKey(const Key('discount-type-Family')));
-      await tester.tap(find.byKey(const Key('discount-type-Family')));
-      await tester.pumpAndSettle();
-      // 10% of 18,500.
-      expect(find.textContaining('1,850'), findsWidgets);
-
-      await reveal(tester, find.byKey(const Key('sale-bill-discount')));
-      await tester.ensureVisible(find.byKey(const Key('sale-bill-discount')));
-      await reveal(tester, find.byKey(const Key('sale-bill-discount')));
-      await tester.tap(find.byKey(const Key('sale-bill-discount')));
-      await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const Key('bill-discount-amount')));
-      await tester.enterText(
-        find.byKey(const Key('bill-discount-amount')),
-        '500',
+      final h = await pumpSales(
+        tester,
+        SaleForm(existing: existing),
+        settings: settings,
+        isAdmin: isAdmin,
       );
-      await reveal(tester, find.byKey(const Key('bill-discount-why')));
-      await tester.enterText(
-        find.byKey(const Key('bill-discount-why')),
-        'Regular buyer',
-      );
-      await reveal(tester, find.byKey(const Key('bill-discount-save')));
-      await tester.tap(find.byKey(const Key('bill-discount-save')));
-      await tester.pumpAndSettle();
+      if (existing == null) {
+        await press(tester, 'sale-add-stock');
+        await press(tester, 'pick-sh-1');
+      }
+      return h;
+    }
 
+    testWidgets('an empty bill offers no discount', (tester) async {
+      await pumpSales(tester, const SaleForm());
+      expect(find.byKey(const Key('sale-bill-discount')), findsNothing);
+    });
+
+    testWidgets('one kind at a time, whichever is picked last: a group, an '
+        'own amount, a group again; ✕ takes it off', (tester) async {
+      await withPhone(tester);
+      await press(tester, 'sale-bill-discount');
+      // What the group takes off and what is left, before it is picked.
+      final family = find.byKey(const Key('discount-type-Family'));
+      expect(
+        find.descendant(of: family, matching: find.text('− ₹1,850')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: family, matching: find.text('₹16,650')),
+        findsOneWidget,
+      );
+      await press(tester, 'discount-type-Family');
+      expect(find.text('Family 10%'), findsOneWidget);
+      expect(barTotal(tester), '₹16,650');
+
+      await press(tester, 'sale-group-discount-line');
+      await press(tester, 'bill-discount-own');
+      await write(tester, 'bill-discount-amount', '500');
+      await write(tester, 'bill-discount-why', 'Regular buyer');
+      await press(tester, 'bill-discount-save');
       expect(find.byKey(const Key('sale-bill-discount-line')), findsOneWidget);
-      expect(find.byKey(const Key('sale-discount-type')), findsNothing);
-      expect(find.textContaining('1,850'), findsNothing);
+      expect(find.byKey(const Key('sale-group-discount-line')), findsNothing);
+      expect(barTotal(tester), '₹18,000');
 
-      await reveal(tester, find.byKey(const Key('sale-bill-discount-remove')));
-      await tester.ensureVisible(
-        find.byKey(const Key('sale-bill-discount-remove')),
-      );
-      await reveal(tester, find.byKey(const Key('sale-bill-discount-remove')));
-      await tester.tap(find.byKey(const Key('sale-bill-discount-remove')));
+      // Opened again it holds the amount; Back leads to the groups.
+      await press(tester, 'sale-bill-discount-line');
+      expect(find.widgetWithText(TextField, '500'), findsOneWidget);
+      await press(tester, 'bill-discount-back');
+      await press(tester, 'discount-type-Friends');
+      expect(find.byKey(const Key('sale-bill-discount-line')), findsNothing);
+      expect(barTotal(tester), '₹17,575');
+
+      await press(tester, 'sale-group-discount-remove');
+      expect(find.byKey(const Key('sale-bill-discount')), findsOneWidget);
+      expect(barTotal(tester), '₹18,500');
+    });
+
+    testWidgets('the box closed without a pick changes nothing', (
+      tester,
+    ) async {
+      await withPhone(tester);
+      await press(tester, 'sale-bill-discount');
+      await press(tester, 'discount-type-Family');
+      await press(tester, 'sale-group-discount-line');
+      await press(tester, 'bill-discount-own');
+      await write(tester, 'bill-discount-amount', '500');
+      await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sale-discount-type')), findsOneWidget);
+      expect(find.byKey(const Key('bill-discount-amount')), findsNothing);
+      expect(find.text('Family 10%'), findsOneWidget);
+      expect(barTotal(tester), '₹16,650');
+    });
+
+    testWidgets('the price agreed is typed and the discount worked out; an '
+        'empty box or a price not below the bill is refused', (tester) async {
+      await withPhone(tester);
+      await press(tester, 'sale-bill-discount');
+      await press(tester, 'bill-discount-own');
+      await press(tester, 'bill-discount-finalPrice');
+      await write(tester, 'bill-discount-why', 'Bargained');
+      await press(tester, 'bill-discount-save');
+      expect(find.text('Type a price below ₹18,500'), findsOneWidget);
+      await write(tester, 'bill-discount-amount', '19000');
+      await press(tester, 'bill-discount-save');
+      expect(find.text('Type a price below ₹18,500'), findsOneWidget);
+      await write(tester, 'bill-discount-amount', '18000');
+      expect(find.text('₹500 off · new total ₹18,000'), findsOneWidget);
+      // Staff are never told what the shop makes.
+      expect(find.byKey(const Key('bill-discount-profit')), findsNothing);
+      await press(tester, 'bill-discount-save');
+      expect(barTotal(tester), '₹18,000');
+      expect(find.text('Bargained'), findsOneWidget);
+    });
+
+    testWidgets('the owner sees the profit left; not when a typed item has '
+        'no known cost', (tester) async {
+      final h = await withPhone(tester, isAdmin: true);
+      final cost = h.stock.byId('sh-1')!.costing.totalCost;
+      expect(cost, greaterThan(0));
+      await press(tester, 'sale-bill-discount');
+      await press(tester, 'bill-discount-own');
+      await press(tester, 'bill-discount-finalPrice');
+      await write(tester, 'bill-discount-amount', '${cost + 700}');
+      expect(find.text('₹700 profit left'), findsOneWidget);
+      await write(tester, 'bill-discount-amount', '${cost - 300}');
+      expect(find.text('₹300 below cost'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      await press(tester, 'sale-add-line');
+      await write(tester, 'line-description', 'Case');
+      await write(tester, 'line-price', '100');
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+      await press(tester, 'sale-bill-discount');
+      await press(tester, 'bill-discount-own');
+      await write(tester, 'bill-discount-amount', '50');
+      expect(find.byKey(const Key('bill-discount-profit')), findsNothing);
+    });
+
+    testWidgets('an old bill with both kinds shows both, and its total stays', (
+      tester,
+    ) async {
+      await withPhone(
+        tester,
+        existing: Sale(
+          id: 's-9',
+          customerId: 'c-1',
+          customerName: 'Ramesh K',
+          customerPhone: '9876543210',
+          items: [
+            SaleItem(description: 'Case', unitPrice: 1000, discount: 100),
+          ],
+          discountGroup: 'Family',
+          billDiscount: 50,
+          billDiscountReason: 'Bargained',
+          status: SaleStatus.draft,
+        ),
+      );
+      expect(find.byKey(const Key('sale-group-discount-line')), findsOneWidget);
+      expect(find.byKey(const Key('sale-bill-discount-line')), findsOneWidget);
+      expect(barTotal(tester), '₹850');
+    });
+
+    group('on a small phone', () {
+      setUpAll(loadInter);
+      for (final lang in ['en', 'ta', 'hi']) {
+        testWidgets('the bill step fits a small phone, $lang', (tester) async {
+          final settings = InMemorySettingsStore();
+          addTearDown(settings.dispose);
+          final stock = InMemorySecondHandStore(seed: [_device('sh-1')]);
+          final customers = InMemoryCustomerStore(
+            seed: [
+              const Customer(id: 'c-1', name: 'Ramesh K', phone: '9876543210'),
+            ],
+          );
+          addTearDown(stock.dispose);
+          addTearDown(customers.dispose);
+          tester.view.physicalSize = const Size(360, 740);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            MultiProvider(
+              providers: [
+                ChangeNotifierProvider<SettingsRepository>.value(
+                  value: settings,
+                ),
+                ChangeNotifierProvider<SecondHandRepository>.value(
+                  value: stock,
+                ),
+                ChangeNotifierProvider<CustomerRepository>.value(
+                  value: customers,
+                ),
+                Provider<DraftStore>.value(value: InMemoryDraftStore()),
+              ],
+              child: MaterialApp(
+                theme: AppTheme.light(),
+                locale: Locale(lang),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: RepaintBoundary(
+                  key: const Key('shot'),
+                  child: SaleForm(
+                    existing: Sale(
+                      id: 's-9',
+                      customerId: 'c-1',
+                      customerName: 'Ramesh K',
+                      customerPhone: '9876543210',
+                      items: [
+                        SaleItem(
+                          description: 'Apple iPhone 11 3GB/64GB',
+                          unitPrice: 124000,
+                          discount: 12400,
+                          imei: '350000000000000',
+                        ),
+                        SaleItem(description: 'Case', unitPrice: 1000),
+                      ],
+                      discountGroup: 'Family',
+                      status: SaleStatus.draft,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tester.dragUntilVisible(
+            find.byKey(const Key('sale-group-discount-line')),
+            find.byType(ListView).first,
+            const Offset(0, -80),
+          );
+          await tester.pumpAndSettle();
+          await press(tester, 'sale-group-discount-line');
+          expect(tester.takeException(), isNull);
+          await press(tester, 'bill-discount-own');
+          await press(tester, 'bill-discount-finalPrice');
+          await write(tester, 'bill-discount-amount', '100000');
+          expect(tester.takeException(), isNull);
+        });
+      }
     });
   });
 

@@ -232,7 +232,6 @@ class _CustomerPickerState extends State<CustomerPicker> {
 
   Widget _card(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = context.l10n;
     final k = widget.keyPrefix;
     final name = widget.nameController.text.trim();
     final phone = widget.phoneController.text.trim();
@@ -245,51 +244,59 @@ class _CustomerPickerState extends State<CustomerPicker> {
         if (widget.oneLine)
           _line(context, name, phone)
         else
-          Container(
+          Material(
             key: Key('$k-customer-card'),
-            padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-            decoration: BoxDecoration(
-              color: AppTheme.surface,
+            color: AppTheme.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(
+              side: BorderSide(
                 color: widget.errorText == null
                     ? context.look.stepOff
                     : theme.colorScheme.error,
               ),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  foregroundColor: theme.colorScheme.onPrimaryContainer,
-                  child: Text(
-                    initials.isEmpty ? '?' : initials,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+                  child: Row(
                     children: [
-                      Text(title, style: theme.textTheme.titleMedium),
-                      if (name.isNotEmpty && phone.isNotEmpty)
-                        Text(phone, style: theme.textTheme.bodyMedium),
+                      CircleAvatar(
+                        radius: 22,
+                        backgroundColor: theme.colorScheme.primaryContainer,
+                        foregroundColor: theme.colorScheme.onPrimaryContainer,
+                        child: Text(
+                          initials.isEmpty ? '?' : initials,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: theme.textTheme.titleMedium),
+                            if (name.isNotEmpty && phone.isNotEmpty)
+                              Text(phone, style: theme.textTheme.bodyMedium),
+                          ],
+                        ),
+                      ),
+                      ..._cardButtons(who),
                     ],
                   ),
                 ),
-                if (who != null)
-                  TextButton(
-                    key: Key('$k-customer-edit'),
-                    onPressed: () => _edit(who),
-                    child: Text(l10n.edit),
-                  ),
-                TextButton(
-                  key: Key('$k-customer-change'),
-                  onPressed: _clear,
-                  child: Text(l10n.change),
-                ),
+                // The fold sits in the same card (owner, 2026-12-23).
+                if (widget.addressController != null) ...[
+                  Divider(height: 1, color: context.look.stepOff),
+                  _moreRow(context),
+                  if (_moreOpen)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                      child: _moreFields(),
+                    ),
+                ],
               ],
             ),
           ),
@@ -301,75 +308,95 @@ class _CustomerPickerState extends State<CustomerPicker> {
               style: TextStyle(color: theme.colorScheme.error),
             ),
           ),
-        if (widget.addressController != null) ...[
-          SizedBox(height: widget.oneLine ? 2 : 8),
-          Material(
-            color: widget.oneLine
-                ? Colors.transparent
-                : theme.colorScheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              key: Key('$k-customer-more'),
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => setState(() => _moreOpen = !_moreOpen),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: widget.oneLine ? 0 : 16,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      _moreOpen
-                          ? SolarIconsOutline.minusCircle
-                          : SolarIconsOutline.addCircle,
-                      color: theme.colorScheme.secondary,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _moreOpen ? l10n.wizHideDetails : l10n.wizMoreDetails,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: context.look.accentInk,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      _moreOpen
-                          ? SolarIconsOutline.altArrowUp
-                          : SolarIconsOutline.altArrowDown,
-                      color: context.look.accentInk,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        if (widget.oneLine && widget.addressController != null) ...[
+          const SizedBox(height: 2),
+          Material(color: Colors.transparent, child: _moreRow(context)),
           if (_moreOpen)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: AddressFields(
-                controller: widget.addressController!,
-                keyPrefix: '$k-customerAddress',
-              ),
+              child: _moreFields(),
             ),
         ],
       ],
     );
   }
 
+  /// Edit (their own record) and Change (somebody else), as marks with no
+  /// line round them, like the marks on an item (owner, 2026-12-23).
+  List<Widget> _cardButtons(Customer? who) {
+    final k = widget.keyPrefix;
+    const size = BoxConstraints.tightFor(width: 42, height: 44);
+    return [
+      if (who != null)
+        IconButton(
+          key: Key('$k-customer-edit'),
+          tooltip: context.l10n.edit,
+          constraints: size,
+          padding: EdgeInsets.zero,
+          icon: const Icon(SolarIconsOutline.pen, size: 20),
+          onPressed: () => _edit(who),
+        ),
+      IconButton(
+        key: Key('$k-customer-change'),
+        tooltip: context.l10n.change,
+        constraints: size,
+        padding: EdgeInsets.zero,
+        icon: const Icon(SolarIconsOutline.transferHorizontal, size: 20),
+        onPressed: _clear,
+      ),
+    ];
+  }
+
+  /// "Add more details": opens and folds the address.
+  Widget _moreRow(BuildContext context) => InkWell(
+    key: Key('${widget.keyPrefix}-customer-more'),
+    onTap: () => setState(() => _moreOpen = !_moreOpen),
+    child: Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: widget.oneLine ? 0 : 14,
+        vertical: 12,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            _moreOpen
+                ? SolarIconsOutline.minusCircle
+                : SolarIconsOutline.addCircle,
+            size: 20,
+            color: context.look.accentInk,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _moreOpen
+                  ? context.l10n.wizHideDetails
+                  : context.l10n.wizMoreDetails,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(color: context.look.accentInk),
+            ),
+          ),
+          Icon(
+            _moreOpen
+                ? SolarIconsOutline.altArrowUp
+                : SolarIconsOutline.altArrowDown,
+            size: 20,
+            color: context.look.accentInk,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _moreFields() => AddressFields(
+    controller: widget.addressController!,
+    keyPrefix: '${widget.keyPrefix}-customerAddress',
+  );
+
   Widget _line(BuildContext context, String name, String phone) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final k = widget.keyPrefix;
     final who = _onCard(context);
-    final flat = TextButton.styleFrom(
-      side: BorderSide.none,
-      backgroundColor: Colors.transparent,
-      // Close together, so the name and number keep one line.
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      minimumSize: const Size(0, 48),
-    );
     const style = TextStyle(fontSize: 15.5);
     return InputDecorator(
       key: Key('$k-customer-card'),
@@ -382,22 +409,7 @@ class _CustomerPickerState extends State<CustomerPicker> {
             : theme.inputDecorationTheme.errorBorder,
         suffixIcon: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            if (who != null)
-              TextButton(
-                key: Key('$k-customer-edit'),
-                style: flat,
-                onPressed: () => _edit(who),
-                child: Text(l10n.edit),
-              ),
-            TextButton(
-              key: Key('$k-customer-change'),
-              // Words only: a pill would be taller than the box.
-              style: flat,
-              onPressed: _clear,
-              child: Text(l10n.change),
-            ),
-          ],
+          children: [..._cardButtons(who)],
         ),
       ),
       // A long name takes its own line; the number is never cut. The dot

@@ -30,6 +30,15 @@ owner already asked for the fix.
 
 ## Open
 
+### R-41: on a kept draft, taking the group discount off leaves its money off the items
+- **Found:** 23 Dec 2026, building the new discount line; shown by a trial test
+- **Where:** New sale, a draft kept with Family, Friends or Regular on, opened again (`_ownDiscount` in `sale_form_sheet.dart`)
+- **Steps:** keep a ₹1,000 item with Family 10% as a draft, open it, take Family off
+- **Seen:** the total stays ₹900. Changing to a smaller group also keeps the old amount
+- **Should be:** ₹1,000 again
+- **Cause:** opening the draft takes the group's money for a discount typed by hand on each item, which a group change never wipes. Older than the new look: "None" did the same
+- **Harm:** money (the item sells for less than meant); the lower price is in sight on the item
+
 ### R-39: hide the phone's own three buttons while the app is open (owner's ask, not a bug)
 - **Asked:** 23 Dec 2026, by the owner
 - **Where:** every page, the grey bar at the very bottom (recent apps, home, back)
@@ -213,6 +222,11 @@ The bugs found on 18 December by using the app like a shop worker are in
 ---
 
 ## Fixed
+
+### R-40: the bill step had three discounts in three places (owner's ask, not a bug)
+- **Asked:** 23 Dec 2026, by the owner: small marks for Edit and Change on the customer, the item's pencil over its bin, and a better discount
+- **Done:** one "Add discount" line closes the items card. It opens one box: the shop's groups, each with what comes off and the new total, and "Your own amount" in rupees, percent or as the final price. The price before is struck through on the item and in the bottom bar. ✕ takes the discount off. The person allowed to see cost is told the profit left
+- **Tested:** `sales_test.dart` (each kind and changing between them, closing without a pick, final price empty / too high / right, profit hidden from staff and with an unknown cost, an old bill with both kinds, 360 px in three languages)
 
 ### R-36: "Paid by" mixes ways to pay with finance companies
 - **Found:** 23 Dec 2026, by the owner (build 320)

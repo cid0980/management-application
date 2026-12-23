@@ -11962,4 +11962,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String financeNothing(String company) {
     return '$company ₹0 देगी। क्या ग्राहक ने पूरा पैसा दे दिया? भुगतान का तरीका नकद, UPI या कार्ड करें।';
   }
+
+  @override
+  String get discountAdd => 'छूट जोड़ें';
+
+  @override
+  String get discountOwnAmount => 'अपनी रकम लिखें';
+
+  @override
+  String get discountRemove => 'छूट हटाएँ';
+
+  @override
+  String finalPriceBelow(String amount) {
+    return '$amount से कम कीमत लिखें';
+  }
+
+  @override
+  String profitLeft(String amount) {
+    return '$amount मुनाफ़ा बचेगा';
+  }
 }

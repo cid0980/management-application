@@ -3385,5 +3385,10 @@
   "financeCompanySearch": "कंपनी खोजें",
   "financeCompanyNone": "कोई कंपनी नहीं मिली",
   "financeRest": "बाकी {amount} {company} देगी। ग्राहक पर कुछ बाकी नहीं।",
-  "financeNothing": "{company} ₹0 देगी। क्या ग्राहक ने पूरा पैसा दे दिया? भुगतान का तरीका नकद, UPI या कार्ड करें।"
+  "financeNothing": "{company} ₹0 देगी। क्या ग्राहक ने पूरा पैसा दे दिया? भुगतान का तरीका नकद, UPI या कार्ड करें।",
+  "discountAdd": "छूट जोड़ें",
+  "discountOwnAmount": "अपनी रकम लिखें",
+  "discountRemove": "छूट हटाएँ",
+  "finalPriceBelow": "{amount} से कम कीमत लिखें",
+  "profitLeft": "{amount} मुनाफ़ा बचेगा"
 }

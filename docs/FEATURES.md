@@ -151,7 +151,9 @@ and dates.
 
 - Sell a phone from stock, a product, or anything else you type.
 - Scan to add an item.
-- A discount on one item or the whole bill, in rupees or percent.
+- One discount line on the bill: Family / Friends / Regular, or an own amount in
+  rupees, percent or as the final price agreed, with the profit left for those who
+  may see it. An item can have its own discount too.
 - Pay by Cash, UPI, Card or Split.
 - Pay by Finance: Bajaj Finance, IDFC Finance, Samsung Finance, Poonawalla, TVS
   Credit. Type to find the company, or open the list with the arrow. The form

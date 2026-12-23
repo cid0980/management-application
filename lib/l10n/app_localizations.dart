@@ -20462,6 +20462,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{company} pays ₹0. Did the customer pay it all? Change Paid by to Cash, UPI or Card.'**
   String financeNothing(String company);
+
+  /// No description provided for @discountAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add discount'**
+  String get discountAdd;
+
+  /// No description provided for @discountOwnAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own amount'**
+  String get discountOwnAmount;
+
+  /// No description provided for @discountRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the discount'**
+  String get discountRemove;
+
+  /// No description provided for @finalPriceBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a price below {amount}'**
+  String finalPriceBelow(String amount);
+
+  /// No description provided for @profitLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} profit left'**
+  String profitLeft(String amount);
 }
 
 class _AppLocalizationsDelegate

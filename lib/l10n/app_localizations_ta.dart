@@ -12152,4 +12152,23 @@ class AppLocalizationsTa extends AppLocalizations {
   String financeNothing(String company) {
     return '$company ₹0 செலுத்தும். வாடிக்கையாளர் முழுவதும் கொடுத்தாரா? பணம் செலுத்திய விதத்தை ரொக்கம், UPI அல்லது கார்டு என மாற்றவும்.';
   }
+
+  @override
+  String get discountAdd => 'தள்ளுபடி சேர்';
+
+  @override
+  String get discountOwnAmount => 'நீங்களே தொகை இடுங்கள்';
+
+  @override
+  String get discountRemove => 'தள்ளுபடியை நீக்கு';
+
+  @override
+  String finalPriceBelow(String amount) {
+    return '$amount விடக் குறைந்த விலையை இடுங்கள்';
+  }
+
+  @override
+  String profitLeft(String amount) {
+    return '$amount லாபம் மீதம்';
+  }
 }

@@ -13887,5 +13887,24 @@
         "type": "String"
       }
     }
+  },
+  "discountAdd": "Add discount",
+  "discountOwnAmount": "Your own amount",
+  "discountRemove": "Remove the discount",
+  "finalPriceBelow": "Type a price below {amount}",
+  "@finalPriceBelow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "profitLeft": "{amount} profit left",
+  "@profitLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

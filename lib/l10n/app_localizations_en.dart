@@ -12207,4 +12207,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String financeNothing(String company) {
     return '$company pays ₹0. Did the customer pay it all? Change Paid by to Cash, UPI or Card.';
   }
+
+  @override
+  String get discountAdd => 'Add discount';
+
+  @override
+  String get discountOwnAmount => 'Your own amount';
+
+  @override
+  String get discountRemove => 'Remove the discount';
+
+  @override
+  String finalPriceBelow(String amount) {
+    return 'Type a price below $amount';
+  }
+
+  @override
+  String profitLeft(String amount) {
+    return '$amount profit left';
+  }
 }

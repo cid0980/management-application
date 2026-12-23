@@ -11,12 +11,40 @@ import 'package:flutter/material.dart';
 import '../../domain/common/money.dart';
 import '../../domain/inventory/purchase_costing.dart' show asAmount;
 import '../../l10n/l10n.dart';
+import '../theme/form_look.dart';
 import 'input_rules.dart';
 import 'input_sheet.dart';
 import 'shop_ui.dart';
 
+/// How the discount is typed.
+enum _Typed { rupees, percent, finalPrice }
+
 class DiscountSheet extends StatefulWidget {
-  const DiscountSheet({super.key, required this.max, this.title});
+  const DiscountSheet({
+    super.key,
+    required this.max,
+    this.title,
+    this.finalPrice = false,
+    this.cost,
+    this.amount = 0,
+    this.reason = '',
+    this.onBack,
+  });
+
+  /// Offer "Final price" too: the price agreed at the counter is typed and
+  /// the discount worked out (the bill, 2026-12-23).
+  final bool finalPrice;
+
+  /// What the goods cost the shop, to say what profit is left. Null: not
+  /// known, or the person may not see it, and nothing is said.
+  final num? cost;
+
+  /// The discount already on, to change it.
+  final num amount;
+  final String reason;
+
+  /// Back to the list this was opened from; null shows no way back.
+  final VoidCallback? onBack;
 
   /// The sheet's heading; the whole-bill one when not given.
   final String? title;
@@ -29,18 +57,26 @@ class DiscountSheet extends StatefulWidget {
 }
 
 class DiscountSheetState extends State<DiscountSheet> {
-  final _amount = TextEditingController();
-  final _why = TextEditingController();
+  late final _amount = TextEditingController(
+    text: widget.amount > 0 ? formatIndianNumber(widget.amount) : '',
+  );
+  late final _why = TextEditingController(text: widget.reason);
   String? _amountError;
   String? _whyError;
 
-  /// Typed as a percent of the bill rather than in rupees (the design).
-  bool _percent = false;
+  /// Typed in rupees, as a percent of the bill, or as the price agreed.
+  _Typed _kind = _Typed.rupees;
 
   /// The discount in rupees, whichever way it was typed.
   num get _rupees {
     final typed = asAmount(_amount.text);
-    return _percent ? (widget.max * typed / 100).roundToDouble() : typed;
+    return switch (_kind) {
+      _Typed.rupees => typed,
+      _Typed.percent => (widget.max * typed / 100).roundToDouble(),
+      // An empty box is no answer yet, not a price of nothing.
+      _Typed.finalPrice =>
+        _amount.text.trim().isEmpty ? 0 : roundMoney(widget.max - typed),
+    };
   }
 
   @override
@@ -53,6 +89,9 @@ class DiscountSheetState extends State<DiscountSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final off = _rupees;
+    final after = (widget.max - off).clamp(0, widget.max);
+    final left = widget.cost == null ? null : roundMoney(after - widget.cost!);
     return InputSheet(
       title: Text(widget.title ?? l10n.billDiscountButton),
       closable: true,
@@ -62,15 +101,26 @@ class DiscountSheetState extends State<DiscountSheet> {
         children: [
           // In rupees, or as a part of the bill: "10% off" is how it is
           // often said at the counter.
-          ChoiceRow<bool>(
+          ChoiceRow<_Typed>(
             key: const Key('bill-discount-kind'),
-            values: const [false, true],
-            selected: _percent,
-            labelOf: (p) =>
-                p ? l10n.billDiscountPercent : l10n.billDiscountRupees,
-            keyOf: (p) => Key('bill-discount-${p ? 'percent' : 'rupees'}'),
-            onPicked: (p) => setState(() {
-              _percent = p;
+            values: [
+              _Typed.rupees,
+              _Typed.percent,
+              if (widget.finalPrice) _Typed.finalPrice,
+            ],
+            selected: _kind,
+            labelOf: (k) => switch (k) {
+              _Typed.rupees => l10n.billDiscountRupees,
+              _Typed.percent => l10n.billDiscountPercent,
+              _Typed.finalPrice => l10n.finalPrice,
+            },
+            keyOf: (k) => Key('bill-discount-${k.name}'),
+            onPicked: (k) => setState(() {
+              // A price is not a discount: the number does not carry over.
+              if (k == _Typed.finalPrice || _kind == _Typed.finalPrice) {
+                _amount.clear();
+              }
+              _kind = k;
               _amountError = null;
             }),
           ),
@@ -82,25 +132,39 @@ class DiscountSheetState extends State<DiscountSheet> {
             keyboardType: moneyKeyboard,
             inputFormatters: moneyInput(),
             decoration: InputDecoration(
-              label: FieldLabel(l10n.billDiscountAmount, required: true),
-              prefixIcon: _percent
+              label: FieldLabel(switch (_kind) {
+                _Typed.rupees => l10n.billDiscountAmount,
+                _Typed.percent => l10n.billDiscountPercent,
+                _Typed.finalPrice => l10n.finalPrice,
+              }, required: true),
+              prefixIcon: _kind == _Typed.percent
                   ? null
                   : const Icon(Icons.currency_rupee, size: 20),
-              suffixText: _percent ? '%' : null,
+              suffixText: _kind == _Typed.percent ? '%' : null,
               errorText: _amountError,
             ),
             onChanged: (_) => setState(() => _amountError = null),
           ),
-          if (asAmount(_amount.text) > 0)
+          if (off > 0)
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                l10n.billDiscountNewTotal(
-                  rupees(_rupees),
-                  rupees((widget.max - _rupees).clamp(0, widget.max)),
-                ),
+                l10n.billDiscountNewTotal(rupees(off), rupees(after)),
                 key: const Key('bill-discount-new-total'),
                 style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          if (left != null && off > 0)
+            Text(
+              left < 0
+                  ? l10n.belowCost(rupees(-left))
+                  : l10n.profitLeft(rupees(left)),
+              key: const Key('bill-discount-profit'),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: left < 0
+                    ? Theme.of(context).colorScheme.error
+                    : context.look.accentInk,
               ),
             ),
           const SizedBox(height: 10),
@@ -131,13 +195,21 @@ class DiscountSheetState extends State<DiscountSheet> {
         ],
       ),
       actions: [
+        if (widget.onBack case final back?)
+          TextButton(
+            key: const Key('bill-discount-back'),
+            onPressed: back,
+            child: Text(l10n.wizBack),
+          ),
         FilledButton(
           key: const Key('bill-discount-save'),
           onPressed: () {
             final a = _rupees;
             setState(() {
               _amountError = a <= 0
-                  ? l10n.amountNeeded
+                  ? (_kind == _Typed.finalPrice
+                        ? l10n.finalPriceBelow(rupees(widget.max))
+                        : l10n.amountNeeded)
                   : a > widget.max
                   ? l10n.billDiscountTooMuch(rupees(widget.max))
                   : null;
