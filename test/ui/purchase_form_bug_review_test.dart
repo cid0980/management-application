@@ -213,6 +213,36 @@ void main() {
     expect(draft.values['sellerName'], 'Selvi P');
   });
 
+  testWidgets('#31: a selling price emptied on purpose stays empty on Back '
+      'to Money', (tester) async {
+    await pumpForm(
+      tester,
+      seed: const [
+        SecondHandDevice(
+          id: 's1',
+          brand: 'Honor',
+          model: 'Hot 30',
+          status: 'Sold',
+          purchasePrice: 8000,
+          soldPrice: 12000,
+        ),
+      ],
+    );
+    String asking() => tester
+        .widget<TextField>(find.byKey(const Key('purchase-askingPrice')))
+        .controller!
+        .text;
+    await fill(tester, 'brand', 'Honor');
+    await fill(tester, 'model', 'Hot 30');
+    await step(tester, 3);
+    // The price it sold for before, as a start.
+    expect(asking(), '12000');
+    await fill(tester, 'askingPrice', '');
+    await step(tester, 1);
+    await step(tester, 3);
+    expect(asking(), '');
+  });
+
   testWidgets('#33: bought from a repair, Change, kept and opened again: the '
       'repair\'s customer is not linked back', (tester) async {
     final drafts = InMemoryDraftStore();

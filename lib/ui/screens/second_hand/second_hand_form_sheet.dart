@@ -830,8 +830,9 @@ class _PurchaseFormState extends State<PurchaseForm>
     } finally {
       _fillingAsking = false;
     }
-    // Emptied by the form (a stale suggestion): nothing the worker did.
-    if (fill.isEmpty) _askingHad = false;
+    // A suggestion is in the box (emptying it later is the worker's doing);
+    // emptied by the form (a stale one), nothing the worker did.
+    _askingHad = fill.isNotEmpty;
     _suggestedAsking = fill.isEmpty ? null : fill;
   }
 
