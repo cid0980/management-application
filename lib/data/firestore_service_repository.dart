@@ -67,6 +67,12 @@ class FirestoreServiceStore extends ChangeNotifier
 
   final NumberCounter _counter;
 
+  /// The number being taken for a new job, by its id. Save pressed again
+  /// after "Not confirmed" sends the same id while the first counter call
+  /// may still be going: it waits for that number instead of taking a
+  /// second one.
+  final Map<String, Future<String>> _minting = {};
+
   /// Fixed in tests so an order number is predictable.
   final DateTime? today;
 
@@ -307,18 +313,7 @@ class FirestoreServiceStore extends ChangeNotifier
     // Minted once, before the write, because a counter is a transaction of
     // its own and an order number has to be the same on every later save.
     var number = existing?.orderNumber ?? order.orderNumber;
-    if (number.isEmpty) {
-      final day = _now;
-      try {
-        final sequence = await _counter.next(dailyCounterKey('service', day));
-        number = serviceOrderNumber(day, sequence);
-      } on FirebaseException catch (e) {
-        // The counter is a transaction and cannot run offline. Take the job
-        // in anyway, with a number that cannot clash with a counted one.
-        if (e.code != 'unavailable') rethrow;
-        number = offlineServiceOrderNumber(DateTime.now());
-      }
-    }
+    if (number.isEmpty) number = await _numberFor(order.id);
 
     var stored = order.copyWith(
       orderNumber: number,
@@ -345,6 +340,35 @@ class FirestoreServiceStore extends ChangeNotifier
       await localWrite(ref.set(stored.toMap(), SetOptions(merge: true)));
     }
     return stored;
+  }
+
+  /// A new job's number, taken once per job id (see [_minting]). A failed
+  /// try is forgotten, so the next Save asks again.
+  Future<String> _numberFor(String id) {
+    final pending = _minting[id];
+    if (pending != null) return pending;
+    final minted = _mintNumber();
+    _minting[id] = minted;
+    minted.then<void>(
+      (_) {},
+      onError: (Object _) {
+        _minting.remove(id);
+      },
+    );
+    return minted;
+  }
+
+  Future<String> _mintNumber() async {
+    final day = _now;
+    try {
+      final sequence = await _counter.next(dailyCounterKey('service', day));
+      return serviceOrderNumber(day, sequence);
+    } on FirebaseException catch (e) {
+      // The counter is a transaction and cannot run offline. Take the job
+      // in anyway, with a number that cannot clash with a counted one.
+      if (e.code != 'unavailable') rethrow;
+      return offlineServiceOrderNumber(DateTime.now());
+    }
   }
 
   @override
@@ -399,20 +423,21 @@ class FirestoreServiceStore extends ChangeNotifier
   @override
   Future<ServiceOrder> setCosts(
     String id, {
-    required num rawMaterial,
-    required num outsideLabour,
+    num? rawMaterial,
+    num? outsideLabour,
     String? outsideBy,
   }) {
-    checkCost(rawMaterial);
-    checkCost(outsideLabour);
+    if (rawMaterial != null) checkCost(rawMaterial);
+    if (outsideLabour != null) checkCost(outsideLabour);
     return _transact(id, (order) {
       // Against what has been paid as it stands in Firestore.
-      if (outsideLabour < order.outsideLabourPaid) {
+      if (outsideLabour != null && outsideLabour < order.outsideLabourPaid) {
         throw outsideCostBelowPaid(order.outsideLabourPaid);
       }
       return {
-        'rawMaterialCost': rawMaterial,
-        'outsideLabourCost': outsideLabour,
+        // Left out when null: the job keeps the cost it has now.
+        if (rawMaterial != null) 'rawMaterialCost': rawMaterial,
+        if (outsideLabour != null) 'outsideLabourCost': outsideLabour,
         if (outsideBy != null) 'outsideLabourBy': outsideBy.trim(),
         'updatedAt': DateTime.now().toIso8601String(),
       };
@@ -472,6 +497,7 @@ class FirestoreServiceStore extends ChangeNotifier
   @override
   Future<CompletionCheck> complete(
     String id, {
+    num? finalPrice,
     String method = 'Cash',
     String? changeMethod,
     num? paidNow,
@@ -483,6 +509,7 @@ class FirestoreServiceStore extends ChangeNotifier
     num cardChargePct = 0,
     num splitCash = 0,
   }) async {
+    if (finalPrice != null) checkChargeable(finalPrice);
     final ref = scope.serviceOrders.doc(id);
     // What the hand-over writes to the job stored as [data]; null updates
     // when the gate refuses. [closing] is true when money taken now clears
@@ -490,7 +517,12 @@ class FirestoreServiceStore extends ChangeNotifier
     (CompletionCheck, Map<String, Object?>?, bool) handOver(
       Map<String, Object?> data,
     ) {
-      final order = ServiceOrder.fromMap(id, data);
+      // The price goes on with the hand-over, in the same write as the
+      // discount, not before it.
+      final stored = ServiceOrder.fromMap(id, data);
+      final order = finalPrice == null
+          ? stored
+          : stored.copyWith(finalPrice: finalPrice);
       // The gate. Asked of the record as it stands in Firestore, not as this
       // device last saw it — a tick cleared on the other till has to count.
       final check = canComplete(order, checklistItems: _checklist);
@@ -526,6 +558,7 @@ class FirestoreServiceStore extends ChangeNotifier
       final updates = <String, Object?>{
         'history': [for (final e in handedBack.history) e.toMap()],
         'status': 'Completed',
+        if (finalPrice != null) 'finalPrice': finalPrice,
         // Kept, so an order completed twice shows the first time it went out.
         'completedAt': (order.completedAt ?? now).toIso8601String(),
         // The policy as it stands when the phone goes out, once.

@@ -104,11 +104,13 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// to open the whole edit form for two numbers.
   ///
   /// [outsideBy] is who did the outside work: null leaves it as it is, '' takes
-  /// the name off.
+  /// the name off. A cost left null is not written: it stays as the job has
+  /// it now, so a page's old copy cannot put back a cost changed on another
+  /// phone (R-18).
   Future<ServiceOrder> setCosts(
     String id, {
-    required num rawMaterial,
-    required num outsideLabour,
+    num? rawMaterial,
+    num? outsideLabour,
     String? outsideBy,
   });
 
@@ -145,8 +147,12 @@ abstract class ServiceRepository extends ChangeNotifier {
   /// [cardKind] and [cardChargePct]: paid by card, the card charge on what
   /// is paid now ([ServiceOrder.cardCharge]; owner, 2026-12-22).
   /// All of these are written once, the first time the phone goes back.
+  /// [finalPrice]: what is charged, the discount already off, written in the
+  /// same write as the discount, so a hand-over that does not go through
+  /// leaves neither (the price used to be written first, on its own).
   Future<CompletionCheck> complete(
     String id, {
+    num? finalPrice,
     String method = 'Cash',
     String? changeMethod,
     num? paidNow,
@@ -479,15 +485,15 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   @override
   Future<ServiceOrder> setCosts(
     String id, {
-    required num rawMaterial,
-    required num outsideLabour,
+    num? rawMaterial,
+    num? outsideLabour,
     String? outsideBy,
   }) async {
-    checkCost(rawMaterial);
-    checkCost(outsideLabour);
+    if (rawMaterial != null) checkCost(rawMaterial);
+    if (outsideLabour != null) checkCost(outsideLabour);
     final order = byId(id);
     if (order == null) throw NoSuchOrder(id);
-    if (outsideLabour < order.outsideLabourPaid) {
+    if (outsideLabour != null && outsideLabour < order.outsideLabourPaid) {
       throw outsideCostBelowPaid(order.outsideLabourPaid);
     }
     return _replace(
@@ -549,6 +555,7 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
   @override
   Future<CompletionCheck> complete(
     String id, {
+    num? finalPrice,
     String method = 'Cash',
     String? changeMethod,
     num? paidNow,
@@ -560,8 +567,13 @@ class InMemoryServiceStore extends ChangeNotifier implements ServiceRepository {
     num cardChargePct = 0,
     num splitCash = 0,
   }) async {
-    final order = byId(id);
-    if (order == null) throw NoSuchOrder(id);
+    final stored = byId(id);
+    if (stored == null) throw NoSuchOrder(id);
+    if (finalPrice != null) checkChargeable(finalPrice);
+    // The price goes on with the hand-over, not before it.
+    final order = finalPrice == null
+        ? stored
+        : stored.copyWith(finalPrice: finalPrice);
 
     final check = canComplete(order, checklistItems: _checklist);
     if (!check.allowed) return check;

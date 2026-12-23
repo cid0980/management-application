@@ -894,6 +894,12 @@ List<Collection> withPayment(ServiceOrder o, Collection entry) => [
 /// The ledger for a job saved from the form with [advance] by [method]:
 /// the first advance taken now, or an edit recorded as the difference, on
 /// the day it was made — never by rewriting the earlier entry.
+///
+/// - Only the way of paying changed (Cash to UPI, the same amount): the
+///   money moves. Each other way's part comes off and the whole of it goes
+///   on under [method]; card money moved away takes its card charge with it.
+/// - Brought down: what went back is a line of its own by [refundMethod]
+///   (how it was given back, asked on the form), [method] when none.
 List<Collection> advanceAfterEdit(
   ServiceOrder? before,
   num advance,
@@ -901,6 +907,7 @@ List<Collection> advanceAfterEdit(
   DateTime now, {
   String cardKind = '',
   num cardChargePct = 0,
+  String refundMethod = '',
 }) {
   Collection taken(num amount) => Collection.taken(
     amount: amount,
@@ -911,8 +918,15 @@ List<Collection> advanceAfterEdit(
   );
   if (before == null) return [if (advance > 0) taken(advance)];
   final delta = roundMoney(advance - before.advancePaid);
+  // Only how it was paid changed: the money follows the new way.
+  if (delta == 0) {
+    return before.advancePaid > 0 && method != before.advanceMethod
+        ? [...advanceLedger(before), ...advanceMoved(before, method, now)]
+        : advanceLedger(before);
+  }
   // More was taken: the card charge is on the extra only.
-  if (delta >= 0) return withPayment(before, taken(delta));
+  if (delta > 0) return withPayment(before, taken(delta));
+  final back = refundMethod.isEmpty ? method : refundMethod;
   // Less than was written: its card charge comes off too, at the rate it
   // was taken at; all of it when no advance is left.
   final charged = advanceCardCharge(before);
@@ -921,20 +935,58 @@ List<Collection> advanceAfterEdit(
       ? 0
       : advance <= 0
       ? charged
-      : method != 'Card'
+      : back != 'Card'
       ? 0
       : math.min(charged, cardChargeFor(-delta, last.cardChargePct));
   return withPayment(
     before,
     Collection(
       amount: delta,
-      method: method,
+      method: back,
       at: now,
       charge: -off,
       cardKind: off > 0 ? last!.cardKind : '',
       cardChargePct: off > 0 ? last!.cardChargePct : 0,
     ),
   );
+}
+
+/// The lines that move [o]'s advance to [method] on [at]: each other way's
+/// part off, the same total on under [method]. A card part takes its card
+/// charge off with it (the card was not used after all). Empty when it is
+/// all [method] already.
+List<Collection> advanceMoved(ServiceOrder o, String method, DateTime at) {
+  final parts = <String, num>{};
+  final charges = <String, num>{};
+  final lastCharged = <String, Collection>{};
+  for (final p in advanceLedger(o)) {
+    parts[p.method] = (parts[p.method] ?? 0) + p.amount;
+    charges[p.method] = (charges[p.method] ?? 0) + p.charge;
+    if (p.charge > 0) lastCharged[p.method] = p;
+  }
+  final out = <Collection>[];
+  num moved = 0;
+  for (final MapEntry(key: way, value: sum) in parts.entries) {
+    final part = roundMoney(sum);
+    if (way == method || part <= 0) continue;
+    final charge = roundMoney(charges[way] ?? 0);
+    final last = lastCharged[way];
+    final withIt = charge > 0 && last != null;
+    out.add(
+      Collection(
+        amount: -part,
+        method: way,
+        at: at,
+        charge: withIt ? -charge : 0,
+        cardKind: withIt ? last.cardKind : '',
+        cardChargePct: withIt ? last.cardChargePct : 0,
+      ),
+    );
+    moved += part;
+  }
+  if (out.isEmpty) return const [];
+  out.add(Collection(amount: roundMoney(moved), method: method, at: at));
+  return out;
 }
 
 /// The card charge taken with [o]'s advance, less any that went back.
@@ -1209,20 +1261,41 @@ FormEdit repairEdit({
   );
   final set = {...edit.set};
   final delta = roundMoney(edited.advancePaid - opened.advancePaid);
-  if (delta != 0) {
+  // The lines the form added to the ones it opened with: the difference,
+  // or the money moved to another way of paying.
+  final had = advanceLedger(opened).length;
+  final added = edited.payments.length > had
+      ? edited.payments.sublist(had)
+      : const <Collection>[];
+  if (delta != 0 || added.isNotEmpty) {
     // Closed on another phone since: its money is settled there.
-    final problem = current.closed && !opened.closed
+    final problem = current.closed && !opened.closed && delta != 0
         ? advanceProblem(current, delta)
         : null;
     if (problem != null) throw problem;
-    // The lines the form added to the ones it opened with.
-    final had = advanceLedger(opened).length;
-    final added = edited.payments.length > had
-        ? edited.payments.sublist(had)
-        : const <Collection>[];
-    set['advancePaid'] = roundMoney(current.advancePaid + delta);
+    // Lines this same form already wrote (a save that was "not confirmed"
+    // but went through, then Save again): they carry the form's own time,
+    // so they are taken out and written once, and the advance is not
+    // counted twice (500 -> 700 became 900).
+    // A time the opened job already had is not this form's own.
+    final openedTimes = {
+      for (final p in advanceLedger(opened))
+        if (p.at != null) p.at!.microsecondsSinceEpoch,
+    };
+    final stamps = {
+      for (final p in added)
+        if (p.at != null && !openedTimes.contains(p.at!.microsecondsSinceEpoch))
+          p.at!.microsecondsSinceEpoch,
+    };
+    bool mine(Collection p) =>
+        p.at != null && stamps.contains(p.at!.microsecondsSinceEpoch);
+    final ledger = advanceLedger(current);
+    final already = roundMoney(
+      ledger.where(mine).fold<num>(0, (t, p) => t + p.amount),
+    );
+    set['advancePaid'] = roundMoney(current.advancePaid - already + delta);
     set['payments'] = [
-      for (final p in [...advanceLedger(current), ...added]) p.toMap(),
+      for (final p in [...ledger.where((p) => !mine(p)), ...added]) p.toMap(),
     ];
   }
   return FormEdit(set, edit.cleared);
