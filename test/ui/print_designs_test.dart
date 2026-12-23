@@ -9,6 +9,7 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/ui/printing/pdf_preview.dart';
 import 'package:fm_shop/ui/printing/print_sheet.dart';
 import 'package:fm_shop/ui/screens/settings/print_designs.dart';
+import 'package:fm_shop/ui/screens/settings/settings_help.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,7 +62,15 @@ void main() {
       expect(find.byKey(Key(key)), findsOneWidget);
     }
     expect(find.text('Classic'), findsNWidgets(5));
-    expect(find.textContaining('Everyone in this shop prints'), findsOneWidget);
+    // Who prints with it is said behind the "?" at the top of the page
+    // (owner, 2026-12-23: no long words on a page).
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(PapersSection)),
+    );
+    expect(
+      settingsIntroFor(l10n, '/admin/settings/papers')?.more,
+      contains('Everyone in this shop prints'),
+    );
   });
 
   testWidgets('pick a design, change it, go back to the original', (
