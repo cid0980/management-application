@@ -44,6 +44,8 @@ void main() {
   setUpAll(_fonts);
   setUp(() {
     AssistantBubble.enabled = true;
+    AssistantBubble.peek = true;
+    AssistantBubble.resetPeek();
     SharedPreferences.setMockInitialValues({});
   });
 
@@ -198,14 +200,37 @@ void main() {
 
   testWidgets('the button, the messages, a person', (tester) async {
     await pumpApp(tester);
-    await shot(tester, '1-button-bottom-left');
+    await shot(tester, 'new-1-button-and-line');
     await tester.tap(find.byKey(const Key('assistant-bubble')));
     await tester.pumpAndSettle();
-    await shot(tester, '2-todays-messages');
+    await shot(tester, 'new-2-todays-messages');
+    await tester.drag(
+      find.byKey(const Key('assistant-sheet')),
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    await shot(tester, 'new-3-messages-lower');
+    await tester.drag(
+      find.byKey(const Key('assistant-sheet')),
+      const Offset(0, 900),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(const Key('assistant-tap-ready-r1-customer')),
     );
     await tester.pumpAndSettle();
-    await shot(tester, '3-person-sheet');
+    await shot(tester, 'new-4-person-inside-sheet');
+    await tester.tap(find.byKey(const Key('assistant-person-back')));
+    await tester.pumpAndSettle();
+    final g = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('assistant-msg-ready-r1'))),
+    );
+    await g.moveBy(const Offset(-20, 0));
+    await tester.pump();
+    await g.moveBy(const Offset(-140, 0));
+    await tester.pump(const Duration(milliseconds: 50));
+    await shot(tester, 'new-5-swipe-to-hide');
+    await g.up();
+    await tester.pumpAndSettle();
   });
 }
