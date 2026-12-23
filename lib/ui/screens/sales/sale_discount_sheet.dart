@@ -5,8 +5,9 @@
 /// amount": rupees, a percent or the price agreed, with why. A shop with no
 /// groups starts on its own amount.
 ///
-/// Pops a group's name (String), or the amount and the reason. Closed without
-/// a pick it pops nothing, and the bill stays as it was.
+/// Pops a group's name (String), or the amount, the reason, how it was typed
+/// and the number typed (rupees, reason, DiscountTyped, number). Closed
+/// without a pick it pops nothing, and the bill stays as it was.
 library;
 
 import 'package:flutter/material.dart';
@@ -32,7 +33,14 @@ class SaleDiscountSheet extends StatefulWidget {
     this.amount = 0,
     this.reason = '',
     this.cost,
+    this.kind = DiscountTyped.rupees,
+    this.typed = 0,
   });
+
+  /// How the own amount on now was given: rupees, a percent (with [typed]
+  /// the percent) or the price agreed (with [typed] the price).
+  final DiscountTyped kind;
+  final num typed;
 
   final List<DiscountGroup> groups;
 
@@ -64,6 +72,9 @@ class _SaleDiscountSheetState extends State<SaleDiscountSheet> {
         cost: widget.cost,
         amount: widget.amount,
         reason: widget.reason,
+        kind: widget.kind,
+        typed: widget.typed,
+        reportKind: true,
         onBack: widget.groups.isEmpty
             ? null
             : () => setState(() => _own = false),
