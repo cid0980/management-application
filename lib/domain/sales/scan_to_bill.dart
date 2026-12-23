@@ -7,7 +7,8 @@ import '../products/product.dart';
 /// The scan row on the bill step (owner's pick B, 2026-12-08) reads one
 /// barcode and the thing goes straight onto the bill: a phone on the shelf
 /// by its IMEI (either SIM) or its shop label, or a product by its SKU or
-/// shop label. Only a phone that can still be sold is offered; a product is
+/// shop label. Only a phone that can still be sold is offered (one that
+/// cannot says why, [BillScanNotSellable]); a product is
 /// found even when the shelf count says none, so the quantity sheet can say
 /// so in words rather than the scan saying "not found".
 sealed class BillScan {
@@ -24,6 +25,14 @@ class BillScanProduct extends BillScan {
   final Product product;
 }
 
+/// A phone in the shop answers to this code, but it cannot be sold now: on
+/// the bench, waiting for its price, or sold already. Said as that, not as
+/// "nothing has this code", or the phone is entered again as a new one.
+class BillScanNotSellable extends BillScan {
+  const BillScanNotSellable(this.device);
+  final SecondHandDevice device;
+}
+
 /// Nothing in the shop answers to this code.
 class BillScanNothing extends BillScan {
   const BillScanNothing(this.code);
@@ -38,14 +47,18 @@ BillScan findForBill(
   final code = raw.trim();
   final digits = normalizeImei(code);
   if (code.isEmpty) return BillScanNothing(code);
+  bool isThis(SecondHandDevice d) =>
+      normalizeImei(d.imei) == digits ||
+      (d.imei2.isNotEmpty && normalizeImei(d.imei2) == digits) ||
+      (d.labelNumber != null && '${d.labelNumber}' == digits);
+  // A phone that cannot be sold now: kept to say why, after a phone that can
+  // and a product have had their turn.
+  SecondHandDevice? notNow;
   if (digits.isNotEmpty) {
     for (final d in devices) {
-      if (!d.isSellable) continue;
-      if (normalizeImei(d.imei) == digits ||
-          (d.imei2.isNotEmpty && normalizeImei(d.imei2) == digits) ||
-          (d.labelNumber != null && '${d.labelNumber}' == digits)) {
-        return BillScanHandset(d);
-      }
+      if (!isThis(d)) continue;
+      if (d.isSellable) return BillScanHandset(d);
+      notNow ??= d;
     }
   }
   final lower = code.toLowerCase();
@@ -57,5 +70,6 @@ BillScan findForBill(
       return BillScanProduct(p);
     }
   }
+  if (notNow != null) return BillScanNotSellable(notNow);
   return BillScanNothing(code);
 }
