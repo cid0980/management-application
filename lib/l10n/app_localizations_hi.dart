@@ -12348,4 +12348,100 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ckPartProximity => 'प्रॉक्सिमिटी सेंसर';
+
+  @override
+  String saleGroupGone(String name) {
+    return 'छूट ग्रुप $name अब सेटिंग्स में नहीं है, इसलिए इसे इस बिल से हटा दिया गया।';
+  }
+
+  @override
+  String get zeroBillTitle => 'यह बिल ₹0 का है';
+
+  @override
+  String get zeroBillBody =>
+      'इस पर रखे सामान के लिए कुछ नहीं चुकाया गया। फिर भी पूरा करें?';
+
+  @override
+  String get zeroBillYes => '₹0 पर पूरा करें';
+
+  @override
+  String get saleKeptAfterTry =>
+      'ड्राफ़्ट में रखा: एक बार पूरा करने की कोशिश हुई थी, इसलिए कुछ हिस्सा हो चुका हो सकता है। बिक्री में खोलकर इसे पूरा करें या रद्द करें।';
+
+  @override
+  String saleDiscountUnderPrice(String price) {
+    return 'बिल अब तय कीमत ($price) से कम है, इसलिए इसकी छूट हटा दी गई।';
+  }
+
+  @override
+  String saleDiscountCapped(String amount) {
+    return 'छूट अब के बिल से ज़्यादा थी, इसलिए अब यह $amount है।';
+  }
+
+  @override
+  String saleScanCannotSell(String name, String why) {
+    return '$name बिल में नहीं जुड़ सकता: $why';
+  }
+
+  @override
+  String get billNotFinishedPill => 'पूरा नहीं हुआ';
+
+  @override
+  String billNotFinishedWhy(String reason) {
+    return 'यह बिल इंटरनेट का इंतज़ार कर रहा था, पर अपने आप पूरा नहीं हो सका: $reason इसे खोलें, ठीक करें और पूरा करें दबाएँ।';
+  }
+
+  @override
+  String buyPriceBelowPaid(String amount) {
+    return 'बेचने वाले को पहले ही $amount दिए जा चुके हैं, इसलिए कीमत इससे कम नहीं हो सकती।';
+  }
+
+  @override
+  String thankYouPurchaseOwed(String shop, String phone, String amount) {
+    return 'अपना $phone $shop को बेचने के लिए धन्यवाद। हम आपको $amount देंगे।';
+  }
+
+  @override
+  String thankYouPurchasePart(
+    String shop,
+    String phone,
+    String paid,
+    String owed,
+  ) {
+    return 'अपना $phone $shop को बेचने के लिए धन्यवाद। आपको दिया: $paid। अभी देना बाकी: $owed।';
+  }
+
+  @override
+  String repAdvanceBackHow(String amount) {
+    return '$amount ग्राहक को वापस दिए जा रहे हैं। कैसे?';
+  }
+
+  @override
+  String get repEditDraftBack =>
+      'पिछली बार के आपके बदलाव वापस आ गए हैं। उन्हें रखने के लिए सेव करें, या हटाने के लिए X से बंद करें।';
+
+  @override
+  String outsideLabourPayOnlyJobs(String name) {
+    return 'इस काम का बाहरी काम $name का है। किसी और को देने के लिए, पहले खर्च में व्यक्ति बदलें।';
+  }
+
+  @override
+  String openingStockNotAdded(String what) {
+    return '$what सेव हो गया, पर शुरुआती स्टॉक नहीं जुड़ा। उसके पेज पर स्टॉक दर्ज करके जोड़ें।';
+  }
+
+  @override
+  String pickKnownCustomer(String name) {
+    return 'इसके बदले $name चुनें';
+  }
+
+  @override
+  String importSomeFailed(int added, int failed) {
+    return '$added जोड़े गए। $failed सेव नहीं हो सके। फिर से कोशिश करने के लिए जोड़ें दबाएँ।';
+  }
+
+  @override
+  String setDiscountNameTaken(String name) {
+    return '$name नाम की छूट पहले से है। कोई दूसरा नाम चुनें।';
+  }
 }
