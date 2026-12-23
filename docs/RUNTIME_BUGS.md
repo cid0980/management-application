@@ -195,7 +195,7 @@ The bugs found on 18 December by using the app like a shop worker are in
 - **Settings:** Wallet points, Card charge and discounts say a failed save; a discount cannot take another's name; those pages wait for the settings before filling.
 - **Ratings:** two phones paying a reward at the same moment cannot pay it twice; old ratings keep earning after many reward changes.
 - **Reports:** the line and Day by day cover the whole range; a day still to come cannot be picked; money given back shows under the payment ring.
-- **Not changed (owner to decide):** "Seller agreed to the declaration" is still not required to save.
+- **Owner decided (23 Dec):** "Seller agreed to the declaration" stays not required to save ("Leave it as it is").
 
 ### R-41: on a kept draft, taking the group discount off leaves its money off the items
 - **Found:** 23 Dec 2026, building the new discount line; shown by a trial test
