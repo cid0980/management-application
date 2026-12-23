@@ -37,6 +37,17 @@ void main() {
       expect(await typeInto(tester, moneyInput(), '99999999'), '99999999');
     });
 
+    testWidgets('a split part is a money box: "1.500.5" and a minus are '
+        'refused (item 18)', (tester) async {
+      final rule = inputRuleFor('splitCash')!;
+      expect(await typeInto(tester, rule, '1.500.5'), '');
+      expect(await typeInto(tester, rule, '-300'), '300');
+      expect(
+        await typeInto(tester, inputRuleFor('splitUpi')!, '499.50'),
+        '499.50',
+      );
+    });
+
     testWidgets('quantities and codes are digits only', (tester) async {
       // A dot or a minus is not let in, and the box is told (#39): it used
       // to be dropped, so 1.5 became 15.
@@ -102,6 +113,9 @@ void main() {
         'mrp',
         'budget',
         'quotedPrice',
+        // The two parts of a split advance (bug review 23 Dec, item 18).
+        'splitCash',
+        'splitUpi',
       ]) {
         expect(keyboardFor(key), moneyKeyboard, reason: key);
       }

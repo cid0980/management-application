@@ -166,9 +166,13 @@ Future<ServiceOrder?> openServiceSheet(
   // a fresh one for the same customer, in the same visit, until a plain
   // Save (or closing) ends it.
   ServiceOrder? first;
+  // Every phone saved with "Save & add another phone", so the sheet after
+  // the last one has them all, not only the last.
+  final earlier = <ServiceOrder>[];
   var result = await open(sameVisitAs, resume: draft);
   while (result is AnotherPhone) {
     first ??= result.saved;
+    earlier.add(result.saved);
     if (!context.mounted) return first;
     result = await open(result.saved);
   }
@@ -190,8 +194,21 @@ Future<ServiceOrder?> openServiceSheet(
     if (context.mounted) printRepairPaper(context, result.saved);
   } else if (existing == null && result is ServiceOrder) {
     // A plain Save of a new job: print, WhatsApp or open it, from a small
-    // sheet (after_new_repair.dart). Not after an edit.
-    if (context.mounted) offerAfterNewRepair(context, result);
+    // sheet (after_new_repair.dart). Not after an edit. The visit's other
+    // phones are on it too.
+    if (context.mounted) {
+      offerAfterNewRepair(context, result, earlier: earlier);
+    }
+  } else if (existing == null && result == null && earlier.isNotEmpty) {
+    // The last form of a visit closed without a save: the phones already
+    // saved still get their sheet.
+    if (context.mounted) {
+      offerAfterNewRepair(
+        context,
+        earlier.last,
+        earlier: earlier.sublist(0, earlier.length - 1),
+      );
+    }
   }
   return first ?? saved;
 }
@@ -530,6 +547,29 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// The advance by card: which card, for the card charge.
   String _cardKind = kCardKinds.first;
 
+  /// How the money went back when an edit brings the advance down: asked
+  /// on the form, the advance's own way to start with.
+  String _refundMethod = 'Cash';
+
+  /// What an edit gives back: the advance as it was less what it is now.
+  num get _advanceBack {
+    final e = widget.existing;
+    if (e == null) return 0;
+    final back = roundMoney(e.advancePaid - _advanceNow);
+    return back > 0 ? back : 0;
+  }
+
+  /// The ways the money can go back: cash or UPI, and the card when the
+  /// advance was taken by card.
+  List<String> get _refundWays => [
+    'Cash',
+    'UPI',
+    if (widget.existing case final e?
+        when e.advanceMethod == 'Card' ||
+            advanceLedger(e).any((p) => p.method == 'Card'))
+      'Card',
+  ];
+
   /// The part of the advance taken now: all of it on a new job, only what
   /// was added on an edit. The card charge is on this.
   num get _advanceAdded {
@@ -615,6 +655,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
           now,
           cardKind: _cardKind,
           cardChargePct: shopSettingsOf(context)?.cardPct(_cardKind) ?? 0,
+          refundMethod: _advanceBack > 0 ? _refundMethod : '',
         );
 
   Widget _pair(Widget a, Widget b) => Row(
@@ -635,6 +676,15 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// Saved or thrown away: nothing may write the draft again.
   bool _finished = false;
 
+  /// The id a new job is saved under: made once for this form, so pressing
+  /// Save again after "Not confirmed" cannot make a second job.
+  late final String _newId = 'so-${DateTime.now().millisecondsSinceEpoch}';
+
+  /// When Save was first pressed (and passed the checks) on this form. The
+  /// advance lines are dated with it, so a save sent twice writes the same
+  /// lines both times.
+  DateTime? _savingAt;
+
   /// Who does the outside work on a new job, picked beside its cost. An
   /// existing job's person is changed on its own page (Costs), not here.
   String _outsideBy = '';
@@ -650,8 +700,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _c[f] = TextEditingController()..addListener(_recompute);
     }
     final e = widget.existing;
-    // Only a kept draft has something to wait for.
-    _draftLoaded = widget.draft == null;
+    // Only a kept draft has something to wait for. An edit may have one
+    // too: what Back kept last time ("kept as a draft").
+    _draftLoaded = widget.draft == null && e == null;
     if (e != null) {
       _c['customerPhone']!.text = e.customerPhone;
       _c['customerName']!.text = e.customerName;
@@ -683,8 +734,12 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       _backPhoto = e.backPhoto;
       _lockType = e.lockType;
       _advanceMethod = e.advanceMethod;
+      if (_refundWays.contains(e.advanceMethod)) {
+        _refundMethod = e.advanceMethod;
+      }
       _receivedAt = e.receivedAt;
       _expectedAt = e.expectedCompletionAt;
+      _restoreEditDraft(e);
     } else {
       // Whoever is signed in has the job, until somebody else is picked.
       final me = signedInPerson(context);
@@ -783,8 +838,42 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     _pickUpLaptop();
   }
 
-  Future<void> _readDraft() async {
-    final draft = await context.read<DraftStore>().read(_draftKey);
+  /// True when an edit opened with what Back kept the last time: said at
+  /// the top of the form.
+  bool _editDraftBack = false;
+
+  /// An edit closed with Back keeps what was changed as a draft. Opening
+  /// Edit again on the same job brings it back, when it is newer than the
+  /// job's last change; an older one is thrown away (the job changed since,
+  /// on this phone or another).
+  Future<void> _restoreEditDraft(ServiceOrder e) async {
+    final store = context.read<DraftStore>();
+    try {
+      final draft = await store.read(_draftKey);
+      final at = draft?.savedAt;
+      final changed = e.updatedAt;
+      if (draft == null || draft.isEmpty) return;
+      if (at == null || (changed != null && !at.isAfter(changed))) {
+        await store.clear(_draftKey);
+        return;
+      }
+      if (!mounted) return;
+      final asJob = formState();
+      await _readDraft(draft);
+      // Only opened and closed last time: nothing came back to say.
+      if (mounted && formState() != asJob) {
+        setState(() => _editDraftBack = true);
+      }
+    } finally {
+      _draftLoaded = true;
+      // Not rememberStart: the form opened as the job is, so what came back
+      // counts as changed, and Back and X ask first.
+      if (mounted) _saveDraft();
+    }
+  }
+
+  Future<void> _readDraft([FormDraft? given]) async {
+    final draft = given ?? await context.read<DraftStore>().read(_draftKey);
     if (draft == null || draft.isEmpty || !mounted) return;
     setState(() {
       for (final entry in draft.values.entries) {
@@ -821,6 +910,10 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       // Cash (it put UPI money in the cash figure).
       _advanceMethod = (draft.values['advanceMethod'] ?? _advanceMethod)
           .toString();
+      if (draft.values['refundMethod'] case final String m
+          when _refundWays.contains(m)) {
+        _refundMethod = m;
+      }
       if (kCardKinds.contains(draft.values['cardKind'])) {
         _cardKind = '${draft.values['cardKind']}';
       }
@@ -890,6 +983,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     'photosNeeded': _photosNeeded,
     'autoIssue': _autoIssue ?? '',
     'advanceMethod': _advanceMethod,
+    'refundMethod': _refundMethod,
     'cardKind': _cardKind,
     'technicianUid': _technicianUid,
     'outsideLabourBy': _outsideBy,
@@ -999,7 +1093,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     advancePaid: _advanceNow,
     advanceMethod: _advanceKept,
     // Each change to the advance is an entry on the day it was made.
-    payments: _advancePayments(DateTime.now()),
+    payments: _advancePayments(_savingAt ?? DateTime.now()),
     status: widget.existing?.status ?? 'Received',
     technician: _c['technician']!.text.trim(),
     technicianUid: _technicianUid,
@@ -1151,7 +1245,24 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   /// "Save" and "Save & print" ask the same (validateJobCard is
   /// validateOrder).
   OrderValidation _check(ServiceOrder order) =>
-      validateOrder(order, intake: _asksCondition, photosNeeded: _photosNeeded);
+      validateOrder(
+        order,
+        intake: _asksCondition,
+        photosNeeded: _photosNeeded,
+        // A phone back under the shop's warranty may be taken in at 0.
+        warrantyReturn: _warrantyReturn(order),
+      );
+
+  bool _warrantyReturn(ServiceOrder order) {
+    try {
+      return isWarrantyReturn(
+        order,
+        context.read<ServiceRepository>().orders,
+      );
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
 
   /// Both save paths come through here, so neither can have its own idea of
   /// what a valid order is.
@@ -1222,7 +1333,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
     final mayCost =
         canSeeMargins(context, listen: false) || widget.existing == null;
 
-    final newId = 'so-${DateTime.now().millisecondsSinceEpoch}';
+    // One time for every press of Save on this form: a save that was "not
+    // confirmed" and pressed again writes the same advance lines, which the
+    // save knows as its own (repairEdit), so they are not added twice.
+    _savingAt ??= DateTime.now();
+    order = _asOrder();
+    // Made once per form, so Save pressed again after "Not confirmed"
+    // writes the same job, not a second one.
+    final newId = _newId;
     // The first phone of a visit names it: its own id is the visit's.
     if (another && order.id == 'new' && !order.inVisit) {
       order = order.copyWith(visitId: newId);
@@ -1238,7 +1356,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
         order.id == 'new'
             ? ServiceOrder.fromMap(newId, {
                 ...order.toMap(),
-                'createdAt': DateTime.now().toIso8601String(),
+                'createdAt': _savingAt!.toIso8601String(),
               })
             : order,
         opened: widget.existing,
@@ -1350,7 +1468,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
   }
 
   /// The field an error belongs to, by its widget key.
-  static Key _errorKey(String rule) => Key(switch (rule) {
+  Key _errorKey(String rule) => Key(switch (rule) {
+    // Split: the Advance box is hidden, the parts are where to go.
+    'advancePaid' when _split => 'service-splitCash',
     'customer' => 'service-customerSearch',
     'complaints' => 'service-complaintFind',
     'condition' => 'service-condition',
@@ -1456,6 +1576,15 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 ),
               ),
               subtitle: Text(context.l10n.visitSameAs(v.orderNumber)),
+            ),
+          ),
+        if (_editDraftBack)
+          Card(
+            key: const Key('repair-edit-draft-banner'),
+            color: Theme.of(context).colorScheme.secondaryContainer,
+            child: ListTile(
+              leading: const Icon(SolarIconsOutline.restart),
+              title: Text(context.l10n.repEditDraftBack),
             ),
           ),
         if (_previousId.isNotEmpty && widget.existing == null)
@@ -1730,14 +1859,14 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
             // once the shop's list is long.
             findBox: true,
             onPicked: (t) {
-              setState(() => _lockType = t);
+              setState(() => _pickLock(t));
               _recompute();
               _toLockCode(t);
             },
             addLabel: context.l10n.addOptionNamed,
             onAdd: (t) {
               fileOption(context, OptionKind.lockTypes, t);
-              setState(() => _lockType = t);
+              setState(() => _pickLock(t));
               _recompute();
               _toLockCode(t);
             },
@@ -1995,7 +2124,7 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   },
                 ),
               ),
-            if (_split)
+            if (_split) ...[
               _pair(
                 _field(
                   'splitCash',
@@ -2012,6 +2141,33 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                   money: true,
                 ),
               ),
+              // The Advance box is hidden while split: what it would say
+              // is said under the two parts.
+              if (errors['advancePaid'] case final e?) _ErrorText(e),
+            ],
+          ],
+          // An edit that brings the advance down asks how the money went
+          // back, also when none is left (the row above is gone then).
+          if (_advanceBack > 0) ...[
+            Text(
+              context.l10n.repAdvanceBackHow(rupees(_advanceBack)),
+              key: const Key('advance-back-how'),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ChoiceRow(
+                values: _refundWays,
+                selected: _refundMethod,
+                labelOf: (m) => shopValue(context, m),
+                keyOf: (m) => Key('advance-back-$m'),
+                onPicked: (m) {
+                  setState(() => _refundMethod = m);
+                  _recompute();
+                },
+              ),
+            ),
           ],
           // What is left once the advance is off: the same figure the bill
           // and the hand-over use.
@@ -2085,7 +2241,9 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                       _technicianUid = uid;
                       _c['technician']!.text = name;
                     });
-                    _saveDraft();
+                    // Checked again, so "Nobody is on this job yet" goes
+                    // (it saves the draft too).
+                    _recompute();
                   },
                   // Outside labour can be the one on the job: the same
                   // person as "who did the outside work" in the costs.
@@ -2419,6 +2577,13 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
 
   List<String> get _accessoryOptions =>
       _withExisting(OptionKind.accessories, _accessories);
+
+  /// Another kind of lock: the code typed for the old one goes, as in
+  /// Missing details. A PIN kept under "None" was still saved and printed.
+  void _pickLock(String type) {
+    if (type != _lockType) _c['lockValue']!.clear();
+    _lockType = type;
+  }
 
   /// After a lock is picked that has a code to type, the cursor goes into
   /// its box. Not for None, a pattern (drawn on its own page) or a tap that
