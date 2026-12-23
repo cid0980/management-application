@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,12 +57,13 @@ Future<Harness> pumpProducts(
   bool admin = false,
   InMemorySupplierStore? suppliers,
   bool openAll = true,
+  InMemoryProductStore? store,
 }) async {
   tester.view.physicalSize = const Size(520, 3000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  final products = InMemoryProductStore(seed: seed ?? [_p('p-1')]);
+  final products = store ?? InMemoryProductStore(seed: seed ?? [_p('p-1')]);
   final labels = InMemoryLabelStore(
     counter: InMemoryCounter(),
     targets: {
@@ -101,6 +104,20 @@ Future<Harness> pumpProducts(
   // into them, so they open them all first.
   if (screen is ProductDetailScreen && openAll) await openFolds(tester);
   return Harness(products, labels, printer);
+}
+
+/// A store whose stock moves wait for [gate], or fail when [failMoves].
+class _SlowMoveStore extends InMemoryProductStore {
+  _SlowMoveStore() : super(seed: []);
+  final gate = Completer<void>();
+  bool failMoves = false;
+
+  @override
+  Future<StockMoveResult> move(String id, StockMovement movement) async {
+    await gate.future;
+    if (failMoves) throw StateError('offline');
+    return super.move(id, movement);
+  }
 }
 
 Future<void> tapTab(WidgetTester tester, String label) =>
@@ -323,6 +340,67 @@ void main() {
       expect(history, hasLength(1));
       expect(history.single.kind, StockMoveKind.received);
       expect(history.single.reason, 'Opening stock');
+    });
+
+    Future<void> fillNew(WidgetTester tester) async {
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('product-name')), 'Cable');
+      await tester.enterText(
+        find.byKey(const Key('product-sellingPrice')),
+        '249',
+      );
+      await tester.enterText(
+        find.byKey(const Key('product-openingStock')),
+        '12',
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a second tap on Save while the first is going writes '
+        'nothing more: one product, one opening stock (bug review 2)', (
+      tester,
+    ) async {
+      final store = _SlowMoveStore();
+      final h = await pumpProducts(
+        tester,
+        const ProductListScreen(),
+        store: store,
+      );
+      await fillNew(tester);
+      final save = find.widgetWithText(FilledButton, 'Save');
+      await tester.tap(save);
+      await tester.pump();
+      await tester.pump();
+      // The opening stock is still going: the second tap does nothing.
+      await tester.tap(save, warnIfMissed: false);
+      await tester.pump();
+      store.gate.complete();
+      await tester.pumpAndSettle();
+      expect(h.products.products, hasLength(1));
+      final saved = h.products.products.single;
+      expect(saved.stockCount, 12);
+      expect(h.products.history(saved.id), hasLength(1));
+    });
+
+    testWidgets('an opening stock that cannot be added is said, and the '
+        'product stays saved (bug review 2)', (tester) async {
+      final store = _SlowMoveStore()..failMoves = true;
+      store.gate.complete();
+      final h = await pumpProducts(
+        tester,
+        const ProductListScreen(),
+        store: store,
+      );
+      await fillNew(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+      expect(h.products.products, hasLength(1));
+      expect(h.products.products.single.stockCount, 0);
+      expect(
+        find.textContaining('opening stock was not added'),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
