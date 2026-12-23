@@ -21,12 +21,15 @@ Future<InMemorySettingsStore> pumpSettings(
   WidgetTester tester, {
   ShopSettings? seed,
   Widget screen = const SettingsScreen(),
+  InMemorySettingsStore? custom,
 }) async {
   tester.view.physicalSize = const Size(560, 6000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  final store = InMemorySettingsStore(
+  final store =
+      custom ??
+      InMemorySettingsStore(
     seed:
         seed ??
         ShopSettings(
@@ -50,6 +53,52 @@ Future<InMemorySettingsStore> pumpSettings(
   );
   await tester.pumpAndSettle();
   return store;
+}
+
+/// Settings whose writes are refused, and that can still be loading.
+class _RefusingSettings extends InMemorySettingsStore {
+  _RefusingSettings({super.seed});
+  bool stillLoading = false;
+  bool refuse = false;
+  int writes = 0;
+
+  void loaded() {
+    stillLoading = false;
+    notifyListeners();
+  }
+
+  @override
+  bool get loading => stillLoading;
+
+  static const _no = OptionWriteResult.failed(
+    'Could not save. Not allowed. Ask the shop owner to check your access.',
+  );
+
+  @override
+  Future<OptionWriteResult> setRewards({
+    required num every,
+    required num points,
+    required num value,
+  }) async {
+    writes++;
+    if (refuse) return _no;
+    return super.setRewards(every: every, points: points, value: value);
+  }
+
+  @override
+  Future<OptionWriteResult> setCardCharges({
+    required num debitPct,
+    required num creditPct,
+    required bool refundOnCancel,
+  }) async {
+    writes++;
+    if (refuse) return _no;
+    return super.setCardCharges(
+      debitPct: debitPct,
+      creditPct: creditPct,
+      refundOnCancel: refundOnCancel,
+    );
+  }
 }
 
 const brandsPage = SettingsPageScreen(page: SettingsPage.brands);
@@ -163,6 +212,71 @@ void main() {
     expect(store.settings.cardDebitPct, 2.5);
     expect(store.settings.cardCreditPct, 0);
     expect(store.settings.cardChargeRefund, isFalse);
+  });
+
+  testWidgets('Wallet points and Card charge say a refused save, never '
+      '"Saved" (bug review 51)', (tester) async {
+    final store = _RefusingSettings()..refuse = true;
+    await pumpSettings(
+      tester,
+      custom: store,
+      screen: const SettingsPageScreen(page: SettingsPage.rewards),
+    );
+    await tester.enterText(find.byKey(const Key('reward-every')), '100');
+    final save = find.byKey(const Key('reward-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(store.writes, 1);
+    expect(find.text('Saved'), findsNothing);
+    expect(find.textContaining('Not allowed'), findsOneWidget);
+  });
+
+  testWidgets('a discount renamed to another discount\'s name is refused, '
+      'and that one is kept (bug review 52)', (tester) async {
+    final store = await pumpSettings(
+      tester,
+      seed: ShopSettings(discountTypes: const {'Family': 10, 'Friends': 5}),
+      screen: const SettingsPageScreen(page: SettingsPage.discounts),
+    );
+    await tester.tap(find.byKey(const Key('discount-Family')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('discount-name')), 'friends');
+    await tester.tap(find.byKey(const Key('discount-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('discount-save')), findsOneWidget);
+    expect(store.settings.discountTypes, {'Family': 10, 'Friends': 5});
+  });
+
+  testWidgets('Wallet points opened before the settings are read waits for '
+      'them, so Save cannot write empty boxes (bug review 53)', (tester) async {
+    final store = _RefusingSettings(
+      seed: ShopSettings(rewardEvery: 100, rewardPoints: 1, pointValue: 1),
+    )..stillLoading = true;
+    addTearDown(store.dispose);
+    tester.view.physicalSize = const Size(560, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<SettingsRepository>.value(
+        value: store,
+        child: const MaterialApp(
+          home: Scaffold(body: SettingsPageScreen(page: SettingsPage.rewards)),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('reward-save')), findsNothing);
+    store.loaded();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('reward-every')))
+          .controller!
+          .text,
+      '100',
+    );
   });
 
   group('the menu', () {
