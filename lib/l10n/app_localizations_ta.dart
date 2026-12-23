@@ -12362,4 +12362,186 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get asstUndo => 'திரும்பப் பெறவும்';
+
+  @override
+  String get ckScan => 'பரிசோதனையை ஸ்கேன் செய்';
+
+  @override
+  String get ckScanHint =>
+      'French Mobiles ஆப்பில் பரிசோதனை செய்து, அதன் குறியீட்டை ஸ்கேன் செய்யவும்.';
+
+  @override
+  String get ckPoint => 'மற்ற போனில் உள்ள குறியீட்டை நோக்கி காட்டவும்';
+
+  @override
+  String get ckNoCamera => 'இங்கே கேமராவைப் பயன்படுத்த முடியவில்லை.';
+
+  @override
+  String get ckNotOne => 'இது பரிசோதனைக் குறியீடு இல்லை';
+
+  @override
+  String get ckNewer =>
+      'இந்தக் குறியீடு புதிய ஆப்பிலிருந்து வந்தது. Shop Manager-ஐப் புதுப்பிக்கவும்.';
+
+  @override
+  String get ckAgain => 'மீண்டும் ஸ்கேன்';
+
+  @override
+  String ckChecked(String when) {
+    return '$when சோதிக்கப்பட்டது';
+  }
+
+  @override
+  String ckTodayAt(String time) {
+    return 'இன்று, $time';
+  }
+
+  @override
+  String ckPassed(int n) {
+    return '$n சரி';
+  }
+
+  @override
+  String ckByHandCount(int n) {
+    return '$n கையால் சோதிக்கவும்';
+  }
+
+  @override
+  String get ckFrom => 'பரிசோதனையிலிருந்து';
+
+  @override
+  String get ckByHand => 'கையால் சோதிக்கவும்';
+
+  @override
+  String get ckRightPhone => 'இது சரியான போனா?';
+
+  @override
+  String get ckOtherKind => 'ஒன்று iPhone, மற்றொன்று இல்லை.';
+
+  @override
+  String get ckOtherName =>
+      'பெயர்கள் ஒன்றாக இல்லை. சில போன்கள் குறியீட்டு எண்ணை மட்டுமே தரும்.';
+
+  @override
+  String get ckOld => 'இந்தப் பரிசோதனை ஒரு நாளுக்கு மேல் பழையது.';
+
+  @override
+  String get ckThisForm => 'இங்கே';
+
+  @override
+  String get ckTheCheckup => 'பரிசோதனை';
+
+  @override
+  String get ckUseIt => 'ஆம், பயன்படுத்து';
+
+  @override
+  String ckLeftTitle(int n) {
+    return '$n சோதனைகள் மீதம்';
+  }
+
+  @override
+  String get ckLeftTitleOne => '1 சோதனை மீதம்';
+
+  @override
+  String get ckLeftBody =>
+      'இவற்றைப் பரிசோதனையால் சோதிக்க முடியவில்லை. நீங்களே பார்க்கவும்.';
+
+  @override
+  String get ckLook => 'சோதிக்கிறேன்';
+
+  @override
+  String get ckAllGood => 'அவை சரியாக உள்ளன';
+
+  @override
+  String ckBroken(String parts) {
+    return 'பரிசோதனையில் வேலை செய்யவில்லை: $parts';
+  }
+
+  @override
+  String ckNotTested(String parts) {
+    return 'சோதிக்கப்படவில்லை, கையால் சோதிக்கவும்: $parts';
+  }
+
+  @override
+  String ckTicks(String test) {
+    return 'பரிசோதனை டிக் செய்யும்: $test';
+  }
+
+  @override
+  String ckPickTitle(String line) {
+    return '“$line” எதனால் டிக் ஆகும்?';
+  }
+
+  @override
+  String get ckSetHint =>
+      'ஸ்கேன் செய்த பரிசோதனையின் எந்தச் சோதனை ஒரு வரியை டிக் செய்யும் என்று தேர்வு செய்ய, அந்த வரியைத் தட்டவும். கையால் என்றால் எப்போதும் ஒருவரே டிக் செய்ய வேண்டும்.';
+
+  @override
+  String get ckTestSims => 'இரண்டு SIM இடங்கள்';
+
+  @override
+  String get ckTestCameras => 'இரண்டு கேமராக்கள்';
+
+  @override
+  String get ckTestSound => 'ஸ்பீக்கர், இயர்பீஸ்';
+
+  @override
+  String get ckTestWifiBt => 'வைஃபை, புளூடூத்';
+
+  @override
+  String get ckTestButtons => 'ஒலி, பவர் பட்டன்கள்';
+
+  @override
+  String get ckPartTouch => 'தொடுதிரை';
+
+  @override
+  String get ckPartFrontCamera => 'முன் கேமரா';
+
+  @override
+  String get ckPartBackCamera => 'பின் கேமரா';
+
+  @override
+  String get ckPartFlashlight => 'டார்ச்';
+
+  @override
+  String get ckPartSpeaker => 'ஸ்பீக்கர்';
+
+  @override
+  String get ckPartEarpiece => 'இயர்பீஸ்';
+
+  @override
+  String get ckPartMic => 'மைக்';
+
+  @override
+  String get ckPartWifi => 'வைஃபை';
+
+  @override
+  String get ckPartBluetooth => 'புளூடூத்';
+
+  @override
+  String get ckPartData => 'மொபைல் டேட்டா';
+
+  @override
+  String get ckPartSim1 => 'SIM இடம் 1';
+
+  @override
+  String get ckPartSim2 => 'SIM இடம் 2';
+
+  @override
+  String get ckPartPort => 'சார்ஜிங்';
+
+  @override
+  String get ckPartUnlock => 'கைரேகை அல்லது முகம்';
+
+  @override
+  String get ckPartVolume => 'ஒலி பட்டன்கள்';
+
+  @override
+  String get ckPartPower => 'பவர் பட்டன்';
+
+  @override
+  String get ckPartMute => 'மியூட் சுவிட்ச்';
+
+  @override
+  String get ckPartProximity => 'அருகாமை சென்சார்';
 }

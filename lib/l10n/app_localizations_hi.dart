@@ -12168,4 +12168,184 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get asstUndo => 'वापस लें';
+
+  @override
+  String get ckScan => 'चेकअप स्कैन करें';
+
+  @override
+  String get ckScanHint =>
+      'French Mobiles ऐप में चेकअप चलाएँ, फिर उसका कोड स्कैन करें।';
+
+  @override
+  String get ckPoint => 'दूसरे फ़ोन पर दिख रहे कोड की ओर दिखाएँ';
+
+  @override
+  String get ckNoCamera => 'यहाँ कैमरा नहीं चल रहा।';
+
+  @override
+  String get ckNotOne => 'यह चेकअप का कोड नहीं है';
+
+  @override
+  String get ckNewer => 'यह कोड नए ऐप का है। Shop Manager अपडेट करें।';
+
+  @override
+  String get ckAgain => 'फिर स्कैन करें';
+
+  @override
+  String ckChecked(String when) {
+    return '$when जाँचा गया';
+  }
+
+  @override
+  String ckTodayAt(String time) {
+    return 'आज, $time';
+  }
+
+  @override
+  String ckPassed(int n) {
+    return '$n ठीक';
+  }
+
+  @override
+  String ckByHandCount(int n) {
+    return '$n हाथ से जाँचें';
+  }
+
+  @override
+  String get ckFrom => 'चेकअप से';
+
+  @override
+  String get ckByHand => 'हाथ से जाँचें';
+
+  @override
+  String get ckRightPhone => 'क्या यह सही फ़ोन है?';
+
+  @override
+  String get ckOtherKind => 'एक iPhone है और दूसरा नहीं।';
+
+  @override
+  String get ckOtherName =>
+      'नाम एक जैसे नहीं हैं। कुछ फ़ोन सिर्फ़ कोड नंबर बताते हैं।';
+
+  @override
+  String get ckOld => 'यह चेकअप एक दिन से ज़्यादा पुराना है।';
+
+  @override
+  String get ckThisForm => 'यहाँ';
+
+  @override
+  String get ckTheCheckup => 'चेकअप';
+
+  @override
+  String get ckUseIt => 'हाँ, इसे लें';
+
+  @override
+  String ckLeftTitle(int n) {
+    return '$n जाँच बाकी हैं';
+  }
+
+  @override
+  String get ckLeftTitleOne => '1 जाँच बाकी है';
+
+  @override
+  String get ckLeftBody => 'चेकअप इन्हें नहीं जाँच सका। कृपया खुद देखें।';
+
+  @override
+  String get ckLook => 'जाँच लें';
+
+  @override
+  String get ckAllGood => 'सब ठीक हैं';
+
+  @override
+  String ckBroken(String parts) {
+    return 'चेकअप में काम नहीं किया: $parts';
+  }
+
+  @override
+  String ckNotTested(String parts) {
+    return 'जाँचा नहीं गया, हाथ से जाँचें: $parts';
+  }
+
+  @override
+  String ckTicks(String test) {
+    return 'चेकअप टिक करेगा: $test';
+  }
+
+  @override
+  String ckPickTitle(String line) {
+    return '“$line” को क्या टिक करेगा?';
+  }
+
+  @override
+  String get ckSetHint =>
+      'किसी लाइन को स्कैन किए चेकअप की कौन सी जाँच टिक करे, यह चुनने के लिए लाइन पर टैप करें। हाथ से का मतलब है कि उसे हमेशा कोई व्यक्ति टिक करेगा।';
+
+  @override
+  String get ckTestSims => 'दोनों SIM स्लॉट';
+
+  @override
+  String get ckTestCameras => 'दोनों कैमरे';
+
+  @override
+  String get ckTestSound => 'स्पीकर और ईयरपीस';
+
+  @override
+  String get ckTestWifiBt => 'वाई-फ़ाई और ब्लूटूथ';
+
+  @override
+  String get ckTestButtons => 'वॉल्यूम और पावर बटन';
+
+  @override
+  String get ckPartTouch => 'टच';
+
+  @override
+  String get ckPartFrontCamera => 'आगे का कैमरा';
+
+  @override
+  String get ckPartBackCamera => 'पीछे का कैमरा';
+
+  @override
+  String get ckPartFlashlight => 'टॉर्च';
+
+  @override
+  String get ckPartSpeaker => 'स्पीकर';
+
+  @override
+  String get ckPartEarpiece => 'ईयरपीस';
+
+  @override
+  String get ckPartMic => 'माइक';
+
+  @override
+  String get ckPartWifi => 'वाई-फ़ाई';
+
+  @override
+  String get ckPartBluetooth => 'ब्लूटूथ';
+
+  @override
+  String get ckPartData => 'मोबाइल डेटा';
+
+  @override
+  String get ckPartSim1 => 'SIM स्लॉट 1';
+
+  @override
+  String get ckPartSim2 => 'SIM स्लॉट 2';
+
+  @override
+  String get ckPartPort => 'चार्जिंग';
+
+  @override
+  String get ckPartUnlock => 'फ़िंगरप्रिंट या चेहरा';
+
+  @override
+  String get ckPartVolume => 'वॉल्यूम बटन';
+
+  @override
+  String get ckPartPower => 'पावर बटन';
+
+  @override
+  String get ckPartMute => 'म्यूट स्विच';
+
+  @override
+  String get ckPartProximity => 'प्रॉक्सिमिटी सेंसर';
 }

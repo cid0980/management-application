@@ -22,7 +22,9 @@ import '../../../domain/customers/customer.dart';
 import '../../../domain/customers/wallet.dart';
 import '../../../domain/common/money.dart';
 import '../../../domain/inventory/purchase_costing.dart' show asAmount;
+import '../../../domain/checkup/checkup_code.dart';
 import '../../../domain/service/checklist.dart';
+import '../../widgets/checkup_scan.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
@@ -132,6 +134,41 @@ class _HandOverPageState extends State<HandOverPage>
 
   /// The card charge rate for what is paid now: only by card.
   num get _cardPct => _method == 'Card' ? _shop?.cardPct(_cardKind) ?? 0 : 0;
+
+  /// The checkup scanned off the phone: it ticks the lines it answers. The
+  /// ticks are saved like any other; this is only to say what it found.
+  PhoneCheckup? _checkup;
+
+  HandOverFinding? _finding(ChecklistEntry line) => switch (_checkup) {
+    final checkup? => handOverFinding(
+      checkup,
+      handOverTestFor(line.item, _shop?.checklistTests ?? const {}),
+    ),
+    null => null,
+  };
+
+  Future<void> _scanCheckup(
+    ServiceOrder order,
+    List<ChecklistEntry> entries,
+  ) async {
+    final repo = context.read<ServiceRepository>();
+    final checkup = await scanCheckup(
+      context,
+      brand: order.brand,
+      model: order.model,
+    );
+    if (checkup == null || !mounted) return;
+    setState(() => _checkup = checkup);
+    // Only ever ticks: a line a person ticked stays, whatever it found, and
+    // the finding is said under it.
+    for (final e in entries) {
+      if (_finding(e)?.passed != true) continue;
+      if (repo.byId(order.id)?.checklist[e.key] == true) continue;
+      await repo.setCheck(order.id, e.key, ticked: true);
+      if (!mounted) return;
+    }
+  }
+
   bool _showMissing = false;
   bool _priceMissing = false;
 
@@ -221,6 +258,20 @@ class _HandOverPageState extends State<HandOverPage>
       _discountReason = picked.$2;
       _discountTooMuch = false;
     });
+  }
+
+  /// "6 passed", "1 not working", "6 to check by hand".
+  List<String> _checkupCounts(List<ChecklistEntry> entries) {
+    if (_checkup == null) return const [];
+    final found = [for (final e in entries) _finding(e)];
+    final passed = found.where((f) => f?.passed == true).length;
+    final broken = found.where((f) => f?.broken.isNotEmpty == true).length;
+    final hand = entries.length - passed - broken;
+    return [
+      context.l10n.ckPassed(passed),
+      if (broken > 0) context.l10n.notWorkingCount(broken),
+      if (hand > 0) context.l10n.ckByHandCount(hand),
+    ];
   }
 
   /// What the wallet may pay: nothing on a phone already handed back once,
@@ -542,6 +593,14 @@ class _HandOverPageState extends State<HandOverPage>
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
+          if (entries.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            CheckupCard(
+              checkup: _checkup,
+              counts: _checkupCounts(entries),
+              onScan: () => _scanCheckup(order, entries),
+            ),
+          ],
           if (entries.isNotEmpty)
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -573,6 +632,7 @@ class _HandOverPageState extends State<HandOverPage>
                       label: shopValue(context, e.item),
                       ticked: order.checklist[e.key] == true,
                       missing: _showMissing && order.checklist[e.key] != true,
+                      finding: _finding(e),
                       onChanged: (v) =>
                           repo.setCheck(order.id, e.key, ticked: v),
                     ),
@@ -741,7 +801,8 @@ class _HandOverPageState extends State<HandOverPage>
                 cost: _outside.text,
                 keep: _keepUsual,
                 onKeepChanged: (v) => setState(() => _keepUsual = v),
-                onUse: (v) => setState(() => _outside.text = formatMoneyInput(v)),
+                onUse: (v) =>
+                    setState(() => _outside.text = formatMoneyInput(v)),
               ),
               const SizedBox(height: 8),
               _MoneyLine(
@@ -1022,18 +1083,36 @@ class _CheckRow extends StatelessWidget {
     required this.label,
     required this.ticked,
     required this.missing,
+    this.finding,
     required this.onChanged,
   });
 
   final String label;
   final bool ticked;
   final bool missing;
+
+  /// What a scanned checkup said about this line; null for one by hand.
+  final HandOverFinding? finding;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final error = theme.colorScheme.error;
+    final found = finding;
+    String names(List<PhonePart> parts) =>
+        parts.map((p) => phonePartLabel(context, p)).join(', ');
+    final broken = found != null && found.broken.isNotEmpty;
+    // A fault stays said even on a line somebody ticked; "not tested" only
+    // until they have.
+    final (String, Color)? note = broken
+        ? (context.l10n.ckBroken(names(found.broken)), error)
+        : found != null && found.notChecked.isNotEmpty && !ticked
+        ? (
+            context.l10n.ckNotTested(names(found.notChecked)),
+            context.shopColors.wait,
+          )
+        : null;
     return CheckboxListTile(
       value: ticked,
       onChanged: (v) => onChanged(v == true),
@@ -1048,6 +1127,13 @@ class _CheckRow extends StatelessWidget {
           decorationColor: theme.colorScheme.onSurfaceVariant,
         ),
       ),
+      subtitle: switch (note) {
+        (final words, final colour) => Text(
+          words,
+          style: TextStyle(fontSize: 13, height: 1.35, color: colour),
+        ),
+        null => null,
+      },
     );
   }
 }

@@ -76,6 +76,7 @@ import 'package:solar_icons/solar_icons.dart';
 
 import '../../widgets/customer_picker.dart' show KeysSwitch;
 import '../../widgets/form_steps.dart';
+import '../../widgets/checkup_scan.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/print_errors.dart';
 import '../../widgets/imei_scan.dart';
@@ -87,6 +88,7 @@ import '../service/intake_parts.dart';
 import '../service/laptop_check.dart';
 import '../../../app/checkup_watch.dart';
 import '../../../domain/checkup/checkup.dart';
+import '../../../domain/checkup/checkup_code.dart';
 import '../../../domain/inventory/purchase_draft.dart';
 import '../../../domain/service/intake_condition.dart';
 import '../../widgets/kept_drafts.dart' show confirmThrowDraft;
@@ -369,6 +371,91 @@ class _PurchaseFormState extends State<PurchaseForm>
   /// The Money step's Supplier line was opened (board BuyFive-1).
   bool _supplierOpen = false;
   final _seenLines = <String>{};
+
+  /// The checkup scanned off the phone (owner, 2026-12-23). While there is
+  /// one, a check it could not do has no answer at all, and is asked about
+  /// before going on.
+  PhoneCheckup? _checkup;
+
+  /// The checks it answered, and those a person did: a scan never writes
+  /// over the second.
+  final _fromCheckup = <String>{};
+  final _byHand = <String>{};
+
+  /// What nobody has looked at yet: only after a scan.
+  List<ConditionItem> _checksLeft() => _checkup == null
+      ? const []
+      : [
+          for (final i in checklistFor(_c['brand']!.text))
+            if (!_answers.containsKey(i.key)) i,
+        ];
+
+  Future<void> _scanCheckup() async {
+    final checkup = await scanCheckup(
+      context,
+      brand: _c['brand']!.text,
+      model: _c['model']!.text,
+    );
+    if (checkup == null || !mounted) return;
+    final found = conditionFrom(
+      checkup,
+      checklist: checklistFor(_c['brand']!.text),
+    );
+    setState(() {
+      // The scan before this one was perhaps another phone's.
+      for (final key in _fromCheckup) {
+        if (_byHand.contains(key)) continue;
+        final kept = widget.existing?.conditionAnswers[key];
+        kept == null ? _answers.remove(key) : _answers[key] = kept;
+      }
+      _fromCheckup.clear();
+      for (final MapEntry(:key, value: works) in found.entries) {
+        if (_byHand.contains(key)) continue;
+        _answers[key] = works;
+        _fromCheckup.add(key);
+        // A fault changes the letter, as when it is tapped.
+        if (!works) _gradeOverride = null;
+      }
+      _checkup = checkup;
+      // Straight to where a person said it works and the checkup did not.
+      _openLine = checklistFor(_c['brand']!.text)
+          .where((i) => _faultOverruled(i.key))
+          .firstOrNull
+          ?.category;
+    });
+    _recompute();
+  }
+
+  /// The checkup found this not working, and a person's answer says it does.
+  /// Theirs stands, but the fault is said under it.
+  bool _faultOverruled(String key) {
+    final part = kConditionParts[key];
+    return part != null &&
+        _checkup?.of(part) == PartAnswer.broken &&
+        _answers[key] != false;
+  }
+
+  /// Before going on past checks nobody did. True when it may.
+  Future<bool> _checksDone() async {
+    final left = _checksLeft();
+    if (left.isEmpty) return true;
+    final fine = await askChecksLeft(context, [
+      for (final i in left) checklistLabel(context, i.key, i.label),
+    ]);
+    if (!mounted) return false;
+    if (fine) {
+      for (final i in left) {
+        _answers[i.key] = true;
+        _byHand.add(i.key);
+      }
+      _recompute();
+    } else {
+      setState(() => _openLine = left.first.category);
+      _goTo(_kCondition);
+    }
+    return fine;
+  }
+
   final _repairs = <RepairCost>[];
 
   /// Money spent on the phone that is not a repair, each with what it was
@@ -790,6 +877,14 @@ class _PurchaseFormState extends State<PurchaseForm>
       unawaited(jumpToFirstError(context, problems.expand(_errorKeys)));
       return;
     }
+    if (_step == _kCondition && _checksLeft().isNotEmpty) {
+      unawaited(
+        _checksDone().then((go) {
+          if (go && mounted) _goTo(_kCondition + 1);
+        }),
+      );
+      return;
+    }
     _goTo(_step + 1);
   }
 
@@ -862,6 +957,12 @@ class _PurchaseFormState extends State<PurchaseForm>
       _c[kConditionDescription]!.text =
           e.gradeDetails[kConditionDescription] ?? '';
       _answers.addAll(e.conditionAnswers);
+      // A saved fault was a person's word; the untouched ones are only saved
+      // as passed.
+      _byHand.addAll([
+        for (final a in e.conditionAnswers.entries)
+          if (a.value == false) a.key,
+      ]);
       _repairs.addAll(e.repairs);
       _otherCosts.addAll(e.otherCostLines);
       _fill(_photos, e.photos);
@@ -1037,6 +1138,15 @@ class _PurchaseFormState extends State<PurchaseForm>
       if (answers is Map) {
         answers.forEach((k, v) => _answers['$k'] = v as bool?);
       }
+      _checkup = PhoneCheckup.parse('${draft.values['checkup'] ?? ''}');
+      if (draft.values['checkupChecks'] case final Iterable<Object?> keys) {
+        _fromCheckup.addAll(keys.map((k) => '$k'));
+      }
+      _byHand.addAll(switch (draft.values['handChecks']) {
+        final Iterable<Object?> keys => keys.map((k) => '$k'),
+        // A draft from before the scan: every answer in it was tapped.
+        _ => widget.existing == null ? _answers.keys : const <String>[],
+      });
       _sendToBench = draft.values['sendToBench'] == true;
       final costs = draft.values['otherCosts'];
       _otherCosts
@@ -1136,6 +1246,9 @@ class _PurchaseFormState extends State<PurchaseForm>
   Map<String, Object?> _draftValues() => {
     for (final entry in _c.entries) entry.key: entry.value.text,
     'conditionAnswers': _answers,
+    'checkup': _checkup?.code ?? '',
+    'checkupChecks': _fromCheckup.toList(),
+    'handChecks': _byHand.toList(),
     'sendToBench': _sendToBench,
     'otherCosts': [for (final c in _otherCosts) c.toMap()],
     'photos': _photos,
@@ -1456,6 +1569,13 @@ class _PurchaseFormState extends State<PurchaseForm>
       return;
     }
 
+    // A step can be jumped over from the bar at the top: asked here too, so
+    // a check nobody did is never saved as passed.
+    if (_checksLeft().isNotEmpty) {
+      if (!await _checksDone() || !mounted) return;
+      device = _asDevice();
+    }
+
     final repo = context.read<SecondHandRepository>();
     final drafts = context.read<DraftStore>();
     final settings = context.read<SettingsRepository>();
@@ -1685,6 +1805,9 @@ class _PurchaseFormState extends State<PurchaseForm>
       _locks = const [];
       _lockDue = false;
       _answers.clear();
+      _checkup = null;
+      _fromCheckup.clear();
+      _byHand.clear();
       _seenLines.clear();
       _openLine = '';
       _phoneEdit = false;
@@ -2876,11 +2999,19 @@ class _PurchaseFormState extends State<PurchaseForm>
     ];
     // A phone being edited, or a line with an answer kept, has been looked
     // at. A new phone starts on the first line.
+    final scanned = _checkup != null;
+    int left(String line) => scanned
+        ? lines[line]!.where((i) => !_answers.containsKey(i.key)).length
+        : 0;
     final seen = {
-      ..._seenLines,
+      if (scanned)
+        for (final c in order)
+          if (left(c) == 0) c,
+      if (!scanned) ..._seenLines,
       for (final c in order)
-        if (widget.existing != null ||
-            lines[c]!.any((i) => _answers.containsKey(i.key)))
+        if (!scanned &&
+            (widget.existing != null ||
+                lines[c]!.any((i) => _answers.containsKey(i.key))))
           c,
     };
     final open = _openLine == ''
@@ -2892,6 +3023,7 @@ class _PurchaseFormState extends State<PurchaseForm>
         if (allFine) {
           // The same as tapping Works (or No) on each check of the line.
           for (final i in lines[line]!) {
+            if (!_answers.containsKey(i.key)) _byHand.add(i.key);
             _answers[i.key] = true;
           }
           _gradeOverride = null;
@@ -2900,7 +3032,9 @@ class _PurchaseFormState extends State<PurchaseForm>
         final at = order.indexOf(line);
         _openLine = order
             .skip(at + 1)
-            .where((c) => !seen.contains(c) && !_seenLines.contains(c))
+            .where(
+              (c) => !seen.contains(c) && (scanned || !_seenLines.contains(c)),
+            )
             .firstOrNull;
       });
       if (allFine) _recompute();
@@ -2916,7 +3050,8 @@ class _PurchaseFormState extends State<PurchaseForm>
         open: isOpen,
         bad: bad,
         seen: seen.contains(line),
-        count: items.length,
+        count: scanned ? left(line) : items.length,
+        waiting: scanned,
         onToggle: () => setState(() {
           if (isOpen) {
             _seenLines.add(line);
@@ -2928,25 +3063,50 @@ class _PurchaseFormState extends State<PurchaseForm>
         }),
         onFine: () => close(line, allFine: bad == 0),
         children: [
-          for (final (n, item) in items.indexed) ...[
-            if (n > 0) Divider(height: 1, color: context.look.line),
-            _CheckTile(
-              item: item,
-              label: checklistLabel(context, item.key, item.label),
-              passed: passed(item, _answers),
-              onChanged: (ok) {
-                // A check was changed, so the letter follows the checks
-                // again. A grade picked by hand used to stay put and the
-                // checks seemed to do nothing; pick the letter again
-                // after the checks if it should be different.
-                setState(() {
-                  _answers[item.key] = ok;
-                  _gradeOverride = null;
-                });
-                _recompute();
-              },
-            ),
-          ],
+          // After a scan: what it answered, then what is for a person.
+          for (final (heading, group) in [
+            if (scanned) ...[
+              (
+                context.l10n.ckFrom,
+                items.where((i) => _fromCheckup.contains(i.key)),
+              ),
+              (
+                context.l10n.ckByHand,
+                items.where((i) => !_fromCheckup.contains(i.key)),
+              ),
+            ] else
+              ('', items),
+          ])
+            if (group.isNotEmpty) ...[
+              if (heading.isNotEmpty) _CheckHeading(heading),
+              for (final (n, item) in group.indexed) ...[
+                if (n > 0) Divider(height: 1, color: context.look.line),
+                _CheckTile(
+                  item: item,
+                  label: checklistLabel(context, item.key, item.label),
+                  passed: scanned && !_answers.containsKey(item.key)
+                      ? null
+                      : passed(item, _answers),
+                  note: _faultOverruled(item.key)
+                      ? context.l10n.ckBroken(
+                          phonePartLabel(context, kConditionParts[item.key]!),
+                        )
+                      : null,
+                  onChanged: (ok) {
+                    // A check was changed, so the letter follows the checks
+                    // again. A grade picked by hand used to stay put and the
+                    // checks seemed to do nothing; pick the letter again
+                    // after the checks if it should be different.
+                    setState(() {
+                      _answers[item.key] = ok;
+                      _byHand.add(item.key);
+                      _gradeOverride = null;
+                    });
+                    _recompute();
+                  },
+                ),
+              ],
+            ],
         ],
       );
     }
@@ -3009,6 +3169,26 @@ class _PurchaseFormState extends State<PurchaseForm>
       _Panel([
         Text(context.l10n.checkThePhone, style: theme.textTheme.titleSmall),
         const SizedBox(height: 10),
+        // A phone that cannot be tested cannot show a code either.
+        if (!_untestable) ...[
+          CheckupCard(
+            checkup: _checkup,
+            counts: [
+              if (_checkup != null) ...[
+                context.l10n.ckPassed(
+                  _fromCheckup.where((k) => _answers[k] == true).length,
+                ),
+                if (checklist.where((i) => !passed(i, _answers)).length
+                    case final bad when bad > 0)
+                  context.l10n.notWorkingCount(bad),
+                if (_checksLeft().length case final n when n > 0)
+                  context.l10n.ckByHandCount(n),
+              ],
+            ],
+            onScan: _scanCheckup,
+          ),
+          const SizedBox(height: 12),
+        ],
         for (final line in order) checkLine(line),
       ]),
       const SizedBox(height: 16),
@@ -4927,6 +5107,7 @@ class _CheckLine extends StatelessWidget {
     required this.bad,
     required this.seen,
     required this.count,
+    this.waiting = false,
     required this.onToggle,
     required this.onFine,
     required this.children,
@@ -4938,6 +5119,9 @@ class _CheckLine extends StatelessWidget {
   final int bad;
   final bool seen;
   final int count;
+
+  /// After a scan, what is left is asked for: amber, not grey.
+  final bool waiting;
   final VoidCallback onToggle;
   final VoidCallback onFine;
   final List<Widget> children;
@@ -4950,7 +5134,11 @@ class _CheckLine extends StatelessWidget {
         ? (l10n.notWorkingCount(bad), c.stop, SolarIconsOutline.dangerCircle)
         : seen
         ? (l10n.allFine, context.look.picked, SolarIconsOutline.checkCircle)
-        : (l10n.toCheckCount(count), AppTheme.textSecondary, null);
+        : (
+            l10n.toCheckCount(count),
+            waiting ? c.wait : AppTheme.textSecondary,
+            null,
+          );
     return Container(
       key: Key('check-line-$line'),
       margin: const EdgeInsets.only(bottom: 10),
@@ -5031,17 +5219,43 @@ class _CheckLine extends StatelessWidget {
   }
 }
 
+/// "From the checkup" / "Check by hand", inside a line after a scan.
+class _CheckHeading extends StatelessWidget {
+  const _CheckHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8, bottom: 2),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w700,
+        color: context.look.inkMuted,
+      ),
+    ),
+  );
+}
+
 class _CheckTile extends StatelessWidget {
   const _CheckTile({
     required this.item,
     required this.label,
     required this.passed,
+    this.note,
     required this.onChanged,
   });
 
   final ConditionItem item;
   final String label;
-  final bool passed;
+
+  /// Null: nobody has checked it yet, so neither answer is picked.
+  final bool? passed;
+
+  /// Said in red under the check: a fault the answer passes over.
+  final String? note;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -5066,7 +5280,7 @@ class _CheckTile extends StatelessWidget {
             : Colors.transparent,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          key: on ? null : Key('check-${item.key}-${passed ? 'no' : 'yes'}'),
+          key: on ? null : Key('check-${item.key}-${forGood ? 'yes' : 'no'}'),
           borderRadius: BorderRadius.circular(14),
           onTap: on ? null : () => onChanged(forGood),
           child: Container(
@@ -5086,14 +5300,24 @@ class _CheckTile extends StatelessWidget {
       );
     }
 
-    final question = Text(
+    final words = Text(
       label,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: theme.textTheme.bodyMedium?.copyWith(
-        color: passed ? null : c.stop,
+        color: passed == false ? c.stop : null,
       ),
     );
+    final question = note == null
+        ? words
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              words,
+              Text(note!, style: TextStyle(fontSize: 12.5, color: c.stop)),
+            ],
+          );
     final track = Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(

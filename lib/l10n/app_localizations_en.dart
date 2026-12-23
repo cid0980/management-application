@@ -12413,4 +12413,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get asstUndo => 'Undo';
+
+  @override
+  String get ckScan => 'Scan checkup';
+
+  @override
+  String get ckScanHint =>
+      'Run the checkup in the French Mobiles app, then scan its code.';
+
+  @override
+  String get ckPoint => 'Point at the code on the other phone';
+
+  @override
+  String get ckNoCamera => 'The camera cannot be used here.';
+
+  @override
+  String get ckNotOne => 'This is not a checkup code';
+
+  @override
+  String get ckNewer => 'This code is from a newer app. Update Shop Manager.';
+
+  @override
+  String get ckAgain => 'Scan again';
+
+  @override
+  String ckChecked(String when) {
+    return 'Checked $when';
+  }
+
+  @override
+  String ckTodayAt(String time) {
+    return 'today, $time';
+  }
+
+  @override
+  String ckPassed(int n) {
+    return '$n passed';
+  }
+
+  @override
+  String ckByHandCount(int n) {
+    return '$n to check by hand';
+  }
+
+  @override
+  String get ckFrom => 'From the checkup';
+
+  @override
+  String get ckByHand => 'Check by hand';
+
+  @override
+  String get ckRightPhone => 'Is this the right phone?';
+
+  @override
+  String get ckOtherKind => 'One is an iPhone and the other is not.';
+
+  @override
+  String get ckOtherName =>
+      'The names are not the same. Some phones give only a code number.';
+
+  @override
+  String get ckOld => 'This checkup is more than a day old.';
+
+  @override
+  String get ckThisForm => 'Here';
+
+  @override
+  String get ckTheCheckup => 'The checkup';
+
+  @override
+  String get ckUseIt => 'Yes, use it';
+
+  @override
+  String ckLeftTitle(int n) {
+    return '$n checks are left';
+  }
+
+  @override
+  String get ckLeftTitleOne => '1 check is left';
+
+  @override
+  String get ckLeftBody =>
+      'The checkup could not test these. Please look at them yourself.';
+
+  @override
+  String get ckLook => 'Check them';
+
+  @override
+  String get ckAllGood => 'They are fine';
+
+  @override
+  String ckBroken(String parts) {
+    return 'Did not work in the checkup: $parts';
+  }
+
+  @override
+  String ckNotTested(String parts) {
+    return 'Not tested, check by hand: $parts';
+  }
+
+  @override
+  String ckTicks(String test) {
+    return 'Ticked by checkup: $test';
+  }
+
+  @override
+  String ckPickTitle(String line) {
+    return 'What ticks “$line”?';
+  }
+
+  @override
+  String get ckSetHint =>
+      'Tap a line to choose which test of a scanned checkup ticks it. By hand means a person always ticks it.';
+
+  @override
+  String get ckTestSims => 'Both SIM slots';
+
+  @override
+  String get ckTestCameras => 'Both cameras';
+
+  @override
+  String get ckTestSound => 'Speaker and earpiece';
+
+  @override
+  String get ckTestWifiBt => 'Wi-Fi and Bluetooth';
+
+  @override
+  String get ckTestButtons => 'Volume and power buttons';
+
+  @override
+  String get ckPartTouch => 'Touch';
+
+  @override
+  String get ckPartFrontCamera => 'Front camera';
+
+  @override
+  String get ckPartBackCamera => 'Back camera';
+
+  @override
+  String get ckPartFlashlight => 'Flashlight';
+
+  @override
+  String get ckPartSpeaker => 'Speaker';
+
+  @override
+  String get ckPartEarpiece => 'Earpiece';
+
+  @override
+  String get ckPartMic => 'Microphone';
+
+  @override
+  String get ckPartWifi => 'Wi-Fi';
+
+  @override
+  String get ckPartBluetooth => 'Bluetooth';
+
+  @override
+  String get ckPartData => 'Mobile data';
+
+  @override
+  String get ckPartSim1 => 'SIM slot 1';
+
+  @override
+  String get ckPartSim2 => 'SIM slot 2';
+
+  @override
+  String get ckPartPort => 'Charging';
+
+  @override
+  String get ckPartUnlock => 'Fingerprint or face';
+
+  @override
+  String get ckPartVolume => 'Volume buttons';
+
+  @override
+  String get ckPartPower => 'Power button';
+
+  @override
+  String get ckPartMute => 'Mute switch';
+
+  @override
+  String get ckPartProximity => 'Proximity sensor';
 }

@@ -745,4 +745,16 @@ void main() {
       expect(more, contains('in warranty until 31 March'));
     });
   });
+
+  testWidgets('a checklist line: which checkup test ticks it', (tester) async {
+    final store = await pumpSettings(tester, screen: checklistPage);
+    expect(find.text('Ticked by checkup: Charging'), findsOne);
+    expect(find.text('Check by hand'), findsOne);
+    await tester.tap(find.byKey(const Key('checklist-test-Charging tested')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pick-test-byHand')));
+    await tester.pumpAndSettle();
+    expect(store.settings.checklistTests, {'charging tested': 'byHand'});
+    expect(find.text('Check by hand'), findsNWidgets(2));
+  });
 }

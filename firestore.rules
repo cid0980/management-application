@@ -310,6 +310,7 @@ service cloud.firestore {
                    .hasAny(['staffSeeCosts', 'discountTypes', 'rewardEvery',
                             'rewardPoints', 'pointValue', 'publicWebAddress',
                             'repairWarrantyDays', 'preDeliveryChecklist',
+                            'checklistTests',
                             'language', 'printDetails', 'printLooks',
                             'logoData', 'cardDebitPct', 'cardCreditPct',
                             'cardChargeRefund', 'ratingChoices',

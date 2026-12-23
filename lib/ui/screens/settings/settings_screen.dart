@@ -5,6 +5,7 @@ import '../../../data/firestore_errors.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/green_white.dart';
+import '../../theme/form_look.dart';
 
 import 'package:solar_icons/solar_icons.dart';
 
@@ -32,7 +33,9 @@ import '../../../data/settings_repository.dart';
 import '../../../data/shop_repository.dart';
 import '../../../domain/shops/shop.dart';
 import '../../../l10n/rule_messages.dart';
+import '../../../domain/checkup/checkup_code.dart';
 import '../../../domain/service/checklist.dart';
+import '../../widgets/checkup_scan.dart' show handOverTestLabel;
 import '../../../domain/settings/option_set.dart';
 import '../../../domain/settings/languages.dart';
 import '../../../domain/sales/card_charge.dart' show pctText;
@@ -691,7 +694,10 @@ class SettingsPageScreen extends StatelessWidget {
         ),
       ],
       SettingsPage.checklist => [
-        _ChecklistSection(items: settings.preDeliveryChecklist),
+        _ChecklistSection(
+          items: settings.preDeliveryChecklist,
+          tests: settings.checklistTests,
+        ),
       ],
       SettingsPage.warranty => [
         _WarrantySection(days: settings.repairWarrantyDays),
@@ -2037,9 +2043,12 @@ class _OptionSection extends StatelessWidget {
 /// is the only place the labels can be chosen, and it is the only place the
 /// collision can be avoided.
 class _ChecklistSection extends StatelessWidget {
-  const _ChecklistSection({required this.items});
+  const _ChecklistSection({required this.items, required this.tests});
 
   final OptionSet items;
+
+  /// The test picked for a line, by the line.
+  final Map<String, String> tests;
 
   @override
   Widget build(BuildContext context) {
@@ -2082,6 +2091,8 @@ class _ChecklistSection extends StatelessWidget {
                     child: FittedBox(child: SoftNumber('${i + 1}')),
                   ),
                   title: Text(values[i], style: theme.textTheme.bodyLarge),
+                  subtitle: _testLine(context, values[i]),
+                  onTap: () => _pickTest(context, values[i]),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -2155,6 +2166,65 @@ class _ChecklistSection extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// What a scanned checkup does with the line; tapping it changes that.
+  Widget _testLine(BuildContext context, String item) {
+    final test = handOverTestFor(item, tests);
+    final hand = test == HandOverTest.byHand;
+    return Padding(
+      key: Key('checklist-test-$item'),
+      padding: const EdgeInsets.only(top: 2),
+      child: Text(
+        hand
+            ? context.l10n.ckByHand
+            : context.l10n.ckTicks(handOverTestLabel(context, test)),
+        style: TextStyle(
+          fontSize: 12.5,
+          color: hand ? context.look.inkMuted : context.look.accentInk,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickTest(BuildContext context, String item) async {
+    final repo = context.read<SettingsRepository>();
+    final messenger = ScaffoldMessenger.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final now = handOverTestFor(item, tests);
+    final picked = await showInputSheet<HandOverTest>(
+      context: context,
+      builder: (sheet) => SingleChildScrollView(
+        child: PickSheet(
+          title: Text(sheet.l10n.ckPickTitle(item)),
+          children: [
+            for (final test in HandOverTest.values)
+              ListTile(
+                key: Key('pick-test-${test.name}'),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                title: Text(handOverTestLabel(sheet, test)),
+                trailing: test == now
+                    ? Icon(
+                        SolarIconsBold.checkCircle,
+                        color: sheet.look.accentInk,
+                      )
+                    : null,
+                onTap: () => Navigator.of(sheet).pop(test),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || picked == now || !context.mounted) return;
+    final result = await whileBusy(
+      context,
+      repo.setChecklistTest(item, picked.name),
+    );
+    if (!result.ok) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(ruleTextIn(lang, result.error!))),
+      );
+    }
   }
 
   Future<void> _move(BuildContext context, String item, int to) async {

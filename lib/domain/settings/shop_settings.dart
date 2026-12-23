@@ -98,6 +98,7 @@ class ShopSettings {
     Map<OptionKind, OptionSet>? lists,
     Map<String, OptionSet>? modelsByBrand,
     OptionSet? preDeliveryChecklist,
+    Map<String, String>? checklistTests,
     this.publicWebAddress = '',
     this.staffSeeCosts = false,
     this.repairWarrantyDays = 0,
@@ -136,7 +137,8 @@ class ShopSettings {
          for (final entry in (modelsByBrand ?? const {}).entries)
            entry.key: entry.value.copy(),
        },
-       preDeliveryChecklist = preDeliveryChecklist?.copy() ?? OptionSet.empty();
+       preDeliveryChecklist = preDeliveryChecklist?.copy() ?? OptionSet.empty(),
+       checklistTests = {...?checklistTests};
 
   /// What a fresh shop starts with.
   ///
@@ -169,6 +171,11 @@ class ShopSettings {
 
   /// Ordered: the order somebody works through a phone.
   final OptionSet preDeliveryChecklist;
+
+  /// Which test of a scanned checkup ticks a checklist line, by the line
+  /// (normalised): the name of a HandOverTest. Only lines the shop picked one
+  /// for; the rest use the usual one (checkup_code.dart).
+  final Map<String, String> checklistTests;
 
   /// Where this app's public pages are served, e.g. `https://fm-shop.web.app`.
   /// Rating links are built on it; empty means links cannot be shared yet.
@@ -336,6 +343,7 @@ class ShopSettings {
     Map<OptionKind, OptionSet>? lists,
     Map<String, OptionSet>? modelsByBrand,
     OptionSet? preDeliveryChecklist,
+    Map<String, String>? checklistTests,
     String? publicWebAddress,
     bool? staffSeeCosts,
     int? repairWarrantyDays,
@@ -361,6 +369,7 @@ class ShopSettings {
     lists: lists ?? _lists,
     modelsByBrand: modelsByBrand ?? _models,
     preDeliveryChecklist: preDeliveryChecklist ?? this.preDeliveryChecklist,
+    checklistTests: checklistTests ?? this.checklistTests,
     publicWebAddress: publicWebAddress ?? this.publicWebAddress,
     staffSeeCosts: staffSeeCosts ?? this.staffSeeCosts,
     repairWarrantyDays: repairWarrantyDays ?? this.repairWarrantyDays,
@@ -391,6 +400,7 @@ class ShopSettings {
       for (final entry in _models.entries) entry.key: entry.value.copy(),
     },
     preDeliveryChecklist: preDeliveryChecklist.copy(),
+    checklistTests: checklistTests,
   );
 
   /// Read a stored document.
@@ -422,6 +432,11 @@ class ShopSettings {
       preDeliveryChecklist: OptionSet(
         _strings(map['preDeliveryChecklist'] ?? map['checklist']),
       ),
+      checklistTests: {
+        if (map['checklistTests'] case final Map<Object?, Object?> tests)
+          for (final e in tests.entries)
+            if (e.value != null) normalizeOption('${e.key}'): '${e.value}',
+      },
       publicWebAddress: (map['publicWebAddress'] ?? '').toString().trim(),
       staffSeeCosts: map['staffSeeCosts'] == true,
       repairWarrantyDays: map['repairWarrantyDays'] is num
@@ -499,6 +514,7 @@ class ShopSettings {
       for (final entry in _models.entries) entry.key: entry.value.values,
     },
     'preDeliveryChecklist': preDeliveryChecklist.values,
+    'checklistTests': checklistTests,
     'publicWebAddress': publicWebAddress,
     'staffSeeCosts': staffSeeCosts,
     'repairWarrantyDays': repairWarrantyDays,

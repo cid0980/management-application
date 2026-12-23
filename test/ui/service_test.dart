@@ -31,7 +31,9 @@ import 'package:fm_shop/domain/inventory/second_hand_device.dart';
 import 'package:fm_shop/ui/screens/second_hand/second_hand_form_sheet.dart';
 import 'package:fm_shop/domain/common/counters.dart';
 import 'package:fm_shop/domain/common/form_draft.dart';
+import 'package:fm_shop/domain/checkup/checkup_code.dart';
 import 'package:fm_shop/domain/service/checklist.dart';
+import 'package:fm_shop/ui/widgets/checkup_scan.dart';
 import 'package:fm_shop/domain/service/service_order.dart';
 import 'package:fm_shop/domain/settings/shop_settings.dart';
 import 'package:fm_shop/ui/screens/service/hand_over_page.dart';
@@ -870,6 +872,45 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('0 of 2 ticked'), findsOneWidget);
       expect(store.byId('a')!.checklist.values.where((v) => v), isEmpty);
+    });
+
+    testWidgets('Scan checkup ticks what passed and says what did not', (
+      tester,
+    ) async {
+      addTearDown(() => debugScanCheckup = null);
+      final order = _o('a', finalPrice: 1800);
+      final minutes = DateTime.now().millisecondsSinceEpoch ~/ 60000;
+      Future<PhoneCheckup?> Function() reads(String parts) =>
+          () async => PhoneCheckup.parse(
+            'FMC1|x|${order.brand}|${order.model}|$minutes|$parts',
+          );
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [order],
+      );
+      await openHandOver(tester);
+      final scan = find.byKey(const Key('scan-checkup'));
+
+      debugScanCheckup = reads('port:f');
+      await reveal(tester, scan);
+      await tester.tap(scan);
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.checklist['charging_tested'], isNot(true));
+      expect(
+        find.text('Did not work in the checkup: Charging'),
+        findsOneWidget,
+      );
+
+      debugScanCheckup = reads('port:p');
+      await reveal(tester, scan);
+      await tester.tap(scan);
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.checklist['charging_tested'], isTrue);
+      // "Display OK" is for a person's eyes.
+      expect(store.byId('a')!.checklist['display_ok'], isNot(true));
+      expect(find.text('1 of 2 ticked'), findsOneWidget);
+      expect(find.text('1 passed · 1 to check by hand'), findsOneWidget);
     });
 
     testWidgets('ticks, the price, UPI: handed back and the page closes', (

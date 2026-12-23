@@ -41,7 +41,7 @@ import 'settings_screen.dart' show SettingsPage;
     SettingsPage.outsideLabour => list(l10n.hintOutsideLabour),
     SettingsPage.checklist => (
       line: l10n.lineSetChecklist,
-      more: all([l10n.checklistHint, l10n.checklistExample]),
+      more: all([l10n.checklistHint, l10n.checklistExample, l10n.ckSetHint]),
     ),
     SettingsPage.warranty => (
       line: l10n.repairWarrantyHint,

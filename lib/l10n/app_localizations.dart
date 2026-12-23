@@ -20798,6 +20798,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get asstUndo;
+
+  /// No description provided for @ckScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan checkup'**
+  String get ckScan;
+
+  /// No description provided for @ckScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the checkup in the French Mobiles app, then scan its code.'**
+  String get ckScanHint;
+
+  /// No description provided for @ckPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at the code on the other phone'**
+  String get ckPoint;
+
+  /// No description provided for @ckNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera cannot be used here.'**
+  String get ckNoCamera;
+
+  /// No description provided for @ckNotOne.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a checkup code'**
+  String get ckNotOne;
+
+  /// No description provided for @ckNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is from a newer app. Update Shop Manager.'**
+  String get ckNewer;
+
+  /// No description provided for @ckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get ckAgain;
+
+  /// No description provided for @ckChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {when}'**
+  String ckChecked(String when);
+
+  /// No description provided for @ckTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'today, {time}'**
+  String ckTodayAt(String time);
+
+  /// No description provided for @ckPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} passed'**
+  String ckPassed(int n);
+
+  /// No description provided for @ckByHandCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} to check by hand'**
+  String ckByHandCount(int n);
+
+  /// No description provided for @ckFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From the checkup'**
+  String get ckFrom;
+
+  /// No description provided for @ckByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Check by hand'**
+  String get ckByHand;
+
+  /// No description provided for @ckRightPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this the right phone?'**
+  String get ckRightPhone;
+
+  /// No description provided for @ckOtherKind.
+  ///
+  /// In en, this message translates to:
+  /// **'One is an iPhone and the other is not.'**
+  String get ckOtherKind;
+
+  /// No description provided for @ckOtherName.
+  ///
+  /// In en, this message translates to:
+  /// **'The names are not the same. Some phones give only a code number.'**
+  String get ckOtherName;
+
+  /// No description provided for @ckOld.
+  ///
+  /// In en, this message translates to:
+  /// **'This checkup is more than a day old.'**
+  String get ckOld;
+
+  /// No description provided for @ckThisForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Here'**
+  String get ckThisForm;
+
+  /// No description provided for @ckTheCheckup.
+  ///
+  /// In en, this message translates to:
+  /// **'The checkup'**
+  String get ckTheCheckup;
+
+  /// No description provided for @ckUseIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, use it'**
+  String get ckUseIt;
+
+  /// No description provided for @ckLeftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} checks are left'**
+  String ckLeftTitle(int n);
+
+  /// No description provided for @ckLeftTitleOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 check is left'**
+  String get ckLeftTitleOne;
+
+  /// No description provided for @ckLeftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The checkup could not test these. Please look at them yourself.'**
+  String get ckLeftBody;
+
+  /// No description provided for @ckLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Check them'**
+  String get ckLook;
+
+  /// No description provided for @ckAllGood.
+  ///
+  /// In en, this message translates to:
+  /// **'They are fine'**
+  String get ckAllGood;
+
+  /// No description provided for @ckBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not work in the checkup: {parts}'**
+  String ckBroken(String parts);
+
+  /// No description provided for @ckNotTested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tested, check by hand: {parts}'**
+  String ckNotTested(String parts);
+
+  /// No description provided for @ckTicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked by checkup: {test}'**
+  String ckTicks(String test);
+
+  /// No description provided for @ckPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What ticks “{line}”?'**
+  String ckPickTitle(String line);
+
+  /// No description provided for @ckSetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a line to choose which test of a scanned checkup ticks it. By hand means a person always ticks it.'**
+  String get ckSetHint;
+
+  /// No description provided for @ckTestSims.
+  ///
+  /// In en, this message translates to:
+  /// **'Both SIM slots'**
+  String get ckTestSims;
+
+  /// No description provided for @ckTestCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'Both cameras'**
+  String get ckTestCameras;
+
+  /// No description provided for @ckTestSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker and earpiece'**
+  String get ckTestSound;
+
+  /// No description provided for @ckTestWifiBt.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi and Bluetooth'**
+  String get ckTestWifiBt;
+
+  /// No description provided for @ckTestButtons.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume and power buttons'**
+  String get ckTestButtons;
+
+  /// No description provided for @ckPartTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch'**
+  String get ckPartTouch;
+
+  /// No description provided for @ckPartFrontCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Front camera'**
+  String get ckPartFrontCamera;
+
+  /// No description provided for @ckPartBackCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Back camera'**
+  String get ckPartBackCamera;
+
+  /// No description provided for @ckPartFlashlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight'**
+  String get ckPartFlashlight;
+
+  /// No description provided for @ckPartSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get ckPartSpeaker;
+
+  /// No description provided for @ckPartEarpiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Earpiece'**
+  String get ckPartEarpiece;
+
+  /// No description provided for @ckPartMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get ckPartMic;
+
+  /// No description provided for @ckPartWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi'**
+  String get ckPartWifi;
+
+  /// No description provided for @ckPartBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get ckPartBluetooth;
+
+  /// No description provided for @ckPartData.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile data'**
+  String get ckPartData;
+
+  /// No description provided for @ckPartSim1.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM slot 1'**
+  String get ckPartSim1;
+
+  /// No description provided for @ckPartSim2.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM slot 2'**
+  String get ckPartSim2;
+
+  /// No description provided for @ckPartPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging'**
+  String get ckPartPort;
+
+  /// No description provided for @ckPartUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint or face'**
+  String get ckPartUnlock;
+
+  /// No description provided for @ckPartVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume buttons'**
+  String get ckPartVolume;
+
+  /// No description provided for @ckPartPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Power button'**
+  String get ckPartPower;
+
+  /// No description provided for @ckPartMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute switch'**
+  String get ckPartMute;
+
+  /// No description provided for @ckPartProximity.
+  ///
+  /// In en, this message translates to:
+  /// **'Proximity sensor'**
+  String get ckPartProximity;
 }
 
 class _AppLocalizationsDelegate
