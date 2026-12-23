@@ -224,8 +224,17 @@ class FirestoreExpenseStore extends ChangeNotifier
     if (!actor.isAdmin) return ExpenseBlock.adminOnly;
     final linked = byId(id)?.isLinked ?? false;
     if (linked && !viaLink) return ExpenseBlock.linked;
-    final col = linked ? scope.payrollExpenses : scope.expenses;
-    await localWrite(col.doc(id).delete());
+    if (viaLink) {
+      // A payment's own expense. One too old for the lists kept here cannot
+      // say which collection holds it (an older build used the open one), so
+      // it goes from both; deleting what is not there does nothing (R-30).
+      final batch = scope.firestore.batch()
+        ..delete(scope.payrollExpenses.doc(id))
+        ..delete(scope.expenses.doc(id));
+      await localWrite(batch.commit());
+      return null;
+    }
+    await localWrite(scope.expenses.doc(id).delete());
     return null;
   }
 
