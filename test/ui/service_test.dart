@@ -2791,6 +2791,33 @@ void main() {
       expect(store.orders.map((o) => o.brand).toSet(), {'Honor', 'Vivo'});
       // The number was typed once, for the first phone only.
       expect(store.orders.map((o) => o.customerPhone).toSet(), {'9876543210'});
+      // The sheet after the last Save has both phones, not only the last
+      // (bug review 23 Dec, item 24).
+      final sheet = find.byKey(const Key('after-new-repair'));
+      expect(sheet, findsOneWidget);
+      for (final o in store.orders) {
+        expect(
+          find.descendant(
+            of: sheet,
+            matching: find.textContaining(o.orderNumber),
+          ),
+          findsWidgets,
+          reason: o.orderNumber,
+        );
+      }
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith(
+                  'after-save-whatsapp',
+                ),
+          ),
+        ),
+        findsNWidgets(2),
+      );
     });
 
     // Board A, owner 2026-12-22: the advance in cash and UPI at once, as
@@ -3449,6 +3476,248 @@ void main() {
       );
       expect(find.byKey(const Key('outside-none')), findsOneWidget);
       expect(find.text('Nothing owed for outside work'), findsOneWidget);
+    });
+  });
+
+  // Bug review 23 Dec 2026, repair form and page.
+  group('repair fixes, 23 Dec', () {
+    Future<void> openHandOver(WidgetTester tester) async {
+      if (find.byKey(const Key('mark-ready')).evaluate().isNotEmpty) {
+        await reveal(tester, find.byKey(const Key('mark-ready')));
+        await tester.tap(find.byKey(const Key('mark-ready')));
+        await tester.pumpAndSettle();
+      }
+      await reveal(tester, find.byKey(const Key('hand-back')));
+      await tester.tap(find.byKey(const Key('hand-back')));
+      await tester.pumpAndSettle();
+      expect(find.byType(HandOverPage), findsOneWidget);
+    }
+
+    Future<void> tickAll(WidgetTester tester) async {
+      for (final e in checklistEntries(_checklist)) {
+        final row = find.byKey(Key('handover-${e.key}'));
+        await reveal(tester, row);
+        await tester.ensureVisible(row);
+        await reveal(tester, row);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+      }
+    }
+
+    testWidgets('an Edit closed with Back opens again with its changes '
+        '(item 15)', (tester) async {
+      final drafts = InMemoryDraftStore();
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+        drafts: drafts,
+      );
+      await moreRow(tester, 'more-edit');
+      final notes = find.byKey(const Key('service-complaintNotes'));
+      await reveal(tester, notes);
+      await tester.enterText(notes, 'Also the speaker');
+      await tester.pumpAndSettle();
+      // Back: "Leave this form?", and leaving keeps it as a draft.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('leave-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ServiceIntakeForm), findsNothing);
+      expect(store.byId('a')!.complaintNotes, isEmpty);
+
+      await moreRow(tester, 'more-edit');
+      expect(
+        find.byKey(const Key('repair-edit-draft-banner')),
+        findsOneWidget,
+      );
+      await reveal(tester, notes);
+      expect(
+        tester.widget<TextField>(notes).controller!.text,
+        'Also the speaker',
+      );
+      final save = find.byKey(const Key('service-save'));
+      await reveal(tester, save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.complaintNotes, 'Also the speaker');
+      expect(await drafts.read(draftKey('service', id: 'a')), isNull);
+    });
+
+    testWidgets('an Edit only opened and closed brings nothing back', (
+      tester,
+    ) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      await moreRow(tester, 'more-edit');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(ServiceIntakeForm), findsNothing);
+      await moreRow(tester, 'more-edit');
+      expect(find.byKey(const Key('repair-edit-draft-banner')), findsNothing);
+    });
+
+    testWidgets('an Edit that lowers the advance asks how it went back '
+        '(item 19)', (tester) async {
+      final job = _o('a').copyWith(
+        advancePaid: 500,
+        advanceMethod: 'Cash',
+        payments: [
+          Collection(amount: 500, method: 'Cash', at: DateTime(2026, 3, 1)),
+        ],
+      );
+      final store = await pumpService(
+        tester,
+        Scaffold(body: ServiceIntakeForm(existing: job)),
+        seed: [job],
+      );
+      final advance = find.byKey(const Key('service-advancePaid'));
+      await reveal(tester, advance);
+      expect(find.byKey(const Key('advance-back-how')), findsNothing);
+      // None left: the question is still asked.
+      await tester.enterText(advance, '');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('advance-back-how')), findsOneWidget);
+      await tester.enterText(advance, '300');
+      await tester.pumpAndSettle();
+      final upi = find.byKey(const Key('advance-back-UPI'));
+      await tester.ensureVisible(upi);
+      await tester.pumpAndSettle();
+      await tester.tap(upi);
+      await tester.pumpAndSettle();
+      final save = find.byKey(const Key('service-save'));
+      await reveal(tester, save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final after = store.byId('a')!;
+      expect(after.advancePaid, 300);
+      expect(after.payments.last.amount, -200);
+      expect(after.payments.last.method, 'UPI');
+    });
+
+    testWidgets('an Edit that only changes Cash to UPI moves the money '
+        '(item 16)', (tester) async {
+      final job = _o('a').copyWith(
+        advancePaid: 500,
+        advanceMethod: 'Cash',
+        payments: [
+          Collection(amount: 500, method: 'Cash', at: DateTime(2026, 3, 1)),
+        ],
+      );
+      final store = await pumpService(
+        tester,
+        Scaffold(body: ServiceIntakeForm(existing: job)),
+        seed: [job],
+      );
+      final upi = find.byKey(const Key('advance-UPI'));
+      await reveal(tester, upi);
+      await tester.ensureVisible(upi);
+      await tester.pumpAndSettle();
+      await tester.tap(upi);
+      await tester.pumpAndSettle();
+      final save = find.byKey(const Key('service-save'));
+      await reveal(tester, save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final after = store.byId('a')!;
+      expect(after.advancePaid, 500);
+      expect(after.advanceMethod, 'UPI');
+      num by(String m) => advanceLedger(after)
+          .where((p) => p.method == m)
+          .fold<num>(0, (t, p) => t + p.amount);
+      expect(by('Cash'), 0);
+      expect(by('UPI'), 500);
+    });
+
+    testWidgets('another lock takes the old code off (item 22)', (
+      tester,
+    ) async {
+      final job = _o('a').copyWith(lockType: 'PIN', lockValue: '4417');
+      final store = await pumpService(
+        tester,
+        Scaffold(body: ServiceIntakeForm(existing: job)),
+        seed: [job],
+      );
+      final none = find.byKey(const Key('option-lock-None'));
+      await reveal(tester, none);
+      await tester.ensureVisible(none);
+      await tester.pumpAndSettle();
+      await tester.tap(none);
+      await tester.pumpAndSettle();
+      final save = find.byKey(const Key('service-save'));
+      await reveal(tester, save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(store.byId('a')!.lockType, 'None');
+      expect(store.byId('a')!.lockValue, isEmpty);
+    });
+
+    testWidgets('the hand-over refuses an outside cost below what was paid, '
+        'before anything is written (item 17)', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a', finalPrice: 1800).copyWith(
+            outsideLabourCost: 400,
+            outsideLabourBy: 'Raju',
+            outsideLabourPayments: [
+              Collection(amount: 300, method: 'Cash', at: DateTime(2026, 3, 3)),
+            ],
+          ),
+        ],
+        isAdmin: true,
+      );
+      await openHandOver(tester);
+      await reveal(tester, find.byKey(const Key('handover-price')));
+      await tester.enterText(find.byKey(const Key('handover-price')), '1600');
+      await reveal(tester, find.byKey(const Key('handover-outside')));
+      await tester.enterText(find.byKey(const Key('handover-outside')), '100');
+      await tester.pumpAndSettle();
+      await tickAll(tester);
+      await reveal(tester, find.byKey(const Key('handover-confirm')));
+      await tester.tap(find.byKey(const Key('handover-confirm')));
+      await tester.pumpAndSettle();
+      final o = store.byId('a')!;
+      expect(o.closed, isFalse);
+      expect(o.finalPrice, 1800);
+      expect(o.outsideLabourCost, 400);
+      expect(find.textContaining('Already paid'), findsOneWidget);
+    });
+
+    testWidgets('paying someone else does not move the job to them '
+        '(item 20)', (tester) async {
+      final store = await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [
+          _o('a').copyWith(outsideLabourCost: 400, outsideLabourBy: 'Raju'),
+        ],
+        isAdmin: true,
+      );
+      await lastSettings.addOption(OptionKind.outsideLabour, 'Raju');
+      await lastSettings.addOption(OptionKind.outsideLabour, 'Kumar');
+      await tester.pumpAndSettle();
+      final pay = find.byKey(const Key('repair-pay-outside'));
+      await reveal(tester, pay);
+      await tester.ensureVisible(pay);
+      await reveal(tester, pay);
+      await tester.tap(pay);
+      await tester.pumpAndSettle();
+      final kumar = find.byKey(const Key('option-outside-person-Kumar'));
+      await reveal(tester, kumar);
+      await tester.tap(kumar);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('outside-pay-save')));
+      await tester.tap(find.byKey(const Key('outside-pay-save')));
+      await tester.pumpAndSettle();
+      final o = store.byId('a')!;
+      expect(o.outsideLabourBy, 'Raju');
+      expect(o.outsideLabourPayments, isEmpty);
+      expect(find.textContaining('To pay someone else'), findsOneWidget);
     });
   });
 }

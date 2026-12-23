@@ -29,11 +29,14 @@ class OrderValidation {
 
 /// [intake] is true on the form a new repair is taken in with: it asks
 /// whether the phone works. [photosNeeded]: photos can be added here, so a
-/// phone nobody could test needs its front and back.
+/// phone nobody could test needs its front and back. [warrantyReturn]: the
+/// phone came back under the shop's warranty ([isWarrantyReturn]), so a 0
+/// estimate is allowed for it; every other job still needs one.
 OrderValidation validateOrder(
   ServiceOrder order, {
   bool intake = false,
   bool photosNeeded = false,
+  bool warrantyReturn = false,
 }) {
   final untestable = isUntestable(order.condition);
   final errors = <String, String>{};
@@ -114,7 +117,9 @@ OrderValidation validateOrder(
 
   if (order.estimatedPrice < 0) {
     errors['estimatedPrice'] = 'An estimate cannot be negative';
-  } else if (order.estimatedPrice == 0 && !order.isShopStock) {
+  } else if (order.estimatedPrice == 0 &&
+      !order.isShopStock &&
+      !warrantyReturn) {
     // Required: a phone is not taken in without telling the customer what
     // it will cost (the owner's rule).
     errors['estimatedPrice'] = 'Give the customer an estimate';
@@ -168,7 +173,28 @@ OrderValidation validateOrder(
 ///
 /// The same errors as a save. Printing saves first, so there is nothing extra
 /// to ask for — unlike the seller's declaration, which needs a signature.
-OrderValidation validateJobCard(ServiceOrder order) => validateOrder(order);
+OrderValidation validateJobCard(
+  ServiceOrder order, {
+  bool warrantyReturn = false,
+}) => validateOrder(order, warrantyReturn: warrantyReturn);
+
+/// Whether [order] came in as a warranty return: the same phone (by IMEI)
+/// was repaired here before, finished before this one came in, and was
+/// still under the shop's warranty on that day. What the warranty line on
+/// the repair form shows.
+bool isWarrantyReturn(ServiceOrder order, Iterable<ServiceOrder> orders) {
+  final at = order.receivedAt ?? order.createdAt ?? DateTime.now();
+  final imei = order.imei.replaceAll(RegExp(r'\D'), '');
+  if (imei.length < 14) return false;
+  return orders.any(
+    (o) =>
+        o.id != order.id &&
+        o.imei == imei &&
+        o.completedAt != null &&
+        !o.completedAt!.isAfter(at) &&
+        o.underWarrantyAt(at),
+  );
+}
 
 /// Why an order cannot be completed yet.
 ///

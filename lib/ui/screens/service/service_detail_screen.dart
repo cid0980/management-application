@@ -2170,13 +2170,11 @@ Future<void> payOutsideLabourSheet(
   if (picked == null || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   final done = await guardRun(context, () async {
-    if (picked.by != order.outsideLabourBy) {
-      await repo.setCosts(
-        order.id,
-        rawMaterial: order.rawMaterialCost,
-        outsideLabour: order.outsideLabourCost,
-        outsideBy: picked.by,
-      );
+    // The name goes on the job only when it had none. Paying someone else
+    // never moves the job (and what was paid on it) to them; the sheet
+    // refuses that. Only the name: the costs stay as the job has them now.
+    if (order.outsideLabourBy.trim().isEmpty && picked.by.trim().isNotEmpty) {
+      await repo.setCosts(order.id, outsideBy: picked.by);
     }
     await repo.payOutsideLabour(
       order.id,
@@ -2284,9 +2282,14 @@ class _PayOutsideSheetState extends State<_PayOutsideSheet> {
           onPressed: () {
             final amount = asAmount(_amount.text);
             final problem = outsideLabourPaymentProblem(widget.order, amount);
+            final onJob = widget.order.outsideLabourBy.trim();
             setState(() {
               _byError = _by.trim().isEmpty
                   ? l10n.outsideLabourNeedPerson
+                  // The job is another person's: what is paid here is
+                  // counted for them, so someone else is not paid here.
+                  : onJob.isNotEmpty && _by.trim() != onJob
+                  ? l10n.outsideLabourPayOnlyJobs(onJob)
                   : null;
               _amountError = problem == null
                   ? null
@@ -2909,12 +2912,9 @@ class _TechnicianCard extends StatelessWidget {
         );
       }
       // Through the costs write: a save merges and cannot take a name off.
-      await repo.setCosts(
-        order.id,
-        rawMaterial: order.rawMaterialCost,
-        outsideLabour: order.outsideLabourCost,
-        outsideBy: name,
-      );
+      // Only the name: the costs stay as the job has them now, not as this
+      // page last saw them.
+      await repo.setCosts(order.id, outsideBy: name);
     });
     if (!ok) return;
     messenger.showSnackBar(

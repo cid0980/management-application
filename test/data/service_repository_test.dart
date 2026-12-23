@@ -212,6 +212,33 @@ void main() {
       expect(back.pickupParts.last.method, 'UPI');
     });
 
+    // Bug review 23 Dec, item 17: the price went on before the hand-over,
+    // so a hand-over that did not go through left the lower price with no
+    // discount. Now the two go in one write.
+    test('the price goes on with the hand-over, with its discount', () async {
+      final store = _store(seed: [_o('a', checklist: _allTicked())]);
+      final check = await store.complete(
+        'a',
+        finalPrice: 1600,
+        discount: 200,
+        discountReason: 'Regular',
+        paidNow: 1600,
+      );
+      expect(check.allowed, isTrue);
+      final job = store.byId('a')!;
+      expect(job.finalPrice, 1600);
+      expect(job.discount, 200);
+      expect(job.pickupPayment!.amount, 1600);
+    });
+
+    test('a hand-over that is refused writes no price either', () async {
+      final store = _store(seed: [_o('a')]);
+      final check = await store.complete('a', finalPrice: 1600, discount: 200);
+      expect(check.allowed, isFalse);
+      expect(store.byId('a')!.finalPrice, isNull);
+      expect(store.byId('a')!.discount, 0);
+    });
+
     test('one way at hand-over writes no parts, as before', () async {
       final store = _store(
         seed: [_o('a', checklist: _allTicked(), finalPrice: 1800)],
@@ -492,5 +519,21 @@ void main() {
       );
       expect(validateOrder(order).errors, contains('receivedAt'));
     });
+  });
+
+  // Bug review 23 Dec, items 20 and 21: only the name, never the page's old
+  // costs, when the outside person is put on a job.
+  test('the outside person alone: the costs stay as they are now', () async {
+    final store = _store(seed: [_o('a')]);
+    await store.setCosts('a', rawMaterial: 100, outsideLabour: 300);
+    final job = await store.setCosts('a', outsideBy: 'Kumar');
+    expect(job.outsideLabourBy, 'Kumar');
+    expect(job.rawMaterialCost, 100);
+    expect(job.outsideLabourCost, 300);
+    // One cost changed, the other kept.
+    final after = await store.setCosts('a', rawMaterial: 150);
+    expect(after.rawMaterialCost, 150);
+    expect(after.outsideLabourCost, 300);
+    expect(after.outsideLabourBy, 'Kumar');
   });
 }

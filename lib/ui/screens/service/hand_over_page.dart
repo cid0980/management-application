@@ -26,6 +26,7 @@ import '../../../domain/service/checklist.dart';
 import '../../../domain/service/service_order.dart';
 import '../../../l10n/l10n.dart';
 import '../../../l10n/value_labels.dart';
+import '../../../l10n/rule_messages.dart';
 import '../../widgets/form_jump.dart';
 import '../../widgets/discard_guard.dart';
 import '../../widgets/save_guard.dart';
@@ -96,6 +97,9 @@ class _HandOverPageState extends State<HandOverPage>
 
   /// Who did the outside work, picked beside its cost.
   String _outsideBy = '';
+
+  /// The outside cost is less than the outside person was already paid.
+  String? _outsideError;
 
   /// The "Keep as usual price" tick: null until touched.
   bool? _keepUsual;
@@ -300,6 +304,18 @@ class _HandOverPageState extends State<HandOverPage>
       await jumpToFirstError(context, const [Key('handover-split-cash')]);
       return;
     }
+    // Not less than the outside person was already paid, asked before
+    // anything is written (as the Costs sheet does).
+    if (!stock && margins && asAmount(_outside.text) < order.outsideLabourPaid) {
+      setState(
+        () => _outsideError = ruleText(
+          context,
+          outsideCostBelowPaid(order.outsideLabourPaid),
+        ),
+      );
+      await jumpToFirstError(context, const [Key('handover-outside')]);
+      return;
+    }
     final who = _me();
     final settings = settingsOrNull(context);
     final customers = fromWallet > 0
@@ -323,9 +339,10 @@ class _HandOverPageState extends State<HandOverPage>
           throw const NeedsInternet(kNeedsInternetClosingPayment);
         }
       }
-      if (!stock && order.finalPrice != price) {
-        await repo.setFinalPrice(order.id, price);
-      }
+      // The price is not written here any more: it goes with the hand-over
+      // (complete), in one write with the discount. Written first, a later
+      // step that failed left the lower price with no discount, and the
+      // discount could be given twice.
       // Only the people who see costs are shown (and so change) them.
       if (!stock && margins) {
         final raw = asAmount(_raw.text);
@@ -336,8 +353,10 @@ class _HandOverPageState extends State<HandOverPage>
             byChanged) {
           await repo.setCosts(
             order.id,
-            rawMaterial: raw,
-            outsideLabour: outside,
+            // Only what was changed here: the other cost stays as the job
+            // has it now, not as this page last saw it.
+            rawMaterial: raw != order.rawMaterialCost ? raw : null,
+            outsideLabour: outside != order.outsideLabourCost ? outside : null,
             // Only sent when it changed, as before for the two amounts.
             outsideBy: byChanged ? _outsideBy.trim() : null,
           );
@@ -376,6 +395,7 @@ class _HandOverPageState extends State<HandOverPage>
       try {
         final check = await repo.complete(
           order.id,
+          finalPrice: stock ? null : price,
           method: _method,
           changeMethod: _changeMethod,
           paidNow: paidNow,
@@ -716,10 +736,12 @@ class _HandOverPageState extends State<HandOverPage>
                 controller: _outside,
                 keyboardType: moneyKeyboard,
                 inputFormatters: moneyInput(),
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => setState(() => _outsideError = null),
                 decoration: InputDecoration(
                   labelText: l10n.outsideLabour,
                   prefixIcon: const Icon(Icons.currency_rupee, size: 20),
+                  errorText: _outsideError,
+                  errorMaxLines: 2,
                 ),
               ),
               const SizedBox(height: 8),

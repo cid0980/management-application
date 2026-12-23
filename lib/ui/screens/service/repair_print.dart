@@ -19,7 +19,13 @@ import '../../printing/print_sheet.dart';
 /// [context] has to stay on screen while the print sheet is open: the form
 /// calls this from the page it was opened over, after it has closed.
 Future<void> printRepairPaper(BuildContext context, ServiceOrder order) async {
-  final result = validateJobCard(order);
+  final result = validateJobCard(
+    order,
+    warrantyReturn: isWarrantyReturn(
+      order,
+      context.read<ServiceRepository>().orders,
+    ),
+  );
   if (!result.isValid) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(ruleText(context, result.errors.values.first))),

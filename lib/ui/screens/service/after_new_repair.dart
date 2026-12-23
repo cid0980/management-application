@@ -23,15 +23,28 @@ enum _Next { print, whatsApp, open }
 /// saved job meanwhile. What is picked runs from the app's own root, since
 /// the page the form was opened over may have closed by then (the last
 /// draft finished from the drafts page closes that page).
+///
+/// [earlier] are the phones of the same visit saved before [order] with
+/// "Save & add another phone": their numbers are in the title and each has
+/// its own WhatsApp line. Print prints the whole visit (repair_print.dart).
 Future<void> offerAfterNewRepair(
   BuildContext context,
-  ServiceOrder order,
-) async {
+  ServiceOrder order, {
+  List<ServiceOrder> earlier = const [],
+}) async {
   final root = Navigator.of(context, rootNavigator: true).context;
   final router = GoRouter.maybeOf(context);
-  final hasPhone = order.customerPhone.trim().isNotEmpty;
+  final phones = [
+    for (final o in earlier)
+      if (o.id != order.id) o,
+    order,
+  ];
+  final several = phones.length > 1;
   // Worked out now, from where the form was opened: the shop's name signs it.
-  final message = serviceCustomerMessage(context, order);
+  final messages = {
+    for (final o in phones) o.id: serviceCustomerMessage(context, o),
+  };
+  ServiceOrder? toSend;
   final next = await showModalBottomSheet<_Next>(
     context: context,
     useRootNavigator: true,
@@ -48,7 +61,7 @@ Future<void> offerAfterNewRepair(
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
-                l10n.savedNamed(order.orderNumber),
+                l10n.savedNamed(phones.map((o) => o.orderNumber).join(', ')),
                 style: Theme.of(sheet).textTheme.titleMedium,
               ),
             ),
@@ -58,13 +71,25 @@ Future<void> offerAfterNewRepair(
               title: Text(l10n.printJobCard),
               onTap: () => Navigator.of(sheet).pop(_Next.print),
             ),
-            if (hasPhone)
-              ListTile(
-                key: const Key('after-save-whatsapp'),
-                leading: const Icon(SolarIconsOutline.chatRoundDots),
-                title: Text(l10n.repairsAfterSaveWhatsApp),
-                onTap: () => Navigator.of(sheet).pop(_Next.whatsApp),
-              ),
+            for (final o in phones)
+              if (o.customerPhone.trim().isNotEmpty)
+                ListTile(
+                  key: Key(
+                    o.id == order.id
+                        ? 'after-save-whatsapp'
+                        : 'after-save-whatsapp-${o.id}',
+                  ),
+                  leading: const Icon(SolarIconsOutline.chatRoundDots),
+                  title: Text(l10n.repairsAfterSaveWhatsApp),
+                  // Which phone, when the visit has more than one.
+                  subtitle: several
+                      ? Text('${o.orderNumber} · ${o.device}')
+                      : null,
+                  onTap: () {
+                    toSend = o;
+                    Navigator.of(sheet).pop(_Next.whatsApp);
+                  },
+                ),
             if (router != null)
               ListTile(
                 // The key the snackbar's Open had, which this replaces.
@@ -84,7 +109,11 @@ Future<void> offerAfterNewRepair(
     case _Next.print:
       await printRepairPaper(root, order);
     case _Next.whatsApp:
-      await openContactLink(root, whatsAppUri(order.customerPhone, message));
+      final o = toSend ?? order;
+      await openContactLink(
+        root,
+        whatsAppUri(o.customerPhone, messages[o.id] ?? ''),
+      );
     case _Next.open:
       router?.go('/service/${order.id}');
   }

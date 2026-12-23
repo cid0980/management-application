@@ -72,6 +72,10 @@ const Set<String> _moneyFields = {
   'budget',
   'maxBudget',
   'quotedPrice',
+  // The two parts of an advance or a payment paid in cash and UPI at once:
+  // money boxes like the one they stand in for.
+  'splitCash',
+  'splitUpi',
 };
 
 const Set<String> _wholeFields = {
