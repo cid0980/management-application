@@ -27,7 +27,6 @@ jobs:
           flutter test test/ui/service_test.dart --plain-name "item 15" 2>&1 | tail -80 || true
         continue-on-error: true
       - name: Test
-        if: false
         run: |
           flutter test --reporter expanded > test.txt 2>&1 || true
           tail -3 test.txt

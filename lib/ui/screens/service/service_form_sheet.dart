@@ -852,7 +852,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       final draft = await store.read(_draftKey);
       final at = draft?.savedAt;
       final changed = e.updatedAt;
-      debugPrint('DBG15 key=$_draftKey draft=${draft?.values} at=$at changed=$changed');
       if (draft == null || draft.isEmpty) return;
       if (at == null || (changed != null && !at.isAfter(changed))) {
         await store.clear(_draftKey);
@@ -862,7 +861,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
       final asJob = formState();
       await _readDraft(draft);
       // Only opened and closed last time: nothing came back to say.
-      debugPrint('DBG15 same=${formState() == asJob}');
       if (mounted && formState() != asJob) {
         setState(() => _editDraftBack = true);
       }
@@ -1578,15 +1576,6 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                 ),
               ),
               subtitle: Text(context.l10n.visitSameAs(v.orderNumber)),
-            ),
-          ),
-        if (_editDraftBack)
-          Card(
-            key: const Key('repair-edit-draft-banner'),
-            color: Theme.of(context).colorScheme.secondaryContainer,
-            child: ListTile(
-              leading: const Icon(SolarIconsOutline.restart),
-              title: Text(context.l10n.repEditDraftBack),
             ),
           ),
         if (_previousId.isNotEmpty && widget.existing == null)
@@ -2432,6 +2421,17 @@ class _ServiceIntakeFormState extends State<ServiceIntakeForm>
                     // On step 1 it stands under the phone's condition.
                     if (_step != 0 || !_whoLine && !_asksCondition)
                       _stepTitle(_step, titles[_step]),
+                    // What Back kept last time came back: said on whichever
+                    // step the form opens at.
+                    if (_editDraftBack)
+                      Card(
+                        key: const Key('repair-edit-draft-banner'),
+                        color: Theme.of(context).colorScheme.secondaryContainer,
+                        child: ListTile(
+                          leading: const Icon(SolarIconsOutline.restart),
+                          title: Text(context.l10n.repEditDraftBack),
+                        ),
+                      ),
                     ...steps[_step],
                   ],
                 ),
