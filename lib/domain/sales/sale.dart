@@ -63,9 +63,12 @@ class Sale {
     this.billDiscount = 0,
     this.billDiscountReason = '',
     this.billDiscountBy = '',
+    this.billDiscountMode = '',
+    this.billDiscountValue = 0,
     this.discountGroup = '',
     this.interState = false,
     this.pendingCompletion = false,
+    this.autoCompleteProblem = '',
     this.walkIn = false,
     this.completedAt,
     this.createdAt,
@@ -89,6 +92,13 @@ class Sale {
   /// draft on the phone and completed automatically once the server can be
   /// reached (pending_bills.dart). Stock has not moved yet.
   final bool pendingCompletion;
+
+  /// A bill that was waiting for the internet and could not be completed by
+  /// itself once it was back (a phone on it was sold elsewhere meanwhile):
+  /// why, as the completion said it. It is a draft again; the bill list and
+  /// page say so, so somebody sorts it out. '' on every other bill; saving
+  /// the bill from the form clears it.
+  final String autoCompleteProblem;
 
   /// `INV-20260304-007`, off the atomic counter. Assigned when the sale is
   /// COMPLETED, not when the bill is started: a half-built bill that was
@@ -132,6 +142,15 @@ class Sale {
   final num billDiscount;
   final String billDiscountReason;
   final String billDiscountBy;
+
+  /// How the whole-bill discount was given (owner's choice in the box):
+  /// '' in rupees, 'percent' as a part of the bill, 'finalPrice' as the
+  /// price agreed. [billDiscountValue] is the percent or the price agreed
+  /// (0 in rupees). A draft's lines can change after it: a percent then
+  /// follows the lines, and a price agreed stays the price. '' and 0 on
+  /// bills before it was kept, read as rupees.
+  final String billDiscountMode;
+  final num billDiscountValue;
 
   /// The shop's discount group picked for this bill ("Family"), or '' when
   /// none. The percent itself is already on the lines; this is kept so the
@@ -312,9 +331,12 @@ class Sale {
     num? billDiscount,
     String? billDiscountReason,
     String? billDiscountBy,
+    String? billDiscountMode,
+    num? billDiscountValue,
     String? discountGroup,
     bool? interState,
     bool? pendingCompletion,
+    String? autoCompleteProblem,
     bool? walkIn,
     DateTime? completedAt,
     DateTime? updatedAt,
@@ -343,9 +365,12 @@ class Sale {
     billDiscount: billDiscount ?? this.billDiscount,
     billDiscountReason: billDiscountReason ?? this.billDiscountReason,
     billDiscountBy: billDiscountBy ?? this.billDiscountBy,
+    billDiscountMode: billDiscountMode ?? this.billDiscountMode,
+    billDiscountValue: billDiscountValue ?? this.billDiscountValue,
     discountGroup: discountGroup ?? this.discountGroup,
     interState: interState ?? this.interState,
     pendingCompletion: pendingCompletion ?? this.pendingCompletion,
+    autoCompleteProblem: autoCompleteProblem ?? this.autoCompleteProblem,
     walkIn: walkIn ?? this.walkIn,
     completedAt: completedAt ?? this.completedAt,
     createdAt: createdAt,
@@ -403,9 +428,12 @@ class Sale {
     billDiscount: map['billDiscount'] is num ? map['billDiscount'] as num : 0,
     billDiscountReason: (map['billDiscountReason'] ?? '').toString(),
     billDiscountBy: (map['billDiscountBy'] ?? '').toString(),
+    billDiscountMode: (map['billDiscountMode'] ?? '').toString().trim(),
+    billDiscountValue: asAmount(map['billDiscountValue']),
     discountGroup: (map['discountGroup'] ?? '').toString().trim(),
     interState: map['interState'] == true,
     pendingCompletion: map['pendingCompletion'] == true,
+    autoCompleteProblem: (map['autoCompleteProblem'] ?? '').toString().trim(),
     walkIn: map['walkIn'] == true,
     completedAt: normalizeDate(map['completedAt']),
     createdAt: normalizeDate(map['createdAt']),
@@ -445,9 +473,13 @@ class Sale {
     'billDiscount': billDiscount,
     'billDiscountReason': billDiscountReason,
     'billDiscountBy': billDiscountBy,
+    'billDiscountMode': billDiscountMode,
+    'billDiscountValue': billDiscountValue,
     'discountGroup': discountGroup,
     'interState': interState,
     'pendingCompletion': pendingCompletion,
+    // Always written: a merged save clears it.
+    'autoCompleteProblem': autoCompleteProblem,
     // Always written: a merged save must be able to take it off again.
     'walkIn': walkIn,
     'total': total,

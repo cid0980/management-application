@@ -19,7 +19,9 @@ import 'settings_repository.dart';
 ///
 /// If the shop sold the same handset elsewhere meanwhile, completion is
 /// refused as it would be at the counter: the bill stays a draft, the mark is
-/// cleared, and the reason is written into its notes for someone to sort out.
+/// cleared, and the reason is kept on it ([Sale.autoCompleteProblem], shown
+/// on the bill list and page) and written into its notes for someone to sort
+/// out.
 /// Nothing is sold twice.
 ///
 /// A bill completed here gets its wallet points as one completed at the
@@ -86,6 +88,10 @@ class PendingBillCompleter {
           await sales.saveDraft(
             sale.copyWith(
               pendingCompletion: false,
+              // Said on the bill list and the bill's page, in the phone's
+              // language, not only in the notes (B-12 follow-up).
+              autoCompleteProblem:
+                  outcome.message ?? 'Cannot complete this bill',
               notes: [
                 if (sale.notes.isNotEmpty) sale.notes,
                 'Not completed automatically: ${outcome.message ?? ''}',
