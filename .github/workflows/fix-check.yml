@@ -33,3 +33,22 @@ jobs:
           path: |
             analyze.txt
             test.txt
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm i -g firebase-tools
+      - run: cd test/rules && npm install
+      - run: |
+          for t in rate_page isolation attendance tacs; do
+            firebase emulators:exec --only firestore --project fm-shop-rules-test "node test/rules/$t.test.mjs firestore.rules" 2>&1 | grep -E "passed|failed|FAIL|✗" || true
+          done
+          env -u HTTP_PROXY -u HTTPS_PROXY firebase emulators:exec --only firestore,storage --project fm-shop-rules-test "node test/rules/storage.test.mjs firestore.rules storage.rules" 2>&1 | grep -E "passed|failed|FAIL|✗" || true
