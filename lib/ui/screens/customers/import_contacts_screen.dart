@@ -190,20 +190,38 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
     setState(() => _adding = true);
     final stamp = DateTime.now().millisecondsSinceEpoch;
     var added = 0;
-    for (final (i, c) in fresh.indexed) {
-      await repo.save(
-        Customer(
-          id: 'c-$stamp-$i',
-          name: c.name,
-          phone: c.phone,
-          createdAt: DateTime.now(),
-        ),
-      );
-      added++;
+    var failed = 0;
+    try {
+      for (final (i, c) in fresh.indexed) {
+        try {
+          await repo.save(
+            Customer(
+              id: 'c-$stamp-$i',
+              name: c.name,
+              phone: c.phone,
+              createdAt: DateTime.now(),
+            ),
+          );
+          added++;
+        } catch (_) {
+          // Said below; the ones not saved stay on the list to try again.
+          failed++;
+        }
+      }
+    } finally {
+      // Add comes back whatever happened (bug review 43: a failed save left
+      // it greyed out for good).
+      if (mounted) setState(() => _adding = false);
     }
     if (!mounted) return;
+    if (failed > 0) {
+      // The list stays: those added drop off it, as they are in the book now.
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.importSomeFailed(added, failed))),
+      );
+      return;
+    }
     setState(() {
-      _adding = false;
       _found = const [];
       _read = false;
       _unticked.clear();
@@ -216,7 +234,8 @@ class _ImportContactsScreenState extends State<ImportContactsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final existing = context.watch<CustomerRepository>().customers;
+    // Hidden customers too: their numbers are still theirs (bug review 43).
+    final existing = context.watch<CustomerRepository>().withHidden;
     final fresh = newContacts(_found, existing);
     final skipped = _found.length - fresh.length;
     final ticked = [

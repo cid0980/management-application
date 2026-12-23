@@ -11,13 +11,32 @@ import 'package:fm_shop/l10n/app_localizations.dart';
 import 'package:fm_shop/domain/common/text_file.dart';
 import 'package:fm_shop/ui/screens/customers/import_contacts_screen.dart';
 
-Future<InMemoryCustomerStore> _pump(WidgetTester tester) async {
+/// A book whose saves fail for the numbers in [refused].
+class _RefusingStore extends InMemoryCustomerStore {
+  _RefusingStore({super.seed, this.refused = const {}});
+  final Set<String> refused;
+
+  @override
+  Future<Customer> save(Customer customer) async {
+    if (refused.contains(customer.phone)) throw StateError('refused');
+    return super.save(customer);
+  }
+}
+
+Future<InMemoryCustomerStore> _pump(
+  WidgetTester tester, {
+  InMemoryCustomerStore? store,
+}) async {
   tester.view.physicalSize = const Size(412, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  final customers = InMemoryCustomerStore(
-    seed: [const Customer(id: 'c-1', name: 'Ramesh K', phone: '9876543210')],
-  );
+  final customers =
+      store ??
+      InMemoryCustomerStore(
+        seed: [
+          const Customer(id: 'c-1', name: 'Ramesh K', phone: '9876543210'),
+        ],
+      );
   addTearDown(customers.dispose);
   await tester.pumpWidget(
     ChangeNotifierProvider<CustomerRepository>.value(
@@ -67,6 +86,53 @@ void main() {
     final names = customers.customers.map((c) => c.name).toSet();
     expect(names, containsAll(['Ramesh K', 'Anand']));
     expect(names, isNot(contains('Electricity office')));
+  });
+
+  testWidgets('a hidden customer and a second number are not offered again; '
+      'a save that fails is said and Add works again (bug review 43)', (
+    tester,
+  ) async {
+    readPhoneBook = () async => const PhoneBookRead(
+      book: [
+        ('Hidden one', ['91234 56780']),
+        ('Second number', ['90000 11111']),
+        ('Anand', ['94431 22110']),
+        ('Bala', ['93333 44444']),
+      ],
+    );
+    final store = _RefusingStore(
+      seed: [
+        const Customer(
+          id: 'c-1',
+          name: 'Ramesh K',
+          phone: '9876543210',
+          altPhone: '9000011111',
+        ),
+        const Customer(
+          id: 'c-2',
+          name: 'Hidden one',
+          phone: '9123456780',
+          hidden: true,
+        ),
+      ],
+      refused: {'9333344444'},
+    );
+    final customers = await _pump(tester, store: store);
+    await tester.tap(find.byKey(const Key('import-from-phone')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 new · 2 already in your customers'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('import-add')));
+    await tester.pumpAndSettle();
+    expect(
+      customers.customers.map((c) => c.name),
+      containsAll(['Ramesh K', 'Anand']),
+    );
+    expect(customers.withHidden.map((c) => c.name), isNot(contains('Bala')));
+    expect(find.textContaining('could not be saved'), findsOneWidget);
+    // Bala is still on the list, and Add can be tapped again.
+    final add = tester.widget<FilledButton>(find.byKey(const Key('import-add')));
+    expect(add.onPressed, isNotNull);
   });
 
   testWidgets('Contacts not allowed: says so, adds nothing', (tester) async {
