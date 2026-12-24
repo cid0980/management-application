@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fm_shop/ui/widgets/contact_buttons.dart';
 import 'package:fm_shop/ui/screens/sales/sale_list_screen.dart';
 import 'package:fm_shop/ui/widgets/input_sheet.dart';
+import 'package:fm_shop/ui/widgets/scan_many.dart';
 
 import '../folds.dart';
 import '../form_steps.dart';
@@ -1745,6 +1746,136 @@ void main() {
 
       expect(h.sales.sales.single.completed, isTrue);
       expect(h.stock.byId('sh-1')!.isSellable, isTrue);
+    });
+  });
+
+  // Owner, 2026-12-24: the camera stays open, every scan goes onto the bill,
+  // Done closes it; the scan button sits in the stock and product search.
+  group('scanning onto the bill', () {
+    tearDown(() => debugScanManyCodes = null);
+
+    const glass = Product(
+      id: 'p-g',
+      name: 'Tempered glass',
+      sku: 'TG-01',
+      costPrice: 45,
+      sellingPrice: 199,
+      stockCount: 2,
+    );
+
+    Future<Sale> keepDraft(WidgetTester tester, Harness h) async {
+      await reveal(tester, find.text('Keep as draft'));
+      await tester.tap(find.text('Keep as draft'));
+      await tester.pumpAndSettle();
+      return h.sales.sales.single;
+    }
+
+    testWidgets('several phones and products in one go; the same product '
+        'again is one more piece', (tester) async {
+      final h = await pumpSales(
+        tester,
+        const SaleForm(),
+        devices: [
+          _device('sh-1'),
+          _device('sh-3').copyWith(imei: '356938035643809'),
+        ],
+        productSeed: const [glass],
+      );
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      debugScanManyCodes = [
+        '354879104523681',
+        'TG-01',
+        '356938035643809',
+        'TG-01',
+      ];
+      await reveal(tester, find.byKey(const Key('sale-scan')));
+      await tester.tap(find.byKey(const Key('sale-scan')));
+      await tester.pumpAndSettle();
+
+      final bill = await keepDraft(tester, h);
+      final phones = bill.items.where((i) => i.source == LineSource.secondHand);
+      expect(phones.map((i) => i.recordId), unorderedEquals(['sh-1', 'sh-3']));
+      final products = bill.items.where((i) => i.source == LineSource.product);
+      expect(products.single.recordId, 'p-g');
+      expect(products.single.quantity, 2);
+    });
+
+    testWidgets('a phone scanned twice goes on once; a product never past '
+        'its shelf; an unknown code adds nothing', (tester) async {
+      final h = await pumpSales(
+        tester,
+        const SaleForm(),
+        devices: [_device('sh-1')],
+        productSeed: const [glass],
+      );
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      debugScanManyCodes = [
+        '354879104523681',
+        '354879104523681',
+        'TG-01',
+        'TG-01',
+        'TG-01',
+        'NOPE-123',
+      ];
+      await reveal(tester, find.byKey(const Key('sale-scan')));
+      await tester.tap(find.byKey(const Key('sale-scan')));
+      await tester.pumpAndSettle();
+
+      final bill = await keepDraft(tester, h);
+      expect(
+        bill.items.where((i) => i.source == LineSource.secondHand),
+        hasLength(1),
+      );
+      final glassLine = bill.items.singleWhere(
+        (i) => i.source == LineSource.product,
+      );
+      expect(glassLine.quantity, 2);
+      expect(bill.items, hasLength(2));
+    });
+
+    testWidgets('the stock search has a scan button that opens the camera', (
+      tester,
+    ) async {
+      final h = await pumpSales(
+        tester,
+        const SaleForm(),
+        devices: [_device('sh-1')],
+      );
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-stock')));
+      await tester.tap(find.byKey(const Key('sale-add-stock')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pick-stock-scan')), findsOneWidget);
+      debugScanManyCodes = ['354879104523681'];
+      await tester.tap(find.byKey(const Key('pick-stock-scan')));
+      await tester.pumpAndSettle();
+      // The list closed; the phone is on the bill.
+      expect(find.byKey(const Key('pick-stock-search')), findsNothing);
+      final bill = await keepDraft(tester, h);
+      expect(bill.items.single.recordId, 'sh-1');
+    });
+
+    testWidgets('the product search has one too', (tester) async {
+      final h = await pumpSales(
+        tester,
+        const SaleForm(),
+        productSeed: const [glass],
+      );
+      await addCustomer(tester, 'sale', phone: '9876543210');
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const Key('sale-add-product')));
+      await tester.tap(find.byKey(const Key('sale-add-product')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pick-product-scan')), findsOneWidget);
+      debugScanManyCodes = ['TG-01'];
+      await tester.tap(find.byKey(const Key('pick-product-scan')));
+      await tester.pumpAndSettle();
+      final bill = await keepDraft(tester, h);
+      expect(bill.items.single.recordId, 'p-g');
+      expect(bill.items.single.quantity, 1);
     });
   });
 

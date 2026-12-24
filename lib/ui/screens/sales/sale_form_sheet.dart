@@ -58,7 +58,7 @@ import 'sale_discount_sheet.dart';
 import '../../widgets/discount_sheet.dart' show DiscountTyped;
 import '../../widgets/form_jump.dart';
 import '../../widgets/form_steps.dart';
-import '../../widgets/barcode_scan.dart';
+import '../../widgets/scan_many.dart';
 import '../../../domain/sales/scan_to_bill.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/label_above_border.dart' show boxIcon;
@@ -435,10 +435,21 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   static int _stepOf(String rule) =>
       rule == 'customer' || rule == 'items' ? 0 : 1;
 
-  /// One barcode, and the phone or product it is goes onto the bill.
+  /// The camera stays open: every phone or product scanned goes onto the
+  /// bill at once, and Done closes it (owner, 2026-12-24: "keep scanning
+  /// while showing the product picked and a done button on right").
   Future<void> _scanOntoBill() async {
-    final code = await scanOneBarcode(context);
-    if (code == null || !mounted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    await scanMany(
+      context,
+      title: context.l10n.saleScanNext,
+      onCode: _takeScan,
+    );
+  }
+
+  /// One code from the camera: onto the bill, or why not.
+  ScanStep _takeScan(String code) {
+    final l10n = context.l10n;
     final found = findForBill(
       code,
       devices: _readOr<SecondHandRepository, Iterable<SecondHandDevice>>(
@@ -450,61 +461,67 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
         const [],
       ),
     );
-    final said = ScaffoldMessenger.of(context);
     switch (found) {
       case BillScanHandset(:final device):
         final already = _items.any(
           (i) => i.source == LineSource.secondHand && i.recordId == device.id,
         );
         if (already) {
-          said.showSnackBar(
-            SnackBar(content: Text(context.l10n.saleScanAlready(device.title))),
-          );
-          return;
+          return ScanStep(l10n.saleScanAlready(device.title), problem: true);
         }
         setState(() => _addLine(handsetLine(device)));
         _linesChanged();
+        return ScanStep(l10n.saleScanAdded(device.title), added: device.title);
       case BillScanProduct(:final product):
+        // One piece a scan; the same product scanned again is one more on
+        // its line, never more than the shelf has.
         final onBill = productQuantities(Sale(id: 'x', items: _items));
-        final quantity = await showInputSheet<int>(
-          context: context,
-          builder: (_) => _QuantityDialog(
-            product: product,
-            available: product.stockCount - (onBill[product.id] ?? 0),
-          ),
+        if (product.stockCount - (onBill[product.id] ?? 0) <= 0) {
+          return ScanStep(l10n.saleScanNoneLeft(product.title), problem: true);
+        }
+        final at = _items.indexWhere(
+          (i) => i.source == LineSource.product && i.recordId == product.id,
         );
-        if (quantity == null || !mounted) return;
-        setState(
-          () => _addLine(
-            SaleItem(
-              description: product.title,
-              unitPrice: product.sellingPrice,
-              quantity: quantity,
-              source: LineSource.product,
-              recordId: product.id,
-              labelNumber: product.labelNumber,
-              // What a piece cost on the day, for the bill's profit (S12).
-              costPrice: product.costPrice,
-            ),
-          ),
-        );
+        setState(() {
+          if (at >= 0) {
+            _items[at] = _discounted(
+              _items[at].copyWith(quantity: _items[at].quantity + 1),
+              own: _ownAt(at),
+            );
+          } else {
+            _addLine(
+              SaleItem(
+                description: product.title,
+                unitPrice: product.sellingPrice,
+                quantity: 1,
+                source: LineSource.product,
+                recordId: product.id,
+                labelNumber: product.labelNumber,
+                // What a piece cost on the day, for the bill's profit (S12).
+                costPrice: product.costPrice,
+              ),
+            );
+          }
+        });
         _linesChanged();
+        return ScanStep(
+          l10n.saleScanAdded(product.title),
+          added: product.title,
+        );
       case BillScanNotSellable(:final device):
         // In the shop, but not to be sold now: why, as the stock picker
         // says it (B-10).
-        final l10n = context.l10n;
         final why = device.isSold
             ? l10n.alreadySold
             : device.needsPrice && !device.isBeingRepaired
             ? l10n.waitsForPrice
             : l10n.onBenchNotReady;
-        said.showSnackBar(
-          SnackBar(content: Text(l10n.saleScanCannotSell(device.title, why))),
+        return ScanStep(
+          l10n.saleScanCannotSell(device.title, why),
+          problem: true,
         );
       case BillScanNothing(:final code):
-        said.showSnackBar(
-          SnackBar(content: Text(context.l10n.saleScanNothing(code))),
-        );
+        return ScanStep(l10n.saleScanNothing(code), problem: true);
     }
   }
 
@@ -2130,13 +2147,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
   }
 
   Future<void> _addFromStock() async {
+    var scan = false;
     final picked = await showModalBottomSheet<SecondHandDevice>(
       context: context,
       isScrollControlled: true,
       // Below the status bar, with a handle, sized to what it lists.
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => ChangeNotifierProvider<SecondHandRepository>.value(
+      builder: (sheet) => ChangeNotifierProvider<SecondHandRepository>.value(
         value: context.read<SecondHandRepository>(),
         // What is already on this bill is not offered again.
         child: _StockPicker(
@@ -2144,28 +2162,41 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
             for (final i in _items)
               if (i.source == LineSource.secondHand) ?i.recordId,
           },
+          // The scanner beside the search: the list closes, the camera
+          // opens and stays open (owner, 2026-12-24).
+          onScan: () {
+            scan = true;
+            Navigator.of(sheet).pop();
+          },
         ),
       ),
     );
+    if (scan && mounted) return _scanOntoBill();
     if (picked == null || !mounted) return;
     setState(() => _addLine(handsetLine(picked)));
     _linesChanged();
   }
 
   Future<void> _addProduct() async {
+    var scan = false;
     final picked = await showModalBottomSheet<SaleItem>(
       context: context,
       isScrollControlled: true,
       // Below the status bar, with a handle, sized to what it lists.
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => ChangeNotifierProvider<ProductRepository>.value(
+      builder: (sheet) => ChangeNotifierProvider<ProductRepository>.value(
         value: context.read<ProductRepository>(),
         child: _ProductPicker(
           onBill: productQuantities(Sale(id: 'x', items: _items)),
+          onScan: () {
+            scan = true;
+            Navigator.of(sheet).pop();
+          },
         ),
       ),
     );
+    if (scan && mounted) return _scanOntoBill();
     if (picked == null || !mounted) return;
     setState(() => _addLine(picked));
     _linesChanged();
@@ -2385,10 +2416,13 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 /// itself, because a device that simply does not appear is one staff re-enter
 /// as a new purchase.
 class _StockPicker extends StatefulWidget {
-  const _StockPicker({this.onBill = const {}});
+  const _StockPicker({this.onBill = const {}, this.onScan});
 
   /// Handsets already on this bill.
   final Set<String> onBill;
+
+  /// The scan button at the end of the search box.
+  final VoidCallback? onScan;
 
   @override
   State<_StockPicker> createState() => _StockPickerState();
@@ -2429,6 +2463,8 @@ class _StockPickerState extends State<_StockPicker> {
       title: context.l10n.inStock,
       searchKey: const Key('pick-stock-search'),
       searchHint: context.l10n.searchStock,
+      onScan: widget.onScan,
+      scanKey: const Key('pick-stock-scan'),
       onSearch: (q) => setState(() => _query = q),
       filters: brands.length < 2
           ? null
@@ -2491,7 +2527,13 @@ class _PickerFrame extends StatelessWidget {
     required this.onSearch,
     required this.children,
     this.filters,
+    this.onScan,
+    this.scanKey,
   });
+
+  /// A scan button at the end of the search box, when given.
+  final VoidCallback? onScan;
+  final Key? scanKey;
 
   final String title;
   final Key searchKey;
@@ -2525,6 +2567,17 @@ class _PickerFrame extends StatelessWidget {
               prefixIcon: boxIcon(
                 const Icon(SolarIconsOutline.magnifier, size: 20),
               ),
+              suffixIcon: onScan == null
+                  ? null
+                  : IconButton(
+                      key: scanKey,
+                      tooltip: context.l10n.tabScan,
+                      icon: Icon(
+                        SolarIconsOutline.scanner,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      onPressed: onScan,
+                    ),
             ),
           ),
         ),
@@ -2563,10 +2616,13 @@ class _PickerFrame extends StatelessWidget {
 /// over-count at completion anyway, but finding that out after the customer
 /// has been told a total is the wrong moment.
 class _ProductPicker extends StatefulWidget {
-  const _ProductPicker({this.onBill = const {}});
+  const _ProductPicker({this.onBill = const {}, this.onScan});
 
   /// How many of each product the bill already takes.
   final Map<String, int> onBill;
+
+  /// The scan button at the end of the search box.
+  final VoidCallback? onScan;
 
   @override
   State<_ProductPicker> createState() => _ProductPickerState();
@@ -2608,6 +2664,8 @@ class _ProductPickerState extends State<_ProductPicker> {
       title: context.l10n.onTheShelf,
       searchKey: const Key('pick-product-search'),
       searchHint: context.l10n.searchProducts,
+      onScan: widget.onScan,
+      scanKey: const Key('pick-product-scan'),
       onSearch: (q) => setState(() => _query = q),
       filters: categories.length < 2
           ? null
