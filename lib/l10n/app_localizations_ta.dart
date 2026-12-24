@@ -13053,4 +13053,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get cashSourceWalletIn => 'வாலெட்டில் செலுத்தியது';
+
+  @override
+  String repairOtherCustomer(String owner, String bill) {
+    return 'இந்தப் பழுது $owner உடையது. $bill பில்லில் சேர்க்கவா?';
+  }
+
+  @override
+  String get repairOtherCustomerYes => 'ஆம், சேர்';
+
+  @override
+  String get handOverReadyFirst => 'முதலில் விலையுடன் தயார் எனக் குறிக்கவும்';
 }

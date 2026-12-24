@@ -1352,13 +1352,27 @@ void main() {
       expect(find.textContaining('Already paid'), findsOneWidget);
     });
 
+    testWidgets('the card on a job not Ready yet asks for Ready first '
+        '(flow review #13)', (tester) async {
+      await pumpService(
+        tester,
+        const ServiceDetailScreen(id: 'a'),
+        seed: [_o('a')],
+      );
+      await reveal(tester, find.byKey(const Key('handover-card')));
+      await tester.tap(find.byKey(const Key('handover-card')));
+      await tester.pumpAndSettle();
+      expect(find.byType(HandOverPage), findsNothing);
+      expect(find.text('Mark it Ready first, with its price'), findsOneWidget);
+    });
+
     testWidgets('the card on the repair page opens the same page', (
       tester,
     ) async {
       await pumpService(
         tester,
         const ServiceDetailScreen(id: 'a'),
-        seed: [_o('a')],
+        seed: [_o('a', status: 'Ready', finalPrice: 1400)],
       );
       expect(find.text('Before hand-over'), findsOneWidget);
       await reveal(tester, find.byKey(const Key('handover-card')));

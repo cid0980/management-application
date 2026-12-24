@@ -3628,5 +3628,8 @@
   "stkSwitchTitle": "बिना सेव किए दूसरा डिज़ाइन खोलें?",
   "walletCreditHowCame": "कैसे आया?",
   "walletCreditFree": "मुफ़्त, पैसा नहीं",
-  "cashSourceWalletIn": "वॉलेट में जमा"
+  "cashSourceWalletIn": "वॉलेट में जमा",
+  "repairOtherCustomer": "यह मरम्मत {owner} की है। {bill} के बिल पर डालें?",
+  "repairOtherCustomerYes": "हाँ, जोड़ें",
+  "handOverReadyFirst": "पहले कीमत के साथ तैयार करें"
 }

@@ -21925,6 +21925,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid into wallet'**
   String get cashSourceWalletIn;
+
+  /// No description provided for @repairOtherCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'This repair is {owner}'s. Put it on {bill}'s bill?'**
+  String repairOtherCustomer(String owner, String bill);
+
+  /// No description provided for @repairOtherCustomerYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, add it'**
+  String get repairOtherCustomerYes;
+
+  /// No description provided for @handOverReadyFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark it Ready first, with its price'**
+  String get handOverReadyFirst;
 }
 
 class _AppLocalizationsDelegate

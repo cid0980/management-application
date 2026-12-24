@@ -696,6 +696,14 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
           if (job != null && now != line.paidBefore) {
             _items[i] = line.withPaidBefore(now);
           }
+          // The price as it stands on the job too: one changed on the
+          // repair page since the bill was kept wins (flow review #14).
+          if (job != null) {
+            final fresh = repairSaleLine(job);
+            if (fresh.unitPrice != _items[i].unitPrice) {
+              _items[i] = _items[i].withUnitPrice(fresh.unitPrice);
+            }
+          }
         }
       }
       // What was typed by hand on each line, kept on the line since 23
@@ -2731,6 +2739,30 @@ class _SaleFormState extends State<SaleForm> with DiscardGuard<SaleForm> {
 
   /// [job] through the hand-over steps, then onto this bill.
   Future<void> _readyAndAdd(ServiceRepository repo, ServiceOrder job) async {
+    // Another customer's repair on this bill: asked once, since their
+    // advance, due and points would move to this bill's customer (flow
+    // review #11). The bill's own customer's repairs go on with no question.
+    final billPhone = normalizePhone(_customer?.phone ?? _phone.text);
+    final jobPhone = normalizePhone(job.customerPhone);
+    if (!_isWalkIn &&
+        billPhone.isNotEmpty &&
+        jobPhone.isNotEmpty &&
+        billPhone != jobPhone) {
+      final l10n = context.l10n;
+      final billName = (_customer?.name ?? _name.text).trim();
+      final yes = await confirmSheet(
+        context,
+        title: l10n.repairOtherCustomer(
+          job.customerName.trim().isEmpty ? job.customerPhone : job.customerName,
+          billName.isEmpty ? billPhone : billName,
+        ),
+        yes: l10n.repairOtherCustomerYes,
+        no: l10n.answerNo,
+        yesKey: const Key('repair-other-customer-yes'),
+        destructive: false,
+      );
+      if (!yes || !mounted) return;
+    }
     final done = isReady(job.status)
         ? await openHandOver(context, job.id, forBill: true)
         : await openRepairForBill(context, job.id);

@@ -197,6 +197,23 @@ class SaleItem {
     discountReason: discountReason,
   );
 
+  /// The same line at another price (a repair's price changed on its page
+  /// while the bill was kept, flow review #14).
+  SaleItem withUnitPrice(num price) => SaleItem(
+    description: description,
+    unitPrice: price,
+    quantity: quantity,
+    discount: discount,
+    source: source,
+    recordId: recordId,
+    imei: imei,
+    labelNumber: labelNumber,
+    costPrice: costPrice,
+    ownDiscount: ownDiscount,
+    paidBefore: paidBefore,
+    discountReason: discountReason,
+  );
+
   Map<String, Object?> toMap() => {
     'description': description,
     'unitPrice': unitPrice,
